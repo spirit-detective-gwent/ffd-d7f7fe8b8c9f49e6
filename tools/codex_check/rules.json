@@ -1,0 +1,113 @@
+{
+ "_doc": "codex_check rules. Edit here (never in the script) when the game gains a new id family or a naming rule changes. Never loosen a rule to make a build pass.",
+ "chapter": {
+  "ch3": "^(c3_|mb3_|npc3_)|^(tatsumi|nami)$",
+  "ch1_people": "^(ryo|aoi|warden\\d|kenta|yuto|aya|ayaf|riku|rikuf|hina|ota|nurse|mio|s_boy|s_pony|s_mio|kaede|kaedef|mai|art_stu|iori|daichi|art_gen|ovs|drum|paint|cafe_stu|kurata|nao|yuma|rui|itsuki|cafsrv|diner|eat\\d|bando|pacer|gkenf|glitch|hollow|gouki|hall_mon|tut\\d|bully\\d|mb_[a-z]+|rc_[a-z]+|gk_[a-z]+|rs_[a-z]+|hc_[a-z]+)$",
+  "ch2_people": "^(c2|mb2_|nq_|j6_|c2r_|gs_|jr_|hb_|gw_|ns_|n13|ck_|dk_|fc_|izp_|tn_|npc_|hc2_)|^(kurogane|tsukikage|genji|informant|enforcer|chinpira1|bouncer|arv_cit)$",
+  "ch1_rooms": "^(?!c2_|c3_)",
+  "ch2_rooms": "^c2_",
+  "ch1_items": "^(food_(melon|onigiri|yakisoba|pudding)|soda|heal_(candy|dress)|mat_(gauze|tape)|gear_(lampglass|phones|hachimaki|spork|ofuda)|key_gouki_medallion)$",
+  "ch2_guide": "^(tech_|gsk_|tip_(c2|dp))"
+ },
+ "menu": {
+  "codex_tabs": [
+   "People",
+   "Enemies",
+   "Places",
+   "Items",
+   "Guide"
+  ],
+  "player_subs": [
+   "Bond",
+   "Equipment",
+   "Deck",
+   "Items"
+  ],
+  "free_subs": [
+   "Settings"
+  ],
+  "old_codex_labels": [
+   "How to Play",
+   "Bond",
+   "Gear",
+   "Techniques",
+   "Items & Food",
+   "Cast",
+   "Students",
+   "Challengers",
+   "Enemies",
+   "Places"
+  ]
+ },
+ "banned_codex": [
+  {
+   "re": "\\bemblems?\\b",
+   "why": "\"emblem\" is banned (say medallion or mark)"
+  },
+  {
+   "re": "\\bMonato\\b",
+   "why": "speech-to-text spelling; the place is Minato-sō"
+  },
+  {
+   "re": "\\bMinato\\b(?!-s[ōo])(?!\\s+Street)",
+   "why": "Minato is a place name only (Minato-sō, Minato-sō Street), never a person"
+  },
+  {
+   "re": "\\bSota Arai\\b",
+   "why": "family name first: Arai Sota"
+  },
+  {
+   "re": "\\bFox Fire Fist\\b(?! II)",
+   "why": "the game is The Blade and the Flame; the old title is retired"
+  },
+  {
+   "re": "Fox Fire\\b(?! Fist)",
+   "why": "no new fox or Fox Fire branding"
+  },
+  {
+   "re": "\\b(Goda|Shotengai|Chuo|Kagero|Koji|Shonen|Shuzo|Kyoko|Endo)\\b",
+   "why": "use macrons in player-facing names (Gōda, Shōtengai, Chūō, Kagerō, Kōji, Shōnen, Shūzō, Kyōko, Endō)",
+   "ch2only": true
+  },
+  {
+   "re": "turf sub-boss",
+   "why": "the four Ch2 bosses are \"bosses\", not turf sub-bosses",
+   "level": "WARN"
+  },
+  {
+   "re": "\\bundefined\\b|\\bNaN\\b|\\[object",
+   "why": "template leak"
+  }
+ ],
+ "banned_ch2_rows": [
+  {
+   "re": "Tanaka Kenji|Mori Kenta|Kimura Goro",
+   "why": "the Ch1 tutorial trio never appears in Ch2 rows"
+  }
+ ],
+ "stale_facts": [
+  {
+   "re": "(bath|sentō|Kitsune-no-Yu)[^.]*Lantern Alley|Lantern Alley[^.]*(bath|sentō)",
+   "why": "Kitsune-no-Yu is on Bath Row, not Lantern Alley"
+  },
+  {
+   "re": "\\bTea\\b",
+   "why": "Tea was cut from the remedy pages",
+   "ids": "^heal_"
+  }
+ ],
+ "plain_language_warn": [
+  "hokora",
+  "tokkōfuku",
+  "ōzeki",
+  "bandai"
+ ],
+ "dialogue_warn": [
+  {
+   "re": "\\bSota Arai\\b",
+   "why": "family name first (Arai Sota) in player-facing dialogue"
+  }
+ ],
+ "blurb_max": 280,
+ "numbers_in_blurb": "\\d+\\s*(HP|%|¥|yen)\\b|¥\\s*\\d+"
+}

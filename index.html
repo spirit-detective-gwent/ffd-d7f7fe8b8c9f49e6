@@ -21083,8 +21083,8 @@ function bumpItems() { hud(); var e = $('#witems'); e.classList.remove('bump'); 
  * never the Ryo/Aoi dialogue panel. Menu > More > Settings > "Help Index tips" turns them all off (ST.set.tips, fff_set).
  * modal: inside #wdlg (class "help"), one button, then done(); passive: #whelp near the top, fades after a few seconds. */
 var HELP = {
-  howto: ['How to play', '<p><strong>Tap to walk. Double-tap to run.</strong></p><p>Win fights for yen (\u00a5). Win fights for yen and Spirit Essence. Enhance cards on the training mat with Aoi.</p><p>Everything else is in the menu (\u2630): <b>Codex \u2192 How to Play</b>.</p><p>A controller or a keyboard works too: <b>Menu \u2192 Settings \u2192 Game \u2192 Controller &amp; keyboard</b>.</p>'],
-  bond: ['The Bond', '<p>Ryo and Aoi share one <b>Bond</b>. Your courtyard answer locked Ryo\u2019s <b>path</b> for the whole game: it decides both specials, Ryo\u2019s and Aoi\u2019s.</p><p>Every win and every one of Aoi\u2019s calls adds <b>Bond XP</b> to the whole party. Answers that fit your path give the most. Enemies weaker than you give less.</p><p>All of it: <b>Menu (\u2630) \u2192 Codex \u2192 Bond</b>. Your level and XP bar: <b>Menu \u2192 Player \u2192 Bond</b>.</p>'] };
+  howto: ['How to play', '<p><strong>Tap to walk. Double-tap to run.</strong></p><p>Win fights for yen (\u00a5). Win fights for yen and Spirit Essence. Enhance cards on the training mat with Aoi.</p><p>Everything else is in the menu (\u2630): <b>Codex \u2192 Guide</b>.</p><p>A controller or a keyboard works too: <b>Menu \u2192 Settings \u2192 Game \u2192 Controller &amp; keyboard</b>.</p>'],
+  bond: ['The Bond', '<p>Ryo and Aoi share one <b>Bond</b>. Your courtyard answer locked Ryo\u2019s <b>path</b> for the whole game: it decides both specials, Ryo\u2019s and Aoi\u2019s.</p><p>Every win and every one of Aoi\u2019s calls adds <b>Bond XP</b> to the whole party. Answers that fit your path give the most. Enemies weaker than you give less.</p><p>All of it: <b>Menu (\u2630) \u2192 Player \u2192 Bond</b>. Your level and XP bar: <b>Menu \u2192 Player \u2192 Bond</b>.</p>'] };
 /* v4.37d (Ernest): every tip shows ONCE (saved in SAVE.tips), and every tip has a Codex entry to re-read it */
 Object.assign(HELP, {
   safe: ['Safe rooms', '<p>A <b>safe room</b> has a green SAFE ROOM plaque or a quiet first bay. <b>Nobody follows you in.</b> Patrols stop at the door.</p><p>Most have two vending machines (3 buys each) and a first-aid kit. Rest, heal and plan here.</p>'],
@@ -24041,9 +24041,9 @@ function faceCss(ch, px) { return STORY && STORY.faceCss ? STORY.faceCss(ch, px)
 /* v4.31 one-time note for a save from before the currency change (passive Help Index tip, or a toast with tips off) */
 function curSoon() { if (((SAVE.cur | 0) >= 431 && !(SAVE.eMoved | 0)) || !SAVE.intro || !W.on || W.curT) return; W.curT = setTimeout(function () { W.curT = 0; if (W.on && !W.dlg && !W.busy && !document.querySelector('#game.on')) curNote(); }, 900); }
 /* v4.31 balance: Energy is capped per card now; copies from older saves that had more keep their level, the extra moved to the main stat */
-function eCapNote() { var n = SAVE.eMoved | 0; if (!n) return false; SAVE.eMoved = 0; save(); ev('world:ecap:note:' + n); toast('Energy upgrades now have a per-card limit: ' + n + ' extra Energy upgrade' + (n === 1 ? '' : 's') + ' became stat upgrades on the same card' + (n === 1 ? '' : 's') + '. More: Codex \u203a Upgrades.'); return true; }
+function eCapNote() { var n = SAVE.eMoved | 0; if (!n) return false; SAVE.eMoved = 0; save(); ev('world:ecap:note:' + n); toast('Energy upgrades now have a per-card limit: ' + n + ' extra Energy upgrade' + (n === 1 ? '' : 's') + ' became stat upgrades on the same card' + (n === 1 ? '' : 's') + '. More: Codex \u203a Guide \u203a Enhancement.'); return true; }
 function curNote() { if ((SAVE.cur | 0) >= 431) return eCapNote(); SAVE.cur = 431; save(); ev('world:cur:note:' + (SAVE.items | 0)); if (SAVE.eMoved | 0) setTimeout(eCapNote, 4500);
-  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Nothing is broken down. More: Codex \u203a Enhancement.</p>' }))
+  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Nothing is broken down. More: Codex \u203a Guide \u203a Enhancement.</p>' }))
     toast('Upgrade items are now yen (' + yenTxt(SAVE.items) + '). Cards upgrade with ' + essName() + ' from fights. Nothing is broken down.');
   return true; }
 function pause(tab) {
@@ -24325,8 +24325,8 @@ var HOWTO = [
   ['Yen', 'Wins sometimes give <b>yen (\u00a5)</b> (each bully about half the time). A regular A win adds 1 yen and an S win adds 2. Bosses and sub-bosses keep their own payout. In Chapter One yen buys food and drink from the machines. It never upgrades cards. Later chapters add their own shops once you are there.'],
   ['Fight grade', 'A story win is graded <b>C, B, A or S</b>. The speed par is your deck\u2019s own average damage, never below 4. S also needs you to finish on at least 70% of the HP you started with. Each regular enemy may drop 1 Spirit Essence: C 25%, B 50%, A 75%, S always. Sub-bosses, Gouki, rematches, side quests and the opening lessons keep their set amounts. An S win also restores 6 HP, unless that fight ends the chapter.'],
   ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Nothing is broken down: the collection is permanent. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
-  ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Dressings and other heals are in <b>Menu \u2192 Bag</b>. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
-  ['Sodas', 'Every flavour is <b>\u00a53</b> and restores <b>+5 Spirit</b> on the map, the moment you drink it. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Drink one from <b>Menu \u2192 Bag</b> or the \ud83e\udd64 on the top bar.'],
+  ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Dressings and other heals are in <b>Menu \u2192 Player \u2192 Items</b>. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
+  ['Sodas', 'Every flavour is <b>\u00a53</b> and restores <b>+5 Spirit</b> on the map, the moment you drink it. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Drink one from <b>Menu \u2192 Player \u2192 Items</b> or the \ud83e\udd64 on the top bar.'],
   ['Switch + menu', 'Tap your portrait (the one with the health ring and the <b>\u21c4</b> badge) to swap Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
 var CXD = {
   gouki: { k: 'Boss', img: 'gouki', a: 'Student-council enforcer. Runs the gym like a fortress. Very hard: 46 HP, hits for 5\u20138 and plays combos. Any relay still standing follows him into the fight at full strength.',
@@ -24422,7 +24422,7 @@ var INTRO = [
   '<b>Kitsune Ridge Academy</b><p>The school sits on an old Warden shrine. Its seal held the dark back, until last night.</p>',
   '<p>The Flame half of the broken seal chose <b>Ryo Kazan</b>, the school\u2019s most famous delinquent.</p>',
   '<p><b>Aoi Hayase</b>, Warden heir and disciplinary officer, isn\u2019t letting him out of her sight.</p><p>The dark is leaking out and taking over the school\u2019s bullies.</p>',
-  '<strong>Tap to walk. Double-tap to run.</strong><p><strong>Win fights for yen (\u00a5) and Spirit Essence. Enhance cards on the training mat with Aoi.</strong></p><p><strong>Everything else is in the menu (\u2630): Codex \u2192 How to Play.</strong></p>'];
+  '<strong>Tap to walk. Double-tap to run.</strong><p><strong>Win fights for yen (\u00a5) and Spirit Essence. Enhance cards on the training mat with Aoi.</strong></p><p><strong>Everything else is in the menu (\u2630): Codex \u2192 Guide.</strong></p>'];
 /* v4.5 opening: words over recorded music (CC0, see CREDITS.md), then fade into the first scene. Skippable. */
 /* v4.18: no more scrolling crawl. The same v4.9 words, re-split into beats of at most two lines that surface out of the
  * dark one at a time, hold long enough to read and sink back. Key words (<b>) smoulder and flicker. A tap, click, key or
@@ -26424,7 +26424,7 @@ function dlgGuard(dt) { var d = $('#wdlg'); if (W.dlg && !(d && d.classList.cont
 CXD.tags = { k: 'Tip', n: 'Glowing Tags', a: 'Building doors outside wear a small glowing <b>Enter</b> tag; people wear one too: <b>Challenge</b> over each relay, a red <b>Fight</b> over Gouki, <b>Talk</b> over the nurse. Walk up close (the tag lights up brighter) and tap it. Things you can use (vending machines, the chalkboard, the cabinet\u2026) glow softly: tap the thing itself. Indoors, just walk through a doorway. With a keyboard, press <b>E</b> or <b>Enter</b>. Walking into a building door outside or past a fighter does nothing by itself, so you can always walk past or away; too far, and the tag tells you to move closer. A grey tag means not yet.' };
 CX_ORDER.unshift('tags');
 /* v4.13.1: the Bond system explained here (the decision screen itself shows no hints) */
-CXD.bond = { k: 'Tip', n: 'Bond', a: 'Ryo and Aoi share one <b>Bond</b>. In the courtyard, Ryo\u2019s answer to Aoi locks his path for the whole game. Your path, Specials, and perks are in <b>Codex \u2192 Bond</b>. The perks you have already unlocked are also in <b>Menu \u2192 Bond</b>.' };
+CXD.bond = { k: 'Tip', n: 'Bond', a: 'Ryo and Aoi share one <b>Bond</b>. In the courtyard, Ryo\u2019s answer to Aoi locks his path for the whole game. Your path, Specials, and perks are in <b>Codex \u2192 Guide \u2192 The Bond</b>. The perks you have already unlocked are also in <b>Menu \u2192 Player \u2192 Bond</b>.' };
 CX_ORDER.push('bond');
 /* ================= v4.13 MINI-DUNGEONS, GEAR, VENDING INSIDE, SAFE ROOMS =================
  * Each relay now waits in the deepest room of their own building (Persona-style, one corridor + one deep room):
@@ -27133,7 +27133,7 @@ function slotDel(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} 
 function savesMenu() { pause('saves'); } // v4.31: the Saves tab (was a dialog)
 CXD.dungeon = { k: 'Place', n: 'Relay Buildings', a: 'Each relay waits deep inside their own building. The Library is a maze of thirteen rooms: doors lock behind keys and switches, loops lead back to the foyer, and two safe rooms (the staff lounge and the reading nook) hold healing kits and two vending machines each, three buys per machine, paid in yen. No card upgrades inside a dungeon. The Art & Music Wing, the Cafeteria and the Sports Storehouse are corridors: the first bay is a safe room with a soda machine and a food machine, and the deep room holds the relay. Possessed students patrol the rest. Search the deep rooms for gear.' };
 CXD.quietlamp = { k: 'Lore', n: 'The Quiet Lamp', a: 'Mizuno\u2019s committee journal, in the library office. Sept 3: a petition against the shoving, 214 signatures. Sept 20: it came back from the council unopened. Oct 2: a crack opened in the archive floor overnight; the council said it was old wiring. Oct 9: the crack started talking: make them listen. Daimon\u2019s people brought him a lamp, carried in by a girl from the Arts and Crafts studio, a gift from G., and when it was lit nobody shouted. Oct 14, today, 12:40: he handed over the sign-up sheets in the infirmary corridor, and the nurse saw him.', more: 'The rest is in the Archive.', b: 'The lamp burst in sparks when Mizuno fell, the light drained out of the crack and the three students it held woke up. He gave the council the names of everyone who signed, then sent twelve of the quiet ones to the gym. He told himself he only wanted somebody to finally hear him. The line was Gouki\u2019s. The choice was his.' };
-CXD.gear = { k: 'Tip', n: 'Gear', a: 'Each piece of gear you find is listed in <b>Codex \u2192 Gear</b>, with what it does. Wear, swap and hide them in Menu \u203a Player \u203a Equipment: hidden gear still works. Each piece is one object, so equipping it on one moves it off the other.', b: 'Gear: small once-a-fight bonuses for whoever wears it.' }; /* v4.37b Codex: the enemy accessory marker; v6.5.24 text */
+CXD.gear = { k: 'Tip', n: 'Gear', a: 'Each piece of gear you find is listed in <b>Codex \u2192 Items \u2192 Gear</b>, with what it does. Wear, swap and hide them in Menu \u203a Player \u203a Equipment: hidden gear still works. Each piece is one object, so equipping it on one moves it off the other.', b: 'Gear: small once-a-fight bonuses for whoever wears it.' }; /* v4.37b Codex: the enemy accessory marker; v6.5.24 text */
 Object.keys(HELP).forEach(function (k) { var H = HELP[k]; if (!CXD['tip_' + k] && !CXD[k] && H && H[0] && H[1]) CXD['tip_' + k] = { k: 'Tip', n: H[0].replace(/<[^>]*>/g, ''), a: H[1].replace(/<\/?p>/g, ' ').trim() }; }); /* v4.37d: every tip has a Codex entry */
 CX_ORDER.push('dungeon', 'quietlamp', 'gear');
 function dgSig() { var I = W.inside; if (!I || !INT[I.id].dg) return ''; if (INT[I.id].c2) return c2Sig(); if (INT[I.id].lib) return libSig(); if (INT[I.id].art) return artSig(); if (INT[I.id].cafe) return cafSig(); if (INT[I.id].field) return fldSig(); if (INT[I.id].gym) return gymSig(); var D = INT[I.id], se = D.spots.find(function (q) { return q.id === 'search'; }), g = se && (D.dg === 'gym' ? DGYM : DGS[D.dg]).item;
@@ -33008,7 +33008,7 @@ function c2Shop(id) { var P = SHOPS[id]; if (!P) return; W.dlg = true; W.path = 
 function shopClose() { var m = $('#wshop'); if (m) m.className = ''; setTimeout(function () { if (!$('#wdlg').classList.contains('on')) W.dlg = false; }, 50); save(); hud(); ev('world:shop:close'); }
 function shopBuy(id, iid) { var P = SHOPS[id], it = P && P.items.find(function (q) { return q.id === iid; }); if (!it || shopWhy(id, it)) return false; var s = shopS(id), g = gearS(), msg = '';
   SAVE.items -= it.cost; s.b[it.id] = (s.b[it.id] | 0) + 1; AU.play('place');
-  if (it.k === 'outfit') { g.of = g.of || {}; g.of[it.of] = 1; g.ofNew = g.ofNew || {}; g.ofNew[it.of] = 1; msg = OF_N[it.of] + ' \u2014 wear it in Menu \u203a Player \u203a Gear \u203a Outfit.'; }
+  if (it.k === 'outfit') { g.of = g.of || {}; g.of[it.of] = 1; g.ofNew = g.ofNew || {}; g.ofNew[it.of] = 1; msg = OF_N[it.of] + ' \u2014 wear it in Menu \u203a Player \u203a Equipment \u203a Outfit.'; }
   else if (it.k === 'soda') { SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; msg = 'A soda in your bag (' + sodaN() + ').'; }
   else if (it.k === 'heal') { SAVE.heal.push(it.h); msg = HITEM[it.h].ic + ' ' + HITEM[it.h].n + ' in your bag.'; }
   else if (it.k === 'card') { var res = { cards: [], cardCh: {} }, c = dropFor(it.rar, res) || dropFor(it.rar === 'uncommon' ? 'common' : 'uncommon', res), C = c && root.ENGINE.cards()[c]; msg = C ? 'NEW CARD! ' + C.n + ' (' + C.rarity + ') \u00b7 for ' + CNAME[res.cardCh[c]] : 'Empty pack. (Every card of that rarity is maxed.)'; }
@@ -33022,7 +33022,7 @@ function shopBuy(id, iid) { var P = SHOPS[id], it = P && P.items.find(function (
     toast(msg); c2Shop(id); return true;
   }
   if (it.k === 'herb' && typeof matFlo === 'function') matFlo(it.hb, 1);
-  if (it.k === 'outfit' && typeof comment === 'function') comment('Wear it in Menu \u203a Player \u203a Gear \u203a Outfit.');
+  if (it.k === 'outfit' && typeof comment === 'function') comment('Wear it in Menu \u203a Player \u203a Equipment \u203a Outfit.');
   c2Shop(id); return true; }
 function c2Locker() { var g = gearS(), S = c2S(); if (S.e.locker) { scene(null, [['', '<p class="dim">Locker 47 is empty. The neon thread is already in your pocket.</p>']]); return; } if (!(g.keys || {}).locker) { AU.play('tick'); scene(null, [['aoi', 'Locker 47. Locked.', { mood: 'neutral' }], ['ryo', 'Nails Kuroda keeps a key. The arcade booth.', { mood: 'neutral' }]]); return; }
   S.e.locker = 1; SAVE.ess = (SAVE.ess | 0) + 5; save(); hud(); AU.play('pl_heal', { gain: 0.5 }); ev('world:c2:locker');
@@ -38112,8 +38112,8 @@ function n9BondArticle() {
   h += '<p class="n9sigs">Ryo: <b>' + sigR + '</b> \u00b7 Aoi: <b>' + sigA + '</b>'
     + (dbl && (!window.FFF_DBL_ON || window.FFF_DBL_ON()) ? '<br>Shared Double: <b>' + dbl + '</b>' : '') + '</p>'; /* dualgate: hidden until unlocked */
   h += '<div class="cxbox"><p>A Special spends your full Spirit bar. It ignores and breaks Guard.</p>'
-    + '<p>Your current Bond level, XP bar, and the perks you have already unlocked stay in <b>Menu \u2192 Bond</b>.</p>'
-    + (n9CxHasGear() ? '<p>The gear you have found is in <b>Codex \u2192 Gear</b>.</p>' : '')
+    + '<p>Your current Bond level, XP bar, and the perks you have already unlocked stay in <b>Menu \u2192 Player \u2192 Bond</b>.</p>'
+    + (n9CxHasGear() ? '<p>The gear you have found is in <b>Codex \u2192 Items \u2192 Gear</b>.</p>' : '')
     + '</div>';
   h += n9BondLadderHtml(p, lv);
   if (tips[p]) {
@@ -43283,7 +43283,7 @@ function bondHelpBody() {
   return '<p>Ryo and Aoi share one <b>Bond</b>. Your courtyard answer ' + mid
     + ': it decides both specials, Ryo\u2019s and Aoi\u2019s.</p>'
     + '<p>Every win and every one of Aoi\u2019s calls adds <b>Bond XP</b> to the whole party. Answers that fit your path give the most. Enemies weaker than you give less.</p>'
-    + '<p>All of it: <b>Menu (\u2630) \u2192 Codex \u2192 Bond</b>. Your level and XP bar: <b>Menu \u2192 Player \u2192 Bond</b>.</p>';
+    + '<p>All of it: <b>Menu (\u2630) \u2192 Player \u2192 Bond</b>. Your level and XP bar: <b>Menu \u2192 Player \u2192 Bond</b>.</p>';
 }
 
 var FOG_HINT_COOL = 20000;
@@ -69717,7 +69717,7 @@ IZ_B.ok = true; }
   }
   function buyUni(u) { var a = A6(); if (a.tok - a.spent < u[2] || ownedOf(u[1])) return; a.spent += u[2];
     try { var g = gearS(); g.of = g.of || {}; g.of[u[1]] = 1; g.ofNew = g.ofNew || {}; g.ofNew[u[1]] = 1; } catch (e) {}
-    sv(); ev('world:s2p6:prize:' + u[1] + ':' + u[2]); try { AU.play('place'); } catch (eA) {} later(300, function () { toastS(ofName(u[1]) + ' \u2014 wear it in Menu \u203a Player \u203a Gear \u203a Outfit.'); }); }
+    sv(); ev('world:s2p6:prize:' + u[1] + ':' + u[2]); try { AU.play('place'); } catch (eA) {} later(300, function () { toastS(ofName(u[1]) + ' \u2014 wear it in Menu \u203a Player \u203a Equipment \u203a Outfit.'); }); }
   P6.prize = prize; P6.buyUni = buyUni;
   /* the yankii set leaves the West Street stall on runs where the prize counter exists */
   (function moveYk() { var M = typeof SHOPS !== 'undefined' ? SHOPS : null; var Y = M && M.yk_west; if (!Y || Y._j6) return; Y._j6 = 1;
@@ -87229,7 +87229,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function genjiLines() { var g0 = (C2SC.genjiMeet || []).slice(0, 4);
     return cat(g0, [['aoi', 'Genji-san. This is Ryo Kazan.'], ['aoi', 'The stone\u2019s Flame went to him.'], ['kurogane', 'Gouki\u2019s school. The Wardens sent word.'], ['kurogane', 'Stone broken. The dark loose in the school.'], ['kurogane', 'That\u2019s all I have. Outline.'], ['kurogane', 'Fill it in.'],
       ['aoi', 'Gouki took a gift. The dark.'], ['aoi', 'He broke the school\u2019s seal for it.'], ['aoi', 'It took both of us to put him down.'], ['kurogane', 'A student shouldn\u2019t have been able to break a Warden seal. Not unless someone who remembered the old ways showed him the weak point.'], ['kurogane', 'A medallion like that drinks up the dark spirits when a shrine cracks. Lets whoever holds it turn their own greed into power.'], ['aoi', 'Gouki wanted to never lose\u2014so it gave him the school. That\u2019s how he had the other students under his thumb.'], ['kurogane', 'And it couldn\u2019t swallow the Flame. Aoi\u2019s family keeps the Blade, kid\u2014the Flame was the warrior who helped seal that stone. It chose you instead.'], ['kurogane', 'And after?'],
-      D('Aoi looks at Ryo. Ryo doesn\u2019t speak. She waits one beat, then goes on, quietly.'), ['aoi', 'There was a boy at the school. Sota Arai.'], ['aoi', 'He lost a handheld game to Ryo at the library.'], ['aoi', 'He wanted to play him again. He was finally smiling.', { cam: 'bars+push', z: 1.45, ms: 2400 }]],
+      D('Aoi looks at Ryo. Ryo doesn\u2019t speak. She waits one beat, then goes on, quietly.'), ['aoi', 'There was a boy at the school. Arai Sota.'], ['aoi', 'He lost a handheld game to Ryo at the library.'], ['aoi', 'He wanted to play him again. He was finally smiling.', { cam: 'bars+push', z: 1.45, ms: 2400 }]],
       pp({ fierce: [['ryo', 'A man walked up behind him.'], ['ryo', 'Sota turned round, smiling. {fast}One punch.{/fast}'], ['ryo', 'He didn\u2019t get up.'], ['ryo', 'Then the guy took the medallion off him. Like picking up a coin.']],
         strategic: [['ryo', '{brisk}Tall. Long gray coat. Calm. He walked up from behind.{/brisk}'], ['ryo', 'One punch. Sota didn\u2019t get up.'], ['ryo', 'He took Gouki\u2019s medallion. Then he told us a train time.'], ['ryo', 'He wanted us to follow.']],
         balanced: [['ryo', '{slow}Sota was happy. He was talking about his brother.{/slow}'], ['ryo', 'A man walked up behind him.'], ['ryo', '{quiet}One punch. He didn\u2019t get up.{/quiet}'], ['ryo', 'The man took the medallion. And left.']] }),
@@ -87365,9 +87365,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function begin() { c2Face(r, b.x, b.y); if (a && a.el) c2Face(a, b.x, b.y); evx('lucky:solo');
     scene(null, cat([D('Night. The lane past Lucky 7. Red lanterns, rain, a cold lamp.{p} Ban stands under the last lamp, facing them. He has been facing them since they turned the corner.'),
       ['enforcer', 'Kazan.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'The corner dogs cleared out the second I walked through. You wanted me\u2014here I am.'], D('The dark on him is the thickest yet. The lamp seems to dim around him. Ryo\u2019s hands open and close once, then steady. Aoi sees it.')],
-      pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Genji told you.'], ['ryo', '{fast}Sota Arai.{/fast} Say his name.']],
-        strategic: [['ryo', '{brisk}Ban Shigure. Genji\u2019s old student.{/brisk}'], ['enforcer', 'Genji talks.'], ['ryo', 'Sota Arai. A boy at the school. You remember.']],
-        balanced: [['ryo', '{slow}Ban Shigure.{/slow}'], ['enforcer', 'Genji told you.'], ['ryo', '{quiet}Sota Arai. He was talking about his brother.{/quiet}']] }),
+      pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Genji told you.'], ['ryo', '{fast}Arai Sota.{/fast} Say his name.']],
+        strategic: [['ryo', '{brisk}Ban Shigure. Genji\u2019s old student.{/brisk}'], ['enforcer', 'Genji talks.'], ['ryo', 'Arai Sota. A boy at the school. You remember.']],
+        balanced: [['ryo', '{slow}Ban Shigure.{/slow}'], ['enforcer', 'Genji told you.'], ['ryo', '{quiet}Arai Sota. He was talking about his brother.{/quiet}']] }),
       [['enforcer', '\u2026', { cam: 'hold' }], D('Nothing. Not a blink.'), ['ryo', '{shout}The boy at the school! You hit him from behind!{/shout}', { mood: 'rage' }], ['enforcer', 'The kid at the school? He was in the way.'],
         ['ryo', 'Gouki\u2019s dark. His medallion. That was yours.'], ['enforcer', 'It\u2019s mine to take back.'], ['enforcer', 'Gouki was a test run.'], ['enforcer', 'This town is the real thing.'],
         D('Ryo takes the stance, out in front, alone. Aoi is still back at the mouth of the lane.'), ['aoi', '{shout}Ryo, wait!{/shout}'], ['enforcer', 'Just you. Fine.'], ['enforcer', 'I\u2019ll count.']]), function () { lock(0); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; fightBan(1); }); }
@@ -103640,6 +103640,873 @@ root.c2TerrOwner = c2TerrOwner;
 })(window);
 /* NA_END */
 /* @@FFF_DEP356_END */
+/* ===== GGD-414: revamped Codex (CODEX2_DATA.js + CODEX2_UI.js) ===== */
+/* CODEX2_DATA.js  (GGD-414 Phase 1 prep; drop-in for wt/index.html, see CODEX2_SPEC.md)
+ *
+ * The ONLY hand-written Codex table. Everything else (names, portraits, HP, level, cards, prices, status,
+ * who lives where) is read live from the game's own tables by the Codex module, so a balance change or a
+ * rename can never leave the Codex wrong.
+ *
+ * One line per Codex row:
+ *   id: { tab, ch, group, role, blurb, hint, [name], [pt], [rooms], [people], [unlock], [icon] }
+ *   tab    'people' | 'enemies' | 'places' | 'items' | 'guide'
+ *   ch     1 | 2   (Ch3 rows are not written yet; they stay hidden until Ch3 starts)
+ *   group  the group header inside the tab (and its sub-filter pill)
+ *   role   one plain line under the name
+ *   blurb  2 to 3 short sentences, plain language, no numbers that live data already shows (HP, %, yen)
+ *   hint   the gold "Unlock:" line a locked row shows; it never names the person or place
+ *   name   only when the live name is a placeholder ("???", "Nurse") or there is no live name at all
+ *   rooms  places only: every room or street room this row covers (entering any of them unlocks it)
+ *   people places only: named crowd people with no portrait, shown as name chips ("People here")
+ *   unlock how the generic hooks unlock it: 'fight' | 'talk' | 'room' | 'street' | 'item' | 'tip' | 'learn' | 'chapter'
+ *
+ * Rules (docs/CODEX_STANDARD.md, enforced by tools/codex_check): no "emblem"; Minato only as a place name;
+ * Arai Sota (family name first); the game is The Blade and the Flame; "medallion" for the boss tokens;
+ * macrons in player-facing names; the Bond screen is Menu → Player → Bond.
+ */
+var CODEX2 = {
+  /* =============================== PEOPLE · Chapter 1 =============================== */
+  ryo: { tab: 'people', ch: 1, group: 'Party', unlock: 'chapter', name: 'Ryo Kazan', role: 'The Flame · the Worst Student', blurb: 'A transfer delinquent who hits first and asks later. He can see the dark smoke that most people cannot, and the fire in his fists answers it.', hint: 'Always with you.' },
+  aoi: { tab: 'people', ch: 1, group: 'Party', unlock: 'chapter', name: 'Aoi Hayase', role: 'The Blade · Warden heir', blurb: 'Her family keeps the school shrine and its broken seal stone. She sets the pace, reads enemy tells, and fights with a katana.', hint: 'Always with you.' },
+  nurse: { tab: 'people', ch: 1, group: 'Allies', unlock: 'talk', name: 'Shiraishi-sensei', role: 'School nurse', blurb: 'Sharp, careful, and braver than she thinks. Her office is your base in Chapter 1, and she patches up everyone you bring her.', hint: 'Find the Nurse’s Office.' },
+  warden1: { tab: 'people', ch: 1, group: 'Wardens', unlock: 'talk', role: 'Holds the shrine', blurb: 'One of the three Wardens who stay behind at the school shrine. He keeps the grounds safe so Ryo and Aoi can go.', hint: 'Meet the Wardens at the shrine.' },
+  warden2: { tab: 'people', ch: 1, group: 'Wardens', unlock: 'talk', role: 'Watches the stone', blurb: 'A Warden who guards the broken seal stone. Calm, steady, and not easily rattled.', hint: 'Meet the Wardens at the shrine.' },
+  warden3: { tab: 'people', ch: 1, group: 'Wardens', unlock: 'talk', role: 'Keeps watch', blurb: 'The Warden who sends you to Genji Kurogane’s boxing gym in the city. Her last word: tell him the gray coat walks.', hint: 'Meet the Wardens at the shrine.' },
+  ota: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art student', blurb: 'The first student Ryo and Aoi carry to the nurse. He keeps saying he is getting better.', hint: 'Help the student in the hallway.' },
+  s_boy: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'First-year · the tipster', blurb: 'Arai Sota, a quiet first-year who lives in his headphones and his Kitsune BOY. He tips Ryo off and wants a rematch.', hint: 'Someone in the Nurse’s Hallway has a handheld.' },
+  s_pony: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Silent Study regular', blurb: 'Sota’s seatmate. She keeps a quiet ledger of favours owed and plays the handheld the patient way.', hint: 'Free the Library.' },
+  kenta: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', blurb: 'Ishida Kenta, held in the Library stacks. He has a side job for you once he is free.', hint: 'Search the Library stacks.' },
+  yuto: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Track team runner', blurb: 'Sakai Yuto keeps walking because standing still lets the hum back in. He plays Kaze Tenma to see who plays the hero better.', hint: 'Free the Library.' },
+  hina: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', blurb: 'Nishino Hina, one of the students the Library held. She remembers the quiet rules too well.', hint: 'Free the Library.' },
+  mio: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', blurb: 'Takeda Mio, a regular of the Library reading rooms, freed when Mizuno falls.', hint: 'Free the Library.' },
+  kaede: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art & Music Wing potter', blurb: 'Hoshino Kaede works the Ceramics Studio. The drum held her until Ryo and Aoi broke the beat.', hint: 'Free the Art & Music Wing.' },
+  riku: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art & Music Wing student', blurb: 'Ono Riku, one of the studio students held by the Wall of Sound. He has a side job once he is free.', hint: 'Free the Art & Music Wing.' },
+  aya: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art & Music Wing student', blurb: 'Kimura Aya, a studio student from the Art & Music Wing. She asks for help once the murals are back on tempo.', hint: 'Free the Art & Music Wing.' },
+  art_stu: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Print Studio first-year', blurb: 'Fujii Kaito runs zines off the old press, ink to his elbows. He never stops telling people how much he owes Ryo and Aoi.', hint: 'Free the Print Studio.' },
+  cafe_stu: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Lunch-line first-year', blurb: 'Taniguchi Haru works the cafeteria line for free lunches. He plays Ironclad: slow, heavy, and impossible to push around.', hint: 'Free the Cafeteria.' },
+  glitch: { tab: 'people', ch: 1, group: 'Kitsune BOY challengers', unlock: 'talk', role: 'Shady handheld modder', blurb: 'Kōno “Glitch” mods handhelds behind the stall wall in the Storehouse Showers. Beat him and he hands over his debug build.', hint: 'Beat every other handheld player first.' },
+  ovs: { tab: 'people', ch: 1, group: 'Gouki’s side', unlock: 'talk', role: 'Print Studio overseer', blurb: 'Runs the Print Studio for the drumline captain and wants every stack perfect for Daimon.', hint: 'Explore the Art & Music Wing.' },
+  pacer: { tab: 'people', ch: 1, group: 'Gouki’s side', unlock: 'talk', role: 'Track team pacer', blurb: 'Keeps the heat sheet for Bando in the Sports Storehouse. If your name is not on it, he scratches you.', hint: 'Explore the Sports Storehouse.' },
+  gkenf: { tab: 'people', ch: 1, group: 'Gouki’s side', unlock: 'talk', role: 'Council enforcer', blurb: 'One of Gouki’s student-council enforcers in the gym. He tells Ryo he is on the list too.', hint: 'Walk into Gouki’s gym.' },
+
+  /* =============================== PEOPLE · Chapter 2 =============================== */
+  kurogane: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Boxing coach · your Chapter 2 base', blurb: 'Genji runs the Kurogane Boxing Gym and knew Aoi’s family. Terse and hard to impress, he trains Ryo after Ban beats him and teaches the gang’s techniques.', hint: 'Find the boxing gym the Wardens told you about.' },
+  tsukikage: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Herbalist', blurb: 'Dry and brusque, she runs the Tsukikage Herbal Apothecary. She sells seeds, grows herbs in her pots, and teaches you to brew the Kampo Potion.', hint: 'Find the apothecary in Kitsune-Chūō.' },
+  npc_attendant: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Central Station attendant', blurb: 'Runs the train back to Kitsune Ridge and never leaves his post. He also keeps a fence’s rack for the Syndicate side.', hint: 'Talk to the station staff.' },
+  informant: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Minato-sō Street regular', blurb: 'Taro hangs around the canal boardwalk and hears everything. He was the one who said it first: four bosses, four corners.', hint: 'Talk to the man on Minato-sō Street.' },
+  fc_kame: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', name: 'Kame-jii', role: 'The old noodle man', blurb: 'Kame-jii keeps his noodle cart by the Kissa Gekko wall. He shows how sick the town is, and Ryo keeps thinking back to him.', hint: 'Look for the noodle cart on Nails’ ground.' },
+  npc_stall: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Coin Laundry counter', blurb: 'Rei runs the Coin Laundry counter and stitches long coats by hand. Baskets pile up while you are out, and folding them pays.', hint: 'Visit the Coin Laundry.' },
+  npc_courier: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Stallkeeper on Bath Row', blurb: 'Stallkeep Hana carries Dr. Tsukikage’s kampo roots. When a crew kicks her bundle off the cart, the tea runs out.', hint: 'Talk to the stallkeeper on Bath Row.' },
+  npc_clerk: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Shōtengai fence', blurb: 'Mina works one post in Nails’ ground on the Shōtengai. She sells the jacket the Punks look past.', hint: 'Talk to the clerk on the Shōtengai.' },
+  npc_ramen: { tab: 'people', ch: 2, group: 'Allies', unlock: 'talk', role: 'Old ramen man', blurb: 'Old Man Tetsuo lives out on the North-East Blocks. His Stolen Ledger job starts with him.', hint: 'Talk to the old man on the North-East Blocks.' },
+  npc_fence: { tab: 'people', ch: 2, group: 'Fences', unlock: 'talk', role: 'Fence on the Neon Strip', blurb: 'Hachi sells what fell off a truck and gives free fight advice about whoever runs the block.', hint: 'Find the fences on the Neon Strip.' },
+  npc_fence2: { tab: 'people', ch: 2, group: 'Fences', unlock: 'talk', role: 'Fence on the Neon Strip', blurb: 'Moku knows how every boss throws a string and tells you how to cut it short.', hint: 'Find the fences on the Neon Strip.' },
+  npc_fence3: { tab: 'people', ch: 2, group: 'Fences', unlock: 'talk', role: 'Fence on the Neon Strip', blurb: 'Sora, the third fence on the Strip. Not the Warden: a different Sora with a different trade.', hint: 'Find the fences on the Neon Strip.' },
+  jr_chip: { tab: 'people', ch: 2, group: 'Crew people', unlock: 'talk', role: 'Jin’s runner', blurb: 'Chip runs messages for Jin and keeps count of everything. He runs, he does not fight.', hint: 'Get close to Jin’s crew.' },
+  j6_dealer: { tab: 'people', ch: 2, group: 'Crew people', unlock: 'talk', role: 'Jin’s door man', blurb: 'Ogata keeps the door for Jin and explains the house rates very politely. The strip owners sign anyway.', hint: 'Get close to Jin’s crew.' },
+  j6_kanzaki: { tab: 'people', ch: 2, group: 'Crew people', unlock: 'talk', role: 'Syndicate man at Karaoke Kitsune', blurb: 'Kanzaki books a karaoke booth by the month and does business between songs. He does not like his door opened.', hint: 'Find out who books the VIP booth.' },
+  nq_sada: { tab: 'people', ch: 2, group: 'Crew people', unlock: 'talk', role: 'Masa’s dispatcher', blurb: 'Sada runs the Quay garage board for the Riders. Freight only: if you are not on the board, you are not getting in.', hint: 'Visit the Quay garage.' },
+  n13sb: { tab: 'people', ch: 2, group: 'Crew people', unlock: 'talk', role: 'Shopkeeper under Nails', blurb: 'Sabu pays Nails’ toll and keeps telling him the shops are slow.', hint: 'Watch Nails collect.' },
+  nq_depclk: { tab: 'people', ch: 2, group: 'Depot', unlock: 'talk', role: 'Depot clerk', blurb: 'Endō keeps the time clock at the Subway Freight Depot. Nobody ever looks at him, so he sees everything.', hint: 'Get inside the freight depot.' },
+  ns_hire_hiro: { tab: 'people', ch: 2, group: 'Depot', unlock: 'talk', role: 'Depot mechanic', blurb: 'Hiro fixes the forklifts and the lift. Masa’s crew tied him up for talking, and he knows how to get the freight lift running.', hint: 'Search the depot’s back rooms.' },
+  ns_kenta: { tab: 'people', ch: 2, group: 'Depot', unlock: 'talk', role: 'The boy in the cold store', blurb: 'Kenta is kept in the depot cold store between runs. Endō is the only one who talks to him.', hint: 'Search the depot’s cold store.' },
+  ns_hire_taki: { tab: 'people', ch: 2, group: 'Depot', unlock: 'talk', role: 'Depot hand', blurb: 'Taki works the night shift at the Subway Freight Depot and got caught in Masa’s crackdown.', hint: 'Search the depot’s back rooms.' },
+  ns_hire_jun: { tab: 'people', ch: 2, group: 'Depot', unlock: 'talk', role: 'Depot hand', blurb: 'Jun works the night shift at the Subway Freight Depot and got caught in Masa’s crackdown.', hint: 'Search the depot’s back rooms.' },
+  nq_udon: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Kitsune Udon', blurb: 'Oda-san runs Kitsune Udon and never steps outside it. Sit at the counter and order.', hint: 'Eat at the udon shop.' },
+  nq_mech: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Machi Motors', blurb: 'Machi runs the motor shop: cold cans in the fridge, bike parts not for kids.', hint: 'Visit the motor shop.' },
+  nq_clerk: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Kitsune Hotel front desk', blurb: 'Ms. Kanda works the hotel desk on Hotel Row. She knows every guest who came in late.', hint: 'Visit the hotel on Hotel Row.' },
+  nq_bandai: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Bathhouse front counter', blurb: 'Old Sato sits the bathhouse counter. He cannot heat the tubs while a crew holds the house.', hint: 'Visit the bathhouse.' },
+  nq_tome: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Bathhouse staff side', blurb: 'Tome-baa sat the bathhouse counter for decades and wiped Gōda’s nose when he was small. She remembers the man he used to be.', hint: 'Find the bathhouse staff side.' },
+  nq_dagashi: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Dagashi shop, Wagashi Row', blurb: 'Grandma Fumi runs the sweet shop on Wagashi Row and has seen every crew come and go.', hint: 'Talk to the sweet shop lady on Wagashi Row.' },
+  nq_drug: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Ono Drugstore, West Side Street', blurb: 'Pharmacist Ono sells tape and gauze when the shelves are stocked.', hint: 'Talk to the pharmacist on West Side Street.' },
+  nq_books: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Used books, East Canal Bridge', blurb: 'Mr. Hon sells old fight manuals from his stall on the bridge. Some of them even work.', hint: 'Talk to the bookseller on East Canal Bridge.' },
+  nq_gacha: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Gacha Corner', blurb: 'The Gacha Kid minds the capsule machines. Every capsule is a card.', hint: 'Find the capsule machines.' },
+  nq_chiyo: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Chiyo Wagashi', blurb: 'Chiyo just bakes. She does not want a war on her step, but the crews bring one anyway.', hint: 'Visit the wagashi shop.' },
+  nq_hase: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Hase Repair', blurb: 'Hase fixes bikes and lives inside his shop. He sells tape and gauze for dressings.', hint: 'Visit the repair shop on Minato-sō Street.' },
+  nq_mori: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Minato-sō manager', blurb: 'Mori-san keeps the Minato-sō lobby and the kettle. The bikes rolling through at night are wearing her down.', hint: 'Visit the Minato-sō lobby.' },
+  nq_kaji: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Funayado boathouse', blurb: 'Kaji keeps the Funayado on the water. Masa’s watch starts at his stairs.', hint: 'Visit the boathouse on the quay.' },
+  nq_bunta: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Depot Approach yard road', blurb: 'Bunta works the yard road on Depot Approach and shouts when the Riders come up the quay.', hint: 'Talk to the man on Depot Approach.' },
+  j6_tetsuo: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Ramen Kitsuneya cook', blurb: 'Mr. Hamada keeps the broth on from noon. Sit, eat, and do not start anything in his shop.', hint: 'Eat at the ramen shop.' },
+  j6_ponta: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Izakaya Tanuki owner', blurb: 'Ponta runs the izakaya counter. Small plates, small prices, hot grill.', hint: 'Eat at the izakaya.' },
+  n13gk: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Kissa Gekko owner', blurb: 'Mr. Gekko runs the coffee shop and has no time for you. Whichever boss holds his block, he pays.', hint: 'Visit the coffee shop.' },
+  j6_sayo: { tab: 'people', ch: 2, group: 'Shopkeepers', unlock: 'talk', role: 'Karaoke Kitsune front desk', blurb: 'Sayo books the booths. One regular books the VIP room by the month, and she would rather you did not knock.', hint: 'Visit the karaoke bar.' },
+  nq_nao: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Minato-sō tenant', blurb: 'Nao works nights and just wants to sleep before the next shift.', hint: 'Visit the Minato-sō lobby.' },
+  nq_haru: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Minato-sō kid', blurb: 'Haru lives at Minato-sō and stays off the stairs when the bikes come.', hint: 'Visit the Minato-sō lobby.' },
+  dk_toku: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Minato-sō Street', blurb: 'Tokuzō-san is an old regular of Minato-sō Street.', hint: 'Talk to the old man on Minato-sō Street.' },
+  gs_ueda: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Shop owner, West Side Street', blurb: 'Mrs. Ueda kept her shop when the deeds started changing hands, and she wants you to hear it.', hint: 'Talk to the shop owners on West Side Street.' },
+  gs_saito: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Shop owner, West Side Street', blurb: 'Saito and his partner are both still on the sign. He is grateful.', hint: 'Talk to the shop owners on West Side Street.' },
+  gs_naka: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Watchmaker, West Side Street', blurb: 'Mr. Nakamura has fixed watches for decades and nearly signed them away for a bath.', hint: 'Talk to the shop owners on West Side Street.' },
+  gs_hirata: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Shop owner, Bath Row', blurb: 'Mr. Hirata signed his shop over to pay the bathhouse water bill. Now he wants his deed back.', hint: 'Find the man waiting at the bathhouse.' },
+  c2r_ikeda: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Retired tobacconist, Chūō Shōtengai', blurb: 'Mr. Ikeda sold tobacco on the Shōtengai for most of his life and still keeps his spot by the wall.', hint: 'Talk to the residents of the Shōtengai.' },
+  c2r_kubo: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Retired teacher, Wagashi Row', blurb: 'Mr. Kubo taught for years and still talks like he is grading you.', hint: 'Talk to the residents of Wagashi Row.' },
+  c2r_midori: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Flower seller, East Canal Bridge', blurb: 'Midori sells flowers on the bridge, whoever runs it this week.', hint: 'Talk to the residents of East Canal Bridge.' },
+  c2r_isamu: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Fishmonger, Minato-sō Street', blurb: 'Isamu sells fish on Minato-sō Street and keeps an eye on the bikes.', hint: 'Talk to the residents of Minato-sō Street.' },
+  c2r_tsuneo: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Net fisherman, South Quay', blurb: 'Tsuneo mends nets on the South Quay and knows the water.', hint: 'Talk to the residents of the South Quay.' },
+  c2r_fuyuko: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Ferry ticket clerk, South Quay', blurb: 'Fuyuko sells ferry tickets on the South Quay and notices who never buys one.', hint: 'Talk to the residents of the South Quay.' },
+  c2r_tamura: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Night watchman, Depot Approach', blurb: 'Mr. Tamura watches the depot road at night and sees the freight that should not be there.', hint: 'Talk to the residents of Depot Approach.' },
+  c2r_noguchi: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Retired postman, Kitsune Udon Corner', blurb: 'Mr. Noguchi delivered every letter on these streets once. He still knows every door.', hint: 'Talk to the residents of Kitsune Udon Corner.' },
+  c2r_fujita: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Seamstress, Kitsune Udon Corner', blurb: 'Mrs. Fujita takes in sewing on the udon corner.', hint: 'Talk to the residents of Kitsune Udon Corner.' },
+  c2r_yumi: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Hairdresser, West Side Street', blurb: 'Yumi cuts hair on West Side Street and hears all the gossip first.', hint: 'Talk to the residents of West Side Street.' },
+  c2r_chie: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Hotel housekeeper, Hotel Row', blurb: 'Chie cleans rooms on Hotel Row and knows which ones stay locked.', hint: 'Talk to the residents of Hotel Row.' },
+  c2r_masuda: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Taxi driver, Hotel Row', blurb: 'Mr. Masuda waits for fares on Hotel Row. Fewer people ride after dark now.', hint: 'Talk to the residents of Hotel Row.' },
+  c2r_shige: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Retired carpenter, The West Wall', blurb: 'Old Shige built half the shopfronts on this side of town.', hint: 'Talk to the residents of The West Wall.' },
+  c2r_tomoko: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Night nurse, The West Wall', blurb: 'Tomoko walks home from the night shift along The West Wall.', hint: 'Talk to the residents of The West Wall.' },
+  c2r_kenzo: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Retired bath stoker, Bath Row', blurb: 'Old Kenzo kept the bathhouse fires lit for years. He knows what the boiler should sound like.', hint: 'Talk to the residents of Bath Row.' },
+  c2r_kazuki: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Bike courier, Chūō-dōri', blurb: 'Kazuki rides parcels up and down Chūō-dōri, fast and late.', hint: 'Talk to the residents of Chūō-dōri.' },
+  c2r_kobayashi: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Laundromat owner, Chūō-dōri', blurb: 'Mrs. Kobayashi owns a laundromat on Chūō-dōri and counts her coins twice.', hint: 'Talk to the residents of Chūō-dōri.' },
+  c2r_akio: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Street musician, East Side Street', blurb: 'Akio plays for coins on East Side Street.', hint: 'Talk to the residents of East Side Street.' },
+  c2r_sayaka: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Office worker, East Side Street', blurb: 'Sayaka walks home late from the office on East Side Street.', hint: 'Talk to the residents of East Side Street.' },
+  c2r_arisa: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Konbini night clerk, North-East Blocks', blurb: 'Arisa works the night counter at the corner store and sees every crew that comes in for cigarettes.', hint: 'Talk to the residents of the North-East Blocks.' },
+  c2r_toshi: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Arcade repairman, The Neon Strip', blurb: 'Toshi fixes cabinets on the Neon Strip and knows which machines are rigged.', hint: 'Talk to the residents of the Neon Strip.' },
+  c2r_rina: { tab: 'people', ch: 2, group: 'Residents', unlock: 'talk', role: 'Bar flyer girl, The Neon Strip', blurb: 'Rina hands out bar flyers on the Neon Strip every night.', hint: 'Talk to the residents of the Neon Strip.' },
+  hc2_mayu: { tab: 'people', ch: 2, group: 'Shōnen Showdown players', unlock: 'talk', role: 'Zoner · Kissa Gekko', blurb: 'Hoshino Mayu sketches everyone who sits in the coffee shop. She plays Blue Lotus and keeps you at a distance.', hint: 'Someone in the coffee shop has a handheld.' },
+  hc2_gen: { tab: 'people', ch: 2, group: 'Shōnen Showdown players', unlock: 'talk', role: 'Grappler · Chiyo Wagashi', blurb: 'Ishida Gen poured concrete for decades. Grabbing, he says, is honest work.', hint: 'Someone in the wagashi shop has a handheld.' },
+  hc2_koji: { tab: 'people', ch: 2, group: 'Shōnen Showdown players', unlock: 'talk', role: 'Turtle · Kitsune Udon', blurb: 'Nakamura Kōji does spreadsheets all day and blocks all night. Oda-san keeps his stool for him.', hint: 'Someone at the udon counter has a handheld.' },
+  hc2_dash: { tab: 'people', ch: 2, group: 'Shōnen Showdown players', unlock: 'talk', role: 'Rushdown · Ramen Kitsuneya', blurb: 'Sugimoto “Dash” Daisuke is a delivery rider with two minutes until his next drop. He plays the same way.', hint: 'Someone at the ramen counter has a handheld.' },
+  hc2_hayami: { tab: 'people', ch: 2, group: 'Shōnen Showdown players', unlock: 'talk', role: 'Counter-puncher · Izakaya Tanuki', blurb: 'Hayami Shūzō waits at the izakaya bar. Patience, kid: the old men always wait.', hint: 'Someone at the izakaya bar has a handheld.' },
+  tn_emi: { tab: 'people', ch: 2, group: 'Shōnen Showdown players', unlock: 'talk', role: 'Showboat · Karaoke Kitsune', blurb: 'Sakuraba Emi plays between sets. Booth 2 is hers after this drink.', hint: 'Someone at the karaoke bar has a handheld.' },
+  j6_gamer: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', name: 'The Regular', role: 'Runs the cabinet tournament', blurb: 'The Regular runs the Shōnen Showdown bracket at the Neon Game Center. Win it and the tokens are at the prize counter.', hint: 'Visit the Neon Game Center.' },
+  tn_shin: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'The kid on the cabinet', blurb: 'Ōta Shin is twelve and sure the fighter cabinet is his. He mashes every button at once because it has worked so far.', hint: 'Play the fighter cabinet.' },
+  tn_takeru: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Top of the board', blurb: 'Mizushima Takeru holds the top score at the Neon Game Center and plays like he means to keep it.', hint: 'Climb the cabinet bracket.' },
+  tn_nene: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Bracket player', blurb: 'Ōshiro Nene, one of the regulars in the cabinet tournament.', hint: 'Climb the cabinet bracket.' },
+  tn_gan: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Bracket player', blurb: 'Tsukada Gan, a heavy-handed regular in the cabinet tournament.', hint: 'Climb the cabinet bracket.' },
+  tn_ren: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Bracket player', blurb: 'Kirishima Ren, a regular in the cabinet tournament.', hint: 'Climb the cabinet bracket.' },
+  tn_kyoko: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Bracket player', blurb: 'Hanamura Kyōko, a regular in the cabinet tournament.', hint: 'Climb the cabinet bracket.' },
+  tn_jun: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Semifinal', blurb: 'Kurosawa “Rewind” Jun waits in the semifinal and reads your habits back at you.', hint: 'Reach the semifinal.' },
+  tn_max: { tab: 'people', ch: 2, group: 'Game Center challengers', unlock: 'talk', role: 'Tournament final · the cheater', blurb: 'Arisaka Jō “MAX” plays the final and does not play fair.', hint: 'Reach the final.' },
+
+  /* =============================== ENEMIES · Chapter 1 =============================== */
+  gouki: { tab: 'enemies', ch: 1, group: 'Chapter boss', unlock: 'fight', role: 'Student Council President', blurb: 'Gouki Daimon was never possessed. He made a deal, broke the shrine seal stone for a medallion, and drains the students in the bleachers to keep getting back up.', hint: 'Face the council president in his gym.' },
+  mb_lib: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Mizuno the Librarian · the Library', blurb: 'The library committee head, held by a crack Gouki cut under the archive. Quiet, or he reads your name.', hint: 'Reach the heart of the Library.' },
+  mb_art: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Mai the Drum Captain · Art & Music Wing', blurb: 'Kurosawa Mai leads the drumline. Get on the beat, or get out.', hint: 'Break the Wall of Sound.' },
+  mb_cafe: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Kurata the Cafe King · the Cafeteria', blurb: 'Kurata Tetsu, head server and Gouki’s oldest friend, the first one he fed to it. Nobody leaves hungry.', hint: 'Get into the Dining Hall.' },
+  mb_field: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Bando the Track Captain · Sports Storehouse', blurb: 'Bando Rikiya sets the lap toll and pays it with other kids. Lane fee is due.', hint: 'Win the heats in the Sports Storehouse.' },
+  hall_mon: { tab: 'enemies', ch: 1, group: 'Mini-bosses', unlock: 'fight', role: 'Possessed prefect · Art & Music Wing', blurb: 'Hall Monitor Saeki wears the red armband and writes everyone up. Running in the halls is a fight.', hint: 'Run in the wrong hallway.' },
+  bully1: { tab: 'enemies', ch: 1, group: 'School delinquents', unlock: 'fight', role: 'Possessed delinquent', blurb: 'A Hothead with purple eyes who swings first. The most common fight on campus.', hint: 'Fight the delinquents on campus.' },
+  bully2: { tab: 'enemies', ch: 1, group: 'School delinquents', unlock: 'fight', role: 'Possessed delinquent', blurb: 'A Bruiser who stacks Guard and waits for you to tire. Guard breakers crack him open.', hint: 'Fight the delinquents on campus.' },
+  bully3: { tab: 'enemies', ch: 1, group: 'School delinquents', unlock: 'fight', role: 'Possessed delinquent', blurb: 'A Sukeban who runs her corner of the school like a gang. Quick and mean.', hint: 'Fight the delinquents on campus.' },
+  bully4: { tab: 'enemies', ch: 1, group: 'School delinquents', unlock: 'fight', role: 'Possessed delinquent', blurb: 'Shun, a delinquent the dark has fully taken over.', hint: 'Fight the delinquents on campus.' },
+  tut1: { tab: 'enemies', ch: 1, group: 'Possessed students', unlock: 'fight', role: 'Possessed student', blurb: 'Tanaka Kenji, one of the first three students the dark took. Whether he walks away depends on how the gym fight goes.', hint: 'Start Chapter 1.' },
+  tut2: { tab: 'enemies', ch: 1, group: 'Possessed students', unlock: 'fight', role: 'Possessed student', blurb: 'Mori Kenta, one of the first three students the dark took. Gouki pulls him down in his fight.', hint: 'Start Chapter 1.' },
+  tut3: { tab: 'enemies', ch: 1, group: 'Possessed students', unlock: 'fight', role: 'Possessed student', blurb: 'Kimura Goro, one of the first three students the dark took. Ryo’s fist of flame lands on him first.', hint: 'Start Chapter 1.' },
+  drum: { tab: 'enemies', ch: 1, group: 'Possessed students', unlock: 'fight', role: 'Possessed drummer · Art & Music Wing', blurb: 'A drumline boy who keeps the beat for the captain, held by the Wall of Sound.', hint: 'Explore the Art & Music Wing.' },
+  paint: { tab: 'enemies', ch: 1, group: 'Possessed students', unlock: 'fight', role: 'Possessed painter · Art & Music Wing', blurb: 'An art club girl painting the same mural over and over, held by the drum.', hint: 'Explore the Art & Music Wing.' },
+  hollow: { tab: 'enemies', ch: 1, group: 'Possessed students', unlock: 'fight', role: 'Drained student', blurb: 'Gray face, empty eyes. Something has been feeding on this one.', hint: 'Look for what Gouki left behind.' },
+
+  /* =============================== ENEMIES · Chapter 2 =============================== */
+  c2_boss: { tab: 'enemies', ch: 2, group: 'Final boss', unlock: 'fight', name: 'Kagerō', role: 'The Man on the Roof', blurb: 'Centuries old and patient. He runs the Chapter 2 cell of the Gray Wardens from the Central Tower roof shrine, and he knew the first Warden.', hint: 'Climb to the top of the Central Tower.' },
+  mb2_arcade: { tab: 'enemies', ch: 2, group: 'Four Corners bosses', unlock: 'fight', role: 'Punks · Ginko Shōtengai Arcade', blurb: 'Nails Kuroda runs the south-west like a toll road: cream jacket, leopard shirt, punch perm. He teaches Alley Cat if you back his crew.', hint: 'Reach Nails’ arcade.' },
+  mb2_game: { tab: 'enemies', ch: 2, group: 'Four Corners bosses', unlock: 'fight', role: 'Syndicate · Neon Game Center', blurb: 'High-Score Jin rigs every machine on his floor and owns the debts of everyone who plays. Nobody forces anybody; they feed it themselves.', hint: 'Reach the Neon Game Center’s back room.' },
+  mb2_sento: { tab: 'enemies', ch: 2, group: 'Four Corners bosses', unlock: 'fight', role: 'Hustlers · Kitsune-no-Yu', blurb: 'Gōda Daizō heated the bathhouse water for forty years. Now the medallion keeps the fire lit, and the steam runs purple.', hint: 'Get past the bathhouse door.' },
+  mb2_depot: { tab: 'enemies', ch: 2, group: 'Four Corners bosses', unlock: 'fight', role: 'Riders · Subway Freight Depot', blurb: 'Foreman Masa runs night freight under the canal: gray crates, no questions. Freed, he wonders why he was swinging at kids.', hint: 'Reach the bottom of the freight depot.' },
+  enforcer: { tab: 'enemies', ch: 2, group: 'Rival', unlock: 'fight', role: 'The man in the gray coat', blurb: 'Ban Shigure trained at Genji’s gym once, then the coat paid better. He gave Gouki his medallion, took it back, and killed Sota. He keeps counts, not names.', hint: 'Go looking for the man in the gray coat.' },
+  chinpira1: { tab: 'enemies', ch: 2, group: 'Lieutenants', unlock: 'fight', name: 'Punk Tetsu', role: 'Jin’s man · the ledger', blurb: 'The loud one in the aloha shirt from Club Kitsune. He handed out the medallions and kept the ledger. He works for Jin.', hint: 'Find the loud man from the station.' },
+  n13flip: { tab: 'enemies', ch: 2, group: 'Lieutenants', unlock: 'fight', role: 'Nails’ lieutenant · the Hold', blurb: 'Flip sweet-talks you, steals the credit, and stays loyal to Nails. When he shows the red rag, brace: the strike is coming.', hint: 'Find Nails’ back rooms.' },
+  c2_doorman: { tab: 'enemies', ch: 2, group: 'Lieutenants', unlock: 'fight', role: 'Gōda’s door man · Kitsune-no-Yu', blurb: 'Kaneda lets in members, family, and people Gōda owes money. He shells up behind Guard, so pierce the shell.', hint: 'Knock on the bathhouse door.' },
+  c2_punk: { tab: 'enemies', ch: 2, group: 'Street crews', unlock: 'fight', role: 'Punks · Flurry Rusher', blurb: 'Nails’ crew in purple long coats. Fast strings, thin guard: counter the first hit and the rest never land.', hint: 'Fight the crew in purple long coats.' },
+  c2_suit: { tab: 'enemies', ch: 2, group: 'Street crews', unlock: 'fight', role: 'Syndicate · Heavy-Guard Bruiser', blurb: 'Jin’s men in dark suits. They stack Guard and wait you out; guard breakers smash through.', hint: 'Fight the men in dark suits.' },
+  c2_boso: { tab: 'enemies', ch: 2, group: 'Street crews', unlock: 'fight', role: 'Riders · Heavy-Guard Bruiser', blurb: 'Masa’s bōsōzoku riders. They hold the bridge and the quay and hit like the bikes they ride.', hint: 'Fight a Rider crew.' },
+  c2_hustler: { tab: 'enemies', ch: 2, group: 'Street crews', unlock: 'fight', role: 'Hustlers · Flurry Rusher', blurb: 'Gōda’s runners. Quick hands and quicker feet, always one more hit in the string.', hint: 'Fight Gōda’s runners.' },
+  c2_rider_loader: { tab: 'enemies', ch: 2, group: 'Crew specialists', unlock: 'fight', role: 'Crate hauler · Freight Depot', blurb: 'A Rider who carries the crates and swings like he is still carrying one.', hint: 'Fight inside the freight depot.' },
+  c2_rider_mechanic: { tab: 'enemies', ch: 2, group: 'Crew specialists', unlock: 'fight', role: 'Wrench rider · Freight Depot', blurb: 'A Rider mechanic who never puts the wrench down.', hint: 'Fight inside the freight depot.' },
+  c2_card_sharp: { tab: 'enemies', ch: 2, group: 'Crew specialists', unlock: 'fight', role: 'Back-room dealer · Club Kitsune', blurb: 'Deals the back-room tables at Club Kitsune and always has one more card than you.', hint: 'Fight in Club Kitsune’s back rooms.' },
+  c2_bath_attendant: { tab: 'enemies', ch: 2, group: 'Crew specialists', unlock: 'fight', role: 'Towel man · Gōda’s bathhouse', blurb: 'Works the bathhouse floor for Gōda with a towel over his shoulder.', hint: 'Fight inside the bathhouse.' },
+  c2_toll_lookout: { tab: 'enemies', ch: 2, group: 'Crew specialists', unlock: 'fight', role: 'Arcade spotter · Nails’ arcade', blurb: 'Watches the arcade approach for Nails and shouts the toll.', hint: 'Fight in Nails’ arcade.' },
+  bouncer: { tab: 'enemies', ch: 2, group: 'Crew specialists', unlock: 'fight', role: 'Club Kitsune door', blurb: 'The Black-Suit Bouncer at Club Kitsune. You fail the dress code.', hint: 'Try the club door.' },
+  hb_enf: { tab: 'enemies', ch: 2, group: 'Lucky 7 corner', unlock: 'fight', role: 'Heavy-Guard Bruiser · Lucky 7 corner', blurb: 'Holds the corner past Lucky 7. The dark sits on him like a second coat.', hint: 'Walk past Lucky 7 after dark.' },
+  hb_guard: { tab: 'enemies', ch: 2, group: 'Lucky 7 corner', unlock: 'fight', role: 'Heavy-Guard Bruiser · Lucky 7 block', blurb: 'The lane guards who dropped Ryo on this corner the first time. They stack Guard; guard breakers smash through.', hint: 'Walk past Lucky 7 after dark.' },
+  gw_hand: { tab: 'enemies', ch: 2, group: 'Central Tower', unlock: 'fight', role: 'Gray Coat · counter-fighter', blurb: 'A Gray Coat who waits for your strike and answers it. Not a gang: the Tower’s own.', hint: 'Climb the Central Tower.' },
+  gw_chan: { tab: 'enemies', ch: 2, group: 'Central Tower', unlock: 'fight', role: 'Gray Coat · caster', blurb: 'A Gray Coat who works the crack instead of his fists.', hint: 'Climb the Central Tower.' },
+  gw_port: { tab: 'enemies', ch: 2, group: 'Central Tower', unlock: 'fight', role: 'Gray Coat · heavy guard', blurb: 'A Gray Coat who carries the Tower’s crates and stacks Guard like a wall.', hint: 'Climb the Central Tower.' },
+  gw_tsuge: { tab: 'enemies', ch: 2, group: 'Central Tower', unlock: 'fight', role: 'Keeper of the Crack Chamber', blurb: 'Round glasses, a scar through the brow, the express-lift key. Four bosses were meant to walk in with full medallions; two children walked in instead.', hint: 'Reach the Crack Chamber.' },
+
+  /* =============================== PLACES · Chapter 1 =============================== */
+  infirmary: { tab: 'places', ch: 1, group: 'Campus', unlock: 'room', rooms: ['room'], role: 'Your Chapter 1 base', blurb: 'Shiraishi-sensei’s office. Come back here after your fights to heal and to hear what she has learned.', hint: 'Start Chapter 1.' },
+  c1_hallway: { tab: 'places', ch: 1, group: 'Campus', unlock: 'room', rooms: ['hall', 'c1a', 'c1b', 'cmus', 'hstaff'], name: 'Nurse’s Hallway', role: 'Classrooms and the Music Room', blurb: 'The hallway outside the Nurse’s Office, with Class 1-A, Class 1-B, the Music Room and the On-Call Room. Freed students rest here.', hint: 'Step out of the Nurse’s Office.' },
+  train: { tab: 'places', ch: 1, group: 'Campus', unlock: 'room', rooms: ['train'], role: 'Train, enhance, change the deck', blurb: 'Behind the Training door in the nurse’s hallway. Tap the mat to train with Aoi, enhance cards, or change the deck.', hint: 'Find the Training door.' },
+  mainhall: { tab: 'places', ch: 1, group: 'Campus', unlock: 'room', rooms: ['mainhall'], role: 'Main Building', blurb: 'The entrance hall of the main school building.', hint: 'Enter the Main Building.' },
+  staffroom: { tab: 'places', ch: 1, group: 'Campus', unlock: 'room', rooms: ['sr_staff', 'sr_prin', 'sr_ent', 'sr_print'], name: 'Staff Room building', role: 'Teachers’ rooms', blurb: 'The Staff Room, the Principal’s office and the Print Room. Teachers’ ground.', hint: 'Find the staff entrance.' },
+  shrine: { tab: 'places', ch: 1, group: 'Campus', unlock: 'flag', flag: "told('fox')", role: 'The seal stone', blurb: 'The school shrine beside the old wing. Two halves of one seal stone, the Blade and the Flame, held the dark back for centuries. Now it is broken.', hint: 'Hear about the shrine.' },
+  oldwing: { tab: 'places', ch: 1, group: 'Locked', unlock: 'chapter', role: 'Locked', blurb: 'Locked tight. Something cold seeps out from under the door. The shrine sits beside it.', hint: 'Walk the campus grounds.' },
+  science: { tab: 'places', ch: 1, group: 'Locked', unlock: 'chapter', role: 'Locked', blurb: 'Locked. The greenhouse lights are on, and the plants all lean toward the old wing.', hint: 'Walk the campus grounds.' },
+  pool: { tab: 'places', ch: 1, group: 'Locked', unlock: 'chapter', role: 'Locked', blurb: 'Locked behind the fence. The water ripples with no wind.', hint: 'Walk the campus grounds.' },
+  library: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dl_foyer', 'dl_hall', 'dl_peri', 'dl_av', 'dl_stacks', 'dl_carrels', 'dl_office', 'dl_copy', 'dl_gallery', 'dl_ante', 'dl_archive', 'dl_safeA', 'dl_safeB'], role: 'Mizuno’s relay', blurb: 'A maze of reading rooms and stacks. Doors lock behind keys and switches, and two staff rooms are safe to rest in.', hint: 'Follow the nurse’s lead to the Library.' },
+  artwing: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dh_art', 'dr_art', 'am_lobby', 'am_clay', 'am_kiln', 'am_hall', 'am_band', 'am_print', 'am_stage'], people: ['iori', 'daichi'], name: 'Art & Music Wing', role: 'Mai’s relay', blurb: 'Studios, a band room and the Music Hall stage behind a Wall of Sound. Free the studio students by playing their beat back.', hint: 'Free the Library first.' },
+  cafeteria: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dh_cafe', 'dr_cafe', 'cf_line', 'cf_kitchen', 'cf_staff', 'cf_dining', 'cf_cooler', 'cf_dock', 'cf_dish', 'cf_bakery'], people: ['nao', 'yuma', 'rui', 'itsuki'], role: 'Kurata’s relay', blurb: 'The lunch shutter is down. Carry the possessed bread crates to the disposal chute to reach the Dining Hall.', hint: 'Follow the trail to the Cafeteria.' },
+  storehouse: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dh_field', 'dr_field', 'sf_bay', 'sf_lockers', 'sf_coach', 'sf_track', 'sf_cage', 'sf_showers', 'sf_trainer', 'sf_booth'], people: ['rc_kota', 'rc_yuma', 'rc_rei', 'rc_shin', 'rc_taichi'], name: 'Sports Storehouse', role: 'Bando’s relay', blurb: 'Lockers, the equipment cage and the outdoor track. Bando runs heats here, and losing first-years pay the toll.', hint: 'Follow the trail to the Storehouse.' },
+  gym: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dr_gym', 'gy_foyer', 'gy_concourse', 'gy_lockers', 'gy_weight', 'gy_annex', 'gy_side', 'gy_trophy', 'gy_arena'], people: ['gk_ren', 'gk_endo', 'gk_saki', 'gk_okada', 'gk_kei', 'gk_mao', 'gk_shun', 'gk_nana', 'gk_riko'], name: 'Gouki’s Gym', role: 'The council’s fortress', blurb: 'Trophy Hall, the weight room and the Main Court. Gouki holds the bleachers full of students he drains to keep standing.', hint: 'Clear the four relays.' },
+
+  /* =============================== PLACES · Chapter 2 =============================== */
+  c2_town: { tab: 'places', ch: 2, group: 'Kitsune-Chūō', unlock: 'room', rooms: ['c2_town'], role: 'The Central District', blurb: 'A night town split into Four Corners, one boss to each, with a neutral middle band around Genji’s gym.', hint: 'Start Chapter 2.' },
+  c2_station: { tab: 'places', ch: 2, group: 'Kitsune-Chūō', unlock: 'room', role: 'The station plaza', blurb: 'Where the train from school comes in. The attendant runs the train back to Kitsune Ridge from here.', hint: 'Start Chapter 2.' },
+  c2_gym: { tab: 'places', ch: 2, group: 'Kitsune-Chūō', unlock: 'room', rooms: ['c2_gym'], role: 'Genji’s gym · your Chapter 2 base', blurb: 'Genji’s quests, a patch that heals over time, the ring for sparring with Aoi, and the bags for practice. No full heal here.', hint: 'Find the boxing gym.' },
+  c2_clinic: { tab: 'places', ch: 2, group: 'Kitsune-Chūō', unlock: 'room', rooms: ['c2_clinic'], role: 'Dr. Tsukikage’s shop', blurb: 'Real healing in Chapter 2: tea, seeds and herb pots, and the big bowl where you brew Kampo.', hint: 'Find the apothecary.' },
+  c2_laundry: { tab: 'places', ch: 2, group: 'Kitsune-Chūō', unlock: 'room', rooms: ['c2_nq_laundry'], name: 'Coin Laundry', role: 'Rei’s counter', blurb: 'Rei runs the counter. Folding the baskets that pile up while you are out is honest money.', hint: 'Find the laundry in the middle band.' },
+  st_sh: { tab: 'places', ch: 2, group: 'Nails’ streets (south-west)', unlock: 'street', role: 'The shopping street', blurb: 'The covered shopping street that leads to Nails’ arcade.', hint: 'Walk the shopping street.' },
+  st_x3: { tab: 'places', ch: 2, group: 'Masa’s streets (south-east)', unlock: 'street', rooms: ['c2_waga_st'], role: 'Sweet shops', blurb: 'Grandma Fumi’s sweet shop and Chiyo Wagashi share this row.', hint: 'Walk Wagashi Row.' },
+  st_ud: { tab: 'places', ch: 2, group: 'Nails’ streets (south-west)', unlock: 'street', rooms: ['c2_gs_udon', 'c2_jr_ud'], role: 'Kitsune Udon’s corner', blurb: 'The corner around Kitsune Udon. Contested ground between the crews.', hint: 'Walk to the udon corner.' },
+  st_la: { tab: 'places', ch: 2, group: 'Nails’ streets (south-west)', unlock: 'street', role: 'Stone street', blurb: 'The old stone street with lanterns. Dr. Tsukikage’s apothecary sits at its west end.', hint: 'Walk Lantern Alley.' },
+  st_kg: { tab: 'places', ch: 2, group: 'Nails’ streets (south-west)', unlock: 'street', role: 'Coffee shop block', blurb: 'The block around Kissa Gekko, where Kame-jii parks his noodle cart.', hint: 'Walk the Kissa Gekko block.' },
+  st_ga: { tab: 'places', ch: 2, group: 'Nails’ streets (south-west)', unlock: 'street', role: 'Arcade approach', blurb: 'The last street before Nails’ arcade.', hint: 'Walk toward the arcade.' },
+  st_br: { tab: 'places', ch: 2, group: 'Masa’s streets (south-east)', unlock: 'street', rooms: ['c2_ms_bridge'], role: 'Canal bridge', blurb: 'The bridge over the canal. Mr. Hon’s book stall and Midori’s flowers.', hint: 'Cross the canal bridge.' },
+  st_mi: { tab: 'places', ch: 2, group: 'Masa’s streets (south-east)', unlock: 'street', rooms: ['c2_ms_minato'], role: 'Apartment street', blurb: 'The street around the Minato-sō apartments and Hase Repair. The bikes roll through at night.', hint: 'Walk Minato-sō Street.' },
+  st_qy: { tab: 'places', ch: 2, group: 'Masa’s streets (south-east)', unlock: 'street', rooms: ['c2_ms_quay'], role: 'The waterfront', blurb: 'Nets, the ferry ticket booth and the boathouse stairs.', hint: 'Walk the South Quay.' },
+  st_ap: { tab: 'places', ch: 2, group: 'Masa’s streets (south-east)', unlock: 'street', rooms: ['c2_ms_approach'], role: 'Road to the depot', blurb: 'The yard road to the Subway Freight Depot. The last line before Masa’s door.', hint: 'Walk the depot road.' },
+  st_hr: { tab: 'places', ch: 2, group: 'Gōda’s streets (north-west)', unlock: 'street', rooms: ['c2_gs_hotel', 'c2_jr_hr'], role: 'Hotels and taxis', blurb: 'Kitsune Hotel and the taxi rank.', hint: 'Walk Hotel Row.' },
+  st_wc: { tab: 'places', ch: 2, group: 'Gōda’s streets (north-west)', unlock: 'street', rooms: ['c2_gs_west', 'c2_jr_wc'], role: 'Shop street', blurb: 'Small shops, the drugstore and the hairdresser. Deeds have been changing hands.', hint: 'Walk West Side Street.' },
+  st_ww: { tab: 'places', ch: 2, group: 'Gōda’s streets (north-west)', unlock: 'street', rooms: ['c2_gs_wall', 'c2_jr_ww'], role: 'Town edge', blurb: 'The long wall on the west side of town.', hint: 'Walk The West Wall.' },
+  st_bt: { tab: 'places', ch: 2, group: 'Gōda’s streets (north-west)', unlock: 'street', rooms: ['c2_gs_bath', 'c2_jr_bt'], role: 'The bathhouse street', blurb: 'Kitsune-no-Yu and the stalls around it. Gōda’s home ground.', hint: 'Walk Bath Row.' },
+  st_ch: { tab: 'places', ch: 2, group: 'Jin’s streets (north-east)', unlock: 'street', rooms: ['c2_js_chuo'], role: 'Main road', blurb: 'The main road through the north-east, couriers and laundromats.', hint: 'Walk Chūō-dōri.' },
+  st_es: { tab: 'places', ch: 2, group: 'Jin’s streets (north-east)', unlock: 'street', rooms: ['c2_js_eside'], role: 'Offices and buskers', blurb: 'Office workers going home late and a busker on the corner.', hint: 'Walk East Side Street.' },
+  st_ne: { tab: 'places', ch: 2, group: 'Jin’s streets (north-east)', unlock: 'street', rooms: ['c2_js_neblk'], role: 'Blocks and the izakaya', blurb: 'The corner store, the izakaya and Old Man Tetsuo’s spot.', hint: 'Walk the North-East Blocks.' },
+  st_st: { tab: 'places', ch: 2, group: 'Jin’s streets (north-east)', unlock: 'street', rooms: ['c2_js_strip'], role: 'The neon street', blurb: 'Arcades, bars, karaoke and the fences. Jin’s Neon Game Center glows over it.', hint: 'Walk the Neon Strip.' },
+  c2_arcade: { tab: 'places', ch: 2, group: 'Boss bases', unlock: 'room', rooms: ['c2_arcade', 'c2_j6_castock', 'c2_j6_cahold', 'c2_ns_nback'], role: 'Nails’ base', blurb: 'The covered arcade at the end of the Shōtengai, with a prize stock room and Nails’ back rooms behind it.', hint: 'Reach the end of the Shōtengai.' },
+  c2_game: { tab: 'places', ch: 2, group: 'Boss bases', unlock: 'room', rooms: ['c2_game', 'c2_j6_gc', 'c2_j6_gcback', 'c2_j6_gccard', 'c2_j6_gccam'], role: 'Jin’s base', blurb: 'Cabinets, a prize counter and the Shōnen Showdown tournament up front. A card room, a camera room and a prize room behind.', hint: 'Find the brightest sign on the Neon Strip.' },
+  c2_sento: { tab: 'places', ch: 2, group: 'Boss bases', unlock: 'room', rooms: ['c2_sento', 'c2_nq_sentoU', 'c2_nq_sentoK'], role: 'Gōda’s base', blurb: 'The old bathhouse on Bath Row. The steam has run purple since Gōda took his medallion.', hint: 'Get through the bathhouse door.' },
+  c2_depot: { tab: 'places', ch: 2, group: 'Boss bases', unlock: 'room', rooms: ['c2_depot', 'c2_nq_dyard', 'c2_nq_dclock', 'c2_nq_dbay', 'c2_nq_dcrate', 'c2_nq_dcold', 'c2_nq_dcage', 'c2_nq_dbike', 'c2_nq_dloft', 'c2_nq_dbreak', 'c2_nq_dtun', 'c2_nq_dman', 'c2_nq_dant', 'c2_nq_dshut'], role: 'Masa’s base', blurb: 'Night freight under the canal: a yard, loading bays, a cold store, a break room that is safe to rest in, and a lift down.', hint: 'Get past the yard gate.' },
+  c2_club: { tab: 'places', ch: 2, group: 'Syndicate ground', unlock: 'room', rooms: ['c2_club', 'c2_ckback', 'c2_j6_ckoff', 'c2_j6_cadoor', 'c2_j6_cacage', 'c2_j6_cacam'], role: 'Nightclub', blurb: 'The club where Punk Tetsu handed out the medallions. Back rooms, a cash cage, a camera room and a back office.', hint: 'Get past the club door.' },
+  c2_tower: { tab: 'places', ch: 2, group: 'Central Tower', unlock: 'room', rooms: ['c2_gw_lob', 'c2_gw_sec', 'c2_gw_mail', 'c2_gw_dock', 'c2_gw_ledg', 'c2_gw_assay', 'c2_gw_brk', 'c2_gw_teth', 'c2_gw_gal', 'c2_gw_trade', 'c2_gw_chamb', 'c2_gw_meet', 'c2_gw_elev'], name: 'Central Tower', role: 'The Gray Wardens’ base', blurb: 'Lobby, ledger hall, assay room, the crack gallery and the Crack Chamber. The medallions were meant to come here.', hint: 'Follow the ledger’s last line.' },
+  c2_roof: { tab: 'places', ch: 2, group: 'Central Tower', unlock: 'room', rooms: ['c2_roof'], role: 'The tower roof', blurb: 'The small shrine on top of the Central Tower, where the man on the roof waits.', hint: 'Reach the top of the tower.' },
+  c2_gekko: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_gekko'], role: 'Coffee shop', blurb: 'Mr. Gekko’s coffee shop: toast, omurice, coffee, and a corner table where Mayu sketches.', hint: 'Find the coffee shop.' },
+  c2_udon: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_udon'], name: 'Kitsune Udon', role: 'Udon shop', blurb: 'Oda-san’s counter. Kōji has his own stool.', hint: 'Find the udon shop.' },
+  c2_waga: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_waga'], name: 'Chiyo Wagashi', role: 'Wagashi shop', blurb: 'Chiyo’s sweets and tea, and Gen on the stool by the steamer.', hint: 'Find the wagashi shop.' },
+  c2_motors: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_motors'], name: 'Machi Motors', role: 'Motor shop', blurb: 'Machi’s shop: cold cans, tape and gauze, and bike parts.', hint: 'Find the motor shop.' },
+  c2_hase: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_mshop'], name: 'Hase Repair', role: 'Bike repair', blurb: 'Hase fixes bikes and sells what you need for a dressing.', hint: 'Find the repair shop.' },
+  c2_mina: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_mina'], name: 'Minato-sō', role: 'Apartment lobby', blurb: 'Mori-san’s lobby, Nao and Haru, and a kettle that is always on.', hint: 'Find the apartment lobby.' },
+  c2_boat: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_boat'], name: 'Funayado', role: 'Boathouse lookout', blurb: 'Kaji’s boathouse. Masa’s watch starts at the stairs.', hint: 'Find the boathouse.' },
+  c2_gar: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_gar'], name: 'Quay garage', role: 'Rider dispatch', blurb: 'Sada’s dispatch board for the Riders’ freight runs.', hint: 'Find the garage on the quay.' },
+  c2_hotel: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_nq_hotel', 'c2_nq_hup'], name: 'Kitsune Hotel', role: 'Hotel on Hotel Row', blurb: 'Ms. Kanda’s front desk and an upper floor of guest rooms.', hint: 'Find the hotel on Hotel Row.' },
+  c2_hchuo: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_j6_hchuo', 'c2_j6_hhall'], name: 'Hotel Chūō', role: 'Hotel on Jin’s side', blurb: 'A bigger hotel on Jin’s side of town, with a seventh-floor hallway.', hint: 'Find the hotel on Jin’s side.' },
+  c2_ramen: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_j6_ramen'], name: 'Ramen Kitsuneya', role: 'Ramen shop', blurb: 'Mr. Hamada’s broth has been on since noon. Dash eats at the counter between drops.', hint: 'Find the ramen shop.' },
+  c2_kara: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_j6_kara', 'c2_j6_karaB', 'c2_j6_karaV'], name: 'Karaoke Kitsune', role: 'Karaoke bar', blurb: 'Sayo’s front desk, Booth 2 and the VIP booth someone books by the month.', hint: 'Find the karaoke bar.' },
+  c2_izak: { tab: 'places', ch: 2, group: 'Shops and stops', unlock: 'room', rooms: ['c2_j6_izak'], name: 'Izakaya Tanuki', role: 'Izakaya', blurb: 'Ponta’s counter, small plates, and Hayami waiting at the bar.', hint: 'Find the izakaya.' },
+
+  /* =============================== ITEMS =============================== */
+  heal_candy: { tab: 'items', ch: 1, group: 'Heals', unlock: 'item', role: 'Carried heal', blurb: 'A candy bar you can carry into a fight. Small, but it is there when you need it.', hint: 'Buy or find one.' },
+  heal_dress: { tab: 'items', ch: 1, group: 'Heals', unlock: 'item', role: 'Crafted heal', blurb: 'Gauze plus tape, once Shiraishi-sensei shows you how. A carried heal for the fights ahead.', hint: 'Learn it from the nurse.' },
+  heal_potion: { tab: 'items', ch: 2, group: 'Heals', unlock: 'item', role: 'Brewed heal', blurb: 'Mugwort plus ginger, brewed at the big bowl in Dr. Tsukikage’s shop. A fine brew heals more.', hint: 'Learn to brew it at the apothecary.' },
+  soda: { tab: 'items', ch: 1, group: 'Food and drink', unlock: 'item', role: 'Spirit on the map', blurb: 'Vending machine soda. Drink it on the map for a little Spirit. Every flavour works the same.', hint: 'Buy one from a vending machine.' },
+  food_melon: { tab: 'items', ch: 1, group: 'Food and drink', unlock: 'item', role: 'Vending snack', blurb: 'A sweet bun from the campus machines, eaten on the spot.', hint: 'Buy it from a campus machine.' },
+  food_onigiri: { tab: 'items', ch: 1, group: 'Food and drink', unlock: 'item', role: 'Rice ball', blurb: 'A rice ball. Campus machines sell them, and so do the depot break room and the izakaya.', hint: 'Buy one.' },
+  food_yakisoba: { tab: 'items', ch: 1, group: 'Food and drink', unlock: 'item', role: 'Vending snack', blurb: 'Fried noodles in a bun, eaten on the spot.', hint: 'Buy it from a campus machine.' },
+  food_pudding: { tab: 'items', ch: 1, group: 'Food and drink', unlock: 'item', role: 'Vending snack', blurb: 'A cup of custard pudding, eaten on the spot.', hint: 'Buy it from a campus machine.' },
+  food_antoast: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kissa Gekko', blurb: 'Thick toast with sweet bean paste.', hint: 'Order at the coffee shop.' },
+  food_omurice: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kissa Gekko', blurb: 'Rice wrapped in a soft omelette. One of the hardest meals to finish clean, and one of the best heals.', hint: 'Order at the coffee shop.' },
+  food_blend: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kissa Gekko', blurb: 'The house blend coffee.', hint: 'Order at the coffee shop.' },
+  food_iced: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kissa Gekko', blurb: 'Iced coffee.', hint: 'Order at the coffee shop.' },
+  food_lait: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kissa Gekko', blurb: 'Coffee with hot milk.', hint: 'Order at the coffee shop.' },
+  food_wiener: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kissa Gekko', blurb: 'Coffee topped with whipped cream.', hint: 'Order at the coffee shop.' },
+  food_kake: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kitsune Udon', blurb: 'Plain udon in hot broth.', hint: 'Order at the udon shop.' },
+  food_kitsune: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kitsune Udon', blurb: 'Udon with sweet fried tofu. The house bowl.', hint: 'Order at the udon shop.' },
+  food_tsukimi: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kitsune Udon', blurb: 'Udon with a raw egg dropped in.', hint: 'Order at the udon shop.' },
+  food_curry: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kitsune Udon', blurb: 'Udon in curry broth.', hint: 'Order at the udon shop.' },
+  food_nabe: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kitsune Udon', blurb: 'Udon simmered in its own pot.', hint: 'Order at the udon shop.' },
+  food_mugi: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Kitsune Udon', blurb: 'Cold barley tea.', hint: 'Order at the udon shop.' },
+  food_roll: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Chiyo Wagashi', blurb: 'Sweet bean paste folded in a warm roll.', hint: 'Buy it at the wagashi shop.' },
+  food_dango: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Chiyo Wagashi', blurb: 'Three colours on a stick. Soft, and gone too fast.', hint: 'Buy it at the wagashi shop.' },
+  food_hojicha: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Chiyo Wagashi', blurb: 'Toasted tea, no sugar.', hint: 'Buy it at the wagashi shop.' },
+  food_cancoffee: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Depot counter', blurb: 'Night-shift canned coffee from the depot counter.', hint: 'Buy it at the depot counter.' },
+  food_shoyu: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Ramen Kitsuneya', blurb: 'Soy sauce ramen.', hint: 'Order at the ramen shop.' },
+  food_miso: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Ramen Kitsuneya', blurb: 'Miso ramen.', hint: 'Order at the ramen shop.' },
+  food_tonkotsu: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Ramen Kitsuneya', blurb: 'Rich pork bone ramen. The biggest bowl on the menu.', hint: 'Order at the ramen shop.' },
+  food_oolong: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Ramen Kitsuneya', blurb: 'Oolong tea.', hint: 'Order at the ramen shop.' },
+  food_yakitori: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Izakaya Tanuki', blurb: 'Grilled chicken skewers.', hint: 'Order at the izakaya.' },
+  food_karaage: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Izakaya Tanuki', blurb: 'Fried chicken.', hint: 'Order at the izakaya.' },
+  food_edamame: { tab: 'items', ch: 2, group: 'Food and drink', unlock: 'item', role: 'Izakaya Tanuki', blurb: 'Salted soybeans in the pod.', hint: 'Order at the izakaya.' },
+  book_bkc: { tab: 'items', ch: 2, group: 'Shop goods', unlock: 'item', role: 'Hon’s Used Books', blurb: 'A worn fight manual. Open it for a little Spirit Essence.', hint: 'Buy one from the bookseller.' },
+  book_bku: { tab: 'items', ch: 2, group: 'Shop goods', unlock: 'item', role: 'Hon’s Used Books', blurb: 'A rare fight manual. Open it for more Spirit Essence.', hint: 'Buy one from the bookseller.' },
+  card_gc: { tab: 'items', ch: 2, group: 'Shop goods', unlock: 'item', role: 'Gacha Corner', blurb: 'A capsule from the machines. There is a card inside.', hint: 'Turn the capsule crank.' },
+  card_gu: { tab: 'items', ch: 2, group: 'Shop goods', unlock: 'item', role: 'Gacha Corner', blurb: 'A gold capsule with a better card inside.', hint: 'Turn the capsule crank.' },
+  outfit_sukajan: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Punk colours', blurb: 'Wear it in Chapter 2 and the Punks will not start a fight. Pick one yourself and your first turn is free. After Chapter 2 it is just clothes.', hint: 'Buy it from the Shōtengai fence.' },
+  outfit_suit: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Syndicate colours', blurb: 'Wear it in Chapter 2 and the Syndicate will not start a fight. Pick one yourself and your first turn is free.', hint: 'Buy it from the station’s fence rack.' },
+  outfit_hoodie: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Hustler colours', blurb: 'Wear it in Chapter 2 and the Hustlers will not start a fight. Pick one yourself and your first turn is free.', hint: 'Buy it from the Bath Row stall.' },
+  outfit_rider: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Rider colours', blurb: 'Wear it in Chapter 2 and the Riders will not start a fight. Pick one yourself and your first turn is free.', hint: 'Buy it from the old man on the North-East Blocks.' },
+  gear_lampglass: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Accessory · the Library', blurb: 'A drop of the quiet lamp’s violet glass. Each fight it reads one enemy card and rewards you when they play it.', hint: 'Search the Library after Mizuno.' },
+  gear_phones: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Headwear · Art & Music Wing', blurb: 'The drumline’s headphones. Your first attack in every fight hits harder.', hint: 'Keep the murals on tempo.' },
+  gear_hachimaki: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Headwear · Sports Storehouse', blurb: 'Bando’s cap, still warm, with a lap tally stitched inside. Dodge, then hit harder.', hint: 'Search the Storehouse after Bando.' },
+  gear_spork: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Accessory · Cafeteria', blurb: 'Kurata’s server pin. Your first hit after a special lands harder and heals a little.', hint: 'Search the Cafeteria.' },
+  gear_ofuda: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Accessory · dropped by Gouki', blurb: 'A spirit charm that fell from Gouki.', hint: 'Beat Gouki.' },
+  gear_pager: { tab: 'items', ch: 2, group: 'Gear', unlock: 'item', role: 'Accessory · Club Kitsune', blurb: 'A cheap clip pager. Every number in it is a serial. After a win, sometimes a little extra yen.', hint: 'Take it off Punk Tetsu.' },
+  mat_gauze: { tab: 'items', ch: 1, group: 'Crafting materials', unlock: 'item', role: 'Dressing ingredient', blurb: 'Clean gauze. Add tape for a dressing once the nurse has taught it.', hint: 'Check first-aid kits.' },
+  mat_tape: { tab: 'items', ch: 1, group: 'Crafting materials', unlock: 'item', role: 'Dressing ingredient', blurb: 'Medical tape. Add gauze for a dressing.', hint: 'Check first-aid kits.' },
+  mat_leaf: { tab: 'items', ch: 2, group: 'Crafting materials', unlock: 'item', role: 'Kampo ingredient', blurb: 'Mugwort leaf from the clinic garden. Leaf plus ginger makes a Kampo Potion.', hint: 'Grow it in Dr. Tsukikage’s pots.' },
+  mat_ginger: { tab: 'items', ch: 2, group: 'Crafting materials', unlock: 'item', role: 'Kampo ingredient', blurb: 'Ginger root from the clinic’s bottom-row pots. Street drops pay some too.', hint: 'Grow it in Dr. Tsukikage’s pots.' },
+  mat_seed: { tab: 'items', ch: 2, group: 'Crafting materials', unlock: 'item', role: 'Plant in the clinic pots', blurb: 'Mugwort seeds. Plant one per pot; they bloom after your next quest.', hint: 'Buy seeds from Dr. Tsukikage.' },
+  mat_gseed: { tab: 'items', ch: 2, group: 'Crafting materials', unlock: 'item', role: 'Plant in the clinic pots', blurb: 'Ginger seeds for the bottom-row pots. They sprout after your next quest.', hint: 'Buy seeds from Dr. Tsukikage.' },
+  key_gouki_medallion: { tab: 'items', ch: 1, group: 'Key items', unlock: 'item', name: 'Gouki’s Medallion', role: 'Key item', blurb: 'A black medallion, warm as a coal, with a ring of marks around the edge and one cut the wrong way.', hint: 'Beat Gouki.' },
+  key_kitsune_boy: { tab: 'items', ch: 2, group: 'Key items', unlock: 'item', name: 'Sota’s Kitsune BOY', role: 'Key item', blurb: 'Sota’s cracked handheld. Ryo carries it: not just for Sota, for all of them.', hint: 'Keep going.' },
+  key_medallions: { tab: 'items', ch: 2, group: 'Key items', unlock: 'item', name: 'The four medallions', role: 'Key items', blurb: 'Coin-sized black discs, one held by each of the four bosses. Each one makes a crack wider.', hint: 'Beat a Four Corners boss.' },
+  c2_slip: { tab: 'items', ch: 2, group: 'Key items', unlock: 'item', name: 'Tetsu’s Ledger', role: 'Key item', blurb: 'Punk Tetsu’s delivery slips: serials, dates, amounts, location codes, no names. Four lines match the medallions; the fifth points at the Central Tower roof.', hint: 'Take it off Punk Tetsu.' },
+
+  /* =============================== GUIDE =============================== */
+  how_moving: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Tap to walk, double-tap to run.', hint: '' },
+  how_a_turn: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'How a fight turn plays out.', hint: '' },
+  how_steady: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Holding steady in a fight.', hint: '' },
+  how_spirit_special: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Build Spirit, then spend it on a Special.', hint: '' },
+  how_double_triple: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Chaining cards into doubles and triples.', hint: '' },
+  how_yen: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'What yen buys, and what it never buys.', hint: '' },
+  how_fight_grade: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'How a fight is graded.', hint: '' },
+  how_enhancement: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Making cards stronger with Spirit Essence.', hint: '' },
+  how_health: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Health in and out of fights.', hint: '' },
+  how_sodas: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Sodas and Spirit on the map.', hint: '' },
+  how_switch_menu: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Switching the lead and using the menu.', hint: '' },
+  bond: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'tip', role: 'Ryo and Aoi’s shared level', blurb: 'Ryo and Aoi share one Bond. Your courtyard answer locks the path for the whole game. Your level and XP bar: Menu → Player → Bond.', hint: 'Answer Aoi in the courtyard.' },
+  guide_relays: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'tip', name: 'Relay buildings', role: 'How the Chapter 1 buildings work', blurb: 'Each relay waits deep inside its own building. Doors lock behind keys and switches, loops lead back to the entrance, and safe rooms hold kits and vending machines.', hint: 'Enter your first relay building.' },
+  tip_tags: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Glowing tags', role: 'Tip', blurb: 'Doors and people wear a small glowing tag: Enter, Talk, Challenge or Fight. Walk up close and tap it.', hint: 'Walk up to a glowing tag.' },
+  tip_gear: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Gear', role: 'Tip', blurb: 'Every piece of gear you find is listed under Items. Wear, swap and hide it in Menu → Player → Equipment; hidden gear still works.', hint: 'Find your first piece of gear.' },
+  tip_vend: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Vending machines', role: 'Tip', blurb: 'Campus machines sell soda and snacks. Most stock a few of each; the training room machine never runs out.', hint: 'Use a vending machine.' },
+  tip_howto: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Tap to walk, double-tap to run. Everything else is in the menu: Codex → Guide.', hint: 'Start the game.' },
+  tip_safe: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A safe room has a green plaque or a quiet first bay. Nobody follows you in, so rest, heal and plan.', hint: 'Find a safe room.' },
+  tip_libdg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The Library is a maze of rooms. Walk into a doorway to go through; some doors need keys or switches.', hint: 'Enter the Library.' },
+  tip_librest: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Library)', role: 'Tip', blurb: 'Resting in the Library rings a Bell. Too many Bells and the patrol comes early to take students.', hint: 'Rest in the Library.' },
+  tip_artdg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A Wall of Sound seals the Music Hall. Free the three studio students by tapping their mural and playing the beat back.', hint: 'Enter the Art & Music Wing.' },
+  tip_artrest: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Art & Music)', role: 'Tip', blurb: 'Resting in the wing rings a Bell. Too many Bells and the Count-off comes early.', hint: 'Rest in the Art & Music Wing.' },
+  tip_cafedg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'The Cafeteria', role: 'Tip', blurb: 'The lunch shutter is down. Carry the three crates of possessed bread to the disposal chute, without running and without getting caught.', hint: 'Enter the Cafeteria.' },
+  tip_fielddg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Bando runs the Sports Storehouse. Win the heats to reach him.', hint: 'Enter the Sports Storehouse.' },
+  tip_racerest: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Whistles', role: 'Tip', blurb: 'Resting in the Storehouse blows a Whistle. Too many and the final heat comes early.', hint: 'Rest in the Sports Storehouse.' },
+  tip_gymdg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Gouki’s gym. Get through the Trophy Hall to the Main Court.', hint: 'Enter Gouki’s gym.' },
+  tip_freeroam: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The campus is open. Go where you like before the next step.', hint: 'Clear a relay.' },
+  tip_soda: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Sodas give a little Spirit on the map.', hint: 'Buy a soda.' },
+  tip_sodabtn: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Carry a soda and a quick-drink button shows on the map.', hint: 'Carry a soda.' },
+  tip_money: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Fights pay yen and Spirit Essence. Yen buys food and goods; Essence trains and evolves cards.', hint: 'Win a fight.' },
+  tip_heal: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'How to heal between fights: food, carried heals and your base.', hint: 'Get hurt in a fight.' },
+  tip_bike: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Scooter controls', role: 'Tip', blurb: 'Push ahead to open the throttle, tilt to steer, let go to coast, pull back to brake. Tap ahead for a burst, swipe up to hop.', hint: 'Get on the scooter.' },
+  tip_c2map: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Kitsune-Chūō', role: 'Tip', blurb: 'Chapter 2. A gold ping is the main quest and cyan is a side quest. Check Menu → Map.', hint: 'Arrive in Kitsune-Chūō.' },
+  tip_c2hq: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Your Chapter 2 base', role: 'Tip', blurb: 'Genji’s gym has his quests, a slow healing patch, the ring for training with Aoi, and the bags. Real healing is at Dr. Tsukikage’s apothecary.', hint: 'Wake up at the gym.' },
+  tip_c2hide: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Hidden', role: 'Tip', blurb: 'Step into dark cover like crates, dumpsters and shadowed corners and you are Hidden: crews only spot you up close. Strike from cover for an ambush from behind.', hint: 'Step into dark cover.' },
+  tip_c2counter: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A counter blocks the first hit of a string and cuts the rest. Aoi shows you the parry.', hint: 'Meet a fast string.' },
+  tip_dpsafe: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot break room', role: 'Tip', blurb: 'The depot break room is a safe room. Rest on the futon to heal fully; the vending machine still works.', hint: 'Find the depot break room.' },
+  tip_c2call: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Main story ready', role: 'Tip', blurb: 'When Genji calls, the journal marks the main trail. Track it and the map points the way.', hint: 'Finish some side jobs.' },
+  tech_sneak: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Hit them before they square up and the fight starts with more Spirit. From behind is better. Bosses give nothing extra.', hint: 'Train with Genji.' },
+  tech_assist: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Break their stance and your partner is already moving. Your partner is not furniture.', hint: 'Train with Genji.' },
+  tech_cover: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'A string loses its follow-through. The first hit is the real one.', hint: 'Train with Genji.' },
+  tech_evolve: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', name: 'Evolve moves', role: 'Taught by Genji', blurb: 'Talk to Genji at the gym to evolve your basic moves when they are ready.', hint: 'Train with Genji.' },
+  gsk_alley: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Nails · core', blurb: 'Crews see less of you and notice you slower. Tap a man from behind who never saw you and the fight opens with a free turn.', hint: 'Back Nails’ crew.' },
+  gsk_cheap: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Nails · upgrade', blurb: 'Drop a man you are behind with your own back strike. Alone, he is out quietly; in a crew, the fight is one man short.', hint: 'Learn it in secret.' },
+  gsk_hanabi: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Gōda · core', blurb: 'Gōda’s opener. Aoi has her own version, Senkō Arc. Whoever leads uses theirs.', hint: 'Back Gōda’s crew.' },
+  gsk_finale: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Gōda · upgrade', blurb: 'The upgrade to Hanabi Shot.', hint: 'Back Gōda’s crew.' },
+  gsk_kamikaze: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Masa · core', blurb: 'The Riders’ line: running into a man who is chasing you knocks him down. Aoi’s version is Shippū Line.', hint: 'Back Masa’s crew.' },
+  gsk_redline: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'Rider upgrade', blurb: 'The upgrade to Kamikaze Line.', hint: 'Back Masa’s crew.' },
+  gsk_house: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Jin · core', blurb: 'Jin’s opener: the house sets the rules of the fight.', hint: 'Back Jin’s crew.' },
+  gsk_ace: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Jin · upgrade', blurb: 'The upgrade to House Rules.', hint: 'Back Jin’s crew.' },
+  lore_quietlamp: { tab: 'guide', ch: 1, group: 'Lore', unlock: 'tip', name: 'The Quiet Lamp', role: 'Mizuno’s committee journal', blurb: 'A petition with hundreds of signatures came back from the council unopened. Then a crack opened in the archive floor overnight.', hint: 'Search the librarian’s office.' }
+};
+
+/* Registry ids that are not their own row: they fold into the row named here (duplicates, variants, sprite twins). */
+var CODEX2_ALIAS = {
+  genji: 'kurogane', ayaf: 'aya', rikuf: 'riku', kaedef: 'kaede', s_mio: 'mio',
+  hc_sota: 's_boy', hc_rin: 's_pony', hc_kaito: 'art_stu', hc_haru: 'cafe_stu', hc_glitch: 'glitch',
+  kurata: 'mb_cafe', mai: 'mb_art', bando: 'mb_field', fc_kameP: 'fc_kame', jr_ogata: 'j6_dealer',
+  c2r_hamada: 'j6_tetsuo', c2r_ponta: 'j6_ponta', j6_jin: 'mb2_game', j6_tetsu: 'chinpira1', c2_gray: 'enforcer',
+  c2_punkY1: 'c2_punk', c2_punkY2: 'c2_punk', c2_punkY3: 'c2_punk', c2_punkg: 'c2_punk', c2_suitR: 'c2_suit', c2_suitg: 'c2_suit',
+  j6_suit: 'c2_suit', j6_suit2: 'c2_suit', j6_ksuit: 'c2_suit', j6_hsuit: 'c2_suit', c2_bosoD: 'c2_boso', c2_bosog: 'c2_boso',
+  n13hus: 'c2_hustler', c2_hustlerg: 'c2_hustler', hb_guard2: 'hb_guard',
+  /* street ids that the old Four Corners table and the roster spell differently */
+  soda_can: 'soda',
+  /* guide duplicates: the HELP card and the technique / article are one row */
+  tip_bond: 'bond', tip_c2sneak: 'tech_sneak', tip_c2assist: 'tech_assist', tip_c2cover: 'tech_cover', tip_dgsafe: 'tip_safe'
+};
+
+/* Registry ids that never get a row, each with the reason (generic crowd labels, unnamed staff, art-less crowd students). */
+var CODEX2_SKIP = {
+  art_gen: 'generic "First-year" label', rc_gen: 'generic "First-year" label', cafsrv: 'generic "Server" label', diner: 'generic "Student" label', eat1: 'generic "Student" label', eat2: 'generic "Student" label',
+  iori: 'Ch1 crowd student, no portrait: name chip on Art & Music Wing', daichi: 'Ch1 crowd student, no portrait: name chip on Art & Music Wing',
+  nao: 'Ch1 crowd student, no portrait: name chip on Cafeteria', yuma: 'Ch1 crowd student, no portrait: name chip on Cafeteria', rui: 'Ch1 crowd student, no portrait: name chip on Cafeteria', itsuki: 'Ch1 crowd student, no portrait: name chip on Cafeteria',
+  rc_kota: 'Ch1 crowd student, no portrait: name chip on Sports Storehouse', rc_yuma: 'Ch1 crowd student, no portrait: name chip on Sports Storehouse', rc_rei: 'Ch1 crowd student, no portrait: name chip on Sports Storehouse', rc_shin: 'Ch1 crowd student, no portrait: name chip on Sports Storehouse', rc_taichi: 'Ch1 crowd student, no portrait: name chip on Sports Storehouse',
+  gk_ren: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_endo: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_saki: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_okada: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_kei: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_mao: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_shun: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_nana: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym', gk_riko: 'Ch1 crowd student, no portrait: name chip on Gouki’s Gym',
+  rs_ren: 'name only, no lines and no portrait anywhere in the game', rs_taro: 'name only, no lines and no portrait anywhere in the game', rs_jun: 'name only, no lines and no portrait anywhere in the game', rs_sho: 'name only, no lines and no portrait anywhere in the game', rs_hoshi: 'name only, no lines and no portrait anywhere in the game',
+  nq_guest0: 'generic "Hotel Guest"', nq_guest1: 'generic "Hotel Guest"', nq_guest2: 'generic "Hotel Guest"',
+  nq_regU: 'unnamed shop regular (narrator-only lines)', nq_regM: 'unnamed shop regular (narrator-only lines)', nq_regW: 'unnamed shop regular (narrator-only lines)', nq_regH: 'unnamed shop regular (narrator-only lines)', nq_regR: 'unnamed shop regular (narrator-only lines)', nq_regI: 'unnamed shop regular (narrator-only lines)',
+  ck_hostess: 'unnamed club staff', ck_dealer: 'unnamed club staff', ck_bartender: 'unnamed club staff', ck_cashier: 'unnamed club staff', ck_brute: 'unnamed club staff', j6_cdealer: 'unnamed club staff', j6_prize: 'unnamed prize clerk',
+  hb_vend: 'unnamed street vendor', hb_look: 'unnamed lookout', hb_sal: 'unnamed salaryman, no portrait', arv_cit: 'unnamed shopkeeper', n13lk: 'unnamed lookout',
+  izp_old: 'unnamed izakaya patron', izp_dock: 'unnamed izakaya patron', izp_sal: 'unnamed izakaya patron', izp_gray: 'unnamed izakaya patron', izp_fish: 'unnamed izakaya patron', izp_net: 'unnamed izakaya patron', izp_hat: 'unnamed izakaya patron'
+};
+
+/* Old SAVE.cx keys → new row ids, read once by cxBackfill() so nothing a player already unlocked disappears. */
+var CODEX2_LEGACY = {
+  hall: 'train', c2_alley: 'st_la', c2_market: 'st_sh', c2_canal: 'st_br', c2_lane: 'c2_gym', genji: 'kurogane', dungeon: 'guide_relays', vend: 'tip_vend',
+  tags: 'tip_tags', gear: 'tip_gear', c2hide: 'tip_c2hide', c2counter: 'tip_c2counter', c2call: 'tip_c2call', c2sneak: 'tech_sneak', c2assist: 'tech_assist', c2cover: 'tech_cover', quietlamp: 'lore_quietlamp',
+  tip_howto: 'tip_howto', tip_safe: 'tip_safe', tip_libdg: 'tip_libdg', tip_artdg: 'tip_artdg', tip_fielddg: 'tip_fielddg', tip_gymdg: 'tip_gymdg', tip_freeroam: 'tip_freeroam', tip_soda: 'tip_soda', tip_sodabtn: 'tip_sodabtn', tip_money: 'tip_money', tip_heal: 'tip_heal'
+};
+
+/* Rows with no live table behind them yet (codex_check accepts these ids without a registry source). Keep this list short:
+   when the game gains a real table (e.g. a key-item table), delete the line and let the registry carry it. */
+var CODEX2_VIRTUAL = {
+  key_gouki_medallion: 'no key-item table: SAVE.seal (Gouki’s Medallions held)',
+  key_medallions: 'no key-item table: the four Ch2 boss medallions (c2S().e.seal_*)',
+  key_kitsune_boy: 'no key-item table: Sota’s handheld (SAVE.hh)',
+  tech_evolve: 'no technique table: Genji’s evolve lesson (SAVE.evoLesson)'
+};
+
+/* Clean inline SVG icons (48×48 viewBox, stroke = currentColor), drawn in the game's phSvg style. No emoji anywhere. */
+var CODEX2_ICONS = {
+  people: '<circle cx="24" cy="16" r="7"/><path d="M10 40c1.5-8 7-12 14-12s12.5 4 14 12"/>',
+  enemies: '<path d="M14 34l20-20M30 10l8 0 0 8M18 38l-8 0 0-8"/><path d="M34 34L14 14M18 10h-8v8M30 38h8v-8"/>',
+  places: '<path d="M24 42s-12-12-12-22a12 12 0 0 1 24 0c0 10-12 22-12 22z"/><circle cx="24" cy="20" r="4.5"/>',
+  items: '<path d="M10 18h28v20H10z"/><path d="M18 18v-4a6 6 0 0 1 12 0v4"/><path d="M10 26h28"/>',
+  guide: '<path d="M10 10h12a4 4 0 0 1 4 4v26a4 4 0 0 0-4-4H10z"/><path d="M38 10H26a4 4 0 0 0-4 4v26a4 4 0 0 1 4-4h12z"/>',
+  food: '<path d="M10 24h28a14 14 0 0 1-28 0z"/><path d="M18 18c0-3 2-3 2-6M24 18c0-3 2-3 2-6M30 18c0-3 2-3 2-6"/>',
+  drink: '<path d="M15 12h18l-3 28H18z"/><path d="M16 20h16"/>',
+  heal: '<rect x="10" y="10" width="28" height="28" rx="6"/><path d="M24 17v14M17 24h14"/>',
+  gear: '<circle cx="24" cy="30" r="8"/><path d="M24 22V10M18 12h12"/>',
+  outfit: '<path d="M17 10l-7 6 4 6 3-2v18h14V20l3 2 4-6-7-6c-1 3-3 5-7 5s-6-2-7-5z"/>',
+  material: '<path d="M24 40c-8-4-12-11-12-20 7 0 12 4 12 10 0-6 5-10 12-10 0 9-4 16-12 20z"/>',
+  key: '<circle cx="17" cy="24" r="7"/><path d="M24 24h16M34 24v6M39 24v4"/>',
+  book: '<path d="M12 10h20a4 4 0 0 1 4 4v24H16a4 4 0 0 1-4-4z"/><path d="M12 34a4 4 0 0 1 4-4h20"/>',
+  card: '<rect x="13" y="8" width="22" height="32" rx="3"/><path d="M19 16h10M19 22h10"/>',
+  tip: '<path d="M18 32a10 10 0 1 1 12 0v4H18z"/><path d="M20 40h8"/>',
+  technique: '<path d="M14 30c0-6 4-10 10-10h4v-6l8 9-8 9v-6h-4a6 6 0 0 0-6 6v6"/>',
+  street: '<path d="M18 40l3-32M30 40l-3-32"/><path d="M24 12v4M24 22v4M24 32v4"/>',
+  room: '<path d="M14 40V10h20v30"/><path d="M10 40h28"/><circle cx="29" cy="26" r="1.5"/>',
+  lock: '<rect x="13" y="22" width="22" height="18" rx="3"/><path d="M18 22v-5a6 6 0 0 1 12 0v5"/>',
+  map: '<path d="M8 12l10-4 12 4 10-4v28l-10 4-12-4-10 4z"/><path d="M18 8v28M30 12v28"/>'
+};
+
+/* CODEX2_UI.js  (GGD-414 Phase 1 prep; drop-in for wt/index.html, see CODEX2_SPEC.md)
+ *
+ * The 5-tab Codex (People / Enemies / Places / Items / Guide) with the Ch 2 / Ch 1 / All switcher, sub-filter pills,
+ * detail views, Show on map, the three generic unlock hooks (fight, talk, room / street) and the idempotent
+ * auto-backfill. Names, portraits, HP and cards are read live from the game's own tables; the only hand-written
+ * data is CODEX2 (CODEX2_DATA.js, which must be loaded before this file).
+ *
+ * Paste it INSIDE the game's main closure, after the last top-level patch block and before the final "start();"
+ * (it reads and reassigns the game's own bindings: W, SAVE, pause, codexPane, cxAdd, intGo, c2Go, scene, dialog ...).
+ * It declares nothing at the top level; the only globals are window.CX2, window.cxSeen and window.cxBackfill.
+ * tools/codex_check loads it with:  codex_check.py --codex2 CODEX2_DATA.js --ui CODEX2_UI.js
+ *
+ * DOM / API contract used by codex_check Tier 2:
+ *   #wpause .cx2 > [data-cx2-tab].on  [data-cx2-ch].on  [data-cx2-pill]  .cx2-count  [data-cx2-id](.locked > .hint)
+ *   .cx2-detail > h2, img.cx2-hero, [data-cx2-map], .cx2-back
+ *   CX2.open(tab, ch)  CX2.rows(tab, ch)  CX2.unlockAll()  CX2.lastMap  SAVE.cx2 (seen ids)  SAVE.cx2New (NEW badges)
+ */
+(function () {
+  'use strict';
+  if (typeof CODEX2 === 'undefined') { try { console.warn('CODEX2_UI: CODEX2 table missing'); } catch (e) {} return; }
+  if (window.CX2 && window.CX2.v) return; /* idempotent */
+
+  var ROW = CODEX2, ALIAS = (typeof CODEX2_ALIAS !== 'undefined' && CODEX2_ALIAS) || {}, SKIP = (typeof CODEX2_SKIP !== 'undefined' && CODEX2_SKIP) || {},
+      LEG = (typeof CODEX2_LEGACY !== 'undefined' && CODEX2_LEGACY) || {}, ICONS = (typeof CODEX2_ICONS !== 'undefined' && CODEX2_ICONS) || {};
+  var TABS = [['people', 'People'], ['enemies', 'Enemies'], ['places', 'Places'], ['items', 'Items'], ['guide', 'Guide']];
+  var IDS = Object.keys(ROW);
+
+  /* ---------- sub-filter pills: a few buckets per tab over the hand-written group names ---------- */
+  var PILLS = {
+    people: [['Allies', /^(Party|Allies|Wardens)$/], ['Students', /^(Students|Residents|Gouki.s side)$/], ['Shops', /^(Shopkeepers|Fences)$/], ['Crews', /^(Crew people|Depot)$/], ['Games', /(challengers|players)$/]],
+    enemies: [['Bosses', /(boss|Rival|Lieutenants|sub-bosses)/i], ['Crews', /(crews|specialists|delinquents|Possessed)/i], ['Tower', /(Lucky 7|Central Tower)/]],
+    places: [['Campus', /^(Campus|Locked|Relay buildings)$/], ['Streets', /(streets|Kitsune-Ch)/i], ['Bases', /^(Boss bases|Syndicate ground|Central Tower)$/], ['Shops', /^Shops and stops$/]],
+    items: [['Heals', /^Heals$/], ['Food', /^Food and drink$/], ['Gear', /^(Gear|Outfits)$/], ['Other', /^(Shop goods|Crafting materials|Key items)$/]],
+    guide: [['Mechanics', /^Mechanics$/], ['Tips', /^(Tips|Lore)$/], ['Moves', /^(Techniques|Gang moves)$/]]
+  };
+  function pillOf(tab, group) { var P = PILLS[tab] || []; for (var i = 0; i < P.length; i++) if (P[i][1].test(group)) return P[i][0]; return ''; }
+
+  var S = { tab: 'people', ch: '', pill: '', sel: '', scroll: {}, from: '' };
+  var NMX = function () { try { return NM; } catch (e) { return {}; } };
+
+  /* ---------- small helpers ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function strip(s) { return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
+  function human(id) { return String(id).replace(/^(c2_|mb2_|mb_|st_|how_|tip_|tech_|gsk_|heal_|food_|mat_|gear_|outfit_|book_|card_)/, '').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function svg(name, cls) { var p = ICONS[name] || ICONS.tip || ICONS.map || ''; return '<svg class="cx2-ic ' + (cls || '') + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  function chNow() { try { return Math.min(2, (typeof chN === 'function' ? chN() : 1) | 0 || 1); } catch (e) { return 1; } }
+  function sv() { SAVE.cx2 = SAVE.cx2 || {}; SAVE.cx2New = SAVE.cx2New || {}; return SAVE.cx2; }
+
+  /* ---------- id resolution: any game id (npc, enemy, room, c2 key, tip, legacy cx key) -> a CODEX2 row id ---------- */
+  var ROOMIDX = {};
+  IDS.forEach(function (k) { (ROW[k].rooms || []).forEach(function (r) { if (!ROOMIDX[r]) ROOMIDX[r] = k; }); });
+  function resolve(id) {
+    id = String(id == null ? '' : id); if (!id || SKIP[id]) return '';
+    if (ROW[id]) return id;
+    var a = ALIAS[id]; if (a && ROW[a]) return a;
+    var l = LEG[id]; if (l) { if (ROW[l]) return l; if (ALIAS[l] && ROW[ALIAS[l]]) return ALIAS[l]; }
+    var b = id.replace(/g$/, '').replace(/_j$/, ''); if (b !== id && b) return resolve(b);
+    if (ROOMIDX[id]) return ROOMIDX[id];
+    return '';
+  }
+
+  /* ---------- unlock state ---------- */
+  function flagOk(r) { try { return !!eval(r.flag); } catch (e) { return false; } }
+  function unlocked(id) {
+    var r = ROW[id]; if (!r) return false;
+    if (r.unlock === 'chapter') return chNow() >= (r.ch || 1);
+    if (r.unlock === 'flag' && r.flag && flagOk(r)) return true;
+    return !!(SAVE.cx2 && SAVE.cx2[id]);
+  }
+  /* cxSeen(id): the ONE unlock entry point. Called by the 3 generic hooks (fight, talk, room / street), by the legacy cxAdd,
+   * and by cxBackfill. Idempotent; returns true only the first time a row is seen. */
+  function cxSeen(id, quiet) {
+    var r = resolve(id); if (!r) return false;
+    var s = sv(); if (s[r]) return false;
+    s[r] = 1; SAVE.cx2New[r] = 1;
+    try { save(); } catch (e) {}
+    try { ev('world:codex2:' + r); } catch (e) {}
+    if (!quiet) { try { if (typeof cxNote === 'function' && ROW[r].tab !== 'guide') cxNote([r]); } catch (e) {} }
+    return true;
+  }
+  /* cxBackfill(): derive everything the player has already earned from the old Codex and the existing save flags.
+   * Idempotent (never un-sees, never double counts). Runs on install, after a save loads, on chapter change and
+   * every time the Codex opens, so any future flag-driven unlock also works retroactively. */
+  function cxBackfill() {
+    var n = 0; function mark(id) { if (cxSeen(id, true)) n++; }
+    try {
+      sv();
+      Object.keys(SAVE.cx || {}).forEach(function (k) { if ((SAVE.cx[k] | 0) > 0) mark(k); });
+      Object.keys(SAVE.mb || {}).forEach(function (k) { if (SAVE.mb[k]) mark(k); });
+      Object.keys(SAVE.tips || {}).forEach(function (k) { if (SAVE.tips[k]) mark('tip_' + k); });
+      Object.keys(SAVE.c2les || {}).forEach(function (k) { if (SAVE.c2les[k]) mark('tech_' + k); });
+      Object.keys(SAVE.craft || {}).forEach(function (k) { if (SAVE.craft[k]) mark('heal_' + k); });
+      (SAVE.heal || []).forEach(function (k) { mark('heal_' + k); });
+      Object.keys(SAVE.cxFood || {}).forEach(function (k) { if (SAVE.cxFood[k]) mark('food_' + k); });
+      Object.keys(SAVE.cxItem || {}).forEach(function (k) { if (SAVE.cxItem[k]) mark(k); });
+      Object.keys(SAVE.soda || {}).forEach(function (k) { if (SAVE.soda[k] > 0) mark('soda'); });
+      if (typeof gearS === 'function') Object.keys(gearS().own || {}).forEach(function (k) { mark('gear_' + k); });
+      if (SAVE.gouki || SAVE.ch1) { mark('gouki'); mark('gym'); }
+      if (typeof FFF_C2QUAD === 'object' && FFF_C2QUAD && FFF_C2QUAD.BOSS && typeof FFF_C2QUAD.progress === 'function') Object.keys(FFF_C2QUAD.BOSS).forEach(function (b) { try { ((FFF_C2QUAD.progress(b) || {}).won || []).forEach(function (s) { mark('st_' + s); }); } catch (e) {} });
+      var inChapter = (typeof c2On === 'function') && c2On();
+      if (inChapter && typeof c2Room === 'function') { try { mark(c2Room()); } catch (e) {} }
+    } catch (e) { try { ev('world:codex2:backfill:err:' + (e && e.message)); } catch (e2) {} }
+    return n;
+  }
+
+  /* ---------- live names, portraits, stats ---------- */
+  function cdOf(id) { try { return (CD.chars || {})[id] || null; } catch (e) { return null; } }
+  function portrait(id, row) {
+    var pid = (row && row.pt) || id, u = '';
+    try { if (typeof ptPaintUrl === 'function') u = ptPaintUrl(pid, 'neutral') || ''; } catch (e) {}
+    try {
+      if (!u && PT[pid] && IMG[PT[pid]]) u = IMG[PT[pid]];
+      if (!u && IMG[pid + '_fig']) u = IMG[pid + '_fig'];
+      if (!u && cdOf(pid) && cdOf(pid).fig && IMG[cdOf(pid).fig]) u = IMG[cdOf(pid).fig];
+    } catch (e) {}
+    return u;
+  }
+  var HOWIDX = null;
+  function howById(id) { if (!HOWIDX) { HOWIDX = {}; try { HOWTO.forEach(function (t) { HOWIDX['how_' + slug(t[0])] = t; }); } catch (e) {} } return HOWIDX[id]; }
+  function helpKey(k) { try { if (HELP[k]) return k; var A = typeof TIP_ALIAS === 'object' ? TIP_ALIAS : {}; return Object.keys(A).filter(function (x) { return A[x] === k && HELP[x]; })[0] || ''; } catch (e) { return ''; } }
+  var HEALN = { candy: 'Candy bar', dress: 'Healing Dressing', potion: 'Kampo Potion' };
+  function nameOf(id) {
+    var r = ROW[id] || {}, k, v;
+    if (r.name) return r.name;
+    try {
+      if (r.tab === 'people' || r.tab === 'enemies') { v = NMX()[id] || (cdOf(id) || {}).name; if (v && !/^\?+$/.test(v)) return v; }
+      if (/^st_/.test(id)) { v = streetName(id.slice(3)); if (v) return v; }
+      if (r.tab === 'places' && r.rooms && r.rooms[0] && INT[r.rooms[0]] && INT[r.rooms[0]].n) return INT[r.rooms[0]].n;
+      if (r.tab === 'places' && INT[id] && INT[id].n) return INT[id].n;
+      if (/^food_/.test(id)) { v = (FOODS[id.slice(5)] || {}).n; if (v) return v; }
+      if (/^gear_/.test(id)) { v = (GEAR[id.slice(5)] || {}).n; if (v) return v; }
+      if (/^mat_/.test(id)) { k = id.slice(4); v = (HERB[k] || {}).n || PH_MAT[k]; if (v) return v; }
+      if (/^heal_/.test(id) && HEALN[id.slice(5)]) return HEALN[id.slice(5)];
+      if (id === 'soda') return 'Soda';
+      if (/^how_/.test(id) && howById(id)) return strip(howById(id)[0]);
+      if (/^tip_/.test(id)) { k = helpKey(id.slice(4)); if (k) return strip(HELP[k][0]); }
+      if (/^tech_/.test(id) && C2TECH[id.slice(5)]) return C2TECH[id.slice(5)].n;
+      if (/^gsk_/.test(id)) { k = id.slice(4); v = OPN_CX[k] && OPN_CX[k].n && OPN_CX[k].n[0]; if (v) return v; }
+      if (id === 'bond') return 'The Bond';
+    } catch (e) {}
+    return human(id);
+  }
+  function streetName(k) {
+    var v = ''; try { v = (FFF_ROSTER.NAME || {})[k] || ''; if (!v) { var B = FFF_C2QUAD.BOSS; Object.keys(B).forEach(function (b) { (B[b].streets || []).forEach(function (q) { if (q.id === k && !v) v = q.name; }); }); } } catch (e) {} return v;
+  }
+  function stripeOf(r) {
+    var s = (r.role || '') + ' ' + (r.group || '');
+    return /Punk|Nails/i.test(s) ? '#c42830' : /Hustler|G.da/i.test(s) ? '#d8a932' : /Syndicate|Jin/i.test(s) ? '#4070dc' : /Rider|Masa/i.test(s) ? '#1f7a72' : '#2fc2ae';
+  }
+  function iconOf(id) {
+    var r = ROW[id] || {}; if (r.icon && ICONS[r.icon]) return r.icon;
+    var g = (r.group || '') + ' ' + id;
+    if (r.tab === 'items') return /Heals|heal_/.test(g) ? 'heal' : /Food|food_|soda/.test(g) ? 'food' : /Outfit|outfit_/.test(g) ? 'outfit' : /Gear|gear_/.test(g) ? 'gear' : /material|mat_/i.test(g) ? 'material' : /Key|key_/.test(g) ? 'key' : /book_/.test(g) ? 'book' : /card_/.test(g) ? 'card' : 'items';
+    if (r.tab === 'places') return r.unlock === 'street' ? 'street' : 'room';
+    if (r.tab === 'guide') return /^tech_|^gsk_|Techniques|Gang moves/.test(r.group + id) ? 'technique' : 'tip';
+    return r.tab || 'tip';
+  }
+
+  /* ---------- rows ---------- */
+  function rowsOf(tab, ch) {
+    var cur = chNow(), want = ch === 'all' || !ch ? 0 : +ch, out = [];
+    IDS.forEach(function (id, i) {
+      var r = ROW[id]; if (r.tab !== tab) return; if ((r.ch || 1) > cur) return; if (want && (r.ch || 1) !== want) return;
+      out.push({ id: id, i: i, ok: unlocked(id), name: nameOf(id), group: r.group || '', ch: r.ch || 1, isNew: !!(SAVE.cx2New && SAVE.cx2New[id] && unlocked(id)), row: r });
+    });
+    var gi = {}; out.forEach(function (x) { if (!(x.group in gi)) gi[x.group] = Object.keys(gi).length; });
+    out.sort(function (a, b) { return (a.ch !== b.ch && ch === 'all' ? b.ch - a.ch : 0) || (gi[a.group] - gi[b.group]) || (a.i - b.i); });
+    return out;
+  }
+  function newCount(tab) { var n = 0; rowsOf(tab, 'all').forEach(function (x) { if (x.isNew) n++; }); return n; }
+
+  /* ---------- where is it, and Show on map ---------- */
+  var C2KEY = {}; try { Object.keys(C2R).forEach(function (k) { C2KEY[C2R[k]] = k; }); } catch (e) {}
+  var STREETPIN = { br: 'station', mi: 'station', qy: 'depot', ap: 'depot' };
+  var BASEPIN = { arcade: 'arcade', game: 'game', sento: 'bath', depot: 'depot', roof: 'tower' };
+  var PIN_OF_KEY = { sento: 'bath', roof: 'tower', clinic: 'clinic', gym: 'gym', arcade: 'arcade', game: 'game', depot: 'depot', town: 'station' };
+  var CAMPUS = { dl_: 'library', am_: 'artwing', cf_: 'cafeteria', sf_: 'storehouse', gy_: 'gym', train: 'gym', room: 'infirmary', hall: 'main' };
+  function campusPlace(room) {
+    try {
+      if (PLACES.some(function (p) { return p.id === room; })) return room;
+      for (var p in CAMPUS) if (room.indexOf(p) === 0 || room === p) return CAMPUS[p];
+    } catch (e) {} return '';
+  }
+  function bossOfStreet(key) { try { var B = FFF_C2QUAD.BOSS, r = ''; Object.keys(B).forEach(function (b) { (B[b].streets || []).forEach(function (s) { if (s.id === key) r = B[b].base; }); }); return r; } catch (e) { return ''; } }
+  /* -> { ch: 1|2, pin: <c2 pin key>|campus place id, label } or null */
+  function where(id) {
+    var r = ROW[id] || {}, rooms = (r.rooms || []).slice(), pin = '', camp = '', label = '', k, base;
+    try {
+      if (/^st_/.test(id)) { k = id.slice(3); label = streetName(k) || nameOf(id); base = bossOfStreet(k); pin = base ? BASEPIN[base] : (STREETPIN[k] || 'station'); }
+      else if (r.tab === 'people' || r.tab === 'enemies') {
+        var home = (FFF_ROSTER.HOME || {})[id], st = typeof FFF_ROSTER.streetOf === 'function' ? FFF_ROSTER.streetOf(id) : '';
+        if (home) rooms.unshift(INT[home] ? home : (C2R[home] || home));
+        else if (st) { label = streetName(st); base = bossOfStreet(st); pin = base ? BASEPIN[base] : (STREETPIN[st] || 'station'); }
+        else if (/^mb2_/.test(id)) { var bb = { mb2_arcade: 'arcade', mb2_game: 'game', mb2_sento: 'sento', mb2_depot: 'depot' }[id]; if (bb) pin = BASEPIN[bb]; }
+        else if (id === 'c2_boss') pin = 'tower';
+      }
+    } catch (e) {}
+    for (var i = 0; i < rooms.length && !pin && !camp; i++) {
+      var rm = rooms[i]; k = C2KEY[rm] || (C2R[rm] ? rm : '');
+      if (k) { pin = PIN_OF_KEY[k] || (/^(clinic|gym|arcade|game|depot)$/.test(k) ? k : ''); if (!pin) { pin = 'station'; } label = label || (INT[rm] || {}).n || ''; }
+      else { camp = campusPlace(rm); if (camp) label = label || (INT[rm] || {}).n || ''; }
+    }
+    if (!pin && !camp && r.tab === 'places') { if ((r.ch || 1) === 2) pin = 'station'; else camp = campusPlace(id); }
+    if (!pin && !camp) return null;
+    if (!label && r.role && r.role.indexOf('\u00b7') >= 0) label = r.role.split('\u00b7').pop().trim();
+    return { ch: pin ? 2 : 1, pin: pin, camp: camp, label: label || nameOf(id) };
+  }
+  var lastMap = { ok: false };
+  function showOnMap(id) {
+    var t = where(id); lastMap = { ok: false, id: id }; CX2.lastMap = lastMap;
+    if (!t) { try { toast('No spot on the map for this one.'); } catch (e) {} return; }
+    var c2 = (typeof c2On === 'function') && c2On();
+    if (t.ch === 2 && !c2) { try { toast('That is in Kitsune-Chūō (Chapter 2).'); } catch (e) {} return; }
+    if (t.ch === 1 && c2) { try { toast('That is on the school campus (Chapter 1), not on this map.'); } catch (e) {} return; }
+    S.from = id; W.cx2Back = 1; pause('map');
+    var o = document.getElementById('wpause'), el = null;
+    if (o) el = t.pin ? o.querySelector('.c2pin[data-k="' + t.pin + '"]') : o.querySelector('.mk[data-id="' + t.camp + '"]');
+    if (!el) { lastMap = { ok: false, id: id, why: 'no pin on this map' }; CX2.lastMap = lastMap; return; }
+    el.classList.add('cx2ping');
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    var pane = o.querySelector('.ppane');
+    if (pane) { var n = document.createElement('div'); n.className = 'cx2-mapnote'; n.innerHTML = '<span>Showing: <b>' + esc(t.label) + '</b></span><button type="button" data-cx2-back-map>Back to Codex</button>'; pane.insertBefore(n, pane.firstChild); }
+    lastMap = { ok: true, id: id, pin: t.pin || t.camp, label: t.label }; CX2.lastMap = lastMap;
+    try { ev('world:codex2:map:' + id); } catch (e) {}
+  }
+
+  /* ---------- views ---------- */
+  function rowHtml(x) {
+    var r = x.row, h;
+    if (!x.ok) {
+      return '<button type="button" class="cx2-row locked" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:#3b3f63"></i><span class="th">' + svg('lock') + '</span><span class="t"><b>???</b><span class="hint">' + svg('lock', 'sm') + esc(r.hint ? 'Unlock: ' + r.hint : 'Keep exploring.') + '</span></span></button>';
+    }
+    var img = (r.tab === 'people' || r.tab === 'enemies') ? portrait(x.id, r) : '';
+    h = '<button type="button" class="cx2-row" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:' + stripeOf(r) + '"></i><span class="th">' + (img ? '<img alt="" src="' + esc(img) + '">' : svg(iconOf(x.id))) + '</span>' +
+      '<span class="t"><b>' + esc(x.name) + '</b><small>' + esc(r.role || '') + '</small></span>' + (x.isNew ? '<em class="new">NEW</em>' : '') + '</button>';
+    return h;
+  }
+  function listHtml() {
+    var all = rowsOf(S.tab, S.ch), shown = S.pill ? all.filter(function (x) { return pillOf(S.tab, x.group) === S.pill; }) : all;
+    var have = {}; all.forEach(function (x) { var p = pillOf(S.tab, x.group); if (p) have[p] = 1; });
+    var pills = (PILLS[S.tab] || []).filter(function (p) { return have[p[0]]; });
+    var h = '';
+    if (pills.length > 1) h += '<div class="cx2-pills" role="group" aria-label="Filter"><button type="button" data-cx2-pill=""' + (!S.pill ? ' class="on"' : '') + '>All</button>' + pills.map(function (p) { return '<button type="button" data-cx2-pill="' + esc(p[0]) + '"' + (S.pill === p[0] ? ' class="on"' : '') + '>' + esc(p[0]) + '</button>'; }).join('') + '</div>';
+    var g = '', gs = {};
+    shown.forEach(function (x) { var k = x.group + '|' + (S.ch === 'all' ? x.ch : ''); gs[k] = gs[k] || { n: 0, m: 0 }; gs[k].m++; if (x.ok) gs[k].n++; });
+    shown.forEach(function (x) {
+      var k = x.group + '|' + (S.ch === 'all' ? x.ch : '');
+      if (k !== g) { g = k; h += '<p class="cx2-grp">' + esc(x.group) + (S.ch === 'all' ? ' <u>Ch ' + x.ch + '</u>' : '') + '<i>' + gs[k].n + ' / ' + gs[k].m + '</i></p>'; }
+      h += rowHtml(x);
+    });
+    if (!shown.length) h += '<p class="cx2-empty">Nothing here yet.</p>';
+    return h;
+  }
+  function statChip(l, v) { return v === '' || v == null ? '' : '<div class="st"><small>' + esc(l) + '</small><b>' + esc(v) + '</b></div>'; }
+  function articleHtml(id) {
+    var r = ROW[id], h = '', k, t;
+    try {
+      if (id === 'bond' && typeof n9BondArticle === 'function') return '<div class="cx2-art">' + n9BondArticle() + '</div>';
+      if (/^how_/.test(id) && (t = howById(id))) return '<div class="cx2-art">' + String(t[1] || '') + '</div>';
+      if (/^tip_/.test(id) && (k = helpKey(id.slice(4)))) return '<div class="cx2-art">' + String(HELP[k][1] || '') + '</div>';
+    } catch (e) {}
+    return h;
+  }
+  function detailHtml(id) {
+    var r = ROW[id], x = { id: id, name: nameOf(id) }, img = (r.tab === 'people' || r.tab === 'enemies') ? portrait(id, r) : '', c = cdOf(id) || {}, h;
+    h = '<div class="cx2-detail"><button type="button" class="cx2-back"><span aria-hidden="true">‹</span> Back</button>';
+    h += img ? '<img class="cx2-hero" alt="' + esc(x.name) + '" src="' + esc(img) + '">' : '<div class="cx2-hero ic" style="color:' + stripeOf(r) + '">' + svg(iconOf(id)) + '</div>';
+    h += '<h2>' + esc(x.name) + '</h2><p class="role">' + esc(r.role || '') + '</p>';
+    h += '<div class="tags"><span>' + esc(r.group || '') + '</span><span>Chapter ' + (r.ch || 1) + '</span></div>';
+    if (r.tab === 'enemies' && c.hp) h += '<div class="stats">' + statChip('HP', c.hp) + '</div>';
+    h += '<p class="blurb">' + esc(r.blurb || '') + '</p>';
+    h += articleHtml(id);
+    if (r.tab === 'enemies') { try { if (c.deck && typeof cxCards === 'function') h += '<p class="cx2-cards"><b>Cards:</b> ' + esc(cxCards(id)) + '</p>'; } catch (e) {} }
+    var T = null; if (r.tab === 'places' || r.tab === 'people' || r.tab === 'enemies') T = where(id);
+    if (r.tab === 'places' || T) h += '<div class="cx2-where"><div><small>Where</small><b>' + esc(T ? T.label : nameOf(id)) + '</b></div><button type="button" data-cx2-map="' + esc(id) + '">' + svg('map', 'sm') + ' Show on map</button></div>';
+    if (r.tab === 'places') {
+      var here = [];
+      try { var key = /^st_/.test(id) ? id.slice(3) : '', OUT = FFF_ROSTER.OUT || {};
+        if (key && OUT[key]) OUT[key].forEach(function (p) { var q = resolve(p.who); if (q && q !== id && here.indexOf(q) < 0) here.push(q); });
+        var HM = FFF_ROSTER.HOME || {}; Object.keys(HM).forEach(function (w) { var q = resolve(w); if (q && (r.rooms || []).indexOf(HM[w]) >= 0 && here.indexOf(q) < 0) here.push(q); }); } catch (e) {}
+      var chips = here.filter(function (q) { return unlocked(q); }).slice(0, 8).map(function (q) { var im = portrait(q, ROW[q]); return '<button type="button" class="chip" data-cx2-go="' + esc(q) + '">' + (im ? '<img alt="" src="' + esc(im) + '">' : '') + '<span>' + esc(nameOf(q)) + '</span></button>'; });
+      (r.people || []).forEach(function (n) { chips.push('<span class="chip plain"><span>' + esc(n) + '</span></span>'); });
+      if (chips.length) h += '<p class="cx2-sub">People here</p><div class="cx2-chips">' + chips.join('') + '</div>';
+    }
+    if (r.hint) h += '<div class="cx2-hintbox">' + svg('tip', 'sm') + '<span>' + 'Unlock: ' + esc(r.hint) + '</span></div>';
+    return h + '</div>';
+  }
+  function topHtml(cnt) {
+    var cur = chNow(), chs = cur >= 2 ? [['2', 'Ch 2'], ['1', 'Ch 1'], ['all', 'All']] : [['1', 'Ch 1'], ['all', 'All']];
+    var h = '<div class="cx2-top"><div class="cx2-head"><b>Codex</b><span class="cx2-count">' + cnt[0] + ' / ' + cnt[1] + '</span></div>';
+    h += '<div class="cx2-tabs" role="tablist">' + TABS.map(function (t) { var n = newCount(t[0]); return '<button type="button" role="tab" data-cx2-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-selected="true"' : '') + '>' + svg(t[0]) + '<span>' + t[1] + '</span>' + (n ? '<i class="n">' + n + '</i>' : '') + '</button>'; }).join('') + '</div>';
+    h += '<div class="cx2-chs" role="group" aria-label="Chapter">' + chs.map(function (c) { return '<button type="button" data-cx2-ch="' + c[0] + '"' + (S.ch === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>';
+    return h;
+  }
+  function html() {
+    try { cxBackfill(); } catch (e) {}
+    var cur = chNow(); if (!S.ch || (S.ch === '2' && cur < 2)) S.ch = String(cur);
+    var rs = rowsOf(S.tab, S.ch), n = rs.filter(function (x) { return x.ok; }).length;
+    var body = S.sel && ROW[S.sel] && unlocked(S.sel) ? detailHtml(S.sel) : (S.sel = '', listHtml());
+    return '<div class="cx2">' + topHtml([n, rs.length]) + '<div class="cx2-body">' + body + '</div></div>';
+  }
+  function render(keepScroll) {
+    var pane = document.querySelector('#wpause .ppane'), y = pane ? pane.scrollTop : 0;
+    pause('codex');
+    ['#wpause', '#wpause .pbox'].forEach(function (q) { var a = document.querySelector(q); if (a) a.scrollLeft = 0; });
+    var p2 = document.querySelector('#wpause .ppane'); if (p2) p2.scrollTop = keepScroll ? y : (S.sel ? 0 : (S.scroll[S.tab + S.ch + S.pill] || 0));
+  }
+
+  /* ---------- clicks (one delegated listener; the menu re-renders on every state change) ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    var b;
+    if ((b = t.closest('#wpause [data-cx2-back-map]'))) { e.preventDefault(); e.stopPropagation(); W.cx2Back = 0; render(true); return; }
+    var root = t.closest('#wpause .cx2'); if (!root) return;
+    if ((b = t.closest('[data-cx2-tab]'))) { e.stopPropagation(); S.tab = b.dataset.cx2Tab; S.pill = ''; S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-ch]'))) { e.stopPropagation(); S.ch = b.dataset.cx2Ch; S.pill = ''; S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-pill]'))) { e.stopPropagation(); S.pill = b.dataset.cx2Pill || ''; render(false); return; }
+    if ((b = t.closest('.cx2-back'))) { e.stopPropagation(); S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-map]'))) { e.stopPropagation(); showOnMap(b.dataset.cx2Map); return; }
+    if ((b = t.closest('[data-cx2-go]'))) { e.stopPropagation(); open2(b.dataset.cx2Go); return; }
+    if ((b = t.closest('[data-cx2-id]'))) {
+      e.stopPropagation(); var id = b.dataset.cx2Id;
+      if (!unlocked(id)) { try { toast('Unlock: ' + (ROW[id].hint || 'keep exploring')); } catch (e2) {} return; }
+      var pane = document.querySelector('#wpause .ppane'); S.scroll[S.tab + S.ch + S.pill] = pane ? pane.scrollTop : 0;
+      if (SAVE.cx2New) delete SAVE.cx2New[id];
+      S.sel = id; render(false);
+    }
+  }, true);
+  function open2(id) { var r = ROW[id]; if (!r) return; S.tab = r.tab; S.ch = String(Math.min(r.ch || 1, chNow())); S.pill = ''; S.sel = id; if (SAVE.cx2New) delete SAVE.cx2New[id]; render(false); }
+
+  /* ---------- public API ---------- */
+  var CX2 = window.CX2 = {
+    v: 1,
+    html: html,
+    open: function (tab, ch) { S.tab = tab || S.tab; S.ch = ch === undefined || ch === null ? S.ch : String(ch); S.pill = ''; S.sel = ''; render(false); return 1; },
+    openRow: open2,
+    rows: function (tab, ch) { return rowsOf(tab, String(ch == null ? 'all' : ch)).map(function (x) { return { id: x.id, ok: x.ok, name: x.name, group: x.group, ch: x.ch, isNew: x.isNew }; }); },
+    unlockAll: function () { var s = sv(); IDS.forEach(function (k) { s[k] = 1; }); try { save(); } catch (e) {} return IDS.length; },
+    where: where, showOnMap: showOnMap, resolve: resolve, state: S, lastMap: lastMap
+  };
+  window.cxSeen = cxSeen; window.cxBackfill = cxBackfill;
+
+  /* ---------- the old Codex entry points now serve the new one ---------- */
+  codexPane = function () { return html(); };
+  var cxName0 = cxName;
+  cxName = function (id) { var r = resolve(id); return r ? nameOf(r) : cxName0(id); };
+  var cxAdd0 = cxAdd;
+  cxAdd = function (id, lv) { var n = false; try { n = cxAdd0(id, lv); } catch (e) {} try { cxSeen(id); } catch (e) {} return n; }; /* every old call site feeds the new Codex too */
+  if (typeof ngKeep === 'function') ngKeep(['cx2', 'cx2New']);
+
+  /* ---------- the 3 generic unlock hooks (each is one wrapper, nothing per-row) ---------- */
+  /* 1. FIGHT: the enemies in a fight are seen the moment it starts, and again when it ends */
+  var fight0 = fight;
+  fight = function (grp, boss, ctx) { try { (Array.isArray(grp) ? grp : []).forEach(function (g) { cxSeen(g && g.id ? g.id : g); }); if (ctx && ctx.mini) cxSeen(ctx.mini); } catch (e) {} return fight0.apply(this, arguments); };
+  var cxFight0 = cxFight;
+  cxFight = function (win, st) { var out = cxFight0.apply(this, arguments); try { st = st || {}; (st.foes || []).concat(st.grp || [], st.mini ? [st.mini] : []).forEach(function (f) { cxSeen(f); }); } catch (e) {} return out; };
+  /* 2. TALK: a speaker line in a scene, or the portrait on a dialog box, marks that person; a resident also marks their street */
+  function talkSeen(who) {
+    if (!who || typeof who !== 'string') return;
+    if (who === '@tip') return;
+    cxSeen(who);
+    try { var st = FFF_ROSTER.streetOf(who); if (st) cxSeen('st_' + st); } catch (e) {}
+  }
+  var scene0 = scene;
+  scene = function (id, pre) { try { talkSeen(id); (Array.isArray(pre) ? pre : []).forEach(function (l) { if (Array.isArray(l) && l[0] === '@tip') cxSeen('tip_' + l[1]); else if (Array.isArray(l)) talkSeen(l[0]); }); } catch (e) {} return scene0.apply(this, arguments); };
+  var dialog0 = dialog;
+  dialog = function (html, btns, fig) { try { talkSeen(typeof fig === 'string' ? fig : (fig && fig.id)); } catch (e) {} return dialog0.apply(this, arguments); };
+  /* 3. ROOM / STREET: entering an interior, a Chapter 2 room, or a street */
+  var intGo0 = intGo;
+  intGo = function (id) { var r = intGo0.apply(this, arguments); try { cxSeen(id); } catch (e) {} return r; };
+  var c2Go0 = c2Go;
+  c2Go = function (k) { var r = c2Go0.apply(this, arguments); try { cxSeen(C2R[k] || k); } catch (e) {} return r; };
+  if (typeof c2Begin === 'function') { var c2Begin0 = c2Begin; c2Begin = function () { var r = c2Begin0.apply(this, arguments); try { cxBackfill(); } catch (e) {} return r; }; }
+
+  /* ---------- style (inline, no external assets) ---------- */
+  var css = document.createElement('style'); css.id = 'cx2css';
+  css.textContent = [
+    '#wpause .cx2{font:600 14px/1.35 system-ui,sans-serif;color:#e9eef6;padding:0 0 12px;box-sizing:border-box;max-width:100%}',
+    '#wpause .cx2 *{box-sizing:border-box}',
+    '#wpause .cx2 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
+    '#wpause .cx2-top{position:sticky;top:0;z-index:3;background:#121631;padding:4px 0 6px;margin:0 0 6px}',
+    '#wpause .cx2-head{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:0 4px}',
+    '#wpause .cx2-head b{font:800 18px system-ui;letter-spacing:.3px;color:#e7d7b0}',
+    '#wpause .cx2-count{font:800 13px system-ui;color:#0b1a1a;background:#2fc2ae;border-radius:999px;padding:3px 12px}',
+    '#wpause .cx2-tabs{display:flex;gap:4px;margin:2px 0 6px}',
+    '#wpause .cx2-tabs button{position:relative;flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:#1d1a38;color:#a9bcd2;padding:4px 0}',
+    '#wpause .cx2-tabs button span{font:700 12px system-ui}',
+    '#wpause .cx2-tabs button.on{background:#0f4f4a;color:#7fe3d4;box-shadow:inset 0 -3px 0 #2fc2ae}',
+    '#wpause .cx2-tabs .n{position:absolute;top:3px;right:8px;min-width:18px;height:18px;border-radius:9px;background:#d33a3a;color:#fff;font:800 11px/18px system-ui;font-style:normal;text-align:center;padding:0 4px}',
+    '#wpause .cx2-ic{width:22px;height:22px;display:block;flex:none}#wpause .cx2-ic.sm{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:6px}',
+    '#wpause .cx2-chs{display:flex;gap:0;border:1px solid rgba(213,228,242,.28);border-radius:12px;overflow:hidden}',
+    '#wpause .cx2-chs button{flex:1 1 0;min-height:44px;background:transparent;color:#a9bcd2;font:800 14px system-ui}',
+    '#wpause .cx2-chs button.on{background:#2fc2ae;color:#07211e}',
+    '#wpause .cx2-pills{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}',
+    '#wpause .cx2-pills button{min-width:56px;min-height:44px;padding:0 14px;border-radius:22px;background:#1d1a38;color:#c4d3e5;font:700 13px system-ui;border:1px solid rgba(213,228,242,.16)}',
+    '#wpause .cx2-pills button.on{background:#e7d7b0;color:#2b2210}',
+    '#wpause .cx2-grp{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 6px;font:800 12px system-ui;letter-spacing:.6px;text-transform:uppercase;color:#e7d7b0}',
+    '#wpause .cx2-grp i{font-style:normal;color:#93a6bd}#wpause .cx2-grp u{text-decoration:none;color:#7fe3d4;margin-left:6px}',
+    '#wpause .cx2-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0 0 6px;padding:6px 10px 6px 14px;text-align:left;border-radius:12px;background:#1d1a38;border:1px solid rgba(213,228,242,.10)}',
+    '#wpause .cx2-row .bar{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px}',
+    '#wpause .cx2-row .th{flex:none;width:42px;height:48px;border-radius:8px;overflow:hidden;background:#0b0c1a;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#a9bcd2}',
+    '#wpause .cx2-row .th img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}',
+    '#wpause .cx2-row .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}',
+    '#wpause .cx2-row .t b{font:800 15px/1.2 system-ui;color:#fff;white-space:normal;overflow-wrap:anywhere}',
+    '#wpause .cx2-row .t small{font:600 12px/1.25 system-ui;color:#93a6bd}',
+    '#wpause .cx2-row .new{font:800 11px system-ui;font-style:normal;background:#1f7a72;color:#f4fffc;border-radius:999px;padding:2px 8px}',
+    '#wpause .cx2-row.locked{background:#15152c;color:#7d8aa3}#wpause .cx2-row.locked .t b{color:#7d8aa3}',
+    '#wpause .cx2-row .hint{font:600 12px/1.3 system-ui;color:#e7d7b0}',
+    '#wpause .cx2-empty{color:#93a6bd;text-align:center;padding:18px}',
+    '#wpause .cx2-detail{padding:0 2px}',
+    '#wpause .cx2-back{min-height:44px;min-width:76px;border-radius:12px;background:#1d1a38;padding:0 14px;font:800 14px system-ui;margin:0 0 8px}',
+    '#wpause .cx2-hero{display:block;width:100%;height:240px;object-fit:cover;object-position:50% 12%;border-radius:14px;background:#0b0c1a;border:1px solid rgba(255,255,255,.14)}',
+    '#wpause .cx2-hero.ic{display:flex;align-items:center;justify-content:center;height:110px}#wpause .cx2-hero.ic .cx2-ic{width:64px;height:64px}',
+    '#wpause .cx2-detail h2{margin:10px 0 0;font:900 26px/1.1 system-ui;color:#fff;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.6)}',
+    '#wpause .cx2-detail .role{margin:2px 0 8px;font:700 14px system-ui;color:#7fe3d4}',
+    '#wpause .cx2-detail .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}',
+    '#wpause .cx2-detail .tags span{font:700 12px system-ui;background:#2a2550;color:#c4d3e5;border-radius:999px;padding:3px 10px}',
+    '#wpause .cx2-detail .stats{display:flex;gap:8px;margin:0 0 8px}',
+    '#wpause .cx2-detail .st{flex:1;background:#1d1a38;border-radius:10px;padding:6px 10px}#wpause .cx2-detail .st small{display:block;font:700 11px system-ui;color:#93a6bd}#wpause .cx2-detail .st b{font:800 16px system-ui}',
+    '#wpause .cx2-detail .blurb{margin:6px 0;font:600 15px/1.45 system-ui;color:#e9eef6}',
+    '#wpause .cx2-art{margin:8px 0;padding:10px 12px;background:#1d1a38;border-radius:12px;font:600 14px/1.45 system-ui}#wpause .cx2-art p{margin:0 0 8px}',
+    '#wpause .cx2-cards{font:600 13px/1.4 system-ui;color:#c4d3e5;margin:6px 0}',
+    '#wpause .cx2-where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;background:#1d1a38;border-radius:12px}',
+    '#wpause .cx2-where small{display:block;font:700 11px system-ui;color:#93a6bd}#wpause .cx2-where b{font:800 15px system-ui}',
+    '#wpause .cx2-where button{min-height:44px;padding:0 14px;border-radius:12px;background:#2fc2ae;color:#07211e;font:800 14px system-ui;white-space:nowrap}',
+    '#wpause .cx2-sub{margin:12px 2px 6px;font:800 12px system-ui;letter-spacing:.6px;text-transform:uppercase;color:#e7d7b0}',
+    '#wpause .cx2-chips{display:flex;flex-wrap:wrap;gap:6px}',
+    '#wpause .cx2-chips .chip{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 4px;border-radius:22px;background:#1d1a38;font:700 13px system-ui}',
+    '#wpause .cx2-chips .chip.plain{padding:0 12px}#wpause .cx2-chips .chip img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 12%}',
+    '#wpause .cx2-hintbox{display:flex;gap:8px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(231,215,176,.10);border:1px dashed rgba(231,215,176,.45);font:600 13px/1.35 system-ui;color:#efe2bd}',
+    '#wpause .cx2-mapnote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:6px 8px 6px 12px;border-radius:12px;background:#0f4f4a;font:700 13px system-ui}',
+    '#wpause .cx2-mapnote button{min-height:44px;padding:0 14px;border-radius:12px;background:#e7d7b0;color:#2b2210;font:800 13px system-ui;border:0}',
+    '#wpause .c2pin.cx2ping,#wpause .mk.cx2ping{outline:3px solid #ffd45a;outline-offset:3px;border-radius:50%;animation:cx2p 1s ease-in-out infinite;z-index:9}',
+    '@keyframes cx2p{50%{outline-color:#fff;outline-offset:8px}}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  /* backfill now, and again once the save has loaded */
+  try { cxBackfill(); } catch (e) {}
+  setTimeout(function () { try { cxBackfill(); } catch (e) {} }, 2500);
+  return 1;
+})();
+
+/* ===== end revamped Codex ===== */
 })(this);
 
 ;
