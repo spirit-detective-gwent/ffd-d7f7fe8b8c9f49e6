@@ -5908,6 +5908,9 @@ function musPos() { var n = A.track; if (!n || !A.src) return null; var p = null
 /* MUSDROP (Ernest t4254u-t4258u): no remembered position. A song always starts from the top: entering an area or building, coming back from a fight, coming back to the app. (v6.5.85 MUSFIX / v6.5.86 stKeep carried an area song on where it was and kept a playing voice across a wake; that put seeks, a second start and a lost-seek restart into every start.) */
 function musSave() {}
 function musResumeAt() { return 0; }
+var MALIAS = { c2night: 'c2complex' }; /* GGD-416: c2night has no TRACKS entry (never fetched); 52 Ch2 rooms ask for it */
+var BREATH = { town: { out: 1.2, gap: 0.8, 'in': 1.5 }, fight: { out: 0.45, gap: 0.15, 'in': 0.4 } }; /* GGD-416: the loop seam of a streamed track = fade out, a short silence, fade in */
+function stProf(name) { return /^(battle_|fg_|base_|amb_|hr_front|ac_amb|ck_backroom)/.test(name) ? BREATH.fight : BREATH.town; }
 var MUS_ON = 0.5, MUS_ON_HI = 0.58, MUS_DUCK = 0.14;
 function b64ToBuf(s) { var bin = atob(s.split(',').pop()); var u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
 function decodeAB(ab, ok, bad) {
@@ -6365,7 +6368,31 @@ function stLoop(T) { var lp = LOOP[T.name], d = stDur(T.name, T.cur.el.duration)
   if (lp.length && lp[1] > (lp[0] || 0)) return [lp[0] || 0, Math.min(lp[1], d || lp[1])];
   return d > 1 ? [0, Math.max(0.05, d - 0.03)] : null; }
 function stDur(name, d) { var d0 = MDUR[name]; if (!d0) return d; if (!isFinite(d) || d <= 1 || d < d0 - 1) return d0; /* MUSICFULL: a short early estimate never seams mid-song (a really shorter file still loops via onended) */ return Math.abs(d - d0) < 1 ? Math.min(d, d0) : d; } /* MUSICLOOP: el.duration, or the file's own length while it is unknown */
-function stArm(T) { clearTimeout(T.tm); if (T.dead || !LOOP[T.name]) return; var r = stLoop(T); if (!r || T.cur.el._pend != null || T.cur.el.paused || T.cur.el.seeking) { T.tm = setTimeout(function () { stArm(T); }, 250); return; } /* wait until the voice really plays at its start position */
+function stArm(T) { if (T.dead || !LOOP[T.name]) return; if (!T.pl) stTick(T); }
+function stTick(T) { T.pl = nto(function () { if (T.dead || A.src !== T) { T.pl = 0; return; } try { stPoll(T); } catch (e) {} stTick(T); }, 100); } /* poll on the existing un-frozen nto(): the Menu / app hold freezes the wrapped setTimeout, which stalled the seam timers while the song kept playing */
+function stPoll(T) {
+  if (T.br === 2) { if (Date.now() >= T.goAt && !A._held && !A._pageHid && A.ctx.state === 'running') stBreathGo(T); return; }
+  if (T.br || T.hidPause || !T.cur) return;
+  var el = T.cur.el; if (el.paused || el.seeking || el._pend != null || A.ctx.state !== 'running' || A._held) return; /* NOT root.FFF_HELD: the pause Menu sets it while the music keeps playing */
+  var r = stLoop(T); if (!r) return; var left = r[1] - el.currentTime, P = stProf(T.name);
+  if (left <= P.out + 0.35 && Date.now() - (T.lastBr | 0) > 3000) stBreath(T, 'poll');
+}
+function stBreath(T, why) { /* fade out on the audio clock, pause + seek while silent, wait the gap, play, fade in. No second voice, no run-up, no hard cut. */
+  if (T.dead || T.br) return; T.br = 1; T.lastBr = Date.now();
+  var c = A.ctx, v = T.cur, el = v.el, g = v.g.gain, r = stLoop(T) || [0, 0], P = stProf(T.name), left = r[1] - el.currentTime, t = c.currentTime;
+  var out = why === 'ended' ? 0.03 : Math.max(0.25, Math.min(P.out, left - 0.3));
+  try { g.cancelScheduledValues(0); g.setValueAtTime(Math.max(0.0001, g.value), t); g.linearRampToValueAtTime(0, t + out); } catch (e) { g.value = 0; }
+  T.brStart = r[0]; evMus('stream:breath:' + T.name + ':' + why);
+  nto(function () { if (T.dead || A.src !== T) return; try { el.pause(); } catch (e1) {} try { el.currentTime = T.brStart; } catch (e2) {} /* paused and at zero gain: the seek is inaudible */
+    T.goAt = Date.now() + P.gap * 1000; T.br = 2; nto(function () { if (T.br === 2) stBreathGo(T); }, P.gap * 1000); }, (out + 0.03) * 1000);
+}
+function stBreathGo(T) { /* idempotent; the poll calls it again if the app was held when the gap ended */
+  if (T.dead || A.src !== T || T.br !== 2) return; if (A._held || A.ctx.state !== 'running') return; T.br = 3;
+  var el = T.cur.el, g = T.cur.g.gain, c = A.ctx, P = stProf(T.name), k = 0; stPlay(el);
+  (function up() { if (T.dead || A.src !== T) return; if ((el.paused || el.seeking || el.readyState < 3) && k++ < 60) { if (el.paused && k % 10 === 0) stPlay(el); nto(up, 50); return; }
+    var t2 = c.currentTime; try { g.cancelScheduledValues(0); g.setValueAtTime(0, t2); g.linearRampToValueAtTime(1, t2 + P['in']); } catch (e3) { g.value = 1; } T.br = 0; T.lastBr = Date.now(); })();
+}
+function stArmOld(T) { clearTimeout(T.tm); if (T.dead || !LOOP[T.name]) return; var r = stLoop(T); if (!r || T.cur.el._pend != null || T.cur.el.paused || T.cur.el.seeking) { T.tm = setTimeout(function () { stArm(T); }, 250); return; } /* wait until the voice really plays at its start position */
   var left = r[1] - T.cur.el.currentTime; if (stRunOk(r, left)) { T.tm = setTimeout(function () { stRunup(T); }, Math.max(0, (left - r[0] - 1.2) * 1000)); return; } T.tm = setTimeout(function () { stPrep(T); }, Math.max(0, (left - 1.6) * 1000)); }
 /* MUSICFULL (Ernest t4196u/t4199u): RUNUP loops (Metaphysik: loopStart 3 s, a 3 s run-on past loopEnd) hand over with no seek on the
  * new voice: it starts from 0:00 (exact on every browser; a mid-file mp3 seek can land a frame, ~26 ms, off what currentTime says)
@@ -6428,15 +6455,16 @@ function stSeam(T, nx) { if (T.dead) return; var r = stLoop(T), cur = T.cur, el 
     cur.g.gain.cancelScheduledValues(0); cur.g.gain.setValueAtTime(1, c.currentTime); cur.g.gain.setValueCurveAtTime(dn, Math.max(c.currentTime, t), SEAM); } catch (e2) { nx.g.gain.value = 1; cur.g.gain.value = 0; }
   T.cur = nx; T.seams = (T.seams | 0) + 1;
   setTimeout(function () { if (T.dead || T.cur === cur) return; try { cur.el.pause(); } catch (e3) {} stArm(T); }, (Math.max(0, left) + SEAM / 2 + 0.15) * 1000); }
-function loadTrackS(name, cb) { if (!canFetch() || !(TRACKS[name] || name === 'c2complex' || name === 'c2descent' || name === 'c2heartbreak')) return; if (cb) setTimeout(function () { cb(true); }, 0); }
+function loadTrackS(name, cb) { if (!TRACKS[name] && name !== 'c2complex' && name !== 'c2descent' && name !== 'c2heartbreak') evMus('unknown:' + name); if (!canFetch() || !(TRACKS[name] || name === 'c2complex' || name === 'c2descent' || name === 'c2heartbreak')) return; if (cb) setTimeout(function () { cb(true); }, 0); }
 /* MUSDROP: a wanted streamed song must be heard. If the playing voice sits paused / stalled / at zero gain for 6 s (a hand-over into a voice that never started,
  * an iOS pause, a lost play()), start the song again where it was (resume position), at most 3 times a minute. It used to stay silent until the next fight. */
 function stWatchOn() { if (A._wd || !root.setInterval) return; A._wd = setInterval(stWatch, 1000); }
 function stWatch() {
+  if (A.want && !A.track && A.musicOn && A.sfxOn && A.ctx && A.ctx.state === 'running' && !A._held && !root.FFF_HELD && !A._waking && !(root.document && root.document.hidden) && musLevel() > 0.01 && !A._ldn) { A._wnt = (A._wnt | 0) + 1; if (A._wnt >= 3) { A._wnt = 0; evMus('watch:notrack:' + A.want); music(A.want); return; } } else A._wnt = 0; /* GGD-416: a wanted song that never started (or was dropped) is started again after 3 s */
   if (A.out && A.ctx && !root.FFF_HELD && !(root.document && root.document.hidden)) { /* MUSDROP: a hold that never ended (or an output bus left at 0) is the same as silence */
     if (A._held && !A._houtT && !A._hinT) { A._hsk = (A._hsk | 0) + 1; if (A._hsk >= 3) { A._hsk = 0; evMus('watch:hold'); holdIn('watch'); } } else A._hsk = 0;
     if (!A._held && !A._hinT && A.ctx.state === 'running' && A.out.gain.value < 0.05 && A.want) { A._osk = (A._osk | 0) + 1; if (A._osk >= 3) { A._osk = 0; evMus('watch:out'); try { var tt = A.ctx.currentTime; A.out.gain.cancelScheduledValues(0); A.out.gain.setValueAtTime(0, tt); A.out.gain.linearRampToValueAtTime(1, tt + HOLD['in']); } catch (eo) { A.out.gain.value = 1; } } } else A._osk = 0; }
-  var S = A.src; if (!A.strm || !S || !S.a || !S.cur || S.dead || !A.want || A.track !== A.want || !A.musicOn || !A.sfxOn || !A.ctx || musLevel() < 0.01) { A._wdk = null; return; }
+  var S = A.src; if (!A.strm || !S || !S.a || !S.cur || S.dead || S.br || !A.want || A.track !== A.want || !A.musicOn || !A.sfxOn || !A.ctx || musLevel() < 0.01) { A._wdk = null; return; }
   if (A.ctx.state !== 'running' || A._held || root.FFF_HELD || A._waking || A._pageHid || (root.document && root.document.hidden)) { A._wdk = null; return; }
   var el = S.cur.el, t = Date.now(), k = A._wdk;
   if (!k || k.S !== S || k.v !== S.cur) { A._wdk = { S: S, v: S.cur, ct: el.currentTime, at: t }; return; }
@@ -6452,7 +6480,7 @@ function stopTrackS(fade, lin) {
   if (!T) return;
   var hold = lin ? lin + 0.05 : (fade || 0.25) * 4;
   try { if (lin) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.linearRampToValueAtTime(0, t + lin); }
-    else g.gain.setTargetAtTime(0, t, fade || 0.25); } catch (e) {}
+    else { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.linearRampToValueAtTime(0, t + (fade || 0.25) * 3); } } catch (e) {}
   setTimeout(function () { T.dead = 1; clearTimeout(T.tm); stFree(T.a); stFree(T.b); try { g.disconnect(); } catch (e) {} if (A.fading === prev) A.fading = null; }, hold * 1000 + 40);
 }
 function startTrackS(name, slow) {
@@ -6471,7 +6499,7 @@ function startTrackS(name, slow) {
   if (off > 0.5) { var el0 = T.a.el, chk = function () { el0.removeEventListener('playing', chk); if (T.dead || A.src !== T || T.cur !== T.a || T.seams) return; var c = el0.currentTime; /* MUSICLOOP: a resume seek that did not take (playback began at the top) is put right */
       if (c < off - 1) { try { el0.currentTime = off + Math.max(0, c); } catch (e) {} evMus('reseek:' + name + ':' + Math.round(c) + '>' + Math.round(off)); } };
     el0.addEventListener('playing', chk); setTimeout(chk, Math.max(0, (t0 - now()) * 1000) + 900); } /* buffer the 2nd voice now so the first seam has data */
-  [T.a, T.b].forEach(function (v) { v.el.onended = function () { if (T.dead || T.cur !== v || !LOOP[name]) return; var r = stLoop(T); try { v.el.currentTime = r ? r[0] + Math.max(0, Math.min(4, (stDur(name, v.el.duration) || r[1]) - r[1])) : 0; } catch (e) {} stPlay(v.el); stArm(T); evMus('stream:endjump'); }; }); /* MUSDROP: lands past the run-on (it is a copy of the loop start), not on loopStart: that skipped the music back 1.9 s */
+  [T.a, T.b].forEach(function (v) { v.el.onended = function () { if (T.dead || T.cur !== v || !LOOP[name]) return; if (T.pl) { if (!T.br) stBreath(T, 'ended'); return; } var r = stLoop(T); try { v.el.currentTime = r ? r[0] + Math.max(0, Math.min(4, (stDur(name, v.el.duration) || r[1]) - r[1])) : 0; } catch (e) {} stPlay(v.el); stArm(T); evMus('stream:endjump'); }; }); /* MUSDROP: lands past the run-on (it is a copy of the loop start), not on loopStart: that skipped the music back 1.9 s */
   var gen = A.gen = (A.gen | 0); T.gen = gen;
   setTimeout(function () { if (T.dead || A.src !== T) return; stPlay(T.a.el); stArm(T); }, Math.max(0, (t0 - now()) * 1000));
   T.a.el.onloadedmetadata = function () { if (name === 'c2complex' && T.a.el.duration < 150 && A.src === T) { evMus('short:' + Math.round(T.a.el.duration)); stopTrackS(0.1); } };
@@ -6487,7 +6515,7 @@ function startTrackS(name, slow) {
 
 function evMus(k) { try { if (root.FFF_UI && root.FFF_UI.ev) root.FFF_UI.ev('music:' + k); } catch (e) {} }
 /* music(name): switch to a track (or null for silence). Safe to call any time. */
-function music(name, opt) { // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
+function music(name, opt) { name = MALIAS[name] || name; // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
   opt = opt || {};
   if (name && A._ldn === name && A.want === name && !opt.sync && Date.now() - (A._ldt | 0) < 1500) return; /* MUSDROP: this very song is already queued to start (a room change calls wMus twice, the second call with slow:0 used to overwrite the first); one start only */
   A.want = name || null; A.slow = !!opt.slow; if (opt.sync && A.ctx) A.sync = { name: name, t: now() + opt.sync.inS, pos: opt.sync.pos }; if (!A.ctx) return;
@@ -6500,7 +6528,7 @@ function music(name, opt) { // opt.slow: slow fade-out of the playing track, the
   loadTrack(name, function () { if (A._ldn === name) A._ldn = null; if (A.want === name && A.musicOn && A.sfxOn && A.track !== name) { startTrack(name, A.slow); try { A.mus.gain.setTargetAtTime(musLevel(), now(), 0.05); } catch (e2) {} evMus('start:' + name); } });
 }
 function preloadMusic(name) {
-  if (!name) return; A.keep = name;
+  name = MALIAS[name] || name; if (!name) return; A.keep = name;
   if (!(A.ctx && A.musicOn)) return;
   var room = musKeep(); if (!room[name] && Object.keys(room).length >= 2) return; if (A.track && A.track !== name && !A.mbuf[name]) return; /* CRASHFIX v1 */
   loadTrack(name, function () { trimMusic(); });
