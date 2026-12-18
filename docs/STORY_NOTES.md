@@ -51,7 +51,7 @@ This is the working story doc Erik and the bots keep editing. **`docs/STORY_BIBL
 **Story arc direction (Erik, Dec 14, 2026, t2423u–t2426u; from his ChatGPT story overview, source prep/story/erik_story_overview_dec14.docx)**
 - Five-chapter progression, as Erik's direction: Ch1 school takeover (saves the corrupted students; he helps the people around him). Ch2 territory takeover (frees an entire town; he puts others before his revenge). Ch3 shrine investigation (interferes with the organization's operations; takes responsibility for preventing future disasters). Ch4 faction conflict (challenges another faction; learns the larger structure). Ch5 great convergence (tries to stop the organization's larger plan and fails).
 - **Ch3 direction (Erik wants this):** prevent the takeover of the next shrine. Ch3 starts fresh in a new place, not as a wrap-up of Ch2; the guardians' meeting at the end of Ch2 points there.
-- Ch3's exact destination, local conflict and faction are still open. Develop them with Erik. The existing Kitsune Bay / Tide-Gate Shrine text may fit (a shrine to protect), but that's not decided.
+- **Ch3/Ch4 setting split (Erik, Dec 18, 2026):** **Chapter 3** is set on a **forested mountain / shrine trail** (cedar woods, torii gates, mossy stone stairs, enemy forward camp) where Ryo actively hunts the organization to stop them from breaking shrines. **Chapter 4** moves to the **Shipyard / Kitsune Bay Harbor** (Fish Market, Pier 4, Drydock 2, Tide-Gate Shrine), tracing the organization's shipments down to the coast. (Ch3 code remains frozen until Erik says to start building.)
 - Not built yet; record only.
 
 **Draft / unconfirmed.** The game already contains this Ch3 text, but Erik is still working out the Ch3–5 story. Treat it as a draft.
@@ -310,7 +310,7 @@ The overall goal is a memorable supernatural RPG with a strong protagonist, comp
 Asked Dec 14, 2026. Answer any time; these don't block the build.
 
 1. **Ch3–5 outline:** should the existing Kitsune Bay / Hakuen / "the Elders are coming" text stay as the Ch3 base, or is it a placeholder to replace?
-   Answer: ______
+   Answer: Answered Dec 18, 2026 (t4682u–t4683u): **Chapter 3** is a **forested mountain / shrine trail** where Ryo goes on the offensive to actively stop the enemy organization from breaking shrines. The existing **Shipyard / Kitsune Bay Harbor (Tide-Gate Shrine)** concept moves to **Chapter 4** (tracing the organization's shipments down to the coast). Ch3 game code stays frozen until Erik says to start building it.
 2. **Kagerō:** did he found the Gray Wardens, or is he one member under the Elders? Old text (L33103 "The Wardens are slipping," L33809) treats him as an outside enemy of the Wardens.
    Answer: ______
 3. **Wardens at the shrine:** Sora, Kenji and Yuki still speak at the Ch1 shrine (L22753–22755), but your Dec 4 decision said the Wardens no longer appear there. Cut those lines?
@@ -345,3 +345,4 @@ Spelling-only fixes don't need your call; they'll be done in the next text pass:
 | 2026-12-14 | **Minato:** a place name only (a Ch2 building and area), not a character. | t2407u |
 | 2026-12-14 | **Kagerō's origin:** still being mapped out; an open planning thread. | t2407u |
 | 2026-12-14 | **Plan:** finish building Ch2 correctly first. After that, hash out Kagerō's story and how he fits, then write the transition into Ch3. Until then, Kagerō and Ch3 stay in planning. | t2412u |
+| 2026-12-18 | **Ch3 & Ch4 settings:** Chapter 3 is a forested mountain / shrine trail where Ryo goes on the offensive to stop the enemy organization from breaking shrines; Shipyard / Kitsune Bay Harbor (Tide-Gate Shrine) moves to Chapter 4. Ch3 game code stays frozen until Erik says to build. | t4682u–t4683u |
