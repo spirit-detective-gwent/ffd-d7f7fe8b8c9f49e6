@@ -19,8 +19,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ASSET = os.path.join(ROOT, 'assets', 'ch4')
 W, H = 1408, 1152
 
-INK = (26, 18, 24, 255)
-INK3 = (26, 18, 24)
+# Hairline seam, the same weight as the Kitsune-Chuo plaza joints. Not a cartoon contour.
+INK = (48, 44, 42, 210)
+INK3 = (48, 44, 42)
 SHADOW = (22, 16, 26, 150)
 
 # Muted dusk, sampled toward the Kitsune-Chuo map tiles and the prop sheet.
@@ -101,8 +102,8 @@ def shadow(d, w, h, inset=3, shy=7):
     d.ellipse([inset, h - shy - 1, w - inset, h - 1], fill=SHADOW)
 
 
-def outline(d, pts, width=2):
-    d.line(pts + [pts[0]], fill=INK, width=width)
+def outline(d, pts, width=1):
+    d.line(pts + [pts[0]], fill=INK, width=1)
 
 
 def box3q(w, h, top, front, side, sink=6):
@@ -537,21 +538,68 @@ def facade(d, x0, y0, x1, y1, sign):
 
 
 def road(d, x0, x1, y, width):
-    y0, y1 = y - width // 2, y + width // 2
-    pave(d, x0, y0, x1, y1, ROAD_A, 18)
-    d.rectangle([x0, y0, x1, y0 + 2], fill=LINE_W)
-    d.rectangle([x0, y1 - 2, x1, y1], fill=LINE_W)
-    # worn center dashes
-    x = x0 + 10
-    while x < x1 - 16:
-        d.rectangle([x, y - 2, x + 18, y + 2], fill=LINE_Y)
-        x += 36
+    """Kitsune-Chuo lane: flat asphalt, 12 px curbs, 3 px edge lines, flush gutter grates."""
+    y0, y1 = int(y - width // 2), int(y + width // 2)
+    yy = y0
+    band = 0
+    while yy < y1:
+        col = (73, 75, 85, 255) if band % 2 == 0 else (59, 61, 70, 255)
+        d.rectangle([x0, yy, x1, min(y1, yy + 16)], fill=col)
+        yy += 16
+        band += 1
+    d.rectangle([x0, y0, x1, y0 + 12], fill=(125, 122, 114, 255))
+    d.rectangle([x0, y1 - 12, x1, y1], fill=(125, 122, 114, 255))
+    x = x0
+    while x < x1:
+        d.rectangle([x, y0, min(x1, x + 2), y0 + 12], fill=(29, 27, 36, 90))
+        d.rectangle([x, y1 - 12, min(x1, x + 2), y1], fill=(29, 27, 36, 90))
+        x += 40
+    d.rectangle([x0, y0 + 16, x1, y0 + 19], fill=(232, 228, 214, 190))
+    d.rectangle([x0, y1 - 19, x1, y1 - 16], fill=(232, 228, 214, 190))
+    x = x0 + 28
+    while x < x1 - 30:
+        d.rectangle([x, y - 2, x + 22, y + 1], fill=(232, 196, 74, 220))
+        x += 46
+    # grates sit inside the curb, never past the road edge
+    gx = x0 + 70
+    while gx < x1 - 40:
+        d.rectangle([gx, y0 + 2, gx + 20, y0 + 10], fill=(46, 48, 56, 255))
+        for i in range(2, 18, 4):
+            d.line([(gx + i, y0 + 3), (gx + i, y0 + 9)], fill=(110, 112, 118, 255), width=1)
+        gx += 180
+
+
+def avenue_ns(d, x, y0, y1, width):
+    """North-south wharf avenue, same curb and gutter as the east-west lanes."""
+    x0, x1 = int(x - width // 2), int(x + width // 2)
+    xx = x0
+    band = 0
+    while xx < x1:
+        col = (73, 75, 85, 255) if band % 2 == 0 else (59, 61, 70, 255)
+        d.rectangle([xx, y0, min(x1, xx + 16), y1], fill=col)
+        xx += 16
+        band += 1
+    d.rectangle([x0, y0, x0 + 12, y1], fill=(125, 122, 114, 255))
+    d.rectangle([x1 - 12, y0, x1, y1], fill=(125, 122, 114, 255))
+    y = y0
+    while y < y1:
+        d.rectangle([x0, y, x0 + 12, min(y1, y + 2)], fill=(29, 27, 36, 90))
+        d.rectangle([x1 - 12, y, x1, min(y1, y + 2)], fill=(29, 27, 36, 90))
+        y += 40
+    d.rectangle([x0 + 16, y0, x0 + 19, y1], fill=(232, 228, 214, 190))
+    d.rectangle([x1 - 19, y0, x1 - 16, y1], fill=(232, 228, 214, 190))
+    y = y0 + 36
+    while y < y1 - 28:
+        d.rectangle([x - 2, y, x + 1, y + 22], fill=(232, 196, 74, 220))
+        y += 46
+        d.rectangle([x0 + 2, y, x0 + 10, y + 18], fill=(46, 48, 56, 255))
+        y += 120
 
 
 def grate(d, x, y, w=36, h=24):
-    d.rectangle([x, y, x + w, y + h], fill=(32, 34, 42, 255), outline=INK3)
-    for i in range(4, w, 5):
-        d.line([(x + i, y + 2), (x + i, y + h - 2)], fill=METAL_D, width=1)
+    d.rectangle([x, y, x + w, y + h], fill=(46, 48, 56, 255))
+    for i in range(3, w - 2, 4):
+        d.line([(x + i, y + 2), (x + i, y + h - 2)], fill=(110, 112, 118, 255), width=1)
 
 
 def stripes(d, x, y, w=70, h=16):
@@ -575,7 +623,8 @@ def seawall(d, x0, y0, x1, y1):
     # a few drip lines
     for x in range(x0 + 20, x1, 48):
         d.line([(x, y0 + 12), (x + 2, y1 - 8)], fill=(214, 210, 200, 180), width=1)
-    d.line([(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], fill=INK3, width=2)
+    d.line([(x0, y0), (x1, y0)], fill=CONC_D, width=1)
+    d.line([(x0, y1 - 1), (x1, y1 - 1)], fill=(32, 36, 40, 255), width=1)
 
 
 def shore_foam(d, points):
@@ -661,24 +710,24 @@ def build_sectors():
         'stand': {'x': 700, 'y': 800},
         'shimmer': {'x': 520, 'y': 920, 'w': 380, 'h': 70},
         'crossing': {'sprite': 'trawler', 'y': 960, 'x0': 530, 'x1': 700},
-        'bikeLanes': [{'id': 'coastal_highway', 'kind': 'coastal', 'name': 'Coastal Highway', 'width': 128, 'points': [[96, 240], [1312, 240]]}],
-        'bikeParkSpots': [{'id': 'market_rack', 'kind': 'rack', 'name': 'Wharf Bike Park', 'x': 380, 'y': 328, 'w': 88, 'h': 48}],
+        'bikeLanes': [{'id': 'coastal_highway', 'kind': 'coastal', 'name': 'Coastal Highway', 'width': 184, 'points': [[96, 320], [1312, 320]]}],
+        'bikeParkSpots': [{'id': 'market_rack', 'kind': 'rack', 'name': 'Wharf Bike Park', 'x': 380, 'y': 440, 'w': 88, 'h': 48}],
         'boatDocks': [{'id': 'fishing_pier', 'kind': 'dock', 'name': 'Fishing Pier', 'x': 640, 'y': 748, 'w': 140, 'h': 64}],
         'waterways': [{'id': 'bay_channel', 'kind': 'boat', 'name': 'Kitsune Bay Channel', 'width': 112, 'points': [[736, 1040], [1300, 1040]]}],
         'props': [
             P('gate_n', 'pillar', 'gate', 1096, 64),
-            P('gate_s', 'pillar', 'gate', 1096, 320),
+            P('gate_s', 'pillar', 'gate', 1096, 430),
             P('lamp_road', 'lantern', 'lantern', 300, 64),
             P('lamp_pier', 'lantern', 'lantern', 540, 660),
             P('stall_a', 'stall', 'stall_fish', 488, 430),
-            P('stall_b', 'stall', 'stall_fish', 860, 400),
-            P('vend_a', 'vending', 'vend', 800, 360),
+            P('stall_b', 'stall', 'stall_fish', 860, 430),
+            P('vend_a', 'vending', 'vend', 800, 440),
             P('ice_a', 'crate', 'ice_crate', 430, 470),
             P('crate_a', 'crate', 'crate', 430, 560),
             P('barrel_a', 'barrel', 'barrel', 360, 470),
             P('boll_a', 'bollard', 'bollard', 548, 690),
             P('boll_b', 'bollard', 'bollard', 900, 700),
-            P('bike_a', 'bike', 'bike', 488, 324),
+            P('bike_a', 'bike', 'bike', 488, 440),
             P('pier', 'dock', 'pier_edge', 560, 768, walkable=True),
             P('trawler_a', 'boat', 'trawler', 980, 860),
             P('skiff_a', 'boat', 'skiff', 500, 860),
@@ -694,7 +743,7 @@ def build_sectors():
             {'id': 'water_w', 'x': 400, 'y': 984, 'w': 320, 'h': 120, 'solid': True},
         ],
         'transitions': [
-            {'id': 'to_pier', 'to': 'pier4_containers', 'x': 1320, 'y': 188, 'w': 88, 'h': 112, 'spawn': {'x': 96, 'y': 240}},
+            {'id': 'to_pier', 'to': 'pier4_containers', 'x': 1320, 'y': 250, 'w': 88, 'h': 140, 'spawn': {'x': 96, 'y': 320}},
             {'id': 'to_drydock', 'to': 'drydock2_shipyard', 'x': 156, 'y': 1056, 'w': 104, 'h': 96, 'spawn': {'x': 208, 'y': 128}},
             {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 656, 'y': 756, 'w': 96, 'h': 52, 'spawn': {'x': 420, 'y': 632}},
         ],
@@ -710,28 +759,28 @@ def build_sectors():
         'stand': {'x': 680, 'y': 800},
         'shimmer': {'x': 520, 'y': 920, 'w': 360, 'h': 70},
         'crossing': {'sprite': 'motorboat', 'y': 960, 'x0': 520, 'x1': 860},
-        'bikeLanes': [{'id': 'cargo_lane', 'kind': 'paved', 'name': 'Cargo Lane', 'width': 128, 'points': [[80, 240], [1320, 240]]}],
-        'bikeParkSpots': [{'id': 'yard_rack', 'kind': 'rack', 'name': 'Container Yard Bike Park', 'x': 1140, 'y': 328, 'w': 80, 'h': 48}],
+        'bikeLanes': [{'id': 'cargo_lane', 'kind': 'paved', 'name': 'Cargo Lane', 'width': 184, 'points': [[80, 320], [1320, 320]]}],
+        'bikeParkSpots': [{'id': 'yard_rack', 'kind': 'rack', 'name': 'Container Yard Bike Park', 'x': 1140, 'y': 440, 'w': 80, 'h': 48}],
         'boatDocks': [{'id': 'cargo_slip', 'kind': 'dock', 'name': 'Deep-Water Cargo Slip', 'x': 600, 'y': 748, 'w': 150, 'h': 64}],
         'waterways': [{'id': 'slip_channel', 'kind': 'boat', 'name': 'Deep-Water Slip', 'width': 112, 'points': [[96, 1040], [880, 1040]]}],
         'props': [
             P('lamp_p', 'lantern', 'lantern', 500, 660),
-            P('cont_r', 'container', 'container_red', 860, 360),
+            P('cont_r', 'container', 'container_red', 860, 440),
             P('cont_o', 'container', 'container_ochre', 1000, 420),
             P('cont_t', 'container', 'container_teal', 880, 520),
-            P('crane_p', 'crane', 'crane', 620, 360),
+            P('crane_p', 'crane', 'crane', 620, 440),
             P('crate_p', 'crate', 'crate', 800, 640),
             P('barrel_p', 'barrel', 'barrel', 760, 620),
             P('boll_p', 'bollard', 'bollard', 520, 700),
             P('boll_q', 'bollard', 'bollard', 860, 730),
-            P('bike_p', 'bike', 'bike', 1232, 324),
+            P('bike_p', 'bike', 'bike', 1232, 440),
             P('pier_p', 'dock', 'pier_edge', 520, 760, walkable=True),
             P('boat_p', 'boat', 'trawler', 240, 860),
             P('pile_p', 'piling', 'piling', 500, 860),
             P('buoy_p', 'buoy', 'buoy', 400, 900),
             P('rope_p', 'rope', 'rope', 430, 700),
             P('cleat_p', 'cleat', 'cleat', 800, 810),
-            P('vend_p', 'vending', 'vend', 1080, 400),
+            P('vend_p', 'vending', 'vend', 1080, 440),
         ],
         'colliders': [
             {'id': 'seawall', 'x': 0, 'y': 0, 'w': 1408, 'h': 156, 'solid': True},
@@ -740,7 +789,7 @@ def build_sectors():
             {'id': 'water_e', 'x': 900, 'y': 984, 'w': 200, 'h': 120, 'solid': True},
         ],
         'transitions': [
-            {'id': 'to_market', 'to': 'fish_market_wharf', 'x': 0, 'y': 188, 'w': 88, 'h': 112, 'spawn': {'x': 1248, 'y': 240}},
+            {'id': 'to_market', 'to': 'fish_market_wharf', 'x': 0, 'y': 250, 'w': 88, 'h': 140, 'spawn': {'x': 1248, 'y': 320}},
             {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 620, 'y': 756, 'w': 96, 'h': 52, 'spawn': {'x': 430, 'y': 632}},
         ],
         'lights': [(540, 700, 140, (255, 186, 96), 0.32), (900, 400, 130, (255, 170, 80), 0.22),
@@ -755,7 +804,7 @@ def build_sectors():
         'stand': {'x': 730, 'y': 800},
         'shimmer': {'x': 560, 'y': 540, 'w': 300, 'h': 150},
         'crossing': {'sprite': 'skiff', 'y': 620, 'x0': 600, 'x1': 820},
-        'bikeLanes': [{'id': 'yard_lane', 'kind': 'paved', 'name': 'Shipyard Lane', 'width': 120, 'points': [[140, 900], [1000, 900]]}],
+        'bikeLanes': [{'id': 'yard_lane', 'kind': 'paved', 'name': 'Shipyard Lane', 'width': 184, 'points': [[140, 900], [1000, 900]]}],
         'bikeParkSpots': [{'id': 'yard_park', 'kind': 'rack', 'name': 'Shipyard Bike Park', 'x': 300, 'y': 660, 'w': 72, 'h': 44}],
         'boatDocks': [{'id': 'launch_dock', 'kind': 'dock', 'name': 'Boatyard Launch', 'x': 660, 'y': 748, 'w': 148, 'h': 60}],
         'waterways': [{'id': 'basin_channel', 'kind': 'boat', 'name': 'Launch Channel', 'width': 80, 'points': [[608, 612], [852, 612]]}],
@@ -773,8 +822,8 @@ def build_sectors():
             P('crate_d', 'crate', 'crate', 340, 500),
             P('bike_d', 'bike', 'bike', 390, 650),
             P('pile_d', 'piling', 'piling', 980, 560),
-            P('rope_d', 'rope', 'rope', 500, 800),
-            P('cleat_d', 'cleat', 'cleat', 430, 800),
+            P('rope_d', 'rope', 'rope', 500, 740),
+            P('cleat_d', 'cleat', 'cleat', 430, 748),
             P('buoy_d', 'buoy', 'buoy', 1040, 600),
         ],
         'colliders': [
@@ -798,28 +847,28 @@ def build_sectors():
         'stand': {'x': 720, 'y': 730},
         'shimmer': {'x': 520, 'y': 170, 'w': 360, 'h': 60},
         'crossing': {'sprite': 'skiff', 'y': 200, 'x0': 560, 'x1': 860},
-        'bikeLanes': [{'id': 'shrine_loop', 'kind': 'coastal', 'name': 'Breakwater Loop', 'width': 100,
-                       'points': [[520, 500], [880, 500], [880, 780], [520, 780], [520, 500]]}],
-        'bikeParkSpots': [{'id': 'island_park', 'kind': 'rack', 'name': 'Breakwater Bike Park', 'x': 680, 'y': 860, 'w': 72, 'h': 44}],
+        'bikeLanes': [{'id': 'shrine_loop', 'kind': 'coastal', 'name': 'Breakwater Loop', 'width': 160,
+                       'points': [[480, 440], [900, 440], [900, 820], [480, 820], [480, 440]]}],
+        'bikeParkSpots': [{'id': 'island_park', 'kind': 'rack', 'name': 'Breakwater Bike Park', 'x': 700, 'y': 910, 'w': 72, 'h': 40}],
         'boatDocks': [{'id': 'shrine_landing', 'kind': 'dock', 'name': 'Tide-Gate Landing', 'x': 348, 'y': 600, 'w': 120, 'h': 64}],
         'waterways': [{'id': 'breakwater_channel', 'kind': 'boat', 'name': 'Breakwater Channel', 'width': 88,
                        'points': [[72, 100], [1336, 100], [1336, 1052], [72, 1052], [72, 100]]}],
         'props': [
-            P('torii_i', 'torii', 'torii', 650, 560),
-            P('lamp_i', 'lantern', 'lantern', 740, 620),
-            P('pine_nw', 'tree', 'pine', 360, 260),
-            P('pine_ne', 'tree', 'pine', 980, 280),
-            P('pine_sw', 'tree', 'pine', 360, 340),
-            P('pine_se', 'tree', 'pine', 960, 600),
-            P('rock_a', 'boulder', 'rock', 620, 640),
-            P('rock_b', 'boulder', 'rock', 400, 480),
-            P('bike_i', 'bike', 'bike', 760, 850),
-            P('skiff_i', 'boat', 'skiff', 340, 700),
-            P('buoy_i', 'buoy', 'buoy', 250, 640),
-            P('pile_i', 'piling', 'piling', 400, 430),
-            P('cleat_i', 'cleat', 'cleat', 380, 760),
-            P('rope_i', 'rope', 'rope', 860, 890),
-            P('boll_i', 'bollard', 'bollard', 620, 600),
+            P('torii_i', 'torii', 'torii', 640, 540),
+            P('lamp_i', 'lantern', 'lantern', 740, 600),
+            P('pine_nw', 'tree', 'pine', 300, 230),
+            P('pine_ne', 'tree', 'pine', 990, 250),
+            P('pine_sw', 'tree', 'pine', 300, 700),
+            P('pine_se', 'tree', 'pine', 1000, 700),
+            P('rock_a', 'boulder', 'rock', 640, 640),
+            P('rock_b', 'boulder', 'rock', 300, 520),
+            P('bike_i', 'bike', 'bike', 790, 912),
+            P('skiff_i', 'boat', 'skiff', 250, 680),
+            P('buoy_i', 'buoy', 'buoy', 220, 640),
+            P('pile_i', 'piling', 'piling', 320, 400),
+            P('cleat_i', 'cleat', 'cleat', 320, 780),
+            P('rope_i', 'rope', 'rope', 640, 912),
+            P('boll_i', 'bollard', 'bollard', 660, 620),
         ],
         'colliders': [
             {'id': 'moat_n', 'x': 128, 'y': 152, 'w': 1160, 'h': 60, 'solid': True},
@@ -844,19 +893,11 @@ def paint_fish(s):
     pave(d, 0, 0, W, H, SLATE_A, 20)
     facade(d, 0, 0, W, 156, 'WHARF')
     seawall(d, 0, 120, W, 168)
-    road(d, 40, W - 20, 240, 120)
-    # market concrete
-    pave(d, 300, 320, 1100, 700, (148, 144, 132, 255), 22)
-    grate(d, 700, 500)
-    grate(d, 620, 620)
+    avenue_ns(d, 200, 420, H - 8, 176)
+    road(d, 40, W - 20, 320, 184)
+    pave(d, 300, 430, 1100, 700, (148, 144, 132, 255), 22)
     stripes(d, 640, 700)
-    # pier planks
     planks(d, 480, 720, 1100, 900)
-    # west service road down to the drydock gate
-    road_v = ImageDraw.Draw(im)
-    pave(road_v, 140, 280, 300, H, ROAD_A, 18)
-    road_v.rectangle([140, 280, 144, H], fill=LINE_W)
-    road_v.rectangle([296, 280, 300, H], fill=LINE_W)
     return im
 
 
@@ -866,7 +907,7 @@ def paint_pier(s):
     pave(d, 0, 0, W, H, SLATE_A, 20)
     facade(d, 0, 0, W, 156, 'PIER 4')
     seawall(d, 0, 120, W, 168)
-    road(d, 40, W - 20, 240, 120)
+    road(d, 40, W - 20, 320, 184)
     pave(d, 200, 330, 1300, 740, (136, 132, 120, 255), 22)
     # rail tracks
     for yy in (640, 656):
@@ -892,7 +933,7 @@ def paint_dry(s):
     seawall(d, 420, 100, W, 150)
     # open quay on the west (the foot entrance)
     pave(d, 0, 0, 420, 200, SLATE_A, 20)
-    road(d, 80, 1100, 900, 112)
+    road(d, 80, 1100, 900, 184)
     # stepped basin rim
     d.rectangle([520, 460, 920, 500], fill=CONC_T, outline=INK3)
     d.rectangle([530, 500, 910, 530], fill=CONC_F, outline=INK3)
@@ -928,7 +969,7 @@ def paint_isle(s):
     pave(od, 250, 220, 1160, 980, (132, 128, 112, 255), 20)
     pave(od, 610, 550, 850, 750, CONC_F, 16)
     od.rectangle([610, 550, 850, 750], outline=INK3)
-    od.line([(520, 500), (880, 500), (880, 780), (520, 780), (520, 500)], fill=(122, 96, 64, 255), width=8)
+    od.line([(480, 440), (900, 440), (900, 820), (480, 820), (480, 440)], fill=(90, 84, 74, 255), width=2)
     arr = np.array(ov)
     base = np.array(im)
     a = (arr[..., 3:4] / 255.0) * mask[..., None]
@@ -1071,7 +1112,7 @@ def manifest(sectors):
         'title': 'Expanded Shipyard and Kitsune Bay Harbor',
         'tile': 32,
         'ryoHeight': 74,
-        'spawn': {'sector': 'fish_market_wharf', 'x': 480, 'y': 240},
+        'spawn': {'sector': 'fish_market_wharf', 'x': 480, 'y': 320},
         'sectors': out_sectors,
     }
 

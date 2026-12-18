@@ -10,7 +10,7 @@ window.CH4_HARBOR = {
   "spawn": {
     "sector": "fish_market_wharf",
     "x": 480,
-    "y": 240
+    "y": 320
   },
   "sectors": [
     {
@@ -70,7 +70,7 @@ window.CH4_HARBOR = {
             "kind": "pillar",
             "sprite": "assets/ch4/gate.webp",
             "x": 1096,
-            "y": 320,
+            "y": 430,
             "w": 70,
             "h": 108,
             "contactShadow": true,
@@ -114,7 +114,7 @@ window.CH4_HARBOR = {
             "kind": "stall",
             "sprite": "assets/ch4/stall_fish.webp",
             "x": 860,
-            "y": 400,
+            "y": 430,
             "w": 140,
             "h": 124,
             "contactShadow": true,
@@ -125,7 +125,7 @@ window.CH4_HARBOR = {
             "kind": "vending",
             "sprite": "assets/ch4/vend.webp",
             "x": 800,
-            "y": 360,
+            "y": 440,
             "w": 62,
             "h": 108,
             "contactShadow": true,
@@ -191,7 +191,7 @@ window.CH4_HARBOR = {
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
             "x": 488,
-            "y": 324,
+            "y": 440,
             "w": 116,
             "h": 74,
             "contactShadow": true,
@@ -314,12 +314,12 @@ window.CH4_HARBOR = {
             "id": "to_pier",
             "to": "pier4_containers",
             "x": 1320,
-            "y": 188,
+            "y": 250,
             "w": 88,
-            "h": 112,
+            "h": 140,
             "spawn": {
               "x": 96,
-              "y": 240
+              "y": 320
             }
           },
           {
@@ -355,15 +355,15 @@ window.CH4_HARBOR = {
           "id": "coastal_highway",
           "kind": "coastal",
           "name": "Coastal Highway",
-          "width": 128,
+          "width": 184,
           "points": [
             [
               96,
-              240
+              320
             ],
             [
               1312,
-              240
+              320
             ]
           ]
         }
@@ -374,7 +374,7 @@ window.CH4_HARBOR = {
           "kind": "rack",
           "name": "Wharf Bike Park",
           "x": 380,
-          "y": 328,
+          "y": 440,
           "w": 88,
           "h": 48
         }
@@ -528,7 +528,7 @@ window.CH4_HARBOR = {
             "kind": "container",
             "sprite": "assets/ch4/container_red.webp",
             "x": 860,
-            "y": 360,
+            "y": 440,
             "w": 136,
             "h": 112,
             "contactShadow": true,
@@ -561,7 +561,7 @@ window.CH4_HARBOR = {
             "kind": "crane",
             "sprite": "assets/ch4/crane.webp",
             "x": 620,
-            "y": 360,
+            "y": 440,
             "w": 168,
             "h": 240,
             "contactShadow": true,
@@ -616,7 +616,7 @@ window.CH4_HARBOR = {
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
             "x": 1232,
-            "y": 324,
+            "y": 440,
             "w": 116,
             "h": 74,
             "contactShadow": true,
@@ -693,7 +693,7 @@ window.CH4_HARBOR = {
             "kind": "vending",
             "sprite": "assets/ch4/vend.webp",
             "x": 1080,
-            "y": 400,
+            "y": 440,
             "w": 62,
             "h": 108,
             "contactShadow": true,
@@ -739,12 +739,12 @@ window.CH4_HARBOR = {
             "id": "to_market",
             "to": "fish_market_wharf",
             "x": 0,
-            "y": 188,
+            "y": 250,
             "w": 88,
-            "h": 112,
+            "h": 140,
             "spawn": {
               "x": 1248,
-              "y": 240
+              "y": 320
             }
           },
           {
@@ -768,15 +768,15 @@ window.CH4_HARBOR = {
           "id": "cargo_lane",
           "kind": "paved",
           "name": "Cargo Lane",
-          "width": 128,
+          "width": 184,
           "points": [
             [
               80,
-              240
+              320
             ],
             [
               1320,
-              240
+              320
             ]
           ]
         }
@@ -787,7 +787,7 @@ window.CH4_HARBOR = {
           "kind": "rack",
           "name": "Container Yard Bike Park",
           "x": 1140,
-          "y": 328,
+          "y": 440,
           "w": 80,
           "h": 48
         }
@@ -1074,7 +1074,7 @@ window.CH4_HARBOR = {
             "kind": "rope",
             "sprite": "assets/ch4/rope.webp",
             "x": 500,
-            "y": 800,
+            "y": 740,
             "w": 56,
             "h": 36,
             "contactShadow": true,
@@ -1085,7 +1085,7 @@ window.CH4_HARBOR = {
             "kind": "cleat",
             "sprite": "assets/ch4/cleat.webp",
             "x": 430,
-            "y": 800,
+            "y": 748,
             "w": 48,
             "h": 30,
             "contactShadow": true,
@@ -1163,7 +1163,7 @@ window.CH4_HARBOR = {
           "id": "yard_lane",
           "kind": "paved",
           "name": "Shipyard Lane",
-          "width": 120,
+          "width": 184,
           "points": [
             [
               140,
@@ -1324,8 +1324,8 @@ window.CH4_HARBOR = {
             "id": "torii_i",
             "kind": "torii",
             "sprite": "assets/ch4/torii.webp",
-            "x": 650,
-            "y": 560,
+            "x": 640,
+            "y": 540,
             "w": 124,
             "h": 156,
             "contactShadow": true,
@@ -1336,7 +1336,7 @@ window.CH4_HARBOR = {
             "kind": "lantern",
             "sprite": "assets/ch4/lantern.webp",
             "x": 740,
-            "y": 620,
+            "y": 600,
             "w": 40,
             "h": 86,
             "contactShadow": true,
@@ -1346,8 +1346,8 @@ window.CH4_HARBOR = {
             "id": "pine_nw",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 360,
-            "y": 260,
+            "x": 300,
+            "y": 230,
             "w": 96,
             "h": 188,
             "contactShadow": true,
@@ -1357,8 +1357,8 @@ window.CH4_HARBOR = {
             "id": "pine_ne",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 980,
-            "y": 280,
+            "x": 990,
+            "y": 250,
             "w": 96,
             "h": 188,
             "contactShadow": true,
@@ -1368,8 +1368,8 @@ window.CH4_HARBOR = {
             "id": "pine_sw",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 360,
-            "y": 340,
+            "x": 300,
+            "y": 700,
             "w": 96,
             "h": 188,
             "contactShadow": true,
@@ -1379,8 +1379,8 @@ window.CH4_HARBOR = {
             "id": "pine_se",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 960,
-            "y": 600,
+            "x": 1000,
+            "y": 700,
             "w": 96,
             "h": 188,
             "contactShadow": true,
@@ -1390,7 +1390,7 @@ window.CH4_HARBOR = {
             "id": "rock_a",
             "kind": "boulder",
             "sprite": "assets/ch4/rock.webp",
-            "x": 620,
+            "x": 640,
             "y": 640,
             "w": 72,
             "h": 50,
@@ -1401,8 +1401,8 @@ window.CH4_HARBOR = {
             "id": "rock_b",
             "kind": "boulder",
             "sprite": "assets/ch4/rock.webp",
-            "x": 400,
-            "y": 480,
+            "x": 300,
+            "y": 520,
             "w": 72,
             "h": 50,
             "contactShadow": true,
@@ -1412,8 +1412,8 @@ window.CH4_HARBOR = {
             "id": "bike_i",
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
-            "x": 760,
-            "y": 850,
+            "x": 790,
+            "y": 912,
             "w": 116,
             "h": 74,
             "contactShadow": true,
@@ -1423,8 +1423,8 @@ window.CH4_HARBOR = {
             "id": "skiff_i",
             "kind": "boat",
             "sprite": "assets/ch4/skiff.webp",
-            "x": 340,
-            "y": 700,
+            "x": 250,
+            "y": 680,
             "w": 124,
             "h": 70,
             "contactShadow": true,
@@ -1434,7 +1434,7 @@ window.CH4_HARBOR = {
             "id": "buoy_i",
             "kind": "buoy",
             "sprite": "assets/ch4/buoy.webp",
-            "x": 250,
+            "x": 220,
             "y": 640,
             "w": 40,
             "h": 58,
@@ -1445,8 +1445,8 @@ window.CH4_HARBOR = {
             "id": "pile_i",
             "kind": "piling",
             "sprite": "assets/ch4/piling.webp",
-            "x": 400,
-            "y": 430,
+            "x": 320,
+            "y": 400,
             "w": 30,
             "h": 90,
             "contactShadow": true,
@@ -1456,8 +1456,8 @@ window.CH4_HARBOR = {
             "id": "cleat_i",
             "kind": "cleat",
             "sprite": "assets/ch4/cleat.webp",
-            "x": 380,
-            "y": 760,
+            "x": 320,
+            "y": 780,
             "w": 48,
             "h": 30,
             "contactShadow": true,
@@ -1467,8 +1467,8 @@ window.CH4_HARBOR = {
             "id": "rope_i",
             "kind": "rope",
             "sprite": "assets/ch4/rope.webp",
-            "x": 860,
-            "y": 890,
+            "x": 640,
+            "y": 912,
             "w": 56,
             "h": 36,
             "contactShadow": true,
@@ -1478,8 +1478,8 @@ window.CH4_HARBOR = {
             "id": "boll_i",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 620,
-            "y": 600,
+            "x": 660,
+            "y": 620,
             "w": 28,
             "h": 52,
             "contactShadow": true,
@@ -1570,27 +1570,27 @@ window.CH4_HARBOR = {
           "id": "shrine_loop",
           "kind": "coastal",
           "name": "Breakwater Loop",
-          "width": 100,
+          "width": 160,
           "points": [
             [
-              520,
-              500
+              480,
+              440
             ],
             [
-              880,
-              500
+              900,
+              440
             ],
             [
-              880,
-              780
+              900,
+              820
             ],
             [
-              520,
-              780
+              480,
+              820
             ],
             [
-              520,
-              500
+              480,
+              440
             ]
           ]
         }
@@ -1600,10 +1600,10 @@ window.CH4_HARBOR = {
           "id": "island_park",
           "kind": "rack",
           "name": "Breakwater Bike Park",
-          "x": 680,
-          "y": 860,
+          "x": 700,
+          "y": 910,
           "w": 72,
-          "h": 44
+          "h": 40
         }
       ],
       "boatDocks": [
