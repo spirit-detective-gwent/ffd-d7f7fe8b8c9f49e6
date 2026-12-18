@@ -484,6 +484,19 @@ class Building:
         found = list(dict.fromkeys((k, x.split(':')[-1]) for k, x in found))
         if not found: r.add('map', 'rest_spot_heals', 'FAIL', 'no Rest spot found in any room'); return
         k, sid = found[0]
+        if sid == 'dp_rest':
+            # masa-depot-fixes BF-009: Ernest removed the depot futon's full heal (it was the herbalist's hook). Rest there must NOT heal and must not show Dr. Tsukikage.
+            await go_room(pg, k); await calm(pg); await J(pg, "SAVE.hp=5;try{hudSync&&hudSync()}catch(e){};1")
+            await J(pg, X.ACT + "('dp_rest')"); await pg.wait_for_timeout(800)
+            txt = ''
+            for _i in range(8):
+                txt += ' ' + str(await J(pg, "(document.getElementById('wdlg')||{}).innerText||''"))
+                await drain(pg, 4); await pg.wait_for_timeout(500)
+            hp = jl(await J(pg, "JSON.stringify({hp:SAVE.hp,max:(typeof MAXHP!=='undefined'?MAXHP:null)})"))
+            herb = bool(re.search(r'Tsukikage|herbalist|tea', txt, re.I))
+            r.add('map', 'rest_spot_heals', 'PASS' if hp['hp'] == 5 and not herb else 'FAIL', {'spot': '%s:%s' % (k, sid), 'hp_after': hp, 'expect': 'no heal, no herbalist (BF-009)', 'herbalist_text': herb}, k)
+            r.add('map', 'one_rest_spot', 'PASS' if len(found) == 1 else 'WARN', found)
+            return
         await go_room(pg, k); await calm(pg); await J(pg, "SAVE.hp=1;try{hudSync&&hudSync()}catch(e){};1")
         await J(pg, X.ACT + "('%s')" % sid); await pg.wait_for_timeout(800)
         for _i in range(12):
@@ -608,6 +621,57 @@ MANUAL = [
  ('balance', 'Enemy levels and rewards come from docs/GAME_BALANCE.md'),
  ('shop', 'Each food/drink mini-game fits the item and is its own design, not a reskin of another shop'),
 ]
+
+def masa_depot_rules(html):
+    """masa-depot-fixes (Ernest, Dec 18 2026): static guardrails BF-006..BF-013. Returns [(section, name, status, info)]."""
+    out = []
+    def add(name, ok, info): out.append(('masa_depot', name, 'PASS' if ok else 'FAIL', info))
+    # BF-006: safe-room vending machines never overlap the punch-card rack (wall x 150..320) or each other
+    m = re.search(r"var DPVM = window\.FFF_DPVM = \{ soda: (\d+), food: (\d+), base: (\d+)", html)
+    if not m: add('safe_room_vending_no_overlap', False, 'FFF_DPVM not found')
+    else:
+        so, fo, base = map(int, m.groups())
+        racks = [(150, 320)]
+        boxes = {'soda': (so - 26, so + 26), 'food': (fo - 26, fo + 26)}
+        bad = [n for n, (a, b) in boxes.items() for (ra, rb) in racks if a < rb and b > ra]
+        if boxes['soda'][1] > boxes['food'][0] and boxes['food'][1] > boxes['soda'][0]: bad.append('soda/food overlap')
+        add('safe_room_vending_no_overlap', not bad and base <= 340, {'soda': boxes['soda'], 'food': boxes['food'], 'base': base, 'rack_x': racks, 'bad': bad})
+    add('safe_room_no_mystery_machine', "id: 'vend'" not in html.split('L.dclock', 1)[-1][:6000] and 'md_i_dclock_vend' not in html, 'no painted blue barley-tea machine or its Look spot in the Time clock room')
+    # BF-007: safe-room border flush to the walls (side walls x 64 / 1024, wall foot y 230, south wall y 758)
+    m = re.search(r"sf\.className = 'wsafe dpsafe';[^\n]*\n\s*sf\.style\.cssText = 'left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px", html)
+    if not m: add('safe_room_border_flush_to_walls', False, 'dpsafe border style not found')
+    else:
+        l, t, w, h = map(int, m.groups())
+        ok = abs(l - 64) <= 4 and abs(t - 230) <= 4 and abs(l + w - 1024) <= 4 and abs(t + h - 758) <= 4
+        add('safe_room_border_flush_to_walls', ok, {'left': l, 'top': t, 'right': l + w, 'bottom': t + h, 'walls': [64, 230, 1024, 758]})
+    # BF-009: no herbalist full-heal hook on the depot futon
+    m = re.search(r"if \(a === 'dp_rest'\) \{(.*?)\n", html)
+    body = re.sub(r'/\*.*?\*/', '', m.group(1)) if m else ''
+    add('ch2_safe_room_no_herbalist_heal', bool(m) and 'c2Heal' not in body and 'MAXHP' not in body, {'dp_rest': body[:160]})
+    # BF-011: no path/trait names on bond choice buttons (global bondAsk + mid-fight bmCard)
+    ba = re.search(r"function bondAsk\(id, cb\) \{[\s\S]*?\n\}", html)
+    bc = re.search(r"function bmCard\(id, cb\) \{[\s\S]*?\n    r\.appendChild\(c\);", html)
+    bad = []
+    if not ba or '<small>' in ba.group(0).split('dialog(', 1)[-1].split('\n', 1)[0]: bad.append('bondAsk prints a trait label')
+    if not bc or '<small>' in bc.group(0): bad.append('bmCard prints a trait label')
+    add('bond_choices_no_trait_labels', not bad, bad or 'bond choice buttons show only the answer line')
+    # BF-012: Masa mid-fight bond has no RAPID_TAPS brake minigame
+    mm = html.split('var MOM = { id: ID, map: 1, uiStyle: \'masa_freight\'', 1)
+    add('masa_bond_no_midfight_minigame', len(mm) > 1 and 'noPress: 1' in re.sub(r'/\*.*?\*/', '', mm[1][:600]) and 'RAPID_TAPS' not in re.sub(r'/\*.*?\*/', '', mm[1][:600]), 'Masa MOM uses noPress')
+    # BF-010: boss room staging + entry cinematic
+    add('masa_boss_room_crew_and_intro', 'CREW_AT = [[640, 575], [960, 575]]' in html and 'MASA_AT = [800, 520]' in html and 'function bossRoomCine' in html and "bossRoomCine()" in html, 'Masa at the lift with two flanking crew; entry cinematic hook')
+    # BF-013: Heat / alarm tuning
+    at = re.search(r"function alarmTick\(dt\) \{[\s\S]*?\n  \}", html)
+    a = at.group(0) if at else ''
+    rc = re.search(r"if \(k !== AL\.room\) \{([^}]*)\}", a)
+    heat_bad = []
+    if 'AL_COOL = 18' not in html: heat_bad.append('AL_COOL is not 18')
+    if not rc or 'AL.t = 0' in rc.group(1) or 'AL.cool = 0' in rc.group(1): heat_bad.append('room change resets AL.t/AL.cool')
+    if "if (k !== 'dclock') { AL.cool += dt;" not in a: heat_bad.append('cooldown not paused in the safe room')
+    if 'depotHeat0' not in html: heat_bad.append('street Heat carry-in missing')
+    if 'function heatCue' not in html or 'heatCue(); }' not in a: heat_bad.append('Heat chip cue missing')
+    add('depot_heat_alarm_tuning', not heat_bad, heat_bad or 'AL_COOL 18, call-in kept across rooms, cooldown paused in dclock, street carry-in, chip cues')
+    return out
 
 def eatg_games(site):
     """static read of the EATG ITEMS table: item id -> game type (noodles, coffee, ...)"""
@@ -903,6 +967,9 @@ async def main():
             try: await b.close()
             except Exception: pass
             srv.shutdown()
+    for sec_, name_, st_, info_ in masa_depot_rules(html):
+        rep.add(sec_, name_, st_, info_)
+    ran.append('masa_depot_rules: static BF-006..BF-013 guardrails (safe-room machines, border, futon, bond labels, Masa minigame, boss staging, Heat tuning)')
     verdict, cnt = write_report(rep, outd, ran)
     try:
         import sheet; sheet.build(os.path.join(outd, 'report.json'), os.path.join(outd, 'contact_sheet.png'))

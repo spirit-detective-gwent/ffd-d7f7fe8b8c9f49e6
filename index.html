@@ -26423,7 +26423,7 @@ function bondAsk(id, cb) {
     var _pq = ptPaintUrl(asker, ptMoodOf(asker)), html = '<div class="sh' + (first ? ' bfxsh' : '') + (_pq ? ' pt-hang' : '') + '"><i class="pt2" style="background-image:url(' + (_pq || IMG[pt]) + ')"></i>' + (GEAR ? gearPt(asker) : '') + '<b class="snm">' + (NM[asker] || CNAME[asker]) + '</b></div>' +
       '<div class="tw bq"><p class="dim bqq">' + (ql && asker !== 'aoi' ? '<strong>' + ql + ':</strong> ' : '') + qt + '</p></div>'; /* v6.5.63 ch2-bond: Aoi nameplate already names her, so drop 'Aoi asks:' / 'Aoi\u2019s call:' from the body */
     var faceKey = asker; /* sun3-bondpic: current painted bust (dlgPaintKey / ptPaintUrl), not PT fig (aoi_blade_fig) */
-    dialog(html, STORY.BOND.P.map(function (p) { return [first ? '\u201c' + Q.o[p][0] + '.\u201d<small>' + Q.o[p][1] + '</small>' : '\u201c' + Q.o[p][0] + '.\u201d', function () { pick(p); }, 'bondopt bline bond-' + p + (first ? ' bcol' : '')]; }), faceKey, { speaker: 1, name: NM[asker] || CNAME[asker], face: faceKey });
+    dialog(html, STORY.BOND.P.map(function (p) { return ['\u201c' + Q.o[p][0] + '.\u201d' /* masa-depot-fixes BF-011: never print the path/trait name on a bond choice */, function () { pick(p); }, 'bondopt bline bond-' + p + (first ? ' bcol' : '')]; }), faceKey, { speaker: 1, name: NM[asker] || CNAME[asker], face: faceKey });
     $('#wdlg').classList.add('scene', 'bask'); if (first) $('#wdlg').classList.add('bfirst'); ev('world:bond:say:' + id);
     if (first) bfxWire();
     if (cxAdd('bond', 1)) setTimeout(function () { if (!W.dlg) cxNote(['bond']); }, 2400); }
@@ -66528,11 +66528,26 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
 
   /* ---------------- pops ---------------- */
   var MASA = null;
-  function popMasa() {
+  /* masa-depot-fixes BF-010: Masa up by the lift shutter, his two backup men (the same c2_boso pair his fight opens with) flanking him */
+  var MASA_AT = [800, 520], CREW_AT = [[640, 575], [960, 575]], CREW = [];
+  function killCrew() { CREW.forEach(function (c) { try { kill(c); } catch (e) {} }); CREW = []; try { if (W.c2n) { W.c2n.s2masaCrew0 = null; W.c2n.s2masaCrew1 = null; } } catch (e) {} }
+  function popCrew() {
+    var k = room(), want = (k === 'dshut' && qOn() && !won() && !E().seal_depot);
+    if (!want) { if (CREW.length) killCrew(); return; }
+    if (CREW.length === 2 && CREW.every(function (c) { return c && c.el && c.el.parentNode; })) return;
+    killCrew();
+    CREW_AT.forEach(function (p, i) {
+      var c = npc('c2_bosoD', p[0], p[1], Math.PI / 2); c._rk = k; c.masaCrew = 1;
+      try { c.el.classList.add('masa-crew'); } catch (e) {}
+      try { if (typeof waddle === 'function') waddle(c, 0, Math.PI / 2); } catch (eW) {}
+      CREW.push(c); try { if (!W.c2n) W.c2n = {}; W.c2n['s2masaCrew' + i] = c; } catch (eN) {}
+    });
+  }
+  function popMasa() { try { popCrew(); } catch (eC) { ev('world:s2p5:err:crew:' + (eC && eC.message)); }
     var k = room();
     var want = null;
     /* MASA-ALARM-RAID: never spawn old Masa sprite in dyard; Masa waits behind the Lift Shutter in dshut */
-    if (k === 'dshut' && qOn() && !won()) want = [800, 775, Math.PI / 2];
+    if (k === 'dshut' && qOn() && !won()) want = [MASA_AT[0], MASA_AT[1], Math.PI / 2]; /* masa-depot-fixes BF-010: Masa waits up by the freight lift controls */
     if (!want) { if (MASA) { try { kill(MASA); } catch (eK) {} MASA = null; } return; }
     if (MASA && MASA.el && MASA.el.parentNode && MASA._rk === k) {
       try { if (!W.c2n) W.c2n = {}; W.c2n.s2masa = MASA; } catch (eN) {}
@@ -66566,8 +66581,8 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* ---------------- talks + fight ---------------- */
   var fighting = 0;
   function startShutterFight() {
-    if (fighting || busy()) return;
-    fighting = 1;
+    if (fighting || busy()) { if (fighting) CINE.on = 0; return; }
+    fighting = 1; CINE.on = 0;
     lockIn(0);
     var ctx = { dg: 'c2', dgk: 's2_sh_0', dgks: ['s2_sh_0', 's2_sh_1', 's2_sh_2'], s2k: 's2_sh', s2: 1, s2sh: 1, bondMid: { id: 'c2_masa_after', round: 2 } };
     try { fight(['mb2_depot', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p5:err:fight:' + (eF && eF.message)); }
@@ -66616,11 +66631,27 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     });
     return true;
   }
+  /* masa-depot-fixes BF-010: walking into the Lift Shutter room starts the boss cinematic by itself, every visit (like the Ch1 boss rooms),
+   * with Masa up at the lift and his two men flanking him; it ends in the boss fight. Tapping Masa still works the same way. */
+  var CINE = { on: 0, armed: 0 };
+  function bossRoomCine() {
+    if (CINE.on || fighting || room() !== 'dshut' || !qOn() || won() || E().seal_depot || cleared()) return;
+    if (busy() || W.fading) { later(200, bossRoomCine); return; }
+    popMasa();
+    CINE.on = 1; lockIn(1); ev('world:s2p5:bossroom:cine');
+    try { if (MASA && typeof waddle === 'function') waddle(MASA, 0, Math.PI / 2); CREW.forEach(function (c) { try { waddle(c, 0, Math.PI / 2); } catch (e) {} }); } catch (e) {}
+    if (!met()) { setStg('met'); qStep(1); }
+    try { if (SAVE.bent) delete SAVE.bent.mb2_depot; } catch (eB) {} /* every entry gets the full camera reveal, not just the first */
+    introThenFight();
+  }
+  function armBossRoomCine() { if (CINE.armed) return; CINE.armed = 1; later(450, function () { CINE.armed = 0; bossRoomCine(); }); }
+  P5.bossRoomCine = bossRoomCine;
   function shutterTalk() {
     if (busy()) return true;
     if (E().seal_depot || cleared()) { lockIn(1); talk(VO.emptyShutDone, function () { lockIn(0); }); return true; }
     if (won()) { askBond(); return true; }
     if (!qOn()) return false;
+    if (CINE.on) return true; /* masa-depot-fixes: the entry cinematic is already playing */
     if (!met()) { setStg('met'); qStep(1); }
     lockIn(1);
     introThenFight();
@@ -66893,13 +66924,16 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   var lastPaintK = null;
   if (typeof c2Frame === 'function') {
     var fr0 = c2Frame;
-    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p5Enter()) { chainRepair(); wonResume(); var k = room(); if (k !== lastPaintK) { lastPaintK = k; popMasa(); popClerk(); paintRoom(); } } } catch (e) { if (!P5.ferr) { P5.ferr = 1; ev('world:s2p5:err:frame:' + (e && e.message)); } } };
+    c2Frame = function (dt) { fr0.apply(this, arguments); try { if (on() && p5Enter()) { chainRepair(); wonResume(); var k = room(); if (k !== lastPaintK) { var prevK = lastPaintK; lastPaintK = k; popMasa(); popClerk(); paintRoom(); if (k === 'dshut' && prevK !== 'dshut') armBossRoomCine(); } } } catch (e) { if (!P5.ferr) { P5.ferr = 1; ev('world:s2p5:err:frame:' + (e && e.message)); } } };
   }
   if (typeof c2Go === 'function') {
     var goX = c2Go;
+    var lastGoK = null;
     c2Go = function () {
+      var wasK = null; try { wasK = room(); } catch (eW) {}
       var r = goX.apply(this, arguments);
-      try { if (on()) { later(0, function () { popMasa(); popClerk(); paintRoom(); }); later(350, function () { popMasa(); popClerk(); paintRoom(); }); } } catch (eG) {}
+      try { if (on()) { var toK = arguments[0]; if (toK === 'dshut' && wasK !== 'dshut') armBossRoomCine(); /* masa-depot-fixes BF-010: entry cinematic every time Ryo walks in */
+        later(0, function () { popMasa(); popClerk(); paintRoom(); }); later(350, function () { popMasa(); popClerk(); paintRoom(); }); } } catch (eG) {}
       return r;
     };
   }
@@ -67252,7 +67286,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     props: [
       { t: 'desk', x: 380, y: 440, w: 200, d: 44, H: 44, col: '#6a5d4e', papers: 2, ledger: 1, ins: { id: 'window', lab: 'Look', fx: 'clock', say: [['', 'The time-clock window. A pad, a pen on a string, a stack of cards with names stamped in purple.']] } },
       { t: 'cooler', x: 120, y: 330, w: 50, d: 44, ins: { id: 'cooler', lab: 'Look', fx: 'glug', say: [['', 'The water cooler glugs. Somebody taped a note on it: \u201cNOT FOR THE BOSS\u2019S THERMOS.\u201d']] } },
-      { t: 'vending', x: 660, y: 300, w: 110, d: 60, H: 100, ins: { id: 'vend', lab: 'Look', fx: 'can', say: [['', 'The vending machine takes Ryo\u2019s coin and drops a can of hot barley tea. Then it drops a second one.'], ['ryo', 'One for you.'], ['aoi', '\u2026Thank you.']], give: 1 } },
+      /* masa-depot-fixes BF-008: the painted blue barley-tea machine was a mystery duplicate next to the real food & soda machines; removed */
       { t: 'table', x: 140, y: 600, w: 180, d: 70, kettle: 1, ins: { id: 'kettle', lab: 'Look', fx: 'steam', say: [['', 'The kettle\u2019s on. Somebody always keeps it on.']] } },
       { t: 'futon', x: 700, y: 600, w: 230, d: 100 }
     ] };
@@ -77403,7 +77437,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function fxHead(s, R) { var r = s && s.el && s.el.getBoundingClientRect(), f = frame(); return r ? [r.left + r.width / 2 - f.left, Math.max((R || 100) / 2 + 8, r.top - f.top - (R || 100) / 2 - 10)] : [f.width / 2, f.height * 0.3]; } /* a press target ring drawn just ABOVE a sprite's head, so it never sits on a body */
   /* ---------- the answer card over a fight (the world's bondAsk dialog cannot show over the battle) ---------- */
   function bmCard(id, cb) { var Q = typeof bondQ === 'function' ? bondQ(id) : null, B = STORY.bond(SAVE), r = fxRoot(), c = document.createElement('div'), m = /<p>([\s\S]*?)<\/p>/.exec((Q && Q.q) || ''), done = 0; c.className = 'card';
-    c.innerHTML = '<p>' + (m ? m[1] : '') + '</p>'; ANS.forEach(function (p) { var b = document.createElement('button'), o = Q && Q.o && Q.o[p]; if (!o) return; b.innerHTML = '\u201c' + o[0] + '.\u201d<small>' + o[1] + '</small>'; b.setAttribute('data-p', p);
+    c.innerHTML = '<p>' + (m ? m[1] : '') + '</p>'; ANS.forEach(function (p) { var b = document.createElement('button'), o = Q && Q.o && Q.o[p]; if (!o) return; b.innerHTML = '\u201c' + o[0] + '.\u201d'; /* masa-depot-fixes BF-011: no path/trait label on the mid-fight bond card */ b.setAttribute('data-p', p);
       b.addEventListener('click', function () { if (done) return; done = 1; sfx('ui_sel', 0.6); var rr = STORY.bondPick(SAVE, id, p, typeof BOND_MID === 'object' ? BOND_MID[id] : undefined); if (rr && rr.n && typeof bxpPop === 'function') bxpPop(rr.n, rr.up); try { if (typeof bondStamp === 'function') bondStamp(id, p); save(); hud(); } catch (e) {} evl('world:bond:' + id + ':' + p + (rr && rr.grade ? ':' + rr.grade : '')); c.remove(); cb([], p); }); c.appendChild(b); });
     r.appendChild(c); evl('world:bm:card:' + id); return c; }
 
@@ -77445,7 +77479,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     function ask() { var got = function (L, pk) { var p = pk || (STORY.bond(SAVE).picks || {})[ap]; if (!p) { after(null, L); return; }
         bmPend(id, p); /* the save lock: pick and press can never be retried */ var PS = D.press || {}, kind = PS.kind, params = Object.assign({}, PS.params || {}); params.uiStyle = D.uiStyle || params.uiStyle;
         if (PS.at) params.at = function () { return typeof PS.at === 'function' ? PS.at(X) : PS.at; }; if (D.live) params.live = function (S) { D.live(X, S.u, S); };
-        (D.pick ? function (go) { D.pick(X, p, go); } : function (go) { go(); })(function () { /* D.pick(X, answer, go): the sprites act on the answer before the press */ bmLift(X, function () { bmPress(kind, params, function (tier) { var r = bmRoll(id, p, tier); if (D.outcome) D.outcome(r.n, X, function () { after(r.n, L, tier); }); else after(r.n, L, tier); }); }); }); };
+        (D.pick ? function (go) { D.pick(X, p, go); } : function (go) { go(); })(function () { /* D.pick(X, answer, go): the sprites act on the answer before the press */ if (D.noPress) { var rN = bmRoll(id, p, 'skip'); evl('world:bm:nopress:' + id); if (D.outcome) D.outcome(rN.n, X, function () { after(rN.n, L, 'nopress'); }); else after(rN.n, L, 'nopress'); return; } /* masa-depot-fixes BF-012 */
+        bmLift(X, function () { bmPress(kind, params, function (tier) { var r = bmRoll(id, p, tier); if (D.outcome) D.outcome(r.n, X, function () { after(r.n, L, tier); }); else after(r.n, L, tier); }); }); }); };
       if (mid) bmCard(ap, got); else bondAsk(ap, function (L) { got(L); }); }
     if (D.stage) D.stage(X, ask); else ask(); }
   function bmFightEffect(id, b) { var n = bmN(id), D = MOM[id]; if (n == null || !D || !D.fightEffect || !b) return false; D.fightEffect(n, b); return true; }
@@ -82862,12 +82897,38 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function strain(X, list) { list.forEach(function (s) { try { if (s && s.el && s.el.animate) { var a = s.el.animate([{ translate: '0 0' }, { translate: '2px -2px' }, { translate: '-2px 1px' }, { translate: '0 0' }], { duration: 160, iterations: 40 }); X.on(function () { try { a.cancel(); } catch (e) {} }); } } catch (e) {} }); }
   function strike(X, s, who, flip, impact, done) { try { ambAnim(s, who, 'front', flip, impact, done || function () {}); } catch (e) { evm('err:strike:' + (e && e.message)); impact(); if (done) done(); } }
 
-  function stage(X, next) { window.__bmMasaMid = 1; X.on(function () { window.__bmMasaMid = 0; }); var q = build(X), r = W.ryo, a = W.aoi; X.masa = sp3(X, 'mb2_depot', A_MASA, Math.PI / 2); put(X, r, A_RYO); if (a) put(X, a, A_AOI); try { if (typeof c2SideTrail === 'function') c2SideTrail(); } catch (e) {}
-    var wv = document.getElementById('wv'); try { if (wv && wv.animate) wv.animate([{ translate: '170px 0' }, { translate: '0 0' }], { duration: tm(420), easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) {} /* the whip across the depot to the lift */
+  function stage(X, next) { window.__bmMasaMid = 1; X.on(function () { window.__bmMasaMid = 0; }); var q = build(X), r = W.ryo, a = W.aoi;
+    try { var rm = W.c2n && W.c2n.s2masa; if (rm && rm.el) { var vis0 = rm.el.style.visibility; rm.el.style.visibility = 'hidden'; X.on(function () { rm.el.style.visibility = vis0; }); }
+      ['s2masaCrew0', 's2masaCrew1'].forEach(function (ck) { var c = W.c2n && W.c2n[ck]; if (c && c.el) { var v1 = c.el.style.visibility; c.el.style.visibility = 'hidden'; X.on(function () { c.el.style.visibility = v1; }); } }); } catch (eH) {}
+    X.masa = sp3(X, 'mb2_depot', [236, 452], Math.PI); put(X, r, A_RYO); if (a) put(X, a, A_AOI); try { if (typeof c2SideTrail === 'function') c2SideTrail(); } catch (e) {}
+    var wv = document.getElementById('wv'); try { if (wv && wv.animate) wv.animate([{ translate: '170px 0' }, { translate: '0 0' }], { duration: tm(420), easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (e) {}
     BM.fx.tint('#ff2a1a', 700); sfx3('clash', 0.5); BM.fx.shake(); BM.fx.pop('ROUND 2', '50%', '14%', 900);
-    setTimeout(function () { q.lv.classList.add('down'); sfx3('hit', 0.6); BM.fx.impact(); var c = BM.fx.at(X.masa); BM.fx.pop('SLAM!', A_LEVER[0] + 20, 300, 800);
-      setTimeout(function () { sfx3('tick', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(900) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1); setTimeout(function () { cg.style.transition = 'top 0s linear'; }, tm(950));
-        walk(X, X.masa, [150, 410], 120); BM.fx.pop('\u201cNice try, forklift boy.\u201d', 214, 410, 1500); setTimeout(next, tm(1500)); }, tm(350)); }, tm(650)); }
+    /* masa-depot-fixes BF-011: the scene plays out on the canvas: Masa walks to the freight lever and slams it, the cage with the three gray crates
+     * rides up toward the Tower roof, the stakes are shown, then Ryo and Aoi talk before the choices appear. */
+    /* masa-depot-fixes BF-011: scene captions wrap and stay inside the 390 px frame (the shared pop is nowrap and clipped long lines) */
+    function cap(txt, x, y, ms, col) { var e = BM.fx.pop(txt, typeof x === 'number' ? Math.max(180, Math.min(210, x)) : '50%', y, ms);
+      try { e.style.whiteSpace = 'normal'; e.style.width = '340px'; e.style.maxWidth = '340px'; e.style.textAlign = 'center'; e.style.fontSize = '19px'; e.style.lineHeight = '1.2'; if (col) e.style.color = col; e.classList.add('bmCap'); } catch (eC) {}
+      return e; }
+    var T = [], t = 800;
+    function at(ms, fn) { T.push(setTimeout(function () { try { fn(); } catch (e) { evm('err:stage:' + (e && e.message)); } }, tm(ms))); }
+    X.on(function () { T.forEach(clearTimeout); });
+    at(t, function () { cap('“Last load of the night. Up it goes.”', '50%', '70%', 1500, '#ffd27a'); sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 130); });
+    t += 1700;
+    at(t, function () { try { if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); BM.fx.pop('SLAM!', A_LEVER[0] + 20, 300, 900); });
+    t += 500;
+    at(t, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
+      at(2600, function () { cg.style.transition = 'top 0s linear'; });
+      cap('THE THREE GRAY CRATES ARE RIDING UP', '50%', '70%', 2000); });
+    t += 1400;
+    at(t, function () { lights(X, 2); sfx3('tick', 0.5); });
+    t += 900;
+    at(t, function () { cap('IF THEY REACH THE TOWER ROOF, THE CREW UP THERE GETS STRONGER', '50%', '70%', 2300, '#ff9a7a'); walk(X, X.masa, [150, 410], 110); });
+    t += 2300;
+    at(t, function () { var pr = at3(r); cap('Ryo: “The lift’s moving. Those crates can’t reach the roof.”', '50%', '70%', 2200); sfx3('tick', 0.3); });
+    t += 2100;
+    at(t, function () { var pa = at3(a || r); cap('Aoi: “We only have a few seconds—what do we do?”', '50%', '70%', 2300, '#bfe3ff'); });
+    t += 2400;
+    at(t, function () { next(); }); }
   function pick(X, p, go) { var q = build(X), r = W.ryo, a = W.aoi;
     if (p === 'fierce') { walk(X, r, [300, 396], 300, function () { var snapped = 0; strike(X, r, 'ryo', false, function () { /* the blow lands on the gear box */ BM.fx.impact(); BM.fx.shake(); sfx3('hit', 0.7); q.gb.classList.add('wreck'); var c = at3(r); BM.fx.burst(A_GEAR[0], 330, 14, '#ffb23a'); BM.fx.pop('GEAR WRECKED', 260, 330, 900);
           q.snap.style.left = '216px'; q.snap.style.top = '156px'; if (q.snap.animate) { var an = q.snap.animate([{ opacity: 1, transform: 'rotate(0deg) scaleX(.2)' }, { opacity: 1, transform: 'rotate(160deg) translate(-4px,0) scaleX(1)', offset: 0.55 }, { opacity: 1, transform: 'translate(-' + Math.round(130) + 'px,220px) rotate(200deg) scaleX(1)' }], { duration: tm(520), easing: 'ease-in', fill: 'forwards' }); }
@@ -82898,7 +82959,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         else if (p === 'fierce' && n === 0) setTimeout(function () { BM.fx.pop('NO FREE MOVE FOR MASA', '50%', '36%', 1500); }, tm(600));
         setTimeout(next, tm(2100)); }, tm(1100)); } }
   var MOM = { id: ID, map: 1, uiStyle: 'masa_freight', odds: { fierce: { band: [0, 3], base: [0.25, 0.25, 0.25, 0.25] }, strategic: { band: [0, 3], base: [0.05, 0.40, 0.40, 0.15] }, balanced: { band: [1, 2], base: [0, 0.65, 0.35, 0] } },
-    press: { kind: 'RAPID_TAPS', params: {} }, stage: stage, pick: pick, live: live, outcome: outcome,
+    noPress: 1, /* masa-depot-fixes BF-012: the mid-battle RAPID_TAPS brake minigame is gone; the bond choice alone decides how many crates are stopped */ stage: stage, pick: pick, live: live, outcome: outcome,
     recap: function (n, X, done) { BM.fx.pop('CRATES STOPPED: ' + n + ' OF 3', '50%', '32%', 1500); setTimeout(done, tm(1500)); },
     recapText: function (n) { return 'CRATES STOPPED: ' + n + ' OF 3'; },
     carry: { roofGuard: function (n) { return Math.max(0, 3 - n) * CFG.guardPerCrate; }, shipped: function (n) { return Math.max(0, 3 - n); } },
@@ -102158,12 +102219,33 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   function seerN() { var n = 0; (W.dgF || []).forEach(function (f) { if (!f || f.dead || f.downed || !f.s) return; if (!/^(dp356_|dpw2_|ns_)/.test(String(f.key || ''))) return; if (f.st === 'alert' || f.st === 'chase' || f.skSpot) n++; }); return n; }
   function alarmTick(dt) { if (!live() || !inDep() || W.dgFight) { if (W.dgFight) AL.t = Math.max(0, AL.t - (dt || 0)); return; }
     dt = Math.min(Math.max(dt || 0.016, 0), 0.1); var k = alRoom();
-    if (k !== AL.room) { AL.room = k; AL.t = 0; AL.cool = 0; }
+    if (k !== AL.room) { AL.room = k; } /* masa-depot-fixes BF-013: a doorway never cancels an active call-in or the cooling clock; AL.t decays only while unseen */
     Object.keys(AL.roomCd).forEach(function (rk) { if (AL.roomCd[rk] > 0) AL.roomCd[rk] = Math.max(0, AL.roomCd[rk] - dt); });
     var n = seerN(); AL.seers = n;
     if (n > 0) { AL.cool = 0; var need = n >= 3 ? 2.8 : n === 2 ? 3.6 : 4.8; AL.t += dt; if (AL.t >= need) payHeat('call:' + k + ':n' + n); }
-    else { AL.t = Math.max(0, AL.t - dt * 2.4); AL.cool += dt; if (AL.cool >= AL_COOL && heat() > 0) { setHeat(heat() - 1, 'los:' + k); AL.cool = 0; AL.roomCd[k] = 6; } } }
+    else { AL.t = Math.max(0, AL.t - dt * 2.4); if (k !== 'dclock') { AL.cool += dt; if (AL.cool >= AL_COOL && heat() > 0) { setHeat(heat() - 1, 'los:' + k); AL.cool = 0; AL.roomCd[k] = 6; } } } /* masa-depot-fixes BF-013: the 18 s unseen cooldown pauses in the Time clock safe room */
+    heatCue(); }
   NS.alarmTick = alarmTick;
+  /* masa-depot-fixes BF-013: the Heat chip shows why Heat is changing: the next pip pulses while a crew member is calling you in (AL.t > 0),
+   * and a cool blue fade + thin progress line shows the unseen cooldown while heat > 0 and AL.cool > 0 in a live room. */
+  function heatCue() { try {
+    var calling = AL.t > 0 && AL.seers > 0, cooling = heat() > 0 && AL.cool > 0 && alRoom() !== 'dclock' && !AL.seers;
+    var prog = Math.max(0, Math.min(1, AL.cool / AL_COOL));
+    [document.getElementById('dpHud') && document.querySelector('#dpHud .ht'), document.getElementById('nsHeat')].forEach(function (el) {
+      if (!el) return; var pips = el.querySelectorAll('i'), nx = pips[Math.min(2, heat())];
+      pips.forEach(function (p) { if (p !== nx || !calling) p.classList.remove('calling'); }); if (nx && calling) nx.classList.add('calling');
+      el.classList.toggle('cooling', !!cooling); el.style.setProperty('--cool', cooling ? prog.toFixed(2) : '0');
+    });
+    if (!document.getElementById('heatCueCss')) { var st = document.createElement('style'); st.id = 'heatCueCss'; st.textContent =
+      '#dpHud .ht i.calling,#nsHeat i.calling{animation:heatCall .55s ease-in-out infinite alternate;background:#ff5a2a!important;box-shadow:0 0 7px #ff3a1a}' +
+      '@keyframes heatCall{from{opacity:.35;transform:skewX(-20deg) scaleY(.8)}to{opacity:1;transform:skewX(-20deg) scaleY(1.08)}}' +
+      '#nsHeat i.calling{animation-name:heatCall2}@keyframes heatCall2{from{opacity:.35}to{opacity:1}}' +
+      '#dpHud .ht.cooling,#nsHeat.cooling{box-shadow:inset 0 -3px 0 rgba(90,180,255,.25),inset 0 0 0 1.5px rgba(120,200,255,.55)}' +
+      '#dpHud .ht.cooling::after,#nsHeat.cooling::after{content:"";position:absolute;left:6px;bottom:1px;height:2px;width:calc((100% - 12px) * var(--cool,0));background:#7cc8ff;border-radius:2px;opacity:.9}' +
+      '#dpHud .ht,#nsHeat{position:relative}' +
+      '@media (prefers-reduced-motion:reduce){#dpHud .ht i.calling,#nsHeat i.calling{animation:none;opacity:.8}}'; document.head.appendChild(st); }
+  } catch (e) {} }
+  NS.heatCue = heatCue;
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev0 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev0.apply(this, arguments);
       try { if (live() && inDep()) { var m;
           if ((m = /^world:(?:hpc:spot|chase:run):((?:ns|dp356|dpw2)_[a-z0-9_]+)/.exec(k))) { AL.seen[m[1]] = 1; HOT[m[1]] = 1; }
@@ -104453,11 +104535,12 @@ root.c2TerrOwner = c2TerrOwner;
   DP.LOCKF.push(gateShut);
   /* the spots: built on every pop from the save, so tags and the map follow the state */
   var HIRO = [950, 690];
+  var DPVM = window.FFF_DPVM = { soda: 392, food: 470, base: 336 }; /* masa-depot-fixes BF-006: machines stand on open floor under the wall, right of the punch-card rack (x 150..320) */
   function spotsFor(k) { var s = ST(), o = [];
     if (k === 'dclock') {
       o.push({ id: 'dp_rest', r: [690, 560, 940, 700], at: [815, 738], face: 3, lab: 'Rest' });
-      o.push({ id: 'dp_vsoda', r: [140, 210, 210, 340], at: [176, 404] /* t4582u: stand point on open floor south of the cooler (was [175,368], inside the cooler footprint) */, face: 3, lab: 'Soda machine', vm: 'soda' });
-      o.push({ id: 'dp_vfood', r: [220, 210, 290, 340], at: [255, 368], face: 3, lab: 'Snack machine', vm: 'food' });
+      o.push({ id: 'dp_vsoda', r: [FFF_DPVM.soda - 35, FFF_DPVM.base - 110, FFF_DPVM.soda + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.soda, FFF_DPVM.base + 66], face: 3, lab: 'Soda machine', vm: 'soda' });
+      o.push({ id: 'dp_vfood', r: [FFF_DPVM.food - 35, FFF_DPVM.base - 110, FFF_DPVM.food + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.food, FFF_DPVM.base + 66], face: 3, lab: 'Snack machine', vm: 'food' });
       if (!s.dclockBond) o.push({ id: 'dp_bond', r: [190, 520, 340, 650], at: [265, 680], face: 3, lab: 'Barley tea' });
     }
     if (k === 'dyard' && E().seal_depot) o.push({ id: 'dp_yrest', r: [890, 800, 1090, 890], at: [990, 912], face: 3, lab: 'Rest' }); /* GGD-388 D2: the Yard bench rest, open once the depot is taken */
@@ -104472,7 +104555,7 @@ root.c2TerrOwner = c2TerrOwner;
   function dress() { var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
     D.spots = (D.spots || []).filter(function (q) { return !/^dp_/.test(q.id); }).concat(spotsFor(k));
     /* MASA-ALARM-RAID: no friendly Hiro NPC in dbike */
-    if (k === 'dclock' && !ST().safeTip) { ST().safeTip = 1; sv(); setTimeout(function () { try { helpTip('dpsafe', { t: 'Safe room', h: '<p>The Time clock room is a <b>safe room</b>: no patrols come in here.</p><p><b>Rest</b> on the futon to get back to full HP. The vending machine still works.</p>' }); } catch (e) {} }, 700); }
+    if (k === 'dclock' && !ST().safeTip) { ST().safeTip = 1; sv(); setTimeout(function () { try { helpTip('dpsafe', { t: 'Safe room', h: '<p>The Time clock room is a <b>safe room</b>: no patrols come in here.</p><p><b>Rest</b> on the futon for a quiet breather. The <b>food</b> and <b>soda</b> machines still work.</p>' }); } catch (e) {} }, 700); }
     try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} }
   DP.dress = dress;
   /* keep the Rider spots clear of Hiro in the Parts cage */
@@ -104505,7 +104588,7 @@ root.c2TerrOwner = c2TerrOwner;
   function act(k, a) {
     if (gateShut(k, a)) { if (busy()) return true; snd('clash', 0.3); dv('gate:locked:' + a); talk(GATES[a].line); return true; }
     if (a === 'dp_yrest') { dv('yrest'); var fullY = SAVE.hp >= MAXHP; talk(fullY ? [['aoi', 'You\u2019re fine. Sit a second anyway.'], ['', 'Ryo sits on the bench by the burn barrel. The heat comes off it in waves.']] : [['', 'Ryo drops onto the bench by the burn barrel. Aoi hands him a can of warm coffee from the truck cab.'], ['aoi', 'Drink. Then we go.']], function () { if (fullY) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Warm coffee\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } dv('yrest:heal'); }); return true; }
-    if (a === 'dp_rest') { dv('rest'); var full = SAVE.hp >= MAXHP; talk(full ? [['aoi', 'You\u2019re fine. Sit anyway.'], ['', 'Ryo sits on the futon for a minute. Nobody comes in. The kettle ticks.']] : [['', 'Ryo drops onto the futon. Aoi pours two cups of hot barley tea from the kettle. Nobody comes in here.'], ['aoi', 'Drink. Then we go.']], function () { if (full) return; var L0 = C2_HEAL_LBL; C2_HEAL_LBL = 'Hot barley tea\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L0; } dv('rest:heal'); }); return true; }
+    if (a === 'dp_rest') { dv('rest'); /* masa-depot-fixes BF-009: the futon is a quiet rest, not the herbalist's full heal (c2Heal always ends on Dr. Tsukikage's tea lines). Snacks from the food machine still heal. */ talk([['', 'Ryo sits down on the futon for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
     if (a === 'dp_vsoda') { dv('vsoda'); var c = (typeof SODA !== 'undefined' && SODA.cost) || 10, it = SAVE.items | 0;
       dialog('<b>Depot Soda Machine</b><p>Cold ramune cans. Refills your battle sodas.</p>', [['Close', null], [it < c ? 'Buy 1 \u00b7 need \u00a5' + c : 'Buy 1 \u00b7 \u00a5' + c, function () { if (typeof buyTrainSoda === 'function') buyTrainSoda(1); }, 'hot buy', it < c]]); return true; }
     if (a === 'dp_vfood') { dv('vfood'); var fc = 12, it2 = SAVE.items | 0;
@@ -105364,19 +105447,19 @@ root.c2TerrOwner = c2TerrOwner;
     }
     if (k === 'dclock') {
       var sf = document.createElement('i'); sf.className = 'wsafe dpsafe'; sf.innerHTML = '<b>SAFE ROOM</b>';
-      sf.style.cssText = 'left:112px;top:310px;width:864px;height:430px;z-index:35'; h.appendChild(sf);
+      sf.style.cssText = 'left:66px;top:232px;width:956px;height:526px;z-index:35;border-radius:6px'; /* masa-depot-fixes BF-007: flush to the room walls (side walls x 64..1024, wall foot y 230, south wall y 758), like the Ch1 safe room */ h.appendChild(sf);
       var pq = document.createElement('i'); pq.className = 'lplaq dpsafe'; pq.textContent = 'SAFE ROOM';
       pq.style.cssText = 'left:544px;top:246px;z-index:45'; h.appendChild(pq);
-      [['soda', 175], ['food', 255]].forEach(function (v) {
+      [['soda', FFF_DPVM.soda], ['food', FFF_DPVM.food]].forEach(function (v) {
         var vm = document.createElement('i'); vm.className = 'wvend in dpsafe' + (v[0] === 'food' ? ' food' : '');
         if (typeof IMG !== 'undefined' && IMG.vend) vm.style.backgroundImage = 'url(' + IMG.vend + ')';
-        vm.style.cssText += ';left:' + v[1] + 'px;top:296px;z-index:44'; h.appendChild(vm);
+        vm.style.cssText += ';left:' + v[1] + 'px;top:' + FFF_DPVM.base + 'px;z-index:44'; h.appendChild(vm);
       });
       /* hotfix t4645u: the two safe-room vending machines are solid. .wvend.in is 52x106, anchored bottom-centre (margin -100px 0 0 -26px),
        * so soda (175,296) spans x 149..201 and food (255,296) spans x 229..281, y 196..296. Block the footprint; the stand points
        * dp_vsoda [176,404] and dp_vfood [255,368] stay on open floor in front. */
       try { var VD = INT[C2R.dclock]; if (VD && !VD._dpVend) { VD._dpVend = 1; VD.block = VD.block || [];
-        [[149, 236, 201, 298], [229, 236, 281, 298]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
+        [[FFF_DPVM.soda - 26, FFF_DPVM.base - 60, FFF_DPVM.soda + 26, FFF_DPVM.base + 2], [FFF_DPVM.food - 26, FFF_DPVM.base - 60, FFF_DPVM.food + 26, FFF_DPVM.base + 2]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
         VD.G = null; if (typeof intGrid === 'function') { VD.G = intGrid(VD); if (W.inside && W.inside.id === VD.id) GRID = VD.G.g; } /* t4645u: the live grid must point at the rebuilt one */ } } catch (eV) {}
     }
     (P5.DOORS[k] || []).forEach(function (d) { if (d[3] !== 'dclock') return; var b = boxOf(k, d); if (!b) return;
@@ -106356,7 +106439,7 @@ var CODEX2 = {
   tip_c2hq: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Your Chapter 2 base', role: 'Tip', blurb: 'Genji’s gym has his quests, a slow healing patch, the ring for training with Aoi, and the bags. Real healing is at Dr. Tsukikage’s apothecary.', hint: 'Wake up at the gym.' },
   tip_c2hide: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Hidden', role: 'Tip', blurb: 'Step into dark cover like crates, dumpsters and shadowed corners and you are Hidden: crews only spot you up close. Strike from cover for an ambush from behind.', hint: 'Step into dark cover.' },
   tip_c2counter: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A counter blocks the first hit of a string and cuts the rest. Aoi shows you the parry.', hint: 'Meet a fast string.' },
-  tip_dpsafe: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot time clock room', role: 'Tip', blurb: 'The depot Time clock room is a safe room. Rest on the futon to heal fully; the vending machine still works.', hint: 'Find the depot Time clock room.' },
+  tip_dpsafe: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot time clock room', role: 'Tip', blurb: 'The depot Time clock room is a safe room. Rest on the futon for a quiet breather; the food and soda machines still work.', hint: 'Find the depot Time clock room.' },
   tip_c2call: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Main story ready', role: 'Tip', blurb: 'When Genji calls, the journal marks the main trail. Track it and the map points the way.', hint: 'Finish some side jobs.' },
   tech_sneak: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Hit them before they square up and the fight starts with more Spirit. From behind is better. Bosses give nothing extra.', hint: 'Train with Genji.' },
   tech_assist: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Break their stance and your partner is already moving. Your partner is not furniture.', hint: 'Train with Genji.' },
