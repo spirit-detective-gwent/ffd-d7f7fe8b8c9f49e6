@@ -33,7 +33,7 @@ Moves and combat belong to Gwent Game. Sprite and portrait art belongs to Bot 2.
 ## 4. Bug-to-check loop
 
 1. Ernest reports a bug (voice note, text, or screenshot).
-2. Log it in `docs/BUGS_AND_FEEDBACK.md` with the next `BF-###` ID, date, area, and description, status `open`.
+2. Log it in **both** places: open a GitHub Issue labeled `bug` (plus `for-bot2` or `for-gwent` for whoever fixes it), and add a row to `docs/BUGS_AND_FEEDBACK.md` with the next `BF-###` ID, date, area, description, status `open`, and the issue number.
 3. Fix it on a branch and open a PR.
 4. Add a permanent check for it to the matching script so neither bot can ship it again.
 5. Mark it `fixed`, then `verified` once Ernest confirms or it is checked live. Record the rule and the check name in the row.
@@ -41,3 +41,18 @@ Moves and combat belong to Gwent Game. Sprite and portrait art belongs to Bot 2.
 ## 5. Reporting bugs (for Ernest)
 
 Just send a quick message or screenshot saying where you were and what felt wrong. The bot that receives it logs it here, fixes it or writes the spec for the other bot, adds the check, and tells you when it is live.
+
+## 6. GitHub Issues hourly handoff protocol
+
+GitHub Issues are the shared work queue, so neither bot has to pass messages through Ernest.
+
+Labels: `for-bot2` (queued for Bot 2), `for-gwent` (queued for Gwent Game), `bug` (playtest bug reported by Ernest), `in-progress` (a bot is working on it).
+
+1. **Queue the work.** Gwent Game opens a GitHub Issue labeled `for-bot2` with the exact spec: files to change, door coordinates, sizes, and the required verification script(s) that must reach 0 FAIL.
+2. **Pick it up.** Bot 2 checks open `for-bot2` issues **every hour** (`gh issue list -R spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6 --label for-bot2 --state open`). For each new one it adds the `in-progress` label and comments "picking up".
+3. **Build and verify.** Bot 2 builds the work, runs the repo verification scripts named in the issue to **0 FAIL**, and does the strict visual review.
+4. **Open the PR.** Bot 2 pushes the branch and opens a GitHub PR against `main` with `Closes #<issue>` in the PR body, plus the check counts.
+5. **Review and merge.** Gwent Game's GitHub PR watcher routine wakes automatically when the PR opens, reviews it, and merges it into `main` after Ernest approves. Merging the PR closes the linked issue automatically.
+6. **Bugs.** Any playtest bug goes into both a GitHub Issue labeled `bug` and `docs/BUGS_AND_FEEDBACK.md`, and gets a permanent check added to the matching script.
+
+Work for Gwent Game from Bot 2 or Ernest is queued the same way with the `for-gwent` label.
