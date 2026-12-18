@@ -209,7 +209,7 @@
         '<div class="r2">' + ks.map(function (x) { var got = h(x[0]); return '<span class="k' + (got ? '' : ' dim') + '" style="--c:' + x[2] + '" title="' + x[1] + '" aria-label="' + x[1] + (got ? '' : ' (not found)') + '">' + p2Key(got ? x[2] : '#777', !got) + '</span>'; }).join('') + '</div></div>';
       var obj = '<div class="p2obj"><b>GOAL \u25b8</b>' + String(goal).toUpperCase() + '</div>';
       KH.innerHTML = tag + obj; }
-    KH.style.display = (W.dlg || W.cut) ? 'none' : 'block';
+    KH.style.display = (W.dlg || W.cut) ? 'none' : 'block'; var oldH = document.getElementById('nsHeat'); if (oldH) oldH.classList.remove('on'); /* one Heat readout */
   } catch (eK) {} }
   /* Heat-scaled Wave 2 reinforcements per combat room: HEAT 0=3 (12), HEAT 1=5 (+2, 20), HEAT 2=6 (+3, 24), HEAT 3=7 (+4, 28) */
   var W2_POS = { /* t4582u: every landing on open floor, clear of shelves, desks, bikes and walls (runtime snap below is the safety net) */
@@ -239,18 +239,12 @@
       var dx = W.ryo.x - s.x, dy = W.ryo.y - s.y;
       if (f.st === 'walk' && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) > 12 && /^dpw2_/.test(String(f.key)) && !f._arrived) return; /* still striding in from the door */
       if (/^dpw2_/.test(String(f.key)) && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) <= 12) f._arrived = 1;
-      /* hotfix t4646u: walking / patrolling foes face where they walk (normal dgFrame + waddle). Only an idle foe whose drawn facing points straight into a wall is turned to face the room. */
-      if (f.moving || (f.st === 'walk' && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) > 6)) return;
-      var el = s.el, dd = el ? el.getAttribute('data-dir') : null; if (dd == null) return;
-      var DV = [[0, 1], [-1, 0], [1, 0], [0, -1]][+dd]; if (!DV) return;
-      if (+dd !== 3 && !gridSolid(D, s.x + DV[0] * 34, s.y + DV[1] * 34)) return; /* t4646u: an idle foe drawn with his back to the camera (dir 3) is turned too (raid/no_enemy_facing_wall) */
-      var fa = Math.atan2((D.h || 800) / 2 - s.y, (D.w || 1000) / 2 - s.x);
-      f.fa = fa; try { if (typeof waddle === 'function') waddle(s, 0, fa); } catch (eW) {}
+      /* CH12-POLISH: facing belongs to the patrol step (dgFrame + waddle). */
     });
   } catch (eF) {} }
-  setInterval(faceGuard, 120);
+  /* faceGuard rides dgFrame. No always-on interval. */
   if (typeof lieEl === 'function') { var lie0 = lieEl; lieEl = function (id) { /* t4582u: a downed depot man lies in Masa's orange look, never the purple K1 sheet */
-      try { var k = room(); if (inDep(k) && !E().seal_depot && /^(c2_boso|c2_rider_mechanic|c2_rider_loader)$/.test(String(id)) && IMG.c2_bosoD_lie) { arguments[0] = 'c2_bosoD'; } } catch (eL) {}
+      try { var k = room(); if (inDep(k) && !E().seal_depot && id === 'c2_boso' && IMG.c2_bosoD_lie) { arguments[0] = 'c2_bosoD'; } } catch (eL) {}
       return lie0.apply(this, arguments); }; }
   function drawnDir(f) { /* t4582u: foes patrol facing where they walk; a man walking toward the north wall showed his back. Depot foes always show the side toward Ryo. */
     try { var s = f.s, e = s.el; if (!e || !W.ryo) return; var dx = W.ryo.x - s.x, dy = W.ryo.y - s.y;
@@ -267,7 +261,7 @@
   var fg0 = faceGuard;
   /* hotfix t4646u: no drawnDir override; walking depot foes keep the direction dgFrame / waddle draw for their movement (no moonwalk). */
   if (typeof dgFrame === 'function') { var dgF0 = dgFrame; dgFrame = function () { var r = dgF0.apply(this, arguments); try { faceGuard(); } catch (e) {} return r; }; }
-  function waveCount(h) { return h >= 3 ? 4 : h === 2 ? 3 : h === 1 ? 2 : 0; }
+  function waveCount(h) { return h >= 1 ? 1 : 0; } /* CH12-POLISH: one reinforcement on the open loop */
   var BAN_RK = null;
   function waveBanner(txt) { try { BAN_RK = room();
     var old = document.getElementById('dpWaveBan'); if (old) old.remove();
@@ -306,15 +300,20 @@
       if (S.f[key]) return;
       if (W.dgF.some(function (f) { return f.key === key && !f.dead; })) return;
       var dr = doors[i % doors.length];
-      var fid = 'c2_boso'; /* t4582u: Wave 2 is Masa's orange crew only */
-      var lkW = root.FFF_LOOK; root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; /* orange look B, never the purple look A */
-      var sp; try { sp = intSprite(fid + '_map', SPH * (C2K[fid] || C2K.c2_boso || 1.15), 'dgfoe'); } finally { root.FFF_LOOK = lkW; }
-      sp.el.dataset.who = fid; sp.el.classList.add('foe', 'c2foe', 'dp356', 'dpw2');
-      sp.x = dr[0] + ((i % 2) ? 14 : -14); sp.y = dr[1];
-      var DD = INT[C2R[k]], lp = DD ? nearestOpen(DD, pt[0], pt[1]) : pt; pt = lp; /* t4582u: land on open floor */
-      place(sp, 0);
-      var ang = Math.atan2(pt[1] - sp.y, pt[0] - sp.x);
-      W.dgF.push({ key: key, id: fid, s: sp, hx: pt[0], hy: pt[1], tx0: pt[0], ty0: pt[1], tr: 140, c2: 1, grp: 'dpw2_' + k, crew: null, tx: pt[0], ty: pt[1], wait: i * 0.25, st: 'walk', stun: 0, lv: depLv(), fa: ang });
+      var kinds = ['c2_rider_loader', 'c2_rider_mechanic', 'c2_boso'];
+      var fid = kinds[i % kinds.length];
+      var lkW = root.FFF_LOOK; root.FFF_LOOK = { c2_boso: 'c2_bosoD' };
+      var hgt = (root.FFF_DEP356 && FFF_DEP356.depH) ? FFF_DEP356.depH(fid) : SPH;
+      var sp; try { sp = intSprite(fid + '_map', hgt, 'dgfoe'); } finally { root.FFF_LOOK = lkW; }
+      sp.el.dataset.who = fid; sp.el.classList.add('foe', 'c2foe', 'dp356', 'dpw2'); sp.el.dataset.cel = 1;
+      var poly = root.FFF_DEP356 && FFF_DEP356.ROUTES && FFF_DEP356.ROUTES[k];
+      var DD = INT[C2R[k]], xy = dr, seg = 0, goal = pt, ang = Math.atan2(pt[1] - dr[1], pt[0] - dr[0]);
+      if (poly && poly.length >= 2) { seg = 0; xy = DD ? nearestOpen(DD, poly[0][0], poly[0][1]) : poly[0]; goal = poly[1]; ang = Math.atan2(goal[1] - xy[1], goal[0] - xy[0]); }
+      else { xy = DD ? nearestOpen(DD, pt[0], pt[1]) : pt; }
+      var crowded = (W.dgF || []).some(function (f) { return f && f.s && !f.dead && Math.hypot(f.s.x - xy[0], f.s.y - xy[1]) < 140; });
+      if (crowded) return;
+      sp.x = xy[0]; sp.y = xy[1]; place(sp, 0); try { waddle(sp, 0, ang); } catch (eW) {}
+      W.dgF.push({ key: key, id: fid, s: sp, hx: xy[0], hy: xy[1], tx0: xy[0], ty0: xy[1], tr: 2000, c2: 1, grp: 'dpw2_' + k, crew: null, tx: null, ty: null, wait: 0.4, st: 'look', stun: 0, lv: depLv(), fa: ang, lk0: ang, dpLoop: poly ? 1 : 0, dpRoute: poly || null, route: poly || null, ri: seg, dpPhase: seg, dirR: 1, goal: goal });
       spawned++;
     });
     if (spawned && (st.w2[k] || 0) < n) { st.w2[k] = n; sv(); snd('alert', 0.55); waveFlash(); waveBanner('ALARM REINFORCEMENTS! WAVE 2/2 (+' + n + ')'); dv('wave2:' + k + ':' + n); }

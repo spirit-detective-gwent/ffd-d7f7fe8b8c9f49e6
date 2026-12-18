@@ -20337,7 +20337,9 @@ function openAway(x, y) {
   if (inf && segD(x, y, CUT.ryo, inf) <= NURSE_PATH_R) return false;
   return true;
 }
-function routeOn(q, ok0, toward) { var ok = function (x, y) { return ok0(x, y) && openAway(x, y); }; q.route = (!q.ring && !q.talk && !q.c2 && beatRoute(q, ok)) || mkRoute(q.s.x, q.s.y, ok, toward); q.ri = 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = []; q.lk0 = q.fa || 0; ev('world:aware:route:' + q.id + ':' + q.route.length); }
+function routeOn(q, ok0, toward) { /* CH12-POLISH: a depot ring keeps its authored loop and its phase, so a scan never piles the room onto one spot */
+  if (q && q.dpLoop && q.dpRoute && q.dpRoute.length >= 2) { q.route = q.dpRoute; q.ri = q.dpPhase != null ? q.dpPhase : 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = []; q.lk0 = q.fa || 0; try { ev('world:aware:route:' + (q.id || q.key) + ':dploop:' + q.route.length); } catch (eR) {} return; }
+  var ok = function (x, y) { return ok0(x, y) && openAway(x, y); }; q.route = (!q.ring && !q.talk && !q.c2 && beatRoute(q, ok)) || mkRoute(q.s.x, q.s.y, ok, toward); q.ri = 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = []; q.lk0 = q.fa || 0; ev('world:aware:route:' + q.id + ':' + q.route.length); }
 /* v4.29 Metal Gear style beats (tools/v429/layout.json patrols): a roaming bully near an authored beat walks that beat (its stretch
  * that stays clear of the safe ground and the bosses' quiet rings), corner to corner and back, pausing to look round at each one. */
 function segD(x, y, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L)) : 0; return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); }
@@ -20350,7 +20352,7 @@ function beatRoute(q, ok) { var B = WD.patrols || [], best = null, bd = root.FFF
   if (hi - lo < 4) return null; var R = [[s.x, s.y]]; for (var k = lo; k <= hi; k++) if (k === lo || k === hi || S[k][2]) R.push([S[k][0], S[k][1]]);
   if (R.length < 3 && Math.hypot(R[1][0] - s.x, R[1][1] - s.y) < 20) return null; q.beat = best.id; ev('world:aware:beat:' + q.id + ':' + best.id + ':' + R.length); return R; }
 /* the next corner of the beat (back and forth along it) */
-function routeNext(q) { var R = q.route; if (!R || R.length < 2) return null; var n = q.ri + q.dirR; if (n < 0 || n >= R.length) { q.dirR = -q.dirR; n = q.ri + q.dirR; } q.ri = n; return R[n]; }
+function routeNext(q) { var R = q.route; if (!R || R.length < 2) return null; if (q.dpLoop) { q.ri = (q.ri + 1) % R.length; return R[q.ri]; } var n = q.ri + q.dirR; if (n < 0 || n >= R.length) { q.dirR = -q.dirR; n = q.ri + q.dirR; } q.ri = n; return R[n]; }
 /* "!": freeze a moment facing them, then chase; nearby bullies with a clear line to this one (or its talking group) join in */
 function alertOn(q, L, why, ok, d) { var r = W.ryo; q.st = 'alert'; q.at = d || AW.alertT; q.path = []; q.fa = Math.atan2(r.y - q.s.y, r.x - q.s.x); if (Math.abs(r.x - q.s.x) > 2) q.s.flip = r.x < q.s.x; q.sus = 1; q.lost = 0; q.lx = r.x; q.ly = r.y;
   bubbleOn(q.s, '!'); if (!d) AU.play('select', { gain: 0.7 }); ev('world:aware:alert:' + q.id + ':' + why); if (q.c2 && typeof c2Callout === 'function') c2Callout(q, why); }
@@ -37141,7 +37143,7 @@ function people(r, B, half) { var L = B.lane, A = B.arcade, V = B.viaduct, P = B
   var crowd = [['nq_tomeY', 'cart'], ['hc2_mayuY', 'bag'], ['c3_mari', 0], ['nq_dagashiY', 'bag'], ['hc2_kojiY', 0], ['npc3_stall', 'bag'], ['npc_stall', 'bag'], ['nq_mori', 'bag'], ['npc_fence', 0]];
   for (var s = A[0] + 260, j = 0; s < A[1] - 160; s += 110 + r() * 90, j++) { var c = crowd[j % crowd.length], walk = r() < 0.55, d = (r() * 2 - 1) * (ha - 34);
     npc({ id: 'a' + j, sp: c[0], s: s, d: d, face: walk ? (r() < 0.5 ? 0 : 3) : (d < 0 ? 1 : 2), v: walk ? (r() < 0.5 ? -1 : 1) * (18 + r() * 16) : 0, mode: walk ? 'walk' : 'shop', prop: c[1] || null, beat: 'arcade' }); if (walk) DZ.npcs[DZ.npcs.length - 1].face = DZ.npcs[DZ.npcs.length - 1].v > 0 ? 3 : 0; }
-  DZ.up.filter(function (u) { return u.gacha; }).forEach(function (u) { npc({ id: 'gacha1', sp: 'nq_gachaY', s: u.s - 30, d: u.d - 14, face: 3, mode: 'gacha', beat: 'arcade', lines: ['Whoa!'] }); npc({ id: 'gacha2', sp: 'npc3_kid', s: u.s - 34, d: u.d + 18, face: 3, mode: 'gacha', beat: 'arcade', lines: ['So cool...'] }); });
+  DZ.up.filter(function (u) { return u.gacha; }).forEach(function (u) { npc({ id: 'gacha1', sp: 'nq_gachaY', s: u.s - 30, d: u.d - 14, face: 3, mode: 'gacha', beat: 'arcade', lines: ['Whoa!'] }); npc({ id: 'gacha2', sp: 's_boy', s: u.s - 34, d: u.d + 18, face: 3, mode: 'gacha', beat: 'arcade', lines: ['So cool...'] }); /* CH12-POLISH: a first-year at the capsules. Dock Kid Ren (npc3_kid) stays Chapter 3 and is not placed on a Ch2 street */ });
   DZ.side.filter(function (p) { return p.beat === 'arcade'; }).forEach(function (p, i) { var dd = p.sd * (ha - 20);
     if (p.k === 'ramen' && !DZ.npcs.some(function (n) { return n.sp === 'nq_udonY'; })) npc({ id: 'cook', sp: 'nq_udonY', s: p.s + 80, d: dd, face: 0, mode: 'shop', beat: 'arcade', lines: ['Hey! Not through here!'] });
     if (p.k === 'yaoya' && i < 8) npc({ id: 'sweep_a', sp: 'nq_bandaiY', s: p.s + 100, d: dd - p.sd * 14, face: 0, mode: 'sweep', prop: 'broom', beat: 'arcade', lines: ['No scooters in the arcade!'] }); });
@@ -39294,7 +39296,7 @@ var V630_PLACES = {
   c2_station: { n: 'Central Station', a: 'The station plaza. The train back to school leaves from here.' },
   c2_lane: { n: 'Gym Lane', a: 'The west street: Kurogane, the laundry, Sato Liquor.' },
   c2_alley: { n: 'Lantern Alley', a: 'The east stone street: the bathhouse, the clinic, the oden stall.' },
-  c2_market: { n: 'Ginko Sh\u014dtengai', a: 'The market street and the Yokoch\u014d behind it.' },
+  c2_market: { n: 'Ch\u016b\u014d Sh\u014dtengai', a: 'The market street and the Yokoch\u014d behind it.' }, /* CH12-POLISH: the street roster name */
   c2_canal: { n: 'Canal Boardwalk', a: 'The wooden walk along the canal, the warehouses, and the depot.' },
   c2_roof: { n: 'Central Tower rooftop shrine', a: 'The hokora on the tower roof.' },
   c3_anchor: { n: 'Anchor Gym', a: 'The harbor grappling shed.' },
@@ -46121,7 +46123,7 @@ function c2sSay(t, who) { try { if (typeof comment === 'function') comment([[who
 /* ---------- Ban Shigure: names, codex ---------- */
 NM.enforcer = 'Ban Shigure'; PT.enforcer = 'enforcer_fig';
 CXD.enforcer = { n: 'Ban Shigure', k: 'Rival', img: 'enforcer_fig', a: 'Holds the lane past Lucky 7 for the man in the gray coat. Trained at Kurogane Gym once.', b: 'He lets you land hits. Then he decides when it ends.' };
-CXD.c2_slip = { n: 'Delivery Slip', k: 'Key Item', a: 'Punk Tetsu\u2019s ledger. Serials, dates, times, amounts, location codes. No names.', b: 'Four lines match the four medallions. The fifth line is a late meeting: CT-R, the Central Tower roof.' };
+CXD.c2_slip = { n: 'Tetsu\u2019s Ledger', k: 'Key Item', a: 'Punk Tetsu\u2019s ledger. Serials, dates, times, amounts, location codes. No names.', b: 'Four lines match the four medallions. The fifth line is a late meeting: CT-R, the Central Tower roof.' }; /* CH12-POLISH: same name as the bag and the codex */
 v640EnforcerFoe = function (n) {
   var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null, base = CH && (CH.c2_hustler || CH.bouncer || {});
   if (CH && base) CH.enforcer = Object.assign({}, base, { name: 'Ban Shigure', title: n === 2 ? 'Central Tower door' : 'Lucky 7 lane', hp: n === 2 ? C2S_BAN.hp2 : C2S_BAN.hp, story: 1, art: 'enforcer_fig', fig: 'enforcer_fig', dbl: 2, dblSp: 40 });
@@ -57877,9 +57879,9 @@ function camPan(to, o, done) {
   alias('nq_udon', 'npc_ramen', 1.12, 'Oda-san'); alias('nq_mech', 'npc3_ferry', 1.08, 'Machi'); alias('nq_clerk', 'npc3_stall', 1.02, 'Ms. Kanda');
   alias('nq_bandai', 'npc3_net', 1.06, 'Old Sato'); kaneda();
   alias('nq_guest0', 'npc_courier', 1.02, 'Hotel Guest'); alias('nq_guest1', 'npc_attendant', 1.1, 'Hotel Guest'); alias('nq_guest2', 'npc_clerk', 1.04, 'Hotel Guest');
-  alias('nq_dagashi', 'npc_clerk', 1.04, 'Grandma Fumi'); alias('nq_drug', 'npc_attendant', 1.1, 'Pharmacist Ono'); alias('nq_books', 'npc3_net', 1.06, 'Mr. Hon'); alias('nq_gacha', 'npc3_kid', 1.0, 'Gacha Kid');
+  alias('nq_dagashi', 'npc_clerk', 1.04, 'Grandma Fumi'); alias('nq_drug', 'npc_attendant', 1.1, 'Pharmacist Ono'); alias('nq_books', 'npc3_net', 1.06, 'Mr. Hon'); alias('nq_gacha', 's_boy', 1.0, 'Gacha Kid'); /* CH12-POLISH: was npc3_kid */
   /* v6.5.64: their own looks, matching their painted portraits */
-  try { [['nq_udon', 'nq_udonY', 'npc_ramen'], ['nq_clerk', 'nq_clerkY', 'nq_haru'], ['nq_bandai', 'nq_bandaiY', 'npc_ramen'], ['nq_dagashi', 'nq_dagashiY', 'nami'], ['nq_drug', 'nq_drugY', 'kenta'], ['nq_books', 'nq_booksY', 'kenta'], ['nq_gacha', 'nq_gachaY', 'npc3_kid']].forEach(function (L) { nqOwnLook(L[0], L[1], L[2]); }); } catch (eOwn) {}
+  try { [['nq_udon', 'nq_udonY', 'npc_ramen'], ['nq_clerk', 'nq_clerkY', 'nq_haru'], ['nq_bandai', 'nq_bandaiY', 'npc_ramen'], ['nq_dagashi', 'nq_dagashiY', 'nami'], ['nq_drug', 'nq_drugY', 'kenta'], ['nq_books', 'nq_booksY', 'kenta'], ['nq_gacha', 'nq_gachaY', 's_boy']].forEach(function (L) { nqOwnLook(L[0], L[1], L[2]); }); } catch (eOwn) {}
   /* ================= the new rooms, drawn in-engine once per entry ================= */
   var RW = 1280, RH = 900;
   function roomDef(k, n, mus, extra) { var id = 'c2_nq_' + k; C2R[k] = id;
@@ -69590,7 +69592,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     P6._bt = 1;
     var BT = root.FFF_C2BT;
     Object.keys(P6.BT).forEach(function (k) { var o = P6.BT[k];
-      BT.ROOMS['j6' + k] = { name: o.name, paint: function (x) { root.FFF_S2P.p6Battle(k, x); }, lights: o.lights || [], rain: 0, mood: o.mood || 'room', feet: 52, neon: o.neon };
+      BT.ROOMS['j6' + k] = { name: o.name, paint: function (x) { root.FFF_S2P.p6Battle(k, x); }, lights: o.lights || [], rain: 0, mood: o.mood || 'room', feet: 60, neon: o.neon }; /* CH12-POLISH: 60 sits 7px into the shared floor seam; 52 left the fighter a pixel above it */
       BT.KEY['c2_j6' + k] = 'j6' + k; });
     var roomB0 = BT.room;
     BT.room = function (story) { var ctx = (story && story.ctx) || {}; if (P6.ART && ctx.j6bt && P6.BT[ctx.j6bt]) return 'c2_j6' + ctx.j6bt; return roomB0.apply(this, arguments); };
@@ -82623,7 +82625,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       { z: 1, name: 'the tail of the line', stations: ['q1', 'x1'], n: 1, throwable: { at: [420, 1320], kind: 'can' } },
       { z: 2, name: 'the club door', stations: ['q2', 'q3', 'x2'], n: 2 } ],
     twist: { type: 'queue', x: 236, y0: 420, gap: 50, slots: 15, n: 12, step: 5, walk: 0.6, r: 17,
-      folk: ['j6_gamer', 'npc_courier', 'npc3_kid', 'npc_clerk', 'npc_fence2', 'npc_attendant', 'npc_stall', 'npc_fence3', 'npc_ramen', 'npc_fence'], door: [200, 400] },
+      folk: ['j6_gamer', 'npc_courier', 's_boy', 'npc_clerk', 'npc_fence2', 'npc_attendant', 'npc_stall', 'npc_fence3', 'npc_ramen', 'npc_fence'], door: [200, 400] },
     intro: function (I) { return [['c2_punk', 'The Neon Strip. ' + I.total + ' Suits on the club walkway. ' + I.groups + '.'], ['c2_punk', 'See the line outside the club? Gamers waiting on a table. Every few seconds it shuffles up one.'], ['c2_punk', 'Keep a body between you and a Suit. When the line moves, you move.']]; },
     fin: [['c2_punk', 'The strip\u2019s Nails\u2019. The club can keep its line. The street\u2019s ours.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'night', rain: 0, lights: [[160, 200, '200,80,255', 160, 0.3, 'flick'], [560, 200, '255,90,210', 150, 0.3, 'flick']] } };
@@ -89164,7 +89166,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
       if (typeof SHR !== 'undefined') SHR[id + '_idle'] = 4;
       if (typeof BW_IDS !== 'undefined') BW_IDS[id] = 1;
       if (typeof C2K !== 'undefined') C2K[id] = 1.08;
-      if (typeof NM !== 'undefined') NM[id] = 'Old noodle man';
+      if (typeof NM !== 'undefined') NM[id] = 'Kame-jii'; /* CH12-POLISH: the name the codex and the story use */
       if (typeof PT !== 'undefined') PT[id] = id + '_fig'; });
     try { if (typeof PT_PAINT !== 'undefined') { PT_PAINT.fc_kame = 'fc_kame'; PT_PAINT.fc_kameP = 'fc_kameP'; } if (typeof PT_HAS !== 'undefined') { PT_HAS.fc_kame_neutral = 1; PT_HAS.fc_kameP_neutral = 1; } } catch (eP) {} /* painted busts: portraits/fc_kame(P)_neutral.webp */
     IMG.fc_kame_cart_off = wUrl('fc_kame_cart_off'); IMG.fc_kame_cart_on = wUrl('fc_kame_cart_on');
@@ -102465,17 +102467,38 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   NS.heat = heat; NS.setHeat = setHeat;
   /* the depot opens at the Heat the streets left it (FFF_WST.depotHeat0: the street Alert, capped at 3) */
   function heat0() { var s = ST(); if (s.heat != null) return; var h = 0; try { if (root.FFF_WST && FFF_WST.depotHeat0) h = FFF_WST.depotHeat0() | 0; } catch (e) {} s.heat = Math.max(0, Math.min(3, h)); evn('heat0:' + s.heat); }
-  var HOT = {}; /* key -> this incident already counted (spotted then the fight it starts = one Heat) */
+  var HOT = {}; /* key -> this sighting is already in the alert window (a fight it starts is the same incident) */
+  /* CH12-POLISH: Heat in the depot is a call, not a counter. Getting spotted opens an alert window. Heat rises one
+   * rank only after the crew keeps you (the call), or you walk into a man, and a room cannot pay again for AL.cd seconds.
+   * Several men spotting you from one doorway share that one rank. Breaking line of sight dumps the call; staying unseen
+   * cools a rank; clearing a room before the call completes also cools a rank. */
+  var AL = NS.alarm = { t: 0, cool: 0, room: '', seers: 0, paid: {}, roomCd: {}, seen: {} };
+  var AL_CD = 14, AL_COOL = 18;
+  function alRoom() { try { return room(); } catch (e) { return ''; } }
+  function payHeat(why) { var k = alRoom(); if (!live() || !inDep()) return false; if ((AL.roomCd[k] || 0) > 0) return false; if (heat() >= 3) { AL.roomCd[k] = AL_CD; return false; }
+    setHeat(heat() + 1, why); AL.paid[k] = 1; AL.t = 0; AL.roomCd[k] = AL_CD; AL.cool = 0; return true; }
+  NS.payHeat = payHeat;
+  function seerN() { var n = 0; (W.dgF || []).forEach(function (f) { if (!f || f.dead || f.downed || !f.s) return; if (!/^(dp356_|dpw2_|ns_)/.test(String(f.key || ''))) return; if (f.st === 'alert' || f.st === 'chase' || f.skSpot) n++; }); return n; }
+  function alarmTick(dt) { if (!live() || !inDep() || W.dgFight) { if (W.dgFight) AL.t = Math.max(0, AL.t - (dt || 0)); return; }
+    dt = Math.min(Math.max(dt || 0.016, 0), 0.1); var k = alRoom();
+    if (k !== AL.room) { AL.room = k; AL.t = 0; AL.cool = 0; }
+    Object.keys(AL.roomCd).forEach(function (rk) { if (AL.roomCd[rk] > 0) AL.roomCd[rk] = Math.max(0, AL.roomCd[rk] - dt); });
+    var n = seerN(); AL.seers = n;
+    if (n > 0) { AL.cool = 0; var need = n >= 3 ? 2.8 : n === 2 ? 3.6 : 4.8; AL.t += dt; if (AL.t >= need) payHeat('call:' + k + ':n' + n); }
+    else { AL.t = Math.max(0, AL.t - dt * 2.4); AL.cool += dt; if (AL.cool >= AL_COOL && heat() > 0) { setHeat(heat() - 1, 'los:' + k); AL.cool = 0; AL.roomCd[k] = 6; } } }
+  NS.alarmTick = alarmTick;
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev0 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev0.apply(this, arguments);
-      try { if (live() && nsRoom()) { var m;
-          if ((m = /^world:(?:hpc:spot|chase:run):((?:ns|dp356|dpw2)_[a-z]+_\d+)/.exec(k)) && !HOT[m[1]]) { HOT[m[1]] = 1; setHeat(heat() + 1, 'spot:' + m[1]); }
-          else if ((m = /^world:hpc:fight:front:((?:ns|dp356|dpw2)_[a-z]+_\d+)/.exec(k)) && !HOT[m[1]]) { HOT[m[1]] = 1; setHeat(heat() + 1, 'front:' + m[1]); }
-          else if (/^world:amb2:strike:[a-z]+:front:/.test(k) && NS.strike && NS.strike.side === 'front' && Date.now() - NS.strike.t < 3000 && !HOT[NS.strike.key]) { HOT[NS.strike.key] = 1; setHeat(heat() + 1, 'front:' + NS.strike.key); } } } catch (e) {}
+      try { if (live() && inDep()) { var m;
+          if ((m = /^world:(?:hpc:spot|chase:run):((?:ns|dp356|dpw2)_[a-z0-9_]+)/.exec(k))) { AL.seen[m[1]] = 1; HOT[m[1]] = 1; }
+          else if ((m = /^world:hpc:fight:front:((?:ns|dp356|dpw2)_[a-z0-9_]+)/.exec(k)) && !HOT['f:' + m[1]]) { HOT['f:' + m[1]] = 1; payHeat('front:' + m[1]); }
+          else if (/^world:amb2:strike:[a-z]+:front:/.test(k) && NS.strike && NS.strike.side === 'front' && Date.now() - NS.strike.t < 3000 && !HOT['f:' + NS.strike.key]) { HOT['f:' + NS.strike.key] = 1; payHeat('front:' + NS.strike.key); } } } catch (e) {}
       return r; }; }
   if (typeof onFightEnd === 'function') { var ofe0 = onFightEnd; onFightEnd = function (win, c) { var r = ofe0.apply(this, arguments);
-      try { var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; ks.forEach(function (k) { if (!/^ns_/.test(String(k))) return;
-          if (win && AC[k] && !HOT[k]) { setHeat(heat() - 1, 'alley:' + k); }
-          delete AC[k]; delete HOT[k]; evn('fight:' + (win ? 'won' : 'lost') + ':' + k); }); } catch (e) { evn('err:fe:' + (e && e.message)); }
+      try { var ks = c ? (c.dgks || (c.dgk ? [c.dgk] : [])) : []; ks.forEach(function (k) { if (!/^(ns_|dp356_|dpw2_)/.test(String(k))) return;
+          if (win && AC[k] && !HOT['f:' + k] && !AL.paid[alRoom()]) { setHeat(Math.max(0, heat() - 1), 'alley:' + k); }
+          delete AC[k]; delete HOT[k]; evn('fight:' + (win ? 'won' : 'lost') + ':' + k); });
+        if (win && inDep() && !seerN()) { var rk = alRoom(); if (!AL.paid[rk] && heat() > 0 && !AL.cleared) { setHeat(heat() - 1, 'clear:' + rk); } AL.cleared = rk; AL.t = 0; AL.cool = 0; }
+        else AL.cleared = ''; } catch (e) { evn('err:fe:' + (e && e.message)); }
       return r; }; }
 
   /* ================= the Heat chip (top right, under the map / menu buttons, styled like the street chip) ================= */
@@ -102487,7 +102510,8 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     '#nsHeat.bump{animation:nsBump .45s ease-out}@keyframes nsBump{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}',
     '@media (prefers-reduced-motion:reduce){#nsHeat.bump{animation:none}}'].join(''); document.head.appendChild(st); }
   var CHIP = null, lastH = -1, lastOn = null;
-  function hud(bump) { try { var show = live() && (nsRoom() || (P5.KEYS || []).indexOf(room()) >= 0);
+  function hud(bump) { try { var depotOwns = false; try { depotOwns = !sealed() && (P5.KEYS || []).indexOf(room()) >= 0 && !!(root.FFF_S2P5 && FFF_S2P5.depotHud); } catch (eH) {}
+      var show = live() && !depotOwns && (nsRoom() || (P5.KEYS || []).indexOf(room()) >= 0); /* CH12-POLISH: the red depot readout is the only Heat on screen */
       if (!CHIP || !CHIP.isConnected) { if (!show) return; css(); var host = document.getElementById('world') || document.body; CHIP = document.createElement('div'); CHIP.id = 'nsHeat'; CHIP.setAttribute('aria-label', 'Heat'); host.appendChild(CHIP); lastH = -1; lastOn = null; }
       var h = heat(); if (h !== lastH) { lastH = h; CHIP.innerHTML = '<b>HEAT</b>' + [0, 1, 2].map(function (i) { return '<i class="' + (i < h ? 'hot' : '') + '"></i>'; }).join(''); }
       if (show !== lastOn) { lastOn = show; CHIP.classList.toggle('on', show); }
@@ -102495,7 +102519,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   NS.hud = hud;
   /* room changes: one cheap check inside the existing c2Frame wrap (no loop of our own) */
   var lastK = null;
-  if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { var k = room(); if (k !== lastK) { lastK = k; hud(); } if (live() && nsRoom(k)) mdepQuiet(); } catch (e) { if (!NS.ferr) { NS.ferr = 1; evn('err:frame:' + (e && e.message)); } } return r; }; }
+  if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function (dt) { var r = fr0.apply(this, arguments); try { var k = room(); if (k !== lastK) { lastK = k; if (AL.cleared && AL.cleared !== k) AL.cleared = ''; hud(); } if (live() && nsRoom(k)) mdepQuiet(); alarmTick(dt); } catch (e) { if (!NS.ferr) { NS.ferr = 1; evn('err:frame:' + (e && e.message)); } } return r; }; }
 
   /* ================= b: "Clock Out" (Ryo and Aoi's bond quest; the steps open the shutter) =================
    * 1 Endo (time clock) tells about Kenta  2 free Kenta from the cold store (sneak him out; a cone touching him = Heat +1)
@@ -104065,8 +104089,8 @@ root.c2TerrOwner = c2TerrOwner;
    * carries the glow + the look of the boss who controls the street they live on, exactly like the residents: XT = who -> street id ('@nails' = Nails' home strip), re-dressed every 0.4 s so a new controller shows at once and
    * freed (null) goes plain. Nobody is added or swapped; the sprite is dressed where it already stands. Exempt (RS.exempt): Showdown players, Genji, the attendant, Dr. Tsukikage, Sada. */
   var XT = { nq_mori: 'mi', nq_nao: 'mi', nq_haru: 'mi', dk_toku: 'mi', n13gk: '@nails', fc_kame: '@nails', nq_clerk: 'hr', nq_tome: 'bt', gs_hirata: 'bt', gs_ueda: 'wc', gs_saito: 'wc', gs_naka: 'wc', npc_stall: 'ww', nq_kaji: 'ap', nq_depclk: 'ap', ns_hire_hiro: 'ap',
-    j6_sayo: 'st', j6_prize: 'ne', izp_old: 'ne', izp_dock: 'ne', izp_sal: 'ne', izp_gray: 'ne', izp_fish: 'ne', izp_net: 'ne', izp_hat: 'ne', npc3_kid: 'st', npc_fence: 'st', npc_fence2: 'st', npc_fence3: 'st' };
-  var XW = { dk_toku: 'E', izp_old: 'S', izp_dock: 'S', izp_sal: 'S', izp_gray: 'S', izp_fish: 'S', izp_net: 'S', izp_hat: 'S', npc3_kid: 'S', npc_fence: 'S', npc_fence2: 'S', npc_fence3: 'S' };
+    j6_sayo: 'st', j6_prize: 'ne', izp_old: 'ne', izp_dock: 'ne', izp_sal: 'ne', izp_gray: 'ne', izp_fish: 'ne', izp_net: 'ne', izp_hat: 'ne', npc_fence: 'st', npc_fence2: 'st', npc_fence3: 'st' };
+  var XW = { dk_toku: 'E', izp_old: 'S', izp_dock: 'S', izp_sal: 'S', izp_gray: 'S', izp_fish: 'S', izp_net: 'S', izp_hat: 'S', npc_fence: 'S', npc_fence2: 'S', npc_fence3: 'S' };
   RS.XT = XT;
   RS.xtStreet = function (s) { var w = whoOf(s); return s && s.el && s.el.classList.contains('jsq') ? 'st' : (XT[w] || null); };
   function dressOne(s, st) { if (!alive(s) || s.rostHid || s.rost || s.c2terr) return false; var who = whoOf(s); st = st || RS.xtStreet(s); if (!st || RS.exempt(who)) return false;
@@ -104408,7 +104432,7 @@ root.c2TerrOwner = c2TerrOwner;
       { id: 'qy', name: 'South Quay', won: function () { return tkW('qy'); } },
       { id: 'ap', name: 'Depot Approach', won: function () { return tkW('ap'); } } ] },
     jin: { n: 'Jin', quad: 'NE', base: 'game', baseName: 'Neon Game Center', crew: 'Suits', streets: [
-      { id: 'ch', name: 'Ch\u016b\u014d-d\u014dri East', won: function () { return tkW('ch'); } },
+      { id: 'ch', name: 'Ch\u016b\u014d-d\u014dri', won: function () { return tkW('ch'); } }, /* CH12-POLISH: same spelling as the roster street */
       { id: 'es', name: 'East Side Street', won: function () { return tkW('es'); } },
       { id: 'ne', name: 'North-East Blocks', won: function () { return tkW('ne'); } },
       { id: 'st', name: 'The Neon Strip', won: function () { return tkW('st'); } } ] },
@@ -104646,8 +104670,28 @@ root.c2TerrOwner = c2TerrOwner;
   var DP = root.FFF_DEP356; if (!DP) return;
   /* GGD-388 D1 (Erik t2452u, Dec 14, 2026): enemy density scales with walkable floor (Library 2.1 per 1M px; the depot's 10.75M px -> 23).
    * Hand-placed, mixed Rider crews: R = Rider (Masa's orange look), L = Rider Loader, M = Rider Mechanic. Break room = safe, Lift shutter = Masa. */
-  var KIND_ID = { R: 'c2_boso', L: 'c2_boso', M: 'c2_boso' }; /* t4582u: 100% Masa's orange crew (was mixed with teal loader / gray mechanic) */
-  var LAYOUT = DP.LAYOUT = { dbay: [['R', 540, 420], ['M', 860, 560], ['R', 1020, 460]], dcold: [['R', 440, 460], ['M', 470, 560], ['R', 800, 440]], dbike: [['M', 580, 520], ['R', 650, 720], ['M', 690, 590]], dloft: [['R', 900, 460], ['M', 320, 680], ['R', 620, 760]] }; /* t4582u: dcold (760,540) and (580,720), dbike (420,760) and (860,680), dloft (620,640) were inside furniture / the south wall */ /* MASA-ALARM-RAID: 12 base enemies (3 per combat room) -> 15 -> 18 -> 24 by HEAT */ //e ambushable; nobody near a landing door */
+  var KIND_ID = { R: 'c2_boso', L: 'c2_rider_loader', M: 'c2_rider_mechanic' }; /* CH12-POLISH: orange Rider, Loader and Mechanic, each on his own people-standard sheet */
+  /* One closed aisle loop per crew room. Three men share it, phased a third of the way apart, so they stay spaced and a flank is always open.
+   * Loops sit on open floor: clear of racks, ice, crates, the jack, bikes, the cage, desks and the south doors. */
+  var ROUTES = DP.ROUTES = {
+    dyard: [[480, 520], [1000, 520], [1000, 600], [480, 600]],
+    dbay: [[500, 560], [900, 560], [900, 760], [500, 760]],
+    dcold: [[280, 420], [860, 420], [860, 640], [280, 640]],
+    dbike: [[240, 560], [680, 560], [680, 800], [240, 800]],
+    dloft: [[460, 400], [1100, 400], [1100, 780], [460, 780]]
+  };
+  var RING_N = 3, RING_K = ['R', 'L', 'M'];
+  function polyLen(poly) { var n = 0, i; for (i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length]; n += Math.hypot(b[0] - a[0], b[1] - a[1]); } return n; }
+  function polyAt(poly, dist) { var L = polyLen(poly) || 1; dist = ((dist % L) + L) % L; var acc = 0, i;
+    for (i = 0; i < poly.length; i++) { var a = poly[i], b = poly[(i + 1) % poly.length], seg = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      if (acc + seg >= dist - 0.01 || i === poly.length - 1) { var t = Math.max(0, Math.min(1, (dist - acc) / seg)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, i]; } acc += seg; }
+    return [poly[0][0], poly[0][1], 0]; }
+  /* c2_bosoD's sheet paints tall next to Ryo; NS.K (0.86) brings the painted figure to his height. Loader and Mechanic fill the standard cell, same box as Ryo (dgPop uses SPH). */
+  function depH(fid) { if (fid === 'c2_boso') return SPH * ((root.FFF_NS && root.FFF_NS.K) || 0.86); return SPH; }
+  DP.depH = depH; DP.polyAt = polyAt; DP.polyLen = polyLen;
+  var LAYOUT = DP.LAYOUT = {};
+  Object.keys(ROUTES).forEach(function (rk) { var poly = ROUTES[rk], per = polyLen(poly); LAYOUT[rk] = [];
+    for (var i = 0; i < RING_N; i++) { var at = polyAt(poly, per * i / RING_N); LAYOUT[rk].push([RING_K[i], Math.round(at[0]), Math.round(at[1])]); } }); /* CH12-POLISH: phased on the loop, not clustered homes */
   /* GGD-384: the crate-stack Rider (R) and Mechanic (M) used to roam the bottom row on both sides of the door landing (800,992), so they jumped Ryo
    * about 1.5 s after he walked in, before he could sneak, ambush or look at anything. R now works behind the gray crate, M the top-right corner of the middle aisle,
    * L the aisle between the left stacks: on a fresh walk-in Ryo reads both crates (~13 s) before anyone engages (~21 s), and no two men share a spot. */
@@ -104672,11 +104716,19 @@ root.c2TerrOwner = c2TerrOwner;
     W.dgF = (W.dgF || []).filter(function (f) { if (isMine(f) || !/^(ns_|hc_|hpc)/.test(String(f.key || ''))) return true; try { if (f.s && f.s.el) f.s.el.remove(); } catch (e) {} n++; return false; });
     try { var D = INT[C2R[DP.room()]]; if (D && D.spots) D.spots = D.spots.filter(function (s) { return !/^md_c_/.test(s.id); }); if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {}
     return n; }
-  function popPatrol() { var k = DP.room(); if (!pRoom(k)) return 0; var S = c2S(), q = quiet(), pts = LAYOUT[k].map(function (e) { return [e[1], e[2], 0, KIND_ID[e[0]]]; }), lk = root.FFF_LOOK, made = 0;
-    root.FFF_LOOK = { c2_boso: 'c2_bosoD' };
-    try { pts.forEach(function (p, i) { var key = 'dp356_' + k + '_' + i; if (S.f[key]) return; var fid = p[3] || 'c2_boso', s = intSprite(fid + '_map', SPH * (C2K[fid] || C2K.c2_boso || 1.15), 'dgfoe'); s.el.dataset.who = fid; s.el.classList.add('foe', 'c2foe', 'dp356'); s.el.dataset.cel = 1; s.x = p[0]; s.y = p[1]; try { if (root.FFF_M2FIX) { var op = root.FFF_M2FIX.open(p[0], p[1]); s.x = op[0]; s.y = op[1]; } } catch (eO) {} place(s, 0);
-      W.dgF.push({ key: key, id: fid, s: s, hx: s.x, hy: s.y, tx0: s.x, ty0: s.y, tr: 150, c2: 1, grp: 'dp356_' + k, crew: null, tx: null, ty: null, wait: 0.8 + i * 0.7, st: 'walk', stun: 0, lv: depLv(), fa: Math.PI / 2, dp356: 1 }); /* t4582u: face into the room, toward Ryo */ made++; }); } finally { root.FFF_LOOK = lk; }
-    W.cool = Math.max(W.cool || 0, 2.5); dv('pop:' + k + ':' + made + ':' + pts.length + ':q' + q); return made; }
+  function popPatrol() { var k = DP.room(); if (!pRoom(k)) return 0; var S = c2S(), qn = quiet(), poly = ROUTES[k], per = polyLen(poly), lk = root.FFF_LOOK, made = 0, placed = [];
+    root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; /* look override hits only c2_boso; Loader and Mechanic keep their own sheets */
+    try { for (var i = 0; i < RING_N; i++) { var key = 'dp356_' + k + '_' + i; if (S.f[key]) continue;
+      var fid = KIND_ID[RING_K[i]] || 'c2_boso', at = polyAt(poly, per * i / RING_N), seg = at[2];
+      var xy = [at[0], at[1]]; try { if (root.FFF_M2FIX) xy = root.FFF_M2FIX.open(at[0], at[1]); } catch (eO) {}
+      var s = intSprite(fid + '_map', depH(fid), 'dgfoe'); s.el.dataset.who = fid; s.el.classList.add('foe', 'c2foe', 'dp356'); s.el.dataset.cel = 1; s.x = xy[0]; s.y = xy[1]; place(s, 0);
+      var nxt = poly[(seg + 1) % poly.length], fa = Math.atan2(nxt[1] - xy[1], nxt[0] - xy[0]);
+      try { if (typeof waddle === 'function') waddle(s, 0, fa); } catch (eW) {}
+      W.dgF.push({ key: key, id: fid, s: s, hx: xy[0], hy: xy[1], tx0: xy[0], ty0: xy[1], tr: 2000, c2: 1, grp: 'dp356_' + k, crew: null,
+        tx: null, ty: null, wait: 0.35 + i * 0.25, st: 'look', stun: 0, lv: depLv(), fa: fa, lk0: fa, dp356: 1,
+        dpLoop: 1, dpRoute: poly, route: poly, ri: seg, dpPhase: seg, dirR: 1, goal: nxt });
+      placed.push(key); made++; } } finally { root.FFF_LOOK = lk; }
+    W.cool = Math.max(W.cool || 0, 2.5); dv('pop:' + k + ':' + made + ':' + RING_N + ':q' + qn); return made; }
   DP.pop = popPatrol;
   /* Night Shift posts (Nails route) give way: the same layout on every route */
   function nsOff() { var NS = root.FFF_NS; if (!NS || !NS.POSTS || !on()) return; Object.keys(NS.POSTS).forEach(function (r) { if (NS.POSTS[r].length) { DP.nsWas = DP.nsWas || {}; DP.nsWas[r] = NS.POSTS[r].slice(); NS.POSTS[r].length = 0; } }); }
@@ -104757,7 +104809,7 @@ root.c2TerrOwner = c2TerrOwner;
     var baseN = (DP.PATROL_N && DP.PATROL_N[k]) || 0;
     if (baseN <= 0 || DP.downIn(k) < baseN) return false;
     var h = (root.FFF_NS && FFF_NS.heat) ? (FFF_NS.heat() | 0) : 0;
-    var w2n = h >= 3 ? 4 : h === 2 ? 3 : h === 1 ? 2 : 0;
+    var w2n = h >= 1 ? 1 : 0; /* CH12-POLISH: one reinforcement on the loop, not a stack that blocks the aisle */
     if (!w2n) return true;
     var S = c2S(), f = (S && S.f) || {};
     for (var i = 0; i < w2n; i++) if (!f['dpw2_' + k + '_' + i]) return false;
@@ -105765,7 +105817,7 @@ root.c2TerrOwner = c2TerrOwner;
         '<div class="r2">' + ks.map(function (x) { var got = h(x[0]); return '<span class="k' + (got ? '' : ' dim') + '" style="--c:' + x[2] + '" title="' + x[1] + '" aria-label="' + x[1] + (got ? '' : ' (not found)') + '">' + p2Key(got ? x[2] : '#777', !got) + '</span>'; }).join('') + '</div></div>';
       var obj = '<div class="p2obj"><b>GOAL \u25b8</b>' + String(goal).toUpperCase() + '</div>';
       KH.innerHTML = tag + obj; }
-    KH.style.display = (W.dlg || W.cut) ? 'none' : 'block';
+    KH.style.display = (W.dlg || W.cut) ? 'none' : 'block'; var oldH = document.getElementById('nsHeat'); if (oldH) oldH.classList.remove('on'); /* one Heat readout */
   } catch (eK) {} }
   /* Heat-scaled Wave 2 reinforcements per combat room: HEAT 0=3 (12), HEAT 1=5 (+2, 20), HEAT 2=6 (+3, 24), HEAT 3=7 (+4, 28) */
   var W2_POS = { /* t4582u: every landing on open floor, clear of shelves, desks, bikes and walls (runtime snap below is the safety net) */
@@ -105795,18 +105847,12 @@ root.c2TerrOwner = c2TerrOwner;
       var dx = W.ryo.x - s.x, dy = W.ryo.y - s.y;
       if (f.st === 'walk' && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) > 12 && /^dpw2_/.test(String(f.key)) && !f._arrived) return; /* still striding in from the door */
       if (/^dpw2_/.test(String(f.key)) && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) <= 12) f._arrived = 1;
-      /* hotfix t4646u: walking / patrolling foes face where they walk (normal dgFrame + waddle). Only an idle foe whose drawn facing points straight into a wall is turned to face the room. */
-      if (f.moving || (f.st === 'walk' && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) > 6)) return;
-      var el = s.el, dd = el ? el.getAttribute('data-dir') : null; if (dd == null) return;
-      var DV = [[0, 1], [-1, 0], [1, 0], [0, -1]][+dd]; if (!DV) return;
-      if (+dd !== 3 && !gridSolid(D, s.x + DV[0] * 34, s.y + DV[1] * 34)) return; /* t4646u: an idle foe drawn with his back to the camera (dir 3) is turned too (raid/no_enemy_facing_wall) */
-      var fa = Math.atan2((D.h || 800) / 2 - s.y, (D.w || 1000) / 2 - s.x);
-      f.fa = fa; try { if (typeof waddle === 'function') waddle(s, 0, fa); } catch (eW) {}
+      /* CH12-POLISH: facing belongs to the patrol step (dgFrame + waddle). Do not spin an idle man toward the room centre; that stared him into walls and fought the walk cycle. */
     });
   } catch (eF) {} }
-  setInterval(faceGuard, 120);
+  /* faceGuard rides dgFrame. No always-on interval. */
   if (typeof lieEl === 'function') { var lie0 = lieEl; lieEl = function (id) { /* t4582u: a downed depot man lies in Masa's orange look, never the purple K1 sheet */
-      try { var k = room(); if (inDep(k) && !E().seal_depot && /^(c2_boso|c2_rider_mechanic|c2_rider_loader)$/.test(String(id)) && IMG.c2_bosoD_lie) { arguments[0] = 'c2_bosoD'; } } catch (eL) {}
+      try { var k = room(); if (inDep(k) && !E().seal_depot && id === 'c2_boso' && IMG.c2_bosoD_lie) { arguments[0] = 'c2_bosoD'; } } catch (eL) {}
       return lie0.apply(this, arguments); }; }
   function drawnDir(f) { /* t4582u: foes patrol facing where they walk; a man walking toward the north wall showed his back. Depot foes always show the side toward Ryo. */
     try { var s = f.s, e = s.el; if (!e || !W.ryo) return; var dx = W.ryo.x - s.x, dy = W.ryo.y - s.y;
@@ -105823,7 +105869,7 @@ root.c2TerrOwner = c2TerrOwner;
   var fg0 = faceGuard;
   /* hotfix t4646u: no drawnDir override; walking depot foes keep the direction dgFrame / waddle draw for their movement (no moonwalk). */
   if (typeof dgFrame === 'function') { var dgF0 = dgFrame; dgFrame = function () { var r = dgF0.apply(this, arguments); try { faceGuard(); } catch (e) {} return r; }; }
-  function waveCount(h) { return h >= 3 ? 4 : h === 2 ? 3 : h === 1 ? 2 : 0; }
+  function waveCount(h) { return h >= 1 ? 1 : 0; } /* CH12-POLISH: one reinforcement on the open loop. A stack of four was blocking the aisle. */
   var BAN_RK = null;
   function waveBanner(txt) { try { BAN_RK = room();
     var old = document.getElementById('dpWaveBan'); if (old) old.remove();
@@ -105862,15 +105908,20 @@ root.c2TerrOwner = c2TerrOwner;
       if (S.f[key]) return;
       if (W.dgF.some(function (f) { return f.key === key && !f.dead; })) return;
       var dr = doors[i % doors.length];
-      var fid = 'c2_boso'; /* t4582u: Wave 2 is Masa's orange crew only */
-      var lkW = root.FFF_LOOK; root.FFF_LOOK = { c2_boso: 'c2_bosoD' }; /* orange look B, never the purple look A */
-      var sp; try { sp = intSprite(fid + '_map', SPH * (C2K[fid] || C2K.c2_boso || 1.15), 'dgfoe'); } finally { root.FFF_LOOK = lkW; }
-      sp.el.dataset.who = fid; sp.el.classList.add('foe', 'c2foe', 'dp356', 'dpw2');
-      sp.x = dr[0] + ((i % 2) ? 14 : -14); sp.y = dr[1];
-      var DD = INT[C2R[k]], lp = DD ? nearestOpen(DD, pt[0], pt[1]) : pt; pt = lp; /* t4582u: land on open floor */
-      place(sp, 0);
-      var ang = Math.atan2(pt[1] - sp.y, pt[0] - sp.x);
-      W.dgF.push({ key: key, id: fid, s: sp, hx: pt[0], hy: pt[1], tx0: pt[0], ty0: pt[1], tr: 140, c2: 1, grp: 'dpw2_' + k, crew: null, tx: pt[0], ty: pt[1], wait: i * 0.25, st: 'walk', stun: 0, lv: depLv(), fa: ang });
+      var kinds = ['c2_rider_loader', 'c2_rider_mechanic', 'c2_boso'];
+      var fid = kinds[i % kinds.length];
+      var lkW = root.FFF_LOOK; root.FFF_LOOK = { c2_boso: 'c2_bosoD' };
+      var hgt = (root.FFF_DEP356 && FFF_DEP356.depH) ? FFF_DEP356.depH(fid) : SPH;
+      var sp; try { sp = intSprite(fid + '_map', hgt, 'dgfoe'); } finally { root.FFF_LOOK = lkW; }
+      sp.el.dataset.who = fid; sp.el.classList.add('foe', 'c2foe', 'dp356', 'dpw2'); sp.el.dataset.cel = 1;
+      var poly = root.FFF_DEP356 && FFF_DEP356.ROUTES && FFF_DEP356.ROUTES[k];
+      var DD = INT[C2R[k]], xy = dr, seg = 0, goal = pt, ang = Math.atan2(pt[1] - dr[1], pt[0] - dr[0]);
+      if (poly && poly.length >= 2) { seg = 0; xy = DD ? nearestOpen(DD, poly[0][0], poly[0][1]) : poly[0]; goal = poly[1]; ang = Math.atan2(goal[1] - xy[1], goal[0] - xy[0]); }
+      else { xy = DD ? nearestOpen(DD, pt[0], pt[1]) : pt; }
+      var crowded = (W.dgF || []).some(function (f) { return f && f.s && !f.dead && Math.hypot(f.s.x - xy[0], f.s.y - xy[1]) < 140; });
+      if (crowded) return;
+      sp.x = xy[0]; sp.y = xy[1]; place(sp, 0); try { waddle(sp, 0, ang); } catch (eW) {}
+      W.dgF.push({ key: key, id: fid, s: sp, hx: xy[0], hy: xy[1], tx0: xy[0], ty0: xy[1], tr: 2000, c2: 1, grp: 'dpw2_' + k, crew: null, tx: null, ty: null, wait: 0.4, st: 'look', stun: 0, lv: depLv(), fa: ang, lk0: ang, dpLoop: poly ? 1 : 0, dpRoute: poly || null, route: poly || null, ri: seg, dpPhase: seg, dirR: 1, goal: goal });
       spawned++;
     });
     if (spawned && (st.w2[k] || 0) < n) { st.w2[k] = n; sv(); snd('alert', 0.55); waveFlash(); waveBanner('ALARM REINFORCEMENTS! WAVE 2/2 (+' + n + ')'); dv('wave2:' + k + ':' + n); }

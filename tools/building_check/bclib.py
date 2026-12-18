@@ -53,7 +53,10 @@ async def settle(pg, ms=8000):
         await pg.wait_for_timeout(150); t += 150
     return False
 async def newpage(p, port, site, errs):
-    b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
+    exe = os.environ.get('CHROME') or os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE')
+    kw = {'args': ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required']}
+    if exe: kw['executable_path'] = exe
+    b = await p.chromium.launch(**kw)
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
     pg = await ctx.new_page()
     pg.on('console', lambda m: (m.type == 'error') and errs.append('console:' + m.text[:200]))

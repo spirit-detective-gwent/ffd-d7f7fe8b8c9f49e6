@@ -52,6 +52,8 @@
   try { var H = g('FFF_HH'); var HC = H && H.CH || {}; Object.keys(HC).forEach(function (k) { var c = HC[k]; add('named', c.npc || k, c.n, 'HH.CH', { hh: k, chHint: c.ch || 1, where: c.where || '' }); }); } catch (e) { E('hh', e); }
   try { (g('CX_STU') || []).forEach(function (s) { add('named', s.id, s.n, 'CX_STU', { where: s.where }); }); } catch (e) { E('stu', e); }
   try { add('named', 'genji', 'Genji Kurogane', 'v630Cast'); add('named', 'tsukikage', 'Dr. Tsukikage', 'v630Cast'); } catch (e) {}
+  /* The codex prints the full name. The HUD keeps the given name in NM and the family name in SURNAME. */
+  try { var SU = g('SURNAME') || {}; out.ents.forEach(function (e) { if (SU[e.id] && e.name && e.name.indexOf(' ' + SU[e.id]) < 0) e.name = e.name + ' ' + SU[e.id]; }); } catch (e) {}
 
   /* ---------- places: interiors (INT), street rooms, roster and Four Corners street labels ---------- */
   try { var I = g('INT') || {}; Object.keys(I).forEach(function (k) { var r = I[k] || {}; add('room', k, r.n || '', 'INT', { dg: r.dg || '', c2: r.c2 || '' }); }); } catch (e) { E('INT', e); }
