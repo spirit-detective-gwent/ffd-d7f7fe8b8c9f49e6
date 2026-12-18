@@ -7,7 +7,7 @@ Height is relative to Ryo: ff * k / (0.864 * chapter scale)  (Ryo's figure fills
 """
 import json, subprocess, sys, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
-BOSS = {'c2_boss', 'gouki', 'mb2_sento', 'n13flip', 'c3_boss', 'kuroda', 'mb2_arcade', 'j6_dealer', 'c2_doorman'}
+BOSS = {'c2_boss', 'gouki', 'mb2_sento', 'n13flip', 'kuroda', 'mb2_arcade', 'j6_dealer', 'c2_doorman'}
 def probe():
     if '--raw' in sys.argv: return json.load(open(sys.argv[sys.argv.index('--raw') + 1]))
     out = subprocess.run(['/workspace/pwenv/bin/python3', 'cslab.py', 'x', 'EVAL', 'bodytypes_probe.js'], cwd=HERE, capture_output=True, text=True, timeout=300).stdout
