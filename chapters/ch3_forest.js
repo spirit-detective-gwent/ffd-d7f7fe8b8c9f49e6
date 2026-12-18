@@ -1054,18 +1054,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_16",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 1149,
-            "y": 1913,
-            "w": 112,
-            "h": 236,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_17",
+            "id": "x4_cedar_16",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2388,
@@ -1076,7 +1065,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_18",
+            "id": "x4_cedar_17",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 1619,
@@ -1087,7 +1076,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_19",
+            "id": "x4_cedar_18",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 629,
@@ -1098,7 +1087,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_20",
+            "id": "x4_cedar_19",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 715,
@@ -1109,7 +1098,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_21",
+            "id": "x4_cedar_20",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 852,
@@ -1120,11 +1109,22 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
+            "id": "x4_cedar_21",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 1057,
+            "y": 1832,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
             "id": "x4_cedar_22",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 1792,
-            "y": 186,
+            "x": 2005,
+            "y": 143,
             "w": 150,
             "h": 270,
             "contactShadow": true,
@@ -1134,8 +1134,8 @@ window.CH3_FOREST = {
             "id": "x4_cedar_23",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 1954,
-            "y": 224,
+            "x": 2469,
+            "y": 1518,
             "w": 150,
             "h": 270,
             "contactShadow": true,
@@ -1285,18 +1285,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_37",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 2047,
-            "y": 90,
-            "w": 150,
-            "h": 270,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_slim_38",
+            "id": "x4_cedar_slim_37",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2344,
@@ -1307,7 +1296,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_39",
+            "id": "x4_cedar_38",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2328,
@@ -1318,11 +1307,22 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
+            "id": "x4_cedar_39",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 2184,
+            "y": 1798,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
             "id": "x4_cedar_40",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 2539,
-            "y": 1517,
+            "x": 1794,
+            "y": 236,
             "w": 150,
             "h": 270,
             "contactShadow": true,
@@ -1330,17 +1330,6 @@ window.CH3_FOREST = {
           },
           {
             "id": "x4_cedar_41",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 2150,
-            "y": 1923,
-            "w": 150,
-            "h": 270,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_42",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 350,
@@ -1351,7 +1340,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_43",
+            "id": "x4_cedar_slim_42",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 269,
@@ -1362,7 +1351,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_44",
+            "id": "x4_cedar_43",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 483,
@@ -1373,7 +1362,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_45",
+            "id": "x4_cedar_slim_44",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2277,
@@ -1384,7 +1373,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_46",
+            "id": "x4_cedar_45",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2597,
@@ -1395,7 +1384,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_47",
+            "id": "x4_cedar_46",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 369,
@@ -1406,7 +1395,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_48",
+            "id": "x4_cedar_slim_47",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2512,
@@ -1417,7 +1406,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_49",
+            "id": "x4_cedar_48",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 404,
@@ -1428,7 +1417,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_50",
+            "id": "x4_cedar_49",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 53,
@@ -1439,29 +1428,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_51",
+            "id": "x4_cedar_50",
             "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 447,
-            "y": 844,
-            "w": 112,
-            "h": 236,
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 2226,
+            "y": 1974,
+            "w": 150,
+            "h": 270,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_52",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 2122,
-            "y": 276,
-            "w": 112,
-            "h": 236,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_53",
+            "id": "x4_cedar_51",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2542,
@@ -1472,7 +1450,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_54",
+            "id": "x4_cedar_52",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 412,
+            "y": 850,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_cedar_slim_53",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2262,
@@ -1483,18 +1472,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_55",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 943,
-            "y": 1792,
-            "w": 150,
-            "h": 270,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_slim_56",
+            "id": "x4_cedar_slim_54",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 50,
@@ -1505,7 +1483,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_57",
+            "id": "x4_cedar_55",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 52,
@@ -1516,13 +1494,35 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_58",
+            "id": "x4_cedar_56",
             "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 2257,
-            "y": 1738,
-            "w": 112,
-            "h": 236,
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 1797,
+            "y": 55,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_cedar_57",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 885,
+            "y": 1772,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_cedar_58",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 2202,
+            "y": 240,
+            "w": 150,
+            "h": 270,
             "contactShadow": true,
             "solid": true
           },
@@ -1541,28 +1541,6 @@ window.CH3_FOREST = {
             "id": "x4_cedar_slim_60",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 2289,
-            "y": 270,
-            "w": 112,
-            "h": 236,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_61",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 81,
-            "y": 375,
-            "w": 150,
-            "h": 270,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_cedar_slim_62",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2582,
             "y": 63,
             "w": 112,
@@ -1571,7 +1549,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_63",
+            "id": "x4_cedar_slim_61",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 87,
@@ -1582,7 +1560,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_64",
+            "id": "x4_cedar_slim_62",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 434,
@@ -1593,7 +1571,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_65",
+            "id": "x4_cedar_63",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 63,
+            "y": 411,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_cedar_slim_64",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2393,
@@ -1604,7 +1593,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_66",
+            "id": "x4_cedar_slim_65",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 282,
@@ -1615,7 +1604,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_67",
+            "id": "x4_cedar_66",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 50,
@@ -1626,35 +1615,46 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
+            "id": "x4_cedar_slim_67",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_slim.webp",
+            "x": 1574,
+            "y": 76,
+            "w": 112,
+            "h": 236,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
             "id": "x4_cedar_slim_68",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 1834,
-            "y": 1775,
+            "x": 422,
+            "y": 383,
             "w": 112,
             "h": 236,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_69",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 2109,
-            "y": 1821,
-            "w": 112,
-            "h": 236,
+            "id": "x4_boulder_69",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
+            "x": 2561,
+            "y": 70,
+            "w": 78,
+            "h": 64,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_70",
-            "kind": "tree",
-            "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 1698,
-            "y": 51,
-            "w": 112,
-            "h": 236,
+            "id": "x4_boulder_70",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
+            "x": 1824,
+            "y": 1840,
+            "w": 78,
+            "h": 64,
             "contactShadow": true,
             "solid": true
           },
@@ -1662,8 +1662,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_71",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 470,
-            "y": 561,
+            "x": 1678,
+            "y": 433,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1673,8 +1673,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_72",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 572,
-            "y": 154,
+            "x": 2488,
+            "y": 118,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1684,8 +1684,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_73",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 277,
-            "y": 1658,
+            "x": 1133,
+            "y": 1817,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1695,8 +1695,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_74",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 2160,
-            "y": 1862,
+            "x": 2644,
+            "y": 1659,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1706,8 +1706,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_75",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 560,
-            "y": 1785,
+            "x": 138,
+            "y": 75,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1717,8 +1717,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_76",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 883,
-            "y": 1824,
+            "x": 2403,
+            "y": 414,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1728,8 +1728,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_77",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 1643,
-            "y": 81,
+            "x": 1882,
+            "y": 2171,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1739,8 +1739,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_78",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 2209,
-            "y": 123,
+            "x": 862,
+            "y": 458,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1750,8 +1750,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_79",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 401,
-            "y": 79,
+            "x": 1618,
+            "y": 1783,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1761,8 +1761,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_80",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 2650,
-            "y": 1522,
+            "x": 2271,
+            "y": 95,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1772,8 +1772,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_81",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 1684,
-            "y": 1833,
+            "x": 386,
+            "y": 1953,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1783,8 +1783,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_82",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 1602,
-            "y": 461,
+            "x": 1154,
+            "y": 2149,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1794,8 +1794,8 @@ window.CH3_FOREST = {
             "id": "x4_boulder_83",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 2358,
-            "y": 1612,
+            "x": 2587,
+            "y": 290,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -1805,37 +1805,15 @@ window.CH3_FOREST = {
             "id": "x4_boulder_84",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 2249,
-            "y": 989,
+            "x": 1941,
+            "y": 1853,
             "w": 78,
             "h": 64,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "x4_boulder_85",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 2492,
-            "y": 67,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_boulder_86",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 2583,
-            "y": 505,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_wayside_87",
+            "id": "x4_wayside_85",
             "kind": "wayside",
             "sprite": "assets/ch3/wayside.webp",
             "x": 900,
@@ -1917,39 +1895,239 @@ window.CH3_FOREST = {
           "points": [
             [
               1408,
-              2232
+              2244
             ],
             [
-              1434,
-              2178
+              1407,
+              2235
             ],
             [
-              1476,
-              2124
+              1404,
+              2226
             ],
             [
-              1471,
-              2069
+              1401,
+              2218
             ],
             [
-              1408,
+              1397,
+              2209
+            ],
+            [
+              1393,
+              2200
+            ],
+            [
+              1389,
+              2191
+            ],
+            [
+              1385,
+              2182
+            ],
+            [
+              1381,
+              2173
+            ],
+            [
+              1377,
+              2165
+            ],
+            [
+              1373,
+              2156
+            ],
+            [
+              1370,
+              2147
+            ],
+            [
+              1367,
+              2138
+            ],
+            [
+              1364,
+              2129
+            ],
+            [
+              1362,
+              2121
+            ],
+            [
+              1361,
+              2112
+            ],
+            [
+              1360,
+              2103
+            ],
+            [
+              1360,
+              2094
+            ],
+            [
+              1360,
+              2085
+            ],
+            [
+              1362,
+              2077
+            ],
+            [
+              1364,
+              2068
+            ],
+            [
+              1366,
+              2059
+            ],
+            [
+              1369,
+              2050
+            ],
+            [
+              1373,
+              2041
+            ],
+            [
+              1378,
+              2032
+            ],
+            [
+              1383,
+              2024
+            ],
+            [
+              1388,
               2015
             ],
             [
-              1345,
-              1961
+              1393,
+              2006
             ],
             [
-              1340,
-              1906
+              1399,
+              1997
             ],
             [
-              1382,
-              1852
+              1405,
+              1988
             ],
             [
-              1408,
-              1798
+              1411,
+              1980
+            ],
+            [
+              1417,
+              1971
+            ],
+            [
+              1423,
+              1962
+            ],
+            [
+              1428,
+              1953
+            ],
+            [
+              1433,
+              1944
+            ],
+            [
+              1438,
+              1936
+            ],
+            [
+              1443,
+              1927
+            ],
+            [
+              1447,
+              1918
+            ],
+            [
+              1450,
+              1909
+            ],
+            [
+              1452,
+              1900
+            ],
+            [
+              1454,
+              1891
+            ],
+            [
+              1456,
+              1883
+            ],
+            [
+              1456,
+              1874
+            ],
+            [
+              1456,
+              1865
+            ],
+            [
+              1455,
+              1856
+            ],
+            [
+              1454,
+              1847
+            ],
+            [
+              1452,
+              1839
+            ],
+            [
+              1449,
+              1830
+            ],
+            [
+              1446,
+              1821
+            ],
+            [
+              1443,
+              1812
+            ],
+            [
+              1439,
+              1803
+            ],
+            [
+              1435,
+              1795
+            ],
+            [
+              1431,
+              1786
+            ],
+            [
+              1427,
+              1777
+            ],
+            [
+              1423,
+              1768
+            ],
+            [
+              1419,
+              1759
+            ],
+            [
+              1415,
+              1750
+            ],
+            [
+              1412,
+              1742
+            ],
+            [
+              1409,
+              1733
             ],
             [
               1408,
@@ -1957,11 +2135,75 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              1690
+            ],
+            [
+              1408,
               1656
             ],
             [
-              1384,
+              1403,
+              1631
+            ],
+            [
+              1398,
+              1606
+            ],
+            [
+              1393,
+              1581
+            ],
+            [
+              1392,
+              1574
+            ],
+            [
+              1391,
+              1566
+            ],
+            [
+              1390,
+              1559
+            ],
+            [
+              1389,
+              1551
+            ],
+            [
+              1389,
+              1544
+            ],
+            [
+              1389,
               1536
+            ],
+            [
+              1389,
+              1529
+            ],
+            [
+              1390,
+              1521
+            ],
+            [
+              1391,
+              1514
+            ],
+            [
+              1392,
+              1506
+            ],
+            [
+              1393,
+              1499
+            ],
+            [
+              1395,
+              1491
+            ],
+            [
+              1401,
+              1464
             ],
             [
               1408,
@@ -1969,11 +2211,139 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              1411
+            ],
+            [
+              1408,
+              1386
+            ],
+            [
+              1408,
+              1361
+            ],
+            [
+              1408,
+              1336
+            ],
+            [
+              1408,
+              1311
+            ],
+            [
+              1408,
+              1286
+            ],
+            [
+              1408,
+              1261
+            ],
+            [
+              1408,
+              1236
+            ],
+            [
+              1408,
+              1211
+            ],
+            [
+              1408,
+              1186
+            ],
+            [
+              1408,
+              1161
+            ],
+            [
+              1408,
+              1136
+            ],
+            [
+              1408,
+              1111
+            ],
+            [
+              1408,
+              1086
+            ],
+            [
+              1408,
+              1061
+            ],
+            [
+              1408,
+              1036
+            ],
+            [
+              1408,
+              1011
+            ],
+            [
+              1408,
+              986
+            ],
+            [
+              1408,
+              961
+            ],
+            [
+              1408,
               936
             ],
             [
-              1432,
+              1413,
+              910
+            ],
+            [
+              1419,
+              883
+            ],
+            [
+              1424,
+              857
+            ],
+            [
+              1425,
+              849
+            ],
+            [
+              1426,
+              841
+            ],
+            [
+              1427,
+              832
+            ],
+            [
+              1427,
+              824
+            ],
+            [
+              1427,
               816
+            ],
+            [
+              1427,
+              808
+            ],
+            [
+              1426,
+              800
+            ],
+            [
+              1425,
+              792
+            ],
+            [
+              1423,
+              784
+            ],
+            [
+              1421,
+              776
+            ],
+            [
+              1415,
+              751
             ],
             [
               1408,
@@ -1981,43 +2351,259 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              700
+            ],
+            [
+              1408,
+              674
+            ],
+            [
+              1408,
               648
             ],
             [
-              1408,
-              506
+              1409,
+              622
             ],
             [
-              1438,
-              452
+              1409,
+              597
             ],
             [
-              1487,
-              398
+              1410,
+              571
             ],
             [
-              1481,
-              343
+              1412,
+              562
             ],
             [
-              1408,
+              1416,
+              554
+            ],
+            [
+              1420,
+              545
+            ],
+            [
+              1425,
+              536
+            ],
+            [
+              1429,
+              527
+            ],
+            [
+              1434,
+              518
+            ],
+            [
+              1439,
+              509
+            ],
+            [
+              1444,
+              501
+            ],
+            [
+              1448,
+              492
+            ],
+            [
+              1452,
+              483
+            ],
+            [
+              1455,
+              474
+            ],
+            [
+              1458,
+              465
+            ],
+            [
+              1461,
+              457
+            ],
+            [
+              1462,
+              448
+            ],
+            [
+              1463,
+              439
+            ],
+            [
+              1463,
+              430
+            ],
+            [
+              1462,
+              421
+            ],
+            [
+              1461,
+              413
+            ],
+            [
+              1459,
+              404
+            ],
+            [
+              1456,
+              395
+            ],
+            [
+              1452,
+              386
+            ],
+            [
+              1448,
+              377
+            ],
+            [
+              1443,
+              368
+            ],
+            [
+              1437,
+              360
+            ],
+            [
+              1431,
+              351
+            ],
+            [
+              1425,
+              342
+            ],
+            [
+              1418,
+              333
+            ],
+            [
+              1411,
+              324
+            ],
+            [
+              1405,
+              316
+            ],
+            [
+              1398,
+              307
+            ],
+            [
+              1391,
+              298
+            ],
+            [
+              1385,
               289
             ],
             [
-              1335,
-              235
+              1379,
+              280
             ],
             [
-              1329,
-              180
+              1373,
+              272
             ],
             [
-              1378,
-              126
+              1368,
+              263
+            ],
+            [
+              1364,
+              254
+            ],
+            [
+              1360,
+              245
+            ],
+            [
+              1357,
+              236
+            ],
+            [
+              1355,
+              227
+            ],
+            [
+              1354,
+              219
+            ],
+            [
+              1353,
+              210
+            ],
+            [
+              1353,
+              201
+            ],
+            [
+              1354,
+              192
+            ],
+            [
+              1355,
+              183
+            ],
+            [
+              1358,
+              175
+            ],
+            [
+              1361,
+              166
+            ],
+            [
+              1364,
+              157
+            ],
+            [
+              1368,
+              148
+            ],
+            [
+              1372,
+              139
+            ],
+            [
+              1377,
+              131
+            ],
+            [
+              1382,
+              122
+            ],
+            [
+              1387,
+              113
+            ],
+            [
+              1391,
+              104
+            ],
+            [
+              1396,
+              95
+            ],
+            [
+              1400,
+              86
+            ],
+            [
+              1404,
+              78
+            ],
+            [
+              1406,
+              69
             ],
             [
               1408,
-              72
+              60
             ]
           ]
         }
@@ -3842,6 +4428,17 @@ window.CH3_FOREST = {
             "id": "x4_boulder_75",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
+            "x": 2067,
+            "y": 437,
+            "w": 78,
+            "h": 64,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_boulder_76",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
             "x": 1786,
             "y": 1823,
             "w": 78,
@@ -3850,7 +4447,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_76",
+            "id": "x4_boulder_77",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 530,
@@ -3861,7 +4458,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_77",
+            "id": "x4_boulder_78",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 268,
@@ -3872,7 +4469,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_78",
+            "id": "x4_boulder_79",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 82,
@@ -3883,7 +4480,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_79",
+            "id": "x4_boulder_80",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 2579,
@@ -3894,7 +4491,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_80",
+            "id": "x4_boulder_81",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 2265,
@@ -3905,7 +4502,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_81",
+            "id": "x4_boulder_82",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1775,
@@ -3916,24 +4513,13 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_82",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 418,
-            "y": 960,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_lantern_83",
-            "kind": "lantern",
-            "sprite": "assets/ch3/lantern.webp",
-            "x": 2140,
-            "y": 250,
-            "w": 48,
-            "h": 84,
+            "id": "x4_jizo_83",
+            "kind": "marker",
+            "sprite": "assets/ch3/jizo.webp",
+            "x": 1290,
+            "y": 289,
+            "w": 36,
+            "h": 56,
             "contactShadow": true,
             "solid": true
           },
@@ -4092,10 +4678,102 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              2208
+            ],
+            [
+              1408,
               2184
             ],
             [
               1408,
+              2151
+            ],
+            [
+              1407,
+              2143
+            ],
+            [
+              1405,
+              2136
+            ],
+            [
+              1401,
+              2131
+            ],
+            [
+              1396,
+              2127
+            ],
+            [
+              1389,
+              2125
+            ],
+            [
+              1381,
+              2124
+            ],
+            [
+              1357,
+              2124
+            ],
+            [
+              1332,
+              2124
+            ],
+            [
+              1308,
+              2124
+            ],
+            [
+              1284,
+              2124
+            ],
+            [
+              1260,
+              2124
+            ],
+            [
+              1235,
+              2124
+            ],
+            [
+              1211,
+              2124
+            ],
+            [
+              1187,
+              2124
+            ],
+            [
+              1162,
+              2124
+            ],
+            [
+              1138,
+              2124
+            ],
+            [
+              1114,
+              2124
+            ],
+            [
+              1089,
+              2124
+            ],
+            [
+              1065,
+              2124
+            ],
+            [
+              1041,
+              2124
+            ],
+            [
+              1017,
+              2124
+            ],
+            [
+              992,
               2124
             ],
             [
@@ -4103,60 +4781,272 @@ window.CH3_FOREST = {
               2124
             ],
             [
-              968,
-              2124
+              946,
+              2121
+            ],
+            [
+              938,
+              2120
             ],
             [
               929,
-              2119
+              2118
             ],
             [
-              893,
-              2104
+              921,
+              2115
+            ],
+            [
+              913,
+              2112
+            ],
+            [
+              909,
+              2111
+            ],
+            [
+              901,
+              2107
+            ],
+            [
+              894,
+              2103
+            ],
+            [
+              886,
+              2098
+            ],
+            [
+              879,
+              2093
             ],
             [
               862,
               2080
             ],
             [
-              838,
-              2049
+              849,
+              2063
             ],
             [
-              823,
+              844,
+              2056
+            ],
+            [
+              839,
+              2048
+            ],
+            [
+              835,
+              2041
+            ],
+            [
+              831,
+              2033
+            ],
+            [
+              830,
+              2029
+            ],
+            [
+              827,
+              2021
+            ],
+            [
+              824,
               2013
+            ],
+            [
+              822,
+              2004
+            ],
+            [
+              821,
+              1996
             ],
             [
               818,
               1974
             ],
             [
-              823,
+              821,
+              1952
+            ],
+            [
+              822,
+              1944
+            ],
+            [
+              824,
               1935
             ],
             [
-              838,
-              1899
+              827,
+              1927
+            ],
+            [
+              830,
+              1919
+            ],
+            [
+              831,
+              1915
+            ],
+            [
+              835,
+              1907
+            ],
+            [
+              839,
+              1900
+            ],
+            [
+              844,
+              1892
+            ],
+            [
+              849,
+              1885
             ],
             [
               862,
               1868
             ],
             [
-              893,
-              1844
+              879,
+              1855
+            ],
+            [
+              886,
+              1850
+            ],
+            [
+              894,
+              1845
+            ],
+            [
+              901,
+              1841
+            ],
+            [
+              909,
+              1837
+            ],
+            [
+              913,
+              1836
+            ],
+            [
+              921,
+              1833
             ],
             [
               929,
-              1829
+              1830
+            ],
+            [
+              938,
+              1828
+            ],
+            [
+              946,
+              1827
             ],
             [
               968,
               1824
             ],
             [
-              1408,
+              993,
               1824
+            ],
+            [
+              1017,
+              1824
+            ],
+            [
+              1042,
+              1824
+            ],
+            [
+              1066,
+              1824
+            ],
+            [
+              1091,
+              1824
+            ],
+            [
+              1115,
+              1824
+            ],
+            [
+              1140,
+              1824
+            ],
+            [
+              1164,
+              1824
+            ],
+            [
+              1189,
+              1824
+            ],
+            [
+              1214,
+              1824
+            ],
+            [
+              1238,
+              1824
+            ],
+            [
+              1263,
+              1824
+            ],
+            [
+              1287,
+              1824
+            ],
+            [
+              1312,
+              1824
+            ],
+            [
+              1336,
+              1824
+            ],
+            [
+              1361,
+              1824
+            ],
+            [
+              1386,
+              1824
+            ],
+            [
+              1392,
+              1823
+            ],
+            [
+              1398,
+              1822
+            ],
+            [
+              1402,
+              1818
+            ],
+            [
+              1406,
+              1814
+            ],
+            [
+              1407,
+              1808
+            ],
+            [
+              1408,
+              1802
             ],
             [
               1408,
@@ -4164,7 +5054,15 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              1749
+            ],
+            [
+              1408,
               1724
+            ],
+            [
+              1408,
+              1690
             ],
             [
               1408,
@@ -4172,23 +5070,487 @@ window.CH3_FOREST = {
             ],
             [
               1408,
-              1566
-            ],
-            [
-              1848,
-              1536
-            ],
-            [
-              1938,
-              1446
-            ],
-            [
-              1848,
-              1356
+              1631
             ],
             [
               1408,
-              1324
+              1606
+            ],
+            [
+              1408,
+              1599
+            ],
+            [
+              1410,
+              1592
+            ],
+            [
+              1412,
+              1586
+            ],
+            [
+              1414,
+              1580
+            ],
+            [
+              1418,
+              1575
+            ],
+            [
+              1423,
+              1571
+            ],
+            [
+              1428,
+              1568
+            ],
+            [
+              1434,
+              1566
+            ],
+            [
+              1441,
+              1564
+            ],
+            [
+              1448,
+              1563
+            ],
+            [
+              1473,
+              1562
+            ],
+            [
+              1497,
+              1560
+            ],
+            [
+              1522,
+              1558
+            ],
+            [
+              1546,
+              1557
+            ],
+            [
+              1571,
+              1555
+            ],
+            [
+              1595,
+              1553
+            ],
+            [
+              1620,
+              1552
+            ],
+            [
+              1644,
+              1550
+            ],
+            [
+              1669,
+              1548
+            ],
+            [
+              1693,
+              1547
+            ],
+            [
+              1717,
+              1545
+            ],
+            [
+              1742,
+              1543
+            ],
+            [
+              1766,
+              1542
+            ],
+            [
+              1791,
+              1540
+            ],
+            [
+              1798,
+              1539
+            ],
+            [
+              1805,
+              1538
+            ],
+            [
+              1812,
+              1537
+            ],
+            [
+              1818,
+              1536
+            ],
+            [
+              1825,
+              1534
+            ],
+            [
+              1831,
+              1532
+            ],
+            [
+              1838,
+              1529
+            ],
+            [
+              1844,
+              1527
+            ],
+            [
+              1850,
+              1524
+            ],
+            [
+              1856,
+              1521
+            ],
+            [
+              1862,
+              1517
+            ],
+            [
+              1867,
+              1513
+            ],
+            [
+              1873,
+              1509
+            ],
+            [
+              1878,
+              1505
+            ],
+            [
+              1883,
+              1500
+            ],
+            [
+              1888,
+              1496
+            ],
+            [
+              1898,
+              1486
+            ],
+            [
+              1902,
+              1481
+            ],
+            [
+              1906,
+              1476
+            ],
+            [
+              1910,
+              1471
+            ],
+            [
+              1913,
+              1466
+            ],
+            [
+              1915,
+              1461
+            ],
+            [
+              1916,
+              1456
+            ],
+            [
+              1917,
+              1451
+            ],
+            [
+              1918,
+              1446
+            ],
+            [
+              1917,
+              1441
+            ],
+            [
+              1916,
+              1436
+            ],
+            [
+              1915,
+              1431
+            ],
+            [
+              1913,
+              1426
+            ],
+            [
+              1910,
+              1421
+            ],
+            [
+              1906,
+              1416
+            ],
+            [
+              1902,
+              1411
+            ],
+            [
+              1898,
+              1406
+            ],
+            [
+              1888,
+              1396
+            ],
+            [
+              1883,
+              1392
+            ],
+            [
+              1878,
+              1387
+            ],
+            [
+              1873,
+              1383
+            ],
+            [
+              1867,
+              1379
+            ],
+            [
+              1862,
+              1375
+            ],
+            [
+              1856,
+              1371
+            ],
+            [
+              1850,
+              1368
+            ],
+            [
+              1844,
+              1365
+            ],
+            [
+              1838,
+              1362
+            ],
+            [
+              1831,
+              1360
+            ],
+            [
+              1825,
+              1358
+            ],
+            [
+              1818,
+              1356
+            ],
+            [
+              1812,
+              1355
+            ],
+            [
+              1805,
+              1353
+            ],
+            [
+              1798,
+              1353
+            ],
+            [
+              1791,
+              1352
+            ],
+            [
+              1766,
+              1350
+            ],
+            [
+              1740,
+              1348
+            ],
+            [
+              1715,
+              1346
+            ],
+            [
+              1690,
+              1344
+            ],
+            [
+              1665,
+              1343
+            ],
+            [
+              1639,
+              1341
+            ],
+            [
+              1614,
+              1339
+            ],
+            [
+              1589,
+              1337
+            ],
+            [
+              1564,
+              1335
+            ],
+            [
+              1538,
+              1333
+            ],
+            [
+              1513,
+              1332
+            ],
+            [
+              1488,
+              1330
+            ],
+            [
+              1481,
+              1329
+            ],
+            [
+              1474,
+              1328
+            ],
+            [
+              1468,
+              1327
+            ],
+            [
+              1461,
+              1325
+            ],
+            [
+              1456,
+              1323
+            ],
+            [
+              1450,
+              1321
+            ],
+            [
+              1445,
+              1319
+            ],
+            [
+              1440,
+              1316
+            ],
+            [
+              1436,
+              1313
+            ],
+            [
+              1432,
+              1309
+            ],
+            [
+              1428,
+              1305
+            ],
+            [
+              1424,
+              1301
+            ],
+            [
+              1421,
+              1297
+            ],
+            [
+              1419,
+              1292
+            ],
+            [
+              1416,
+              1287
+            ],
+            [
+              1414,
+              1282
+            ],
+            [
+              1412,
+              1277
+            ],
+            [
+              1411,
+              1271
+            ],
+            [
+              1409,
+              1264
+            ],
+            [
+              1409,
+              1258
+            ],
+            [
+              1408,
+              1251
+            ],
+            [
+              1408,
+              1244
+            ],
+            [
+              1408,
+              1218
+            ],
+            [
+              1408,
+              1193
+            ],
+            [
+              1408,
+              1167
+            ],
+            [
+              1408,
+              1141
+            ],
+            [
+              1408,
+              1116
+            ],
+            [
+              1408,
+              1090
+            ],
+            [
+              1408,
+              1064
+            ],
+            [
+              1408,
+              1039
+            ],
+            [
+              1408,
+              1013
+            ],
+            [
+              1408,
+              987
+            ],
+            [
+              1408,
+              962
             ],
             [
               1408,
@@ -4196,23 +5558,339 @@ window.CH3_FOREST = {
             ],
             [
               1408,
-              876
+              903
             ],
             [
-              1068,
+              1407,
+              895
+            ],
+            [
+              1405,
+              888
+            ],
+            [
+              1401,
+              882
+            ],
+            [
+              1396,
+              878
+            ],
+            [
+              1389,
+              875
+            ],
+            [
+              1381,
+              873
+            ],
+            [
+              1356,
+              871
+            ],
+            [
+              1331,
+              868
+            ],
+            [
+              1306,
+              865
+            ],
+            [
+              1280,
+              863
+            ],
+            [
+              1255,
+              860
+            ],
+            [
+              1230,
+              858
+            ],
+            [
+              1205,
+              855
+            ],
+            [
+              1180,
+              852
+            ],
+            [
+              1154,
+              850
+            ],
+            [
+              1129,
+              847
+            ],
+            [
+              1121,
+              846
+            ],
+            [
+              1114,
+              845
+            ],
+            [
+              1106,
+              844
+            ],
+            [
+              1099,
+              843
+            ],
+            [
+              1092,
               841
             ],
             [
-              948,
-              776
+              1084,
+              839
             ],
             [
-              1098,
+              1077,
+              837
+            ],
+            [
+              1070,
+              835
+            ],
+            [
+              1063,
+              833
+            ],
+            [
+              1055,
+              830
+            ],
+            [
+              1048,
+              828
+            ],
+            [
+              1041,
+              825
+            ],
+            [
+              1034,
+              822
+            ],
+            [
+              1028,
+              819
+            ],
+            [
+              1021,
+              815
+            ],
+            [
+              1014,
+              812
+            ],
+            [
+              1002,
+              805
+            ],
+            [
+              996,
+              802
+            ],
+            [
+              990,
+              798
+            ],
+            [
+              986,
+              795
+            ],
+            [
+              982,
+              791
+            ],
+            [
+              979,
+              788
+            ],
+            [
+              977,
+              784
+            ],
+            [
+              976,
+              781
+            ],
+            [
+              976,
+              778
+            ],
+            [
+              976,
+              774
+            ],
+            [
+              978,
+              771
+            ],
+            [
+              980,
+              768
+            ],
+            [
+              983,
+              765
+            ],
+            [
+              988,
+              762
+            ],
+            [
+              993,
+              759
+            ],
+            [
+              998,
+              756
+            ],
+            [
+              1005,
+              753
+            ],
+            [
+              1030,
+              743
+            ],
+            [
+              1037,
+              740
+            ],
+            [
+              1044,
+              738
+            ],
+            [
+              1051,
+              735
+            ],
+            [
+              1058,
+              733
+            ],
+            [
+              1065,
+              731
+            ],
+            [
+              1071,
+              729
+            ],
+            [
+              1078,
+              727
+            ],
+            [
+              1085,
+              725
+            ],
+            [
+              1092,
+              723
+            ],
+            [
+              1099,
+              721
+            ],
+            [
+              1106,
+              720
+            ],
+            [
+              1113,
+              718
+            ],
+            [
+              1120,
+              717
+            ],
+            [
+              1127,
               716
             ],
             [
-              1408,
+              1135,
+              715
+            ],
+            [
+              1142,
+              714
+            ],
+            [
+              1149,
+              713
+            ],
+            [
+              1156,
+              712
+            ],
+            [
+              1163,
+              711
+            ],
+            [
+              1171,
+              711
+            ],
+            [
+              1195,
+              709
+            ],
+            [
+              1219,
+              707
+            ],
+            [
+              1243,
+              706
+            ],
+            [
+              1267,
+              704
+            ],
+            [
+              1291,
+              702
+            ],
+            [
+              1315,
+              701
+            ],
+            [
+              1339,
+              699
+            ],
+            [
+              1363,
+              697
+            ],
+            [
+              1387,
+              695
+            ],
+            [
+              1396,
               694
+            ],
+            [
+              1403,
+              689
+            ],
+            [
+              1407,
+              682
+            ],
+            [
+              1408,
+              673
             ],
             [
               1408,
@@ -4220,10 +5898,110 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              618
+            ],
+            [
+              1408,
+              589
+            ],
+            [
+              1408,
+              560
+            ],
+            [
+              1408,
               530
             ],
             [
               1408,
+              502
+            ],
+            [
+              1409,
+              496
+            ],
+            [
+              1410,
+              490
+            ],
+            [
+              1414,
+              486
+            ],
+            [
+              1418,
+              482
+            ],
+            [
+              1424,
+              481
+            ],
+            [
+              1430,
+              480
+            ],
+            [
+              1455,
+              480
+            ],
+            [
+              1480,
+              480
+            ],
+            [
+              1504,
+              480
+            ],
+            [
+              1529,
+              480
+            ],
+            [
+              1553,
+              480
+            ],
+            [
+              1578,
+              480
+            ],
+            [
+              1602,
+              480
+            ],
+            [
+              1627,
+              480
+            ],
+            [
+              1652,
+              480
+            ],
+            [
+              1676,
+              480
+            ],
+            [
+              1701,
+              480
+            ],
+            [
+              1725,
+              480
+            ],
+            [
+              1750,
+              480
+            ],
+            [
+              1774,
+              480
+            ],
+            [
+              1799,
+              480
+            ],
+            [
+              1823,
               480
             ],
             [
@@ -4231,64 +6009,280 @@ window.CH3_FOREST = {
               480
             ],
             [
-              1848,
-              480
+              1870,
+              477
+            ],
+            [
+              1878,
+              476
             ],
             [
               1887,
-              475
+              474
             ],
             [
-              1923,
-              460
+              1895,
+              471
+            ],
+            [
+              1903,
+              468
+            ],
+            [
+              1907,
+              467
+            ],
+            [
+              1915,
+              463
+            ],
+            [
+              1922,
+              459
+            ],
+            [
+              1930,
+              454
+            ],
+            [
+              1937,
+              449
             ],
             [
               1954,
               436
             ],
             [
-              1978,
-              405
+              1967,
+              419
             ],
             [
-              1993,
+              1972,
+              412
+            ],
+            [
+              1977,
+              404
+            ],
+            [
+              1981,
+              397
+            ],
+            [
+              1985,
+              389
+            ],
+            [
+              1986,
+              385
+            ],
+            [
+              1989,
+              377
+            ],
+            [
+              1992,
               369
+            ],
+            [
+              1994,
+              360
+            ],
+            [
+              1995,
+              352
             ],
             [
               1998,
               330
             ],
             [
-              1993,
+              1995,
+              308
+            ],
+            [
+              1994,
+              300
+            ],
+            [
+              1992,
               291
             ],
             [
-              1978,
-              255
+              1989,
+              283
+            ],
+            [
+              1986,
+              275
+            ],
+            [
+              1985,
+              271
+            ],
+            [
+              1981,
+              263
+            ],
+            [
+              1977,
+              256
+            ],
+            [
+              1972,
+              248
+            ],
+            [
+              1967,
+              241
             ],
             [
               1954,
               224
             ],
             [
-              1923,
-              200
+              1937,
+              211
+            ],
+            [
+              1930,
+              206
+            ],
+            [
+              1922,
+              201
+            ],
+            [
+              1915,
+              197
+            ],
+            [
+              1907,
+              193
+            ],
+            [
+              1903,
+              192
+            ],
+            [
+              1895,
+              189
             ],
             [
               1887,
-              185
+              186
+            ],
+            [
+              1878,
+              184
+            ],
+            [
+              1870,
+              183
             ],
             [
               1848,
               180
             ],
             [
-              1408,
+              1824,
               180
+            ],
+            [
+              1799,
+              180
+            ],
+            [
+              1775,
+              180
+            ],
+            [
+              1751,
+              180
+            ],
+            [
+              1727,
+              180
+            ],
+            [
+              1702,
+              180
+            ],
+            [
+              1678,
+              180
+            ],
+            [
+              1654,
+              180
+            ],
+            [
+              1629,
+              180
+            ],
+            [
+              1605,
+              180
+            ],
+            [
+              1581,
+              180
+            ],
+            [
+              1556,
+              180
+            ],
+            [
+              1532,
+              180
+            ],
+            [
+              1508,
+              180
+            ],
+            [
+              1484,
+              180
+            ],
+            [
+              1459,
+              180
+            ],
+            [
+              1435,
+              180
+            ],
+            [
+              1427,
+              179
+            ],
+            [
+              1420,
+              177
+            ],
+            [
+              1415,
+              173
+            ],
+            [
+              1411,
+              168
+            ],
+            [
+              1409,
+              161
+            ],
+            [
+              1408,
+              153
             ],
             [
               1408,
               120
+            ],
+            [
+              1408,
+              96
             ],
             [
               1408,
@@ -5533,8 +7527,8 @@ window.CH3_FOREST = {
             "id": "x4_bamboo_26",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
-            "x": 84,
-            "y": 403,
+            "x": 847,
+            "y": 298,
             "w": 86,
             "h": 220,
             "contactShadow": true,
@@ -6050,28 +8044,6 @@ window.CH3_FOREST = {
             "id": "x4_bamboo_73",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
-            "x": 776,
-            "y": 316,
-            "w": 86,
-            "h": 220,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_bamboo_74",
-            "kind": "tree",
-            "sprite": "assets/ch3/bamboo_clump.webp",
-            "x": 2284,
-            "y": 1232,
-            "w": 86,
-            "h": 220,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_bamboo_75",
-            "kind": "tree",
-            "sprite": "assets/ch3/bamboo_clump.webp",
             "x": 2585,
             "y": 937,
             "w": 86,
@@ -6080,7 +8052,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_bamboo_76",
+            "id": "x4_bamboo_74",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
             "x": 2593,
@@ -6091,7 +8063,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_bamboo_77",
+            "id": "x4_bamboo_75",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
             "x": 77,
@@ -6102,7 +8074,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_bamboo_78",
+            "id": "x4_bamboo_76",
+            "kind": "tree",
+            "sprite": "assets/ch3/bamboo_clump.webp",
+            "x": 77,
+            "y": 408,
+            "w": 86,
+            "h": 220,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_bamboo_77",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
             "x": 464,
@@ -6113,7 +8096,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_bamboo_79",
+            "id": "x4_bamboo_78",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
             "x": 330,
@@ -6124,7 +8107,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_bamboo_80",
+            "id": "x4_bamboo_79",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
             "x": 1801,
@@ -6135,40 +8118,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
+            "id": "x4_bamboo_80",
+            "kind": "tree",
+            "sprite": "assets/ch3/bamboo_clump.webp",
+            "x": 2577,
+            "y": 178,
+            "w": 86,
+            "h": 220,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
             "id": "x4_boulder_81",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 554,
-            "y": 2104,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_boulder_82",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 328,
-            "y": 1494,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_boulder_83",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 2587,
-            "y": 317,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_boulder_84",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 2336,
@@ -6179,7 +8140,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_85",
+            "id": "x4_boulder_82",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 897,
@@ -6190,7 +8151,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_86",
+            "id": "x4_boulder_83",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 670,
@@ -6201,7 +8162,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_87",
+            "id": "x4_boulder_84",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 277,
@@ -6212,7 +8173,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_88",
+            "id": "x4_boulder_85",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 74,
@@ -6223,7 +8184,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_89",
+            "id": "x4_boulder_86",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1952,
@@ -6234,7 +8195,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_90",
+            "id": "x4_boulder_87",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
+            "x": 1158,
+            "y": 168,
+            "w": 78,
+            "h": 64,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_boulder_88",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1110,
@@ -6245,7 +8217,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_91",
+            "id": "x4_boulder_89",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 300,
@@ -6256,7 +8228,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_92",
+            "id": "x4_boulder_90",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 356,
@@ -6267,7 +8239,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_93",
+            "id": "x4_boulder_91",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 803,
@@ -6278,7 +8250,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_94",
+            "id": "x4_boulder_92",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 2659,
@@ -6289,7 +8261,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_95",
+            "id": "x4_boulder_93",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 2667,
@@ -6300,7 +8272,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_96",
+            "id": "x4_boulder_94",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 203,
@@ -6311,13 +8283,35 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_crate_97",
-            "kind": "crate",
-            "sprite": "assets/ch3/crate.webp",
-            "x": 900,
-            "y": 200,
-            "w": 44,
-            "h": 42,
+            "id": "x4_boulder_95",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
+            "x": 211,
+            "y": 1384,
+            "w": 78,
+            "h": 64,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_boulder_96",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
+            "x": 1952,
+            "y": 231,
+            "w": 78,
+            "h": 64,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_lantern_97",
+            "kind": "lantern",
+            "sprite": "assets/ch3/lantern.webp",
+            "x": 860,
+            "y": 150,
+            "w": 48,
+            "h": 84,
             "contactShadow": true,
             "solid": true
           }
@@ -6414,39 +8408,239 @@ window.CH3_FOREST = {
           "points": [
             [
               1408,
-              2232
+              2244
             ],
             [
-              1434,
-              2178
+              1407,
+              2235
             ],
             [
-              1476,
-              2124
+              1404,
+              2226
             ],
             [
-              1471,
-              2069
+              1401,
+              2218
             ],
             [
-              1408,
+              1397,
+              2209
+            ],
+            [
+              1393,
+              2200
+            ],
+            [
+              1389,
+              2191
+            ],
+            [
+              1385,
+              2182
+            ],
+            [
+              1381,
+              2173
+            ],
+            [
+              1377,
+              2165
+            ],
+            [
+              1373,
+              2156
+            ],
+            [
+              1370,
+              2147
+            ],
+            [
+              1367,
+              2138
+            ],
+            [
+              1364,
+              2129
+            ],
+            [
+              1362,
+              2121
+            ],
+            [
+              1361,
+              2112
+            ],
+            [
+              1360,
+              2103
+            ],
+            [
+              1360,
+              2094
+            ],
+            [
+              1360,
+              2085
+            ],
+            [
+              1362,
+              2077
+            ],
+            [
+              1364,
+              2068
+            ],
+            [
+              1366,
+              2059
+            ],
+            [
+              1369,
+              2050
+            ],
+            [
+              1373,
+              2041
+            ],
+            [
+              1378,
+              2032
+            ],
+            [
+              1383,
+              2024
+            ],
+            [
+              1388,
               2015
             ],
             [
-              1345,
-              1961
+              1393,
+              2006
             ],
             [
-              1340,
-              1906
+              1399,
+              1997
             ],
             [
-              1382,
-              1852
+              1405,
+              1988
             ],
             [
-              1408,
-              1798
+              1411,
+              1980
+            ],
+            [
+              1417,
+              1971
+            ],
+            [
+              1423,
+              1962
+            ],
+            [
+              1428,
+              1953
+            ],
+            [
+              1433,
+              1944
+            ],
+            [
+              1438,
+              1936
+            ],
+            [
+              1443,
+              1927
+            ],
+            [
+              1447,
+              1918
+            ],
+            [
+              1450,
+              1909
+            ],
+            [
+              1452,
+              1900
+            ],
+            [
+              1454,
+              1891
+            ],
+            [
+              1456,
+              1883
+            ],
+            [
+              1456,
+              1874
+            ],
+            [
+              1456,
+              1865
+            ],
+            [
+              1455,
+              1856
+            ],
+            [
+              1454,
+              1847
+            ],
+            [
+              1452,
+              1839
+            ],
+            [
+              1449,
+              1830
+            ],
+            [
+              1446,
+              1821
+            ],
+            [
+              1443,
+              1812
+            ],
+            [
+              1439,
+              1803
+            ],
+            [
+              1435,
+              1795
+            ],
+            [
+              1431,
+              1786
+            ],
+            [
+              1427,
+              1777
+            ],
+            [
+              1423,
+              1768
+            ],
+            [
+              1419,
+              1759
+            ],
+            [
+              1415,
+              1750
+            ],
+            [
+              1412,
+              1742
+            ],
+            [
+              1409,
+              1733
             ],
             [
               1408,
@@ -6454,11 +8648,59 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              1690
+            ],
+            [
+              1408,
               1656
             ],
             [
               1408,
+              1630
+            ],
+            [
+              1408,
+              1605
+            ],
+            [
+              1408,
+              1579
+            ],
+            [
+              1408,
+              1553
+            ],
+            [
+              1408,
+              1527
+            ],
+            [
+              1408,
+              1502
+            ],
+            [
+              1408,
               1476
+            ],
+            [
+              1414,
+              1449
+            ],
+            [
+              1420,
+              1423
+            ],
+            [
+              1426,
+              1396
+            ],
+            [
+              1432,
+              1369
+            ],
+            [
+              1438,
+              1343
             ],
             [
               1444,
@@ -6466,7 +8708,71 @@ window.CH3_FOREST = {
             ],
             [
               1444,
+              1291
+            ],
+            [
+              1444,
+              1265
+            ],
+            [
+              1444,
+              1240
+            ],
+            [
+              1444,
+              1214
+            ],
+            [
+              1444,
+              1189
+            ],
+            [
+              1444,
+              1163
+            ],
+            [
+              1444,
+              1138
+            ],
+            [
+              1444,
+              1112
+            ],
+            [
+              1444,
+              1087
+            ],
+            [
+              1444,
+              1061
+            ],
+            [
+              1444,
               1036
+            ],
+            [
+              1439,
+              1010
+            ],
+            [
+              1434,
+              985
+            ],
+            [
+              1429,
+              959
+            ],
+            [
+              1423,
+              933
+            ],
+            [
+              1418,
+              907
+            ],
+            [
+              1413,
+              882
             ],
             [
               1408,
@@ -6474,47 +8780,279 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              830
+            ],
+            [
+              1408,
+              804
+            ],
+            [
+              1408,
+              778
+            ],
+            [
+              1408,
+              752
+            ],
+            [
+              1408,
               726
+            ],
+            [
+              1408,
+              700
+            ],
+            [
+              1408,
+              674
             ],
             [
               1408,
               648
             ],
             [
-              1408,
-              506
+              1409,
+              622
             ],
             [
-              1438,
-              452
+              1409,
+              597
             ],
             [
-              1487,
-              398
+              1410,
+              571
             ],
             [
-              1481,
-              343
+              1412,
+              562
             ],
             [
-              1408,
+              1416,
+              554
+            ],
+            [
+              1420,
+              545
+            ],
+            [
+              1425,
+              536
+            ],
+            [
+              1429,
+              527
+            ],
+            [
+              1434,
+              518
+            ],
+            [
+              1439,
+              509
+            ],
+            [
+              1444,
+              501
+            ],
+            [
+              1448,
+              492
+            ],
+            [
+              1452,
+              483
+            ],
+            [
+              1455,
+              474
+            ],
+            [
+              1458,
+              465
+            ],
+            [
+              1461,
+              457
+            ],
+            [
+              1462,
+              448
+            ],
+            [
+              1463,
+              439
+            ],
+            [
+              1463,
+              430
+            ],
+            [
+              1462,
+              421
+            ],
+            [
+              1461,
+              413
+            ],
+            [
+              1459,
+              404
+            ],
+            [
+              1456,
+              395
+            ],
+            [
+              1452,
+              386
+            ],
+            [
+              1448,
+              377
+            ],
+            [
+              1443,
+              368
+            ],
+            [
+              1437,
+              360
+            ],
+            [
+              1431,
+              351
+            ],
+            [
+              1425,
+              342
+            ],
+            [
+              1418,
+              333
+            ],
+            [
+              1411,
+              324
+            ],
+            [
+              1405,
+              316
+            ],
+            [
+              1398,
+              307
+            ],
+            [
+              1391,
+              298
+            ],
+            [
+              1385,
               289
             ],
             [
-              1335,
-              235
+              1379,
+              280
             ],
             [
-              1329,
-              180
+              1373,
+              272
             ],
             [
-              1378,
-              126
+              1368,
+              263
+            ],
+            [
+              1364,
+              254
+            ],
+            [
+              1360,
+              245
+            ],
+            [
+              1357,
+              236
+            ],
+            [
+              1355,
+              227
+            ],
+            [
+              1354,
+              219
+            ],
+            [
+              1353,
+              210
+            ],
+            [
+              1353,
+              201
+            ],
+            [
+              1354,
+              192
+            ],
+            [
+              1355,
+              183
+            ],
+            [
+              1358,
+              175
+            ],
+            [
+              1361,
+              166
+            ],
+            [
+              1364,
+              157
+            ],
+            [
+              1368,
+              148
+            ],
+            [
+              1372,
+              139
+            ],
+            [
+              1377,
+              131
+            ],
+            [
+              1382,
+              122
+            ],
+            [
+              1387,
+              113
+            ],
+            [
+              1391,
+              104
+            ],
+            [
+              1396,
+              95
+            ],
+            [
+              1400,
+              86
+            ],
+            [
+              1404,
+              78
+            ],
+            [
+              1406,
+              69
             ],
             [
               1408,
-              72
+              60
             ]
           ]
         },
@@ -6529,8 +9067,124 @@ window.CH3_FOREST = {
               1216
             ],
             [
-              1808,
+              1469,
+              1215
+            ],
+            [
+              1495,
+              1213
+            ],
+            [
+              1520,
+              1212
+            ],
+            [
+              1545,
+              1210
+            ],
+            [
+              1571,
+              1209
+            ],
+            [
+              1596,
+              1208
+            ],
+            [
+              1621,
+              1206
+            ],
+            [
+              1647,
+              1205
+            ],
+            [
+              1672,
+              1203
+            ],
+            [
+              1697,
+              1202
+            ],
+            [
+              1723,
+              1201
+            ],
+            [
+              1748,
+              1199
+            ],
+            [
+              1755,
+              1199
+            ],
+            [
+              1762,
+              1198
+            ],
+            [
+              1768,
               1196
+            ],
+            [
+              1774,
+              1194
+            ],
+            [
+              1780,
+              1192
+            ],
+            [
+              1785,
+              1189
+            ],
+            [
+              1789,
+              1186
+            ],
+            [
+              1793,
+              1182
+            ],
+            [
+              1797,
+              1178
+            ],
+            [
+              1800,
+              1173
+            ],
+            [
+              1802,
+              1168
+            ],
+            [
+              1804,
+              1162
+            ],
+            [
+              1806,
+              1157
+            ],
+            [
+              1807,
+              1150
+            ],
+            [
+              1808,
+              1143
+            ],
+            [
+              1808,
+              1136
+            ],
+            [
+              1808,
+              1106
+            ],
+            [
+              1808,
+              1076
             ],
             [
               1808,
@@ -7743,7 +10397,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_43",
+            "id": "x4_cedar_43",
+            "kind": "tree",
+            "sprite": "assets/ch3/cedar_tall.webp",
+            "x": 1119,
+            "y": 1837,
+            "w": 150,
+            "h": 270,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_cedar_slim_44",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 79,
@@ -7754,7 +10419,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_44",
+            "id": "x4_cedar_slim_45",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 299,
@@ -7765,7 +10430,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_45",
+            "id": "x4_cedar_46",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 52,
@@ -7776,7 +10441,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_46",
+            "id": "x4_cedar_47",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 625,
@@ -7787,7 +10452,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_47",
+            "id": "x4_cedar_48",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 1541,
@@ -7798,7 +10463,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_48",
+            "id": "x4_cedar_49",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 1543,
@@ -7809,7 +10474,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_49",
+            "id": "x4_cedar_50",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2249,
@@ -7820,7 +10485,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_50",
+            "id": "x4_cedar_51",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 86,
@@ -7831,7 +10496,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_51",
+            "id": "x4_cedar_52",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2615,
@@ -7842,7 +10507,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_52",
+            "id": "x4_cedar_53",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 789,
@@ -7853,7 +10518,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_53",
+            "id": "x4_cedar_54",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 69,
@@ -7864,7 +10529,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_54",
+            "id": "x4_cedar_slim_55",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2405,
@@ -7875,7 +10540,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_55",
+            "id": "x4_cedar_56",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 58,
@@ -7886,7 +10551,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_56",
+            "id": "x4_cedar_slim_57",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 412,
@@ -7897,7 +10562,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_57",
+            "id": "x4_cedar_58",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2585,
@@ -7908,7 +10573,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_58",
+            "id": "x4_cedar_slim_59",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 427,
@@ -7919,7 +10584,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_59",
+            "id": "x4_cedar_60",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2189,
@@ -7930,7 +10595,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_60",
+            "id": "x4_cedar_61",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 550,
@@ -7941,7 +10606,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_61",
+            "id": "x4_cedar_slim_62",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 2615,
@@ -7952,7 +10617,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_62",
+            "id": "x4_cedar_slim_63",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 875,
@@ -7963,7 +10628,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_63",
+            "id": "x4_cedar_slim_64",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 840,
@@ -7974,7 +10639,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_slim_64",
+            "id": "x4_cedar_slim_65",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
             "x": 447,
@@ -7985,7 +10650,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_65",
+            "id": "x4_cedar_66",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 2440,
@@ -7996,7 +10661,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_cedar_66",
+            "id": "x4_cedar_67",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
             "x": 59,
@@ -8007,7 +10672,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_67",
+            "id": "x4_boulder_68",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 485,
@@ -8018,7 +10683,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_68",
+            "id": "x4_boulder_69",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1874,
@@ -8029,7 +10694,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_69",
+            "id": "x4_boulder_70",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1549,
@@ -8040,7 +10705,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_70",
+            "id": "x4_boulder_71",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1183,
@@ -8051,7 +10716,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_71",
+            "id": "x4_boulder_72",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 100,
@@ -8062,7 +10727,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_72",
+            "id": "x4_boulder_73",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 2376,
@@ -8073,7 +10738,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_73",
+            "id": "x4_boulder_74",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 196,
@@ -8084,7 +10749,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_74",
+            "id": "x4_boulder_75",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 1970,
@@ -8095,22 +10760,11 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_boulder_75",
+            "id": "x4_boulder_76",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
             "x": 278,
             "y": 2144,
-            "w": 78,
-            "h": 64,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "x4_boulder_76",
-            "kind": "boulder",
-            "sprite": "assets/ch3/boulder.webp",
-            "x": 1149,
-            "y": 1918,
             "w": 78,
             "h": 64,
             "contactShadow": true,
@@ -8183,7 +10837,18 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_jizo_83",
+            "id": "x4_boulder_83",
+            "kind": "boulder",
+            "sprite": "assets/ch3/boulder.webp",
+            "x": 686,
+            "y": 162,
+            "w": 78,
+            "h": 64,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "x4_jizo_84",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
             "x": 1514,
@@ -8205,7 +10870,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_wayside_85",
+            "id": "x4_wayside_86",
             "kind": "wayside",
             "sprite": "assets/ch3/wayside.webp",
             "x": 2300,
@@ -8216,7 +10881,7 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "x4_jizo_86",
+            "id": "x4_jizo_87",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
             "x": 440,
@@ -8307,35 +10972,75 @@ window.CH3_FOREST = {
           "points": [
             [
               1408,
-              2232
-            ],
-            [
-              1434,
-              2178
-            ],
-            [
-              1476,
-              2124
-            ],
-            [
-              1471,
-              2069
+              2244
             ],
             [
               1408,
-              2015
+              2219
             ],
             [
-              1345,
-              1961
+              1408,
+              2194
             ],
             [
-              1340,
-              1906
+              1408,
+              2170
             ],
             [
-              1382,
-              1852
+              1408,
+              2145
+            ],
+            [
+              1408,
+              2120
+            ],
+            [
+              1408,
+              2095
+            ],
+            [
+              1408,
+              2071
+            ],
+            [
+              1408,
+              2046
+            ],
+            [
+              1408,
+              2021
+            ],
+            [
+              1408,
+              1996
+            ],
+            [
+              1408,
+              1972
+            ],
+            [
+              1408,
+              1947
+            ],
+            [
+              1408,
+              1922
+            ],
+            [
+              1408,
+              1897
+            ],
+            [
+              1408,
+              1873
+            ],
+            [
+              1408,
+              1848
+            ],
+            [
+              1408,
+              1823
             ],
             [
               1408,
@@ -8343,11 +11048,55 @@ window.CH3_FOREST = {
             ],
             [
               1408,
+              1774
+            ],
+            [
+              1408,
+              1749
+            ],
+            [
+              1408,
               1724
             ],
             [
               1408,
+              1690
+            ],
+            [
+              1408,
               1656
+            ],
+            [
+              1408,
+              1632
+            ],
+            [
+              1408,
+              1607
+            ],
+            [
+              1408,
+              1583
+            ],
+            [
+              1408,
+              1558
+            ],
+            [
+              1408,
+              1534
+            ],
+            [
+              1408,
+              1509
+            ],
+            [
+              1408,
+              1485
+            ],
+            [
+              1408,
+              1460
             ],
             [
               1408,

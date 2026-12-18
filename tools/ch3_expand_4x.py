@@ -112,16 +112,82 @@ def hairpin_south(cx=ROAD_CX):
     return pts
 
 
-def gentle_north(cx=ROAD_CX, amp=70):
-    ys = np.linspace(OY - 70, 72, 9)
-    return [[cx, OY + 4]] + [[int(round(cx + amp * math.sin(math.pi * i / 8.0) * math.sin(2 * math.pi * i / 8.0) * 1.6)), int(round(y))]
-            for i, y in enumerate(ys)]
+def gentle_north(cx=ROAD_CX, amp=64):
+    """Smooth S-curve on the new north land: vertical at the core join and at the north exit."""
+    ys = np.linspace(OY + 4, 60, 60)
+    out = []
+    for y in ys:
+        t = (OY + 4 - y) / float(OY + 4 - 60)
+        out.append([int(round(cx + amp * math.sin(2 * math.pi * t) * math.sin(math.pi * t) ** 0.5)), int(round(y))])
+    out[0] = [cx, OY + 4]
+    out[-1] = [cx, 60]
+    return out
 
 
-def gentle_south(cx=ROAD_CX, amp=60):
-    ys = np.linspace(NEW_H - 72, NEW_H - OY + 70, 9)
-    return [[int(round(cx + amp * math.sin(math.pi * i / 8.0) * math.sin(2 * math.pi * i / 8.0) * 1.6)), int(round(y))]
-            for i, y in enumerate(ys)] + [[cx, NEW_H - OY - 4]]
+def gentle_south(cx=ROAD_CX, amp=56):
+    """Smooth S-curve on the new south land. Returned south -> north."""
+    ys = np.linspace(NEW_H - 60, NEW_H - OY - 4, 60)
+    out = []
+    for y in ys:
+        t = (y - (NEW_H - OY - 4)) / float((NEW_H - 60) - (NEW_H - OY - 4))
+        out.append([int(round(cx + amp * math.sin(2 * math.pi * t) * math.sin(math.pi * t) ** 0.5)), int(round(y))])
+    out[0] = [cx, NEW_H - 60]
+    out[-1] = [cx, NEW_H - OY - 4]
+    return out
+
+
+def straight_south(cx=ROAD_CX):
+    return [[cx, NEW_H - 60], [cx, NEW_H - OY - 4]]
+
+
+def round_corners(pts, radius=70, step=7):
+    """Replace sharp polyline corners with tangent quadratic fillets, then densify (no miter spikes)."""
+    pts = [list(map(float, p)) for p in pts]
+    ded = [pts[0]]
+    for p in pts[1:]:
+        if math.hypot(p[0] - ded[-1][0], p[1] - ded[-1][1]) > 1.0:
+            ded.append(p)
+    pts = ded
+    if len(pts) < 3:
+        return [[int(round(p[0])), int(round(p[1]))] for p in pts]
+    out = [pts[0]]
+    for i in range(1, len(pts) - 1):
+        a, b, c = pts[i - 1], pts[i], pts[i + 1]
+        v1 = (a[0] - b[0], a[1] - b[1])
+        v2 = (c[0] - b[0], c[1] - b[1])
+        l1 = math.hypot(*v1)
+        l2 = math.hypot(*v2)
+        u1 = (v1[0] / l1, v1[1] / l1)
+        u2 = (v2[0] / l2, v2[1] / l2)
+        cosang = max(-1.0, min(1.0, u1[0] * u2[0] + u1[1] * u2[1]))
+        ang = math.acos(cosang)
+        if ang > math.radians(165):
+            out.append(b)
+            continue
+        t = min(radius, l1 * 0.45, l2 * 0.45)
+        p1 = (b[0] + u1[0] * t, b[1] + u1[1] * t)
+        p2 = (b[0] + u2[0] * t, b[1] + u2[1] * t)
+        n = max(4, int(t / step) * 2)
+        for k in range(n + 1):
+            q = k / n
+            x = (1 - q) ** 2 * p1[0] + 2 * (1 - q) * q * b[0] + q ** 2 * p2[0]
+            y = (1 - q) ** 2 * p1[1] + 2 * (1 - q) * q * b[1] + q ** 2 * p2[1]
+            out.append([x, y])
+    out.append(pts[-1])
+    # densify straight runs
+    dense = [out[0]]
+    for a, b in zip(out, out[1:]):
+        d = math.hypot(b[0] - a[0], b[1] - a[1])
+        n = max(1, int(d / 24))
+        for k in range(1, n + 1):
+            dense.append([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n])
+    return [[int(round(p[0])), int(round(p[1]))] for p in dense]
+
+
+def smooth_lanes(s):
+    for lane in s.get("bikeLanes", []):
+        lane["_rawPoints"] = [list(p) for p in lane["points"]]
+        lane["points"] = round_corners(lane["points"], radius=80 if s["id"] == "cedar_switchbacks" else 60)
 
 
 def extend_lanes(s):
@@ -134,7 +200,7 @@ def extend_lanes(s):
     if sid == "cedar_switchbacks":
         north, south = hairpin_north(), hairpin_south()
     elif sid == "summit_shrine":
-        north, south = [], gentle_south()
+        north, south = [], straight_south()
     else:
         north, south = gentle_north(), gentle_south()
     # south extension runs south -> north and ends at the core edge; north extension starts at the core edge
@@ -148,28 +214,30 @@ def extend_lanes(s):
         extra.append({"id": tid, "kind": kind, "name": name, "footOnly": True, "width": width, "points": pts_})
     if sid == "trailhead_teahouse":
         trail("torii_approach_west", "shrine", "Side shrine torii approach",
-              [[ROAD_CX - 84, 400], [1230, 372], [1090, 300], [1040, 236]])
+              [[ROAD_CX - 70, 400], [1230, 372], [1090, 300], [1040, 236]])
         trail("teahouse_plaza_east", "trail", "Teahouse plaza path",
-              [[ROAD_CX + 84, 880], [1700, 830], [1960, 800], [2260, 790]])
+              [[ROAD_CX + 70, 880], [1700, 830], [1960, 800], [2260, 790]])
         trail("south_turnout_trail", "trail", "South turnout trail",
-              [[ROAD_CX + 84, 1960], [1660, 1990], [1880, 2080], [2040, 2060]])
+              [[ROAD_CX + 70, 1960], [1660, 1990], [1880, 2080], [2030, 2060]])
     elif sid == "cedar_switchbacks":
+        # Leaves the outer (east) shoulder of the upper-right hairpin bend and climbs to the terrace;
+        # never crosses the asphalt.
         trail("hillside_terrace_trail", "shrine", "Hillside shrine terrace",
-              [[ROAD_CX + 84, 470], [1720, 440], [1900, 400], [2050, 392]])
+              [[2062, 330], [2110, 318], [2150, 300]], width=56)
         trail("south_forest_trail", "trail", "South forest trail",
               [[1240, 1824 - 86], [1100, 1660], [900, 1620], [760, 1660]])
     elif sid == "bamboo_camp":
         trail("east_camp_trail", "trail", "East camp trail",
-              [[ROAD_CX + 84, 660], [1720, 620], [1960, 690], [2100, 700]])
+              [[ROAD_CX + 70, 660], [1720, 620], [1960, 690], [2090, 680]])
         trail("north_camp_trail", "trail", "North camp trail",
-              [[ROAD_CX - 84, 400], [1160, 340], [1000, 290], [960, 292]])
+              [[ROAD_CX - 70, 400], [1160, 340], [1000, 290], [960, 250]])
         trail("south_camp_trail", "trail", "South camp trail",
-              [[ROAD_CX + 84, 1880], [1700, 1920], [1900, 1940], [2000, 1930]])
+              [[ROAD_CX + 70, 1880], [1700, 1920], [1900, 1940], [2000, 1930]])
         trail("west_bamboo_trail", "trail", "West bamboo trail",
-              [[ROAD_CX - 84, 1960], [1100, 1900], [860, 1820], [700, 1860]])
+              [[ROAD_CX - 70, 1960], [1100, 1900], [860, 1820], [720, 1850]])
     elif sid == "summit_shrine":
         trail("east_lookout_trail", "trail", "East lookout trail",
-              [[ROAD_CX + 84, 1980], [1700, 1980], [1900, 2030], [2000, 2030]])
+              [[ROAD_CX + 70, 1980], [1700, 1980], [1900, 2030], [2000, 2030]])
         trail("west_summit_trail", "shrine", "West summit trail",
               [[952, 1536], [800, 1500], [660, 1400], [560, 1240], [520, 1060], [470, 900], [470, 812]])
     s["_paintedTrails"] = extra
@@ -601,9 +669,9 @@ def build_canopy_4x(sid, w, h, seed):
 
 
 AREAS = {
-    "trailhead_teahouse": [(880, 220, 1240, 470), (2260, 640, 2640, 900)],
+    "trailhead_teahouse": [(880, 220, 1240, 470), (2260, 640, 2640, 900), (1930, 1970, 2170, 2150)],
     "cedar_switchbacks": [(1860, 170, 2240, 400)],
-    "bamboo_camp": [(1960, 560, 2240, 760), (820, 140, 1100, 300), (1840, 1820, 2160, 2020)],
+    "bamboo_camp": [(1960, 560, 2240, 760), (820, 140, 1100, 300), (1840, 1820, 2160, 2020), (600, 1760, 830, 1930)],
     "summit_shrine": [(1700, 1880, 2300, 2120), (300, 560, 640, 820)],
 }
 
@@ -638,6 +706,7 @@ def main():
     translate_manifest(data)
     for s in data["sectors"]:
         extend_lanes(s)
+        smooth_lanes(s)
         move_transitions_to_edges(s)
         rebuild_edge_colliders(s)
         extra_lights(s)
@@ -645,7 +714,7 @@ def main():
     cores = {}
     for s in data["sectors"]:
         pref = PREFIX[s["id"]][0]
-        cores[s["id"]] = {k: Image.open(os.path.join(ASSETS_DIR, f"{pref}_{k}.webp")).copy() for k in ("ground", "elevation")}
+        cores[s["id"]] = {k: Image.open(os.path.join(ASSETS_DIR, f"{pref}_{k}.webp")).copy() for k in ("ground", "elevation", "mist")}
     for i, s in enumerate(data["sectors"]):
         sid = s["id"]
         pref = PREFIX[sid][0]
@@ -676,31 +745,189 @@ def main():
     print("expanded to", NEW_W, NEW_H)
 
 
+def _forest_like(a):
+    a = a.astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (g > r + 6) & (g >= b - 2) & (np.abs(r - b) < 40)
+
+
+def carry_core_features(rgb, core_rgb):
+    """Keep the full-canvas forest floor continuous everywhere, and carry over only the verified core's
+    built features (roads, paths, stairs, plazas, stream, stone) with a soft 3 px edge. Plain core forest
+    floor is never pasted, so the old 1600x1152 rectangle cannot show."""
+    from scipy import ndimage as ndi
+    core = np.array(core_rgb.convert("RGB"), dtype=np.uint8)
+    feat = ~_forest_like(core)
+    feat = ndi.binary_closing(feat, iterations=2)
+    feat = ndi.binary_opening(feat, iterations=1)
+    lab, n = ndi.label(feat)
+    if n:
+        sizes = ndi.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = np.zeros(n + 1, bool)
+        keep[1:] = np.asarray(sizes) >= 120
+        feat = keep[lab]
+    feat = ndi.binary_dilation(feat, iterations=2)
+    alpha = ndi.gaussian_filter(feat.astype(np.float32), 1.2)[..., None]
+    dst = rgb[OY:OY + OLD_H, OX:OX + OLD_W].astype(np.float32)
+    rgb[OY:OY + OLD_H, OX:OX + OLD_W] = np.clip(dst * (1 - alpha) + core.astype(np.float32) * alpha, 0, 255).astype(np.uint8)
+    return rgb
+
+
+def blend_core_ground(rgb, core_rgb, feather=64):
+    """Blend the verified core ground into the full-canvas forest with a smooth feathered band around
+    the core rectangle, only where BOTH sides are plain forest floor. Roads, paths, stone and water keep
+    their exact core pixels, and every new feature is painted afterwards so nothing is clipped."""
+    from PIL import ImageFilter
+    core = np.array(core_rgb.convert("RGB"), dtype=np.uint8)
+    outer = rgb.astype(np.float32)
+    placed = outer.copy()
+    placed[OY:OY + OLD_H, OX:OX + OLD_W] = core
+    H, W = rgb.shape[:2]
+    yy, xx = np.mgrid[0:H, 0:W]
+    inside = (xx >= OX) & (xx < OX + OLD_W) & (yy >= OY) & (yy < OY + OLD_H)
+    d_in = np.minimum(np.minimum(xx - OX, OX + OLD_W - 1 - xx), np.minimum(yy - OY, OY + OLD_H - 1 - yy))
+    dxo = np.maximum(np.maximum(OX - xx, xx - (OX + OLD_W - 1)), 0)
+    dyo = np.maximum(np.maximum(OY - yy, yy - (OY + OLD_H - 1)), 0)
+    signed = np.where(inside, d_in, -np.sqrt(dxo * dxo + dyo * dyo)).astype(np.float32)
+    a = np.clip((signed + feather) / (2.0 * feather), 0.0, 1.0)
+    a = a * a * (3 - 2 * a)
+    f_placed = _forest_like(placed)
+    f_outer = _forest_like(outer)
+    # keep a margin away from any non-forest pixel so structure edges never get ghosted
+    nonforest = Image.fromarray(((~(f_placed & f_outer)) * 255).astype(np.uint8), "L").filter(ImageFilter.MaxFilter(9))
+    soft = np.array(nonforest) == 0
+    hard = np.where(inside[..., None], placed, outer)
+    mixed = outer * (1 - a[..., None]) + placed * a[..., None]
+    res = np.where(soft[..., None], mixed, hard)
+    return np.clip(res, 0, 255).astype(np.uint8)
+
+
+def paint_stream_full(rgb):
+    """Paint the mountain stream once across the full 2816 px width, in core-local x so it matches the
+    verified core stream phase exactly, shifted down by OY. No stitch at the old core edges."""
+    pad = OX
+    canvas = np.zeros((OLD_H, NEW_W + pad, 3), dtype=np.uint8)
+    canvas[:] = rgb[OY + 450, OX + 100]
+    im = Image.fromarray(canvas, "RGB")
+    B.paint_mountain_stream(im, NEW_W + pad, random.Random(202 + 333))
+    painted = np.array(im, dtype=np.uint8)[:, pad:pad + NEW_W]
+    north, south = B._stream_edges(NEW_W + pad)
+    north, south = north[pad:], south[pad:]
+    ys = np.arange(OLD_H)[:, None]
+    band = (ys >= north[None, :] - 24) & (ys <= south[None, :] + 24)
+    dst = rgb[OY:OY + OLD_H]
+    dst[band] = painted[band]
+
+
+def road_union_distance(lanes, raw=False):
+    best = None
+    for lane in lanes:
+        pts = lane.get("_rawPoints", lane["points"]) if raw else lane["points"]
+        ext = lane["id"] != "service_spur"
+        dd, _ = B.polyline_distance_field(NEW_W, NEW_H, pts, extend_ends=ext)
+        dd = dd - lane["width"] * 0.5
+        best = dd if best is None else np.minimum(best, dd)
+    return best
+
+
+def round_hairpin_cusps(rgb, lanes, seed):
+    """Round sharp concave hairpin noses whose offset white edge lines shoot out as a long miter spike.
+    A morphological closing of the paved+curb mask finds cusp tips that are small (a long thin island is
+    left alone); those tips are filled, the signed distance is recomputed from the rounded mask, and the
+    asphalt, shoulder lines, gutter and curb are repainted inside a flat ellipse around the cusp that
+    covers the whole spike but not the neighbouring corners. Amber center dashes are preserved."""
+    from scipy import ndimage as ndi
+    ed = road_union_distance(lanes)
+    road = ed < 5.5
+    R = 22
+    yy, xx = np.mgrid[-R:R + 1, -R:R + 1]
+    disk = (xx * xx + yy * yy) <= R * R
+    added = ndi.binary_closing(road, structure=disk) & ~road
+    lab, n = ndi.label(added)
+    keep = np.zeros_like(added)
+    cusps = []
+    for i in range(1, n + 1):
+        comp = lab == i
+        sz = int(comp.sum())
+        if 150 <= sz <= 2500:
+            keep |= comp
+            ys, xs = np.nonzero(comp)
+            cusps.append(((xs.min() + xs.max()) / 2.0, (ys.min() + ys.max()) / 2.0))
+    if not cusps:
+        return rgb
+    closed = road | keep
+    sd = ndi.distance_transform_edt(~closed) - ndi.distance_transform_edt(closed)
+    H, W = sd.shape
+    Y, X = np.mgrid[0:H, 0:W]
+    zone = np.zeros_like(road)
+    for cx, cy in cusps:
+        zone |= ((X - cx) / 330.0) ** 2 + ((Y - cy) / 95.0) ** 2 <= 1.0
+    g = rgb.copy()
+    grain = np.random.default_rng(seed + 501).normal(0.0, 1.0, sd.shape).astype(np.float32)
+    m = zone & (sd < 8.5)
+    asph = np.clip(np.stack([42.0 + grain * 3.8, 45.0 + grain * 3.8, 55.0 + grain * 4.2], -1), 22, 84).astype(np.uint8)
+    sel = m & (sd < -1.8)
+    rgb[sel] = asph[sel]
+    sel = m & (sd >= -11.0) & (sd <= -8.0) & (sd < -1.8)
+    rgb[sel] = np.clip(np.stack([196 + grain * 5, 200 + grain * 5, 206 + grain * 5], -1), 0, 255).astype(np.uint8)[sel]
+    rgb[m & (sd >= -1.8) & (sd < 0.5)] = np.array([26, 29, 36], dtype=np.uint8)
+    sel = m & (sd >= 0.5) & (sd < 3.5)
+    rgb[sel] = np.clip(np.stack([104 + grain * 4, 110 + grain * 4, 120 + grain * 4], -1), 0, 255).astype(np.uint8)[sel]
+    sel = m & (sd >= 3.5) & (sd < 5.5)
+    rgb[sel] = np.clip(np.stack([58 + grain * 3, 63 + grain * 3, 72 + grain * 3], -1), 0, 255).astype(np.uint8)[sel]
+    sel = m & (sd >= 5.5) & (sd < 8.5)
+    rgb[sel] = (g[sel].astype(np.float32) * 0.68).astype(np.uint8)
+    gi = g.astype(np.int16)
+    yel = (gi[..., 0] > 150) & (gi[..., 0] > gi[..., 2] + 40)
+    rgb[yel & zone] = g[yel & zone]
+    return rgb
+
+
 def _expand_with_core(s, core):
     sid = s["id"]
     pref, seed, tint = PREFIX[sid]
+    # 1. Full-canvas forest floor, then feather the verified core in (no rectangular border).
     rgb = B.make_crisp_forest_ground(NEW_W, NEW_H, seed + 40, tint=tint)
+    rgb = carry_core_features(rgb, core["ground"])
+    # 2. Everything new is painted AFTER blending so the old core rectangle can never clip it.
     if sid == "cedar_switchbacks":
-        paint_stream_extension(rgb)
+        paint_stream_full(rgb)
     if sid == "bamboo_camp":
         paint_clearing(rgb, 1960, 560, 2240, 760, 11)
         paint_clearing(rgb, 820, 140, 1100, 300, 12)
         paint_clearing(rgb, 1840, 1820, 2160, 2020, 13)
+        paint_clearing(rgb, 600, 1760, 830, 1930, 19)
     if sid == "trailhead_teahouse":
         paint_clearing(rgb, 880, 220, 1240, 470, 14)
         paint_stone_terrace(rgb, 2260, 640, 2640, 900, 15)
+        paint_clearing(rgb, 1930, 1970, 2170, 2150, 20)
     if sid == "cedar_switchbacks":
         paint_stone_terrace(rgb, 1860, 170, 2240, 400, 16)
     if sid == "summit_shrine":
         paint_stone_terrace(rgb, 1700, 1880, 2300, 2120, 17)
         paint_stone_terrace(rgb, 300, 560, 640, 820, 18)
-    B.paint_sharp_asphalt_road(rgb, s.get("bikeLanes", []), seed, extend_ends=(sid != "summit_shrine"))
-    if sid == "summit_shrine":
-        south_lane = [{"id": "ridge_road_ext", "width": 176, "points": [[ROAD_CX, NEW_H + 20], [ROAD_CX, 860 + OY]]}]
-        B.paint_sharp_asphalt_road(rgb, south_lane, seed + 7, extend_ends=False)
-    rgb[OY:OY + OLD_H, OX:OX + OLD_W] = np.array(core["ground"].convert("RGB"), dtype=np.uint8)
-    # New trails go on after the core paste so the core never clips them into wedges.
-    B.paint_shrine_paths(rgb, s.get("_paintedTrails", []), seed)
+    lanes = s.get("bikeLanes", [])
+    base = rgb.copy()
+    # erase the core's original road (sharp corners) inside its corridor, then repaint with rounded lanes
+    raw_d = road_union_distance(lanes, raw=True)
+    new_d = road_union_distance(lanes, raw=False)
+    corridor = (raw_d < 16) | (new_d < 16)
+    core_rect = np.zeros(corridor.shape, bool)
+    core_rect[OY:OY + OLD_H, OX:OX + OLD_W] = True
+    rgb[corridor & core_rect] = base[corridor & core_rect]
+    if sid == "cedar_switchbacks":
+        # the bridge deck is a prop; keep road continuous under it
+        pass
+    B.paint_sharp_asphalt_road(rgb, [{"id": l["id"], "width": l["width"], "points": l["points"]} for l in lanes],
+                               seed, extend_ends=(sid != "summit_shrine"))
+    if sid == "cedar_switchbacks":
+        round_hairpin_cusps(rgb, lanes, seed)
+    # trails, clipped so they never paint over asphalt or the curb
+    before = rgb.copy()
+    trails = [dict(t, points=round_corners(t["points"], radius=60)) for t in s.get("_paintedTrails", [])]
+    B.paint_shrine_paths(rgb, trails, seed)
+    paved = np.minimum(raw_d, new_d) < 6.0
+    rgb[paved] = before[paved]
     B.bake_warm_light_pools(rgb, s.get("lights", []))
     Image.fromarray(rgb, "RGB").save(os.path.join(ASSETS_DIR, f"{pref}_ground.webp"), "WEBP", quality=90, method=5)
     big_elev = Image.new("RGBA", (NEW_W, NEW_H), (0, 0, 0, 0))
@@ -708,7 +935,11 @@ def _expand_with_core(s, core):
     draw_walls(big_elev, NEW_WALLS[sid])
     big_elev.save(os.path.join(ASSETS_DIR, f"{pref}_elevation.webp"), "WEBP", quality=90, method=5)
     build_canopy_4x(sid, NEW_W, NEW_H, seed).save(os.path.join(ASSETS_DIR, f"{pref}_canopy.webp"), "WEBP", quality=88, method=5)
-    B.build_atmosphere(sid, NEW_W, NEW_H, seed).save(os.path.join(ASSETS_DIR, f"{pref}_mist.webp"), "WEBP", quality=88, method=5)
+    # One continuous full-canvas mist; the core mist is never pasted, so no rectangular mist seam.
+    mist = B.build_atmosphere(sid, NEW_W, NEW_H, seed)
+    mist.save(os.path.join(ASSETS_DIR, f"{pref}_mist.webp"), "WEBP", quality=88, method=5)
+    for l in lanes:
+        l.pop("_rawPoints", None)
 
 
 if __name__ == "__main__":
