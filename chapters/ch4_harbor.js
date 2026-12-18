@@ -37,8 +37,8 @@ window.CH4_HARBOR = {
       "crossing": {
         "sprite": "trawler",
         "y": 960,
-        "x0": 530,
-        "x1": 700
+        "x0": 16,
+        "x1": 70
       },
       "layers": {
         "ground": {
@@ -212,10 +212,10 @@ window.CH4_HARBOR = {
             "id": "trawler_a",
             "kind": "boat",
             "sprite": "assets/ch4/trawler.webp",
-            "x": 980,
-            "y": 860,
-            "w": 188,
-            "h": 108,
+            "x": 786,
+            "y": 752,
+            "w": 414,
+            "h": 238,
             "contactShadow": true,
             "solid": true
           },
@@ -637,10 +637,10 @@ window.CH4_HARBOR = {
             "id": "boat_p",
             "kind": "boat",
             "sprite": "assets/ch4/trawler.webp",
-            "x": 240,
-            "y": 860,
-            "w": 188,
-            "h": 108,
+            "x": 120,
+            "y": 752,
+            "w": 414,
+            "h": 238,
             "contactShadow": true,
             "solid": true
           },
@@ -985,10 +985,10 @@ window.CH4_HARBOR = {
             "id": "motor",
             "kind": "boat",
             "sprite": "assets/ch4/motorboat.webp",
-            "x": 640,
-            "y": 660,
-            "w": 160,
-            "h": 92,
+            "x": 604,
+            "y": 600,
+            "w": 240,
+            "h": 138,
             "contactShadow": true,
             "solid": true
           },
@@ -1095,8 +1095,8 @@ window.CH4_HARBOR = {
             "id": "buoy_d",
             "kind": "buoy",
             "sprite": "assets/ch4/buoy.webp",
-            "x": 1040,
-            "y": 600,
+            "x": 856,
+            "y": 640,
             "w": 40,
             "h": 58,
             "contactShadow": true,
@@ -1207,11 +1207,11 @@ window.CH4_HARBOR = {
           "points": [
             [
               608,
-              612
+              552
             ],
             [
               852,
-              612
+              552
             ]
           ]
         }
@@ -1405,17 +1405,6 @@ window.CH4_HARBOR = {
             "y": 520,
             "w": 72,
             "h": 50,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "bike_i",
-            "kind": "bike",
-            "sprite": "assets/ch4/bike.webp",
-            "x": 535,
-            "y": 845,
-            "w": 116,
-            "h": 74,
             "contactShadow": true,
             "solid": true
           },

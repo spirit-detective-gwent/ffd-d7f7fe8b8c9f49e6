@@ -93,7 +93,7 @@
       }
     });
     var ryo = IMG['../world/ryo_rdy.webp'];
-    var dh = 74, dw = 74 * 192 / 256;
+    var dh = 60, dw = 60 * 192 / 256; // match Wagashi Row character scale (~54 px visible)
     var fx = s.stand.x - dw / 2, fy = s.stand.y - dh;
     g.fillStyle = 'rgba(22,16,26,0.55)';
     g.beginPath();
@@ -203,15 +203,18 @@
       var span = cross.x1 - cross.x0;
       var u = (Math.sin(t * 0.35) + 1) * 0.5;
       var bx = cross.x0 + span * u;
-      var by = cross.y - boatImg.height;
+      var bw = boatImg.width, bh = boatImg.height;
+      if (cross.sprite === 'trawler') { bw = 414; bh = 238; }
+      else if (cross.sprite === 'motorboat') { bw = 240; bh = 138; }
+      var by = cross.y - bh;
       var flip = Math.cos(t * 0.35) < 0;
       lctx.save();
       if (flip) {
-        lctx.translate(bx - cam.x + boatImg.width, by - cam.y);
+        lctx.translate(bx - cam.x + bw, by - cam.y);
         lctx.scale(-1, 1);
-        lctx.drawImage(boatImg, 0, 0);
+        lctx.drawImage(boatImg, 0, 0, bw, bh);
       } else {
-        lctx.drawImage(boatImg, bx - cam.x, by - cam.y);
+        lctx.drawImage(boatImg, bx - cam.x, by - cam.y, bw, bh);
       }
       lctx.restore();
     }
