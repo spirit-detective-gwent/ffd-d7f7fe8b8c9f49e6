@@ -236,7 +236,7 @@
     var fx = document.getElementById('fx');
     var fg = fx.getContext('2d', { alpha: true });
     var motion = shown.atmosphereMotion || { motes: [], mistPxPerSec: 0, mistAlpha: 0 };
-    var live = (motion.motes || []).slice(0, 18).map(function (m) {
+    var live = (motion.motes || []).slice(0, motion.maxMotes || 18).map(function (m) {
       return { kind: m.kind, x: m.x, y: m.y, vx: m.vx, vy: m.vy, phase: m.phase || 0 };
     });
     var wisp = motion.mist ? img[assetUrl(motion.mist)] : null;
