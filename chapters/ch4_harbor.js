@@ -21,24 +21,24 @@ window.CH4_HARBOR = {
       "bounds": {
         "x": 0,
         "y": 0,
-        "w": 1408,
-        "h": 1152
+        "w": 2816,
+        "h": 2304
       },
       "stand": {
-        "x": 700,
-        "y": 756
+        "x": 1280,
+        "y": 1600
       },
       "shimmer": {
-        "x": 520,
-        "y": 920,
-        "w": 380,
-        "h": 70
+        "x": 900,
+        "y": 1780,
+        "w": 900,
+        "h": 90
       },
       "crossing": {
         "sprite": "trawler",
-        "y": 960,
-        "x0": 16,
-        "x1": 70
+        "y": 2140,
+        "x0": 2360,
+        "x1": 2460
       },
       "layers": {
         "ground": {
@@ -58,7 +58,7 @@ window.CH4_HARBOR = {
             "id": "gate_n",
             "kind": "pillar",
             "sprite": "assets/ch4/gate.webp",
-            "x": 1096,
+            "x": 2460,
             "y": 64,
             "w": 70,
             "h": 108,
@@ -69,8 +69,8 @@ window.CH4_HARBOR = {
             "id": "gate_s",
             "kind": "pillar",
             "sprite": "assets/ch4/gate.webp",
-            "x": 1096,
-            "y": 430,
+            "x": 2460,
+            "y": 450,
             "w": 70,
             "h": 108,
             "contactShadow": true,
@@ -80,8 +80,19 @@ window.CH4_HARBOR = {
             "id": "lamp_road",
             "kind": "lantern",
             "sprite": "assets/ch4/lantern.webp",
-            "x": 300,
-            "y": 64,
+            "x": 360,
+            "y": 180,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_road_e",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1900,
+            "y": 180,
             "w": 40,
             "h": 86,
             "contactShadow": true,
@@ -91,8 +102,19 @@ window.CH4_HARBOR = {
             "id": "lamp_pier",
             "kind": "lantern",
             "sprite": "assets/ch4/lantern.webp",
-            "x": 540,
-            "y": 660,
+            "x": 1080,
+            "y": 1460,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_pier_e",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1960,
+            "y": 1460,
             "w": 40,
             "h": 86,
             "contactShadow": true,
@@ -102,8 +124,8 @@ window.CH4_HARBOR = {
             "id": "stall_a",
             "kind": "stall",
             "sprite": "assets/ch4/stall_fish.webp",
-            "x": 488,
-            "y": 430,
+            "x": 560,
+            "y": 520,
             "w": 140,
             "h": 124,
             "contactShadow": true,
@@ -113,8 +135,107 @@ window.CH4_HARBOR = {
             "id": "stall_b",
             "kind": "stall",
             "sprite": "assets/ch4/stall_fish.webp",
-            "x": 860,
-            "y": 430,
+            "x": 780,
+            "y": 520,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_c",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1000,
+            "y": 520,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_d",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1460,
+            "y": 520,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_e",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1680,
+            "y": 520,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_f",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 560,
+            "y": 760,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_g",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 780,
+            "y": 760,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_h",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1460,
+            "y": 760,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_i",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1680,
+            "y": 760,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_j",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1000,
+            "y": 1000,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_k",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1460,
+            "y": 1000,
             "w": 140,
             "h": 124,
             "contactShadow": true,
@@ -124,8 +245,19 @@ window.CH4_HARBOR = {
             "id": "vend_a",
             "kind": "vending",
             "sprite": "assets/ch4/vend.webp",
-            "x": 800,
-            "y": 440,
+            "x": 1240,
+            "y": 530,
+            "w": 62,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "vend_b",
+            "kind": "vending",
+            "sprite": "assets/ch4/vend.webp",
+            "x": 1900,
+            "y": 760,
             "w": 62,
             "h": 108,
             "contactShadow": true,
@@ -135,8 +267,30 @@ window.CH4_HARBOR = {
             "id": "ice_a",
             "kind": "crate",
             "sprite": "assets/ch4/ice_crate.webp",
-            "x": 430,
-            "y": 470,
+            "x": 500,
+            "y": 660,
+            "w": 72,
+            "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "ice_b",
+            "kind": "crate",
+            "sprite": "assets/ch4/ice_crate.webp",
+            "x": 1400,
+            "y": 660,
+            "w": 72,
+            "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "ice_c",
+            "kind": "crate",
+            "sprite": "assets/ch4/ice_crate.webp",
+            "x": 940,
+            "y": 900,
             "w": 72,
             "h": 58,
             "contactShadow": true,
@@ -146,8 +300,30 @@ window.CH4_HARBOR = {
             "id": "crate_a",
             "kind": "crate",
             "sprite": "assets/ch4/crate.webp",
-            "x": 430,
-            "y": 560,
+            "x": 500,
+            "y": 900,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_b",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 1860,
+            "y": 980,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_c",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 2280,
+            "y": 1100,
             "w": 68,
             "h": 56,
             "contactShadow": true,
@@ -157,8 +333,19 @@ window.CH4_HARBOR = {
             "id": "barrel_a",
             "kind": "barrel",
             "sprite": "assets/ch4/barrel.webp",
-            "x": 360,
-            "y": 470,
+            "x": 430,
+            "y": 660,
+            "w": 46,
+            "h": 60,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "barrel_b",
+            "kind": "barrel",
+            "sprite": "assets/ch4/barrel.webp",
+            "x": 2320,
+            "y": 700,
             "w": 46,
             "h": 60,
             "contactShadow": true,
@@ -168,8 +355,8 @@ window.CH4_HARBOR = {
             "id": "boll_a",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 548,
-            "y": 690,
+            "x": 700,
+            "y": 1480,
             "w": 28,
             "h": 52,
             "contactShadow": true,
@@ -179,8 +366,8 @@ window.CH4_HARBOR = {
             "id": "boll_b",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 900,
-            "y": 700,
+            "x": 1700,
+            "y": 1480,
             "w": 28,
             "h": 52,
             "contactShadow": true,
@@ -190,8 +377,8 @@ window.CH4_HARBOR = {
             "id": "bike_a",
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
-            "x": 326,
-            "y": 600,
+            "x": 470,
+            "y": 1180,
             "w": 60,
             "h": 38,
             "contactShadow": true,
@@ -201,8 +388,8 @@ window.CH4_HARBOR = {
             "id": "pier",
             "kind": "dock",
             "sprite": "assets/ch4/pier_edge.webp",
-            "x": 560,
-            "y": 768,
+            "x": 860,
+            "y": 1500,
             "w": 280,
             "h": 64,
             "contactShadow": true,
@@ -212,8 +399,30 @@ window.CH4_HARBOR = {
             "id": "trawler_a",
             "kind": "boat",
             "sprite": "assets/ch4/trawler.webp",
-            "x": 786,
-            "y": 752,
+            "x": 620,
+            "y": 1760,
+            "w": 414,
+            "h": 238,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "trawler_b",
+            "kind": "boat",
+            "sprite": "assets/ch4/trawler.webp",
+            "x": 1240,
+            "y": 1760,
+            "w": 414,
+            "h": 238,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "trawler_c",
+            "kind": "boat",
+            "sprite": "assets/ch4/trawler.webp",
+            "x": 1860,
+            "y": 1760,
             "w": 414,
             "h": 238,
             "contactShadow": true,
@@ -223,8 +432,19 @@ window.CH4_HARBOR = {
             "id": "skiff_a",
             "kind": "boat",
             "sprite": "assets/ch4/skiff.webp",
-            "x": 500,
-            "y": 860,
+            "x": 470,
+            "y": 1800,
+            "w": 124,
+            "h": 70,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "skiff_b",
+            "kind": "boat",
+            "sprite": "assets/ch4/skiff.webp",
+            "x": 2360,
+            "y": 1800,
             "w": 124,
             "h": 70,
             "contactShadow": true,
@@ -234,8 +454,30 @@ window.CH4_HARBOR = {
             "id": "pile_a",
             "kind": "piling",
             "sprite": "assets/ch4/piling.webp",
-            "x": 612,
-            "y": 854,
+            "x": 560,
+            "y": 1724,
+            "w": 30,
+            "h": 90,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pile_b",
+            "kind": "piling",
+            "sprite": "assets/ch4/piling.webp",
+            "x": 1140,
+            "y": 1724,
+            "w": 30,
+            "h": 90,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pile_c",
+            "kind": "piling",
+            "sprite": "assets/ch4/piling.webp",
+            "x": 1760,
+            "y": 1724,
             "w": 30,
             "h": 90,
             "contactShadow": true,
@@ -245,8 +487,8 @@ window.CH4_HARBOR = {
             "id": "cleat_a",
             "kind": "cleat",
             "sprite": "assets/ch4/cleat.webp",
-            "x": 790,
-            "y": 820,
+            "x": 1500,
+            "y": 1640,
             "w": 48,
             "h": 30,
             "contactShadow": true,
@@ -256,8 +498,8 @@ window.CH4_HARBOR = {
             "id": "rope_a",
             "kind": "rope",
             "sprite": "assets/ch4/rope.webp",
-            "x": 470,
-            "y": 680,
+            "x": 640,
+            "y": 1460,
             "w": 56,
             "h": 36,
             "contactShadow": true,
@@ -267,10 +509,164 @@ window.CH4_HARBOR = {
             "id": "buoy_a",
             "kind": "buoy",
             "sprite": "assets/ch4/buoy.webp",
-            "x": 480,
-            "y": 1000,
+            "x": 560,
+            "y": 2010,
             "w": 40,
             "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "buoy_b",
+            "kind": "buoy",
+            "sprite": "assets/ch4/buoy.webp",
+            "x": 1700,
+            "y": 2010,
+            "w": 40,
+            "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_l",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1900,
+            "y": 520,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_m",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1900,
+            "y": 760,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_n",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 780,
+            "y": 1000,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_o",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1680,
+            "y": 1000,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_p",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 560,
+            "y": 1180,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "stall_q",
+            "kind": "stall",
+            "sprite": "assets/ch4/stall_fish.webp",
+            "x": 1900,
+            "y": 1000,
+            "w": 140,
+            "h": 124,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_d",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 700,
+            "y": 900,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_e",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 1600,
+            "y": 900,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "ice_d",
+            "kind": "crate",
+            "sprite": "assets/ch4/ice_crate.webp",
+            "x": 1200,
+            "y": 900,
+            "w": 72,
+            "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "barrel_c",
+            "kind": "barrel",
+            "sprite": "assets/ch4/barrel.webp",
+            "x": 1880,
+            "y": 1180,
+            "w": 46,
+            "h": 60,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_mkt",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1200,
+            "y": 700,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_mkt2",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1800,
+            "y": 1100,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "vend_c",
+            "kind": "vending",
+            "sprite": "assets/ch4/vend.webp",
+            "x": 1980,
+            "y": 1180,
+            "w": 62,
+            "h": 108,
             "contactShadow": true,
             "solid": true
           }
@@ -280,32 +676,24 @@ window.CH4_HARBOR = {
             "id": "seawall",
             "x": 0,
             "y": 0,
-            "w": 1408,
+            "w": 2816,
             "h": 156,
             "solid": true
           },
           {
             "id": "water_n",
-            "x": 400,
-            "y": 908,
-            "w": 1008,
-            "h": 68,
+            "x": 340,
+            "y": 1720,
+            "w": 2476,
+            "h": 340,
             "solid": true
           },
           {
             "id": "water_s",
-            "x": 400,
-            "y": 1108,
-            "w": 1008,
-            "h": 44,
-            "solid": true
-          },
-          {
-            "id": "water_w",
-            "x": 400,
-            "y": 984,
-            "w": 320,
-            "h": 120,
+            "x": 340,
+            "y": 2210,
+            "w": 2476,
+            "h": 94,
             "solid": true
           }
         ],
@@ -313,7 +701,7 @@ window.CH4_HARBOR = {
           {
             "id": "to_pier",
             "to": "pier4_containers",
-            "x": 1320,
+            "x": 2720,
             "y": 250,
             "w": 88,
             "h": 140,
@@ -325,13 +713,13 @@ window.CH4_HARBOR = {
           {
             "id": "to_drydock",
             "to": "drydock2_shipyard",
-            "x": 156,
-            "y": 1056,
+            "x": 188,
+            "y": 2140,
             "w": 104,
             "h": 96,
             "spawn": {
-              "x": 208,
-              "y": 128
+              "x": 220,
+              "y": 180
             }
           },
           {
@@ -339,13 +727,13 @@ window.CH4_HARBOR = {
             "to": "tide_gate_shrine",
             "by": "boat",
             "mode": "boat",
-            "x": 656,
-            "y": 756,
+            "x": 1190,
+            "y": 1570,
             "w": 96,
             "h": 52,
             "spawn": {
-              "x": 420,
-              "y": 632
+              "x": 620,
+              "y": 1180
             }
           }
         ]
@@ -358,12 +746,44 @@ window.CH4_HARBOR = {
           "width": 184,
           "points": [
             [
-              96,
+              40,
               320
             ],
             [
-              1312,
+              2770,
               320
+            ]
+          ]
+        },
+        {
+          "id": "market_cross_w",
+          "kind": "coastal",
+          "name": "Market Cross Street",
+          "width": 176,
+          "points": [
+            [
+              240,
+              430
+            ],
+            [
+              240,
+              1500
+            ]
+          ]
+        },
+        {
+          "id": "market_cross_e",
+          "kind": "coastal",
+          "name": "Harbor Cross Street",
+          "width": 176,
+          "points": [
+            [
+              2140,
+              430
+            ],
+            [
+              2140,
+              1400
             ]
           ]
         }
@@ -373,8 +793,8 @@ window.CH4_HARBOR = {
           "id": "market_rack",
           "kind": "rack",
           "name": "Wharf Bike Park",
-          "x": 380,
-          "y": 440,
+          "x": 430,
+          "y": 500,
           "w": 88,
           "h": 48
         }
@@ -384,10 +804,10 @@ window.CH4_HARBOR = {
           "id": "fishing_pier",
           "kind": "dock",
           "name": "Fishing Pier",
-          "x": 640,
-          "y": 748,
-          "w": 140,
-          "h": 64
+          "x": 1180,
+          "y": 1560,
+          "w": 160,
+          "h": 70
         }
       ],
       "waterways": [
@@ -398,12 +818,12 @@ window.CH4_HARBOR = {
           "width": 112,
           "points": [
             [
-              736,
-              1040
+              700,
+              2140
             ],
             [
-              1300,
-              1040
+              2500,
+              2140
             ]
           ]
         }
@@ -411,63 +831,63 @@ window.CH4_HARBOR = {
       "atmoLife": [
         {
           "kind": "glint",
-          "x": 540,
-          "y": 932
+          "x": 920,
+          "y": 1792
         },
         {
           "kind": "glint",
-          "x": 587,
-          "y": 951
+          "x": 967,
+          "y": 1811
         },
         {
           "kind": "glint",
-          "x": 634,
-          "y": 970
+          "x": 1014,
+          "y": 1830
         },
         {
           "kind": "glint",
-          "x": 681,
-          "y": 935
+          "x": 1061,
+          "y": 1849
         },
         {
           "kind": "glint",
-          "x": 728,
-          "y": 954
+          "x": 1108,
+          "y": 1794
         },
         {
           "kind": "glint",
-          "x": 775,
-          "y": 973
+          "x": 1155,
+          "y": 1813
         },
         {
           "kind": "glint",
-          "x": 822,
-          "y": 938
+          "x": 1202,
+          "y": 1832
         },
         {
           "kind": "glint",
-          "x": 869,
-          "y": 957
+          "x": 1249,
+          "y": 1851
         },
         {
           "kind": "mist",
-          "x": 532,
-          "y": 898
+          "x": 912,
+          "y": 1758
         },
         {
           "kind": "mist",
-          "x": 710,
-          "y": 894
+          "x": 1350,
+          "y": 1754
         },
         {
           "kind": "mist",
-          "x": 830,
-          "y": 908
+          "x": 1730,
+          "y": 1768
         },
         {
           "kind": "bird",
-          "x": 560,
-          "y": 840
+          "x": 940,
+          "y": 1700
         }
       ]
     },
@@ -479,24 +899,24 @@ window.CH4_HARBOR = {
       "bounds": {
         "x": 0,
         "y": 0,
-        "w": 1408,
-        "h": 1152
+        "w": 2816,
+        "h": 2304
       },
       "stand": {
-        "x": 680,
-        "y": 800
+        "x": 1100,
+        "y": 1580
       },
       "shimmer": {
-        "x": 520,
-        "y": 920,
-        "w": 360,
-        "h": 70
+        "x": 700,
+        "y": 1780,
+        "w": 800,
+        "h": 90
       },
       "crossing": {
         "sprite": "motorboat",
-        "y": 960,
-        "x0": 520,
-        "x1": 860
+        "y": 2140,
+        "x0": 200,
+        "x1": 360
       },
       "layers": {
         "ground": {
@@ -516,8 +936,19 @@ window.CH4_HARBOR = {
             "id": "lamp_p",
             "kind": "lantern",
             "sprite": "assets/ch4/lantern.webp",
-            "x": 500,
-            "y": 660,
+            "x": 900,
+            "y": 1460,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_p2",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1680,
+            "y": 1460,
             "w": 40,
             "h": 86,
             "contactShadow": true,
@@ -527,8 +958,8 @@ window.CH4_HARBOR = {
             "id": "cont_r",
             "kind": "container",
             "sprite": "assets/ch4/container_red.webp",
-            "x": 860,
-            "y": 440,
+            "x": 700,
+            "y": 520,
             "w": 136,
             "h": 112,
             "contactShadow": true,
@@ -538,8 +969,8 @@ window.CH4_HARBOR = {
             "id": "cont_o",
             "kind": "container",
             "sprite": "assets/ch4/container_ochre.webp",
-            "x": 1000,
-            "y": 420,
+            "x": 860,
+            "y": 520,
             "w": 128,
             "h": 104,
             "contactShadow": true,
@@ -549,8 +980,140 @@ window.CH4_HARBOR = {
             "id": "cont_t",
             "kind": "container",
             "sprite": "assets/ch4/container_teal.webp",
-            "x": 880,
+            "x": 700,
+            "y": 660,
+            "w": 120,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r2",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 860,
+            "y": 660,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o2",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 1180,
             "y": 520,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_t2",
+            "kind": "container",
+            "sprite": "assets/ch4/container_teal.webp",
+            "x": 1340,
+            "y": 520,
+            "w": 120,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r3",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 1180,
+            "y": 660,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o3",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 1340,
+            "y": 680,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_t3",
+            "kind": "container",
+            "sprite": "assets/ch4/container_teal.webp",
+            "x": 1600,
+            "y": 520,
+            "w": 120,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r4",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 1760,
+            "y": 540,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o4",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 1600,
+            "y": 680,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_t4",
+            "kind": "container",
+            "sprite": "assets/ch4/container_teal.webp",
+            "x": 1760,
+            "y": 680,
+            "w": 120,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r5",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 1180,
+            "y": 900,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o5",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 1340,
+            "y": 900,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_t5",
+            "kind": "container",
+            "sprite": "assets/ch4/container_teal.webp",
+            "x": 1600,
+            "y": 920,
             "w": 120,
             "h": 108,
             "contactShadow": true,
@@ -560,8 +1123,19 @@ window.CH4_HARBOR = {
             "id": "crane_p",
             "kind": "crane",
             "sprite": "assets/ch4/crane.webp",
-            "x": 620,
-            "y": 440,
+            "x": 420,
+            "y": 500,
+            "w": 168,
+            "h": 240,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crane_p2",
+            "kind": "crane",
+            "sprite": "assets/ch4/crane.webp",
+            "x": 1960,
+            "y": 500,
             "w": 168,
             "h": 240,
             "contactShadow": true,
@@ -571,8 +1145,8 @@ window.CH4_HARBOR = {
             "id": "crate_p",
             "kind": "crate",
             "sprite": "assets/ch4/crate.webp",
-            "x": 800,
-            "y": 640,
+            "x": 980,
+            "y": 1180,
             "w": 68,
             "h": 56,
             "contactShadow": true,
@@ -582,8 +1156,8 @@ window.CH4_HARBOR = {
             "id": "barrel_p",
             "kind": "barrel",
             "sprite": "assets/ch4/barrel.webp",
-            "x": 760,
-            "y": 620,
+            "x": 920,
+            "y": 1160,
             "w": 46,
             "h": 60,
             "contactShadow": true,
@@ -593,8 +1167,8 @@ window.CH4_HARBOR = {
             "id": "boll_p",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 520,
-            "y": 700,
+            "x": 700,
+            "y": 1480,
             "w": 28,
             "h": 52,
             "contactShadow": true,
@@ -604,8 +1178,8 @@ window.CH4_HARBOR = {
             "id": "boll_q",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 860,
-            "y": 730,
+            "x": 1500,
+            "y": 1480,
             "w": 28,
             "h": 52,
             "contactShadow": true,
@@ -615,8 +1189,8 @@ window.CH4_HARBOR = {
             "id": "bike_p",
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
-            "x": 1260,
-            "y": 476,
+            "x": 2460,
+            "y": 700,
             "w": 60,
             "h": 38,
             "contactShadow": true,
@@ -626,8 +1200,8 @@ window.CH4_HARBOR = {
             "id": "pier_p",
             "kind": "dock",
             "sprite": "assets/ch4/pier_edge.webp",
-            "x": 520,
-            "y": 760,
+            "x": 760,
+            "y": 1500,
             "w": 280,
             "h": 64,
             "contactShadow": true,
@@ -637,8 +1211,19 @@ window.CH4_HARBOR = {
             "id": "boat_p",
             "kind": "boat",
             "sprite": "assets/ch4/trawler.webp",
-            "x": 120,
-            "y": 752,
+            "x": 80,
+            "y": 1760,
+            "w": 414,
+            "h": 238,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "boat_p2",
+            "kind": "boat",
+            "sprite": "assets/ch4/trawler.webp",
+            "x": 1500,
+            "y": 1760,
             "w": 414,
             "h": 238,
             "contactShadow": true,
@@ -648,8 +1233,8 @@ window.CH4_HARBOR = {
             "id": "pile_p",
             "kind": "piling",
             "sprite": "assets/ch4/piling.webp",
-            "x": 500,
-            "y": 860,
+            "x": 540,
+            "y": 1724,
             "w": 30,
             "h": 90,
             "contactShadow": true,
@@ -659,8 +1244,19 @@ window.CH4_HARBOR = {
             "id": "buoy_p",
             "kind": "buoy",
             "sprite": "assets/ch4/buoy.webp",
-            "x": 400,
-            "y": 900,
+            "x": 620,
+            "y": 2010,
+            "w": 40,
+            "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "buoy_p2",
+            "kind": "buoy",
+            "sprite": "assets/ch4/buoy.webp",
+            "x": 1900,
+            "y": 2010,
             "w": 40,
             "h": 58,
             "contactShadow": true,
@@ -670,8 +1266,8 @@ window.CH4_HARBOR = {
             "id": "rope_p",
             "kind": "rope",
             "sprite": "assets/ch4/rope.webp",
-            "x": 430,
-            "y": 700,
+            "x": 640,
+            "y": 1470,
             "w": 56,
             "h": 36,
             "contactShadow": true,
@@ -681,8 +1277,8 @@ window.CH4_HARBOR = {
             "id": "cleat_p",
             "kind": "cleat",
             "sprite": "assets/ch4/cleat.webp",
-            "x": 800,
-            "y": 810,
+            "x": 1400,
+            "y": 1640,
             "w": 48,
             "h": 30,
             "contactShadow": true,
@@ -692,10 +1288,131 @@ window.CH4_HARBOR = {
             "id": "vend_p",
             "kind": "vending",
             "sprite": "assets/ch4/vend.webp",
-            "x": 1080,
-            "y": 440,
+            "x": 2060,
+            "y": 1120,
             "w": 62,
             "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "vend_p2",
+            "kind": "vending",
+            "sprite": "assets/ch4/vend.webp",
+            "x": 2140,
+            "y": 1120,
+            "w": 62,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r6",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 700,
+            "y": 900,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o6",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 860,
+            "y": 900,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_t6",
+            "kind": "container",
+            "sprite": "assets/ch4/container_teal.webp",
+            "x": 1760,
+            "y": 900,
+            "w": 120,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r7",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 700,
+            "y": 1040,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_t7",
+            "kind": "container",
+            "sprite": "assets/ch4/container_teal.webp",
+            "x": 860,
+            "y": 1040,
+            "w": 120,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o7",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 1760,
+            "y": 1040,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_r8",
+            "kind": "container",
+            "sprite": "assets/ch4/container_red.webp",
+            "x": 1900,
+            "y": 700,
+            "w": 136,
+            "h": 112,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "cont_o8",
+            "kind": "container",
+            "sprite": "assets/ch4/container_ochre.webp",
+            "x": 1900,
+            "y": 860,
+            "w": 128,
+            "h": 104,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_p2",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 1500,
+            "y": 1180,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "barrel_p2",
+            "kind": "barrel",
+            "sprite": "assets/ch4/barrel.webp",
+            "x": 1080,
+            "y": 1160,
+            "w": 46,
+            "h": 60,
             "contactShadow": true,
             "solid": true
           }
@@ -705,32 +1422,24 @@ window.CH4_HARBOR = {
             "id": "seawall",
             "x": 0,
             "y": 0,
-            "w": 1408,
+            "w": 2816,
             "h": 156,
             "solid": true
           },
           {
             "id": "water_n",
             "x": 0,
-            "y": 908,
-            "w": 1000,
-            "h": 68,
+            "y": 1720,
+            "w": 2480,
+            "h": 340,
             "solid": true
           },
           {
             "id": "water_s",
             "x": 0,
-            "y": 1108,
-            "w": 1000,
-            "h": 44,
-            "solid": true
-          },
-          {
-            "id": "water_e",
-            "x": 900,
-            "y": 984,
-            "w": 200,
-            "h": 120,
+            "y": 2210,
+            "w": 2480,
+            "h": 94,
             "solid": true
           }
         ],
@@ -743,7 +1452,7 @@ window.CH4_HARBOR = {
             "w": 88,
             "h": 140,
             "spawn": {
-              "x": 1248,
+              "x": 2620,
               "y": 320
             }
           },
@@ -752,13 +1461,13 @@ window.CH4_HARBOR = {
             "to": "tide_gate_shrine",
             "by": "boat",
             "mode": "boat",
-            "x": 620,
-            "y": 756,
+            "x": 1060,
+            "y": 1570,
             "w": 96,
             "h": 52,
             "spawn": {
-              "x": 430,
-              "y": 632
+              "x": 680,
+              "y": 1180
             }
           }
         ]
@@ -771,12 +1480,28 @@ window.CH4_HARBOR = {
           "width": 184,
           "points": [
             [
-              80,
+              40,
               320
             ],
             [
-              1320,
+              2770,
               320
+            ]
+          ]
+        },
+        {
+          "id": "container_alley",
+          "kind": "paved",
+          "name": "Container Alley",
+          "width": 176,
+          "points": [
+            [
+              2300,
+              430
+            ],
+            [
+              2300,
+              1400
             ]
           ]
         }
@@ -786,8 +1511,8 @@ window.CH4_HARBOR = {
           "id": "yard_rack",
           "kind": "rack",
           "name": "Container Yard Bike Park",
-          "x": 1140,
-          "y": 440,
+          "x": 2480,
+          "y": 520,
           "w": 80,
           "h": 48
         }
@@ -797,10 +1522,10 @@ window.CH4_HARBOR = {
           "id": "cargo_slip",
           "kind": "dock",
           "name": "Deep-Water Cargo Slip",
-          "x": 600,
-          "y": 748,
-          "w": 150,
-          "h": 64
+          "x": 1040,
+          "y": 1560,
+          "w": 160,
+          "h": 70
         }
       ],
       "waterways": [
@@ -811,12 +1536,12 @@ window.CH4_HARBOR = {
           "width": 112,
           "points": [
             [
-              96,
-              1040
+              80,
+              2140
             ],
             [
-              880,
-              1040
+              2100,
+              2140
             ]
           ]
         }
@@ -824,63 +1549,63 @@ window.CH4_HARBOR = {
       "atmoLife": [
         {
           "kind": "glint",
-          "x": 540,
-          "y": 932
+          "x": 720,
+          "y": 1792
         },
         {
           "kind": "glint",
-          "x": 587,
-          "y": 951
+          "x": 767,
+          "y": 1811
         },
         {
           "kind": "glint",
-          "x": 634,
-          "y": 970
+          "x": 814,
+          "y": 1830
         },
         {
           "kind": "glint",
-          "x": 681,
-          "y": 935
+          "x": 861,
+          "y": 1849
         },
         {
           "kind": "glint",
-          "x": 728,
-          "y": 954
+          "x": 908,
+          "y": 1794
         },
         {
           "kind": "glint",
-          "x": 775,
-          "y": 973
+          "x": 955,
+          "y": 1813
         },
         {
           "kind": "glint",
-          "x": 822,
-          "y": 938
+          "x": 1002,
+          "y": 1832
         },
         {
           "kind": "glint",
-          "x": 869,
-          "y": 957
+          "x": 1049,
+          "y": 1851
         },
         {
           "kind": "mist",
-          "x": 532,
-          "y": 898
+          "x": 712,
+          "y": 1758
         },
         {
           "kind": "mist",
-          "x": 700,
-          "y": 894
+          "x": 1100,
+          "y": 1754
         },
         {
           "kind": "mist",
-          "x": 810,
-          "y": 908
+          "x": 1430,
+          "y": 1768
         },
         {
           "kind": "bird",
-          "x": 560,
-          "y": 840
+          "x": 740,
+          "y": 1700
         }
       ]
     },
@@ -892,24 +1617,24 @@ window.CH4_HARBOR = {
       "bounds": {
         "x": 0,
         "y": 0,
-        "w": 1408,
-        "h": 1152
+        "w": 2816,
+        "h": 2304
       },
       "stand": {
-        "x": 730,
-        "y": 800
+        "x": 1400,
+        "y": 1680
       },
       "shimmer": {
-        "x": 560,
-        "y": 540,
-        "w": 300,
-        "h": 150
+        "x": 1000,
+        "y": 1080,
+        "w": 700,
+        "h": 180
       },
       "crossing": {
         "sprite": "skiff",
-        "y": 620,
-        "x0": 600,
-        "x1": 820
+        "y": 1280,
+        "x0": 1100,
+        "x1": 1500
       },
       "layers": {
         "ground": {
@@ -929,7 +1654,18 @@ window.CH4_HARBOR = {
             "id": "lamp_d",
             "kind": "lantern",
             "sprite": "assets/ch4/lantern.webp",
-            "x": 700,
+            "x": 1400,
+            "y": 180,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_d2",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 2200,
             "y": 180,
             "w": 40,
             "h": 86,
@@ -940,8 +1676,8 @@ window.CH4_HARBOR = {
             "id": "crane_l",
             "kind": "crane",
             "sprite": "assets/ch4/crane.webp",
-            "x": 500,
-            "y": 250,
+            "x": 980,
+            "y": 620,
             "w": 168,
             "h": 240,
             "contactShadow": true,
@@ -951,8 +1687,31 @@ window.CH4_HARBOR = {
             "id": "crane_r",
             "kind": "crane",
             "sprite": "assets/ch4/crane.webp",
-            "x": 860,
-            "y": 280,
+            "x": 1680,
+            "y": 620,
+            "w": 168,
+            "h": 240,
+            "contactShadow": true,
+            "solid": true,
+            "flip": true
+          },
+          {
+            "id": "crane_l2",
+            "kind": "crane",
+            "sprite": "assets/ch4/crane.webp",
+            "x": 620,
+            "y": 700,
+            "w": 168,
+            "h": 240,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crane_r2",
+            "kind": "crane",
+            "sprite": "assets/ch4/crane.webp",
+            "x": 2060,
+            "y": 700,
             "w": 168,
             "h": 240,
             "contactShadow": true,
@@ -963,8 +1722,19 @@ window.CH4_HARBOR = {
             "id": "scaffold_d",
             "kind": "scaffold",
             "sprite": "assets/ch4/scaffold.webp",
-            "x": 400,
-            "y": 480,
+            "x": 520,
+            "y": 1100,
+            "w": 104,
+            "h": 140,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "scaffold_e",
+            "kind": "scaffold",
+            "sprite": "assets/ch4/scaffold.webp",
+            "x": 2160,
+            "y": 1100,
             "w": 104,
             "h": 140,
             "contactShadow": true,
@@ -974,8 +1744,19 @@ window.CH4_HARBOR = {
             "id": "gate_d",
             "kind": "pillar",
             "sprite": "assets/ch4/gate.webp",
-            "x": 1020,
-            "y": 760,
+            "x": 2480,
+            "y": 1760,
+            "w": 70,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "gate_e",
+            "kind": "pillar",
+            "sprite": "assets/ch4/gate.webp",
+            "x": 180,
+            "y": 1760,
             "w": 70,
             "h": 108,
             "contactShadow": true,
@@ -985,8 +1766,8 @@ window.CH4_HARBOR = {
             "id": "motor",
             "kind": "boat",
             "sprite": "assets/ch4/motorboat.webp",
-            "x": 604,
-            "y": 600,
+            "x": 1260,
+            "y": 1240,
             "w": 240,
             "h": 138,
             "contactShadow": true,
@@ -996,8 +1777,8 @@ window.CH4_HARBOR = {
             "id": "skiff_d",
             "kind": "boat",
             "sprite": "assets/ch4/skiff.webp",
-            "x": 460,
-            "y": 690,
+            "x": 1040,
+            "y": 1360,
             "w": 124,
             "h": 70,
             "contactShadow": true,
@@ -1007,8 +1788,8 @@ window.CH4_HARBOR = {
             "id": "pier_d",
             "kind": "dock",
             "sprite": "assets/ch4/pier_edge.webp",
-            "x": 600,
-            "y": 736,
+            "x": 1240,
+            "y": 1540,
             "w": 280,
             "h": 64,
             "contactShadow": true,
@@ -1018,8 +1799,8 @@ window.CH4_HARBOR = {
             "id": "boll_d",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 560,
-            "y": 700,
+            "x": 1100,
+            "y": 1540,
             "w": 28,
             "h": 52,
             "contactShadow": true,
@@ -1029,8 +1810,19 @@ window.CH4_HARBOR = {
             "id": "barrel_d",
             "kind": "barrel",
             "sprite": "assets/ch4/barrel.webp",
-            "x": 360,
-            "y": 560,
+            "x": 500,
+            "y": 980,
+            "w": 46,
+            "h": 60,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "barrel_e",
+            "kind": "barrel",
+            "sprite": "assets/ch4/barrel.webp",
+            "x": 2260,
+            "y": 980,
             "w": 46,
             "h": 60,
             "contactShadow": true,
@@ -1040,8 +1832,19 @@ window.CH4_HARBOR = {
             "id": "crate_d",
             "kind": "crate",
             "sprite": "assets/ch4/crate.webp",
-            "x": 340,
-            "y": 500,
+            "x": 480,
+            "y": 860,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_e",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 2280,
+            "y": 860,
             "w": 68,
             "h": 56,
             "contactShadow": true,
@@ -1051,8 +1854,8 @@ window.CH4_HARBOR = {
             "id": "bike_d",
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
-            "x": 418,
-            "y": 686,
+            "x": 420,
+            "y": 1380,
             "w": 60,
             "h": 38,
             "contactShadow": true,
@@ -1062,8 +1865,8 @@ window.CH4_HARBOR = {
             "id": "pile_d",
             "kind": "piling",
             "sprite": "assets/ch4/piling.webp",
-            "x": 980,
-            "y": 560,
+            "x": 1960,
+            "y": 1200,
             "w": 30,
             "h": 90,
             "contactShadow": true,
@@ -1073,8 +1876,8 @@ window.CH4_HARBOR = {
             "id": "rope_d",
             "kind": "rope",
             "sprite": "assets/ch4/rope.webp",
-            "x": 500,
-            "y": 740,
+            "x": 1080,
+            "y": 1620,
             "w": 56,
             "h": 36,
             "contactShadow": true,
@@ -1084,8 +1887,8 @@ window.CH4_HARBOR = {
             "id": "cleat_d",
             "kind": "cleat",
             "sprite": "assets/ch4/cleat.webp",
-            "x": 430,
-            "y": 748,
+            "x": 1180,
+            "y": 1620,
             "w": 48,
             "h": 30,
             "contactShadow": true,
@@ -1095,10 +1898,87 @@ window.CH4_HARBOR = {
             "id": "buoy_d",
             "kind": "buoy",
             "sprite": "assets/ch4/buoy.webp",
-            "x": 856,
-            "y": 640,
+            "x": 1680,
+            "y": 1320,
             "w": 40,
             "h": 58,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "vend_d",
+            "kind": "vending",
+            "sprite": "assets/ch4/vend.webp",
+            "x": 2360,
+            "y": 1500,
+            "w": 62,
+            "h": 108,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_f",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 560,
+            "y": 1280,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "crate_g",
+            "kind": "crate",
+            "sprite": "assets/ch4/crate.webp",
+            "x": 2200,
+            "y": 1300,
+            "w": 68,
+            "h": 56,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "barrel_f",
+            "kind": "barrel",
+            "sprite": "assets/ch4/barrel.webp",
+            "x": 640,
+            "y": 1400,
+            "w": 46,
+            "h": 60,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "barrel_g",
+            "kind": "barrel",
+            "sprite": "assets/ch4/barrel.webp",
+            "x": 2120,
+            "y": 1420,
+            "w": 46,
+            "h": 60,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "scaffold_f",
+            "kind": "scaffold",
+            "sprite": "assets/ch4/scaffold.webp",
+            "x": 700,
+            "y": 520,
+            "w": 104,
+            "h": 140,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "scaffold_g",
+            "kind": "scaffold",
+            "sprite": "assets/ch4/scaffold.webp",
+            "x": 1960,
+            "y": 520,
+            "w": 104,
+            "h": 140,
             "contactShadow": true,
             "solid": true
           }
@@ -1108,24 +1988,24 @@ window.CH4_HARBOR = {
             "id": "east_wall",
             "x": 420,
             "y": 0,
-            "w": 988,
+            "w": 2396,
             "h": 140,
             "solid": true
           },
           {
             "id": "basin_n",
-            "x": 540,
-            "y": 470,
-            "w": 360,
-            "h": 36,
+            "x": 980,
+            "y": 980,
+            "w": 860,
+            "h": 50,
             "solid": true
           },
           {
-            "id": "east_bay",
+            "id": "basin_s",
             "x": 980,
-            "y": 500,
-            "w": 428,
-            "h": 220,
+            "y": 1140,
+            "w": 860,
+            "h": 380,
             "solid": true
           }
         ],
@@ -1133,13 +2013,13 @@ window.CH4_HARBOR = {
           {
             "id": "to_market",
             "to": "fish_market_wharf",
-            "x": 156,
+            "x": 168,
             "y": 0,
             "w": 104,
             "h": 96,
             "spawn": {
-              "x": 208,
-              "y": 1008
+              "x": 220,
+              "y": 2040
             }
           },
           {
@@ -1147,13 +2027,13 @@ window.CH4_HARBOR = {
             "to": "tide_gate_shrine",
             "by": "boat",
             "mode": "boat",
-            "x": 680,
-            "y": 752,
+            "x": 1320,
+            "y": 1564,
             "w": 96,
             "h": 52,
             "spawn": {
-              "x": 440,
-              "y": 632
+              "x": 700,
+              "y": 1180
             }
           }
         ]
@@ -1166,12 +2046,12 @@ window.CH4_HARBOR = {
           "width": 184,
           "points": [
             [
-              140,
-              900
+              80,
+              1960
             ],
             [
-              1000,
-              900
+              2700,
+              1960
             ]
           ]
         }
@@ -1181,8 +2061,8 @@ window.CH4_HARBOR = {
           "id": "yard_park",
           "kind": "rack",
           "name": "Shipyard Bike Park",
-          "x": 300,
-          "y": 660,
+          "x": 360,
+          "y": 1500,
           "w": 72,
           "h": 44
         }
@@ -1192,10 +2072,10 @@ window.CH4_HARBOR = {
           "id": "launch_dock",
           "kind": "dock",
           "name": "Boatyard Launch",
-          "x": 660,
-          "y": 748,
-          "w": 148,
-          "h": 60
+          "x": 1280,
+          "y": 1560,
+          "w": 180,
+          "h": 64
         }
       ],
       "waterways": [
@@ -1206,12 +2086,12 @@ window.CH4_HARBOR = {
           "width": 80,
           "points": [
             [
-              608,
-              552
+              1040,
+              1080
             ],
             [
-              852,
-              552
+              1760,
+              1080
             ]
           ]
         }
@@ -1219,63 +2099,63 @@ window.CH4_HARBOR = {
       "atmoLife": [
         {
           "kind": "glint",
-          "x": 580,
-          "y": 552
+          "x": 1020,
+          "y": 1092
         },
         {
           "kind": "glint",
-          "x": 627,
-          "y": 571
+          "x": 1067,
+          "y": 1111
         },
         {
           "kind": "glint",
-          "x": 674,
-          "y": 590
+          "x": 1114,
+          "y": 1130
         },
         {
           "kind": "glint",
-          "x": 721,
-          "y": 609
+          "x": 1161,
+          "y": 1149
         },
         {
           "kind": "glint",
-          "x": 768,
-          "y": 628
+          "x": 1208,
+          "y": 1168
         },
         {
           "kind": "glint",
-          "x": 815,
-          "y": 647
+          "x": 1255,
+          "y": 1187
         },
         {
           "kind": "glint",
-          "x": 592,
-          "y": 666
+          "x": 1302,
+          "y": 1206
         },
         {
           "kind": "glint",
-          "x": 639,
-          "y": 685
+          "x": 1349,
+          "y": 1225
         },
         {
           "kind": "mist",
-          "x": 572,
-          "y": 518
+          "x": 1012,
+          "y": 1058
         },
         {
           "kind": "mist",
-          "x": 710,
-          "y": 514
+          "x": 1350,
+          "y": 1054
         },
         {
           "kind": "mist",
-          "x": 790,
-          "y": 528
+          "x": 1630,
+          "y": 1068
         },
         {
           "kind": "bird",
-          "x": 600,
-          "y": 460
+          "x": 1040,
+          "y": 1000
         }
       ]
     },
@@ -1287,24 +2167,24 @@ window.CH4_HARBOR = {
       "bounds": {
         "x": 0,
         "y": 0,
-        "w": 1408,
-        "h": 1152
+        "w": 2816,
+        "h": 2304
       },
       "stand": {
-        "x": 720,
-        "y": 730
+        "x": 1420,
+        "y": 1320
       },
       "shimmer": {
-        "x": 520,
-        "y": 170,
-        "w": 360,
-        "h": 60
+        "x": 200,
+        "y": 180,
+        "w": 500,
+        "h": 70
       },
       "crossing": {
         "sprite": "skiff",
-        "y": 200,
-        "x0": 560,
-        "x1": 860
+        "y": 220,
+        "x0": 900,
+        "x1": 1300
       },
       "layers": {
         "ground": {
@@ -1324,8 +2204,19 @@ window.CH4_HARBOR = {
             "id": "torii_i",
             "kind": "torii",
             "sprite": "assets/ch4/torii.webp",
-            "x": 640,
-            "y": 540,
+            "x": 1340,
+            "y": 1080,
+            "w": 124,
+            "h": 156,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "torii_i2",
+            "kind": "torii",
+            "sprite": "assets/ch4/torii.webp",
+            "x": 1340,
+            "y": 860,
             "w": 124,
             "h": 156,
             "contactShadow": true,
@@ -1335,8 +2226,30 @@ window.CH4_HARBOR = {
             "id": "lamp_i",
             "kind": "lantern",
             "sprite": "assets/ch4/lantern.webp",
-            "x": 740,
-            "y": 600,
+            "x": 1500,
+            "y": 1160,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_i2",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1240,
+            "y": 1160,
+            "w": 40,
+            "h": 86,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "lamp_i3",
+            "kind": "lantern",
+            "sprite": "assets/ch4/lantern.webp",
+            "x": 1500,
+            "y": 900,
             "w": 40,
             "h": 86,
             "contactShadow": true,
@@ -1346,41 +2259,30 @@ window.CH4_HARBOR = {
             "id": "pine_nw",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 300,
-            "y": 230,
+            "x": 700,
+            "y": 560,
             "w": 96,
             "h": 188,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "pine_ne",
+            "id": "pine_n",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 990,
-            "y": 250,
+            "x": 1500,
+            "y": 560,
             "w": 96,
             "h": 188,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "pine_sw",
+            "id": "pine_s",
             "kind": "tree",
             "sprite": "assets/ch4/pine.webp",
-            "x": 300,
-            "y": 700,
-            "w": 96,
-            "h": 188,
-            "contactShadow": true,
-            "solid": true
-          },
-          {
-            "id": "pine_se",
-            "kind": "tree",
-            "sprite": "assets/ch4/pine.webp",
-            "x": 1000,
-            "y": 700,
+            "x": 1120,
+            "y": 1580,
             "w": 96,
             "h": 188,
             "contactShadow": true,
@@ -1390,8 +2292,8 @@ window.CH4_HARBOR = {
             "id": "rock_a",
             "kind": "boulder",
             "sprite": "assets/ch4/rock.webp",
-            "x": 640,
-            "y": 640,
+            "x": 1560,
+            "y": 1360,
             "w": 72,
             "h": 50,
             "contactShadow": true,
@@ -1401,8 +2303,19 @@ window.CH4_HARBOR = {
             "id": "rock_b",
             "kind": "boulder",
             "sprite": "assets/ch4/rock.webp",
-            "x": 300,
-            "y": 520,
+            "x": 980,
+            "y": 1040,
+            "w": 72,
+            "h": 50,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "rock_c",
+            "kind": "boulder",
+            "sprite": "assets/ch4/rock.webp",
+            "x": 1800,
+            "y": 1100,
             "w": 72,
             "h": 50,
             "contactShadow": true,
@@ -1412,8 +2325,8 @@ window.CH4_HARBOR = {
             "id": "skiff_i",
             "kind": "boat",
             "sprite": "assets/ch4/skiff.webp",
-            "x": 250,
-            "y": 680,
+            "x": 300,
+            "y": 1260,
             "w": 124,
             "h": 70,
             "contactShadow": true,
@@ -1423,8 +2336,8 @@ window.CH4_HARBOR = {
             "id": "buoy_i",
             "kind": "buoy",
             "sprite": "assets/ch4/buoy.webp",
-            "x": 220,
-            "y": 640,
+            "x": 260,
+            "y": 1180,
             "w": 40,
             "h": 58,
             "contactShadow": true,
@@ -1434,8 +2347,8 @@ window.CH4_HARBOR = {
             "id": "pile_i",
             "kind": "piling",
             "sprite": "assets/ch4/piling.webp",
-            "x": 320,
-            "y": 400,
+            "x": 360,
+            "y": 980,
             "w": 30,
             "h": 90,
             "contactShadow": true,
@@ -1445,8 +2358,8 @@ window.CH4_HARBOR = {
             "id": "cleat_i",
             "kind": "cleat",
             "sprite": "assets/ch4/cleat.webp",
-            "x": 320,
-            "y": 780,
+            "x": 400,
+            "y": 1280,
             "w": 48,
             "h": 30,
             "contactShadow": true,
@@ -1456,8 +2369,8 @@ window.CH4_HARBOR = {
             "id": "rope_i",
             "kind": "rope",
             "sprite": "assets/ch4/rope.webp",
-            "x": 640,
-            "y": 912,
+            "x": 1200,
+            "y": 1760,
             "w": 56,
             "h": 36,
             "contactShadow": true,
@@ -1467,10 +2380,241 @@ window.CH4_HARBOR = {
             "id": "boll_i",
             "kind": "bollard",
             "sprite": "assets/ch4/bollard.webp",
-            "x": 660,
-            "y": 620,
+            "x": 1280,
+            "y": 1240,
             "w": 28,
             "h": 52,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_s0",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 680,
+            "y": 1372,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_s5",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1280,
+            "y": 1652,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_s9",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1520,
+            "y": 1652,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x1",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 750,
+            "y": 485,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x3",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1050,
+            "y": 430,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x4",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1200,
+            "y": 485,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x6",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1500,
+            "y": 430,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x7",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1650,
+            "y": 485,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x9",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 1950,
+            "y": 430,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x22",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 620,
+            "y": 640,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x24",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 620,
+            "y": 920,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x26",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 620,
+            "y": 1200,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x29",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 2020,
+            "y": 640,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x30",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 2120,
+            "y": 780,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x31",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 2020,
+            "y": 920,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x32",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 2120,
+            "y": 1060,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x33",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 2020,
+            "y": 1200,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "pine_x34",
+            "kind": "tree",
+            "sprite": "assets/ch4/pine.webp",
+            "x": 2120,
+            "y": 1340,
+            "w": 96,
+            "h": 188,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "rock_d",
+            "kind": "boulder",
+            "sprite": "assets/ch4/rock.webp",
+            "x": 800,
+            "y": 760,
+            "w": 72,
+            "h": 50,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "rock_e",
+            "kind": "boulder",
+            "sprite": "assets/ch4/rock.webp",
+            "x": 1980,
+            "y": 1400,
+            "w": 72,
+            "h": 50,
+            "contactShadow": true,
+            "solid": true
+          },
+          {
+            "id": "rock_f",
+            "kind": "boulder",
+            "sprite": "assets/ch4/rock.webp",
+            "x": 1700,
+            "y": 1700,
+            "w": 72,
+            "h": 50,
             "contactShadow": true,
             "solid": true
           }
@@ -1478,34 +2622,34 @@ window.CH4_HARBOR = {
         "colliders": [
           {
             "id": "moat_n",
-            "x": 128,
-            "y": 152,
-            "w": 1160,
-            "h": 60,
+            "x": 380,
+            "y": 150,
+            "w": 1980,
+            "h": 180,
             "solid": true
           },
           {
             "id": "moat_s",
-            "x": 128,
-            "y": 960,
-            "w": 1160,
-            "h": 40,
+            "x": 380,
+            "y": 1900,
+            "w": 1980,
+            "h": 260,
             "solid": true
           },
           {
             "id": "moat_w",
-            "x": 124,
-            "y": 220,
-            "w": 170,
-            "h": 730,
+            "x": 170,
+            "y": 360,
+            "w": 220,
+            "h": 1540,
             "solid": true
           },
           {
             "id": "moat_e",
-            "x": 1100,
-            "y": 220,
-            "w": 180,
-            "h": 730,
+            "x": 2360,
+            "y": 360,
+            "w": 340,
+            "h": 1540,
             "solid": true
           }
         ],
@@ -1515,13 +2659,13 @@ window.CH4_HARBOR = {
             "to": "fish_market_wharf",
             "by": "boat",
             "mode": "boat",
-            "x": 360,
-            "y": 608,
+            "x": 450,
+            "y": 1130,
             "w": 80,
             "h": 48,
             "spawn": {
-              "x": 700,
-              "y": 770
+              "x": 1280,
+              "y": 1600
             }
           },
           {
@@ -1529,13 +2673,13 @@ window.CH4_HARBOR = {
             "to": "pier4_containers",
             "by": "boat",
             "mode": "boat",
-            "x": 400,
-            "y": 608,
+            "x": 500,
+            "y": 1130,
             "w": 60,
             "h": 48,
             "spawn": {
-              "x": 660,
-              "y": 770
+              "x": 1100,
+              "y": 1580
             }
           },
           {
@@ -1543,13 +2687,13 @@ window.CH4_HARBOR = {
             "to": "drydock2_shipyard",
             "by": "boat",
             "mode": "boat",
-            "x": 360,
-            "y": 640,
+            "x": 450,
+            "y": 1184,
             "w": 70,
-            "h": 20,
+            "h": 28,
             "spawn": {
-              "x": 730,
-              "y": 770
+              "x": 1400,
+              "y": 1680
             }
           }
         ]
@@ -1562,24 +2706,24 @@ window.CH4_HARBOR = {
           "width": 160,
           "points": [
             [
-              480,
-              440
-            ],
-            [
-              900,
-              440
-            ],
-            [
               900,
               820
             ],
             [
-              480,
+              1900,
               820
             ],
             [
-              480,
-              440
+              1900,
+              1500
+            ],
+            [
+              900,
+              1500
+            ],
+            [
+              900,
+              820
             ]
           ]
         }
@@ -1589,8 +2733,8 @@ window.CH4_HARBOR = {
           "id": "island_park",
           "kind": "rack",
           "name": "Breakwater Bike Park",
-          "x": 700,
-          "y": 910,
+          "x": 1380,
+          "y": 1680,
           "w": 72,
           "h": 40
         }
@@ -1600,10 +2744,10 @@ window.CH4_HARBOR = {
           "id": "shrine_landing",
           "kind": "dock",
           "name": "Tide-Gate Landing",
-          "x": 348,
-          "y": 600,
-          "w": 120,
-          "h": 64
+          "x": 430,
+          "y": 1120,
+          "w": 140,
+          "h": 70
         }
       ],
       "waterways": [
@@ -1614,24 +2758,24 @@ window.CH4_HARBOR = {
           "width": 88,
           "points": [
             [
-              72,
-              100
+              64,
+              56
             ],
             [
-              1336,
-              100
+              2750,
+              56
             ],
             [
-              1336,
-              1052
+              2750,
+              2250
             ],
             [
-              72,
-              1052
+              64,
+              2250
             ],
             [
-              72,
-              100
+              64,
+              56
             ]
           ]
         }
@@ -1639,62 +2783,62 @@ window.CH4_HARBOR = {
       "atmoLife": [
         {
           "kind": "glint",
-          "x": 540,
-          "y": 182
+          "x": 220,
+          "y": 192
         },
         {
           "kind": "glint",
-          "x": 587,
-          "y": 201
+          "x": 267,
+          "y": 211
         },
         {
           "kind": "glint",
-          "x": 634,
-          "y": 220
+          "x": 314,
+          "y": 230
         },
         {
           "kind": "glint",
-          "x": 681,
+          "x": 361,
           "y": 195
         },
         {
           "kind": "glint",
-          "x": 728,
+          "x": 408,
           "y": 214
         },
         {
           "kind": "glint",
-          "x": 775,
-          "y": 189
+          "x": 455,
+          "y": 233
         },
         {
           "kind": "glint",
-          "x": 822,
-          "y": 208
+          "x": 502,
+          "y": 198
         },
         {
           "kind": "glint",
-          "x": 869,
-          "y": 183
+          "x": 549,
+          "y": 217
         },
         {
           "kind": "mist",
-          "x": 532,
+          "x": 212,
           "y": 160
         },
         {
           "kind": "mist",
-          "x": 700,
+          "x": 450,
           "y": 160
         },
         {
           "kind": "mist",
-          "x": 810,
-          "y": 160
+          "x": 630,
+          "y": 168
         },
         {
           "kind": "bird",
-          "x": 560,
+          "x": 240,
           "y": 170
         }
       ]

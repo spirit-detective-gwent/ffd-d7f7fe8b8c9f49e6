@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 ASSET = os.path.join(ROOT, 'assets', 'ch4')
-W, H = 1408, 1152
+W, H = 2816, 2304
 
 # Hairline seam, the same weight as the Kitsune-Chuo plaza joints. Not a cartoon contour.
 INK = (48, 44, 42, 210)
@@ -543,48 +543,90 @@ def build_sectors():
         'biome': 'kitsune_harbor',
         'description': 'Fish market and wharf on Kitsune Bay. A paved coastal highway, timber stalls, ice crates, and a fishing pier.',
         'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
-        'stand': {'x': 700, 'y': 756},
-        'shimmer': {'x': 520, 'y': 920, 'w': 380, 'h': 70},
-        'crossing': {'sprite': 'trawler', 'y': 960, 'x0': 16, 'x1': 70},
-        'bikeLanes': [{'id': 'coastal_highway', 'kind': 'coastal', 'name': 'Coastal Highway', 'width': 184, 'points': [[96, 320], [1312, 320]]}],
-        'bikeParkSpots': [{'id': 'market_rack', 'kind': 'rack', 'name': 'Wharf Bike Park', 'x': 380, 'y': 440, 'w': 88, 'h': 48}],
-        'boatDocks': [{'id': 'fishing_pier', 'kind': 'dock', 'name': 'Fishing Pier', 'x': 640, 'y': 748, 'w': 140, 'h': 64}],
-        'waterways': [{'id': 'bay_channel', 'kind': 'boat', 'name': 'Kitsune Bay Channel', 'width': 112, 'points': [[736, 1040], [1300, 1040]]}],
+        'stand': {'x': 1280, 'y': 1600},
+        'shimmer': {'x': 900, 'y': 1780, 'w': 900, 'h': 90},
+        'crossing': {'sprite': 'trawler', 'y': 2140, 'x0': 2360, 'x1': 2460},
+        'bikeLanes': [
+            {'id': 'coastal_highway', 'kind': 'coastal', 'name': 'Coastal Highway', 'width': 184, 'points': [[40, 320], [2770, 320]]},
+            {'id': 'market_cross_w', 'kind': 'coastal', 'name': 'Market Cross Street', 'width': 176, 'points': [[240, 430], [240, 1500]]},
+            {'id': 'market_cross_e', 'kind': 'coastal', 'name': 'Harbor Cross Street', 'width': 176, 'points': [[2140, 430], [2140, 1400]]},
+        ],
+        'bikeParkSpots': [{'id': 'market_rack', 'kind': 'rack', 'name': 'Wharf Bike Park', 'x': 430, 'y': 500, 'w': 88, 'h': 48}],
+        'boatDocks': [{'id': 'fishing_pier', 'kind': 'dock', 'name': 'Fishing Pier', 'x': 1180, 'y': 1560, 'w': 160, 'h': 70}],
+        'waterways': [{'id': 'bay_channel', 'kind': 'boat', 'name': 'Kitsune Bay Channel', 'width': 112, 'points': [[700, 2140], [2500, 2140]]}],
         'props': [
-            P('gate_n', 'pillar', 'gate', 1096, 64),
-            P('gate_s', 'pillar', 'gate', 1096, 430),
-            P('lamp_road', 'lantern', 'lantern', 300, 64),
-            P('lamp_pier', 'lantern', 'lantern', 540, 660),
-            P('stall_a', 'stall', 'stall_fish', 488, 430),
-            P('stall_b', 'stall', 'stall_fish', 860, 430),
-            P('vend_a', 'vending', 'vend', 800, 440),
-            P('ice_a', 'crate', 'ice_crate', 430, 470),
-            P('crate_a', 'crate', 'crate', 430, 560),
-            P('barrel_a', 'barrel', 'barrel', 360, 470),
-            P('boll_a', 'bollard', 'bollard', 548, 690),
-            P('boll_b', 'bollard', 'bollard', 900, 700),
-            P('bike_a', 'bike', 'bike', 326, 600),
-            P('pier', 'dock', 'pier_edge', 560, 768, walkable=True),
-            P('trawler_a', 'boat', 'trawler', 786, 752),
-            P('skiff_a', 'boat', 'skiff', 500, 860),
-            P('pile_a', 'piling', 'piling', 612, 854),
-            P('cleat_a', 'cleat', 'cleat', 790, 820),
-            P('rope_a', 'rope', 'rope', 470, 680),
-            P('buoy_a', 'buoy', 'buoy', 480, 1000),
+            P('gate_n', 'pillar', 'gate', 2460, 64),
+            P('gate_s', 'pillar', 'gate', 2460, 450),
+            P('lamp_road', 'lantern', 'lantern', 360, 180),
+            P('lamp_road_e', 'lantern', 'lantern', 1900, 180),
+            P('lamp_pier', 'lantern', 'lantern', 1080, 1460),
+            P('lamp_pier_e', 'lantern', 'lantern', 1960, 1460),
+            P('stall_a', 'stall', 'stall_fish', 560, 520),
+            P('stall_b', 'stall', 'stall_fish', 780, 520),
+            P('stall_c', 'stall', 'stall_fish', 1000, 520),
+            P('stall_d', 'stall', 'stall_fish', 1460, 520),
+            P('stall_e', 'stall', 'stall_fish', 1680, 520),
+            P('stall_f', 'stall', 'stall_fish', 560, 760),
+            P('stall_g', 'stall', 'stall_fish', 780, 760),
+            P('stall_h', 'stall', 'stall_fish', 1460, 760),
+            P('stall_i', 'stall', 'stall_fish', 1680, 760),
+            P('stall_j', 'stall', 'stall_fish', 1000, 1000),
+            P('stall_k', 'stall', 'stall_fish', 1460, 1000),
+            P('vend_a', 'vending', 'vend', 1240, 530),
+            P('vend_b', 'vending', 'vend', 1900, 760),
+            P('ice_a', 'crate', 'ice_crate', 500, 660),
+            P('ice_b', 'crate', 'ice_crate', 1400, 660),
+            P('ice_c', 'crate', 'ice_crate', 940, 900),
+            P('crate_a', 'crate', 'crate', 500, 900),
+            P('crate_b', 'crate', 'crate', 1860, 980),
+            P('crate_c', 'crate', 'crate', 2280, 1100),
+            P('barrel_a', 'barrel', 'barrel', 430, 660),
+            P('barrel_b', 'barrel', 'barrel', 2320, 700),
+            P('boll_a', 'bollard', 'bollard', 700, 1480),
+            P('boll_b', 'bollard', 'bollard', 1700, 1480),
+            P('bike_a', 'bike', 'bike', 470, 1180),
+            P('pier', 'dock', 'pier_edge', 860, 1500, walkable=True),
+            P('trawler_a', 'boat', 'trawler', 620, 1760),
+            P('trawler_b', 'boat', 'trawler', 1240, 1760),
+            P('trawler_c', 'boat', 'trawler', 1860, 1760),
+            P('skiff_a', 'boat', 'skiff', 470, 1800),
+            P('skiff_b', 'boat', 'skiff', 2360, 1800),
+            P('pile_a', 'piling', 'piling', 560, 1724),
+            P('pile_b', 'piling', 'piling', 1140, 1724),
+            P('pile_c', 'piling', 'piling', 1760, 1724),
+            P('cleat_a', 'cleat', 'cleat', 1500, 1640),
+            P('rope_a', 'rope', 'rope', 640, 1460),
+            P('buoy_a', 'buoy', 'buoy', 560, 2010),
+            P('buoy_b', 'buoy', 'buoy', 1700, 2010),
+            P('stall_l', 'stall', 'stall_fish', 1900, 520),
+            P('stall_m', 'stall', 'stall_fish', 1900, 760),
+            P('stall_n', 'stall', 'stall_fish', 780, 1000),
+            P('stall_o', 'stall', 'stall_fish', 1680, 1000),
+            P('stall_p', 'stall', 'stall_fish', 560, 1180),
+            P('stall_q', 'stall', 'stall_fish', 1900, 1000),
+            P('crate_d', 'crate', 'crate', 700, 900),
+            P('crate_e', 'crate', 'crate', 1600, 900),
+            P('ice_d', 'crate', 'ice_crate', 1200, 900),
+            P('barrel_c', 'barrel', 'barrel', 1880, 1180),
+            P('lamp_mkt', 'lantern', 'lantern', 1200, 700),
+            P('lamp_mkt2', 'lantern', 'lantern', 1800, 1100),
+            P('vend_c', 'vending', 'vend', 1980, 1180),
         ],
         'colliders': [
-            {'id': 'seawall', 'x': 0, 'y': 0, 'w': 1408, 'h': 156, 'solid': True},
-            {'id': 'water_n', 'x': 400, 'y': 908, 'w': 1008, 'h': 68, 'solid': True},
-            {'id': 'water_s', 'x': 400, 'y': 1108, 'w': 1008, 'h': 44, 'solid': True},
-            {'id': 'water_w', 'x': 400, 'y': 984, 'w': 320, 'h': 120, 'solid': True},
+            {'id': 'seawall', 'x': 0, 'y': 0, 'w': W, 'h': 156, 'solid': True},
+            {'id': 'water_n', 'x': 340, 'y': 1720, 'w': W - 340, 'h': 340, 'solid': True},
+            {'id': 'water_s', 'x': 340, 'y': 2210, 'w': W - 340, 'h': H - 2210, 'solid': True},
         ],
         'transitions': [
-            {'id': 'to_pier', 'to': 'pier4_containers', 'x': 1320, 'y': 250, 'w': 88, 'h': 140, 'spawn': {'x': 96, 'y': 320}},
-            {'id': 'to_drydock', 'to': 'drydock2_shipyard', 'x': 156, 'y': 1056, 'w': 104, 'h': 96, 'spawn': {'x': 208, 'y': 128}},
-            {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 656, 'y': 756, 'w': 96, 'h': 52, 'spawn': {'x': 420, 'y': 632}},
+            {'id': 'to_pier', 'to': 'pier4_containers', 'x': 2720, 'y': 250, 'w': 88, 'h': 140, 'spawn': {'x': 96, 'y': 320}},
+            {'id': 'to_drydock', 'to': 'drydock2_shipyard', 'x': 188, 'y': 2140, 'w': 104, 'h': 96, 'spawn': {'x': 220, 'y': 180}},
+            {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 1190, 'y': 1570, 'w': 96, 'h': 52, 'spawn': {'x': 620, 'y': 1180}},
         ],
-        'lights': [(560, 700, 150, (255, 186, 96), 0.34), (530, 470, 140, (255, 176, 90), 0.28), (900, 440, 120, (255, 176, 90), 0.26),
-                   (620, 760, 90, (40, 58, 82), 0.22), (200, 200, 160, (36, 48, 72), 0.18)],
+        'lights': [
+            (560, 560, 150, (255, 186, 96), 0.34), (1100, 560, 140, (255, 176, 90), 0.28),
+            (1700, 560, 140, (255, 176, 90), 0.26), (1280, 1500, 160, (255, 186, 96), 0.30),
+            (2000, 1500, 120, (40, 58, 82), 0.2), (240, 320, 160, (36, 48, 72), 0.18),
+        ],
     }
     pier = {
         'id': 'pier4_containers',
@@ -592,44 +634,73 @@ def build_sectors():
         'biome': 'kitsune_harbor',
         'description': 'Pier 4 and the container yard. Wide cargo bike lanes, painted containers, rail tracks, and a deep-water slip.',
         'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
-        'stand': {'x': 680, 'y': 800},
-        'shimmer': {'x': 520, 'y': 920, 'w': 360, 'h': 70},
-        'crossing': {'sprite': 'motorboat', 'y': 960, 'x0': 520, 'x1': 860},
-        'bikeLanes': [{'id': 'cargo_lane', 'kind': 'paved', 'name': 'Cargo Lane', 'width': 184, 'points': [[80, 320], [1320, 320]]}],
-        'bikeParkSpots': [{'id': 'yard_rack', 'kind': 'rack', 'name': 'Container Yard Bike Park', 'x': 1140, 'y': 440, 'w': 80, 'h': 48}],
-        'boatDocks': [{'id': 'cargo_slip', 'kind': 'dock', 'name': 'Deep-Water Cargo Slip', 'x': 600, 'y': 748, 'w': 150, 'h': 64}],
-        'waterways': [{'id': 'slip_channel', 'kind': 'boat', 'name': 'Deep-Water Slip', 'width': 112, 'points': [[96, 1040], [880, 1040]]}],
+        'stand': {'x': 1100, 'y': 1580},
+        'shimmer': {'x': 700, 'y': 1780, 'w': 800, 'h': 90},
+        'crossing': {'sprite': 'motorboat', 'y': 2140, 'x0': 200, 'x1': 360},
+        'bikeLanes': [
+            {'id': 'cargo_lane', 'kind': 'paved', 'name': 'Cargo Lane', 'width': 184, 'points': [[40, 320], [2770, 320]]},
+            {'id': 'container_alley', 'kind': 'paved', 'name': 'Container Alley', 'width': 176, 'points': [[2300, 430], [2300, 1400]]},
+        ],
+        'bikeParkSpots': [{'id': 'yard_rack', 'kind': 'rack', 'name': 'Container Yard Bike Park', 'x': 2480, 'y': 520, 'w': 80, 'h': 48}],
+        'boatDocks': [{'id': 'cargo_slip', 'kind': 'dock', 'name': 'Deep-Water Cargo Slip', 'x': 1040, 'y': 1560, 'w': 160, 'h': 70}],
+        'waterways': [{'id': 'slip_channel', 'kind': 'boat', 'name': 'Deep-Water Slip', 'width': 112, 'points': [[80, 2140], [2100, 2140]]}],
         'props': [
-            P('lamp_p', 'lantern', 'lantern', 500, 660),
-            P('cont_r', 'container', 'container_red', 860, 440),
-            P('cont_o', 'container', 'container_ochre', 1000, 420),
-            P('cont_t', 'container', 'container_teal', 880, 520),
-            P('crane_p', 'crane', 'crane', 620, 440),
-            P('crate_p', 'crate', 'crate', 800, 640),
-            P('barrel_p', 'barrel', 'barrel', 760, 620),
-            P('boll_p', 'bollard', 'bollard', 520, 700),
-            P('boll_q', 'bollard', 'bollard', 860, 730),
-            P('bike_p', 'bike', 'bike', 1260, 476),
-            P('pier_p', 'dock', 'pier_edge', 520, 760, walkable=True),
-            P('boat_p', 'boat', 'trawler', 120, 752),
-            P('pile_p', 'piling', 'piling', 500, 860),
-            P('buoy_p', 'buoy', 'buoy', 400, 900),
-            P('rope_p', 'rope', 'rope', 430, 700),
-            P('cleat_p', 'cleat', 'cleat', 800, 810),
-            P('vend_p', 'vending', 'vend', 1080, 440),
+            P('lamp_p', 'lantern', 'lantern', 900, 1460),
+            P('lamp_p2', 'lantern', 'lantern', 1680, 1460),
+            P('cont_r', 'container', 'container_red', 700, 520),
+            P('cont_o', 'container', 'container_ochre', 860, 520),
+            P('cont_t', 'container', 'container_teal', 700, 660),
+            P('cont_r2', 'container', 'container_red', 860, 660),
+            P('cont_o2', 'container', 'container_ochre', 1180, 520),
+            P('cont_t2', 'container', 'container_teal', 1340, 520),
+            P('cont_r3', 'container', 'container_red', 1180, 660),
+            P('cont_o3', 'container', 'container_ochre', 1340, 680),
+            P('cont_t3', 'container', 'container_teal', 1600, 520),
+            P('cont_r4', 'container', 'container_red', 1760, 540),
+            P('cont_o4', 'container', 'container_ochre', 1600, 680),
+            P('cont_t4', 'container', 'container_teal', 1760, 680),
+            P('cont_r5', 'container', 'container_red', 1180, 900),
+            P('cont_o5', 'container', 'container_ochre', 1340, 900),
+            P('cont_t5', 'container', 'container_teal', 1600, 920),
+            P('crane_p', 'crane', 'crane', 420, 500),
+            P('crane_p2', 'crane', 'crane', 1960, 500),
+            P('crate_p', 'crate', 'crate', 980, 1180),
+            P('barrel_p', 'barrel', 'barrel', 920, 1160),
+            P('boll_p', 'bollard', 'bollard', 700, 1480),
+            P('boll_q', 'bollard', 'bollard', 1500, 1480),
+            P('bike_p', 'bike', 'bike', 2460, 700),
+            P('pier_p', 'dock', 'pier_edge', 760, 1500, walkable=True),
+            P('boat_p', 'boat', 'trawler', 80, 1760),
+            P('boat_p2', 'boat', 'trawler', 1500, 1760),
+            P('pile_p', 'piling', 'piling', 540, 1724),
+            P('buoy_p', 'buoy', 'buoy', 620, 2010),
+            P('buoy_p2', 'buoy', 'buoy', 1900, 2010),
+            P('rope_p', 'rope', 'rope', 640, 1470),
+            P('cleat_p', 'cleat', 'cleat', 1400, 1640),
+            P('vend_p', 'vending', 'vend', 2060, 1120),
+            P('vend_p2', 'vending', 'vend', 2140, 1120),
+            P('cont_r6', 'container', 'container_red', 700, 900),
+            P('cont_o6', 'container', 'container_ochre', 860, 900),
+            P('cont_t6', 'container', 'container_teal', 1760, 900),
+            P('cont_r7', 'container', 'container_red', 700, 1040),
+            P('cont_t7', 'container', 'container_teal', 860, 1040),
+            P('cont_o7', 'container', 'container_ochre', 1760, 1040),
+            P('cont_r8', 'container', 'container_red', 1900, 700),
+            P('cont_o8', 'container', 'container_ochre', 1900, 860),
+            P('crate_p2', 'crate', 'crate', 1500, 1180),
+            P('barrel_p2', 'barrel', 'barrel', 1080, 1160),
         ],
         'colliders': [
-            {'id': 'seawall', 'x': 0, 'y': 0, 'w': 1408, 'h': 156, 'solid': True},
-            {'id': 'water_n', 'x': 0, 'y': 908, 'w': 1000, 'h': 68, 'solid': True},
-            {'id': 'water_s', 'x': 0, 'y': 1108, 'w': 1000, 'h': 44, 'solid': True},
-            {'id': 'water_e', 'x': 900, 'y': 984, 'w': 200, 'h': 120, 'solid': True},
+            {'id': 'seawall', 'x': 0, 'y': 0, 'w': W, 'h': 156, 'solid': True},
+            {'id': 'water_n', 'x': 0, 'y': 1720, 'w': 2480, 'h': 340, 'solid': True},
+            {'id': 'water_s', 'x': 0, 'y': 2210, 'w': 2480, 'h': H - 2210, 'solid': True},
         ],
         'transitions': [
-            {'id': 'to_market', 'to': 'fish_market_wharf', 'x': 0, 'y': 250, 'w': 88, 'h': 140, 'spawn': {'x': 1248, 'y': 320}},
-            {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 620, 'y': 756, 'w': 96, 'h': 52, 'spawn': {'x': 430, 'y': 632}},
+            {'id': 'to_market', 'to': 'fish_market_wharf', 'x': 0, 'y': 250, 'w': 88, 'h': 140, 'spawn': {'x': 2620, 'y': 320}},
+            {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 1060, 'y': 1570, 'w': 96, 'h': 52, 'spawn': {'x': 680, 'y': 1180}},
         ],
-        'lights': [(540, 700, 140, (255, 186, 96), 0.32), (900, 400, 130, (255, 170, 80), 0.22),
-                   (700, 500, 120, (36, 48, 70), 0.2)],
+        'lights': [(900, 1500, 140, (255, 186, 96), 0.32), (1200, 560, 130, (255, 170, 80), 0.22),
+                   (1700, 700, 120, (36, 48, 70), 0.2)],
     }
     dry = {
         'id': 'drydock2_shipyard',
@@ -637,42 +708,56 @@ def build_sectors():
         'biome': 'kitsune_harbor',
         'description': 'Drydock 2 and the shipyard. Gantry cranes over the repair basin, and the launch where a skiff and a motorboat meet the water.',
         'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
-        'stand': {'x': 730, 'y': 800},
-        'shimmer': {'x': 560, 'y': 540, 'w': 300, 'h': 150},
-        'crossing': {'sprite': 'skiff', 'y': 620, 'x0': 600, 'x1': 820},
-        'bikeLanes': [{'id': 'yard_lane', 'kind': 'paved', 'name': 'Shipyard Lane', 'width': 184, 'points': [[140, 900], [1000, 900]]}],
-        'bikeParkSpots': [{'id': 'yard_park', 'kind': 'rack', 'name': 'Shipyard Bike Park', 'x': 300, 'y': 660, 'w': 72, 'h': 44}],
-        'boatDocks': [{'id': 'launch_dock', 'kind': 'dock', 'name': 'Boatyard Launch', 'x': 660, 'y': 748, 'w': 148, 'h': 60}],
-        'waterways': [{'id': 'basin_channel', 'kind': 'boat', 'name': 'Launch Channel', 'width': 80, 'points': [[608, 552], [852, 552]]}],
+        'stand': {'x': 1400, 'y': 1680},
+        'shimmer': {'x': 1000, 'y': 1080, 'w': 700, 'h': 180},
+        'crossing': {'sprite': 'skiff', 'y': 1280, 'x0': 1100, 'x1': 1500},
+        'bikeLanes': [{'id': 'yard_lane', 'kind': 'paved', 'name': 'Shipyard Lane', 'width': 184, 'points': [[80, 1960], [2700, 1960]]}],
+        'bikeParkSpots': [{'id': 'yard_park', 'kind': 'rack', 'name': 'Shipyard Bike Park', 'x': 360, 'y': 1500, 'w': 72, 'h': 44}],
+        'boatDocks': [{'id': 'launch_dock', 'kind': 'dock', 'name': 'Boatyard Launch', 'x': 1280, 'y': 1560, 'w': 180, 'h': 64}],
+        'waterways': [{'id': 'basin_channel', 'kind': 'boat', 'name': 'Launch Channel', 'width': 80, 'points': [[1040, 1080], [1760, 1080]]}],
         'props': [
-            P('lamp_d', 'lantern', 'lantern', 700, 180),
-            P('crane_l', 'crane', 'crane', 500, 250),
-            P('crane_r', 'crane', 'crane', 860, 280, flip=True),
-            P('scaffold_d', 'scaffold', 'scaffold', 400, 480),
-            P('gate_d', 'pillar', 'gate', 1020, 760),
-            P('motor', 'boat', 'motorboat', 604, 600),
-            P('skiff_d', 'boat', 'skiff', 460, 690),
-            P('pier_d', 'dock', 'pier_edge', 600, 736, walkable=True),
-            P('boll_d', 'bollard', 'bollard', 560, 700),
-            P('barrel_d', 'barrel', 'barrel', 360, 560),
-            P('crate_d', 'crate', 'crate', 340, 500),
-            P('bike_d', 'bike', 'bike', 418, 686),
-            P('pile_d', 'piling', 'piling', 980, 560),
-            P('rope_d', 'rope', 'rope', 500, 740),
-            P('cleat_d', 'cleat', 'cleat', 430, 748),
-            P('buoy_d', 'buoy', 'buoy', 856, 640),
+            P('lamp_d', 'lantern', 'lantern', 1400, 180),
+            P('lamp_d2', 'lantern', 'lantern', 2200, 180),
+            P('crane_l', 'crane', 'crane', 980, 620),
+            P('crane_r', 'crane', 'crane', 1680, 620, flip=True),
+            P('crane_l2', 'crane', 'crane', 620, 700),
+            P('crane_r2', 'crane', 'crane', 2060, 700, flip=True),
+            P('scaffold_d', 'scaffold', 'scaffold', 520, 1100),
+            P('scaffold_e', 'scaffold', 'scaffold', 2160, 1100),
+            P('gate_d', 'pillar', 'gate', 2480, 1760),
+            P('gate_e', 'pillar', 'gate', 180, 1760),
+            P('motor', 'boat', 'motorboat', 1260, 1240),
+            P('skiff_d', 'boat', 'skiff', 1040, 1360),
+            P('pier_d', 'dock', 'pier_edge', 1240, 1540, walkable=True),
+            P('boll_d', 'bollard', 'bollard', 1100, 1540),
+            P('barrel_d', 'barrel', 'barrel', 500, 980),
+            P('barrel_e', 'barrel', 'barrel', 2260, 980),
+            P('crate_d', 'crate', 'crate', 480, 860),
+            P('crate_e', 'crate', 'crate', 2280, 860),
+            P('bike_d', 'bike', 'bike', 420, 1380),
+            P('pile_d', 'piling', 'piling', 1960, 1200),
+            P('rope_d', 'rope', 'rope', 1080, 1620),
+            P('cleat_d', 'cleat', 'cleat', 1180, 1620),
+            P('buoy_d', 'buoy', 'buoy', 1680, 1320),
+            P('vend_d', 'vending', 'vend', 2360, 1500),
+            P('crate_f', 'crate', 'crate', 560, 1280),
+            P('crate_g', 'crate', 'crate', 2200, 1300),
+            P('barrel_f', 'barrel', 'barrel', 640, 1400),
+            P('barrel_g', 'barrel', 'barrel', 2120, 1420),
+            P('scaffold_f', 'scaffold', 'scaffold', 700, 520),
+            P('scaffold_g', 'scaffold', 'scaffold', 1960, 520),
         ],
         'colliders': [
-            {'id': 'east_wall', 'x': 420, 'y': 0, 'w': 988, 'h': 140, 'solid': True},
-            {'id': 'basin_n', 'x': 540, 'y': 470, 'w': 360, 'h': 36, 'solid': True},
-            {'id': 'east_bay', 'x': 980, 'y': 500, 'w': 428, 'h': 220, 'solid': True},
+            {'id': 'east_wall', 'x': 420, 'y': 0, 'w': W - 420, 'h': 140, 'solid': True},
+            {'id': 'basin_n', 'x': 980, 'y': 980, 'w': 860, 'h': 50, 'solid': True},
+            {'id': 'basin_s', 'x': 980, 'y': 1140, 'w': 860, 'h': 380, 'solid': True},
         ],
         'transitions': [
-            {'id': 'to_market', 'to': 'fish_market_wharf', 'x': 156, 'y': 0, 'w': 104, 'h': 96, 'spawn': {'x': 208, 'y': 1008}},
-            {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 680, 'y': 752, 'w': 96, 'h': 52, 'spawn': {'x': 440, 'y': 632}},
+            {'id': 'to_market', 'to': 'fish_market_wharf', 'x': 168, 'y': 0, 'w': 104, 'h': 96, 'spawn': {'x': 220, 'y': 2040}},
+            {'id': 'boat_to_shrine', 'to': 'tide_gate_shrine', 'by': 'boat', 'mode': 'boat', 'x': 1320, 'y': 1564, 'w': 96, 'h': 52, 'spawn': {'x': 700, 'y': 1180}},
         ],
-        'lights': [(720, 220, 130, (255, 186, 96), 0.3), (560, 300, 100, (255, 170, 80), 0.18),
-                   (700, 620, 110, (32, 48, 70), 0.2)],
+        'lights': [(1400, 220, 130, (255, 186, 96), 0.3), (1100, 700, 100, (255, 170, 80), 0.18),
+                   (1400, 1200, 160, (32, 48, 70), 0.2)],
     }
     isle = {
         'id': 'tide_gate_shrine',
@@ -680,44 +765,68 @@ def build_sectors():
         'biome': 'kitsune_harbor',
         'description': 'Tide-Gate Shrine on the breakwater island in Kitsune Bay. Reached only by boat. Coastal pines, a seaside torii, and a landing dock.',
         'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
-        'stand': {'x': 720, 'y': 730},
-        'shimmer': {'x': 520, 'y': 170, 'w': 360, 'h': 60},
-        'crossing': {'sprite': 'skiff', 'y': 200, 'x0': 560, 'x1': 860},
+        'stand': {'x': 1420, 'y': 1320},
+        'shimmer': {'x': 200, 'y': 180, 'w': 500, 'h': 70},
+        'crossing': {'sprite': 'skiff', 'y': 220, 'x0': 900, 'x1': 1300},
         'bikeLanes': [{'id': 'shrine_loop', 'kind': 'coastal', 'name': 'Breakwater Loop', 'width': 160,
-                       'points': [[480, 440], [900, 440], [900, 820], [480, 820], [480, 440]]}],
-        'bikeParkSpots': [{'id': 'island_park', 'kind': 'rack', 'name': 'Breakwater Bike Park', 'x': 700, 'y': 910, 'w': 72, 'h': 40}],
-        'boatDocks': [{'id': 'shrine_landing', 'kind': 'dock', 'name': 'Tide-Gate Landing', 'x': 348, 'y': 600, 'w': 120, 'h': 64}],
+                       'points': [[900, 820], [1900, 820], [1900, 1500], [900, 1500], [900, 820]]}],
+        'bikeParkSpots': [{'id': 'island_park', 'kind': 'rack', 'name': 'Breakwater Bike Park', 'x': 1380, 'y': 1680, 'w': 72, 'h': 40}],
+        'boatDocks': [{'id': 'shrine_landing', 'kind': 'dock', 'name': 'Tide-Gate Landing', 'x': 430, 'y': 1120, 'w': 140, 'h': 70}],
         'waterways': [{'id': 'breakwater_channel', 'kind': 'boat', 'name': 'Breakwater Channel', 'width': 88,
-                       'points': [[72, 100], [1336, 100], [1336, 1052], [72, 1052], [72, 100]]}],
+                       'points': [[64, 56], [2750, 56], [2750, 2250], [64, 2250], [64, 56]]}],
         'props': [
-            P('torii_i', 'torii', 'torii', 640, 540),
-            P('lamp_i', 'lantern', 'lantern', 740, 600),
-            P('pine_nw', 'tree', 'pine', 300, 230),
-            P('pine_ne', 'tree', 'pine', 990, 250),
-            P('pine_sw', 'tree', 'pine', 300, 700),
-            P('pine_se', 'tree', 'pine', 1000, 700),
-            P('rock_a', 'boulder', 'rock', 640, 640),
-            P('rock_b', 'boulder', 'rock', 300, 520),
-            P('skiff_i', 'boat', 'skiff', 250, 680),
-            P('buoy_i', 'buoy', 'buoy', 220, 640),
-            P('pile_i', 'piling', 'piling', 320, 400),
-            P('cleat_i', 'cleat', 'cleat', 320, 780),
-            P('rope_i', 'rope', 'rope', 640, 912),
-            P('boll_i', 'bollard', 'bollard', 660, 620),
+            P('torii_i', 'torii', 'torii', 1340, 1080),
+            P('torii_i2', 'torii', 'torii', 1340, 860),
+            P('lamp_i', 'lantern', 'lantern', 1500, 1160),
+            P('lamp_i2', 'lantern', 'lantern', 1240, 1160),
+            P('lamp_i3', 'lantern', 'lantern', 1500, 900),
+            P('pine_nw', 'tree', 'pine', 700, 560),
+            P('pine_n', 'tree', 'pine', 1500, 560),
+            P('pine_s', 'tree', 'pine', 1120, 1580),
+            P('rock_a', 'boulder', 'rock', 1560, 1360),
+            P('rock_b', 'boulder', 'rock', 980, 1040),
+            P('rock_c', 'boulder', 'rock', 1800, 1100),
+            P('skiff_i', 'boat', 'skiff', 300, 1260),
+            P('buoy_i', 'buoy', 'buoy', 260, 1180),
+            P('pile_i', 'piling', 'piling', 360, 980),
+            P('cleat_i', 'cleat', 'cleat', 400, 1280),
+            P('rope_i', 'rope', 'rope', 1200, 1760),
+            P('boll_i', 'bollard', 'bollard', 1280, 1240),
+            P('pine_s0', 'tree', 'pine', 680, 1372),
+            P('pine_s5', 'tree', 'pine', 1280, 1652),
+            P('pine_s9', 'tree', 'pine', 1520, 1652),
+            P('pine_x1', 'tree', 'pine', 750, 485),
+            P('pine_x3', 'tree', 'pine', 1050, 430),
+            P('pine_x4', 'tree', 'pine', 1200, 485),
+            P('pine_x6', 'tree', 'pine', 1500, 430),
+            P('pine_x7', 'tree', 'pine', 1650, 485),
+            P('pine_x9', 'tree', 'pine', 1950, 430),
+            P('pine_x22', 'tree', 'pine', 620, 640),
+            P('pine_x24', 'tree', 'pine', 620, 920),
+            P('pine_x26', 'tree', 'pine', 620, 1200),
+            P('pine_x29', 'tree', 'pine', 2020, 640),
+            P('pine_x30', 'tree', 'pine', 2120, 780),
+            P('pine_x31', 'tree', 'pine', 2020, 920),
+            P('pine_x32', 'tree', 'pine', 2120, 1060),
+            P('pine_x33', 'tree', 'pine', 2020, 1200),
+            P('pine_x34', 'tree', 'pine', 2120, 1340),
+            P('rock_d', 'boulder', 'rock', 800, 760),
+            P('rock_e', 'boulder', 'rock', 1980, 1400),
+            P('rock_f', 'boulder', 'rock', 1700, 1700),
         ],
         'colliders': [
-            {'id': 'moat_n', 'x': 128, 'y': 152, 'w': 1160, 'h': 60, 'solid': True},
-            {'id': 'moat_s', 'x': 128, 'y': 960, 'w': 1160, 'h': 40, 'solid': True},
-            {'id': 'moat_w', 'x': 124, 'y': 220, 'w': 170, 'h': 730, 'solid': True},
-            {'id': 'moat_e', 'x': 1100, 'y': 220, 'w': 180, 'h': 730, 'solid': True},
+            {'id': 'moat_n', 'x': 380, 'y': 150, 'w': 1980, 'h': 180, 'solid': True},
+            {'id': 'moat_s', 'x': 380, 'y': 1900, 'w': 1980, 'h': 260, 'solid': True},
+            {'id': 'moat_w', 'x': 170, 'y': 360, 'w': 220, 'h': 1540, 'solid': True},
+            {'id': 'moat_e', 'x': 2360, 'y': 360, 'w': 340, 'h': 1540, 'solid': True},
         ],
         'transitions': [
-            {'id': 'boat_to_market', 'to': 'fish_market_wharf', 'by': 'boat', 'mode': 'boat', 'x': 360, 'y': 608, 'w': 80, 'h': 48, 'spawn': {'x': 700, 'y': 770}},
-            {'id': 'boat_to_pier', 'to': 'pier4_containers', 'by': 'boat', 'mode': 'boat', 'x': 400, 'y': 608, 'w': 60, 'h': 48, 'spawn': {'x': 660, 'y': 770}},
-            {'id': 'boat_to_dry', 'to': 'drydock2_shipyard', 'by': 'boat', 'mode': 'boat', 'x': 360, 'y': 640, 'w': 70, 'h': 20, 'spawn': {'x': 730, 'y': 770}},
+            {'id': 'boat_to_market', 'to': 'fish_market_wharf', 'by': 'boat', 'mode': 'boat', 'x': 450, 'y': 1130, 'w': 80, 'h': 48, 'spawn': {'x': 1280, 'y': 1600}},
+            {'id': 'boat_to_pier', 'to': 'pier4_containers', 'by': 'boat', 'mode': 'boat', 'x': 500, 'y': 1130, 'w': 60, 'h': 48, 'spawn': {'x': 1100, 'y': 1580}},
+            {'id': 'boat_to_dry', 'to': 'drydock2_shipyard', 'by': 'boat', 'mode': 'boat', 'x': 450, 'y': 1184, 'w': 70, 'h': 28, 'spawn': {'x': 1400, 'y': 1680}},
         ],
-        'lights': [(820, 640, 120, (255, 186, 96), 0.36), (710, 600, 160, (255, 150, 80), 0.16),
-                   (700, 760, 100, (36, 52, 74), 0.2)],
+        'lights': [(1500, 1160, 120, (255, 186, 96), 0.36), (1400, 1000, 160, (255, 150, 80), 0.16),
+                   (1400, 1400, 100, (36, 52, 74), 0.2)],
     }
     return [fish, pier, dry, isle]
 
@@ -727,21 +836,21 @@ def paint_fish(s):
     pave(im, 0, 0, W, H, SLATE_A, step=96, seed=11)
     facade(im, 0, 0, W, 156, 'WHARF')
     seawall(im, 0, 120, W, 168)
-    avenue_ns(im, 200, 420, H - 8, 176)
+    avenue_ns(im, 240, 420, H - 8, 176)
+    avenue_ns(im, 2140, 420, 1420, 176)
     road(im, 40, W - 20, 320, 184)
-    pave(im, 300, 430, 1100, 700, CONC_F, step=96, seed=12)
+    pave(im, 340, 430, 2580, 1420, CONC_F, step=96, seed=12)
     d = ImageDraw.Draw(im)
-    d.rectangle([300, 430, 1100, 700], outline=(38, 38, 46, 180), width=1)
-    planks(im, 480, 700, 1100, 904)
+    d.rectangle([340, 430, 2580, 1420], outline=(38, 38, 46, 180), width=1)
+    # warehouse loading apron
+    pave(im, 2320, 460, 2560, 900, (78, 76, 80, 255), step=72, seed=14)
+    planks(im, 420, 1420, 2520, 1712)
     d = ImageDraw.Draw(im)
-    # Flush stone-to-timber threshold ramp connecting concrete plaza (y=700) to wharf deck
-    d.rectangle([480, 696, 1100, 704], fill=(98, 94, 88, 255), outline=(40, 36, 34, 210))
-    # Timber side bull-rails framing the pier edges (open at north entry)
-    d.rectangle([480, 704, 488, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
-    d.rectangle([1092, 704, 1100, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
-    # Crisp dark timber water-edge coping beam along south edge
-    d.rectangle([480, 896, 1100, 904], fill=(64, 48, 36, 255), outline=(30, 22, 18, 230))
-    stripes(d, 640, 705)
+    d.rectangle([420, 1416, 2520, 1424], fill=(98, 94, 88, 255), outline=(40, 36, 34, 210))
+    d.rectangle([420, 1424, 428, 1712], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([2512, 1424, 2520, 1712], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([420, 1704, 2520, 1712], fill=(64, 48, 36, 255), outline=(30, 22, 18, 230))
+    stripes(d, 1180, 1426)
     return im
 
 
@@ -751,53 +860,52 @@ def paint_pier(s):
     facade(im, 0, 0, W, 156, 'PIER 4')
     seawall(im, 0, 120, W, 168)
     road(im, 40, W - 20, 320, 184)
-    pave(im, 200, 330, 1300, 740, (86, 86, 86, 255), step=96, seed=22)
+    avenue_ns(im, 2300, 420, 1680, 176)
+    pave(im, 200, 430, 2620, 1420, (86, 86, 86, 255), step=96, seed=22)
     d = ImageDraw.Draw(im)
-    d.rectangle([200, 330, 1300, 740], outline=(38, 38, 46, 180), width=1)
-    # Recessed shipyard rail tracks
-    for x in range(180, 1200, 22):
-        d.line([(x, 634), (x + 6, 662)], fill=(54, 42, 34, 195), width=3)
-    for yy in (640, 656):
-        d.line([(180, yy), (1200, yy)], fill=(44, 46, 52, 240), width=3)
-        d.line([(180, yy - 1), (1200, yy - 1)], fill=(116, 118, 124, 170), width=1)
-    grate(d, 740, 480)
-    planks(im, 460, 732, 980, 904)
+    d.rectangle([200, 430, 2620, 1420], outline=(38, 38, 46, 180), width=1)
+    for yy in (1080, 1096, 1240, 1256):
+        for x in range(220, 2200, 22):
+            d.line([(x, yy - 6), (x + 6, yy + 16)], fill=(54, 42, 34, 195), width=3)
+        d.line([(220, yy), (2200, yy)], fill=(44, 46, 52, 240), width=3)
+        d.line([(220, yy - 1), (2200, yy - 1)], fill=(116, 118, 124, 170), width=1)
+    grate(d, 1500, 800)
+    planks(im, 500, 1420, 2200, 1712)
     d = ImageDraw.Draw(im)
-    # Flush concrete-to-wharf threshold ramp
-    d.rectangle([460, 728, 980, 736], fill=(98, 94, 88, 255), outline=(40, 36, 34, 210))
-    # Timber side bull-rails & south coping beam
-    d.rectangle([460, 736, 468, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
-    d.rectangle([972, 736, 980, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
-    d.rectangle([460, 896, 980, 904], fill=(64, 48, 36, 255), outline=(30, 22, 18, 230))
-    stripes(d, 560, 706)
+    d.rectangle([500, 1416, 2200, 1424], fill=(98, 94, 88, 255), outline=(40, 36, 34, 210))
+    d.rectangle([500, 1424, 508, 1712], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([2192, 1424, 2200, 1712], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([500, 1704, 2200, 1712], fill=(64, 48, 36, 255), outline=(30, 22, 18, 230))
+    stripes(d, 1040, 1426)
     return im
 
 
 def paint_dry(s):
     im = new(W, H, CONC_F)
     pave(im, 0, 0, W, H, CONC_F, step=96, seed=31)
-    # South yard in deeper dusk shadow
-    pave(im, 0, 820, W, H, (56, 56, 68, 255), step=96, seed=32)
+    pave(im, 0, 1760, W, H, (56, 56, 68, 255), step=96, seed=32)
     facade(im, 420, 0, W, 140, 'DRYDOCK 2')
     seawall(im, 420, 100, W, 150)
     pave(im, 0, 0, 420, 200, SLATE_A, step=96, seed=33)
-    road(im, 80, 1100, 900, 184)
-    # Stepped concrete drydock basin rim
+    road(im, 40, W - 20, 1960, 184)
+    # stepped basin rim around larger flooded drydock
     d = ImageDraw.Draw(im)
-    d.rectangle([520, 460, 920, 500], fill=CONC_T, outline=(40, 40, 46, 200))
-    d.rectangle([530, 500, 910, 530], fill=CONC_S, outline=(36, 36, 42, 200))
-    d.rectangle([540, 740, 900, 780], fill=CONC_S, outline=(36, 36, 42, 200))
-    d.line([(520, 472), (920, 472)], fill=(50, 50, 54, 160), width=1)
-    stripes(d, 600, 800, 80, 14)
-    grate(d, 480, 400)
+    d.rectangle([940, 900, 1880, 980], fill=CONC_T, outline=(40, 40, 46, 200))
+    d.rectangle([960, 940, 1860, 990], fill=CONC_S, outline=(36, 36, 42, 200))
+    d.rectangle([960, 1510, 1860, 1580], fill=CONC_S, outline=(36, 36, 42, 200))
+    d.rectangle([940, 980, 980, 1540], fill=CONC_S, outline=(36, 36, 42, 200))
+    d.rectangle([1840, 980, 1880, 1540], fill=CONC_S, outline=(36, 36, 42, 200))
+    stripes(d, 1300, 1600, 80, 14)
+    grate(d, 700, 800)
+    grate(d, 2000, 800)
     return im
 
 
 def island_mask():
     """Natural organic coastal rocky breakwater islet (not a compass circle)."""
     yy, xx = np.mgrid[0:H, 0:W]
-    dx = (xx - 700.0) / 460.0
-    dy = (yy - 600.0) / 370.0
+    dx = (xx - 1410.0) / 900.0
+    dy = (yy - 1160.0) / 720.0
     ang = np.arctan2(dy, dx)
     r_mod = 1.0 + 0.035 * np.sin(5 * ang + 0.4) + 0.024 * np.cos(8 * ang + 1.3) + 0.014 * np.sin(13 * ang)
     return (dx * dx + dy * dy) < (r_mod * r_mod)
@@ -805,23 +913,16 @@ def island_mask():
 
 def paint_isle(s):
     mask = island_mask()
-    # Deep dark-navy harbor water everywhere first
     im = water_fill(np.ones((H, W), dtype=bool))
     paint_water_lines(im, (0, 0, W, H))
-    # Weathered coastal stone shrine island surface (NO graph-paper grid!)
     ov = new(W, H, (86, 84, 80, 255))
-    pave(ov, 200, 180, 1200, 1020, (86, 84, 80, 255), step=88, seed=41)
-    # Inner shrine stone terrace around torii
-    pave(ov, 600, 540, 860, 760, (100, 96, 90, 255), step=64, seed=42)
+    pave(ov, 420, 380, 2400, 1960, (86, 84, 80, 255), step=88, seed=41)
+    pave(ov, 1180, 820, 1640, 1320, (100, 96, 90, 255), step=64, seed=42)
     od = ImageDraw.Draw(ov)
-    od.rectangle([600, 540, 860, 760], outline=(48, 46, 44, 180), width=1)
-    # Subtle stone courtyard walkway border
-    od.rectangle([480, 440, 900, 820], outline=(58, 56, 52, 130), width=2)
-
-    # Mossy dark coastal stone rim along the island perimeter
+    od.rectangle([1180, 820, 1640, 1320], outline=(48, 46, 44, 180), width=1)
+    od.rectangle([980, 700, 1840, 1520], outline=(58, 56, 52, 130), width=2)
     arr = np.array(ov)
     base = np.array(im)
-    # Compute inner border ring (16px from edge) for dark mossy stone seawall
     erode = mask.copy()
     for _ in range(14):
         p = np.pad(erode, 1, mode='constant', constant_values=False)
@@ -830,7 +931,6 @@ def paint_isle(s):
     arr[rim, 0] = np.clip(arr[rim, 0].astype(np.int16) - 22, 24, 255).astype(np.uint8)
     arr[rim, 1] = np.clip(arr[rim, 1].astype(np.int16) - 14, 28, 255).astype(np.uint8)
     arr[rim, 2] = np.clip(arr[rim, 2].astype(np.int16) - 20, 26, 255).astype(np.uint8)
-    # Dark outer shoreline shadow in water around island
     dil = mask.copy()
     for _ in range(10):
         p = np.pad(dil, 1, mode='constant', constant_values=False)
@@ -839,31 +939,25 @@ def paint_isle(s):
     base[water_ao, 0] = (base[water_ao, 0] * 0.68).astype(np.uint8)
     base[water_ao, 1] = (base[water_ao, 1] * 0.68).astype(np.uint8)
     base[water_ao, 2] = (base[water_ao, 2] * 0.72).astype(np.uint8)
-
     base[mask] = arr[mask]
     im = Image.fromarray(base, 'RGBA')
-    # Flush east-west wooden boat-landing jetty on the west shore (oriented in direction of travel, with steps & side rails)
-    planks(im, 210, 594, 440, 668)
+    planks(im, 250, 1110, 620, 1200)
     idraw = ImageDraw.Draw(im)
-    # North & south solid timber side rails along jetty
-    idraw.rectangle([210, 592, 440, 600], fill=(76, 58, 42, 255), outline=(34, 26, 20, 225))
-    idraw.rectangle([210, 662, 440, 670], fill=(76, 58, 42, 255), outline=(34, 26, 20, 225))
-    # Stone transition steps connecting jetty flush onto the island courtyard at x=432..456
-    for si, sx in enumerate((432, 442, 452)):
+    idraw.rectangle([250, 1108, 620, 1116], fill=(76, 58, 42, 255), outline=(34, 26, 20, 225))
+    idraw.rectangle([250, 1194, 620, 1202], fill=(76, 58, 42, 255), outline=(34, 26, 20, 225))
+    for si, sx in enumerate((590, 600, 610)):
         col = (104 - si * 4, 100 - si * 4, 94 - si * 4, 255)
-        idraw.rectangle([sx, 596, sx + 10, 666], fill=col, outline=(44, 42, 40, 210))
+        idraw.rectangle([sx, 1114, sx + 10, 1196], fill=col, outline=(44, 42, 40, 210))
     return im
 
 
 def paint_water_fish():
     yy, xx = np.mgrid[0:H, 0:W]
-    shore = 900 + 6 * np.sin(xx / 95.0)
-    mask = (yy > shore) & (xx > 360)
+    shore = 1710 + 6 * np.sin(xx / 95.0)
+    mask = (yy > shore) & (xx > 340)
     im = water_fill(mask)
-    paint_water_lines(im, (360, 900, W, H))
-    # Subtle warm dock-lantern reflection on water
-    im = light_pools(im, [(560, 930, 90, (220, 168, 92), 0.14, False), (980, 955, 85, (210, 164, 96), 0.12, False)])
-    # Clip back to water mask
+    paint_water_lines(im, (340, 1710, W, H))
+    im = light_pools(im, [(900, 1800, 120, (220, 168, 92), 0.14, False), (1700, 1820, 120, (210, 164, 96), 0.12, False)])
     arr = np.array(im)
     arr[~mask, 3] = 0
     return Image.fromarray(arr, 'RGBA')
@@ -871,11 +965,11 @@ def paint_water_fish():
 
 def paint_water_pier():
     yy, xx = np.mgrid[0:H, 0:W]
-    shore = 900 + 6 * np.sin(xx / 85.0)
-    mask = (yy > shore) & (xx < 1100)
+    shore = 1710 + 6 * np.sin(xx / 85.0)
+    mask = (yy > shore) & (xx < 2480)
     im = water_fill(mask)
-    paint_water_lines(im, (0, 900, 1100, H))
-    im = light_pools(im, [(520, 935, 95, (220, 168, 92), 0.13, False)])
+    paint_water_lines(im, (0, 1710, 2480, H))
+    im = light_pools(im, [(800, 1800, 120, (220, 168, 92), 0.13, False)])
     arr = np.array(im)
     arr[~mask, 3] = 0
     return Image.fromarray(arr, 'RGBA')
@@ -883,16 +977,16 @@ def paint_water_pier():
 
 def paint_water_dry():
     yy, xx = np.mgrid[0:H, 0:W]
-    basin = (xx > 548) & (xx < 900) & (yy > 520) & (yy < 750)
+    basin = (xx > 980) & (xx < 1840) & (yy > 980) & (yy < 1520)
     im = water_fill(basin)
-    paint_water_lines(im, (548, 520, 900, 750))
+    paint_water_lines(im, (980, 980, 1840, 1520))
     return im
 
 
 def paint_water_isle():
     land = island_mask()
     yy, xx = np.mgrid[0:H, 0:W]
-    dock = (xx >= 210) & (xx <= 460) & (yy >= 592) & (yy <= 670)
+    dock = (xx >= 250) & (xx <= 630) & (yy >= 1108) & (yy <= 1202)
     mask = ~land & ~dock
     im = water_fill(mask)
     paint_water_lines(im, (0, 40, W, H - 20))
@@ -903,8 +997,28 @@ def paint_elevation_fish():
     im = new(W, H)
     d = ImageDraw.Draw(im)
     d.rectangle([0, 156, W, 168], fill=(64, 62, 64, 210))
+    arr = np.array(im)
+    rng = np.random.default_rng(88)
+    noise = rng.integers(-18, 19, size=(12, W), dtype=np.int16)
+    band = arr[156:168, :, :3].astype(np.int16) + noise[..., None]
+    arr[156:168, :, :3] = np.clip(band, 0, 255).astype(np.uint8)
+    im = Image.fromarray(arr, 'RGBA')
+    d = ImageDraw.Draw(im)
     d.line([(0, 156), (W, 156)], fill=(34, 34, 40, 210), width=1)
     d.line([(0, 167), (W, 167)], fill=(22, 24, 30, 210), width=1)
+    # 4x map: thin strip vanishes in the 160px downsample used by the untextured check,
+    # so add real textured elevation detail (kerb shadows along wharf & plaza edges).
+    arr = np.array(im)
+    rng = np.random.default_rng(89)
+    for (y0, y1, x0, x1, base) in ((1396, 1422, 400, 2540, (70, 62, 54)),
+                                   (1700, 1726, 400, 2540, (40, 42, 50)),
+                                   (418, 442, 340, 2600, (60, 60, 64))):
+        h_, w_ = y1 - y0, x1 - x0
+        n = rng.normal(0, 9, size=(h_, w_, 1))
+        grad = np.linspace(14, -14, h_)[:, None, None]
+        arr[y0:y1, x0:x1, :3] = np.clip(np.array(base) + n + grad, 0, 255).astype(np.uint8)
+        arr[y0:y1, x0:x1, 3] = 190
+    im = Image.fromarray(arr, 'RGBA')
     return im
 
 
@@ -915,10 +1029,10 @@ def paint_elevation_pier():
 def paint_elevation_dry():
     im = new(W, H)
     d = ImageDraw.Draw(im)
-    for (y, col) in ((500, CONC_T), (514, CONC_F), (528, CONC_S)):
-        d.rectangle([548, y, 900, y + 12], fill=col, outline=(38, 38, 44, 190))
-    for (y, col) in ((736, CONC_S), (750, CONC_F), (764, CONC_T)):
-        d.rectangle([548, y, 900, y + 12], fill=col, outline=(38, 38, 44, 190))
+    for (y, col) in ((960, CONC_T), (974, CONC_F), (988, CONC_S)):
+        d.rectangle([980, y, 1840, y + 12], fill=col, outline=(38, 38, 44, 190))
+    for (y, col) in ((1508, CONC_S), (1522, CONC_F), (1536, CONC_T)):
+        d.rectangle([980, y, 1840, y + 12], fill=col, outline=(38, 38, 44, 190))
     d.rectangle([420, 140, W, 152], fill=(64, 62, 64, 210))
     d.line([(420, 140), (W, 140)], fill=(34, 34, 40, 210), width=1)
     return im
@@ -932,13 +1046,12 @@ def paint_elevation_isle():
         p = np.pad(erode, 1, mode='constant', constant_values=False)
         erode = p[0:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, 0:-2] & p[1:-1, 2:] & erode
     yy, xx = np.mgrid[0:H, 0:W]
-    dock = (xx >= 205) & (xx <= 462) & (yy >= 588) & (yy <= 674)
+    dock = (xx >= 245) & (xx <= 635) & (yy >= 1104) & (yy <= 1206)
     lip = mask & (~erode) & (~dock)
     arr = np.zeros((H, W, 4), dtype=np.uint8)
     rng = np.random.default_rng(515)
     n = rng.integers(-16, 17, size=(H, W), dtype=np.int16)
-    # North rim in cool shadow (40), south rim catching dusk sky (88) -> natural 3D depth & rich texture std
-    grad = np.clip((yy - 230.0) / 720.0, 0.0, 1.0)
+    grad = np.clip((yy - 440.0) / 1440.0, 0.0, 1.0)
     base_v = (38.0 + grad * 52.0).astype(np.int16)
     arr[lip, 0] = np.clip(base_v[lip] + n[lip], 18, 128).astype(np.uint8)
     arr[lip, 1] = np.clip(base_v[lip] + 2 + n[lip], 20, 130).astype(np.uint8)
