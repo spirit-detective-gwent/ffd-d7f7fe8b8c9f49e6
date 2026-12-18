@@ -101,7 +101,7 @@ Slim reference = Ryo v7 (shX 21, legR 10.4/9.2/7.4, armR 6.8/6.1). Thick referen
 | Hustler Runner, Depot Rider / Dock Hand, Kaneda, Sabu, Cage Cashier, Sada, Kaji, Man in the Dark, Hostess / Sayo, Ban Shigure | | slim | to do |
 
 ## Characters missing from the tables above (found Dec 7: every world/*_walk.webp sheet not named in this file or the Ch2 audit). All slim by default.
-- Ch3 cast: c3_acol, c3_boss, c3_mari, c3_scout, c3_smug, c3_steve; mb3_dock, mb3_market, mb3_pier (Ch3 bosses: build to set when their story is read).
+- Harbor fighters and bosses (c3_acol, c3_boss, c3_scout, c3_smug, c3_steve, mb3_dock, mb3_market, mb3_pier) are removed. c3_mari stays as a Chapter 2 crowd sheet, not a fighter.
 - Shop / quest NPCs: gs_hirata, gs_naka, gs_saito, gs_ueda; nq_bandaiY, nq_booksY, nq_chiyo, nq_clerkY, nq_dagashiY, nq_depclk, nq_drugY, nq_gachaY, nq_haru, nq_hase,
   nq_mori, nq_nao, nq_tomeY, nq_udonY; npc_fence, npc_fence2, npc_fence3, npc_stall; npc3_fence, npc3_ferry, npc3_fish, npc3_kid, npc3_net, npc3_stall; nami.
 - Town kids: tn_emiY, tn_ganY, tn_junY, tn_kyokoY, tn_maxY, tn_neneY, tn_renY, tn_shinY, tn_takeruY.

@@ -196,15 +196,6 @@
     mb2_sento: ['Boiler' + '\u2019' + 's' + U + ' gone cold' + U, 'Bath' + '\u2019' + 's open' + U + ' go' + U],
     mb2_depot: ['Freight' + '\u2019' + 's late' + U + ' first time' + U, 'Off' + U + ' schedule' + U],
     c2_boss: ['Wardens' + '\u2019' + ' children' + U + ' after all' + U, 'Long' + U + ' enough' + U],
-    c3_scout: ['Ring the bell' + U + ' for me' + U, 'Net Lane' + '\u2019' + 's' + U + ' free' + U],
-    c3_steve: ['Cargo' + U + ' dropped' + U, 'Heave' + U + ' ho' + U + ' no' + U],
-    c3_smug: ['Nothing' + U + ' to declare' + U, 'Customs' + U + ' got me' + U],
-    c3_mari: ['Tide' + '\u2019' + 's' + U + ' going out' + U, 'Anchor' + U + ' away' + U],
-    c3_acol: ['Preceptor' + U + ' forgive me' + U, 'The litany' + U + ' is empty' + U],
-    mb3_market: ['The hand' + U + ' shakes again' + U + ' good' + U, 'Cold' + U + ' so cold' + U],
-    mb3_pier: ['Manifest' + U + ' closed' + U, 'My number' + U + ' came up' + U],
-    mb3_dock: ['The water' + U + ' decided' + U, 'Sinking' + U + ' finally' + U],
-    c3_boss: ['I taught them' + U + ' to bow' + U + ' and you' + U, 'Centuries' + U + ' gone' + U + ' in a breath' + U]
   };
   var LW0 = ['Who' + U + ' are you' + U, 'Not' + U + ' fair' + U, 'I' + '\u2019' + 'm done' + U + ' I' + '\u2019' + 'm done' + U];
   SM.LW = LW;
