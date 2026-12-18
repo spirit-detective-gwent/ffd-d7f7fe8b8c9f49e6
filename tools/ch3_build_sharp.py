@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 
 ROOT = "/workspace/ch3-sharp-wt"
+import subprocess
 ASSETS_DIR = os.path.join(ROOT, "assets", "ch3")
 CH3_JS = os.path.join(ROOT, "chapters", "ch3_forest.js")
 
@@ -24,7 +25,7 @@ SRC_IMAGES = {
   "trail_sign": "/cursor/stores/user/grok-bot/agents/c1867947-1316-4cc0-924e-4a972d7f5c52/assets/955d991e338de4ac00a776572fa08028aad8495fe28779be80a6902ebe743098.jpg",
   "crate": "/cursor/stores/user/grok-bot/agents/c1867947-1316-4cc0-924e-4a972d7f5c52/assets/be01b3d8eac4338eb83ce63e50c58166861570a7338e68a4ae79df663d668099.jpg",
   "guardrail": "/cursor/stores/user/grok-bot/agents/c1867947-1316-4cc0-924e-4a972d7f5c52/assets/0c15d41ff67ff85e47600718013f6da48635fcf0bee77a721f5bdbbd8cad810a.jpg",
-  "bridge": "/cursor/stores/user/grok-bot/agents/c1867947-1316-4cc0-924e-4a972d7f5c52/assets/07235e4c0b55fb07ebcac80e3f3e7587d6e800a4206a635ea59f8cab355ca9c2.jpg"
+  "bridge": os.path.join(ROOT, "assets_src", "ch3", "bridge_ns.jpg")
 }
 
 
@@ -95,6 +96,7 @@ def fit_grounded_sprite(
     saturation: float = 0.90,
     contrast: float = 1.06,
     slim_x: float = 1.0,
+    stretch: bool = False,
     rotate_deg: float = 0.0,
     crop_box=None,
     green_foliage: bool = False,
@@ -122,6 +124,9 @@ def fit_grounded_sprite(
     scale = min(avail_w / max(1, sw * slim_x), avail_h / max(1, sh))
     nw = max(4, int(round(sw * slim_x * scale)))
     nh = max(4, int(round(sh * scale)))
+    if stretch:
+        # Deck structures (the N-S bridge) fill their footprint exactly.
+        nw, nh = avail_w, avail_h
     resized = im.resize((nw, nh), Image.LANCZOS)
 
     # Crisp unsharp mask on RGB only (preserve clean alpha)
@@ -210,7 +215,7 @@ def build_all_sprites():
         "trail_sign.webp": dict(src="trail_sign", w=42, h=74, shadow_width_ratio=0.55, shadow_h=7, brightness=0.90, saturation=0.88),
         "crate.webp": dict(src="crate", w=44, h=42, shadow_width_ratio=0.88, shadow_h=8, brightness=0.90, saturation=0.88),
         "guardrail.webp": dict(src="guardrail", w=120, h=36, shadow_width_ratio=0.92, shadow_h=6, brightness=0.88, saturation=0.85, bottom_margin=1),
-        "bridge.webp": dict(src="bridge", w=230, h=96, shadow_width_ratio=0.96, shadow_h=6, add_shadow=False, brightness=0.90, saturation=0.88, bottom_margin=0, pad_top=0, pad_x=0),
+        "bridge.webp": dict(src="bridge", w=200, h=132, stretch=True, add_shadow=False, brightness=0.90, saturation=0.88, bottom_margin=0, pad_top=0, pad_x=0),
     }
 
     for fname, cfg in specs.items():
@@ -257,7 +262,8 @@ def dist_to_polyline(px, py, pts):
 
 
 def update_manifest():
-    txt = open(CH3_JS, "r", encoding="utf-8").read()
+    base = os.path.join(ROOT, "assets_src", "ch3", "ch3_forest.v3.js")
+    txt = open(base if os.path.exists(base) else CH3_JS, "r", encoding="utf-8").read()
     prefix = txt[:txt.index("{")]
     data = json.loads(txt[txt.index("{"):txt.rindex("}")+1])
 
@@ -318,21 +324,20 @@ def update_manifest():
 
             if sid == "cedar_switchbacks":
                 if p["id"] == "creek_bridge":
-                    p["x"] = 685
-                    p["y"] = 512
-                    p["w"] = 230
-                    p["h"] = 96
-                    p["depth"] = 512
-                elif p["id"] == "rail_bridge_l":
-                    p["x"] = 634
-                    p["y"] = 492
-                    p["w"] = 48
+                    # North-south timber road bridge: deck spans the 172px road, open ends N/S.
+                    p["x"] = 700
+                    p["y"] = 484
+                    p["w"] = 200
+                    p["h"] = 132
+                    p["depth"] = 484
+                    p["solid"] = False
+                elif p["id"] in ("rail_bridge_l", "rail_bridge_r"):
+                    # Stream-bank guardrails planted on the grass shoulder north of the canal wall (wall top y=510).
+                    p["x"] = 590 if p["id"] == "rail_bridge_l" else 910
+                    p["y"] = 470
+                    p["w"] = 100
                     p["h"] = 36
-                elif p["id"] == "rail_bridge_r":
-                    p["x"] = 918
-                    p["y"] = 492
-                    p["w"] = 48
-                    p["h"] = 36
+                    p["contactShadow"] = True
                 elif p["id"] == "lantern_bridge":
                     p["x"] = 632
                     p["y"] = 434
@@ -447,6 +452,31 @@ def update_manifest():
             ]
 
         s["layers"]["props"] = new_props
+
+        if sid == "cedar_switchbacks":
+            for p in new_props:
+                if p["id"] == "jizo_22":
+                    # Was standing in the canal; move onto the south grass bank beside the road.
+                    p["x"], p["y"] = 912, 622
+                if p["id"] == "cedar_tall_0" and p["y"] + p["h"] < 616:
+                    p["y"] = 616 - p["h"]
+            cols = s["layers"]["colliders"]
+            for c in cols:
+                if c["id"] == "creek_w":
+                    c["w"] = 700 - c["x"]
+                elif c["id"] == "creek_e":
+                    c["w"] = c["x"] + c["w"] - 900
+                    c["x"] = 900
+            # Solid left/right bridge parapets drawn as part of bridge.webp; deck between stays open.
+            cols[:] = [c for c in cols if not str(c["id"]).startswith("bridge_parapet")]
+            cols.append({"id": "bridge_parapet_l", "x": 700, "y": 484, "w": 22, "h": 132, "solid": True, "kind": "parapet"})
+            cols.append({"id": "bridge_parapet_r", "x": 878, "y": 484, "w": 22, "h": 132, "solid": True, "kind": "parapet"})
+        if sid == "summit_shrine":
+            for p in new_props:
+                if str(p["id"]).startswith("rail_view_"):
+                    # Stand the overlook guardrails on the grass above the pond rim (rim top y=1066).
+                    p["y"] = 1026
+                    p["contactShadow"] = True
 
     with open(CH3_JS, "w", encoding="utf-8") as f:
         f.write(prefix + json.dumps(data, indent=2) + ";\n")
@@ -715,9 +745,18 @@ def paint_sector_specials(sid: str, rgb: np.ndarray, seed: int):
         # 2. Crisp carved granite shrine stairs (x=736..864, y=444..848)
         sx0, sx1 = 736, 864
         sy0, sy1 = 444, 848
-        # Stone balustrades flanking the stairs
-        d.rectangle([sx0 - 12, sy0, sx0, sy1], fill=(80, 84, 86), outline=(44, 48, 52), width=1)
-        d.rectangle([sx1, sy0, sx1 + 12, sy1], fill=(80, 84, 86), outline=(44, 48, 52), width=1)
+        # Low carved stone side cheeks flanking the stairs, with a lit top edge and a crisp outer shadow
+        for (cx0, cx1) in ((sx0 - 14, sx0), (sx1, sx1 + 14)):
+            d.rectangle([cx0 - 2, sy0, cx1 + 2, sy1 + 2], fill=(30, 34, 32))
+            d.rectangle([cx0, sy0, cx1, sy1], fill=(92, 94, 92))
+            d.rectangle([cx0 + 2, sy0, cx0 + 5, sy1], fill=(128, 128, 122))
+            d.line([(cx1 - 1, sy0), (cx1 - 1, sy1)], fill=(58, 60, 60), width=1)
+            for jy in range(sy0 + 36, sy1, 36):
+                d.line([(cx0, jy), (cx1, jy)], fill=(62, 64, 64), width=1)
+        # Newel blocks at the foot of each cheek
+        for (cx0, cx1) in ((sx0 - 16, sx0 + 1), (sx1 - 1, sx1 + 16)):
+            d.rectangle([cx0, sy1 - 14, cx1, sy1 + 4], fill=(104, 104, 100), outline=(48, 50, 50), width=1)
+            d.line([(cx0 + 1, sy1 - 13), (cx1 - 1, sy1 - 13)], fill=(138, 138, 132), width=1)
         step_h = 18
         for sy in range(sy0, sy1, step_h):
             # Tread top highlight + stone body + crisp riser shadow
@@ -737,6 +776,26 @@ def paint_sector_specials(sid: str, rgb: np.ndarray, seed: int):
             wl = rng.randint(10, 34)
             d.line([(wx, wy), (wx + wl, wy)], fill=rng.choice([(48, 78, 102), (64, 98, 124)]), width=1)
 
+    if sid == "summit_shrine":
+        # Flush granite threshold slab where the asphalt ridge road meets the bottom step.
+        d.rectangle([722, 846, 878, 866], fill=(40, 42, 44))
+        d.rectangle([724, 847, 876, 864], fill=(112, 110, 104), outline=(70, 70, 68), width=1)
+        d.line([(725, 848), (875, 848)], fill=(146, 144, 138), width=1)
+        d.line([(725, 863), (875, 863)], fill=(64, 64, 62), width=1)
+        for jx in range(748, 876, 32):
+            d.line([(jx, 849), (jx, 862)], fill=(80, 80, 78), width=1)
+        for _ in range(120):
+            px_ = rng.randint(726, 874)
+            py_ = rng.randint(849, 862)
+            d.point((px_, py_), fill=rng.choice([(100, 98, 94), (124, 122, 116), (92, 92, 88)]))
+    if sid == "cedar_switchbacks":
+        # Flush stone/asphalt transition aprons at the open north & south bridge ends (bridge y 484..636).
+        for (ay0, ay1) in ((476, 486), (614, 624)):
+            d.rectangle([712, ay0, 888, ay1], fill=(98, 100, 102))
+            d.line([(712, ay0), (888, ay0)], fill=(126, 128, 130), width=1)
+            d.line([(712, ay1), (888, ay1)], fill=(56, 58, 62), width=1)
+            for jx in range(736, 888, 30):
+                d.line([(jx, ay0 + 1), (jx, ay1 - 1)], fill=(76, 78, 82), width=1)
     rgb[:] = np.array(im, dtype=np.uint8)
 
 
