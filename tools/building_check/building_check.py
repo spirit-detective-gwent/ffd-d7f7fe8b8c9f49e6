@@ -725,6 +725,26 @@ async def main():
     ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')))
     ap.add_argument('--out', default=None); ap.add_argument('--no-fps', action='store_true'); ap.add_argument('--setup-js', default=''); ap.add_argument('--state', default='', help='FFF_BKIT test save for this building, e.g. fresh, before_boss, after_boss+nails, ledger (see docs/BUILDING_STANDARD.md)')
     a = ap.parse_args()
+    import subprocess as _grun
+    gr = _grun.run([sys.executable, os.path.join(HERE, 'guardrails.py'), '--site', a.site])
+    if gr.returncode:
+        sys.exit(gr.returncode)
+    # World props: the same phone-sprite rule, in this checker, so a vector jack cannot pass on its own.
+    from PIL import Image
+    need = ['jack', 'crate', 'cartons', 'pallet', 'cone', 'bike', 'bike_rider', 'scooter', 'vend']
+    bad = []
+    for name in need:
+        fp = os.path.join(a.site, 'world', 'props', name + '.webp')
+        if not os.path.isfile(fp):
+            bad.append(name + ' missing'); continue
+        w, h = Image.open(fp).size
+        if max(w, h) > 320 or min(w, h) < 48:
+            bad.append('%s %dx%d' % (name, w, h))
+    html = open(os.path.join(a.site, 'index.html'), encoding='utf-8').read()
+    if "FFF_PROPS.draw(g, 'jack'" not in html:
+        bad.append('jack painter has no sprite')
+    if bad:
+        sys.exit('prop art: ' + '; '.join(bad))
     if a.stakes_only:
         import stakes; sys.argv = [sys.argv[0], '--site', a.site] + (['--building', a.building] if a.building else []); stakes.main(); return
     if not a.building: ap.error('--building is required (or use --stakes-only)')
@@ -867,7 +887,7 @@ async def main():
                 try:  # t4582u (Erik): Masa depot raid visual rules - orphan '...' bubbles, enemies on furniture, facing walls, mixed crews, old Masa sprite
                     import raid_visual as RV
                     await RV.check(pg, J, lambda name, status, info, room='': rep.add('raid', name, status, info, room))
-                    ran.append("Masa depot raid visual rules (t4582u): all 8 depot rooms in Wave 1 and the 4 combat rooms in Wave 2 at HEAT 3, 3 samples each: zero orphan '...' Talk bubbles, zero enemies or Wave 2 landings on solid/furniture cells, zero enemies drawn facing up into a wall, zero non-orange crew or downed bodies, Masa drawn with the official mb2_depotK sheet (t4604u)")
+                    ran.append("Masa depot raid visual rules: all 8 depot rooms and the combat rooms after a cleared wave, 3 samples each: zero orphan Talk bubbles, zero enemies on furniture, zero enemies whose drawn facing points into a wall, crew is the orange Rider or a Rider Loader / Mechanic, Masa drawn with the official mb2_depotK sheet")
                 except Exception as e: rep.add('raid', 'raid_visual_check_crashed', 'FAIL', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')

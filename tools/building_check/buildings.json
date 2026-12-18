@@ -2,6 +2,7 @@
  "_doc": "Building registry for tools/building_check. Rooms and doors are DISCOVERED from the game data (INT / C2R / spots / tags) by walking every door; 'seed_rooms' only adds rooms that are not reachable through a plain door in the checked state. 'crew' = regex of the only enemy ids allowed inside (owning boss's crew). 'exempt' = NPC ids exempt from corruption. 'stage_floor' = declared battle-stage floor lines (screen px at 390x844) once a stage template declares them. 'stakes' = the building's stakes system (docs/BUILDING_STANDARD.md section 19, checked by stakes.py; hooks are literal substrings that must exist in index.html, inside 'block' markers if given). '_ch1_hush' = Ch1's hush buildings, declared against the existing hush code so stakes.py detects them (Ch1 is never edited; not runnable by the browser checker).",
  "goda_bathhouse": {
   "name": "Kitsune-no-Yu Bathhouse (Gōda's base)",
+  "stage_floor": {"enemy": 221, "player": 570, "_note": "sento stages use feet 60 (7px into the shared seam). Enemy row end ~= 161 + feet at 390x844; player row is the portrait battle layout. Gate tolerance 10."},
   "type": "base",
   "owner": "Gōda",
   "entry": "sento",
@@ -387,6 +388,7 @@
   ]
  },
  "casino_back": {
+  "stage_floor": {"enemy": 221, "player": 570, "_note": "ROOMS.club has no own feet, so GROUND.club 60. Enemy row end ~= 221 at 390x844."},
   "name": "Club Kitsune back rooms (casino)",
   "type": "base",
   "owner": "Jin (Suits) / Tetsu",
@@ -1275,6 +1277,7 @@
   ]
  },
  "gc_back": {
+  "stage_floor": {"enemy": 221, "player": 570, "_note": "ROOMS.gamecenter and the Jin j6 rooms use feet 60. Enemy row end ~= 221 at 390x844."},
   "name": "Neon Game Center back rooms",
   "type": "base",
   "owner": "Jin",
@@ -1646,6 +1649,7 @@
   "lib": {
    "name": "Library (Mizuno)",
    "type": "base",
+   "stage_floor": {"enemy": 135, "player": 570, "_note": "lib_hall floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
    "boss": "mb_lib",
    "stakes": {
     "system": "hush (LIB_HUSH / HUSH_BOSS)",
@@ -1718,6 +1722,7 @@
   "art": {
    "name": "Art Wing (Mai)",
    "type": "base",
+   "stage_floor": {"enemy": 140, "player": 570, "_note": "art_studio floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
    "boss": "mb_art",
    "stakes": {
     "system": "hush (LIB_HUSH / HUSH_BOSS)",
@@ -1790,6 +1795,7 @@
   "cafe": {
    "name": "Cafeteria (Kurata)",
    "type": "base",
+   "stage_floor": {"enemy": 150, "player": 570, "_note": "cafe floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
    "boss": "mb_cafe",
    "stakes": {
     "system": "hush (LIB_HUSH / HUSH_BOSS)",
@@ -1862,6 +1868,7 @@
   "race": {
    "name": "Field / race (Bando)",
    "type": "base",
+   "stage_floor": {"enemy": 150, "player": 570, "_note": "store_bay floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
    "boss": "mb_field",
    "stakes": {
     "system": "hush (LIB_HUSH / HUSH_BOSS)",
@@ -1934,6 +1941,7 @@
   "gym": {
    "name": "Gym (Gouki, sums every building)",
    "type": "base",
+   "stage_floor": {"enemy": 165, "player": 570, "_note": "gym_side floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
    "boss": "gouki",
    "stakes": {
     "system": "hush (LIB_HUSH / HUSH_BOSS)",
@@ -2005,6 +2013,7 @@
   }
  },
  "nails_arcade": {
+  "stage_floor": {"enemy": 221, "player": 570, "_note": "ROOMS.arcade has no own feet, so GROUND.arcade 60. Enemy row end ~= 221 at 390x844."},
   "name": "Ginko Shōtengai Arcade (Nails' base)",
   "type": "base",
   "owner": "Nails",

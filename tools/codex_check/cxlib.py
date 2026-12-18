@@ -90,7 +90,10 @@ def _bh():
     return bh
 
 async def _page(p, bh, port, body):
-    br = await p.chromium.launch(args=['--no-sandbox'])
+    exe = os.environ.get('CHROME') or os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE')
+    kw = {'args': ['--no-sandbox']}
+    if exe: kw['executable_path'] = exe
+    br = await p.chromium.launch(**kw)
     ctx = await br.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=1)
     pg = await ctx.new_page()
     errs = []
@@ -332,8 +335,13 @@ def tier1(R, reg, meta, rules, src, wt):
         if e['kind'] == 'street' and e.get('alt'):
             warn.append('%s: the game spells it "%s" (roster) and "%s" (Four Corners table); pick one' % (e['id'], e['name'], '", "'.join(e['alt'])))
     st = {e['id']: e for e in ents if e['kind'] == 'street'}
-    if 'st_sh' in st and any('Ginko' in (e.get('name') or '') for e in ents if e['kind'] in ('room', 'street')):
-        warn.append('Shōtengai naming: roster says "%s" but rooms / Four Corners say "Ginko Shōtengai" (Erik decision pending)' % st['st_sh']['name'])
+    if 'st_sh' in st:
+        roster = st['st_sh']['name']
+        # The shopping street itself (roster st_sh and the market room) uses one name.
+        # The arcade building and the Approach are other places and keep their own names.
+        clash = ['%s "%s"' % (e.get('id'), e.get('name')) for e in ents if e.get('id') in ('c2_market', 'st_sh') and e.get('name') and e['name'] != roster]
+        if clash:
+            warn.append('Shōtengai naming: roster says "%s" but %s' % (roster, '; '.join(clash[:4])))
     R.add('K7', 1, 'FAIL' if bad else ('WARN' if warn else 'PASS'), 'Names match the game; naming rules (emblem, Minato, Arai Sota, title, macrons, plain language)', bad + warn)
 
     # K8 menu paths

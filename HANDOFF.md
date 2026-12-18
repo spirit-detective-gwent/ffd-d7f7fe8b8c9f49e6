@@ -11,6 +11,18 @@ Full rules, story and process: see the original handoff doc Ernest shared (title
 
 ---
 
+## Ch1 & Ch2 polish guardrails (Dec 18 2026). Run `python3 tools/building_check/guardrails.py` — it must be 0 FAIL. `building_check.py` runs it first.
+- **One Heat readout** in Masa's depot: the red raid tag (`#dpHud`). The orange `#nsHeat` pill is cleared while that tag is up.
+- **Heat is a call, not a counter.** A sighting opens an alert window. One rank per room per 14 s (`AL_CD`), faster while more men still see Ryo, never 0→3 from one doorway. 18 s unseen cools a rank. Clearing a room before the call completes cools a rank.
+- **Depot crew** is the orange Rider (`c2_boso` drawn as `c2_bosoD` at `NS.K`, Ryo's height), the Rider Loader and the Rider Mechanic at the standard cell (`SPH` via `depH`). They share a closed aisle loop, phased apart (`dpLoop` / `dpPhase`). Wave 2 is one man on that loop. `routeNext` wraps the loop so a back-ambush stays possible. A leg under 80 px or a phase gap under 140 px fails `guardrails.py`.
+- **Back-ambush.** `opnCheapFoe` still accepts a lone regular and refuses bosses, minis, `mb_` and Gouki. Giants are the build that cannot be ambushed.
+- **stage_floor.** Every Ch1 base (`_ch1_hush`) and every Ch2 base in `tools/building_check/buildings.json` declares `stage_floor` enemy and player rows at 390×844. Missing one fails `guardrails.py`. The live feet check fails a fighter more than 10 px off that line.
+- **Props.** A vehicle or fixture (bike, scooter, cone, vending machine, pallet jack, crate, counter, desk) declares a footprint and is not walkable. Something that only sits on another prop is not a footprint. Those props are hand-drawn phone sprites in `world/props/` (long edge ≤ 320). The painters blit `FFF_PROPS` and keep the old vector only until the file has decoded. A missing file, an oversized sheet, or a jack/crate/cone/bike/vend painter with no blit fails `guardrails.py` and `building_check.py`.
+- **Help Index.** The banner icon is a flame and a blade (`hxmark`), not a fox. `helpBannerOff` runs on `intGo`, `intExit` and the end of `c2Go`, and `FFF_POPQ.dropHelp` throws away a help card that is still waiting, so a soda tip from the Time Clock / Break Room does not stay open over the Loading Bay.
+- **Phone tier.** Hi stays full quality at 60 fps. The low tier still caps at 30 fps (`n - last < 25`). Do not turn hi effects off to buy frames.
+- **Level curve stays.** `HPC.lv` is `min(9, 5 + seals)`. Do not rewrite it.
+- **Names.** No Fox Fire / Foxfire in player-facing text. `npc3_kid` (Dock Kid Ren) is Chapter 3 and is not placed on a Ch2 street.
+
 ## Ch2 playtest standing rules (Ernest t4477u / t4478u, Dec 17 2026; branch ch2-playtest-fixes). Both Gwent bots follow these
 - **Doorways: the Chained Echoes standard (t4478u).** Every door, ENTER and EXIT, in every building and on every street door: the black goes fully up, the new room is built with Ryo, Aoi and everyone already on their final spots, the black HOLDS about 100-150 ms longer (`DOOR_HOLD = 130` ms after the room is drawn; measured hold >= 150 ms from the last old-room frame), and only then lifts. Nobody is ever drawn in the doorway or at a stale spot, and nobody moves while the black is lifting: `doorSettle()` -> `doorAoiSnap()` / `aoiRest()` put Aoi on her real follow spot under the black, `doorPinAoi()` holds her there for the `480 ms reveal (unless Ryo moves). Leaving a building, `c2StepOut` places both leads straight on their street spots (no walk out of the arch). Check: `tools/building_check/door_flash.py` (frame capture of every transition; FAIL on a lead moving > 6 px while the overlay goes 0.97 -> 0.02, any sprite jump > 40 px, any sprite drawn above the black, or a hold < 150 ms).
 - **Music level (t4478u):** a track's loudness is measured at runtime, not guessed. `tools/music_check/music_check.py` (static peak / loudness of the Ch2 tracks) and `music_runtime_check.py` (loudness as actually played, incl. `TRACK_GAIN`) must pass. Nails' Alley Cat (`ac_amb`) was re-levelled and carries `TRACK_GAIN.ac_amb = 0.88`.
@@ -21,6 +33,12 @@ Full rules, story and process: see the original handoff doc Ernest shared (title
 - **Per-chapter art:** a redrawn character never shows an old sheet in Ch2 (`tools/sprite_check/stale_sprite.py`). New sheets pass sprite_check 0 FAIL / 0 exempt.
 - **Cutscene paths and input:** scripted walkers route around solids (`C2_NPC_SOLID`, `c2Route`); `tools/scene_check/cutscene_path_check.py` samples every frame of Flip's check-in from spots around the boat. Control comes back as soon as the last line closes: `tools/input_check/input_check.py` FAILs a > 300 ms lock with no dialogue up after a dialogue closes, and probes the screen every 40 px with a real touch drag (FAIL where the stick is dead outside real buttons / HUD).
 - **Post-flip guard:** after a street flips, enemies never teleport or spin (`c2FoeGuard`; `tools/scene_check/postflip_check.py`).
+## 2026-12-18 — Ch1/Ch2 hand-drawn props, 60 fps check, Help Index
+- Hand-drawn phone sprites in `world/props/` (jack, crate, cartons, pallet, cone, bike, bike_rider, scooter, vend). Depot, street and kit painters blit them. Footprints stay solid. `guardrails.py` and `building_check.py` fail a missing file, a sheet over 320 px, or a jack/crate/cone/bike/vend painter with no blit.
+- Help Index icon is a flame and a blade. `helpBannerOff` on `intGo` / `intExit` / the end of `c2Go`, plus `FFF_POPQ.dropHelp`, so a soda tip does not stay open in the next room.
+- 390×844 @2x, hi tier, SwiftShader. Before: overworld / depot / battle / Ember Breaker median 16.7 ms (busy 58% / 58% / 62% / 67%). After: 16.7 ms (busy 59% / 45% / 56% / 63%). Low tier still caps at 30 fps.
+- Measured: walking Time Clock → Loading Bay turns the Help Index banner class from `on` to `off` and empties the help queue.
+
 ## 2026-12-17 — masa-depot-logic-fix (Persona-style Alarm Speed-Raid overhaul off v6.7.1 6f068207)
 - **All 5 locked-door softlocks fixed (index.html intDoorsFrame + tools/masadepot2/masa2_block.js):** Locked Ch2 depot doors (s2_d_cold, s2_d_loft, s2_d_ant, s2_d_shut, s2_d_yside) now set W.doorHold = sp.id before firing c2Act(sp.id), matching Ch1's ch1Gate(). Dismissing OK never re-triggers the door.
 - **Shared building check updated (tools/building_check/building_check.py):** Added locked_door_no_softlock check so both bots automatically catch locked-door W.doorHold softlocks on future buildings.
@@ -216,6 +234,17 @@ FFF_WST.routes.<id> = {
 Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[id] = { x, y, fa, rng, ang, pose ('shove'|'smoke'|'look'|'kneel'|'pace'|'chat'|'chat2'|'bike'|'idle'), pace?, scout?, bike?, extra? }`. The posted list is decided once per street visit from the route's counts + Alert extras and saved (`e.<save>.posted`).
 
 ## Log (newest first)
+
+### 2026-12-18 Ch1 & Ch2 polish (branch cursor/ch1-ch2-polish-3ab4)
+- Masa's depot: one Heat readout (`#dpHud`); the orange `#nsHeat` pill is cleared while it is up. A sighting opens an alert window. Heat rises one rank per room per 14 s after sustained detection (faster with more men still seeing Ryo) or one front contact, and cools when line of sight breaks for 18 s or a room is cleared before the call completes. `setHeat(..., 'spot:')` is gone.
+- Depot crew uses `c2_boso` (orange look at `NS.K`), `c2_rider_loader` and `c2_rider_mechanic` through `depH` (not the bulky `C2K` 1.15/1.20 spawn). Five crew rooms walk a closed loop, three men phased apart. Wave 2 is one man on that loop. `routeOn` / `routeNext` keep `dpLoop`. Facing is the walk step; the always-on `faceGuard` interval is gone.
+- Jin `j6` battle feet 60 (was 52, a pixel above the shared seam). `stage_floor` declared for the Ch2 bases and the five Ch1 hush bases.
+- `npc3_kid` (Dock Kid Ren) is no longer on the Shōtengai roster or the capsule-machine spot. That spot uses `s_boy`.
+- Checks: `tools/building_check/guardrails.py` (also the first step of `building_check.py`). `raid_visual.py` allows the three depot sheets and only fails a facing that points into a solid cell.
+- Level curve untouched: `HPC.lv = min(9, 5 + seals)`.
+- Verification on this branch: `guardrails.py` 26 PASS / 0 WARN / 0 FAIL. `codex_check.py --static` 18 PASS / 0 WARN / 0 FAIL (K7 and K10 clear). `building_check.py --building masa_depot` 228 PASS / 5 WARN / 0 FAIL (the 5 warns are the locked town gate, two story-locked doors, the sealed counter not opening a shop, and density.py exiting FileNotFoundError). `music_check.py` 0 FAIL (45 pre-existing peak WARNs on tracks this pass did not re-level). `people_check.py --chapter 2 --art-only` 0 FAIL (42 pre-existing possessed-iris WARNs). Live depot smoke: three mixed crew per room, nearest pair 132 px or more from a door, Heat stays 0 on a blink, rises by 1 after ~3 s of three men watching, stays at 1 through the 14 s cooldown, and returns to 0 after 18 s unseen. One `#dpHud`, no orange pill.
+
+
 
 ### 2026-12-17 `5 PM ET, Gwent Game (executor): branch ch2-playtest-fixes, Erik's Ch2 playtest fixes #1-#8 and #10-#13 (t4477u, overrides t4478u). STATUS: committed on the branch only; NOT merged, NOT pushed, NOT published
 - Off origin/main 6f068207. Every index.html edit is tagged `/* CH2-PLAYTEST-FIX #n */`. **#9 (Final Bell and the double signature moves) is ON HOLD per t4501u and untouched.**
