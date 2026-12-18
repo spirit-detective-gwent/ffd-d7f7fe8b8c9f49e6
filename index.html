@@ -15083,7 +15083,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   function cmix(A, B, u) { return C(lv(A.p, B.p, u), lv(A.t, B.t, u), lerp(A.fov, B.fov, u), lerp(A.roll, B.roll, u)); }
   function hash(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
   /* ---------- the real-time plan (ms) ---------- */
-  var T = DBL ? { FLICK: 100, FIRE: 280, SWING: 520, VAN: 600, HIT: 740, EYES: 920, LOCK: 1150, SEAL: 1220, WALK: 1040, WALKSH: 1520, CLENCH: 1990, REL: 2400, TITLE: 2480, ARC: 2950, OUT: 3300, D: 3500 } : CTR ? { FLICK: 60, FIRE: 250, SWING: 560, VAN: 720, HIT: 920, EYES: 1180, LOCK: 1610, SEAL: 1860, WALK: 1510, WALKSH: 2510, CLENCH: 3210, REL: 3810, TITLE: 4070, ARC: 4360, OUT: 5960, D: 6110 } : { FLICK: 200, FIRE: 430, SWING: 900, VAN: 1060, HIT: 1260, EYES: 1520, LOCK: 1950, SEAL: 2200, WALK: 1850, WALKSH: 2850, CLENCH: 3550, REL: 4150, TITLE: 4410, ARC: 4700, OUT: 6300, D: 6450 }; var FRZ = DBL ? 200 : 230; /* the detonation hit-freeze (ms) */
+  var T = DBL ? { FLICK: 100, FIRE: 280, SWING: 520, VAN: 600, HIT: 740, EYES: 920, LOCK: 1150, SEAL: 1220, WALK: 1040, WALKSH: 1520, CLENCH: 1990, SNAP: 2210, REL: 2400, TITLE: 2480, ARC: 2950, OUT: 3300, D: 3500 } : CTR ? { FLICK: 60, FIRE: 250, SWING: 560, VAN: 720, HIT: 920, EYES: 1180, LOCK: 1610, SEAL: 1860, WALK: 1510, WALKSH: 2510, CLENCH: 3210, SNAP: 3620, REL: 3810, TITLE: 4070, ARC: 4360, OUT: 5960, D: 6110 } : { FLICK: 200, FIRE: 430, SWING: 900, VAN: 1060, HIT: 1260, EYES: 1520, LOCK: 1950, SEAL: 2200, WALK: 1850, WALKSH: 2850, CLENCH: 3550, SNAP: 3960, REL: 4150, TITLE: 4410, ARC: 4700, OUT: 6300, D: 6450 }; var FRZ = DBL ? 200 : 230; /* the detonation hit-freeze (ms) */
   /* v4 intro (Erik): one continuous shot from the battle board. Ryo (board painter, the game's own RUNA/RUNB run cycle) runs from his slot up to the
    * foe, the camera follows and pushes in behind his shoulder while the darkened move backdrop and the foe's close-up art blend over the board, he plants
    * and drops straight into the wind-up. The main timeline below then runs OFF ms later. */
@@ -15120,10 +15120,15 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var pe = R([q.rx || 0, 0, q.rz || 0]); q.rx = pe[0] + (ox || 0); q.rz = pe[2] + (oz || 0); ['fl', 'fr', 'ftl', 'ftr'].forEach(function (k) { if (q[k]) { var v = R(q[k]); q[k] = [v[0] + (ox || 0), v[1], v[2] + (oz || 0)]; } });
     ['pl', 'pr', 'kl', 'kr'].forEach(function (k) { if (q[k]) q[k] = R(q[k]); }); var lv2 = R([Math.sin(q.rl || 0), 0, Math.sin(q.ln || 0)]); q.rl = Math.asin(clamp(lv2[0], -1, 1)); q.ln = Math.asin(clamp(lv2[2], -1, 1));
     q.yc = (q.yc || 0) + ang; q.yh = (q.yh || 0) + ang; if (q.ftl && q.ftr) { /* keep the feet in their own lanes */ } return q; }
-  /* the draw: right hand into the jacket, then up beside his face with the slip pinched between two fingers (deliberate, no flick) */
-  var REACH = pose(PP.G0, { cr: 0.08, rz: 0, ln: 0.04, rl: 0, yc: 0.32, yh: 0.18, hy: -0.4, hp: 0.04, fr: [0.0, 1.28, 0.13], pr: [0.8, -0.5, -0.2], fl: [-0.24, 0.98, 0.1], pl: [-0.5, -0.8, 0.1], ftl: [-0.16, 0, 0.12], ftr: [0.17, 0, -0.1], kl: [-0.3, 0, 1], kr: [0.3, 0, 1] });
-  var FLICKP = pose(REACH, { yc: 0.22, yh: 0.14, hy: -0.32, hp: -0.04, fr: [0.25, 1.5, 0.27], pr: [0.9, -0.6, -0.2] }), FLICK2 = pose(FLICKP, { fr: [0.25, 1.5, 0.28], hy: -0.34, cr: 0.09 });
-  var CROUCH = pose(FLICK2, { cr: 0.2, ln: 0.16, fr: [0.28, 1.47, 0.3] }); /* braced as the punch comes in */
+  /* live-rework (t4629u): slyly hide & ready the slip tucked against Ryo's chest (never held up in the air where the foe sees it) */
+  var REACH = pose(PP.G0, { cr: 0.08, rz: 0, ln: 0.04, rl: 0, yc: 0.36, yh: 0.2, hy: -0.34, hp: 0.03, fr: [-0.04, 1.18, 0.14], pr: [0.75, -0.45, -0.25], fl: [-0.24, 1.0, 0.12], pl: [-0.5, -0.8, 0.1], ftl: [-0.16, 0, 0.12], ftr: [0.17, 0, -0.1], kl: [-0.3, 0, 1], kr: [0.3, 0, 1] });
+  var FLICKP = pose(REACH, { yc: 0.28, yh: 0.16, hy: -0.28, hp: -0.02, fr: [0.05, 1.16, 0.2], pr: [0.85, -0.5, -0.15] }), FLICK2 = pose(FLICKP, { fr: [0.06, 1.15, 0.21], hy: -0.3, cr: 0.1 });
+  var CROUCH = pose(FLICK2, { cr: 0.22, ln: 0.18, yc: 0.22, fr: [0.1, 1.08, 0.24], pr: [0.82, -0.45, -0.1] }); /* coiled low with slip concealed at chest, ready to slip behind */
+  /* v2 beat order (t4633u): beat 2 = the foe's attack flash + Ryo COUNTER-COMBOING him with the regular battle cel sprites (no pale full-body foe close-up, Ryo stays visible) */
+  var CB_G = pose(CROUCH, { cr: 0.16, ln: 0.1, yc: 0.3, fr: [0.16, 1.2, 0.3], pr: [0.7, -0.5, -0.1], fl: [-0.12, 1.3, 0.36], pl: [-0.2, -0.9, 0.1] });
+  var CB_R = pose(GUT, { rz: 0.34 }), CB_R2 = pose(BURY, { rz: 0.38 });
+  var CB_L = pose(PP.DRIVE, { rz: 0.3, cr: 0.15, ln: 0.26, yh: 0.24, yc: 0.55, hy: -0.1, fl: [-0.3, 1.12, 1.28], fr: [0.16, 1.34, 0.3], pr: [0.6, -0.6, -0.2], ftl: [0.16, 0, 0.84], ftr: [-0.14, 0, 0.06] });
+  var CB_L2 = pose(CB_L, { rz: 0.36, fl: [-0.31, 1.1, 1.38] });
   /* standing tall (local, facing +z) */
   var TALL = pose(PP.G0, { rx: 0, rz: 0, cr: 0.04, ln: 0.02, rl: 0, yc: 0, yh: 0, hy: 0, hp: 0, fl: [-0.24, 0.98, 0.06], pl: [-0.5, -0.8, -0.2], fr: [0.24, 0.98, 0.06], pr: [0.5, -0.8, -0.2], ftl: [-0.12, 0, 0.02], ftr: [0.12, 0, -0.02], kl: [-0.2, 0, 1], kr: [0.2, 0, 1] });
   /* v3 world: the foe charges through Ryo's spot to ZC; Ryo reappears on his own spot (RZ0), facing away from him: back to back */
@@ -15140,14 +15145,14 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     else { var plantL = leftLead; p.ftl = [-0.11, plantL ? 0 : 0.07, pz]; p.ftr = [0.11, plantL ? 0.07 : 0, pz]; p.fl = [-0.14, 0.85, pz]; p.fr = [0.14, 0.85, pz]; }
     p.yc = (i % 4 < 2 ? 1 : -1) * 0.06; p.yh = -p.yc * 0.6; p.hy = hz || 0; return xf(p, ang || 0, ox || 0, oz == null ? RZ0 : oz); }
   var WEND = walkP(NW);
-  /* the clench (still facing away from the foe): right fist up in front of his face, squeezed */
-  var CLP = function (k) { var z = NW * WL / 2, p = pose(TALL, { rz: z, cr: 0.06, ln: -0.02, hy: 0, fr: [0.2, 1.38 + 0.08 * k, z + 0.28 + 0.02 * k], pr: [0.8, -0.6, -0.2], fl: [-0.25, 1.0, z] }); var q = xf(p, 0, 0, RZ0); q.ftl = WEND.ftl; q.ftr = WEND.ftr; return q; };
-  var CL0 = CLP(0), CL1 = CLP(1), CL2 = pose(CL1, { cr: 0.1 });
+  /* live-rework (t4629u): finger-snap raise & snap (facing away from the foe, waist-up): raises right hand to shoulder/cheek and snaps on exact T.REL */
+  var CLP = function (k) { var z = NW * WL / 2, p = pose(TALL, { rz: z, cr: 0.05, ln: -0.02, yc: -0.16 - 0.04 * k, yh: -0.08, hy: -0.08 - 0.04 * k, fr: [0.1 + 0.02 * k, 1.42 + 0.06 * k, z + 0.3 + 0.04 * k], pr: [0.72, -0.56, -0.22], fl: [-0.22, 0.96, z + 0.02] }); var q = xf(p, 0, 0, RZ0); q.ftl = WEND.ftl; q.ftr = WEND.ftr; return q; };
+  var CL0 = CLP(0), CL1 = CLP(1), CL2 = pose(CLP(1.35), { cr: 0.07, yc: -0.08, hy: -0.06 });
   IPOSE[2][1] = REACH;
-  var POSE = [[0, REACH], [K(T.FLICK), REACH, 'i'], [K(T.FLICK + 260), FLICKP, 'io'], [K(T.VAN - 90), FLICK2, 'io'], [K(T.VAN), CROUCH, 'i'], [K(T.HIT) - 1, CROUCH],
-    [K(T.HIT), SLAPB, 'cut'], [K(T.HIT + 170), SLAPB], [K(T.HIT + 450), SLAPB2, 'io'], [K(T.WALK - 1), walkP(0), 'io']];
+  var POSE = [[0, REACH], [K(T.FLICK), REACH, 'i'], [K(T.FLICK + 260), FLICKP, 'io'], [K(T.VAN - 90), FLICK2, 'io'], [K(T.VAN), CROUCH, 'i']].concat(DBL ? [[K(T.HIT) - 1, CROUCH]] : [[K(T.VAN + 20), CB_G, 'o'], [K(T.VAN + 55), CB_R, 'o'], [K(T.VAN + 95), CB_R2], [K(T.VAN + 125), CB_L, 'o'], [K(T.HIT) - 1, CB_L2]]).concat([
+    [K(T.HIT), SLAPB, 'cut'], [K(T.HIT + 170), SLAPB], [K(T.HIT + 450), SLAPB2, 'io'], [K(T.WALK - 1), walkP(0), 'io']]);
   for (var wi = 1; wi <= NW; wi++) POSE.push([K(T.WALK + wi * WH), walkP(wi), wi === NW ? 'o' : 'l']);
-  POSE.push([K(T.CLENCH + 250), CL0, 'io'], [K(T.REL - 70), CL1, 'o'], [K(T.REL), CL2, 'x'], [K(T.REL + 2200), CL0, 'io'], [K(T.D) + 20, CL0]);
+  POSE.push([K(T.CLENCH + 250), CL0, 'io'], [K(T.SNAP - 70), CL1, 'o'], [K(T.SNAP), CL2, 'x'], [K(T.REL + 2200), CL0, 'io'], [K(T.D) + 20, CL0]);
   var ZS = -1.9; if (DBL) for (var pi0 = 0; pi0 < 6; pi0++) POSE[pi0][1] = xf(POSE[pi0][1], 0, 0, ZS); /* DBL: he starts on the far side of the foe (z -1.9, facing +z) and blinks THROUGH him to his back (z 0) */
 
   var E0 = { x: XF, z: ZF, lift: 0, back: 0, rot: 0, snap: 0, snapDir: 1, hurt: 0, white: 0, red: 0, sil: 0, sq: 1, fold: 0, pc: 0.5, snapFill: 1, turn: 0 };
@@ -15155,13 +15160,16 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   var FB1 = FB - 0.04; /* where the slap leaves him */
   function arcB(b) { return FB1 - (b - 0.04); } /* the v2 arc (flying +z) flown the other way (-z) */
   var EN = [[0, E0], [K(T.SWING), E0], [K(T.SWING + 80), eo({ back: 0.06, rot: 0.04 }), 'io'], [K(T.SWING + 110), eo({ back: 0.03, rot: 0.02 }), 'i'], /* the wind-up: a hitch back */
-    [K(T.VAN), eo({ back: -0.98, fold: 0.6, rot: -0.14, sq: 0.97 }), 'i'], [K(T.VAN + 160), eo({ back: FB + 0.08, fold: 0.85, rot: -0.18 }), 'o'], [K(T.HIT) - 2, eo({ back: FB, fold: 0.7, rot: -0.12 })], /* the charge + haymaker, through the embers */
-    [SC + 8, eo({ back: FB1, fold: 0.2, snap: 0.12, snapDir: -1, sq: 0.95, rot: 0.02, red: 0.25, hurt: 1 }), 'x'], [K(T.HIT + 500), eo({ back: FB1, fold: 0.08, snap: 0.04, hurt: 1 }), 'o'],
-    [K(T.SEAL - 230), eo({ back: FB1, snap: 0.04, hurt: 1 })], [K(T.SEAL), eo({ back: FB1, snap: 0.3, snapDir: 1, turn: 0.46, rot: -0.04, hurt: 1, red: 0.3 }), 'o'], /* he tries to turn and grab */
-    [K(T.SEAL + 160), eo({ back: FB1, snap: 0.25, turn: 0.4, rot: -0.03, hurt: 1, red: 0.12 }), 'o'], [SR - 10, eo({ back: FB1, snap: 0.22, turn: 0.38, rot: -0.02, hurt: 1, red: 0.35 }), 'io'], /* locked mid-turn */
+    ].concat(DBL ? [[K(T.VAN), eo({ back: -0.98, fold: 0.6, rot: -0.14, sq: 0.97 }), 'i'], [K(T.VAN + 160), eo({ back: FB + 0.08, fold: 0.85, rot: -0.18 }), 'o'], [K(T.HIT) - 2, eo({ back: FB, fold: 0.7, rot: -0.12 })]] : [
+    /* t4633u beat 2: the foe lunges in and throws his haymaker but stays IN FRONT of Ryo, who counter-combos him (recoils on each counter hit); he is behind Ryo only from the plant cut (T.HIT) */
+    [K(T.SWING + 150), eo({ back: -0.5, fold: 0.55, rot: -0.06 }), 'o'], [K(T.VAN + 50), eo({ back: -0.66, fold: 0.8, rot: -0.14 }), 'o'], [K(T.VAN + 80), eo({ back: -0.5, fold: 0.55, rot: -0.06, snap: 0.18, snapDir: -1, red: 0.35 }), 'o'],
+    [K(T.VAN + 115), eo({ back: -0.58, fold: 0.6, rot: -0.1 }), 'io'], [K(T.VAN + 150), eo({ back: -0.46, fold: 0.5, rot: -0.04, snap: 0.2, snapDir: -1, red: 0.4 }), 'o'], [K(T.HIT) - 2, eo({ back: -0.52, fold: 0.55, rot: -0.08, red: 0.2 })]]).concat([ /* the charge + haymaker, through the embers */
+    [SC + 8, eo({ back: FB1, fold: 0.18, snap: 0.1, snapDir: -1, sq: 0.96, rot: 0.02, red: 0.2, hurt: 0 }), 'x'], [K(T.HIT + 500), eo({ back: FB1, fold: 0.06, snap: 0.03, hurt: 0 }), 'o'],
+    [K(T.SEAL - 230), eo({ back: FB1, snap: 0.03, hurt: 0 })], [K(T.SEAL), eo({ back: FB1, snap: 0.18, snapDir: 1, turn: 0.22, rot: -0.03, hurt: 0, red: 0.22 }), 'o'], /* scared inside the force field, tries to break free */
+    [K(T.SEAL + 160), eo({ back: FB1, snap: 0.14, turn: 0.18, rot: -0.02, hurt: 0, red: 0.1 }), 'o'], [SR - 10, eo({ back: FB1, snap: 0.12, turn: 0.16, rot: -0.02, hurt: 0, red: 0.24 }), 'io'], /* trapped & scared in force field until exact snap */
     [SR + 6, eo({ snap: 0.12, sq: 0.84, back: arcB(0.04), rot: 0.06, hurt: 1, red: 0.6, fold: 1.1, turn: 0.2 }), 'x'], [SR + 110, eo({ snap: 0.5, sq: 0.95, back: arcB(0.35), lift: 0.45, rot: -0.45, hurt: 1, fold: 0.9 }), 'o'], [SR + 430, eo({ snap: 0.35, sq: 1, back: arcB(1.55), lift: 2.35, rot: -3.3, hurt: 1, fold: 0.45 }), 'l'],
     [SR + 760, eo({ snap: 0.3, back: arcB(2.7), lift: 0.4, rot: -6.4, hurt: 1, fold: 0.3 }), 'i'], [SR + 840, eo({ snap: 0.35, sq: 0.84, back: arcB(2.95), lift: -0.62, rot: -7.3, hurt: 1, fold: 0.2 }), 'o'], [SR + 960, eo({ snap: 0.25, sq: 1, back: arcB(3.2), lift: -0.5, rot: -7.55, hurt: 1 }), 'i'], [SR + 1080, eo({ snap: 0.25, sq: 0.95, back: arcB(3.45), lift: -0.82, rot: -7.6, hurt: 1 }), 'o'],
-    [SR + 1700, eo({ snap: 0.2, back: arcB(3.65), lift: -0.84, rot: -7.66, hurt: 1 }), 'o']];
+    [SR + 1700, eo({ snap: 0.2, back: arcB(3.65), lift: -0.84, rot: -7.66, hurt: 1 }), 'o']]);
   if (DBL) { var H0 = eo({ back: FB, fold: 0.85, hurt: 1, snap: 0, sq: 0.84, rot: 0.09, red: 0.45 }); EN = [[0, H0], [K(T.HIT) - 2, H0]].concat(EN.slice(7)); } /* DBL: Aoi's cuts have already turned him away; he stands where the slip will be slapped on */
   var HITS = [{ t: SC, arm: 'R', big: 1 }, { t: SR, arm: 'R', big: 2 }]; /* hair whip + fist squash + the foe's red hold through the freeze (p2_ryo hitTint) */
   var GLOW = [[0, 0], [K(T.FIRE), 0.12], [K(T.VAN), 0.35, 'i'], [SC, 0.4], [SC + 200, 0.1, 'o'], [SR - 300, 0.15], [SR, 0.9, 'i'], [SR + 300, 0.3, 'o'], [SR + 1500, 0.04]];
@@ -15171,26 +15179,27 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   function faceW(en, k) { var H = foeH(en) * (en.sq || 1); return [en.x, (en.lift || 0) + H * (k == null ? 0.86 : k), en.z + (en.back || 0)]; }
   /* the v2 walk / clench / blast / arc frames were built for Ryo walking -z to z -0.04; v3 walks +z to ZE: the same frames turned half round about y */
   var WZE2 = -0.04; function M(p) { return [-p[0], p[1], ZE - (p[2] - WZE2)]; } function Cm(c) { return C(M(c.p), M(c.t), c.fov, c.roll); }
-  function flickCam(J, u) { var t = [J.head[0] * 0.5 + 0.12, J.head[1] - 0.1, J.head[2] * 0.5 + 0.1]; return C(Lb.add(t, [0.78 - 0.1 * u, 0.02, 1.05 - 0.15 * u]), t, 0.9 + 0.16 * u, 0.05 - 0.03 * u); } /* front, off his right: face + the raised slip */
+  function flickCam(J, u) { var t = [J.head[0] * 0.45 + 0.03, J.head[1] - 0.12, J.head[2] * 0.5 + 0.08]; return C(Lb.add(t, [0.64 - 0.07 * u, 0.06, 0.88 - 0.1 * u]), t, 0.68 + 0.08 * u, 0.025 - 0.015 * u); } /* chest-up front 3/4: face + slip slyly tucked on chest, zero legs */
   var FLK0 = null; function flick0() { return FLK0 || (FLK0 = flickCam(Lb.solve(REACH, { yaw: RYAW }), 0)); }
-  function flickCamD(J, u) { var t = [J.head[0] * 0.5 + 0.12, J.head[1] - 0.1, J.head[2] + 0.1]; return C(Lb.add(t, [0.78 - 0.1 * u, 0.02, 1.05 - 0.15 * u]), t, 0.9 + 0.16 * u, 0.05 - 0.03 * u); } /* DBL: the same shot, on his spot at z -1.9 */
-  function blinkCam(u) { return C([2.9 - 0.25 * u, 1.3, -0.95], [0.0, 1.15, -0.95], 0.8 - 0.06 * u, -0.03 - 0.02 * u); } /* DBL: side on: him on the far side, the foe in the middle, his arrival spot at the right */
-  function swingCam(u) { return C([2.45 - 0.3 * u, 1.42, 0.68 - 0.5 * u], [0.16, 1.22, 0.7 - 0.62 * u], 0.5 + 0.24 * u, -0.03 - 0.04 * u); } /* side on: opens on the foe winding up, pans with the charge through Ryo's spot */ /* side on: the charge crosses the frame, through Ryo's spot */
-  var CSLB0 = C([1.3, 1.5, 1.55], [0.1, 1.3, -0.12], 0.86, -0.06), CSLB1 = C([1.22, 1.48, 1.45], [0.1, 1.3, -0.14], 0.94, -0.08); /* off his front: Ryo in 3/4, the foe's dark back right behind him */
-  function lockCam(u) { return C([XF - 0.5 + 0.05 * u, 1.42, ZC - 2.05 + 0.15 * u], [XF - 0.12, 1.3, ZC + 0.8], 0.6 + 0.06 * u, 0.04); } /* in front of the foe: him in the chains, Ryo walking away beyond */
-  var WZ02 = 0.56; function walkCam2(u) { var z = lerp(WZ02, WZE2, 0.75); return C([0.52 + 0.06 * u, 0.92, z - 1.7], [0.02, 1.2, z + 0.75], 0.8 + 0.1 * u, 0.02); }
-  function walkCam(J, u) { return Cm(walkCam2(u)); } /* locked off: he walks up into it, the chained foe behind */
-  var CDET = Cm(C([0.2, 0.55, -1.7], [0.04, 1.34, 0.2], 0.8, -0.04)); /* low, square on: the slip goes off right behind his body */
-  function lowCam(J, u) { var t = [J.head[0] * 0.55 + J.fiR[0] * 0.45, J.head[1] * 0.55 + J.fiR[1] * 0.45, J.head[2]]; return cmix(C(Lb.add(t, [-0.38, -0.28, 1.25]), Lb.add(t, [0, 0.04, 0]), 0.88, -0.06), CDET, EIO(u)); }
+  function flickCamD(J, u) { var t = [J.head[0] * 0.45 + 0.03, J.head[1] - 0.12, J.head[2] + 0.08]; return C(Lb.add(t, [0.64 - 0.07 * u, 0.06, 0.88 - 0.1 * u]), t, 0.68 + 0.08 * u, 0.025 - 0.015 * u); } /* DBL: chest-up shot on his spot at z -1.9 */
+  function blinkCam(u) { return C([2.6 - 0.22 * u, 1.38, -0.95], [0.0, 1.28, -0.95], 0.68 - 0.05 * u, -0.02 - 0.02 * u); } /* DBL: side on, waist-up */
+  function swingCam(u, J, r) { if (DBL) return C([2.25 - 0.24 * u, 1.48, 0.66 - 0.48 * u], [0.16, 1.34, 0.68 - 0.6 * u], 0.46 + 0.16 * u, -0.02 - 0.03 * u); if (r < T.VAN + 15) return flickCam(J, 1); return C([-3.2, 1.5, 0.55], [0.1, 1.3, 0.55], 1.7, 0); } /* t4633u beat 2: side-on waist-up two-shot: the foe's attack flash + Ryo counter-comboing */ /* side on waist-up: foe charges in, Ryo ducks with hidden slip and slips behind */
+  var CSLB0 = C([1.18, 1.54, 1.32], [0.08, 1.42, -0.1], 0.64, -0.04), CSLB1 = C([1.12, 1.52, 1.24], [0.08, 1.42, -0.12], 0.68, -0.05); /* waist-up 3/4: Ryo plants the slip cleanly behind the foe */
+  function lockCam(u) { return C([XF - 0.34 + 0.04 * u, 1.46, ZC - 1.92 + 0.12 * u], [XF - 0.04, 1.36, ZC + 0.35], 0.56 + 0.05 * u, 0.025); } /* in front of the foe: his scared f351 model clearly trapped in the force field, Ryo walking away beyond */
+  var WZ02 = 0.56; function walkCam2(u) { var z = lerp(WZ02, WZE2, 0.75); return C([0.22 + 0.04 * u, 1.54, z - 0.92], [0.0, 1.52, z + 0.65], 0.44 + 0.03 * u, 0.012); }
+  function walkCam(J, u) { return Cm(walkCam2(u)); } /* live-rework (t4629u): panned UP to hips/waist & upper body — ZERO walking legs */
+  var CDET = Cm(C([-0.14, 1.52, -0.96], [-0.04, 1.52, 0.2], 0.46, -0.018)); /* waist-up hero shot: Ryo's face + snapping hand centered cleanly, ZERO legs, blast right behind him */
+  function lowCam(J, u) { var t = [J.head[0] * 0.35 + J.fiR[0] * 0.65, J.head[1] * 0.58 + J.fiR[1] * 0.42, J.head[2]]; return cmix(C(Lb.add(t, [0.16, 0.05, 1.02]), Lb.add(t, [0, 0.02, 0]), 0.48, -0.015), CDET, EIO(u)); }
   var CARC0 = C([0.95, 1.0, -6.7], [0.15, 1.65, -1.0], 0.76, 0.02), CARC1 = C([1.05, 1.1, -7.0], [0.15, 1.25, -1.6], 0.8, 0.01); /* from the board side, wide: Ryo's back far off, the foe's arc coming down at us (the board camera's side, for the outro) */
   function shotAt(r, s, en, J) { /* -> { mode: 'ryo' | 'face', cam, tag } */
     if (r < T.SWING) return { mode: 'ryo', tag: 'flick', cam: DBL ? flickCamD(J, EO(seg(r, 0, T.SWING))) : flickCam(J, EO(seg(r, 0, T.SWING))) };
-    if (r < T.HIT) return { mode: 'ryo', tag: 'swing', cam: DBL ? blinkCam(EIO(seg(r, T.SWING, T.HIT))) : swingCam(EIO(seg(r, T.SWING, T.HIT))) };
+    if (r < T.HIT) return { mode: 'ryo', tag: 'swing', cam: DBL ? blinkCam(EIO(seg(r, T.SWING, T.HIT))) : swingCam(EIO(seg(r, T.SWING, T.HIT)), J, r) };
     if (r < T.EYES) return { mode: 'ryo', tag: 'slap', cam: cmix(CSLB0, CSLB1, EO(seg(r, T.HIT + 170, T.EYES))) };
-    if (r < T.LOCK) { var f = faceW(en, 0.9), u = seg(r, T.EYES, T.LOCK), z = EO(seg(r, T.EYES, T.EYES + 110)); return { mode: 'face', tag: 'eyes', cam: C([f[0] + 0.1, f[1] - 0.01, f[2] - 0.82], [f[0], f[1] - 0.005, f[2]], 1.15 + 0.3 * z + 0.1 * u, 0.02 - 0.03 * u) }; }
-    if (r < T.WALKSH) return { mode: 'ryo', tag: 'lock', cam: lockCam(EO(seg(r, T.LOCK, T.WALKSH))) };
+    if (DBL && r < T.LOCK) { var f = faceW(en, 0.9), u = seg(r, T.EYES, T.LOCK), z = EO(seg(r, T.EYES, T.EYES + 110)); return { mode: 'face', tag: 'eyes', cam: C([f[0] + 0.1, f[1] - 0.01, f[2] - 0.82], [f[0], f[1] - 0.005, f[2]], 1.15 + 0.3 * z + 0.1 * u, 0.02 - 0.03 * u) }; }
+    if (r < T.WALKSH) return { mode: 'ryo', tag: 'lock', cam: lockCam(EO(seg(r, DBL ? T.LOCK : T.EYES, T.WALKSH))) }; /* t4633u: no early scared close-up -> straight to the full-body trapped foe shaking */
     if (r < T.CLENCH) return { mode: 'ryo', tag: 'walk', cam: walkCam(J, seg(r, T.WALKSH - 900, T.CLENCH)) };
-    if (r < T.ARC) return { mode: 'ryo', tag: r < T.REL ? 'clench' : 'det', cam: lowCam(J, seg(r, T.CLENCH + 200, T.REL)) };
+    if (!DBL && r >= T.SNAP + 80 && r < T.REL) { var f7 = faceW(en, 0.88), z7 = EIO(seg(r, T.SNAP + 80, T.REL)); return { mode: 'face', tag: 'fear', cam: C([f7[0] + 0.08, f7[1] - 0.01, f7[2] - 0.9 + 0.12 * z7], [f7[0], f7[1] - 0.005, f7[2]], 0.92 + 0.62 * z7, 0.02 - 0.03 * z7) }; } /* t4633u beat 7: right after the finger snap, the scared f351 face zooms in rapidly, then the explosion */
+    if (r < T.ARC) return { mode: 'ryo', tag: r < T.SNAP ? 'clench' : r < T.REL ? 'snap' : 'det', cam: lowCam(J, seg(r, T.CLENCH + 200, T.SNAP)) };
     return { mode: 'ryo', tag: 'arc', cam: cmix(CARC0, CARC1, EO(seg(r, T.ARC, T.D))) };
   }
   /* ---------- real-time shake, hair lift, fire crawl ---------- */
@@ -15237,17 +15246,17 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     g.restore(); g.restore(); }
   function finger(g, x0, y0, x1, y1, w, lw, dark) { g.save(); g.lineCap = 'round'; g.strokeStyle = '#1b0d08'; g.lineWidth = w + lw * 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = dark ? '#b8714c' : '#e0a47c'; g.lineWidth = w; g.stroke();
     g.strokeStyle = 'rgba(255,230,200,.5)'; g.lineWidth = w * 0.3; g.beginPath(); g.moveTo(x0 - w * 0.15, y0); g.lineTo(x1 - w * 0.15, y1 + w * 0.2); g.stroke(); g.restore(); }
-  function slipInHand(g, fi, el, U, r, sh, sc, R) { /* v3: drawn up between index + middle finger, held still beside his face; the paper edges ignite */
-    var fu = EIO(seg(r, T.FLICK + 40, T.FLICK + 300)), fk = EO(seg(r, T.FIRE, T.FIRE + 260)), h = U * 0.95, w = h * 0.4, lw = Math.max(1, U * 0.025);
-    var P0 = { x: fi.x + U * 0.02, y: fi.y - U * 0.2 }, ang = lerp(-0.75, -0.12, fu) + 0.015 * Math.sin(r / 110);
+  function slipInHand(g, fi, el, U, r, sh, sc, R) { /* live-rework (t4629u): slyly concealed/readied flat against Ryo's chest, subtle smoldering edge (never held up in the air) */
+    var fu = EIO(seg(r, T.FLICK + 40, T.FLICK + 300)), fk = EO(seg(r, T.FIRE, T.FIRE + 260)) * (sh.tag === 'swing' ? 0.55 : 1), h = U * 0.56, w = h * 0.42, lw = Math.max(1, U * 0.024);
+    var P0 = { x: fi.x - U * 0.03, y: fi.y + U * 0.05 }, ang = lerp(-0.38, -0.14, fu) + 0.012 * Math.sin(r / 120);
     function at(px, py, a) { var c = Math.cos(a), s2 = Math.sin(a); return { x: P0.x + px * c - py * s2, y: P0.y + px * s2 + py * c }; }
-    var fb = at(-w * 0.2, U * 0.12, ang), ft = at(-w * 0.2, -h * 0.12, ang), gb = at(w * 0.2, U * 0.14, ang), gt = at(w * 0.22, -h * 0.1, ang);
-    finger(g, fb.x, fb.y, ft.x, ft.y, U * 0.11, lw, true); /* the finger behind */
-    g.save(); g.translate(P0.x, P0.y); g.rotate(ang); g.translate(0, -h * 0.46); slipShape(g, w, h, 0.15 + 0.7 * fk * (0.85 + 0.15 * Math.sin(r / 37)), r, 0);
-    if (fk > 0.01) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,150,50,' + (0.75 * fk) + ')'; g.lineWidth = Math.max(1, w * 0.1); g.strokeRect(-w / 2, -h / 2, w, h); } g.restore();
-    finger(g, gb.x, gb.y, gt.x, gt.y, U * 0.115, lw, false); /* the finger in front */
-    if (fk > 0.01) { var c1 = at(-w * 0.5, -h * 0.9, ang), c2 = at(w * 0.5, -h * 0.86, ang); [c1, c2].forEach(function (c, i) { FX.fireAt(g, R, c.x, c.y, U * 0.42 * fk, r + i * 57, 0.9 * fk, -1.9 + 0.2 * Math.sin(r / 80 + i)); }); }
-    g.save(); g.globalCompositeOperation = 'lighter'; for (var e = 0; e < 10 && fk > 0.05; e++) { var ph = ((r / 650 + hash(e * 3)) % 1), x = P0.x + (hash(e) - 0.5) * w * 2.2, y = P0.y - h * 0.8 - ph * h * 1.3; g.fillStyle = 'rgba(255,' + (150 + Math.floor(hash(e * 7) * 80)) + ',60,' + (0.85 * (1 - ph) * fk) + ')'; g.beginPath(); g.arc(x, y, (1 + 2 * hash(e * 5)) * sc, 0, 7); g.fill(); } g.restore(); }
+    var fb = at(-w * 0.22, U * 0.08, ang), ft = at(-w * 0.22, -h * 0.14, ang), gb = at(w * 0.22, U * 0.09, ang), gt = at(w * 0.24, -h * 0.12, ang);
+    finger(g, fb.x, fb.y, ft.x, ft.y, U * 0.1, lw, true);
+    g.save(); g.translate(P0.x, P0.y); g.rotate(ang); g.translate(0, -h * 0.22); slipShape(g, w, h, 0.12 + 0.42 * fk * (0.85 + 0.15 * Math.sin(r / 42)), r, 0);
+    if (fk > 0.01) { g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,155,55,' + (0.65 * fk) + ')'; g.lineWidth = Math.max(1, w * 0.09); g.strokeRect(-w / 2, -h / 2, w, h); } g.restore();
+    finger(g, gb.x, gb.y, gt.x, gt.y, U * 0.105, lw, false);
+    if (fk > 0.05 && sh.tag === 'flick') { var c1 = at(w * 0.45, -h * 0.65, ang); FX.fireAt(g, R, c1.x, c1.y, U * 0.24 * fk, r + 57, 0.65 * fk, -1.9 + 0.15 * Math.sin(r / 80)); }
+    g.save(); g.globalCompositeOperation = 'lighter'; for (var e = 0; e < 7 && fk > 0.05; e++) { var ph = ((r / 650 + hash(e * 3)) % 1), x = P0.x + (hash(e) - 0.5) * w * 1.8, y = P0.y - h * 0.4 - ph * h * 1.1; g.fillStyle = 'rgba(255,' + (155 + Math.floor(hash(e * 7) * 75)) + ',65,' + (0.7 * (1 - ph) * fk) + ')'; g.beginPath(); g.arc(x, y, (0.9 + 1.5 * hash(e * 5)) * sc, 0, 7); g.fill(); } g.restore(); }
   function slipTick(r) { var u = seg(r, T.HIT, T.REL), per = lerp(420, 70, EI(u)); return { u: u, tk: Math.pow(0.5 + 0.5 * Math.cos(((r - T.HIT) % per) / per * 6.283), 3) }; }
   function slipW(en) { var Hm = foeH(en) * (en.sq || 1); return [en.x + 0.02, (en.lift || 0) + Hm * 0.6, en.z + (en.back || 0) + 0.12]; } /* the slip on his back */
   function slipOnBack(g, B, en, r, sc, pre) { /* camera behind him: the slip itself, stuck on his back; camera in front: its glow leaking round his body (drawn before him) */
@@ -15262,6 +15271,17 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var fwd = B.f, dc = (cx - B.p[0]) * fwd[0] + (Hm * 0.6 - B.p[1]) * fwd[1] + (bz - B.p[2]) * fwd[2], lw = Math.max(1, 2.1 * sc);
     if (t < 260) { var q = t / 260, pw = slipW(en), P = Lb.P(B, pw), Rq = (60 + 260 * EO(q)) * sc; g.save(); g.globalCompositeOperation = 'lighter'; var fg = g.createRadialGradient(P.x, P.y, 2, P.x, P.y, Rq); fg.addColorStop(0, 'rgba(255,240,200,' + 0.9 * (1 - q) + ')'); fg.addColorStop(0.4, 'rgba(255,130,40,' + 0.6 * (1 - q) + ')'); fg.addColorStop(1, 'rgba(255,60,10,0)'); g.fillStyle = fg; g.fillRect(P.x - Rq, P.y - Rq, Rq * 2, Rq * 2); g.restore(); }
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    /* translucent glowing ember force-field dome enclosing the trapped foe */
+    var ffA = EO(seg(t, 0, 180)) * ka;
+    if (ffA > 0.02) {
+      var pMid = Lb.P(B, [cx, (en.lift || 0) + Hm * 0.54, bz]), pTop = Lb.P(B, [cx, (en.lift || 0) + Hm * 1.06, bz]), pBot = Lb.P(B, [cx, (en.lift || 0) + Hm * 0.02, bz]);
+      var ryF = Math.max(18, Math.abs(pBot.y - pTop.y) * 0.54), rxF = ryF * 0.52;
+      var ffG = g.createRadialGradient(pMid.x, pMid.y, rxF * 0.58, pMid.x, pMid.y, ryF * 1.05);
+      ffG.addColorStop(0, 'rgba(255,140,45,0)'); ffG.addColorStop(0.72, 'rgba(255,135,45,' + (0.11 * ffA) + ')'); ffG.addColorStop(0.92, 'rgba(255,205,120,' + (0.34 * ffA) + ')'); ffG.addColorStop(1, 'rgba(255,110,30,0)');
+      g.fillStyle = ffG; g.beginPath(); g.ellipse(pMid.x, pMid.y, rxF * 1.12, ryF * 1.04, 0, 0, 6.283); g.fill();
+      g.strokeStyle = 'rgba(255,220,155,' + (0.62 * ffA) + ')'; g.lineWidth = lw * 1.35; g.beginPath(); g.ellipse(pMid.x, pMid.y, rxF, ryF, 0, 0, 6.283); g.stroke();
+      g.strokeStyle = 'rgba(255,125,40,' + (0.38 * ffA) + ')'; g.lineWidth = lw * 3.2; g.beginPath(); g.ellipse(pMid.x, pMid.y, rxF * 1.03, ryF * 1.02, 0, 0, 6.283); g.stroke();
+    }
     for (var k = 0; k < 5; k++) { var cl = EO(seg(t, 30 + k * 40, 200 + k * 40)); if (cl <= 0) continue; var Rr = lerp(1.05, k > 2 ? 0.34 : 0.31 - 0.03 * (k === 2 ? 1 : 0), cl), y0 = Hm * (k > 2 ? 0.6 : 0.4 + 0.16 * k), tl = k > 2 ? (k === 3 ? 0.3 : -0.3) : 0.05 * (k - 1), N = 30, pts = [];
       for (var i = 0; i <= N; i++) { var a = i / N * 6.283 + r / 900 * (k % 2 ? 1 : -1), wp = [cx + Math.cos(a) * Rr, (en.lift || 0) + y0 + Math.sin(a) * tl + Math.sin(a * 3 + r / 140) * 0.006, bz + Math.sin(a) * Rr * 0.85], d = (wp[0] - B.p[0]) * fwd[0] + (wp[1] - B.p[1]) * fwd[1] + (wp[2] - B.p[2]) * fwd[2], p = Lb.P(B, wp); pts.push([p.x, p.y, d > dc]); }
       [true, false].forEach(function (back) { g.beginPath(); var on = false; for (var j = 0; j < pts.length; j++) { var pp = pts[j]; if (pp[2] === back) { if (on) g.lineTo(pp[0], pp[1]); else { g.moveTo(pp[0], pp[1]); on = true; } } else on = false; }
@@ -15282,11 +15302,41 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     function at(v, o) { return { x: lerp(a.x, b.x, v), y: lerp(a.y, b.y, v) + (o || 0) * sc }; } g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fa; g.lineCap = 'round';
     for (var q = 0; q < 6; q++) { var oy = (q - 2.5) * 7, h0 = at(head, oy), t0 = at(Math.max(0, tail - 0.1 * hash(q)), oy), gr = g.createLinearGradient(t0.x, t0.y, h0.x, h0.y); gr.addColorStop(0, 'rgba(255,120,40,0)'); gr.addColorStop(1, q % 2 ? 'rgba(255,214,150,.9)' : 'rgba(255,255,255,.95)'); g.strokeStyle = gr; g.lineWidth = Math.max(1, (q === 2 || q === 3 ? 5 : 2) * sc); g.beginPath(); g.moveTo(t0.x, t0.y); g.lineTo(h0.x, h0.y); g.stroke(); }
     g.restore(); }
-  function clenchFX(g, fi, U, r, sc, R) { /* the fist squeezing: embers sucked IN to it, a hard rim of light, dark focus lines on the face shot */
-    var u = seg(r, T.CLENCH, T.REL); g.save(); g.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < 22; i++) { var ph = ((r / 380 + hash(i * 3.7)) % 1), a = hash(i * 1.3) * 6.283, d = U * (1.6 - 1.45 * ph); g.fillStyle = 'rgba(255,' + (160 + Math.floor(hash(i * 7) * 70)) + ',70,' + (0.9 * ph * (0.4 + 0.6 * u)) + ')'; g.beginPath(); g.arc(fi.x + Math.cos(a) * d, fi.y + Math.sin(a) * d, (1.2 + 2.2 * ph) * sc, 0, 7); g.fill(); }
-    var rg = g.createRadialGradient(fi.x, fi.y, 2, fi.x, fi.y, U * (0.6 + 0.5 * u)); rg.addColorStop(0, 'rgba(255,236,190,' + (0.18 + 0.32 * u) + ')'); rg.addColorStop(1, 'rgba(255,110,30,0)'); g.fillStyle = rg; g.fillRect(fi.x - U * 1.2, fi.y - U * 1.2, U * 2.4, U * 2.4); g.restore();
-    if (r > T.REL - 120) { var q = seg(r, T.REL - 120, T.REL); focusLines(g, g.canvas.width, g.canvas.height, fi.x, fi.y, 0.7 * q, 'rgba(255,250,240,.9)', 60, 11 + Math.floor(r / 40), 0.18); } }
+  function clenchFX(g, fi, U, r, sc, R) { /* live-rework (t4629u): finger-snap pose overlay + exact SNAP spark & shock ring at T.REL */
+    var u = seg(r, T.CLENCH, T.SNAP), snapped = r >= T.SNAP, st = snapped ? seg(r, T.SNAP, T.SNAP + 240) : 0;
+    var lw = Math.max(1.2, U * 0.028), fw = Math.max(3, U * 0.13);
+    /* cel-shaded snapping hand overlay at Ryo's right hand: pinched thumb+middle before T.REL, snapped apart on T.REL */
+    if (!snapped || st < 0.95) {
+      var ha = snapped ? 1 - st : EO(seg(r, T.CLENCH + 80, T.CLENCH + 240));
+      g.save(); g.globalAlpha *= ha;
+      if (!snapped) {
+        /* pinched ready: index slightly raised, middle & thumb pressed together ready to snap */
+        finger(g, fi.x - U * 0.04, fi.y + U * 0.08, fi.x - U * 0.16, fi.y - U * 0.28, fw * 0.92, lw, true);
+        finger(g, fi.x + U * 0.02, fi.y + U * 0.06, fi.x + U * 0.15, fi.y - U * 0.22, fw, lw, false);
+        finger(g, fi.x + U * 0.18, fi.y + U * 0.08, fi.x + U * 0.14, fi.y - U * 0.18, fw * 1.05, lw, false);
+      } else {
+        /* snapped open: thumb kicks up-right, middle flicks down into palm, index points up */
+        var kk = EO(Math.min(1, st * 3.2));
+        finger(g, fi.x - U * 0.04, fi.y + U * 0.08, fi.x - U * 0.18 - U * 0.05 * kk, fi.y - U * 0.34 - U * 0.06 * kk, fw * 0.92, lw, true);
+        finger(g, fi.x + U * 0.02, fi.y + U * 0.06, fi.x + U * 0.04, fi.y + U * 0.18 + U * 0.06 * kk, fw, lw, true);
+        finger(g, fi.x + U * 0.16, fi.y + U * 0.05, fi.x + U * 0.3 + U * 0.08 * kk, fi.y - U * 0.22 - U * 0.08 * kk, fw * 1.05, lw, false);
+      }
+      g.restore();
+    }
+    var spX = fi.x + U * 0.14, spY = fi.y - U * 0.2;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    if (!snapped) {
+      /* tight anticipation embers converging right between thumb & middle finger */
+      for (var i = 0; i < 16; i++) { var ph = ((r / 340 + hash(i * 3.7)) % 1), a = hash(i * 1.3) * 6.283, d = U * (1.2 - 1.1 * ph); g.fillStyle = 'rgba(255,' + (175 + Math.floor(hash(i * 7) * 65)) + ',80,' + (0.85 * ph * (0.35 + 0.65 * u)) + ')'; g.beginPath(); g.arc(spX + Math.cos(a) * d, spY + Math.sin(a) * d, (1.1 + 1.8 * ph) * sc, 0, 7); g.fill(); }
+      var rg = g.createRadialGradient(spX, spY, 1, spX, spY, U * (0.28 + 0.32 * u)); rg.addColorStop(0, 'rgba(255,250,220,' + (0.28 + 0.52 * u) + ')'); rg.addColorStop(1, 'rgba(255,120,35,0)'); g.fillStyle = rg; g.fillRect(spX - U, spY - U, U * 2, U * 2);
+    } else if (st < 1) {
+      /* EXACT SNAP MOMENT: crisp white-gold snap star + double acoustic shockwave ring right off the fingers! */
+      var sa = 1 - st;
+      burstStar(g, spX, spY, U * (0.35 + 0.95 * EO(st)), 8, sa, 0.35 + st * 0.4, 'rgba(255,255,245,.98)', 'rgba(255,165,55,.95)');
+      for (var kr = 0; kr < 2; kr++) { var rr = U * (0.22 + (0.85 + kr * 0.55) * EO(st)); g.strokeStyle = 'rgba(255,' + (245 - kr * 45) + ',185,' + (0.9 * sa) + ')'; g.lineWidth = Math.max(1.2, (3.6 - kr * 1.4) * sc * sa); g.beginPath(); g.arc(spX, spY, rr, 0, 6.283); g.stroke(); }
+    }
+    g.restore();
+    if (!snapped && r > T.SNAP - 110) { var q = seg(r, T.SNAP - 110, T.SNAP); focusLines(g, g.canvas.width, g.canvas.height, spX, spY, 0.65 * q, 'rgba(255,250,240,.9)', 56, 11 + Math.floor(r / 40), 0.16); } }
   function detonFX(g, W, H, r, ir, B, en, sh, sc) { /* t3207u: the shonen finisher hit. Inside the freeze: invert / ink / invert impact frames, a white star burst from the slip, radial speed lines; then a warm wash */
     if (ir < 0 || ir > FRZ + 520) return; var bz = en.z + (en.back || 0), c = sh.mode === 'ryo' ? Lb.P(B, SLW) : { x: W * 0.5, y: H * 0.5 }; if (!(c.x > -W && c.x < 2 * W)) c = { x: W * 0.5, y: H * 0.5 };
     var D = Math.max(W, H);
@@ -15337,12 +15387,12 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   function draw(g, W, H, r) {
     if (r < OFF) { drawIntro(g, W, H, r); return; } if (r > OUT0) { drawOutro(g, W, H, r - OUT0); return; } r -= OFF;
     var s = shotT(r), en = Lb.sample(S.en, s), sh, J; P2.inShot = true; try { J = SHX.solveAt(S, s); } finally { P2.inShot = false; }
-    if (root.FFF_DBG) root.__dsJ = { pel: J.pel, head: J.head, che: J.che, fz: en.z + (en.back || 0), fx: en.x, s: s, r: r };
-    sh = shotAt(r, s, en, J); X.tag = sh.tag; var sc = W / 390, a = shakeA(r) * sc, sx = (Math.sin(r * 0.09) + 0.5 * Math.sin(r * 0.23 + 1)) * a, sy = Math.cos(r * 0.11) * a * 0.7;
+    if (root.FFF_DBG) root.__dsJ = { fiR: J.fiR, fiL: J.fiL, elR: J.elR, shR: J.shR, pel: J.pel, head: J.head, che: J.che, fz: en.z + (en.back || 0), fx: en.x, s: s, r: r };
+    sh = shotAt(r, s, en, J); X.tag = sh.tag; root.__dsLive = { r: r, tag: sh.tag }; var sc = W / 390, a = shakeA(r) * sc, sx = (Math.sin(r * 0.09) + 0.5 * Math.sin(r * 0.23 + 1)) * a, sy = Math.cos(r * 0.11) * a * 0.7;
     P2.hairLift = hairLift(r); P2.hairT = r; X.r = r;
-    var lb = 0.065 + 0.045 * (r >= T.HIT + 200 && r < T.REL ? EO(seg(r, T.HIT + 200, T.HIT + 400)) : r >= T.REL ? 1 - EO(seg(r, T.REL, T.REL + 300)) : 0); if (sh.tag === 'eyes') lb = lerp(0.11, 0.3, EO(seg(r, T.EYES, T.EYES + 120))); S.lb = lb;
+    var lb = 0.065 + 0.045 * (r >= T.HIT + 200 && r < T.REL ? EO(seg(r, T.HIT + 200, T.HIT + 400)) : r >= T.REL ? 1 - EO(seg(r, T.REL, T.REL + 300)) : 0); if (sh.tag === 'eyes') lb = lerp(0.1, 0.2, EO(seg(r, T.EYES, T.EYES + 120))); S.lb = lb;
     g.save(); g.translate(W / 2 + sx, H / 2 + sy); var zs = 1 + Math.min(0.08, Math.abs(a) / W * 2.6); g.scale(zs, zs); g.translate(-W / 2, -H / 2);
-    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.HIT) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (sh.mode === 'face' && imgs.pain && imgs.pain.face) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* celfoe phase 2: the worried face at 4x in the face shot before contact */
+    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.REL) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.pain && imgs.pain.face && r >= T.HIT) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* live-rework: keep scared/worried face inside force field until exact detonation at T.REL */
     P2.forceRear = true; P2.shadowRot = true; P2.richBack = !root.FFF_PLAINBACK; P2.front = !root.FFF_NOFRONT; /* v5 (Erik): specials may show his front */ var away = r >= T.HIT; P2.faceExp = sh.tag === 'clench' || sh.tag === 'det' ? 'grit' : 'cold'; /* Final Bell (DBL) uses the same serious face as the Detention Slip single: cold on the flick / splits, grit on the clench */ P2.lookAt = away ? [J.pel[0] * 0.5, 1.45, J.pel[2] + 3] : [en.x, 1.55, en.z + (en.back || 0)]; /* v3: cold + focused (no smirk); grit on the clench; eyes ahead once he is behind him */
     var pR = Lb.P(B, J.pel), pE = Lb.P(B, [en.x, 1.0, en.z + (en.back || 0)]); P2.foldDir = pR.x < pE.x ? -1 : 1; P2.noFold = sh.mode === 'face';
     if (sh.tag === 'swing') { var pS0 = Lb.P(B, [XF, 1, ZF]), pS1 = Lb.P(B, [XF, 1, ZC]); P2.foldDir = pS1.x < pS0.x ? -1 : 1; } /* the haymaker leans the way he charges */
@@ -15350,12 +15400,12 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     if (sh.mode === 'face') drawFace(g, W, H, r, s, B, en, sh, imgs, info, sc);
     else { S.cam[0][1] = sh.cam; S.lines[0][1] = sh.tag === 'slap' ? 0.8 * (1 - seg(r, T.HIT, T.HIT + 300)) : sh.tag === 'det' ? 0.7 * (1 - seg(r, T.REL, T.REL + 500)) : 0; SHX.setBackdrop(X.bg); P2.smearK = 0.8;
       var de1 = CH.drawEnemy, dr1 = CH.drawRyo, hs = !!root.FFF_HOLESCAN, slOn = !hs && r >= T.HIT && r < T.REL + 30, seOn = !hs && r >= T.SEAL && r < T.REL + 60, blOn = !hs && r >= T.REL - 10 && r < T.REL + 1100, swOn = !hs && !DBL && sh.tag === 'swing';
-      var bzN = en.z + (en.back || 0), silF = !hs && B.p[2] > bzN + 0.2 && (sh.tag === 'slap' || sh.tag === 'walk' || sh.tag === 'clench'), trem = r >= T.SEAL && r < T.REL ? 0.006 + 0.004 * seg(r, T.CLENCH, T.REL) : 0; /* the camera on his back side: a dark, back-lit shape (the art is his front) */
-      var rm = null, rk = 1, rdx = 0, rdy = 0; if (r >= T.VAN && r < T.HIT) { rm = r < T.VAN + 160 ? 'ghost' : 'hide'; rk = 1 - seg(r, T.VAN, T.VAN + 160); rdx = W * 0.06 * (0.3 + EO(1 - rk)); rdy = -H * 0.004; }
+      var bzN = en.z + (en.back || 0), silF = !hs && B.p[2] > bzN + 0.2 && (sh.tag === 'slap' || sh.tag === 'walk' || sh.tag === 'clench'), trem = r >= (DBL ? T.SEAL : T.HIT + 260) && r < T.REL ? (DBL ? 0.006 + 0.004 * seg(r, T.CLENCH, T.REL) : 0.03 + 0.014 * seg(r, T.CLENCH, T.REL)) : 0; /* t4633u beat 4: the trapped foe shakes visibly */ /* the camera on his back side: a dark, back-lit shape (the art is his front) */
+      var rm = null, rk = 1, rdx = 0, rdy = 0; if (DBL && r >= T.VAN && r < T.HIT) { rm = r < T.VAN + 160 ? 'ghost' : 'hide'; rk = 1 - seg(r, T.VAN, T.VAN + 160); rdx = W * 0.06 * (0.3 + EO(1 - rk)); rdy = -H * 0.004; }
       else if (r >= T.HIT && r < T.HIT + 150) { rm = 'arrive'; rk = 1 - seg(r, T.HIT, T.HIT + 150); rdx = -W * 0.05; rdy = 0; }
       else if (!hs && r >= T.REL - 30 && (sh.tag === 'det' || sh.tag === 'clench')) { rm = 'sil'; rk = r < T.REL ? 0.5 * seg(r, T.REL - 30, T.REL) : 1; } /* (the silhouette only in the blast shot: off-screen copies cost) */
-      CH.drawEnemy = function (g2, B2, E2, im2) { var E3 = E2, tn = E2.turn || 0; if (silF || trem) { E3 = Object.assign({}, E2); if (silF) { E3.sil = 1; E3.rim = '#ff8a3a'; E3.red = 0; E3.white = 0; } if (trem) E3.x += Math.sin(r * 0.93) * trem; }
-        var Fp = Lb.P(B2, [E3.x, 0, E3.z + (E3.back || 0)]), rv; try { if (slOn) slipOnBack(g2, B, E3, r, sc, true); } catch (eP) {}
+      CH.drawEnemy = function (g2, B2, E2, im2) { var E3 = E2, tn = E2.turn || 0; if (silF || trem) { E3 = Object.assign({}, E2); if (silF) { E3.sil = 1; E3.rim = '#ff8a3a'; E3.red = 0; E3.white = 0; } if (trem) { E3.x += Math.sin(r * 0.11) * trem; if (!DBL) { E3.rot = (E3.rot || 0) + Math.sin(r * 0.13 + 1) * 0.028; E3.lift = (E3.lift || 0) + Math.abs(Math.sin(r * 0.15)) * 0.012; } } }
+        var Fp = Lb.P(B2, [E3.x, 0, E3.z + (E3.back || 0)]), rv; if (!DBL && sh.tag === 'swing' && r < T.VAN + 15) return; /* t4633u: foe stays off the chest-hide shot until the beat-2 cut */ try { if (slOn) slipOnBack(g2, B, E3, r, sc, true); } catch (eP) {}
         if (tn > 0.005) { g2.save(); g2.translate(Fp.x, 0); g2.scale(1 - 0.5 * tn, 1); g2.translate(-Fp.x, 0); } try { rv = de1.call(this, g2, B2, E3, im2); } finally { if (tn > 0.005) g2.restore(); }
         try { if (slOn) slipOnBack(g2, B, E3, r, sc, false); if (seOn) sealFX(g2, B, E3, r, sc); if (swOn) swingFX(g2, B, E3, r, sc); if (blOn) blastBehind(g2, B, r, sc, W, H, R); } catch (eN) {} return rv; };
       if (rm) CH.drawRyo = function (g2) { try { ryoVia(dr1, g2, arguments, W, H, rm, rk, rdx, rdy); } catch (eR) { dr1.apply(CH, arguments); } };
@@ -15376,23 +15426,23 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
 
   }
   function drawFace(g, W, H, r, s, B, en, sh, imgs, info, sc) { /* v3: the eye strip: he realises, eyes going wide, the slip burning at his back (no "?", no sweat) */
-    var t = r - T.EYES; en = Object.assign({}, en, { snap: Math.min(en.snap || 0, 0.06), fold: 0, red: Math.max(en.red || 0, 0.3 * (1 - seg(t, 0, 420))) }); /* celfoe phase 2: the slap's red carries into the eye strip */ t = r - T.EYES; var st = slipTick(r), heat = 0.55 + 0.3 * st.tk;
+    var t = sh.tag === 'fear' ? r - (T.SNAP + 80) + 60 : r - T.EYES; en = Object.assign({}, en, { snap: Math.min(en.snap || 0, 0.06), fold: 0, red: Math.max(en.red || 0, 0.3 * (1 - seg(t, 0, 420))) }); /* celfoe phase 2: the slap's red carries into the eye strip */ t = r - T.EYES; var st = slipTick(r), heat = 0.55 + 0.3 * st.tk;
     g.fillStyle = '#0c0b14'; g.fillRect(-20, -20, W + 40, H + 40);
     bgDraw(g, B, W, H, sh.cam, true);
     var im = imgs.hi || imgs.fig, A = faceAnchor(B, en, im, info), fc = A.face, hs = A.hs, de = Math.hypot(fc.x - A.top.x, fc.y - A.top.y) || hs;
-    var ey0 = fc.y - de * 0.06; g.save(); g.translate((W * 0.5 - fc.x) * 0.9, (H * 0.5 - (ey0 - de * 0.1)) * 0.9); /* the eyes on the strip's centre line */
+    var ey0 = fc.y + de * 0.04; g.save(); g.translate((W * 0.5 - fc.x) * 0.9, (H * 0.5 - ey0) * 0.92); /* centre the full scared face cleanly inside the strip */
     /* the slip's light behind him (it is on his back): a hot rim round his head + shoulders */
     g.save(); g.globalCompositeOperation = 'lighter'; var bp = Lb.P(B, slipW(en)), lg = g.createRadialGradient(bp.x, bp.y, 10, bp.x, bp.y, H * 0.75); lg.addColorStop(0, 'rgba(255,140,50,' + (0.6 * heat) + ')'); lg.addColorStop(0.5, 'rgba(255,90,30,' + (0.22 * heat) + ')'); lg.addColorStop(1, 'rgba(255,60,20,0)'); g.fillStyle = lg; g.fillRect(-W, -H, W * 3, H * 3); g.restore();
     focusLines(g, W, H, fc.x, ey0, 0.6 * seg(t, 60, 200), 'rgba(10,6,18,.9)', 54, 3 + Math.floor(r / 120), 0.26);
     var trem = (0.4 + 1.4 * seg(t, 90, 160)) * sc; g.save(); g.translate(Math.sin(r * 0.9) * trem, Math.cos(r * 0.77) * trem * 0.5);
     P2.inShot = true; P2.s = S; P2.tw = s; P2.tr = s; try { CH.drawEnemy(g, B, en, imgs); } finally { P2.inShot = false; }
     /* the eyes go wide: the lids pulled open (the painted eye area stretched taller about its centre, feathered in 3 rings). Per-foe anchors; skipped when the foe has none (FOE0 / glasses). */
-    var wd = EO(seg(t, 40, 150)); if (wd > 0.01 && !root.FFF_NOWIDE && !imgs.pain && A.eyes && A.eyes.length) /* not on the wince art (eyes squeezed shut) */ { try { var M2 = g.getTransform(), cv = g.canvas;
+    var wd = EO(seg(t, 40, 150)); if (wd > 0.01 && !root.FFF_NOWIDE && !imgs.pain && !imgs.zhi && A.eyes && A.eyes.length) /* not on the wince art (eyes squeezed shut) */ { try { var M2 = g.getTransform(), cv = g.canvas;
       A.eyes.forEach(function (ep) { var dx = M2.a * ep.x + M2.c * ep.y + M2.e, dy = M2.b * ep.x + M2.d * ep.y + M2.f, sx2 = Math.hypot(M2.a, M2.b), rx = de * 0.17 * sx2, ry = de * 0.1 * sx2;
         [[1, 0.35], [0.78, 0.7], [0.58, 1]].forEach(function (L) { var k = 1 + 0.3 * wd * L[1], qx = rx * L[0], qy = ry * L[0]; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.ellipse(dx, dy, qx, qy * k, 0, 0, 7); g.clip(); g.drawImage(cv, dx - qx, dy - qy, qx * 2, qy * 2, dx - qx, dy - qy * k, qx * 2, qy * 2 * k); g.restore(); }); }); } catch (eW) {} }
     /* a hard shadow over the brow, a red rim from the burning seal */
     g.save(); var sb = g.createLinearGradient(0, ey0 - de * 0.75, 0, ey0 - de * 0.1); sb.addColorStop(0, 'rgba(14,4,22,.55)'); sb.addColorStop(1, 'rgba(14,4,22,0)'); g.fillStyle = sb; g.fillRect(-W, ey0 - de * 0.8, W * 3, de * 0.72); g.restore();
-    if (root.FFF_GLINT && t > 70 && t < 260) { var gq = seg(t, 70, 260), gx = fc.x - de * 0.6 + gq * de * 1.2; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(gq * Math.PI) * 0.8; g.fillStyle = 'rgba(255,248,235,.9)'; g.fillRect(gx - de * 0.35, ey0 - Math.max(1, de * 0.006), de * 0.7, Math.max(1.5, de * 0.012)); g.restore(); } /* the realisation glint across the eyes */
+    if (false && root.FFF_GLINT && t > 70 && t < 260) { /* t4633u: the realisation glint drew a thin white line across the forehead -> removed */ var gq = seg(t, 70, 260), gx = fc.x - de * 0.6 + gq * de * 1.2; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(gq * Math.PI) * 0.8; g.fillStyle = 'rgba(255,248,235,.9)'; g.fillRect(gx - de * 0.35, ey0 - Math.max(1, de * 0.006), de * 0.7, Math.max(1.5, de * 0.012)); g.restore(); } /* the realisation glint across the eyes */
     if (root.FFF_DBG) { g.fillStyle = '#0f0'; g.fillRect(fc.x - 4, fc.y - 4, 8, 8); g.fillStyle = '#0ff'; g.fillRect(A.top.x - 4, A.top.y - 4, 8, 8); g.strokeStyle = '#0f0'; (A.eyes || []).forEach(function (ep) { g.beginPath(); g.ellipse(ep.x, ep.y, de * 0.17, de * 0.1, 0, 0, 7); g.stroke(); }); }
     g.restore(); g.restore();
     var lb = H * S.lb; g.fillStyle = '#000'; g.fillRect(-20, -20, W + 40, lb + 20); g.fillRect(-20, H - lb, W + 40, lb + 20);
@@ -15400,11 +15450,11 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   function drawRyoFX(g, W, H, r, s, B, en, J, sh, sc, R) {
     var fi = Lb.P(B, J.fiR), el = Lb.P(B, J.elR), U = Math.hypot(el.x - fi.x, el.y - fi.y) || 30;
     if ((sh.tag === 'flick' && r >= T.FLICK + 30) || (sh.tag === 'swing' && r < T.VAN)) slipInHand(g, fi, el, U, r, sh, sc, R);
-    if (sh.tag === 'swing' && r >= T.VAN) vanishFX(g, W, H, r, B, J, sc, R);
+    if (DBL && sh.tag === 'swing' && r >= T.VAN) vanishFX(g, W, H, r, B, J, sc, R); /* t4633u: no vanish glow in beat 2 (it washed the foe pale) */
     if (DBL && sh.tag === 'swing' && r >= T.VAN) blinkFX(g, B, r, sc);
     if (sh.tag === 'slap') slapFX(g, W, H, r, B, en, J, fi, U, sc, R);
     if (sh.tag === 'lock') embers(g, W, H, r, sc, 0.3);
-    if (sh.tag === 'clench') clenchFX(g, fi, U, r, sc, R);
+    if (sh.tag === 'clench' || sh.tag === 'snap' || (sh.tag === 'det' && r < T.REL + 240)) clenchFX(g, fi, U, r, sc, R);
     if (sh.tag === 'walk') embers(g, W, H, r, sc, 0.25);
     if (sh.tag === 'det' || sh.tag === 'arc') { slipFlutter(g, B, r, sc, R); embers(g, W, H, r, sc, sh.tag === 'arc' ? 0.7 : 0.5);
       if ((en.lift || 0) > 0.15) { var bz = en.z + (en.back || 0), fb = Lb.P(B, [en.x, en.lift + foeH(en) * 0.45, bz]), ta = 1 - seg(r, T.REL + 300, T.REL + 2600); if (ta > 0) for (var n = 0; n < 4; n++) FX.fireAt(g, R, fb.x + (hash(n) - 0.5) * 30 * sc, fb.y + n * 12 * sc, (60 - n * 10) * sc, r + n * 51, ta * 0.7, -1.9 + (hash(n) - 0.5)); } }
@@ -15415,6 +15465,15 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   function bassDrop() { try { var A = root.AUDIO && root.AUDIO.st, c = A && A.ctx; if (!c || !A.sfxOn) return; var t = c.currentTime, o = c.createOscillator(), gn = c.createGain(), pk = 0.9 * (A.sfxVol == null ? 1 : A.sfxVol);
     o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.95); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(pk, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
     o.connect(gn); gn.connect(A.fx || c.destination); o.start(t); o.stop(t + 1.45); } catch (e) {} } bassDrop.k = 'BASS';
+  function fingerSnapSFX() { try { var A = root.AUDIO && root.AUDIO.st, c = A && A.ctx; if (!c || !A.sfxOn) return; var t = c.currentTime, pk = 0.95 * (A.sfxVol == null ? 1 : A.sfxVol), dst = A.fx || c.destination;
+    var sr = c.sampleRate || 44100, n = Math.max(128, Math.floor(sr * 0.028)), buf = c.createBuffer(1, n, sr), ch = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.0055));
+    var ns = c.createBufferSource(); ns.buffer = buf; var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(2700, t); bp.Q.setValueAtTime(2.0, t);
+    var ng = c.createGain(); ng.gain.setValueAtTime(pk * 1.15, t); ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+    ns.connect(bp); bp.connect(ng); ng.connect(dst); ns.start(t); ns.stop(t + 0.035);
+    var o = c.createOscillator(), og = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(1850, t); o.frequency.exponentialRampToValueAtTime(780, t + 0.026);
+    og.gain.setValueAtTime(pk * 0.65, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
+    o.connect(og); og.connect(dst); o.start(t); o.stop(t + 0.036); } catch (e) {} } fingerSnapSFX.k = 'SNAP';
   function sp(k, o) { var f = function () { try { var AU = root.AUDIO; if (!AU) return; if (Array.isArray(k)) { for (var i = 0; i < k.length; i++) if (AU.has(k[i]) || i === k.length - 1) { AU.play(k[i], o || {}); return; } } else AU.play(k, o || {}); } catch (e) {} }; f.k = k; f.o = o || {}; return f; }
   function mus(on, g0, f0) { var f = function () { try { if (root.cuMusic) root.cuMusic(on, g0, f0); } catch (e) {} }; f.mus = on ? 1 : -1; return f; }
   var TICKS = DBL ? [1240, 1500, 1720, 1900, 2040, 2150, 2240, 2310, 2360] : [1700, 2050, 2380, 2650, 2880, 3080, 3250, 3400, 3530, 3640, 3740, 3830, 3910, 3980, 4040, 4090, 4130];
@@ -15423,7 +15482,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     [T.VAN - 10, sp(['whoosh_b', 'whoosh'], { gain: 0.7, rate: 1.8 })], [T.VAN, sp(['fire_impact', 'fin_impact'], { gain: 0.45, rate: 1.6 })], [T.HIT - 40, sp(['whoosh', 'whoosh_b'], { gain: 0.6, rate: 2 })],
     [T.HIT - 8, sp(['hit', 'fist'], { gain: 0.95, rate: 1.2 })], [T.HIT - 6, sp('fin_impact', { gain: 0.8, rate: 1.1 })], [T.HIT, mus(true, 0.06, 380)], [T.EYES, sp(['hit', 'fist'], { gain: 0.35, rate: 0.45 })],
     [T.SEAL - 20, sp(['fire_impact', 'fin_impact'], { gain: 0.7, rate: 1.15 })], [T.SEAL + 20, sp(['clash', 'hit'], { gain: 0.5, rate: 0.62 })], [T.SEAL + 110, sp(['clash', 'hit'], { gain: 0.35, rate: 0.7 })], [T.SEAL + 60, sp(['fire', 'whoosh'], { gain: 0.3, dur: 1.2 })],
-    [T.CLENCH + 250, sp(['fist', 'hit'], { gain: 0.5, rate: 0.7 })], [T.REL - 250, sp(['whoosh_c', 'whoosh'], { gain: 0.5, rate: 0.7 })], [T.REL - 4, bassDrop], [T.REL, sp(['fire_impact', 'boom', 'fin_impact'], { gain: 1, rate: 0.85 })], [T.REL + 6, sp('fin_impact', { gain: 0.8, rate: 0.6 })],
+    [T.CLENCH + 220, sp(['whoosh_c', 'whoosh'], { gain: 0.35, rate: 1.35 })], [T.SNAP, fingerSnapSFX], [T.REL - 4, bassDrop], [T.REL, sp(['fire_impact', 'boom', 'fin_impact'], { gain: 1, rate: 0.85 })], [T.REL + 6, sp('fin_impact', { gain: 0.8, rate: 0.6 })],
     [T.TITLE, sp(['slash', 'whoosh_c', 'whoosh'], { gain: 0.75, rate: 0.75 })], [T.TITLE + 70, sp(['fire', 'whoosh'], { gain: 0.45, dur: 1.1 })], [T.REL + 400, sp(['fire', 'whoosh'], { gain: 0.4, dur: 1.6 })], [T.REL + 2250, sp(['land', 'stomp', 'hit'], { gain: 0.5, rate: 0.5 })], [T.OUT - 300, mus(false)]];
   TICKS.forEach(function (t) { CUES.push([t, sp('hit', { gain: 0.22, rate: 2.3 })]); }); for (var fs2 = 0; fs2 <= NW; fs2 += 2) CUES.push([T.WALK + fs2 * WH, sp(['land', 'stomp', 'hit'], { gain: 0.12, rate: 1.5 })]);
   CUES.sort(function (a, b) { return a[0] - b[0]; });
