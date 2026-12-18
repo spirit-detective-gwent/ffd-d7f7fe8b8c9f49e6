@@ -10,6 +10,7 @@
   function dv(k) { try { ev('world:masa2:' + k); } catch (e) {} }
   function room() { try { return c2Room(); } catch (e) { return null; } }
   function inDep(k) { return P5.KEYS.indexOf(k == null ? room() : k) >= 0; }
+  function depLv() { /* hotfix t4646u: depot patrols use HPC.lv() (5 + seals, max 9) instead of a hardcoded lv 6 */ try { var H = root.FFF_HPC; if (H && typeof H.lv === 'function') return H.lv() | 0; } catch (e) {} return 5; }
   function E() { var S = c2S(); S.e = S.e || {}; return S.e; }
   function ST() { var e = E(); if (!e.dp || typeof e.dp !== 'object') e.dp = {}; return e.dp; }
   function sv() { try { save(); } catch (e) {} }
@@ -86,6 +87,12 @@
         if (typeof IMG !== 'undefined' && IMG.vend) vm.style.backgroundImage = 'url(' + IMG.vend + ')';
         vm.style.cssText += ';left:' + v[1] + 'px;top:296px;z-index:44'; h.appendChild(vm);
       });
+      /* hotfix t4645u: the two safe-room vending machines are solid. .wvend.in is 52x106, anchored bottom-centre (margin -100px 0 0 -26px),
+       * so soda (175,296) spans x 149..201 and food (255,296) spans x 229..281, y 196..296. Block the footprint; the stand points
+       * dp_vsoda [176,404] and dp_vfood [255,368] stay on open floor in front. */
+      try { var VD = INT[C2R.dclock]; if (VD && !VD._dpVend) { VD._dpVend = 1; VD.block = VD.block || [];
+        [[149, 236, 201, 298], [229, 236, 281, 298]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
+        VD.G = null; if (typeof intGrid === 'function') { VD.G = intGrid(VD); if (W.inside && W.inside.id === VD.id) GRID = VD.G.g; } /* t4645u: the live grid must point at the rebuilt one */ } } catch (eV) {}
     }
     (P5.DOORS[k] || []).forEach(function (d) { if (d[3] !== 'dclock') return; var b = boxOf(k, d); if (!b) return;
       var dpq = document.createElement('i'); dpq.className = 'lplaq dpsafe'; dpq.textContent = 'SAFE ROOM';
@@ -232,9 +239,13 @@
       var dx = W.ryo.x - s.x, dy = W.ryo.y - s.y;
       if (f.st === 'walk' && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) > 12 && /^dpw2_/.test(String(f.key)) && !f._arrived) return; /* still striding in from the door */
       if (/^dpw2_/.test(String(f.key)) && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) <= 12) f._arrived = 1;
-      var fa = Math.atan2(dy, dx);
-      /* never face straight into a wall right behind the facing: if Ryo is not in sight line, face the room centre */
-      f.fa = fa; try { if (typeof waddle === 'function' && !f.moving) waddle(s, 0, fa); } catch (eW) {}
+      /* hotfix t4646u: walking / patrolling foes face where they walk (normal dgFrame + waddle). Only an idle foe whose drawn facing points straight into a wall is turned to face the room. */
+      if (f.moving || (f.st === 'walk' && f.tx != null && Math.hypot(f.tx - s.x, f.ty - s.y) > 6)) return;
+      var el = s.el, dd = el ? el.getAttribute('data-dir') : null; if (dd == null) return;
+      var DV = [[0, 1], [-1, 0], [1, 0], [0, -1]][+dd]; if (!DV) return;
+      if (+dd !== 3 && !gridSolid(D, s.x + DV[0] * 34, s.y + DV[1] * 34)) return; /* t4646u: an idle foe drawn with his back to the camera (dir 3) is turned too (raid/no_enemy_facing_wall) */
+      var fa = Math.atan2((D.h || 800) / 2 - s.y, (D.w || 1000) / 2 - s.x);
+      f.fa = fa; try { if (typeof waddle === 'function') waddle(s, 0, fa); } catch (eW) {}
     });
   } catch (eF) {} }
   setInterval(faceGuard, 120);
@@ -254,7 +265,7 @@
       e.style.backgroundPosition = m[1] + ' ' + rows[want] + 'px'; e.setAttribute('data-dir', '' + want); s.bwd = want;
     } catch (eD) {} }
   var fg0 = faceGuard;
-  faceGuard = function () { fg0(); try { (W.dgF || []).forEach(function (f) { if (f && !f.dead && f.s && /^(dp356_|dpw2_)/.test(String(f.key || ''))) drawnDir(f); }); } catch (e) {} };
+  /* hotfix t4646u: no drawnDir override; walking depot foes keep the direction dgFrame / waddle draw for their movement (no moonwalk). */
   if (typeof dgFrame === 'function') { var dgF0 = dgFrame; dgFrame = function () { var r = dgF0.apply(this, arguments); try { faceGuard(); } catch (e) {} return r; }; }
   function waveCount(h) { return h >= 3 ? 4 : h === 2 ? 3 : h === 1 ? 2 : 0; }
   var BAN_RK = null;
@@ -303,7 +314,7 @@
       var DD = INT[C2R[k]], lp = DD ? nearestOpen(DD, pt[0], pt[1]) : pt; pt = lp; /* t4582u: land on open floor */
       place(sp, 0);
       var ang = Math.atan2(pt[1] - sp.y, pt[0] - sp.x);
-      W.dgF.push({ key: key, id: fid, s: sp, hx: pt[0], hy: pt[1], tx0: pt[0], ty0: pt[1], tr: 140, c2: 1, grp: 'dpw2_' + k, crew: null, tx: pt[0], ty: pt[1], wait: i * 0.25, st: 'walk', stun: 0, lv: 6, fa: ang });
+      W.dgF.push({ key: key, id: fid, s: sp, hx: pt[0], hy: pt[1], tx0: pt[0], ty0: pt[1], tr: 140, c2: 1, grp: 'dpw2_' + k, crew: null, tx: pt[0], ty: pt[1], wait: i * 0.25, st: 'walk', stun: 0, lv: depLv(), fa: ang });
       spawned++;
     });
     if (spawned && (st.w2[k] || 0) < n) { st.w2[k] = n; sv(); snd('alert', 0.55); waveFlash(); waveBanner('ALARM REINFORCEMENTS! WAVE 2/2 (+' + n + ')'); dv('wave2:' + k + ':' + n); }

@@ -186,6 +186,7 @@
   }
  },
  "masa_depot": {
+  "stage_floor": {"enemy": 243, "player": 570, "_note": "hotfix t4648u/t4649u: c2_depot stage; feet rows (CSS px, 390x844) measured by stage_feet after ROOMS.depot feet: 82 put the Depot Dock Hand on the concrete floor; gate tolerance 10"},
   "name": "Subway Freight Depot (Masa's base)",
   "type": "base",
   "owner": "Masa",
