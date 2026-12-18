@@ -17,7 +17,9 @@ Full rules, story and process: see the original handoff doc Ernest shared (title
 - **Depot crew** is the orange Rider (`c2_boso` drawn as `c2_bosoD` at `NS.K`, Ryo's height), the Rider Loader and the Rider Mechanic at the standard cell (`SPH` via `depH`). They share a closed aisle loop, phased apart (`dpLoop` / `dpPhase`). Wave 2 is one man on that loop. `routeNext` wraps the loop so a back-ambush stays possible. A leg under 80 px or a phase gap under 140 px fails `guardrails.py`.
 - **Back-ambush.** `opnCheapFoe` still accepts a lone regular and refuses bosses, minis, `mb_` and Gouki. Giants are the build that cannot be ambushed.
 - **stage_floor.** Every Ch1 base (`_ch1_hush`) and every Ch2 base in `tools/building_check/buildings.json` declares `stage_floor` enemy and player rows at 390×844. Missing one fails `guardrails.py`. The live feet check fails a fighter more than 10 px off that line.
-- **Props.** A vehicle or fixture (bike, scooter, cone, vending machine, pallet jack, crate, counter, desk) declares a footprint and is not walkable. Something that only sits on another prop is not a footprint.
+- **Props.** A vehicle or fixture (bike, scooter, cone, vending machine, pallet jack, crate, counter, desk) declares a footprint and is not walkable. Something that only sits on another prop is not a footprint. Those props are hand-drawn phone sprites in `world/props/` (long edge ≤ 320). The painters blit `FFF_PROPS` and keep the old vector only until the file has decoded. A missing file, an oversized sheet, or a jack/crate/cone/bike/vend painter with no blit fails `guardrails.py` and `building_check.py`.
+- **Help Index.** The banner icon is a flame and a blade (`hxmark`), not a fox. `helpBannerOff` runs on `intGo`, `intExit` and the end of `c2Go`, and `FFF_POPQ.dropHelp` throws away a help card that is still waiting, so a soda tip from the Time Clock / Break Room does not stay open over the Loading Bay.
+- **Phone tier.** Hi stays full quality at 60 fps. The low tier still caps at 30 fps (`n - last < 25`). Do not turn hi effects off to buy frames.
 - **Level curve stays.** `HPC.lv` is `min(9, 5 + seals)`. Do not rewrite it.
 - **Names.** No Fox Fire / Foxfire in player-facing text. `npc3_kid` (Dock Kid Ren) is Chapter 3 and is not placed on a Ch2 street.
 
@@ -31,6 +33,12 @@ Full rules, story and process: see the original handoff doc Ernest shared (title
 - **Per-chapter art:** a redrawn character never shows an old sheet in Ch2 (`tools/sprite_check/stale_sprite.py`). New sheets pass sprite_check 0 FAIL / 0 exempt.
 - **Cutscene paths and input:** scripted walkers route around solids (`C2_NPC_SOLID`, `c2Route`); `tools/scene_check/cutscene_path_check.py` samples every frame of Flip's check-in from spots around the boat. Control comes back as soon as the last line closes: `tools/input_check/input_check.py` FAILs a > 300 ms lock with no dialogue up after a dialogue closes, and probes the screen every 40 px with a real touch drag (FAIL where the stick is dead outside real buttons / HUD).
 - **Post-flip guard:** after a street flips, enemies never teleport or spin (`c2FoeGuard`; `tools/scene_check/postflip_check.py`).
+## 2026-12-18 — Ch1/Ch2 hand-drawn props, 60 fps check, Help Index
+- Hand-drawn phone sprites in `world/props/` (jack, crate, cartons, pallet, cone, bike, bike_rider, scooter, vend). Depot, street and kit painters blit them. Footprints stay solid. `guardrails.py` and `building_check.py` fail a missing file, a sheet over 320 px, or a jack/crate/cone/bike/vend painter with no blit.
+- Help Index icon is a flame and a blade. `helpBannerOff` on `intGo` / `intExit` / the end of `c2Go`, plus `FFF_POPQ.dropHelp`, so a soda tip does not stay open in the next room.
+- 390×844 @2x, hi tier, SwiftShader. Before: overworld / depot / battle / Ember Breaker median 16.7 ms (busy 58% / 58% / 62% / 67%). After: 16.7 ms (busy 59% / 45% / 56% / 63%). Low tier still caps at 30 fps.
+- Measured: walking Time Clock → Loading Bay turns the Help Index banner class from `on` to `off` and empties the help queue.
+
 ## 2026-12-17 — masa-depot-logic-fix (Persona-style Alarm Speed-Raid overhaul off v6.7.1 6f068207)
 - **All 5 locked-door softlocks fixed (index.html intDoorsFrame + tools/masadepot2/masa2_block.js):** Locked Ch2 depot doors (s2_d_cold, s2_d_loft, s2_d_ant, s2_d_shut, s2_d_yside) now set W.doorHold = sp.id before firing c2Act(sp.id), matching Ch1's ch1Gate(). Dismissing OK never re-triggers the door.
 - **Shared building check updated (tools/building_check/building_check.py):** Added locked_door_no_softlock check so both bots automatically catch locked-door W.doorHold softlocks on future buildings.

@@ -165,5 +165,33 @@ pol = '\n'.join(l for l in src.splitlines() if 'CH12-POLISH' in l)
 fox = re.findall(r'fox\s*fire|foxfire', pol, re.I)
 add('FAIL' if fox else 'PASS', 'brand/no_fox_fire', ','.join(fox[:4]))
 
+# --- hand-drawn world props, phone resolution, not the flat vector kit ---
+PROP_FILES = ['jack', 'crate', 'cartons', 'pallet', 'cone', 'bike', 'bike_rider', 'scooter', 'vend']
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
+missing, fat = [], []
+prop_dir = os.path.join(SITE, 'world', 'props')
+for name in PROP_FILES:
+    fp = os.path.join(prop_dir, name + '.webp')
+    if not os.path.isfile(fp):
+        missing.append(name); continue
+    if Image:
+        im = Image.open(fp)
+        if max(im.size) > 320 or min(im.size) < 48:
+            fat.append('%s %dx%d' % (name, im.size[0], im.size[1]))
+add('FAIL' if missing else 'PASS', 'props/sprite_files', 'missing ' + ','.join(missing) if missing else '%d phone sprites' % len(PROP_FILES))
+add('FAIL' if fat else 'PASS', 'props/phone_resolution', '; '.join(fat) or 'long edge <= 320')
+for kind in ('jack', 'crate', 'cone', 'bike', 'vend'):
+    needle = "FFF_PROPS.draw(g, '%s'" % kind
+    add('PASS' if needle in src else 'FAIL', 'props/blit_' + kind, '' if needle in src else 'painter still has no sprite blit')
+tip_ok = 'function helpBannerOff' in src and 'helpBannerOff(id)' in src and "helpBannerOff('')" in src
+add('PASS' if tip_ok else 'FAIL', 'tips/close_on_room', '' if tip_ok else 'intGo and intExit must drop an open Help Index banner')
+fox_icon = '\\ud83e\\udd8a' in src
+add('FAIL' if fox_icon else 'PASS', 'brand/no_fox_icon', 'Help Index / Bond still use the fox emoji' if fox_icon else '')
+lo_ok = 'n - last < 25' in src
+add('PASS' if lo_ok else 'FAIL', 'tier/lo_30fps', '' if lo_ok else 'the low tier must keep its 30 fps cap')
+
 print('VERDICT', 'FAIL' if FAILS else 'PASS', 'pass', len(PASSES), 'warn', len(WARNS), 'fail', len(FAILS))
 sys.exit(1 if FAILS else 0)

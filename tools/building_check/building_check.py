@@ -729,6 +729,22 @@ async def main():
     gr = _grun.run([sys.executable, os.path.join(HERE, 'guardrails.py'), '--site', a.site])
     if gr.returncode:
         sys.exit(gr.returncode)
+    # World props: the same phone-sprite rule, in this checker, so a vector jack cannot pass on its own.
+    from PIL import Image
+    need = ['jack', 'crate', 'cartons', 'pallet', 'cone', 'bike', 'bike_rider', 'scooter', 'vend']
+    bad = []
+    for name in need:
+        fp = os.path.join(a.site, 'world', 'props', name + '.webp')
+        if not os.path.isfile(fp):
+            bad.append(name + ' missing'); continue
+        w, h = Image.open(fp).size
+        if max(w, h) > 320 or min(w, h) < 48:
+            bad.append('%s %dx%d' % (name, w, h))
+    html = open(os.path.join(a.site, 'index.html'), encoding='utf-8').read()
+    if "FFF_PROPS.draw(g, 'jack'" not in html:
+        bad.append('jack painter has no sprite')
+    if bad:
+        sys.exit('prop art: ' + '; '.join(bad))
     if a.stakes_only:
         import stakes; sys.argv = [sys.argv[0], '--site', a.site] + (['--building', a.building] if a.building else []); stakes.main(); return
     if not a.building: ap.error('--building is required (or use --stakes-only)')
