@@ -94,7 +94,7 @@ window.CH3_FOREST = {
             "phase": 3.92
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 760,
             "y": 728,
             "vx": 7.86,
@@ -139,12 +139,12 @@ window.CH3_FOREST = {
             "phase": 6.03
           },
           {
-            "kind": "leaf",
+            "kind": "spark",
             "x": 248,
             "y": 982,
             "vx": -10.83,
             "vy": 2.19,
-            "r": 5,
+            "r": 2,
             "phase": 1.15
           },
           {
@@ -184,7 +184,7 @@ window.CH3_FOREST = {
             "phase": 1.42
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 577,
             "y": 307,
             "vx": 6.94,
@@ -974,7 +974,7 @@ window.CH3_FOREST = {
             "phase": 0.19
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 880,
             "y": 656,
             "vx": 6.84,
@@ -1019,12 +1019,12 @@ window.CH3_FOREST = {
             "phase": 2.97
           },
           {
-            "kind": "leaf",
+            "kind": "spark",
             "x": 1220,
             "y": 636,
             "vx": -8.35,
             "vy": 6.68,
-            "r": 5,
+            "r": 2,
             "phase": 2.13
           },
           {
@@ -1064,7 +1064,7 @@ window.CH3_FOREST = {
             "phase": 5.78
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 1209,
             "y": 596,
             "vx": 11.08,
@@ -1107,7 +1107,8 @@ window.CH3_FOREST = {
             "h": 58,
             "contactShadow": true,
             "walkable": true,
-            "solid": false
+            "solid": false,
+            "depth": 520
           },
           {
             "id": "rail_bridge_l",
@@ -2095,7 +2096,7 @@ window.CH3_FOREST = {
             "phase": 1.99
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 982,
             "y": 711,
             "vx": 7.85,
@@ -2140,12 +2141,12 @@ window.CH3_FOREST = {
             "phase": 2.04
           },
           {
-            "kind": "leaf",
+            "kind": "spark",
             "x": 197,
             "y": 936,
             "vx": -5.38,
             "vy": 3.46,
-            "r": 5,
+            "r": 2,
             "phase": 3.1
           },
           {
@@ -2185,7 +2186,7 @@ window.CH3_FOREST = {
             "phase": 0.3
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 1486,
             "y": 882,
             "vx": 11.6,
@@ -3088,7 +3089,7 @@ window.CH3_FOREST = {
             "phase": 0.69
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 639,
             "y": 540,
             "vx": 7.98,
@@ -3133,12 +3134,12 @@ window.CH3_FOREST = {
             "phase": 2.89
           },
           {
-            "kind": "leaf",
+            "kind": "spark",
             "x": 1262,
             "y": 275,
             "vx": -13.7,
             "vy": 3.62,
-            "r": 5,
+            "r": 2,
             "phase": 4.85
           },
           {
@@ -3178,7 +3179,7 @@ window.CH3_FOREST = {
             "phase": 0.89
           },
           {
-            "kind": "pollen",
+            "kind": "spark",
             "x": 185,
             "y": 748,
             "vx": 5.59,

@@ -83,6 +83,34 @@
     g.putImageData(px, 0, 0);
     return c;
   }
+  function makeSpark() {
+    var c = document.createElement('canvas');
+    c.width = 6; c.height = 6;
+    var g = c.getContext('2d');
+    var px = g.getImageData(0, 0, 6, 6);
+    for (var y = 0; y < 6; y++) for (var x = 0; x < 6; x++) {
+      var d = Math.hypot(x - 2.5, y - 2.5);
+      var a = Math.max(0, 1 - d / 2.4);
+      var i = (y * 6 + x) * 4;
+      px.data[i] = 255; px.data[i + 1] = 210; px.data[i + 2] = 120; px.data[i + 3] = a * 220;
+    }
+    g.putImageData(px, 0, 0);
+    return c;
+  }
+  function makeDapple() {
+    var c = document.createElement('canvas');
+    c.width = 36; c.height = 22;
+    var g = c.getContext('2d');
+    var px = g.getImageData(0, 0, 36, 22);
+    for (var y = 0; y < 22; y++) for (var x = 0; x < 36; x++) {
+      var e = Math.pow((x - 18) / 16, 2) + Math.pow((y - 11) / 9, 2);
+      var a = Math.max(0, 1 - e);
+      var i = (y * 36 + x) * 4;
+      px.data[i] = 18; px.data[i + 1] = 22; px.data[i + 2] = 36; px.data[i + 3] = a * a * 140;
+    }
+    g.putImageData(px, 0, 0);
+    return c;
+  }
   function makeShadow() {
     var c = document.createElement('canvas');
     c.width = 48; c.height = 16;
@@ -107,13 +135,22 @@
     var ryoW = Math.round(FRAME_W * RYO_H / FRAME_H);
     var leaf = makeLeaf();
     var pollen = makePollen();
+    var spark = makeSpark();
+    var dapple = makeDapple();
     var shadow = makeShadow();
+    var dapples = [
+      { x: 70, y: 180, phase: 0.2 }, { x: 250, y: 260, phase: 1.1 },
+      { x: 40, y: 520, phase: 2.0 }, { x: 280, y: 480, phase: 2.6 },
+      { x: 120, y: 700, phase: 3.4 }, { x: 300, y: 640, phase: 4.2 }
+    ];
 
     function drawWorld(ctx, sector, stampMotes) {
       var L = sector.layers;
       ctx.drawImage(img[assetUrl(L.ground.art)], 0, 0);
       ctx.drawImage(img[assetUrl(L.elevation.art)], 0, 0);
-      var props = (L.props || []).slice().map(function (p) { return { y: p.y + p.h, prop: p }; });
+      var props = (L.props || []).slice().map(function (p) {
+        return { y: (typeof p.depth === 'number') ? p.depth : (p.y + p.h), prop: p };
+      });
       props.push({ y: sector.stand.y, ryo: true });
       props.sort(function (a, b) { return a.y - b.y; });
       props.forEach(function (item) {
@@ -138,12 +175,30 @@
       });
       ctx.drawImage(img[assetUrl(L.canopy.art)], 0, 0);
       ctx.drawImage(img[assetUrl(L.atmosphere.art)], 0, 0);
+      // Clean amber pools, once, matching the Kitsune street-lamp glow. Not per frame.
+      var lights = sector.lights || [];
+      if (lights.length) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (var li = 0; li < lights.length; li++) {
+          var Lgt = lights[li];
+          var rg = ctx.createRadialGradient(Lgt.x, Lgt.y, 6, Lgt.x, Lgt.y, Lgt.r);
+          rg.addColorStop(0, 'rgba(255,204,130,0.42)');
+          rg.addColorStop(0.4, 'rgba(255,170,80,0.16)');
+          rg.addColorStop(1, 'rgba(255,150,60,0)');
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(Lgt.x, Lgt.y, Lgt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
       if (stampMotes && sector.atmosphereMotion) {
         var motes = sector.atmosphereMotion.motes || [];
         var n = Math.min(18, motes.length);
         for (var i = 0; i < n; i++) {
           var m = motes[i];
-          ctx.drawImage(m.kind === 'leaf' ? leaf : pollen, m.x, m.y);
+          ctx.drawImage(m.kind === 'leaf' ? leaf : (m.kind === 'spark' ? spark : pollen), m.x, m.y);
         }
       }
     }
@@ -165,7 +220,7 @@
         var n = Math.min(18, motes.length);
         for (var i = 0; i < n; i++) {
           var m = motes[i];
-          og.drawImage(m.kind === 'leaf' ? leaf : pollen, m.x, m.y);
+          og.drawImage(m.kind === 'leaf' ? leaf : (m.kind === 'spark' ? spark : pollen), m.x, m.y);
         }
       }
     });
@@ -213,8 +268,16 @@
         var sx = (m.x - crop.x) * scale;
         var sy = (m.y - crop.y) * scale;
         if (sx < -16 || sy < -16 || sx > fx.width + 16 || sy > fx.height + 16) continue;
-        fg.drawImage(m.kind === 'leaf' ? leaf : pollen, sx, sy);
+        var spr = m.kind === 'leaf' ? leaf : (m.kind === 'spark' ? spark : pollen);
+        fg.drawImage(spr, sx, sy);
       }
+      // Soft canopy shade that sways. Pre-drawn sprites, no blur filter.
+      fg.globalAlpha = 0.28;
+      for (var d = 0; d < dapples.length; d++) {
+        var dp = dapples[d];
+        fg.drawImage(dapple, dp.x + Math.sin(now * 0.0008 + dp.phase) * 5, dp.y + Math.cos(now * 0.0006 + dp.phase) * 3);
+      }
+      fg.globalAlpha = 1;
     }
 
     // Headless Chrome timestamps requestAnimationFrame on a 60 Hz clock (16.67 ms).
