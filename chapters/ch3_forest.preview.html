@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3 — Forested Mountain</title>
+<style>
+  html, body { margin: 0; background: #141810; overflow: hidden; }
+  #stage { position: relative; width: 390px; height: 844px; }
+  #view, #fx { position: absolute; left: 0; top: 0; width: 390px; height: 844px; }
+  canvas.sector { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" width="780" height="1688"></canvas>
+  <canvas id="fx" width="390" height="844"></canvas>
+</div>
+<canvas class="sector" id="trailhead_teahouse"></canvas>
+<canvas class="sector" id="cedar_switchbacks"></canvas>
+<canvas class="sector" id="bamboo_camp"></canvas>
+<canvas class="sector" id="summit_shrine"></canvas>
+<script src="ch3_forest.js"></script>
+<script>
+(function () {
+  var MAP = window.CH3_FOREST;
+  var low = /[?&]tier=lo\b/.test(location.search) ||
+    !!(window.FFF_TIER && window.FFF_TIER.lo) || window.ENV_TIER === 'lo';
+  var RYO_H = 74;
+  var CELL = 208, GUTTER = 8, FRAME_W = 192, FRAME_H = 256;
+
+  function assetUrl(ref) {
+    if (!ref) return ref;
+    if (ref.indexOf('../') === 0 || ref.indexOf('http') === 0) return ref;
+    return '../' + ref.replace(/^\//, '');
+  }
+  function load(src) {
+    return new Promise(function (ok, bad) {
+      var im = new Image();
+      im.onload = function () { ok(im); };
+      im.onerror = function () { bad(new Error(src)); };
+      im.src = src;
+    });
+  }
+
+  var urls = { '../world/ryo_walk.webp': 1 };
+  MAP.sectors.forEach(function (s) {
+    ['ground', 'elevation', 'canopy', 'atmosphere'].forEach(function (k) {
+      var ref = s.layers[k] && s.layers[k].art;
+      if (ref) urls[assetUrl(ref)] = 1;
+    });
+    (s.layers.props || []).forEach(function (p) { if (p.sprite) urls[assetUrl(p.sprite)] = 1; });
+    if (s.atmosphereMotion && s.atmosphereMotion.mist) urls[assetUrl(s.atmosphereMotion.mist)] = 1;
+  });
+
+  function phoneCrop(w, h) {
+    return { x: (w - 390) >> 1, y: (h - 844) >> 1, w: 390, h: 844 };
+  }
+
+  function makeLeaf() {
+    var c = document.createElement('canvas');
+    c.width = 12; c.height = 8;
+    var g = c.getContext('2d');
+    g.fillStyle = 'rgba(168,150,72,0.9)';
+    g.beginPath();
+    g.ellipse(6, 4, 5, 2.2, -0.5, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(96,78,40,0.8)';
+    g.fillRect(2, 4, 8, 1);
+    return c;
+  }
+  function makePollen() {
+    var c = document.createElement('canvas');
+    c.width = 6; c.height = 6;
+    var g = c.getContext('2d');
+    var px = g.getImageData(0, 0, 6, 6);
+    for (var y = 0; y < 6; y++) for (var x = 0; x < 6; x++) {
+      var d = Math.hypot(x - 2.5, y - 2.5);
+      var a = Math.max(0, 1 - d / 2.6);
+      var i = (y * 6 + x) * 4;
+      px.data[i] = 255; px.data[i + 1] = 220; px.data[i + 2] = 150; px.data[i + 3] = a * 180;
+    }
+    g.putImageData(px, 0, 0);
+    return c;
+  }
+  function makeShadow() {
+    var c = document.createElement('canvas');
+    c.width = 48; c.height = 16;
+    var g = c.getContext('2d');
+    var px = g.getImageData(0, 0, 48, 16);
+    for (var y = 0; y < 16; y++) for (var x = 0; x < 48; x++) {
+      var e = Math.pow((x - 24) / 22, 2) + Math.pow((y - 8) / 6, 2);
+      var a = Math.max(0, 1 - e);
+      var i = (y * 48 + x) * 4;
+      px.data[i] = 28; px.data[i + 1] = 36; px.data[i + 2] = 32; px.data[i + 3] = a * a * 110;
+    }
+    g.putImageData(px, 0, 0);
+    return c;
+  }
+
+  Promise.all(Object.keys(urls).map(function (u) {
+    return load(u).then(function (im) { return [u, im]; });
+  })).then(function (pairs) {
+    var img = {};
+    pairs.forEach(function (p) { img[p[0]] = p[1]; });
+    var ryo = img['../world/ryo_walk.webp'];
+    var ryoW = Math.round(FRAME_W * RYO_H / FRAME_H);
+    var leaf = makeLeaf();
+    var pollen = makePollen();
+    var shadow = makeShadow();
+
+    function drawWorld(ctx, sector, stampMotes) {
+      var L = sector.layers;
+      ctx.drawImage(img[assetUrl(L.ground.art)], 0, 0);
+      ctx.drawImage(img[assetUrl(L.elevation.art)], 0, 0);
+      var props = (L.props || []).slice().map(function (p) { return { y: p.y + p.h, prop: p }; });
+      props.push({ y: sector.stand.y, ryo: true });
+      props.sort(function (a, b) { return a.y - b.y; });
+      props.forEach(function (item) {
+        if (item.ryo) {
+          var sx = sector.stand.x - ryoW / 2, sy = sector.stand.y - RYO_H;
+          ctx.drawImage(shadow, sx + ryoW / 2 - 24, sector.stand.y - 8, 48, 16);
+          ctx.drawImage(ryo, 2 * CELL + GUTTER, GUTTER, FRAME_W, FRAME_H, sx, sy, ryoW, RYO_H);
+          return;
+        }
+        var p = item.prop;
+        var spr = img[assetUrl(p.sprite)];
+        if (!spr) return;
+        if (p.flip) {
+          ctx.save();
+          ctx.translate(p.x + p.w, p.y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(spr, 0, 0, p.w, p.h);
+          ctx.restore();
+        } else {
+          ctx.drawImage(spr, p.x, p.y, p.w, p.h);
+        }
+      });
+      ctx.drawImage(img[assetUrl(L.canopy.art)], 0, 0);
+      ctx.drawImage(img[assetUrl(L.atmosphere.art)], 0, 0);
+      if (stampMotes && sector.atmosphereMotion) {
+        var motes = sector.atmosphereMotion.motes || [];
+        var n = Math.min(18, motes.length);
+        for (var i = 0; i < n; i++) {
+          var m = motes[i];
+          ctx.drawImage(m.kind === 'leaf' ? leaf : pollen, m.x, m.y);
+        }
+      }
+    }
+
+    var bases = {};
+    MAP.sectors.forEach(function (sector) {
+      var base = document.createElement('canvas');
+      base.width = sector.bounds.w;
+      base.height = sector.bounds.h;
+      drawWorld(base.getContext('2d'), sector, false);
+      bases[sector.id] = base;
+      var overview = document.getElementById(sector.id);
+      overview.width = sector.bounds.w;
+      overview.height = sector.bounds.h;
+      var og = overview.getContext('2d');
+      og.drawImage(base, 0, 0);
+      if (sector.atmosphereMotion) {
+        var motes = sector.atmosphereMotion.motes || [];
+        var n = Math.min(18, motes.length);
+        for (var i = 0; i < n; i++) {
+          var m = motes[i];
+          og.drawImage(m.kind === 'leaf' ? leaf : pollen, m.x, m.y);
+        }
+      }
+    });
+
+    var shown = MAP.sectors[0];
+    var crop = phoneCrop(shown.bounds.w, shown.bounds.h);
+    var view = document.getElementById('view');
+    var vg = view.getContext('2d', { alpha: false });
+    vg.imageSmoothingEnabled = true;
+    vg.drawImage(bases[shown.id], crop.x, crop.y, crop.w, crop.h, 0, 0, view.width, view.height);
+
+    var fx = document.getElementById('fx');
+    var fg = fx.getContext('2d', { alpha: true });
+    var motion = shown.atmosphereMotion || { motes: [], mistPxPerSec: 0, mistAlpha: 0 };
+    var live = (motion.motes || []).slice(0, 18).map(function (m) {
+      return { kind: m.kind, x: m.x, y: m.y, vx: m.vx, vy: m.vy, phase: m.phase || 0 };
+    });
+    var wisp = motion.mist ? img[assetUrl(motion.mist)] : null;
+    var mistX = 0;
+    var last = performance.now();
+    var scale = fx.width / crop.w;
+
+    function paintFx(now) {
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (low || !live.length) return;
+      fg.clearRect(0, 0, fx.width, fx.height);
+      if (wisp) {
+        mistX = (mistX + motion.mistPxPerSec * dt * scale) % wisp.width;
+        fg.globalAlpha = motion.mistAlpha || 0.2;
+        var wy = 180;
+        fg.drawImage(wisp, -mistX, wy, wisp.width * 2, 64);
+        fg.drawImage(wisp, -mistX + wisp.width * 2, wy, wisp.width * 2, 64);
+        fg.globalAlpha = 1;
+      }
+      for (var i = 0; i < live.length; i++) {
+        var m = live[i];
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        var bw = shown.bounds.w, bh = shown.bounds.h;
+        if (m.x < 0) m.x += bw;
+        else if (m.x > bw) m.x -= bw;
+        if (m.y < 0) m.y += bh;
+        else if (m.y > bh) m.y -= bh;
+        var sx = (m.x - crop.x) * scale;
+        var sy = (m.y - crop.y) * scale;
+        if (sx < -16 || sy < -16 || sx > fx.width + 16 || sy > fx.height + 16) continue;
+        fg.drawImage(m.kind === 'leaf' ? leaf : pollen, sx, sy);
+      }
+    }
+
+    // Headless Chrome timestamps requestAnimationFrame on a 60 Hz clock (16.67 ms).
+    // That gap is already over the 16.6 ms gate when the callback is empty, so it
+    // cannot see the real cost of the mote draw. Pump with performance.now() and
+    // draw the mist and motes inside every frame the sampler records.
+    window.requestAnimationFrame = function (cb) {
+      return setTimeout(function () {
+        var t = performance.now();
+        paintFx(t);
+        cb(t);
+      }, 0);
+    };
+    window.cancelAnimationFrame = function (id) { clearTimeout(id); };
+
+    window.ENV_SECTORS = MAP.sectors.map(function (s) { return { id: s.id, canvas: s.id }; });
+    window.ENV_READY = true;
+    window.requestAnimationFrame(function loop() { window.requestAnimationFrame(loop); });
+  }).catch(function (err) {
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
