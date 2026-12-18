@@ -30,24 +30,24 @@ window.CH3_FOREST = {
       "lights": [
         {
           "id": "tea_lantern_l",
-          "x": 940,
-          "y": 460,
-          "r": 170,
+          "x": 968,
+          "y": 468,
+          "r": 175,
           "strength": 0.72
         },
         {
           "id": "tea_lantern_r",
-          "x": 1040,
-          "y": 640,
+          "x": 1030,
+          "y": 620,
           "r": 130,
-          "strength": 0.48
+          "strength": 0.45
         },
         {
           "id": "gate_lantern",
-          "x": 660,
-          "y": 500,
-          "r": 120,
-          "strength": 0.4
+          "x": 650,
+          "y": 465,
+          "r": 125,
+          "strength": 0.42
         }
       ],
       "atmosphereMotion": {
@@ -221,8 +221,8 @@ window.CH3_FOREST = {
             "id": "trail_torii",
             "kind": "torii",
             "sprite": "assets/ch3/torii.webp",
-            "x": 612,
-            "y": 500,
+            "x": 576,
+            "y": 496,
             "w": 108,
             "h": 200,
             "contactShadow": true,
@@ -232,8 +232,8 @@ window.CH3_FOREST = {
             "id": "tea_stall",
             "kind": "stall",
             "sprite": "assets/ch3/tea_stall.webp",
-            "x": 878,
-            "y": 490,
+            "x": 914,
+            "y": 484,
             "w": 120,
             "h": 146,
             "contactShadow": true,
@@ -243,8 +243,8 @@ window.CH3_FOREST = {
             "id": "lantern_tea",
             "kind": "lantern",
             "sprite": "assets/ch3/lantern.webp",
-            "x": 900,
-            "y": 392,
+            "x": 934,
+            "y": 388,
             "w": 48,
             "h": 84,
             "contactShadow": true,
@@ -254,7 +254,7 @@ window.CH3_FOREST = {
             "id": "lantern_gate",
             "kind": "lantern",
             "sprite": "assets/ch3/lantern.webp",
-            "x": 636,
+            "x": 626,
             "y": 400,
             "w": 48,
             "h": 84,
@@ -276,8 +276,8 @@ window.CH3_FOREST = {
             "id": "bike_parked",
             "kind": "bike",
             "sprite": "assets/ch3/bike.webp",
-            "x": 628,
-            "y": 780,
+            "x": 602,
+            "y": 768,
             "w": 90,
             "h": 68,
             "contactShadow": true,
@@ -309,8 +309,8 @@ window.CH3_FOREST = {
             "id": "rail_l",
             "kind": "guardrail",
             "sprite": "assets/ch3/guardrail.webp",
-            "x": 500,
-            "y": 470,
+            "x": 468,
+            "y": 472,
             "w": 100,
             "h": 36,
             "contactShadow": true,
@@ -320,8 +320,8 @@ window.CH3_FOREST = {
             "id": "rail_r",
             "kind": "guardrail",
             "sprite": "assets/ch3/guardrail.webp",
-            "x": 888,
-            "y": 620,
+            "x": 918,
+            "y": 640,
             "w": 120,
             "h": 36,
             "contactShadow": true,
@@ -524,31 +524,19 @@ window.CH3_FOREST = {
             "id": "jizo_0",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
-            "y": 1032,
+            "x": 660,
+            "y": 1035,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "grate_0",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 806,
-            "y": 952,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_2",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 860,
-            "y": 932,
+            "x": 882,
+            "y": 928,
             "w": 36,
             "h": 56,
             "contactShadow": true,
@@ -570,24 +558,12 @@ window.CH3_FOREST = {
             "id": "jizo_4",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
-            "y": 852,
+            "x": 652,
+            "y": 847,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
-          },
-          {
-            "id": "grate_1",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 872,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
           },
           {
             "id": "twig_1",
@@ -605,7 +581,7 @@ window.CH3_FOREST = {
             "id": "jizo_6",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
+            "x": 901,
             "y": 703,
             "w": 36,
             "h": 56,
@@ -613,22 +589,10 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_2",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 649,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_8",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 663,
             "y": 554,
             "w": 36,
             "h": 56,
@@ -643,18 +607,6 @@ window.CH3_FOREST = {
             "y": 588,
             "w": 60,
             "h": 24,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
-            "id": "grate_3",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 426,
-            "w": 72,
-            "h": 26,
             "contactShadow": true,
             "walkable": true,
             "solid": false
@@ -675,7 +627,7 @@ window.CH3_FOREST = {
             "id": "jizo_12",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 663,
             "y": 332,
             "w": 36,
             "h": 56,
@@ -683,23 +635,11 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_4",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 866,
-            "y": 232,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_14",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 920,
-            "y": 212,
+            "x": 924,
+            "y": 213,
             "w": 36,
             "h": 56,
             "contactShadow": true,
@@ -721,24 +661,12 @@ window.CH3_FOREST = {
             "id": "jizo_16",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
-            "y": 132,
+            "x": 666,
+            "y": 134,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
-          },
-          {
-            "id": "grate_5",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 152,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
           },
           {
             "id": "twig_5",
@@ -751,22 +679,94 @@ window.CH3_FOREST = {
             "contactShadow": true,
             "walkable": true,
             "solid": false
+          },
+          {
+            "id": "grate_0",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 822,
+            "y": 950,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_1",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 820,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_2",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 640,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_3",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 440,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_4",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 861,
+            "y": 260,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_5",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 150,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
           }
         ],
         "colliders": [
           {
             "x": 0,
             "y": 0,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_n_w",
             "solid": true,
             "kind": "cliff"
           },
           {
-            "x": 880,
+            "x": 900,
             "y": 0,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_n_e",
             "solid": true,
@@ -804,9 +804,9 @@ window.CH3_FOREST = {
           {
             "id": "north",
             "to": "cedar_switchbacks",
-            "x": 720,
+            "x": 700,
             "y": 0,
-            "w": 160,
+            "w": 200,
             "h": 88,
             "spawn": {
               "x": 800,
@@ -820,35 +820,35 @@ window.CH3_FOREST = {
           "id": "toge_approach",
           "kind": "paved",
           "name": "Toge",
-          "width": 120,
+          "width": 176,
           "points": [
             [
               800,
-              1060
+              1080
             ],
             [
-              770,
+              776,
               960
             ],
             [
               800,
-              880
+              860
             ],
             [
               800,
               360
             ],
             [
-              830,
+              824,
               240
             ],
             [
               800,
-              160
+              150
             ],
             [
               800,
-              90
+              72
             ]
           ]
         }
@@ -1101,21 +1101,21 @@ window.CH3_FOREST = {
             "id": "creek_bridge",
             "kind": "bridge",
             "sprite": "assets/ch3/bridge.webp",
-            "x": 692,
-            "y": 520,
-            "w": 220,
-            "h": 58,
+            "x": 685,
+            "y": 512,
+            "w": 230,
+            "h": 96,
             "contactShadow": true,
             "walkable": true,
             "solid": false,
-            "depth": 520
+            "depth": 512
           },
           {
             "id": "rail_bridge_l",
             "kind": "guardrail",
             "sprite": "assets/ch3/guardrail.webp",
-            "x": 648,
-            "y": 534,
+            "x": 634,
+            "y": 492,
             "w": 48,
             "h": 36,
             "contactShadow": true,
@@ -1125,8 +1125,8 @@ window.CH3_FOREST = {
             "id": "rail_bridge_r",
             "kind": "guardrail",
             "sprite": "assets/ch3/guardrail.webp",
-            "x": 888,
-            "y": 528,
+            "x": 918,
+            "y": 492,
             "w": 48,
             "h": 36,
             "contactShadow": true,
@@ -1169,8 +1169,8 @@ window.CH3_FOREST = {
             "id": "lantern_bridge",
             "kind": "lantern",
             "sprite": "assets/ch3/lantern.webp",
-            "x": 640,
-            "y": 450,
+            "x": 632,
+            "y": 434,
             "w": 48,
             "h": 84,
             "contactShadow": true,
@@ -1213,8 +1213,8 @@ window.CH3_FOREST = {
             "id": "cedar_bridge",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_slim.webp",
-            "x": 980,
-            "y": 430,
+            "x": 983,
+            "y": 392,
             "w": 112,
             "h": 236,
             "contactShadow": true,
@@ -1281,8 +1281,8 @@ window.CH3_FOREST = {
             "id": "cedar_tall_5",
             "kind": "tree",
             "sprite": "assets/ch3/cedar_tall.webp",
-            "x": 1092,
-            "y": 391,
+            "x": 1095,
+            "y": 351,
             "w": 150,
             "h": 270,
             "contactShadow": true,
@@ -1394,24 +1394,12 @@ window.CH3_FOREST = {
             "id": "jizo_0",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 665,
             "y": 1032,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
-          },
-          {
-            "id": "grate_0",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 982,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
           },
           {
             "id": "twig_0",
@@ -1426,18 +1414,6 @@ window.CH3_FOREST = {
             "solid": false
           },
           {
-            "id": "grate_1",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 989,
-            "y": 968,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_1",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -1445,18 +1421,6 @@ window.CH3_FOREST = {
             "y": 976,
             "w": 60,
             "h": 24,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
-            "id": "grate_2",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 1219,
-            "y": 948,
-            "w": 72,
-            "h": 26,
             "contactShadow": true,
             "walkable": true,
             "solid": false
@@ -1485,18 +1449,6 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_3",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 1376,
-            "y": 862,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_3",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -1504,18 +1456,6 @@ window.CH3_FOREST = {
             "y": 876,
             "w": 60,
             "h": 24,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
-            "id": "grate_4",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 1296,
-            "y": 782,
-            "w": 72,
-            "h": 26,
             "contactShadow": true,
             "walkable": true,
             "solid": false
@@ -1533,18 +1473,6 @@ window.CH3_FOREST = {
             "solid": false
           },
           {
-            "id": "grate_5",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 1066,
-            "y": 762,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_5",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -1557,23 +1485,11 @@ window.CH3_FOREST = {
             "solid": false
           },
           {
-            "id": "grate_6",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 742,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_20",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
-            "y": 722,
+            "x": 666,
+            "y": 723,
             "w": 36,
             "h": 56,
             "contactShadow": true,
@@ -1595,24 +1511,12 @@ window.CH3_FOREST = {
             "id": "jizo_22",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
+            "x": 899,
             "y": 566,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
-          },
-          {
-            "id": "grate_7",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 586,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
           },
           {
             "id": "twig_7",
@@ -1630,7 +1534,7 @@ window.CH3_FOREST = {
             "id": "jizo_24",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 665,
             "y": 410,
             "w": 36,
             "h": 56,
@@ -1638,22 +1542,10 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_8",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 352,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_26",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
+            "x": 899,
             "y": 332,
             "w": 36,
             "h": 56,
@@ -1673,18 +1565,6 @@ window.CH3_FOREST = {
             "solid": false
           },
           {
-            "id": "grate_9",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 292,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_9",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -1692,18 +1572,6 @@ window.CH3_FOREST = {
             "y": 296,
             "w": 60,
             "h": 24,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
-            "id": "grate_10",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 588,
-            "y": 262,
-            "w": 72,
-            "h": 26,
             "contactShadow": true,
             "walkable": true,
             "solid": false
@@ -1721,18 +1589,6 @@ window.CH3_FOREST = {
             "solid": false
           },
           {
-            "id": "grate_11",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 396,
-            "y": 192,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_11",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -1745,18 +1601,6 @@ window.CH3_FOREST = {
             "solid": false
           },
           {
-            "id": "grate_12",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 576,
-            "y": 142,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_12",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -1764,18 +1608,6 @@ window.CH3_FOREST = {
             "y": 156,
             "w": 60,
             "h": 24,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
-            "id": "grate_13",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 749,
-            "y": 122,
-            "w": 72,
-            "h": 26,
             "contactShadow": true,
             "walkable": true,
             "solid": false
@@ -1796,40 +1628,112 @@ window.CH3_FOREST = {
             "id": "jizo_42",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
-            "y": 92,
+            "x": 898,
+            "y": 93,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "grate_14",
+            "id": "grate_0",
             "kind": "grate",
             "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 82,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
+            "x": 840,
+            "y": 1010,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_1",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 1040,
+            "y": 1016,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_2",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 1040,
+            "y": 691,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_3",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 840,
+            "y": 670,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_4",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 840,
+            "y": 430,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_5",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 620,
+            "y": 208,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_6",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 630,
+            "y": 186,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
           }
         ],
         "colliders": [
           {
             "x": 0,
             "y": 0,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_n_w",
             "solid": true,
             "kind": "cliff"
           },
           {
-            "x": 880,
+            "x": 900,
             "y": 0,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_n_e",
             "solid": true,
@@ -1838,16 +1742,16 @@ window.CH3_FOREST = {
           {
             "x": 0,
             "y": 1116,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_s_w",
             "solid": true,
             "kind": "cliff"
           },
           {
-            "x": 880,
+            "x": 900,
             "y": 1116,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_s_e",
             "solid": true,
@@ -1894,9 +1798,9 @@ window.CH3_FOREST = {
           {
             "id": "north",
             "to": "bamboo_camp",
-            "x": 720,
+            "x": 700,
             "y": 0,
-            "w": 160,
+            "w": 200,
             "h": 88,
             "spawn": {
               "x": 800,
@@ -1906,9 +1810,9 @@ window.CH3_FOREST = {
           {
             "id": "south",
             "to": "trailhead_teahouse",
-            "x": 720,
+            "x": 700,
             "y": 1064,
-            "w": 160,
+            "w": 200,
             "h": 88,
             "spawn": {
               "x": 800,
@@ -1922,31 +1826,31 @@ window.CH3_FOREST = {
           "id": "toge_switchbacks",
           "kind": "paved",
           "name": "Toge switchbacks",
-          "width": 120,
+          "width": 172,
           "points": [
             [
               800,
-              1060
+              1080
             ],
             [
               800,
               990
             ],
             [
-              1260,
-              950
+              1240,
+              960
             ],
             [
-              1340,
+              1330,
               870
             ],
             [
-              1260,
-              790
+              1240,
+              780
             ],
             [
               800,
-              750
+              748
             ],
             [
               800,
@@ -1957,24 +1861,24 @@ window.CH3_FOREST = {
               300
             ],
             [
-              470,
-              260
+              460,
+              265
             ],
             [
-              360,
+              340,
               200
             ],
             [
-              540,
-              150
+              490,
+              140
             ],
             [
               800,
-              120
+              118
             ],
             [
               800,
-              90
+              72
             ]
           ]
         }
@@ -2223,7 +2127,7 @@ window.CH3_FOREST = {
             "id": "camp_crate_a",
             "kind": "crate",
             "sprite": "assets/ch3/crate.webp",
-            "x": 700,
+            "x": 680,
             "y": 520,
             "w": 44,
             "h": 42,
@@ -2234,7 +2138,7 @@ window.CH3_FOREST = {
             "id": "camp_crate_b",
             "kind": "crate",
             "sprite": "assets/ch3/crate.webp",
-            "x": 736,
+            "x": 690,
             "y": 700,
             "w": 44,
             "h": 42,
@@ -2245,8 +2149,8 @@ window.CH3_FOREST = {
             "id": "camp_crate_c",
             "kind": "crate",
             "sprite": "assets/ch3/crate.webp",
-            "x": 690,
-            "y": 760,
+            "x": 656,
+            "y": 758,
             "w": 44,
             "h": 42,
             "contactShadow": true,
@@ -2402,7 +2306,7 @@ window.CH3_FOREST = {
             "id": "bamboo_clump_6",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
-            "x": 893,
+            "x": 897,
             "y": 827,
             "w": 86,
             "h": 220,
@@ -2505,7 +2409,7 @@ window.CH3_FOREST = {
             "id": "bamboo_clump_15",
             "kind": "tree",
             "sprite": "assets/ch3/bamboo_clump.webp",
-            "x": 641,
+            "x": 617,
             "y": 852,
             "w": 86,
             "h": 220,
@@ -2584,7 +2488,7 @@ window.CH3_FOREST = {
             "id": "jizo_0",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 663,
             "y": 1032,
             "w": 36,
             "h": 56,
@@ -2592,22 +2496,10 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_0",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 972,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_2",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
+            "x": 901,
             "y": 872,
             "w": 36,
             "h": 56,
@@ -2622,18 +2514,6 @@ window.CH3_FOREST = {
             "y": 906,
             "w": 60,
             "h": 24,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
-            "id": "grate_1",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 861,
-            "y": 812,
-            "w": 72,
-            "h": 26,
             "contactShadow": true,
             "walkable": true,
             "solid": false
@@ -2662,23 +2542,11 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_2",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 886,
-            "y": 662,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_8",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 724,
-            "y": 572,
+            "x": 685,
+            "y": 569,
             "w": 36,
             "h": 56,
             "contactShadow": true,
@@ -2708,18 +2576,6 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_3",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 886,
-            "y": 452,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "twig_3",
             "kind": "twig",
             "sprite": "assets/ch3/twigs.webp",
@@ -2735,31 +2591,19 @@ window.CH3_FOREST = {
             "id": "jizo_12",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 699,
-            "y": 342,
+            "x": 682,
+            "y": 345,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
           },
           {
-            "id": "grate_4",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 272,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_14",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
-            "y": 252,
+            "x": 906,
+            "y": 249,
             "w": 36,
             "h": 56,
             "contactShadow": true,
@@ -2781,24 +2625,12 @@ window.CH3_FOREST = {
             "id": "jizo_16",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 663,
             "y": 132,
             "w": 36,
             "h": 56,
             "contactShadow": true,
             "solid": true
-          },
-          {
-            "id": "grate_5",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 152,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
           },
           {
             "id": "twig_5",
@@ -2811,22 +2643,82 @@ window.CH3_FOREST = {
             "contactShadow": true,
             "walkable": true,
             "solid": false
+          },
+          {
+            "id": "grate_0",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 960,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_1",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 866,
+            "y": 790,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_2",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 878,
+            "y": 560,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_3",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 863,
+            "y": 390,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
+          },
+          {
+            "id": "grate_4",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 190,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
           }
         ],
         "colliders": [
           {
             "x": 0,
             "y": 0,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_n_w",
             "solid": true,
             "kind": "cliff"
           },
           {
-            "x": 880,
+            "x": 900,
             "y": 0,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_n_e",
             "solid": true,
@@ -2835,16 +2727,16 @@ window.CH3_FOREST = {
           {
             "x": 0,
             "y": 1116,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_s_w",
             "solid": true,
             "kind": "cliff"
           },
           {
-            "x": 880,
+            "x": 900,
             "y": 1116,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_s_e",
             "solid": true,
@@ -2873,9 +2765,9 @@ window.CH3_FOREST = {
           {
             "id": "north",
             "to": "summit_shrine",
-            "x": 720,
+            "x": 700,
             "y": 0,
-            "w": 160,
+            "w": 200,
             "h": 88,
             "spawn": {
               "x": 800,
@@ -2885,9 +2777,9 @@ window.CH3_FOREST = {
           {
             "id": "south",
             "to": "cedar_switchbacks",
-            "x": 720,
+            "x": 700,
             "y": 1064,
-            "w": 160,
+            "w": 200,
             "h": 88,
             "spawn": {
               "x": 800,
@@ -2901,22 +2793,22 @@ window.CH3_FOREST = {
           "id": "service_road",
           "kind": "paved",
           "name": "Service road",
-          "width": 120,
+          "width": 176,
           "points": [
             [
               800,
-              1060
+              1080
             ],
             [
               800,
               900
             ],
             [
-              850,
+              836,
               740
             ],
             [
-              850,
+              836,
               460
             ],
             [
@@ -2925,11 +2817,11 @@ window.CH3_FOREST = {
             ],
             [
               800,
-              160
+              150
             ],
             [
               800,
-              90
+              72
             ]
           ]
         },
@@ -2937,10 +2829,10 @@ window.CH3_FOREST = {
           "id": "service_spur",
           "kind": "paved",
           "name": "Service spur",
-          "width": 112,
+          "width": 160,
           "points": [
             [
-              850,
+              836,
               640
             ],
             [
@@ -3495,7 +3387,7 @@ window.CH3_FOREST = {
             "id": "boulder_2",
             "kind": "boulder",
             "sprite": "assets/ch3/boulder.webp",
-            "x": 879,
+            "x": 898,
             "y": 988,
             "w": 78,
             "h": 64,
@@ -3517,7 +3409,7 @@ window.CH3_FOREST = {
             "id": "jizo_0",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 674,
+            "x": 663,
             "y": 1032,
             "w": 36,
             "h": 56,
@@ -3525,22 +3417,10 @@ window.CH3_FOREST = {
             "solid": true
           },
           {
-            "id": "grate_0",
-            "kind": "grate",
-            "sprite": "assets/ch3/grate.webp",
-            "x": 836,
-            "y": 952,
-            "w": 72,
-            "h": 26,
-            "contactShadow": true,
-            "walkable": true,
-            "solid": false
-          },
-          {
             "id": "jizo_2",
             "kind": "marker",
             "sprite": "assets/ch3/jizo.webp",
-            "x": 890,
+            "x": 901,
             "y": 832,
             "w": 36,
             "h": 56,
@@ -3558,6 +3438,18 @@ window.CH3_FOREST = {
             "contactShadow": true,
             "walkable": true,
             "solid": false
+          },
+          {
+            "id": "grate_0",
+            "kind": "grate",
+            "sprite": "assets/ch3/grate.webp",
+            "x": 842,
+            "y": 950,
+            "w": 36,
+            "h": 18,
+            "contactShadow": false,
+            "solid": false,
+            "depth": 10
           }
         ],
         "colliders": [
@@ -3573,16 +3465,16 @@ window.CH3_FOREST = {
           {
             "x": 0,
             "y": 1116,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_s_w",
             "solid": true,
             "kind": "cliff"
           },
           {
-            "x": 880,
+            "x": 900,
             "y": 1116,
-            "w": 720,
+            "w": 700,
             "h": 36,
             "id": "cliff_s_e",
             "solid": true,
@@ -3620,9 +3512,9 @@ window.CH3_FOREST = {
           {
             "id": "south",
             "to": "bamboo_camp",
-            "x": 720,
+            "x": 700,
             "y": 1064,
-            "w": 160,
+            "w": 200,
             "h": 88,
             "spawn": {
               "x": 800,
@@ -3636,11 +3528,11 @@ window.CH3_FOREST = {
           "id": "ridge_road",
           "kind": "paved",
           "name": "Ridge road",
-          "width": 120,
+          "width": 176,
           "points": [
             [
               800,
-              1060
+              1080
             ],
             [
               800,
