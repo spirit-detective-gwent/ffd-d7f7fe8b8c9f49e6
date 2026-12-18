@@ -63,12 +63,8 @@ class Art:
         self.d = ImageDraw.Draw(self.im)
 
     def shadow(self, cx, cy, rx, ry, alpha=86, blur=1.7):
-        layer = Image.new('RGBA', (self.w, self.h), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(0, 0, 0, alpha))
-        if blur:
-            layer = layer.filter(ImageFilter.GaussianBlur(radius=blur))
-        self.im.alpha_composite(layer)
-        self.d = ImageDraw.Draw(self.im)
+        """No floating oval. plant() lays a 2px seam on the canvas bottom."""
+        return
 
     def poly(self, pts, fill, ink=True, width=2, seed=1, amp=0.4):
         r = random.Random(seed)
@@ -461,10 +457,10 @@ def crate():
     im_w, im_h = 210, 176
     a = Art(im_w, im_h)
     a.shadow(108, 162, 84, 9, 80, 1.6)
-    # left, top, front
-    a.poly([(32, 48), (56, 68), (56, 146), (32, 122)], WOOD_D, width=2, seed=2, amp=0.45)
-    a.poly([(32, 48), (156, 24), (180, 44), (56, 68)], WOOD_L, width=2, seed=3, amp=0.4)
-    a.poly([(56, 68), (180, 44), (180, 124), (56, 146)], WOOD, width=3, seed=4, amp=0.4)
+    # left, top, front. The near lip is one horizontal line on the floor.
+    a.poly([(32, 50), (56, 68), (56, 166), (32, 142)], WOOD_D, width=2, seed=2, amp=0.35)
+    a.poly([(32, 50), (156, 26), (180, 46), (56, 68)], WOOD_L, width=2, seed=3, amp=0.35)
+    a.poly([(56, 68), (180, 46), (180, 166), (56, 166)], WOOD, width=3, seed=4, amp=0.3)
     # top planks, kept inside the lid
     a.line([(48, 46), (150, 30)], WOOD_D, 2)
     a.line([(52, 56), (160, 38)], WOOD_D, 2)
@@ -474,14 +470,14 @@ def crate():
     grain(a.d, (60, 72, 174, 140), 11, 36, (120, 78, 44, 255))
     grain(a.d, (36, 56, 54, 130), 12, 12, (72, 46, 28, 255))
     # battens and nails
-    a.rect([46, 76, 60, 140], WOOD_D, width=2)
-    a.rect([158, 56, 172, 122], WOOD_D, width=2)
+    a.rect([46, 78, 60, 166], WOOD_D, width=2)
+    a.rect([158, 56, 172, 166], WOOD_D, width=2)
     for y in (86, 108, 130):
         nail(a.d, 53, y)
     for y in (66, 88, 110):
         nail(a.d, 165, y)
     # corner irons
-    for box in ((32, 46, 46, 60), (166, 22, 182, 38), (168, 112, 182, 128), (30, 112, 44, 128)):
+    for box in ((32, 46, 46, 60), (166, 22, 182, 38), (166, 150, 182, 166), (30, 150, 46, 166)):
         a.rect(box, METAL, width=1)
     # stencil burned into the front boards
     a.d.rectangle([76, 94, 146, 124], outline=(70, 42, 24, 255), width=2)
@@ -494,18 +490,17 @@ def cartons():
     """One shipping carton. The bay stamps this once per box in its stack."""
     a = Art(180, 168)
     a.shadow(92, 156, 74, 8, 78, 1.5)
-    # side
-    a.poly([(28, 52), (48, 66), (48, 140), (28, 124)], CARD_D, width=2, seed=2, amp=0.4)
-    # top flaps
+    # side, top, front. Near lip is horizontal so the carton sits, it does not hover.
+    a.poly([(28, 52), (48, 66), (48, 158), (28, 138)], CARD_D, width=2, seed=2, amp=0.35)
     a.poly([(28, 52), (128, 28), (148, 42), (48, 66)], CARD_L, width=2, seed=3, amp=0.35)
     a.line([(86, 40), (96, 60)], (140, 96, 54, 255), 2)  # flap seam, on the lid
     # packing tape: a band across the lid and down the front, opaque so it does not cut a hole
     a.poly([(74, 44), (90, 38), (102, 64), (84, 70)], (176, 132, 64, 255), width=1, amp=0.1, seed=8)
     a.poly([(80, 46), (88, 42), (96, 62), (88, 66)], (230, 196, 120, 255), ink=False, amp=0)
     # front
-    a.poly([(48, 66), (148, 42), (148, 118), (48, 140)], CARD, width=3, seed=4, amp=0.35)
-    a.rect([82, 66, 98, 132], (176, 132, 64, 255), width=1)
-    a.rect([86, 66, 94, 132], (230, 196, 120, 255), ink=False)
+    a.poly([(48, 66), (148, 42), (148, 158), (48, 158)], CARD, width=3, seed=4, amp=0.3)
+    a.rect([82, 66, 98, 158], (176, 132, 64, 255), width=1)
+    a.rect([86, 66, 94, 158], (230, 196, 120, 255), ink=False)
     grain(a.d, (52, 70, 144, 134), 6, 22, (150, 110, 70, 255))
     # lower flap crease
     a.line([(54, 112), (142, 92)], (140, 96, 58, 255), 2)
@@ -620,7 +615,78 @@ def cone():
     return a.im
 
 
+def plant(im):
+    """Sit the solid body on the canvas floor.
+
+    The game stretches each sprite to a floor-aligned rect and paints its own
+    contact shadow under that rect. A soft oval inside the sprite, with empty
+    rows under the box, reads as a floating object. Drop that oval, shift the
+    body so its lowest solid pixel is 2 px above the canvas bottom, and paint
+    a 2 px ambient-occlusion seam in those rows, touching the base.
+    """
+    im = im.convert('RGBA')
+    w, h = im.size
+    src = im.load()
+    solid = [[src[x, y][3] >= 180 for x in range(w)] for y in range(h)]
+    rows = [y for y in range(h) if any(solid[y])]
+    if not rows:
+        return im
+    bs = rows[-1]
+    keep = [[False] * w for _ in range(h)]
+    for y in range(bs + 1):
+        for x in range(w):
+            if src[x, y][3] < 12:
+                continue
+            if solid[y][x]:
+                keep[y][x] = True
+                continue
+            for dy in range(-2, 3):
+                yy = y + dy
+                if yy < 0 or yy > bs:
+                    continue
+                for dx in range(-2, 3):
+                    xx = x + dx
+                    if 0 <= xx < w and solid[yy][xx]:
+                        keep[y][x] = True
+                        break
+                if keep[y][x]:
+                    break
+    shift = (h - 3) - bs
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    op = out.load()
+    for y in range(h):
+        for x in range(w):
+            if not keep[y][x]:
+                continue
+            ny = y + shift
+            if 0 <= ny < h - 2:
+                op[x, ny] = src[x, y]
+    # 2px seam only under pixels that already touch the floor. A mirror or a
+    # lid must not grow its own shadow in the air.
+    floor = -1
+    for y in range(h - 1, -1, -1):
+        if any(op[x, y][3] >= 180 for x in range(w)):
+            floor = y
+            break
+    if floor < 0:
+        return out
+    for x in range(w):
+        yb = -1
+        for y in range(floor, max(-1, floor - 4), -1):
+            if op[x, y][3] >= 180:
+                yb = y
+                break
+        if yb < 0:
+            continue
+        if yb + 1 < h and op[x, yb + 1][3] < 160:
+            op[x, yb + 1] = (18, 14, 16, 230)
+        if yb + 2 < h and op[x, yb + 2][3] < 160:
+            op[x, yb + 2] = (12, 10, 12, 210)
+    return out
+
+
 def save(im, name):
+    im = plant(im)
     px = im.load()
     w, h = im.size
     for y in range(h):
@@ -632,7 +698,7 @@ def save(im, name):
     if max(w, h) > 320 or min(w, h) < 48:
         raise SystemExit('%s is %dx%d; long edge must be <= 320 and short edge >= 48' % (name, w, h))
     path = os.path.join(OUT, name + '.webp')
-    im.save(path, 'WEBP', quality=86, method=6)
+    im.save(path, 'WEBP', quality=90, method=6)
     print(name, im.size, os.path.getsize(path))
 
 

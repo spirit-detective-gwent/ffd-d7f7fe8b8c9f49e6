@@ -729,6 +729,12 @@ async def main():
     gr = _grun.run([sys.executable, os.path.join(HERE, 'guardrails.py'), '--site', a.site])
     if gr.returncode:
         sys.exit(gr.returncode)
+    # Floating boxes: the sprite's solid base must sit on the canvas floor with
+    # the contact seam touching it. A detached shadow is a hard FAIL.
+    gp = os.path.join(HERE, '..', 'world_props', 'guardrails.py')
+    gr = _grun.run([sys.executable, gp, '--site', a.site])
+    if gr.returncode:
+        sys.exit(gr.returncode)
     # World props: the same phone-sprite rule, in this checker, so a vector jack cannot pass on its own.
     from PIL import Image
     need = ['jack', 'crate', 'cartons', 'pallet', 'cone', 'bike', 'bike_rider', 'scooter', 'vend']
