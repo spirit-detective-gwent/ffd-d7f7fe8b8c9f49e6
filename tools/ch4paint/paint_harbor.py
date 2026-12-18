@@ -573,7 +573,7 @@ def build_sectors():
             P('stall_j', 'stall', 'stall_fish', 1000, 1000),
             P('stall_k', 'stall', 'stall_fish', 1460, 1000),
             P('vend_a', 'vending', 'vend', 1240, 530),
-            P('vend_b', 'vending', 'vend', 1900, 760),
+            P('vend_b', 'vending', 'vend', 2440, 950),
             P('ice_a', 'crate', 'ice_crate', 500, 660),
             P('ice_b', 'crate', 'ice_crate', 1400, 660),
             P('ice_c', 'crate', 'ice_crate', 940, 900),
@@ -659,13 +659,13 @@ def build_sectors():
             P('cont_r4', 'container', 'container_red', 1760, 540),
             P('cont_o4', 'container', 'container_ochre', 1600, 680),
             P('cont_t4', 'container', 'container_teal', 1760, 680),
-            P('cont_r5', 'container', 'container_red', 1180, 900),
-            P('cont_o5', 'container', 'container_ochre', 1340, 900),
-            P('cont_t5', 'container', 'container_teal', 1600, 920),
+            P('cont_r5', 'container', 'container_red', 1180, 800),
+            P('cont_o5', 'container', 'container_ochre', 1340, 800),
+            P('cont_t5', 'container', 'container_teal', 1600, 800),
             P('crane_p', 'crane', 'crane', 420, 500),
             P('crane_p2', 'crane', 'crane', 1960, 500),
-            P('crate_p', 'crate', 'crate', 980, 1180),
-            P('barrel_p', 'barrel', 'barrel', 920, 1160),
+            P('crate_p', 'crate', 'crate', 980, 1300),
+            P('barrel_p', 'barrel', 'barrel', 900, 1300),
             P('boll_p', 'bollard', 'bollard', 700, 1480),
             P('boll_q', 'bollard', 'bollard', 1500, 1480),
             P('bike_p', 'bike', 'bike', 2460, 700),
@@ -677,18 +677,18 @@ def build_sectors():
             P('buoy_p2', 'buoy', 'buoy', 1900, 2010),
             P('rope_p', 'rope', 'rope', 640, 1470),
             P('cleat_p', 'cleat', 'cleat', 1400, 1640),
-            P('vend_p', 'vending', 'vend', 2060, 1120),
-            P('vend_p2', 'vending', 'vend', 2140, 1120),
-            P('cont_r6', 'container', 'container_red', 700, 900),
-            P('cont_o6', 'container', 'container_ochre', 860, 900),
-            P('cont_t6', 'container', 'container_teal', 1760, 900),
-            P('cont_r7', 'container', 'container_red', 700, 1040),
-            P('cont_t7', 'container', 'container_teal', 860, 1040),
-            P('cont_o7', 'container', 'container_ochre', 1760, 1040),
-            P('cont_r8', 'container', 'container_red', 1900, 700),
-            P('cont_o8', 'container', 'container_ochre', 1900, 860),
-            P('crate_p2', 'crate', 'crate', 1500, 1180),
-            P('barrel_p2', 'barrel', 'barrel', 1080, 1160),
+            P('vend_p', 'vending', 'vend', 2060, 1290),
+            P('vend_p2', 'vending', 'vend', 2140, 1290),
+            P('cont_r6', 'container', 'container_red', 700, 800),
+            P('cont_o6', 'container', 'container_ochre', 860, 800),
+            P('cont_t6', 'container', 'container_teal', 1760, 800),
+            P('cont_r7', 'container', 'container_red', 700, 930),
+            P('cont_t7', 'container', 'container_teal', 860, 930),
+            P('cont_o7', 'container', 'container_ochre', 1760, 930),
+            P('cont_r8', 'container', 'container_red', 2062, 800),
+            P('cont_o8', 'container', 'container_ochre', 1900, 930),
+            P('crate_p2', 'crate', 'crate', 1500, 1300),
+            P('barrel_p2', 'barrel', 'barrel', 1070, 1302),
         ],
         'colliders': [
             {'id': 'seawall', 'x': 0, 'y': 0, 'w': W, 'h': 156, 'solid': True},
@@ -746,6 +746,56 @@ def build_sectors():
             P('barrel_g', 'barrel', 'barrel', 2120, 1420),
             P('scaffold_f', 'scaffold', 'scaffold', 700, 520),
             P('scaffold_g', 'scaffold', 'scaffold', 1960, 520),
+            # shipyard work clusters filling the north / east / west aprons
+            P('cont_n1', 'container', 'container_red', 260, 190),
+            P('cont_n2', 'container', 'container_teal', 420, 190),
+            P('cont_n3', 'container', 'container_ochre', 2300, 190),
+            P('cont_n4', 'container', 'container_teal', 2450, 190),
+            P('lamp_n1', 'lantern', 'lantern', 640, 180),
+            P('lamp_n2', 'lantern', 'lantern', 2600, 180),
+            P('lamp_n3', 'lantern', 'lantern', 1900, 180),
+            P('crate_n1', 'crate', 'crate', 760, 230),
+            P('crate_n2', 'crate', 'crate', 836, 236),
+            P('crate_n3', 'crate', 'crate', 798, 290),
+            P('barrel_n1', 'barrel', 'barrel', 930, 250),
+            P('barrel_n2', 'barrel', 'barrel', 984, 256),
+            P('barrel_n3', 'barrel', 'barrel', 956, 316),
+            P('scaffold_n1', 'scaffold', 'scaffold', 1080, 200),
+            P('scaffold_n2', 'scaffold', 'scaffold', 1640, 200),
+            P('crate_n4', 'crate', 'crate', 1240, 260),
+            P('crate_n5', 'crate', 'crate', 1316, 266),
+            P('barrel_n4', 'barrel', 'barrel', 1500, 270),
+            P('barrel_n5', 'barrel', 'barrel', 1554, 276),
+            P('boll_n1', 'bollard', 'bollard', 300, 400),
+            P('boll_n2', 'bollard', 'bollard', 2520, 400),
+            P('crate_w1', 'crate', 'crate', 200, 620),
+            P('crate_w2', 'crate', 'crate', 276, 626),
+            P('crate_w3', 'crate', 'crate', 238, 680),
+            P('barrel_w1', 'barrel', 'barrel', 380, 640),
+            P('barrel_w2', 'barrel', 'barrel', 434, 646),
+            P('scaffold_w1', 'scaffold', 'scaffold', 200, 1000),
+            P('crate_w4', 'crate', 'crate', 340, 1060),
+            P('barrel_w3', 'barrel', 'barrel', 420, 1066),
+            P('boll_w1', 'bollard', 'bollard', 180, 1300),
+            P('boll_w2', 'bollard', 'bollard', 180, 1420),
+            P('crate_w5', 'crate', 'crate', 300, 1560),
+            P('crate_w6', 'crate', 'crate', 376, 1566),
+            P('barrel_w4', 'barrel', 'barrel', 240, 1620),
+            P('crate_e1', 'crate', 'crate', 2440, 620),
+            P('crate_e2', 'crate', 'crate', 2516, 626),
+            P('crate_e3', 'crate', 'crate', 2478, 680),
+            P('barrel_e1', 'barrel', 'barrel', 2620, 640),
+            P('barrel_e2', 'barrel', 'barrel', 2674, 646),
+            P('scaffold_e1', 'scaffold', 'scaffold', 2500, 1000),
+            P('crate_e4', 'crate', 'crate', 2380, 1060),
+            P('barrel_e3', 'barrel', 'barrel', 2640, 1100),
+            P('boll_e1', 'bollard', 'bollard', 2640, 1300),
+            P('boll_e2', 'bollard', 'bollard', 2640, 1420),
+            P('crate_e5', 'crate', 'crate', 2400, 1660),
+            P('barrel_e4', 'barrel', 'barrel', 2500, 1566),
+            P('barrel_e5', 'barrel', 'barrel', 2554, 1572),
+            P('lamp_w1', 'lantern', 'lantern', 200, 760),
+            P('lamp_e1', 'lantern', 'lantern', 2600, 760),
         ],
         'colliders': [
             {'id': 'east_wall', 'x': 420, 'y': 0, 'w': W - 420, 'h': 140, 'solid': True},
@@ -795,10 +845,10 @@ def build_sectors():
             P('pine_s0', 'tree', 'pine', 680, 1372),
             P('pine_s5', 'tree', 'pine', 1280, 1652),
             P('pine_s9', 'tree', 'pine', 1520, 1652),
-            P('pine_x1', 'tree', 'pine', 750, 485),
+            P('pine_x1', 'tree', 'pine', 860, 470),
             P('pine_x3', 'tree', 'pine', 1050, 430),
             P('pine_x4', 'tree', 'pine', 1200, 485),
-            P('pine_x6', 'tree', 'pine', 1500, 430),
+            P('pine_x6', 'tree', 'pine', 1400, 420),
             P('pine_x7', 'tree', 'pine', 1650, 485),
             P('pine_x9', 'tree', 'pine', 1950, 430),
             P('pine_x22', 'tree', 'pine', 620, 640),
@@ -813,6 +863,29 @@ def build_sectors():
             P('rock_d', 'boulder', 'rock', 800, 760),
             P('rock_e', 'boulder', 'rock', 1980, 1400),
             P('rock_f', 'boulder', 'rock', 1700, 1700),
+            # inner shrine-island planting: pines, mossy boulders, stone lanterns
+            P('pine_i1', 'tree', 'pine', 760, 800),
+            P('pine_i2', 'tree', 'pine', 1040, 930),
+            P('pine_i3', 'tree', 'pine', 1700, 930),
+            P('pine_i4', 'tree', 'pine', 1700, 1200),
+            P('pine_i5', 'tree', 'pine', 2010, 1400),
+            P('pine_i6', 'tree', 'pine', 1600, 1600),
+            P('pine_i8', 'tree', 'pine', 940, 1560),
+            P('pine_i9', 'tree', 'pine', 1420, 1720),
+            P('rock_i1', 'boulder', 'rock', 1080, 880),
+            P('rock_i2', 'boulder', 'rock', 760, 1000),
+            P('rock_i3', 'boulder', 'rock', 780, 1360),
+            P('rock_i4', 'boulder', 'rock', 1940, 1040),
+            P('rock_i5', 'boulder', 'rock', 1640, 1220),
+            P('rock_i6', 'boulder', 'rock', 1040, 1360),
+            P('lamp_a1', 'lantern', 'lantern', 720, 1060),
+            P('lamp_a2', 'lantern', 'lantern', 720, 1262),
+            P('lamp_a3', 'lantern', 'lantern', 1140, 1060),
+            P('lamp_a4', 'lantern', 'lantern', 1000, 1262),
+            P('lamp_c1', 'lantern', 'lantern', 1200, 900),
+            P('lamp_c2', 'lantern', 'lantern', 1580, 900),
+            P('lamp_c3', 'lantern', 'lantern', 1200, 1340),
+            P('lamp_c4', 'lantern', 'lantern', 1660, 1340),
         ],
         'colliders': [
             {'id': 'moat_n', 'x': 380, 'y': 150, 'w': 1980, 'h': 180, 'solid': True},
@@ -884,9 +957,8 @@ def paint_dry(s):
     im = new(W, H, CONC_F)
     pave(im, 0, 0, W, H, CONC_F, step=96, seed=31)
     pave(im, 0, 1760, W, H, (56, 56, 68, 255), step=96, seed=32)
-    facade(im, 420, 0, W, 140, 'DRYDOCK 2')
-    seawall(im, 420, 100, W, 150)
-    pave(im, 0, 0, 420, 200, SLATE_A, step=96, seed=33)
+    facade(im, 0, 0, W, 140, 'DRYDOCK 2')
+    seawall(im, 0, 100, W, 150)
     road(im, 40, W - 20, 1960, 184)
     # stepped basin rim around larger flooded drydock
     d = ImageDraw.Draw(im)
@@ -921,6 +993,40 @@ def paint_isle(s):
     od = ImageDraw.Draw(ov)
     od.rectangle([1180, 820, 1640, 1320], outline=(48, 46, 44, 180), width=1)
     od.rectangle([980, 700, 1840, 1520], outline=(58, 56, 52, 130), width=2)
+    # mossy / grassy coastal earth patches around the outer pine groves
+    rng_m = np.random.default_rng(77)
+    moss = Image.new('L', (W, H), 0)
+    md = ImageDraw.Draw(moss)
+    for (cx, cy, rx, ry) in ((760, 700, 230, 150), (1120, 600, 220, 120), (1480, 610, 230, 120),
+                            (1860, 640, 200, 130), (2120, 900, 120, 260), (2100, 1260, 120, 230),
+                            (660, 980, 110, 220), (660, 1340, 120, 180), (1180, 1700, 260, 130),
+                            (1560, 1720, 220, 120), (1900, 1560, 160, 130), (1000, 1560, 150, 110)):
+        md.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=255)
+    ma = np.array(moss).astype(np.float32) / 255.0
+    nz = rng_m.normal(0, 1, size=(H // 8 + 1, W // 8 + 1))
+    nz = np.array(Image.fromarray(((nz - nz.min()) / (np.ptp(nz) + 1e-6) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255.0
+    ma = np.clip(ma * (0.55 + 0.9 * nz) - 0.18, 0, 1)
+    fine = rng_m.normal(0, 7, size=(H, W))
+    oarr = np.array(ov).astype(np.float32)
+    grass_col = np.stack([np.full((H, W), 70.0) + fine, np.full((H, W), 84.0) + fine, np.full((H, W), 56.0) + fine * 0.6], -1)
+    oarr[..., :3] = oarr[..., :3] * (1 - ma[..., None] * 0.8) + grass_col * (ma[..., None] * 0.8)
+    # stone-paved shrine approach path: west jetty steps -> central torii courtyard
+    path = Image.new('L', (W, H), 0)
+    pd = ImageDraw.Draw(path)
+    pd.polygon([(620, 1096), (1190, 1096), (1190, 1214), (620, 1214)], fill=255)
+    pa = np.array(path) > 0
+    stone = np.stack([np.full((H, W), 122.0), np.full((H, W), 116.0), np.full((H, W), 104.0)], -1)
+    yy2, xx2 = np.mgrid[0:H, 0:W]
+    # flagstone joints
+    row = ((yy2 - 1096) // 30)
+    joint = ((yy2 - 1096) % 30 < 2) | (((xx2 - 620 + (row % 2) * 22) % 44) < 2)
+    sn = rng_m.normal(0, 6, size=(H, W)) + rng_m.normal(0, 5, size=(H // 6 + 1, W // 6 + 1)).repeat(6, 0).repeat(6, 1)[:H, :W]
+    stone = stone + sn[..., None]
+    stone[joint] -= 26
+    edge = pa & ~(((yy2 >= 1100) & (yy2 <= 1209)))
+    stone[edge] -= 14
+    oarr[..., :3] = np.where(pa[..., None], stone, oarr[..., :3])
+    ov = Image.fromarray(np.clip(oarr, 0, 255).astype(np.uint8), 'RGBA')
     arr = np.array(ov)
     base = np.array(im)
     erode = mask.copy()
@@ -1033,8 +1139,8 @@ def paint_elevation_dry():
         d.rectangle([980, y, 1840, y + 12], fill=col, outline=(38, 38, 44, 190))
     for (y, col) in ((1508, CONC_S), (1522, CONC_F), (1536, CONC_T)):
         d.rectangle([980, y, 1840, y + 12], fill=col, outline=(38, 38, 44, 190))
-    d.rectangle([420, 140, W, 152], fill=(64, 62, 64, 210))
-    d.line([(420, 140), (W, 140)], fill=(34, 34, 40, 210), width=1)
+    d.rectangle([0, 140, W, 152], fill=(64, 62, 64, 210))
+    d.line([(0, 140), (W, 140)], fill=(34, 34, 40, 210), width=1)
     return im
 
 
