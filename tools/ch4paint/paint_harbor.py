@@ -25,29 +25,29 @@ INK3 = (48, 44, 42)
 SHADOW = (22, 16, 26, 150)
 
 # Muted dusk, sampled toward the Kitsune-Chuo map tiles and the prop sheet.
-SLATE_A = (58, 62, 84, 255)
-SLATE_B = (78, 82, 108, 255)
-GROUT = (34, 36, 50, 255)
-ROAD_A = (46, 48, 62, 255)
-ROAD_B = (60, 62, 78, 255)
-LINE_Y = (168, 140, 72, 255)
-LINE_W = (214, 210, 198, 255)
-WOOD_T = (168, 132, 88, 255)
-WOOD_F = (124, 90, 58, 255)
-WOOD_S = (78, 54, 36, 255)
-WOOD_D = (58, 40, 28, 255)
-CONC_T = (186, 180, 166, 255)
-CONC_F = (142, 136, 124, 255)
-CONC_S = (104, 100, 92, 255)
-CONC_D = (72, 70, 66, 255)
-WALL_A = (92, 90, 104, 255)
-WALL_B = (74, 72, 86, 255)
-GLASS = (126, 148, 168, 255)
-GLASS_D = (78, 98, 118, 255)
-WATER_A = (24, 44, 64, 255)
-WATER_B = (40, 68, 90, 255)
-WATER_H = (132, 168, 178, 255)
-FOAM = (196, 206, 208, 255)
+SLATE_A = (52, 52, 66, 255)
+SLATE_B = (66, 66, 82, 255)
+GROUT = (32, 32, 42, 110)
+ROAD_A = (54, 52, 66, 255)
+ROAD_B = (64, 62, 78, 255)
+LINE_Y = (196, 164, 78, 225)
+LINE_W = (214, 210, 202, 185)
+WOOD_T = (104, 84, 64, 255)
+WOOD_F = (90, 72, 54, 255)
+WOOD_S = (66, 50, 38, 255)
+WOOD_D = (42, 32, 24, 255)
+CONC_T = (112, 110, 106, 255)
+CONC_F = (92, 91, 89, 255)
+CONC_S = (76, 75, 74, 255)
+CONC_D = (52, 52, 54, 255)
+WALL_A = (74, 74, 84, 255)
+WALL_B = (60, 60, 70, 255)
+GLASS = (108, 128, 148, 255)
+GLASS_D = (52, 66, 84, 255)
+WATER_A = (18, 30, 46, 255)
+WATER_B = (26, 42, 62, 255)
+WATER_H = (96, 128, 148, 95)
+FOAM = (146, 164, 174, 90)
 RED = (148, 58, 54, 255)
 RED_D = (96, 38, 36, 255)
 OCHRE = (168, 124, 58, 255)
@@ -142,519 +142,355 @@ def save_sprite(name, im):
 
 
 def paint_sprites():
-    # stall: awning, counter, posts to the ground
-    w, h = SIZES['stall_fish']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 8, 6)
-    b = h - 4
-    # posts
-    for x in (10, w - 22):
-        d.rectangle([x, 36, x + 8, b], fill=WOOD_S)
-        d.rectangle([x, 36, x + 8, b], outline=INK3)
-    # counter
-    d.polygon([(16, 58), (w - 28, 58), (w - 28, b - 8), (16, b - 8)], fill=WOOD_F)
-    d.polygon([(w - 28, 58), (w - 8, 50), (w - 8, b - 16), (w - 28, b - 8)], fill=WOOD_S)
-    d.polygon([(16, 58), (36, 48), (w - 8, 50), (w - 28, 58)], fill=WOOD_T)
-    wood_lines(d, 18, 62, w - 32, b - 12, 6)
-    outline(d, [(16, 58), (w - 28, 58), (w - 28, b - 8), (16, b - 8)])
-    # striped awning
-    d.polygon([(6, 40), (28, 16), (w - 10, 16), (w - 32, 40)], fill=(168, 86, 72, 255))
-    for i, x in enumerate(range(20, w - 16, 14)):
-        col = (120, 52, 48, 255) if i % 2 else (196, 160, 120, 255)
-        d.polygon([(x, 38), (x + 10, 38), (x + 18, 18), (x + 8, 18)], fill=col)
-    outline(d, [(6, 40), (28, 16), (w - 10, 16), (w - 32, 40)])
-    # hanging catch
-    d.ellipse([48, 44, 62, 56], fill=(176, 96, 78, 255), outline=INK3)
-    d.ellipse([70, 46, 86, 58], fill=(90, 110, 120, 255), outline=INK3)
-    save_sprite('stall_fish', im)
-
-    # crate
-    w, h = SIZES['crate']
-    im, d, th, sw, b = box3q(w, h, WOOD_T, WOOD_F, WOOD_S)
-    wood_lines(d, 4, th + 2, w - sw - 2, b - 2, 5)
-    d.rectangle([8, th + 8, w - sw - 8, b - 8], outline=(58, 40, 28, 255))
-    d.line([(6, th + 2), (6, b - 2)], fill=WOOD_D, width=3)
-    d.line([(w - sw - 6, th + 2), (w - sw - 6, b - 2)], fill=WOOD_D, width=3)
-    save_sprite('crate', im)
-
-    # ice crate: pale ice top, wood body
-    w, h = SIZES['ice_crate']
-    im, d, th, sw, b = box3q(w, h, (214, 224, 226, 255), WOOD_F, WOOD_S)
-    wood_lines(d, 4, th + 2, w - sw - 2, b - 2, 5)
-    d.line([(10, 8), (w - 16, 8)], fill=(170, 190, 196, 255), width=2)
-    d.rectangle([12, th + 6, w - sw - 10, th + 14], fill=(186, 206, 210, 255), outline=INK3)
-    save_sprite('ice_crate', im)
-
-    # barrel
-    w, h = SIZES['barrel']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 4, 5)
-    b = h - 3
-    d.ellipse([6, 4, w - 6, 20], fill=WOOD_T, outline=INK3)
-    d.rectangle([6, 12, w - 6, b], fill=WOOD_F)
-    d.ellipse([6, b - 12, w - 6, b + 2], fill=WOOD_S, outline=INK3)
-    d.arc([6, 4, w - 6, 20], 200, 340, fill=INK3, width=2)
-    for y in (24, 36, 48):
-        d.arc([5, y, w - 5, y + 10], 20, 160, fill=METAL_D, width=3)
-    d.line([(w // 2, 14), (w // 2, b - 4)], fill=WOOD_D, width=1)
-    save_sprite('barrel', im)
-
-    # bollard
-    w, h = SIZES['bollard']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 2, 4)
-    b = h - 2
-    d.polygon([(6, 16), (w - 8, 16), (w - 6, b), (4, b)], fill=METAL)
-    d.polygon([(w - 8, 16), (w - 3, 12), (w - 2, b - 4), (w - 6, b)], fill=METAL_D)
-    d.ellipse([5, 8, w - 6, 20], fill=(168, 172, 178, 255), outline=INK3)
-    d.rectangle([7, 28, w - 9, 33], fill=(90, 94, 102, 255))
-    outline(d, [(6, 16), (w - 8, 16), (w - 6, b), (4, b)])
-    save_sprite('bollard', im)
-
-    # bike, wheels on the bottom edge
-    w, h = SIZES['bike']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 6, 5)
-
-    def wheel(cx, cy, r=16):
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=INK3, width=3)
-        d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=METAL, outline=INK3)
-        for ang in (0, 45, 90, 135):
-            import math
-            a = math.radians(ang)
-            d.line([(cx - int(r * 0.8 * math.cos(a)), cy - int(r * 0.8 * math.sin(a))),
-                    (cx + int(r * 0.8 * math.cos(a)), cy + int(r * 0.8 * math.sin(a)))], fill=INK3, width=1)
-
-    wheel(22, h - 20)
-    wheel(w - 26, h - 20)
-    d.line([(22, h - 20), (58, h - 42), (w - 26, h - 20)], fill=INK3, width=3)
-    d.polygon([(48, h - 48), (78, h - 52), (86, h - 40), (52, h - 36)], fill=RED)
-    outline(d, [(48, h - 48), (78, h - 52), (86, h - 40), (52, h - 36)])
-    d.line([(78, h - 50), (96, h - 62), (108, h - 58)], fill=INK3, width=3)
-    d.ellipse([100, h - 66, 112, h - 54], fill=LAMP, outline=INK3)
-    save_sprite('bike', im)
-
-    # lantern post, lamp head, foot on the ground
-    w, h = SIZES['lantern']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 6, 4)
-    b = h - 2
-    d.rectangle([w // 2 - 3, 28, w // 2 + 3, b], fill=METAL_D, outline=INK3)
-    d.polygon([(6, 22), (w - 6, 22), (w - 8, 40), (8, 40)], fill=(72, 64, 58, 255), outline=INK3)
-    d.rectangle([10, 26, w - 10, 36], fill=LAMP, outline=INK3)
-    d.rectangle([14, 28, w - 14, 34], fill=WARM)
-    d.polygon([(8, b - 4), (w - 8, b - 4), (w - 4, b), (4, b)], fill=METAL, outline=INK3)
-    save_sprite('lantern', im)
-
-    # vending machine, feet on the ground
-    w, h = SIZES['vend']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 4, 5)
-    b = h - 3
-    d.rounded_rectangle([4, 6, w - 4, b], radius=4, fill=(52, 78, 112, 255), outline=INK3, width=2)
-    d.rectangle([8, 8, w - 8, 16], fill=(186, 150, 64, 255))
-    colors = [(176, 64, 58, 255), (64, 110, 168, 255), (72, 140, 88, 255), (196, 176, 72, 255)]
-    for r in range(4):
-        for c in range(3):
-            d.rectangle([10 + c * 14, 22 + r * 12, 20 + c * 14, 31 + r * 12], fill=colors[(r + c) % 4], outline=INK3)
-    d.rectangle([10, b - 36, w - 10, b - 18], fill=(20, 22, 28, 255), outline=INK3)
-    d.ellipse([w // 2 - 5, b - 14, w // 2 + 5, b - 4], fill=METAL, outline=INK3)
-    save_sprite('vend', im)
-
-    def hull(w, h, deck, side, cabin=None):
-        im = new(w, h)
-        d = ImageDraw.Draw(im)
-        # waterline is the last rows, hull sits in it
-        d.rectangle([8, h - 4, w - 8, h - 1], fill=(16, 28, 40, 180))
-        deck_y = 18
-        d.polygon([(10, h - 8), (w - 16, h - 8), (w - 28, deck_y), (28, deck_y)], fill=side)
-        d.polygon([(28, deck_y), (w - 28, deck_y), (w - 40, 8), (40, 8)], fill=deck)
-        outline(d, [(10, h - 8), (w - 16, h - 8), (w - 28, deck_y), (28, deck_y)])
-        outline(d, [(28, deck_y), (w - 28, deck_y), (w - 40, 8), (40, 8)])
-        d.line([(18, h - 6), (w - 22, h - 6)], fill=RED, width=2)
-        return im, d, deck_y
-
-    w, h = SIZES['skiff']
-    im, d, deck_y = hull(w, h, WOOD_T, WOOD_F)
-    d.line([(36, deck_y + 6), (w - 40, deck_y + 6)], fill=WOOD_D, width=2)
-    d.line([(20, h - 16), (w - 24, 14)], fill=WOOD_S, width=2)  # oar
-    save_sprite('skiff', im)
-
-    w, h = SIZES['trawler']
-    im, d, deck_y = hull(w, h, (92, 98, 108, 255), (62, 78, 96, 255))
-    # cabin
-    d.polygon([(48, deck_y), (108, deck_y), (108, deck_y - 22), (58, deck_y - 22)], fill=(210, 206, 196, 255))
-    d.polygon([(108, deck_y), (122, deck_y - 6), (122, deck_y - 26), (108, deck_y - 22)], fill=(168, 164, 154, 255))
-    outline(d, [(48, deck_y), (108, deck_y), (108, deck_y - 22), (58, deck_y - 22)])
-    d.rectangle([62, deck_y - 18, 78, deck_y - 8], fill=GLASS, outline=INK3)
-    d.rectangle([84, deck_y - 18, 100, deck_y - 8], fill=GLASS, outline=INK3)
-    # mast and boom
-    d.line([(70, deck_y - 22), (70, 6)], fill=METAL_D, width=2)
-    d.line([(70, 10), (130, 18)], fill=METAL_D, width=2)
-    d.line([(130, 18), (130, deck_y)], fill=ROPE, width=1)
-    # net
-    d.arc([120, deck_y - 4, 168, h - 12], 200, 20, fill=ROPE_D, width=1)
-    d.ellipse([150, h - 22, 164, h - 10], fill=RED, outline=INK3)
-    save_sprite('trawler', im)
-
-    w, h = SIZES['motorboat']
-    im, d, deck_y = hull(w, h, (186, 180, 168, 255), (48, 78, 108, 255))
-    d.polygon([(40, deck_y), (96, deck_y), (96, deck_y - 20), (50, deck_y - 20)], fill=(230, 226, 214, 255), outline=INK3)
-    d.rectangle([52, deck_y - 16, 88, deck_y - 6], fill=GLASS, outline=INK3)
-    # outboard
-    d.polygon([(w - 36, deck_y + 4), (w - 22, deck_y + 4), (w - 22, h - 10), (w - 36, h - 10)], fill=METAL_D, outline=INK3)
-    d.ellipse([w - 34, h - 16, w - 24, h - 8], fill=METAL, outline=INK3)
-    save_sprite('motorboat', im)
-
-    def container(name, body, body_d):
-        w, h = SIZES[name]
-        im, d, th, sw, b = box3q(w, h, tuple(min(255, c + 28) if i < 3 else c for i, c in enumerate(body)), body, body_d, sink=6)
-        # corrugation on the front
-        x = 8
-        while x < w - sw - 6:
-            d.line([(x, th + 3), (x, b - 3)], fill=body_d, width=1)
-            x += 6
-        # corner castings
-        for cx, cy in ((4, th + 2), (w - sw - 10, th + 2), (4, b - 8), (w - sw - 10, b - 8)):
-            d.rectangle([cx, cy, cx + 6, cy + 5], fill=METAL_D, outline=INK3)
-        # rust drip, a deliberate streak
-        d.polygon([(w // 2, th + 4), (w // 2 + 4, th + 4), (w // 2 + 2, b - 6)], fill=(120, 72, 40, 180))
-        save_sprite(name, im)
-
-    container('container_red', RED, RED_D)
-    container('container_ochre', OCHRE, OCHRE_D)
-    container('container_teal', TEAL, TEAL_D)
-
-    # gantry crane, both feet on the ground
-    w, h = SIZES['crane']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, 36, h, 2, 4)
-    d.ellipse([w - 40, h - 8, w - 4, h - 1], fill=SHADOW)
-    b = h - 2
-    # legs
-    d.polygon([(14, 36), (32, 36), (36, b), (10, b)], fill=OCHRE, outline=INK3)
-    d.polygon([(w - 36, 36), (w - 16, 36), (w - 12, b), (w - 40, b)], fill=OCHRE_D, outline=INK3)
-    # beam
-    d.polygon([(8, 28), (w - 8, 28), (w - 8, 42), (8, 42)], fill=RED, outline=INK3)
-    d.polygon([(8, 28), (18, 16), (w - 4, 16), (w - 8, 28)], fill=(186, 78, 70, 255), outline=INK3)
-    # braces
-    d.line([(24, 48), (w // 2, b - 20)], fill=INK3, width=2)
-    d.line([(w - 28, 48), (w // 2, b - 20)], fill=INK3, width=2)
-    # cab
-    d.rectangle([w // 2 - 16, 42, w // 2 + 18, 70], fill=(210, 206, 196, 255), outline=INK3)
-    d.rectangle([w // 2 - 10, 48, w // 2 + 10, 62], fill=GLASS, outline=INK3)
-    # cable and hook, attached, above the ground line
-    d.line([(w // 2, 42), (w // 2, b - 36)], fill=METAL_D, width=1)
-    d.arc([w // 2 - 6, b - 40, w // 2 + 6, b - 28], 0, 180, fill=METAL, width=2)
-    # base plates
-    d.rectangle([6, b - 6, 40, b], fill=METAL_D, outline=INK3)
-    d.rectangle([w - 44, b - 6, w - 8, b], fill=METAL_D, outline=INK3)
-    # rivets along the beam
-    for x in range(16, w - 10, 12):
-        d.ellipse([x, 32, x + 3, 35], fill=INK3)
-    save_sprite('crane', im)
-
-    # open gate leaf
-    w, h = SIZES['gate']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 4, 5)
-    b = h - 2
-    d.polygon([(8, 10), (w - 10, 18), (w - 14, b), (6, b - 6)], fill=(78, 82, 92, 255), outline=INK3)
-    d.line([(12, 16), (w - 18, b - 8)], fill=METAL_D, width=3)
-    d.line([(12, b - 12), (w - 18, 24)], fill=METAL_D, width=3)
-    d.rectangle([4, b - 8, 16, b], fill=METAL, outline=INK3)
-    d.ellipse([10, 40, 16, 46], fill=OCHRE, outline=INK3)
-    save_sprite('gate', im)
-
-    # buoy, waterline at the bottom
-    w, h = SIZES['buoy']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    d.rectangle([8, h - 4, w - 8, h - 1], fill=(16, 28, 40, 170))
-    d.ellipse([6, 8, w - 6, h - 6], fill=RED, outline=INK3)
-    d.rectangle([6, h // 2 - 4, w - 6, h // 2 + 2], fill=LINE_W)
-    d.polygon([(w // 2 - 3, 8), (w // 2 + 3, 8), (w // 2, 1)], fill=METAL_D, outline=INK3)
-    save_sprite('buoy', im)
-
-    # pier lip, walkable deck
+    """Preserve high-craft painted sprites in assets/ch4/ and bake crisp dock hardware sprites."""
+    # 1. pier_edge: flush flat-on-deck weathered boarding timber apron (NO tall 3D box walls!)
     w, h = SIZES['pier_edge']
     im = new(w, h)
+    arr = np.zeros((h, w, 4), np.uint8)
+    rng = np.random.default_rng(401)
+    # Flush boarding planks occupying y=18..h-4 with subtle weathered wood grain
+    y0, y1 = 18, h - 4
+    for x in range(4, w - 4):
+        plank_idx = (x - 4) // 16
+        tone = 0 if plank_idx % 2 == 0 else -7
+        base_r = 92 + tone
+        base_g = 74 + tone
+        base_b = 56 + tone
+        noise = rng.integers(-5, 6, size=(y1 - y0))
+        arr[y0:y1, x, 0] = np.clip(base_r + noise, 0, 255)
+        arr[y0:y1, x, 1] = np.clip(base_g + noise, 0, 255)
+        arr[y0:y1, x, 2] = np.clip(base_b + noise, 0, 255)
+        arr[y0:y1, x, 3] = 235
+    im = Image.fromarray(arr, 'RGBA')
     d = ImageDraw.Draw(im)
-    d.rectangle([4, h - 5, w - 4, h - 1], fill=(20, 16, 24, 130))
-    d.polygon([(2, 16), (w - 2, 16), (w - 2, h - 8), (2, h - 8)], fill=WOOD_F)
-    d.polygon([(2, 16), (18, 4), (w - 8, 4), (w - 2, 16)], fill=WOOD_T)
-    x = 4
-    plank = 0
-    while x < w - 4:
-        if plank % 2 == 0:
-            d.line([(x, 18), (x, h - 10)], fill=WOOD_D, width=1)
-        x += 14
-        plank += 1
-    outline(d, [(2, 16), (w - 2, 16), (w - 2, h - 8), (2, h - 8)])
-    outline(d, [(2, 16), (18, 4), (w - 8, 4), (w - 2, 16)])
-    # piling heads along the lip
-    for px in range(18, w - 10, 36):
-        d.rectangle([px, h - 16, px + 7, h - 6], fill=WOOD_S, outline=INK3)
+    # Subtle plank seams and iron bolts
+    for x in range(4, w - 4, 16):
+        d.line([(x, y0), (x, y1 - 1)], fill=(42, 32, 24, 190), width=1)
+        if x + 8 < w - 6:
+            d.point((x + 8, y0 + 5), fill=(46, 48, 54, 210))
+            d.point((x + 8, y1 - 6), fill=(46, 48, 54, 210))
+    # Subtle low-profile iron trim frame & bottom caution strip (flush on deck)
+    d.rectangle([4, y0, w - 5, y1 - 1], outline=(44, 38, 34, 210), width=1)
+    d.rectangle([4, y1 - 5, w - 5, y1 - 1], fill=(58, 56, 52, 230))
+    for sx in range(8, w - 12, 16):
+        d.rectangle([sx, y1 - 4, sx + 7, y1 - 2], fill=(168, 138, 56, 210))
+    # Tight 2px contact shadow right under bottom edge
+    d.rectangle([5, y1, w - 6, y1 + 2], fill=(18, 14, 20, 140))
     save_sprite('pier_edge', im)
 
-    # torii, both pillars on the ground
-    w, h = SIZES['torii']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, 28, h, 1, 4)
-    d.ellipse([w - 30, h - 7, w - 2, h - 1], fill=SHADOW)
-    b = h - 2
-    red = (176, 64, 56, 255)
-    d.polygon([(16, 28), (32, 28), (36, b), (12, b)], fill=red, outline=INK3)
-    d.polygon([(w - 36, 28), (w - 18, 28), (w - 14, b), (w - 40, b)], fill=(140, 48, 44, 255), outline=INK3)
-    d.polygon([(4, 18), (w - 4, 18), (w - 8, 32), (8, 32)], fill=red, outline=INK3)
-    d.polygon([(4, 18), (14, 6), (w - 2, 6), (w - 4, 18)], fill=(196, 86, 74, 255), outline=INK3)
-    d.rectangle([20, 36, w - 20, 46], fill=red, outline=INK3)
-    save_sprite('torii', im)
-
-    # coastal pine, trunk to the ground, outlined foliage masses
-    w, h = SIZES['pine']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 18, 5)
-    b = h - 2
-    d.polygon([(w // 2 - 6, 70), (w // 2 + 6, 78), (w // 2 + 4, b), (w // 2 - 8, b)], fill=(92, 64, 44, 255), outline=INK3)
-    masses = [(18, 78, 70, 118), (30, 40, 88, 86), (8, 24, 58, 70), (40, 8, 92, 52)]
-    for box in masses:
-        d.ellipse(box, fill=GREEN, outline=INK3)
-        d.ellipse([box[0] + 8, box[1] + 6, box[2] - 10, box[3] - 8], fill=LEAF)
-    save_sprite('pine', im)
-
-    # rock
-    w, h = SIZES['rock']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 4, 5)
-    d.polygon([(8, h - 8), (22, 10), (48, 6), (w - 4, 16), (w - 6, h - 6), (20, h - 4)], fill=(120, 124, 132, 255), outline=INK3)
-    d.polygon([(22, 14), (40, 12), (36, 28), (18, 26)], fill=(168, 170, 176, 255))
-    d.line([(16, h - 12), (w - 12, h - 10)], fill=(70, 78, 88, 255), width=2)  # wet foot
-    save_sprite('rock', im)
-
-    # piling
+    # 2. piling: weathered dark-timber harbor piling with damp moss waterline & iron band
     w, h = SIZES['piling']
     im = new(w, h)
     d = ImageDraw.Draw(im)
-    shadow(d, w, h, 2, 4)
-    b = h - 2
-    d.polygon([(6, 6), (w - 6, 8), (w - 4, b), (4, b)], fill=WOOD_F, outline=INK3)
-    d.rectangle([4, b - 22, w - 4, b], fill=(48, 64, 58, 255))  # damp foot
-    d.ellipse([4, 2, w - 4, 14], fill=WOOD_T, outline=INK3)
-    d.arc([2, 30, w - 2, 42], 200, 340, fill=ROPE, width=2)
+    d.ellipse([4, h - 8, w - 4, h - 1], fill=(14, 22, 34, 150))
+    for x in range(7, w - 7):
+        t = (x - 7) / max(1, (w - 15))
+        shade = int(22 * np.sin(t * np.pi))
+        col = (68 + shade, 52 + shade, 40 + shade, 255)
+        d.line([(x, 12), (x, h - 6)], fill=col, width=1)
+    # Damp algae/waterline at base
+    d.rectangle([7, h - 24, w - 8, h - 6], fill=(40, 56, 48, 220))
+    # Iron hoop near top
+    d.rectangle([6, 18, w - 7, 23], fill=(58, 62, 70, 255), outline=(32, 34, 40, 220))
+    d.ellipse([6, 8, w - 7, 16], fill=(92, 74, 56, 255), outline=(38, 30, 24, 220))
+    d.line([(7, 12), (7, h - 6)], fill=(34, 28, 24, 210), width=1)
+    d.line([(w - 8, 12), (w - 8, h - 6)], fill=(34, 28, 24, 210), width=1)
     save_sprite('piling', im)
 
-    # cleat
+    # 3. cleat: cast-iron harbor mooring cleat bolted flush to deck
     w, h = SIZES['cleat']
     im = new(w, h)
     d = ImageDraw.Draw(im)
-    shadow(d, w, h, 2, 4)
-    b = h - 1
-    d.polygon([(4, 12), (w - 4, 12), (w - 2, b), (2, b)], fill=METAL_D, outline=INK3)
-    d.polygon([(2, 8), (16, 4), (w - 8, 6), (w - 2, 14), (8, 14)], fill=METAL, outline=INK3)
-    d.line([(10, 8), (w - 12, 10)], fill=(200, 204, 208, 255), width=1)
+    d.ellipse([6, h - 7, w - 6, h - 2], fill=(16, 14, 20, 155))
+    d.rounded_rectangle([12, h - 13, w - 12, h - 4], radius=3, fill=(64, 68, 76, 255), outline=(30, 32, 38, 220))
+    d.rounded_rectangle([6, 8, w - 6, 15], radius=3, fill=(88, 92, 102, 255), outline=(30, 32, 38, 220))
+    d.line([(9, 10), (w - 10, 10)], fill=(124, 128, 138, 200), width=1)
     save_sprite('cleat', im)
 
-    # rope coil
+    # 4. rope: shaded coiled hemp mooring rope sitting flush on deck
     w, h = SIZES['rope']
     im = new(w, h)
     d = ImageDraw.Draw(im)
-    shadow(d, w, h, 3, 4)
-    d.ellipse([6, 6, w - 6, h - 4], outline=ROPE_D, width=4)
-    d.ellipse([12, 10, w - 12, h - 8], outline=ROPE, width=3)
-    d.ellipse([18, 13, w - 18, h - 11], outline=ROPE_D, width=2)
-    d.ellipse([w // 2 - 3, h // 2 - 2, w // 2 + 4, h // 2 + 4], fill=ROPE, outline=INK3)
+    d.ellipse([5, h - 11, w - 5, h - 2], fill=(18, 14, 20, 155))
+    for i, inset in enumerate((4, 9, 14, 19)):
+        col = (128 - i * 8, 104 - i * 7, 68 - i * 5, 255)
+        d.ellipse([inset, 6 + i * 2, w - inset, h - 5 - i * 2], outline=col, width=4)
+        d.ellipse([inset, 6 + i * 2, w - inset, h - 5 - i * 2], outline=(54, 42, 28, 180), width=1)
     save_sprite('rope', im)
-
-    # scaffold, posts on the ground
-    w, h = SIZES['scaffold']
-    im = new(w, h)
-    d = ImageDraw.Draw(im)
-    shadow(d, w, h, 6, 5)
-    b = h - 2
-    for x in (8, w // 2 - 4, w - 16):
-        d.rectangle([x, 20, x + 7, b], fill=WOOD_S, outline=INK3)
-    d.polygon([(4, 24), (w - 4, 24), (w - 4, 34), (4, 34)], fill=WOOD_T, outline=INK3)
-    d.polygon([(4, 70), (w - 4, 70), (w - 4, 80), (4, 80)], fill=WOOD_F, outline=INK3)
-    d.line([(12, 34), (w // 2, 70)], fill=ROPE_D, width=1)
-    d.line([(w - 14, 34), (w // 2, 70)], fill=ROPE_D, width=1)
-    save_sprite('scaffold', im)
 
 
 # ---------------------------------------------------------------- ground
-def pave(d, x0, y0, x1, y1, color, step=20):
-    """One stone color and a thin grout grid, like the Kitsune-Chuo pavement."""
-    d.rectangle([x0, y0, x1, y1], fill=color)
-    x = x0
-    while x <= x1:
-        d.line([(x, y0), (x, y1)], fill=GROUT, width=2)
-        x += step
-    y = y0
-    while y <= y1:
-        d.line([(x0, y), (x1, y)], fill=GROUT, width=2)
-        y += step
+def _grain_fill(im, x0, y0, x1, y1, color, grain=5, mottle=4, seed=42):
+    """Fine-grained Ch1/Ch2 weathered concrete/slate fill (NO flat blocks, NO loud grids)."""
+    x0, y0 = max(0, int(x0)), max(0, int(y0))
+    x1, y1 = min(im.width, int(x1)), min(im.height, int(y1))
+    if x1 <= x0 or y1 <= y0:
+        return
+    arr = np.array(im)
+    hh, ww = y1 - y0, x1 - x0
+    rng = np.random.default_rng(seed + x0 * 7 + y0 * 13)
+    # Fine Ch2-style concrete/asphalt aggregate grain (std ~6.5, zero grid lines)
+    g_amp = max(grain, 10)
+    fine = rng.integers(-g_amp, g_amp + 1, size=(hh, ww, 1), dtype=np.int16)
+    # Subtle aggregate speckle & organic weathering mottle
+    yy, xx = np.mgrid[0:hh, 0:ww]
+    wave = (
+        np.sin((xx + x0) / 37.0) * np.cos((yy + y0) / 31.0)
+        + 0.6 * np.sin((xx + y0) / 19.0)
+    ) * max(mottle, 6)
+    delta = fine + wave[..., None].astype(np.int16)
+    base = np.array(color[:3], dtype=np.int16)
+    patch = np.clip(base + delta, 0, 255).astype(np.uint8)
+    arr[y0:y1, x0:x1, :3] = patch
+    arr[y0:y1, x0:x1, 3] = 255
+    im.paste(Image.fromarray(arr[y0:y1, x0:x1], 'RGBA'), (x0, y0))
 
 
-def planks(d, x0, y0, x1, y1):
-    y = y0
-    i = 0
-    while y < y1:
-        d.rectangle([x0, y, x1, min(y1, y + 10)], fill=WOOD_T if i % 2 == 0 else WOOD_F)
-        d.line([(x0, y), (x1, y)], fill=WOOD_D, width=1)
-        # nail heads
-        d.point((x0 + 8, y + 5), fill=METAL_D)
-        d.point((x1 - 8, y + 5), fill=METAL_D)
-        y += 11
-        i += 1
-
-
-def facade(d, x0, y0, x1, y1, sign):
-    pave(d, x0, y0, x1, y1, WALL_A, 22)
-    # cap
-    d.rectangle([x0, y0, x1, y0 + 8], fill=CONC_T, outline=INK3)
-    # windows
-    x = x0 + 18
-    while x + 28 < x1:
-        d.rectangle([x, y0 + 18, x + 22, y0 + 48], fill=GLASS_D, outline=INK3)
-        d.line([(x + 11, y0 + 18), (x + 11, y0 + 48)], fill=INK3, width=1)
-        d.rectangle([x + 2, y0 + 20, x + 9, y0 + 30], fill=GLASS)
-        x += 46
-    if sign:
-        tw = len(sign) * 6 + 16
-        sx = x0 + (x1 - x0 - tw) // 2
-        d.rectangle([sx, y0 + 54, sx + tw, y0 + 70], fill=(28, 30, 40, 255), outline=INK3)
-        d.text((sx + 6, y0 + 56), sign, fill=(220, 210, 190, 255))
-
-
-def road(d, x0, x1, y, width):
-    """Kitsune-Chuo lane: flat asphalt, 12 px curbs, 3 px edge lines, flush gutter grates."""
-    y0, y1 = int(y - width // 2), int(y + width // 2)
-    yy = y0
-    band = 0
-    while yy < y1:
-        col = (73, 75, 85, 255) if band % 2 == 0 else (59, 61, 70, 255)
-        d.rectangle([x0, yy, x1, min(y1, yy + 16)], fill=col)
-        yy += 16
-        band += 1
-    d.rectangle([x0, y0, x1, y0 + 12], fill=(125, 122, 114, 255))
-    d.rectangle([x0, y1 - 12, x1, y1], fill=(125, 122, 114, 255))
-    x = x0
+def pave(im, x0, y0, x1, y1, color, step=96, seed=42):
+    """Weathered Ch2-style concrete/slate slabs: fine grain + faint large 1px hairline joints."""
+    _grain_fill(im, x0, y0, x1, y1, color, grain=5, mottle=4, seed=seed)
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    joint_dark = (22, 22, 28, 72)
+    joint_hi = (min(255, color[0] + 14), min(255, color[1] + 14), min(255, color[2] + 14), 38)
+    # Large subtle expansion joints (like Masa's Depot concrete floor, NEVER a 20px checkerboard!)
+    x = x0 + step
     while x < x1:
-        d.rectangle([x, y0, min(x1, x + 2), y0 + 12], fill=(29, 27, 36, 90))
-        d.rectangle([x, y1 - 12, min(x1, x + 2), y1], fill=(29, 27, 36, 90))
-        x += 40
-    d.rectangle([x0, y0 + 16, x1, y0 + 19], fill=(232, 228, 214, 190))
-    d.rectangle([x0, y1 - 19, x1, y1 - 16], fill=(232, 228, 214, 190))
-    x = x0 + 28
-    while x < x1 - 30:
-        d.rectangle([x, y - 2, x + 22, y + 1], fill=(232, 196, 74, 220))
-        x += 46
-    # grates sit inside the curb, never past the road edge
-    gx = x0 + 70
-    while gx < x1 - 40:
-        d.rectangle([gx, y0 + 2, gx + 20, y0 + 10], fill=(46, 48, 56, 255))
-        for i in range(2, 18, 4):
-            d.line([(gx + i, y0 + 3), (gx + i, y0 + 9)], fill=(110, 112, 118, 255), width=1)
-        gx += 180
-
-
-def avenue_ns(d, x, y0, y1, width):
-    """North-south wharf avenue, same curb and gutter as the east-west lanes."""
-    x0, x1 = int(x - width // 2), int(x + width // 2)
-    xx = x0
-    band = 0
-    while xx < x1:
-        col = (73, 75, 85, 255) if band % 2 == 0 else (59, 61, 70, 255)
-        d.rectangle([xx, y0, min(x1, xx + 16), y1], fill=col)
-        xx += 16
-        band += 1
-    d.rectangle([x0, y0, x0 + 12, y1], fill=(125, 122, 114, 255))
-    d.rectangle([x1 - 12, y0, x1, y1], fill=(125, 122, 114, 255))
-    y = y0
+        d.line([(x, y0), (x, y1)], fill=joint_dark, width=1)
+        d.line([(x + 1, y0), (x + 1, y1)], fill=joint_hi, width=1)
+        x += step
+    y = y0 + step
     while y < y1:
-        d.rectangle([x0, y, x0 + 12, min(y1, y + 2)], fill=(29, 27, 36, 90))
-        d.rectangle([x1 - 12, y, x1, min(y1, y + 2)], fill=(29, 27, 36, 90))
-        y += 40
-    d.rectangle([x0 + 16, y0, x0 + 19, y1], fill=(232, 228, 214, 190))
-    d.rectangle([x1 - 19, y0, x1 - 16, y1], fill=(232, 228, 214, 190))
-    y = y0 + 36
-    while y < y1 - 28:
-        d.rectangle([x - 2, y, x + 1, y + 22], fill=(232, 196, 74, 220))
-        y += 46
-        d.rectangle([x0 + 2, y, x0 + 10, y + 18], fill=(46, 48, 56, 255))
-        y += 120
+        d.line([(x0, y), (x1, y)], fill=joint_dark, width=1)
+        d.line([(x0, y + 1), (x1, y + 1)], fill=joint_hi, width=1)
+        y += step
+    # Subtle hairline weathering cracks here and there
+    rng = np.random.default_rng(seed + 99)
+    for _ in range(max(2, ((x1 - x0) * (y1 - y0)) // 95000)):
+        cx = int(rng.integers(x0 + 20, max(x0 + 21, x1 - 20)))
+        cy = int(rng.integers(y0 + 20, max(y0 + 21, y1 - 20)))
+        pts = [(cx, cy)]
+        for _s in range(4):
+            cx += int(rng.integers(-18, 19))
+            cy += int(rng.integers(-10, 11))
+            pts.append((cx, cy))
+        d.line(pts, fill=(24, 24, 30, 75), width=1)
+    im.alpha_composite(ov)
+
+
+def planks(im, x0, y0, x1, y1):
+    """Weathered dusk cedar harbor wharf planking with fine grain and damp water-edge darkening."""
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+    arr = np.array(im)
+    hh, ww = y1 - y0, x1 - x0
+    rng = np.random.default_rng(707)
+    patch = np.zeros((hh, ww, 4), dtype=np.uint8)
+    plank_h = 12
+    for row in range(0, hh, plank_h):
+        r1 = min(hh, row + plank_h)
+        tone = int(rng.integers(-8, 9))
+        base = np.array([96 + tone, 77 + tone, 58 + tone], dtype=np.int16)
+        # Damp darkening near south water edge
+        damp = max(0.0, (row / max(1, hh) - 0.65) / 0.35) * 20.0
+        base = base - int(damp)
+        # Fine horizontal wood grain streaks
+        grain_x = rng.integers(-4, 5, size=(1, ww, 1), dtype=np.int16)
+        grain_xy = rng.integers(-3, 4, size=(r1 - row, ww, 1), dtype=np.int16)
+        blk = np.clip(base + grain_x + grain_xy, 0, 255).astype(np.uint8)
+        patch[row:r1, :, :3] = blk
+        patch[row:r1, :, 3] = 255
+        # Crisp 1px dark plank seam
+        patch[row, :, :3] = (38, 29, 22)
+    arr[y0:y1, x0:x1] = patch
+    im.paste(Image.fromarray(arr[y0:y1, x0:x1], 'RGBA'), (x0, y0))
+    d = ImageDraw.Draw(im)
+    # Staggered vertical board butt-joints & subtle iron bolt dots
+    for idx, y in enumerate(range(y0, y1, plank_h)):
+        bx = x0 + 60 + ((idx * 137) % max(80, (x1 - x0 - 120)))
+        d.line([(bx, y), (bx, min(y1, y + plank_h - 1))], fill=(40, 30, 22, 220), width=1)
+        d.point((x0 + 8, min(y1 - 1, y + 6)), fill=(44, 42, 46, 220))
+        d.point((x1 - 9, min(y1 - 1, y + 6)), fill=(44, 42, 46, 220))
+    # Subtle outer border edge of wharf timber
+    d.rectangle([x0, y0, x1 - 1, y1 - 1], outline=(36, 28, 22, 220), width=1)
+
+
+def facade(im, x0, y0, x1, y1, sign):
+    """Masa's Depot-style corrugated dark industrial harbor warehouse wall."""
+    x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
+    _grain_fill(im, x0, y0, x1, y1, WALL_A, grain=4, mottle=3, seed=111)
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    # Subtle vertical corrugated metal siding ribs (like Masa's Depot!)
+    for x in range(x0, x1, 8):
+        d.line([(x, y0 + 8), (x, y1)], fill=(38, 38, 46, 115), width=2)
+        d.line([(x + 3, y0 + 8), (x + 3, y1)], fill=(112, 112, 124, 55), width=1)
+    # Roof coping cap
+    d.rectangle([x0, y0, x1, y0 + 9], fill=(96, 94, 92, 255))
+    d.line([(x0, y0 + 9), (x1, y0 + 9)], fill=(34, 34, 40, 220), width=1)
+    # Crisp industrial dusk windows
+    x = x0 + 22
+    while x + 28 < x1:
+        d.rectangle([x, y0 + 20, x + 22, y0 + 48], fill=GLASS_D, outline=(34, 36, 44, 220))
+        d.line([(x + 11, y0 + 20), (x + 11, y0 + 48)], fill=(34, 36, 44, 200), width=1)
+        d.rectangle([x + 2, y0 + 22, x + 9, y0 + 32], fill=(94, 112, 130, 175))
+        x += 52
+    if sign:
+        tw = len(sign) * 7 + 22
+        sx = x0 + (x1 - x0 - tw) // 2
+        d.rectangle([sx, y0 + 54, sx + tw, y0 + 72], fill=(32, 32, 42, 240), outline=(92, 88, 82, 210))
+        d.text((sx + 10, y0 + 57), sign, fill=(216, 202, 170, 255))
+    im.alpha_composite(ov)
+
+
+def road(im, x0, x1, y, width):
+    """Wagashi Row / Kitsune-Chuo 184px two-lane asphalt: fine grain, crisp 12px curbs, flush grates."""
+    y0, y1 = int(y - width // 2), int(y + width // 2)
+    _grain_fill(im, x0, y0 + 12, x1, y1 - 12, (58, 56, 70, 255), grain=5, mottle=4, seed=202)
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    # Subtle longitudinal tire-track wear & curb shadow
+    d.rectangle([x0, y0 + 12, x1, y0 + 20], fill=(28, 26, 36, 75))
+    d.rectangle([x0, y1 - 20, x1, y1 - 12], fill=(28, 26, 36, 75))
+    d.rectangle([x0, y - 34, x1, y - 18], fill=(42, 40, 52, 55))
+    d.rectangle([x0, y + 18, x1, y + 34], fill=(42, 40, 52, 55))
+    # Crisp weathered concrete curbs
+    d.rectangle([x0, y0, x1, y0 + 12], fill=(104, 102, 100, 255))
+    d.rectangle([x0, y1 - 12, x1, y1], fill=(104, 102, 100, 255))
+    d.line([(x0, y0 + 12), (x1, y0 + 12)], fill=(36, 34, 42, 210), width=1)
+    d.line([(x0, y1 - 12), (x1, y1 - 12)], fill=(36, 34, 42, 210), width=1)
+    for x in range(x0, x1, 44):
+        d.line([(x, y0), (x, y0 + 11)], fill=(40, 38, 46, 120), width=1)
+        d.line([(x, y1 - 11), (x, y1)], fill=(40, 38, 46, 120), width=1)
+    # Crisp edge lines & muted warm-amber center dashes
+    d.rectangle([x0, y0 + 16, x1, y0 + 18], fill=(208, 204, 196, 155))
+    d.rectangle([x0, y1 - 18, x1, y1 - 16], fill=(208, 204, 196, 155))
+    for x in range(x0 + 28, x1 - 30, 48):
+        d.rectangle([x, y - 2, x + 22, y + 1], fill=(206, 174, 78, 195))
+    # Flush gutter grates inside curb
+    for gx in range(x0 + 70, x1 - 40, 180):
+        d.rectangle([gx, y0 + 2, gx + 20, y0 + 10], fill=(42, 44, 52, 255))
+        for i in range(2, 18, 4):
+            d.line([(gx + i, y0 + 3), (gx + i, y0 + 9)], fill=(96, 98, 106, 220), width=1)
+    im.alpha_composite(ov)
+
+
+def avenue_ns(im, x, y0, y1, width):
+    """North-south wharf avenue with Wagashi Row fine asphalt grain and crisp curbs."""
+    x0, x1 = int(x - width // 2), int(x + width // 2)
+    _grain_fill(im, x0 + 12, y0, x1 - 12, y1, (58, 56, 70, 255), grain=5, mottle=4, seed=303)
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rectangle([x0 + 12, y0, x0 + 20, y1], fill=(28, 26, 36, 75))
+    d.rectangle([x1 - 20, y0, x1 - 12, y1], fill=(28, 26, 36, 75))
+    d.rectangle([x0, y0, x0 + 12, y1], fill=(104, 102, 100, 255))
+    d.rectangle([x1 - 12, y0, x1, y1], fill=(104, 102, 100, 255))
+    d.line([(x0 + 12, y0), (x0 + 12, y1)], fill=(36, 34, 42, 210), width=1)
+    d.line([(x1 - 12, y0), (x1 - 12, y1)], fill=(36, 34, 42, 210), width=1)
+    for y in range(y0, y1, 44):
+        d.line([(x0, y), (x0 + 11, y)], fill=(40, 38, 46, 120), width=1)
+        d.line([(x1 - 11, y), (x1, y)], fill=(40, 38, 46, 120), width=1)
+    d.rectangle([x0 + 16, y0, x0 + 18, y1], fill=(208, 204, 196, 155))
+    d.rectangle([x1 - 18, y0, x1 - 16, y1], fill=(208, 204, 196, 155))
+    for y in range(y0 + 36, y1 - 28, 48):
+        d.rectangle([x - 2, y, x + 1, y + 22], fill=(206, 174, 78, 195))
+    for gy in range(y0 + 80, y1 - 40, 170):
+        d.rectangle([x0 + 2, gy, x0 + 10, gy + 18], fill=(42, 44, 52, 255))
+        for i in range(2, 16, 4):
+            d.line([(x0 + 3, gy + i), (x0 + 9, gy + i)], fill=(96, 98, 106, 220), width=1)
+    im.alpha_composite(ov)
 
 
 def grate(d, x, y, w=36, h=24):
-    d.rectangle([x, y, x + w, y + h], fill=(46, 48, 56, 255))
+    d.rectangle([x, y, x + w, y + h], fill=(42, 44, 52, 255), outline=(28, 28, 34, 210))
     for i in range(3, w - 2, 4):
-        d.line([(x + i, y + 2), (x + i, y + h - 2)], fill=(110, 112, 118, 255), width=1)
+        d.line([(x + i, y + 2), (x + i, y + h - 2)], fill=(92, 94, 102, 220), width=1)
 
 
-def stripes(d, x, y, w=70, h=16):
-    d.rectangle([x, y, x + w, y + h], outline=INK3)
-    for i in range(0, w, 10):
-        col = (186, 156, 48, 255) if (i // 10) % 2 == 0 else (28, 26, 30, 255)
-        d.polygon([(x + i, y), (x + i + 10, y), (x + i + 6, y + h), (x + i - 4, y + h)], fill=col)
+def stripes(d, x, y, w=70, h=14):
+    d.rectangle([x, y, x + w, y + h], fill=(32, 30, 34, 230))
+    for i in range(0, w, 12):
+        col = (168, 140, 52, 215) if (i // 12) % 2 == 0 else (34, 32, 36, 230)
+        d.polygon([(x + i, y), (min(x + w, x + i + 10), y), (min(x + w, x + i + 6), y + h), (max(x, x + i - 4), y + h)], fill=col)
+    d.rectangle([x, y, x + w, y + h], outline=(28, 26, 32, 200))
 
 
-def seawall(d, x0, y0, x1, y1):
-    d.rectangle([x0, y0, x1, y0 + 10], fill=CONC_T, outline=INK3)
-    pave(d, x0, y0 + 10, x1, y1, CONC_F, 18)
-    # courses
-    y = y0 + 10
-    while y < y1:
-        d.line([(x0, y), (x1, y)], fill=CONC_D, width=1)
-        y += 14
-    # salt band and damp tide line
-    d.rectangle([x0, y1 - 16, x1, y1 - 10], fill=(206, 204, 196, 255))
-    d.rectangle([x0, y1 - 6, x1, y1], fill=(48, 58, 64, 255))
-    # a few drip lines
-    for x in range(x0 + 20, x1, 48):
-        d.line([(x, y0 + 12), (x + 2, y1 - 8)], fill=(214, 210, 200, 180), width=1)
-    d.line([(x0, y0), (x1, y0)], fill=CONC_D, width=1)
-    d.line([(x0, y1 - 1), (x1, y1 - 1)], fill=(32, 36, 40, 255), width=1)
+def seawall(im, x0, y0, x1, y1):
+    """Weathered dark stone/concrete harbor retaining wall with subtle damp tide band."""
+    _grain_fill(im, x0, y0 + 8, x1, y1, (82, 80, 84, 255), grain=4, mottle=3, seed=404)
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rectangle([x0, y0, x1, y0 + 9], fill=(108, 105, 100, 255))
+    d.line([(x0, y0), (x1, y0)], fill=(44, 42, 46, 200), width=1)
+    d.line([(x0, y0 + 9), (x1, y0 + 9)], fill=(34, 34, 40, 210), width=1)
+    for y in range(y0 + 18, y1 - 8, 14):
+        d.line([(x0, y), (x1, y)], fill=(42, 42, 48, 110), width=1)
+    # Subtle damp base shadow
+    d.rectangle([x0, y1 - 10, x1, y1], fill=(34, 38, 46, 175))
+    d.line([(x0, y1 - 1), (x1, y1 - 1)], fill=(22, 24, 30, 220), width=1)
+    im.alpha_composite(ov)
 
 
 def shore_foam(d, points):
+    """Subtle delicate shoreline water shimmer — NO cartoon white-dot foam circles."""
+    if len(points) < 2:
+        return
     for x, y in points:
-        d.ellipse([x, y, x + 10, y + 5], fill=FOAM, outline=(150, 164, 168, 255))
+        d.line([(x - 8, y), (x + 10, y)], fill=(128, 152, 166, 75), width=1)
 
 
 def water_fill(mask):
-    """Crisp ripple bands, not a flat blue field."""
+    """Kitsune-Chuo-style deep dark-navy harbor water with organic depth & shoreline AO."""
     img = np.zeros((H, W, 4), np.uint8)
-    ys = np.arange(H)[:, None]
-    band = ((ys // 8) % 2 == 0)
-    a = np.array(WATER_A, np.uint8)
-    b = np.array(WATER_B, np.uint8)
-    img[mask & band] = a
-    img[mask & ~band] = b
+    yy, xx = np.mgrid[0:H, 0:W]
+    # Smooth organic dark-navy swells + fine harbor surface micro-ripples (NO zebra stripes!)
+    swell = (
+        np.sin(yy / 22.0 + np.sin(xx / 85.0) * 1.5) * 6.5
+        + np.cos(xx / 64.0 - yy / 34.0) * 4.5
+        + np.sin(yy / 7.5 + xx / 44.0) * 3.5
+    )
+    rng = np.random.default_rng(808)
+    fine = rng.integers(-7, 8, size=(H, W), dtype=np.int16)
+    # Shoreline ambient occlusion: darken water within 14px of land edge
+    edge_dist = np.zeros((H, W), dtype=np.float32)
+    cur = ~mask
+    for step in range(1, 15):
+        p = np.pad(cur, 1, mode='edge')
+        nxt = p[0:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, 0:-2] | p[1:-1, 2:] | cur
+        ring = nxt & (~cur) & mask
+        edge_dist[ring] = (15 - step) / 14.0
+        cur = nxt
+    ao = (edge_dist * 14.0)
+
+    r = np.clip(20.0 + swell * 0.65 + fine - ao * 0.7, 8, 255).astype(np.uint8)
+    g = np.clip(34.0 + swell * 0.90 + fine - ao * 0.8, 12, 255).astype(np.uint8)
+    b = np.clip(52.0 + swell * 1.15 + fine - ao * 0.9, 18, 255).astype(np.uint8)
+    img[mask, 0] = r[mask]
+    img[mask, 1] = g[mask]
+    img[mask, 2] = b[mask]
+    img[mask, 3] = 255
     return Image.fromarray(img, 'RGBA')
 
 
 def paint_water_lines(im, mask_box):
-    d = ImageDraw.Draw(im)
+    """Delicate irregular low-contrast moonlight & harbor-light horizontal shimmer ripples."""
+    ov = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
     x0, y0, x1, y1 = mask_box
-    y = y0 + 4
-    while y < y1:
-        # short highlight dashes, a drawn ripple, not a blob
-        x = x0 + (y % 17)
-        while x < x1:
-            d.line([(x, y), (x + 14, y)], fill=WATER_H, width=1)
-            x += 32
-        y += 16
+    rng = np.random.default_rng(909 + x0 + y0)
+    y = y0 + 10
+    while y < y1 - 4:
+        x = x0 + int(rng.integers(6, 38))
+        while x < x1 - 20:
+            seg = int(rng.integers(12, 34))
+            alpha = int(rng.integers(32, 78))
+            d.line([(x, y), (min(x1, x + seg), y)], fill=(116, 148, 168, alpha), width=1)
+            x += seg + int(rng.integers(26, 72))
+        y += int(rng.integers(14, 24))
+    # Mask shimmer strictly to existing opaque water pixels
+    ov_arr = np.array(ov)
+    im_arr = np.array(im)
+    ov_arr[im_arr[..., 3] < 200, 3] = 0
+    im.alpha_composite(Image.fromarray(ov_arr, 'RGBA'))
 
 
 def light_pools(im, pools):
@@ -707,7 +543,7 @@ def build_sectors():
         'biome': 'kitsune_harbor',
         'description': 'Fish market and wharf on Kitsune Bay. A paved coastal highway, timber stalls, ice crates, and a fishing pier.',
         'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
-        'stand': {'x': 700, 'y': 800},
+        'stand': {'x': 700, 'y': 756},
         'shimmer': {'x': 520, 'y': 920, 'w': 380, 'h': 70},
         'crossing': {'sprite': 'trawler', 'y': 960, 'x0': 530, 'x1': 700},
         'bikeLanes': [{'id': 'coastal_highway', 'kind': 'coastal', 'name': 'Coastal Highway', 'width': 184, 'points': [[96, 320], [1312, 320]]}],
@@ -727,11 +563,11 @@ def build_sectors():
             P('barrel_a', 'barrel', 'barrel', 360, 470),
             P('boll_a', 'bollard', 'bollard', 548, 690),
             P('boll_b', 'bollard', 'bollard', 900, 700),
-            P('bike_a', 'bike', 'bike', 488, 440),
+            P('bike_a', 'bike', 'bike', 298, 564),
             P('pier', 'dock', 'pier_edge', 560, 768, walkable=True),
             P('trawler_a', 'boat', 'trawler', 980, 860),
             P('skiff_a', 'boat', 'skiff', 500, 860),
-            P('pile_a', 'piling', 'piling', 540, 840),
+            P('pile_a', 'piling', 'piling', 612, 854),
             P('cleat_a', 'cleat', 'cleat', 790, 820),
             P('rope_a', 'rope', 'rope', 470, 680),
             P('buoy_a', 'buoy', 'buoy', 480, 1000),
@@ -862,7 +698,7 @@ def build_sectors():
             P('pine_se', 'tree', 'pine', 1000, 700),
             P('rock_a', 'boulder', 'rock', 640, 640),
             P('rock_b', 'boulder', 'rock', 300, 520),
-            P('bike_i', 'bike', 'bike', 790, 912),
+            P('bike_i', 'bike', 'bike', 535, 845),
             P('skiff_i', 'boat', 'skiff', 250, 680),
             P('buoy_i', 'buoy', 'buoy', 220, 640),
             P('pile_i', 'piling', 'piling', 320, 400),
@@ -889,118 +725,161 @@ def build_sectors():
 
 def paint_fish(s):
     im = new(W, H, SLATE_A)
+    pave(im, 0, 0, W, H, SLATE_A, step=96, seed=11)
+    facade(im, 0, 0, W, 156, 'WHARF')
+    seawall(im, 0, 120, W, 168)
+    avenue_ns(im, 200, 420, H - 8, 176)
+    road(im, 40, W - 20, 320, 184)
+    pave(im, 300, 430, 1100, 700, CONC_F, step=96, seed=12)
     d = ImageDraw.Draw(im)
-    pave(d, 0, 0, W, H, SLATE_A, 20)
-    facade(d, 0, 0, W, 156, 'WHARF')
-    seawall(d, 0, 120, W, 168)
-    avenue_ns(d, 200, 420, H - 8, 176)
-    road(d, 40, W - 20, 320, 184)
-    pave(d, 300, 430, 1100, 700, (148, 144, 132, 255), 22)
-    stripes(d, 640, 700)
-    planks(d, 480, 720, 1100, 900)
+    d.rectangle([300, 430, 1100, 700], outline=(38, 38, 46, 180), width=1)
+    planks(im, 480, 700, 1100, 904)
+    d = ImageDraw.Draw(im)
+    # Flush stone-to-timber threshold ramp connecting concrete plaza (y=700) to wharf deck
+    d.rectangle([480, 696, 1100, 704], fill=(98, 94, 88, 255), outline=(40, 36, 34, 210))
+    # Timber side bull-rails framing the pier edges (open at north entry)
+    d.rectangle([480, 704, 488, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([1092, 704, 1100, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    # Crisp dark timber water-edge coping beam along south edge
+    d.rectangle([480, 896, 1100, 904], fill=(64, 48, 36, 255), outline=(30, 22, 18, 230))
+    stripes(d, 640, 705)
     return im
 
 
 def paint_pier(s):
     im = new(W, H, SLATE_A)
+    pave(im, 0, 0, W, H, SLATE_A, step=96, seed=21)
+    facade(im, 0, 0, W, 156, 'PIER 4')
+    seawall(im, 0, 120, W, 168)
+    road(im, 40, W - 20, 320, 184)
+    pave(im, 200, 330, 1300, 740, (86, 86, 86, 255), step=96, seed=22)
     d = ImageDraw.Draw(im)
-    pave(d, 0, 0, W, H, SLATE_A, 20)
-    facade(d, 0, 0, W, 156, 'PIER 4')
-    seawall(d, 0, 120, W, 168)
-    road(d, 40, W - 20, 320, 184)
-    pave(d, 200, 330, 1300, 740, (136, 132, 120, 255), 22)
-    # rail tracks
+    d.rectangle([200, 330, 1300, 740], outline=(38, 38, 46, 180), width=1)
+    # Recessed shipyard rail tracks
+    for x in range(180, 1200, 22):
+        d.line([(x, 634), (x + 6, 662)], fill=(54, 42, 34, 195), width=3)
     for yy in (640, 656):
-        d.line([(180, yy), (1200, yy)], fill=METAL_D, width=3)
-        x = 180
-        while x < 1200:
-            d.line([(x, 632), (x + 10, 664)], fill=WOOD_S, width=3)
-            x += 22
-    stripes(d, 560, 700)
+        d.line([(180, yy), (1200, yy)], fill=(44, 46, 52, 240), width=3)
+        d.line([(180, yy - 1), (1200, yy - 1)], fill=(116, 118, 124, 170), width=1)
     grate(d, 740, 480)
-    planks(d, 460, 730, 980, 900)
+    planks(im, 460, 732, 980, 904)
+    d = ImageDraw.Draw(im)
+    # Flush concrete-to-wharf threshold ramp
+    d.rectangle([460, 728, 980, 736], fill=(98, 94, 88, 255), outline=(40, 36, 34, 210))
+    # Timber side bull-rails & south coping beam
+    d.rectangle([460, 736, 468, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([972, 736, 980, 904], fill=(74, 56, 42, 255), outline=(36, 26, 20, 220))
+    d.rectangle([460, 896, 980, 904], fill=(64, 48, 36, 255), outline=(30, 22, 18, 230))
+    stripes(d, 560, 706)
     return im
 
 
 def paint_dry(s):
-    im = new(W, H, SLATE_A)
+    im = new(W, H, CONC_F)
+    pave(im, 0, 0, W, H, CONC_F, step=96, seed=31)
+    # South yard in deeper dusk shadow
+    pave(im, 0, 820, W, H, (56, 56, 68, 255), step=96, seed=32)
+    facade(im, 420, 0, W, 140, 'DRYDOCK 2')
+    seawall(im, 420, 100, W, 150)
+    pave(im, 0, 0, 420, 200, SLATE_A, step=96, seed=33)
+    road(im, 80, 1100, 900, 184)
+    # Stepped concrete drydock basin rim
     d = ImageDraw.Draw(im)
-    pave(d, 0, 0, W, H, (150, 146, 134, 255), 22)
-    # south yard is in shadow, so the phone bands read as depth
-    d.rectangle([0, 820, W, H], fill=(96, 100, 112, 255))
-    pave(d, 0, 820, W, H, (78, 82, 96, 255), 20)
-    facade(d, 420, 0, W, 140, 'DRYDOCK')
-    seawall(d, 420, 100, W, 150)
-    # open quay on the west (the foot entrance)
-    pave(d, 0, 0, 420, 200, SLATE_A, 20)
-    road(d, 80, 1100, 900, 184)
-    # stepped basin rim
-    d.rectangle([520, 460, 920, 500], fill=CONC_T, outline=INK3)
-    d.rectangle([530, 500, 910, 530], fill=CONC_F, outline=INK3)
-    d.rectangle([540, 740, 900, 780], fill=CONC_F, outline=INK3)
-    d.line([(520, 470), (920, 470)], fill=CONC_D, width=1)
+    d.rectangle([520, 460, 920, 500], fill=CONC_T, outline=(40, 40, 46, 200))
+    d.rectangle([530, 500, 910, 530], fill=CONC_S, outline=(36, 36, 42, 200))
+    d.rectangle([540, 740, 900, 780], fill=CONC_S, outline=(36, 36, 42, 200))
+    d.line([(520, 472), (920, 472)], fill=(50, 50, 54, 160), width=1)
     stripes(d, 600, 800, 80, 14)
     grate(d, 480, 400)
     return im
 
 
 def island_mask():
+    """Natural organic coastal rocky breakwater islet (not a compass circle)."""
     yy, xx = np.mgrid[0:H, 0:W]
-    nx = (xx - 700) / 460.0
-    ny = (yy - 600) / 370.0
-    return (nx * nx + ny * ny) < 1.0
+    dx = (xx - 700.0) / 460.0
+    dy = (yy - 600.0) / 370.0
+    ang = np.arctan2(dy, dx)
+    r_mod = 1.0 + 0.035 * np.sin(5 * ang + 0.4) + 0.024 * np.cos(8 * ang + 1.3) + 0.014 * np.sin(13 * ang)
+    return (dx * dx + dy * dy) < (r_mod * r_mod)
 
 
 def paint_isle(s):
     mask = island_mask()
-    # water everywhere, then island pavers
-    water = np.zeros((H, W, 4), np.uint8)
-    ys = np.arange(H)[:, None]
-    band = (ys // 8) % 2 == 0
-    sea = np.broadcast_to(band, (H, W))
-    water[sea] = WATER_A
-    water[~sea] = WATER_B
-    im = Image.fromarray(water, 'RGBA')
-    d = ImageDraw.Draw(im)
+    # Deep dark-navy harbor water everywhere first
+    im = water_fill(np.ones((H, W), dtype=bool))
     paint_water_lines(im, (0, 0, W, H))
-    # island ground
-    ov = new(W, H)
+    # Weathered coastal stone shrine island surface (NO graph-paper grid!)
+    ov = new(W, H, (86, 84, 80, 255))
+    pave(ov, 200, 180, 1200, 1020, (86, 84, 80, 255), step=88, seed=41)
+    # Inner shrine stone terrace around torii
+    pave(ov, 600, 540, 860, 760, (100, 96, 90, 255), step=64, seed=42)
     od = ImageDraw.Draw(ov)
-    pave(od, 250, 220, 1160, 980, (132, 128, 112, 255), 20)
-    pave(od, 610, 550, 850, 750, CONC_F, 16)
-    od.rectangle([610, 550, 850, 750], outline=INK3)
-    od.line([(480, 440), (900, 440), (900, 820), (480, 820), (480, 440)], fill=(90, 84, 74, 255), width=2)
+    od.rectangle([600, 540, 860, 760], outline=(48, 46, 44, 180), width=1)
+    # Subtle stone courtyard walkway border
+    od.rectangle([480, 440, 900, 820], outline=(58, 56, 52, 130), width=2)
+
+    # Mossy dark coastal stone rim along the island perimeter
     arr = np.array(ov)
     base = np.array(im)
-    a = (arr[..., 3:4] / 255.0) * mask[..., None]
-    # only keep island pixels
-    keep = mask & (arr[..., 3] > 0)
-    base[keep] = arr[keep]
+    # Compute inner border ring (16px from edge) for dark mossy stone seawall
+    erode = mask.copy()
+    for _ in range(14):
+        p = np.pad(erode, 1, mode='constant', constant_values=False)
+        erode = p[0:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, 0:-2] & p[1:-1, 2:] & erode
+    rim = mask & (~erode)
+    arr[rim, 0] = np.clip(arr[rim, 0].astype(np.int16) - 22, 24, 255).astype(np.uint8)
+    arr[rim, 1] = np.clip(arr[rim, 1].astype(np.int16) - 14, 28, 255).astype(np.uint8)
+    arr[rim, 2] = np.clip(arr[rim, 2].astype(np.int16) - 20, 26, 255).astype(np.uint8)
+    # Dark outer shoreline shadow in water around island
+    dil = mask.copy()
+    for _ in range(10):
+        p = np.pad(dil, 1, mode='constant', constant_values=False)
+        dil = p[0:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, 0:-2] | p[1:-1, 2:] | dil
+    water_ao = dil & (~mask)
+    base[water_ao, 0] = (base[water_ao, 0] * 0.68).astype(np.uint8)
+    base[water_ao, 1] = (base[water_ao, 1] * 0.68).astype(np.uint8)
+    base[water_ao, 2] = (base[water_ao, 2] * 0.72).astype(np.uint8)
+
+    base[mask] = arr[mask]
     im = Image.fromarray(base, 'RGBA')
-    d = ImageDraw.Draw(im)
-    shore_foam(d, [(360, 250), (500, 230), (700, 220), (900, 240), (1040, 300),
-                   (1080, 500), (1060, 700), (980, 860), (760, 940), (520, 930), (360, 800), (300, 560)])
+    # Flush east-west wooden boat-landing jetty on the west shore (oriented in direction of travel, with steps & side rails)
+    planks(im, 210, 594, 440, 668)
+    idraw = ImageDraw.Draw(im)
+    # North & south solid timber side rails along jetty
+    idraw.rectangle([210, 592, 440, 600], fill=(76, 58, 42, 255), outline=(34, 26, 20, 225))
+    idraw.rectangle([210, 662, 440, 670], fill=(76, 58, 42, 255), outline=(34, 26, 20, 225))
+    # Stone transition steps connecting jetty flush onto the island courtyard at x=432..456
+    for si, sx in enumerate((432, 442, 452)):
+        col = (104 - si * 4, 100 - si * 4, 94 - si * 4, 255)
+        idraw.rectangle([sx, 596, sx + 10, 666], fill=col, outline=(44, 42, 40, 210))
     return im
 
 
 def paint_water_fish():
     yy, xx = np.mgrid[0:H, 0:W]
-    shore = 900 + 10 * np.sin(xx / 80.0)
+    shore = 900 + 6 * np.sin(xx / 95.0)
     mask = (yy > shore) & (xx > 360)
     im = water_fill(mask)
     paint_water_lines(im, (360, 900, W, H))
-    d = ImageDraw.Draw(im)
-    shore_foam(d, [(400 + i * 28, int(900 + 10 * np.sin((400 + i * 28) / 80.0)) - 4) for i in range(32)])
-    return im
+    # Subtle warm dock-lantern reflection on water
+    im = light_pools(im, [(560, 930, 90, (220, 168, 92), 0.14, False), (980, 955, 85, (210, 164, 96), 0.12, False)])
+    # Clip back to water mask
+    arr = np.array(im)
+    arr[~mask, 3] = 0
+    return Image.fromarray(arr, 'RGBA')
 
 
 def paint_water_pier():
     yy, xx = np.mgrid[0:H, 0:W]
-    shore = 900 + 8 * np.sin(xx / 70.0)
+    shore = 900 + 6 * np.sin(xx / 85.0)
     mask = (yy > shore) & (xx < 1100)
     im = water_fill(mask)
     paint_water_lines(im, (0, 900, 1100, H))
-    return im
+    im = light_pools(im, [(520, 935, 95, (220, 168, 92), 0.13, False)])
+    arr = np.array(im)
+    arr[~mask, 3] = 0
+    return Image.fromarray(arr, 'RGBA')
 
 
 def paint_water_dry():
@@ -1013,23 +892,20 @@ def paint_water_dry():
 
 def paint_water_isle():
     land = island_mask()
-    # a landing notch so the dock reads as meeting the water
     yy, xx = np.mgrid[0:H, 0:W]
-    dock = (xx > 330) & (xx < 490) & (yy > 590) & (yy < 670)
+    dock = (xx >= 210) & (xx <= 460) & (yy >= 592) & (yy <= 670)
     mask = ~land & ~dock
     im = water_fill(mask)
-    paint_water_lines(im, (0, 80, W, 240))
-    paint_water_lines(im, (0, 960, W, H))
+    paint_water_lines(im, (0, 40, W, H - 20))
     return im
 
 
 def paint_elevation_fish():
     im = new(W, H)
-    # seawall is already in the ground; elevation adds the cap's front lip only where it reads as a step
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 156, W, 172], fill=(90, 86, 78, 255))
-    d.line([(0, 156), (W, 156)], fill=INK3, width=2)
-    d.line([(0, 171), (W, 171)], fill=(40, 48, 52, 255), width=2)
+    d.rectangle([0, 156, W, 168], fill=(64, 62, 64, 210))
+    d.line([(0, 156), (W, 156)], fill=(34, 34, 40, 210), width=1)
+    d.line([(0, 167), (W, 167)], fill=(22, 24, 30, 210), width=1)
     return im
 
 
@@ -1040,23 +916,36 @@ def paint_elevation_pier():
 def paint_elevation_dry():
     im = new(W, H)
     d = ImageDraw.Draw(im)
-    # three stepped faces into the basin
-    for i, (y, col) in enumerate(((500, CONC_T), (516, CONC_F), (532, CONC_S))):
-        d.rectangle([548, y, 900, y + 14], fill=col, outline=INK3)
-    for i, (y, col) in enumerate(((736, CONC_S), (752, CONC_F), (768, CONC_T))):
-        d.rectangle([548, y, 900, y + 12], fill=col, outline=INK3)
-    d.rectangle([420, 140, W, 156], fill=(90, 86, 78, 255))
-    d.line([(420, 140), (W, 140)], fill=INK3, width=2)
+    for (y, col) in ((500, CONC_T), (514, CONC_F), (528, CONC_S)):
+        d.rectangle([548, y, 900, y + 12], fill=col, outline=(38, 38, 44, 190))
+    for (y, col) in ((736, CONC_S), (750, CONC_F), (764, CONC_T)):
+        d.rectangle([548, y, 900, y + 12], fill=col, outline=(38, 38, 44, 190))
+    d.rectangle([420, 140, W, 152], fill=(64, 62, 64, 210))
+    d.line([(420, 140), (W, 140)], fill=(34, 34, 40, 210), width=1)
     return im
 
 
 def paint_elevation_isle():
-    im = new(W, H)
-    d = ImageDraw.Draw(im)
-    # stone ring, a breakwater terrace
-    d.arc([250, 230, 1150, 980], 200, 340, fill=CONC_D, width=16)
-    d.arc([250, 230, 1150, 980], 20, 160, fill=CONC_F, width=14)
-    return im
+    """Textured dark breakwater stone lip hugging the organic island contour (clear of jetty)."""
+    mask = island_mask()
+    erode = mask.copy()
+    for _ in range(7):
+        p = np.pad(erode, 1, mode='constant', constant_values=False)
+        erode = p[0:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, 0:-2] & p[1:-1, 2:] & erode
+    yy, xx = np.mgrid[0:H, 0:W]
+    dock = (xx >= 205) & (xx <= 462) & (yy >= 588) & (yy <= 674)
+    lip = mask & (~erode) & (~dock)
+    arr = np.zeros((H, W, 4), dtype=np.uint8)
+    rng = np.random.default_rng(515)
+    n = rng.integers(-16, 17, size=(H, W), dtype=np.int16)
+    # North rim in cool shadow (40), south rim catching dusk sky (88) -> natural 3D depth & rich texture std
+    grad = np.clip((yy - 230.0) / 720.0, 0.0, 1.0)
+    base_v = (38.0 + grad * 52.0).astype(np.int16)
+    arr[lip, 0] = np.clip(base_v[lip] + n[lip], 18, 128).astype(np.uint8)
+    arr[lip, 1] = np.clip(base_v[lip] + 2 + n[lip], 20, 130).astype(np.uint8)
+    arr[lip, 2] = np.clip(base_v[lip] + 1 + n[lip], 20, 130).astype(np.uint8)
+    arr[lip, 3] = 200
+    return Image.fromarray(arr, 'RGBA')
 
 
 def paint_atmo(lights):

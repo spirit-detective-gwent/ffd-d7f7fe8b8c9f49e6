@@ -26,7 +26,7 @@ window.CH4_HARBOR = {
       },
       "stand": {
         "x": 700,
-        "y": 800
+        "y": 756
       },
       "shimmer": {
         "x": 520,
@@ -190,8 +190,8 @@ window.CH4_HARBOR = {
             "id": "bike_a",
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
-            "x": 488,
-            "y": 440,
+            "x": 298,
+            "y": 564,
             "w": 116,
             "h": 74,
             "contactShadow": true,
@@ -234,8 +234,8 @@ window.CH4_HARBOR = {
             "id": "pile_a",
             "kind": "piling",
             "sprite": "assets/ch4/piling.webp",
-            "x": 540,
-            "y": 840,
+            "x": 612,
+            "y": 854,
             "w": 30,
             "h": 90,
             "contactShadow": true,
@@ -1412,8 +1412,8 @@ window.CH4_HARBOR = {
             "id": "bike_i",
             "kind": "bike",
             "sprite": "assets/ch4/bike.webp",
-            "x": 790,
-            "y": 912,
+            "x": 535,
+            "y": 845,
             "w": 116,
             "h": 74,
             "contactShadow": true,
