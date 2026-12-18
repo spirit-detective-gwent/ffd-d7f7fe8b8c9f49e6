@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Ch2 playtest batch",
+    "ref": "refs/heads/the-batch-branch",
+    "note": "ref is any git commit-ish (branch, tag, or full sha). The gate runs git merge-base --is-ancestor <ref> HEAD and fails if that commit is not already in HEAD. Copy this file to tools/pagesite/release_manifest.json and replace every value before a release batch. note is ignored."
+  },
+  {
+    "name": "Save-flame stuck fix",
+    "sha": "0123456789abcdef0123456789abcdef01234567",
+    "note": "sha is a commit id. Each item needs a name and either ref or sha. An item that is missing, unknown, or not an ancestor of HEAD is reported as left unmerged and the publish aborts."
+  }
+]
