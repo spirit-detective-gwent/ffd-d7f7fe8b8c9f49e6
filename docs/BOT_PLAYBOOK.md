@@ -1,0 +1,43 @@
+# Bot Playbook: The Blade and the Flame
+
+Shared working rules for **Ernest**, **Gwent Game**, and **Bot 2**. Both bots read this file, `docs/BUGS_AND_FEEDBACK.md`, and `HANDOFF.md` before starting any task.
+
+## 1. Role split
+
+| Who | Owns |
+|---|---|
+| **Ernest** (Director & Player) | Plays the game, flags bugs and things that feel wrong, approves direction, previews, merges, and publishes. |
+| **Gwent Game** (Lead: systems, interiors, story, moves, gatekeeper) | Game flow; building interiors, triggers, and quests; story scripts; combat mechanics and signature/double moves; writes the spec for each new area; reviews PRs; merges into `main`; publishes `gh-pages` after Ernest says go. |
+| **Bot 2** (Worlds, buildings & art builder) | Overworld maps and exteriors; building exterior shells and room art/tile layouts, built from Gwent Game's interior spec for doors, spawns, and triggers; high-craft props and vehicles; enemy and NPC sprite and portrait art sheets. Must pass `sprite_check.py`, `env_check.py`, and `building_check.py`. |
+
+**How a new building flows:** Gwent Game writes the interior spec (door coordinates, spawns, triggers, safe-room kit, collision) -> Bot 2 builds the shell, room art, and props to that spec -> Gwent Game wires the interior logic, story, and triggers -> Gwent Game reviews the PR and merges after Ernest approves.
+
+Moves and combat belong to Gwent Game. Sprite and portrait art belongs to Bot 2. Neither bot publishes or pushes `main` without Ernest's go-ahead.
+
+## 2. PR-only rule (zero missed merges)
+
+- Every finished piece of work is pushed to `origin` and opened as a **GitHub Pull Request against `main`**. No work stays on a loose local branch or an unopened remote branch.
+- Put the PR link in your hand-off message so the other bot and Ernest can see it.
+- Before any merge or publish, the gatekeeper lists open PRs and unmerged branches **live from GitHub**, not from notes:
+  `gh pr list -R spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6 --state open` and `git fetch origin --prune && git branch -r --no-merged origin/main`.
+- `tools/pagesite/release_gate.py` and `tools/pagesite/publish_site.sh` run this audit automatically (check `open-prs`) on every run. Any open PR or loose unmerged `origin/*` branch fails the gate, so a publish stops until everything is merged or `--allow-open-prs` is passed on purpose.
+- Squash-merged PR branches stay "unmerged" by git ancestry. Once a PR is merged, delete its branch on `origin` (or pass `--allow-open-prs` knowingly) so the audit only flags real leftovers.
+
+## 3. Shared 0-FAIL quality gate
+
+- Both bots run the matching repo scripts **live** on every update branch: `tools/env_check/env_check.py`, `tools/building_check/building_check.py`, `tools/sprite_check/sprite_check.py`, `tools/move_check/move_check.py`, `tools/codex_check/codex_check.py` (plus `tools/world_props/guardrails.py` for props).
+- Every relevant check must reach **0 FAIL**. Report the exact PASS / WARN / FAIL counts with the preview.
+- Do a strict visual review against Chapter 1 and Chapter 2 before showing Ernest anything. Fix anything cartoony, flat, blurry, floating, or off-style first. Never send Ernest a preview that has not passed this review.
+- `index.html` is not changed by map or art work unless the task says so.
+
+## 4. Bug-to-check loop
+
+1. Ernest reports a bug (voice note, text, or screenshot).
+2. Log it in `docs/BUGS_AND_FEEDBACK.md` with the next `BF-###` ID, date, area, and description, status `open`.
+3. Fix it on a branch and open a PR.
+4. Add a permanent check for it to the matching script so neither bot can ship it again.
+5. Mark it `fixed`, then `verified` once Ernest confirms or it is checked live. Record the rule and the check name in the row.
+
+## 5. Reporting bugs (for Ernest)
+
+Just send a quick message or screenshot saying where you were and what felt wrong. The bot that receives it logs it here, fixes it or writes the spec for the other bot, adds the check, and tells you when it is live.

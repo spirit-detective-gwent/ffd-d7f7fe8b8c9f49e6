@@ -21,6 +21,16 @@ Checks, in order:
      - tools/codex_check/codex_check.py --static, requiring 0 FAIL
      - when asked: building_check, people_check, balance_check, music_check
 
+  4. Open PRs and unmerged branches (open-prs). Runs on every invocation.
+     Lists open GitHub pull requests (gh pr list) and origin/* remote
+     branches whose tip is not an ancestor of HEAD, ignoring origin/HEAD,
+     origin/main, origin/gh-pages, and branches that already belong to an
+     open PR. Any finding is a FAIL unless --allow-open-prs is passed, which
+     records it as WARN. If gh is missing or offline, the PR query is a WARN
+     and the local branch check still runs.
+
+Optional flag: --allow-open-prs  (open PRs / unmerged branches become WARN)
+
 Optional flags: --buildings name,name  --people  --balance  --music  --full
 
 Checker Python is /workspace/pwenv/bin/python3 when that file is executable,
@@ -613,6 +623,136 @@ def run_build_checks(root, args):
     return rows
 
 
+OPEN_PRS_REPO = 'spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6'
+OPEN_PRS_IGNORE = ('origin/HEAD', 'origin/main', 'origin/gh-pages')
+GH_TIMEOUT = 60
+FETCH_TIMEOUT = 120
+
+
+def detect_github_repo(root):
+    """owner/name from the origin remote URL, else the known repo."""
+    try:
+        p = git(root, ['remote', 'get-url', 'origin'])
+    except (OSError, subprocess.TimeoutExpired):
+        return OPEN_PRS_REPO
+    url = decode(p.stdout).strip()
+    m = re.search(r'github\.com[:/]+([^/]+)/([^/]+?)(?:\.git)?/?$', url)
+    if p.returncode == 0 and m:
+        return '%s/%s' % (m.group(1), m.group(2))
+    return OPEN_PRS_REPO
+
+
+def query_open_prs(root):
+    """Return (prs, error). prs is a list of dicts; error is set when gh failed."""
+    if not shutil.which('gh'):
+        return None, 'gh is not installed'
+    repo = detect_github_repo(root)
+    cmd = [
+        'gh', 'pr', 'list', '-R', repo, '--state', 'open', '--limit', '100',
+        '--json', 'number,title,headRefName,url',
+    ]
+    env = os.environ.copy()
+    env['GH_PAGER'] = 'cat'
+    env['NO_COLOR'] = '1'
+    try:
+        p = subprocess.run(cmd, cwd=str(root), capture_output=True, timeout=GH_TIMEOUT, env=env)
+    except subprocess.TimeoutExpired:
+        return None, 'gh pr list timed out after %d s' % GH_TIMEOUT
+    except OSError as exc:
+        return None, 'could not run gh: %s' % exc
+    if p.returncode != 0:
+        err = decode(p.stderr).strip().splitlines()
+        return None, 'gh pr list failed: %s' % (err[0][:200] if err else 'exit %d' % p.returncode)
+    try:
+        data = json.loads(decode(p.stdout) or '[]')
+    except ValueError as exc:
+        return None, 'gh pr list returned invalid JSON: %s' % exc
+    if not isinstance(data, list):
+        return None, 'gh pr list returned unexpected JSON'
+    return [item for item in data if isinstance(item, dict)], None
+
+
+def unmerged_origin_branches(root):
+    """Return (branches, fetch_note, error). branches are origin/* names."""
+    fetch_note = ''
+    try:
+        fetched = git(root, ['fetch', '--quiet', '--prune', 'origin'], timeout=FETCH_TIMEOUT)
+        if fetched.returncode != 0:
+            fetch_note = 'git fetch origin --prune failed; using last fetched origin refs'
+    except (OSError, subprocess.TimeoutExpired):
+        fetch_note = 'git fetch origin --prune failed or timed out; using last fetched origin refs'
+    try:
+        listed = git(root, ['branch', '-r', '--no-merged', 'HEAD'])
+    except (OSError, subprocess.TimeoutExpired):
+        return [], fetch_note, 'could not list remote branches'
+    if listed.returncode != 0:
+        return [], fetch_note, decode(listed.stderr).strip() or 'git branch -r --no-merged failed'
+    names = []
+    for line in decode(listed.stdout).splitlines():
+        name = line.strip()
+        if '->' in name:
+            continue
+        if name.startswith('origin/') and name not in names:
+            names.append(name)
+    return names, fetch_note, None
+
+
+def check_open_prs(root, allow):
+    """open-prs row: open GitHub PRs plus loose unmerged origin/* branches."""
+    prs, pr_error = query_open_prs(root)
+    branches, fetch_note, branch_error = unmerged_origin_branches(root)
+    lines = []
+    pr_heads = set()
+    for pr in prs or []:
+        head = str(pr.get('headRefName') or '')
+        pr_heads.add(head)
+        lines.append('#%s %s (%s)' % (pr.get('number', '?'), str(pr.get('title') or '').strip(), head))
+    loose = []
+    for name in branches:
+        if name in OPEN_PRS_IGNORE:
+            continue
+        if name[len('origin/'):] in pr_heads:
+            continue
+        loose.append(name)
+    for name in loose:
+        lines.append('unmerged branch: %s' % name)
+    n_prs = len(prs or [])
+    notes = []
+    if fetch_note:
+        notes.append(fetch_note)
+    if branch_error:
+        notes.append(branch_error)
+    found = n_prs + len(loose)
+    if found:
+        status = 'WARN' if allow else 'FAIL'
+        detail = '%d open PR(s), %d loose unmerged origin branch(es)' % (n_prs, len(loose))
+        if allow:
+            detail += '; allowed by --allow-open-prs'
+        else:
+            detail += '; merge or close them, or pass --allow-open-prs'
+    elif pr_error or branch_error:
+        status = 'WARN'
+        detail = 'no loose unmerged origin branches'
+    else:
+        status = 'PASS'
+        detail = '0 open PRs, 0 loose unmerged origin branches'
+    if pr_error:
+        notes.append('open PR query unavailable (%s); checked local origin refs only' % pr_error)
+        if status == 'PASS':
+            status = 'WARN'
+    if notes:
+        detail += '; ' + '; '.join(notes)
+    return Row(
+        status,
+        'open-prs',
+        detail,
+        1 if status == 'PASS' else 0,
+        1 if status == 'WARN' else 0,
+        1 if status == 'FAIL' else 0,
+        lines=lines,
+    )
+
+
 def skipped_build_rows():
     reason = 'not run (manifest or worktree failed)'
     return [
@@ -652,12 +792,15 @@ def emit_row(row):
         print('      %s' % extra)
 
 
-def emit_report(head, manifest_path, manifest_rows, work_row, checks):
+def emit_report(head, manifest_path, manifest_rows, work_row, checks, pr_row=None):
     print('MANIFEST %s' % (manifest_path or 'none'))
     for row in manifest_rows:
         emit_row(row)
     print('WORKTREE')
     emit_row(work_row)
+    if pr_row is not None:
+        print('OPEN PRS')
+        emit_row(pr_row)
     print('CHECKS')
     for row in checks:
         emit_row(row)
@@ -671,10 +814,15 @@ def emit_report(head, manifest_path, manifest_rows, work_row, checks):
         print('  - %s' % work_row.detail.replace('\n', ' '))
         for path in work_row.lines:
             print('    %s' % path)
+    if pr_row is not None and pr_row.status == 'FAIL':
+        print('OPEN PRS / UNMERGED BRANCHES')
+        for extra in pr_row.lines:
+            print('  - %s' % extra)
     failed = (
         any(row.status == 'FAIL' for row in manifest_rows)
         or work_row.status == 'FAIL'
         or any(row.status == 'FAIL' for row in checks)
+        or (pr_row is not None and pr_row.status == 'FAIL')
     )
     verdict = 'FAIL' if failed else 'PASS'
     print('')
@@ -687,6 +835,9 @@ def emit_report(head, manifest_path, manifest_rows, work_row, checks):
         'worktree': work_row.as_dict(),
         'checks': [row.as_dict() for row in checks],
     }
+    if pr_row is not None:
+        payload['open_prs'] = pr_row.as_dict()
+
     print('GATE_JSON ' + json.dumps(payload, ensure_ascii=False, sort_keys=True))
     return 1 if failed else 0
 
@@ -723,6 +874,11 @@ def build_parser():
     parser.add_argument('--people', action='store_true', help='Run tools/people_check/people_check.py')
     parser.add_argument('--balance', action='store_true', help='Run tools/balance_check/balance_check.py')
     parser.add_argument('--music', action='store_true', help='Run tools/music_check (file levels and runtime)')
+    parser.add_argument(
+        '--allow-open-prs',
+        action='store_true',
+        help='Record open PRs / unmerged origin branches as WARN instead of FAIL',
+    )
     parser.add_argument(
         '--full',
         action='store_true',
@@ -771,8 +927,12 @@ def main(argv=None):
             manifest_rows, manifest_fail = check_manifest(root, items)
 
     work_row, work_fail = check_worktree(root)
+    try:
+        pr_row = check_open_prs(root, bool(args.allow_open_prs))
+    except Exception as exc:
+        pr_row = Row('WARN', 'open-prs', 'open PR audit crashed: %s' % exc, 0, 1, 0)
     if manifest_fail or work_fail:
-        code = emit_report(head, path, manifest_rows, work_row, skipped_build_rows())
+        code = emit_report(head, path, manifest_rows, work_row, skipped_build_rows(), pr_row)
         return code
 
     try:
@@ -781,7 +941,7 @@ def main(argv=None):
         raise
     except Exception as exc:
         checks = [Row('FAIL', 'build checks', 'gate crashed: %s' % exc, 0, 0, 1)]
-    return emit_report(head, path, manifest_rows, work_row, checks)
+    return emit_report(head, path, manifest_rows, work_row, checks, pr_row)
 
 
 if __name__ == '__main__':
