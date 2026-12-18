@@ -332,6 +332,37 @@ Spelling-only fixes don't need your call; they'll be done in the next text pass:
 
 **Suggestions (GGD-380 wording, change any):** Genji says the seal "cracked this month" (the dark is recent); Jin calls Tetsu "my errand boy at the club" and ends "It held me."; after Taro, Ryo says "Ban. Figures. Guy hands out medallions like flyers." (fierce) / "Four corners, and Ban's prints on every one." (balanced). These are suggested lines, not new canon.
 
+
+---
+
+## Chapter 3 & Chapter 4 Overworld Map Plans (confirmed Dec 18, 2026)
+
+### Environment Art & Craft Bar (Triangle Strategy / Final Fantasy Standard)
+- Every Chapter 3+ overworld map must be **hand-drawn, lush, and natural-looking from day one**—no flat untextured ground blocks and no crude procedural/vector props left to fix later.
+- All terrain layers, foliage canopies, terraced elevation/stone steps, water reflections, shorelines, and real-world props (trees, boulders, torii gates, stone lanterns, bridges, guardrails, tea stalls, docks, bollards, boats, bikes, crates) are built in as cohesive hand-drawn sprites at phone-appropriate resolution, realistically scaled to Ryo (~74px), color-blended with the environment, with soft contact shadows and proper solid collision.
+- Enforced automatically by `tools/env_check/env_check.py` (prop & texture craft checks, layered depth & visual density, walkability/bike-road/boat-dock clearance, 60 FPS phone frame budget, and full-sector + 390×844 phone-viewport screenshot strips).
+- **Phase 1 builds overworld maps ONLY (no building interiors yet)** in modular per-chapter files (`chapters/ch3_forest.js`, `chapters/ch4_harbor.js`) so Ch3 and Ch4 can be developed in parallel with zero `index.html` merge conflicts.
+
+### Chapter 3 — Forested Mountain & Shrine Trail (`chapters/ch3_forest.js`)
+- **Two-layer layout (Bike Road + Foot Shrine Trails):**
+  - A paved winding mountain switchback road (**tōge**) / forest service road connects the lower Trailhead Tea House, mid-mountain pull-offs, and the Gray Coat forward camp—rideable on motorbike for fast travel and enabling mountain-pass motorbike chase/intercept phasing missions.
+  - Narrow **foot-only shrine trails** branch off gravel pull-offs marked by red torii gates (bike auto-parks at the gate) into mossy stone stairs, creek bridges, cedar/bamboo groves, and hidden shrines for stealth ambushes and shrine defense.
+- **4 full-sized linked mountain sectors** (avoiding the Ch2 small-map squeeze; generous clearings and side spurs reserved for future events/side quests):
+  1. **Trailhead & Tea House (Safe Hub)**
+  2. **Cedar Switchbacks & Creek Crossing** (first minor shrine + tōge pull-off)
+  3. **Misty Bamboo Grove & Forward Camp** (hillside shrine + Gray Coat camp footprint)
+  4. **Summit Ridge & Great Shrine** (lantern-lit terraced stairs + cliff overlook down to Ch4 Harbor)
+
+### Chapter 4 — Expanded Shipyard & Kitsune Bay Harbor (`chapters/ch4_harbor.js`)
+- **Pre-build cleanup:** Verify zero Chapter 1 / Chapter 2 code or Codex references depend on legacy Harbor enemies/bases (`c3_*`, `mb3_*`), then delete those unused enemies and bases cleanly so Ch4 starts fresh with zero character mix-ups.
+- **Rideable town bikes + phasing bike missions + boat-centric 4-quadrant bay:**
+  - Simple phone bike toggle / parked bike racks for fast harbor-road travel (~1.7x speed, auto-parks at doors), plus Coastal Highway / Harbor Causeway gate for phasing motorbike missions.
+  - Wide navigable bay & canal grid with boat docks on all 4 quadrants for boat travel and open-water missions:
+    1. **NW — Fish Market & Wharf** (coastal bike road, market stalls, fishing pier dock)
+    2. **NE — Pier 4 & Container Yard** (wide cargo lanes, cranes, deep-water slip)
+    3. **SW — Drydock 2 & Shipyard** (gantry cranes, repair basin, skiff/motorboat yard)
+    4. **SE — Tide-Gate Shrine & Breakwater Island** (reachable only by boat across the channel)
+
 ## Decision log
 
 | Date | Decision (Erik) | Ref |
@@ -346,3 +377,4 @@ Spelling-only fixes don't need your call; they'll be done in the next text pass:
 | 2026-12-14 | **Kagerō's origin:** still being mapped out; an open planning thread. | t2407u |
 | 2026-12-14 | **Plan:** finish building Ch2 correctly first. After that, hash out Kagerō's story and how he fits, then write the transition into Ch3. Until then, Kagerō and Ch3 stay in planning. | t2412u |
 | 2026-12-18 | **Ch3 & Ch4 settings:** Chapter 3 is a forested mountain / shrine trail where Ryo goes on the offensive to stop the enemy organization from breaking shrines; Shipyard / Kitsune Bay Harbor (Tide-Gate Shrine) moves to Chapter 4. Ch3 game code stays frozen until Erik says to build. | t4682u–t4683u |
+| 2026-12-18 | **Ch3 & Ch4 map-first plans + Environment Art Bar:** Ch3 = 4-sector forested mountain (paved tōge motorbike road + foot-only shrine trails); Ch4 = clean out legacy unused Harbor enemies/bases (verify zero Ch1/Ch2 refs first), expand into 4-quadrant boat & bike Harbor; build maps only first (no buildings yet) in modular files at Triangle Strategy / Final Fantasy hand-drawn craft enforced by `tools/env_check/env_check.py`. | t4684u–t4689u |
