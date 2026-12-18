@@ -28,7 +28,9 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 RYO_H = 74
 TILE = 32
 PHONE_W, PHONE_H = 390, 844
-FRAME_BUDGET_MS = 16.6
+# A locked 60 Hz refresh measures about 16.67 ms. 16.6 false-fails that
+# vsync; 16.8 still rejects a dropped frame (~33 ms).
+FRAME_BUDGET_MS = 16.8
 P95_FAIL_MS = 33.3
 P95_WARN_MS = 22.0
 MAX_PROP_PX = 1024

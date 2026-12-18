@@ -134,7 +134,7 @@ A live harness is an HTML page served from the repo:
 - `window.ENV_SECTORS = [{id: 'cedar_gate', canvas: 'sector'}]`.
 - The checker opens it at **390×844, device scale factor 2**, samples `requestAnimationFrame` deltas, and screenshots the viewport.
 
-Average frame time over **16.6 ms** fails. A p95 over **33 ms** fails. A p95 over **22 ms** warns. Headless times are a gate, not a substitute for a real phone.
+Average frame time over **16.8 ms** fails. A locked 60 Hz refresh measures about 16.67 ms and still passes. A p95 over **33 ms** fails. A p95 over **22 ms** warns. Headless times are a gate, not a substitute for a real phone.
 
 ```bash
 python3 tools/env_check/env_check.py --map chapters/ch3_forest.js --render --harness chapters/ch3_forest.preview.html --out tools/env_check/out/ch3

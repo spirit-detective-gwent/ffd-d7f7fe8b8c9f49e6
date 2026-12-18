@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Kitsune Bay Harbor</title>
+<style>
+  html, body { margin: 0; background: #12151c; overflow: hidden; width: 390px; height: 844px; }
+  #phone, #life { position: absolute; left: 0; top: 0; width: 390px; height: 844px; }
+  canvas.sector { display: none; }
+</style>
+</head>
+<body>
+<canvas id="phone" width="390" height="844"></canvas>
+<canvas id="life" width="390" height="844"></canvas>
+<canvas id="fish_market_wharf" class="sector"></canvas>
+<canvas id="pier4_containers" class="sector"></canvas>
+<canvas id="drydock2_shipyard" class="sector"></canvas>
+<canvas id="tide_gate_shrine" class="sector"></canvas>
+<script src="ch4_harbor.js"></script>
+<script>
+(function () {
+  var MAP = window.CH4_HARBOR;
+  var sectors = MAP.sectors;
+  var IMG = {};
+  var CAP = 18;
+  var active = sectors[0];
+  var cam = { x: 0, y: 0 };
+  var phone = document.getElementById('phone');
+  var life = document.getElementById('life');
+  var pctx = phone.getContext('2d');
+  var lctx = life.getContext('2d');
+  var glow, shim, boatImg, t0 = 0;
+
+  function lowTier() {
+    try {
+      if (window.CH4_TIER === 'lo' || window.CH4_TIER === 'low') return true;
+      if (window.FFF_TIER && window.FFF_TIER.lo) return true;
+      if (window.FFF_TIER_FORCE === 'lo' || window.FFF_TIER_FORCE === 'low') return true;
+      if (typeof window.FFF_LOFX === 'function' && window.FFF_LOFX('ch4atmo')) return true;
+      var q = new URLSearchParams(location.search).get('tier');
+      if (q === 'lo' || q === 'low') return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function camOf(s) {
+    return {
+      x: Math.floor((s.bounds.w - 390) / 2),
+      y: Math.floor((s.bounds.h - 844) / 2)
+    };
+  }
+
+  function load(url) {
+    return new Promise(function (ok, bad) {
+      var im = new Image();
+      im.onload = function () { ok(im); };
+      im.onerror = function () { bad(new Error(url)); };
+      im.src = url;
+    });
+  }
+
+  function urls() {
+    var list = ['../world/ryo_rdy.webp'];
+    sectors.forEach(function (s) {
+      ['ground', 'elevation', 'water', 'atmosphere'].forEach(function (k) {
+        if (s.layers[k] && s.layers[k].art) list.push('../' + s.layers[k].art);
+      });
+      s.layers.props.forEach(function (p) { list.push('../' + p.sprite); });
+    });
+    return list.filter(function (u, i, a) { return a.indexOf(u) === i; });
+  }
+
+  function bake(s) {
+    var c = document.getElementById(s.id);
+    c.width = s.bounds.w;
+    c.height = s.bounds.h;
+    var g = c.getContext('2d');
+    var L = s.layers;
+    g.drawImage(IMG['../' + L.ground.art], 0, 0);
+    g.drawImage(IMG['../' + L.water.art], 0, 0);
+    g.drawImage(IMG['../' + L.elevation.art], 0, 0);
+    L.props.slice().sort(function (a, b) { return (a.y + a.h) - (b.y + b.h); }).forEach(function (p) {
+      var im = IMG['../' + p.sprite];
+      if (p.flip) {
+        g.save();
+        g.translate(p.x + p.w, p.y);
+        g.scale(-1, 1);
+        g.drawImage(im, 0, 0, p.w, p.h);
+        g.restore();
+      } else {
+        g.drawImage(im, p.x, p.y, p.w, p.h);
+      }
+    });
+    var ryo = IMG['../world/ryo_rdy.webp'];
+    var dh = 74, dw = 74 * 192 / 256;
+    var fx = s.stand.x - dw / 2, fy = s.stand.y - dh;
+    g.fillStyle = 'rgba(22,16,26,0.55)';
+    g.beginPath();
+    g.ellipse(s.stand.x, s.stand.y - 1, dw * 0.38, 4.5, 0, 0, 6.2832);
+    g.fill();
+    g.drawImage(ryo, 8, 8, 192, 256, fx, fy, dw, dh);
+    g.drawImage(IMG['../' + L.atmosphere.art], 0, 0);
+  }
+
+  function show(s) {
+    active = s;
+    cam = camOf(s);
+    var src = document.getElementById(s.id);
+    pctx.drawImage(src, cam.x, cam.y, 390, 844, 0, 0, 390, 844);
+    buildGlow();
+    buildShim();
+    boatImg = IMG['../assets/ch4/' + s.crossing.sprite + '.webp'];
+  }
+
+  function buildGlow() {
+    glow = document.createElement('canvas');
+    glow.width = 390;
+    glow.height = 844;
+    var g = glow.getContext('2d');
+    active.layers.props.forEach(function (p) {
+      if (p.kind !== 'lantern' && p.kind !== 'stall') return;
+      var x = (p.kind === 'stall' ? p.x + p.w * 0.5 : p.x + p.w * 0.5) - cam.x;
+      var y = (p.kind === 'stall' ? p.y + 20 : p.y + 28) - cam.y;
+      var rg = g.createRadialGradient(x, y, 4, x, y, p.kind === 'stall' ? 78 : 56);
+      rg.addColorStop(0, 'rgba(255,196,110,0.45)');
+      rg.addColorStop(1, 'rgba(255,196,110,0)');
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(x, y, p.kind === 'stall' ? 78 : 56, 0, 6.2832);
+      g.fill();
+    });
+  }
+
+  function buildShim() {
+    shim = document.createElement('canvas');
+    shim.width = 780;
+    shim.height = 64;
+    var g = shim.getContext('2d');
+    g.strokeStyle = 'rgba(186,214,220,0.55)';
+    g.lineWidth = 1;
+    for (var i = 0; i < 28; i++) {
+      var x = (i * 28) % 780;
+      var y = 8 + (i % 5) * 11;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + 16, y);
+      g.stroke();
+    }
+  }
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    if (lowTier() || !glow) return;
+    var list = (active.atmoLife || []).slice(0, CAP);
+    var t = (now - t0) * 0.001;
+    var sh = active.shimmer;
+    var cross = active.crossing;
+    lctx.clearRect(0, 0, 390, 844);
+    var drawn = 0;
+    // lantern pulse, one image
+    lctx.globalAlpha = 0.35 + 0.15 * Math.sin(t * 1.6);
+    lctx.drawImage(glow, 0, 0);
+    lctx.globalAlpha = 1;
+    drawn += 1;
+    // water shimmer strip, scrolled
+    var sx = sh.x - cam.x;
+    var sy = sh.y - cam.y;
+    var off = Math.floor((t * 18) % 390);
+    lctx.globalAlpha = 0.8;
+    lctx.drawImage(shim, off, 0, 390, 64, sx, sy, Math.min(390, sh.w), Math.min(64, sh.h));
+    lctx.globalAlpha = 1;
+    drawn += 1;
+    var i, p, x, y;
+    for (i = 0; i < list.length && drawn < CAP; i++) {
+      p = list[i];
+      x = p.x - cam.x;
+      y = p.y - cam.y;
+      if (p.kind === 'glint') {
+        y += Math.sin(t * 2.1 + i) * 1.4;
+        lctx.globalAlpha = 0.35 + 0.35 * Math.sin(t * 2.4 + i);
+        lctx.fillStyle = '#f2e2bc';
+        lctx.fillRect(x, y, 2, 2);
+      } else if (p.kind === 'mist') {
+        lctx.globalAlpha = 0.13;
+        lctx.fillStyle = '#c9d5dc';
+        lctx.beginPath();
+        lctx.ellipse(x + Math.sin(t * 0.35 + i) * 8, y, 28, 8, 0, 0, 6.2832);
+        lctx.fill();
+      } else if (p.kind === 'bird') {
+        var bx = ((x + t * 22) % 420) - 20;
+        lctx.globalAlpha = 0.35;
+        lctx.fillStyle = '#1c1822';
+        lctx.beginPath();
+        lctx.ellipse(bx, y + Math.sin(t + i) * 2, 8, 2, -0.4, 0, 6.2832);
+        lctx.ellipse(bx + 10, y + Math.sin(t + i) * 2, 8, 2, 0.4, 0, 6.2832);
+        lctx.fill();
+      }
+      lctx.globalAlpha = 1;
+      drawn += 1;
+    }
+    if (drawn < CAP && boatImg && cross) {
+      var span = cross.x1 - cross.x0;
+      var u = (Math.sin(t * 0.35) + 1) * 0.5;
+      var bx = cross.x0 + span * u;
+      var by = cross.y - boatImg.height;
+      var flip = Math.cos(t * 0.35) < 0;
+      lctx.save();
+      if (flip) {
+        lctx.translate(bx - cam.x + boatImg.width, by - cam.y);
+        lctx.scale(-1, 1);
+        lctx.drawImage(boatImg, 0, 0);
+      } else {
+        lctx.drawImage(boatImg, bx - cam.x, by - cam.y);
+      }
+      lctx.restore();
+    }
+  }
+
+  Promise.all(urls().map(function (u) {
+    return load(u).then(function (im) { IMG[u] = im; });
+  })).then(function () {
+    sectors.forEach(bake);
+    var hash = (location.hash || '').replace('#', '');
+    var start = sectors.filter(function (s) { return s.id === hash; })[0] || sectors[0];
+    show(start);
+    window.ENV_SECTORS = sectors.map(function (s) { return { id: s.id, canvas: s.id }; });
+    window.CH4_SHOW = function (id) {
+      var s = sectors.filter(function (n) { return n.id === id; })[0];
+      if (s) show(s);
+    };
+    t0 = performance.now();
+    requestAnimationFrame(tick);
+    window.ENV_READY = true;
+  }).catch(function (err) {
+    console.error(err);
+  });
+})();
+</script>
+</body>
+</html>
