@@ -26,7 +26,8 @@
   var MAP = window.CH3_FOREST;
   var low = /[?&]tier=lo\b/.test(location.search) ||
     !!(window.FFF_TIER && window.FFF_TIER.lo) || window.ENV_TIER === 'lo';
-  var RYO_H = 74;
+  // Rendered Ryo height: ryoRenderHeight matches the Wagashi Row human-to-road proportion (~54 px).
+  var RYO_H = (MAP && MAP.ryoRenderHeight) || 74;
   var CELL = 208, GUTTER = 8, FRAME_W = 192, FRAME_H = 256;
 
   function assetUrl(ref) {

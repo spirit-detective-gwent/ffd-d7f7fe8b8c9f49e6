@@ -1102,13 +1102,13 @@ window.CH3_FOREST = {
             "kind": "bridge",
             "sprite": "assets/ch3/bridge.webp",
             "x": 700,
-            "y": 484,
+            "y": 468,
             "w": 200,
-            "h": 132,
+            "h": 164,
             "contactShadow": true,
             "walkable": true,
             "solid": false,
-            "depth": 484
+            "depth": 468
           },
           {
             "id": "rail_bridge_l",
@@ -1796,18 +1796,18 @@ window.CH3_FOREST = {
           {
             "id": "bridge_parapet_l",
             "x": 700,
-            "y": 484,
+            "y": 468,
             "w": 22,
-            "h": 132,
+            "h": 164,
             "solid": true,
             "kind": "parapet"
           },
           {
             "id": "bridge_parapet_r",
             "x": 878,
-            "y": 484,
+            "y": 468,
             "w": 22,
-            "h": 132,
+            "h": 164,
             "solid": true,
             "kind": "parapet"
           }
@@ -3611,5 +3611,6 @@ window.CH3_FOREST = {
         }
       ]
     }
-  ]
+  ],
+  "ryoRenderHeight": 54
 };

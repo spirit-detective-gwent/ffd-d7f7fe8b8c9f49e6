@@ -215,7 +215,7 @@ def build_all_sprites():
         "trail_sign.webp": dict(src="trail_sign", w=42, h=74, shadow_width_ratio=0.55, shadow_h=7, brightness=0.90, saturation=0.88),
         "crate.webp": dict(src="crate", w=44, h=42, shadow_width_ratio=0.88, shadow_h=8, brightness=0.90, saturation=0.88),
         "guardrail.webp": dict(src="guardrail", w=120, h=36, shadow_width_ratio=0.92, shadow_h=6, brightness=0.88, saturation=0.85, bottom_margin=1),
-        "bridge.webp": dict(src="bridge", w=200, h=132, stretch=True, add_shadow=False, brightness=0.90, saturation=0.88, bottom_margin=0, pad_top=0, pad_x=0),
+        "bridge.webp": dict(src="bridge", w=200, h=164, stretch=True, add_shadow=False, brightness=0.90, saturation=0.88, bottom_margin=0, pad_top=0, pad_x=0),
     }
 
     for fname, cfg in specs.items():
@@ -266,6 +266,8 @@ def update_manifest():
     txt = open(base if os.path.exists(base) else CH3_JS, "r", encoding="utf-8").read()
     prefix = txt[:txt.index("{")]
     data = json.loads(txt[txt.index("{"):txt.rindex("}")+1])
+    # Wagashi Row draws people ~52-56 px tall on the phone; match that human-to-road proportion in Ch3.
+    data["ryoRenderHeight"] = 54
 
     # Widen roads to realistic two-lane motorbike-ready width (172-176 px)
     ROAD_WIDTHS = {
@@ -326,10 +328,10 @@ def update_manifest():
                 if p["id"] == "creek_bridge":
                     # North-south timber road bridge: deck spans the 172px road, open ends N/S.
                     p["x"] = 700
-                    p["y"] = 484
+                    p["y"] = 468
                     p["w"] = 200
-                    p["h"] = 132
-                    p["depth"] = 484
+                    p["h"] = 164
+                    p["depth"] = 468
                     p["solid"] = False
                 elif p["id"] in ("rail_bridge_l", "rail_bridge_r"):
                     # Stream-bank guardrails planted on the grass shoulder north of the canal wall (wall top y=510).
@@ -469,8 +471,8 @@ def update_manifest():
                     c["x"] = 900
             # Solid left/right bridge parapets drawn as part of bridge.webp; deck between stays open.
             cols[:] = [c for c in cols if not str(c["id"]).startswith("bridge_parapet")]
-            cols.append({"id": "bridge_parapet_l", "x": 700, "y": 484, "w": 22, "h": 132, "solid": True, "kind": "parapet"})
-            cols.append({"id": "bridge_parapet_r", "x": 878, "y": 484, "w": 22, "h": 132, "solid": True, "kind": "parapet"})
+            cols.append({"id": "bridge_parapet_l", "x": 700, "y": 468, "w": 22, "h": 164, "solid": True, "kind": "parapet"})
+            cols.append({"id": "bridge_parapet_r", "x": 878, "y": 468, "w": 22, "h": 164, "solid": True, "kind": "parapet"})
         if sid == "summit_shrine":
             for p in new_props:
                 if str(p["id"]).startswith("rail_view_"):
@@ -685,6 +687,103 @@ def paint_bike_parks(rgb: np.ndarray, spots, seed: int):
     rgb[:] = np.array(im, dtype=np.uint8)
 
 
+
+def _stream_edges(w: int):
+    """Organic, slightly curving north/south shorelines of the Cedar Switchbacks stream."""
+    xs = np.arange(w, dtype=np.float32)
+    north = 512.0 + 7.0 * np.sin(xs / 143.0 + 0.6) + 3.5 * np.sin(xs / 47.0) + 1.8 * np.sin(xs / 19.0 + 1.3)
+    south = 612.0 + 8.0 * np.sin(xs / 167.0 + 2.4) + 3.0 * np.sin(xs / 53.0 + 0.9) + 1.6 * np.sin(xs / 23.0)
+    return north, south
+
+
+def paint_mountain_stream(im: Image.Image, w: int, rng: random.Random):
+    """Flowing mountain creek with mossy river-stone and mossy-earth banks, shoreline pebbles and ripples."""
+    h = im.height
+    north, south = _stream_edges(w)
+    ys = np.arange(h, dtype=np.float32)[:, None]
+    n = north[None, :]
+    so = south[None, :]
+    base = np.array(im, dtype=np.float32)
+    grng = np.random.default_rng(4242)
+    grain = grng.normal(0.0, 1.0, (h, w)).astype(np.float32)
+
+    water = (ys >= n) & (ys <= so)
+    bank_n = (ys >= n - 16) & (ys < n)
+    bank_s = (ys > so) & (ys <= so + 16)
+
+    mid = (n + so) * 0.5
+    half = np.maximum(1.0, (so - n) * 0.5)
+    t = np.clip(1.0 - np.abs(ys - mid) / half, 0.0, 1.0)
+    wr = 20 + 10 * t + grain * 2.2
+    wg = 40 + 16 * t + grain * 2.2
+    wb = 54 + 18 * t + grain * 2.6
+    for ch, arr in enumerate((wr, wg, wb)):
+        base[:, :, ch] = np.where(water, arr, base[:, :, ch])
+
+    for mask in (bank_n, bank_s):
+        er = 60 + grain * 4.0 + 4.0 * np.sin(np.arange(w)[None, :] / 11.0)
+        eg = 64 + grain * 4.0
+        eb = 44 + grain * 3.0
+        for ch, arr in enumerate((er, eg, eb)):
+            base[:, :, ch] = np.where(mask, arr, base[:, :, ch])
+    wet_n = (ys >= n) & (ys < n + 3)
+    wet_s = (ys <= so) & (ys > so - 3)
+    for ch in range(3):
+        base[:, :, ch] = np.where(wet_n | wet_s, base[:, :, ch] * 0.72, base[:, :, ch])
+    im.paste(Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB"))
+    d = ImageDraw.Draw(im)
+
+    stone_cols = [(96, 100, 96), (112, 112, 104), (84, 90, 86), (124, 122, 112), (74, 82, 78)]
+    moss_cols = [(70, 96, 48), (82, 108, 54), (60, 86, 44)]
+
+    def stone(cx, cy, rx, ry, mossy=True):
+        col = rng.choice(stone_cols)
+        d.ellipse([cx - rx + 1, cy - ry + 2, cx + rx + 1, cy + ry + 2], fill=(28, 34, 28))
+        d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=col, outline=(46, 50, 46))
+        d.arc([cx - rx + 1, cy - ry + 1, cx + rx - 1, cy + ry - 1], 190, 330, fill=tuple(min(255, c + 30) for c in col))
+        if mossy and rng.random() < 0.6:
+            d.pieslice([cx - rx, cy - ry, cx + rx, cy + ry], 200, 340, fill=rng.choice(moss_cols))
+
+    for edge, sign in ((north, -1), (south, 1)):
+        x = rng.randint(0, 20)
+        while x < w:
+            rx = rng.randint(5, 12)
+            ry = rng.randint(4, 8)
+            cy = edge[min(w - 1, x)] + sign * rng.uniform(1.0, 9.0)
+            stone(x, cy, rx, ry)
+            for _ in range(rng.randint(1, 3)):
+                px = x + rng.randint(-14, 14)
+                py = edge[min(w - 1, max(0, px))] - sign * rng.uniform(1.0, 5.0)
+                pr = rng.randint(1, 3)
+                d.ellipse([px - pr, py - pr * 0.7, px + pr, py + pr * 0.7], fill=rng.choice([(118, 120, 112), (140, 140, 130), (92, 98, 94)]))
+            x += rx * 2 + rng.randint(2, 16)
+        for _ in range(w // 14):
+            mx = rng.randint(0, w - 1)
+            my = edge[mx] + sign * rng.uniform(9.0, 15.0)
+            mr = rng.randint(3, 7)
+            d.ellipse([mx - mr, my - mr * 0.6, mx + mr, my + mr * 0.6], fill=rng.choice(moss_cols))
+
+    for _ in range(230):
+        wx = rng.randint(0, w - 40)
+        top = north[wx] + 8
+        bot = south[wx] - 8
+        if bot - top < 6:
+            continue
+        wy = rng.uniform(top, bot)
+        wl = rng.randint(10, 36)
+        col = rng.choice([(52, 84, 104), (70, 104, 124), (40, 66, 84), (92, 126, 142)])
+        bend = rng.choice([-1, 0, 1])
+        d.line([(wx, wy), (wx + wl * 0.5, wy + bend), (wx + wl, wy)], fill=col, width=1)
+    for _ in range(26):
+        rx_ = rng.randint(30, w - 30)
+        if 670 < rx_ < 930:
+            continue
+        ry_ = rng.uniform(north[rx_] + 22, south[rx_] - 22)
+        stone(rx_, ry_, rng.randint(6, 11), rng.randint(4, 7), mossy=False)
+        d.arc([rx_ - 16, ry_ - 6, rx_ + 16, ry_ + 10], 20, 160, fill=(120, 150, 164))
+
+
+
 def paint_sector_specials(sid: str, rgb: np.ndarray, seed: int):
     """Sector-specific crisp architectural terrain details (canal, summit stairs, shrine plaza, camp clearing)."""
     im = Image.fromarray(rgb, "RGB")
@@ -693,26 +792,8 @@ def paint_sector_specials(sid: str, rgb: np.ndarray, seed: int):
     h, w, _ = rgb.shape
 
     if sid == "cedar_switchbacks":
-        # Crisp mountain canal / stream across y=520..602
-        y0, y1 = 520, 602
-        # Stone retaining walls top & bottom
-        d.rectangle([0, y0 - 10, w, y0], fill=(82, 86, 90))
-        d.rectangle([0, y1, w, y1 + 10], fill=(70, 74, 78))
-        for bx in range(0, w, 24):
-            d.line([(bx, y0 - 10), (bx, y0)], fill=(44, 48, 52), width=1)
-            d.line([(bx, y1), (bx, y1 + 10)], fill=(38, 42, 46), width=1)
-        d.line([(0, y0 - 10), (w, y0 - 10)], fill=(112, 116, 120), width=1)
-        d.line([(0, y0), (w, y0)], fill=(22, 28, 34), width=2)
-        d.line([(0, y1), (w, y1)], fill=(104, 108, 114), width=1)
-        # Deep slate-blue mountain stream water
-        d.rectangle([0, y0 + 2, w, y1 - 1], fill=(24, 42, 58))
-        # Subtle crisp water shimmer lines
-        for _ in range(260):
-            wx = rng.randint(0, w - 40)
-            wy = rng.randint(y0 + 6, y1 - 6)
-            wl = rng.randint(12, 42)
-            col = rng.choice([(44, 72, 94), (58, 90, 114), (32, 54, 74), (72, 106, 130)])
-            d.line([(wx, wy), (wx + wl, wy)], fill=col, width=1)
+        # Natural rocky mountain stream (no straight concrete canal walls).
+        paint_mountain_stream(im, w, rng)
 
     elif sid == "bamboo_camp":
         # Crisp packed-earth & mossy-stone camp clearing west of the service road
@@ -790,7 +871,7 @@ def paint_sector_specials(sid: str, rgb: np.ndarray, seed: int):
             d.point((px_, py_), fill=rng.choice([(100, 98, 94), (124, 122, 116), (92, 92, 88)]))
     if sid == "cedar_switchbacks":
         # Flush stone/asphalt transition aprons at the open north & south bridge ends (bridge y 484..636).
-        for (ay0, ay1) in ((476, 486), (614, 624)):
+        for (ay0, ay1) in ((460, 470), (630, 640)):
             d.rectangle([712, ay0, 888, ay1], fill=(98, 100, 102))
             d.line([(712, ay0), (888, ay0)], fill=(126, 128, 130), width=1)
             d.line([(712, ay1), (888, ay1)], fill=(56, 58, 62), width=1)
