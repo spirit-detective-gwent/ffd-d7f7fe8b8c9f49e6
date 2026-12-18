@@ -6,6 +6,9 @@
 #   bash tools/pagesite/publish_site.sh --dry    # release gate, then build only, print sizes
 #   bash tools/pagesite/publish_site.sh --manifest tools/pagesite/release_manifest.json
 #   bash tools/pagesite/publish_site.sh --dry --people --balance --music
+#   bash tools/pagesite/publish_site.sh --dry --allow-open-prs   # open PRs / unmerged branches = WARN
+# The gate always audits open GitHub PRs and loose unmerged origin/* branches (open-prs).
+# Any finding fails the gate, so nothing ready to merge is left behind, unless --allow-open-prs.
 # The release gate (tools/pagesite/release_gate.py) runs first, against HEAD. If it exits
 # non-zero, this script stops immediately and does not update or push gh-pages.
 set -euo pipefail
@@ -48,6 +51,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --buildings=*)
       GATE_ARGS+=(--buildings "${1#--buildings=}")
+      shift
+      ;;
+    --allow-open-prs)
+      GATE_ARGS+=("$1")
       shift
       ;;
     --people|--balance|--music|--full)
