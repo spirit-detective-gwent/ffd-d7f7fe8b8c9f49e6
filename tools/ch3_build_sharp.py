@@ -208,7 +208,7 @@ def build_all_sprites():
         "torii_grand.webp": dict(src="torii", w=160, h=230, shadow_width_ratio=0.90, shadow_h=14, brightness=0.94, saturation=0.95),
         "tea_stall.webp": dict(src="tea_stall", w=120, h=146, shadow_width_ratio=0.88, shadow_h=14, brightness=0.94, saturation=0.92),
         "lantern.webp": dict(src="lantern", w=48, h=84, shadow_width_ratio=0.76, shadow_h=8, brightness=0.94, saturation=0.90),
-        "bike.webp": dict(src="bike", w=90, h=68, shadow_width_ratio=0.86, shadow_h=10, brightness=0.94, saturation=0.94, bottom_margin=2),
+        "bike.webp": dict(src="bike", w=58, h=44, shadow_width_ratio=0.86, shadow_h=10, brightness=0.94, saturation=0.94, bottom_margin=2),
         "boulder.webp": dict(src="boulder", w=78, h=64, shadow_width_ratio=0.86, shadow_h=10, brightness=0.88, saturation=0.86),
         "jizo.webp": dict(src="jizo", w=36, h=56, shadow_width_ratio=0.82, shadow_h=7, brightness=0.90, saturation=0.88),
         "wayside.webp": dict(src="wayside", w=78, h=96, shadow_width_ratio=0.88, shadow_h=10, brightness=0.92, saturation=0.90),
@@ -358,8 +358,11 @@ def update_manifest():
                     p["x"] = 626
                     p["y"] = 400
                 elif p["id"] == "bike_parked":
-                    p["x"] = 602
-                    p["y"] = 768
+                    # Riding-scale parked motorcycle for 54 px Ryo (~58x44), same ground contact and centre as before.
+                    p["x"] = 618
+                    p["y"] = 792
+                    p["w"] = 58
+                    p["h"] = 44
                 elif p["id"] == "rail_l":
                     p["x"] = 468
                     p["y"] = 472
