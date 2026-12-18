@@ -1,0 +1,788 @@
+#!/usr/bin/env python3
+"""Pre-publish release gate for The Blade and the Flame: Draw Your Fate.
+
+Inspects HEAD (the commit about to be published) and exits non-zero if any
+gate fails. tools/pagesite/publish_site.sh runs this before it builds or
+pushes gh-pages.
+
+Checks, in order:
+
+  1. Manifest ancestry. A JSON list of {"name", "ref" or "sha"}. Every item
+     must be an ancestor of HEAD (git merge-base --is-ancestor). Default
+     file, used only when it exists:
+     tools/pagesite/release_manifest.json
+  2. Tracked worktree. Unstaged or staged edits to tracked files fail the
+     gate, so a publish cannot test local edits while shipping an older HEAD.
+     Untracked files are ignored.
+  3. Combined build on that clean HEAD:
+     - node --check on every inline JavaScript <script> in index.html
+       (same skip rules as tools/cheapshot/check_scripts.js: external src,
+       and non-JS types such as text/plain or other data blocks)
+     - tools/codex_check/codex_check.py --static, requiring 0 FAIL
+     - when asked: building_check, people_check, balance_check, music_check
+
+Optional flags: --buildings name,name  --people  --balance  --music  --full
+
+Checker Python is /workspace/pwenv/bin/python3 when that file is executable,
+otherwise the Python running this script. Exit 0 is GATE PASS, 1 is GATE FAIL,
+2 is a bad command line.
+"""
+from __future__ import print_function
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+sys.dont_write_bytecode = True
+
+PWENV_PYTHON = '/workspace/pwenv/bin/python3'
+DEFAULT_MANIFEST = os.path.join('tools', 'pagesite', 'release_manifest.json')
+
+# Same extraction rules as tools/cheapshot/check_scripts.js.
+SCRIPT_RE = re.compile(r'<script(\s[^>]*)?>([\s\S]*?)</script>')
+NON_JS_TYPE_RE = re.compile(r'''type=["'](?!text/javascript|module)''')
+
+CODEX_TIMEOUT = 600
+BUILDING_TIMEOUT = 2700
+PEOPLE_TIMEOUT = 2700
+BALANCE_TIMEOUT = 900
+MUSIC_TIMEOUT = 900
+MUSIC_RUNTIME_TIMEOUT = 1200
+
+
+class Row(object):
+    def __init__(self, status, name, detail='', pas=None, warn=None, fail=None, lines=None):
+        self.status = status
+        self.name = name
+        self.detail = detail or ''
+        self.pas = pas
+        self.warn = warn
+        self.fail = fail
+        self.lines = list(lines or [])
+
+    def as_dict(self):
+        return {
+            'status': self.status,
+            'name': self.name,
+            'detail': self.detail,
+            'pass': self.pas,
+            'warn': self.warn,
+            'fail': self.fail,
+            'lines': self.lines,
+        }
+
+
+def git_env():
+    env = os.environ.copy()
+    # publish_site.sh points GIT_INDEX_FILE at a temporary index later.
+    # The gate must judge the real index, not that file.
+    env.pop('GIT_INDEX_FILE', None)
+    env['GIT_PAGER'] = 'cat'
+    env['LC_ALL'] = 'C.UTF-8'
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
+    env['PYTHONIOENCODING'] = 'utf-8'
+    return env
+
+
+def git(root, args, timeout=120):
+    return subprocess.run(
+        ['git', '--no-pager'] + list(args),
+        cwd=str(root),
+        capture_output=True,
+        env=git_env(),
+        timeout=timeout,
+    )
+
+
+def decode(data):
+    if data is None:
+        return ''
+    if isinstance(data, str):
+        return data
+    return data.decode('utf-8', 'replace')
+
+
+def find_root():
+    try:
+        p = subprocess.run(
+            ['git', '--no-pager', 'rev-parse', '--show-toplevel'],
+            capture_output=True,
+            env=git_env(),
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if p.returncode != 0:
+        return None
+    root = decode(p.stdout).strip()
+    return root or None
+
+
+def head_sha(root):
+    p = git(root, ['rev-parse', 'HEAD'])
+    if p.returncode != 0:
+        return None
+    sha = decode(p.stdout).strip()
+    return sha or None
+
+
+def checker_python():
+    if os.path.isfile(PWENV_PYTHON) and os.access(PWENV_PYTHON, os.X_OK):
+        return PWENV_PYTHON
+    return sys.executable
+
+
+def one_line(value):
+    if not isinstance(value, str):
+        return None
+    text = value.strip()
+    if not text or '\n' in text or '\r' in text:
+        return None
+    return text
+
+
+def load_manifest(path):
+    """Return (items, error). items is a list, or None when error is set."""
+    try:
+        raw = open(path, encoding='utf-8-sig').read()
+    except OSError as exc:
+        return None, 'could not read manifest: %s' % exc
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return None, 'manifest is not valid JSON: %s' % exc
+    if not isinstance(data, list):
+        return None, 'manifest must be a JSON list of {"name", "ref" or "sha"}'
+    return data, None
+
+
+def ancestry(root, rev):
+    """Return (sha, error). error is None when rev is an ancestor of HEAD."""
+    shown = git(root, ['rev-parse', '--verify', '--end-of-options', rev + '^{commit}'])
+    if shown.returncode != 0:
+        return None, 'left unmerged (not a commit in this repo)'
+    sha = decode(shown.stdout).strip()
+    check = git(root, ['merge-base', '--is-ancestor', sha, 'HEAD'])
+    if check.returncode == 0:
+        return sha, None
+    if check.returncode == 1:
+        return sha, 'left unmerged (not an ancestor of HEAD)'
+    err = decode(check.stderr).strip() or 'merge-base failed'
+    return sha, 'left unmerged (%s)' % err
+
+
+def check_manifest(root, items):
+    rows = []
+    failed = False
+    if not items:
+        return [Row('PASS', 'ancestry', 'manifest lists 0 required items')], False
+    for index, item in enumerate(items, 1):
+        label = 'item %d' % index
+        if not isinstance(item, dict):
+            rows.append(Row('FAIL', label, 'must be an object with name and ref or sha'))
+            failed = True
+            continue
+        name = one_line(item.get('name'))
+        if not name:
+            name = label
+            rows.append(Row('FAIL', name, 'missing name (left unmerged)'))
+            failed = True
+            continue
+        revs = []
+        bad_field = None
+        for field in ('ref', 'sha'):
+            if field not in item or item[field] in (None, ''):
+                continue
+            rev = one_line(item[field])
+            if rev is None:
+                bad_field = '%s must be a single-line string' % field
+                break
+            revs.append((field, rev))
+        if bad_field:
+            rows.append(Row('FAIL', name, bad_field + ' (left unmerged)'))
+            failed = True
+            continue
+        if not revs:
+            rows.append(Row('FAIL', name, 'missing ref or sha (left unmerged)'))
+            failed = True
+            continue
+        errors = []
+        resolved = []
+        for field, rev in revs:
+            sha, err = ancestry(root, rev)
+            if err:
+                errors.append('%s %s: %s' % (field, rev, err))
+            else:
+                resolved.append(sha)
+        if errors:
+            rows.append(Row('FAIL', name, '; '.join(errors), lines=[rev for _f, rev in revs]))
+            failed = True
+        else:
+            shown = resolved[0] if len(set(resolved)) == 1 else ' '.join(resolved)
+            rows.append(Row('PASS', name, 'ancestor of HEAD', lines=[shown]))
+    return rows, failed
+
+
+def check_worktree(root):
+    files = []
+    problems = []
+    for args in (['diff', '--name-only'], ['diff', '--cached', '--name-only']):
+        try:
+            listed = git(root, args)
+        except subprocess.TimeoutExpired:
+            return Row('FAIL', 'tracked files', 'timed out listing git diff'), True
+        if listed.returncode not in (0, 1):
+            problems.append(decode(listed.stderr).strip() or 'git diff --name-only failed')
+            continue
+        for line in decode(listed.stdout).splitlines():
+            if line and line not in files:
+                files.append(line)
+    dirty = False
+    for args in (['diff', '--quiet'], ['diff', '--cached', '--quiet']):
+        try:
+            probed = git(root, args)
+        except subprocess.TimeoutExpired:
+            return Row('FAIL', 'tracked files', 'timed out on git diff --quiet'), True
+        if probed.returncode == 1:
+            dirty = True
+        elif probed.returncode != 0:
+            dirty = True
+            problems.append(decode(probed.stderr).strip() or 'git diff --quiet failed')
+    if problems and not files:
+        return Row('FAIL', 'tracked files', '; '.join(problems)), True
+    if dirty or files:
+        detail = 'uncommitted edits to tracked files'
+        if problems:
+            detail += ' (' + '; '.join(problems) + ')'
+        return Row('FAIL', 'tracked files', detail, lines=files), True
+    return Row('PASS', 'tracked files', 'tracked files match HEAD'), False
+
+
+def script_blocks(html):
+    """Yield ('check'|'skip', attrs, body) for inline scripts.
+
+    External src scripts and bodies under 5 non-space characters are omitted,
+    matching tools/cheapshot/check_scripts.js. Non-JS types are 'skip'.
+    """
+    for match in SCRIPT_RE.finditer(html):
+        attrs = match.group(1) or ''
+        if 'src=' in attrs:
+            continue
+        body = match.group(2)
+        if NON_JS_TYPE_RE.search(attrs):
+            yield ('skip', attrs, body)
+            continue
+        if len(body.strip()) < 5:
+            continue
+        yield ('check', attrs, body)
+
+
+def check_javascript_html(html):
+    """node --check every inline JavaScript block. Returns a Row."""
+    node = shutil.which('node')
+    if not node:
+        return Row('FAIL', 'js-syntax', 'node is not on PATH', 0, 0, 1)
+    blocks = 0
+    bad = 0
+    skipped = 0
+    errors = []
+    tmp = None
+    try:
+        tmp = tempfile.mkdtemp(prefix='ffd-js-')
+        for kind, _attrs, body in script_blocks(html):
+            if kind == 'skip':
+                skipped += 1
+                continue
+            blocks += 1
+            path = os.path.join(tmp, 'block_%d.js' % blocks)
+            with open(path, 'w', encoding='utf-8') as handle:
+                handle.write(body)
+            try:
+                result = subprocess.run(
+                    [node, '--check', path],
+                    capture_output=True,
+                    timeout=120,
+                )
+            except subprocess.TimeoutExpired:
+                bad += 1
+                errors.append('block %d: node --check timed out' % blocks)
+                continue
+            if result.returncode != 0:
+                bad += 1
+                err = decode(result.stderr or result.stdout).strip().splitlines()
+                errors.append('block %d: %s' % (blocks, (err[0] if err else 'node --check failed')[:300]))
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    if blocks == 0:
+        return Row('FAIL', 'js-syntax', 'no inline JavaScript blocks found (skipped %d)' % skipped, 0, 0, 1)
+    detail = 'blocks %d bad %d skipped %d' % (blocks, bad, skipped)
+    status = 'FAIL' if bad else 'PASS'
+    return Row(status, 'js-syntax', detail, blocks - bad, 0, bad, errors)
+
+
+def head_index_html(root):
+    try:
+        shown = git(root, ['show', 'HEAD:index.html'], timeout=120)
+    except subprocess.TimeoutExpired:
+        return None, 'timed out reading HEAD:index.html'
+    if shown.returncode != 0:
+        return None, decode(shown.stderr).strip() or 'HEAD has no index.html'
+    return decode(shown.stdout), None
+
+
+def _last_match(pattern, text):
+    found = list(re.finditer(pattern, text))
+    return found[-1] if found else None
+
+
+def parse_codex(text, rc):
+    match = _last_match(r'(\d+) FAIL, (\d+) WARN, (\d+) PASS', text)
+    if not match:
+        return None
+    fail, warn, pas = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+        status = 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
+def parse_people(text, rc, outdir):
+    fail = warn = pas = None
+    match = _last_match(r'fail=(\d+)\s+warn=(\d+)', text)
+    if match:
+        fail, warn = int(match.group(1)), int(match.group(2))
+    report = os.path.join(outdir, 'people_report.json')
+    if os.path.isfile(report):
+        try:
+            data = json.loads(open(report, encoding='utf-8').read())
+        except (OSError, json.JSONDecodeError):
+            data = None
+        if isinstance(data, dict):
+            passes = data.get('passes') or {}
+            if isinstance(passes, dict):
+                pas = sum(int(v) for v in passes.values())
+            if fail is None:
+                findings = data.get('findings') or []
+                fail = sum(1 for row in findings if isinstance(row, dict) and row.get('sev') == 'fail')
+                warn = sum(1 for row in findings if isinstance(row, dict) and row.get('sev') == 'warn')
+    if fail is None:
+        return None
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+        status = 'FAIL'
+    detail = match.group(0) if match else 'fail=%d warn=%d' % (fail, warn)
+    return status, pas, warn, fail, detail
+
+
+def parse_building(text, rc):
+    match = _last_match(
+        r'VERDICT\s+(PASS(?: \(with warnings\))?|FAIL)\s+(\{.*?\})',
+        text,
+    )
+    if not match:
+        return None
+
+    def grab(key):
+        found = re.search(r'''['"]%s['"]\s*:\s*(\d+)''' % key, match.group(2))
+        return int(found.group(1)) if found else 0
+
+    fail, warn, pas = grab('FAIL'), grab('WARN'), grab('PASS')
+    status = 'FAIL' if fail or rc != 0 or match.group(1).startswith('FAIL') else 'PASS'
+    if status == 'FAIL' and fail == 0:
+        fail = 1
+    detail = 'VERDICT %s %s' % (match.group(1), match.group(2))
+    return status, pas, warn, fail, detail
+
+
+def parse_balance(text, rc):
+    match = _last_match(r'(?m)^VERDICT\s+(PASS|FAIL)\s+rows\s+(\d+)\s+fails\s+(\d+)\s*$', text)
+    if not match:
+        return None
+    rows, fail = int(match.group(2)), int(match.group(3))
+    pas = rows - fail
+    if pas < 0:
+        pas = 0
+    status = 'FAIL' if fail or rc != 0 or match.group(1) == 'FAIL' else 'PASS'
+    if status == 'FAIL' and fail == 0:
+        fail = 1
+    return status, pas, 0, fail, match.group(0).strip()
+
+
+def parse_music(text, rc):
+    match = _last_match(r'(?m)^VERDICT\s+(PASS|FAIL)\b(.*)$', text)
+    if not match:
+        return None
+    rest = match.group(2)
+    fails_on_line = re.search(r'\bfails\s+(\d+)', rest)
+    warns_on_line = re.search(r'\bwarns\s+(\d+)', rest)
+    if fails_on_line:
+        fail = int(fails_on_line.group(1))
+        warn = int(warns_on_line.group(1)) if warns_on_line else len(re.findall(r'(?m)^WARN\s+', text))
+    else:
+        fail = len(re.findall(r'(?m)^FAIL\s+', text))
+        warn = len(re.findall(r'(?m)^WARN\s+', text))
+        if match.group(1) == 'FAIL' and fail == 0:
+            fail = 1
+    status = 'FAIL' if fail or rc != 0 or match.group(1) == 'FAIL' else 'PASS'
+    if status == 'FAIL' and fail == 0:
+        fail = 1
+    # Track totals are not a pass/warn/fail partition (one track can warn and fail).
+    return status, None, warn, fail, match.group(0).strip()[:500]
+
+
+def run_checker(name, cmd, root, timeout, parser):
+    print('RUN %s' % name, flush=True)
+    try:
+        result = subprocess.run(
+            cmd,
+            cwd=str(root),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            timeout=timeout,
+            env=git_env(),
+        )
+    except subprocess.TimeoutExpired:
+        return Row('FAIL', name, 'timed out after %ds' % timeout, 0, 0, 1)
+    except OSError as exc:
+        return Row('FAIL', name, 'could not run checker: %s' % exc, 0, 0, 1)
+    text = decode(result.stdout).replace('\r\n', '\n').replace('\r', '\n')
+    parsed = parser(text, result.returncode)
+    if parsed is None:
+        tail = '\n'.join(text.strip().splitlines()[-12:])[:800]
+        return Row('FAIL', name, 'exit %d; no FAIL count\n%s' % (result.returncode, tail), 0, 0, 1)
+    status, pas, warn, fail, detail = parsed
+    if result.returncode != 0 and not fail:
+        status = 'FAIL'
+        fail = 1
+        detail += ' (exit %d)' % result.returncode
+    row = Row(status, name, detail, pas, warn, fail)
+    if status == 'FAIL':
+        evidence = []
+        for line in text.splitlines():
+            stripped = line.strip()
+            if not stripped or 'FAIL' not in stripped or stripped in evidence:
+                continue
+            evidence.append(stripped[:300])
+            if len(evidence) >= 8:
+                break
+        row.lines = evidence
+    return row
+
+
+def building_ids(root, explicit, full):
+    if explicit is not None:
+        return [part.strip() for part in explicit.split(',') if part.strip()]
+    if not full:
+        return []
+    path = os.path.join(root, 'tools', 'building_check', 'buildings.json')
+    try:
+        data = json.loads(open(path, encoding='utf-8').read())
+    except (OSError, json.JSONDecodeError) as exc:
+        return exc
+    if not isinstance(data, dict):
+        return RuntimeError('buildings.json must be an object')
+    return [key for key, value in data.items() if not str(key).startswith('_') and isinstance(value, dict)]
+
+
+def optional_plan(args):
+    people = bool(args.people or args.full)
+    balance = bool(args.balance or args.full)
+    music = bool(args.music or args.full)
+    return people, balance, music
+
+
+def run_build_checks(root, args):
+    rows = []
+    py = checker_python()
+    print('RUN js-syntax', flush=True)
+    html, err = head_index_html(root)
+    if err:
+        rows.append(Row('FAIL', 'js-syntax', err, 0, 0, 1))
+    else:
+        rows.append(check_javascript_html(html))
+
+    out = tempfile.mkdtemp(prefix='ffd-codex-')
+    codex = run_checker(
+        'codex_check --static',
+        [py, os.path.join(root, 'tools', 'codex_check', 'codex_check.py'), '--static', '--out', out],
+        root,
+        CODEX_TIMEOUT,
+        parse_codex,
+    )
+    if codex.status != 'PASS':
+        codex.detail = (codex.detail + '\nout ' + out).strip()
+    else:
+        shutil.rmtree(out, ignore_errors=True)
+    codex.detail = (codex.detail + '\nvia ' + py).strip()
+    rows.append(codex)
+
+    try:
+        buildings = building_ids(root, args.buildings, args.full)
+    except SystemExit:
+        raise
+    people, balance, music = optional_plan(args)
+    if isinstance(buildings, Exception):
+        rows.append(Row('FAIL', 'buildings', str(buildings), 0, 0, 1))
+        buildings = []
+    if buildings:
+        script = os.path.join(root, 'tools', 'building_check', 'building_check.py')
+        for bid in buildings:
+            bout = tempfile.mkdtemp(prefix='ffd-bldg-')
+            row = run_checker(
+                'building_check %s' % bid,
+                [py, script, '--building', bid, '--site', root, '--out', bout],
+                root,
+                BUILDING_TIMEOUT,
+                parse_building,
+            )
+            if row.status == 'PASS':
+                shutil.rmtree(bout, ignore_errors=True)
+            else:
+                row.detail = (row.detail + '\nout ' + bout).strip()
+            rows.append(row)
+    elif not args.full and args.buildings is None:
+        rows.append(Row('SKIP', 'buildings', 'not requested'))
+
+    if people:
+        pout = tempfile.mkdtemp(prefix='ffd-people-')
+        script = os.path.join(root, 'tools', 'people_check', 'people_check.py')
+
+        def parse(text, rc, _out=pout):
+            return parse_people(text, rc, _out)
+
+        row = run_checker(
+            'people_check',
+            [py, script, '--site', root, '--out', pout],
+            root,
+            PEOPLE_TIMEOUT,
+            parse,
+        )
+        if row.status == 'PASS':
+            shutil.rmtree(pout, ignore_errors=True)
+        else:
+            row.detail = (row.detail + '\nout ' + pout).strip()
+        rows.append(row)
+    else:
+        rows.append(Row('SKIP', 'people_check', 'not requested'))
+
+    if balance:
+        script = os.path.join(root, 'tools', 'balance_check', 'balance_check.py')
+        rows.append(run_checker(
+            'balance_check',
+            [py, script, '--site', root],
+            root,
+            BALANCE_TIMEOUT,
+            parse_balance,
+        ))
+    else:
+        rows.append(Row('SKIP', 'balance_check', 'not requested'))
+
+    if music:
+        static_script = os.path.join(root, 'tools', 'music_check', 'music_check.py')
+        runtime_script = os.path.join(root, 'tools', 'music_check', 'music_runtime_check.py')
+        rows.append(run_checker(
+            'music_check',
+            [py, static_script, '--site', root],
+            root,
+            MUSIC_TIMEOUT,
+            parse_music,
+        ))
+        mout = tempfile.mkdtemp(prefix='ffd-music-')
+        row = run_checker(
+            'music_runtime_check',
+            [py, runtime_script, '--site', root, '--out', mout],
+            root,
+            MUSIC_RUNTIME_TIMEOUT,
+            parse_music,
+        )
+        if row.status == 'PASS':
+            shutil.rmtree(mout, ignore_errors=True)
+        else:
+            row.detail = (row.detail + '\nout ' + mout).strip()
+        rows.append(row)
+    else:
+        rows.append(Row('SKIP', 'music_check', 'not requested'))
+    return rows
+
+
+def skipped_build_rows():
+    reason = 'not run (manifest or worktree failed)'
+    return [
+        Row('SKIP', 'js-syntax', reason),
+        Row('SKIP', 'codex_check --static', reason),
+        Row('SKIP', 'buildings', reason),
+        Row('SKIP', 'people_check', reason),
+        Row('SKIP', 'balance_check', reason),
+        Row('SKIP', 'music_check', reason),
+    ]
+
+
+def count_text(row):
+    if row.pas is None and row.warn is None and row.fail is None:
+        return ''
+
+    def num(value):
+        return 'n/a' if value is None else str(value)
+
+    return 'pass %s  warn %s  fail %s' % (num(row.pas), num(row.warn), num(row.fail))
+
+
+def emit_row(row):
+    counts = count_text(row)
+    detail = row.detail.replace('\n', ' | ')
+    line = '  %-4s  %s' % (row.status, row.name)
+    if counts:
+        line += '  ' + counts
+    if detail and len(line) + len(detail) <= 200:
+        line += '  ' + detail
+        print(line)
+    else:
+        print(line)
+        for part in row.detail.splitlines():
+            print('      %s' % part[:400])
+    for extra in row.lines:
+        print('      %s' % extra)
+
+
+def emit_report(head, manifest_path, manifest_rows, work_row, checks):
+    print('MANIFEST %s' % (manifest_path or 'none'))
+    for row in manifest_rows:
+        emit_row(row)
+    print('WORKTREE')
+    emit_row(work_row)
+    print('CHECKS')
+    for row in checks:
+        emit_row(row)
+    unmerged = [row for row in manifest_rows if row.status == 'FAIL']
+    if unmerged:
+        print('UNMERGED')
+        for row in unmerged:
+            print('  - %s: %s' % (row.name, row.detail.replace('\n', ' ')))
+    if work_row.status == 'FAIL':
+        print('DIRTY')
+        print('  - %s' % work_row.detail.replace('\n', ' '))
+        for path in work_row.lines:
+            print('    %s' % path)
+    failed = (
+        any(row.status == 'FAIL' for row in manifest_rows)
+        or work_row.status == 'FAIL'
+        or any(row.status == 'FAIL' for row in checks)
+    )
+    verdict = 'FAIL' if failed else 'PASS'
+    print('')
+    print('GATE %s' % verdict)
+    payload = {
+        'head': head,
+        'verdict': verdict,
+        'manifest_path': manifest_path,
+        'manifest': [row.as_dict() for row in manifest_rows],
+        'worktree': work_row.as_dict(),
+        'checks': [row.as_dict() for row in checks],
+    }
+    print('GATE_JSON ' + json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    return 1 if failed else 0
+
+
+def resolve_manifest_path(root, requested):
+    """Return (path or None, hard_error or None).
+
+    A requested path that is missing is a hard error. The default file is
+    used only when it exists; otherwise the ancestry gate is skipped.
+    """
+    if requested:
+        path = requested if os.path.isabs(requested) else os.path.abspath(requested)
+        if not os.path.isfile(path):
+            return path, 'manifest not found: %s' % path
+        return path, None
+    default = os.path.join(root, DEFAULT_MANIFEST)
+    if os.path.isfile(default):
+        return default, None
+    return None, None
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description='Pre-publish release gate. Exits non-zero when HEAD must not be published.',
+    )
+    parser.add_argument(
+        '--manifest',
+        help='JSON list of {name, ref|sha}. Default: %s when that file exists.' % DEFAULT_MANIFEST,
+    )
+    parser.add_argument(
+        '--buildings',
+        help='Comma-separated building ids for tools/building_check/building_check.py',
+    )
+    parser.add_argument('--people', action='store_true', help='Run tools/people_check/people_check.py')
+    parser.add_argument('--balance', action='store_true', help='Run tools/balance_check/balance_check.py')
+    parser.add_argument('--music', action='store_true', help='Run tools/music_check (file levels and runtime)')
+    parser.add_argument(
+        '--full',
+        action='store_true',
+        help='Also run every registered building, plus people, balance, and music checks',
+    )
+    return parser
+
+
+def main(argv=None):
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.buildings is not None and not [part for part in args.buildings.split(',') if part.strip()]:
+        parser.error('--buildings needs at least one building id')
+    root = find_root()
+    if root is None:
+        print('RELEASE GATE')
+        print('GATE FAIL')
+        print('not inside a git repository')
+        return 1
+    os.chdir(root)
+    head = head_sha(root)
+    print('RELEASE GATE', flush=True)
+    print('HEAD %s' % (head or '(unknown)'), flush=True)
+    if not head:
+        print('GATE FAIL')
+        print('could not resolve HEAD')
+        return 1
+
+    path, path_error = resolve_manifest_path(root, args.manifest)
+    if path_error:
+        manifest_rows = [Row('FAIL', 'manifest', path_error + ' (left unmerged)')]
+        manifest_fail = True
+    elif path is None:
+        manifest_rows = [Row(
+            'SKIP',
+            'ancestry',
+            '%s is not present; ancestry gate skipped' % DEFAULT_MANIFEST,
+        )]
+        manifest_fail = False
+    else:
+        items, load_error = load_manifest(path)
+        if load_error:
+            manifest_rows = [Row('FAIL', os.path.basename(path), load_error)]
+            manifest_fail = True
+        else:
+            manifest_rows, manifest_fail = check_manifest(root, items)
+
+    work_row, work_fail = check_worktree(root)
+    if manifest_fail or work_fail:
+        code = emit_report(head, path, manifest_rows, work_row, skipped_build_rows())
+        return code
+
+    try:
+        checks = run_build_checks(root, args)
+    except SystemExit:
+        raise
+    except Exception as exc:
+        checks = [Row('FAIL', 'build checks', 'gate crashed: %s' % exc, 0, 0, 1)]
+    return emit_report(head, path, manifest_rows, work_row, checks)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
