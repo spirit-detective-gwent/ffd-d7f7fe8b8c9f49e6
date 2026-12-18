@@ -299,11 +299,12 @@
         if (fz > 0.3) { var bk = pts2[0]; g.beginPath(); g.rect(bk[0] - 2.6 * k, bk[1] - 2.4 * k, 5.2 * k, 4.8 * k); g.lineWidth = 1.4 * k; g.strokeStyle = '#c9a24a'; g.stroke(); } g.lineCap = 'round'; }); })();
     if (V.sword) (function () { var Ln = P.lean || 0, pel = J.pel, rp = function (p) { return pr(rotX(p, Ln, pel)); };
       /* the saya on the left hip: hilt forward and up, the scabbard angled down behind her */
-      var hE = rp([PX - 13, pel[1] + 14, 13]), ts = rp([PX - 13, pel[1] + 6, 8]), tip = rp([PX + (P.st ? P.st[0] : -14), pel[1] + (P.st ? P.st[1] : -40), P.st ? P.st[2] : -38]), zz = (ts[2] + tip[2]) / 2 + (o.A > 0.3 && o.A < 2.8 ? -6 : 4);
+      var hE = rp(P.she ? [PX + P.she[0], pel[1] + P.she[1], P.she[2]] : [PX - 13, pel[1] + 14, 13]), ts = rp(P.sts ? [PX + P.sts[0], pel[1] + P.sts[1], P.sts[2]] : [PX - 13, pel[1] + 6, 8]), tip = rp([PX + (P.st ? P.st[0] : -14), pel[1] + (P.st ? P.st[1] : -40), P.st ? P.st[2] : -38]), zz = (ts[2] + tip[2]) / 2 + (o.A > 0.3 && o.A < 2.8 ? -6 : 4);
       add(zz, function () { capsule(g, ts, tip, 2.9 * k, 2.5 * k); fillInk(g, '#15131b', 1.6); g.beginPath(); g.moveTo(ts[0] + (tip[0] - ts[0]) * 0.1, ts[1] + (tip[1] - ts[1]) * 0.1); g.lineTo(tip[0], tip[1]); g.lineWidth = 0.9 * k; g.strokeStyle = 'rgba(160,170,210,.45)'; g.stroke();
         g.beginPath(); g.arc(tip[0], tip[1], 2.4 * k, 0, 7); g.fillStyle = '#c9a24a'; g.fill();
-        if (P.prop !== 'katana') { capsule(g, ts, hE, 2.5 * k, 2.4 * k); fillInk(g, '#2a2236', 1.4); for (var w = 1; w < 4; w++) { var u = w / 4, x = ts[0] + (hE[0] - ts[0]) * u, y = ts[1] + (hE[1] - ts[1]) * u; g.beginPath(); g.arc(x, y, 1.1 * k, 0, 7); g.fillStyle = '#d8d0e8'; g.fill(); }
-          g.save(); g.translate(ts[0], ts[1]); g.rotate(Math.atan2(hE[1] - ts[1], hE[0] - ts[0])); g.beginPath(); g.ellipse(0, 0, 1.6 * k, 5 * k, 0, 0, 7); fillInk(g, '#c9a24a', 1.2); g.restore(); } }); })();
+        if (P.prop !== 'katana' && !P.hfront) hilt(); }); if (P.prop !== 'katana' && P.hfront) add(zz + 60, hilt); /* hfront (Aoi's draw stance, v3.2): the hilt and tsuba are drawn in front of the body, under the gripping hand */
+      function hilt() { capsule(g, ts, hE, 2.5 * k, 2.4 * k); fillInk(g, '#2a2236', 1.4); for (var w = 1; w < 4; w++) { var u = w / 4, x = ts[0] + (hE[0] - ts[0]) * u, y = ts[1] + (hE[1] - ts[1]) * u; g.beginPath(); g.arc(x, y, 1.1 * k, 0, 7); g.fillStyle = '#d8d0e8'; g.fill(); }
+        g.save(); g.translate(ts[0], ts[1]); g.rotate(Math.atan2(hE[1] - ts[1], hE[0] - ts[0])); g.beginPath(); g.ellipse(0, 0, 1.6 * k, 5 * k, 0, 0, 7); fillInk(g, '#c9a24a', 1.2); g.restore(); } })();
     var hd = pr(J.head);
     if (V.phones) add(hd[2] + 19, function () { /* headphones resting round the neck: band behind, cups on the collarbones */
       var cx = nk[0], cy = nk[1] + 1 * k, fw = Math.abs(fz), sxs = Math.sin(o.A);
@@ -961,8 +962,8 @@
       if (f === 2) { g.beginPath(); for (var s2 = 0; s2 < 3; s2++) { g.moveTo(h[0] + dir[0] * len * 0.3, h[1] - (6 + s2 * 5) * k); g.lineTo(h[0] + dir[0] * len * 0.9, h[1] - (4 + s2 * 5) * k); } g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.8)'; g.stroke(); } }
   }
   function katana(g, J, o, P) { if (P.prop !== 'katana') return; var pr = function (p) { return proj({ A: o.A, cx: o.cx, gy: o.gy, k: o.k }, p); }, k = o.k;
-    var hR = J.handR, hL = J.handL, mid = [(hR[0] + hL[0]) / 2, (hR[1] + hL[1]) / 2, (hR[2] + hL[2]) / 2], d = P.kdir || [0.42, 0.42, 0.8];
-    var butt = pr([mid[0] - d[0] * 12, mid[1] - d[1] * 12, mid[2] - d[2] * 12]), ts = pr([mid[0] + d[0] * 8, mid[1] + d[1] * 8, mid[2] + d[2] * 8]), tip = pr([mid[0] + d[0] * 92, mid[1] + d[1] * 92, mid[2] + d[2] * 92]);
+    var hR = J.handR, hL = J.handL, mid = [(hR[0] + hL[0]) / 2, (hR[1] + hL[1]) / 2, (hR[2] + hL[2]) / 2], d = P.kdir || [0.42, 0.42, 0.8]; if (P.kmid) mid = rotX([J.pel[0] + P.kmid[0], J.pel[1] + P.kmid[1], P.kmid[2]], P.lean || 0, J.pel); /* v3.2: blade placed by P.kmid (pelvis space) and shown for P.klen only, so a blade going home sits in the saya mouth */
+    var butt = pr([mid[0] - d[0] * 12, mid[1] - d[1] * 12, mid[2] - d[2] * 12]), ts = pr([mid[0] + d[0] * 8, mid[1] + d[1] * 8, mid[2] + d[2] * 8]), BL = P.klen != null ? 8 + P.klen : 92, tip = pr([mid[0] + d[0] * BL, mid[1] + d[1] * BL, mid[2] + d[2] * BL]);
     g.lineCap = 'round'; g.beginPath(); g.moveTo(ts[0], ts[1]); g.quadraticCurveTo((ts[0] + tip[0]) / 2, (ts[1] + tip[1]) / 2 - 3 * k, tip[0], tip[1]); g.lineWidth = 7 * k; g.strokeStyle = 'rgba(120,210,255,.35)'; g.stroke();
     g.lineWidth = 3.8 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 2.2 * k; g.strokeStyle = '#e6eef8'; g.stroke(); g.lineWidth = 0.8 * k; g.strokeStyle = '#9ad8ff'; g.stroke();
     g.beginPath(); g.moveTo(butt[0], butt[1]); g.lineTo(ts[0], ts[1]); g.lineWidth = 5 * k; g.strokeStyle = INK; g.stroke(); g.lineWidth = 3.2 * k; g.strokeStyle = '#2a2236'; g.stroke();
@@ -978,7 +979,10 @@
   function gripRA(g, J, o, P) { if (!P.grip) return; var pr = function (p) { return proj({ A: o.A, cx: o.cx, gy: o.gy, k: o.k }, p); }, k = o.k, AR = V.armR, T = tri(COL.skin);
     P.grip.forEach(function (sd) { var el = pr(J['el' + sd]), wr = pr(J['wr' + sd]), hd = pr(J['hand' + sd]), ang = Math.atan2(hd[1] - wr[1], hd[0] - wr[0]);
       capsule(g, el, wr, AR[1] * k, AR[1] * 0.95 * k); fillInk(g, COL.coat, 1.8); capsule(g, [wr[0] + (el[0] - wr[0]) * 0.2, wr[1] + (el[1] - wr[1]) * 0.2], wr, AR[1] * 0.95 * k, AR[1] * 0.92 * k); fillInk(g, COL.cuff, 1.6);
-      fistRA(g, hd, ang, k, T, sd === 'L' ? -1 : 1, o.A); }); }
+      fistRA(g, hd, ang, k, T, sd === 'L' ? -1 : 1, o.A); })
+    if (P.thumb && P.sts) { /* her left thumb laid on the tsuba (the draw stance, v3.2): from the top of the left fist to the guard */
+      var pel = J.pel, ts3 = rotX([pel[0] + P.sts[0], pel[1] + P.sts[1], P.sts[2]], P.lean || 0, pel), tp = pr(ts3), hL = pr(J.handL), tpp = [tp[0] - 0.4 * k, tp[1] - 3.6 * k], fr0 = [hL[0] + 1.2 * k, hL[1] - 2.2 * k];
+      capsule(g, fr0, tpp, 1.5 * k, 1.1 * k); fillInk(g, T.b, 1.3); } }
   var curPitch = 0; function figure(g, P, o) { curPitch = o.pitch || 0; grounded(P); if (P.air) P.py += P.air; var J = paint(g, P, o); props(g, J, o, P); katana(g, J, o, P); gripRA(g, J, o, P); return J; }
   function RAEMB(g, E, x, y, k, sq, ht) { /* back emblems, all painted: E = {t: text, v: vertical, c: colour, o: outline, disc: disc colour, fox: colour, sz: em size} */
     g.save(); g.translate(x, y); g.scale(sq, 1); var c = E.c || '#e8a83a', sz = (E.sz || 9) * k;

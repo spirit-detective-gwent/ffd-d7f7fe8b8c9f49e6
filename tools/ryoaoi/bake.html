@@ -1,4 +1,4 @@
-<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="poses3.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
+<!doctype html><body style="margin:0;background:#556"><script>document.write('<script src="ra.js?v='+Date.now()+'"><\/script><script src="wardrobe.js?v='+Date.now()+'"><\/script><script src="poses2.js?v='+Date.now()+'"><\/script><script src="poses3.js?v='+Date.now()+'"><\/script><script src="poses_hb.js?v='+Date.now()+'"><\/script><script src="poses_sk.js?v='+Date.now()+'"><\/script><script src="poses_op2.js?v='+Date.now()+'"><\/script><script src="../takedown/roto_data.js?v='+Date.now()+'"><\/script><script src="../takedown/roto.js?v='+Date.now()+'"><\/script>')</script><script>
 /* tools/ryoaoi bake: every Ryo / Aoi overworld sheet (school uniform + every outfit) from the approved rig, in the layout of the game's sheets
  * (208x272 cells, ground 259, rows front / left / right / back). Scale is calibrated on the school uniform (rabake.html: idle 235 / 234 px) and
  * kept for every outfit, so caps, coats and hair never change his size. */
@@ -48,6 +48,20 @@ JOBS.opn=function(){ if(WHO==='AOI') return clip(5,2,function(r,i){return RA2.op
   for(var a=0.9;a<=1.9;a+=0.02){var q=RA2.opn(0,3,a),J=F.figure(sc.getContext('2d'),q.P,o),h=RA2.prj(J.handR,o);var d=Math.abs(h[1]-157);if(!best||d<best.d)best={d:d,a:a,hx:h[0]};}
   var dx=226-best.hx; window.OPNCAL={a:best.a,dx:dx,dy:best.d};
   return clip(5,2,function(r,i){return RA2.opn(r,i,best.a);},RT,{cw:384,ch:320,gy:308,dx:-48+dx,ks:0.923});};
+/* Hanabi Shot (Ernest t4455u): Ryo's ground fire wave, 5 x 2 cells of 384 x 320 at the ambush scale; SOLOJ['RYO:hbs'] = per-frame cell px of the fist / elbow / mouth for the FX */
+JOBS.hbs=function(){var cw=384,ch=320,gy=308,c=F.cellCanvas(5*cw,2*ch),g=c.getContext('2d'),A=[];
+  for(var r=0;r<2;r++)for(var i=0;i<5;i++){var q=RA2.hbs(r*5+i),oo={A:q.A!=null?q.A:RT,cx:i*cw+cw/2-48,gy:r*ch+gy,k:K*0.923,pitch:0};g.save();g.beginPath();g.rect(i*cw,r*ch,cw,ch);g.clip();var J=F.figure(g,q.P,oo);RA2.props(g,J,oo,q.props);g.restore();
+    var pj=function(p){var x=RA2.prj(p,oo);return [+(x[0]-i*cw).toFixed(1),+(x[1]-r*ch).toFixed(1)];};A.push({hand:pj(J.handR),el:pj(J.elR||J.handR),head:pj(J.head),chest:pj(J.chest)});}
+  window.SOLOJ=window.SOLOJ||{};window.SOLOJ[WHO+':hbs']=A;return c;};
+JOBS.sks=function(){var cw=384,ch=320,gy=308,c=F.cellCanvas(5*cw,2*ch),g=c.getContext('2d'),A=[];
+  for(var r=0;r<2;r++)for(var i=0;i<5;i++){var q=RA2.sks(r*5+i),oo={A:q.A!=null?q.A:RT,cx:i*cw+cw/2-48,gy:r*ch+gy,k:K*0.9695/*v3: her in-game height (50.7 px standing; 0.923 drew her 6% short)*/,pitch:0};g.save();g.beginPath();g.rect(i*cw,r*ch,cw,ch);g.clip();var J=F.figure(g,q.P,oo);RA2.props(g,J,oo,q.props);g.restore();
+    var pj=function(p){var x=RA2.prj(p,oo);return [+(x[0]-i*cw).toFixed(1),+(x[1]-r*ch).toFixed(1)];};A.push({hand:pj(J.handR),el:pj(J.elR||J.handR),tip:J.tip?pj(J.tip):null,head:pj(J.head),chest:pj(J.chest)});}
+  window.SOLOJ=window.SOLOJ||{};window.SOLOJ[WHO+':sks']=A;return c;};
+/* Overworld Special opener (Ernest t4461u-t4476u): Ryo's charge, rush and finisher variants (t4498u), 5 x 5 cells of 384 x 320 at the ambush scale; SOLOJ['RYO:op2'] = per-frame cell px of both hands / elbows, head, chest for the FX */
+JOBS.op2=function(){var cw=384,ch=320,gy=308,c=F.cellCanvas(5*cw,5*ch),g=c.getContext('2d'),A=[];
+  for(var r=0;r<5;r++)for(var i=0;i<5;i++){var q=RA2.op2(r*5+i),oo={A:q.A!=null?q.A:RT,cx:i*cw+cw/2-48,gy:r*ch+gy,k:K*1.0703/*in-game height: 0.923 drew him 14% short (measured 49.5 vs 57.4 px)*/,pitch:q.pitch||0};g.save();g.beginPath();g.rect(i*cw,r*ch,cw,ch);g.clip();var J=F.figure(g,q.P,oo);RA2.props(g,J,oo,q.props);g.restore();
+    var pj=function(p){var x=RA2.prj(p,oo);return [+(x[0]-i*cw).toFixed(1),+(x[1]-r*ch).toFixed(1)];};A.push({hand:pj(J.handR),el:pj(J.elR||J.handR),handL:pj(J.handL),elL:pj(J.elL||J.handL),head:pj(J.head),chest:pj(J.chest)});}
+  window.SOLOJ=window.SOLOJ||{};window.SOLOJ[WHO+':op2']=A;return c;};
 JOBS.ambv=function(){var w=WHO==='AOI'?'aoi':'ryo';return clip(5,4,function(r,i){return RA2.ambv(w,r,i);},function(r){return r>=2?Math.PI:0;},{cw:384,ch:448,gy:340,ks:0.923});};
 function solo(q,rot){var c=F.cellCanvas(600,600),g=c.getContext('2d'),o={A:q.A,cx:300,gy:520,k:K,pitch:q.P.pitch||0};g.save();if(rot){g.translate(300,300);g.rotate(Math.PI/2);g.translate(-300,-300);}var J=F.figure(g,q.P,o);RA2.props(g,J,o,q.props);g.restore();var pj=function(p){return p?RA2.prj(p,o):null;};window.SOLOJ=window.SOLOJ||{};window.SOLOJ[WHO+':'+(window.CURJOB||'')]={head:pj(J.head),pel:pj(J.pel),handL:pj(J.handL),handR:pj(J.handR),chest:pj(J.chest),lean:q.P.lean||0};if(window.MARK){[J.head,J.pel,J.handL,J.handR].forEach(function(p){if(!p)return;var x=pj(p);g.fillStyle='#0f0';g.fillRect(x[0]-3,x[1]-3,6,6);});}return c;}
 JOBS.sit=function(){return solo(RA2.sit(WHO==='AOI'?'aoi':'ryo','sit'));};

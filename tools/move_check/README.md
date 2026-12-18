@@ -1,6 +1,6 @@
 # tools/move_check (Gwent Game, Dec 15 2026) - Ch1 Alley Cat + Cheap Shot move check
 
-Scope: **Ch1 only**. Gwent Game Double owns the Ch2 body types. This tool reads the same build fields, so it can run on Ch2 later.
+Scope: `move_check.py` is Ch1. **Chapter 2 (Dec 17 2026, CH2-PLAYTEST-FIX #13):** `ch2_ambush_check.py` covers every regular Ch2 enemy (not Giant / boss / sub-boss): A1 an approved build in `FFF_BODY.T` that matches `tools/body_builds/builds.json`, A2 `opnCheapFoe` / `opnFoeOk` true in a normal state in town and in a room, A3 a live back approach in a Ch2 street and in a room really starts the ambush. Run: `/workspace/pwenv/bin/python3 tools/move_check/ch2_ambush_check.py [--site DIR] [--par N] [--json OUT]`.
 
 ## What it checks
 `python3 tools/move_check/move_check.py [--keys a,b] [--moves AOI,RYO,CSAB,CSAF,CSRB,CSRF] [--out DIR]`

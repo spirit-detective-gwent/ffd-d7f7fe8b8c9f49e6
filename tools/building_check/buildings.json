@@ -2009,6 +2009,17 @@
   "owner": "Nails",
   "entry": "arcade",
   "town_spot": "lm_arcade",
+  "staging": [
+   {
+    "scene": "sabuScene (n13: Nails teaches Alley Cat, Sabu + lookout)",
+    "room": "arcade",
+    "marks": [[640, 300], [640, 530], [612, 820], [668, 836]],
+    "lanes": [[560, 276, 720, 860]],
+    "r": 34,
+    "allow": ["booth_counter"],
+    "note": "CH2-PLAYTEST-FIX #2: no prop or idle enemy may stand on a scene actor mark or walk lane (staging.py)"
+   }
+  ],
   "seed_rooms": [],
   "crew": "^(c2_punk|c2_hustler|c2_toll_lookout|mb2_arcade)",
   "boss": "mb2_arcade",
@@ -2255,11 +2266,12 @@
     "id": "rest_bench",
     "room": "arcade",
     "bbox": [
-     512,
-     374,
+     820,
+     380,
      136,
      90
     ],
+    "moved": "CH2-PLAYTEST-FIX #2: out of the Alley Cat teaching scene staging, right of Nails' booth",
     "is": "red vinyl waiting bench on steel legs (the Hall's Rest spot, AHELD, c2Heal)",
     "reads_as": [
      "red padded seat and backrest",
@@ -2268,10 +2280,10 @@
     ],
     "key": true,
     "foot": [
-     520,
-     424,
-     136,
-     34
+     826,
+     410,
+     140,
+     56
     ]
    }
   ]

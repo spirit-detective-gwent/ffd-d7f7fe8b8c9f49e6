@@ -313,3 +313,13 @@ Shots /workspace/sun1/shots/faculty/. Tools tools/faculty/.
 - Route suite: 5/6 OK first pass, "aoi fight left 1 1" flaked, passed on retry (alley_td3 OK, err 0).
 - v4b (07:05): Ryo front: enemy much higher at the snap (air keys 10/38/64/68/42, snap f12) + a soft floor shadow under him (airShadow); up/down views: the curl angles off 84 units to one side and draws on top of Ryo (S.vicTop) so he is visible beside him. KO clip review/v4/ryo_back_side_KO_1x.mp4 (enemy fades lying on the floor, no standing ghost). Getup sheets review/v4/chk/*_getup30.png: all clips are ~6.2 s, the getup starts ~3.1 s in and a 2.5 s hold follows, so no extension was needed.
 - v4c: Ryo front punch: enemy knocked ~50 units clear of Ryo (rx -22/-40/-48/-54, lean 1.05-1.25) so he is curled over the fist above/behind Ryo; pale rim (offset silhouette under him) keeps his outline off Ryo; afterimages x0.4 (M.ghostA); up/down views: he tumbles to face the drift direction (yaw -1.3) so the curl/tuck reads in profile. Combo: review/v4/combo/ryo_front_3views.mp4.
+
+## opener-v2 (branch opener-v2 off hanabi-ryo, nothing pushed) - overworld Special opener preview (Dec 17 2026)
+- Review pack: /workspace/hanabi-review/opener-v2 (Ryo 4 men real/half speed, Ryo 7 men, Aoi 4 men real/half speed, frame sheets, stills 01-20,
+  camera_push_tremble_proof.png, perf_*.json hi + raw lo, perf_lo_6s_model/ split.py logs, refs/).
+- sprite_check: ryo_op2 + 10 outfits, aoi_sks + 10 outfits, hbr_* (30 sheets) 0 FAIL, 0 exempt.
+- Hi tier (390x844 DPR3): Ryo 59.5 fps, Aoi 59.0 fps, worst frame 33.4 ms (3-4 frames over 25 ms per move).
+- Low tier, iPhone 6s model (tools/p6s split.py from gate-v6multi): Ryo 25.2, Aoi 24.4, Ryo 7 men 24.3 fps vs 25.3-26.4 for the idle town
+  in the same runs; the worst frames are at the hard cut into the world (135-280 ms modelled). Below the 30 fps floor, still open.
+- Open: Aoi's Senko sheet standing frames measure 47.7 px vs 50.7 px overworld (a straight rescale trips C7 on the raised-sword frames);
+  the 7th man is left out of the fight (the wave system takes 3 + 3); two of Aoi's men land partly overlapping.

@@ -2,6 +2,10 @@
  "doc": "Thresholds for sprite_check.py. Do not loosen globally: exempt a single frame under 'exemptions' with a reason (it is printed every run).",
  "mask_alpha": 40,
  "grids": [
+  {"size": [1664, 272], "match": "_spar\\.webp$", "cols": 8, "rows": 1, "why": "CH2-PLAYTEST-FIX #8: 8x1 sparring strips (kurogane2_spar)"},
+  {"match": "^hbr_.*\\.webp$", "size": [1600, 1088], "cols": 5, "rows": 4, "note": "gang-opener drawn reaction sheets (5x4 cells of 320x272, rows: stagger, buckle, spin, ground-punch; all facing left)"},
+  {"match": "_(hbs|sks)\\.webp$", "size": [1920, 640], "cols": 5, "rows": 2, "note": "Hanabi Shot opener sheets (5x2 cells of 384x320)"},
+  {"match": "_op2\\.webp$", "size": [1920, 1600], "cols": 5, "rows": 5, "note": "Overworld Special opener sheet, Ryo (5x5 cells of 384x320, ambush scale)"},
   {
    "size": [
     832,

@@ -626,3 +626,11 @@ Rows per quest are in prep/ggd381_rewards/rewards.md (copy them here when instal
 - **2026-12-15:** GGD-388 D5 part 3a: new section 7, Jin's card room (buy-in 40, bets 10/20/40, 10% house cut, 20 a night cap, night = one reset per 2 streets). Stays under the Coin Laundry; re-check when Laundry pay changes.
 - **2026-12-15:** GGD-381 (installed): new §8 (money sources and sinks, Chapter 2 quest rewards). All 39 Ch2 quests get a declared reward in `C2Q_REW` and `quests.json` (new total ¥520 against ¥540 before, cap ¥585; 40 Essence on eight medallion or boss quests; +2 XP on 30 quests). Ask Around and Where the Crews Clash start paying. Showdown prices unchanged.
 - **2026-12-16:** GGD-312 Coin Laundry rework (§7.6): a shift is 2 loads x 5 steps (Whites, Colors), one steady pace, about 28 s measured; Good ¥2, Perfect ¥4, Spotless +¥10, PAY_CAP 50 (was 3 steps, ¥21 max, cap 25). Baskets: 3 at opening + 1 per street, shelf of 4 (was 1 + 1 per 2 streets, shelf of 3). Pocket and overtime modes are replaced by one lost-and-found spare tray: up to ¥10, back 45 s of real time after use, countdown on the counter. Chapter ceiling ¥96 -> ¥450 (Showdown ¥315, unchanged); per minute ¥75 best / ¥16 random / ¥13 empty shelf vs Showdown ¥6.7. Card room: still 20 a night, nights still streets / 2 (§7.5 rule re-checked: ¥20 <= ¥50, ¥80 < ¥450). Also: the counter's solid block now matches its drawn front (x 804-1076) and people beside its ends sort above it.
+
+## 7. Ch2 ambush KO rule and fight level floor (CH2-PLAYTEST-FIX #6, Ernest t4477u, Dec 17 2026; branch ch2-playtest-fixes)
+
+| Rule | Value | Where |
+|---|---|---|
+| Ch2 Cheap Shot / Alley Cat from behind | KO only when the party out-levels the man by >= 2 (`SNK.koGap`); otherwise a strong opener (`SNK.back.weak`, ev `world:opn:cheap:nok`) | `ambFx` override in index.html |
+| Fight HP level | `min(10, max(party seal level, the man's map level foeLv))` | `FFF_HPC.plan` / `HPC.manLv` |
+| Example | Depot Dock Hand L6 vs party Lv5: not KO'd by the opener; solo HP 26 | `tools/balance_check/balance_check.py` (B1-B3) |

@@ -108,3 +108,119 @@ HP table, slow-mo and hit-cue timing are fixed. No Chapter 3 enemies. sprite_che
 ## v6b changes (ryo_alley, ryo_back only)
 - ryo_alley f38-44: from the slam (game frame 21.5) Ryo is drawn IN FRONT of the enemy (TD2.paint draws the enemy first); his pinning right hand is re-aimed at the enemy's reacted chest every frame (fixHand) so it stays on him through the skid; the skid is shortened to keep it in reach. Alley Cat parameters and hit cues unchanged.
 - ryo_back f41-47: the kneel art is drawn in two parts (knSplit): the rear shin and shoe stay on the floor (counter-rotated flat, floor-clipped) while the body pitches forward about the rear knee; peak tip capped, so no leg lifts off the floor.
+
+## Gang openers (Dec 17 2026, t4455u)
+
+The gang opener moves (OPN table, FFF_OPN) play before the crew fight starts. Their gameplay is fixed and must not change with a redraw:
+range 240 px (Grand Finale 300), 10 carried Spirit, 8 s rest, wave 1 starts at 80 % HP and can't Guard that round, Grand Finale adds burn
+2 a turn x 3 on every man and stuns the lead man 1 turn. Targets: Ch2 crew men only, never giants, bosses, sub-bosses, lieutenants or
+Ch3 enemies (c3_*, mb3_* stay untargetable and out of the checks until Ch3 is back on).
+
+Rules a to d above apply to every opener frame, plus:
+- No finger-pointing, no beam, no buckshot / shotgun spray (the old Hanabi read as a Spirit Shotgun).
+- Whole move under 2 s from the tap to the battle cut-in; one brief slow-motion beat at most; hit-stop on contact.
+- Every man reacts at the same moment but differently (stagger back, knees buckle forward, spun round), then falls in one continuous
+  motion that ends flat, in his own outfit (hurt and turn frames come from the sheet he is wearing, e.g. c2_bosoD for the orange riders).
+- Flashes and pools warm, at most about 0.28 alpha, never white; no fades, no name cards, no fox-themed anything; non-lethal.
+- Hi tier holds 60 fps, the iPhone 6s low tier 30 fps; list every low-tier-only simplification (tools/hanabi/NOTES.md).
+- Show the preview (frame sheet with references beside it, key stills, real-speed and 0.5x clips) before the full test suite.
+
+### ryo_hbs: Hanabi Shot, Ryo (ref: Kyo Kusanagi's 108 Shiki Yami Barai, KOF '97/'98/XI; drawn from scratch)
+Sheet world/ryo_hbs.webp (+ of_ryo_<outfit>_hbs.webp), 5x2 cells of 384x320 at the in-game scale; block @@HANABI2 (tools/hanabi/hanabi2.js).
+1. 0-350 ms: a deep, low coil (weight on the back leg, fist drawn back); flame crawls from the fist up the forearm; a slight dim (0.2)
+   and slow-motion (0.35x) beat.
+2. 350-480 ms: the scrape: he lunges flat out, body low and twisted, and drags his fist and forearm along the street at full arm's length
+   (scrape sparks), then rises into a big follow-through, arm high overhead and torso opened up and back.
+3. 405-655 ms: a low fire crescent skims the street with a burning trail and scorch marks, then forks into one tongue per man.
+4. Contact (all men at once, 0.7 s): 90 ms hit-stop, push-in toward the fight (clamped so the map edge never shows), shake (setting-aware),
+   a bigger warm spark burst on each chest (32 sparks, 16 on the low tier; flash alpha 0.26, warm, never white), a fire column at the feet.
+   The men react with DRAWN reaction frames (see "Gang openers: crew reactions" below) and are all flat by about 1.33 s.
+5. Ryo settles into a clear knuckles-to-mouth pose and blows the smoke off them (mouth 'o', a small puff), then a relaxed shake-out
+   with the hand hanging loose; the battle starts at about 1.73 s. The men hold flat until the battle cut-in.
+
+### aoi_sks: Senko Arc, Aoi (ref: anime iai slash-through cuts, e.g. Bleach "Senka" and Demon Slayer "Thunderclap and Flash, Sixfold", and her own opening; drawn from scratch)
+Sheet world/aoi_sks.webp (+ of_aoi_<outfit>_sks.webp), 5x2 cells of 384x320 at the in-game scale; block @@SENKO2 (tools/hanabi/senko2.js).
+1. 0-200 ms: the street eases into a warm off-white backdrop (frame-driven tint to 0.95, never a flash); Aoi and the men ease to black
+   silhouettes with it. The backdrop sits in the sprite layer, so only she and the men stay above it. The view eases over to frame the crew.
+2. 160-530 ms: iai set, dash, then one pass per man (draw-cut, rising cut, falling cut) with ink afterimage streaks; she stops past the
+   last man with her back to them. She travels on her pose layer only, so her real spot and the camera follow never jump.
+3. Chiburi, sheathe, click (still a silhouette). The sword is out only inside this move and is sheathed at its end; face visible.
+4. ~830 ms: colour eases back; a purple slash of light opens across every man's chest at once (light purple core, never white),
+   90 ms hit-stop, push-in, shake, purple motes.
+5. They react at the same moment, each his own way (stagger, buckle, spin), fall in one motion and land flat; the battle starts at 1.85 s.
+   She stays where she stopped until the battle screen is up, then is put back on her own spot behind it. Non-lethal, no blood.
+
+### Gang openers: crew reactions (both moves; Ernest t4455u review: "no stiff planks")
+Every man is drawn into the reaction; no tilted or rotated standing sprite. Sheets world/hbr_<look>.webp, 5x3 cells of 320x272
+(row 0 stagger, row 1 buckle, row 2 spin; all facing left, mirrored by the game), baked from the crew rigs by tools/hanabi/react_bake.py
+(react.html poses; also writes the HBR_META fit block in hanabi2.js). Looks: c2_bosoK1, c2_bosoK2, c2_hustlerY, c2_punkY1-3, c2_suitN1/N2.
+The man is matched to his sheet by the FILE name of his walk sheet (c2_boso / c2_bosoD stand on the c2_bosoK1 / c2_bosoK2 art);
+event world:hb2:pup:<look> logs the match, and a man with no sheet logs nosheet:<id> and falls back to the old puppet.
+- Stagger: knees give, arms fly, torso whips back; the hips drop, he sits back and rolls flat onto his back.
+- Buckle: doubles over, knees hit the ground, folds forward from the knees, chest down, legs slide out flat; he ends fully prone
+  (chest and legs on the ground, toes pointed back so no boot props him up, arms flung flat past the head).
+- Spin: twists through his facings with the arms flung out, the knees buckle mid-turn, and he drops onto his side, hips first.
+Each fall is one continuous motion that follows the hit, with small in-between rotation and travel. He lands flat and proportional with
+no lifted legs, the contact shadow stretched to the body, and he holds that until the battle cut-in.
+Landing scatter (hanabi2.js SCAT, shared by both moves): each reaction carries its man to his own spot (stagger further back and up,
+buckle short and up, spin short and toward the camera), so the three bodies never stack; shadow and depth order follow.
+Senko Arc: Aoi is drawn above the crew for the whole move and stops STOP_X (150 px) past the last man, clear of the fallen bodies.
+
+## Opener v2: overworld Special ambush (Dec 17 2026, Ernest t4461u-t4476u; branch opener-v2, preview only)
+Code: tools/hanabi/opener2.js (inserted into index.html by tools/hanabi/apply.py), Ryo poses tools/ryoaoi/poses_op2.js -> world/ryo_op2.webp
+(+ outfits, 5x3 cells of 384x320), Aoi reuses senko2.js in ink mode. Review: tools/hanabi/rec_op2.py (MODE=rec|perf, TIER=hi|lo), pack_op2.py.
+- Trigger: button idea B (Double Move frame, RYO / AOI lit separately, warm gold, 44 px), faint hero-coloured ring under each pullable man.
+  Lit only with that hero's Special full AND an unaware man on screen; hidden in dialogue, scenes, chases, menus and the move. No tap skip.
+- Cost: spends the Special; the fight starts at normal SP (START_SP 10); no Spirit cost. Pulls every man on screen who has not spotted the
+  hero (never bosses, sub-bosses, lieutenants or Ch3). The Special's damage lands on every pulled man, both waves.
+- Tap (1.1 s): music low-passed and ducked, camera push 1.0 -> 1.6 over 0.95 s with a tremble ramping 1.5 -> 6 px, flame crawls up Ryo's arms.
+- Rush-in (1.2 s): the men run in; slow-motion rings (close 0.15, mid 0.7, back 0.9 speed), camera eases back out to 1.0.
+- Ryo: hard cut to the crimson void (zoom 1.4, men snapped to a fan); slow-mo dash, then up to 4 chained punches, each with fire out of the
+  man's back, magma fists, ember bugs, ground jets, hit-stop and shake; each man reacts differently (buckle, stagger, spin, stagger 2).
+  Cocky beat, then calm walk (camera glides onto the hand, no reframe pop), palm on the lead man's chest, point-blank detonation,
+  shockwave throws the group; hard cut back to the street, everyone flat, smoke off Ryo's hand. 6.27 s.
+- Aoi: hard cut (no fade) into the off-white ink world, framed at 1.35 -> 1.5 -> 1.25; she stays greyscale-shaded (face visible),
+  the men are black silhouettes; passes, stop, sheathe click, hard cut back to colour with the purple slash on every chest. 4.2 s.
+- Size rule: ryo_op2 is baked at k = K*1.0703 so his standing frames measure 57.3-58.0 px against 57.4 px for his overworld sprite
+  (same zoom, engine screenshot diff). The 0.923 ambush scale drew him 14% short (49.5 px).
+- Flashes warm only, at most 0.28 alpha, never white; no fades; no names or name cards; nothing fox-themed.
+- Low tier only (FFF_TIER.lo): FX canvas at DPR 1; flame tongues 6->3 per arm segment; arm sparks 0.7->0.3 chance per frame; back-blast
+  tongues 10->5 and their sparks 5->2; ground jets 4->2 tongues; bursts 30->14 sparks and 6->3 embers; ember-bug swarm 22->10 per man;
+  smoke puffs 9->4 and street embers 28->12 at the cut back; no extra small burst at each man's fall and no landing dust; void ember
+  canvas at half resolution with 40 embers instead of 90; charge motes 3->1 per tick. Aoi (senko2.js): FX canvas DPR 1, ink canvas at
+  half resolution, ink strokes 22->9 lines and 7->3 blots, 2 afterimage streak lines per pass instead of 4 (1 on the last pass instead of 2),
+  8 slash motes per man instead of 16. Sprites, faces and animation are the same on both tiers.
+
+## Opener v3 (Dec 17 2026, Ernest t4482u-t4486u; branch opener-v2, preview only; replaces the v2 notes above where they differ)
+Rules every move script here follows (standing, from Ernest): Ryo and Aoi at EXACTLY their in-game sprite size (measure with the engine screenshot
+diff, never eyeball); men at their in-game 1.2x; shaded and outlined like the normal art; flashes warm, at most 0.28 alpha, never white; no fades on
+the move itself; no name cards, move names, "Hanabi" text or fox content; non-lethal; Aoi's face visible; no tap skip; under 7 s (Ryo about 6 s);
+sprite_check C1-C15 0 FAIL with no exemptions. ENEMY REACTIONS: the enemy reacts clearly to every hit with his body visibly moved by it, each man
+his own way (buckle / stagger / spin / stagger-back), and every fall is one continuous motion that follows the hit and lands flat (no lifted legs).
+- Ryo charge (Chained Echoes battle charge as the model, refs tools/ryoaoi/refs_op3): upright, never crouched. f0 the call-out (wordless shout,
+  chin up) -> 0.38 s f1 stands easy, near fist chambered at the chest, head turned 3/4 to the fist -> 0.76 s f8 head half way -> 0.9 s f2 head on
+  the men (also his void stance). ONLY the fist burns (t4486u): a glow plus curling flame licks round the knuckles and rising sparks, all growing
+  from 0.38 s to the void cut; no body aura, no arm flames, no ground flames. Push 1.0 -> 1.6; tremble ramps 1.2 -> 7.5 px up to the cut.
+- Ryo hits (still teleporting, 4 chained): organic FX per hit: a curved crescent impact smear at the fist, 5 flame licks that curl and flow off the
+  man's back with momentum, two shock rings that wobble and deform (one round the fist, one flat on the ground), 24 embers thrown along the hit
+  with drag and gravity, a warm pool <= 0.22. No straight back-blast cones, no ember-bug swarm, no ground jets.
+  Reactions: knockback 14 / 34 / 22 / 42 px (buckle / stagger / spin / stagger-back), each with its own body kick (turn -9 / 13 / 18 / 16 deg,
+  hop 0 / 5 / 3 / 9 px) and a 0.16 s shudder.
+- Ryo finisher: no cocky step and no run; 0.2 s after the last hit he walks (casual, 215 ms steps, 0.76 s) to the man nearest the middle of the
+  bunch, the same calm palm (camera glides in to 1.18x, every man kept in frame), then a radial blast from round him: two deforming ground rings
+  out to 330 px, 12 outward flame licks + 6 rolling up off him, 40 embers, pool 0.28. Each man is shoved AWAY FROM RYO (whichever side he is on)
+  when the ring reaches him (<= 0.3 s), falls continuously and lands flat. Smoke curls off the hand at the cut back. 6.27 s tap to end.
+- Aoi (ink world, senko2.js SK.INK with SK.BEAT 400 ms; the regular Senko Arc is unchanged): per man, the camera pushes onto HIM (1.85x, 110 ms
+  glide), she lands the cut 130 ms in with a 0.1 s hit-stop and a black ink brush stroke across him, he reels his own way and hangs there; past
+  the last man the camera pulls back (1.3x), chiburi, she slides the blade home (frame 7, 260 ms), and on the click colour snaps back (no tween),
+  the purple slash opens on every chest and every man drops at once, continuing his own reel to flat. Then ink smoke blooms out from the bodies,
+  covers the view while the battle comes up, and breaks up and drifts off (each puff its own way and pace) to reveal it. 5.10 s tap to end.
+  v3.1 (t4492u): Ernest liked v2's very fast slashes, so the beat is 150 ms a man (SK.BEAT; v2 was 100): camera cut + dash at 0, the cut with its hit-stop
+  and ink stroke at +60 ms, follow-through at +110 ms; the reel starts 40 ms after the cut. The sheathe (200 ms stop + 260 ms slide), click, drop and
+  ink smoke are unchanged. Tap to end 4.10 s.
+- Aoi size: aoi_sks (+ outfits) rebaked at k = K*0.9695: standing 50.6 px vs 50.7 px overworld (was 47.7). Rising cut redrawn with the blade
+  forward-up and the hands closer in on the draw / rising / falling cuts (and shallower lunges) so C7 passes on every outfit.
+- Low tier only (FFF_TIER.lo), new in v3: fist licks 6 -> 3 and fist sparks 0.75 -> 0.3 per frame; hit licks 5 -> 3 and hit embers 24 -> 10;
+  lick ribbons 10 -> 6 segments; deforming rings 32 -> 18 segments; blast licks 12 -> 7 outward and 6 -> 3 rising; blast embers 40 -> 16;
+  Aoi ink-smoke puffs 70 + 12 -> 34 + 6 (the smoke canvas is half resolution on both tiers). The v2 low-tier list above still applies to what is
+  left (FX canvas DPR 1, bursts, smoke, void embers, Aoi's ink canvas and streaks). Sprites, faces and animation are the same on both tiers.

@@ -127,6 +127,7 @@ class Building:
                 res['land'] = jl(await J(pg, X.POS))
         else:
             res['line'] = jl(await J(pg, X.AFTER)).get('line', '')
+            res['door_hold'] = await J(pg, "(typeof W!=='undefined'&&W.doorHold)||''")
             await calm(pg)
         if not fresh: s.tried[key] = res  # a fresh (origin-dependent) exit result is not cached
         L('DOOR', json.dumps(res, ensure_ascii=False)[:400])
@@ -187,7 +188,11 @@ class Building:
                 else:
                     r.add('layout', 'return_through_same_door', 'WARN', {'door': tag, 'why': 'door has no spot position (tag-only door); compare on the contact sheet'}, k)
         dead = [(k, d, res.get('line', '')) for (k, d), res in s.tried.items() if not res.get('to')]
-        if dead: r.add('layout', 'door_candidates_that_did_not_open', 'WARN', [{'room': a, 'id': b.split(':')[-1], 'line': c[:80]} for a, b, c in dead[:20]])
+        if dead:
+            r.add('layout', 'door_candidates_that_did_not_open', 'WARN', [{'room': a, 'id': b.split(':')[-1], 'line': c[:80]} for a, b, c in dead[:20]])
+            soft = [{'room': a, 'id': b.split(':')[-1], 'door_hold': s.tried.get((a, b), {}).get('door_hold', '')}
+                    for a, b, c in dead if c and s.tried.get((a, b), {}).get('door_hold', '') != b.split(':')[-1]]
+            r.add('doors', 'locked_door_no_softlock', 'PASS' if not soft else 'FAIL', soft or {'checked': len(dead)})
         exits = [res for res in s.tried.values() if res.get('to') == 'town']
         r.add('losing', 'front_door_out_to_town', 'PASS' if exits else 'FAIL', {'exits': ['%s:%s' % (e['from'], e['door']) for e in exits]})
         return n
@@ -272,6 +277,18 @@ class Building:
             if not nc or nc not in reach: unreach.append(sp['id'])
         rec['unreach'] = unreach
         r.add('layout', 'every_spot_reachable_on_foot', 'PASS' if not unreach else 'FAIL', {'unreachable_from_landing': unreach}, k)
+        # Ernest t4566u: bright persistent stars on interactables & full Ch1 Library SAFE ROOM standard
+        non_door = [sp for sp in info['spots'] if sp['id'] not in s.doors_of.get(k, []) and not DOOR_ID.match(sp['id'])]
+        if non_door:
+            gl_n = await J(pg, "(function(){if(typeof glintSync==='function')glintSync(performance.now());if(typeof glintFrame==='function')glintFrame();var b=document.getElementById('wglint');return b?b.querySelectorAll('i').length:0})()")
+            gl_n = int(gl_n or 0); r.add('interactables', 'visible_interactable_stars', 'PASS' if gl_n > 0 else 'WARN', {'spots': len(non_door), 'glints': gl_n}, k)
+        if info.get('safe'):
+            # t4567u kit applies to real Ch2+ SAFE ROOMS only (D.safe is set on every Ch2 interior): a room is a safe room when it carries the safe-room glow / SAFE ROOM plaque of its own, or plays safe_room
+            sf = jl(await J(pg, "JSON.stringify({wsafe:!!document.querySelector('.wsafe'),safeRoom:(!!document.querySelector('.wsafe')||(typeof wTrack==='function'&&wTrack()==='safe_room')),plaque:!!document.querySelector('.lplaq'),track:(typeof wTrack==='function'?wTrack():''),rest:!!((INT[C2R[c2Room()]]||{}).spots||[]).find(q=>/rest|futon|bench/i.test(q.id)),soda:!!((INT[C2R[c2Room()]]||{}).spots||[]).find(q=>/vsoda|soda/i.test(q.id)||q.vm==='soda'),food:!!((INT[C2R[c2Room()]]||{}).spots||[]).find(q=>/vfood|food|snack/i.test(q.id)||q.vm==='food'),bond:!!((INT[C2R[c2Room()]]||{}).spots||[]).find(q=>/bond/i.test(q.id)),firstAid:!!((INT[C2R[c2Room()]]||{}).spots||[]).find(q=>/kit|naid|firstaid/i.test(q.id))})"))
+            if not sf.get('safeRoom'): r.add('safe_room', 'not_a_safe_room', 'PASS', {'note': 'no safe-room glow, own plaque or safe_room music'}, k)
+            else:
+             ok_sf = bool(sf.get('wsafe') and sf.get('plaque') and sf.get('track') == 'safe_room' and sf.get('rest') and sf.get('soda') and sf.get('food') and not sf.get('firstAid'))
+             r.add('safe_room', 'safe_room_standard', 'PASS' if ok_sf else 'FAIL', sf, k)
         # enemies
         foes = jl(await J(pg, X.FOES)); rec['foes'] = foes
         if foes:
@@ -822,6 +839,13 @@ async def main():
                 await CO.check_building(pg, J, sys.modules['bclib'], a.building, PR2.load(a.site, a.building)[0], rooms, _cadd, True, lambda k: go_room(pg, k))
                 ran.append('furniture is solid (section 21): collision grid + real walk probe at every declared footprint, no enemy/spawn inside a prop (collision.py)')
             except Exception as e: rep.add('collision', 'collision_check_crashed', 'WARN', repr(e)[:200])
+            if cfg.get('staging'):
+                try:  # section 21b Scene staging is clear (staging.py, CH2-PLAYTEST-FIX #2, Ernest t4477u): no prop / idle enemy on a scripted scene's marks or walk lanes
+                    import staging as STG, props as PR3
+                    def _sadd(name, status, info, room=''): rep.add('staging', name, status, info, room)
+                    await STG.check_building(pg, J, cfg, PR3.load(a.site, a.building)[0], _sadd, lambda k: go_room(pg, k))
+                    ran.append('scene staging clear (section 21b): declared props, collision grid and idle enemies/NPCs off every scene mark and walk lane (staging.py)')
+                except Exception as e: rep.add('staging', 'staging_check_crashed', 'WARN', repr(e)[:200])
             try:  # section 23 Added props are not oversized (added_props.py, GGD-403 / Erik t2601u): only props NEW against the baseline (BC_BASELINE, default origin/main) vs Ryo and the room's same-kind furniture
                 import added_props as AP
                 def _aadd(name, status, info, room=''): rep.add('added_props', name, status, info, room)
@@ -839,6 +863,12 @@ async def main():
                     rep.add('enemies', 'density_vs_walkable_area', _dr[0], _dr[1])
                     ran.append('enemy density (section 22): live crew per room (game data, not camera) over walkable area (okAt every 30 px); FAIL under 80 pct of 2.1 per 1M px (density.py)')
                 except Exception as e: rep.add('enemies', 'density_check_crashed', 'WARN', repr(e)[:200])
+            if a.building == 'masa_depot':
+                try:  # t4582u (Erik): Masa depot raid visual rules - orphan '...' bubbles, enemies on furniture, facing walls, mixed crews, old Masa sprite
+                    import raid_visual as RV
+                    await RV.check(pg, J, lambda name, status, info, room='': rep.add('raid', name, status, info, room))
+                    ran.append("Masa depot raid visual rules (t4582u): all 8 depot rooms in Wave 1 and the 4 combat rooms in Wave 2 at HEAT 3, 3 samples each: zero orphan '...' Talk bubbles, zero enemies or Wave 2 landings on solid/furniture cells, zero enemies drawn facing up into a wall, zero non-orange crew or downed bodies, Masa drawn with the official mb2_depotK sheet (t4604u)")
+                except Exception as e: rep.add('raid', 'raid_visual_check_crashed', 'FAIL', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')
             new_err = [e for e in errs if 'favicon' not in e]
