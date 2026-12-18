@@ -86,6 +86,18 @@ TEXT_KEYS = {'title', 'name', 'label', 'description', 'subtitle', 'caption', 'si
 SKIP_STRING_KEYS = {'sprite', 'art', 'src', 'image', 'overview', 'phone', 'harness', 'file', 'path'}
 FOX_RX = re.compile(r'fox[\s-]*fire|foxfire|nine[\s-]*tails?', re.I)
 TOGE_RX = re.compile(r'to\u0304?ge|touge|tōge|toge', re.I)
+CH3_ROLES = (
+    ('trailhead', re.compile(r'trailhead|tea\s*house', re.I)),
+    ('switchbacks', re.compile(r'switchback|creek', re.I)),
+    ('bamboo_camp', re.compile(r'bamboo|forward\s*camp', re.I)),
+    ('summit', re.compile(r'summit|great\s*shrine', re.I)),
+)
+CH4_ROLES = (
+    ('fish_market', re.compile(r'fish\s*market|wharf', re.I)),
+    ('pier', re.compile(r'pier\s*4|container', re.I)),
+    ('drydock', re.compile(r'drydock|shipyard', re.I)),
+    ('breakwater', re.compile(r'tide[\s-]*gate|breakwater', re.I)),
+)
 SHRINE_RX = re.compile(r'shrine|foot|trail', re.I)
 DRAW_NAME_RX = re.compile(
     r'(?:function\s+|(?:const|let|var)\s+)((?:draw|paint|render)(?:Tree|Boulder|Torii|Lantern|Bridge|Guardrail|Stall|Dock|Bollard|Boat|Bike|Crate|Vending)\w*)',
@@ -560,6 +572,21 @@ def is_toge(lane):
     return bool(TOGE_RX.search(blob))
 
 
+def sector_blob(sector):
+    return ' '.join(str(sector.get(k) or '') for k in ('id', 'name', 'description', 'label'))
+
+
+def match_roles(sectors, roles):
+    found, missing = {}, []
+    for key, rx in roles:
+        hit = next((s for s in sectors if rx.search(sector_blob(s))), None)
+        if hit:
+            found[key] = hit
+        else:
+            missing.append(key)
+    return found, missing
+
+
 def is_shrine_path(path):
     kind = norm_kind(path.get('kind') or '')
     if kind in ('bike', 'paved', 'coastal', 'toge'):
@@ -742,7 +769,7 @@ def check_manifest(data, root, report, source='', render=False, outdir=None, cha
     for g in graphs.values():
         g['tile'] = tile
     _check_spawn_cell(data, graphs, tile, report)
-    _check_reach(data, seen, graphs, tile, report)
+    _check_reach(data, seen, graphs, tile, report, chapter)
     _check_lanes(data, tile, report)
     _check_blocked_features(data, report)
 
@@ -791,6 +818,11 @@ def _check_chapter_shape(data, chapter, report):
         report.add('schema', 'torii_park', 'PASS' if torii else 'FAIL', {
             'note': 'a torii bike-park spot',
         })
+        _found, missing_roles = match_roles(sectors, CH3_ROLES)
+        report.add('schema', 'sector_plan', 'PASS' if not missing_roles else 'FAIL', {
+            'note': 'the four sectors are Trailhead Tea House, Cedar Switchbacks, Bamboo Grove / Forward Camp, and Summit Great Shrine',
+            'missing': missing_roles,
+        })
     if chapter == 4:
         bare = []
         docks = 0
@@ -812,6 +844,11 @@ def _check_chapter_shape(data, chapter, report):
         report.add('schema', 'waterways', 'PASS' if ways else 'FAIL', {'note': 'at least one boat channel', 'n': ways})
         report.add('schema', 'bike_lanes', 'PASS' if lanes else 'FAIL', {'n': lanes})
         report.add('schema', 'boat_docks', 'PASS' if docks else 'FAIL', {'n': docks})
+        _found, missing_roles = match_roles(sectors, CH4_ROLES)
+        report.add('schema', 'sector_plan', 'PASS' if not missing_roles else 'FAIL', {
+            'note': 'the four quadrants are Fish Market, Pier 4, Drydock / Shipyard, and Tide-Gate Breakwater',
+            'missing': missing_roles,
+        })
 
 
 def _check_fox(data, report):
@@ -1015,12 +1052,46 @@ def _check_spawn_cell(data, graphs, tile, report):
         report.add('reach', 'spawn', 'PASS', {'cell': list(cell)}, sid)
 
 
-def _check_reach(data, seen, graphs, tile, report):
+def _boat_only_ids(data, chapter):
+    if chapter != 4:
+        return set()
+    sectors = [s for s in data.get('sectors') or [] if isinstance(s, dict)]
+    found, _missing = match_roles(sectors, CH4_ROLES)
+    hit = found.get('breakwater')
+    return {hit['id']} if hit else set()
+
+
+def _channel_reaches(data, reached_sectors, boat_only):
+    """A walk-reached quadrant with a channel can land at a breakwater dock."""
+    if not boat_only:
+        return set()
+    linked = False
+    for sector in data.get('sectors') or []:
+        if not isinstance(sector, dict):
+            continue
+        if sector.get('id') in reached_sectors and sector_list(sector, 'waterways'):
+            linked = True
+            break
+    if not linked:
+        return set()
+    reached = set()
+    for sector in data.get('sectors') or []:
+        if isinstance(sector, dict) and sector.get('id') in boat_only and (sector_list(sector, 'boatDocks') or sector_list(sector, 'waterways')):
+            reached.add(sector['id'])
+    return reached
+
+
+def _check_reach(data, seen, graphs, tile, report, chapter=None):
     sectors = [s for s in data.get('sectors') or [] if isinstance(s, dict) and s.get('id') in graphs]
     reached_sectors = {sid for sid, _ in seen}
     spawn_sid = (data.get('spawn') or {}).get('sector')
+    boat_only = _boat_only_ids(data, chapter)
+    by_boat = _channel_reaches(data, reached_sectors, boat_only)
     for sector in sectors:
         sid = sector['id']
+        if sid in boat_only:
+            _check_boat_only(sector, by_boat, graphs, report)
+            continue
         if sid != spawn_sid:
             report.add('reach', 'sector', 'PASS' if sid in reached_sectors else 'FAIL', {
                 'note': 'sector is reachable from spawn' if sid in reached_sectors else 'no transition path from spawn reaches this sector',
@@ -1028,6 +1099,11 @@ def _check_reach(data, seen, graphs, tile, report):
         _reach_group(sector, 'transitions', 'transition', seen, graphs, report)
         _reach_group(sector, 'bikeParkSpots', 'bike_park', seen, graphs, report)
         _reach_group(sector, 'boatDocks', 'boat_dock', seen, graphs, report)
+        for trans in sector_list(sector, 'transitions') or []:
+            if isinstance(trans, dict) and trans.get('to') in boat_only and trans.get('by') not in ('boat', 'water') and trans.get('mode') not in ('boat', 'water'):
+                report.add('reach', 'breakwater_by_boat', 'FAIL', {
+                    'note': 'Tide-Gate Breakwater is reached by boat across the channel, not by a foot transition',
+                }, '%s/%s' % (sid, trans.get('id') or 'door'))
         for trans in sector_list(sector, 'transitions') or []:
             if not isinstance(trans, dict):
                 continue
@@ -1051,6 +1127,36 @@ def _check_reach(data, seen, graphs, tile, report):
             }, '%s/%s' % (sid, trans.get('id') or 'door'))
             if not isinstance(trans.get('spawn') or trans.get('toSpawn'), dict):
                 report.add('transitions', 'landing', 'FAIL', {'note': 'transition needs spawn: {x, y} in the destination sector'}, '%s/%s' % (sid, trans.get('id') or 'door'))
+
+
+def _check_boat_only(sector, by_boat, graphs, report):
+    """The SE breakwater is entered by boat. Foot doors to it fail; its dock must still be a clear stand."""
+    sid = sector['id']
+    arrived = sid in by_boat
+    report.add('reach', 'by_boat', 'PASS' if arrived else 'FAIL', {
+        'note': 'a channel in a sector you can walk to reaches this dock' if arrived else 'no waterway connects spawn to the breakwater',
+    }, sid)
+    for trans in sector_list(sector, 'transitions') or []:
+        if not isinstance(trans, dict):
+            continue
+        if trans.get('by') in ('boat', 'water') or trans.get('mode') in ('boat', 'water'):
+            continue
+        report.add('reach', 'breakwater_by_boat', 'FAIL', {
+            'note': 'Tide-Gate Breakwater has no foot link; cross by boat',
+        }, '%s/%s' % (sid, trans.get('id') or 'door'))
+    g = graphs.get(sid)
+    for key, check in (('boatDocks', 'boat_dock'), ('bikeParkSpots', 'bike_park')):
+        for item in sector_list(sector, key) or []:
+            if not isinstance(item, dict):
+                continue
+            target = '%s/%s' % (sid, item.get('id') or check)
+            state, _cells = _reachable_target(set(), sid, rect_of(item), g)
+            if state == 'blocked':
+                report.add('reach', check, 'FAIL', {'note': 'no walkable cell inside; a solid covers it'}, target)
+            elif not arrived:
+                report.add('reach', check, 'FAIL', {'note': 'not reachable by boat from spawn'}, target)
+            else:
+                report.add('reach', check, 'PASS', {'note': 'clear stand, entered by boat'}, target)
 
 
 def _reach_group(sector, key, check, seen, graphs, report):

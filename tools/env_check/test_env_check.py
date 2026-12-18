@@ -129,15 +129,18 @@ def _harbor_props():
     ]
 
 
-def _link(sectors):
-    n = len(sectors)
-    for i, sector in enumerate(sectors):
-        east = sectors[(i + 1) % n]
-        west = sectors[(i - 1) % n]
+def _link(sectors, skip_last=False):
+    group = sectors[:-1] if skip_last else sectors
+    n = len(group)
+    for i, sector in enumerate(group):
+        east = group[(i + 1) % n]
+        west = group[(i - 1) % n]
         sector['layers']['transitions'] = [
             {'id': 'east', 'to': east['id'], 'x': 328, 'y': 186, 'w': 32, 'h': 80, 'spawn': {'x': 48, 'y': ROAD_Y}},
             {'id': 'west', 'to': west['id'], 'x': 0, 'y': 186, 'w': 32, 'h': 80, 'spawn': {'x': 300, 'y': ROAD_Y}},
         ]
+    if skip_last:
+        sectors[-1]['layers']['transitions'] = []
 
 
 def _bike(lane_id='toge_pass', kind='paved'):
@@ -165,9 +168,14 @@ def build_map(root, kind='generic'):
     """kind: generic (2 sectors, bike + shrine + dock), ch3 (4 forest), ch4 (4 harbor)."""
     if kind == 'ch3':
         sectors = []
-        for i, name in enumerate(('Cedar Gate', 'Switchback', 'Shrine Steps', 'Shrine Clearing')):
+        for i, (sid, name) in enumerate((
+            ('trailhead', 'Trailhead Tea House'),
+            ('switchbacks', 'Cedar Switchbacks'),
+            ('bamboo', 'Misty Bamboo Grove'),
+            ('summit', 'Summit Great Shrine'),
+        )):
             sector = {
-                'id': 's%d' % i, 'name': name, 'biome': 'mountain_forest',
+                'id': sid, 'name': name, 'biome': 'mountain_forest',
                 'description': 'Cedar shade over a paved mountain pass.',
                 'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
                 'layers': _layers(_forest_props(), canopy=True),
@@ -180,9 +188,14 @@ def build_map(root, kind='generic'):
         chapter, title, mid = 3, 'Forested Mountain and Shrine Trail', 'ch3_forest'
     elif kind == 'ch4':
         sectors = []
-        for i, name in enumerate(('North Yard', 'South Yard', 'Inner Harbor', 'Breakwater')):
+        for i, (sid, name) in enumerate((
+            ('fish_market', 'Fish Market Wharf'),
+            ('pier4', 'Pier 4 Container Yard'),
+            ('drydock', 'Drydock Shipyard'),
+            ('breakwater', 'Tide-Gate Breakwater'),
+        )):
             sector = {
-                'id': 'q%d' % i, 'name': name, 'biome': 'harbor',
+                'id': sid, 'name': name, 'biome': 'harbor',
                 'description': 'Kitsune Bay shipyard, bike road and boat pier.',
                 'bounds': {'x': 0, 'y': 0, 'w': W, 'h': H},
                 'layers': _layers(_harbor_props(), canopy=False),
@@ -194,6 +207,7 @@ def build_map(root, kind='generic'):
             }
             sectors.append(sector)
         chapter, title, mid = 4, 'Expanded Shipyard and Kitsune Bay Harbor', 'ch4_harbor'
+        _link(sectors, skip_last=True)
     else:
         gate = {
             'id': 'gate', 'name': 'Cedar Gate', 'biome': 'mountain_forest',
@@ -218,7 +232,9 @@ def build_map(root, kind='generic'):
         }
         sectors = [gate, bay]
         chapter, title, mid = None, 'Ridge and bay fixture', 'fixture'
-    _link(sectors)
+        _link(sectors)
+    if kind == 'ch3':
+        _link(sectors)
     data = {
         'id': mid, 'title': title, 'tile': 32, 'ryoHeight': 74,
         'spawn': {'sector': sectors[0]['id'], 'x': 48, 'y': ROAD_Y},
@@ -423,6 +439,18 @@ class EnvCheckTests(unittest.TestCase):
             report = _json_of(text, self.report)
             self.assertEqual(code, 1, text)
             self.assertTrue(self._fail_rows(report, 'fox_fire'), '%s\n%s' % (label, text))
+
+    def test_breakwater_foot_link_fails(self):
+        data = build_map(self.tmp, 'ch4')
+        data['sectors'][0]['layers']['transitions'].append({
+            'id': 'walk_to_island', 'to': 'breakwater', 'x': 200, 'y': 186, 'w': 32, 'h': 80,
+            'spawn': {'x': 48, 'y': ROAD_Y},
+        })
+        path = _write_js(self.tmp, data, name='island.js')
+        code, text = _run(self._args(path, chapter=4))
+        report = _json_of(text, self.report)
+        self.assertEqual(code, 1, text)
+        self.assertTrue(self._fail_rows(report, 'breakwater_by_boat'), text)
 
     def test_kitsune_place_name_is_allowed(self):
         data = build_map(self.tmp, 'ch4')

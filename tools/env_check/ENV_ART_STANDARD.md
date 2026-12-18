@@ -23,8 +23,8 @@ WARNs do not fail the run. `--json PATH` writes every row.
 
 | Chapter | Map | What it is |
 |---|---|---|
-| 3 | `chapters/ch3_forest.js` | 4 linked sectors. A paved tōge bike road, foot-only shrine trails, a torii bike park. |
-| 4 | `chapters/ch4_harbor.js` | 4 quadrants. Each one has a coastal bike lane and a boat dock, plus a boat channel somewhere in the chapter. |
+| 3 | `chapters/ch3_forest.js` | Trailhead Tea House, Cedar Switchbacks, Misty Bamboo Grove, Summit Great Shrine. A paved tōge road, foot-only shrine trails, a torii bike park. |
+| 4 | `chapters/ch4_harbor.js` | Fish Market, Pier 4, Drydock, and the Tide-Gate breakwater. Each quadrant has a bike lane and a dock. The breakwater is reached by boat, not by a footpath. |
 
 Any other file can be checked with `--map path`. JSON is accepted for fixtures. The shipping file is JS: `window.CH3_FOREST = { ... }`.
 
