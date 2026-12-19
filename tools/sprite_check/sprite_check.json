@@ -134,6 +134,13 @@
     "reason": "tight-cropped single figure image, cropped to the figure on purpose"
    },
    {
+    "file": "*_fig_kneel.webp",
+    "edges": [
+     "bottom"
+    ],
+    "reason": "issue #12: a kneeling world figure rests flush on the bottom edge of its canvas by design (foot anchor), like *_fig.webp and *_fig_down.webp"
+   },
+   {
     "file": "*_map.webp",
     "edges": [
      "top",
