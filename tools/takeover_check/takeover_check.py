@@ -42,7 +42,7 @@ import argparse, copy, json, os, re, subprocess, sys
 
 FAC = {
     'arc': {'boss': 'nails', 'who': ['Nails'], 'crew': ['Punks'], 'sprite': 'c2_punk', 'lm': 'arcade', 'ally': 'P', 'color': '214,36,58', 'lt': ['n13flip']},
-    'dep': {'boss': 'masa', 'who': ['Masa'], 'crew': ['Riders'], 'sprite': 'c2_boso', 'lm': 'depot', 'ally': 'R', 'color': '31,122,114', 'lt': []},
+    'dep': {'boss': 'masa', 'who': ['Masa'], 'crew': ['Riders'], 'sprite': 'c2_boso', 'lm': 'depot', 'ally': 'R', 'color': '31,122,114', 'lt': ['nq_sada']},
     'bat': {'boss': 'goda', 'who': ['G\u014dda', 'Goda', 'Gōda'], 'crew': ['Hustlers'], 'sprite': 'c2_hustler', 'lm': 'sento', 'ally': 'H', 'color': '232,168,40', 'lt': []},
     'neo': {'boss': 'jin', 'who': ['Jin'], 'crew': ['Syndicate'], 'sprite': 'c2_suit', 'lm': 'game', 'ally': 'S', 'color': '64,112,220', 'lt': ['jr_chip']},
 }
@@ -173,6 +173,7 @@ def audit(html, data, rep, label=''):
     missing = [r for r in FAC if r not in reg]
     rep.check(P('R1.registry'), not missing, 'routes: ' + ', '.join(sorted(reg)) + (' missing ' + ','.join(missing) if missing else ''))
     rep.check(P('R1.arc_live'), bool(reg.get('arc', {}).get('live')), 'Nails path registered live')
+    rep.check(P('R1.dep_live'), bool(reg.get('dep', {}).get('live')), 'Masa Riders path registered live')
     for route, f in FAC.items():
         s = reg.get(route)
         if not isinstance(s, dict):
@@ -225,10 +226,14 @@ def audit(html, data, rep, label=''):
                 probs.append('FFF_ROSTER %s has no %r' % (tbl.upper(), amb.get(k)))
         if route == 'arc':
             texts += strings_of(data.get('ntshout') or []) + strings_of(data.get('ntmind') or [])
-            c = (data.get('crews') or {}).get('arc') or {}
-            for k, v in c.items():
-                if k != 'wrong':
-                    texts += strings_of(v)
+        if s.get('live'):
+            c = (data.get('crews') or {}).get(route)
+            if not isinstance(c, dict) or not c.get('enabled'):
+                probs.append('FFF_NT CREWS.%s missing or not enabled' % route)
+            else:
+                for k, v in c.items():
+                    if k != 'wrong':
+                        texts += strings_of(v)
         for t in texts:
             h = foreign_hits(t, route)
             if h:
@@ -252,25 +257,58 @@ def audit(html, data, rep, label=''):
         if art and f['boss'] not in art:
             probs.append('g352 art %r' % art)
         rep.check(P('R4.props.' + tag), not probs, '; '.join(probs[:4]) or 'markers / map paint / cinematic colours are %s' % f['boss'])
-        # R5 beats
+        # R5 beats (order, briefings, lieutenant, and cross-faction leak scan allowing intentional rival targets)
         bt = s.get('beats') or {}
         probs = []
+        boss_to_route = {v['boss']: k for k, v in FAC.items()}
+        all_lms = {v['lm'] for v in FAC.values()}
         if route == 'arc':
             if s.get('order') != data.get('order'):
                 probs.append('order %r != FFF_TKQ.ORDER %r' % (s.get('order'), data.get('order')))
             if not s.get('rivalsFromTkq'):
                 probs.append('rivalsFromTkq not set on arc')
-        elif s.get('rivalsFromTkq'):
-            probs.append('rivalsFromTkq set outside arc')
+        else:
+            if s.get('rivalsFromTkq'):
+                probs.append('rivalsFromTkq set outside arc')
+            if s.get('live'):
+                ord_list = s.get('order')
+                if not isinstance(ord_list, list) or set(ord_list) != all_lms or len(ord_list) != len(all_lms) or ord_list[-1] != f['lm']:
+                    probs.append('live route order %r must list all 4 landmarks ending with %r' % (ord_list, f['lm']))
+        # Scan beats metadata (excluding briefing key list which names rival targets) for cross-faction leaks
+        bt_meta = {k: v for k, v in bt.items() if k != 'briefing'}
+        for t in strings_of(bt_meta):
+            h = foreign_hits(t.replace('_', ' '), route)
+            if h:
+                probs.append('beats meta names %s: %r' % ('/'.join(h), t[:60]))
         rt = data.get('rt') or {}
         for b in bt.get('briefing') or []:
             if b not in rt:
                 probs.append('briefing %r not in FFF_G355.RT' % b)
-            elif f['lt'] and rt[b].get('lt') not in f['lt']:
-                probs.append('briefing %r lieutenant %r' % (b, rt[b].get('lt')))
+                continue
+            entry = rt[b]
+            if f['lt'] and entry.get('lt') not in f['lt']:
+                probs.append('briefing %r lieutenant %r' % (b, entry.get('lt')))
+            target_boss = b.split('_')[0]
+            target_route = boss_to_route.get(target_boss)
+            allowed_target = set()
+            if target_route and target_route in FAC:
+                tf = FAC[target_route]
+                allowed_target.update([tf['boss'], tf['sprite'], tf['lm']] + tf['who'] + tf['crew'])
+            for t in strings_of({k: v for k, v in entry.items() if k in ('banner', 'intro', 'hook', 'after')}):
+                hits = [x for x in foreign_hits(t, route) if x not in allowed_target]
+                if hits:
+                    probs.append('briefing %r leaks %s: %s' % (b, '/'.join(hits), t[:60]))
         if bt.get('homeToll') and route != 'arc':
             probs.append('homeToll outside arc')
-        rep.check(P('R5.beats.' + tag), not probs, '; '.join(probs[:4]) or 'order / briefings / toll belong to %s' % f['boss'])
+        if s.get('live'):
+            # GG-245 T2 review: every briefing of a live faction must be STARTED somewhere (a live FFF_G355.run caller,
+            # directly or through the FFF_TKQ.g355 handoff helper), not only defined in FFF_G355.RT.
+            for b in bt.get('briefing') or []:
+                direct = re.search(r"\.run\(\s*['\"]%s['\"]" % re.escape(b), html)
+                viakey = re.search(r"g355\(\s*['\"]%s['\"]\s*\)" % re.escape(b), html)
+                if not direct and not viakey:
+                    probs.append('briefing %r has no FFF_G355.run caller' % b)
+        rep.check(P('R5.beats.' + tag), not probs, '; '.join(probs[:4]) or 'order / briefings / beats clean for %s' % f['boss'])
         # R7 leak scan over the spec itself
         keys = []
         # order / beats name the RIVAL targets this faction takes streets from (Nails' order lists depot, sento, game), so they are
@@ -302,6 +340,35 @@ def audit(html, data, rep, label=''):
         rep.check(P('R6.wiring.' + name), needle in seg, needle + ' used' if needle in seg else 'not resolved through the registry')
     n = html.count("typeof c2TakeoverBoss === 'function' && c2TakeoverBoss(")
     rep.check(P('R6.wiring.run_boss_owner'), n >= 3, '%d run-boss owner lookups via c2TakeoverBoss' % n)
+    rep.check(P('R6.wiring.nt_owns'), 'function owns() { return liveRun() && !root.FFF_NT_OFF; }' in html and 'function owns() { return nailsRun() && !root.FFF_NT_OFF; }' not in html, 'FFF_NT.owns resolves via CH2_TAKEOVER_FACTIONS (not hardcoded nailsRun)')
+    rep.check(P('R6.wiring.order_spec'), 'Array.isArray(s.order) && s.order.length) ? s.order : null' in html, 'c2TakeoverOrder returns spec.order when set')
+    rep.check(P('R6.wiring.roster_spec'), "facKey(o, 'citizens', 'look')" in html and "facKey(o, 'citizens', 'lines')" in html and "facKey(o, 'ambient', 'shout')" in html and "facKey(o, 'ambient', 'warn')" in html, 'FFF_ROSTER resolves citizens and ambient via CH2_TAKEOVER_FACTIONS')
+    rep.check(P('R6.wiring.turf_masa'), "else if (R === 'masa')" in html and 'ts.props.markerAlly' in html, 'FFF_TURF resolves markerAlly from spec and handles masa')
+    rep.check(P('R6.wiring.turfmap_dep'), '.c2map .tmcap.dep{' in html and '31,122,114' in html and 'sp.props.mapPaint && sp.route' in html, 'FFF_TURFMAP styles dep Riders teal (31,122,114) via spec')
+    # GG-245 T2 review: the Riders teal/steel look must be dep-scoped; the default [data-terr="masa"] / .c2tspd / NARR.masa stay as on arc.
+    unscoped = [sel for sel in ('.c2tw[data-terr="masa"]{', '.c2tw.c2tb[data-terr="masa"]', '.c2tw[data-terr="masa"] .c2tpool', '.c2tw[data-terr="masa"] .c2taura') if sel in html]
+    scoped = '.c2tw.c2dep[data-terr="masa"]{' in html and '.c2tw.c2dep[data-terr="masa"] .c2tspd{' in html and "classList.toggle('c2dep', depRun())" in html
+    orig_spd = "'.c2tspd{left:-26px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,190,110,0),rgba(255,200,130,.95));box-shadow:0 0 5px 1px rgba(190,100,255,.9)" in html
+    orig_narr = "masa: 'They can\\u2019t stand still: heels bouncing, fists opening and closing. A purple glow flickers on them like engine heat.'" in html
+    probs = []
+    if unscoped: probs.append('unscoped teal rule(s): ' + ', '.join(unscoped))
+    if not scoped: probs.append('dep-scoped .c2dep teal rules / toggle missing')
+    if not orig_spd: probs.append('default .c2tspd changed from origin/main')
+    if not orig_narr: probs.append('default NARR.masa changed from origin/main')
+    # GG-245 T2 final review: c2dep must follow run_fac === 'dep' independently of look(), so citizens already dressed before
+    # Ryo sides with Masa turn teal with no reload (fxSweep sweep + roster / Bunta sync re-checks + the faction lock sweep).
+    i_fx = html.find('function fxSweep() {')
+    fx_seg = html[i_fx:html.find('TR.fxWrap = fxWrap;', i_fx)] if i_fx >= 0 else ''
+    if not ("var dep = depRun()" in fx_seg and "classList.toggle('c2dep', dep &&" in fx_seg):
+        probs.append('fxSweep does not toggle c2dep from run_fac independently of look()')
+    if "s.rostO === lk) { try { if (s.el.classList.contains('c2tw')) s.el.classList.toggle('c2dep', TR.depRun());" not in html:
+        probs.append('roster sync skips the c2dep update when the look key is unchanged')
+    if "else if (s.el && s.el.classList.contains('c2tw')) { try { s.el.classList.toggle('c2dep', c2S().e.run_fac === 'dep');" not in html:
+        probs.append('Bunta sync skips the c2dep update when his owner is unchanged')
+    i_lk = html.find('function c2sLock(f) {')
+    if 'FFF_TERR.fxSweep()' not in (html[i_lk:i_lk + 1600] if i_lk >= 0 else ''):
+        probs.append('c2sLock does not sweep c2dep when the faction locks in')
+    rep.check(P('R6.wiring.terr_masa_teal'), not probs and '.ntw.nt-masa{' in html, '; '.join(probs) or 'Riders teal/steel masa look is dep-scoped (.c2dep) and c2dep is swept from run_fac independently of look() (no reload); arc default look unchanged')
 
 
 def self_test(html, data, rep):
@@ -310,16 +377,19 @@ def self_test(html, data, rep):
         rep.bad('R8.self_test', 'registry missing; cannot run negative self-test')
         return
     cases = [
-        ('nails_line_under_dep', lambda r: r['dep']['citizens'].__setitem__('lines', 'nails')),
-        ('punks_crew_under_dep', lambda r: r['dep'].__setitem__('crewSprite', 'c2_punk')),
-        ('nails_crimson_paint_under_dep', lambda r: r['dep']['props'].__setitem__('mapPaint', {'color': '214,36,58', 'glyph': 'x'})),
-        ('nails_callout_under_dep', lambda r: r['dep']['ambient'].__setitem__('shout', 'nails')),
-        ('nails_marker_under_dep', lambda r: r['dep']['props'].__setitem__('markerRun', 'nails')),
-        ('nails_line_text_under_dep_spec', lambda r: r['dep'].__setitem__('leakNote', 'Nails keeps the street.')),
+        ('nails_line_under_dep', lambda d: d['reg']['dep']['citizens'].__setitem__('lines', 'nails')),
+        ('punks_crew_under_dep', lambda d: d['reg']['dep'].__setitem__('crewSprite', 'c2_punk')),
+        ('nails_crimson_paint_under_dep', lambda d: d['reg']['dep']['props'].__setitem__('mapPaint', {'color': '214,36,58', 'glyph': 'x'})),
+        ('nails_callout_under_dep', lambda d: d['reg']['dep']['ambient'].__setitem__('shout', 'nails')),
+        ('nails_marker_under_dep', lambda d: d['reg']['dep']['props'].__setitem__('markerRun', 'nails')),
+        ('nails_line_text_under_dep_spec', lambda d: d['reg']['dep'].__setitem__('leakNote', 'Nails keeps the street.')),
+        ('nails_beat_campaign_under_dep', lambda d: d['reg']['dep']['beats'].__setitem__('campaign', 'nails_tkq')),
+        ('nails_briefing_lt_under_dep', lambda d: d['reg']['dep']['beats'].__setitem__('briefing', ['goda'])),
+        ('nails_leak_in_dep_briefing_text', lambda d: d['rt']['goda_mr']['intro'].append(['nq_sada', 'Nails runs the red street.'])),
     ]
     for name, mut in cases:
         d = copy.deepcopy(data)
-        mut(d['reg'])
+        mut(d)
         sub = Report()
         audit(html, d, sub)
         fails = [r[1] for r in sub.rows if r[0] == 'FAIL' and ('(masa)' in r[1] or 'dep' in r[1])]
