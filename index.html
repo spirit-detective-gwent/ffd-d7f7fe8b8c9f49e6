@@ -4814,7 +4814,7 @@ html.pagehid #title.tenter *{animation-play-state:paused}
    </div>
    <div class="logo"><b>THE BLADE AND THE FLAME</b><span>Draw Your Fate</span></div>
    <div id="picks"></div>
-   <div class="menu"><button id="btnHow">How to Play</button><button id="btnCred">Credits</button><button id="btnSet">Settings</button><span class="vtag" data-build="fff-v4">v6.7.3</span></div>
+   <div class="menu"><button id="btnHow">How to Play</button><button id="btnCred">Credits</button><button id="btnSet">Settings</button><span class="vtag" data-build="fff-v4">v6.7.4</span></div>
    <footer>&copy; 2026 Ernest Hayles. All rights reserved. Private playtest build.</footer>
   </div>
  </section>
@@ -11188,7 +11188,7 @@ function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'
 /* ---------- boot ---------- */
 function boot() {
   buildTitle(); bindMenus(); show('title'); try { document.documentElement.classList.remove('hi-find'); } catch (e) {} /* v6.5.32: findHi removed */
-  $('#ver').textContent = 'v6.7.3'; var vtag = document.querySelector('#title .vtag'); if (vtag) vtag.textContent = 'v6.7.3';
+  $('#ver').textContent = 'v6.7.4'; var vtag = document.querySelector('#title .vtag'); if (vtag) vtag.textContent = 'v6.7.4';
   ST.ready = true;
 }
 
