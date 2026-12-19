@@ -671,6 +671,18 @@ def masa_depot_rules(html):
     if 'depotHeat0' not in html: heat_bad.append('street Heat carry-in missing')
     if 'function heatCue' not in html or 'heatCue(); }' not in a: heat_bad.append('Heat chip cue missing')
     add('depot_heat_alarm_tuning', not heat_bad, heat_bad or 'AL_COOL 18, call-in kept across rooms, cooldown paused in dclock, street carry-in, chip cues')
+    # BF-014..BF-017: post-fight freight-lift scene (Ernest t4771u-t4777u)
+    code = re.sub(r'/\*.*?\*/', '', html, flags=re.S)
+    add('masa_lift_scene_post_fight_only', "bondMid: { id: 'c2_masa_after'" not in code and 'function liftThenBond' in code and 'liftThenBond(); }); });' in code,
+        'no mid-fight Round 2 bond hook on the Masa fight; the freight-lift scene starts from fightWon after VO.wonFight')
+    mm2 = code.split("uiStyle: 'masa_freight'", 1)
+    mb = mm2[1][:3000] if len(mm2) > 1 else ''
+    add('masa_lift_deterministic_odds_no_foeopen', 'fierce: { band: [3, 3]' in mb and 'strategic: { band: [2, 2]' in mb and 'balanced: { band: [3, 3]' in mb and 'bmFoeOpen' not in mb,
+        'Fierce/Balanced stop 3 of 3, Strategic stops 2 of 3; no Masa-moves-first penalty')
+    add('masa_lift_no_spoiler_and_brake_wheel', 'IF THEY REACH THE TOWER ROOF' not in code and 'Jam the side emergency brake wheel' in code and "'.bmL .bw{" in html,
+        'no crate spoiler caption; Balanced choice names the side emergency brake wheel; brake wheel is part of the lift frame')
+    add('masa_lift_save_reload_outside_boss_room', "INT[r.id].c2 === 'dshut'" in code and "r = { id: 'c2_nq_dant', x: 420, y: 330, d: 0 }" in code,
+        'after Masa is beaten, a save made in the Lift Shutter room is written as the Lift antechamber (t4777u)')
     return out
 
 def eatg_games(site):
