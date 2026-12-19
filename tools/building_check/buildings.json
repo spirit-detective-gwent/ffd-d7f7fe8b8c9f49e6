@@ -354,7 +354,6 @@
    {"id": "dyard_drums", "room": "dyard", "bbox": [106, 262, 148, 84], "is": "row of steel oil drums", "reads_as": ["ribbed drums", "red and blue paint"], "foot": [110, 300, 140, 40]},
    {"id": "dclock_desk", "room": "dclock", "bbox": [376, 401, 208, 89], "is": "waist-high time-clock counter", "reads_as": ["desk top", "papers or ledger on top"], "foot": [380, 440, 200, 44], "key": true},
    {"id": "dclock_cooler", "room": "dclock", "bbox": [116, 212, 58, 168], "is": "drinks cooler", "reads_as": ["glass door", "bottles"], "foot": [120, 330, 50, 44], "key": true},
-   {"id": "dclock_vending", "room": "dclock", "bbox": [656, 252, 118, 114], "is": "drinks vending machine", "reads_as": ["lit front panel", "rows of cans", "coin slot"], "foot": [660, 300, 110, 60], "key": true},
    {"id": "dclock_table", "room": "dclock", "bbox": [136, 576, 188, 100], "is": "kettle table", "reads_as": ["table top", "kettle on top"], "foot": [140, 600, 180, 70], "key": true},
    {"id": "dclock_futon", "room": "dclock", "bbox": [696, 576, 238, 130], "is": "futon on the floor", "reads_as": ["folded mattress", "blanket"], "foot": [700, 600, 230, 100]},
    {"id": "dbay_crates", "room": "dbay", "bbox": [106, 572, 338, 214], "is": "stack of freight crates", "reads_as": ["planked crates", "stencilled 貨物 marks", "stacked squarely"], "foot": [110, 700, 330, 80], "key": true},
