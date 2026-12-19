@@ -19,6 +19,7 @@ Checks, in order:
        (same skip rules as tools/cheapshot/check_scripts.js: external src,
        and non-JS types such as text/plain or other data blocks)
      - tools/codex_check/codex_check.py --static, requiring 0 FAIL
+     - tools/sprite_check/down_fit_check.py (DOWN_FIT bottom-row guardrail), requiring 0 FAIL
      - when asked: building_check, people_check, balance_check, music_check
 
   4. Open PRs and unmerged branches (open-prs). Runs on every invocation.
@@ -363,6 +364,15 @@ def parse_codex(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_down_fit(text, rc):
+    match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_people(text, rc, outdir):
     fail = warn = pas = None
     match = _last_match(r'fail=(\d+)\s+warn=(\d+)', text)
@@ -533,6 +543,10 @@ def run_build_checks(root, args):
         shutil.rmtree(out, ignore_errors=True)
     codex.detail = (codex.detail + '\nvia ' + py).strip()
     rows.append(codex)
+    # DOWN_FIT bottom-row guardrail (Dec 18 2026): a redrawn battle-down whose DOWN_FIT yb was not re-measured sinks under the floor.
+    dfc = os.path.join(root, 'tools', 'sprite_check', 'down_fit_check.py')
+    if os.path.exists(dfc):
+        rows.append(run_checker('down_fit_check', [sys.executable, dfc, '--root', root], root, 300, parse_down_fit))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
@@ -758,6 +772,7 @@ def skipped_build_rows():
     return [
         Row('SKIP', 'js-syntax', reason),
         Row('SKIP', 'codex_check --static', reason),
+        Row('SKIP', 'down_fit_check', reason),
         Row('SKIP', 'buildings', reason),
         Row('SKIP', 'people_check', reason),
         Row('SKIP', 'balance_check', reason),
