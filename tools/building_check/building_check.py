@@ -988,6 +988,13 @@ async def main():
         ran.append('masa_lift_downed_sprite_unclipped: live post-fight freight-lift scene, Masa kneel + down: dedicated art used (no *-fallback, no CSS rotate), image loaded, .wpose container aspect fits the image (contain) and no clipping ancestor cuts it > 2 pct')
     for sec_, name_, st_, info_ in masa_depot_rules(html):
         rep.add(sec_, name_, st_, info_)
+    if a.building == 'masa_depot':
+        try:  # GG-241 (Ernest t4769u): Masa fight balance + Raid Clock / Overtime guardrails, live, hard FAIL
+            import masa_balance as MB
+            for sec_, name_, st_, info_ in await MB.run(a.site, outd):
+                rep.add(sec_, name_, st_, info_)
+        except Exception as e: rep.add('masa_balance', 'masa_balance_check_crashed', 'FAIL', 'check crashed: ' + repr(e)[:200])
+        ran.append('masa_balance: GG-241 live Level 6 stats (Masa 46-48 HP, Guard cap 5, Pallet Ram 6; Raiders 12-13 HP, Guard cap 2), Heat 0-1 no reinforcement, Heat 2-3 one slot-gated reinforcement with <= 3 standing, Bike Bay Alarm Breaker Heat -1..2 + cancelled reinforcement + ALARM CUT callout, Raid Clock countdown / OVERTIME HUD / prepped Masa / On-Schedule Bonus yen + Spirit, no hidden HP sponge')
     ran.append('masa_depot_rules: static BF-006..BF-013 guardrails (safe-room machines, border, futon, bond labels, Masa minigame, boss staging, Heat tuning)')
     verdict, cnt = write_report(rep, outd, ran)
     try:
