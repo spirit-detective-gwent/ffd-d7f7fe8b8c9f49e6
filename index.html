@@ -82858,7 +82858,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   if (!BM || !BM.reg) { try { ev('world:bm:masa:nobm'); } catch (e0) {} return; }
   var CFG = window.BM_MASA_ROOF = { guardPerCrate: 2 }; /* Kagero starts with this much extra Guard for every crate that reached the roof (tunable) */
   var SH = { x: 92, y: 120, w: 206, h: 182 }, STOPS = [104, 66, 28], CAGE_H = 72; /* screen px of a 390x844 frame; the actors stay in the top 570 */
-  var A_LEVER = [64, 352], A_GEAR = [334, 352], A_CABLE = [124, 346], A_MASA = [74, 376], A_DOWN = [150, 440], A_WHEEL = [66, 316], A_WHEEL_R = [50, 396], A_WHEEL_A = [84, 414], A_RYO = [214, 470], A_AOI = [276, 500];
+  var A_LEVER = [64, 352], A_GEAR = [334, 352], A_CABLE = [124, 346], A_MASA = [74, 376], A_DOWN = [150, 440], A_WHEEL = [363, 316], A_WHEEL_R = [356, 370], A_WHEEL_A = [318, 374], A_RYO = [214, 470], A_AOI = [276, 500];
   function ckk() { try { return typeof cinK === 'function' ? cinK() : 1; } catch (e) { return 1; } }
   function tm(ms) { return Math.round(ms * Math.max(0.2, ckk())); }
   function evm(s) { try { ev('world:bm:masa:' + s); } catch (e) {} }
@@ -82889,8 +82889,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     '.bmL .lv{left:-66px;top:136px;width:44px;height:60px;background:#34383b;border:3px solid #5d6266;border-radius:3px}.bmL .hdl{left:17px;top:-6px;width:8px;height:42px;background:linear-gradient(#ff5a4a,#a02018);border-radius:4px;transform-origin:50% 100%;transform:rotate(-38deg) translateY(4px);transition:transform .16s ease-in}.bmL .lv.down .hdl{transform:rotate(38deg) translateY(10px)}' +
     '.bmL .gb{left:216px;top:128px;width:52px;height:66px;background:#2f3336;border:3px solid #5d6266;border-radius:3px}.bmL .gear{left:7px;top:14px;width:34px;height:34px;border-radius:50%;background:repeating-conic-gradient(#939aa0 0 18deg,#2a2d30 18deg 36deg);border:3px solid #1b1d1f;animation:bmSpin 1.2s linear infinite}.bmL .gb.wreck .gear{animation:none;filter:brightness(.45);transform:rotate(18deg) scale(.86)}.bmL .gb.wreck{box-shadow:0 0 14px 3px rgba(255,120,30,.7)}@keyframes bmSpin{to{transform:rotate(360deg)}}' +
     '.bmL .snap{left:214px;top:150px;width:60px;height:7px;background:repeating-linear-gradient(90deg,#9aa0a4 0 7px,#3b3e41 7px 11px);opacity:0;transform-origin:0 50%}' +
-    '.bmL .bw{left:-40px;top:112px;width:42px;height:84px;z-index:3}.bmL .bw b{position:absolute;display:block}' +
-    '.bmL .bw .mnt{left:32px;top:24px;width:16px;height:8px;background:linear-gradient(#6d7378,#3a3e42);border:1px solid #1d1f21}' +
+    '.bmL .bw{left:250px;top:112px;width:42px;height:84px;z-index:3}.bmL .bw b{position:absolute;display:block}' +
+    '.bmL .bw .mnt{left:-6px;top:24px;width:16px;height:8px;background:linear-gradient(#6d7378,#3a3e42);border:1px solid #1d1f21}' +
     '.bmL .bw .brk{left:15px;top:22px;width:12px;height:56px;background:linear-gradient(90deg,#2b2e31,#555b60 50%,#2b2e31);border:1px solid #1b1d1f}' +
     '.bmL .bw .rim{left:3px;top:6px;width:36px;height:36px;border-radius:50%;border:4px solid #b5382c;background:radial-gradient(circle,#3a3e42 0 38%,#232629 40% 100%);box-shadow:inset 0 0 0 1px #5a1a14,1px 2px 3px rgba(0,0,0,.6);transition:transform .5s ease-out}' +
     '.bmL .bw .spk{left:16px;top:2px;width:4px;height:32px;background:#8d949a}.bmL .bw .spk.s2{transform:rotate(90deg)}' +
@@ -82943,7 +82943,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     el.style.transition = 'rotate 420ms ease-in, translate 420ms ease-in, filter 420ms ease-in';
     if (kind === 'down' && !art) { el.style.rotate = '-78deg'; el.style.translate = '-10px 6px'; el.style.filter = 'brightness(.7) saturate(.8)'; }
     else if (kind === 'kneel' && !art) { el.style.rotate = '-22deg'; el.style.translate = '0 8px'; el.style.filter = 'brightness(.84)'; }
-    else { el.style.rotate = ''; el.style.translate = ''; el.style.filter = kind === 'hurt' ? 'brightness(.95)' : ''; } }
+    else { el.style.rotate = ''; el.style.translate = ''; el.style.filter = kind === 'hurt' ? 'brightness(.95)' : ''; }
+    /* masa-depot-fixes: the collapsed body (rotated hurt pose) sits ~10 px above its contact shadow; pull the shadow up under the body so it lies flush */
+    try { var wsh = el.querySelector('i.wshadow'); if (wsh) { if (kind === 'down') { var rr = (-78) * Math.PI / 180; wsh.style.transform = art ? 'translate(0px,-10px)' : 'translate(' + (-10 * Math.sin(rr)).toFixed(1) + 'px,' + (-10 * Math.cos(rr)).toFixed(1) + 'px) rotate(78deg)'; wsh.style.width = '150%'; wsh.style.left = '-25%'; wsh.style.right = '-25%'; }
+      else { wsh.style.transform = ''; wsh.style.width = ''; wsh.style.left = ''; wsh.style.right = ''; } } } catch (eS) {} }
   function stage(X, next) { window.__bmMasaMid = 1; X.on(function () { window.__bmMasaMid = 0; }); var q = build(X), r = W.ryo, a = W.aoi;
     try { var rm = W.c2n && W.c2n.s2masa; if (rm && rm.el) { var vis0 = rm.el.style.visibility; rm.el.style.visibility = 'hidden'; X.on(function () { rm.el.style.visibility = vis0; }); }
       ['s2masaCrew0', 's2masaCrew1'].forEach(function (ck) { var c = W.c2n && W.c2n[ck]; if (c && c.el) c.el.style.setProperty('visibility', 'hidden', 'important'); });
@@ -82989,7 +82992,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     else if (p === 'strategic') { walk(X, a || r, A_CABLE, 320, function () { strike(X, a, 'aoi', true, function () { BM.fx.impact(); sfx3('whoosh', 0.6); q.bc.classList.add('cut'); q.bc2.classList.add('cut'); BM.fx.burst(SH.x + 30, 262, 12, '#ffd27a'); BM.fx.pop('SNAP', SH.x + 40, 250, 800); }, function () { setTimeout(go, tm(500)); }); }); walk(X, r, [214, 446], 220); }
     else { /* balanced: both run to the side emergency brake wheel on the right of the lift frame (never the cage bars) and haul it down together */
       var done = 0, ok = function () { if (++done === 2) { strain(X, [r, a]); try { if (q.bw) q.bw.classList.add('jam'); } catch (eB) {} sfx3('gear_off', 0.5); BM.fx.pop('JAM IT!', A_WHEEL[0] - 10, 330, 900); setTimeout(function () { BM.fx.impact(); BM.fx.shake(); sfx3('clash', 0.5); BM.fx.pop('-2 SPIRIT', '50%', '62%', 1100); }, tm(500)); setTimeout(go, tm(1300)); } };
-      walk(X, r, A_WHEEL_R, 300, ok); walk(X, a || r, A_WHEEL_A, 300, ok); } }
+      var faceUp = function (sp) { try { if (!sp) return; if (sp.walker) { sp.dir = 3; animWalk(sp, 0); } else { sp.fa = -Math.PI / 2; sp.bwd = 3; waddle(sp, 0, -Math.PI / 2); } place(sp, 0); } catch (eF) {} };
+      var arrivedW = { r: 0, a: 0 }; walk(X, r, A_WHEEL_R, 300, function () { arrivedW.r = 1; faceUp(r); ok(); }); walk(X, a || r, A_WHEEL_A, 300, function () { arrivedW.a = 1; faceUp(a); ok(); });
+      /* hold both at the wheel, facing up, through the outcome beat (Aoi's trail-follow otherwise walks her back and turns her to the camera) */
+      /* pause Aoi's trail-follow while she is staged at the wheel (follow() stands down while a.actMove is set), so nothing walks her off or turns her to the camera */
+      var aWas = a ? a.actMove : 0; if (a) a.actMove = 1;
+      var holdT = setInterval(function () { try { if (a) a.actMove = 1; [[r, A_WHEEL_R], [a, A_WHEEL_A]].forEach(function (pq) { var sp = pq[0]; if (!sp) return; var w = s2w(X, pq[1][0], pq[1][1]); if (!arrivedW[sp === a ? 'a' : 'r']) return; if (Math.hypot(sp.x - w[0], sp.y - w[1]) > 2) { sp.x = w[0]; sp.y = w[1]; } faceUp(sp); }); } catch (eH) {} }, 60);
+      X.on(function () { clearInterval(holdT); if (a) a.actMove = aWas || 0; }); } }
   function cageShake(X) { try { if (X.q.cage.animate) X.q.cage.animate([{ translate: '0 0' }, { translate: '-4px 3px' }, { translate: '4px -3px' }, { translate: '0 0' }], { duration: 220 }); } catch (e) {} }
   function live(X, u, S) { var q = X.q, t = performance.now(); if (!q) return; var pr = 0;
     if (S.first) { pr = Math.min(1, (t - S.first) / (S.P.window_s * 1000)); setTop(X, STOPS[1] + (STOPS[2] - STOPS[1]) * pr); lights(X, pr > 0.5 ? 2 : 1); }
@@ -104492,7 +104501,7 @@ root.c2TerrOwner = c2TerrOwner;
    * Loops sit on open floor: clear of racks, ice, crates, the jack, bikes, the cage, desks and the south doors. */
   var ROUTES = DP.ROUTES = {
     dyard: [[480, 520], [1000, 520], [1000, 600], [480, 600]],
-    dbay: [[500, 560], [900, 560], [900, 760], [500, 760]],
+    dbay: [[500, 560], [900, 560], [900, 700], [500, 700]], /* masa-depot-fixes: south leg raised from y 760 so dp356_dbay_2 (starts on it) stays clear of the south exit and its landing */
     dcold: [[280, 420], [860, 420], [860, 640], [280, 640]],
     dbike: [[400, 560], [680, 560], [680, 800], [400, 800]],
     dloft: [[460, 400], [1100, 400], [1100, 780], [460, 780]]
