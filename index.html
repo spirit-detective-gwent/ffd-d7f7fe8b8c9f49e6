@@ -33592,10 +33592,33 @@ function c2LmPop(k) { var L = C2LM[k], S = c2S(); if (!L) return;
   W.cool = Math.max(W.cool, 2.5); /* a breath at the door before the crew can spot you */
   ev('world:c2:lm:pop:' + k + ':' + W.dgF.length + ':' + (W.c2n.boss ? 1 : 0)); }
 function c2BossUp(k) { var L = C2LM[k], S = c2S(); if (!L) return false; if (k === 'roof') return !S.e.bossWon; return !beaten(L.boss); }
+function c2LmAutoBoss(k) {
+  if (!c2BossUp(k)) return false;
+  var rt = typeof c2BossRoute === 'function' ? c2BossRoute() : '*';
+  if (k === 'sento') {
+    if (rt === 'bat') return false;
+    try { if (root.FFF_JR && typeof c2S === 'function' && c2S().e.run_fac === 'neo') { var jr = c2S().e.jr; if (jr && (jr.st === 'bath' || jr.st === 'report')) return false; } } catch (eJ) {}
+    return true;
+  }
+  if (k === 'arcade') {
+    if (rt !== 'arc') return true;
+    try { var tk = c2S().e.tkq; if (tk && tk.toll && (tk.toll.st === 'boss' || tk.toll.st === 'fight')) return true; } catch (eT) {}
+    try { var ca = c2S().e.ca; if (ca && ca.heist && ca.heist.st === 'door') return true; } catch (eC) {}
+    return false;
+  }
+  return false;
+}
 function c2LmArrive(k) { var S = c2S(), L = C2LM[k]; if (!L) return;
+  var autoBoss = c2LmAutoBoss(k);
+  var startBoss = function () { if (c2Room() !== k || !c2BossUp(k)) return;
+    try { var ca = S.e.ca; if (k === 'arcade' && ca && ca.heist && ca.heist.st === 'door' && root.FFF_CA && typeof FFF_CA.doorScene === 'function') { if (!FFF_CA._doorLive) FFF_CA.doorScene(); return; } } catch (eCa) {}
+    if (W.c2n && W.c2n.boss) c2LmBoss(k); };
   if (!S.e['in_' + k]) { S.e['in_' + k] = 1; save(); if (k === 'roof') { c2Now(function () { c2RoofCine(); }); return; }
-    c2Now(function () { scene(null, C2SC['lm_' + k + '_in'], function () { if (!S.e.hideTip) { S.e.hideTip = 1; save(); helpTip('c2hide', { t: 'Hidden', h: '<p>Step into the <b>dark cover</b> (crates, dumpsters, the shadowed nooks indoors) and you are <b>Hidden</b>: the crews only spot you up close.</p><p>Strike from cover and it is an <b>ambush from behind</b>.</p>' }); } }); }); return; }
-  if (k === 'roof' && c2BossUp('roof')) c2Now(function () { c2RoofCine(); }); }
+    c2Now(function () { scene(null, C2SC['lm_' + k + '_in'], function () {
+      if (autoBoss) { startBoss(); return; }
+      if (!S.e.hideTip) { S.e.hideTip = 1; save(); helpTip('c2hide', { t: 'Hidden', h: '<p>Step into the <b>dark cover</b> (crates, dumpsters, the shadowed nooks indoors) and you are <b>Hidden</b>: the crews only spot you up close.</p><p>Strike from cover and it is an <b>ambush from behind</b>.</p>' }); } }); }); return; }
+  if (k === 'roof' && c2BossUp('roof')) c2Now(function () { c2RoofCine(); });
+  else if (autoBoss) c2Now(startBoss); }
 
 /* ---------- the turf sub-boss: confront, Aoi's call (acted), the run-up clash, the medallion ---------- */
 function c2LmBoss(k) { var L = C2LM[k], S = c2S(), b = W.c2n && W.c2n.boss; if (!b || W.c2busy || W.busy) return; W.c2busy = 1; W.path = []; W.ryo.v = 0; stickEnd(); ev('world:c2:lm:confront:' + k);
@@ -33628,7 +33651,7 @@ function c2LmBack(win, st) { var c = st.ctx || {}, k = c.c2lm, L = C2LM[k], b = 
 function c2LmSeal(k) { var L = C2LM[k], S = c2S(); if (!L || S.e['seal_' + k]) return; var r = W.ryo, P = c2Ok(L.sealAt[0], L.sealAt[1], r.x, r.y); W.cut = true; sLock(1, 'c2seal');
   c2Walk(r, P[0], P[1], 150 / Math.max(0.25, cinK()), function () { c2Face(r, L.seal[0], L.seal[1]); rdyOn(r, 3);
     setTimeout(function () { var se = W.c2n && W.c2n.seal; if (se) se.classList.add('broke'); AU.play('fire_whoosh', { gain: 0.6 }); rdyOff(r);
-      S.e['seal_' + k] = 1; var n = c2Seals(); save(); ev('world:c2:seal:' + k + ':' + n); W.cut = false; sLock(0, 'c2seal'); resetTrail(r.x, r.y, r.dir);
+      S.e['seal_' + k] = 1; if (typeof c2RecordBossClear === 'function' && CH2_BOSS_ROOMS[k]) c2RecordBossClear(k, { flags: ['seal_' + k], save: false }); var n = c2Seals(); save(); ev('world:c2:seal:' + k + ':' + n); W.cut = false; sLock(0, 'c2seal'); resetTrail(r.x, r.y, r.dir);
       if (c2QA() === CQ.locks) c2QStep(CQ.locks, n);
       scene(null, n >= C2LMK.length ? C2SC.seal4 : [['aoi', C2SC.sealN[n] || 'Another medallion down.']], function () { if (n >= C2LMK.length) if (typeof sayKey === 'function') sayKey('c2', 'elevator_live'); else toast(C2SC.sealToast || 'Central Tower: the rooftop elevator is live.'); c2SqRefresh(); }); }, Math.round(500 * cinK())); }); }
 
@@ -33640,7 +33663,7 @@ function c2RoofCine() { var S = c2S(), b = W.c2n && W.c2n.boss, r = W.ryo, a = W
     if (S.e.roofMet) { scene(null, [[L.boss || 'c2_boss', C2SC.again.roof]], function () { W.cut = true; go(); }); return; }
     S.e.roofMet = 1; save(); scene(null, typeof c2RoofLines === 'function' ? c2RoofLines() : C2SC.roof, function () { W.cut = true; go(); }); }); }
 function c2Final() { var S = c2S(); if (S.e.ch2done) return; S.e.bossWon = 1; save(); ev('world:c2:boss:won');
-  scene(null, C2SC.roofOut, function () { S.e.ch2done = 1; SAVE.ch2 = 1; if (c2QA() === CQ.locks) { c2QStep(CQ.locks, 5); c2QDone(CQ.locks, true); } save(); hud();
+  scene(null, C2SC.roofOut, function () { S.e.ch2done = 1; SAVE.ch2 = 1; if (typeof c2RecordBossClear === 'function') c2RecordBossClear('roof', { flags: ['bossWon', 'ch2done'], save: false }); if (c2QA() === CQ.locks) { c2QStep(CQ.locks, 5); c2QDone(CQ.locks, true); } save(); hud();
     var se = W.c2n && W.c2n.seal; if (se) se.classList.add('broke'); AU.play('pl_heal', { gain: 0.6 });
     qBanner('CHAPTER TWO', 'Complete', 'The roof is quiet. Kitsune-Ch\u016b\u014d sleeps.'); ev('world:c2:complete'); c2SqRefresh(); }); }
 
@@ -69911,7 +69934,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (clubLive() && !tetsuDone() && (!C_CAST.d || !C_CAST.d.el || !C_CAST.d.el.parentNode)) C_CAST.d = npc('j6_cdealer', 220, 520, 0);
   }
   P6.popClub = popClub; P6.C_CAST = C_CAST;
-  function clubLink(kind) { lockIn(1); talk(pv(kind === 'now' ? VO.ckBeatNow : VO.ckBeatOld), function () { lockIn(0); J().ckLink = 1; setStg('club'); qStep(4); sv(); P6.resetPaint('ckoff'); paintRoom(); toastS('Journal: Izakaya Tanuki, on the strip.'); }); }
+  function clubLink(kind) { lockIn(1); talk(pv(kind === 'now' ? VO.ckBeatNow : VO.ckBeatOld), function () { lockIn(0); J().ckLink = 1; setStg('club'); qStep(4); if (typeof c2RecordBossClear === 'function') c2RecordBossClear('ckoff', { save: false }); sv(); P6.resetPaint('ckoff'); paintRoom(); toastS('Journal: Izakaya Tanuki, on the strip.'); }); }
   function clubArrive() {
     if (!clubLive()) return;
     whenFree(function () {
@@ -70284,6 +70307,7 @@ IZ_B.ok = true; }
     var f = (typeof C2S_FAC === 'object' && C2S_FAC.game) || 'neo', own = e.run_fac && f === e.run_fac;
     if (!own && f) e['down_' + f] = 1;
     if (!own && e.run_fac && !e.c2sUp) { e.c2sUp = 1; try { if (root.FFF_OPN) root.FFF_OPN.grant(C2S_SET[e.run_fac][1]); } catch (eG) {} }
+    if (typeof c2RecordBossClear === 'function') c2RecordBossClear('gcback', { flags: ['seal_game'], save: false });
     sv(); ev('world:c2:seal:game:' + n); ev('world:s2p6:seal');
     try { if (typeof c2sLocksSync === 'function') c2sLocksSync(); } catch (eS) {}
     P6.resetPaint('gcback'); paintRoom();
@@ -84503,8 +84527,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   CA.stockOut = stockOut;
   function stockFight() { var h = hs(), n = h.gr === 'ghost' ? 1 : h.gr === 'clean' ? 2 : 3, g = []; for (var i = 0; i < n; i++) g.push('c2_punk');
     talk([['c2_punk', h.gr === 'ghost' ? 'You! Box thief!' : 'There! The box!'], ['aoi', 'Through them. Don\u2019t stop.']], function () { fight(g, false, { dg: 'c2', dgk: 'ca_stock_out', flv: 8, caStock: 1 }); evc('heist:stock:fight:' + n); }); }
-  function doorScene() { var h = hs(); h.st = 'door'; sv(); qStep(QH, 3); evc('heist:door');
-    c2Go('arcade', [3482, 360, 3]);
+  function doorScene() { if (CA._doorLive) return; CA._doorLive = 1; var h = hs(); h.st = 'door'; sv(); qStep(QH, 3); evc('heist:door');
+    if (room() !== 'arcade') c2Go('arcade', [3482, 360, 3]);
     later(900, function () { whenFree(function () { var b = W.c2n && W.c2n.boss; if (b) try { c2Face(W.ryo, b.x, b.y); } catch (e) {}
       talk([['', '<p class="dim">Nails is at his toll booth by the street door, where he always stands. He sees the three medallions in Ryo\u2019s hand. His own hand goes to his chest pocket.</p>'],
         ['mb2_arcade', 'Three. You went for the box.{p} {slow}You thought I\u2019d leave mine in a box?{/slow}'], ['aoi', 'We know where it is now.'],
@@ -84515,13 +84539,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   if (typeof c2Back === 'function') { var cbH = c2Back; c2Back = function (win, st0) { var c = st0 && st0.ctx || {};
       if (!(c.caHold || c.caStock || c.caDoor)) return cbH.apply(this, arguments);
       try { W.c2busy = 0; var h = hs();
-        if (!win || st0.escaped) { evc('heist:lost:' + (c.dgk || '')); later(600, function () { whenFree(function () { if (c.caHold) holdOut(); else if (c.caStock) stockFight(); else doorScene(); }); }); return; }
+        if (!win || st0.escaped) { if (c.caDoor) CA._doorLive = 0; evc('heist:lost:' + (c.dgk || '')); later(600, function () { whenFree(function () { if (c.caHold) holdOut(); else if (c.caStock) stockFight(); else doorScene(); }); }); return; }
         if (c.caHold) { h.st = 'out'; h.flip = 1; sv(); evc('heist:flip:down'); later(700, function () { whenFree(function () { talk([['', '<p class="dim">Flip goes down. A wisp of purple leaves him, then sinks back in. He gets up, sits on his chair, and turns to face the wall with the others.</p>'], ['aoi', 'He\u2019s still under. They all are. Nails first.']], function () { P6.enterRoom('castock', [450, 300, 0]); later(900, function () { whenFree(stockFight); }); }); }); }); return; }
         if (c.caStock) { evc('heist:stock:down'); later(700, function () { whenFree(function () { talk([['aoi', 'Front door. He\u2019ll be waiting.']], doorScene); }); }); return; }
         if (c.caDoor) { doorWon(); return; } } catch (e) { evc('err:hback:' + (e && e.message)); } }; }
   function holdFin(L2) { var fin = function () { qClose(QH); evc('heist:done'); try { c2sLocksSync(); } catch (eL) {} }; if (L2 && L2.length) talk(L2, fin); else fin(); } /* GGD-391 M5: the offer moment's walk-out lands here */
   CA.holdFin = holdFin;
-  function doorWon() { var h = hs(), s = st(), e = E(); h.st = 'done'; s.betray = 1; e.seal_arcade = 1; sv(); save(); evc('heist:nails:down');
+  function doorWon() { CA._doorLive = 0; var h = hs(), s = st(), e = E(); h.st = 'done'; s.betray = 1; e.seal_arcade = 1; if (typeof c2RecordBossClear === 'function') c2RecordBossClear('arcade', { flags: ['seal_arcade'], save: false }); sv(); save(); evc('heist:nails:down');
     try { c2Smoke(W.ryo.x, W.ryo.y - 80); } catch (eS) {}
     later(800, function () { whenFree(function () {
       talk([['', '<p class="dim">The last hit knocks the purple out of him in one long wisp. Nails sits down hard against his own booth.</p>'],
@@ -85336,7 +85360,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* after each fight */
   function after(win, c) { var J0 = c.jr || {}, rk = J0.rk;
     if (c.jrk === 'cup') { if (win) cupWon(); return; }
-    if (c.jrk === 'goda') { if (win) godaDown(); else { J().lost = (J().lost | 0) + 1; sv(); } return; }
+    if (c.jrk === 'goda') { if (win) godaDown(); else { J().lost = (J().lost | 0) + 1; GODHOLD = 1; sv(); } return; } /* GODHOLD: fled / lost and back in sento -> godaTick waits for a walk back within 150 px */
     if (!CUR || CUR.key !== rk) { if (win) (c.dgks || []).forEach(function (k) { S().f[k] = 1; }); sv(); return; }
     if (!win) { if (BATH[rk]) { J().lost = (J().lost | 0) + 1; sv(); evj('lost:' + J().lost); } CUR.crews.forEach(function (cr) { if (cr.c.id === J0.c) cr.cool = 1; }); if (CUR.coll && c.jrk === 'coll') { CUR.coll.cool = 1; CUR.coll.seen = 0; } CUR.grace = 1.5; return; }
     (c.dgks || []).forEach(function (k) { S().f[k] = 1; }); sv(); evj('won:' + c.jrk + ':' + rk + ':' + J0.c);
@@ -85376,7 +85400,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     try { var B = W.c2n && W.c2n.boss; if (B && B.el) { B.el.remove(); W.c2n.boss = null; } } catch (e) {} evj('bath:clear:' + k + ':' + n);
     if (st() !== 'bath') return; popCrews(k);
     if (k === 'sentoU' && J().bq.hirata == null && crewDownId('sentoU', 'sto')) { try { c2Npc('gs_hirata', 1960, 860, D_); } catch (e) {} }
-    if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); try { wideSprite(GOD, GODA + '_idle'); } catch (eG) {} /* the map sprite is a narrow 99px frame that clips his coat: show the full front idle cell instead (static, grounded, facing the player) */ } catch (e) { GOD = null; } } }
+    if (k === 'sento' && J().bq.lamp) { try { GOD = c2Npc(GODA, 430, 470, D_); GOD.el.classList.add('foe'); try { wideSprite(GOD, GODA + '_idle'); } catch (eG) {} /* the map sprite is a narrow 99px frame that clips his coat: show the full front idle cell instead (static, grounded, facing the player) */ } catch (e) { GOD = null; } if (GOD && !J().goda) godaArrive(); } }
   var DOORS = { nq_w_staff: ['sento', 'Staff side', 'sentoU', [440, 1215, 3]], nq_w_back_sentoU: ['sentoU', 'Bath side', 'sento', [1500, 500, 3]], nq_w_up: ['sentoU', 'Upstairs', 'sentoK', [440, 1215, 3]],
     nq_w_back_sentoK: ['sentoK', 'Downstairs', 'sentoU', [180, 540, 3]], nq_w_chute: ['sentoK', 'Laundry chute', 'sento', [430, 640, 0]] };
   function bathDoor(a) { var D = DOORS[a]; if (!D) return false; if (a === 'nq_w_up' && !J().bq.key) { talk([['aoi', 'Locked. Tome-baa in the kitchen keeps the stair key.']]); return true; }
@@ -85391,12 +85415,17 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (a === 'gb_pa' && k === 'sentoK') { if (b.pa) return true; if (!crewDownId('sentoK', 'tro')) { talk([['aoi', 'Kaneda\u2019s pair is standing right on the PA panel.']]); return true; }
       b.pa = 1; sv(); qStep(Q.bath, 3); evj('bq:pa'); talk([['', '<p class="dim">Ryo yanks the PA cable. The speakers in every room cough once and die. Nobody downstairs will hear the sale go through.</p>'], ['ryo', 'No auction tonight.']]); return true; }
     return false; }
-  function godaTick() { if (!GOD || !GOD.el.isConnected || room() !== 'sento' || st() !== 'bath' || busy()) return; var r = W.ryo; if (Math.hypot(GOD.x - r.x, GOD.y - r.y) > 150) return;
-    W.jrBusy = 1; lockIn(true); try { waddle(GOD, 0, Math.atan2(r.y - GOD.y, r.x - GOD.x)); } catch (e) {}
+  function godaStart() { if (GODHOLD || !GOD || !GOD.el.isConnected || room() !== 'sento' || st() !== 'bath' || J().goda || W.jrBusy || busy()) return; var r = W.ryo; /* GODHOLD: after a flee / loss, a whenFree start queued by godaArrive() must not restart the talk; godaTick() clears GODHOLD on the walk-back rematch, godaArrive() on a fresh entry */
+    W.jrBusy = 1; lockIn(true); try { if (r) { c2Face(r, GOD.x, GOD.y); waddle(GOD, 0, Math.atan2(r.y - GOD.y, r.x - GOD.x)); } } catch (e) {}
     var L = J().lost | 0;
     talk([['mb2_sento', '{slow}Forty years I kept this water hot.{/slow}'], ['mb2_sento', 'And Jin sends a schoolboy with a lamp. He wants my shops for his machines.'], ['ryo', 'You squeezed those shops empty first.'],
       ['mb2_sento', 'It\u2019s not mine anymore. That\u2019s what they all say now. Let\u2019s see what you say.']].concat(L >= 2 ? [['mb2_sento', 'My boys tell me how you fight. ' + L + ' times they put you down. The house learns your hands.']] : L === 1 ? [['mb2_sento', 'You went down once already tonight. My boys remember.']] : []),
       function () { W.jrBusy = 0; lockIn(false); godaFight(L); }); }
+  function godaArrive() { GODHOLD = 0; whenFree(function () { godaStart(); }); } /* a fresh entry / reload into sento always starts the encounter */
+  var GODHOLD = 0; /* 1 = just fled / lost (must step outside 150 px first), 2 = stepped out (rematch when back within 150 px) */
+  function godaTick() { if (GODHOLD) { if (!GOD || !GOD.el.isConnected || room() !== 'sento' || !W.ryo) return; var d = Math.hypot(GOD.x - W.ryo.x, GOD.y - W.ryo.y);
+      if (GODHOLD === 1) { if (d > 150) GODHOLD = 2; return; } if (d > 150) return; GODHOLD = 0; evj('goda:rematch'); }
+    godaStart(); }
   function godaFight(L) { var o = { jrk: 'goda', rule: 'HR', dgks: ['jr_goda'], dgm: W.inside && W.inside.id, c2pos: [[GODA, GOD ? GOD.x : 430, GOD ? GOD.y : 470]] }, ids = [GODA];
     if (L <= 0) o.joinIn = { id: HUS, round: 3, n: 1, nm: 'Hustler', line: 'A Hustler comes up out of the steam.' };
     else if (L === 1) { ids.push(HUS); o.dgks.push('jr_goda_1'); o.joinIn = { id: HUS, round: 2, n: 1, nm: 'Hustler', line: 'Another Hustler steps through the boiler door.' }; }
@@ -85406,7 +85435,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function godaDown() { J().goda = 1; sv(); evj('goda:down');
     whenFree(function () { lockIn(true); talk([['mb2_sento', '{quiet}Take it. Tell Jin the water\u2019s cold now.{/quiet}'], ['', '<p class="dim">Ryo pries the medallion off the boiler valve. A small engraved token. A serial on the back. Still warm.</p>'],
       ['aoi', 'That\u2019s one. G\u014dda\u2019s medallion.'], ['ryo', '{quiet}Jin\u2019s going to want it in his hand.{/quiet}'], ['aoi', '{slow}Then we watch whose pocket it ends up in.{/slow}']], function () {
-      var e = E(); e.seal_sento = 1; e.down_bat = 1; J().medal = 1; try { if (GOD) GOD.el.remove(); } catch (x) {} GOD = null; qStep(Q.bath, 5); qClose(Q.bath); go('report'); sv();
+      var e = E(); e.seal_sento = 1; e.down_bat = 1; J().medal = 1; if (typeof c2RecordBossClear === 'function') c2RecordBossClear('sento', { flags: ['seal_sento', 'down_bat'], save: false }); try { if (GOD) GOD.el.remove(); } catch (x) {} GOD = null; qStep(Q.bath, 5); qClose(Q.bath); go('report'); sv();
       lockIn(false); try { c2Go('town', [330, 940, 0]); camera(true); } catch (x) {} later(900, function () { whenFree(function () { qOpen(Q.report, true); banner('FIRST MEDALLION', 'G\u014dda is down', 'Report to Jin at the Neon Game Center'); }); }); }); }); }
   /* the stop point: back at the Game Center with the medallion, the route waits for the next slice (plan beat 9 onward) */
   function reportPop() { if (room() === 'gc' && st() === 'report' && !J().atGc) { J().atGc = 1; sv(); evj('stop:report'); later(600, function () { whenFree(function () { talk([['jr_ogata', 'He\u2019s in the back. Wait here, he\u2019ll call you in.']]); }); }); } }
@@ -90835,7 +90864,7 @@ var CH2_BOSS_ROOMS = {};
 function c2BossRoute() { try { var e = c2S().e || {}; return e.run_fac || (e.solo ? 'solo' : '') || '*'; } catch (x) { return '*'; } }
 function c2BossRoomReg(roomKey, spec) { if (!roomKey || !spec) return null; spec.room = spec.room || roomKey; if (!spec.chapter) spec.chapter = 2; CH2_BOSS_ROOMS[roomKey] = spec; return spec; }
 function c2BossFlag(f) { if (!f) return false; if (typeof f === 'function') { try { return !!f(); } catch (x) { return false; } } try { var S = c2S(); return !!((S && S.e && S.e[f]) || (S && S.q && S.q[f] === 9)); } catch (x) { return false; } }
-function c2BossExempt(spec, route) { if (!spec || spec.exempt !== 'own-faction-handover') return false; route = route || c2BossRoute(); return !spec.exemptRoutes || spec.exemptRoutes.indexOf(route) >= 0; }
+function c2BossExempt(spec, route) { if (!spec || spec.exempt !== 'own-faction-handover') return false; if (!Array.isArray(spec.exemptRoutes) || !spec.exemptRoutes.length) return false; route = route || c2BossRoute(); return spec.exemptRoutes.indexOf(route) >= 0; }
 function c2OutsideReloadFor(roomKey, route) {
   var spec = CH2_BOSS_ROOMS[roomKey]; if (!spec || !spec.outside) return null;
   var o = spec.outside; if (!o.loc) { route = route || c2BossRoute(); o = o[route] || o['*']; }
@@ -90849,7 +90878,7 @@ function c2RecordBossClear(roomKey, opts) {
     ev('world:c2:bossclear:' + roomKey + ':' + c2BossRoute()); } catch (x) {}
   return c2OutsideReloadFor(roomKey, opts.route); }
 function c2BossOutsideSave(r) {
-  if (!r || !r.id || typeof INT === 'undefined' || !INT[r.id] || typeof c2On !== 'function' || !c2On()) return r;
+  if (!r || !r.id || typeof INT === 'undefined' || !INT[r.id] || typeof SAVE === 'undefined' || !SAVE || (SAVE.chapter | 0) < 2) return r;
   var k = INT[r.id].c2, spec = k && CH2_BOSS_ROOMS[k];
   if (!spec || spec.legacy || (spec.chapter | 0) < 2) return r;
   var route = c2BossRoute(); if (c2BossExempt(spec, route)) return r;
@@ -90858,6 +90887,28 @@ function c2BossOutsideSave(r) {
   ev('world:c2:bossout:' + k + '->' + INT[o.id].c2 + ':' + route); return o; }
 c2BossRoomReg('dshut', { id: 'masa_depot', room: 'dshut', chapter: 2, boss: 'mb2_depot', doneFlag: function () { try { var S5 = c2S(), ns5 = (S5 && S5.e && S5.e.nq) || {}, st5 = ns5.dep || ''; return st5 === 'won' || st5 === 'done' || (S5.q && S5.q.cq2_s2_depot === 9) || !!(S5.e && S5.e.seal_depot); } catch (x) { return false; } },
   sceneFlag: 'seal_depot', outside: { loc: 'c2_nq_dant', x: 420, y: 330, d: 0 }, exempt: 'own-faction-handover', exemptRoutes: ['dep'], legacy: true });
+c2BossRoomReg('sento', { id: 'goda_bathhouse', room: 'sento', chapter: 2, boss: 'mb2_sento',
+  doneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!((SAVE.mb && SAVE.mb.mb2_sento) || e.seal_sento || (e.jr && e.jr.goda)); } catch (x) { return false; } },
+  sceneFlag: 'seal_sento',
+  outside: { '*': { loc: 'c2_town', x: 380, y: 2670, d: 0 }, neo: { loc: 'c2_town', x: 380, y: 2670, d: 0 } },
+  exempt: 'own-faction-handover', exemptRoutes: ['bat'] });
+c2BossRoomReg('arcade', { id: 'nails_arcade', room: 'arcade', chapter: 2, boss: 'mb2_arcade',
+  doneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!((SAVE.mb && SAVE.mb.mb2_arcade) || e.seal_arcade || (e.ca && e.ca.betray)); } catch (x) { return false; } },
+  sceneFlag: 'seal_arcade',
+  outside: { '*': { loc: 'c2_town', x: 2180, y: 3382, d: 0 } },
+  exempt: 'own-faction-handover', exemptRoutes: ['arc'] });
+c2BossRoomReg('gcback', { id: 'gc_back', room: 'gcback', chapter: 2, boss: 'mb2_game',
+  doneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!((SAVE.mb && SAVE.mb.mb2_game) || e.seal_game || (e.j6 && (e.j6.stg === 'won' || e.j6.stg === 'done'))); } catch (x) { return false; } },
+  sceneFlag: 'seal_game',
+  outside: { '*': { loc: 'c2_j6_gc', x: 1100, y: 275, d: 1 } },
+  exempt: 'own-faction-handover', exemptRoutes: ['neo'] });
+c2BossRoomReg('ckoff', { id: 'casino_back', room: 'ckoff', chapter: 2, boss: 'chinpira1',
+  doneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!(e.ckSlip || (e.j6 && e.j6.tetsu)); } catch (x) { return false; } },
+  sceneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!(e.ckSlip || (e.j6 && e.j6.ckLink)); } catch (x) { return false; } },
+  outside: { '*': { loc: 'c2_town', x: 3226, y: 1636, d: 0 } } });
+c2BossRoomReg('roof', { id: 'central_tower_roof', room: 'roof', chapter: 2, boss: 'c2_boss',
+  doneFlag: 'bossWon', sceneFlag: 'ch2done',
+  outside: { '*': { loc: 'c2_town', x: 3000, y: 3720, d: 0 } } });
 var isaBossOut = intSaveAt;
 intSaveAt = function () { var r = isaBossOut.apply(this, arguments); try { r = c2BossOutsideSave(r); } catch (eBO) {} return r; };
 try { root.CH2_BOSS_ROOMS = CH2_BOSS_ROOMS; root.c2RecordBossClear = c2RecordBossClear; root.c2OutsideReloadFor = c2OutsideReloadFor; } catch (eBX) {}

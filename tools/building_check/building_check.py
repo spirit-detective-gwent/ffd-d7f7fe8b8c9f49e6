@@ -803,7 +803,7 @@ async def safe(rep, sec, name, coro):
 #   A room that legitimately hands over to the player's own chosen faction carries exempt: 'own-faction-handover' (+ exemptRoutes).
 # Static (no browser). Known pre-PR-C rooms that are not migrated yet report WARN, never FAIL, so PR A stays 0 FAIL; a migrated room
 # (listed in CH2_BOSS_MIGRATED) or a broken registry is a FAIL. `building_check.py --boss-rooms` prints the audit table for PR C.
-CH2_BOSS_MIGRATED = {'dshut'}  # PR C adds each room key here once it is migrated; from then on a gap in that room is a FAIL
+CH2_BOSS_MIGRATED = {'dshut', 'sento', 'arcade', 'gcback', 'ckoff', 'roof'}  # All 6 Ch2 boss rooms migrated (PR A + PR C); any gap is a FAIL
 CH2_BOSS_AUDIT = [
     # building, room key, name, chapter, entry evidence (regexes that show entering starts the encounter), outside-reload evidence, exempt routes
     {'building': 'masa_depot', 'room': 'dshut', 'boss': 'Foreman Masa (mb2_depot), turf sub-boss', 'chapter': 2,
@@ -811,11 +811,11 @@ CH2_BOSS_AUDIT = [
      'legacy_reload': [r"INT\[r\.id\]\.c2 === 'dshut'", r"r = \{ id: 'c2_nq_dant', x: 420, y: 330, d: 0 \}"],
      'exempt_routes': ['dep'], 'note': 'entry cinematic every visit (BF-010); masa-depot-fixes save redirect dshut -> Lift antechamber dant'},
     {'building': 'goda_bathhouse', 'room': 'sento', 'boss': 'Goda Daizo (mb2_sento), turf sub-boss', 'chapter': 2,
-     'entry': [], 'legacy_reload': [], 'exempt_routes': ['bat'],
-     'note': "Goda stands in the bath hall (sento): Jin route starts the fight by walking within 150 px (godaTick); Nails route uses the landmark confront on tap (c2LmBoss). Jin route ends the scene by moving to town"},
+     'entry': [r'function c2LmAutoBoss\(k\)', r"if \(k === 'sento'\)", r'function godaArrive\(\)'], 'legacy_reload': [], 'exempt_routes': ['bat'],
+     'note': 'entering sento starts the encounter on non-bat routes (c2LmAutoBoss -> c2LmBoss, Jin bath run -> godaArrive); post-boss reload lands outside in c2_town'},
     {'building': 'nails_arcade', 'room': 'arcade', 'boss': 'Nails Kuroda (mb2_arcade), turf sub-boss', 'chapter': 2,
-     'entry': [], 'legacy_reload': [], 'exempt_routes': ['arc'],
-     'note': 'the toll-booth fight starts by talking to Nails (c2LmBoss, toll state boss); the casino-arc betrayal fight (ca_nails_door) also plays in the arcade'},
+     'entry': [r'function c2LmAutoBoss\(k\)', r"if \(k === 'arcade'\)", r'CA\.doorScene = doorScene'], 'legacy_reload': [], 'exempt_routes': ['arc'],
+     'note': 'entering arcade starts the encounter on non-arc routes and active hostile arc encounters (toll boss/fight, ca_nails_door); post-boss reload lands outside in c2_town'},
     {'building': 'gc_back', 'room': 'gcback', 'boss': 'High-Score Jin (mb2_game), turf sub-boss', 'chapter': 2,
      'entry': [r'function gcBackArrive\(\)', r"bossEnt\('mb2_game'"], 'legacy_reload': [], 'exempt_routes': ['neo'],
      'note': "Jin's route: entering the prize room plays the boss intro, then the fight (gcBackArrive)"},
@@ -854,18 +854,23 @@ def ch2_boss_room_audit(html, building=None):
         entry_ok = bool(a['entry']) and all(re.search(p, code) for p in a['entry'])
         legacy_ok = bool(a['legacy_reload']) and all(re.search(s, code) for s in a['legacy_reload'])
         reg_reload = bool(ent) and 'outside' in ent and ('doneFlag' in ent)
-        exempt_ok = (not a['exempt_routes']) or (bool(ent) and "exempt: 'own-faction-handover'" in ent and all("'%s'" % r in ent.split('exemptRoutes', 1)[1] for r in a['exempt_routes'] if 'exemptRoutes' in ent))
+        has_exempt = bool(ent) and "exempt: 'own-faction-handover'" in ent
+        m_er = re.search(r"exemptRoutes\s*:\s*\[([^\]]*)\]", ent) if ent else None
+        er_list = re.findall(r"'([^']+)'", m_er.group(1)) if m_er else []
+        exempt_empty_bad = has_exempt and not er_list
+        exempt_ok = (not a['exempt_routes']) or (has_exempt and bool(er_list) and all(r in er_list for r in a['exempt_routes']))
         migrated = k in CH2_BOSS_MIGRATED
         bad = []
         if not helper_ok: bad.append('shared registry/helper missing')
         if not entry_ok: bad.append('entering the room does not start the encounter (no entry cinematic/fight hook found)')
         if not (reg_reload or legacy_ok): bad.append('no post-boss outside-reload (room not in CH2_BOSS_ROOMS)')
         elif not ent: bad.append('post-boss outside-reload not registered in CH2_BOSS_ROOMS')
+        if exempt_empty_bad: bad.append("exempt: 'own-faction-handover' requires non-empty exemptRoutes")
         if a['exempt_routes'] and not exempt_ok: bad.append("missing exempt: 'own-faction-handover' for route(s) " + ','.join(a['exempt_routes']))
         if migrated and ent and 'legacy: true' in ent and not legacy_ok: bad.append('legacy save handler missing')
         status = 'PASS' if not bad else ('FAIL' if (migrated or not helper_ok) else 'WARN')
         rows.append({'building': a['building'], 'room': k, 'boss': a['boss'], 'entry': 'starts encounter on entry' if entry_ok else 'no entry start (talk / walk-up / confront)',
-                     'reload': ('outside via legacy dshut -> dant save' if legacy_ok else '') + (' + registered' if ent else '') if (legacy_ok or ent) else 'none (save lands inside the boss room)',
+                     'reload': ('outside via legacy dshut -> dant save + registered' if (legacy_ok and ent) else ('outside via CH2_BOSS_ROOMS' if (reg_reload and ent) else 'none (save lands inside the boss room)')),
                      'exempt': ("own-faction-handover (%s)" % ','.join(a['exempt_routes'])) if a['exempt_routes'] else '-',
                      'migrated': migrated, 'status': status, 'gaps': bad, 'note': a['note'],
                      'pr_c': 'none' if not bad else '; '.join(['start the encounter on entry' if not entry_ok else '', 'register + route outside-reload' if not (reg_reload and ent) else '', 'add exemption marker' if a['exempt_routes'] and not exempt_ok else '']).strip('; ').replace('; ; ', '; ')})
