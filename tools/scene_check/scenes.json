@@ -376,6 +376,59 @@
      "seen": 1
     }
    }
+  },
+  "minato_bike_scout": {
+   "tier": "ch2",
+   "title": "Minato-so Street: bike scout spots Ryo, warns Masa, mounts motorcycle and rides off (GG-263 / t4891u)",
+   "setup": "minato_scout",
+   "args": {},
+   "done_pad_ms": 200,
+   "max_ms": 25000,
+   "read_ms": 1100,
+   "no_story_banners": true,
+   "beats": [
+    {
+     "id": "spot_warn",
+     "what": "Bike scout spots Ryo, turns toward him with an exclamation bubble, and warns he is going to tell Masa",
+     "from": "world:ws:scout:warn",
+     "moving": false,
+     "snd": [
+      "cutin|tick"
+     ]
+    },
+    {
+     "id": "mount_rev",
+     "what": "Bike scout walks to his parked motorcycle with a real walk cycle, mounts it, and revs the engine with exhaust puffs",
+     "from": "world:ws:scout:mount",
+     "min_moving": 0.5,
+     "snd": [
+      "rumble|~webaudio"
+     ]
+    },
+    {
+     "id": "ride_off",
+     "what": "Bike scout accelerates up scoutPath off the north edge of Minato-so Street before the street finale triggers",
+     "from": "world:ws:scout:ride",
+     "min_moving": 0.5,
+     "snd": [
+      "rumble|~webaudio"
+     ]
+    }
+   ],
+   "done_ev": "world:ws:scout:gone",
+   "skip": {
+    "exempt": "short 3-second gameplay reaction cinematic when spotted by the Minato-so Street bike scout"
+   },
+   "end_state": {
+    "js": "(function(){var e=c2S().e||{};var s=e.ms_minato;var M=root.FFF_MS&&FFF_MS.streets&&FFF_MS.streets.minato;var A=M&&M.api;var sc=!!(A&&A.MEN&&A.MEN.some(function(o){return o&&o.p&&o.p.scout&&!o.off}));return {rode:!!(s&&s.rode),scout_present:sc,bike_present:!!document.querySelector('.wsbike')}})()",
+    "expect": {
+     "rode": true,
+     "scout_present": false,
+     "bike_present": false
+    },
+    "reenter_js": "(function(){c2Exit();setTimeout(function(){c2Go('msminato');},180);return 1})()",
+    "settle_ms": 1400
+   }
   }
  }
 }
