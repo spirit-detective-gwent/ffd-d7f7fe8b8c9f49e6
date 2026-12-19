@@ -300,6 +300,14 @@ def audit(html, data, rep, label=''):
                     probs.append('briefing %r leaks %s: %s' % (b, '/'.join(hits), t[:60]))
         if bt.get('homeToll') and route != 'arc':
             probs.append('homeToll outside arc')
+        if s.get('live'):
+            # GG-245 T2 review: every briefing of a live faction must be STARTED somewhere (a live FFF_G355.run caller,
+            # directly or through the FFF_TKQ.g355 handoff helper), not only defined in FFF_G355.RT.
+            for b in bt.get('briefing') or []:
+                direct = re.search(r"\.run\(\s*['\"]%s['\"]" % re.escape(b), html)
+                viakey = re.search(r"g355\(\s*['\"]%s['\"]\s*\)" % re.escape(b), html)
+                if not direct and not viakey:
+                    probs.append('briefing %r has no FFF_G355.run caller' % b)
         rep.check(P('R5.beats.' + tag), not probs, '; '.join(probs[:4]) or 'order / briefings / beats clean for %s' % f['boss'])
         # R7 leak scan over the spec itself
         keys = []
@@ -337,7 +345,17 @@ def audit(html, data, rep, label=''):
     rep.check(P('R6.wiring.roster_spec'), "facKey(o, 'citizens', 'look')" in html and "facKey(o, 'citizens', 'lines')" in html and "facKey(o, 'ambient', 'shout')" in html and "facKey(o, 'ambient', 'warn')" in html, 'FFF_ROSTER resolves citizens and ambient via CH2_TAKEOVER_FACTIONS')
     rep.check(P('R6.wiring.turf_masa'), "else if (R === 'masa')" in html and 'ts.props.markerAlly' in html, 'FFF_TURF resolves markerAlly from spec and handles masa')
     rep.check(P('R6.wiring.turfmap_dep'), '.c2map .tmcap.dep{' in html and '31,122,114' in html and 'sp.props.mapPaint && sp.route' in html, 'FFF_TURFMAP styles dep Riders teal (31,122,114) via spec')
-    rep.check(P('R6.wiring.terr_masa_teal'), '.c2tw[data-terr="masa"]{' in html and '.ntw.nt-masa{' in html, 'FFF_TERR and FFF_NT style masa citizens in Riders teal/steel')
+    # GG-245 T2 review: the Riders teal/steel look must be dep-scoped; the default [data-terr="masa"] / .c2tspd / NARR.masa stay as on arc.
+    unscoped = [sel for sel in ('.c2tw[data-terr="masa"]{', '.c2tw.c2tb[data-terr="masa"]', '.c2tw[data-terr="masa"] .c2tpool', '.c2tw[data-terr="masa"] .c2taura') if sel in html]
+    scoped = '.c2tw.c2dep[data-terr="masa"]{' in html and '.c2tw.c2dep[data-terr="masa"] .c2tspd{' in html and "classList.toggle('c2dep', depRun())" in html
+    orig_spd = "'.c2tspd{left:-26px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,190,110,0),rgba(255,200,130,.95));box-shadow:0 0 5px 1px rgba(190,100,255,.9)" in html
+    orig_narr = "masa: 'They can\\u2019t stand still: heels bouncing, fists opening and closing. A purple glow flickers on them like engine heat.'" in html
+    probs = []
+    if unscoped: probs.append('unscoped teal rule(s): ' + ', '.join(unscoped))
+    if not scoped: probs.append('dep-scoped .c2dep teal rules / toggle missing')
+    if not orig_spd: probs.append('default .c2tspd changed from origin/main')
+    if not orig_narr: probs.append('default NARR.masa changed from origin/main')
+    rep.check(P('R6.wiring.terr_masa_teal'), not probs and '.ntw.nt-masa{' in html, '; '.join(probs) or 'Riders teal/steel masa look is dep-scoped (.c2dep); arc default look unchanged')
 
 
 def self_test(html, data, rep):
