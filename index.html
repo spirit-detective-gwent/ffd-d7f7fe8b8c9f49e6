@@ -85415,7 +85415,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (a === 'gb_pa' && k === 'sentoK') { if (b.pa) return true; if (!crewDownId('sentoK', 'tro')) { talk([['aoi', 'Kaneda\u2019s pair is standing right on the PA panel.']]); return true; }
       b.pa = 1; sv(); qStep(Q.bath, 3); evj('bq:pa'); talk([['', '<p class="dim">Ryo yanks the PA cable. The speakers in every room cough once and die. Nobody downstairs will hear the sale go through.</p>'], ['ryo', 'No auction tonight.']]); return true; }
     return false; }
-  function godaStart() { if (!GOD || !GOD.el.isConnected || room() !== 'sento' || st() !== 'bath' || J().goda || W.jrBusy || busy()) return; var r = W.ryo;
+  function godaStart() { if (GODHOLD || !GOD || !GOD.el.isConnected || room() !== 'sento' || st() !== 'bath' || J().goda || W.jrBusy || busy()) return; var r = W.ryo; /* GODHOLD: after a flee / loss, a whenFree start queued by godaArrive() must not restart the talk; godaTick() clears GODHOLD on the walk-back rematch, godaArrive() on a fresh entry */
     W.jrBusy = 1; lockIn(true); try { if (r) { c2Face(r, GOD.x, GOD.y); waddle(GOD, 0, Math.atan2(r.y - GOD.y, r.x - GOD.x)); } } catch (e) {}
     var L = J().lost | 0;
     talk([['mb2_sento', '{slow}Forty years I kept this water hot.{/slow}'], ['mb2_sento', 'And Jin sends a schoolboy with a lamp. He wants my shops for his machines.'], ['ryo', 'You squeezed those shops empty first.'],
