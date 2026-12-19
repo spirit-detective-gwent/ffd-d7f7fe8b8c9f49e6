@@ -364,6 +364,18 @@ def parse_codex(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_slot_check(text, rc):
+    match = _last_match(r'SLOT_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+        status = 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_down_fit(text, rc):
     match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -547,6 +559,11 @@ def run_build_checks(root, args):
     dfc = os.path.join(root, 'tools', 'sprite_check', 'down_fit_check.py')
     if os.path.exists(dfc):
         rows.append(run_checker('down_fit_check', [sys.executable, dfc, '--root', root], root, 300, parse_down_fit))
+    # Character-slot guardrail (Issue #17, Dec 18 2026): W.ryo is the lead slot and W.aoi the follower slot.
+    # Static scan of index.html plus a live Playwright Aoi-lead / Ryo-lead run of the Hunt Ban alley scenes.
+    slc = os.path.join(root, 'tools', 'slot_check', 'slot_check.py')
+    if os.path.exists(slc):
+        rows.append(run_checker('slot_check', [py, slc, '--site', root], root, 900, parse_slot_check))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
@@ -773,6 +790,7 @@ def skipped_build_rows():
         Row('SKIP', 'js-syntax', reason),
         Row('SKIP', 'codex_check --static', reason),
         Row('SKIP', 'down_fit_check', reason),
+        Row('SKIP', 'slot_check', reason),
         Row('SKIP', 'buildings', reason),
         Row('SKIP', 'people_check', reason),
         Row('SKIP', 'balance_check', reason),

@@ -30,6 +30,14 @@ Moves and combat belong to Gwent Game. Sprite and portrait art belongs to Bot 2.
 - Do a strict visual review against Chapter 1 and Chapter 2 before showing Ernest anything. Fix anything cartoony, flat, blurry, floating, or off-style first. Never send Ernest a preview that has not passed this review.
 - `index.html` is not changed by map or art work unless the task says so.
 
+## 3a. Character-slot rule (Issue #17)
+
+- `W.ryo` is the **lead slot** (whoever the player controls) and `W.aoi` is the **follower slot**. Neither one is a fixed character. When `SAVE.act === 'aoi'`, Aoi is drawn on `W.ryo` and Ryo is drawn on `W.aoi`.
+- Scenes, staging, and pose code address characters by identity through `actorSp('ryo')` / `actorSp('aoi')` (with `spWho(sp)` to read which character a sprite shows). Use `leadSp()` / `partnerSp()` only for code that is really about the lead or follower role, such as movement, camera, and input. Do not add new local `ryoSp()` / `aoiSp()` copies.
+- Pose, lie, kneel, and downed art must match the character actually standing there: Aoi's art when the lead slot shows Aoi, Ryo's when it shows Ryo.
+- No silent `SAVE.act` swaps: scene code never changes `SAVE.act` or calls `switchChar(` / `leaderSprites()` to put Ryo in front. If the story needs Ryo to step up, move `actorSp('ryo')`.
+- `tools/slot_check/slot_check.py` (static scan + live Playwright Aoi-lead and Ryo-lead test) runs from `tools/pagesite/release_gate.py` and must reach **0 FAIL**.
+
 ## 4. Bug-to-check loop
 
 1. Ernest reports a bug (voice note, text, or screenshot).
