@@ -47103,7 +47103,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     var f = e().run_fac; return f && C2L_LM[f] ? C2L_LM[f] : null;
   }
   function c2lKeys() { return (typeof C2LMK !== 'undefined' && C2LMK.length) ? C2LMK.slice() : ['arcade', 'game', 'sento', 'depot']; }
-  function c2lRivals() { var own = c2lOwnLm(); if (own === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.ORDER) return window.FFF_TKQ.ORDER.filter(function (k) { return k !== own; }); return c2lKeys().filter(function (k) { return k !== own; }); } /* TKQ order */
+  function c2lRivals() { var own = c2lOwnLm(); var ord = (typeof c2TakeoverOrder === 'function') ? c2TakeoverOrder(e().run_fac) : ((own === 'arcade' && window.FFF_TKQ && window.FFF_TKQ.ORDER) ? window.FFF_TKQ.ORDER : null); if (ord) return ord.filter(function (k) { return k !== own; }); return c2lKeys().filter(function (k) { return k !== own; }); } /* TKQ order; GG-245 T1: order from the controlling faction's CH2_TAKEOVER_FACTIONS spec */
   function c2lChainProg(ch) {
     var out = { done: 0, tot: 0 };
     if (typeof C2SQ_IDS === 'undefined' || typeof C2SQ === 'undefined' || typeof c2Sq !== 'function') return out;
@@ -76974,7 +76974,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function ev2(k) { try { ev('world:g352:' + k); } catch (e) {} }
   function seen() { try { SAVE.g352 = SAVE.g352 || {}; return SAVE.g352; } catch (e) { return {}; } }
   G.seen = function (b) { return !!seen()[b]; };
-  G.boss = function () { try { return { arc: 'nails', neo: 'jin', dep: 'masa', bat: 'goda' }[c2S().e.run_fac] || 'nails'; } catch (e) { return 'nails'; } };
+  G.boss = function () { try { var b = (typeof c2TakeoverBoss === 'function') ? c2TakeoverBoss(c2S().e.run_fac) : null; return b || { arc: 'nails', neo: 'jin', dep: 'masa', bat: 'goda' }[c2S().e.run_fac] || 'nails'; } catch (e) { return 'nails'; } }; /* GG-245 T1: run boss from CH2_TAKEOVER_FACTIONS */
   function css() { if (document.getElementById('g352css')) return; var s = document.createElement('style'); s.id = 'g352css';
     s.textContent = '#g352{position:absolute;left:0;top:0;right:0;bottom:0;z-index:88;overflow:hidden;pointer-events:auto;touch-action:none;transition:opacity .9s ease}' +
       '#g352 i,#g352 b{position:absolute;display:block;pointer-events:none}' +
@@ -77716,7 +77716,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function st() { var e = c2S().e; if (!e.turfmap || typeof e.turfmap !== 'object') e.turfmap = { cap: {}, order: [], pend: {}, shown: {} }; var t = e.turfmap; t.cap = t.cap || {}; t.order = t.order || []; t.pend = t.pend || {}; t.shown = t.shown || {}; return t; }
   /* GGD-369: on Jin's run (run_fac 'neo') a street Ryo takes is Jin's: blue seal (jin glyph) and blue blocks on the Map, never Nails' crimson */
   function neoRun() { try { return c2S().e.run_fac === 'neo'; } catch (eN) { return false; } }
-  function def(id) { var d = DEF[id]; if (!d) return null; var r = d.blk ? blk(d.blk, d.r) : d.r; return { id: id, name: d.name, sealSize: d.sealSize, r: r, from: d.from || ((r[2] - r[0]) >= (r[3] - r[1]) ? 'w' : 'n'), color: neoRun() ? '64,112,220' : (d.color || '214,36,58'), glyph: neoRun() ? '\u4ec1' : (d.glyph || '\u7d05'), seal: d.seal || [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] }; }
+  function def(id) { var d = DEF[id]; if (!d) return null; var r = d.blk ? blk(d.blk, d.r) : d.r; return { id: id, name: d.name, sealSize: d.sealSize, r: r, from: d.from || ((r[2] - r[0]) >= (r[3] - r[1]) ? 'w' : 'n'), color: (function () { var mp = (typeof c2TakeoverMapPaint === 'function') ? c2TakeoverMapPaint() : (neoRun() ? { color: '64,112,220' } : null); return mp ? mp.color : (d.color || '214,36,58'); })(), glyph: (function () { var mp = (typeof c2TakeoverMapPaint === 'function') ? c2TakeoverMapPaint() : (neoRun() ? { glyph: '\u4ec1' } : null); return (mp && mp.glyph) || (d.glyph || '\u7d05'); })(), seal: d.seal || [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2] }; }
   TM.def = def;
   /* the turned townsfolk (Erik t1467u / t1496u-t1498u): a street Ryo takes for Nails turns via FFF_NT. FFF_NT turns the townsfolk ALREADY standing outdoors
    * on the block in place (no extras); only an empty block gets two added standing townsfolk. Here we only hand FFF_NT the street's full block rect
@@ -85508,7 +85508,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function E() { return c2S().e; }
   function room() { try { return c2Room(); } catch (e) { return null; } }
   function on() { return (typeof c2On !== 'function' || c2On()) && (typeof chN !== 'function' || chN() === 2); }
-  function run() { try { return E().run_fac === 'arc' ? 'nails' : E().run_fac === 'neo' ? 'jin' : ''; } catch (e) { return ''; } }
+  function run() { try { var ts = (typeof c2TakeoverSpec === 'function') ? c2TakeoverSpec(E().run_fac) : null; if (ts && ts.props && typeof ts.props.markerRun === 'string') return ts.props.markerRun; return E().run_fac === 'arc' ? 'nails' : E().run_fac === 'neo' ? 'jin' : ''; } catch (e) { return ''; } } /* GG-245 T1: marker run from CH2_TAKEOVER_FACTIONS */
   function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused); } /* tagTap/tagsLive does the rest of the gating */
   function nearOf(g) { return g.townNpcAt || [g.at[0] - 44, g.at[1]]; }
   /* ---------- what is live / taken, per engine ---------- */
@@ -90912,6 +90912,52 @@ c2BossRoomReg('roof', { id: 'central_tower_roof', room: 'roof', chapter: 2, boss
 var isaBossOut = intSaveAt;
 intSaveAt = function () { var r = isaBossOut.apply(this, arguments); try { r = c2BossOutsideSave(r); } catch (eBO) {} return r; };
 try { root.CH2_BOSS_ROOMS = CH2_BOSS_ROOMS; root.c2RecordBossClear = c2RecordBossClear; root.c2OutsideReloadFor = c2OutsideReloadFor; } catch (eBX) {}
+/* GG-245 PR T1 (Issue #31): Chapter 2 street takeovers resolve from the CONTROLLING faction (the run's faction, c2S().e.run_fac).
+   Chapter 1 is locked: nothing here touches Chapter 1. Rule: every corrupted citizen, ambient callout, street prop / banner / marker and
+   street beat on a street taken for a faction comes from THAT faction's spec, never another faction's (no Nails copy, Punks crew or
+   crimson arcade motifs under Masa's Riders, and so on). Checked by tools/takeover_check/takeover_check.py (release gate).
+   Registry CH2_TAKEOVER_FACTIONS, keyed by route (arc Nails / Punks, dep Masa / Riders, bat Goda / Hustlers, neo Jin / Syndicate). Each entry:
+     { route, boss, who, crew, crewSprite, lm (home landmark), ally (map legend letter), color 'r,g,b' (STORY_BIBLE faction colour),
+       live: true when the faction's own street-takeover campaign is built (arc now; dep arrives in PR T2; bat / neo later),
+       order: rival landmark order for Four Corners (null = the plain landmark order c2lKeys()),
+       rivalsFromTkq: true when that order is FFF_TKQ.ORDER (Nails' fixed Punks order),
+       citizens: { look, lines } = the FFF_TERR / FFF_ROSTER controller keys for the corrupted look and lines,
+       ambient: { shout, warn } = the FFF_ROSTER callout keys,
+       props: { mapPaint: null (keep each street's registered map colour) or { color, glyph } for the Map paint,
+                markerRun: the FFF_TURF marker run name, markerAlly: the taken-marker colour letter },
+       beats: { campaign, briefing, homeToll } quest-hook metadata }
+   PR T1 keeps every route's CURRENT behaviour: arc reads its own spec; dep / bat keep the legacy map paint (null) and no markers;
+   neo keeps its GGD-369 blue paint. PR T2 flips dep to live with its Riders campaign. */
+var CH2_TAKEOVER_FACTIONS = {
+  arc: { route: 'arc', boss: 'nails', who: 'Nails', crew: 'the Punks', crewSprite: 'c2_punk', lm: 'arcade', ally: 'P', color: '214,36,58', live: true,
+    order: ['depot', 'sento', 'game', 'arcade'], rivalsFromTkq: true,
+    citizens: { look: 'nails', lines: 'nails' }, ambient: { shout: 'nails', warn: 'nails' },
+    props: { mapPaint: null, markerRun: 'nails', markerAlly: 'P' },
+    beats: { campaign: 'tkq', briefing: ['masa', 'goda', 'jin'], homeToll: true } },
+  dep: { route: 'dep', boss: 'masa', who: 'Masa', crew: 'the Riders', crewSprite: 'c2_boso', lm: 'depot', ally: 'R', color: '31,122,114', live: false,
+    order: null, rivalsFromTkq: false,
+    citizens: { look: 'masa', lines: 'masa' }, ambient: { shout: 'masa', warn: 'masa' },
+    props: { mapPaint: null, markerRun: '', markerAlly: 'R' },
+    beats: { campaign: null, briefing: [], homeToll: false } },
+  bat: { route: 'bat', boss: 'goda', who: 'G\u014dda', crew: 'the Hustlers', crewSprite: 'c2_hustler', lm: 'sento', ally: 'H', color: '232,168,40', live: false,
+    order: null, rivalsFromTkq: false,
+    citizens: { look: 'goda', lines: 'goda' }, ambient: { shout: 'goda', warn: 'goda' },
+    props: { mapPaint: null, markerRun: '', markerAlly: 'H' },
+    beats: { campaign: null, briefing: [], homeToll: false } },
+  neo: { route: 'neo', boss: 'jin', who: 'Jin', crew: 'the Syndicate', crewSprite: 'c2_suit', lm: 'game', ally: 'S', color: '64,112,220', live: false,
+    order: null, rivalsFromTkq: false,
+    citizens: { look: 'jin', lines: 'jin' }, ambient: { shout: 'jin', warn: 'jin' },
+    props: { mapPaint: { color: '64,112,220', glyph: '\u4ec1' }, markerRun: 'jin', markerAlly: 'S' },
+    beats: { campaign: 'jr', briefing: ['goda_jr'], homeToll: false } }
+};
+function c2TakeoverRoute() { try { var e = c2S().e || {}; return e.run_fac || ''; } catch (x) { return ''; } }
+function c2TakeoverSpec(route) { route = route || c2TakeoverRoute(); return (route && CH2_TAKEOVER_FACTIONS[route]) || null; }
+function c2TakeoverBoss(route) { var s = c2TakeoverSpec(route); return s ? s.boss : null; }
+/* rival landmark order: the spec's TKQ order on Nails' run (exactly the old own === 'arcade' && FFF_TKQ.ORDER branch), else null = plain order */
+function c2TakeoverOrder(route) { var s = c2TakeoverSpec(route); if (!s || !s.rivalsFromTkq) return null; try { return (window.FFF_TKQ && window.FFF_TKQ.ORDER) || null; } catch (x) { return null; } }
+/* Map paint override for a captured street: { color, glyph } or null = keep the street's registered paint */
+function c2TakeoverMapPaint(route) { var s = c2TakeoverSpec(route); return (s && s.props && s.props.mapPaint) || null; }
+try { root.CH2_TAKEOVER_FACTIONS = CH2_TAKEOVER_FACTIONS; root.c2TakeoverSpec = c2TakeoverSpec; root.c2TakeoverBoss = c2TakeoverBoss; root.c2TakeoverOrder = c2TakeoverOrder; root.c2TakeoverMapPaint = c2TakeoverMapPaint; } catch (eTK) {}
 /* escaping: alley -> entrance checkpoint (the module re-posts the crew); open street -> the last safe autosave spot */
 function ckSafeSpot() { var p = CKP.safe; if (p && typeof p.x === 'number') return p;
   try { var o = JSON.parse(SV.lastGood || localStorage.getItem('fff_world') || 'null'); if (o && !o.int && typeof o.x === 'number') return { x: o.x, y: o.y, t: 0, fromSave: 1 }; } catch (e) {} return null; }
@@ -103860,7 +103906,7 @@ function c2TerrOwner(slot) {
     var S = c2S(); if (!S || !S.e) return slot; var e = S.e;
     try { if (root.FFF_FC && typeof root.FFF_FC.cleared === 'function' && root.FFF_FC.cleared()) return null; } catch (e1) {} /* the helped boss fell: the whole town is freed */
     if (root.FFF_FC_CLEAR || (root.FFF_NT && root.FFF_NT.free)) return null;
-    var run = BOSS[e.run_fac] || null, taken = !!e['seal_' + KEY[slot]];
+    var run = ((typeof c2TakeoverBoss === 'function' && c2TakeoverBoss(e.run_fac)) || BOSS[e.run_fac]) || null, taken = !!e['seal_' + KEY[slot]];
     if (!taken && STREETS[slot].length && root.FFF_TURFMAP && typeof root.FFF_TURFMAP.isCaptured === 'function') taken = STREETS[slot].every(function (id) { return root.FFF_TURFMAP.isCaptured(id); });
     if (!taken) return slot; /* nobody has taken it: its own boss */
     return (run && run !== slot) ? run : (run === slot && slot !== 'nails' ? slot : null); /* taken for the run's boss; GGD-388: the run boss's own taken ground stays HELD (his crew still holds it, corruption stays) until Kagero frees the town above; Nails' home strip is handled by '@nails' */
@@ -104102,7 +104148,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (id === 'ud') return c2TerrOwner('nails'); /* CH2-PLAYTEST-FIX #4: the bottom street in front of Kitsune Udon is Nails' home strip on every route (the shop already follows '@nails', GGD-336); Gōda's look / crew never stands there while Nails holds it */
     var g = groundOf(id); if (!g || freed()) return null;
     var go = c2TerrOwner(g); if (go !== g) return go; /* the whole ground changed hands (its seal broken / every street taken) */
-    if (g !== 'nails' && captured(id)) { var run = BOSS[E().run_fac] || null; return run && run !== g ? run : null; }
+    if (g !== 'nails' && captured(id)) { var run = ((typeof c2TakeoverBoss === 'function' && c2TakeoverBoss(E().run_fac)) || BOSS[E().run_fac]) || null; return run && run !== g ? run : null; }
     return g; }
   RS.owner = owner; RS.ownerIn = function (k) { return IN[k] ? owner(IN[k]) : null; };
   RS.streetOf = function (who) { var r = null; Object.keys(OUT).forEach(function (k) { OUT[k].forEach(function (p) { if (p.who === who) r = k; }); }); return r; };
@@ -104657,7 +104703,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (typeof NM !== 'undefined') NM[ID] = 'Bunta'; }
   wire();
   function freed() { try { if (R.FFF_FC && typeof R.FFF_FC.cleared === 'function' && R.FFF_FC.cleared()) return true; if (R.FFF_FC_CLEAR || (R.FFF_NT && R.FFF_NT.free)) return true; } catch (e) {} return false; }
-  function owner() { try { var e = c2S().e || {}; if (freed()) return null; var run = BOSS[e.run_fac] || null, t = e.tk || {}; if (t.w_ap || e.seal_depot) return run && run !== 'masa' ? run : (run === 'masa' ? 'masa' : null); /* GGD-388 t2512u: the run boss's own taken ground stays held (his crew still holds it) until Kagero frees the town (freed() above) */ return 'masa'; } catch (e2) { return 'masa'; } }
+  function owner() { try { var e = c2S().e || {}; if (freed()) return null; var run = ((typeof c2TakeoverBoss === 'function' && c2TakeoverBoss(e.run_fac)) || BOSS[e.run_fac]) || null, t = e.tk || {}; if (t.w_ap || e.seal_depot) return run && run !== 'masa' ? run : (run === 'masa' ? 'masa' : null); /* GGD-388 t2512u: the run boss's own taken ground stays held (his crew still holds it) until Kagero frees the town (freed() above) */ return 'masa'; } catch (e2) { return 'masa'; } }
   D.owner = owner;
   function dress(s, o) { if (R.FFF_TERR && R.FFF_TERR.look) { s.dkwO = o; R.FFF_TERR.look(s, o, 'N'); evx(o ? 'dress:' + o : 'undress'); return; } /* GGD-354: the one shared boss look (Masa = speed streaks ...), not just the glow */
     s.el.querySelectorAll('.c2taura,.c2tpool').forEach(function (x) { x.remove(); }); s.dkwO = o;

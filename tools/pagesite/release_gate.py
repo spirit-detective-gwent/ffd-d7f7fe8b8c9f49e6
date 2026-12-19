@@ -20,6 +20,7 @@ Checks, in order:
        and non-JS types such as text/plain or other data blocks)
      - tools/codex_check/codex_check.py --static, requiring 0 FAIL
      - tools/sprite_check/down_fit_check.py (DOWN_FIT bottom-row guardrail), requiring 0 FAIL
+     - tools/takeover_check/takeover_check.py (Ch2 street-takeover faction match + negative self-test), requiring 0 FAIL
      - when asked: building_check, people_check, balance_check, music_check
 
   4. Open PRs and unmerged branches (open-prs). Runs on every invocation.
@@ -376,6 +377,18 @@ def parse_slot_check(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_takeover(text, rc):
+    match = _last_match(r'TAKEOVER_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+        status = 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_down_fit(text, rc):
     match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -564,6 +577,12 @@ def run_build_checks(root, args):
     slc = os.path.join(root, 'tools', 'slot_check', 'slot_check.py')
     if os.path.exists(slc):
         rows.append(run_checker('slot_check', [py, slc, '--site', root], root, 900, parse_slot_check))
+    # Street-takeover faction-match guardrail (GG-245 PR T1, Issue #31): every controlling faction's
+    # CH2_TAKEOVER_FACTIONS spec maps its corrupted citizens, callouts, props / markers and street beats
+    # to that faction only; includes a negative self-test that injects Nails content under Masa.
+    tkc = os.path.join(root, 'tools', 'takeover_check', 'takeover_check.py')
+    if os.path.exists(tkc):
+        rows.append(run_checker('takeover_check', [sys.executable, tkc, '--root', root], root, 300, parse_takeover))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
