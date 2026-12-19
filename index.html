@@ -82865,7 +82865,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function sfx3(n, g) { try { AU.play(n, { gain: g == null ? 0.5 : g }); } catch (e) {} }
   function liftRec() { try { return !!BM.get(ID); } catch (e) { return false; } }
   function pickM() { try { return ((STORY.bond(SAVE) || {}).picks || {})[ID] || ''; } catch (x) { return ''; } }
-  var MQ = { q: '<b>Aoi asks</b><p>Masa crawled to the freight lever and slammed it. Three sealed gray crates are riding the lift to the Tower roof. We don\u2019t know what\u2019s in them, but he wanted them up there badly. What do we do?</p>', o: { fierce: ['Wreck the lift gear', 'Fierce'], strategic: ['Cut the brake cable. Aoi has the angle', 'Strategic'], balanced: ['Jam the side emergency brake wheel', 'Compassionate'] } }; /* masa-depot-fixes post-fight: mystery tone (Ryo and Aoi do not know what the crates do); balanced = side emergency brake wheel */
+  var MQ = { q: '<b>Aoi asks</b><p>Lift\u2019s already moving. Your call, Ryo.</p>', o: { fierce: ['Wreck the lift gear', 'Fierce'], strategic: ['Cut the brake cable. Aoi has the angle', 'Strategic'], balanced: ['Jam the side emergency brake wheel', 'Compassionate'] } }; /* masa-depot-fixes post-fight: mystery tone (Ryo and Aoi do not know what the crates do); balanced = side emergency brake wheel */
   var MT = { _noReact: 1, fierce: [['{LEAD}', 'The gear is scrap. Whatever is in those crates is stuck in the shaft.'], ['{PARTNER}', 'You took the chain for it.']], strategic: [['{PARTNER}', 'Left rail. The cable was already frayed.'], ['{LEAD}', 'You read where it would give. One still got past us.']], balanced: [['{LEAD}', 'Hold it. It\u2019s jamming.'], ['{PARTNER}', 'My arms will never forgive you. But it stopped.']] };
   /* the new question is shown only while the mid-fight moment plays; the older after-the-win cards (other routes, old saves) keep whatever the Masa blocks define */
   function dual(tbl, mine) { var old = tbl[ID]; try { Object.defineProperty(tbl, ID, { get: function () { return (window.__bmMasaMid || liftRec()) ? mine : old; }, set: function (v) { old = v; }, configurable: true, enumerable: true }); } catch (e) {} }
@@ -82958,40 +82958,87 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     BM.fx.tint('#ff2a1a', 500); sfx3('clash', 0.4);
     /* the scene plays out on the canvas: beaten Masa, in his hurt pose, staggers to the freight lever, slams it as a last-ditch move and collapses to the side;
      * the cage with the three gray crates rides up toward the Tower roof; Ryo and Aoi, who do not know what is in the crates, talk before the choices appear. */
-    function cap(txt, x, y, ms, col) { var e = BM.fx.pop(txt, typeof x === 'number' ? Math.max(180, Math.min(210, x)) : '50%', y, ms);
-      try { e.style.whiteSpace = 'normal'; e.style.width = '340px'; e.style.maxWidth = '340px'; e.style.textAlign = 'center'; e.style.fontSize = '19px'; e.style.lineHeight = '1.2'; if (col) e.style.color = col; e.classList.add('bmCap'); } catch (eC) {}
-      return e; }
-    var T = [], t = 700;
+    /* masa v2 (Ernest + Bot 2, Issue #9 7858350087): no floating caption / subtitle text anywhere in this scene. Every spoken line uses the game's
+     * regular portrait dialogue box (#wdlg scene box). Masa's physical beat (stagger to the lever, slam, lift start-up, kneel, collapse) plays out with no text over it. */
+    function say(lines, done) { var fin = 0, go = function () { if (fin) return; fin = 1; try { W.dlg = false; } catch (e) {} done(); };
+      try { if (typeof scene !== 'function') { go(); return; } W.dlg = true; scene(null, lines, go); try { var dd = document.getElementById('wdlg'); if (dd) { dd.classList.remove('dock-top'); dd.classList.add('bmMasaDlg'); } } catch (eD) {} }
+      catch (eS) { evm('err:say:' + (eS && eS.message)); go(); } }
+    var T = [];
     function at(ms, fn) { T.push(setTimeout(function () { try { fn(); } catch (e) { evm('err:stage:' + (e && e.message)); } }, tm(ms))); }
     X.on(function () { T.forEach(clearTimeout); });
-    at(t, function () { cap('Masa: \u201cYou think\u2026 it ends with me?\u201d', '50%', '70%', 1500, '#ffd27a'); sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); });
-    t += 1900;
-    at(t, function () { try { if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); BM.fx.pop('SLAM!', A_LEVER[0] + 20, 300, 900); });
-    t += 600;
-    at(t, function () { cap('Masa: \u201cToo late\u2026 last load\u2019s going up to the roof.\u201d', '50%', '70%', 2100, '#ffd27a'); });
-    t += 1900;
-    at(t, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
-      at(2600, function () { cg.style.transition = 'top 0s linear'; });
-      cap('THE THREE GRAY CRATES ARE RIDING UP', '50%', '70%', 2000); });
-    t += 1500;
-    at(t, function () { lights(X, 2); sfx3('tick', 0.5); poseM(X.masa, 'kneel'); });
-    t += 520;
-    at(t, function () { walk(X, X.masa, A_DOWN, 60); poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse'); });
-    t += 1100;
-    at(t, function () { cap('Ryo: \u201cThe lift\u2019s moving. What\u2019s in those crates?\u201d', '50%', '70%', 2200); sfx3('tick', 0.3); });
-    t += 2100;
-    at(t, function () { cap('Aoi: \u201cNo idea. But he spent his last breath sending them up. Nothing good. We stop them.\u201d', '50%', '70%', 2600, '#bfe3ff'); });
-    t += 2600;
-    at(t, function () { cap('Aoi: \u201cWe only have a few seconds\u2014what do we do?\u201d', '50%', '70%', 2300, '#bfe3ff'); });
-    t += 2400;
-    at(t, function () { next(); }); }
+    function act() {
+      var t = 250;
+      at(t, function () { sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); });
+      t += 1500;
+      at(t, function () { try { if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); BM.fx.pop('SLAM!', A_LEVER[0] + 20, 300, 900); });
+      t += 700;
+      at(t, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
+        at(2600, function () { cg.style.transition = 'top 0s linear'; }); });
+      t += 1300;
+      at(t, function () { lights(X, 2); sfx3('tick', 0.5); poseM(X.masa, 'kneel'); });
+      t += 520;
+      at(t, function () { walk(X, X.masa, A_DOWN, 60); poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse'); });
+      t += 1100 + 600; /* collapsed; the lift start-up breathes ~600 ms before anyone speaks */
+      at(t, function () { evm('portrait:react'); say([['ryo', 'What\u2019s in those gray crates?'], ['aoi', 'No idea \u2014 but he spent his last breath sending them up. Nothing good. We stop them.']], function () { evm('portrait:react:done'); next(); }); });
+    }
+    say([['mb2_depot', 'You think\u2026 it ends with me?', { mood: 'calm' }], ['mb2_depot', 'Too late\u2026 last load\u2019s going up to the roof.', { mood: 'calm' }]], act); }
+  /* masa v2 (Ernest + Bot 2, Issue #9 7858350087): physical crash first, then a bold tilted comic-book impact burst drawn in code (SVG, no art files). */
+  function fxr() { var o = document.getElementById('bmfx'); if (!o) { try { BM.fx.pop('', -999, -999, 1); } catch (e) {} o = document.getElementById('bmfx'); } return o || document.body; }
+  function starPts(cx, cy, n, ro, ri, jag) { var p = []; for (var i = 0; i < n * 2; i++) { var a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? ri : ro; if (jag && i % 2 === 0) rr *= (i % 4 === 0 ? 1.0 : 0.86); if (jag && i % 2 === 1) rr *= (i % 4 === 1 ? 1.12 : 0.9); p.push((cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1)); } return p.join(' '); }
+  function comicCss() { if (document.getElementById('bmcomiccss')) return; var s = document.createElement('style'); s.id = 'bmcomiccss';
+    s.textContent = '.bmComic{position:absolute;pointer-events:none;z-index:6;transform-origin:50% 50%}.bmComic svg{display:block;overflow:visible}' +
+      '.bmFlash1{position:absolute;inset:0;background:#fff;pointer-events:none;z-index:9}' +
+      '.bmShard{position:absolute;width:7px;height:5px;background:#aab0b6;border:1px solid #1d1f21;pointer-events:none}' +
+      '.bmSlash{position:absolute;pointer-events:none;z-index:5;overflow:visible}' +
+      '.bmPill{position:absolute;pointer-events:none;z-index:7;padding:3px 10px 4px;border-radius:14px;background:rgba(12,10,14,.88);border:2px solid #1a1a1a;box-shadow:0 3px 0 rgba(0,0,0,.6);font:900 17px/20px "Arial Black",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;transform:translate(-50%,-50%)}';
+    document.head.appendChild(s); }
+  function comicBurst(kind) { comicCss(); var root = fxr(), e = document.createElement('div'); e.className = 'bmComic'; e.setAttribute('data-bmcomic', kind);
+    var W0 = 264, H0 = 140, cx = SH.x + SH.w / 2, cy = 80, KS = 0.60; /* masa v2: drawn at 0.76 so the burst bottom stays above the stopped cage (cage top ~155 px) */ /* upper area above the lift cage: the burst never covers the cage, Ryo, Aoi or Masa */
+    e.style.left = Math.round(cx - W0 / 2) + 'px'; e.style.top = Math.round(cy - H0 / 2) + 'px'; e.style.width = W0 + 'px'; e.style.height = H0 + 'px';
+    var jag = kind !== 'balanced', spikes = kind === 'balanced' ? 16 : 12;
+    var main = kind === 'balanced' ? 'CLANK!!' : kind === 'fierce' ? 'SMASH!!' : 'SNAP!!', sub = kind === 'balanced' ? 'BRAKE LOCKED!' : '';
+    var lines = '', i; for (i = 0; i < 9; i++) { var yy = 8 + i * 15, col = i % 2 ? '#c0180e' : '#0d0b0c', dx = 18 + (i % 3) * 9;
+      lines += '<polygon points="' + (0) + ',' + (yy + 10) + ' ' + (W0) + ',' + (yy - 14) + ' ' + (W0) + ',' + (yy - 14 + 4 + (i % 3)) + ' ' + (0) + ',' + (yy + 10 + 4 + (i % 3)) + '" fill="' + col + '" opacity="' + (0.55 + (i % 3) * 0.12).toFixed(2) + '"/>'; }
+    var star = starPts(W0 / 2, H0 / 2 + 2, spikes, kind === 'balanced' ? 124 : 126, kind === 'balanced' ? 80 : 70, jag);
+    var star2 = starPts(W0 / 2, H0 / 2 + 2, spikes, kind === 'balanced' ? 112 : 112, kind === 'balanced' ? 70 : 60, jag);
+    var fs = main.length > 6 ? 50 : 56, ty = sub ? H0 / 2 - 4 : H0 / 2 + 16;
+    var txt = function (t, x, y, size) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Bangers, \'Arial Black\', Impact, sans-serif" font-size="' + size + '" letter-spacing="2" fill="#120a06" stroke="#120a06" stroke-width="9" stroke-linejoin="round" transform="translate(3,4)">' + t + '</text>' +
+        '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Bangers, \'Arial Black\', Impact, sans-serif" font-size="' + size + '" letter-spacing="2" fill="url(#bmInk)" stroke="#0b0706" stroke-width="6" stroke-linejoin="round" paint-order="stroke fill">' + t + '</text>'; };
+    e.innerHTML = '<svg width="' + W0 + '" height="' + H0 + '" viewBox="0 0 ' + W0 + ' ' + H0 + '"><defs><linearGradient id="bmInk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset=".38" stop-color="#ffd23a"/><stop offset=".7" stop-color="#ff6a1a"/><stop offset="1" stop-color="#c4120c"/></linearGradient></defs>' +
+      '<g transform="rotate(-6 ' + W0 / 2 + ' ' + H0 / 2 + ')">' + lines +
+      '<polygon points="' + star + '" fill="#f4efe2" stroke="#0b0706" stroke-width="7" stroke-linejoin="miter"/>' +
+      '<polygon points="' + star2 + '" fill="' + (kind === 'strategic' ? '#fff6d8' : '#ffe07a') + '" stroke="#0b0706" stroke-width="2.5" stroke-linejoin="miter" opacity=".95"/>' +
+      txt(main, W0 / 2, ty, fs) + (sub ? txt(sub, W0 / 2, H0 / 2 + 30, 26) : '') + '</g></svg>';
+    e.appendChild(e.firstChild); e.firstChild.style.transform = 'scale(' + KS + ')'; e.firstChild.style.transformOrigin = '50% 50%'; root.appendChild(e);
+    try { e.animate([{ transform: 'rotate(-6deg) scale(1.25)', opacity: 0 }, { transform: 'rotate(-6deg) scale(1.25)', opacity: 1, offset: 0.08 }, { transform: 'rotate(-6deg) scale(0.96)', opacity: 1, offset: 0.3 }, { transform: 'rotate(-6deg) scale(1)', opacity: 1, offset: 0.42 }, { transform: 'rotate(-6deg) scale(1)', opacity: 1, offset: 0.88 }, { transform: 'rotate(-6deg) scale(1.04)', opacity: 0 }], { duration: tm(760), easing: 'ease-out', fill: 'forwards' }); } catch (eA) { e.style.transform = 'rotate(-6deg)'; }
+    setTimeout(function () { try { e.remove(); } catch (x) {} }, tm(820)); evm('comic:' + kind); return e; }
+  function flash1() { comicCss(); var e = document.createElement('div'); e.className = 'bmFlash1'; fxr().appendChild(e); requestAnimationFrame(function () { requestAnimationFrame(function () { try { e.remove(); } catch (x) {} }); }); setTimeout(function () { try { e.remove(); } catch (x) {} }, 60); }
+  function hitStop(ms) { var A = []; try { A = document.getAnimations().filter(function (a) { return a.playState === 'running' && !(a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#wdlg')); }); } catch (e) {}
+    A.forEach(function (a) { try { a.pause(); } catch (e) {} }); try { document.body.classList.add('bmHitStop'); } catch (e) {}
+    setTimeout(function () { A.forEach(function (a) { try { a.play(); } catch (e) {} }); try { document.body.classList.remove('bmHitStop'); } catch (e) {} }, ms); }
+  function sparks(x, y, n, col) { try { BM.fx.burst(x, y, n, col); } catch (e) {} }
+  function railSparks(X) { /* twin amber spark showers off both lift rails */
+    var cb = cageBottom(X); [SH.x + 8, SH.x + SH.w - 8].forEach(function (x, k) { sparks(x, cb - 6, 14, '#ffd27a'); setTimeout(function () { sparks(x, cb - 30, 9, '#ffb23a'); }, 70); setTimeout(function () { sparks(x, cb + 4, 7, '#fff1b0'); }, 140); }); }
+  function shards(x, y) { comicCss(); var root = fxr(), i; for (i = 0; i < 12; i++) { var e = document.createElement('i'); e.className = 'bmShard'; if (i % 3 === 0) { e.style.background = '#ffb23a'; e.style.width = '4px'; e.style.height = '4px'; } e.style.left = x + 'px'; e.style.top = y + 'px'; root.appendChild(e);
+      var a = -Math.PI * 0.95 + (i / 11) * Math.PI * 0.9, d = 34 + (i % 4) * 16;
+      try { e.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: 'translate(' + (Math.cos(a) * d).toFixed(0) + 'px,' + (Math.sin(a) * d * 0.6).toFixed(0) + 'px) rotate(' + (i * 70) + 'deg)', opacity: 1, offset: 0.5 }, { transform: 'translate(' + (Math.cos(a) * d * 1.2).toFixed(0) + 'px,' + (Math.sin(a) * d * 0.6 + 46).toFixed(0) + 'px) rotate(' + (i * 140) + 'deg)', opacity: 0 }], { duration: tm(620), easing: 'ease-out', fill: 'forwards' }); } catch (x2) {}
+      setTimeout(function (q) { return function () { try { q.remove(); } catch (z) {} }; }(e), tm(680)); } }
+  function bladeArc(x, y) { comicCss(); var e = document.createElement('div'); e.className = 'bmSlash'; e.setAttribute('data-bmslash', '1'); e.style.left = (x - 36) + 'px'; e.style.top = (y - 30) + 'px'; e.style.width = '72px'; e.style.height = '60px';
+    e.innerHTML = '<svg width="72" height="60" viewBox="0 0 140 120"><path d="M8,108 Q60,70 132,10" fill="none" stroke="#0b0706" stroke-width="11" stroke-linecap="round"/><path d="M8,108 Q60,70 132,10" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><path d="M14,112 Q66,76 134,18" fill="none" stroke="#9fe8ff" stroke-width="2.5" stroke-linecap="round"/></svg>';
+    fxr().appendChild(e); try { e.animate([{ clipPath: 'inset(0 100% 0 0)', opacity: 1 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.35 }, { clipPath: 'inset(0 0 0 0)', opacity: 1, offset: 0.7 }, { opacity: 0 }], { duration: tm(520), easing: 'ease-out', fill: 'forwards' }); } catch (x2) {}
+    setTimeout(function () { try { e.remove(); } catch (z) {} }, tm(560)); }
+  function recoilRed(s) { try { if (s && s.el && s.el.animate) s.el.animate([{ filter: 'none' }, { filter: 'brightness(.8) sepia(1) saturate(9) hue-rotate(-50deg)', offset: 0.3 }, { filter: 'none' }], { duration: tm(360) }); } catch (e) {} }
+  function costPill(txt, s, col) { if (!s) return; comicCss(); var c = at3(s), e = document.createElement('div'); e.className = 'bmPill'; e.setAttribute('data-bmpill', txt); e.textContent = txt; var px = Math.round(c[0]) - 46, py = Math.round(c[1] + 22); try { var fw = fxr().getBoundingClientRect().width || 390; px = Math.max(56, Math.min(fw - 56, px)); } catch (eP) {} e.style.left = px + 'px'; e.style.top = py + 'px'; e.style.color = col || '#ff8a7a'; fxr().appendChild(e); /* masa v2: pill floats on the open floor just left of / below Ryo & Aoi, never over the lift cage or brake wheel */
+    try { e.animate([{ opacity: 0, transform: 'translate(-50%,-20%) scale(.7)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.1)', offset: 0.2 }, { opacity: 1, transform: 'translate(-50%,-90%) scale(1)', offset: 0.8 }, { opacity: 0, transform: 'translate(-50%,-140%) scale(1)' }], { duration: tm(1300), easing: 'ease-out', fill: 'forwards' }); } catch (x) {}
+    setTimeout(function () { try { e.remove(); } catch (z) {} }, tm(1360)); }
+  function joltDown(X) { try { if (X.q.cage.animate) X.q.cage.animate([{ translate: '0 0' }, { translate: '0 4px', offset: 0.3 }, { translate: '0 -2px', offset: 0.65 }, { translate: '0 0' }], { duration: 260 }); } catch (e) {} }
   function pick(X, p, go) { var q = build(X), r = W.ryo, a = W.aoi; if (X.masa) poseM(X.masa, 'down');
-    if (p === 'fierce') { walk(X, r, [300, 396], 300, function () { var snapped = 0; strike(X, r, 'ryo', false, function () { /* the blow lands on the gear box */ BM.fx.impact(); BM.fx.shake(); sfx3('hit', 0.7); q.gb.classList.add('wreck'); var c = at3(r); BM.fx.burst(A_GEAR[0], 330, 14, '#ffb23a'); BM.fx.pop('GEAR WRECKED', 260, 330, 900);
+    if (p === 'fierce') { walk(X, r, [300, 396], 300, function () { var snapped = 0; strike(X, r, 'ryo', false, function () { /* the blow lands on the gear box */ BM.fx.impact(); BM.fx.shake(); sfx3('hit', 0.7); q.gb.classList.add('wreck'); var c = at3(r); BM.fx.burst(A_GEAR[0], 330, 14, '#ffb23a'); shards(A_GEAR[0], 326); /* masa v2: metal / spark chips off the gear box */
           q.snap.style.left = '216px'; q.snap.style.top = '156px'; if (q.snap.animate) { var an = q.snap.animate([{ opacity: 1, transform: 'rotate(0deg) scaleX(.2)' }, { opacity: 1, transform: 'rotate(160deg) translate(-4px,0) scaleX(1)', offset: 0.55 }, { opacity: 1, transform: 'translate(-' + Math.round(130) + 'px,220px) rotate(200deg) scaleX(1)' }], { duration: tm(520), easing: 'ease-in', fill: 'forwards' }); }
-          setTimeout(function () { var c2 = at3(r); BM.fx.impact(); BM.fx.burst(c2[0], c2[1], 10, '#ff8a6a'); jolt3(r); sfx3('fist', 0.7); BM.fx.pop('-4 HP', c2[0], c2[1] - 70, 1100); try { if (q.snap) q.snap.style.opacity = '0'; } catch (e) {} snapped = 1; }, tm(420)); }, function () { setTimeout(go, tm(700)); }); }); }
-    else if (p === 'strategic') { walk(X, a || r, A_CABLE, 320, function () { strike(X, a, 'aoi', true, function () { BM.fx.impact(); sfx3('whoosh', 0.6); q.bc.classList.add('cut'); q.bc2.classList.add('cut'); BM.fx.burst(SH.x + 30, 262, 12, '#ffd27a'); BM.fx.pop('SNAP', SH.x + 40, 250, 800); }, function () { setTimeout(go, tm(500)); }); }); walk(X, r, [214, 446], 220); }
+          setTimeout(function () { var c2 = at3(r); BM.fx.impact(); BM.fx.burst(c2[0], c2[1], 10, '#ff8a6a'); jolt3(r); recoilRed(r); sfx3('fist', 0.7); /* masa v2: brief red recoil flash on Ryo; the -4 HP pill follows the comic burst in outcome */ try { if (q.snap) q.snap.style.opacity = '0'; } catch (e) {} snapped = 1; }, tm(420)); }, function () { setTimeout(go, tm(700)); }); }); }
+    else if (p === 'strategic') { walk(X, a || r, A_CABLE, 320, function () { strike(X, a, 'aoi', true, function () { BM.fx.impact(); sfx3('whoosh', 0.6); bladeArc(SH.x + 12, 236); q.bc.classList.add('cut'); q.bc2.classList.add('cut'); BM.fx.burst(SH.x + 30, 262, 12, '#ffd27a'); /* masa v2: bright diagonal blade slash arc across the brake cable; the cut cable whips up (bc2) */ }, function () { setTimeout(go, tm(500)); }); }); walk(X, r, [214, 446], 220); }
     else { /* balanced: both run to the side emergency brake wheel on the right of the lift frame (never the cage bars) and haul it down together */
-      var done = 0, ok = function () { if (++done === 2) { strain(X, [r, a]); try { if (q.bw) q.bw.classList.add('jam'); } catch (eB) {} sfx3('gear_off', 0.5); BM.fx.pop('JAM IT!', A_WHEEL[0] - 10, 330, 900); setTimeout(function () { BM.fx.impact(); BM.fx.shake(); sfx3('clash', 0.5); BM.fx.pop('-2 SPIRIT', '50%', '62%', 1100); }, tm(500)); setTimeout(go, tm(1300)); } };
+      var done = 0, ok = function () { if (++done === 2) { strain(X, [r, a]); try { if (q.bw) q.bw.classList.add('jam'); } catch (eB) {} sfx3('gear_off', 0.5); /* masa v2: ratchet crank + sparks off the brake drum while they haul the wheel */ [0, 140, 280, 420].forEach(function (d, k) { setTimeout(function () { sfx3('tick', 0.45); sparks(A_WHEEL[0] + 2, A_WHEEL[1] - 62, 4 + k, k % 2 ? '#ffb23a' : '#ffd27a'); }, tm(d)); }); try { var rim = q.bw && q.bw.querySelector('.rim'); if (rim && rim.animate) rim.animate([{ rotate: '0deg' }, { rotate: '50deg', offset: 0.3 }, { rotate: '40deg', offset: 0.45 }, { rotate: '100deg', offset: 0.75 }, { rotate: '140deg' }], { duration: tm(560), easing: 'ease-out' }); } catch (eR) {} setTimeout(go, tm(1300)); } };
       var faceUp = function (sp) { try { if (!sp) return; if (sp.walker) { sp.dir = 3; animWalk(sp, 0); } else { sp.fa = -Math.PI / 2; sp.bwd = 3; waddle(sp, 0, -Math.PI / 2); } place(sp, 0); } catch (eF) {} };
       var arrivedW = { r: 0, a: 0 }; walk(X, r, A_WHEEL_R, 300, function () { arrivedW.r = 1; faceUp(r); ok(); }); walk(X, a || r, A_WHEEL_A, 300, function () { arrivedW.a = 1; faceUp(a); ok(); });
       /* hold both at the wheel, facing up, through the outcome beat (Aoi's trail-follow otherwise walks her back and turns her to the camera) */
@@ -83007,8 +83054,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (S.stall > 0 && t - (X.kick || 0) > 380) { X.kick = t; cageShake(X); BM.fx.shake(); } }
   function outcome(n, X, next) { window.__bmMasaMid = 1; var q = build(X), p = (BM.get(ID) || {}).p || pickM(); if (!X.masa) { X.masa = sp3(X, 'mb2_depot', A_DOWN, Math.PI / 2); put(X, W.ryo, A_RYO); if (W.aoi) put(X, W.aoi, A_AOI); } poseM(X.masa, 'down'); /* Masa stays collapsed on the floor through the outcome */
     var cg = q.cage, j = 0; q.c.classList.remove('calm'); cg.style.transition = 'top ' + tm(500) + 'ms linear'; setTop(X, STOPS[2]); lights(X, 2);
-    setTimeout(function () { cg.style.transition = 'top 0s linear'; BM.fx.impact(); BM.fx.shake(); sfx3('clash', 0.7); cageShake(X); BM.fx.burst(SH.x + 14, cageBottom(X), 10, '#ffd27a'); BM.fx.burst(SH.x + SH.w - 14, cageBottom(X), 10, '#ffb23a'); BM.fx.pop('THE BRAKE BITES', '50%', '34%', 900); q.c.classList.add('calm');
-      setTimeout(step, tm(950)); }, tm(540));
+    setTimeout(function () { cg.style.transition = 'top 0s linear'; /* masa v2: the crash lands first: 1-frame white flash, ~80 ms hit-stop, camera shake */
+      flash1(); hitStop(80); BM.fx.shake(); sfx3('clash', 0.8); q.c.classList.add('calm');
+      if (p === 'balanced') { joltDown(X); railSparks(X); } else if (p === 'fierce') { cageShake(X); railSparks(X); shards(A_GEAR[0], 320); } else { cageShake(X); sparks(SH.x + 12, 200, 8, '#bfe3ff'); }
+      setTimeout(function () { comicBurst(p === 'fierce' || p === 'strategic' ? p : 'balanced'); }, tm(110)); /* then the comic impact burst slams into the upper shaft */
+      setTimeout(function () { var rr = W.ryo, aa = W.aoi; if (p === 'balanced') costPill('-2 SPIRIT', aa && Math.abs(aa.x - s2w(X, A_WHEEL_A[0], A_WHEEL_A[1])[0]) < 40 ? aa : rr, '#9fd8ff'); else if (p === 'fierce') costPill('-4 HP', rr, '#ff7a6a'); }, tm(110 + 680)); /* cost pill floats near Ryo & Aoi after the burst */
+      setTimeout(step, tm(1560)); }, tm(540));
     function step() { if (j >= 3) { masaReact(); return; } var k = j++, el = q.cr[k], stopped = k < n;
       if (stopped) { el.style.transition = 'transform ' + tm(480) + 'ms cubic-bezier(.5,0,1,.6)'; el.style.transform = 'translateY(' + (SH.h - 6 - (X.top + CAGE_H) + 6) + 'px) rotate(' + (k * 7 - 6) + 'deg)'; setTimeout(function () { sfx3('hit', 0.5); BM.fx.burst(SH.x + 16 + (k * 50) + 30, SH.y + SH.h - 8, 12, '#b9b2a0'); el.classList.add('brk'); el.style.transition = 'transform 120ms'; el.style.transform = el.style.transform + ' scale(1.15,.55)'; BM.fx.pop('STOPPED', SH.x + 50 + k * 50, SH.y + SH.h - 56, 900); }, tm(500)); }
       else { el.style.transition = 'transform ' + tm(620) + 'ms cubic-bezier(.4,0,.8,.4)'; el.style.transform = 'translateY(' + (-(X.top + CAGE_H + 20)) + 'px)'; sfx3('whoosh', 0.45); setTimeout(function () { lights(X, 3); sfx3('tick', 0.5); BM.fx.pop('GONE UP', SH.x + 50 + k * 50, SH.y + 22, 900); }, tm(520)); }
@@ -83018,8 +83069,6 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       BM.fx.pop(msg, c[0], c[1] - 50, 1000);
       setTimeout(function () {
         BM.fx.pop('CRATES STOPPED: ' + n + ' OF 3', '50%', '24%', 1500);
-        if (p === 'balanced') setTimeout(function () { BM.fx.pop('OUT OF BREATH: -2 SPIRIT', '50%', '36%', 1300); }, tm(600));
-        if (p === 'fierce') setTimeout(function () { BM.fx.pop('HIT BY THE SNAPPING CHAIN: -4 HP', '50%', '36%', 1300); }, tm(600));
         if (p === 'strategic' && n < 3) setTimeout(function () { BM.fx.pop('ONE CRATE GOT PAST US', '50%', '36%', 1300); }, tm(600));
         applyCost(p);
         setTimeout(next, tm(2100)); }, tm(1100)); } }
