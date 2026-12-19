@@ -701,6 +701,14 @@ def live_bat(root, rep):
         rep.bad('R10.live', 'Playwright / ublib unavailable: %s' % exc)
         return
     FLAGS = "['dep','arc','bat'].forEach(function(x){st.e['baseOpen_'+x]=1});['depot','arcade','sento','game'].forEach(function(x){st.e['guardGone_'+x]=1});"
+    # Issue #40: after a rival-door briefing ends, Ryo stands inside that rival base, where the inside door guard (GGD-320,
+    # lmdoor_<lm>) and the base's own crew (lm_<lm>_<i>) can touch him and start a card battle. The next step of this walk
+    # sends the page back to town with c2Go while that battle is still live, so the battle screen covers the next street
+    # briefing and its dialogue never advances (the intermittent t1 stall on masa_br / jin_br / nails_br). These live checks
+    # are about the street briefings, so the rival-base interior enemies count as already cleared here, and act() also
+    # dismisses any interior battle that is still live before going back to town. The briefing assertions are unchanged.
+    FLAGS += ("st.f=st.f||{};['depot','arcade','sento','game'].forEach(function(x){st.f['lmdoor_'+x]=1;"
+              "for(var i=0;i<12;i++)st.f['lm_'+x+'_'+i]=1;});")
     ST = "(function(){var d=document.getElementById('g355');return [FFF_G355.on, FFF_G355.ph, FFF_G355.key, d?d.dataset.boss:null, W.dlg, c2Room()]})()"
     GODA = r"""[...document.querySelectorAll('.c2tw[data-terr="goda"]')].map(function(el){var p=el.querySelector('.c2tpool');var bg=p?getComputedStyle(p).backgroundImage:'';return [el.dataset.npc||'', el.classList.contains('c2bat')?1:0, bg.indexOf('232, 168, 40')>=0?'gold':'other']})"""
     CLS = "[document.querySelectorAll('.c2bat').length, document.querySelectorAll('.c2dep').length, document.querySelectorAll('.c2neo').length]"
@@ -739,9 +747,22 @@ def live_bat(root, rep):
         await g.wait(1500)
         return keys, ports
 
+    async def drop_battle(g):
+        """Issue #40: if an interior battle is still live (started inside a rival base after the previous briefing), leave it
+        the way the game's own escape does (escaped -> enter), then clear the fight flags, before the walk goes back to town."""
+        live = await g.ev("(function(){var gm=document.getElementById('game');return !!(W.dgFight || document.body.classList.contains('p2-live') || (gm && gm.classList.contains('on')))})()")
+        if not live:
+            return False
+        await g.ev("(function(){try{var c=(typeof ST!=='undefined'&&ST.story&&ST.story.ctx)||{dg:'c2'};escaped({escaped:true,ctx:c,grp:(ST.story&&ST.story.grp)||[]})}catch(e){}try{W.dgFight=null;W.busy=false;W.wavePend=null;W.waveQ=null}catch(e2){}try{var gm=document.getElementById('game');if(gm)gm.classList.remove('on');document.body.classList.remove('p2-live','p2-ryo');var w=document.getElementById('world');if(w){w.classList.add('on');w.classList.remove('behind')}}catch(e3){}return 1})()")
+        await g.wait(1200)
+        await g.ev(ublib.HUSH)
+        return True
+
     async def act(g, a):
         if (await g.ev('c2Room()')) != 'town':
+            await drop_battle(g)
             await g.go('town', 600, 600)
+        await drop_battle(g)
         r = await g.ev("(function(){try{return c2ActC('town','%s')}catch(e){return 'ERR '+e.message}})()" % a)
         await g.wait(1200)
         return r
