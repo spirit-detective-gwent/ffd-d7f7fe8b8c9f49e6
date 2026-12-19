@@ -77595,7 +77595,31 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       hook: [['jr_chip', 'Steam\u2019s been running purple since the night G\u014dda got his medallion. Forty years he kept that water clean.'],
         ['jr_chip', 'Here\u2019s the tell. He hasn\u2019t let a bather through that curtain in a month, and the boiler\u2019s still running full. Ask yourself who that water\u2019s for.'],
         ['jr_chip', 'His crew\u2019s on every floor between the front door and the boiler. Clear them, and I\u2019ll be right behind you with Jin\u2019s lamp.']],
-      after: [['ryo', 'He\u2019s telling us half.'], ['aoi', '{quiet}Then we find the other half inside.{/quiet} The bathhouse.']] }
+      after: [['ryo', 'He\u2019s telling us half.'], ['aoi', '{quiet}Then we find the other half inside.{/quiet} The bathhouse.']] },
+    goda_mr: { lt: 'nq_sada', art: 'goda', banner: ['NEXT TARGET', 'Storm G\u014dda\u2019s Bathhouse', 'Lantern Alley \u00b7 the bath door is open'],
+      intro: [['nq_sada', 'Four lanes clocked and cleared for the Riders. Masa\u2019s bikes already hold the corners.'],
+        ['aoi', 'And the boiler room?'],
+        ['nq_sada', 'Still running flat out. Take a look at that chimney before you roll in.']],
+      hook: [['nq_sada', 'G\u014dda locked the curtain weeks ago, yet his furnace burns all night. Not one honest customer on the roster.'],
+        ['nq_sada', 'My runners caught his men hauling crates down the alley past midnight. Something from that medallion is cooking under the tiles.'],
+        ['nq_sada', 'Front door\u2019s wide now. Break his grip on the bathhouse and Masa\u2019s Riders hold the west side clean.']],
+      after: [['ryo', 'Good. I\u2019m tired of waiting on steam.'], ['aoi', '{quiet}Straight to the boiler room.{/quiet}']] },
+    jin_mr: { lt: 'nq_sada', art: 'jin', banner: ['NEXT TARGET', 'Storm Jin\u2019s Game Center', 'The Neon Strip \u00b7 the upper floor is open'],
+      intro: [['nq_sada', 'The east lanes are clocked to the Riders now. Every shutter on the strip hears our engines.'],
+        ['ryo', 'Which leaves Jin up behind his glass.'],
+        ['nq_sada', 'Right where he hides. Look up at that sign.']],
+      hook: [['nq_sada', 'Jin doesn\u2019t run a floor anymore. He buys markers on whole blocks and lets his suits squeeze the shops dry.'],
+        ['nq_sada', 'Our bikes boxed his couriers out of the east alleys, so his guards are stacked inside the Game Center waiting for you.'],
+        ['nq_sada', 'Crack the upper room, break his medallion, and the whole neon strip answers to Masa\u2019s clock.']],
+      after: [['aoi', 'He\u2019s out of runners. Just the house left.'], ['ryo', 'Then we go upstairs and flip the table.']] },
+    nails_mr: { lt: 'nq_sada', art: 'nails', banner: ['NEXT TARGET', 'Storm Ginko Arcade', 'Ch\u016b\u014d Sh\u014dtengai \u00b7 the arcade shutter is up'],
+      intro: [['nq_sada', 'Last rival block on the board. The Riders own the quay, the alleys, and the strip\u2014only Ginko Arcade is still barking back.'],
+        ['aoi', 'Nails won\u2019t step outside.'],
+        ['nq_sada', 'He never does. Look at that shutter.']],
+      hook: [['nq_sada', 'Nails has his Punks wired tight behind those cabinets, watching every door like the walls are talking back.'],
+        ['nq_sada', 'His lookouts bolted when our engines rolled up the arcade lane. Nobody\u2019s coming to bail him out.'],
+        ['nq_sada', 'Walk in, break his medallion, and the Riders take the last corner of Kitsune-Ch\u016b\u014d.']],
+      after: [['ryo', 'One last door. Let\u2019s finish it.'], ['aoi', '{quiet}Watch the blind corners inside.{/quiet}']] }
   };
   function ev2(k) { try { ev('world:g355:' + k); } catch (e) {} }
   function seen() { try { SAVE.g355 = SAVE.g355 || {}; return SAVE.g355; } catch (e) { return {}; } }
@@ -77776,9 +77800,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function mapCss() { if (document.getElementById('tmcss')) return; var s = document.createElement('style'); s.id = 'tmcss'; s.textContent =
     '.c2map .tmcap{position:absolute;z-index:2;pointer-events:none;background:repeating-linear-gradient(100deg,rgba(214,36,58,.42) 0 6px,rgba(190,26,48,.52) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(255,110,110,.85);border-radius:3px}' +
     '.c2map .tmcap b{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;background:#c8243a;color:#fff3e6;font:900 11px/18px serif;text-align:center;border-radius:3px;box-shadow:0 0 0 1px #fff3e6 inset,0 1px 3px rgba(0,0,0,.5);transform:rotate(-6deg)}' +
-    '.c2map .tmcap.neo{background:repeating-linear-gradient(100deg,rgba(64,112,220,.44) 0 6px,rgba(38,74,170,.56) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(150,182,255,.9)}.c2map .tmcap.neo b{background:#4070dc}'; document.head.appendChild(s); }
+    '.c2map .tmcap.neo{background:repeating-linear-gradient(100deg,rgba(64,112,220,.44) 0 6px,rgba(38,74,170,.56) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(150,182,255,.9)}.c2map .tmcap.neo b{background:#4070dc}' +
+    '.c2map .tmcap.dep{background:repeating-linear-gradient(100deg,rgba(31,122,114,.48) 0 6px,rgba(19,86,80,.62) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(116,226,214,.92)}.c2map .tmcap.dep b{background:#1f7a72;color:#e6fffc}'; document.head.appendChild(s); }
   function mapAdd(h) { var ids = TM.captured(); if (!ids.length || typeof h !== 'string' || !/class="pmap c2map"/.test(h) || typeof C2W === 'undefined') return h; mapCss(); var add = '';
-    ids.forEach(function (id) { var d = def(id); if (!d) return; var r = d.r; add += '<i class="tmcap' + (neoRun() ? ' neo' : '') + '" data-tm="' + id + '" style="left:' + (r[0] / C2W.w * 100).toFixed(2) + '%;top:' + (r[1] / C2W.h * 100).toFixed(2) + '%;width:' + ((r[2] - r[0]) / C2W.w * 100).toFixed(2) + '%;height:' + ((r[3] - r[1]) / C2W.h * 100).toFixed(2) + '%"><b>' + d.glyph + '</b></i>'; });
+    var sp = (typeof c2TakeoverSpec === 'function') ? c2TakeoverSpec() : null, rcls = (sp && sp.props && sp.props.mapPaint && sp.route) ? (' ' + sp.route) : (neoRun() ? ' neo' : '');
+    ids.forEach(function (id) { var d = def(id); if (!d) return; var r = d.r; add += '<i class="tmcap' + rcls + '" data-tm="' + id + '" style="left:' + (r[0] / C2W.w * 100).toFixed(2) + '%;top:' + (r[1] / C2W.h * 100).toFixed(2) + '%;width:' + ((r[2] - r[0]) / C2W.w * 100).toFixed(2) + '%;height:' + ((r[3] - r[1]) / C2W.h * 100).toFixed(2) + '%"><b>' + d.glyph + '</b></i>'; });
     return h.replace(/(<div class="pmap c2map"><img[^>]*>)/, '$1' + add); }
   TM.mapHtml = mapAdd;
   function install() {
@@ -85512,7 +85538,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function busy() { return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.paused); } /* tagTap/tagsLive does the rest of the gating */
   function nearOf(g) { return g.townNpcAt || [g.at[0] - 44, g.at[1]]; }
   /* ---------- what is live / taken, per engine ---------- */
-  function streets() { var out = [], R = run(), ally = R === 'jin' ? 'S' : 'P';
+  function allyOf() { try { var ts = (typeof c2TakeoverSpec === 'function') ? c2TakeoverSpec(E().run_fac) : null; if (ts && ts.props && ts.props.markerAlly) return ts.props.markerAlly; } catch (e) {} var R = run(); return R === 'jin' ? 'S' : R === 'masa' ? 'R' : 'P'; }
+  function streets() { var out = [], R = run(), ally = allyOf();
     function add(id, g, st, rival, act) { if (!g || !g.at || !st) return; out.push({ key: 'st:' + id, kind: 'street', st: st, rival: rival, ally: ally, at: nearOf(g), gate: g.r || null, act: act }); }
     try {
       if (R === 'nails') {
@@ -85522,6 +85549,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
           add('ms_' + D.id, g, dn ? 'taken' : (FFF_MS.active && FFF_MS.active(D.tk) ? 'active' : ''), 'R', 'ms_gate_' + D.id); });
         (root.FFF_GS && FFF_GS.list || []).forEach(function (D) { var g = (D.street || D).gate; add('gs_' + D.id, g, (FFF_GS.did(D.id) || FFF_GS.took(D.id)) ? 'taken' : (FFF_GS.active(D.id) ? 'active' : ''), D.id === 'ud' ? 'R' : 'H', 'gs_gate_' + D.id); });
         (root.FFF_JS && FFF_JS.list || []).forEach(function (D) { var g = (D.street || D).gate; add('js_' + D.id, g, (FFF_JS.did(D.id) || FFF_JS.took(D.id)) ? 'taken' : (FFF_JS.active(D.id) ? 'active' : ''), 'S', 'js_gate_' + D.id); });
+      } else if (R === 'masa') {
+        var TM0 = root.FFF_TURFMAP;
+        (root.FFF_GS && FFF_GS.list || []).forEach(function (D) { var g = (D.street || D).gate, dn = !!(TM0 && TM0.isCaptured && TM0.isCaptured(D.id));
+          add('mr_' + D.id, g, dn ? 'taken' : 'active', D.id === 'ud' ? 'P' : 'H', 'gs_gate_' + D.id); });
+        (root.FFF_JS && FFF_JS.list || []).forEach(function (D) { var g = (D.street || D).gate, dn = !!(TM0 && TM0.isCaptured && TM0.isCaptured(D.id));
+          add('mr_' + D.id, g, dn ? 'taken' : 'active', 'S', 'js_gate_' + D.id); });
       } else if (R === 'jin' && root.FFF_JR && FFF_JR.STREETS) {
         var J = (E().jr && E().jr.tk) || {};
         Object.keys(FFF_JR.STREETS).forEach(function (sid) { var g = FFF_JR.STREETS[sid].gate; add('jr_' + sid, g, J[sid] ? 'taken' : (FFF_JR.active(sid) ? 'active' : ''), sid === 'ud' ? 'R' : 'H', 'jr_gate_' + sid); });
@@ -85531,7 +85564,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var LET = { hus: 'H', syn: 'S', pnk: 'P', rid: 'R' };
   function borders() { var out = []; try { var B = G38T.BORDER, got = E().turf_bd || {};
       Object.keys(B).forEach(function (b) { var o = B[b], a = LET[String(o.a).split('_')[2]], z = LET[String(o.b).split('_')[2]]; if (!a || !z) return;
-        out.push({ key: 'bd:' + b, kind: 'border', st: got[b] ? 'taken' : 'active', rival: a, rival2: z, ally: run() === 'jin' ? 'S' : 'P', at: [o.at[0], o.at[1] + 40], b: b }); }); } catch (e) { evt('err:borders:' + (e && e.message)); }
+        out.push({ key: 'bd:' + b, kind: 'border', st: got[b] ? 'taken' : 'active', rival: a, rival2: z, ally: allyOf(), at: [o.at[0], o.at[1] + 40], b: b }); }); } catch (e) { evt('err:borders:' + (e && e.message)); }
     return out; }
   TF.list = function () { return streets().concat(borders()).filter(function (m) { return m.st; }); };
   /* ---------- the object ---------- */
@@ -86156,8 +86189,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function E() { return c2S().e; }
   function room() { try { return c2Room(); } catch (e) { return null; } }
   function inTown() { return room() === 'town'; }
-  function nailsRun() { return on0() && E().run_fac === 'arc'; }
-  function owns() { return nailsRun() && !root.FFF_NT_OFF; }
+  function facSpec() { try { return (typeof c2TakeoverSpec === 'function') ? c2TakeoverSpec(E().run_fac) : null; } catch (e) { return null; } }
+  function facLook() { var s = facSpec(); return (s && s.citizens && s.citizens.look) || (E().run_fac === 'arc' ? 'nails' : ''); }
+  function facLines() { var s = facSpec(); return (s && s.citizens && s.citizens.lines) || (E().run_fac === 'arc' ? 'nails' : ''); }
+  function liveRun() { var s = facSpec(); return on0() && !!(s ? s.live : E().run_fac === 'arc'); }
+  function owns() { return liveRun() && !root.FFF_NT_OFF; }
   NT.owns = owns;
   /* FC guard (four-corners payoff, Erik t1315u): once the helped boss falls the whole town is freed; never re-apply the turn after that */
   function freed() { try { return !!(NT.free || root.FFF_FC_CLEAR || (root.FFF_FC && typeof FFF_FC.cleared === 'function' && FFF_FC.cleared())); } catch (e) { return !!NT.free; } }
@@ -86186,7 +86222,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       '@keyframes ntsay{0%{opacity:0;transform:translate(-50%,-80%) scale(.7)}100%{opacity:1;transform:translate(-50%,-100%) scale(1)}}' +
       '.ntdoor{position:absolute;pointer-events:none;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#ffd994 0,#f0a64a 55%,#a5602a 100%);box-shadow:0 0 0 3px #2a1b12,0 0 22px 6px rgba(255,190,110,.55);transform-origin:50% 100%;transform:scaleX(.05);opacity:0;transition:transform .28s ease-out,opacity .2s}' +
       '.ntdoor.op{transform:scaleX(1);opacity:1}' +
-      '.ntdoor:before{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:radial-gradient(ellipse at 50% 0,rgba(255,200,120,.55),rgba(255,200,120,0) 70%)}';
+      '.ntdoor:before{content:"";position:absolute;left:0;right:0;bottom:-10px;height:12px;background:radial-gradient(ellipse at 50% 0,rgba(255,200,120,.55),rgba(255,200,120,0) 70%)}' +
+      '.ntw.nt-masa{filter:drop-shadow(0 0 1px #c8faf4) drop-shadow(0 0 2px #4fd3c6) drop-shadow(0 0 5px rgba(31,122,114,1)) drop-shadow(0 0 12px rgba(24,148,136,.95)) saturate(.78) brightness(.88)!important}' +
+      '.ntw.nt-masa .ntpool{background:radial-gradient(ellipse at 50% 50%,rgba(79,211,198,.92) 0,rgba(31,122,114,.72) 42%,rgba(16,74,70,0) 72%)}' +
+      '.ntw.nt-masa .ntaura{background:radial-gradient(ellipse at 50% 60%,rgba(64,196,184,.42) 0,rgba(31,122,114,.24) 45%,rgba(16,74,70,0) 70%)}' +
+      '.ntw.nt-masa .nteye:before,.ntw.nt-masa .nteye:after{box-shadow:0 0 1px 1px #76e8dc,0 0 4px 1px rgba(31,122,114,1)}' +
+      '.ntw.nt-masa .ntarm{background:#2d5955;box-shadow:0 0 0 1.5px #0b1c1a,0 0 6px 2px rgba(64,196,184,1)}';
     document.head.appendChild(st); })();
 
   /* ---- who lives on each street (existing full-body townsfolk sheets; adults only) ---- */
@@ -86239,11 +86280,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function dress(s, p) {
     if (!s || !s.el) return; if (immune(s)) return; /* Kitsune BOY regulars / challengers are IMMUNE (Erik t1361u) */ if (freed()) { restore(s); return; } /* FC guard: freed townsfolk go back to their own spot (waga-stealth) */
     if (!s.ntO) s.ntO = { fa: s.fa != null ? s.fa : Math.PI / 2, x: s.x, y: s.y }; s.ntw = 1; s.ntWall = p.wall; s.ntFa = wallFa(p.wall); s.el.classList.add('ntw'); s.el.dataset.nt = '1';
+    var lk = facLook(); s.el.classList.toggle('nt-masa', lk === 'masa'); if (lk) s.el.dataset.terr = lk;
     if (!s.el.querySelector('.ntpool')) { var a = document.createElement('i'); a.className = 'ntpool'; s.el.appendChild(a); var b = document.createElement('i'); b.className = 'nteye'; s.el.appendChild(b); var c = document.createElement('i'); c.className = 'ntarm'; s.el.appendChild(c); var au = document.createElement('i'); au.className = 'ntaura'; s.el.insertBefore(au, s.el.firstChild); }
     s.sq = wallXf(p.wall); try { waddle(s, 0, s.ntFa); place(s, 0); } catch (e) {}
   }
   function wallXf(w) { return w === 'W' ? 'translateX(-7px)' : (w === 'E' ? 'translateX(7px)' : (w === 'S' ? 'translateY(5px)' : 'translateY(-7px)')); }
-  function undress(s) { if (!s || !s.el) return; s.ntw = 0; s.el.classList.remove('ntw', 'nton', 'ntpt'); s.sq = ''; ['.ntpool', '.nteye', '.ntarm', '.ntaura'].forEach(function (q) { var x = s.el.querySelector(q); if (x) x.remove(); }); }
+  function undress(s) { if (!s || !s.el) return; s.ntw = 0; s.el.classList.remove('ntw', 'nt-masa', 'nton', 'ntpt'); delete s.el.dataset.terr; s.sq = ''; ['.ntpool', '.nteye', '.ntarm', '.ntaura'].forEach(function (q) { var x = s.el.querySelector(q); if (x) x.remove(); }); }
   function restore(s) { /* a freed / released resident goes back to its own pose and spot */ if (!s || !s.el) return; var o = s.ntO; undress(s); try { if (o) { s.x = o.x; s.y = o.y; } waddle(s, 0, o ? o.fa : Math.PI / 2); place(s, 0); } catch (e) {} s.ntO = null; s.ntVend = 0; }
   NT.restore = restore;
   function findVendor(p) { var r = null; residents().forEach(function (s) { if (r) return; if ((s.el.dataset.npc || s.el.dataset.who) === p.who && Math.hypot((s.ntO ? s.ntO.x : s.x) - p.x, (s.ntO ? s.ntO.y : s.y) - p.y) < 60) r = s; }); return r; }
@@ -86415,11 +86457,14 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     /* GGD-320 (Erik): no proximity trigger any more - the creepy point + crew call fires on the FIRST talk with a turned townsperson (ntTalk) */
   }
   /* ---- talk to a turned townsperson ---- */
-  function mind(s) { if (W.dlg || W.busy || !alive(s)) return; var st = ES(), i = ((st.m | 0) + hash(s.el.dataset.npc || '')) % MIND.length; st.m = (st.m | 0) + 1; save();
+  function mind(s) { if (W.dlg || W.busy || !alive(s)) return; var lk = facLines(), TR0 = root.FFF_TERR;
+    var pool = (lk && lk !== 'nails' && TR0 && TR0.L && TR0.L[lk] && TR0.L[lk].length) ? TR0.L[lk] : MIND;
+    var narr = (lk && lk !== 'nails' && TR0 && TR0.NARR && TR0.NARR[lk]) ? ('<p class="dim">' + TR0.NARR[lk] + '</p>') : MINDN;
+    var st = ES(), i = ((st.m | 0) + hash(s.el.dataset.npc || '')) % pool.length; st.m = (st.m | 0) + 1; save();
     try { c2Face(W.ryo, s.x, s.y); } catch (e) {} ev('world:nt:mind:' + i);
     var who = s.el.dataset.npc || s.el.dataset.who || 'nq_hase', pz = (typeof PT_POSS !== 'undefined' && PT_POSS[ptPaintId(who)]) ? { mood: 'possessed' } : null; /* GGD-320: the possessed bust on talk */
     try { if (pz && typeof ptPreload === 'function') ptPreload(PT_POSS[ptPaintId(who)]); } catch (eP) {}
-    talk([['', MINDN], pz ? [who, MIND[i], pz] : [who, MIND[i]]], function () {}); }
+    talk([['', narr], pz ? [who, pool[i], pz] : [who, pool[i]]], function () {}); }
   NT.mind = mind;
   function ntTalk(id, s) { /* GGD-320: first talk with this turned townsperson = the point + the controlling crew called in (trigger); every later talk = the eerie possessed lines */
     if (W.dlg || W.busy || !alive(s)) return; var st = ES(), k = s.el.dataset.npc || s.el.dataset.who || ''; st.pt = st.pt || {};
@@ -86463,7 +86508,19 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       failAgain: ['Full price\u2026 full price\u2026', 'Not crew\u2026 not crew\u2026'],
       aside: ['aoi', '...Did he just say that twice?'],
       mutter: ['Crew? \u2026Crew?', 'Nails hears.', 'Nails hears\u2026 Nails hears.', 'You\u2019re his\u2026 you\u2019re his.', 'I wasn\u2019t listening\u2026 I was listening.', 'Shh\u2026 the wall is talking.'],
-      cust: ['Nails keeps the street\u2026 Nails keeps the street\u2026', 'I\u2019m not looking at you\u2026 I\u2019m only looking\u2026 I\u2019m only looking\u2026', 'Eat\u2026 pay\u2026 tell Nails\u2026 Eat\u2026 pay\u2026 tell Nails\u2026', 'The street is safe\u2026 The street is safe\u2026 Buy something\u2026', 'Crew pays less\u2026 I just watch\u2026 I just watch\u2026', 'Nails sees\u2026 Nails sees\u2026 Sit. Eat. Don\u2019t talk.'] }
+      cust: ['Nails keeps the street\u2026 Nails keeps the street\u2026', 'I\u2019m not looking at you\u2026 I\u2019m only looking\u2026 I\u2019m only looking\u2026', 'Eat\u2026 pay\u2026 tell Nails\u2026 Eat\u2026 pay\u2026 tell Nails\u2026', 'The street is safe\u2026 The street is safe\u2026 Buy something\u2026', 'Crew pays less\u2026 I just watch\u2026 I just watch\u2026', 'Nails sees\u2026 Nails sees\u2026 Sit. Eat. Don\u2019t talk.'] },
+    dep: { gang: 'Masa\u2019s Riders', enabled: true, color: '#1f7a72',
+      calls: ['Who runs this road?', 'Quick\u2014who sets the clock on this strip?', 'Say it fast. Who runs the road?'],
+      stare: ['Heels tapping under the counter. The shopkeeper waits, jaw tight.', 'They drum the till like a throttle, staring straight through you.', 'A cold teal glow flickers on them like steel under engine heat.'],
+      right: 'Masa\u2019s Riders run the road.',
+      wrong: ['Nobody owns this road.', 'The Syndicate does.', 'The Hustlers do.', 'The Punks do.'],
+      pass: ['Riders\u2019 pace\u2026 Riders\u2019 price. Keep moving.', 'On Masa\u2019s clock\u2026 twenty off for the crew. Move fast.', 'Riders don\u2019t wait in line\u2026 twenty off, take it and roll.', 'Masa\u2019s crew gets the fast lane\u2026 crew price, right now.'],
+      again: ['Riders\u2019 crew\u2026 Riders\u2019 price. Don\u2019t stall.', 'Twenty off\u2026 stay on schedule.'],
+      fail: ['Too slow\u2026 not Riders. Full price.', 'Wrong lane\u2026 full price. Next time keep up.'],
+      failAgain: ['Full price\u2026 full price. Move along.', 'Not on Masa\u2019s clock\u2026 full price.'],
+      aside: ['aoi', '...They\u2019re counting seconds behind the counter.'],
+      mutter: ['On the clock\u2026 on the clock.', 'Masa\u2019s engines\u2026 hear them?', 'Faster\u2026 faster\u2026 don\u2019t stall.', 'Riders hold the quay\u2026 Riders hold the road.'],
+      cust: ['Too slow\u2026 eat fast and clear the lane.', 'Masa\u2019s Riders run the road\u2026 stay on schedule.', 'Hear the engines outside? Nobody stalls on this strip.', 'Pay quick, move quick\u2026 Masa hates a bottleneck.'] }
   };
   NT.CREWS = CREWS;
   function crew() { try { var c = CREWS[E().run_fac]; return c && c.enabled ? c : null; } catch (e) { return null; } }
@@ -86484,7 +86541,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var IMMUNE_RE = /^(hc2_|s_boy|j6_gamer|kb_|kboy|hhch|npc_attendant|attendant|genji|kurogane|tsukikage|sumire|nq_sada)/; /* GGD-320: + Central Station attendant, Genji, Dr. Tsukikage; Sada never turns */
   function immune(s) { try { var id = s && s.el && (s.el.dataset.npc || s.el.dataset.who) || ''; if (IMMUNE_RE.test(id) || (s.el && s.el.dataset && (s.el.dataset.hh || s.el.dataset.kb))) return true; } catch (e) {} return false; }
   NT.immune = immune;
-  function streetTurned(k) { var d = SHOPS_IN[k]; if (!d) return false; if (k === 'udon') return true; /* GGD-336: Kitsune Udon is inside Nails' starting turf (red on the map): Oda-san, his patrons and the crew price are Nails-held from the first visit, no takeover needed */ var w = {}; try { w = want(); } catch (e) {} return d.street.some(function (id) { return !!w[id]; }); }
+  function streetTurned(k) { var d = SHOPS_IN[k]; if (!d) return false; var sp = facSpec();
+    if (E().run_fac === 'arc' && k === 'udon') return true; /* GGD-336: Kitsune Udon is inside Nails' starting turf (red on the map): Oda-san, his patrons and the crew price are Nails-held from the first visit, no takeover needed */
+    if (sp && sp.route !== 'arc' && root.FFF_ROSTER && typeof FFF_ROSTER.ownerIn === 'function') return FFF_ROSTER.ownerIn(k) === sp.boss;
+    var w = {}; try { w = want(); } catch (e) {} return d.street.some(function (id) { return !!w[id]; }); }
   function crewOn(k) { return !!(SHOPS_IN[k] && crew() && owns() && !freed() && streetTurned(k)); }
   NT.crewOn = crewOn;
   function pmap() { if (typeof SAVE === 'undefined') return {}; if (!SAVE.ntCrew || typeof SAVE.ntCrew !== 'object') SAVE.ntCrew = {}; return SAVE.ntCrew; }
@@ -86497,6 +86557,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* ---- indoor CSS (tag + question card; static) ---- */
   (function css2() { if (document.getElementById('nticss')) return; var st = document.createElement('style'); st.id = 'nticss';
     st.textContent = '.ntct{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:9px;background:#2a1240;color:#f0d8ff;font:900 12px/1.2 system-ui,sans-serif;letter-spacing:.3px;border:1.5px solid #b874ff;box-shadow:0 0 8px rgba(170,80,255,.75)}' +
+      '.ntct.ntct-masa{background:#0d2c2a;color:#d6faf6;border-color:#34c4ae;box-shadow:0 0 8px rgba(31,122,114,.8)}' +
       '#wshop .ntct{margin-left:8px;vertical-align:middle}#wdlg .ntq{color:#d9b8ff;font-style:italic}#wdlg .ntqs{color:#a98fc4;font-size:.92em}';
     document.head.appendChild(st); })();
 
@@ -86519,8 +86580,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
           o.cost = Math.min(wasN ? it.cost : it.base, ccost(it.base)); return o; }); }; } }); }
   NT.wrapS2M = wrapS2M;
   /* the tag the shop UIs show (S2MENUS render / NQ counterMenu are patched by apply.py to ask for it) */
-  NT.crewTag = function (sid) { try { var k = roomOfSid(sid); if (!k || !crewOn(k) || !passed(k)) return ''; return '<em class="s2m-np ntct">' + esc2(dtag(crew())) + '</em>'; } catch (e) { return ''; } };
-  NT.crewLabel = function (o) { try { var k = roomOfKeeper(o && o.who); if (!k || !crewOn(k) || !passed(k)) return ''; return '<p class="nqnpl"><i class="nqnp ntct">' + esc2(dtag(crew())) + '</i></p>'; } catch (e) { return ''; } };
+  NT.crewTag = function (sid) { try { var k = roomOfSid(sid); if (!k || !crewOn(k) || !passed(k)) return ''; var mc = facLook() === 'masa' ? ' ntct-masa' : ''; return '<em class="s2m-np ntct' + mc + '">' + esc2(dtag(crew())) + '</em>'; } catch (e) { return ''; } };
+  NT.crewLabel = function (o) { try { var k = roomOfKeeper(o && o.who); if (!k || !crewOn(k) || !passed(k)) return ''; var mc = facLook() === 'masa' ? ' ntct-masa' : ''; return '<p class="nqnpl"><i class="nqnp ntct' + mc + '">' + esc2(dtag(crew())) + '</i></p>'; } catch (e) { return ''; } };
   NT.nailsFor = function (k, dflt) { try { var items = root.FFF_NQ && FFF_NQ.UDON_MENU; if (items && k === 'udon') applyCost(items, k); if (crewOn(k)) return passed(k); } catch (e) {} return dflt; };
   /* generic c2Shop (Machi Motors): costs set before it draws, tag + strike patched after */
   if (typeof c2Shop === 'function') { var cs0 = c2Shop; c2Shop = function (id) { var k = roomOfGid(id), P = (typeof SHOPS !== 'undefined') ? SHOPS[id] : null;
@@ -90934,11 +90995,11 @@ var CH2_TAKEOVER_FACTIONS = {
     citizens: { look: 'nails', lines: 'nails' }, ambient: { shout: 'nails', warn: 'nails' },
     props: { mapPaint: null, markerRun: 'nails', markerAlly: 'P' },
     beats: { campaign: 'tkq', briefing: ['masa', 'goda', 'jin'], homeToll: true } },
-  dep: { route: 'dep', boss: 'masa', who: 'Masa', crew: 'the Riders', crewSprite: 'c2_boso', lm: 'depot', ally: 'R', color: '31,122,114', live: false,
-    order: null, rivalsFromTkq: false,
+  dep: { route: 'dep', boss: 'masa', who: 'Masa', crew: 'the Riders', crewSprite: 'c2_boso', lm: 'depot', ally: 'R', color: '31,122,114', live: true,
+    order: ['sento', 'game', 'arcade', 'depot'], rivalsFromTkq: false,
     citizens: { look: 'masa', lines: 'masa' }, ambient: { shout: 'masa', warn: 'masa' },
-    props: { mapPaint: null, markerRun: '', markerAlly: 'R' },
-    beats: { campaign: null, briefing: [], homeToll: false } },
+    props: { mapPaint: { color: '31,122,114', glyph: '\u8d70' }, markerRun: 'masa', markerAlly: 'R' },
+    beats: { campaign: 'mr', briefing: ['goda_mr', 'jin_mr', 'nails_mr'], homeToll: false } },
   bat: { route: 'bat', boss: 'goda', who: 'G\u014dda', crew: 'the Hustlers', crewSprite: 'c2_hustler', lm: 'sento', ally: 'H', color: '232,168,40', live: false,
     order: null, rivalsFromTkq: false,
     citizens: { look: 'goda', lines: 'goda' }, ambient: { shout: 'goda', warn: 'goda' },
@@ -90953,8 +91014,8 @@ var CH2_TAKEOVER_FACTIONS = {
 function c2TakeoverRoute() { try { var e = c2S().e || {}; return e.run_fac || ''; } catch (x) { return ''; } }
 function c2TakeoverSpec(route) { route = route || c2TakeoverRoute(); return (route && CH2_TAKEOVER_FACTIONS[route]) || null; }
 function c2TakeoverBoss(route) { var s = c2TakeoverSpec(route); return s ? s.boss : null; }
-/* rival landmark order: the spec's TKQ order on Nails' run (exactly the old own === 'arcade' && FFF_TKQ.ORDER branch), else null = plain order */
-function c2TakeoverOrder(route) { var s = c2TakeoverSpec(route); if (!s || !s.rivalsFromTkq) return null; try { return (window.FFF_TKQ && window.FFF_TKQ.ORDER) || null; } catch (x) { return null; } }
+/* rival landmark order: FFF_TKQ.ORDER on Nails' run (1:1), else spec.order when set (e.g. Masa's Riders), else null = plain order */
+function c2TakeoverOrder(route) { var s = c2TakeoverSpec(route); if (!s) return null; if (s.rivalsFromTkq) { try { return (window.FFF_TKQ && window.FFF_TKQ.ORDER) || s.order || null; } catch (x) { return s.order || null; } } return (Array.isArray(s.order) && s.order.length) ? s.order : null; }
 /* Map paint override for a captured street: { color, glyph } or null = keep the street's registered paint */
 function c2TakeoverMapPaint(route) { var s = c2TakeoverSpec(route); return (s && s.props && s.props.mapPaint) || null; }
 try { root.CH2_TAKEOVER_FACTIONS = CH2_TAKEOVER_FACTIONS; root.c2TakeoverSpec = c2TakeoverSpec; root.c2TakeoverBoss = c2TakeoverBoss; root.c2TakeoverOrder = c2TakeoverOrder; root.c2TakeoverMapPaint = c2TakeoverMapPaint; } catch (eTK) {}
@@ -103940,8 +104001,13 @@ root.c2TerrOwner = c2TerrOwner;
       '.c2tpool{position:absolute;left:50%;bottom:-10px;width:92px;height:30px;margin-left:-46px;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(200,120,255,.95) 0,rgba(150,60,240,.7) 40%,rgba(100,30,190,0) 72%);z-index:-1}' +
       '.c2taura{position:absolute;left:50%;bottom:0;width:84px;height:118%;margin-left:-42px;border-radius:50% 50% 40% 40%;pointer-events:none;background:radial-gradient(ellipse at 50% 60%,rgba(170,80,255,.42) 0,rgba(130,50,230,.22) 45%,rgba(90,20,170,0) 70%);z-index:-1}' +
       '.c2tx{position:absolute;pointer-events:none;display:block}' +
+      /* Masa's Riders (dep): authentic teal/steel (31,122,114) glow, pool, aura & speed streaks (never Nails' purple) */
+      '.c2tw[data-terr="masa"]{filter:drop-shadow(0 0 1px #c8faf4) drop-shadow(0 0 2px #4fd3c6) drop-shadow(0 0 5px rgba(31,122,114,1)) drop-shadow(0 0 12px rgba(24,148,136,.95)) saturate(.78) brightness(.88)!important}' +
+      '.c2tw.c2tb[data-terr="masa"]>.c2tfx,.c2tw.c2tb[data-terr="masa"]>:not(.c2tfx){filter:drop-shadow(0 0 1px #c8faf4) drop-shadow(0 0 2px #4fd3c6) drop-shadow(0 0 5px rgba(31,122,114,1)) drop-shadow(0 0 12px rgba(24,148,136,.95)) saturate(.78) brightness(.88)}' +
+      '.c2tw[data-terr="masa"] .c2tpool{background:radial-gradient(ellipse at 50% 50%,rgba(79,211,198,.92) 0,rgba(31,122,114,.72) 42%,rgba(16,74,70,0) 72%)}' +
+      '.c2tw[data-terr="masa"] .c2taura{background:radial-gradient(ellipse at 50% 60%,rgba(64,196,184,.42) 0,rgba(31,122,114,.24) 45%,rgba(16,74,70,0) 70%)}' +
       /* Masa: speed streaks behind him */
-      '.c2tspd{left:-26px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,190,110,0),rgba(255,200,130,.95));box-shadow:0 0 5px 1px rgba(190,100,255,.9);animation:c2tspd .3s linear infinite}' +
+      '.c2tspd{left:-26px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(140,245,235,0),rgba(130,240,228,.95));box-shadow:0 0 5px 1px rgba(31,122,114,.95);animation:c2tspd .3s linear infinite}' +
       '@keyframes c2tspd{0%{transform:translateX(10px);opacity:0}30%{opacity:1}100%{transform:translateX(-14px);opacity:0}}' +
       /* Goda: the basket of roots held to the chest + steam */
       '.c2tbk{left:50%;margin-left:-15px;bottom:27%;width:30px;height:16px;border-radius:3px 3px 10px 10px;background:repeating-linear-gradient(90deg,#7a4a28 0 4px,#5a3520 4px 6px);box-shadow:0 0 0 1.5px #2a1810,0 0 8px 2px rgba(190,100,255,.75);z-index:3}' +
@@ -104015,7 +104081,7 @@ root.c2TerrOwner = c2TerrOwner;
   /* ---- talk ---- */
   var NARR = {
     nails: 'They don\u2019t turn from the wall. A faint purple glow sits on them, like breath on cold glass.',
-    masa: 'They can\u2019t stand still: heels bouncing, fists opening and closing. A purple glow flickers on them like engine heat.',
+    masa: 'They can\u2019t stand still: heels bouncing, fists opening and closing. A cold teal glow flickers on them like steel under engine heat.',
     goda: 'They hold a basket of steaming roots to their chest and sway, steam curling off it. A purple glow sits on them, warm as a bath.',
     jin: 'Their fingers tick over coins that aren\u2019t there. A purple glow pulses on them like a neon sign.' };
   var L = {
@@ -104148,7 +104214,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (id === 'ud') return c2TerrOwner('nails'); /* CH2-PLAYTEST-FIX #4: the bottom street in front of Kitsune Udon is Nails' home strip on every route (the shop already follows '@nails', GGD-336); Gōda's look / crew never stands there while Nails holds it */
     var g = groundOf(id); if (!g || freed()) return null;
     var go = c2TerrOwner(g); if (go !== g) return go; /* the whole ground changed hands (its seal broken / every street taken) */
-    if (g !== 'nails' && captured(id)) { var run = ((typeof c2TakeoverBoss === 'function' && c2TakeoverBoss(E().run_fac)) || BOSS[E().run_fac]) || null; return run && run !== g ? run : null; }
+    if (captured(id)) { var run = ((typeof c2TakeoverBoss === 'function' && c2TakeoverBoss(E().run_fac)) || BOSS[E().run_fac]) || null; return run && run !== g ? run : (g === 'nails' ? g : null); }
     return g; }
   RS.owner = owner; RS.ownerIn = function (k) { return IN[k] ? owner(IN[k]) : null; };
   RS.streetOf = function (who) { var r = null; Object.keys(OUT).forEach(function (k) { OUT[k].forEach(function (p) { if (p.who === who) r = k; }); }); return r; };
@@ -104164,8 +104230,10 @@ root.c2TerrOwner = c2TerrOwner;
       if (alive(s)) return;
       s = c2Npc(who, p.x, p.y, outFa(p.wall)); if (!s) return; s.rost = id; s.rostWall = p.wall; s.zTop = p.top ? 9900 : 0; /* no prop over a resident (Erik, t2390u): the covered lanes' banners hang over every spot there */ s.el.dataset.npc = who; s.el.classList.add('rostnpc'); RS.sp[who] = s; if (W.c2n) W.c2n['rost_' + who] = s; evr('spawn:' + id + ':' + who); }); }); }
   RS.spawn = spawnOut;
-  function apply(s, o, wall, force) { if (!alive(s) || RS.exempt(whoOf(s))) return false; if (!force && s.rostSet && s.rostO === o) return true;
-    s.rostSet = 1; s.rostO = o; s.rostWall = wall || s.rostWall || 'N'; TR.look(s, o, s.rostWall); evr('look:' + whoOf(s) + ':' + o); return true; }
+  function specByBoss(b) { try { var reg = root.CH2_TAKEOVER_FACTIONS; if (!reg || !b) return null; var ks = Object.keys(reg); for (var i = 0; i < ks.length; i++) if (reg[ks[i]] && reg[ks[i]].boss === b) return reg[ks[i]]; } catch (e) {} return null; }
+  function facKey(o, grp, fld) { if (!o) return o; var sp = specByBoss(o); return (sp && sp[grp] && sp[grp][fld]) || o; }
+  function apply(s, o, wall, force) { if (!alive(s) || RS.exempt(whoOf(s))) return false; var lk = facKey(o, 'citizens', 'look'); if (!force && s.rostSet && s.rostO === lk) return true;
+    s.rostSet = 1; s.rostO = lk; s.rostWall = wall || s.rostWall || 'N'; TR.look(s, lk, s.rostWall); evr('look:' + whoOf(s) + ':' + lk); return true; }
   RS.apply = apply;
   function redress(id, force) { /* THE re-dress hook (GGD-368 animates around it): every resident of street id (all streets when id is omitted) takes the current controller's look */
     var n = 0; Object.keys(OUT).forEach(function (k) { if (id && k !== id) return; var o = owner(k); OUT[k].forEach(function (p) { if (p.terr || p.own) return; var s = RS.sp[p.who]; if (alive(s) && apply(s, o, p.wall, force)) n++; }); });
@@ -104180,10 +104248,11 @@ root.c2TerrOwner = c2TerrOwner;
     goda: ['Everybody here is taken care of. By G\u014dda. Nobody needs your questions.', 'Go soak somewhere else, kid.'],
     jin: ['Every word on this street is a bet with the house, and you just lost one.', 'Walk away while you\u2019re still even.'] };
   var cnt = {}, seenN = {};
-  function lines(who, o) { if (REG[who]) { var dsc = REG[who].replace(/^./, function (c) { return c.toUpperCase(); }); return [['', '<p class="dim">' + dsc + ' ' + (o ? REGL[o] || REGL.nails : 'nods at you and goes back to their order. “Quiet night. That’s all I want.”') + '</p>']]; }
-    if (!o && PERS[who] && !cnt[who + ':free']) { cnt[who + ':free'] = 1; return [[who, PERS[who]]]; }
-    var set = o ? ((TR.L && TR.L[o]) || DAILY) : DAILY, k = who + ':' + o, i = cnt[k] | 0; cnt[k] = i + 1; var out = [];
-    if (o && !seenN[k] && TR.NARR && TR.NARR[o]) { seenN[k] = 1; out.push(['', '<p class="dim">' + TR.NARR[o] + '</p>']); }
+  function lines(who, o) { var lk = facKey(o, 'citizens', 'lines');
+    if (REG[who]) { var dsc = REG[who].replace(/^./, function (c) { return c.toUpperCase(); }); return [['', '<p class="dim">' + dsc + ' ' + (lk ? REGL[lk] || REGL.nails : 'nods at you and goes back to their order. “Quiet night. That’s all I want.”') + '</p>']]; }
+    if (!lk && PERS[who] && !cnt[who + ':free']) { cnt[who + ':free'] = 1; return [[who, PERS[who]]]; }
+    var set = lk ? ((TR.L && TR.L[lk]) || DAILY) : DAILY, k = who + ':' + lk, i = cnt[k] | 0; cnt[k] = i + 1; var out = [];
+    if (lk && !seenN[k] && TR.NARR && TR.NARR[lk]) { seenN[k] = 1; out.push(['', '<p class="dim">' + TR.NARR[lk] + '</p>']); }
     var pid = who; try { pid = ptPaintId(who); } catch (e) {} var pz = o && typeof PT_POSS !== 'undefined' && PT_POSS[pid]; try { if (pz) ptPreload(PT_POSS[pid]); } catch (eP) {}
     out.push(pz ? [who, set[i % set.length], { mood: 'possessed' }] : [who, set[i % set.length]]); return out; }
   RS.lines = lines;
@@ -104200,15 +104269,16 @@ root.c2TerrOwner = c2TerrOwner;
   function face(s, x, y) { try { waddle(s, 0, Math.atan2(y - s.y, x - s.x)); place(s, 0); } catch (e) {} }
   function callIn(s, o, who) { var r = W.ryo; W.cut = true; W.path = []; if (r) r.v = 0; try { stickEnd(); } catch (e) {}
     s.rostBusy = 1; var addC = !s.el.classList.contains('rostnpc'); if (addC) s.el.classList.add('rostnpc'); var sq0 = s.sq; s.sq = ''; face(s, r.x, r.y); try { c2Face(r, s.x, s.y); if (W.aoi) c2Face(W.aoi, s.x, s.y); } catch (e) {}
-    aim(s, 1); say(s, SHOUT[o], 2000); try { AU.play('alert', { gain: 0.5 }); } catch (e) {} evr('point:' + who + ':' + o);
+    var sk = facKey(o, 'ambient', 'shout'), wk = facKey(o, 'ambient', 'warn'), sp = specByBoss(o), crewId = (sp && sp.crewSprite) || CREW[o];
+    aim(s, 1); say(s, SHOUT[sk], 2000); try { AU.play('alert', { gain: 0.5 }); } catch (e) {} evr('point:' + who + ':' + o);
     var sx = null, sy = null; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { if (sx != null) return; var dd = (d[0] && (s.x - r.x) * d[0] > 0) ? -1 : 1; var x = r.x + d[0] * 250 * dd, y = r.y + d[1] * 250; if (grid(x, y) && grid((x + r.x) / 2, (y + r.y) / 2)) { sx = x; sy = y; } });
     if (sx == null) { sx = r.x + 200; sy = r.y; }
     function done() { try { if (alive(P)) { var px = P.x, py = P.y; c2Walk(P, sx, sy, 210, function () { kill(P); }); } } catch (e) { kill(P); } aim(s, 0); s.rostBusy = 0; if (addC) s.el.classList.remove('rostnpc'); s.sq = sq0; s.terrSet = 0; s.rostSet = 0;
       try { if (s.rost) apply(s, owner(s.rost), s.rostWall, true); else TR.sync(); } catch (e) {} W.cut = false; evr('call:done:' + o); }
     var P = null;
-    setTimeout(function () { try { P = c2Npc(CREW[o], sx, sy, Math.atan2(r.y - sy, r.x - sx)); P.el.dataset.npc = CREW[o]; P.el.classList.add('ntpunk', 'rostcrew'); RS.crew = P; evr('crew:' + CREW[o]);
+    setTimeout(function () { try { P = c2Npc(crewId, sx, sy, Math.atan2(r.y - sy, r.x - sx)); P.el.dataset.npc = crewId; P.el.classList.add('ntpunk', 'rostcrew'); RS.crew = P; evr('crew:' + crewId);
         var tx = r.x + (sx > r.x ? 70 : sx < r.x ? -70 : 0), ty = r.y + (sy > r.y ? 60 : sy < r.y ? -60 : 0);
-        c2Walk(P, tx, ty, 230, function () { try { face(P, r.x, r.y); c2Face(r, P.x, P.y); } catch (e) {} var L = WARN[o]; scene(null, [[CREW[o], L[0]], ['ryo', '\u2026'], [CREW[o], L[1]]], done); }); }
+        c2Walk(P, tx, ty, 230, function () { try { face(P, r.x, r.y); c2Face(r, P.x, P.y); } catch (e) {} var L = WARN[wk]; scene(null, [[crewId, L[0]], ['ryo', '\u2026'], [crewId, L[1]]], done); }); }
       catch (eS) { evr('err:crew:' + (eS && eS.message)); done(); } }, 1100); }
   function firstTalk(s, o, who) { if (!o || !CREW[o] || !inTown() || !alive(s) || !W.ryo) return false; var M = ptMap(), k = who + ':' + o; if (M[k]) return false; M[k] = 1; try { save(); } catch (e) {}
     evr('first:' + who + ':' + o); callIn(s, o, who); return true; }
