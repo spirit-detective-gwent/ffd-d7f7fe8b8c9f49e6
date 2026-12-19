@@ -73,6 +73,36 @@ What they share, and what the rules below turn into checks:
 ### S13. Bond-moment scenes also pass scene_check  [auto]
 **Every bond moment's outcome scene (Ch1 `gk_stands`, the seven Ch2 moments, and any later one) must also PASS scene_check, on top of `bond_check` and `docs/BOND_MOMENT_STANDARD.md`.** Declare each moment's outcome animation as a scene in `scenes.json` with its beat sheet. Bond_check proves the stake, the odds and the stored outcome; scene_check proves the animation plays out.
 
+### S4 extension (GG-276). No stretched or squashed actors  [auto, DOM sprites]
+- Walks, including **hurt walks**, use real walk-cycle frames. A sprite is never stretched or squashed to fake a pose or a fall.
+- The recorder stores, for every tracked DOM actor sprite on every sample, the **source aspect** of the art it shows and the **aspect it is drawn at**. Source aspect: \`naturalWidth / naturalHeight\` for an \`<img>\`/\`<video>\`; for a background spritesheet, the sheet aspect corrected for non-uniform \`background-size\` (a frame keeps the sheet's proportions when the sheet is scaled evenly; \`auto\` / \`cover\` / \`contain\` scale evenly). Drawn aspect adds the element's own scale. Rotation (a lying body turned 90 degrees) and mirroring (\`scaleX(-1)\`) do not count as distortion.
+- **FAIL** when the drawn aspect differs from the source aspect by **more than 10%** on 2 or more samples in a row inside a beat. A deliberate distortion may be declared \`distortion_ok\`: \`[{"who": "regex", "beat": "optional", "reason": "..."}]\`; it is printed as an EXEMPTION, and one without a reason FAILS.
+- Canvas caveat: same as the slide check (section 8, item 7). Actors drawn on a canvas are not DOM sprites, so the aspect guard cannot measure them; they are judged by frame differences and by eye on the beat stills.
+
+### S14. End-state continuity, including re-entry (GG-276)  [auto when declared]
+- When a scene ends, the room keeps the scene's final beat: a **defeated boss stays down**, an **opened lift or shutter stays open**, and **no stray standing crewman snaps back in**. The same holds when the player leaves and comes back (re-entry).
+- A scene that changes the room declares an optional \`end_state\` block in \`scenes.json\`:
+
+\`\`\`json
+"end_state": {
+  "js": "(function(){ var e = c2S().e; return { boss_down: !!e.masa_down, lift_open: !!e.masa_lift_open, standing_crew: document.querySelectorAll('.wsp.c2npc.standing').length }; })()",
+  "expect": { "boss_down": true, "lift_open": true, "standing_crew": 0 },
+  "settle_ms": 1800,
+  "reenter_js": "(function(){ /* leave the room and walk back in, the player's way */ })()",
+  "reenter_wait_ms": 1500,
+  "reenter_expect": { "boss_down": true, "lift_open": true, "standing_crew": 0 }
+}
+\`\`\`
+
+- \`js\` returns an object of room-state values. scene_check reads it **right after the scene finishes** and **again after the settle** (\`settle_ms\`, default 1800). When \`reenter_js\` is declared, it runs that hook after the settle, waits \`reenter_wait_ms\` (default 1500), and reads the state again (\`reenter_state_js\` if the re-entered room needs a different reader).
+- Every key in \`expect\` must match exactly at each point (\`reenter_expect\` replaces \`expect\` for the re-entry read when given). A mismatch, a missing key, a reader error, or a scene that never reached its end FAILS. Use the persisted story flags and the live DOM actors, so a snap-back of either is caught.
+
+### S15. No phone-call banners or toast shortcuts for story beats (GG-276)  [auto when on + manual still audit]
+- Story handoffs, briefings and boss-defeat transitions play out **in-world with real character poses and transitions**. A blue phone-call banner, the radio strip (\`#nsRadio\`, for example "Nails wants you at the booth"), or a toast popup never replaces a real character beat.
+- The check is on when the scene declares \`"no_story_banners": true\`, and **by default for every new Chapter 2 scene** (tier \`ch2\` added after GG-276). The seven scenes declared before GG-276 keep their current verdicts unless they declare it. \`"no_story_banners": false\` turns it off.
+- [auto] The recorder notes visible phone-call / radio banners and toasts (\`#nsRadio.on\`, \`#radio\`, \`.phone\`, toast elements) on every sample, and scene_check reads them again right after the scene, after the settle, and after re-entry. The game's \`radio:<who>\` events count too. Any hit during or immediately after the scene FAILS.
+- [manual] **Key-beat still audit:** before PR review, compare the key beat stills (the contact strip and beat stills scene_check saves) with the dialogue script. If the text says a character is kneeling, slumped, down, or holding something, the rendered pose and the room must show it (section 8).
+
 ## 3. Declaring a scene
 
 See `tools/scene_check/README.md` for the full schema. In short:
@@ -93,7 +123,7 @@ See `tools/scene_check/README.md` for the full schema. In short:
 
 ## 4. Exemptions: the rules for breaking a rule
 
-An exemption is allowed only when it is **declared in the scene's own entry, has a real reason, and is printed in the report** (the line starts with EXEMPTION). The ones that exist: `still_ok_ms` (cap 3000 ms), `min_moving` under 0.5, `slide_ok`, `art_ok`, `skip.exempt`. The checker FAILS an exemption without a reason. An exemption is a debt: the reason names what would remove it (a patch note in `prep/scene_std/patch_notes/`). Never loosen a threshold globally to make a scene pass.
+An exemption is allowed only when it is **declared in the scene's own entry, has a real reason, and is printed in the report** (the line starts with EXEMPTION). The ones that exist: `still_ok_ms` (cap 3000 ms), `min_moving` under 0.5, `slide_ok`, `art_ok`, `distortion_ok` (GG-276), `skip.exempt`. The checker FAILS an exemption without a reason. An exemption is a debt: the reason names what would remove it (a patch note in `prep/scene_std/patch_notes/`). Never loosen a threshold globally to make a scene pass.
 
 ## 5. Calibration (why 700 ms and 60%)
 
@@ -132,8 +162,9 @@ scene_check cannot see these. Every new scene is reviewed against this list, wit
 4. **Tone and voice.** Dark PG-13, Ryo talks like Yusuke, plain words: `story_check` catches words; a person judges tone.
 5. **Sprite size against Sota.** `people_check` does this for registered people; a scene's own props and costumes need a look.
 6. **60 FPS on a phone.** The recorder samples about 15 to 20 times a second on a desktop browser. Phone frame rate is judged by playing the scene on a phone.
-7. **Slides inside canvas-drawn scenes.** The slide check reads DOM sprites. A scene drawn on a canvas (the card battles, particle FX) is only judged by its frame differences and by eye.
+7. **Slides inside canvas-drawn scenes.** The slide check reads DOM sprites. A scene drawn on a canvas (the card battles, particle FX) is only judged by its frame differences and by eye. The same goes for the S4 aspect / distortion guard (GG-276): it measures DOM actor sprites only, so stretched or squashed canvas-drawn actors are caught by eye on the beat stills.
 8. **Covered people.** Whether a banner, prop or result card covers a person or the action. Read the stills.
+10. **Key-beat stills against the script (S15, GG-276).** Compare the key beat stills with the dialogue script before PR review: if the text says a character is kneeling, slumped, down, or holding something, the rendered pose must match, and the room must match the beat (no closed shutter behind a line about the open lift). Also check that no story beat is carried by a phone-call banner or toast.
 9. **Whether a hold is meant.** A declared hold with a reason is allowed; whether the reason is honest is judged by eye.
 
 ## 9. Results of the first reference run (Dec 15, 2026)
@@ -161,6 +192,8 @@ The Gouki row comes from `prep/scene_std/runs_final_gk/` (Dec 15, with the fixed
 ## 11. Lessons log
 
 Dated rules: each is a mistake that cost Erik a message. Add new entries at the **top**, with the date, the cause and the rule it became.
+
+- **Dec 19, 2026 (GG-276), the post-Masa scene.** Ernest's screenshots showed the defeated boss and a crewman standing upright beside a closed shutter while the text said he slumped, the boss sliding across the floor in a distorted pose, the room snapping back to the closed shutter and a standing boss after the scene, and a phone-call banner carrying the next story handoff. **Rule: S4 aspect guard, S14, S15.** Scenes are gated by `docs/BOT_PLAYBOOK.md` section 10. Chapter 1 stays locked.
 
 - **Dec 15, 2026 (GGD-390), the Gouki reference finally recorded.** Cause: the test setup called `gkFight()` directly, which left the boss-entrance card (`bossEnt`) waiting; it fired after the round-one win with the rematch lines and replaced the mid-fight scene, so `gkR2Show` never ran. Found by logging the `scene()` call stack per tap. **Rule:** a setup plays the real entrance path the player sees and never calls a fight or cutscene function by hand. Also learned: (1) a skip control can be a full-screen `position:fixed` layer, so the recorder accepts fixed elements; (2) a skip can fire a different event from the normal end (`world:gkr2:skip`), so `skip.end_ev` lists both; (3) when a move emits its damage events after its cinematic, beats start on sounds (`from_snd`); (4) stills are taken only inside the middle of their own beat window and off the dialogue box, after the "strike" still landed on the greyed board. **Follow-up (Dec 15):** the three Gouki findings (stagger motion, Aoi's slide, the `rArt` sharpness) are not fixed, because Ch1 is off-limits and the scene is Erik's own bar. They are per-beat exemptions in `scenes.json` with the printed reason "Ch1 reference scene, left as is (Erik's quality bar), not loosened globally", and P5 is parked. `slide_ok` can now be scoped to one beat (`beat`) and a maximum distance (`max_px`), so the Aoi exemption covers only that 86 px slide. **Rule:** a finding in a Ch1 reference scene becomes a scoped, printed exemption, never a game fix or a global threshold change.
 - **Dec 15, 2026 (GGD-390), the first scene_check run.** Findings: (1) the pole's sparkle stream is nearly still for its first 0.6 s (patch note P1); (2) the pole's quiet settle is a 2.8 s hold with only ambient light; (3) "Clear the Block" plays the loss beatdown even when the block is cleared (`bWon` only changes a counter), so a win and a loss look the same; (4) the three Ban beatdowns have no skip control and replay on every loss (P2); (4b) the clinic hand-wrap is narrated, not shown (15 to 25% of frames move; P3); (5) the world-layer props in the street (`c2prop`, 0.7 to 0.99 source px per screen px at the camera zoom) and the gym punching bag (`g5bag`, 1.35 to 1.44) are drawn below 1.5 source px per screen px; they are judged by `building_check`, not scene_check, so they are logged here as a finding for the building standard. The checker had to learn: a sound logs just before its event (150 ms lead), a prop half off screen is not a close-up, and dialogue frames are not stills.

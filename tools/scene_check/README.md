@@ -16,6 +16,8 @@ cd /workspace/ch2-combined/wt          # or any folder holding index.html + its 
 #   --site DIR   folder that holds index.html and its asset folders (default: the worktree root)
 #   --out DIR    output folder (default tools/scene_check/out; rebuildable, not committed)
 #   --no-skip    skip the second run that tests the Skip control
+#   --self-test  GG-276: prove the S4 aspect guard, S14 end_state and S15 banner checks on synthetic data,
+#                plus a live recorder probe on a synthetic page (no game needed)
 ```
 
 Output goes to `<out>/<scene>/`: `frames/` (every recorded frame, JPEG), `result.json` (verdict, metrics, beats, exemptions, events), `strip.jpg` (a contact strip), and `<out>/report.md`. A scene takes 1 to 6 minutes with the skip run. It starts its own HTTP server and its own Chromium and closes both; it never touches other browsers.
@@ -42,6 +44,11 @@ A first run needs the game's test hooks. The tool injects `window.__ev = eval` b
             "wait_ev": "tap through dialogue until this event", "after_ms": 1500, "end_ev": "the event(s) that mean the skippable part ended", "max_end_ms": 2000 },
   "slide_ok": [ { "who": "regex", "beat": "optional beat id", "max_px": 100, "reason": "..." } ],   // beat / max_px scope the exemption to one beat and a distance
   "art_ok": [ { "match": "regex of a picture name", "reason": "..." } ],
+  "distortion_ok": [ { "who": "regex of an actor name", "beat": "optional beat id", "reason": "..." } ],   // GG-276 S4: allow a deliberate stretch / squash
+  "end_state": { "js": "JS returning an object of room-state values", "expect": { "boss_down": true, "lift_open": true, "standing_crew": 0 },
+                 "settle_ms": 1800, "reenter_js": "optional: leave and re-enter the room", "reenter_wait_ms": 1500,
+                 "reenter_state_js": "optional reader after re-entry (default js)", "reenter_expect": { "optional, default expect": true } },
+  "no_story_banners": true,                  // GG-276 S15: fail on phone-call / radio banners or toasts during or right after the scene (default true for new ch2 scenes)
   "tune": { "still_ms": 700 }               // per-scene copy of the thresholds (never loosen without a reason)
 }
 ```
@@ -63,9 +70,20 @@ A beat runs from its `from` event to the next beat's start (the last beat runs t
 
 No beat sheet = FAIL (except a scene marked `unfinished`).
 
+### GG-276 checks (Ernest, Dec 19, 2026)
+
+| # | Check | How | Failing means |
+|---|---|---|---|
+| S4+ | **Aspect / distortion guard** | For each tracked DOM actor sprite, every sample inside a beat: source aspect (image `naturalWidth / naturalHeight`; a background spritesheet's aspect corrected for non-uniform `background-size`) vs the drawn aspect (plus the element's own scale; rotation and mirroring ignored). | Drawn more than **10%** off the source on 2+ samples in a row. `distortion_ok` with a reason allows one (printed). Canvas-drawn actors are not measured (SCENE_STANDARD section 8 item 7). |
+| S14 | **End-state continuity** | Only when the scene declares `end_state`. `js` is read right after the scene ends and again after `settle_ms` (default 1800). With `reenter_js`, the hook runs after the settle, and the state is read again after `reenter_wait_ms`. | Any `expect` key differs (defeated boss standing again, lift / shutter closed again, stray standing crewman back), is missing, the reader errors, or the scene never ended. `reenter_expect` overrides `expect` for re-entry. |
+| S15 | **No story phone-call banners / toasts** | On when `no_story_banners` is true, and by default for new `ch2` scenes (the seven scenes declared before GG-276 are judged only if they declare it). Visible `#nsRadio.on`, `#radio`, `.phone`, toast elements during the scene, right after it, after the settle and after re-entry, plus `radio:<who>` events. | A phone-call / radio banner or toast during or immediately after the scene. The key-beat still vs script review is manual (SCENE_STANDARD section 8 item 10). |
+
+`--self-test` runs synthetic cases (clean data passes; an end_state snap-back after the settle, right after the scene, and on re-entry fail; a 25% stretched and a 15% squashed sprite fail; an 8% deviation and a one-sample glitch pass; a banner during the scene, after it, and a `radio:` event fail) and a live recorder probe on a synthetic page.
+
+
 ## Exemptions
 
-Printed in the report as `EXEMPTION: {...}` lines. Each needs a reason or the check FAILS: `still_ok_ms` (cap 3000 ms, only on a declared beat), `min_moving` under 0.5, `slide_ok`, `art_ok`, `skip.exempt`, `skip.first_view_only`. The global thresholds are never loosened.
+Printed in the report as `EXEMPTION: {...}` lines. Each needs a reason or the check FAILS: `still_ok_ms` (cap 3000 ms, only on a declared beat), `min_moving` under 0.5, `slide_ok`, `art_ok`, `distortion_ok`, `skip.exempt`, `skip.first_view_only`. The global thresholds are never loosened.
 
 ## Calibration
 
