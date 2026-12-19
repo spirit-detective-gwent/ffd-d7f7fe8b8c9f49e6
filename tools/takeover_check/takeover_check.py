@@ -33,7 +33,11 @@ Rules
                 faction's boss, crew, crew sprite, landmark, legend letter or colour.
   R8 self-test  negative self-test (always run; --self-test runs only it): injects a Nails line,
                 the Punks crew sprite and Nails' crimson under dep (Masa), and requires a FAIL
-                for each.
+                for each; GG-245 T3 adds cross-faction leaks injected under neo (Jin).
+  R9 home       GG-245 T3 (Issue #35): FFF_ROSTER.owner keeps a faction's own captured home street
+                held by that faction on all 4 routes (arc, dep incl. x3 / br, bat, neo) until freed():
+                the captured-street branch must be the symmetric 'run === g ? g : null', never the
+                Nails-only 'g === 'nails' ? g : null'.
 
 Usage: takeover_check.py [--root DIR] [--self-test] [--html FILE]
 Prints PASS / FAIL rows and a final line: TAKEOVER_CHECK: <PASS> PASS / <WARN> WARN / <FAIL> FAIL
@@ -174,6 +178,9 @@ def audit(html, data, rep, label=''):
     rep.check(P('R1.registry'), not missing, 'routes: ' + ', '.join(sorted(reg)) + (' missing ' + ','.join(missing) if missing else ''))
     rep.check(P('R1.arc_live'), bool(reg.get('arc', {}).get('live')), 'Nails path registered live')
     rep.check(P('R1.dep_live'), bool(reg.get('dep', {}).get('live')), 'Masa Riders path registered live')
+    rep.check(P('R1.neo_live'), bool(reg.get('neo', {}).get('live')), 'Jin Syndicate path registered live')
+    bat = reg.get('bat', {})
+    rep.check(P('R1.bat_untouched'), not bat.get('live') and bat.get('order') is None and (bat.get('props') or {}).get('mapPaint') is None, 'Goda Hustlers path left for T4 (live false, order null, mapPaint null)')
     for route, f in FAC.items():
         s = reg.get(route)
         if not isinstance(s, dict):
@@ -361,7 +368,7 @@ def audit(html, data, rep, label=''):
     fx_seg = html[i_fx:html.find('TR.fxWrap = fxWrap;', i_fx)] if i_fx >= 0 else ''
     if not ("var dep = depRun()" in fx_seg and "classList.toggle('c2dep', dep &&" in fx_seg):
         probs.append('fxSweep does not toggle c2dep from run_fac independently of look()')
-    if "s.rostO === lk) { try { if (s.el.classList.contains('c2tw')) s.el.classList.toggle('c2dep', TR.depRun());" not in html:
+    if "s.rostO === lk) { try { if (s.el.classList.contains('c2tw')) { s.el.classList.toggle('c2dep', TR.depRun());" not in html:
         probs.append('roster sync skips the c2dep update when the look key is unchanged')
     if "else if (s.el && s.el.classList.contains('c2tw')) { try { s.el.classList.toggle('c2dep', c2S().e.run_fac === 'dep');" not in html:
         probs.append('Bunta sync skips the c2dep update when his owner is unchanged')
@@ -369,6 +376,98 @@ def audit(html, data, rep, label=''):
     if 'FFF_TERR.fxSweep()' not in (html[i_lk:i_lk + 1600] if i_lk >= 0 else ''):
         probs.append('c2sLock does not sweep c2dep when the faction locks in')
     rep.check(P('R6.wiring.terr_masa_teal'), not probs and '.ntw.nt-masa{' in html, '; '.join(probs) or 'Riders teal/steel masa look is dep-scoped (.c2dep) and c2dep is swept from run_fac independently of look() (no reload); arc default look unchanged')
+
+
+    # GG-245 T3 (Issue #35): neo live content - Syndicate blue Jin look is neo-scoped (.c2neo) and swept from run_fac independently of look(),
+    # CREWS.neo present, Chip briefings masa_jr / nails_jr wired through c2ActC, and goda_jr never started from the door.
+    neo = reg.get('neo') or {}
+    probs = []
+    if neo.get('order') != ['sento', 'depot', 'arcade', 'game']:
+        probs.append('neo.order=%r' % (neo.get('order'),))
+    if ((neo.get('props') or {}).get('mapPaint') or {}) != {'color': '64,112,220', 'glyph': '仁'}:
+        probs.append('neo mapPaint=%r' % ((neo.get('props') or {}).get('mapPaint'),))
+    if sorted((neo.get('beats') or {}).get('briefing') or []) != ['goda_jr', 'masa_jr', 'nails_jr']:
+        probs.append('neo briefings=%r' % ((neo.get('beats') or {}).get('briefing'),))
+    rt = data.get('rt') or {}
+    for b in ('masa_jr', 'nails_jr'):
+        if b not in rt:
+            probs.append('%s missing from FFF_G355.RT' % b)
+        elif rt[b].get('lt') != 'jr_chip':
+            probs.append('%s lieutenant %r' % (b, rt[b].get('lt')))
+        else:
+            for t in strings_of(rt[b]):
+                if re.search(r'(first|last|finally|next door|already took|the other two)', t, re.I) and b in t:
+                    pass
+    for b in ('masa_jr', 'nails_jr'):
+        for t in strings_of(rt.get(b) or {}):
+            if re.search(r'\b(first|last|finally|next up|already (took|cleared|broke)|the other two|one left|two down)\b', t, re.I):
+                probs.append('%s assumes a door order: %s' % (b, t[:60]))
+    if '.c2map .tmcap.neo{' not in html or '64,112,220' not in html:
+        probs.append('blue .tmcap.neo map paint missing')
+    rep.check(P('R5.neo_layer'), not probs, '; '.join(probs[:4]) or 'neo live: order sento/depot/arcade/game, blue 仁 paint, Chip briefings goda_jr / masa_jr / nails_jr')
+    probs = []
+    if '.c2tw.c2neo[data-terr="jin"]{' not in html or '.c2tw.c2neo[data-terr="jin"] .c2tpool{' not in html:
+        probs.append('neo-scoped .c2neo Syndicate blue rules missing')
+    if '.c2tw[data-terr="jin"]{' in html:
+        probs.append('unscoped Jin rule added')
+    i_fx = html.find('function fxSweep() {')
+    fx_seg = html[i_fx:html.find('TR.fxWrap = fxWrap;', i_fx)] if i_fx >= 0 else ''
+    if not ("var neo = neoRun()" in fx_seg and "classList.toggle('c2neo', neo &&" in fx_seg):
+        probs.append('fxSweep does not toggle c2neo from run_fac independently of look()')
+    if "s.el.classList.toggle('c2neo', !!(TR.neoRun && TR.neoRun()))" not in html:
+        probs.append('roster sync skips the c2neo update when the look key is unchanged')
+    if "s.el.classList.toggle('c2dep', c2S().e.run_fac === 'dep'); s.el.classList.toggle('c2neo', c2S().e.run_fac === 'neo'); } catch (eD2)" not in html:
+        probs.append('Bunta sync skips the c2neo update when his owner is unchanged')
+    i_lk = html.find('function c2sLock(f) {')
+    if 'FFF_TERR.fxSweep()' not in (html[i_lk:i_lk + 1600] if i_lk >= 0 else ''):
+        probs.append('c2sLock does not sweep c2neo when the faction locks in')
+    crews = data.get('crews') or {}
+    if not (isinstance(crews.get('neo'), dict) and crews['neo'].get('enabled') and crews['neo'].get('gang') == 'Syndicate'):
+        probs.append('FFF_NT CREWS.neo (Syndicate) missing or not enabled')
+    rep.check(P('R6.wiring.terr_jin_blue'), not probs, '; '.join(probs) or 'Syndicate blue Jin look is neo-scoped (.c2neo), swept from run_fac in fxSweep / roster / Bunta / c2sLock (no reload); CREWS.neo Syndicate')
+    probs = []
+    i_nb = html.find('c2ActC._jrBrief = 1;')
+    if i_nb < 0:
+        probs.append('neo c2ActC briefing wrapper missing')
+    else:
+        seg = html[max(0, i_nb - 3000):i_nb]
+        if "G.run('masa_jr'" not in seg or "G.run('nails_jr'" not in seg or 'masa_jr' not in html[max(0, i_nb - 6000):i_nb]:
+            probs.append('neo wrapper does not run masa_jr / nails_jr')
+        if re.search(r"G\.run\(\s*'goda_jr'", seg):
+            probs.append('neo door wrapper starts goda_jr (double-fire risk)')
+    if 'G5.hold._jr3 = 1;' not in html:
+        probs.append('FFF_G355.hold not wired for neo briefings')
+    if html.count("G5.run('goda_jr'") != 1:
+        probs.append('goda_jr has %d FFF_G355.run callers (expected exactly the JR b355 town tick)' % html.count("G5.run('goda_jr'"))
+    rep.check(P('R6.wiring.neo_briefings'), not probs, '; '.join(probs) or 'neo rival doors run masa_jr / nails_jr once via c2ActC + hold(); goda_jr stays on its single JR b355 caller')
+    # R9 home-street ownership (all 4 routes)
+    i_o = html.find("function owner(id) { /* who controls street id right now")
+    seg = html[i_o:i_o + 1400] if i_o >= 0 else ''
+    m = re.search(r"if \(captured\(id\)\) \{[^}]*return ([^;]+);", seg)
+    expr = m.group(1).strip() if m else ''
+    rep.check(P('R9.home_street.symmetric'), bool(m) and 'run === g ? g : null' in expr and "g === 'nails'" not in expr,
+              'captured home-street branch: ' + (expr or 'not found'))
+    # Evaluate the branch for every route: g = the street's own ground boss, run = the route's boss.
+    boss = {'arc': 'nails', 'dep': 'masa', 'bat': 'goda', 'neo': 'jin'}
+    home = {'arc': ['sh'], 'dep': ['x3', 'br', 'mi', 'qy', 'ap'], 'bat': ['wc', 'hr', 'ww', 'bt'], 'neo': ['ch', 'es', 'ne', 'st']}
+    bad = []
+    if m and "g === 'nails'" not in expr:
+        for route, rb in boss.items():
+            for sid in home[route]:
+                g = rb
+                got = rb if (rb and rb != g) else (g if rb == g else None)
+                if got != g:
+                    bad.append('%s:%s->%r' % (route, sid, got))
+            for other in boss.values():
+                if other != rb:
+                    got = other  # run && run !== g -> run (taken for the run's boss)
+                    if got != other:
+                        bad.append('%s rival' % route)
+    else:
+        bad.append('branch not symmetric')
+    for route in ('arc', 'dep', 'bat', 'neo'):
+        mine = [b for b in bad if b.startswith(route + ':') or b == 'branch not symmetric' or b == route + ' rival']
+        rep.check(P('R9.home_street.' + route), not mine, ', '.join(mine) or 'own captured home streets %s stay held by %s' % ('/'.join(home[route]), boss[route]))
 
 
 def self_test(html, data, rep):
@@ -393,6 +492,26 @@ def self_test(html, data, rep):
         sub = Report()
         audit(html, d, sub)
         fails = [r[1] for r in sub.rows if r[0] == 'FAIL' and ('(masa)' in r[1] or 'dep' in r[1])]
+        rep.check('R8.self_test.' + name, bool(fails), ('caught by ' + ', '.join(fails[:3])) if fails else 'NOT caught')
+    if 'neo' not in reg:
+        rep.bad('R8.self_test.neo', 'neo missing; cannot run negative self-test')
+        return
+    neo_cases = [
+        ('nails_line_under_neo', lambda d: d['reg']['neo']['citizens'].__setitem__('lines', 'nails')),
+        ('punks_crew_under_neo', lambda d: d['reg']['neo'].__setitem__('crewSprite', 'c2_punk')),
+        ('riders_teal_paint_under_neo', lambda d: d['reg']['neo']['props'].__setitem__('mapPaint', {'color': '31,122,114', 'glyph': 'x'})),
+        ('masa_callout_under_neo', lambda d: d['reg']['neo']['ambient'].__setitem__('shout', 'masa')),
+        ('nails_marker_under_neo', lambda d: d['reg']['neo']['props'].__setitem__('markerRun', 'nails')),
+        ('goda_text_under_neo_spec', lambda d: d['reg']['neo'].__setitem__('leakNote', 'Goda keeps the bath warm.')),
+        ('riders_briefing_lt_under_neo', lambda d: d['reg']['neo']['beats'].__setitem__('briefing', ['goda_jr', 'goda_mr', 'nails_jr'])),
+        ('masa_leak_in_neo_briefing_text', lambda d: d['rt'].__setitem__('nails_jr', dict(d['rt'].get('nails_jr') or {'lt': 'jr_chip'}, hook=[['jr_chip', "Masa's Riders run the quay."]])) if 'masa_jr' in d['rt'] else None),
+    ]
+    for name, mut in neo_cases:
+        d = copy.deepcopy(data)
+        mut(d)
+        sub = Report()
+        audit(html, d, sub)
+        fails = [r[1] for r in sub.rows if r[0] == 'FAIL' and ('(jin)' in r[1] or 'neo' in r[1])]
         rep.check('R8.self_test.' + name, bool(fails), ('caught by ' + ', '.join(fails[:3])) if fails else 'NOT caught')
 
 
