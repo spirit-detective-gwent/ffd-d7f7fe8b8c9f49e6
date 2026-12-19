@@ -56,3 +56,21 @@ Labels: `for-bot2` (queued for Bot 2), `for-gwent` (queued for Gwent Game), `bug
 6. **Bugs.** Any playtest bug goes into both a GitHub Issue labeled `bug` and `docs/BUGS_AND_FEEDBACK.md`, and gets a permanent check added to the matching script.
 
 Work for Gwent Game from Bot 2 or Ernest is queued the same way with the `for-gwent` label.
+
+## 7. Character art: Identity Sign-Off (Issue #20)
+
+Before drawing or changing any character sprite or portrait, and again before showing it for review, fill in this sign-off for that character in the PR or hand-off. Every line is checked **by eye** on the compare sheet (below), not only by the scripts.
+
+| # | Check | What to confirm |
+|---|---|---|
+| 1 | **Existing Refs Match?** | Collect ALL existing art for the character across `world/`, `roster/`, `roster/vs/` and `portraits/` (standing, hurt, down, kneel, walk/run, lie, map, battle cels, calm/angry/beaten portraits). Do they all show the **same model**? If the character already has two or more different models (for example Ban Shigure, whose `portraits/bando_*`, `portraits/shigure_*` and `bike_ban_*` / `bsp_ban_*` art differ), flag it to Gwent Game and Ernest **before drawing**, and agree which model is canonical. |
+| 2 | **Coat/Shirt Color** | Coat, jacket or shirt colour and shade match the standing sprite (e.g. jet-black gakuran, never faded charcoal/grey); open vs closed jacket and shirt underneath match. Enforced for downed sprites by `sprite_check.py` **C16** garment luminance drift (needs `--ref` or an auto-found standing ref). |
+| 3 | **Hair/Headgear** | Same hair style, colour and silhouette, and the same headgear (e.g. Kurata's black cuffed beanie; Gouki has bare short spiky black hair and no cap). |
+| 4 | **Key Accessories** | Armbands (colour), glasses, medals, bags, trays, weapons and other props match the standing sprite. |
+| 5 | **Shoes/Pants** | Trouser colour, side stripes and shoe colour/trim match the standing sprite. |
+
+### Tools
+
+- `tools/sprite_check/compare_sheet.py`: whole-character contact sheet. `python3 tools/sprite_check/compare_sheet.py gouki kurata mizuno --out /workspace/review.png` puts every asset found for each character side by side at readable zoom, labelled with its path and size. Use `--alias` for characters filed under more than one name (e.g. `bando --alias shigure --alias ban`), `--kinds portraits,standing,hurt,down` to limit the columns, `--portraits all` for every portrait mood, and `--extra label=path` to add an old version for before/after comparison. Run it before drawing (Identity Sign-Off line 1) and after (lines 2-5).
+- `tools/sprite_check/sprite_check.py` **C16 garment luminance drift**: when a standing reference is available, a `*_down*` sprite whose dominant dark garment is more than 11 L* lighter than the standing reference fails (faded charcoal coat vs jet-black gakuran). Thresholds live under `C16` in `sprite_check.json`.
+- `tools/sprite_check/test_luminance_drift.py`: self-test for C16. It must FAIL on the old `a46d3167` Gouki and Kurata downs and PASS on the fixed downs and the Batch 1 + Batch 2 downs.

@@ -11,7 +11,7 @@ from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__)); WT = os.path.abspath(os.path.join(HERE, '..', '..'))
 NAMES = {'C1': 'shrunk copy', 'C2': 'not fully drawn', 'C3': 'cut off', 'C4': 'broken / split', 'C5': 'discoloured', 'C6': 'fuzzy / blurry patch',
-         'C7': 'stretched limb', 'C8': 'floating held item', 'C9': 'feet jumping', 'C10': 'outline mismatch', 'C11': 'halo / stray pixels', 'C12': 'copy-paste (frozen) animation', 'C13': 'body build fit', 'C14': 'outfit match across facings', 'C15': 'shape and style match'}
+         'C7': 'stretched limb', 'C8': 'floating held item', 'C9': 'feet jumping', 'C10': 'outline mismatch', 'C11': 'halo / stray pixels', 'C12': 'copy-paste (frozen) animation', 'C13': 'body build fit', 'C14': 'outfit match across facings', 'C15': 'shape and style match', 'C16': 'garment luminance drift'}
 FACING = ['front', 'left', 'right', 'back']
 STRUCT8 = np.ones((3, 3), bool)
 
@@ -277,6 +277,30 @@ class Checker:
             if not same and fr.nrows == 1: same = [g for g in s.cur_ref if g.area > 0 and g.nrows == 1 and g.c == min(fr.c, g.ncols - 1)]
             if same: ref = same[0].arr; ref_label = 'original %s %s' % (os.path.basename(same[0].file), same[0].key)
         s.out.append({'file': fr.file, 'frame': fr, 'check': chk, 'msg': msg, 'exempt': why, 'ref': ref, 'ref_label': ref_label})
+
+    def c16(s, path, frames, rpaths, info):
+        """C16 garment luminance drift (Issue #20): a downed/other pose whose dark garment is clearly lighter (faded grey) than the
+        same garment on the character's standing reference fails. Only runs when a standing reference is available."""
+        c = s.cfg.get('C16')
+        if not c: return
+        if not re.search(c['files'], os.path.basename(path)): info.append('C16 skipped: only checked on %s' % c['files']); return
+        refs = [p for p in rpaths if not re.search(r'_(hurt|down|lie|kn|kneel)\.webp$', os.path.basename(p))] or list(rpaths)
+        rl = []
+        for p in refs:
+            a = np.asarray(Image.open(p).convert('RGBA'))
+            # multi-frame sheets: measure the whole sheet's opaque pixels
+            g = garment_luminance(a, c)
+            if g: rl.append((g[0], os.path.basename(p)))
+        if not rl: info.append('C16 skipped: no measurable dark garment on the reference'); return
+        refL, refn = min(rl)
+        for f in frames:
+            if f.area <= 0: continue
+            g = garment_luminance(f.arr, c)
+            if not g: continue
+            d = g[0] - refL
+            if d > c['dL_fail']:
+                s.add(f, 'C16', 'dark garment is faded/lighter than the standing reference %s: garment L* %.1f vs %.1f (+%.1f, limit +%.1f). Match the standing coat/trouser colour (e.g. jet-black gakuran, not faded charcoal)' % (refn, g[0], refL, d, c['dL_fail']))
+
     def warn(s, fr, chk, msg):
         """a WARN is printed (and written to --json with level WARN) but never fails the run (C15 tripwire)"""
         if s.exempt(fr.file, fr, chk): return
@@ -458,7 +482,8 @@ class Checker:
         if want('C13'): s.c13(path, frames, info)
         # ---- C14 outfit match across facings, C15 shape and style match (Erik, Dec 16, 2026; docs/PEOPLE_STANDARD.md items 8-9)
         if want('C14') and figure and rn: s.c14(path, frames, rpaths, info)
-        if want('C15') and figure: s.c15(path, frames, rn, rpaths, info)                      # the tube-limb signal needs no original sheet
+        if want('C15') and figure: s.c15(path, frames, rn, rpaths, info)
+        if want('C16') and rn: s.c16(path, frames, rpaths, info)                      # the tube-limb signal needs no original sheet
         info += sorted(allowed_note)
         return info
 
@@ -671,6 +696,33 @@ def review(fails, out, cfg):
             d.text((px, py + 16 + CH), ' '.join(sorted({x['check'] for x in xs}, key=lambda c: int(c[1:]))), fill=(235, 235, 235), font=F)
             if rl: d.text((px, py + 30 + CH), rl.replace('original ', '')[:30], fill=(150, 150, 165), font=F)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); S.save(out); return out
+
+
+# ---------------------------------------------------------------- C16 garment luminance / palette drift (Issue #20, Dec 19, 2026)
+def _c16_lab(rgb):
+    c = rgb / 255.0
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = c @ M.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]), 200 * (f[:, 1] - f[:, 2])], 1)
+
+def _c16_skin(c):
+    r, g, b = [float(x) for x in c]
+    return r > 120 and r - b > 35 and r >= g >= b - 5 and g - b > 12
+
+def garment_luminance(arr, c):
+    """median CIE L* of the dark, low-chroma garment pixels (coats, trousers, dark hair) inside the figure, outline excluded.
+    Returns (L, share of interior pixels) or None when there are too few such pixels."""
+    m = arr[..., 3] >= 200
+    inner = ndi.binary_erosion(m, iterations=1)
+    px = arr[..., :3][inner].astype(float)
+    if len(px) < 50: return None
+    lab = _c16_lab(px); L = lab[:, 0]; C = np.hypot(lab[:, 1], lab[:, 2])
+    skin = np.array([_c16_skin(p) for p in px])
+    dark = (L >= c['L_min']) & (L < c['L_max']) & (C < c['chroma_max']) & ~skin
+    if dark.sum() < c['min_px']: return None
+    return float(np.median(L[dark])), float(dark.mean())
 
 # ---------------------------------------------------------------- main
 def collect(paths):
