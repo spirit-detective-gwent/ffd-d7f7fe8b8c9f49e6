@@ -67416,7 +67416,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   M.fire = fire;
 
   /* ---------- Masa's loosened fight figure (tools/masadepot/masafig.py: code-painted body, his drawn head) ---------- */
-  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { IMG.mb2_depot_fig = wUrl('mb2_depotM_fig'); IMG.mb2_depot_fig_hurt = wUrl('mb2_depotM_fig_hurt'); } } catch (eI) {}
+  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { IMG.mb2_depot_fig = wUrl('mb2_depotM_fig'); IMG.mb2_depot_fig_hurt = wUrl('mb2_depotM_fig_hurt'); IMG.mb2_depot_fig_kneel = wUrl('mb2_depot_fig_kneel'); IMG.mb2_depot_fig_down = wUrl('mb2_depot_fig_down'); } } /* PR #13 (Bot 2, #12): Masa's dedicated kneel (124x192) and side-lying down (248x224) art */ catch (eI) {}
 
   /* ---------- painters ---------- */
   var S2P = root.FFF_S2P = root.FFF_S2P || {};
@@ -82933,20 +82933,38 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
    * world/mb2_depot_fig_kneel.webp or world/mb2_depot_fig_down.webp, so nothing requests a file that does not exist yet (no 404s). Until the art is
    * registered, poseM falls back to mb2_depot_fig_hurt (slumped and dimmed). */
   function artOf(kind) { var key = kind === 'kneel' ? 'mb2_depot_fig_kneel' : 'mb2_depot_fig_down'; try { if (typeof IMG !== 'undefined' && IMG[key]) return IMG[key]; } catch (e) {} return null; }
+  /* masa v3 (Ernest t4794u): dedicated kneel / down art is drawn on a .wpose child sized to the sprite's true aspect ratio
+   * (.wsp.posed hides the standing background), so the wide 248x224 side-lying sprite is never cropped by the narrow ~36 px standing box. No rotate fallback with real art. */
+  var MASA_ART = { kneel: { nw: 124, nh: 192, bb: [8, 4, 116, 192] }, down: { nw: 248, nh: 224, bb: [21, 152, 226, 224] } }; /* PIL alpha bounds (>10) */
+  function masaPoseEl(el, url, kind) { var A = MASA_ART[kind], p = el.querySelector(':scope > b.wpose.bmMasaPose');
+    if (!p) { p = document.createElement('b'); p.className = 'wpose bmMasaPose'; el.appendChild(p); }
+    el.classList.add('posed'); el.style.backgroundImage = '';
+    p.style.backgroundImage = 'url(' + url + ')'; p.style.backgroundSize = 'contain'; p.style.backgroundRepeat = 'no-repeat'; p.style.backgroundPosition = '50% 100%';
+    var H0 = el.offsetHeight || 54, standLen = H0 * (178 / 192), h; /* standing art content is 178 of its 192 px canvas */
+    if (kind === 'kneel') h = standLen * 0.84 / ((A.bb[3] - A.bb[1]) / A.nh); /* kneeling (raised arm included) ~84 pct of standing height */
+    else h = standLen / ((A.bb[2] - A.bb[0]) / A.nh); /* lying: body length, hard hat to boots, = standing height */
+    p.style.height = h.toFixed(1) + 'px'; p.style.width = (h * A.nw / A.nh).toFixed(1) + 'px'; p.style.bottom = '0px'; p.dataset.bmposeart = kind;
+    return p; }
   function poseM(s, kind) { if (!s || !s.el) return; var el = s.el;
     var artUrl = kind !== 'hurt' ? artOf(kind) : null, art = !!artUrl;
     var url = null; try { url = artUrl || IMG.mb2_depot_fig_hurt || null; } catch (e) {}
     try { if (s.loop && typeof celLoopOff === 'function') celLoopOff(s); } catch (eL) {}
     s.hurtA = { fr: 0, bmPose: 1 }; /* waddle leaves a sprite alone while hurtA is set, so the walk sheet never paints over the pose */
-    if (url) { el.style.backgroundImage = 'url(' + url + ')'; el.style.backgroundSize = 'auto 100%'; el.style.backgroundPosition = '50% 100%'; el.style.backgroundRepeat = 'no-repeat'; }
-    el.dataset.bmpose = art ? kind : (kind === 'hurt' ? 'hurt' : kind + '-fallback');
-    el.style.transition = 'rotate 420ms ease-in, translate 420ms ease-in, filter 420ms ease-in';
-    if (kind === 'down' && !art) { el.style.rotate = '-78deg'; el.style.translate = '-10px 6px'; el.style.filter = 'brightness(.7) saturate(.8)'; }
-    else if (kind === 'kneel' && !art) { el.style.rotate = '-22deg'; el.style.translate = '0 8px'; el.style.filter = 'brightness(.84)'; }
-    else { el.style.rotate = ''; el.style.translate = ''; el.style.filter = kind === 'hurt' ? 'brightness(.95)' : ''; }
-    /* masa-depot-fixes: the collapsed body (rotated hurt pose) sits ~10 px above its contact shadow; pull the shadow up under the body so it lies flush */
-    try { var wsh = el.querySelector('i.wshadow'); if (wsh) { if (kind === 'down') { var rr = (-78) * Math.PI / 180; wsh.style.transform = art ? 'translate(0px,-10px)' : 'translate(' + (-10 * Math.sin(rr)).toFixed(1) + 'px,' + (-10 * Math.cos(rr)).toFixed(1) + 'px) rotate(78deg)'; wsh.style.width = '150%'; wsh.style.left = '-25%'; wsh.style.right = '-25%'; }
-      else { wsh.style.transform = ''; wsh.style.width = ''; wsh.style.left = ''; wsh.style.right = ''; } } } catch (eS) {} }
+    if (art) { masaPoseEl(el, artUrl, kind); el.style.rotate = ''; el.style.translate = ''; el.style.filter = ''; el.dataset.bmpose = kind; }
+    else {
+      var pp = el.querySelector(':scope > b.wpose.bmMasaPose'); if (pp) { pp.remove(); el.classList.remove('posed'); }
+      if (url) { el.style.backgroundImage = 'url(' + url + ')'; el.style.backgroundSize = 'auto 100%'; el.style.backgroundPosition = '50% 100%'; el.style.backgroundRepeat = 'no-repeat'; }
+      el.dataset.bmpose = kind === 'hurt' ? 'hurt' : kind + '-fallback';
+      el.style.transition = 'rotate 420ms ease-in, translate 420ms ease-in, filter 420ms ease-in';
+      if (kind === 'down') { el.style.rotate = '-78deg'; el.style.translate = '-10px 6px'; el.style.filter = 'brightness(.7) saturate(.8)'; }
+      else if (kind === 'kneel') { el.style.rotate = '-22deg'; el.style.translate = '0 8px'; el.style.filter = 'brightness(.84)'; }
+      else { el.style.rotate = ''; el.style.translate = ''; el.style.filter = kind === 'hurt' ? 'brightness(.95)' : ''; }
+    }
+    /* contact shadow flush under the body: wide and low for the side-lying body, normal otherwise */
+    try { var wsh = el.querySelector('i.wshadow'); if (wsh) { if (kind === 'down') { var rr = (-78) * Math.PI / 180;
+        if (art) { wsh.style.transform = ''; wsh.style.width = '190%'; wsh.style.left = '-45%'; wsh.style.right = '-45%'; wsh.style.bottom = '-3px'; }
+        else { wsh.style.transform = 'translate(' + (-10 * Math.sin(rr)).toFixed(1) + 'px,' + (-10 * Math.cos(rr)).toFixed(1) + 'px) rotate(78deg)'; wsh.style.width = '150%'; wsh.style.left = '-25%'; wsh.style.right = '-25%'; } }
+      else { wsh.style.transform = ''; wsh.style.width = ''; wsh.style.left = ''; wsh.style.right = ''; wsh.style.bottom = ''; } } } catch (eS) {} }
   function stage(X, next) { window.__bmMasaMid = 1; X.on(function () { window.__bmMasaMid = 0; }); var q = build(X), r = W.ryo, a = W.aoi;
     try { var rm = W.c2n && W.c2n.s2masa; if (rm && rm.el) { var vis0 = rm.el.style.visibility; rm.el.style.visibility = 'hidden'; X.on(function () { rm.el.style.visibility = vis0; }); }
       ['s2masaCrew0', 's2masaCrew1'].forEach(function (ck) { var c = W.c2n && W.c2n[ck]; if (c && c.el) c.el.style.setProperty('visibility', 'hidden', 'important'); });
@@ -82970,7 +82988,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var t = 250;
       at(t, function () { sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); });
       t += 1500;
-      at(t, function () { try { if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); BM.fx.pop('SLAM!', A_LEVER[0] + 20, 300, 900); });
+      at(t, function () { try { if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); comicBurst('slam'); /* masa v3: manga SLAM!! burst above the left lever instead of the plain SLAM! pop */ });
       t += 700;
       at(t, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
         at(2600, function () { cg.style.transition = 'top 0s linear'; }); });
@@ -82993,10 +83011,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       '.bmPill{position:absolute;pointer-events:none;z-index:7;padding:3px 10px 4px;border-radius:14px;background:rgba(12,10,14,.88);border:2px solid #1a1a1a;box-shadow:0 3px 0 rgba(0,0,0,.6);font:900 17px/20px "Arial Black",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;transform:translate(-50%,-50%)}';
     document.head.appendChild(s); }
   function comicBurst(kind) { comicCss(); var root = fxr(), e = document.createElement('div'); e.className = 'bmComic'; e.setAttribute('data-bmcomic', kind);
-    var W0 = 264, H0 = 140, cx = SH.x + SH.w / 2, cy = 80, KS = 0.60; /* masa v2: drawn at 0.76 so the burst bottom stays above the stopped cage (cage top ~155 px) */ /* upper area above the lift cage: the burst never covers the cage, Ryo, Aoi or Masa */
+    var W0 = 264, H0 = 140, cx = kind === 'slam' ? 76 : SH.x + SH.w / 2, cy = kind === 'slam' ? 196 : 80, KS = kind === 'slam' ? 0.36 : 0.60; /* slam: small burst upper-left, above the lever and left of the lift frame */ /* masa v2: drawn at 0.76 so the burst bottom stays above the stopped cage (cage top ~155 px) */ /* upper area above the lift cage: the burst never covers the cage, Ryo, Aoi or Masa */
     e.style.left = Math.round(cx - W0 / 2) + 'px'; e.style.top = Math.round(cy - H0 / 2) + 'px'; e.style.width = W0 + 'px'; e.style.height = H0 + 'px';
     var jag = kind !== 'balanced', spikes = kind === 'balanced' ? 16 : 12;
-    var main = kind === 'balanced' ? 'CLANK!!' : kind === 'fierce' ? 'SMASH!!' : 'SNAP!!', sub = kind === 'balanced' ? 'BRAKE LOCKED!' : '';
+    var main = kind === 'balanced' ? 'CLANK!!' : kind === 'fierce' ? 'SMASH!!' : kind === 'slam' ? 'SLAM!!' : 'SNAP!!', sub = kind === 'balanced' ? 'BRAKE LOCKED!' : '';
     var lines = '', i; for (i = 0; i < 9; i++) { var yy = 8 + i * 15, col = i % 2 ? '#c0180e' : '#0d0b0c', dx = 18 + (i % 3) * 9;
       lines += '<polygon points="' + (0) + ',' + (yy + 10) + ' ' + (W0) + ',' + (yy - 14) + ' ' + (W0) + ',' + (yy - 14 + 4 + (i % 3)) + ' ' + (0) + ',' + (yy + 10 + 4 + (i % 3)) + '" fill="' + col + '" opacity="' + (0.55 + (i % 3) * 0.12).toFixed(2) + '"/>'; }
     var star = starPts(W0 / 2, H0 / 2 + 2, spikes, kind === 'balanced' ? 124 : 126, kind === 'balanced' ? 80 : 70, jag);

@@ -979,6 +979,13 @@ async def main():
             try: await b.close()
             except Exception: pass
             srv.shutdown()
+    if a.building == 'masa_depot':
+        try:  # masa v3 (Ernest t4794u): live hard FAIL if Masa's dedicated kneel / down art is clipped, missing, or replaced by a rotated fallback
+            import masa_pose as MP
+            st_, info_ = await MP.run(a.site, outd)
+            rep.add('masa_depot', 'masa_lift_downed_sprite_unclipped', st_, info_)
+        except Exception as e: rep.add('masa_depot', 'masa_lift_downed_sprite_unclipped', 'FAIL', 'check crashed: ' + repr(e)[:200])
+        ran.append('masa_lift_downed_sprite_unclipped: live post-fight freight-lift scene, Masa kneel + down: dedicated art used (no *-fallback, no CSS rotate), image loaded, .wpose container aspect fits the image (contain) and no clipping ancestor cuts it > 2 pct')
     for sec_, name_, st_, info_ in masa_depot_rules(html):
         rep.add(sec_, name_, st_, info_)
     ran.append('masa_depot_rules: static BF-006..BF-013 guardrails (safe-room machines, border, futon, bond labels, Masa minigame, boss staging, Heat tuning)')
