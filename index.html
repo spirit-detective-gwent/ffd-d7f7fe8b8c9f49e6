@@ -45918,6 +45918,7 @@ function c2sLock(f) { var S = c2S(); if (S.e.run_fac) return; S.e.run_fac = f; S
   var k = C2S_SET[f][0], ok = false; try { ok = !!(root.FFF_OPN && root.FFF_OPN.grant(k)); } catch (e) {} save(); ev('world:c2:lock:' + f + ':' + k + ':' + (ok ? 1 : 0));
   var nm = ''; try { nm = root.FFF_OPN && root.FFF_OPN.name ? root.FFF_OPN.name(k) : ''; } catch (e2) {}
   qBanner('LOCKED IN', c2sFacName(f), nm ? 'New gang skill: ' + nm : 'Their crews have your back.'); c2sLocksSync();
+  try { if (window.FFF_TERR && typeof FFF_TERR.fxSweep === 'function') FFF_TERR.fxSweep(); } catch (eFx) {} /* GG-245 T2 final review: c2dep follows the locked faction at once */
   setTimeout(function () { c2sSay('We\u2019re with the ' + c2sFacName(f) + ' now. Their fights are ours.'); }, 1400); }
 
 /* ---------- the seals: count reveals, rival / own bosses, down_<fac> ---------- */
@@ -77613,13 +77614,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         ['nq_sada', 'Crack the upper room, break his medallion, and the whole neon strip answers to Masa\u2019s clock.']],
       after: [['aoi', 'He\u2019s out of runners. Just the house left.'], ['ryo', 'Then we go upstairs and flip the table.']] },
     nails_mr: { lt: 'nq_sada', art: 'nails', banner: ['NEXT TARGET', 'Storm Ginko Arcade', 'Ch\u016b\u014d Sh\u014dtengai \u00b7 the arcade shutter is up'],
-      intro: [['nq_sada', 'Last rival block on the board. The Riders own the quay, the alleys, and the strip\u2014only Ginko Arcade is still barking back.'],
+      intro: [['nq_sada', 'Ginko Arcade. Nails has his Punks dug in behind the cabinets, still barking back at the Riders.'],
         ['aoi', 'Nails won\u2019t step outside.'],
         ['nq_sada', 'He never does. Look at that shutter.']],
       hook: [['nq_sada', 'Nails has his Punks wired tight behind those cabinets, watching every door like the walls are talking back.'],
         ['nq_sada', 'His lookouts bolted when our engines rolled up the arcade lane. Nobody\u2019s coming to bail him out.'],
-        ['nq_sada', 'Walk in, break his medallion, and the Riders take the last corner of Kitsune-Ch\u016b\u014d.']],
-      after: [['ryo', 'One last door. Let\u2019s finish it.'], ['aoi', '{quiet}Watch the blind corners inside.{/quiet}']] }
+        ['nq_sada', 'Walk in, break his medallion, and the arcade answers to Masa\u2019s clock.']],
+      after: [['ryo', 'Then let\u2019s kick that shutter in.'], ['aoi', '{quiet}Watch the blind corners inside.{/quiet}']] }
   };
   function ev2(k) { try { ev('world:g355:' + k); } catch (e) {} }
   function seen() { try { SAVE.g355 = SAVE.g355 || {}; return SAVE.g355; } catch (e) { return {}; } }
@@ -104064,7 +104065,9 @@ root.c2TerrOwner = c2TerrOwner;
     if (!w) { w = document.createElement('i'); w.className = 'c2tfx'; el.insertBefore(w, el.firstChild); }
     var ks = el.children; for (var i = ks.length - 1; i >= 0; i--) { var c = ks[i]; if (c !== w && FXIN.test(c.className)) w.insertBefore(c, w.firstChild); }
     el.classList.add('c2tb'); }
-  function fxSweep() { var L = document.querySelectorAll('.wsp.c2tw,.wsp.c2tb'); for (var i = 0; i < L.length; i++) { var e = L[i]; if (!e.classList.contains('c2tb') || !e.classList.contains('c2tw') || e.querySelector(':scope>.c2taura,:scope>.c2tpool,:scope>.wshadow')) fxWrap(e); } }
+  function fxSweep() { var L = document.querySelectorAll('.wsp.c2tw,.wsp.c2tb'); for (var i = 0; i < L.length; i++) { var e = L[i]; if (!e.classList.contains('c2tb') || !e.classList.contains('c2tw') || e.querySelector(':scope>.c2taura,:scope>.c2tpool,:scope>.wshadow')) fxWrap(e); }
+    /* GG-245 T2 final review: c2dep follows run_fac === 'dep' on every dressed citizen (roster, slot townsfolk, Bunta) independently of look(), so siding with Masa turns the Masa-held streets teal with no reload */
+    var dep = depRun(), C = document.querySelectorAll('.c2tw,[data-terr],.c2dep'); for (var j = 0; j < C.length; j++) { var c = C[j]; c.classList.toggle('c2dep', dep && c.classList.contains('c2tw') && !!c.dataset.terr); } }
   TR.fxWrap = fxWrap; TR.fxSweep = fxSweep;
   function kid(s, cls, css) { var i = document.createElement('i'); i.className = 'c2tx ' + cls; if (css) i.style.cssText = css; s.el.appendChild(i); return i; }
   function clearKids(s) { ['.c2tpool', '.c2taura', '.c2tx'].forEach(function (q) { var xs = s.el.querySelectorAll(q); for (var i = 0; i < xs.length; i++) xs[i].remove(); }); }
@@ -104267,7 +104270,7 @@ root.c2TerrOwner = c2TerrOwner;
   RS.spawn = spawnOut;
   function specByBoss(b) { try { var reg = root.CH2_TAKEOVER_FACTIONS; if (!reg || !b) return null; var ks = Object.keys(reg); for (var i = 0; i < ks.length; i++) if (reg[ks[i]] && reg[ks[i]].boss === b) return reg[ks[i]]; } catch (e) {} return null; }
   function facKey(o, grp, fld) { if (!o) return o; var sp = specByBoss(o); return (sp && sp[grp] && sp[grp][fld]) || o; }
-  function apply(s, o, wall, force) { if (!alive(s) || RS.exempt(whoOf(s))) return false; var lk = facKey(o, 'citizens', 'look'); if (!force && s.rostSet && s.rostO === lk) return true;
+  function apply(s, o, wall, force) { if (!alive(s) || RS.exempt(whoOf(s))) return false; var lk = facKey(o, 'citizens', 'look'); if (!force && s.rostSet && s.rostO === lk) { try { if (s.el.classList.contains('c2tw')) s.el.classList.toggle('c2dep', TR.depRun()); } catch (eDp) {} return true; } /* GG-245 T2 final review: c2dep re-synced even when the look key is unchanged */
     s.rostSet = 1; s.rostO = lk; s.rostWall = wall || s.rostWall || 'N'; TR.look(s, lk, s.rostWall); evr('look:' + whoOf(s) + ':' + lk); return true; }
   RS.apply = apply;
   function redress(id, force) { /* THE re-dress hook (GGD-368 animates around it): every resident of street id (all streets when id is omitted) takes the current controller's look */
@@ -104816,7 +104819,7 @@ root.c2TerrOwner = c2TerrOwner;
     s.el.classList.add('c2tw'); s.el.dataset.terr = o; try { s.el.classList.toggle('c2dep', c2S().e.run_fac === 'dep'); } catch (eD) {} var au = document.createElement('i'); au.className = 'c2taura'; s.el.insertBefore(au, s.el.firstChild); var pl = document.createElement('i'); pl.className = 'c2tpool'; s.el.appendChild(pl); evx('dress:' + o); }
   function sync() { if (!on() || !town()) return; var s = D.s;
     if (!alive(s)) { s = D.s = c2Npc(ID, X, Y, Math.PI / 2); s.el.dataset.npc = ID; s.c2terr = 'dock'; s.el.classList.add('dkw'); s.dkwO = undefined; evx('spawn'); }
-    var o = owner(); if (s.dkwO !== o) dress(s, o); }
+    var o = owner(); if (s.dkwO !== o) dress(s, o); else if (s.el && s.el.classList.contains('c2tw')) { try { s.el.classList.toggle('c2dep', c2S().e.run_fac === 'dep'); } catch (eD2) {} } } /* GG-245 T2 final review: c2dep re-synced even when his owner is unchanged */
   D.sync = sync;
   var NARR = { nails: 'He keeps his back to the pallets and his eyes on everyone. A faint purple glow sits on him, like breath on cold glass.', masa: 'He can\u2019t keep still: boot heels drumming the boards, a crate hook spinning in his fist. A purple glow flickers on him like engine heat.',
     goda: 'He holds a basket of steaming roots to his chest and sways. A purple glow sits on him, warm as a bath.', jin: 'His thumb flicks a coin that isn\u2019t there, over and over. A purple glow pulses on him like a neon sign.' };

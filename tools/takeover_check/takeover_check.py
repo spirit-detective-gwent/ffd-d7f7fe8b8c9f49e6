@@ -355,7 +355,20 @@ def audit(html, data, rep, label=''):
     if not scoped: probs.append('dep-scoped .c2dep teal rules / toggle missing')
     if not orig_spd: probs.append('default .c2tspd changed from origin/main')
     if not orig_narr: probs.append('default NARR.masa changed from origin/main')
-    rep.check(P('R6.wiring.terr_masa_teal'), not probs and '.ntw.nt-masa{' in html, '; '.join(probs) or 'Riders teal/steel masa look is dep-scoped (.c2dep); arc default look unchanged')
+    # GG-245 T2 final review: c2dep must follow run_fac === 'dep' independently of look(), so citizens already dressed before
+    # Ryo sides with Masa turn teal with no reload (fxSweep sweep + roster / Bunta sync re-checks + the faction lock sweep).
+    i_fx = html.find('function fxSweep() {')
+    fx_seg = html[i_fx:html.find('TR.fxWrap = fxWrap;', i_fx)] if i_fx >= 0 else ''
+    if not ("var dep = depRun()" in fx_seg and "classList.toggle('c2dep', dep &&" in fx_seg):
+        probs.append('fxSweep does not toggle c2dep from run_fac independently of look()')
+    if "s.rostO === lk) { try { if (s.el.classList.contains('c2tw')) s.el.classList.toggle('c2dep', TR.depRun());" not in html:
+        probs.append('roster sync skips the c2dep update when the look key is unchanged')
+    if "else if (s.el && s.el.classList.contains('c2tw')) { try { s.el.classList.toggle('c2dep', c2S().e.run_fac === 'dep');" not in html:
+        probs.append('Bunta sync skips the c2dep update when his owner is unchanged')
+    i_lk = html.find('function c2sLock(f) {')
+    if 'FFF_TERR.fxSweep()' not in (html[i_lk:i_lk + 1600] if i_lk >= 0 else ''):
+        probs.append('c2sLock does not sweep c2dep when the faction locks in')
+    rep.check(P('R6.wiring.terr_masa_teal'), not probs and '.ntw.nt-masa{' in html, '; '.join(probs) or 'Riders teal/steel masa look is dep-scoped (.c2dep) and c2dep is swept from run_fac independently of look() (no reload); arc default look unchanged')
 
 
 def self_test(html, data, rep):
