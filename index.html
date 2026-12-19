@@ -85360,7 +85360,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* after each fight */
   function after(win, c) { var J0 = c.jr || {}, rk = J0.rk;
     if (c.jrk === 'cup') { if (win) cupWon(); return; }
-    if (c.jrk === 'goda') { if (win) godaDown(); else { J().lost = (J().lost | 0) + 1; sv(); } return; }
+    if (c.jrk === 'goda') { if (win) godaDown(); else { J().lost = (J().lost | 0) + 1; GODHOLD = 1; sv(); } return; } /* GODHOLD: fled / lost and back in sento -> godaTick waits for a walk back within 150 px */
     if (!CUR || CUR.key !== rk) { if (win) (c.dgks || []).forEach(function (k) { S().f[k] = 1; }); sv(); return; }
     if (!win) { if (BATH[rk]) { J().lost = (J().lost | 0) + 1; sv(); evj('lost:' + J().lost); } CUR.crews.forEach(function (cr) { if (cr.c.id === J0.c) cr.cool = 1; }); if (CUR.coll && c.jrk === 'coll') { CUR.coll.cool = 1; CUR.coll.seen = 0; } CUR.grace = 1.5; return; }
     (c.dgks || []).forEach(function (k) { S().f[k] = 1; }); sv(); evj('won:' + c.jrk + ':' + rk + ':' + J0.c);
@@ -85421,8 +85421,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     talk([['mb2_sento', '{slow}Forty years I kept this water hot.{/slow}'], ['mb2_sento', 'And Jin sends a schoolboy with a lamp. He wants my shops for his machines.'], ['ryo', 'You squeezed those shops empty first.'],
       ['mb2_sento', 'It\u2019s not mine anymore. That\u2019s what they all say now. Let\u2019s see what you say.']].concat(L >= 2 ? [['mb2_sento', 'My boys tell me how you fight. ' + L + ' times they put you down. The house learns your hands.']] : L === 1 ? [['mb2_sento', 'You went down once already tonight. My boys remember.']] : []),
       function () { W.jrBusy = 0; lockIn(false); godaFight(L); }); }
-  function godaArrive() { whenFree(function () { godaStart(); }); }
-  function godaTick() { godaStart(); }
+  function godaArrive() { GODHOLD = 0; whenFree(function () { godaStart(); }); } /* a fresh entry / reload into sento always starts the encounter */
+  var GODHOLD = 0; /* 1 = just fled / lost (must step outside 150 px first), 2 = stepped out (rematch when back within 150 px) */
+  function godaTick() { if (GODHOLD) { if (!GOD || !GOD.el.isConnected || room() !== 'sento' || !W.ryo) return; var d = Math.hypot(GOD.x - W.ryo.x, GOD.y - W.ryo.y);
+      if (GODHOLD === 1) { if (d > 150) GODHOLD = 2; return; } if (d > 150) return; GODHOLD = 0; evj('goda:rematch'); }
+    godaStart(); }
   function godaFight(L) { var o = { jrk: 'goda', rule: 'HR', dgks: ['jr_goda'], dgm: W.inside && W.inside.id, c2pos: [[GODA, GOD ? GOD.x : 430, GOD ? GOD.y : 470]] }, ids = [GODA];
     if (L <= 0) o.joinIn = { id: HUS, round: 3, n: 1, nm: 'Hustler', line: 'A Hustler comes up out of the steam.' };
     else if (L === 1) { ids.push(HUS); o.dgks.push('jr_goda_1'); o.joinIn = { id: HUS, round: 2, n: 1, nm: 'Hustler', line: 'Another Hustler steps through the boiler door.' }; }
