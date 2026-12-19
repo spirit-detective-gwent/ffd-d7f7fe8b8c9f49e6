@@ -443,5 +443,6 @@
    "bend": 0.006,
    "edge": 0.015
   }
- }
+ },
+ "C16": {"doc": "Issue #20 (Dec 19, 2026): dominant dark-garment luminance drift against the standing reference. Fails a faded charcoal down coat against a jet-black standing gakuran (old Batch 2 Gouki +13.9, Kurata +17.5); the largest valid Batch 1/2 down drift is mb2_sentoY +8.3. Only *_down* files, only when a reference is available.", "files": "_down", "L_min": 5, "L_max": 32, "chroma_max": 22, "min_px": 30, "dL_fail": 11.0}
 }
