@@ -33,8 +33,9 @@ async def takeover(p, site, errs, cfg):
     """FFF_TURFMAP.paint(street): the lantern flips, the boss colour streams from the pole into the street's fixed residents (GGD-352 / GGD-368 / GGD-385)"""
     route = {'nails': 'arc', 'masa': 'dep', 'goda': 'bat', 'jin': 'neo'}[cfg.get('boss', 'nails')]; sid = cfg.get('street', {'nails': 'mi', 'masa': 'ap', 'goda': 'bt', 'jin': 'ch'}[cfg.get('boss', 'nails')])
     srv, b, ctx, pg = await boot_ch2(p, site, errs)
-    await J(pg, seed("delete e.run_fac;", '[2560,3300,0]')); await pg.wait_for_timeout(2500); await drain(pg, 6); await settle(pg)
-    await J(pg, "c2sLock('%s');1" % route); await pg.wait_for_timeout(2000); await settle(pg)
+    # GG-263: lock the route in the same seed call, before c2Go drops Ryo at the unaligned clash spot.
+    # Waiting/settling while run_fac is cleared opens the border-clash choice ("We could back them."), which drain() cannot dismiss.
+    await J(pg, seed("delete e.run_fac; c2sLock('%s');" % route, '[2560,3300,0]')); await pg.wait_for_timeout(2000); await drain(pg, 6); await settle(pg)
     info = await J(pg, "(function(id){var R=FFF_ROSTER,d=FFF_TURFMAP.def(id),r=d.r,L=[];Object.keys(R.OUT).forEach(function(k){R.OUT[k].forEach(function(p){if(p.x>=r[0]-40&&p.x<=r[2]+40&&p.y>=r[1]-40&&p.y<=r[3]+60)L.push([p.x,p.y])})});return JSON.stringify(L)})('%s')" % sid)
     L = json.loads(info) if isinstance(info, str) else info
     cx = sum(q[0] for q in L) / len(L); cy = sum(q[1] for q in L) / len(L)
@@ -126,4 +127,44 @@ async def clinic(p, site, errs, cfg):
     async def start(): pass
     return srv, b, ctx, pg, start
 
-SETUPS = {'clinic': clinic, 'takeover': takeover, 'hunt': hunt, 'double_move': double_move, 'gouki_students': gouki_students}
+
+# ---- Minato-so Street bike scout (r6) mini-cinematic (GG-263 / Ernest t4891u) -----------------------------------------------------------
+async def minato_scout(p, site, errs, cfg):
+    srv, b, ctx, pg = await boot_ch2(p, site, errs)
+    await J(pg, """(function(){
+        var S=c2S(); S.e=S.e||{}; S.e.run_fac='arc'; S.e.c2sRep=1; S.e.nailsIn=1;
+        S.f=S.f||{}; S.e.msminato={st:'open',rode:0,seen:0,took:{}};
+        /* Clear zones 1 & 2 except keep r1 alive if testing mid-street, or keep r1 alive so finale doesn't obscure re-entry end_state */
+        save(); return 1;
+    })()""")
+    await J(pg, "(function(){c2Go('msminato');return 1})()")
+    await pg.wait_for_timeout(1600)
+    # Dismiss intro lines if shown
+    for _ in range(15):
+        c = await pg.evaluate(NEXT)
+        if not c: break
+        await pg.touchscreen.tap(c[0], c[1])
+        await pg.wait_for_timeout(350)
+    await pg.wait_for_timeout(400)
+    # Place Ryo cleanly south-west of the bike scout r6 (420, 288) facing him, outside his sight until start()
+    await J(pg, """(function(){
+        W.cut=false; W.busy=false; W.wsSeen=0; W.dlg=false;
+        W.ryo.x=300; W.ryo.y=460; place(W.ryo,0);
+        if(W.aoi){W.aoi.x=270; W.aoi.y=490; place(W.aoi,0);}
+        try{camera(true);}catch(e){}
+        return 1;
+    })()""")
+    await pg.wait_for_timeout(400)
+    async def start():
+        await J(pg, """(function(){
+            W.ryo.x=340; W.ryo.y=360; place(W.ryo,0);
+            try{camera(true);}catch(e){}
+            var M=root.FFF_MS&&FFF_MS.streets&&FFF_MS.streets.minato;
+            var sc=M&&M.MEN&&M.MEN.filter(function(o){return o&&o.p&&o.p.scout;})[0];
+            if(!sc) throw new Error('minato bike scout r6 not found');
+            M.spotted(sc,'core');
+            return 1;
+        })()""")
+    return srv, b, ctx, pg, start
+
+SETUPS = {'clinic': clinic, 'takeover': takeover, 'hunt': hunt, 'double_move': double_move, 'gouki_students': gouki_students, 'minato_scout': minato_scout}
