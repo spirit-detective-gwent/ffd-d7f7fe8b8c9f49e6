@@ -39,7 +39,11 @@ Rules
                 the captured-street branch must be the symmetric 'run === g ? g : null', never the
                 Nails-only 'g === 'nails' ? g : null'.
 
-Usage: takeover_check.py [--root DIR] [--self-test] [--html FILE]
+Usage: takeover_check.py [--root DIR] [--self-test] [--no-live] [--html FILE]
+  R10 live      GG-245 T4 (Issue #40): live 390x844 Playwright check (skipped by --self-test / --no-live): bat streets right
+                after siding with Goda with no reload show the gold Hustlers look; gold 湯 map paint; Hustlers turf markers;
+                Kaneda briefings (closed door plays none, open door plays once with Kaneda portrait, sets done, opens room,
+                no replay) in both door orders; arc / dep / neo unchanged and never start a _br briefing.
 Prints PASS / FAIL rows and a final line: TAKEOVER_CHECK: <PASS> PASS / <WARN> WARN / <FAIL> FAIL
 """
 import argparse, copy, json, os, re, subprocess, sys
@@ -47,7 +51,7 @@ import argparse, copy, json, os, re, subprocess, sys
 FAC = {
     'arc': {'boss': 'nails', 'who': ['Nails'], 'crew': ['Punks'], 'sprite': 'c2_punk', 'lm': 'arcade', 'ally': 'P', 'color': '214,36,58', 'lt': ['n13flip']},
     'dep': {'boss': 'masa', 'who': ['Masa'], 'crew': ['Riders'], 'sprite': 'c2_boso', 'lm': 'depot', 'ally': 'R', 'color': '31,122,114', 'lt': ['nq_sada']},
-    'bat': {'boss': 'goda', 'who': ['G\u014dda', 'Goda', 'Gōda'], 'crew': ['Hustlers'], 'sprite': 'c2_hustler', 'lm': 'sento', 'ally': 'H', 'color': '232,168,40', 'lt': []},
+    'bat': {'boss': 'goda', 'who': ['G\u014dda', 'Goda', 'Gōda'], 'crew': ['Hustlers'], 'sprite': 'c2_hustler', 'lm': 'sento', 'ally': 'H', 'color': '232,168,40', 'lt': ['c2_doorman']},
     'neo': {'boss': 'jin', 'who': ['Jin'], 'crew': ['Syndicate'], 'sprite': 'c2_suit', 'lm': 'game', 'ally': 'S', 'color': '64,112,220', 'lt': ['jr_chip']},
 }
 
@@ -179,8 +183,21 @@ def audit(html, data, rep, label=''):
     rep.check(P('R1.arc_live'), bool(reg.get('arc', {}).get('live')), 'Nails path registered live')
     rep.check(P('R1.dep_live'), bool(reg.get('dep', {}).get('live')), 'Masa Riders path registered live')
     rep.check(P('R1.neo_live'), bool(reg.get('neo', {}).get('live')), 'Jin Syndicate path registered live')
-    bat = reg.get('bat', {})
-    rep.check(P('R1.bat_untouched'), not bat.get('live') and bat.get('order') is None and (bat.get('props') or {}).get('mapPaint') is None, 'Goda Hustlers path left for T4 (live false, order null, mapPaint null)')
+    rep.check(P('R1.bat_live'), bool(reg.get('bat', {}).get('live')), 'Goda Hustlers path registered live (PR T4)')
+    # GG-245 T4 (Issue #40): 4-faction parity - every faction live with non-empty order, markerRun, CREWS entry and 3 rival briefings
+    crews_all = data.get('crews') or {}
+    for route in ('arc', 'dep', 'bat', 'neo'):
+        s4 = reg.get(route) or {}
+        miss = []
+        if not s4.get('live'): miss.append('live')
+        o4 = s4.get('order')
+        if not (isinstance(o4, list) and o4): miss.append('order')
+        if not ((s4.get('props') or {}).get('markerRun')): miss.append('markerRun')
+        c4 = crews_all.get(route)
+        if not (isinstance(c4, dict) and c4.get('enabled')): miss.append('CREWS.' + route)
+        b4 = (s4.get('beats') or {}).get('briefing') or []
+        if len(b4) != 3: miss.append('briefings=%r' % (b4,))
+        rep.check(P('R1.parity.' + route), not miss, ('missing: ' + ', '.join(miss)) if miss else 'live, order %r, markerRun %r, CREWS, 3 briefings %r' % (o4, (s4.get('props') or {}).get('markerRun'), b4))
     for route, f in FAC.items():
         s = reg.get(route)
         if not isinstance(s, dict):
@@ -440,6 +457,107 @@ def audit(html, data, rep, label=''):
     if html.count("G5.run('goda_jr'") != 1:
         probs.append('goda_jr has %d FFF_G355.run callers (expected exactly the JR b355 town tick)' % html.count("G5.run('goda_jr'"))
     rep.check(P('R6.wiring.neo_briefings'), not probs, '; '.join(probs) or 'neo rival doors run masa_jr / nails_jr once via c2ActC + hold(); goda_jr stays on its single JR b355 caller')
+    # GG-245 T4 (Issue #40): bat live content - order, gold 湯 paint, Hustlers gold Goda look bat-scoped (.c2bat) and swept from run_fac,
+    # CREWS.bat, Kaneda (c2_doorman) briefings masa_br / jin_br / nails_br wired through c2ActC + hold(), FFF_TURF goda markers.
+    ORDER_WORDS = r'\b(first|last|finally|next up|already (took|cleared|broke)|the other two|one left|two down)\b'
+    bat = reg.get('bat') or {}
+    probs = []
+    if not bat.get('live'):
+        probs.append('bat.live is not true')
+    if bat.get('order') != ['depot', 'game', 'arcade', 'sento']:
+        probs.append('bat.order=%r' % (bat.get('order'),))
+    if ((bat.get('props') or {}).get('mapPaint') or {}) != {'color': '232,168,40', 'glyph': '湯'}:
+        probs.append('bat mapPaint=%r' % ((bat.get('props') or {}).get('mapPaint'),))
+    if (bat.get('props') or {}).get('markerRun') != 'goda' or (bat.get('props') or {}).get('markerAlly') != 'H':
+        probs.append('bat markers=%r/%r' % ((bat.get('props') or {}).get('markerRun'), (bat.get('props') or {}).get('markerAlly')))
+    if sorted((bat.get('beats') or {}).get('briefing') or []) != ['jin_br', 'masa_br', 'nails_br']:
+        probs.append('bat briefings=%r' % ((bat.get('beats') or {}).get('briefing'),))
+    rt = data.get('rt') or {}
+    for b in ('masa_br', 'jin_br', 'nails_br'):
+        if b not in rt:
+            probs.append('%s missing from FFF_G355.RT' % b)
+            continue
+        if rt[b].get('lt') != 'c2_doorman':
+            probs.append('%s lieutenant %r (expected Kaneda c2_doorman)' % (b, rt[b].get('lt')))
+        for part in ('intro', 'hook', 'after'):
+            if not rt[b].get(part):
+                probs.append('%s has no %s' % (b, part))
+        for t in strings_of(rt[b]):
+            if re.search(ORDER_WORDS, t, re.I):
+                probs.append('%s assumes a door order: %s' % (b, t[:60]))
+            if re.search(r'\bGoda\b', t):
+                probs.append('%s writes Goda without the macron: %s' % (b, t[:60]))
+    if "PT_PAINT = {" not in html or "c2_doorman:'kaneda'" not in html:
+        probs.append("portrait lookup does not map c2_doorman -> kaneda")
+    if '.c2map .tmcap.bat{' not in html or '232,168,40' not in html:
+        probs.append('gold .tmcap.bat map paint missing')
+    rep.check(P('R5.bat_layer'), not probs, '; '.join(probs[:4]) or 'bat live: order depot/game/arcade/sento, gold 湯 paint, markerRun goda / H, Kaneda briefings masa_br / jin_br / nails_br (order-agnostic)')
+    probs = []
+    if '.c2tw.c2bat[data-terr="goda"]{' not in html or '.c2tw.c2bat[data-terr="goda"] .c2tpool{' not in html:
+        probs.append('bat-scoped .c2bat Hustlers gold rules missing')
+    if '.c2tw[data-terr="goda"]{' in html:
+        probs.append('unscoped Goda rule added')
+    for sel in ('.c2tw.c2bat[data-terr="jin"]', '.c2tw.c2bat[data-terr="masa"]', '.c2tw.c2bat[data-terr="nails"]', '.c2tw.c2neo[data-terr="goda"]', '.c2tw.c2dep[data-terr="goda"]'):
+        if sel in html:
+            probs.append('cross-faction scoped rule ' + sel)
+    i_fx = html.find('function fxSweep() {')
+    fx_seg = html[i_fx:html.find('TR.fxWrap = fxWrap;', i_fx)] if i_fx >= 0 else ''
+    if not ("var bat = batRun()" in fx_seg and "classList.toggle('c2bat', bat &&" in fx_seg):
+        probs.append('fxSweep does not toggle c2bat from run_fac independently of look()')
+    if "s.el.classList.toggle('c2bat', batRun());" not in html:
+        probs.append('look() does not set c2bat from run_fac')
+    if "s.el.classList.toggle('c2bat', !!(TR.batRun && TR.batRun()));" not in html:
+        probs.append('roster sync skips the c2bat update when the look key is unchanged')
+    if html.count("s.el.classList.toggle('c2bat', c2S().e.run_fac === 'bat');") < 2:
+        probs.append('Bunta dress/sync skips the c2bat update')
+    i_lk = html.find('function c2sLock(f) {')
+    if 'FFF_TERR.fxSweep()' not in (html[i_lk:i_lk + 1600] if i_lk >= 0 else ''):
+        probs.append('c2sLock does not sweep c2bat when the faction locks in')
+    crews = data.get('crews') or {}
+    cb = crews.get('bat')
+    if not (isinstance(cb, dict) and cb.get('enabled') and cb.get('gang') == 'Hustlers'):
+        probs.append('FFF_NT CREWS.bat (Hustlers) missing or not enabled')
+    rep.check(P('R6.wiring.terr_goda_gold'), not probs, '; '.join(probs) or 'Hustlers gold Goda look is bat-scoped (.c2bat), swept from run_fac in fxSweep / look() / roster / Bunta / c2sLock (no reload); CREWS.bat Hustlers')
+    probs = []
+    i_bb = html.find('c2ActC._brBrief = 1;')
+    if i_bb < 0:
+        probs.append('bat c2ActC briefing wrapper missing')
+    else:
+        seg = html[max(0, i_bb - 3500):i_bb]
+        for k in ('masa_br', 'jin_br', 'nails_br'):
+            if ("G.run('%s'" % k) not in seg:
+                probs.append('bat wrapper does not run ' + k)
+        if "run_fac === 'bat'" not in seg:
+            probs.append('bat wrapper not gated on run_fac === bat')
+        if 'c2LmOpen(' not in seg:
+            probs.append('bat wrapper does not check the door is open')
+    if 'G5.hold._br4 = 1;' not in html:
+        probs.append('FFF_G355.hold not wired for bat briefings')
+    for k in ('masa_br', 'jin_br', 'nails_br'):
+        n = len(re.findall(r"\.run\(\s*['\"]%s['\"]" % k, html))
+        if n != 1:
+            probs.append('%s has %d FFF_G355.run callers (expected 1)' % (k, n))
+    rep.check(P('R6.wiring.bat_briefings'), not probs, '; '.join(probs) or 'bat rival doors run masa_br / jin_br / nails_br once via c2ActC + hold(); closed doors play nothing')
+    probs = []
+    if "} else if (R === 'goda') {" not in html:
+        probs.append('FFF_TURF has no goda marker branch')
+    for r_ in ("else if (R === 'masa')", "else if (R === 'jin' && root.FFF_JR", "if (R === 'nails')"):
+        if r_ not in html:
+            probs.append('FFF_TURF branch missing: ' + r_)
+    rep.check(P('R6.wiring.turf_goda'), not probs, '; '.join(probs) or 'FFF_TURF draws Hustlers street markers for markerRun goda (ally H gold) beside nails / masa / jin')
+    # zero cross-faction leaks: bat briefings name only their rival target; other factions' briefings never use Kaneda
+    leaks = []
+    for b, entry in rt.items():
+        if b.endswith('_br') and b not in ('masa_br', 'jin_br', 'nails_br'):
+            leaks.append('unexpected _br briefing ' + b)
+        if not b.endswith('_br') and isinstance(entry, dict) and entry.get('lt') == 'c2_doorman':
+            leaks.append('Kaneda briefs non-bat briefing ' + b)
+    for route in ('arc', 'dep', 'neo'):
+        for b in ((reg.get(route) or {}).get('beats') or {}).get('briefing') or []:
+            if b.endswith('_br'):
+                leaks.append('%s lists bat briefing %s' % (route, b))
+    rep.check(P('R7.bat_cross_faction'), not leaks, '; '.join(leaks) or 'no bat briefing leaks into arc / dep / neo and Kaneda briefs only bat')
+
     # R9 home-street ownership (all 4 routes)
     i_o = html.find("function owner(id) { /* who controls street id right now")
     seg = html[i_o:i_o + 1400] if i_o >= 0 else ''
@@ -514,12 +632,38 @@ def self_test(html, data, rep):
         fails = [r[1] for r in sub.rows if r[0] == 'FAIL' and ('(jin)' in r[1] or 'neo' in r[1])]
         rep.check('R8.self_test.' + name, bool(fails), ('caught by ' + ', '.join(fails[:3])) if fails else 'NOT caught')
 
+    if 'bat' not in reg:
+        rep.bad('R8.self_test.bat', 'bat missing; cannot run negative self-test')
+        return
+    bat_cases = [
+        ('bat_not_live', lambda d: d['reg']['bat'].__setitem__('live', False)),
+        ('nails_line_under_bat', lambda d: d['reg']['bat']['citizens'].__setitem__('lines', 'nails')),
+        ('punks_crew_under_bat', lambda d: d['reg']['bat'].__setitem__('crewSprite', 'c2_punk')),
+        ('syndicate_blue_paint_under_bat', lambda d: d['reg']['bat']['props'].__setitem__('mapPaint', {'color': '64,112,220', 'glyph': '湯'})),
+        ('wrong_glyph_under_bat', lambda d: d['reg']['bat']['props'].__setitem__('mapPaint', {'color': '232,168,40', 'glyph': '金'})),
+        ('masa_callout_under_bat', lambda d: d['reg']['bat']['ambient'].__setitem__('shout', 'masa')),
+        ('jin_marker_under_bat', lambda d: d['reg']['bat']['props'].__setitem__('markerRun', 'jin')),
+        ('chip_briefing_lt_under_bat', lambda d: d['reg']['bat']['beats'].__setitem__('briefing', ['masa_br', 'jin_jr', 'nails_br'])),
+        ('sada_lt_on_bat_briefing', lambda d: d['rt'].__setitem__('masa_br', dict(d['rt'].get('masa_br') or {}, lt='nq_sada'))),
+        ('order_assuming_bat_briefing', lambda d: d['rt'].__setitem__('jin_br', dict(d['rt'].get('jin_br') or {'lt': 'c2_doorman'}, hook=[['c2_doorman', 'Jin is the last rival.']])) ),
+        ('bat_briefing_listed_under_neo', lambda d: d['reg']['neo']['beats'].__setitem__('briefing', ['goda_jr', 'masa_jr', 'nails_br'])),
+        ('missing_crews_bat', lambda d: (d.get('crews') or {}).pop('bat', None)),
+    ]
+    for name, mut in bat_cases:
+        d = copy.deepcopy(data)
+        mut(d)
+        sub = Report()
+        audit(html, d, sub)
+        fails = [r[1] for r in sub.rows if r[0] == 'FAIL' and ('(goda)' in r[1] or 'bat' in r[1] or 'parity' in r[1])]
+        rep.check('R8.self_test.' + name, bool(fails), ('caught by ' + ', '.join(fails[:3])) if fails else 'NOT caught')
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default=None)
     ap.add_argument('--html', default=None)
     ap.add_argument('--self-test', action='store_true', help='run only the negative self-test')
+    ap.add_argument('--no-live', action='store_true', help='skip the live Playwright bat check (R10)')
     a = ap.parse_args()
     root = a.root or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     path = a.html or os.path.join(root, 'index.html')
@@ -537,6 +681,8 @@ def main():
         if not a.self_test:
             audit(html, data, rep)
         self_test(html, data, rep)
+        if not a.self_test and not a.no_live:
+            live_bat(root, rep)
     for st, name, detail in rep.rows:
         print('%-4s %-44s %s' % (st, name, detail))
     p, w, f = rep.counts()
@@ -544,5 +690,203 @@ def main():
     return 1 if f else 0
 
 
-if __name__ == '__main__':
+def live_bat(root, rep):
+    """GG-245 T4 (Issue #40): live 390x844 Playwright check of the bat (Goda / Hustlers) layer, no reload."""
+    try:
+        import asyncio
+        sys.path.insert(0, os.path.join(root, 'tools', 'udonbar'))
+        import ublib
+        from playwright.async_api import async_playwright
+    except Exception as exc:
+        rep.bad('R10.live', 'Playwright / ublib unavailable: %s' % exc)
+        return
+    FLAGS = "['dep','arc','bat'].forEach(function(x){st.e['baseOpen_'+x]=1});['depot','arcade','sento','game'].forEach(function(x){st.e['guardGone_'+x]=1});"
+    # Issue #40: after a rival-door briefing ends, Ryo stands inside that rival base, where the inside door guard (GGD-320,
+    # lmdoor_<lm>) and the base's own crew (lm_<lm>_<i>) can touch him and start a card battle. The next step of this walk
+    # sends the page back to town with c2Go while that battle is still live, so the battle screen covers the next street
+    # briefing and its dialogue never advances (the intermittent t1 stall on masa_br / jin_br / nails_br). These live checks
+    # are about the street briefings, so the rival-base interior enemies count as already cleared here, and act() also
+    # dismisses any interior battle that is still live before going back to town. The briefing assertions are unchanged.
+    FLAGS += ("st.f=st.f||{};['depot','arcade','sento','game'].forEach(function(x){st.f['lmdoor_'+x]=1;"
+              "for(var i=0;i<12;i++)st.f['lm_'+x+'_'+i]=1;});")
+    ST = "(function(){var d=document.getElementById('g355');return [FFF_G355.on, FFF_G355.ph, FFF_G355.key, d?d.dataset.boss:null, W.dlg, c2Room()]})()"
+    GODA = r"""[...document.querySelectorAll('.c2tw[data-terr="goda"]')].map(function(el){var p=el.querySelector('.c2tpool');var bg=p?getComputedStyle(p).backgroundImage:'';return [el.dataset.npc||'', el.classList.contains('c2bat')?1:0, bg.indexOf('232, 168, 40')>=0?'gold':'other']})"""
+    CLS = "[document.querySelectorAll('.c2bat').length, document.querySelectorAll('.c2dep').length, document.querySelectorAll('.c2neo').length]"
+    PORTRAIT = "(function(){var w=document.getElementById('wdlg');if(!w)return [];var out=[];w.querySelectorAll('img').forEach(function(im){out.push(im.getAttribute('src')||'')});w.querySelectorAll('*').forEach(function(e){var b=getComputedStyle(e).backgroundImage||'';if(b.indexOf('portraits/')>=0)out.push(b)});return out})()"
+
+    async def settle(g, n=8):
+        for i in range(n):
+            await g.wait(900)
+            await g.skipall(3)
+        await g.ev(ublib.HUSH)
+        await g.wait(800)
+
+    async def adv(g, n=110, shot=None):
+        keys, ports, done_shot = [], [], False
+        for i in range(n):
+            s = await g.ev(ST)
+            if s[0] and s[2] and s[2] not in keys:
+                keys.append(s[2])
+            if s[1] == 't1':
+                for u in (await g.ev(PORTRAIT)) or []:
+                    if u not in ports:
+                        ports.append(u)
+                if shot and not done_shot and ports:
+                    await g.pg.screenshot(path=shot)
+                    done_shot = True
+            if not s[0] and i > 2 and (await g.ev('c2Room()')) != 'town':
+                break
+            if not s[0] and i > 6 and not s[4]:
+                break
+            if s[3]:
+                await g.pg.touchscreen.tap(195, 400)
+            else:
+                c = await g.pg.evaluate(ublib.NX)
+                await g.pg.touchscreen.tap(*(c if c else (195, 720)))
+            await g.wait(450)
+        await g.wait(1500)
+        return keys, ports
+
+    async def drop_battle(g):
+        """Issue #40: if an interior battle is still live (started inside a rival base after the previous briefing), leave it
+        the way the game's own escape does (escaped -> enter), then clear the fight flags, before the walk goes back to town."""
+        live = await g.ev("(function(){var gm=document.getElementById('game');return !!(W.dgFight || document.body.classList.contains('p2-live') || (gm && gm.classList.contains('on')))})()")
+        if not live:
+            return False
+        await g.ev("(function(){try{var c=(typeof ST!=='undefined'&&ST.story&&ST.story.ctx)||{dg:'c2'};escaped({escaped:true,ctx:c,grp:(ST.story&&ST.story.grp)||[]})}catch(e){}try{W.dgFight=null;W.busy=false;W.wavePend=null;W.waveQ=null}catch(e2){}try{var gm=document.getElementById('game');if(gm)gm.classList.remove('on');document.body.classList.remove('p2-live','p2-ryo');var w=document.getElementById('world');if(w){w.classList.add('on');w.classList.remove('behind')}}catch(e3){}return 1})()")
+        await g.wait(1200)
+        await g.ev(ublib.HUSH)
+        return True
+
+    async def act(g, a):
+        if (await g.ev('c2Room()')) != 'town':
+            await drop_battle(g)
+            await g.go('town', 600, 600)
+        await drop_battle(g)
+        r = await g.ev("(function(){try{return c2ActC('town','%s')}catch(e){return 'ERR '+e.message}})()" % a)
+        await g.wait(1200)
+        return r
+
+    async def run():
+        idx, port = ublib.serve(os.path.join(root, 'index.html'))
+        async with async_playwright() as p:
+            b = await p.chromium.launch()
+            # A: no-reload lock to bat on Goda's streets
+            g = ublib.G(idx, port)
+            await g.start(b)
+            await g.ev("(function(){var st=c2S();delete st.e.run_fac;st.q[CQ.locks]=0;['wc','hr','ww','bt'].forEach(function(id){FFF_TURFMAP.capture(id)});try{c2QSync();save()}catch(e){}return 1})()")
+            await g.ev("(function(){c2Go('town',[1760,2260,0]);try{c2Pop()}catch(e){}})()")
+            await settle(g)
+            before = await g.ev(CLS)
+            tok = await g.ev("window.__T4TOK = 'same-page'")
+            await g.ev("c2sLock('bat')")
+            await g.wait(1500)
+            for i in range(3):
+                await g.skipall(3)
+                await g.wait(400)
+            await g.ev(ublib.HUSH)
+            await g.wait(1500)
+            same = await g.ev("window.__T4TOK === 'same-page'")
+            fac = await g.ev('c2S().e.run_fac')
+            gold = await g.ev(GODA)
+            rep.check('R10.live.bat_no_reload_gold', bool(same) and fac == 'bat' and len(gold) > 0 and all(x[1] == 1 and x[2] == 'gold' for x in gold),
+                      'same page=%r fac=%r before classes(bat/dep/neo)=%r goda citizens after lock=%r' % (same, fac, before, gold[:6]))
+            turf = await g.ev("(function(){try{return FFF_TURF.list().filter(function(m){return m.kind==='street'}).map(function(m){return [m.key,m.ally]})}catch(e){return 'ERR '+e.message}})()")
+            rep.check('R10.live.bat_turf_markers', isinstance(turf, list) and len(turf) > 0 and all(str(t[0]).startswith('st:bt_') and t[1] == 'H' for t in turf),
+                      'street markers=%r' % (turf[:8],))
+            await g.ev("(function(){try{W.busy=false;pause('map')}catch(e){}})()")
+            for i in range(6):
+                await g.wait(900)
+            mp = await g.ev("[...document.querySelectorAll('.tmcap')].map(function(e){var b=e.querySelector('b');return [e.className,b&&b.textContent,b&&getComputedStyle(b).backgroundColor]})")
+            rep.check('R10.live.bat_map_gold_yu', isinstance(mp, list) and len(mp) > 0 and all('bat' in m[0].split() and m[1] == '\u6e6f' and m[2] == 'rgb(232, 168, 40)' for m in mp),
+                      'map paint=%r' % (mp,))
+            rep.check('R10.live.bat_no_page_errors', not g.errs, '%r' % (g.errs[:3],))
+            await g.ctx.close()
+
+            # B: controls - arc / dep / neo never get c2bat; dep teal / neo blue unchanged
+            for fac, caps in (('arc', ['wc', 'hr']), ('dep', ['wc', 'hr']), ('neo', ['wc', 'hr'])):
+                g = ublib.G(idx, port)
+                await g.start(b)
+                await g.ev("(function(){var st=c2S();st.e.run_fac='%s';st.q[CQ.locks]=0;%s.forEach(function(id){FFF_TURFMAP.capture(id)});try{c2QSync();save()}catch(e){}return 1})()" % (fac, caps))
+                await g.ev("(function(){c2Go('town',[1860,2560,0]);try{c2Pop()}catch(e){}})()")
+                await settle(g)
+                c = await g.ev(CLS)
+                pools = await g.ev(r"""[...document.querySelectorAll('.c2tw[data-terr]')].map(function(el){var p=el.querySelector('.c2tpool');return (p?getComputedStyle(p).backgroundImage:'').indexOf('232, 168, 40')>=0?1:0})""")
+                ok = isinstance(c, list) and c[0] == 0 and not any(pools or [])
+                if fac == 'dep':
+                    ok = ok and c[1] > 0
+                if fac == 'neo':
+                    ok = ok and c[2] > 0
+                rep.check('R10.live.control_' + fac, ok, 'c2bat/c2dep/c2neo counts=%r gold pools=%r' % (c, sum(pools or [])))
+                await g.ctx.close()
+
+            # C: closed rival door plays no briefing
+            g = ublib.G(idx, port)
+            await g.start(b)
+            await g.ev("(function(){var st=c2S();st.e.run_fac='bat';delete st.q[CQ.locks];try{c2QSync();save()}catch(e){}return 1})()")
+            await g.go('town', 600, 600)
+            closed = []
+            for a, key, lm in (('lk_depot', 'masa_br', 'depot'), ('lm_game', 'jin_br', 'game'), ('lm_arcade', 'nails_br', 'arcade')):
+                if await g.ev("c2LmOpen('%s')" % lm):
+                    continue
+                await act(g, a)
+                s = await g.ev(ST)
+                dn = await g.ev("FFF_G355.done('%s')" % key)
+                closed.append((a, not s[0] and s[2] != key and not dn and (await g.ev('c2Room()')) == 'town'))
+            rep.check('R10.live.bat_closed_doors_no_briefing', len(closed) > 0 and all(x[1] for x in closed), 'closed doors=%r' % (closed,))
+            await g.ctx.close()
+
+            # D: open rival doors, reverse of the listed order: each briefing once, done flag, room opens, no replay
+            for order in ([('lm_arcade', 'nails_br', 'arcade'), ('lm_game', 'jin_br', 'game'), ('lk_depot', 'masa_br', 'depot')],
+                          [('lk_depot', 'masa_br', 'depot'), ('lm_game', 'jin_br', 'game'), ('lm_arcade', 'nails_br', 'arcade')]):
+                g = ublib.G(idx, port)
+                await g.start(b)
+                await g.ev("(function(){var st=c2S();st.e.run_fac='bat';st.q[CQ.locks]=0;" + FLAGS + "try{c2QSync();save()}catch(e){}return 1})()")
+                await g.go('town', 600, 600)
+                await settle(g, 4)
+                tag = 'rev' if order[0][1] == 'nails_br' else 'fwd'
+                for a, key, lm in order:
+                    await act(g, a)
+                    keys, ports = await adv(g)
+                    room = await g.ev('c2Room()')
+                    dn = await g.ev("FFF_G355.done('%s')" % key)
+                    kan = any('kaneda' in u for u in ports)
+                    rep.check('R10.live.bat_%s_%s_plays_once' % (tag, key), key in keys, 'keys=%r' % (keys,))
+                    rep.check('R10.live.bat_%s_%s_done_and_room' % (tag, key), bool(dn) and room == lm, 'done=%r room=%r' % (dn, room))
+                    rep.check('R10.live.bat_%s_%s_kaneda_portrait' % (tag, key), kan, 'portrait=%r' % ([u[:80] for u in ports][:3],))
+                    await g.ev(ublib.HUSH)
+                    await act(g, a)
+                    keys2, _ = await adv(g, 12)
+                    rep.check('R10.live.bat_%s_%s_no_replay' % (tag, key), key not in keys2, 'second use keys=%r room=%r' % (keys2, await g.ev('c2Room()')))
+                    await g.ev(ublib.HUSH)
+                rep.check('R10.live.bat_%s_no_page_errors' % tag, not g.errs, '%r' % (g.errs[:3],))
+                await g.ctx.close()
+
+            # E: other routes never start a _br briefing at a rival door
+            for fac in ('arc', 'dep', 'neo'):
+                g = ublib.G(idx, port)
+                await g.start(b)
+                await g.ev("(function(){var st=c2S();st.e.run_fac='%s';st.q[CQ.locks]=0;" % fac + FLAGS + "try{c2QSync();save()}catch(e){}return 1})()")
+                await g.go('town', 600, 600)
+                await settle(g, 3)
+                seen = []
+                for a in ('lk_depot', 'lm_game', 'lm_arcade'):
+                    await act(g, a)
+                    s = await g.ev(ST)
+                    if s[2] and str(s[2]).endswith('_br'):
+                        seen.append((a, s[2]))
+                    for k in ('masa_br', 'jin_br', 'nails_br'):
+                        if await g.ev("FFF_G355.done('%s')" % k):
+                            seen.append((a, k + ':done'))
+                    await g.ev(ublib.HUSH)
+                rep.check('R10.live.%s_never_starts_br' % fac, not seen, 'seen=%r' % (seen,))
+                await g.ctx.close()
+            await b.close()
+    try:
+        asyncio.run(run())
+    except Exception as exc:
+        rep.bad('R10.live', 'live check crashed: %r' % (exc,))
+
+
+if __name__ == "__main__":
     sys.exit(main())

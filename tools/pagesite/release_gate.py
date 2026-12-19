@@ -582,7 +582,7 @@ def run_build_checks(root, args):
     # to that faction only; includes a negative self-test that injects Nails content under Masa.
     tkc = os.path.join(root, 'tools', 'takeover_check', 'takeover_check.py')
     if os.path.exists(tkc):
-        rows.append(run_checker('takeover_check', [sys.executable, tkc, '--root', root], root, 300, parse_takeover))
+        rows.append(run_checker('takeover_check', [sys.executable, tkc, '--root', root], root, 720, parse_takeover))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
