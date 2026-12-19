@@ -18,6 +18,8 @@ DEF = {
   'tol_ms': 50,           # tolerance on the still limit (sampler jitter); capped at 50 ms
   'snd_lead_ms': 150,     # a beat's sound may be played this long before its start event is logged (the game calls AU.play, then logs the event)
   'hold_cap_ms': 3000,    # hard cap of a declared per-beat hold (still_ok_ms)
+  'distort_tol': 0.10,    # GG-276 S4: a DOM actor drawn more than 10% off its source aspect ratio is distorted
+  'distort_frames': 2,    # ... for at least this many consecutive samples (one-sample glitches are ignored)
   'max_gap_ms': 450,      # the sampler must see the scene at least this often, or the still check is not trustworthy (WARN)
 }
 BIG_IGNORE = r'^canvas|wimap|wbg|wfloor|^img\.smstill|c2prop|g5bag'   # world backdrop canvases, particle / FX canvases and the street-cleared sting card are not close-ups (a scene lists its painted canvases in big_keep)
@@ -211,6 +213,11 @@ def analyze(sid, cfg, frames, run, outdir):
     if run['leftover']: fail.append('scene elements left on screen after it ended: %s' % run['leftover'])
     M['skip_visible_frames'] = sum(1 for s in S if s['skip'])
 
+    # ---- GG-276: S4 aspect guard, S14 end-state continuity, S15 no story phone-call banners
+    judge_distortion(sid, cfg, frames, beats, fail, warn, exempt, M, P)
+    judge_end_state(sid, cfg, run, fail, warn, M)
+    judge_banners(sid, cfg, frames, run, fail, warn, M)
+
     # keyframes for review (a contact strip)
     try:
         pick = np.linspace(0, n - 1, min(10, n)).astype(int); ims = [Image.open(os.path.join(fdir, frames[i]['f'])).resize((130, 281)) for i in pick]
@@ -230,3 +237,114 @@ def judge_skip(cfg, res):
     elif r.get('ended_ms') is None: res['fail'].append('skip was offered but the scene did not end after tapping it')
     elif r['ended_ms'] > sk.get('max_end_ms', 2000): res['fail'].append('skipping took %d ms to end the scene (limit %d)' % (r['ended_ms'], sk.get('max_end_ms', 2000)))
     res['verdict'] = 'PASS' if not res['fail'] else 'FAIL'
+
+
+# ---- GG-276 additions (Ernest, Dec 19, 2026): S4 aspect guard, S14 end-state continuity, S15 no story phone-call banners -------------
+LEGACY_SCENES = {   # scenes declared before GG-276: S15 only runs on them when they declare "no_story_banners" themselves
+  'pole_takeover_nails', 'gouki_students', 'double_fierce', 'alley_beatdown', 'clinic_handwrap', 'enforcer_loss', 'block_win',
+}
+BANNER_EV = r'^radio:'          # the game logs evn('radio:' + who) every time the radio / phone-call strip (#nsRadio) shows
+AFTER_MS = 2500                 # "immediately after the scene": banners seen up to this long after the scene ended
+
+def banners_required(sid, cfg):
+    """S15 runs when the scene declares "no_story_banners": true, and by default for every new Chapter 2 scene (tier ch2, added after GG-276)."""
+    v = cfg.get('no_story_banners')
+    if isinstance(v, dict): return bool(v.get('on', True))
+    if v is not None: return bool(v)
+    return cfg.get('tier') == 'ch2' and sid not in LEGACY_SCENES
+
+def judge_distortion(sid, cfg, frames, beats, fail, warn, exempt, M, P):
+    """S4 extension: a tracked DOM actor whose drawn aspect ratio differs from its source art by more than distort_tol (10%) FAILS."""
+    tol = P.get('distort_tol', 0.10); need = P.get('distort_frames', 2)
+    wins = [(b['t0'], b['t1']) for b in beats if b.get('t0') is not None]
+    ok = []
+    for x in cfg.get('distortion_ok', []) or []:
+        if not x.get('reason'): fail.append('distortion_ok for /%s/ has no reason' % x.get('who'))
+        else: ok.append((re.compile(x['who']), x.get('beat'), x['reason']))
+    bad = {}; ex = {}; seen = 0; runlen = {}
+    for f in frames:
+        s = f['s']; t = f['t']
+        if wins and not any(a <= t <= b for a, b in wins): continue
+        beat_ids = [b['id'] for b in beats if b.get('t0') is not None and b['t0'] <= t <= b['t1']]
+        cur = set()
+        for a in s.get('asp') or []:
+            eid, who, src, rnd, how = a[0], a[1], a[2], a[3], a[4]
+            if not src or not rnd: continue
+            seen += 1
+            dev = rnd / src - 1.0
+            if abs(dev) <= tol: continue
+            nm = who or ('sprite%d' % eid)
+            hit = [o for o in ok if o[0].search(nm) and (o[1] is None or o[1] in beat_ids)]
+            key = (eid, nm)
+            cur.add(key)
+            runlen[key] = runlen.get(key, 0) + 1
+            tgt = ex if hit else bad
+            e = tgt.setdefault(key, {'who': nm, 'frames': 0, 'max_run': 0, 'worst': 0.0, 'src': src, 'drawn': rnd, 'how': how, 'at_ms': t, 'reason': hit[0][2] if hit else None})
+            e['frames'] += 1; e['max_run'] = max(e['max_run'], runlen[key]); e['drawn'] = rnd
+            if abs(dev) > abs(e['worst']): e['worst'] = dev; e['at_ms'] = t; e['drawn'] = rnd
+        for key in list(runlen):
+            if key not in cur: runlen[key] = 0
+    M['aspect_samples'] = seen
+    M['distorted'] = [{'who': e['who'], 'worst_pct': round(e['worst'] * 100, 1), 'frames': e['frames']} for e in bad.values() if e['max_run'] >= need]
+    for e in bad.values():
+        if e['max_run'] >= need:
+            fail.append('S4 distorted sprite: "%s" is drawn %+.0f%% off its source aspect (source %.3f, drawn %.3f, %s) at %d ms for %d frames in a row (limit %d%%; needs real frames, not a stretched / squashed sprite)' % (e['who'], e['worst'] * 100, e['src'], e['drawn'], e['how'], e['at_ms'], e['max_run'], round(tol * 100)))
+    for e in ex.values():
+        if e['max_run'] >= need:
+            exempt.append({'kind': 'distortion_ok', 'who': e['who'], 'worst_pct': round(e['worst'] * 100, 1), 'reason': e['reason']})
+
+def _expect_mismatch(expect, got, label):
+    out = []
+    if not isinstance(expect, dict) or not expect:
+        return ['S14 end_state %s: no "expect" object declared' % label]
+    if not isinstance(got, dict):
+        return ['S14 end_state %s: the state reader did not return an object (got %s)' % (label, json.dumps(got)[:120])]
+    if '__error' in got:
+        return ['S14 end_state %s: state reader failed: %s' % (label, str(got['__error'])[:160])]
+    for k, want in expect.items():
+        if k not in got: out.append('S14 end_state %s: "%s" was not reported by the state reader (expected %s)' % (label, k, json.dumps(want)))
+        elif got[k] != want: out.append('S14 end_state %s: "%s" is %s, expected %s (snap-back: the room must keep the scene\'s final beat)' % (label, k, json.dumps(got[k]), json.dumps(want)))
+    return out
+
+def judge_end_state(sid, cfg, run, fail, warn, M):
+    """S14: when a scene declares end_state, the room right after the scene, after the 1.8 s settle, and (optional) after re-entry must match expect."""
+    es = cfg.get('end_state')
+    if not es: return
+    snap = run.get('end_state')
+    if not snap:
+        fail.append('S14 end_state declared but no end-state snapshots were recorded'); return
+    if run.get('stop') != 'done':
+        fail.append('S14 end_state: the scene never reached its declared end, so its end state cannot be trusted')
+    exp = es.get('expect')
+    for label in ('end', 'settle'):
+        fail.extend(_expect_mismatch(exp, snap.get(label), {'end': 'right after the scene', 'settle': 'after the %d ms settle' % snap.get('settle_ms', 1800)}[label]))
+    if es.get('reenter_js'):
+        rexp = es.get('reenter_expect', exp)
+        if snap.get('reenter') is None: fail.append('S14 end_state re-entry: reenter_js was declared but the re-entry state was not recorded')
+        else: fail.extend(_expect_mismatch(rexp, snap.get('reenter'), 'after re-entry'))
+    M['end_state'] = {k: snap.get(k) for k in ('end', 'settle', 'reenter') if k in snap}
+
+def judge_banners(sid, cfg, frames, run, fail, warn, M):
+    """S15: no phone-call / radio banner or toast popup standing in for a story beat, during or immediately after the scene."""
+    if not banners_required(sid, cfg): return
+    v = cfg.get('no_story_banners')
+    if isinstance(v, dict) and not v.get('on', True) and not v.get('reason'):
+        fail.append('no_story_banners turned off without a reason')
+    hits = []
+    for f in frames:
+        for b in f['s'].get('ban') or []:
+            hits.append(('during the scene', f['t'], b[0], b[1]))
+    for pb in run.get('post_banners') or []:
+        for b in pb.get('ban') or []:
+            hits.append(('after the scene (%s)' % pb.get('label', ''), pb.get('t'), b[0], b[1]))
+    t_end = frames[-1]['t'] if frames else 0
+    for t, k in run.get('ev') or []:
+        if re.fullmatch(BANNER_EV + '.*', k) or re.match(BANNER_EV, k):
+            hits.append(('during the scene' if t <= t_end else 'after the scene', t, 'event', k))
+    M['story_banners'] = len(hits)
+    seen = set()
+    for when, t, el, txt in hits:
+        key = (el, txt)
+        if key in seen: continue
+        seen.add(key)
+        fail.append('S15 story banner: %s %s showed "%s" at %s ms (story handoffs, briefings and boss-defeat transitions play out in-world with real characters, never a phone-call banner or toast)' % (el, when, txt, t))
