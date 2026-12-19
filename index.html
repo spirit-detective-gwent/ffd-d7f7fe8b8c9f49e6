@@ -556,7 +556,7 @@ body.cuc .sparks{z-index:19}
 @keyframes wtoast{0%{opacity:0;transform:translate(-50%,-8px)}8%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 #wdlg{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);width:min(94vw,520px);max-height:calc(100% - 34px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box;padding:14px 16px;border-radius:16px;background:linear-gradient(180deg,rgba(28,22,58,.88),rgba(12,10,28,.88)); /* v6.5.63: near-solid dark blue (~88% opaque); auto-dock and outlined type stay */box-shadow:0 0 0 2px rgba(255,190,80,.6),0 10px 30px rgba(0,0,0,.7);z-index:40;display:none}
 #wdlg.on{display:block;animation:wdlg .25s ease-out}
-body:has(#wdlg.on) #wimap .qmark{visibility:hidden} /* hhbroke: no quest ! / ? over anyone while a scene's dialogue is up (the marker guides exploring, not the scene) */
+body.scene-busy #wmap .qmark,body.scene-busy #wimap .qmark,body.scene-busy .qmark,body.scene-busy #wtags .wtag,body.scene-busy .wtag,body:has(#wdlg.on) #wmap .qmark,body:has(#wdlg.on) #wimap .qmark,body:has(#wdlg.on) .qmark,body:has(#wdlg.on) #wtags .wtag,body:has(#wdlg.on) .wtag{visibility:hidden!important;pointer-events:none!important} /* Issue #36: global marker/tag hide during cutscenes & dialogue; .wemo and .opnmark stay untouched */
 @keyframes wdlg{0%{opacity:0;transform:translate(-50%,20px)}}
 #wdlg.wp{padding-left:104px;min-height:130px}
 #wdlg .pt{position:absolute;left:8px;bottom:8px;width:92px;height:130px;background-size:contain;background-repeat:no-repeat;background-position:50% 100%}
@@ -1915,7 +1915,7 @@ span.ashine::before{display:none}
 @keyframes qpull { from { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-120%); opacity: 0; } }
 
 /* v4.36 (Ernest): Talk = a small white RPG speech bubble (rounded, small tail), black dots; not orange, not invasive */
-#wtags .wtag.talk span.tb,#wtags .wtag.talk.near span.tb{display:flex;gap:3px;padding:5px 7px;background:#fff;border:1.5px solid #222;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.45);animation:none;color:#111}
+#wtags .wtag.talk span.tb,#wtags .wtag.talk.near span.tb{display:flex;gap:3px;padding:5px 7px;background:#fff;border:1.5px solid #222;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.45);animation:none;color:#111;transform-origin:50% 100%}
 #wtags .wtag.talk span.tb::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-4px;border:4px solid transparent;border-top:5px solid #fff;border-bottom:0;filter:drop-shadow(0 1.5px 0 #222)}
 #wtags .wtag.talk span.tb b{display:block;width:4px;height:4px;border-radius:50%;background:#111}
 #wtags .wtag.talk.near span.tb{transform:translateX(-50%) scale(1.08)}
@@ -19147,6 +19147,7 @@ function frame(ts) {
   if (typeof ckBarEl === 'function') ckBarEl(typeof ckRoom === 'function' && !!ckRoom());
   if (!W.on) { try { if (WFX) { WFX.g.style.display = WFX.s.style.display = 'none'; } var _wd = document.getElementById('world'); if (_wd) _wd.classList.remove('wfx1'); } catch (eW) {} return; } var dt = Math.min(0.05, Math.max(0, (ts - (last || ts)) / 1000)); last = ts; if (W.cscTS) dt *= W.cscTS; /* GGD-332: the Cheap Shot slow-down */ /* frz: never a negative step */ W._fAt = Date.now();
   if (W.paused) { setTimeout(function () { root.requestAnimationFrame(frame); }, 100); return; } W.t += dt;
+  if (typeof syncSceneBusy === 'function') syncSceneBusy();
   if (bossHoldStill()) { /* v6.5.63 GGD-22: hold the world still through a boss arrival; the CSS push-in keeps the look, and roamers / indoor ticks would only add heat. No zoom-out. */
     if (W.pan) W.pan.run(dt); dlgGuard(dt); padUse(); root.requestAnimationFrame(frame); return; }
   var r = W.ryo, moved = moveRyo(dt);
@@ -21370,9 +21371,9 @@ function qBanner(kind, title, sub) { var o = $('#wquest'); if (!o) { o = documen
   o.addEventListener('animationend', onEnd);
   (function watch() { if (o._qgen !== gen) return; var n = root.performance ? root.performance.now() : Date.now(); if (n - t0 >= 3400) { hide(); return; } root.requestAnimationFrame(watch); })();
   ev('world:quest:banner:' + kind.toLowerCase().replace(/\s+/g, '-')); }
-function qStart(id, quiet) { SAVE.qs = SAVE.qs || {}; SAVE.saved = SAVE.saved || []; SAVE.qa = id; SAVE.qs[id] = 0; save(); var d = qDef(id); if (!quiet) qBanner('NEW QUEST', d.n, d.steps[0]); qMark(); ev('world:quest:start:' + id); }
+function qStart(id, quiet) { SAVE.qs = SAVE.qs || {}; SAVE.saved = SAVE.saved || []; SAVE.qa = id; SAVE.qs[id] = 0; save(); var d = qDef(id); if (!quiet) qBanner('NEW QUEST', d.n, d.steps[0]); qMark(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); ev('world:quest:start:' + id); }
 function qBossOpen(qid) { var id = qid && qid.indexOf('q_') === 0 ? qid.slice(2) : ''; if (!id) return false; if (id === 'gouki') return !(SAVE.gouki || (typeof goukiDown === 'function' && goukiDown())); return !!(typeof MINIS !== 'undefined' && MINIS.some(function (m) { return m.id === id; }) && !beaten(id)); }
-function qStep(id, st) { var q = qCur(); if (!q || q.id !== id || q.st >= st) return; var last = q.d && q.d.steps.length > 1 && st >= q.d.steps.length - 1; if (last && qBossOpen(id)) return; SAVE.qs[id] = st; save(); qBanner('QUEST UPDATED', q.d.n, q.d.steps[st]); qMark(); ev('world:quest:step:' + id + ':' + st); }
+function qStep(id, st) { var q = qCur(); if (!q || q.id !== id || q.st >= st) return; var last = q.d && q.d.steps.length > 1 && st >= q.d.steps.length - 1; if (last && qBossOpen(id)) return; SAVE.qs[id] = st; save(); qBanner('QUEST UPDATED', q.d.n, q.d.steps[st]); qMark(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); ev('world:quest:step:' + id + ':' + st); }
 function qBeat(id) { qEnsure(); if (SAVE.saved && SAVE.saved.indexOf(id) < 0 && id !== 'gouki') { SAVE.saved.push(id); save(); ev('world:saved:' + id); } if (!qOn()) return;
   var q = qCur(); if (q && q.id === 'q_' + id) { if (q.d.steps.length > 1) qStep(q.id, q.d.steps.length - 1); else { SAVE.qs[q.id] = 9; SAVE.qa = ''; save(); qBanner('QUEST COMPLETE', q.d.n, ''); ev('world:quest:done:' + q.id); if (typeof cabQuestDone === 'function') cabQuestDone(q.id); } }
   else if (SAVE.qs && SAVE.qs['q_' + id] == null && id !== 'gouki') { SAVE.qs['q_' + id] = 9; save(); } }
@@ -21611,8 +21612,8 @@ function qTurnIn(done) { var q = qCur(); if (!q || !qReady() || W.qBusy) { if (d
   var out = []; L.forEach(function (l) { if (l[0] === '@mz') { (function () { var path = (STORY && STORY.bond(SAVE).path) || 'balanced', ans = SAVE.sc.mz || 'balanced', block = (QTALK_MZ[path] && QTALK_MZ[path][ans]) || (QTALK_MZ.balanced && QTALK_MZ.balanced[ans]) || []; block.forEach(function (z) { if (z[2] && z[2].dest && beaten('mb_art')) return; out.push(z); }); (QTALK_MZ_TAIL[path] || QTALK_MZ_TAIL.balanced || []).forEach(function (z) { out.push(z); }); })(); /* wing already clear: drop dest lines only; route tail always plays, no bond, no relay */ ev('world:quest:mz:' + (SAVE.sc.mz || 'old')); return; } if (l[0] === '@caftally') { var _cn = typeof cafTallyNurse === 'function' ? cafTallyNurse() : null; if (_cn) out.push(_cn); return; } /* sun3-dread-cafe */ if (l[0] === '@artnurse' || l[0] === '@arttally') { var _an = typeof artNurseLine === 'function' ? artNurseLine(l[0]) : (l[0] === '@artnurse' ? ['nurse', 'Three more of them, safe. Is anyone hurt?', { mood: 'neutral' }] : null); if (_an) out.push(_an); return; } if ((l[0] === 'aya' || l[0] === 'riku' || l[0] === 'kaede') && typeof artLostId === 'function' && artLostId(l[0])) return; /* sun3-dread-art */ if (l[0] === '@libtally') { var _lt = typeof libTallyNurse === 'function' ? libTallyNurse() : null; if (_lt) out.push(_lt); return; } if (l[0] === '@done') out.push(['@quest', 'done']); else if (l[0] === '@next') { var m = q.id === 'q_mb_lib' && !beaten('mb_art') ? MINIS.find(function (z) { return z.id === 'mb_art'; }) : nextRelay(); out.push(['nurse', m ? QNEXT[m.id] || NNEXT[m.id] : 'That\u2019s all four. Gouki\u2019s alone at the gym now.']); out.push(['@quest', 'next']); } else out.push(l); });
   W.qSid = id; /* v4.37 (Ernest): the saved students stay after the scene, roam the office and can be talked to (STU_NPC) */
   if (id === 'mb_art' && typeof rdFallbackLines === 'function') out = rdFallbackLines(out); if (id === 'mb_art' && typeof rdHeroLines === 'function') out = rdHeroLines(out); scene('quest_' + id, out, function () { W.qBusy = 0; W.dlg = false; stuWalkOut(id, function () { ev('world:quest:turnin:end:' + q.id); if (done) done(); }); }); }
-function qDoneNow(quiet) { var q = qCur(); if (!q) return; SAVE.qs[q.id] = 9; SAVE.qa = ''; save(); var r = qReward(); if (!quiet) qBanner('QUEST COMPLETE', q.d.n, r); qMark(); ev('world:quest:done:' + q.id); if (typeof cabQuestDone === 'function') cabQuestDone(q.id); }
-function qNextNow() { var q0 = qCur(); if (q0 && qBossOpen(q0.id)) return; var m = q0 && q0.id === 'q_mb_lib' && !beaten('mb_art') ? MINIS.find(function (z) { return z.id === 'mb_art'; }) : nextRelay(); qStart(m ? 'q_' + m.id : 'q_gouki'); }
+function qDoneNow(quiet) { var q = qCur(); if (!q) return; SAVE.qs[q.id] = 9; SAVE.qa = ''; save(); var r = qReward(); if (!quiet) qBanner('QUEST COMPLETE', q.d.n, r); qMark(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); ev('world:quest:done:' + q.id); if (typeof cabQuestDone === 'function') cabQuestDone(q.id); }
+function qNextNow() { var q0 = qCur(); if (q0 && qBossOpen(q0.id)) return; var m = q0 && q0.id === 'q_mb_lib' && !beaten('mb_art') ? MINIS.find(function (z) { return z.id === 'mb_art'; }) : nextRelay(); qStart(m ? 'q_' + m.id : 'q_gouki'); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }
 /* v4.35 played-out beats for the nurse's office (acted instead of narrated; FFF_CIN_K scales the timing) */
 function cineQ(kind, done) { var k = cinK(), r = W.ryo, a = W.aoi, n = W.intNurse, wo = $('#world'), T = function (ms) { return Math.round(ms * k); };
   var nto = root.FFF_NATIVE_TO || setTimeout, nsi = root.FFF_NATIVE_SI || setInterval, ncii = root.FFF_NATIVE_CII || clearInterval;
@@ -22568,7 +22569,7 @@ function dialog(html, btns, portrait, opt) {
     dlgRenderChoice(d, html, btns, portrait, opt, mode);
   }
   if (btns.length >= 2) W.choiceGuardUntil = performance.now() + 320;
-  try { document.body.classList.add('fff-dlg-on'); } catch (eB) {}
+  try { document.body.classList.add('fff-dlg-on'); } catch (eB) {} if (typeof syncSceneBusy === 'function') syncSceneBusy();
   ev('world:dialog'); ev('world:dialog:' + mode);
   try { var IPd = root.INPUT; if (IPd && IPd.latchDirs) IPd.latchDirs(); if (IPd && IPd.mode !== 'touch' && IPd.setFocus) { var defBtn = d.querySelector('button.hot:not([disabled]), button.on:not([disabled])') || d.querySelector('button:not([disabled])'); if (defBtn) IPd.setFocus(defBtn, 'auto'); } } catch (e3) {}
   dlgStay(d);
@@ -22723,7 +22724,9 @@ function close() {
   dlgCleanup(d);
   d.className = '';
   try { document.body.classList.remove('fff-dlg-on'); } catch (eC) {}
-  setTimeout(function () { if (!$('#wdlg').classList.contains('on')) W.dlg = false; }, 50);
+  if (typeof syncSceneBusy === 'function') syncSceneBusy();
+  if (typeof refreshAllQMarks === 'function') refreshAllQMarks();
+  setTimeout(function () { if (!$('#wdlg').classList.contains('on')) { W.dlg = false; if (typeof syncSceneBusy === 'function') syncSceneBusy(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); } }, 50);
 }
  // v4.3: a chained dialog (scenes) keeps the map locked
 function joinWarn() { /* v6.5.37: early-challenge retired; relays no longer join Gouki. Kept as a stub so gymDialog still concatenates it. */ if (minisLeft()) return ''; return '<p class="dim">All four corners are quiet: you face Gouki alone.</p>'; }
@@ -26548,7 +26551,7 @@ function c2FoeGuard(f, okIn) { var s = f.s; if (!s || !s.el) return; var scripte
   if (!scripted && !f._okc && typeof okAt === 'function' && !okAt(s.x, s.y)) { f._okc = 1; for (var rr = 10; rr <= 80; rr += 10) { var hit = null; for (var a = 0; a < 16 && !hit; a++) { var x = s.x + Math.cos(a * Math.PI / 8) * rr, y = s.y + Math.sin(a * Math.PI / 8) * rr; if (okAt(x, y)) hit = [x, y]; } if (hit) { s.x = hit[0]; s.y = hit[1]; f.hx = s.x; f.hy = s.y; place(s, 0); ev('world:c2:foe:unstuck:' + (f.key || f.id)); break; } } }
   else if (okAt(s.x, s.y)) f._okc = 0;
   if (scripted) { f._lx = null; return; } f._lx = s.x; f._ly = s.y; }
-function intSprite(img, h, cls) { var k = h / SPH, s = sprite(img, false, k); s.el.style.backgroundPosition = '50% 100%'; if (cls) s.el.classList.add(cls); W.ints.push(s); return s; }
+function intSprite(img, h, cls) { var k = h / SPH, s = sprite(img, false, k); s.el.style.backgroundPosition = '50% 100%'; if (cls) s.el.classList.add(cls); s.el._s = s; W.ints.push(s); return s; }
 function intFade(mid, done) { var ms = root.FFF_HALL_MS != null ? Math.min(260, root.FFF_HALL_MS) : 260, f = $('#wifade');
   if (!f) { f = document.createElement('div'); f.id = 'wifade'; $('#world').appendChild(f); } f.style.transitionDuration = ms + 'ms'; W.fading = true; ev('world:int:fade');
   requestAnimationFrame(function () { f.classList.add('on'); }); setTimeout(function () { if (mid) mid(); doorHold(function () { f.classList.remove('on'); setTimeout(function () { W.fading = false; if (done) done(); }, ms + 30); }); }, ms + 30); }
@@ -26991,18 +26994,138 @@ function tagsLive() { return W.on && !W.runUp && !W.busy && !W.dlg && !W.pan && 
  * (floor / prize room, Jin's sequence), no roamer may notice, chase, touch-fight or join: dgFrame's `can` is false, so alerts drop to scan and chases to search.
  * Fixes ngpgouki: a roaming Hothead / Gym Bruiser touch-fight in the arena swallowed the finale (timing, more likely on slower frames). No new loop. */
 function finHold() { if (W.gymBossBusy || W.gkCine || W.gkLock) return true; var I = W.inside, D = I && INT[I.id]; return !!(D && D.j6 && (D.c2 === 'gc' || D.c2 === 'gcback')); }
-function tagIn(t) { if (t && t.obj && rectDist(t.obj, W.ryo.x, W.ryo.y) < 42) return true; return Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) < t.R; }
-function tagNear() { var best = null, bd = 1e9, ryo = W.ryo; (W.tagL || []).forEach(function (t) { var inside = t.floor && t.obj && ryo.x >= t.obj[0] && ryo.x <= t.obj[2] && ryo.y >= t.obj[1] && ryo.y <= t.obj[3]; var d = inside ? 0 : Math.hypot(ryo.x - t.ax, ryo.y - t.ay); if ((inside || d < t.R) && d < bd) { bd = d; best = t; } }); return best; }
+function syncSceneBusy() {
+  try {
+    var on = !!(W.cut || W.dlg || W.busy || W.dgFight || W.chbBusy || W.runUp || W.fading || (root.FFF_G355 && FFF_G355.on) || (root.FFF_G352 && FFF_G352.on) || document.querySelector('#wdlg.on'));
+    document.body.classList.toggle('scene-busy', on);
+  } catch (e) {}
+}
+root.syncSceneBusy = syncSceneBusy;
+function refreshAllQMarks() {
+  var fns = [
+    typeof qMark === 'function' ? qMark : null,
+    typeof sqPaintMarks === 'function' ? sqPaintMarks : null,
+    typeof c2SqPaint === 'function' ? c2SqPaint : null,
+    typeof g38Mark === 'function' ? g38Mark : null,
+    typeof stgMarks === 'function' ? stgMarks : (typeof root.stgMarks === 'function' ? root.stgMarks : null),
+    typeof hhPaintMarks === 'function' ? hhPaintMarks : (typeof root.hhPaintMarks === 'function' ? root.hhPaintMarks : null),
+    typeof lshpRefreshMarks === 'function' ? lshpRefreshMarks : null
+  ];
+  for (var i = 0; i < fns.length; i++) { if (typeof fns[i] === 'function') { try { fns[i](); } catch (e) {} } }
+  try { if (W.on && typeof tagsBuild === 'function') { W.tagSig = ''; tagsBuild(); } } catch (eT) {}
+  syncSceneBusy();
+}
+root.refreshAllQMarks = refreshAllQMarks;
+var BEHIND_KEYS = /(?:^|:)(gekko|nq_udon_order|nq_hotel_desk|nq_tome|s2_hase_shop|s2_talk_mori|nurse)$/;
+function isTalkTag(t) { return !!(t && !t.silent && !t.vm && (t.lab === 'Talk' || t.qm)); }
+function isBehindCounter(sp, key) {
+  if (sp && sp.el && sp.el.dataset && sp.el.dataset.behind === '1') return true;
+  return !!(key && BEHIND_KEYS.test(String(key)));
+}
+function tagNpcSprite(t) {
+  if (!t) return null;
+  if (t._sp && t._sp.el && t._sp.el.parentNode) return t._sp;
+  var k = String(t.key || ''), m, sp = null;
+  if ((m = /:cit:([^:]+)$/.exec(k)) && W.c2cit && W.c2cit[m[1]]) sp = W.c2cit[m[1]];
+  else if ((m = /:stu:([^:]+)$/.exec(k)) && W.intStu) { for (var i = 0; i < W.intStu.length; i++) if (W.intStu[i] && W.intStu[i].el && W.intStu[i].el.dataset.npc === m[1]) { sp = W.intStu[i]; break; } }
+  else if ((m = /:hh:([^:]+)$/.exec(k)) && W.hhS) { for (var j = 0; j < W.hhS.length; j++) if (W.hhS[j] && W.hhS[j].id === m[1]) { sp = W.hhS[j].s; break; } }
+  else if ((m = /:shop:([^:]+)$/.exec(k)) && W.c2shop && W.c2shop[m[1]]) sp = W.c2shop[m[1]];
+  else if (/:enforcer$/.test(k) && W.c2n && W.c2n.enforcer) sp = W.c2n.enforcer;
+  else if (/:informant$/.test(k) && W.c2n && W.c2n.informant) sp = W.c2n.informant;
+  else if (/:nurse$/.test(k) && W.intNurse) sp = W.intNurse;
+  if (!sp || !sp.el || !sp.el.parentNode) {
+    sp = null;
+    var best = null, bd = 110, tx = t.x, ty = t.ay != null ? t.ay : t.y;
+    var list = document.querySelectorAll('#world .wsp');
+    for (var n = 0; n < list.length; n++) {
+      var el = list[n], s = el._s;
+      if (!s || s === W.ryo || s === W.aoi || !el.parentNode) continue;
+      if (el.classList.contains('foe') && !el.classList.contains('c2npc')) continue;
+      var dx = Math.abs(s.x - tx), dy = Math.abs(s.y - ty);
+      if (dx < 56 && dy < 110) { var d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = s; } }
+    }
+    sp = best;
+  }
+  t._sp = (sp && sp.el && sp.el.parentNode) ? sp : null;
+  return t._sp;
+}
+function faceNpcToRyo(s) {
+  if (!s || !s.el || !W.ryo) return;
+  if (s.el.classList.contains('lshp')) return;
+  if (s.loop && /_sit|trance|cower/.test(String(s.loop.sh || ''))) return;
+  var dx = W.ryo.x - s.x, dy = W.ryo.y - s.y;
+  var dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+  var ang = Math.atan2(dy, dx);
+  s.dir = dir; s.fa = ang;
+  if (s.walker) { if (typeof animWalk === 'function') animWalk(s, 0); if (typeof place === 'function') place(s, 0); }
+  else if (typeof bwSheet === 'function' && bwSheet(s)) { waddle(s, 0, ang); }
+  else { if (Math.abs(dx) > 6) s.flip = dx < 0; if (typeof waddle === 'function') waddle(s, 0, ang); else if (typeof place === 'function') place(s, 0); }
+  try { s.el.setAttribute('data-dir', '' + dir); } catch (e) {}
+}
+function talkWalkDest(sp, t) {
+  var ryo = W.ryo, best = null, bd = 1e9, rad = 52;
+  var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0], [0.71, 0.71], [-0.71, 0.71], [0.71, -0.71], [-0.71, -0.71]];
+  for (var i = 0; i < dirs.length; i++) {
+    var px = sp.x + dirs[i][0] * rad, py = sp.y + dirs[i][1] * rad;
+    if (typeof okAt === 'function' && !okAt(px, py)) continue;
+    var d = Math.hypot(px - ryo.x, py - ryo.y);
+    if (d < bd) { bd = d; best = [px, py]; }
+  }
+  return best || [t.ax, t.ay];
+}
+function tagIn(t) {
+  if (!t || !W.ryo) return false;
+  if (t.obj && rectDist(t.obj, W.ryo.x, W.ryo.y) < 42) return true;
+  if (Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) < t.R) return true;
+  if (isTalkTag(t)) {
+    var sp = tagNpcSprite(t);
+    if (sp && !isBehindCounter(sp, t.key)) {
+      var r360 = Math.max(t.R || 90, 96);
+      if (Math.hypot(W.ryo.x - sp.x, W.ryo.y - sp.y) < r360) return true;
+    }
+  }
+  return false;
+}
+function tagNear() {
+  var best = null, bd = 1e9, ryo = W.ryo;
+  (W.tagL || []).forEach(function (t) {
+    var inside = t.floor && t.obj && ryo.x >= t.obj[0] && ryo.x <= t.obj[2] && ryo.y >= t.obj[1] && ryo.y <= t.obj[3];
+    var d = inside ? 0 : Math.hypot(ryo.x - t.ax, ryo.y - t.ay);
+    var inR = inside || d < t.R;
+    if (!inside && isTalkTag(t)) {
+      var sp = tagNpcSprite(t);
+      if (sp && !isBehindCounter(sp, t.key)) {
+        var ds = Math.hypot(ryo.x - sp.x, ryo.y - sp.y), r360 = Math.max(t.R || 90, 96);
+        if (ds < d) d = ds;
+        if (ds < r360) inR = true;
+      }
+    }
+    if (inR && d < bd) { bd = d; best = t; }
+  });
+  return best;
+}
 function tagSig() { return (W.inside ? W.inside.id + (W.intBul ? 'b' : '') + (W.qBusy ? 'q' : '') + (W.intStu || []).map(function (q) { return Math.round(q.x / 12) + ',' + Math.round(q.y / 12); }).join(';') + (W.intNurse ? W.intNurse.homing ? 'nh' : 'n' + Math.round(W.intNurse.x) + ',' + Math.round(W.intNurse.y) : '') : 'out') + ':' + PLACES.filter(tagPlace).length + ':' + (nurseDone() ? 1 : 0) + (SAVE.ch1 ? 1 : 0) + MINIS.map(function (m) { return beaten(m.id) ? 1 : 0; }).join('') + dgSig() + (typeof sqSig === 'function' ? sqSig() : '') + (W.inside ? ':m' + (typeof nurseMarkKind === 'function' ? nurseMarkKind() : '') : ''); } /* v4.69: side-quest state rebuilds the room's tags/props */
 function lootBox(t) { if (t.v630) return !!t.v630.kind; var id = t.act && t.act.int; return id === 'cabinet' || id === 'naid' || id === 'search' || !!(id && /^kit/.test(id)); }
 function tagsBuild() { var box = $('#wtags'), host = (typeof view !== 'undefined' && view) || $('#wv') || $('#world'); if (!box) { box = document.createElement('div'); box.id = 'wtags'; host.appendChild(box);
     box.addEventListener('pointerdown', function (e) { if (e.target.closest('.wtag')) e.stopPropagation(); });
     box.addEventListener('click', function (e) { var b = e.target.closest('.wtag'); if (!b) return; e.stopPropagation(); var t = (W.tagL || []).find(function (q) { return q.key === b.dataset.k; }); if (t) tagTap(t); }); }
   else if (host && box.parentNode !== host) host.appendChild(box); /* v6.5.67: #wtags lives under #wv so a leftover cinematic scale on #wv keeps the glow on the art */
-  W.tagL = tagDefs(); W.tagSig = tagSig(); box.innerHTML = ''; box.classList.toggle('leg', !!root.FFF_DOOR_AUTO); /* the pre-v4.13 suites walk into doors; their taps go through the tags */
-  W.tagL.forEach(function (t) { if (t.silent) { var hi = document.createElement('i'); hi.className = 'wtag quiet'; hi.setAttribute('aria-hidden', 'true'); hi.style.cssText = 'display:none;pointer-events:none'; box.appendChild(hi); t.el = hi; t.sx = t.sy = t.sw = null; t.on = null; t.vis = null; return; } if (t.obj) { var g = document.createElement('i'); g.className = 'wtag obj' + (t.vm ? ' vm' : '') + (t.cls || '') + (lootBox(t) ? ' loot' : ''); g.dataset.k = t.key; g.setAttribute('aria-hidden', 'true'); box.appendChild(g); t.el = g; t.sx = t.sy = t.sw = null; t.on = null; t.vis = null; return; }
-    var b = document.createElement('button'); b.className = 'wtag' + (t.vm ? ' vm' : '') + (t.below ? ' dn' : '') + (t.cls || '') + (t.no ? ' no' : ''); b.dataset.k = t.key; b.type = 'button'; b.setAttribute('aria-label', t.lab);
-    b.innerHTML = t.qm ? '<span class="qx qhit" aria-hidden="true"></span><kbd>' + okKey() + '</kbd>' : t.lab === 'Help' ? '<span class="qx">!</span><kbd>' + okKey() + '</kbd>' : t.lab === 'Talk' ? '<span class="tb"><b></b><b></b><b></b></span><kbd>' + okKey() + '</kbd>' : '<span>' + t.lab + '</span><kbd>' + okKey() + '</kbd>'; if (t.lab === 'Talk') b.classList.add('talk'); if (t.lab === 'Help') { b.classList.add('help'); b.setAttribute('aria-label', 'Needs help'); } if (t.qm) { b.classList.add('help', 'qm'); b.setAttribute('aria-label', t.qm === '?' ? 'Quest ready to turn in' : 'Quest available'); } /* v4.69: the sprite's own floating white ! / ? is the marker; this is its invisible tap target */ /* v4.37b (Ernest): a classic yellow RPG "!" instead of the Help sign (just a marker; no quest) */ /* v4.36 (Ernest): a small white RPG speech bubble with black dots instead of the Talk sign */ box.appendChild(b); t.el = b; t.sx = t.sy = null; t.on = null; t.vis = null; }); if (typeof sqPropsSync === 'function') sqPropsSync(); if (typeof qMark === 'function' && W.intNurse) qMark(); }
+  var prev = {}; [].forEach.call(box.children, function (c) { var k = c.dataset && c.dataset.k; if (k) prev[k] = c; else c.remove(); });
+  W.tagL = tagDefs(); W.tagSig = tagSig(); box.classList.toggle('leg', !!root.FFF_DOOR_AUTO); /* Issue #36: reuse .wtag DOM elements in place by key so bubbles never flash/recreate */
+  W.tagL.forEach(function (t) {
+    if (t.silent) { var hi = prev[t.key]; if (hi && hi.tagName === 'I' && hi.classList.contains('quiet')) { delete prev[t.key]; } else { hi = document.createElement('i'); hi.className = 'wtag quiet'; hi.dataset.k = t.key; hi.setAttribute('aria-hidden', 'true'); hi.style.cssText = 'display:none;pointer-events:none'; box.appendChild(hi); } t.el = hi; t.sx = t.sy = t.sw = null; t.on = null; t.vis = null; return; }
+    if (t.obj) { var gCls = 'wtag obj' + (t.vm ? ' vm' : '') + (t.cls || '') + (lootBox(t) ? ' loot' : ''), g = prev[t.key]; if (g && g.tagName === 'I' && g.classList.contains('obj')) { delete prev[t.key]; var gN = g.classList.contains('near'), gS = g.classList.contains('stand'); g.className = gCls + (gN ? ' near' : '') + (gS ? ' stand' : ''); } else { g = document.createElement('i'); g.className = gCls; g.dataset.k = t.key; g.setAttribute('aria-hidden', 'true'); box.appendChild(g); } t.el = g; t.sx = t.sy = t.sw = null; t.on = g.classList.contains('near'); t.st = g.classList.contains('stand'); t.vis = null; return; }
+    var bCls = 'wtag' + (t.vm ? ' vm' : '') + (t.below ? ' dn' : '') + (t.cls || '') + (t.no ? ' no' : '') + (t.lab === 'Talk' ? ' talk' : '') + (t.lab === 'Help' ? ' help' : '') + (t.qm ? ' help qm' : '');
+    var al = t.qm ? (t.qm === '?' ? 'Quest ready to turn in' : 'Quest available') : t.lab === 'Help' ? 'Needs help' : t.lab;
+    var html = t.qm ? '<span class="qx qhit" aria-hidden="true"></span><kbd>' + okKey() + '</kbd>' : t.lab === 'Help' ? '<span class="qx">!</span><kbd>' + okKey() + '</kbd>' : t.lab === 'Talk' ? '<span class="tb"><b></b><b></b><b></b></span><kbd>' + okKey() + '</kbd>' : '<span>' + t.lab + '</span><kbd>' + okKey() + '</kbd>';
+    var b = prev[t.key];
+    if (b && b.tagName === 'BUTTON') { delete prev[t.key]; var bN = b.classList.contains('near'); b.className = bCls + (bN ? ' near' : ''); if (b.getAttribute('aria-label') !== al) b.setAttribute('aria-label', al); if (b._html !== html) { b.innerHTML = html; b._html = html; } }
+    else { b = document.createElement('button'); b.className = bCls; b.dataset.k = t.key; b.type = 'button'; b.setAttribute('aria-label', al); b.innerHTML = html; b._html = html; box.appendChild(b); }
+    t.el = b; t.sx = t.sy = null; t.on = b.classList.contains('near'); t.vis = null;
+    if (t.lab === 'Talk' && root.FFF_BUB && typeof root.FFF_BUB.lockTag === 'function') { try { root.FFF_BUB.lockTag(t); } catch (eB) {} }
+  });
+  Object.keys(prev).forEach(function (k) { try { prev[k].remove(); } catch (e) {} });
+  if (typeof sqPropsSync === 'function') sqPropsSync(); if (typeof qMark === 'function' && W.intNurse) qMark(); }
 /* v4.13 map pings: a pulsing marker over the next story event (the nurse's office, then the relays one by one in the order
  * the nurse names them, then Gouki). v4.13.1: it lives on the Map tab only (a pulsing ping); no on-screen arrow. Menu > More > Map pings turns it off. */
 var CHAIN = ['mb_lib', 'mb_art', 'mb_cafe', 'mb_field'];
@@ -27043,6 +27166,7 @@ function pingFrame() { var e0 = $('#wping'); if (e0) e0.remove(); return; /* v4.
   else { var cx = W.vw / 2, cy = W.vh / 2, dx = sx - cx, dy = sy - cy, k = Math.min((cx - m) / Math.max(1, Math.abs(dx)), (cy - m - 50) / Math.max(1, Math.abs(dy))); el.style.transform = 'translate(' + Math.round(cx + dx * k) + 'px,' + Math.round(cy + dy * k) + 'px)'; el.style.setProperty('--a', (Math.atan2(dy, dx) * 180 / Math.PI + 90).toFixed(0) + 'deg'); }
 }
 function tagsFrame() {
+  syncSceneBusy();
   if (W.tagSig !== tagSig()) tagsBuild(); var box = $('#wtags'); if (!box) return;
   var live = tagsLive(), S = W.S, vw = W.vw, vh = W.vh; box.classList.toggle('off', !live); if (!live) return;
   var nb = tagNear();
@@ -27058,8 +27182,9 @@ function tagsFrame() {
     if (on !== t.on) { t.on = on; t.el.classList.toggle('near', on); if (on) { ev('world:tag:near:' + t.key); if (cxAdd('tags', 1)) cxNote(['tags']); } } }); }
 function tagTap(t) { if (!tagsLive()) return false; AU.init && UI.unlock();
   if (t.no) { toast('Not yet'); ev('world:tag:no:' + t.key); return false; } // a relay before the nurse has explained them
-  if (!tagIn(t)) { var dest = t.wk ? t.wk() : t.obj ? (reachSide(t.obj, W.ryo.x, W.ryo.y) || [t.ax, t.ay]) : [t.ax, t.ay]; var wa = t.fn ? { tagFn: t.fn, id: 'tag:' + t.key } : t.act; if ((t.obj || t.walkUp) && !W.forced && walkTo(dest[0], dest[1], true)) { W.arrive = wa; ev('world:tag:walkup:' + t.key); return true; } toast('Move closer'); ev('world:tag:far:' + t.key); return false; } return tagUse(t); } /* v6.1: a glowing prop click uses it when you are beside the rectangle, otherwise walks to a reachable edge */
+  if (!tagIn(t)) { var sp360 = isTalkTag(t) ? tagNpcSprite(t) : null, open360 = !!(sp360 && !isBehindCounter(sp360, t.key)); var dest = t.wk ? t.wk() : t.obj ? (reachSide(t.obj, W.ryo.x, W.ryo.y) || [t.ax, t.ay]) : open360 ? talkWalkDest(sp360, t) : [t.ax, t.ay]; var wa = t.fn ? { tagFn: t.fn, id: 'tag:' + t.key } : t.act; if ((t.obj || t.walkUp || open360) && !W.forced && walkTo(dest[0], dest[1], true)) { W.arrive = wa; ev('world:tag:walkup:' + t.key); return true; } toast('Move closer'); ev('world:tag:far:' + t.key); return false; } return tagUse(t); } /* v6.1: a glowing prop click uses it when you are beside the rectangle, otherwise walks to a reachable edge */
 function tagUse(t) { ev('world:tag:use:' + t.key); W.dlgArm = performance.now() + 380; stickEnd(); W.stv = null; W.path = []; W.run = false; W.ryo.v = 0; AU.play('tap');
+  if (isTalkTag(t)) { var spT = tagNpcSprite(t); if (spT) { if (W.ryo && W.ryo.walker) { var rdx = spT.x - W.ryo.x, rdy = spT.y - W.ryo.y; W.ryo.dir = Math.abs(rdx) > Math.abs(rdy) ? (rdx < 0 ? 1 : 2) : (rdy < 0 ? 3 : 0); place(W.ryo, 0); } if (!isBehindCounter(spT, t.key)) faceNpcToRyo(spT); } }
   if (t.fn) { W.arrive = null; t.fn(); return true; }
   if (!t.act.int) { W.ryo.dir = 3; place(W.ryo, 0); } W.arrive = t.act; arrived(); return true; }
 function interact() { if (!tagsLive()) return false; var dr = doorNear(), t = tagNear(); if (dr && rectDist(dr.r, W.ryo.x, W.ryo.y) < 78 && !propCloser(dr)) { var dd = rectDist(dr.r, W.ryo.x, W.ryo.y), td = t ? Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) : 1e9; if (!t || dd < td) { ev('world:door:use:' + dr.id); return useDoor(dr); } } /* v6.1: A / E uses a doorway you are in, unless a person or a hurdle, crate or seal is closer */ if (t) { if (t.no) return tagTap(t); return tagUse(t); } if (ambTry('use')) return true; /* no door and no tag: Use still ambushes an unaware enemy in reach */ ev('world:tag:none'); return false; }
@@ -27917,6 +28042,7 @@ Object.keys(LSHP).forEach(function (id) { LIB_LOOP[id] = [LSHP[id].sh, 3]; });
 function lshpOn(k, id) { return k === 'ante' && !!LSHP[id]; }
 var libPopLs = libPop;
 libPop = function () { var r = libPopLs.apply(this, arguments); try { lshpDress(); } catch (e) { ev('world:lib:lshp:err'); } return r; };
+function lshpRefreshMarks() { if (!W.lsHp) return; var k = libRoom(); Object.keys(W.lsHp).forEach(function (id) { var H = W.lsHp[id]; if (!H) return; if (k !== 'ante' || !libShow('ante', id)) { if (H.mark) { try { H.mark.remove(); } catch (e) {} H.mark = null; } } }); }
 function lshpDress() { var k = libRoom(); W.lsHp = {}; if (k !== 'ante') return; var R = LIBG.ante;
   Object.keys(LSHP).forEach(function (id) { var s = W.libN && W.libN[id], q = LSHP[id]; if (!s || !s.el || !libShow('ante', id)) return;
     s.el.classList.add('lshp'); s.el.style.marginTop = '0px';
@@ -32545,7 +32671,7 @@ function sqGiveItem(id) { var D = SQDEF[id], s = sqState(id); if (!D || s.st !==
   s.item = 1; s.ph = 2; save(); ev('world:sq:item:' + id); try { sqRescue(id); } catch (eR) { ev('world:sq:rescue:err'); } sqCheckReady(id); return true; }
 function sqCheckReady(id) { var D = SQDEF[id], s = sqState(id); if (!D || s.st !== 2) return; if (s.item) { s.st = 3; if (!s.pop) { s.pop = 1; save(); ev('world:sq:ready:' + id); if (typeof v640ReadyPop === 'function') v640ReadyPop(id); } else { save(); ev('world:sq:ready:' + id); } } }
 function sqStart(id) { var D = SQDEF[id], s = sqState(id); if (!D || s.st !== 1) return; s.st = 2; s.kills = 0; s.item = 0; s.ph = 0; s.fl = {}; save(); if (D.dg) dgMarkRefill(D.dg); /* v5.3 #11: a cleared base refills for the job */
-  qBanner('NEW QUEST', D.n, D.steps[0]); ev('world:sq:start:' + id); }
+  qBanner('NEW QUEST', D.n, D.steps[0]); ev('world:sq:start:' + id); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }
 function sqEssence(n) { var add = Math.max(0, n | 0); SAVE.ess = Math.max(0, SAVE.ess | 0) + add; save();
   try { hud(); } catch (e) {} ev('world:sq:ess:' + add + ':' + SAVE.ess); return add; }
 function sqGrantCards(id, done) { sqEssence(5); ev('world:sq:reward:' + id + ':ess5'); if (done) done(); }
@@ -32554,7 +32680,7 @@ function sqTurnIn(id, done) { var D = SQDEF[id], s = sqState(id); if (!D || s.st
     s.st = 9; save(); qBanner('QUEST COMPLETE', D.n, ''); ev('world:sq:done:' + id); if (typeof c2RefreshCycle === 'function') c2RefreshCycle('sq:' + id);
     if (id === 'sq_aya' && CLS_LOOK && CLS_LOOK.cmus) CLS_LOOK.cmus.cab = 'Sheet music, sorted neatly. The first-year\'s drum part is back. Nobody is playing it.';
     var sx = XP2.SQH[id] | 0, sg = sx && STORY && STORY.bondGain && STORY.bond(SAVE).path ? STORY.bondGain(SAVE, sx, 'sqh') : null; if (sg) { save(); hud(); ev('world:sq:bond:' + id + ':' + sg.n); } /* v6.5.15 side-quest hand-in XP; bar fills, no toast */
-    sqGrantCards(id, function () { W.dlg = false; if (done) done(); });
+    sqGrantCards(id, function () { W.dlg = false; if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); if (done) done(); });
   }); }
 function sqTalk(npc, s) { /* called from hall student talk when they have a side quest */
   var id = sqForNpc(npc); if (!id) return false; sqUnlock(id); var D = SQDEF[id], st = sqState(id); if (!D || st.st === 0) return false;
@@ -32563,8 +32689,8 @@ function sqTalk(npc, s) { /* called from hall student talk when they have a side
   if (st.st === 1) {
     scene(null, D.offer.concat(pathLines(D.offerA || []), D.offerR || [], [['', '<p class="dim">Accept this side quest?</p>']]), function () {
       dialog('<b>' + D.n + '</b><p class="dim">' + D.steps[0] + '</p>', [
-        ['Not now', function () { W.dlg = false; s.pause = 0; ev('world:sq:defer:' + id); }],
-        ['Accept', function () { sqStart(id); scene(null, D.accept, function () { W.dlg = false; s.pause = 0; }); }, 'hot']
+        ['Not now', function () { W.dlg = false; s.pause = 0; ev('world:sq:defer:' + id); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }],
+        ['Accept', function () { sqStart(id); scene(null, D.accept, function () { W.dlg = false; s.pause = 0; if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }); }, 'hot']
       ]);
     });
     return true;
@@ -33379,11 +33505,11 @@ function c2Cits() { c2SqUnlock(); W.c2cit = {}; C2SQ_IDS.forEach(function (id) {
 function c2SqTalk(id) { var D = C2SQ[id], s = c2Sq(id); if (!D) return; ev('world:c2:sq:talk:' + id + ':' + s.st);
   if (s.st === 0) { scene(null, [[D.who, 'Not now, kids. Go see Genji at the gym first.']]); return; }
   if (s.st === 1) { scene(null, D.offer.concat([['', '<p class="dim">Accept this side quest?</p>']]), function () {
-      dialog('<b>' + D.n + '</b><p class="dim">' + D.steps[0] + '</p><p class="dim">Reward: ' + D.rew + '</p>', [['Not now', null], ['Accept', function () { c2SqStart(id); scene(null, D.accept); }, 'hot']]); }); return; }
+      dialog('<b>' + D.n + '</b><p class="dim">' + D.steps[0] + '</p><p class="dim">Reward: ' + D.rew + '</p>', [['Not now', function () { if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }], ['Accept', function () { c2SqStart(id); scene(null, D.accept, function () { if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }); }, 'hot']]); }); return; }
   if (s.st === 3) { c2SqTurnIn(id); return; }
   if (s.st === 2) { scene(null, [[D.who, s.k < D.need ? D.steps[0] + ' (' + s.k + '/' + D.need + ')' : !s.item ? D.steps[1] : D.steps[2]]]); return; }
   scene(null, [[D.who, 'Thanks again, you two. Come by any time.']]); }
-function c2SqStart(id) { var D = C2SQ[id], s = c2Sq(id); if (s.st !== 1) return; s.st = 2; s.k = 0; s.item = 0; save(); qBanner('NEW QUEST', D.n, D.steps[0]); ev('world:c2:sq:start:' + id); c2SqRefresh(); }
+function c2SqStart(id) { var D = C2SQ[id], s = c2Sq(id); if (s.st !== 1) return; s.st = 2; s.k = 0; s.item = 0; save(); qBanner('NEW QUEST', D.n, D.steps[0]); ev('world:c2:sq:start:' + id); c2SqRefresh(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); }
 function c2SqKill(ids) { (ids || []).forEach(function (fid) { var b = String(fid).replace(/g$/, ''); C2SQ_IDS.forEach(function (id) { var D = C2SQ[id], s = c2Sq(id); if (s.st !== 2 || s.item || D.foe !== b || s.k >= D.need) return;
   s.k++; save(); ev('world:c2:sq:kill:' + id + ':' + s.k); W.sqNote = (W.sqNote || '') + ' \u00b7 ' + D.n + ': ' + (s.k >= D.need ? 'all down \u2014 ' + D.steps[1] : (D.need - s.k) + ' left'); /* v5.3 */ if (s.k >= D.need) { qBanner('QUEST UPDATED', D.n, D.steps[1]); if (typeof comment === 'function') comment([['aoi', D.steps[1]]]); else toast(D.steps[1]); } else if (typeof comment === 'function') comment(sayFill(SAY.c2.quest_n, { name: D.n, k: s.k, need: D.need })); else toast(D.n + ': ' + s.k + '/' + D.need); }); }); c2SqRefresh(); }
 function c2SqItem(id) { var D = C2SQ[id], s = c2Sq(id); if (s.st !== 2 || s.item || s.k < D.need) return false; s.item = 1; s.st = 3; save(); AU.play('place'); qBanner('QUEST UPDATED', D.n, D.steps[2]); if (typeof sayKey === 'function') sayKey('c2', 'got_it'); else toast('Got it. Bring it back.'); ev('world:c2:sq:item:' + id); c2SqRefresh(); return true; }
@@ -33396,7 +33522,7 @@ function c2SqTurnIn(id) { var D = C2SQ[id], s = c2Sq(id); if (s.st !== 3) return
     c2RefreshCycle('sq:' + id);
     if (!got.length && typeof sqEssence === 'function') sqEssence(1, 'uncommon'); save(); hud(); W.dlg = false; c2SqRefresh();
     if (got.length && typeof dropSpot === 'function') dropSpot(got, D.n, function () {}); else if (got.length && typeof dropSpot === 'function') dropSpot(got, D.n, function () {}); ev('world:c2:sq:reward:' + id + ':' + got.join(',')); }); }
-function c2SqRefresh() { try { if (W.inside) tagsBuild(); c2SqPaint(); } catch (e) {} ev('world:c2:sq:refresh'); }
+function c2SqRefresh() { try { if (W.inside) tagsBuild(); c2SqPaint(); if (typeof syncSceneBusy === 'function') syncSceneBusy(); } catch (e) {} ev('world:c2:sq:refresh'); }
 function c2SqItemAct(id) { var D = C2SQ[id], s = c2Sq(id); if (s.st !== 2 || s.item || s.k < D.need || W.busy) return;
   if (D.guard) { W.dlg = true; scene(null, [['', '<p class="dim">A Hustler Runner sits on the lockbox, counting tokens.</p>'], ['aoi', 'That box goes back to the arcade.', { mood: 'neutral' }]], function () { W.dlg = false;
       fight([D.guard], false, sqRushCtx({ dg: 'c2', dgk: 'sq_' + D.item, dgks: ['sq_' + D.item], c2sq: id, c2pos: [[D.guard, D.spot[0] + 46, D.spot[1] + 6]] })); }); return; }
@@ -89187,7 +89313,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (busy) { if (!STG.mkT) STG.mkT = setTimeout(function () { STG.mkT = 0; try { stgMarks(); } catch (eR) {} }, 500); } else if (STG.mkT) { clearTimeout(STG.mkT); STG.mkT = 0; }
     mk(root.FFF_FC && FFF_FC.cur && FFF_FC.cur(), !busy && st === 0 && !e.hbNoodle, 0); mk(spr('hbEnf'), !busy && st === 1 && !e.hbE); mk(spr('hbG1'), !busy && st === 2 && !e.hbB); mk(spr('hbBan'), !busy && st === 3 && !e.banL1);
     var g = typeof g38G === 'function' ? g38G() : null; if (g) mk(g, !busy && typeof CQ !== 'undefined' && S.qa === CQ.arrive && !e.genji && c2Room() === 'gym'); }
-  STG.marks = stgMarks;
+  STG.marks = stgMarks; root.stgMarks = stgMarks;
   /* CH2STG_END */
   evx('ready');
 })();
@@ -96023,7 +96149,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   var hhCss1 = hhCss; hhCss = function () { hhCss1(); if (document.getElementById('hhu-css')) return; var s = document.createElement('style'); s.id = 'hhu-css'; s.textContent = HHU_CSS; (document.head || document.documentElement).appendChild(s); };
   hhCss();
   /* HHUI_END */
-  root.FFF_HH = { lastWg: function (v) { if (v != null) HH_LASTWG = v | 0; return HH_LASTWG; }, kbGive: kbGive, kbPop: hhQuestPop, yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, betPicks: hhBetPicks, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, taught: hhTaught, sota: { L: SOTA_L, talk: function () { hhSota(); }, menu: hhSotaMenu, start: hhQuestStart }, CHAT: HH_CHAT, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, c1Line: hhC1Line, C1L: HH_C1L, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked }, CHEATS: HH_CHEATS, cheatCard: hhCheatCard, cart: hhCart, tell: function (g, F, t, opt) { var T = root.FFF_CHEATS && root.FFF_CHEATS.tell; return T ? T(g, F, t, opt) : null; } };
+  root.hhPaintMarks = hhPaintMarks; root.FFF_HH = { lastWg: function (v) { if (v != null) HH_LASTWG = v | 0; return HH_LASTWG; }, kbGive: kbGive, kbPop: hhQuestPop, yen: { sync: yenSync, float: yenFloat, tick: yenTick, st: YEN }, zone: hhZone, HHC: HHC, S: hhS, purse: { max: hhMax, money: hhMoney, betMax: hhBetMax, betPicks: hhBetPicks, settle: hhSettle, PURSE: HH_PURSE, CAP: HH_CAP, NEXT: function () { return HH_PURSE_NEXT; }, lines: HH_BETQ }, bet: hhBetAsk, play: hhPlay, practice: hhPractice, cur: function () { return HHP; }, CH: HH_CH, ORDER: HH_ORDER, ORDER2: HH_ORDER2, RUMOR: HH_RUMOR, rum: hhC2Rum, boost: hhBoost, starV: hhStarV, STAR_MAX: HH_STAR_MAX, regHook: hhRegHook, tourney: hhTourney, chat: hhChat, reward: hhReward, afterScene: hhAfter, spawnable: hhSpawnable, taught: hhTaught, sota: { L: SOTA_L, talk: function () { hhSota(); }, menu: hhSotaMenu, start: hhQuestStart }, CHAT: HH_CHAT, rivN: hhRivN, spawn: hhSpawn, clear: hhClearOther, tags: hhTags, talk: function (id) { var q = (W.hhS || []).filter(function (r) { return r.id === id; })[0]; hhTalk(id, q); }, ask: hhAsk, go: hhGo, pickup: hhPickup, stars: hhStars, banter: function () { return HH_BANTER; }, path: hhPath, walkUp: hhWalkUp, after: hhAfterLines, afterWin: hhAfter, c1Line: hhC1Line, C1L: HH_C1L, mid: hhMidLines, five: hhFive, pane: hhPane, fig: hhFigUrl, rebuild: function () { tagsBuild(); }, give: { list: HH_GIVE, of: hhGive, open: hhGiveOpen, paint: hhPaintMarks, marked: hhMarked }, CHEATS: HH_CHEATS, cheatCard: hhCheatCard, cart: hhCart, tell: function (g, F, t, opt) { var T = root.FFF_CHEATS && root.FFF_CHEATS.tell; return T ? T(g, F, t, opt) : null; } };
   root.FFF_CHEATS = root.FFF_CHEATS || {};
   root.FFF_CHEATS.CHEATS = HH_CHEATS;
   root.FFF_CHEATS.hhCheatCard = hhCheatCard;
@@ -104822,7 +104948,7 @@ root.c2TerrOwner = c2TerrOwner;
   QM.migrate = migrate;
   var acc = 0;
   /* Erik t2069u review: the NPC '...' talk bubble sat on Ch2 NPC heads (Minato lobby, Funayado, Kissa Gekko, Kitsune Udon). Ch2-scoped lift so it floats clear above the head. */
-  try { if (!document.getElementById('c2qBubCss')) { var bs = document.createElement('style'); bs.id = 'c2qBubCss'; bs.textContent = '#wtags.c2q .wtag.talk span{bottom:44px}#wtags.c2q .wtag.talk kbd{display:none!important}'; document.head.appendChild(bs); } } catch (eB) {}
+  try { if (!document.getElementById('c2qBubCss')) { var bs = document.createElement('style'); bs.id = 'c2qBubCss'; bs.textContent = '#wtags.c2q .wtag.talk span{bottom:0}#wtags.c2q .wtag.talk kbd{display:none!important}'; document.head.appendChild(bs); } } catch (eB) {}
   /* GGD-326: on Nails' run Goda's pin is his NW street gate (Hotel Row / West Side Street, then The West Wall, Bath Row), named by street, never an old job name like Cold Water. Kept outermost. */
   function qtWrap() { try { if (typeof c2QT !== 'function' || c2QT._c2q) return; var qtq = c2QT; c2QT = function () { try { if (QM.on() && nailsRun() && R.FFF_GS && R.FFF_GS.marker) { var m = R.FFF_GS.marker(); if (m) { var GN = { cq2_nq_cold: 'Hotel Row', cq2_nq_west: 'West Side Street', cq2_nq_paint: 'The West Wall', cq2_nq_door: 'Bath Row' }; if (GN[m.qid]) m.lab = GN[m.qid]; m.n = m.lab; m.loc = m.lab + ' \u00b7 G\u014dda\u2019s ground'; return m; } } } catch (e) {} return qtq.apply(this, arguments); }; c2QT._c2q = 1; } catch (e) {} }
   QM.qtWrap = qtWrap;
@@ -104948,14 +105074,42 @@ root.c2TerrOwner = c2TerrOwner;
   B.headShare = headShare;
   function headTop(el) { var r = el.getBoundingClientRect(), sh = headShare(el); return sh == null ? null : r.top + sh * r.height; }
   B.headTop = headTop;
-  var NR = null; /* GGD-341: [el, rect] of every shown c2npc, read once per bub() pass (was once per Talk tag) */
+  var NR = null; /* Issue #36: fixed world-space head height from frame 0 (no getBoundingClientRect feedback loop or vertical flicker) */
   function npcRects() { var L = []; document.querySelectorAll('#world .wsp.c2npc').forEach(function (e) { if (!e.getClientRects().length) return; L.push([e, e.getBoundingClientRect()]); }); return L; }
   function npcFor(tagEl) { var b = tagEl.getBoundingClientRect(), cxs = b.left + b.width / 2, best = null, bd = 60, L = NR || npcRects();
     for (var i = 0; i < L.length; i++) { var e = L[i][0], r = L[i][1], d = Math.abs(r.left + r.width / 2 - cxs); if (d < bd && r.bottom > b.top) { bd = d; best = e; } } return best; }
   B.npcFor = npcFor;
-  function bub() { var wt = document.getElementById('wtags'); if (!wt) return; var tl = wt.querySelectorAll('.wtag.talk'); if (!tl.length) return; NR = npcRects(); try { tl.forEach(function (t) { var sp = t.querySelector('span'); if (!sp || !sp.getClientRects().length) return;
-      var e = npcFor(sp), ht = e && headTop(e); if (ht == null) { edge(sp); return; } var b = sp.getBoundingClientRect(), dy = b.bottom - (ht - B.GAP);
-      if (Math.abs(dy) >= 1.5) { var cur = px(getComputedStyle(sp).bottom); sp.style.bottom = Math.round(cur + dy) + 'px'; B.n++; } edge(sp); }); } finally { NR = null; } }
+  function headWorldY(s) {
+    if (!s || !s.el) return null;
+    var ph = s.el.offsetHeight || (SPH * (s.k || 1.15));
+    var sh = headShare(s.el);
+    var frac = sh != null ? sh : 0.08;
+    return { y: Math.round(s.y - ph + 4 + frac * ph - B.GAP), exact: sh != null };
+  }
+  B.headWorldY = headWorldY;
+  function lockTag(t) {
+    if (!t || t.lab !== 'Talk') return false;
+    var s = typeof tagNpcSprite === 'function' ? tagNpcSprite(t) : null;
+    if (!s || !s.el) return false;
+    var hy = headWorldY(s);
+    if (!hy) return false;
+    if (t.y !== hy.y) { t.y = hy.y; t.sy = null; B.n++; }
+    t._bubExact = hy.exact;
+    if (t.el) { var sp = t.el.querySelector('span'); if (sp && sp.style.bottom) sp.style.bottom = ''; }
+    return hy.exact;
+  }
+  B.lockTag = lockTag;
+  function bub() {
+    var wt = document.getElementById('wtags'); if (!wt) return;
+    var list = W.tagL || [];
+    for (var i = 0; i < list.length; i++) {
+      var t = list[i];
+      if (!t || t.lab !== 'Talk' || !t.el) continue;
+      if (!t._bubExact) lockTag(t);
+      var sp = t.el.querySelector('span');
+      if (sp) { if (sp.style.bottom) sp.style.bottom = ''; if (sp.getClientRects().length) edge(sp); }
+    }
+  }
   /* keep every bubble inside the phone screen: one straddling the edge slides in; one whose centre is off-screen is hidden (its NPC is off-screen too) */
   function edge(sp) { var VW = window.innerWidth, b = sp.getBoundingClientRect(), dx0 = sp._bdx || 0, l = b.left - dx0, r = b.right - dx0, c = (l + r) / 2, M = 4, dx = 0, hide = false;
     if (!b.width) return; if (c < 0 || c > VW) hide = true; else if (l < M) dx = M - l; else if (r > VW - M) dx = VW - M - r;
