@@ -90820,6 +90820,47 @@ intSaveAt = function () { var r = isaMasa.apply(this, arguments); try { if (r &&
 /* a save made inside an alley lands at the entrance *//* a save made inside an alley lands at the entrance */
 var isa40 = intSaveAt;
 intSaveAt = function () { var r = isa40.apply(this, arguments); try { var A = r && ckAlley(); if (A) { r.x = A.entry[0]; r.y = A.entry[1]; r.d = A.entry[2] | 0; } } catch (e) {} return r; };
+/* GG-244 PR A (Issue #27): shared route-keyed post-boss outside-reload helper for Chapter 2 and later boss / sub-boss rooms.
+   Chapter 1 is locked: nothing here touches Ch1 rooms or scenes. Rule (Ch2+): entering a boss / sub-boss room starts the encounter
+   (cinematics and bond scenes belong before entry or after defeat), and a reload after the boss fight + post-boss scene puts Ryo & Aoi
+   cleanly OUTSIDE the boss room with the fight and scene marked done, so the boss never re-triggers and nobody is trapped inside.
+   Registry CH2_BOSS_ROOMS, keyed by the room key (INT[id].c2). Each entry:
+     { id: building id, room: room key, chapter: 2, boss: enemy id,
+       doneFlag / sceneFlag: c2S().e flags (or a function) that say the fight / the post-boss scene are done,
+       outside: { loc: INT id, x, y, d } or a route-keyed map { '*': {...}, arc: {...}, neo: {...}, bat: {...}, dep: {...} } (route = c2S().e.run_fac),
+       exempt: 'own-faction-handover' + exemptRoutes: [routes] when the room legitimately hands over to the player's own chosen faction,
+       legacy: true when the room keeps its own verified save handler (Masa's dshut -> dant at the masa-depot-fixes block above) }
+   PR C registers and migrates the remaining Ch2 rooms; until then they are audited as WARN by building_check --boss-rooms. */
+var CH2_BOSS_ROOMS = {};
+function c2BossRoute() { try { var e = c2S().e || {}; return e.run_fac || (e.solo ? 'solo' : '') || '*'; } catch (x) { return '*'; } }
+function c2BossRoomReg(roomKey, spec) { if (!roomKey || !spec) return null; spec.room = spec.room || roomKey; if (!spec.chapter) spec.chapter = 2; CH2_BOSS_ROOMS[roomKey] = spec; return spec; }
+function c2BossFlag(f) { if (!f) return false; if (typeof f === 'function') { try { return !!f(); } catch (x) { return false; } } try { var S = c2S(); return !!((S && S.e && S.e[f]) || (S && S.q && S.q[f] === 9)); } catch (x) { return false; } }
+function c2BossExempt(spec, route) { if (!spec || spec.exempt !== 'own-faction-handover') return false; route = route || c2BossRoute(); return !spec.exemptRoutes || spec.exemptRoutes.indexOf(route) >= 0; }
+function c2OutsideReloadFor(roomKey, route) {
+  var spec = CH2_BOSS_ROOMS[roomKey]; if (!spec || !spec.outside) return null;
+  var o = spec.outside; if (!o.loc) { route = route || c2BossRoute(); o = o[route] || o['*']; }
+  if (!o || !o.loc) return null;
+  return { id: o.loc, x: o.x, y: o.y, d: o.d | 0 }; }
+function c2RecordBossClear(roomKey, opts) {
+  opts = opts || {}; var spec = CH2_BOSS_ROOMS[roomKey] || {};
+  try { var e = c2S().e, flags = [].concat(opts.flags || [], opts.doneFlag || spec.doneFlag || [], opts.sceneFlag || spec.sceneFlag || []);
+    flags.forEach(function (f) { if (typeof f === 'string' && f) e[f] = 1; });
+    if (opts.save !== false) save();
+    ev('world:c2:bossclear:' + roomKey + ':' + c2BossRoute()); } catch (x) {}
+  return c2OutsideReloadFor(roomKey, opts.route); }
+function c2BossOutsideSave(r) {
+  if (!r || !r.id || typeof INT === 'undefined' || !INT[r.id] || typeof c2On !== 'function' || !c2On()) return r;
+  var k = INT[r.id].c2, spec = k && CH2_BOSS_ROOMS[k];
+  if (!spec || spec.legacy || (spec.chapter | 0) < 2) return r;
+  var route = c2BossRoute(); if (c2BossExempt(spec, route)) return r;
+  if (!c2BossFlag(spec.doneFlag) || !(spec.sceneFlag ? c2BossFlag(spec.sceneFlag) : true)) return r;
+  var o = c2OutsideReloadFor(k, route); if (!o || !INT[o.id]) return r;
+  ev('world:c2:bossout:' + k + '->' + INT[o.id].c2 + ':' + route); return o; }
+c2BossRoomReg('dshut', { id: 'masa_depot', room: 'dshut', chapter: 2, boss: 'mb2_depot', doneFlag: function () { try { var S5 = c2S(), ns5 = (S5 && S5.e && S5.e.nq) || {}, st5 = ns5.dep || ''; return st5 === 'won' || st5 === 'done' || (S5.q && S5.q.cq2_s2_depot === 9) || !!(S5.e && S5.e.seal_depot); } catch (x) { return false; } },
+  sceneFlag: 'seal_depot', outside: { loc: 'c2_nq_dant', x: 420, y: 330, d: 0 }, exempt: 'own-faction-handover', exemptRoutes: ['dep'], legacy: true });
+var isaBossOut = intSaveAt;
+intSaveAt = function () { var r = isaBossOut.apply(this, arguments); try { r = c2BossOutsideSave(r); } catch (eBO) {} return r; };
+try { root.CH2_BOSS_ROOMS = CH2_BOSS_ROOMS; root.c2RecordBossClear = c2RecordBossClear; root.c2OutsideReloadFor = c2OutsideReloadFor; } catch (eBX) {}
 /* escaping: alley -> entrance checkpoint (the module re-posts the crew); open street -> the last safe autosave spot */
 function ckSafeSpot() { var p = CKP.safe; if (p && typeof p.x === 'number') return p;
   try { var o = JSON.parse(SV.lastGood || localStorage.getItem('fff_world') || 'null'); if (o && !o.int && typeof o.x === 'number') return { x: o.x, y: o.y, t: 0, fromSave: 1 }; } catch (e) {} return null; }

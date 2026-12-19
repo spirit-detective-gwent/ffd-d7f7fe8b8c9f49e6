@@ -794,9 +794,100 @@ async def safe(rep, sec, name, coro):
         import traceback; L('TRACE', ' | '.join(x.strip()[:170] for x in traceback.format_exc().split(chr(10)) if 'ch2-combined' in x or x.strip().startswith(('await','if ','for ','r.add','kk','inb'))))
         rep.add(sec, name + '_crashed', 'WARN', 'phase aborted (page navigated or crashed): ' + repr(e)[:200]); return None
 
+# ---------------- GG-244 PR A (Issue #27): generalized Ch2+ boss-room guardrail ----------------
+# Permanent Ch2+ boss / sub-boss rule (Chapter 1 is LOCKED and skipped):
+#   a. Entering a Ch2+ boss / sub-boss room starts the encounter (cinematics / bond scenes belong before entry or after defeat,
+#      never walking past active enemies).
+#   b. A post-boss reload places Ryo & Aoi cleanly outside the boss room with the fight + post-boss scene marked done, through the
+#      shared route-keyed registry CH2_BOSS_ROOMS / helper (c2RecordBossClear, c2OutsideReloadFor, c2BossOutsideSave in index.html).
+#   A room that legitimately hands over to the player's own chosen faction carries exempt: 'own-faction-handover' (+ exemptRoutes).
+# Static (no browser). Known pre-PR-C rooms that are not migrated yet report WARN, never FAIL, so PR A stays 0 FAIL; a migrated room
+# (listed in CH2_BOSS_MIGRATED) or a broken registry is a FAIL. `building_check.py --boss-rooms` prints the audit table for PR C.
+CH2_BOSS_MIGRATED = {'dshut'}  # PR C adds each room key here once it is migrated; from then on a gap in that room is a FAIL
+CH2_BOSS_AUDIT = [
+    # building, room key, name, chapter, entry evidence (regexes that show entering starts the encounter), outside-reload evidence, exempt routes
+    {'building': 'masa_depot', 'room': 'dshut', 'boss': 'Foreman Masa (mb2_depot), turf sub-boss', 'chapter': 2,
+     'entry': [r'function bossRoomCine\(\)', r'armBossRoomCine\(\)'],
+     'legacy_reload': [r"INT\[r\.id\]\.c2 === 'dshut'", r"r = \{ id: 'c2_nq_dant', x: 420, y: 330, d: 0 \}"],
+     'exempt_routes': ['dep'], 'note': 'entry cinematic every visit (BF-010); masa-depot-fixes save redirect dshut -> Lift antechamber dant'},
+    {'building': 'goda_bathhouse', 'room': 'sento', 'boss': 'Goda Daizo (mb2_sento), turf sub-boss', 'chapter': 2,
+     'entry': [], 'legacy_reload': [], 'exempt_routes': ['bat'],
+     'note': "Goda stands in the bath hall (sento): Jin route starts the fight by walking within 150 px (godaTick); Nails route uses the landmark confront on tap (c2LmBoss). Jin route ends the scene by moving to town"},
+    {'building': 'nails_arcade', 'room': 'arcade', 'boss': 'Nails Kuroda (mb2_arcade), turf sub-boss', 'chapter': 2,
+     'entry': [], 'legacy_reload': [], 'exempt_routes': ['arc'],
+     'note': 'the toll-booth fight starts by talking to Nails (c2LmBoss, toll state boss); the casino-arc betrayal fight (ca_nails_door) also plays in the arcade'},
+    {'building': 'gc_back', 'room': 'gcback', 'boss': 'High-Score Jin (mb2_game), turf sub-boss', 'chapter': 2,
+     'entry': [r'function gcBackArrive\(\)', r"bossEnt\('mb2_game'"], 'legacy_reload': [], 'exempt_routes': ['neo'],
+     'note': "Jin's route: entering the prize room plays the boss intro, then the fight (gcBackArrive)"},
+    {'building': 'casino_back', 'room': 'ckoff', 'boss': 'Punk Tetsu (Club Kitsune back office), named story fight', 'chapter': 2,
+     'entry': [r'function clubArrive\(\)', r"startFight\('ckoff'"], 'legacy_reload': [], 'exempt_routes': [],
+     'note': "Jin's route hotel stage: entering the back office starts Tetsu's talk, then the fight (clubArrive)"},
+    {'building': 'central_tower_roof', 'room': 'roof', 'boss': 'Kagero (c2_boss), Chapter 2 boss', 'chapter': 2,
+     'entry': [r"if \(k === 'roof' && c2BossUp\('roof'\)\) c2Now\(function \(\) \{ c2RoofCine\(\); \}\)"], 'legacy_reload': [], 'exempt_routes': [],
+     'note': 'arriving on the roof starts the Kagero cinematic, then the fight (c2RoofCine); the ending scene plays on the roof (c2Final)'},
+]
+
+def _boss_registry(html):
+    """room key -> registry entry source text, from the CH2_BOSS_ROOMS registrations in index.html"""
+    out = {}
+    if 'var CH2_BOSS_ROOMS = {}' not in html: return None
+    for m in re.finditer(r"c2BossRoomReg\('([a-z0-9_]+)', \{", html):
+        i = m.end(); depth = 1; j = i
+        while j < len(html) and depth:
+            c = html[j]
+            if c == '{': depth += 1
+            elif c == '}': depth -= 1
+            j += 1
+        out[m.group(1)] = html[i:j]
+    return out
+
+def ch2_boss_room_audit(html, building=None):
+    """returns (rows, registry_status, registry_info). rows: dicts with status PASS / WARN / FAIL."""
+    code = re.sub(r'/\*.*?\*/', '', html, flags=re.S)
+    reg = _boss_registry(code)
+    helper_ok = reg is not None and all(s in code for s in ('function c2RecordBossClear(', 'function c2OutsideReloadFor(', 'function c2BossOutsideSave(', 'var isaBossOut = intSaveAt;'))
+    rows = []
+    for a in CH2_BOSS_AUDIT:
+        if a['chapter'] < 2: continue  # Chapter 1 is locked
+        if building and a['building'] != building: continue
+        k = a['room']; ent = reg.get(k) if reg else None
+        entry_ok = bool(a['entry']) and all(re.search(p, code) for p in a['entry'])
+        legacy_ok = bool(a['legacy_reload']) and all(re.search(s, code) for s in a['legacy_reload'])
+        reg_reload = bool(ent) and 'outside' in ent and ('doneFlag' in ent)
+        exempt_ok = (not a['exempt_routes']) or (bool(ent) and "exempt: 'own-faction-handover'" in ent and all("'%s'" % r in ent.split('exemptRoutes', 1)[1] for r in a['exempt_routes'] if 'exemptRoutes' in ent))
+        migrated = k in CH2_BOSS_MIGRATED
+        bad = []
+        if not helper_ok: bad.append('shared registry/helper missing')
+        if not entry_ok: bad.append('entering the room does not start the encounter (no entry cinematic/fight hook found)')
+        if not (reg_reload or legacy_ok): bad.append('no post-boss outside-reload (room not in CH2_BOSS_ROOMS)')
+        elif not ent: bad.append('post-boss outside-reload not registered in CH2_BOSS_ROOMS')
+        if a['exempt_routes'] and not exempt_ok: bad.append("missing exempt: 'own-faction-handover' for route(s) " + ','.join(a['exempt_routes']))
+        if migrated and ent and 'legacy: true' in ent and not legacy_ok: bad.append('legacy save handler missing')
+        status = 'PASS' if not bad else ('FAIL' if (migrated or not helper_ok) else 'WARN')
+        rows.append({'building': a['building'], 'room': k, 'boss': a['boss'], 'entry': 'starts encounter on entry' if entry_ok else 'no entry start (talk / walk-up / confront)',
+                     'reload': ('outside via legacy dshut -> dant save' if legacy_ok else '') + (' + registered' if ent else '') if (legacy_ok or ent) else 'none (save lands inside the boss room)',
+                     'exempt': ("own-faction-handover (%s)" % ','.join(a['exempt_routes'])) if a['exempt_routes'] else '-',
+                     'migrated': migrated, 'status': status, 'gaps': bad, 'note': a['note'],
+                     'pr_c': 'none' if not bad else '; '.join(['start the encounter on entry' if not entry_ok else '', 'register + route outside-reload' if not (reg_reload and ent) else '', 'add exemption marker' if a['exempt_routes'] and not exempt_ok else '']).strip('; ').replace('; ; ', '; ')})
+    return rows, helper_ok, sorted(reg.keys()) if reg else []
+
+def ch2_boss_rooms_main(site):
+    html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+    rows, helper_ok, keys = ch2_boss_room_audit(html)
+    print('Ch2+ boss-room guardrail (GG-244 PR A): shared registry/helper %s; registered rooms: %s; Chapter 1 locked and skipped' % ('found' if helper_ok else 'MISSING', ', '.join(keys) or '-'))
+    print('| building | room | boss | entry | post-boss reload | exempt | status | PR C needs |')
+    print('|---|---|---|---|---|---|---|---|')
+    for r in rows:
+        print('| %s | %s | %s | %s | %s | %s | %s | %s |' % (r['building'], r['room'], r['boss'], r['entry'], r['reload'], r['exempt'], r['status'], r['pr_c']))
+    cnt = {}
+    for r in rows: cnt[r['status']] = cnt.get(r['status'], 0) + 1
+    print('CH2 BOSS ROOMS: %d PASS / %d WARN / %d FAIL' % (cnt.get('PASS', 0), cnt.get('WARN', 0), cnt.get('FAIL', 0)))
+    return 1 if cnt.get('FAIL') or not helper_ok else 0
+
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--building'); ap.add_argument('--type', choices=['base', 'shop'])
+    ap.add_argument('--boss-rooms', action='store_true', help='GG-244 PR A: static Ch2+ boss-room guardrail audit table (entry starts the encounter, post-boss outside reload, own-faction-handover exemption); Chapter 1 skipped')
     ap.add_argument('--stakes-only', action='store_true', help='only the static Building stakes check (section 19, stakes.py), no browser; every building when --building is omitted')
     ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')))
     ap.add_argument('--out', default=None); ap.add_argument('--no-fps', action='store_true'); ap.add_argument('--setup-js', default=''); ap.add_argument('--state', default='', help='FFF_BKIT test save for this building, e.g. fresh, before_boss, after_boss+nails, ledger (see docs/BUILDING_STANDARD.md)')
@@ -827,6 +918,8 @@ async def main():
         bad.append('jack painter has no sprite')
     if bad:
         sys.exit('prop art: ' + '; '.join(bad))
+    if a.boss_rooms:
+        sys.exit(ch2_boss_rooms_main(a.site))
     if a.stakes_only:
         import stakes; sys.argv = [sys.argv[0], '--site', a.site] + (['--building', a.building] if a.building else []); stakes.main(); return
     if not a.building: ap.error('--building is required (or use --stakes-only)')
@@ -995,6 +1088,14 @@ async def main():
                 rep.add(sec_, name_, st_, info_)
         except Exception as e: rep.add('masa_balance', 'masa_balance_check_crashed', 'FAIL', 'check crashed: ' + repr(e)[:200])
         ran.append('masa_balance: GG-241 live Level 6 stats (Masa 46-48 HP, Guard cap 5, Pallet Ram 6; Raiders 12-13 HP, Guard cap 2), Heat 0-1 no reinforcement, Heat 2-3 one slot-gated reinforcement with <= 3 standing, Bike Bay Alarm Breaker Heat -1..2 + cancelled reinforcement + ALARM CUT callout, Raid Clock countdown / OVERTIME HUD / prepped Masa / On-Schedule Bonus yen + Spirit, no hidden HP sponge')
+    try:  # GG-244 PR A (Issue #27): Ch2+ boss-room guardrail for this building's boss rooms (static; Ch1 skipped; pre-PR-C rooms WARN)
+        _bh = open(os.path.join(a.site, 'index.html'), encoding='utf-8').read()
+        _brows, _bhelp, _bkeys = ch2_boss_room_audit(_bh, a.building)
+        if not _bhelp and a.building == 'masa_depot': rep.add('boss_room', 'ch2_boss_room_registry', 'FAIL', 'shared CH2_BOSS_ROOMS registry / outside-reload helper missing from index.html')
+        for _br in _brows:
+            rep.add('boss_room', 'ch2_boss_room_entry_and_outside_reload', _br['status'], {'room': _br['room'], 'boss': _br['boss'], 'entry': _br['entry'], 'reload': _br['reload'], 'exempt': _br['exempt'], 'gaps': _br['gaps'], 'pr_c': _br['pr_c']}, _br['room'])
+        if _brows: ran.append('Ch2+ boss-room guardrail (GG-244 PR A): entry starts the encounter, post-boss reload outside via CH2_BOSS_ROOMS, own-faction-handover exemption; pre-PR-C rooms WARN (static)')
+    except Exception as e: rep.add('boss_room', 'ch2_boss_room_check_crashed', 'WARN', repr(e)[:200])
     ran.append('masa_depot_rules: static BF-006..BF-013 guardrails (safe-room machines, border, futon, bond labels, Masa minigame, boss staging, Heat tuning)')
     verdict, cnt = write_report(rep, outd, ran)
     try:
