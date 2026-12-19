@@ -18825,6 +18825,17 @@ function rain() {
 function leaderSprites() { // v4.3: the active fighter's walk sheet leads (W.ryo = the leader slot), the other one follows (W.aoi slot)
   if (!W.ryo) return; W.ryo.el.dataset.who = SAVE.act; W.aoi.el.dataset.who = other(SAVE.act); W.ryo.sheet = W.aoi.sheet = null; place(W.ryo, 0); place(W.aoi, 0); // v4.10: place() picks the walk / jog sheet
 }
+function leadSp() { return W.ryo; }
+function partnerSp() { return W.aoi; }
+function spWho(s) {
+  if (s && s.el && s.el.dataset && (s.el.dataset.who === 'aoi' || s.el.dataset.who === 'ryo')) return s.el.dataset.who;
+  var lead = (typeof SAVE !== 'undefined' && SAVE && SAVE.act === 'aoi') ? 'aoi' : 'ryo';
+  return s === W.aoi ? other(lead) : lead;
+}
+function actorSp(who) {
+  var r = W.ryo, a = W.aoi, lead = spWho(r), w = (who === 'aoi' || who === 'ryo') ? who : lead;
+  return w === lead ? r : (a || r);
+}
 function swapTap() { if (W.busy || W.dlg || W.paused || W.fading) { AU.play('tap'); ev('world:swap:busy'); return false; } AU.play('tap'); var ok = switchChar(); ev('world:swap:' + (ok ? SAVE.act : 'no')); return ok; }
 function swapPaint() { var b = $('#wSwap'); if (!b) return; var to = other(SAVE.act), px = document.documentElement.classList.contains('pc-desk') ? 60 : 30; if (b.dataset.to === to && b.dataset.px === String(px)) return; b.dataset.to = to; b.dataset.px = String(px); b.className = 'to-' + to; b.setAttribute('aria-label', 'Switch to ' + CNAME[to]); b.innerHTML = '<i style="' + faceCss(to, px) + '"></i><b>\u21c4</b>'; }
 root.addEventListener('fff-pc', function () { try { if (SAVE) swapPaint(); } catch (e) {} });
@@ -20468,7 +20479,7 @@ function stepAlong(q, budget) {
 }
 /* v4.9 Ryo is itching for a fight: now and then, when a bully notices you, he calls out (a speech bubble with knuckle sparks) */
 var RYO_BARK = ['Let him go.', 'Get away from him!', 'Wake up!', 'Nobody goes to Gouki today.', 'Come on, then.'];
-function ryoSprite() { return SAVE.act === 'aoi' ? W.aoi : W.ryo; }
+function ryoSprite() { return actorSp('ryo'); }
 function ryoBark(force) { var now = performance.now(); if (!SAVE.intro || W.cut || (!force && (now - (W.barkT || -1e9) < 25000 || Math.random() > 0.5))) return false; W.barkT = now;
   var s = ryoSprite(), t = RYO_BARK[(W.barkI = ((W.barkI | 0) + 1 + Math.floor(Math.random() * 2)) % RYO_BARK.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
   b.style.left = s.x + 'px'; b.style.top = (s.y - SPH - 10) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); ev('world:ryo:bark:' + t); return t; }
@@ -23741,7 +23752,7 @@ function pairKneel(on) { var P = [W.ryo, W.aoi];
   if (!W.pkI) { var f = 0; W.pkI = setInterval(function () { f = (f + 1) % 4; var any = false; P.forEach(function (s) { if (s && s.act && s.act.kn) { any = true; s.act.fr = f; actPaint(s); s.el.dataset.knf = f; } }); if (!any) { clearInterval(W.pkI); W.pkI = null; } }, 360); }
   ev('world:pair:kneel:1'); }
 /* the awakening: twin flame + spirit sparks around both, and they rise together as one */
-function pairSparks() { [W.ryo, W.aoi].forEach(function (s, j) { var c = document.createElement('div'); c.className = 'wspk pfire' + (j ? ' pfspirit' : ''); c.style.position = 'absolute'; c.style.left = s.x + 'px'; c.style.top = (s.y - SPH * 0.45) + 'px'; c.style.zIndex = 102 + Math.round(s.y); ev('world:pair:fire:' + (j ? 'aoi:' : 'ryo:') + Math.round(s.x) + ',' + Math.round(s.y - SPH * 0.45) + ':' + Math.round(s.x) + ',' + Math.round(s.y));
+function pairSparks() { [W.ryo, W.aoi].forEach(function (s) { if (!s) return; var isAoi = spWho(s) === 'aoi'; var c = document.createElement('div'); c.className = 'wspk pfire' + (isAoi ? ' pfspirit' : ''); c.style.position = 'absolute'; c.style.left = s.x + 'px'; c.style.top = (s.y - SPH * 0.45) + 'px'; c.style.zIndex = 102 + Math.round(s.y); ev('world:pair:fire:' + (isAoi ? 'aoi:' : 'ryo:') + Math.round(s.x) + ',' + Math.round(s.y - SPH * 0.45) + ':' + Math.round(s.x) + ',' + Math.round(s.y));
     for (var k = 0; k < 20; k++) { var e = document.createElement('i'), an = Math.random() * Math.PI * 2, d = 26 + Math.random() * 64; e.style.setProperty('--dx', Math.round(Math.cos(an) * d) + 'px'); e.style.setProperty('--dy', Math.round(Math.sin(an) * d - 20) + 'px'); e.style.animationDelay = Math.round(Math.random() * 120) + 'ms'; c.appendChild(e); }
     layer.appendChild(c); setTimeout(function () { c.remove(); }, 1100); }); }
 function pairRise(done) { var k = cinK(); cinBars(1); ev('world:cin:pairrise'); AU.play('fox', { gain: 0.9 }); AU.play('fire', { gain: 0.6 }); pairSparks(); setFire(1, 'gkbond'); [W.ryo, W.aoi].forEach(function (s) { s.el.classList.add('pfox'); });
@@ -36167,16 +36178,16 @@ function sotaPianoStand(kid) { var P = SOTA_PNO, o = W.sotaPno; if (o) { o.b.sty
   if (kid && kid.el) { kid.x = P.bx - 46; kid.y = P.fy + 6; kid.dir = 1; place(kid, 0); if (typeof waddle === 'function') waddle(kid, 0, Math.PI); kid.el.style.visibility = ''; } ev('world:sota:piano:stand'); }
 function sotaPianoOff() { var o = W.sotaPno; W.sotaPno = null; if (o) { try { o.b.remove(); o.s.remove(); } catch (e) {} } }
 /* Ryo on one knee beside the bench, facing Sota: his ryo_kn cel (side row 1, frame 0), held still like v640Kneel (place() leaves data-kn=still alone) */
-function sotaRyoKneelSide() { var s = W.ryo, k = s && (s.k || 1); if (!s || !s.el) return; if (!IMG.ryo_kn) { if (typeof v640Kneel === 'function') v640Kneel('ryo'); return; }
-  if (s.act && typeof actStop === 'function') actStop(s, true); s.dir = 1; s.sheet = 'ryo_kn'; s.el.style.backgroundImage = 'url(' + IMG.ryo_kn + ')';
-  frameBg(s.el, 'ryo_kn', 0, 1, SPW * k, SPH * k); s.el.dataset.kn = 'still'; place(s, 0); ev('world:sota:piano:ryo:kneel'); }
+function sotaRyoKneelSide() { var s = actorSp('ryo'), k = s && (s.k || 1); if (!s || !s.el) return; var w = spWho(s), sh = w + '_kn'; if (!IMG[sh]) { if (typeof v640Kneel === 'function') v640Kneel(w); return; }
+  if (s.act && typeof actStop === 'function') actStop(s, true); s.dir = 1; s.sheet = sh; s.el.style.backgroundImage = 'url(' + IMG[sh] + ')';
+  frameBg(s.el, sh, 0, 1, SPW * k, SPH * k); s.el.dataset.kn = 'still'; place(s, 0); ev('world:sota:piano:ryo:kneel'); }
 /* W2E-PNOSTAND: Ryo gets up off his knee with Sota and watches him go (dir: 0 front, 1 left, 2 right, 3 back) */
 function sotaRyoFace(r, x, y) { var dx = x - r.x, dy = y - r.y; return Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy > 0 ? 0 : 3); }
-function sotaRyoRise(kid, I) { var r = W.ryo; if (!r || !r.el) return; var tx = kid && kid.el ? kid.x : SOTA_PNO.bx - 46, ty = kid && kid.el ? kid.y : SOTA_PNO.fy + 6;
+function sotaRyoRise(kid, I) { var r = actorSp('ryo'); if (!r || !r.el) return; var tx = kid && kid.el ? kid.x : SOTA_PNO.bx - 46, ty = kid && kid.el ? kid.y : SOTA_PNO.fy + 6;
   if (typeof v640MapStand === 'function') v640MapStand(r, sotaRyoFace(r, tx, ty)); else { delete r.el.dataset.kn; r.dir = sotaRyoFace(r, tx, ty); animWalk(r, 0); }
   place(r, 0); ev('world:sota:piano:ryo:stand');
-  setTimeout(function () { if (!W.ryo || !W.ryo.el || W.ryo.act) return; var k = document.querySelector('.sotakid'); if (!k || k.style.visibility === 'hidden' || !kid) return;
-    W.ryo.dir = sotaRyoFace(W.ryo, (kid.x + I.in[0]) / 2, (kid.y + I.in[1]) / 2); animWalk(W.ryo, 0); place(W.ryo, 0); }, 900); }
+  setTimeout(function () { var rr = actorSp('ryo'); if (!rr || !rr.el || rr.act) return; var k = document.querySelector('.sotakid'); if (!k || k.style.visibility === 'hidden' || !kid) return;
+    rr.dir = sotaRyoFace(rr, (kid.x + I.in[0]) / 2, (kid.y + I.in[1]) / 2); animWalk(rr, 0); place(rr, 0); }, 900); }
 function sotaScared(done) { var o = sotaS(); o.s2 = 1; save(); ev('world:sota:scared'); var I = INT.cmus, kid = null;
   W.dlg = true; W.path = [];
   var L = sotaN(SOTA_X.hall).concat([['@fn', function (nx) { intFade(function () { intGo('cmus', { at: [I.in[0], I.in[1], 0] }); W.cut = true;
@@ -36387,7 +36398,7 @@ function sotaSndThud() { var X = sotaAC(); ev('world:sota:snd:thud'); if (!X) re
   var ns = c.createBufferSource(), lp = c.createBiquadFilter(), ng = c.createGain(); ns.buffer = bf; lp.type = 'lowpass'; lp.frequency.value = 180; ng.gain.value = 0.55 * v; ns.connect(lp); lp.connect(ng); ng.connect(X.o); ns.start(t); sotaNode(X, ns, t + 0.14); }
 /* v4 (t3614u/t3615u): Ryo freezes. A hard cut to his own sprite in close-up (his walk frame facing down, with the same frame's head and
  * shoulders drawn at 18x with his eyes gone wide: world/ryo_cuhd.webp), held still and silent, then a hard cut back wide as he breaks into the run */
-function sotaRyoShock(done) { var r = W.ryo, k = cinK(); if (!r || !r.el) { done(); return; } var had = !!W._sotaAn, c0 = sotaCamNow(), who = r.el.getAttribute('data-who') || 'ryo';
+function sotaRyoShock(done) { var r = actorSp('ryo'), k = cinK(); /* Issue #17: Ryo's own sprite, whichever slot shows him */ if (!r || !r.el) { done(); return; } var had = !!W._sotaAn, c0 = sotaCamNow(), who = r.el.getAttribute('data-who') || 'ryo';
   r.dir = 0; r.ph = 2; r.idle = 5; animWalk(r, 0); place(r, 0); ev('world:sota:ryo:shock');
   var hd = null, H = SOTA2.ryoHd; if (who === 'ryo' && IMG.ryo_cuhd) { hd = document.createElement('i'); hd.className = 'sotahd sotaryo'; hd.style.cssText = 'left:' + (H[0] / 1.92).toFixed(3) + '%;top:' + (H[1] / 2.56).toFixed(3) + '%;width:' + ((H[2] - H[0]) / 1.92).toFixed(3) + '%;height:' + ((H[3] - H[1]) / 2.56).toFixed(3) + '%;background-image:url(' + IMG.ryo_cuhd + ')'; r.el.appendChild(hd); }
   var kk = r.k || 1, ew = SPW * kk, eh = SPH * kk, x0 = r.x - ew / 2, y0 = r.y - eh + 4; /* SEF: world-space sprite box (as place() draws it), not DOM rects vs the map layer's box, which drifts off the world origin and sent the close-up to empty ground */
@@ -36497,7 +36508,7 @@ function sotaShrineLines() { var lost = sotaLostIds().map(sotaFirst).concat(SAVE
           setTimeout(function () { gbE.style.left = l0 + 'px'; gbE.style.top = t0 + 'px'; gbE.style.transform = 'rotate(50deg)'; }, 250); if (o.gb) { o.gb = [o.gb[0] + 9, o.gb[1] + 5]; save(); } sotaSndScrape(); ev('world:sota:gb:kick'); }
         sotaWalkF(b, G[0], G[1] - 4, 62, SOUTH, function () { ev('world:sota:ban:gap'); setTimeout(function () { b.gapped = 1; }, Math.round(900 * k)); sotaWalkF(b, G[0], G[1] + 330, 62, SOUTH, function () { b.gone = 1; b.el.remove(); ev('world:sota:ban:gone'); }); }); setTimeout(nx, Math.round(400 * k)); }); }],
     ['', '<p class="dim">His shoe catches the broken handheld and sends it skidding. He doesn\u2019t look back.</p>'],
-    ['@fn', function (nx) { var t0 = performance.now(), k = cinK(), go = function () { sotaRyoShock(function () { var s = K(), tx = s ? s.x + 14 : sx, ty = s ? s.y : sy + 176; pairMove([[W.ryo, tx - 34, ty - 14], [W.aoi, tx + 38, ty - 20]], 250, function () { W.ryo.dir = 2; W.aoi.dir = 1; animWalk(W.aoi, 0); if (typeof v640Kneel === 'function') v640Kneel('ryo'); ev('world:sota:rush'); setTimeout(nx, 250); }); }); };
+    ['@fn', function (nx) { var t0 = performance.now(), k = cinK(), go = function () { sotaRyoShock(function () { var s = K(), tx = s ? s.x + 14 : sx, ty = s ? s.y : sy + 176; pairMove([[actorSp('ryo'), tx - 34, ty - 14], [actorSp('aoi'), tx + 38, ty - 20]], 250, function () { var sR = actorSp('ryo'), sA = actorSp('aoi'); sR.dir = 2; if (sA) { sA.dir = 1; animWalk(sA, 0); } if (typeof v640Kneel === 'function') v640Kneel('ryo'); ev('world:sota:rush'); setTimeout(nx, 250); }); }); };
       (function w() { var b = W.sotaBan; if (!b || b.gapped || b.gone || performance.now() - t0 > 7000 * Math.max(0.1, k)) { go(); return; } setTimeout(w, 80); })(); /* t3641u v6: the close-up waits until Ban is through the gap, so the whole walk-out is seen */ }],
     ['aoi', 'Sota. Sota!'],
     ['@fn', function (nx) { /* t3641u v6: the camera starts drifting in on the three of them the moment Ryo's line appears (no dead hold), night comes down */ var s = K(), k = cinK(); ev('world:sota:linger'); sotaDusk(3);
@@ -40215,14 +40226,16 @@ function v640EnfGate() {
   v640Enforcer();
 }
 function v640Kneel(who) {
-  var s = who === 'aoi' ? W.aoi : W.ryo, sh = (who === 'aoi' ? 'aoi' : 'ryo') + '_sparkn';
-  if (!s || !s.el || !IMG[sh]) return;
+  var s = actorSp(who === 'aoi' ? 'aoi' : 'ryo');
+  if (!s || !s.el) return;
+  var w = spWho(s), sh = w + '_sparkn';
+  if (!IMG[sh]) return;
   if (s._v640t) { clearInterval(s._v640t); s._v640t = 0; }
   var old = s.el.querySelector('.v640kn'); if (old) old.remove();
   s.sheet = sh; s.el.style.backgroundImage = 'url(' + IMG[sh] + ')';
   frameBg(s.el, sh, 0, 0, SPW * (s.k || 1), SPH * (s.k || 1));
   s.el.dataset.kn = 'still';
-  ev('world:kneel:' + (who === 'aoi' ? 'aoi' : 'ryo'));
+  ev('world:kneel:' + w);
 }
 if (root.V640) root.V640.kneel = v640Kneel;
 if (root.V640) root.V640.lines = function (kind) { return kind === 'report' ? c2ReportLines() : c2TellLines(); };
@@ -40456,7 +40469,7 @@ function v640Apart(ax, ay, bx, by, gap) {
   return [bx - dx / d * gap, by - dy / d * gap];
 }
 function v640BandoPlay(pk, done) {
-  var R = FLDG.track, r = W.ryo, a = W.aoi, ban = fldTakeBando();
+  var R = FLDG.track, r = actorSp('ryo'), a = actorSp('aoi'), ban = fldTakeBando();
   W.cut = 1; W.dlg = true; W.path = []; r.v = 0; if (a) a.v = 0;
   function tell(lines) { scene(null, lines, done); }
   function rise(next) {
@@ -51782,8 +51795,8 @@ root.N13U_ART = {"bt_gekko":"assets/img/a411935d4ff5e994.webp","gekko_after":"as
    * at an invisible ghost target (el:null), so opnTDPlay threw at s.el.style inside hitR(), its done() never ran, the demo never
    * finished, and W.cut / W.ambOn stayed set; the quest stayed 'paid', so after a reload Flip led you straight back into it.
    * Also: the scene used W.ryo (the leader), which is Aoi's sprite when you play Aoi. ryoSp()/aoiSp() pick the sprites by who. */
-  function ryoSp() { var r = W.ryo, a = W.aoi; var aoiLead = r && r.el && r.el.dataset ? r.el.dataset.who === 'aoi' : SAVE.act === 'aoi'; return aoiLead && a ? a : r; }
-  function aoiSp() { var r = W.ryo, a = W.aoi; var aoiLead = r && r.el && r.el.dataset ? r.el.dataset.who === 'aoi' : SAVE.act === 'aoi'; return aoiLead ? r : a; }
+  function ryoSp() { return actorSp('ryo'); }
+  function aoiSp() { return actorSp('aoi'); }
   function beat(tag) { W.n13sabuT = performance.now(); ev('world:13u:sabu:' + tag); }
   (function shGuards() {
     var z0 = typeof ambStingZ1 === 'function' ? ambStingZ1 : null, lie0 = typeof lieEl === 'function' ? lieEl : null, bub0 = typeof bubbleOn === 'function' ? bubbleOn : null;
@@ -72924,24 +72937,24 @@ IZ_B.ok = true; }
     later(1150, function () { var g = mkG(GS.x, GS.y); gKneel(g, 0); try { GS.lie.remove(); } catch (e) {} GS.lie = null; AU.play('place', { gain: 0.5 });
       later(1300, function () { /* up on the bad knee, then the slow, limping walk for the medallion */
         gStand(g, -Math.PI / 4); var P = halfway(); c2Walk(g, P[0], P[1], 44 / ck(), function () { gKneel(g, 2); later(500, next); }); }); }); }
-  function ryoTo(dx, dy, sp, done) { var r = W.ryo, g = GS.g || { x: GS.x, y: GS.y }; var P = c2Ok(g.x + dx, g.y + dy, r.x, r.y); c2Walk(r, P[0], P[1], sp / ck(), function () { c2Face(r, g.x, g.y); if (done) done(); }); }
-  function aoiTo(dx, dy, sp, done) { var a = W.aoi, g = GS.g || { x: GS.x, y: GS.y }; if (!a) { if (done) done(); return; } var P = c2Ok(g.x + dx, g.y + dy, a.x, a.y); c2Walk(a, P[0], P[1], sp / ck(), function () { c2Face(a, g.x, g.y); if (done) done(); }); }
+  function ryoTo(dx, dy, sp, done) { var r = actorSp('ryo'), g = GS.g || { x: GS.x, y: GS.y }; var P = c2Ok(g.x + dx, g.y + dy, r.x, r.y); c2Walk(r, P[0], P[1], sp / ck(), function () { c2Face(r, g.x, g.y); if (done) done(); }); }
+  function aoiTo(dx, dy, sp, done) { var a = actorSp('aoi'), g = GS.g || { x: GS.x, y: GS.y }; if (!a) { if (done) done(); return; } var P = c2Ok(g.x + dx, g.y + dy, a.x, a.y); c2Walk(a, P[0], P[1], sp / ck(), function () { c2Face(a, g.x, g.y); if (done) done(); }); }
   /* Fierce: one right hook, then he is caught on the way down */
-  function stageKO(next) { var r = W.ryo, g = GS.g;
+  function stageKO(next) { var r = actorSp('ryo'), g = GS.g;
     aoiTo(70, 42, 150, null);
     ryoTo(-62, 10, 240, function () { rdyOn(r, 2); later(260, function () { rdyOff(r);
       c2Walk(r, r.x + 40, r.y, 520 / ck(), function () { AU.play('fist', { gain: 1 }); setTimeout(function () { AU.play('hit', { gain: 0.8 }); }, 80); try { wSparks(); wShake(); } catch (e) {}
         glow(g.x, g.y - 90, 'rgba(255,240,200,.95)', 170, 520); var le = lieEl('mb2_sento', g.x, g.y, C2K.mb2_sento); if (le) { le.classList.add('c2lie'); le.dataset.npc = 'mb2_sento'; layer.appendChild(le); W.ints.push({ el: le }); GS.lie = le; le.lieFr(0); }
         try { g.el.remove(); } catch (e2) {} GS.g = null; ev('world:c2:goda:ko'); later(700, next); }); }); }); }
   /* Strategic: the two letters go down on the clay between them */
-  function stageDeal(next) { var g = GS.g, a = W.aoi;
+  function stageDeal(next) { var g = GS.g, a = actorSp('aoi');
     aoiTo(-70, 34, 130, function () { AU.play('place', { gain: 0.6 }); paper(g.x - 46, g.y + 10, -8, 1); later(260, function () { paper(g.x - 22, g.y + 22, 6, 0); AU.play('place', { gain: 0.5 }); }); });
     ryoTo(64, 30, 130, function () { later(900, next); }); }
   function stageDealWalk(next) { var g = GS.g, s = seal(), P = c2Ok(s[0] - 40, s[1] + 40, g.x, g.y); gStand(g, -Math.PI / 4);
     c2Walk(g, P[0], P[1], 56 / ck(), function () { c2Face(g, s[0], s[1]); try { bubbleOn(g, '\u2026'); } catch (e) {} glow(s[0], C2LM.sento.seal ? C2LM.sento.seal[1] + 30 : s[1], 'rgba(255,190,90,.9)', 150, 1300); glow(g.x, g.y - 74, 'rgba(255,210,140,.9)', 80, 1100); AU.play('pl_heal', { gain: 0.5 }); later(1200, next); }); }
   /* Compassionate: a hand, a shoulder, and the walk to the boiler */
-  function stageHelp(next) { var g = GS.g; ryoTo(-46, 8, 110, function () { try { bubbleOn(W.ryo, '\u2026'); } catch (e) {} later(900, function () { gStand(g, 0); later(450, next); }); }); aoiTo(60, 40, 130, null); }
-  function stageHelpWalk(next) { var g = GS.g, r = W.ryo, a = W.aoi, s = seal(), P = c2Ok(s[0] - 50, s[1] + 46, g.x, g.y); gStand(g, 0);
+  function stageHelp(next) { var g = GS.g; ryoTo(-46, 8, 110, function () { try { bubbleOn(actorSp('ryo'), '\u2026'); } catch (e) {} later(900, function () { gStand(g, 0); later(450, next); }); }); aoiTo(60, 40, 130, null); }
+  function stageHelpWalk(next) { var g = GS.g, r = actorSp('ryo'), a = actorSp('aoi'), s = seal(), P = c2Ok(s[0] - 50, s[1] + 46, g.x, g.y); gStand(g, 0);
     var done = 0, one = function () { if (++done < 2) return; c2Face(g, s[0], s[1]); c2Face(r, s[0], s[1]); later(500, next); };
     c2Walk(g, P[0], P[1], 50 / ck(), one); c2Walk(r, P[0] - 34, P[1] + 8, 50 / ck(), one);
     if (a) c2Walk(a, P[0] - 72, P[1] + 30, 62 / ck(), null); }
@@ -87876,39 +87889,137 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       dialog('<b>Lookout</b><p>He holds out a hand.</p>', B); }); }
   R.vendor = vendor; R.lookout = lookout;
 
+  /* Issue #17: character-slot-safe helpers for Hunt Ban alley scenes (W.ryo = lead slot, W.aoi = follower slot) */
+  function chbOk(x, y) { return typeof okAt === 'function' ? okAt(x, y) : true; }
+  function chbOkSpot(tx, ty, ref) {
+    if (chbOk(tx, ty)) return [tx, ty];
+    var offs = [[0, 14], [0, -14], [-18, 0], [18, 0], [-28, 16], [28, 16], [-28, -16], [28, -16], [0, 28], [0, -28], [-44, 0], [44, 0]];
+    for (var i = 0; i < offs.length; i++) { var nx = tx + offs[i][0], ny = ty + offs[i][1]; if (chbOk(nx, ny)) return [nx, ny]; }
+    if (ref && chbOk(ref.x, ref.y)) return [ref.x, ref.y];
+    return [tx, ty];
+  }
+  function chbStand(x) {
+    if (!x) return;
+    try { x.v = 0; x.run = false; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {}
+  }
+  function chbUnhide(sp, ref, cands) {
+    if (!sp || !sp.el) return '';
+    var prev = sp.el.style.visibility;
+    sp.el.style.visibility = ''; sp.el.style.display = ''; sp.el.style.opacity = '';
+    var needSpot = prev === 'hidden' || !chbOk(sp.x, sp.y) || (ref && Math.hypot(sp.x - ref.x, sp.y - ref.y) < 18) || (ref && Math.hypot(sp.x - ref.x, sp.y - ref.y) > 220);
+    if (needSpot && ref) {
+      var list = cands || [[36, 10], [36, -10], [-42, 12], [-42, -12], [0, 26], [0, -26], [56, 0], [-56, 0]];
+      for (var i = 0; i < list.length; i++) {
+        var cx = ref.x + list[i][0], cy = ref.y + list[i][1];
+        if (chbOk(cx, cy)) { sp.x = cx; sp.y = cy; break; }
+      }
+    }
+    chbStand(sp);
+    return prev;
+  }
+  function chbLineOk(x0, y0, x1, y1) {
+    var d = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(2, Math.ceil(d / 16));
+    for (var i = 1; i <= steps; i++) { var u = i / steps; if (!chbOk(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u)) return false; }
+    return true;
+  }
+  function chbStepSafe(sp, tx, ty, speed, done) {
+    if (!sp || !sp.el) { if (done) done(); return; }
+    var dst = chbOkSpot(tx, ty, sp);
+    if (Math.hypot(sp.x - dst[0], sp.y - dst[1]) < 4) { chbStand(sp); if (done) done(); return; }
+    if (chbLineOk(sp.x, sp.y, dst[0], dst[1])) {
+      c2Walk(sp, dst[0], dst[1], speed, function () { chbStand(sp); if (done) done(); });
+      return;
+    }
+    /* Detour through a walkable pavement lane y-band so the sprite never clips a shutter, lantern pole, or dumpster */
+    var lanes = [2714, 2728, 2690, 2666, 2740, dst[1], sp.y], mid = null;
+    for (var i = 0; i < lanes.length; i++) {
+      var ly = lanes[i];
+      if (chbLineOk(sp.x, sp.y, sp.x, ly) && chbLineOk(sp.x, ly, dst[0], ly) && chbLineOk(dst[0], ly, dst[0], dst[1])) { mid = ly; break; }
+    }
+    if (mid != null) {
+      c2Walk(sp, sp.x, mid, speed, function () {
+        c2Walk(sp, dst[0], mid, speed, function () {
+          c2Walk(sp, dst[0], dst[1], speed, function () { chbStand(sp); if (done) done(); });
+        });
+      });
+    } else {
+      sp.x = dst[0]; sp.y = dst[1]; chbStand(sp); if (done) done();
+    }
+  }
   /* the Alley Enforcer (a real fight; the first hit lands before Ryo's guard is up) */
-  function enfScene() { var s = spr('hbEnf'), r = W.ryo, a = aoiShow(); if (!s) return; lock(1); W.chbKeepEnf = 1; evx('enf:meet');
+  function enfScene() { var s = spr('hbEnf'), r = actorSp('ryo'), a = actorSp('aoi'), f = partnerSp(); if (!s || !r) return; lock(1); W.chbKeepEnf = 1; evx('enf:meet');
+    var fVis = f && f.el ? f.el.style.visibility : '';
     /* HBX: a cold standoff, no shove: they stop square in front of him, both in idle stances, and it goes straight to the fight */
     /* the standoff is framed on the open pavement south of the lantern string (nothing hangs in front of them): he steps off the shutter, they stop square in front of him */
-    var ex = AT.enf[0] + 8, ey = AT.enf[1] + 14, spots = [[r, ex - 96, ey + 18], [a, ex - 156, ey + 32]]; /* HBX t1878u: all on the walkable pavement (y 2610-2750), never the roof below */
-    function idle(x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); c2Face(x, s.x, s.y); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} }
-    W.path = []; spots.forEach(function (q) { var x = q[0]; if (!x) return; x.x = q[1]; x.y = q[2]; place(x, 0); }); try { resetTrail(r.x, r.y, 0); } catch (eT) {}
-    s.x = ex; s.y = ey; place(s, 0); idle(r); idle(a); try { aoiPose(0); } catch (eA) {} c2Face(s, r.x, r.y); try { s.ph = 0; animWalk(s, 0); place(s, 0); } catch (eE) {} try { s.fa = Math.PI; s.bwd = null; waddle(s, 0, Math.PI); place(s, 0); } catch (eW) {} W.camFocus = [r, a, s].filter(Boolean);
-    scene(null, cat([D('A big man leans on the shutter at the Lucky 7 corner, arms folded. He watches them the whole way in.'), ['hb_enf', 'Wrong corner, kids. Turn around.'], ['ryo', 'I\u2019m looking for a tall guy in a long gray coat.'], ['hb_enf', 'Never heard of him. Nobody\u2019s walking past these shutters tonight either way.'],
-      D('Aoi goes very still. The air around the man sits heavy, like wet wool.'), ['aoi', 'Ryo. The dark on him is far thicker than the plaza.'], ['ryo', 'I see it.']],
-      pp({ fierce: [['ryo', '{fast}Move.{/fast}'], ['hb_enf', 'Make me.']], strategic: [['ryo', '{brisk}Step aside. Last time I ask.{/brisk}'], ['hb_enf', 'No.']], balanced: [['ryo', '{quiet}We\u2019re not here for you.{/quiet}'], ['hb_enf', 'Then you picked the wrong lane.']] })), function () {
-      lock(0); castFoes(); fight(['hb_enf'], false, { dg: 'c2', dgk: 'alley_enf', flv: 6, hbF: 'enf', enfDoom: 1, enfThr: 0.6, enfX: 4, enfTry: 1 }); }); }
+    var ex = AT.enf[0] + 8, ey = AT.enf[1] + 14, rSpot = chbOkSpot(ex - 96, ey + 18, r), aSpot = chbOkSpot(ex - 156, ey + 32, a || r);
+    function idle(x) { if (!x) return; chbStand(x); try { c2Face(x, s.x, s.y); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} }
+    W.path = []; s.x = ex; s.y = ey; place(s, 0);
+    function startDlg() {
+      var lead = leadSp(); if (lead) { try { resetTrail(lead.x, lead.y, 0); } catch (eT) {} }
+      idle(r); idle(a); c2Face(s, r.x, r.y); try { s.ph = 0; animWalk(s, 0); place(s, 0); } catch (eE) {} try { s.fa = Math.PI; s.bwd = null; waddle(s, 0, Math.PI); place(s, 0); } catch (eW) {} W.camFocus = [r, a, s].filter(Boolean);
+      scene(null, cat([D('A big man leans on the shutter at the Lucky 7 corner, arms folded. He watches them the whole way in.'), ['hb_enf', 'Wrong corner, kids. Turn around.'], ['ryo', 'I\u2019m looking for a tall guy in a long gray coat.'], ['hb_enf', 'Never heard of him. Nobody\u2019s walking past these shutters tonight either way.'],
+        D('Aoi goes very still. The air around the man sits heavy, like wet wool.'), ['aoi', 'Ryo. The dark on him is far thicker than the plaza.'], ['ryo', 'I see it.']],
+        pp({ fierce: [['ryo', '{fast}Move.{/fast}'], ['hb_enf', 'Make me.']], strategic: [['ryo', '{brisk}Step aside. Last time I ask.{/brisk}'], ['hb_enf', 'No.']], balanced: [['ryo', '{quiet}We\u2019re not here for you.{/quiet}'], ['hb_enf', 'Then you picked the wrong lane.']] })), function () {
+        chbStand(r); chbStand(a); if (f && f.el && fVis === 'hidden') f.el.style.visibility = 'hidden';
+        lock(0); castFoes(); fight(['hb_enf'], false, { dg: 'c2', dgk: 'alley_enf', flv: 6, hbF: 'enf', enfDoom: 1, enfThr: 0.6, enfX: 4, enfTry: 1 }); });
+    }
+    if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; a.x = aSpot[0]; a.y = aSpot[1]; idle(a); }
+    if (SAVE.act === 'aoi' && r === partnerSp()) {
+      chbUnhide(r, a, [[38, -10], [38, 12], [52, 0], [0, -24], [0, 24], [-36, 0]]);
+      W.camFocus = [r, a, s].filter(Boolean);
+      chbStepSafe(r, rSpot[0], rSpot[1], 190, startDlg);
+    } else {
+      r.x = rSpot[0]; r.y = rSpot[1]; place(r, 0); startDlg();
+    }
+  }
   /* HBX: Clear the Block is a choreographed overworld brawl, not a card battle: the guards bait Ryo, split the pair, drop him, corner Aoi, blackout to Gym Wake 2 (R.after('blk1', false) -> STG.blockLoss lost branch) */
-  function blockScene(wave) { var r = W.ryo, a = W.aoi; lock(1); W.chbKeepBlk = 1; evx('blk:' + wave + ':brawl');
-    var g = spr('hbG1'); [r, a].forEach(function (x) { if (!x) return; try { x.v = 0; x.run = 0; x.actMove = 0; x.ph = 0; if (typeof v640MapStand === 'function') v640MapStand(x, x.dir); if (g) c2Face(x, g.x, g.y); x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} });
-    var L = cat([D('The block outside the Lucky 7 lane. Four men loose across the street, all carrying the same weight.'), ['hb_guard', 'Look who\u2019s back. The kid we dropped on this corner.'], ['hb_guard2', 'Didn\u2019t learn the first time?'], ['hb_guard', 'Come on, then. Show us that temper.']],
-      pp({ fierce: [['ryo', '{shout}Say that again!{/shout}', { mood: 'rage' }]], strategic: [['ryo', '{brisk}They want me angry.{/brisk}'], ['hb_guard2', 'Is it working?']], balanced: [['ryo', '{quiet}\u2026Get out of the way.{/quiet}'], ['hb_guard', 'Or what?']] }),
-      [['aoi', 'Ryo, don\u2019t. They want you to chase.']]);
-    scene(null, L, function () { R.after('blk1', false); }); }
-  function luckyScene() { var r = W.ryo, b = spr('hbBan'); if (!b) return; lock(1); W.chbKeepBan = 1; evx('lucky:meet'); var a = W.aoi, aVis = a && a.el ? a.el.style.visibility : '', r0x = r.x;
+  function blockScene(wave) { var r = actorSp('ryo'), a = actorSp('aoi'), f = partnerSp(); if (!r) return; lock(1); W.chbKeepBlk = 1; evx('blk:' + wave + ':brawl');
+    var fVis = f && f.el ? f.el.style.visibility : '';
+    var g = spr('hbG1');
+    function startBlk() {
+      [r, a].forEach(function (x) { if (!x) return; chbStand(x); if (g) c2Face(x, g.x, g.y); try { x.ph = 0; animWalk(x, 0); place(x, 0); } catch (eS) {} });
+      W.camFocus = [r, a, g].filter(Boolean);
+      var L = cat([D('The block outside the Lucky 7 lane. Four men loose across the street, all carrying the same weight.'), ['hb_guard', 'Look who\u2019s back. The kid we dropped on this corner.'], ['hb_guard2', 'Didn\u2019t learn the first time?'], ['hb_guard', 'Come on, then. Show us that temper.']],
+        pp({ fierce: [['ryo', '{shout}Say that again!{/shout}', { mood: 'rage' }]], strategic: [['ryo', '{brisk}They want me angry.{/brisk}'], ['hb_guard2', 'Is it working?']], balanced: [['ryo', '{quiet}\u2026Get out of the way.{/quiet}'], ['hb_guard', 'Or what?']] }),
+        [['aoi', 'Ryo, don\u2019t. They want you to chase.']]);
+      scene(null, L, function () { chbStand(r); chbStand(a); if (f && f.el && fVis === 'hidden') f.el.style.visibility = 'hidden'; R.after('blk1', false); });
+    }
+    if (SAVE.act === 'aoi' && r === partnerSp()) {
+      if (a) chbStand(a);
+      chbUnhide(r, a, [[38, 0], [38, 16], [38, -16], [0, 26], [0, -26], [-38, 0]]);
+      var gx = g ? g.x : (a ? a.x + 120 : r.x + 120), gy = g ? g.y : (a ? a.y : r.y);
+      var dx = gx - r.x, dy = gy - r.y, dm = Math.hypot(dx, dy) || 1;
+      var step = Math.min(46, Math.max(18, dm - 72));
+      var dst = chbOkSpot(r.x + dx / dm * step, r.y + dy / dm * step, r);
+      W.camFocus = [r, a, g].filter(Boolean);
+      chbStepSafe(r, dst[0], dst[1], 185, startBlk);
+    } else {
+      startBlk();
+    }
+  }
+  function luckyScene() { var r = actorSp('ryo'), a = actorSp('aoi'), f = partnerSp(), b = spr('hbBan'); if (!b || !r) return; lock(1); W.chbKeepBan = 1; evx('lucky:meet'); var fVis = f && f.el ? f.el.style.visibility : '';
     /* Erik t1930u: Ryo runs up on Ban alone; Aoi stays back at the mouth of the lane and the fight starts with just Ryo. She only runs in after he goes down (lucky -> aoiSet / scAoi). */
-    if (a && a.el) { try { a.el.style.visibility = ''; aoiPose(0); a.v = 0; a.run = 0; a.actMove = 0; a.x = Math.min(a.x, r0x - 70); if (typeof v640MapStand === 'function') v640MapStand(a, 0); c2Face(a, b.x, b.y); place(a, 0); } catch (eA) {} }
-    function begin() { c2Face(r, b.x, b.y); if (a && a.el) c2Face(a, b.x, b.y); evx('lucky:solo');
-    scene(null, cat([D('Night. The lane past Lucky 7. Red lanterns, rain, a cold lamp.{p} Ban stands under the last lamp, facing them. He has been facing them since they turned the corner.'),
-      ['enforcer', 'Kazan.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'The corner dogs cleared out the second I walked through. You wanted me\u2014here I am.'], D('The dark on him is the thickest yet. The lamp seems to dim around him. Ryo\u2019s hands open and close once, then steady. Aoi sees it.')],
-      pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Genji told you.'], ['ryo', '{fast}Arai Sota.{/fast} Say his name.']],
-        strategic: [['ryo', '{brisk}Ban Shigure. Genji\u2019s old student.{/brisk}'], ['enforcer', 'Genji talks.'], ['ryo', 'Arai Sota. A boy at the school. You remember.']],
-        balanced: [['ryo', '{slow}Ban Shigure.{/slow}'], ['enforcer', 'Genji told you.'], ['ryo', '{quiet}Arai Sota. He was talking about his brother.{/quiet}']] }),
-      [['enforcer', '\u2026', { cam: 'hold' }], D('Nothing. Not a blink.'), ['ryo', '{shout}The boy at the school! You hit him from behind!{/shout}', { mood: 'rage' }], ['enforcer', 'The kid at the school? He was in the way.'],
-        ['ryo', 'Gouki\u2019s dark. His medallion. That was yours.'], ['enforcer', 'It\u2019s mine to take back.'], ['enforcer', 'Gouki was a test run.'], ['enforcer', 'This town is the real thing.'],
-        D('Ryo takes the stance, out in front, alone. Aoi is still back at the mouth of the lane.'), ['aoi', '{shout}Ryo, wait!{/shout}'], ['enforcer', 'Just you. Fine.'], ['enforcer', 'I\u2019ll count.']]), function () { lock(0); if (a && a.el && aVis === 'hidden') a.el.style.visibility = 'hidden'; fightBan(1); }); }
+    if (SAVE.act === 'aoi' && r === partnerSp()) { chbUnhide(r, a, [[42, 0], [42, 16], [42, -16], [0, 26], [0, -26]]); }
+    var r0x = r.x;
+    if (a && a.el) {
+      try {
+        a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = '';
+        var aDst = chbOkSpot(Math.min(a.x, r0x - 70), a.y, a);
+        a.x = aDst[0]; a.y = aDst[1]; chbStand(a); c2Face(a, b.x, b.y); place(a, 0);
+      } catch (eA) {}
+    }
+    function begin() { chbStand(r); c2Face(r, b.x, b.y); if (a && a.el) { chbStand(a); c2Face(a, b.x, b.y); } evx('lucky:solo');
+      scene(null, cat([D('Night. The lane past Lucky 7. Red lanterns, rain, a cold lamp.{p} Ban stands under the last lamp, facing them. He has been facing them since they turned the corner.'),
+        ['enforcer', 'Kazan.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'The corner dogs cleared out the second I walked through. You wanted me\u2014here I am.'], D('The dark on him is the thickest yet. The lamp seems to dim around him. Ryo\u2019s hands open and close once, then steady. Aoi sees it.')],
+        pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Genji told you.'], ['ryo', '{fast}Arai Sota.{/fast} Say his name.']],
+          strategic: [['ryo', '{brisk}Ban Shigure. Genji\u2019s old student.{/brisk}'], ['enforcer', 'Genji talks.'], ['ryo', 'Arai Sota. A boy at the school. You remember.']],
+          balanced: [['ryo', '{slow}Ban Shigure.{/slow}'], ['enforcer', 'Genji told you.'], ['ryo', '{quiet}Arai Sota. He was talking about his brother.{/quiet}']] }),
+        [['enforcer', '\u2026', { cam: 'hold' }], D('Nothing. Not a blink.'), ['ryo', '{shout}The boy at the school! You hit him from behind!{/shout}', { mood: 'rage' }], ['enforcer', 'The kid at the school? He was in the way.'],
+          ['ryo', 'Gouki\u2019s dark. His medallion. That was yours.'], ['enforcer', 'It\u2019s mine to take back.'], ['enforcer', 'Gouki was a test run.'], ['enforcer', 'This town is the real thing.'],
+          D('Ryo takes the stance, out in front, alone. Aoi is still back at the mouth of the lane.'), ['aoi', '{shout}Ryo, wait!{/shout}'], ['enforcer', 'Just you. Fine.'], ['enforcer', 'I\u2019ll count.']]), function () {
+          chbStand(r); chbStand(a); if (f && f.el && fVis === 'hidden') f.el.style.visibility = 'hidden'; lock(0); fightBan(1); }); }
     var tx = b.x - 150, ty = b.y + 4;
-    if (r0x < tx - 10) { W.camFocus = [r, b].filter(Boolean); c2Walk(r, tx, ty, 240, function () { W.camFocus = null; try { r.run = 0; r.actMove = 0; } catch (eR) {} begin(); }); } else begin(); }
+    if (r0x < tx - 10) { W.camFocus = [r, b].filter(Boolean); chbStepSafe(r, tx, ty, 240, function () { W.camFocus = null; begin(); }); } else begin(); }
   R.enfScene = enfScene; R.blockScene = blockScene; R.luckyScene = luckyScene;
 
   /* ---------------- after a fight ---------------- */
@@ -87930,22 +88041,22 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (e) {} lieOff(); c2Go('gym', [P0.r[0], P0.r[1], P0.r[2]]); W.cool = Math.max(W.cool || 0, 1.5); try { g38Place(p, !!withG); } catch (e2) {} W.cut = true; W.dlg = true; }
   function gymWake(lines, done) { fadeBlack(function () { var pc = R._preClr; if (pc) { R._preClr = null; try { pc(); } catch (eP) {} } /* GGD-308 v3 (Erik t2236u): the street cast is cleared only once the fade is fully black */ stageGym(true); /* CH2STG: pose Ryo on the cot while the screen is still black, so no standing frame shows after the flash */ var pre = R.STG && R.STG.pre; if (pre) { R.STG.pre = null; try { pre(); } catch (e) {} } },
       function () { var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean); scene(null, lines, function () { W.dlg = false; if (done) done(); else release(); }); }); }
-  function release() { stgClear(); aoiUp(); lock(0); W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0; try { if (typeof g38Release === 'function' && typeof g38Gym === 'function' && g38Gym()) g38Release(true); } catch (e) {} W.cut = false; W.dlg = false; W.camFocus = null; retag(); popHunt(); }
+  function release() { stgClear(); aoiUp(); chbStand(leadSp()); chbStand(partnerSp()); lock(0); W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0; try { if (typeof g38Release === 'function' && typeof g38Gym === 'function' && g38Gym()) g38Release(true); } catch (e) {} W.cut = false; W.dlg = false; W.camFocus = null; retag(); popHunt(); }
   R.release = release;
-  function lie(on1) { var r = W.ryo; if (!r || !r.el) return; lieOff(); if (!on1) return; var le = typeof lieEl === 'function' ? lieEl('ryo', r.x, r.y + 10, r.k || 1, 0, 0) : null; if (!le) return; r.el.style.visibility = 'hidden'; r.el.parentNode.appendChild(le); W.chbLie = le; setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 200); }
-  function lieOff() { var le = W.chbLie; if (le) { try { le.remove(); } catch (e) {} W.chbLie = null; } if (W.ryo && W.ryo.el) W.ryo.el.style.visibility = ''; }
-  function kneel(on1) { try { if (on1) { if (typeof v640Kneel === 'function') v640Kneel('ryo'); } else if (typeof v640MapStand === 'function') v640MapStand(W.ryo, W.ryo.dir); } catch (e) {} }
+  function lie(on1, who) { var sp = actorSp(who || 'ryo'); if (!sp || !sp.el) return; lieOff(); if (!on1) return; var w = spWho(sp); var le = typeof lieEl === 'function' ? lieEl(w, sp.x, sp.y + 10, sp.k || 1, 0, 0) : null; if (!le) return; sp.el.style.visibility = 'hidden'; sp.el.parentNode.appendChild(le); W.chbLie = le; W.chbLieSp = sp; setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 200); }
+  function lieOff() { var le = W.chbLie; if (le) { try { le.remove(); } catch (e) {} W.chbLie = null; } var sp = W.chbLieSp || actorSp('ryo'); W.chbLieSp = null; if (sp && sp.el) sp.el.style.visibility = ''; }
+  function kneel(on1, who) { var sp = actorSp(who || 'ryo'); if (!sp || !sp.el) return; try { if (on1) { if (typeof v640Kneel === 'function') v640Kneel(spWho(sp)); } else { chbStand(sp); } } catch (e) {} }
   R.lie = lie; R.kneel = kneel;
   /* CH2ARR v1: Aoi's pose state + Ban's exit path (Erik, v6.5.80: Aoi frozen in a run frame beside Ryo; Ban walked up through the SATO facade) */
-  function aoiPose(on1) { var a = W.aoi; if (!a || !a.el) return; try { if (on1) { if (typeof v640Kneel === 'function') v640Kneel('aoi'); } else { a.actMove = 0; a.run = false; if (typeof v640MapStand === 'function') v640MapStand(a, a.dir); } } catch (e) {} }
-  function aoiUp() { var a = W.aoi; if (a && a.el && (a.el.dataset.kn || a.run)) aoiPose(0); }
-  function aoiTo(x, y, sp, done) { var a = W.aoi; if (!a || !a.el) { if (done) done(); return; } aoiPose(0); c2Walk(a, x, y, sp, function () { if (done) done(); }); }
-  function aoiSet(r) { var a = W.aoi; if (!a || !a.el || !r) return; aoiPose(0); a.el.style.visibility = ''; /* she is hidden in the Ch2 town while following; the scene needs her on screen */ a.x = r.x - 330; a.y = 2735; /* runs in along the pavement from the west; was r.x+40,r.y+230, on the open side of the dumpster (the lying figure is drawn east of Ryo's spot) */ a.dir = 2; try { place(a, 0); } catch (e) {} c2Face(a, r.x, r.y); }
+  function aoiPose(on1) { var a = actorSp('aoi'); if (!a || !a.el) return; try { if (on1) { if (typeof v640Kneel === 'function') v640Kneel(spWho(a)); } else { chbStand(a); } } catch (e) {} }
+  function aoiUp() { [actorSp('aoi'), actorSp('ryo')].forEach(function (sp) { if (sp && sp.el && (sp.el.dataset.kn || sp.run)) chbStand(sp); }); }
+  function aoiTo(x, y, sp, done) { var a = actorSp('aoi'); if (!a || !a.el) { if (done) done(); return; } aoiPose(0); c2Walk(a, x, y, sp, function () { if (done) done(); }); }
+  function aoiSet(r) { var a = actorSp('aoi'); if (!a || !a.el || !r) return; aoiPose(0); a.el.style.visibility = ''; /* she is hidden in the Ch2 town while following; the scene needs her on screen */ a.x = r.x - 330; a.y = 2735; /* runs in along the pavement from the west; was r.x+40,r.y+230, on the open side of the dumpster (the lying figure is drawn east of Ryo's spot) */ a.dir = 2; try { place(a, 0); } catch (e) {} c2Face(a, r.x, r.y); }
   function exitTo(b, r) { var s = b.x >= r.x ? 1 : -1, ds = [[s, 0], [-s, 0], [0, 1], [0, -1]], best = null, bn = 0, i, j, n, x, y;
     for (j = 0; j < ds.length; j++) { n = 0; for (i = 1; i <= 10; i++) { x = b.x + ds[j][0] * 40 * i; y = b.y + ds[j][1] * 40 * i; if (typeof okAt === 'function' && !okAt(x, y)) break; n = i; }
       if (n >= 7) return [b.x + ds[j][0] * 40 * n, b.y + ds[j][1] * 40 * n]; if (n > bn) { bn = n; best = [b.x + ds[j][0] * 40 * n, b.y + ds[j][1] * 40 * n]; } }
     return best; }
-  function scAoi(L, eg, cb) { var r = W.ryo, a = W.aoi; if (eg || !a || !a.el || L.length < 2) { sc(L, cb); return; }
+  function scAoi(L, eg, cb) { var r = actorSp('ryo'), a = actorSp('aoi'); if (eg || !a || !a.el || L.length < 2) { sc(L, cb); return; }
     sc(L.slice(0, 1), function () { W.cut = true; W.dlg = true; var bb0 = spr('hbBan'); /* GGD-342: she runs in to Ban's shoulder (he is facing Ryo, not her); the camera pushes in on the two of them first (the Ch1 sotaCam + bake pair, as hhDrop uses) */
       function go() { var k = k342(), cam = typeof sotaCamTo === 'function' && typeof sotaCamBase === 'function' && typeof sotaView === 'function' && W.S && bb0;
         if (cam) { try { W.camFocus = [r, bb0]; camera(true); var ccx = (bb0.x + r.x) / 2 + 12, ccy = (bb0.y + r.y) / 2 + 6; R._chV = sotaView(W.S * 2.2, [ccx, ccy]); R._chV0 = { S: W.S, x: W.cam.x, y: W.cam.y }; bakeAn(R._chV0, R._chV, 700); sotaCamTo(W.S * 2.2, [ccx, ccy], 700, function () {}); } catch (eC) { cam = false; } }
@@ -88044,11 +88155,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
             setTimeout(function () { fin(true); }, Math.round(1450 * k)); }); }); }); }); }
   function kb342Off() { [].forEach.call(document.querySelectorAll('.b342kb,.b342Pool'), function (x) { x.style.transition = 'opacity .5s'; x.style.opacity = '0'; setTimeout(function () { try { x.remove(); } catch (z) {} }, 650); }); }
   /* HBX: Aoi is taken down too (no untouched Aoi standing around): her lying pose, held by CH2STG so the next stgClear / gym wake restores her */
-  function aoiLie(sx, ms) { var a = W.aoi; if (!a || !a.el || typeof lieEl !== 'function') { aoiPose(1); return; } var le = lieEl('aoi', a.x, a.y + 10, a.k || 1, 1, 0); if (!le) { aoiPose(1); return; } try { if (R.STG && R.STG.diag && c2Room() === 'town' && a.x > 3800 && a.x < 4150) R.STG.diag(le, -17); } catch (eD) {} a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; try { R.STG.held.push(a); } catch (eH) {} setTimeout(function () { if (le.lieFr) le.lieFr(1); }, sx ? 280 : 200);
+  function aoiLie(sx, ms) { var a = actorSp('aoi'); if (!a || !a.el || typeof lieEl !== 'function') { aoiPose(1); return; } var le = lieEl(spWho(a), a.x, a.y + 10, a.k || 1, 1, 0); if (!le) { aoiPose(1); return; } try { if (R.STG && R.STG.diag && c2Room() === 'town' && a.x > 3800 && a.x < 4150) R.STG.diag(le, -17); } catch (eD) {} a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; try { R.STG.held.push(a); } catch (eH) {} setTimeout(function () { if (le.lieFr) le.lieFr(1); }, sx ? 280 : 200);
     if (sx && le.animate) { try { le.animate([{ translate: sx + 'px 0px' }, { translate: '0px 0px' }], { duration: ms || 500, easing: 'cubic-bezier(.12,.72,.22,1)', fill: 'backwards' }); } catch (eT) {} } return le; } /* her run-in happens on 'Aoi runs in', then she stands still (idle, facing Ban) */
   R.exitTo = exitTo; R.aoiPose = aoiPose;
   /* CH2ARR v1: Ban leaves along a walkable stretch of the street (was: 240px 'up' straight through the building facade); the camera stays on Ryo + Aoi; popHunt will not put him back */
-  function banWalkOff(b, done) { if (!b) { if (done) done(); return; } W.chbBanOff = 1; var cf = W.camFocus; W.camFocus = [W.ryo, W.aoi].filter(Boolean); var ex = exitTo(b, W.ryo);
+  function banWalkOff(b, done) { if (!b) { if (done) done(); return; } W.chbBanOff = 1; var cf = W.camFocus; W.camFocus = [W.ryo, W.aoi].filter(Boolean); var ex = exitTo(b, actorSp('ryo'));
     function fin() { try { b.el.style.transition = 'opacity .6s'; b.el.style.opacity = '0'; } catch (e) {} setTimeout(function () { drop('hbBan'); drop('chbBan'); W.camFocus = cf || null; if (done) done(); }, 650); }
     if (!ex) { fin(); return; } c2Walk(b, ex[0], ex[1], 90, fin); }
   /* ch2-ban v6.5.77: loss 1 ends with Ban walking off while Ryo shouts Sota's name, then Sota's broken Kitsune BOY (Ryo's key item since the Ch1 chase) falls out of his pocket and cracks, in the scene, exactly like Ch1's sotaFall (same 'sotagb map' look, 1100ms fall, crack + broken tune, shake, 800ms glitch). No close-up, no zoom. */
@@ -88062,7 +88173,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function T(v) { return 'translate(' + ((B.x - v.x) * v.S).toFixed(1) + 'px,' + ((B.y - v.y) * v.S).toFixed(1) + 'px) scale(' + (v.S / S0).toFixed(4) + ')'; }
     cv.style.transformOrigin = '0 0'; R._bakeAn = cv.animate([{ transform: T(v0) }, { transform: T(v1) }], { duration: Math.max(1, ms), easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); }
   function bakeEnd() { if (R._bakeAn) { try { R._bakeAn.cancel(); } catch (e) {} R._bakeAn = null; } var B = W.c2bake; if (B && B.cv) B.cv.style.transformOrigin = ''; }
-  function hhDrop(done) { var h = SAVE.hh = SAVE.hh || {}, r = W.ryo; if (!(SAVE.sota && SAVE.sota.kbKey) || !r || typeof sotaGB !== 'function') { evx('hh:skip'); done(); return; } /* the KEY ITEM: Sota's broken Kitsune BOY from Ch1, never Ryo's playable one */
+  function hhDrop(done) { var h = SAVE.hh = SAVE.hh || {}, r = actorSp('ryo'); if (!(SAVE.sota && SAVE.sota.kbKey) || !r || typeof sotaGB !== 'function') { evx('hh:skip'); done(); return; } /* the KEY ITEM: Sota's broken Kitsune BOY from Ch1, never Ryo's playable one */
     var k = typeof cinK === 'function' ? cinK() : 1, sx = r.dir === 1 ? 12 : -12, gb, f, d = Math.round(1100 * k), kf = [], i, p, q;
     h.cracked = 1; save(); evx('hh:crack');
     /* Ch1's camera: ease in on Ryo (sotaCamTo at W.S x 2.0, 900ms; the map layer scales uniformly, so sprites and buildings keep their normal ratio; 2.75 read as a giant against the shopfront, Erik t1223u), drop, then ease back after the glitch (sotaCamBase 900ms) */
@@ -88142,8 +88253,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
 
   /* SCENE 5 end + SCENES 6-8: the Lucky 7 loss, three days, Sync Break, the sendoff */
   function lucky(win) { var e = E(); lock(1);
-    function lossBeat(eg) { var b = spr('hbBan'); kneel(0); var r0 = W.ryo; if (r0) { r0.x = 4000; r0.y = 2644; /* HBX t1889u: the group moves east toward the bikes, clear of the dumpster */ place(r0, 0); try { resetTrail(r0.x, r0.y, 0); } catch (eT) {} } /* HBX t1883u: strictly on the walkable pavement (y 2610-2750), never the roof below */ lie(1); try { if (R.STG && R.STG.diag) R.STG.diag(W.chbLie, 17); } catch (eD) {} try { wShake(); } catch (e0) {} aoiSet(W.ryo); /* CH2ARR v1 */
-    if (b && W.ryo) { b.x = 4096; b.y = 2742; /* HBX t1889u: half the old distance to the bikes, in the lantern gap (4050 | 4131); GGD-342: 6 px east so Aoi's run-in stops clear of the 4050 lantern for the shoulder check */ place(b, 0); c2Face(b, W.ryo.x, W.ryo.y); W.camFocus = [W.ryo, W.aoi, b].filter(Boolean); try { camera(true); } catch (eC) {} try { if (R.STG && R.STG.shot) R.STG.shot([W.ryo, W.aoi, b], 1.45, 700); } catch (eS) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane (a held push in, so the two of them read on the ground) */
+    function lossBeat(eg) { var b = spr('hbBan'); kneel(0); var r0 = actorSp('ryo'), a0 = actorSp('aoi'); if (r0) { r0.x = 4000; r0.y = 2644; /* HBX t1889u: the group moves east toward the bikes, clear of the dumpster */ place(r0, 0); try { resetTrail(leadSp().x, leadSp().y, 0); } catch (eT) {} } /* HBX t1883u: strictly on the walkable pavement (y 2610-2750), never the roof below */ lie(1, 'ryo'); try { if (R.STG && R.STG.diag) R.STG.diag(W.chbLie, 17); } catch (eD) {} try { wShake(); } catch (e0) {} aoiSet(r0); /* CH2ARR v1 */
+    if (b && r0) { b.x = 4096; b.y = 2742; /* HBX t1889u: half the old distance to the bikes, in the lantern gap (4050 | 4131); GGD-342: 6 px east so Aoi's run-in stops clear of the 4050 lantern for the shoulder check */ place(b, 0); c2Face(b, r0.x, r0.y); W.camFocus = [r0, a0, b].filter(Boolean); try { camera(true); } catch (eC) {} try { if (R.STG && R.STG.shot) R.STG.shot([r0, a0, b], 1.45, 700); } catch (eS) {} } /* HBX: Ban, Ryo and Aoi framed together in the lane (a held push in, so the two of them read on the ground) */
       var L = eg ? [D('Ban stands over him. He isn\u2019t breathing hard.'), ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.']]
         : [D('Ban\u2019s double. Left, then the right before Ryo resets. Ryo\u2019s knee goes. He falls on his back. Rain. The lamp.'), D('Aoi runs in. Ban turns his shoulder into her without looking. She goes down hard on the wet asphalt beside Ryo.'), ['enforcer', 'Stay.'], D('Ban stands over the two of them. Looks down.'),
           ['enforcer', 'That\u2019s the first.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['enforcer', 'Count it, Kazan.'], ['enforcer', 'You swing like I did at fifteen.'], ['enforcer', 'I stopped.'], ['enforcer', 'Not yet.']];
@@ -88154,7 +88265,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         sc(T, function () { e.banL1 = 1; e.hbLossN = (e.hbLoss | 0) + 1; save(); c2QStep(HQ, 4); evx('lucky:done:' + e.hbLossN); W.chbKeepBan = 0; threeDays(); }); }); }); }
     if (win) egg(1, function () { lossBeat(true); }); else lossBeat(false); }
   function threeDays() { try { kb342Off(); } catch (eK) {}
-    fadeBlack(function () { stageGym(false); /* CH2STG: the staged cot scene is posed here, under the black (no lying-on-the-floor / standing frame before the cot) */ var s3 = R.STG && R.STG.wake3Pre && R.STG.wake3Pre(); if (!s3) setTimeout(function () { lie(1); try { var ra = W.ryo, aa = W.aoi; if (aa && aa.el && ra) { aa.x = ra.x - 34; aa.y = ra.y + 4; aa.dir = 2; place(aa, 0); aoiPose(1); } } catch (eA) {} /* CH2ARR v1: Aoi sits beside him (was: standing stiffly) */ }, 60); SAVE.hp = MAXHP; save(); }, function () {
+    fadeBlack(function () { stageGym(false); /* CH2STG: the staged cot scene is posed here, under the black (no lying-on-the-floor / standing frame before the cot) */ var s3 = R.STG && R.STG.wake3Pre && R.STG.wake3Pre(); if (!s3) setTimeout(function () { lie(1, 'ryo'); try { var ra = actorSp('ryo'), aa = actorSp('aoi'); if (aa && aa.el && ra) { aa.x = ra.x - 34; aa.y = ra.y + 4; aa.dir = 2; place(aa, 0); aoiPose(1); } } catch (eA) {} /* CH2ARR v1: Aoi sits beside him (was: standing stiffly) */ }, 60); SAVE.hp = MAXHP; save(); }, function () {
       var L = cat([D('Black. The gym radio. A heavy bag being hit, slow and steady. Genji working alone.'), D('Canvas and liniment. Genji\u2019s gym. You are on the mat.'), D('Ryo lies on the cot, face to the wall. Aoi sits beside him, her sword across her knees.'),
         D('{slow}Night One.{/slow}'), D('Genji switches off the ring lights. He walks out the gym door without a word.'),
         ['aoi', 'Ryo.'], D('No answer.'), ['ryo', '{quiet}Sota had a rematch. Tomorrow.{/quiet}'], ['ryo', '{quiet}He was gonna make me buy the soda.{/quiet}'], ['aoi', 'Genji says you can stay as long as you want.'],
@@ -88230,13 +88341,13 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var FCT = { r: [886, 796], a: [914, 856], g: [1058, 828], lane: 878, sp: 110 };
   function fcHead() { return fcLines().slice(0, 4); }
   function fcTail() { var L = fcLines(); return [['kurogane', 'Each boss is holding a medallion\u2014and whatever\u2019s poisoning this place, they\u2019ve got the answers.']].concat(L.slice(5)); } /* fcLines[4] minus the crew list the map just walked through */
-  function fcFace() { var r = W.ryo, a = W.aoi, g = typeof g38G === 'function' ? g38G() : null; if (!g) return;
+  function fcFace() { var r = actorSp('ryo'), a = actorSp('aoi'), g = typeof g38G === 'function' ? g38G() : null; if (!g) return;
     try { c2Face(r, g.x, g.y); } catch (e) {} try { if (a && a.el) c2Face(a, g.x, g.y); } catch (e) {}
     try { if (typeof g38FaceNpc === 'function') g38FaceNpc(g, (r.x + (a ? a.x : r.x)) / 2, (r.y + (a ? a.y : r.y)) / 2); else c2Face(g, r.x, r.y); } catch (e) {} }
   function fcShot() { var g = typeof g38G === 'function' ? g38G() : null; try { if (R.STG && R.STG.shot) R.STG.shot([W.ryo, W.aoi && W.aoi.el ? W.aoi : null, g], 1.3, 1200, 0.8); } catch (e) {} } /* a held medium on the trio, low in frame under the top box */
   function fcTrio(done) { var t0 = Date.now(); /* GGD-311: the gym's own Genji walk home (g38Release -> c2GenjiHome) finishes first, then stays parked (W.g38Home) until fin() */
     (function wt() { if (!W.g38Home || Date.now() - t0 > 7000) { W.g38Home = 1; R._gh = 1; evx('fc:genji:hold'); fcTrio1(done); } else later(100, wt); })(); }
-  function fcTrio1(done) { var r = W.ryo, a = aoiShow(), g = typeof g38G === 'function' ? g38G() : null, fin = 0;
+  function fcTrio1(done) { var r = actorSp('ryo'), a = aoiShow(), g = typeof g38G === 'function' ? g38G() : null, fin = 0;
     function end() { if (fin++) return; fcFace(); W.camFocus = [r, a, g].filter(Boolean); try { camera(); } catch (e) {} fcShot(); evx('fc:trio'); later(450, done); }
     function path(s, t) { var P = []; if (s.x > 340 && s.x < 850 && s.y > 290 && s.y < 660) P.push([G38.ROPES.r[0] + 36, Math.max(520, Math.min(640, s.y))]); /* inside the ring: step out at the ropes first */ if (s.y < 735 && Math.abs(s.x - FCT.lane) > 14) P.push([FCT.lane, Math.max(520, Math.min(700, s.y))]); if (s.y < 735) P.push([FCT.lane, Math.min(t[1], 760)]); P.push(t); return P; } /* down the gap between the ring ropes and the table, never through them */
     var L = [[r, FCT.r], [a, FCT.a], [g, FCT.g]].filter(function (q) { return q[0] && q[0].el; }), n = L.length;
@@ -88485,7 +88596,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* hold: the sprite is hidden and a pose sheet stands in its exact spot */
   function hold(s, j, fr, row, dx, dy) { if (!s || !s.el) return null; free(s); var e = poseEl(j, s.x + (dx || 0), s.y + (dy || 0), kOf(s), fr, row == null ? (SM[j] && SM[j].rows > 1 ? (s.dir | 0) : 0) : row);
     if (!e) return null; s.el.style.visibility = 'hidden'; s._stg = e; STG.held.push(s); return e; }
-  function free(s) { if (!s) return; if (s._stg) { try { s._stg.remove(); } catch (e) {} s._stg = null; } if (s.el && !(s === W.ryo && W.chbLie)) s.el.style.visibility = ''; }
+  function free(s) { if (!s) return; if (s._stg) { try { s._stg.remove(); } catch (e) {} s._stg = null; } if (s.el && !(s === W.chbLieSp && W.chbLie)) s.el.style.visibility = ''; }
   function frames(e, L, ms, done) { var i = 0; (function nx() { if (!e || !e.parentNode) { if (done) done(); return; } var q = L[i]; e.fr(q, e.dataset.row | 0); if (++i >= L.length) { if (done) later(ms, done); return; } later(ms, nx); })(); }
   function framesR(e, row, L, ms, done) { e.dataset.row = row; frames(e, L, ms, done); }
   function fx(cls, x, y, ms) { var h = host(); if (!h) return null; var i = document.createElement('i'); i.className = cls; i.style.left = x.toFixed(1) + 'px'; i.style.top = y.toFixed(1) + 'px'; /* left/top, not transform: the keyframes own transform */ i.style.zIndex = 100 + Math.round(y) + 60; h.appendChild(i); later(ms || 700, function () { try { i.remove(); } catch (e) {} }); return i; }
@@ -88522,14 +88633,14 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function punches(r, foe, n, done, onHit) { var fl = foe.x < r.x; var i = 0; (function one() { if (i++ >= n) { if (done) done(); return; }
       var k = i; try { g5Strip(r, 0, [3, 3, i % 2 ? 4 : 6, i % 2 ? 4 : 6, 3], 90, null, { flip: fl }); } catch (e) {}
       later(190, function () { var dx = fl ? -12 : 12; r.x += dx; place(r, 0); later(150, function () { r.x -= dx; place(r, 0); }); sfx('fist', 0.8); sfx('hit', 0.5); fx('ch2sHit', foe.x + (fl ? 16 : -16), foe.y - SPH * 0.62, 300); if (onHit) onHit(k); }); later(700, one); })(); }
-  function aoiShow() { var a = W.aoi; if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; aoiPose(0); } return a; }
+  function aoiShow() { var a = actorSp('aoi'); if (a && a.el) { a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = ''; aoiPose(0); } return a; }
 
   /* ---------- 1. the arrival (Central Station Plaza), rewrite Erik t1850u-t1853u ----------
    * Off the train, frantic + urgent; the hushed plaza; a citizen outside the Kitsune Hotel shopfront glances at the gold Hustler lantern post
    * (the hotel row's own turf-marker spot, FFF_TURF art via FFF_TURF.prop, cutscene-only); Ryo presses a corner heavy (bouncer) by the taxi rank,
    * one shove = the dark flash + hitReact + clench, everyone in frame; then the hook on Ryo's hand. Everything staged is removed by stgClear(). */
   var ARV = { cit: [1720, 915], mk: [1846, 966], bo: [1622, 1082] };
-  STG.arrive = function (L) { var S = c2S(), r = W.ryo, a = W.aoi; try { c2MaskTetsu(); } catch (e0) {}
+  STG.arrive = function (L) { var S = c2S(), r = actorSp('ryo'), a = actorSp('aoi'); try { c2MaskTetsu(); } catch (e0) {}
     S.e.arrive = 1; save(); ev('world:c2:cine:start'); sev('arrive');
     r.x = C2W.start[0]; r.y = C2W.start[1]; r.dir = 0; if (a) { a.x = r.x + 56; a.y = r.y + 6; a.dir = 0; } resetTrail(r.x, r.y, 0); place(r); if (a) place(a); camera(true); sLock(1, 'c2cine'); W.cut = true;
     var aVis = a && a.el ? a.el.style.visibility : ''; aoiShow(); if (a) place(a, 0);
@@ -88583,9 +88694,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* ---------- 2. Genji's refusal: Ryo walks to the gym door, stops, the camera pushes in, then the per-path exit ---------- */
   var DOOR = [640, 872];
   STG.genjiOut = function (L) { var p = P(), out = L.slice();
-    var walkDoor = F(function (go) { var r = W.ryo, a = aoiShow(), g = typeof g38G === 'function' ? g38G() : null; W.cut = true; W.dlg = true; sev('genji:door'); dlgTop(1); if (a) { a.x = r.x + 56; a.y = r.y + 14; place(a, 0); } var n = both(2, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.3, 900, 0.4); later(1100, go); }); try { if (g && g.el) g.el.querySelectorAll('.qmark').forEach(function (q) { q.remove(); }); } catch (e) {}
+    var walkDoor = F(function (go) { var r = actorSp('ryo'), a = aoiShow(), g = typeof g38G === 'function' ? g38G() : null; W.cut = true; W.dlg = true; sev('genji:walk'); dlgTop(1); if (a) { a.x = r.x + 56; a.y = r.y + 14; place(a, 0); } var n = both(2, function () { r.dir = 0; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.3, 900, 0.4); later(1100, go); }); try { if (g && g.el) g.el.querySelectorAll('.qmark').forEach(function (q) { q.remove(); }); } catch (e) {}
       walk(r, DOOR[0], DOOR[1] - 30, 140, n); if (a) walk(a, DOOR[0] + 70, DOOR[1] - 110, 110, n); else n(); });
-    var exit = F(function (go) { var r = W.ryo, a = W.aoi; sev('genji:exit:' + p);
+    var exit = F(function (go) { var r = actorSp('ryo'), a = actorSp('aoi'); sev('genji:exit:' + p);
       function out1() { walk(r, DOOR[0], DOOR[1] + 70, 130, function () { r.el.style.visibility = 'hidden'; if (a) { c2Face(a, DOOR[0], DOOR[1] + 60); } later(250, go); }); }
       if (p === 'fierce') { walk(r, DOOR[0], DOOR[1] + 40, 220, function () { sfx('door', 1); try { wShake(); } catch (e) {} r.el.style.visibility = 'hidden'; if (a) c2Face(a, DOOR[0], DOOR[1] + 60); later(400, go); }); }
       else if (p === 'strategic') { walk(r, DOOR[0], DOOR[1] + 60, 110, function () { sfx('door', 0.35); r.el.style.visibility = 'hidden'; if (a) c2Face(a, DOOR[0], DOOR[1] + 60); later(500, go); }); }
@@ -88598,16 +88709,16 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* ---------- 3. the Alley Enforcer: Ryo's hits land, the man does not move, the dark flash, Ryo to one knee, then down; Aoi calls out ---------- */
   /* HBX: no back-punch replay: the first frame after the fight is the aftermath, Ryo and Aoi knocked flat outside Lucky 7, the enforcer standing over them, facing left toward them */
   STG.enfLoss = function (L) { var s = null;
-    return [F(function (go) { var r = W.ryo, a = aoiShow(); kneel(0); lieOff(); free(r); if (a) free(a);
+    return [F(function (go) { var r = actorSp('ryo'), a = aoiShow(); kneel(0); lieOff(); free(r); if (a) free(a);
       var A0 = (root.CH2BAN && CH2BAN.AT && CH2BAN.AT.enf) || [3372, 2690], bx = A0[0] - 34, by = A0[1] + 16; /* HBX t1878u: a step west, in front of the lantern pole, on the pavement */ s = spr('hbEnf'); if (!s || !s.el || !s.el.isConnected) s = npc('bouncer', bx, by); /* after a lost card battle the world is rebuilt; he is staged back in standing over them */ if (s) { s.x = bx; s.y = by; place(s, 0); }
-      r.x = bx - 118; r.y = by - 72; r.dir = 1; place(r, 0); try { resetTrail(r.x, r.y, 0); } catch (e) {} lie(1); diag(W.chbLie, 17); /* HBX t1889u slingshot forks: flatter (~17deg), feet ~3-4 ft apart */ /* at his feet, head away up-left */
-      if (a) { a.x = bx - 108; a.y = by + 26; place(a, 0); var le = typeof lieEl === 'function' ? lieEl('aoi', a.x, a.y + 10, a.k || 1, 0, 0) : null;
+      r.x = bx - 118; r.y = by - 72; r.dir = 1; place(r, 0); try { resetTrail(leadSp().x, leadSp().y, 0); } catch (e) {} lie(1, 'ryo'); diag(W.chbLie, 17); /* HBX t1889u slingshot forks: flatter (~17deg), feet ~3-4 ft apart */ /* at his feet, head away up-left */
+      if (a) { a.x = bx - 108; a.y = by + 26; place(a, 0); var le = typeof lieEl === 'function' ? lieEl(spWho(a), a.x, a.y + 10, a.k || 1, 0, 0) : null;
         if (le) { diag(le, -17); a.el.style.visibility = 'hidden'; a.el.parentNode.appendChild(le); a._stg = le; STG.held.push(a); later(200, function () { if (le.lieFr) le.lieFr(1); }); } else aoiPose(1); } /* at his feet, head away down-left */
       if (s) { c2Face(s, r.x, r.y); s.fa = Math.PI; try { waddle(s, 0, Math.PI); } catch (e) {} place(s, 0); } /* NPC sheet: face west (row by angle), toward the pair on the pavement */
       W.camFocus = [r, a, s].filter(Boolean); try { camera(true); } catch (e) {} shot([r, a, s].filter(Boolean), 1.5, 600); later(800, go); })].concat(L); };
 
   /* ---------- 4. Clear the Block: Ryo fights ahead alone; Aoi surrounded (3 max), down on one knee holding her ribs, ten steps back ---------- */
-  STG.blockLoss = function (won, L) { var r = W.ryo, a = aoiShow(), G = [], g1 = spr('hbG1'), g2 = spr('hbG2');
+  STG.blockLoss = function (won, L) { var r = actorSp('ryo'), a = aoiShow(), G = [], g1 = spr('hbG1'), g2 = spr('hbG2');
     /* Won branch: the whole beat plays on the open crossing east of Lucky 7 (dark asphalt, no hanging lanterns, no props): Ryo + the last guard in the south, Aoi ~255 px north of him,
      * the three guards come at her from the north and the east. Townsfolk standing in that view are hidden until stgClear (restored there). */
     var WON = { r: [3530, 2742], a: [3548, 2488], start: [[-34, -310], [250, -120], [196, 96]], end: [[-50, -4], [50, -10], [6, -46]] }; /* left / right / behind her, so none of them stands in front of her and she stays readable */
@@ -88794,7 +88905,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function tsBeside(r, s) { var hr = SPH * (r.k || 1), hs = SPH * (s.k || 1); return [r.x + Math.max(TS_GAP, 0.2 * hs + 0.25 * hr), r.y + 1]; } /* her reach in tsukikage_band (~0.2 of her height) + his held-out hand in ryo_pat (~0.26 of his) */
   function tsFlip(s, on1) { s.flip = !!on1; if (on1) { place(s, 0, ' scaleX(-1)'); s.el.dataset.flip = 1; } else { delete s.el.dataset.flip; place(s, 0); } }
   function tsBandOff(r, s) { try { nurseAnimStop(true, null, s); } catch (e) {} try { if (r && r.act && r.act.pat) actStop(r, true); } catch (e) {} if (s && s.el) tsFlip(s, false); }
-  STG.clinic = function (L) { var r = W.ryo, s = W.c2n && W.c2n.sumire, C = { x0: s ? s.x : 0, y0: s ? s.y : 0 }; STG.b6C = C; if (!r || !s || !s.el) { sev('b6:clinic:nosprite'); return L; }
+  STG.clinic = function (L) { var r = actorSp('ryo'), s = W.c2n && W.c2n.sumire, C = { x0: s ? s.x : 0, y0: s ? s.y : 0 }; STG.b6C = C; if (!r || !s || !s.el) { sev('b6:clinic:nosprite'); return L; }
     C.r = r; C.s = s;
     function toRyo(go) { var p = tsBeside(r, s), fin = tsOnce(function () { c2Face(s, r.x, r.y); c2Face(r, s.x, s.y); go(); }); walk(s, p[0], p[1], 110, fin); later(6000, fin); }
     return ins(L, [
@@ -88817,19 +88928,19 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         walk(s, C.x0, C.y0, 120, atCounter); later(6000, atCounter); }],
       [/Aoi holds back a smile/, function (go) { shot([r, s], 1.6, 600, 0.45); later(300, go); }]]); };
   /* after the scene she walks back behind her counter (no snap), then the Kampo lesson starts */
-  STG.clinicEnd = function (done) { var C = STG.b6C, s = W.c2n && W.c2n.sumire, r = W.ryo; STG.b6C = null; tsBandOff(r, s); try { stgClear(); } catch (e) {} W.camFocus = null;
+  STG.clinicEnd = function (done) { var C = STG.b6C, s = W.c2n && W.c2n.sumire, r = actorSp('ryo'); STG.b6C = null; tsBandOff(r, s); try { stgClear(); } catch (e) {} W.camFocus = null;
     var fin = tsOnce(function () { if (s && s.el) { c2Face(s, s.x, s.y + 20); } evx('stg:b6:clinic:home'); if (done) done(); });
     if (!C || !s || !s.el || Math.hypot(s.x - C.x0, s.y - C.y0) < 2) { fin(); return; }
     W.dlg = true; sev('b6:clinic:walkback'); c2Walk(s, C.x0, C.y0, 115, fin); setTimeout(fin, 7000); };
   /* ---------- 5. the gym wakes: a cot, Ryo lies on it and sits up into the scene, Aoi sits with her sword across her knees, Genji in the doorway (backlit) / at the ropes ---------- */
   var COT = [1060, 560], SEAT = [960, 590], BAG = [1000, 430];
   function cotOn() { var e = poseEl('cot', COT[0], COT[1], 1, 0, 0, COT[1] - 40); return e; }
-  function ryoCot(fr) { var r = W.ryo; if (!r) return null; lieOff(); r.x = COT[0] - 10; r.y = COT[1] - 6; place(r, 0); var sc = SPH * (r.k || 1) / 256; var e = r._stg; if (!e) { e = poseEl('ryo_situp', COT[0] - 6, COT[1] - 62 * sc, r.k || 1, fr, 0, COT[1] - 20); if (e) { r.el.style.visibility = 'hidden'; r._stg = e; STG.held.push(r); var f0 = e.fr, by = e.wy, bz = COT[1] - 20; e.fr = function (f, rw) { f0(f, rw); if (e.wx != null) e.at(e.wx, by + ((f | 0) === 2 ? 24 * sc : 0), bz); }; } } else e.fr(fr, 0); return e; } /* the half-raised frame (2) is drawn high on its sheet; drop it 24 sheet px so his seat stays on the mattress instead of floating */
+  function ryoCot(fr) { var r = actorSp('ryo'); if (!r) return null; lieOff(); r.x = COT[0] - 10; r.y = COT[1] - 6; place(r, 0); var sc = SPH * (r.k || 1) / 256; var e = r._stg; if (!e) { e = poseEl('ryo_situp', COT[0] - 6, COT[1] - 62 * sc, r.k || 1, fr, 0, COT[1] - 20); if (e) { r.el.style.visibility = 'hidden'; r._stg = e; STG.held.push(r); var f0 = e.fr, by = e.wy, bz = COT[1] - 20; e.fr = function (f, rw) { f0(f, rw); if (e.wx != null) e.at(e.wx, by + ((f | 0) === 2 ? 24 * sc : 0), bz); }; } } else e.fr(fr, 0); return e; } /* the half-raised frame (2) is drawn high on its sheet; drop it 24 sheet px so his seat stays on the mattress instead of floating */
   function flipEl(e, j, k) { var m = SM[j]; if (!e || !m) return e; var sc = SPH * (k || 1) / 256; e.style.transformOrigin = (m.ax * sc).toFixed(1) + 'px 0'; e.flipped = 1; var z = (parseInt(e.style.zIndex, 10) || 100) - 100; e.at(e.wx, e.wy, z); return e; } /* mirror a pose about its anchor so she faces the cot */
-  function aoiSit(j, fr) { var a = W.aoi; if (!a) return null; a.x = SEAT[0]; a.y = SEAT[1]; place(a, 0); return flipEl(hold(a, j || 'aoi_seat', fr || 0, 0), j || 'aoi_seat', a.k || 1); }
-  function sitUp2(go, to) { var e = W.ryo && W.ryo._stg; if (!e) { go(); return; } var L2 = to === 1 ? [0, 1, 2] : [2, 1, 0]; frames(e, L2, 260, go); } /* tries to sit up: lifts to the half-raised frame (2), settles back */
-  function sitUp(go, to) { var e = W.ryo && W.ryo._stg; if (!e) { go(); return; } var L2 = to === 1 ? [0, 1] : to === 0 ? [1, 0] : [0, 1, 2, 3]; frames(e, L2, 300, go); }
-  function standFromCot(go) { var r = W.ryo; free(r); STG.held = STG.held.filter(function (s) { return s !== r; }); r.x = COT[0] - 90; r.y = COT[1] + 26; r.dir = 0; animWalk(r, 0); place(r, 0); go && go(); }
+  function aoiSit(j, fr) { var a = actorSp('aoi'); if (!a) return null; a.x = SEAT[0]; a.y = SEAT[1]; place(a, 0); return flipEl(hold(a, j || 'aoi_seat', fr || 0, 0), j || 'aoi_seat', a.k || 1); }
+  function sitUp2(go, to) { var r = actorSp('ryo'), e = r && r._stg; if (!e) { go(); return; } var L2 = to === 1 ? [0, 1, 2] : [2, 1, 0]; frames(e, L2, 260, go); } /* tries to sit up: lifts to the half-raised frame (2), settles back */
+  function sitUp(go, to) { var r = actorSp('ryo'), e = r && r._stg; if (!e) { go(); return; } var L2 = to === 1 ? [0, 1] : to === 0 ? [1, 0] : [0, 1, 2, 3]; frames(e, L2, 300, go); }
+  function standFromCot(go) { var r = actorSp('ryo'); free(r); STG.held = STG.held.filter(function (s) { return s !== r; }); r.x = COT[0] - 90; r.y = COT[1] + 26; r.dir = 0; animWalk(r, 0); place(r, 0); go && go(); }
   function genjiTo(x, y, face, go) { var g = typeof g38G === 'function' ? g38G() : null; if (!g) { if (go) go(); return; } walk(g, x, y, 120, function () { if (face) c2Face(g, face[0], face[1]); if (go) go(); }); }
   function backlight(on1) { var g = typeof g38G === 'function' ? g38G() : null, old = document.getElementById('ch2sGl'); if (old) old.remove(); if (!on1 || !g) return; var h = host(); var o = document.createElement('i'); o.id = 'ch2sGl'; o.className = 'ch2sGlow'; var w = SPH * 1.6;
     o.style.width = w + 'px'; o.style.height = (w * 1.3) + 'px'; o.style.transform = 'translate3d(' + (g.x - w / 2) + 'px,' + (g.y - w * 1.15) + 'px,0)'; o.style.zIndex = 100 + Math.round(g.y) - 2; h.appendChild(o); STG.els.push(o); }
@@ -88848,8 +88959,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         if (!g) { go(); return; } var P = [[1172, 640], [1166, 748], [900, 790], [DOOR[0], DOOR[1] - 26]], i = 0; (function nx() { if (i >= P.length) { c2Face(g, COT[0], COT[1]); backlight(1); go(); return; } var q = P[i++]; walk(g, q[0], q[1], 120, nx); })(); }]])); };
   STG.wakeBlk = function (L) { function pre() { wakeSet(false); aoiSit('aoi_wrap', 0); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = G38.ROPES.r[0]; g.y = G38.ROPES.r[1] + 40; place(g, 0); c2Face(g, SEAT[0], SEAT[1]); } snapCam(); } STG.pre = pre;
     return [F(function (go) { if (STG.pre) { STG.pre(); STG.pre = null; } go(); })].concat(ins(L, [
-      [/He looks at Aoi, who is wrapping her own hand/, function (go) { var a = W.aoi; if (a && a._stg) frames(a._stg, [0, 1, 2], 260); sitUp(go); }],
-      [/Aoi sits in the chair beside him, bruised, wrapping/, function (go) { var a = W.aoi; if (a && a._stg) frames(a._stg, [0, 1, 2], 300); later(400, go); }],
+      [/He looks at Aoi, who is wrapping her own hand/, function (go) { var a = actorSp('aoi'); if (a && a._stg) frames(a._stg, [0, 1, 2], 260); sitUp(go); }],
+      [/Aoi sits in the chair beside him, bruised, wrapping/, function (go) { var a = actorSp('aoi'); if (a && a._stg) frames(a._stg, [0, 1, 2], 300); later(400, go); }],
       [/Ryo\u2019s eyes open\. He sits up/, function (go) { sitUp(go); }],
       [/Genji picks up the tape/, function (go) { genjiTo(COT[0] + 95, COT[1] + 34, COT, function () { later(400, function () { genjiTo(G38.ROPES.r[0], G38.ROPES.r[1] + 40, null, go); }); }); }]])); };
   /* the three-day wake (CH2BAN threeDays -> FFF_FC.wake): rows go into FC.wakeLines' two halves */
@@ -88868,8 +88979,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       [/Genji switches off the ring lights/, function (go) { var g = typeof g38G === 'function' ? g38G() : null; if (g) { var P = [[880, 700], [DOOR[0], DOOR[1] - 26], [DOOR[0], DOOR[1] + 40]], i = 0; (function nx() { if (i >= P.length) { sfx('door', 0.3); g.el.style.visibility = 'hidden'; return; } var q = P[i++]; walk(g, q[0], q[1], 120, nx); })(); } go(); }],
       [/Day Two\./, function (go) { tint('day'); mus(0.4, 1); tray(); var g = typeof g38G === 'function' ? g38G() : null; if (g) { g.x = BAG[0]; g.y = BAG[1]; place(g, 0); g.el.style.visibility = ''; c2Face(g, BAG[0] + 40, BAG[1] - 60); try { g.fa = -Math.PI / 4; waddle(g, 0, g.fa); place(g, 0); } catch (e) {} } snapCam(); later(700, go); }],
       [/Day Three\./, function (go) { tint('dusk'); var g = typeof g38G === 'function' ? g38G() : null; if (g) walk(g, 905, 612, 200, function () { c2Face(g, COT[0], COT[1]); }); later(700, go); }],
-      [/Ryo pushes himself up and sits on the edge/, function (go) { var e = W.ryo && W.ryo._stg; if (!e) { go(); return; } frames(e, [0, 3], 380, go); }], /* HBX: flat on the cot straight to sitting upright (no half-raised diagonal frame) */
-      [/Ryo throws the blanket off/, function (go) { var e = W.ryo && W.ryo._stg; if (e && (e.dataset.fr | 0) !== 3) e.fr(3, 0); go(); }],
+      [/Ryo pushes himself up and sits on the edge/, function (go) { var r = actorSp('ryo'), e = r && r._stg; if (!e) { go(); return; } frames(e, [0, 3], 380, go); }], /* HBX: flat on the cot straight to sitting upright (no half-raised diagonal frame) */
+      [/Ryo throws the blanket off/, function (go) { var r = actorSp('ryo'), e = r && r._stg; if (e && (e.dataset.fr | 0) !== 3) e.fr(3, 0); go(); }],
       [/The sound of the bag stops/, function (go) { mus(0, 1.4); /* dead silence through Teach me + the medallions speech */ genjiTo(G38.ROPES.r[0], G38.ROPES.r[1], null, function () { var g = g38G(); if (g) { g.dir = 1; try { animWalk(g, 0); } catch (e) { waddle(g, 0, Math.PI); } place(g, 0); } go(); }); }]]);
     /* GGD-310 (Erik t2200u/t2201u): Ryo picking up Sota's Kitsune Boy is SEEN, at pocket scale (FFF_KB): it glints on the floor by the cot, he stands, steps over,
      * kneels, lifts it into his hand and stands holding it; then a quiet held beat (close-up of his hands, the cracked screen flickers once with the broken start-up
@@ -88877,9 +88988,9 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     /* GGD-310 v3 (Erik t2242u): a dedicated bend-over pickup sheet (ryo_gbend, FFF_G310.gb; 6 cols x 2 rows, row 0 faces right, row 1 faces left): stand, bend at the waist, reach to the floor, grab, rise holding it, stand. Not the herb squat; no CSS rotate/scale. */
     var gpOn = function () { try { var G = root.FFF_G310; if (!G || !G.gb) return false; if (!IMG.ryo_gbend) { IMG.ryo_gbend = G.gb; if (root.IMG) root.IMG.ryo_gbend = G.gb; } SHC.ryo_gbend = 6; SHR.ryo_gbend = 2; return true; } catch (eG) { evx('err:gpOn:' + eG.message); return false; } };
     var GBH = [null, null, null, [148, 229], [106, 192], [100, 156]]; /* the reaching hand in each 208x272 cell (frames 3-5 carry the Kitsune Boy) */
-    var kbGp = function (fr, sd) { var r = W.ryo, kb = STG.kb, KB = root.FFF_KB; if (!r || !kb || !KB) return; var hp = GBH[fr]; if (!hp) return; var top = r.y - 86 + 4, k = 86 / 272, hx = r.x + sd * (hp[0] - 104) * k, hy = top + hp[1] * k + KB.H / 2 - (fr === 3 ? 2 : 0); KB.at(kb, hx, hy, 0, r.y + 3); };
-    var kbTuck = function () { var r = W.ryo; try { if (r && r.act && r.act.kbp) actStop(r, true); } catch (eT) {} var kb = STG.kb; if (kb && kb.parentNode) { kb.style.transition = 'opacity .25s'; kb.style.opacity = 0; later(320, function () { try { kb.remove(); } catch (eR) {} if (STG.kb === kb) STG.kb = null; }); } STG.kbHeld = 0; };
-    var kbPick = function (go) { var r = W.ryo, KB = root.FFF_KB, h = host(); sev('kb:pick:start'); var kb = STG.kb;
+    var kbGp = function (fr, sd) { var r = actorSp('ryo'), kb = STG.kb, KB = root.FFF_KB; if (!r || !kb || !KB) return; var hp = GBH[fr]; if (!hp) return; var top = r.y - 86 + 4, k = 86 / 272, hx = r.x + sd * (hp[0] - 104) * k, hy = top + hp[1] * k + KB.H / 2 - (fr === 3 ? 2 : 0); KB.at(kb, hx, hy, 0, r.y + 3); };
+    var kbTuck = function () { var r = actorSp('ryo'); try { if (r && r.act && r.act.kbp) actStop(r, true); } catch (eT) {} var kb = STG.kb; if (kb && kb.parentNode) { kb.style.transition = 'opacity .25s'; kb.style.opacity = 0; later(320, function () { try { kb.remove(); } catch (eR) {} if (STG.kb === kb) STG.kb = null; }); } STG.kbHeld = 0; };
+    var kbPick = function (go) { var r = actorSp('ryo'), KB = root.FFF_KB, h = host(); sev('kb:pick:start'); var kb = STG.kb;
       if (!r || !KB || !h) { standFromCot(); later(300, go); return; }
       if (!kb || !kb.parentNode) { kb = STG.kb = KB.el({ crack: 1 }); h.appendChild(kb); STG.els.push(kb); KB.at(kb, KBF[0], KBF[1], 14); }
       var kx = kb.wx, ky = kb.wy; KB.glint(kb); try { sfx('pickup', 0.15); } catch (e0) {}
@@ -88891,7 +89002,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
           if (a.fr === 3 && !lifted) { lifted = 1; sev('kb:lift'); try { sfx('pickup', 0.2); } catch (e2) {} STG.kbHeld = 1; }
           if (a.fr >= 5) { sev('kb:held'); later(500, go); return; }
           a.t = setTimeout(function () { a.fr++; step(); }, MS[a.fr]); })(); }); }); };
-    var kbBeat = function (go) { var r = W.ryo, KB = root.FFF_KB, G = root.FFF_G310; sev('kb:beat'); if (!KB || !STG.kb || !G || !G.kb) { go(); return; } shot([r], 1.85, 900, 0.5);
+    var kbBeat = function (go) { var r = actorSp('ryo'), KB = root.FFF_KB, G = root.FFF_G310; sev('kb:beat'); if (!KB || !STG.kb || !G || !G.kb) { go(); return; } shot([r], 1.85, 900, 0.5);
       var o = document.createElement('div'); o.id = 'kbBeat'; var cw = Math.min((innerWidth || 390) - 16, 520), chh = Math.round(cw * 4 / 3), vh = innerHeight || 844; if (chh > vh - 40) { chh = vh - 40; cw = Math.round(chh * 0.75); }
       var dpr = Math.min(3, root.devicePixelRatio || 1), card = document.createElement('div'), zw = document.createElement('div'), im = new Image(), cv = document.createElement('canvas'); card.className = 'kbCard'; card.style.cssText = 'position:relative;overflow:hidden;width:' + cw + 'px;height:' + chh + 'px;background:#120c08';
       zw.style.cssText = 'position:absolute;inset:0;transform-origin:50% 42%;will-change:transform'; im.alt = ''; im.src = G.kb; im.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block'; cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr); cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%';
@@ -88934,7 +89045,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var B = ins(P2.b, [[/Not just for Sota/, kbBeat], [/Not just for Sota/, function (go) { try { var e0 = E(); if (e0 && !e0.gymDescent) { e0.gymDescent = 1; save(); evx('music:descent'); } if (c2Room() === 'gym' && root.AUDIO && root.AUDIO.music) root.AUDIO.music('c2descent'); } catch (eM) {} mus(1, 2.6); go(); }], /* HBX t1892u: the gym music swells back as he stands; GGD-300: Heartbreaking ends, The Descent starts here for the first time (from now on the gym track) */
       [/^<p class="dim">Genji turns around at last/, function (go) { var g = typeof g38G === 'function' ? g38G() : null; if (g) c2Face(g, COT[0], COT[1]); later(300, go); }],
       [/Sota.s Kitsune Boy sits beside the cot, cracked\. He picks it up/, kbPick],
-      [/Ryo straightens\. He wobbles/, function (go) { var r = W.ryo, a = W.aoi; kbTuck(); var x0 = r.x; [6, -5, 3, 0].forEach(function (d, i) { later(140 * (i + 1), function () { r.x = x0 + d; place(r, 0); }); }); free(a); walk(a, r.x - 40, r.y + 4, 150, function () { c2Face(a, r.x, r.y); c2Face(r, a.x, a.y); go(); }); }]]);
+      [/Ryo straightens\. He wobbles/, function (go) { var r = actorSp('ryo'), a = actorSp('aoi'); kbTuck(); var x0 = r.x; [6, -5, 3, 0].forEach(function (d, i) { later(140 * (i + 1), function () { r.x = x0 + d; place(r, 0); }); }); free(a); walk(a, r.x - 40, r.y + 4, 150, function () { c2Face(a, r.x, r.y); c2Face(r, a.x, a.y); go(); }); }]]);
     return { a: [set].concat(A), b: B, fb: P2.fb }; };
   /* ---------- 6. in-world '!' over the person to talk to: the game's own white side-quest marker (<i class="qmark sqw">!</i>, as on Genji at lesson time) ---------- */
   function mk(s, on1, hi) { /* hi: the NPC also wears a 'Talk' tag bubble at head height, so the '!' sits above it instead of under it */ if (!s || !s.el) return; var m = s.el.querySelector('.qmark[data-stg]'); if (!on1) { if (m) m.remove(); return; } if (s.el.querySelector('.qmark:not([data-stg])')) return; if (!m) { m = document.createElement('i'); m.className = 'qmark sqw'; m.dataset.stg = 1; m.textContent = '!'; m.style.color = '#fff'; if (hi) m.style.top = '-56px'; s.el.appendChild(m); } }
