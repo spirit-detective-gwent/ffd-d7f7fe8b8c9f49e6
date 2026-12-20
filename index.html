@@ -240,7 +240,7 @@ footer{font-size:10px;color:#778;margin-top:auto;padding:8px;text-align:center}
 #gMenu{border:0;background:none;font-size:18px;padding:0 4px}
 #stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
 #stage .topbar{flex-basis:34px}
-#pvSlot{flex:0 0 250px;position:relative}
+#pvSlot{flex:0 0 250px;position:relative;pointer-events:none} /* GG-274: the empty preview slot never catches taps meant for #foeRow .fchip (portrait, landscape, desktop) */
 #logBox{position:absolute;left:10px;right:10px;bottom:6px;display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;transition:opacity .2s}
 #logBox p{margin:0;font-size:calc(11px * var(--ts, 1));font-weight:700;color:#aab;text-align:center;opacity:.55}#logBox p:last-child{opacity:1;color:#e8e8ff}
 #logBox b.e{color:var(--ec)}
@@ -1210,7 +1210,8 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
   #stage .topbar{grid-area:top}
   #fP{grid-area:me;align-items:flex-start}#fE{grid-area:foe;align-items:flex-end}
   #pvSlot{position:absolute;left:0;right:0;top:88px;bottom:0;flex:none;min-height:0;pointer-events:none}
-  #pvSlot>*{pointer-events:auto}
+  #pvSlot>*{pointer-events:none} /* GG-274: empty children stay click-through; only #preview.live (active card preview) takes taps */
+  #pvSlot>#preview.live{pointer-events:auto}
   #preview{top:0}
   #logBox{left:50%;right:auto;width:min(420px,60vw);transform:translateX(-50%);bottom:4px}
   .fighter{flex:none;margin:0 4px;padding:4px 4px 0;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;min-height:0}
@@ -1228,6 +1229,13 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
   #game .ctrl{position:absolute;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:148px;height:auto;flex-direction:column;align-items:stretch;gap:5px;padding:0;z-index:6}
   #game .ctrl #hint{flex:none;font-size:calc(11px * var(--ts, 1));text-align:right}
   #game #hand{flex:0 0 100px;padding:6px 164px 4px 8px;justify-content:center} /* v6.5.19: no second safe-area on the landscape hand */
+  /* GG-274: in phone landscape the .ctrl column (#hint text) and the empty right end of #handRow stretch over the lowered
+     multi-enemy target chips. They are click-through there; only the real buttons and hand cards keep taking taps. */
+  #game .ctrl{pointer-events:none}
+  #game .ctrl button,#game .ctrl [role=button]{pointer-events:auto}
+  #game .ctrl #hint{pointer-events:none}
+  #game #handRow{pointer-events:none}
+  #game #handRow #hand,#game #handRow .card,#game #handRow button{pointer-events:auto}
   #game .card.hand{width:min(63px,calc((100vw - 200px)/5))}
 }
 @media (orientation:landscape) and (max-height:400px){#pvSlot .card.big{width:136px;height:191px}}
@@ -2788,6 +2796,9 @@ html[data-pcscale="150"] #game,html:not([data-pcscale]) #game{--gw:min(96vw,670p
 #game.vfinal::before{display:none}
 #game > #stage,#game > .ctrl,#game > #hand,#game > #handRow{position:relative;z-index:1}
 #game #clogTab,#game #clog{right:max(0px,calc(50% - var(--gw) / 2))}
+/* GG-274: on the wide centered column (tablet / touch laptop, not pc-arena) the LOG tab sits on the column's right edge and its 12px ::before tap pad
+   reached over the right edge of the last #foeRow .fchip (lowered store_bay / gym_side chips). Keep the chips 28px clear of the column edge. */
+html:not(.pc-arena) #game #fE #foeRow{margin-right:28px}
 #game .fhud{width:min(215px,calc(50% - 76px))}
 html[data-pcscale="150"] #game .fhud{width:min(235px,calc(50% - 76px))}
 #game .fside{width:calc(50% - 76px)}
