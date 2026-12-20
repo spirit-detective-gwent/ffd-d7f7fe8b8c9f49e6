@@ -51,6 +51,9 @@ def check_static(src):
     need("var keep = g.filter(function (o) { return o === q || o.st === 'chase' || o.st === 'alert' || o.skSpot; });", "hcPost noticedPack keeps chasing guards")
     need("var inHq = typeof c2Room === 'function' && c2Room() && c2Room() !== 'town';", "skPost noticedPack keeps chasing guards in Ch2 HQs")
     need("_ks.some(function (k) { return /^(dp356_|dpw2_)/.test(String(k || '')); })", "dp356 fight wrapper checks dgks")
+    need("grp = noticedPack(f, mates).filter(function (o) { return o === f || live(o); });", "posted-guard goFront fight includes linked noticed guards")
+    forbid("fight([f.id], false, { dg: 'c2', dgk: f.key, dgks: [f.key], dgm: I && I.id, c2pos: [[f.id, f.s.x, f.s.y]], hpcPost: 1 });", "posted-guard goFront no longer forces a 1-enemy fight")
+    need("var linked = inHq ? L.filter(function (o) { return o === c || o.st === 'chase' || o.st === 'alert' || o.skSpot; }) : [];", "c2v2Men keeps linked posted guards in Ch2 HQs")
 
     # 4. Explicit 4-key pickup dialogue (GG-269 #6)
     need("DP.KEY_LINES = KEY_LINES;", "DP.KEY_LINES exposed")
@@ -117,6 +120,7 @@ def self_test():
     cases = [
         ("item1_depH_shrink", "function depH(fid) { if (fid === 'c2_boso') return SPH * 1.08; return SPH; }", "function depH(fid) { if (fid === 'c2_boso') return SPH * 0.86; return SPH; }"),
         ("item2_td3_unsafe_y", "ambSafeSpot(wx, s.y, r.x, r.y)", "okAt(wx, s.y) ? [wx, s.y] : [r.x, s.y]"),
+        ("item3_gofront_solo", "grp = noticedPack(f, mates).filter(function (o) { return o === f || live(o); });", "grp = [f];"),
         ("item3_hcpost_strip", "var keep = g.filter(function (o) { return o === q || o.st === 'chase' || o.st === 'alert' || o.skSpot; });", "g = [q];"),
         ("item4_missing_key_dlg", "DP.KEY_LINES = KEY_LINES;", "DP.KEY_LINES = null;"),
         ("item5_no_c2hq_sfx", "root.FFF_C2HQ_SFX = { HQ_ROOMS: HQ_ROOMS, isCh2HqObj: isCh2HqObj };", "root.FFF_C2HQ_SFX = null;"),
@@ -279,6 +283,86 @@ async def run_live(site, capture_sheet=None):
               var p=noticedPack(fs[0],W.dgF);return {ok:true,pack:p.map(function(o){return o.key})}})()""")
             ok(r3b.get("ok") and len(r3b["pack"]) >= 2, "live.item3.hq_post_guards_link", f"room={room} pack={r3b.get('pack')}")
 
+            # Battle group size: the fight that starts must actually spawn every linked chasing guard
+            HOOK = "(function(){root.__fights=[];if(!root.__fightHooked){root.__fightHooked=1;var f0=fight;fight=function(grp,boss,ctx){try{root.__fights.push({grp:(grp||[]).slice(),dgks:ctx&&(ctx.dgks||[ctx.dgk])})}catch(e){}return f0.apply(this,arguments)}}return 1})()"
+            BATTLE = "(function(){var b=ST.b,on=/(^| )on( |$)/.test(document.getElementById('game').className);return {fights:root.__fights,on:on,enemies:on&&b&&b.grp?b.grp.length:null,foeRow:document.querySelectorAll('#foeRow [data-i]').length}})()"
+
+            async def battle_after(pg):
+                """wait for the battle started AFTER the hook: a recorded fight() call plus the live battle screen"""
+                st = None
+                for _ in range(24):
+                    await pg.wait_for_timeout(500)
+                    st = await J(pg, BATTLE)
+                    if st and st.get("enemies") and st.get("fights"):
+                        break
+                return st or {}
+
+            WORLD_FREE = "(function(){var on=/(^| )on( |$)/.test(document.getElementById('game').className);var inb=!!(root.FFF_UI&&root.FFF_UI.ST&&root.FFF_UI.ST.inGame);return {free:!on&&!inb&&!document.querySelector('#result.on')&&!document.querySelector('#smRes.on'),on:on,inb:inb,room:c2Room()}})()"
+
+            async def leave_battle(pg):
+                """finish the battle and wait until the battle screen is really gone (#game not .on, not in battle)"""
+                for _ in range(30):
+                    await drain(pg, 14)
+                    await J(pg, HUSH)
+                    st = await J(pg, WORLD_FREE)
+                    if isinstance(st, dict) and st.get("free"):
+                        return True
+                    await pg.wait_for_timeout(400)
+                return False
+
+            async def enter_clear(pg, room, at, park):
+                """leave any battle, enter the room and park Ryo away from the posted guards straight away, so no guard
+                spots him and starts its own (solo) goFront fight from the room tick before the test sets up the linked chase"""
+                await leave_battle(pg)
+                await J(pg, f"c2Go('{room}', {json.dumps(at)})")
+                await J(pg, f"(function(){{W.ryo.x={park[0]};W.ryo.y={park[1]};place(W.ryo,0);W.path=[];return 1}})()")
+                await pg.wait_for_timeout(1200)
+                await drain(pg, 6)
+                await J(pg, HUSH)
+                await pg.wait_for_timeout(500)
+                pre = await J(pg, "(function(){var on=/(^| )on( |$)/.test(document.getElementById('game').className);var inb=!!(root.FFF_UI&&root.FFF_UI.ST&&root.FFF_UI.ST.inGame);return {room:c2Room(),on:on,inb:inb,started:on||inb||!!W.dgFight,posts:(W.dgF||[]).filter(function(f){return f&&f.hcPost}).map(function(f){return [f.key,f.st,f.skSpot?1:0]})}})()")
+                return pre
+
+            # dbay: two chasing depot guards touch Ryo -> one battle with both
+            pre_d = await enter_clear(pg, "dbay", [700, 640], [100, 300])
+            room = pre_d.get("room") if isinstance(pre_d, dict) else pre_d
+            await J(pg, HOOK)
+            await J(pg, """(function(){var fs=(W.dgF||[]).filter(function(f){return f&&/^dp356_dbay_/.test(f.key)});
+              fs[0].st='chase';fs[0].chaseT=performance.now();fs[2].st='chase';fs[2].chaseT=performance.now();
+              W.ryo.x=fs[0].s.x+10;W.ryo.y=fs[0].s.y+6;place(W.ryo,0);return 1})()""")
+            bd = await battle_after(pg)
+            fd = (bd.get("fights") or [{}])[0]
+            ok((bd.get("enemies") or 0) >= 2 and len(fd.get("dgks") or []) >= 2 and len(fd.get("grp") or []) >= 2,
+               "live.item3.dbay_battle_spawns_linked_guards", f"room={room} enemies={bd.get('enemies')} fight={fd}")
+            await leave_battle(pg)
+
+            # posted-guard HQs: Gōda's sento / sentoU / cacage and Nails's game (+ arcade) spotted-guard fight
+            for rm, at, park, rx in [("sento", [900, 1000], [600, 300], "^lm_sento_"), ("sentoU", [1400, 1000], [600, 300], "^(hcp_u_|nq_u_)"),
+                               ("cacage", [500, 600], [100, 250], "^hs_c_"), ("game", [600, 500], [100, 525], "^lm_game_[2-5]")]:
+                pre_h = await enter_clear(pg, rm, at, park)
+                room = pre_h.get("room") if isinstance(pre_h, dict) else pre_h
+                clean = isinstance(pre_h, dict) and not pre_h.get("started")
+                await J(pg, HOOK)
+                st3 = await J(pg, f"""(function(){{var fs=(W.dgF||[]).filter(function(f){{return f&&/{rx}/.test(f.key)&&f.hcPost}});if(fs.length<2)return {{ok:false,n:fs.length}};
+                  fs[0].st='chase';fs[0].chaseT=performance.now();fs[1].st='chase';fs[1].chaseT=performance.now();fs[0].skSpot=1;
+                  var p=noticedPack(fs[0],W.dgF);FFF_HPC.goFront(fs[0]);return {{ok:true,n:fs.length,pack:p.map(function(o){{return o.key}})}}}})()""")
+                bs = await battle_after(pg)
+                fs_ = (bs.get("fights") or [{}])[0]
+                ok(clean and isinstance(st3, dict) and st3.get("ok") and (bs.get("enemies") or 0) >= 2 and len(fs_.get("dgks") or []) >= 2 and len(fs_.get("grp") or []) >= 2,
+                   f"live.item3.{rm}_battle_spawns_linked_guards", f"room={room} pre={pre_h} pack={st3.get('pack') if isinstance(st3, dict) else st3} enemies={bs.get('enemies')} fight={fs_}")
+                await leave_battle(pg)
+
+            # a lone spotted posted guard still fights alone
+            pre_l = await enter_clear(pg, "sento", [900, 1000], [600, 300])
+            await J(pg, HOOK)
+            await J(pg, """(function(){var fs=(W.dgF||[]).filter(function(f){return f&&/^lm_sento_/.test(f.key)});fs.forEach(function(f){f.st='hcp';f.skSpot=0;f.chaseT=0;f.noteT=0});
+              fs[1].skSpot=1;FFF_HPC.goFront(fs[1]);return 1})()""")
+            bo = await battle_after(pg)
+            fo = (bo.get("fights") or [{}])[0]
+            ok(isinstance(pre_l, dict) and not pre_l.get("started") and bo.get("enemies") == 1 and len(fo.get("dgks") or []) == 1,
+               "live.item3.lone_spotted_guard_fights_alone", f"pre={pre_l} enemies={bo.get('enemies')} fight={fo}")
+            await leave_battle(pg)
+
             # ---------- LIVE 4: explicit 4-key pickup dialogue (clear one room at a time, read the dialogue before anything taps it) ----------
             keymap = [("dbay", "cold", "Cold Key"), ("dcold", "loft", "Loft Key"), ("dbike", "lift", "Lift Key"), ("dloft", "shut", "Shutter Override")]
             await J(pg, """(function(){var d=FFF_DEP356.ST();d.down=d.down||{};['cold','loft','lift','shut'].forEach(function(k){delete d['key_'+k]});
@@ -381,7 +465,7 @@ async def run_live(site, capture_sheet=None):
             await J(pg, HIDE_BANNER)
             shots["dant"] = await pg.screenshot()
             ok(room == "dant" and r6["inRect"] and r6["chain"] and r6["chain"]["k"] == 4 and [r6["chain"]["x"], r6["chain"]["y"]] == [210, 128]
-               and not r6["mis"] and all(k != 1 for _, k in r6["lore"]),
+               and not r6["mis"] and all(k != 4 for _, k in r6["lore"]),
                "live.item6.dant_chain_and_sparkles", json.dumps(r6))
 
             # ---------- LIVE 8: title -> Continue -> save load, no ALARM CUT banner ----------

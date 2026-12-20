@@ -76010,8 +76010,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     bub(f, '!'); coneDraw(f); ev('world:hpc:spot:' + f.key + ':' + (why || 'sight')); }
   HPC.spot = spot;
   function goFront(f) { if (busyW() || !live(f)) return; f.skGoT = 0; var I = W.inside; f.hcGo = 1;
-    try { W.dgFight = f; W.path = []; if (W.ryo) W.ryo.v = 0; try { W.fLv = grpLv([f]); } catch (e) {}
-      fight([f.id], false, { dg: 'c2', dgk: f.key, dgks: [f.key], dgm: I && I.id, c2pos: [[f.id, f.s.x, f.s.y]], hpcPost: 1 }); ev('world:hpc:fight:front:' + f.key); }
+    try { W.dgFight = f; W.path = []; if (W.ryo) W.ryo.v = 0;
+      /* GG-269 #5 (PR #51 review): a spotted posted guard starts the fight with every posted guard in this room that noticed Ryo (chasing / alerted / spotted), via noticedPack, so 2+ linked guards fight together (cap 3) */
+      var grp = [f]; try { var rmH = rk(), mates = HPC.posts.filter(function (o) { return o === f || (live(o) && (!o.hcRoom || o.hcRoom === rmH)); }); if (typeof noticedPack === 'function') grp = noticedPack(f, mates).filter(function (o) { return o === f || live(o); }); if (grp.indexOf(f) < 0) grp.unshift(f); if (grp.length > 3) grp = grp.slice(0, 3); } catch (eP) { grp = [f]; }
+      try { W.fLv = grpLv(grp); } catch (e) {}
+      grp.forEach(function (q) { if (q !== f && q.s && q.s.el) q.s.el.style.visibility = 'hidden'; });
+      fight(grp.map(function (q) { return q.id; }), false, { dg: 'c2', dgk: f.key, dgks: grp.map(function (q) { return q.key; }), dgm: I && I.id, c2pos: grp.map(function (q) { return [q.id, q.s.x, q.s.y]; }), hpcPost: 1 }); ev('world:hpc:fight:front:' + f.key + ':' + grp.length); }
     catch (e) { W.dgFight = null; f.skGoT = now() + 400; ev('world:hpc:err:go:' + (e && e.message)); } f.hcGo = 0; }
   function backHit(f) { if (busyW()) return; if (typeof ambCtxOk === 'function' && !ambCtxOk(f)) return; HPC.backs++; ev('world:hpc:back:' + f.key); W.path = []; try { ambStrike(f, 'tap', 'back'); } catch (e) { ev('world:hpc:err:back:' + (e && e.message)); } }
   HPC.goFront = goFront; HPC.backHit = backHit;
@@ -76249,7 +76253,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
    * Posts keep their full counts (same keys, same quest flags). "One left = one" on a 3-man
    * crew under Stronger. Do not pre-mark extras down \u2014 that hid nq_w2_2 / n13_look_2 and
    * let allFlags(_, 3) trip after the first 2-man fight. */
-  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var n = haN(); if (L.indexOf(c) < 0) L = [c].concat(L); if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
+  var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var inHq = typeof c2Room === 'function' && c2Room() && c2Room() !== 'town'; var linked = inHq ? L.filter(function (o) { return o === c || o.st === 'chase' || o.st === 'alert' || o.skSpot; }) : []; var n = Math.max(haN(), Math.min(3, linked.length)); /* GG-269 #5: in Ch2 HQs keep every posted guard that noticed Ryo */ if (L.indexOf(c) < 0) L = [c].concat(L); if (inHq && linked.length > haN()) { L = [c].concat(linked.filter(function (o) { return o !== c; })).concat(L.filter(function (o) { return o !== c && linked.indexOf(o) < 0; })); } if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = SK.cap; SK.cap = f && f.skPost ? f : null; try { return go0.apply(this, arguments); } finally { SK.cap = p; } };
   if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var inHq = typeof c2Room === 'function' && c2Room() && c2Room() !== 'town'; var n = inHq ? Math.max(haN(), g.filter(function (o) { return o === q || o.st === 'chase' || o.st === 'alert' || o.skSpot; }).length) : haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
   /* ---- spotted: that one man fights head-on ---- */
