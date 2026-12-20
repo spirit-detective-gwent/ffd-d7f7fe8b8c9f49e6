@@ -33703,7 +33703,8 @@ function c2Lm() { var k = c2Room(); return k && C2LM[k] ? k : null; }
 function c2DoorOf(k) { if (k === 'gym' || k === 'clinic') return C2W.doors[k]; var L = C2LM[k]; if (!L) return C2W.doors.clinic;
   if (C2W.locked && C2W.locked[L.door]) { var q = C2W.locked[L.door]; return { r: q.r, at: q.at, out: [q.at[0], q.at[1]] }; } return C2W.doors[L.door]; }
 function c2Seals() { var S = c2S(); return C2LMK.filter(function (k) { return S.e['seal_' + k]; }).length; }
-function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LMK.length; return S.q[CQ.locks] != null || !!S.e.ch2done || (k === 'arcade' && !!S.e.seal_arcade); } /* GGD-388: a beaten arcade stays open (any holder, happy) */
+function c2ArcadeUnlocked() { try { var S = c2S(), e = (S && S.e) || {}; if (typeof c2BaseUnlocked === 'function' && c2BaseUnlocked('arc')) return true; return !!(e.baseOpen_arc || e.guardGone_arcade || e.seal_arcade || e.seal_depot || e.n13done || e.n13arc || (e.n13 && e.n13.st) || (e.ns && (e.ns.postMasaDone || e.ns.debrief)) || (SAVE && SAVE.mb && SAVE.mb.mb2_arcade)); } catch (eAu) { return false; } }
+function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LMK.length; if (k === 'arcade' && c2ArcadeUnlocked()) return true; return S.q[CQ.locks] != null || !!S.e.ch2done || (k === 'arcade' && !!S.e.seal_arcade); } /* GGD-388: a beaten arcade stays open (any holder, happy) */
 /* GGD-362 boss door hint (mock363 F, Erik approved): only while Ryo is near an open boss landmark door in the Ch2 town whose boss is still up.
  * Recommended = the boss's fixed level - 1 (Masa Lv 6 -> 5). Amber when the party is under it, gold "Ready" at or above. Bosses never scale. */
 var BDH = { el: null, k: '' };
@@ -55437,7 +55438,7 @@ var GINKO = (function () {
     try { if (lm === 'game' && window.FFF_JR && typeof window.FFF_JR.gcOpen === 'function' && window.FFF_JR.gcOpen()) return true; } catch (eJ) {}
     var e = guardFlags();
     /* GGD-388: once Nails is beaten (any holder, and the happy state after Kagero) his door man no longer turns Ryo away; before the boss nothing changes */
-    try { if (lm === 'arcade' && (e.seal_arcade || (SAVE.mb && SAVE.mb.mb2_arcade))) return true; } catch (eA) {}
+    try { if (lm === 'arcade' && ((typeof c2ArcadeUnlocked === 'function' && c2ArcadeUnlocked()) || e.seal_arcade || (SAVE.mb && SAVE.mb.mb2_arcade))) return true; } catch (eA) {}
     if (e['baseOpen_' + (GUARD_GANG[lm] || '')]) return true;
     if (e['guardGone_' + lm]) return true;
     var g = window.c2DoorGuard(lm);
@@ -78084,10 +78085,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       setTimeout(function () { if (!fin) document.addEventListener('pointerdown', tap, true); }, 600);
       setTimeout(function () { document.removeEventListener('pointerdown', tap, true); end('auto'); }, 600 + 1200); }, 380 + ms + 80); };
     if (root.Promise) Promise.resolve().then(function () { try { body(); } catch (eB) { ev2('err:play:' + (eB && eB.message)); end('err'); } }); else body(); }
-  TM.sync = function () { if (!town()) return 0; var t = st(), p = Object.keys(t.pend).filter(function (id) { return t.pend[id]; });
-    if (p.length) setTimeout(function () { p.forEach(function (id, i) { setTimeout(function () { if (town() && !W.busy && !W.paused) play(id, {}); }, i * 3600); }); }, 900);
-    return p.length; };
-  TM.paint = function (id, o) { o = o || {}; if (!DEF[id]) { if (o.done) o.done(); return false; } var sh = st().shown || {}; if (sh[id]) { mark(id); ev2('already:' + id); if (o.done) o.done(); return false; } mark(id); if (!town()) { st().pend[id] = 1; sv2(); ev2('queued:' + id); if (o.done) o.done(); return true; } play(id, o); return true; };
+  /* Polish Item #5: small Map-menu takeover popups removed; capture persists on Map screen without auto-opening #wpause. */
+  TM.sync = function () { var t = st(), p = Object.keys(t.pend || {}).filter(function (id) { return t.pend[id]; });
+    if (p.length) { p.forEach(function (id) { mark(id); delete t.pend[id]; t.shown = t.shown || {}; t.shown[id] = Date.now(); }); sv2(); }
+    return 0; };
+  TM.paint = function (id, o) { o = o || {}; if (!DEF[id]) { if (o.done) o.done(); return false; } mark(id); var t = st(); delete t.pend[id]; t.shown = t.shown || {}; t.shown[id] = Date.now(); sv2(); ev2('cap_silent:' + id); if (o.done) o.done({ map: false, why: 'silent' }); return true; };
   /* the Map screen: captured streets as red ink blocks with a small seal (built with the map html, so no loop) */
   function mapCss() { if (document.getElementById('tmcss')) return; var s = document.createElement('style'); s.id = 'tmcss'; s.textContent =
     '.c2map .tmcap{position:absolute;z-index:2;pointer-events:none;background:repeating-linear-gradient(100deg,rgba(214,36,58,.42) 0 6px,rgba(190,26,48,.52) 6px 9px);box-shadow:inset 0 0 0 1.5px rgba(255,110,110,.85);border-radius:3px}' +
@@ -83514,13 +83516,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function artOf(kind) { var key = kind === 'kneel' ? 'mb2_depot_fig_kneel' : 'mb2_depot_fig_down'; try { if (typeof IMG !== 'undefined' && IMG[key]) return IMG[key]; } catch (e) {} return null; }
   /* masa v3 (Ernest t4794u): dedicated kneel / down art is drawn on a .wpose child sized to the sprite's true aspect ratio
    * (.wsp.posed hides the standing background), so the wide 248x224 side-lying sprite is never cropped by the narrow ~36 px standing box. No rotate fallback with real art. */
-  var MASA_ART = { kneel: { nw: 124, nh: 192, bb: [8, 4, 116, 192] }, down: { nw: 248, nh: 224, bb: [21, 152, 226, 224] } }; /* PIL alpha bounds (>10) */
+  var MASA_ART = { kneel: { nw: 144, nh: 160, bb: [10, 8, 131, 159] }, down: { nw: 248, nh: 224, bb: [21, 152, 226, 224] } }; /* PIL alpha bounds (>10) */
   function masaPoseEl(el, url, kind) { var A = MASA_ART[kind], p = el.querySelector(':scope > b.wpose.bmMasaPose');
     if (!p) { p = document.createElement('b'); p.className = 'wpose bmMasaPose'; el.appendChild(p); }
     el.classList.add('posed'); el.style.backgroundImage = '';
     p.style.backgroundImage = 'url(' + url + ')'; p.style.backgroundSize = 'contain'; p.style.backgroundRepeat = 'no-repeat'; p.style.backgroundPosition = '50% 100%';
     var H0 = el.offsetHeight || 54, standLen = H0 * (178 / 192), h; /* standing art content is 178 of its 192 px canvas */
-    if (kind === 'kneel') h = standLen * 0.84 / ((A.bb[3] - A.bb[1]) / A.nh); /* kneeling (raised arm included) ~84 pct of standing height */
+    if (kind === 'kneel') h = standLen * 0.68 / ((A.bb[3] - A.bb[1]) / A.nh); /* defeated kneeling hurt pose ~68 pct of standing height */
     else h = standLen / ((A.bb[2] - A.bb[0]) / A.nh); /* lying: body length, hard hat to boots, = standing height */
     p.style.height = h.toFixed(1) + 'px'; p.style.width = (h * A.nw / A.nh).toFixed(1) + 'px'; p.style.bottom = '0px'; p.dataset.bmposeart = kind;
     return p; }
@@ -83557,9 +83559,28 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       var pp = s.el.querySelector(':scope > b.wpose.bmMasaPose');
       if (pp) pp.remove();
       s.el.classList.remove('posed');
+      try { if (typeof IMG !== 'undefined' && (IMG[s.sheet] || IMG.mb2_depot_map)) s.el.style.backgroundImage = 'url(' + (IMG[s.sheet] || IMG.mb2_depot_map) + ')'; } catch (eBg) {}
       s.el.style.rotate = ''; s.el.style.translate = ''; s.el.style.filter = 'brightness(.93)';
       s.el.dataset.bmpose = 'hurtwalk'; s.el.dataset.bmhurtwalk = '1';
       try { if (typeof waddle === 'function') waddle(s, 0, Math.PI); } catch (eW) {}
+    }
+    function masaPainFlash(s) {
+      try {
+        if (!s || !s.el) return;
+        s.el.dataset.bmpainflash = '1';
+        var tgt = s.el.querySelector(':scope > b.wpose.bmMasaPose') || s.el;
+        if (tgt && tgt.animate) {
+          tgt.animate([
+            { filter: 'none' },
+            { filter: 'brightness(1.65) sepia(1) saturate(9) hue-rotate(-46deg)', offset: 0.22 },
+            { filter: 'brightness(1.35) sepia(1) saturate(7) hue-rotate(-44deg)', offset: 0.55 },
+            { filter: 'none' }
+          ], { duration: tm(420) });
+        }
+        var c = at3(s);
+        if (c && BM && BM.fx && BM.fx.burst) BM.fx.burst(c[0], c[1] - 18, 9, '#ff2d2d');
+        setTimeout(function () { try { if (s && s.el) delete s.el.dataset.bmpainflash; } catch (eD) {} }, tm(440));
+      } catch (ePf) {}
     }
     function dropPocketMedallion(m) {
       try {
@@ -83650,31 +83671,47 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     });
     function act() {
       var t = 250;
-      if (GG276) { at(t, function () { sfx3('tick', 0.4); hurtWalkOn(X.masa); evm('hurtwalk:start'); walk(X, X.masa, A_MASA, 58); }); t += 1700; }
-      else { at(t, function () { sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); }); t += 1500; }
-      at(t, function () { try { delete X.masa.el.dataset.bmhurtwalk; if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); comicBurst('slam'); try { if (GG276 && eM()) eM().shutterOpen = 1; } catch (eSo) {} });
+      if (GG276) {
+        /* Ernest 7886734678: Masa starts in defeated kneeling hurt pose, runs with active walk/run cycle to lever, slams it,
+           immediately drops back into kneeling hurt pose right at the lever, flashes red, and collapses flat in place (ZERO sliding). */
+        at(t, function () {
+          sfx3('tick', 0.4); hurtWalkOn(X.masa); evm('hurtwalk:start');
+          var slammed = 0;
+          var onReachLever = function () {
+            if (slammed) return; slammed = 1;
+            try { if (W.c2a) W.c2a = W.c2a.filter(function (q0) { return q0.s !== X.masa; }); } catch (eCl) {}
+            try { delete X.masa.el.dataset.bmhurtwalk; if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {}
+            q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); comicBurst('slam');
+            try { if (eM()) eM().shutterOpen = 1; } catch (eSo) {}
+            poseM(X.masa, 'kneel'); masaPainFlash(X.masa); evm('kneel:painflash');
+            at(320, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
+              at(2600, function () { cg.style.transition = 'top 0s linear'; }); });
+            at(560, function () {
+              lights(X, 2);
+              poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse');
+              dropPocketMedallion(X.masa);
+            });
+            at(1950, function () { var tries = 0, speak = function () { var md = document.getElementById('gg276FloorMedallion');
+                if (!(md && md.classList.contains('rest')) && tries++ < 50) { setTimeout(speak, 120); return; }
+                evm('portrait:react'); say([['ryo', 'He\u2019s out.'], ['aoi', 'And he spent his last strength sending that lift up. Stop it.']], function () { evm('portrait:react:done'); next(); }); };
+              speak(); });
+          };
+          walk(X, X.masa, A_MASA, 105, onReachLever);
+          at(2400, onReachLever);
+        });
+        return;
+      }
+      at(t, function () { sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); }); t += 1500;
+      at(t, function () { try { delete X.masa.el.dataset.bmhurtwalk; if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); comicBurst('slam'); });
       t += 700;
       at(t, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
         at(2600, function () { cg.style.transition = 'top 0s linear'; }); });
       t += 1300;
       at(t, function () { lights(X, 2); sfx3('tick', 0.5); poseM(X.masa, 'kneel'); });
       t += 520;
-      if (GG276) {
-        at(t, function () { poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse');
-          /* GG-276: the pocket medallion drops only after Masa has finished the collapse walk and lies face-down at A_DOWN,
-             so it rests beside his body and Beat 2 persists him at that same spot */
-          var landed = 0, land = function () { if (landed) return; landed = 1; try { poseM(X.masa, 'down'); } catch (eL) {} dropPocketMedallion(X.masa); };
-          walk(X, X.masa, A_DOWN, 60, land); at(3600, land); });
-        t += 1450; /* collapsed + medallion drop settles before Ryo & Aoi speak */
-        at(t, function () { var tries = 0, speak = function () { var md = document.getElementById('gg276FloorMedallion');
-            if (!(md && md.classList.contains('rest')) && tries++ < 50) { setTimeout(speak, 120); return; }
-            evm('portrait:react'); say([['ryo', 'He’s out.'], ['aoi', 'And he spent his last strength sending that lift up. Stop it.']], function () { evm('portrait:react:done'); next(); }); };
-          speak(); });
-      } else {
-        at(t, function () { walk(X, X.masa, A_DOWN, 60); poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse'); });
-        t += 1100 + 600; /* collapsed; the lift start-up breathes ~600 ms before anyone speaks */
-        at(t, function () { evm('portrait:react'); say([['ryo', 'What\u2019s in those gray crates?'], ['aoi', 'No idea \u2014 but he spent his last breath sending them up. Nothing good. We stop them.']], function () { evm('portrait:react:done'); next(); }); });
-      }
+      at(t, function () { walk(X, X.masa, A_DOWN, 60); poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse'); });
+      t += 1100 + 600; /* collapsed; the lift start-up breathes ~600 ms before anyone speaks */
+      at(t, function () { evm('portrait:react'); say([['ryo', 'What\u2019s in those gray crates?'], ['aoi', 'No idea \u2014 but he spent his last breath sending them up. Nothing good. We stop them.']], function () { evm('portrait:react:done'); next(); }); });
     }
     if (GG276) say([['mb2_depot', 'You think\u2026 it ends with me?', { mood: 'calm' }], ['mb2_depot', 'Too late\u2026 last load\u2019s going up.', { mood: 'calm' }]], act);
     else say([['mb2_depot', 'You think\u2026 it ends with me?', { mood: 'calm' }], ['mb2_depot', 'Too late\u2026 last load\u2019s going up to the roof.', { mood: 'calm' }]], act); }
@@ -103482,7 +103519,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     '#nsHeat.bump{animation:nsBump .45s ease-out}@keyframes nsBump{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}',
     '@media (prefers-reduced-motion:reduce){#nsHeat.bump{animation:none}}'].join(''); document.head.appendChild(st); }
   var CHIP = null, lastH = -1, lastOn = null;
-  function hud(bump) { try { var depotOwns = false; try { depotOwns = !sealed() && (P5.KEYS || []).indexOf(room()) >= 0 && !!(root.FFF_S2P5 && FFF_S2P5.depotHud); } catch (eH) {}
+  function hud(bump) { try { var e0 = E(), ns0 = ST(), masaEnded = !!(sealed() || e0.down_dep || e0.shutterOpen || window.__bmMasaMid || (e0.s2p5 && (e0.s2p5.stg === 'won' || e0.s2p5.stg === 'done')) || (SAVE && SAVE.mb && SAVE.mb.mb2_depot) || ns0.postMasaFlow || ns0.postMasaDone); if (masaEnded) { if (CHIP) CHIP.classList.remove('on'); lastOn = false; return; } var depotOwns = false; try { depotOwns = !sealed() && (P5.KEYS || []).indexOf(room()) >= 0 && !!(root.FFF_S2P5 && FFF_S2P5.depotHud); } catch (eH) {}
       var show = live() && !depotOwns && (nsRoom() || (P5.KEYS || []).indexOf(room()) >= 0); /* CH12-POLISH: the red depot readout is the only Heat on screen */
       if (!CHIP || !CHIP.isConnected) { if (!show) return; css(); var host = document.getElementById('world') || document.body; CHIP = document.createElement('div'); CHIP.id = 'nsHeat'; CHIP.setAttribute('aria-label', 'Heat'); host.appendChild(CHIP); lastH = -1; lastOn = null; }
       var h = heat(); if (h !== lastH) { lastH = h; CHIP.innerHTML = '<b>HEAT</b>' + [0, 1, 2].map(function (i) { return '<i class="' + (i < h ? 'hot' : '') + '"></i>'; }).join(''); }
@@ -103803,8 +103840,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   /* Masa's territory = the four streets + the freight yard, all in Nails' colour (FFF_TURFMAP; guarded: the module may not be in this tree) */
   function paintMasa() { var TM = root.FFF_TURFMAP; if (!TM || !TM.capture) return 0; var n = 0;
     try { if (TM.register && !(TM.def && TM.def('dp'))) TM.register('dp', { name: 'Freight Yards', r: [4180, 3780, 4900, 3900], from: 'w', glyph: '\u7d05', color: '214,36,58' }); } catch (e) { evn('err:turf:reg'); }
-    ['br', 'mi', 'qy', 'ap'].forEach(function (id) { try { if (!(TM.isCaptured && TM.isCaptured(id))) { TM.capture(id); n++; } } catch (e) {} });
-    try { if (TM.paint) TM.paint('dp', { ms: 1000, done: function () {} }); else TM.capture('dp'); n++; } catch (e) { evn('err:turf:paint'); }
+    ['br', 'mi', 'qy', 'ap', 'dp'].forEach(function (id) { try { if (!(TM.isCaptured && TM.isCaptured(id))) { TM.capture(id); n++; } } catch (e) {} });
     ST().turfPainted = 1; evn('turf:painted:' + n); return n; }
   NS.paintMasa = paintMasa;
   /* the yard's radio on the next visit, and the held crew's lines on every depot pop */
@@ -103832,9 +103868,9 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     ['mb2_arcade', 'It stays in the box. One slot for every boss. One\u2019s full now.']];
   var D1R = { fierce: [['ryo', 'Fill the rest yourself, then.'], ['mb2_arcade', 'No. You fill them. I watch.']],
     strategic: [['ryo', 'A box in your back room is the first place the coat will look.'], ['mb2_arcade', 'Let him look. Then I\u2019ll know his face.']],
-    balanced: [['ryo', 'Masa\u2019s crew never chose any of this.'], ['mb2_arcade', 'Nobody chooses. They answer. Now they answer to me.']] };
-  var A1 = [['ryo', '{quiet}He locked it away like it was already his.{/quiet}'], ['aoi', 'The purple, in his hands again. Same as Masa\u2019s men.'],
-    ['ryo', 'He doesn\u2019t want the streets. He wants people he can watch.'], ['aoi', 'Then we keep counting the slots. Smile. Walk.']];
+    balanced: [] };
+  var A1 = [['ryo', '{quiet}He locked it away like it was already his.{/quiet}'],
+    ['ryo', 'He doesn\u2019t want the streets \u2014 he wants people he can watch.'], ['aoi', 'Then we keep counting the slots. Smile. Walk.']];
   function debriefLines() { var TK = root.FFF_TKQ; if (!TK || !TK.NB) return false; var NB = TK.NB;
     try { NB.d1 = D1.slice(); NB.d1R = D1R; NB.d1E = NS.nextTarget().E.slice(); NB.a1 = A1.slice(); NS.debriefWired = 1; evn('debrief:wired:' + NS.NEXT_TARGET); return true; } catch (e) { evn('err:debrief:' + (e && e.message)); return false; } }
   NS.debriefLines = debriefLines;
@@ -104182,6 +104218,10 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     setTimeout(go, ms);
   }
 
+  /* GG-276 polish: c2Face only turns walker sprites (Ryo/Aoi); Nails & Flip are c2Npc map sprites,
+     so turn them with waddle(fa) exactly like the local face() helpers elsewhere. Scoped to this sequence. */
+  function gg276Face(sp, x, y) { if (!sp) return; if (sp.walker) { if (typeof c2Face === 'function') c2Face(sp, x, y); } else { sp.fa = Math.atan2(y - sp.y, x - sp.x); sp.bwd = null; if (typeof waddle === 'function') waddle(sp, 0, sp.fa); else place(sp, 0); } }
+
   function gg276FadeSwap(midFn, afterFn) {
     if (typeof intFade === 'function') {
       intFade(function () { try { midFn(); } catch (eM) { evn('err:fade:' + (eM && eM.message)); } }, function () { if (afterFn) afterFn(); });
@@ -104198,6 +104238,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     GG276_RUN = 1;
     var s = ST(); s.postMasaFlow = 1; sv();
     W.cut = true; W.c2busy = 1; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e0) {}
+    try { var dph = document.getElementById('dpHud'); if (dph) dph.style.display = 'none'; var dpa = document.getElementById('dpAlarm'); if (dpa) dpa.className = ''; var nsh = document.getElementById('nsHeat'); if (nsh) nsh.classList.remove('on'); } catch (eHd) {}
     evn('gg276:start');
 
     /* --- BEAT 2: Medallion Pickup in dshut --- */
@@ -104222,7 +104263,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           gg276RyoKneel(false, 0);
           /* Mark seal + Masa defeat state cleanly (without old jacket/bond/radio chain) */
           var e = E();
-          e.seal_depot = 1; e.down_dep = 1; e.masaFate = 'taken';
+          e.seal_depot = 1; e.down_dep = 1; e.masaFate = 'taken'; e.baseOpen_arc = 1; e.guardGone_arcade = 1;
           if (e.run_fac && !e.c2sUp) { e.c2sUp = 1; try { if (root.FFF_OPN && typeof C2S_SET === 'object') root.FFF_OPN.grant(C2S_SET[e.run_fac][1]); } catch (eG) {} }
           s.takeover = 1; s.takeoverDone = 1; sv();
           try { if (typeof c2sLocksSync === 'function') c2sLocksSync(); } catch (eS) {}
@@ -104231,20 +104272,30 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           ev('world:c2:seal:depot:' + (typeof c2Seals === 'function' ? c2Seals() : 1));
           ev('world:s2p5:seal');
 
+          /* Polish Items #4 & #5: Ryo's updated pickup line -> full-screen cinematic territory-burn takeover -> Aoi "That's one." -> Flip walks in */
           talk([
             ['', '<p class="dim">Ryo kneels and pockets the gray medallion off the floor. A small engraved token, a serial on the back.</p>'],
-            ['aoi', 'That\u2019s one.']
+            ['ryo', 'Hold on\u2026 look at the engraving. This is the same kind of medallion G\u014dki had.'],
+            ['aoi', 'Same stamp, different boss. Are we really handing this straight to Nails?'],
+            ['ryo', 'If we don\u2019t, we blow our cover before we understand why he wants all of these.']
           ], function () {
-            /* Map turns Nails' color (no duplicate jacket/bond lines) */
+            /* Silently capture Masa's streets on FFF_TURFMAP (no small Map-menu popup), then play ONLY the full-screen cinematic territory-burn takeover */
             try { if (root.FFF_TURFMAP) paintMasa(); } catch (eTm) {}
             evn('gg276:beat2:turf');
-            later(260, function () {
-              talk([
-                ['ryo', 'Hold on\u2026 look at the engraving. This is the same kind of medallion G\u014dki had.'],
-                ['aoi', 'Same stamp, different boss. Are we really handing this straight to Nails?'],
-                ['ryo', 'If we don\u2019t, we blow our cover before we find out what he\u2019s building.']
-              ], beat3Flip);
-            });
+            var afterSting = function () {
+              W.cut = true; W.c2busy = 1; W.path = [];
+              evn('gg276:beat2:turf_done');
+              talk([['aoi', 'That\u2019s one.']], beat3Flip);
+            };
+            try {
+              var NQ = root.FFF_NQ;
+              if (NQ && NQ.BLK && typeof NQ.sting === 'function') {
+                if (!NQ.BLK.dp) NQ.BLK.dp = { n: 'FREIGHT YARDS', r: [3540, 3300, 4900, 3900] };
+                NQ.sting('dp', afterSting);
+              } else {
+                afterSting();
+              }
+            } catch (eSt) { afterSting(); }
           });
         });
       });
@@ -104257,7 +104308,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
       var targetX = Math.max(830, Math.min(1060, (W.ryo ? W.ryo.x + 85 : 880))), targetY = Math.max(660, Math.min(780, (W.ryo ? W.ryo.y + 80 : 720)));
       gg276WalkTo(flip, targetX, targetY, 135, function () {
         try {
-          if (typeof c2Face === 'function' && W.ryo) { c2Face(W.ryo, flip.x, flip.y); c2Face(flip, W.ryo.x, W.ryo.y); if (W.aoi) c2Face(W.aoi, flip.x, flip.y); }
+          if (typeof c2Face === 'function' && W.ryo) { c2Face(W.ryo, flip.x, flip.y); gg276Face(flip, W.ryo.x, W.ryo.y); if (W.aoi) c2Face(W.aoi, flip.x, flip.y); }
         } catch (eF) {}
         evn('gg276:beat3:banter');
         talk([
@@ -104275,19 +104326,18 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           /* Clean Chained Echoes handover beat (no sprite-to-sprite handoff animations) */
           var r2 = W.ryo;
           gg276WalkTo(r2, flip.x - 42, flip.y + 4, 120, function () {
-            try { if (typeof c2Face === 'function') { c2Face(r2, flip.x, flip.y); c2Face(flip, r2.x, r2.y); } } catch (eF2) {}
+            try { if (typeof c2Face === 'function') { c2Face(r2, flip.x, flip.y); gg276Face(flip, r2.x, r2.y); } } catch (eF2) {}
             gg276GlintAt((r2.x + flip.x) / 2, r2.y - 26, '#ffe58a');
             try { AU.play('place', { gain: 0.65 }); } catch (eA) {}
             talk([['', '<p class="dim">Handed the Masa Medallion to Flip.</p>']], function () {
               evn('gg276:beat3:exitwalk');
-              /* Flip leads Ryo and Aoi out the south door in real walk cycles */
+              /* Flip leads Ryo and Aoi out the south door in real walk cycles; keep all sprites visible until fade is 100% opaque */
               var a2 = W.aoi;
               gg276WalkTo(flip, 800, 1035, 130);
               if (a2) { a2.actMove = 1; gg276WalkTo(a2, 835, 990, 125); }
               later(160, function () {
                 gg276WalkTo(r2, 775, 995, 125, function () {
-                  try { killN(flip); } catch (eK) {}
-                  beat4Transition();
+                  beat4Transition(flip);
                 });
               });
             });
@@ -104297,10 +104347,12 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     }
 
     /* --- BEAT 4: Movie Fade to Black (Masa's Base flips to 2-room revisit) -> Ginko Shotengai Arcade --- */
-    function beat4Transition() {
+    function beat4Transition(flipFromDshut) {
       evn('gg276:beat4:fade');
+      var flipA = null;
       gg276FadeSwap(function () {
-        /* While screen is black: switch Masa's Base to its 2-room revisit layout & clean up dshut Masa prop */
+        /* While screen is 100% black (no_early_despawn_before_fade): despawn dshut Flip, switch Masa's Base to 2-room revisit, enter arcade */
+        try { if (flipFromDshut) killN(flipFromDshut); } catch (eK) {}
         var md = document.getElementById('gg276MasaDown'); if (md) md.remove();
         s.revisit2Room = 1; s.debrief = 'due'; sv();
         evn('gg276:revisit:armed');
@@ -104312,67 +104364,91 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           var by = b ? b.y : (C2LM && C2LM.arcade ? C2LM.arcade.bat[1] : 520);
           var startY = by + 230;
           if (W.ryo) { W.ryo.x = bx - 30; W.ryo.y = startY; W.ryo.dir = 3; place(W.ryo, 0); }
-          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = bx + 28; W.aoi.y = startY + 14; W.aoi.dir = 3; place(W.aoi, 0); }
+          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = bx + 28; W.aoi.y = startY + 6; W.aoi.dir = 3; place(W.aoi, 0); }
+          if (typeof c2SideTrail === 'function') c2SideTrail();
+          flipA = mkNpc('n13flip', bx - 78, startY - 20, -Math.PI / 2, 'gg276');
           if (typeof camera === 'function') camera(true);
         } catch (ePos) {}
       }, function () {
-        /* Fade in inside Ginko Shotengai Arcade walking toward Nails' booth */
+        /* Fade in inside Ginko Shotengai Arcade: Ryo, Aoi, and Flip walk up together toward Nails' booth (Item #6) */
         evn('gg276:beat4:arcade_in');
         var b = (W.c2n && W.c2n.boss) || null;
         var bx = b ? b.x : (C2LM && C2LM.arcade ? C2LM.arcade.bat[0] : 3300);
         var by = b ? b.y : (C2LM && C2LM.arcade ? C2LM.arcade.bat[1] : 520);
-        var flipA = mkNpc('n13flip', bx - 78, by + 185, -Math.PI / 2, 'gg276');
-        gg276WalkTo(flipA, bx - 78, by + 92, 115);
-        if (W.aoi) { W.aoi.actMove = 1; gg276WalkTo(W.aoi, bx + 28, by + 124, 115); }
-        gg276WalkTo(W.ryo, bx - 22, by + 116, 115, function () {
+        var startY = by + 230;
+        if (!flipA || !flipA.el || !flipA.el.isConnected) flipA = mkNpc('n13flip', bx - 78, startY - 20, -Math.PI / 2, 'gg276');
+        if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = bx + 28; W.aoi.y = startY + 6; W.aoi.dir = 3; place(W.aoi, 0); }
+        var arrived = 0, need = (W.aoi ? 3 : 2);
+        var onArr = function () {
+          if (++arrived < need) return;
           try {
             if (typeof c2Face === 'function') {
               c2Face(W.ryo, bx, by);
               if (W.aoi) c2Face(W.aoi, bx, by);
-              c2Face(flipA, bx, by);
+              gg276Face(flipA, bx, by);
             }
           } catch (eF) {}
           beat5Booth(flipA);
-        });
+        };
+        gg276WalkTo(flipA, bx - 78, by + 96, 115, onArr);
+        if (W.aoi) { W.aoi.actMove = 1; gg276WalkTo(W.aoi, bx + 28, by + 118, 115, onArr); }
+        gg276WalkTo(W.ryo, bx - 22, by + 116, 115, onArr);
       });
     }
 
-    /* --- BEAT 5: Nails' Booth Credit-Steal -> Direct Cut to Back Room Lacquer Box -> Outside Nails' Base Send-Off --- */
+    /* --- BEAT 5: Nails' Booth Credit-Steal + Flip Medallion Handoff -> Direct Cut to Back Room Lacquer Box -> Outside Nails' Base Send-Off --- */
     function beat5Booth(flipA) {
       evn('gg276:beat5:booth');
+      var b = (W.c2n && W.c2n.boss) || null;
+      var bx = b ? b.x : (C2LM && C2LM.arcade ? C2LM.arcade.bat[0] : 3300);
+      var by = b ? b.y : (C2LM && C2LM.arcade ? C2LM.arcade.bat[1] : 520);
       talk([
         ['n13flip', 'All wrapped up, boss. Just like I drew it up. I broke Masa\u2019s line, knocked him out, and brought you the medallion myself.'],
         ['ryo', 'What?! You weren\u2019t even\u2014'],
         ['aoi', 'Drop it, Ryo.'],
         ['', '<p class="dim">Nails\u2019 eyes flick from Flip\u2019s spotless jacket to Ryo\u2019s scraped knuckles.</p>']
       ], function () {
-        gg276PurpleFlash();
-        talk([
-          ['', '<p class="dim">Nails turns Masa\u2019s medallion over under the booth lamp. For a moment the light on it goes purple.</p>'],
-          ['mb2_arcade', 'And these two?'],
-          ['n13flip', 'Oh, they took out the basic thugs. Worth keeping \u2019em around for the grunt work.'],
-          ['mb2_arcade', 'Masa\u2019s medallion. And Masa himself?'],
-          ['ryo', 'He\u2019s down. His yard answers to you now.'],
-          ['mb2_arcade', 'Good. I\u2019ll send a couple of my boys to pick Masa up and put him somewhere I can watch him. A boss goes down, his people don\u2019t. They wait. They remember who they used to answer to.'],
-          ['aoi', 'So you keep him close.'],
-          ['mb2_arcade', '{slow}Closer than that.{/slow} My yard. My lights. My clock.']
-        ], function () {
-          try { if (flipA) killN(flipA); } catch (eK) {}
-          beat5BackRoom();
+        /* Item #7: Flip walks up to Nails (active walk cycle) and visually hands him Masa's medallion */
+        gg276WalkTo(flipA, bx - 36, by + 58, 115, function () {
+          try { if (typeof c2Face === 'function') gg276Face(flipA, bx, by); } catch (eFf) {}
+          gg276GlintAt((flipA.x + bx) / 2, by + 22, '#ffe58a');
+          try { AU.play('place', { gain: 0.65 }); } catch (eA) {}
+          evn('gg276:beat5:flip_handoff');
+          talk([
+            ['', '<p class="dim">Flip steps up to the booth and hands Masa\u2019s medallion across to Nails.</p>']
+          ], function () {
+            gg276PurpleFlash();
+            talk([
+              ['', '<p class="dim">Nails turns Masa\u2019s medallion over under the booth lamp. For a moment the light on it goes purple.</p>'],
+              ['mb2_arcade', 'And these two?'],
+              ['n13flip', 'Oh, they took out the basic thugs. Worth keeping \u2019em around for the grunt work.'],
+              ['mb2_arcade', 'Masa\u2019s medallion. And Masa himself?'],
+              ['ryo', 'He\u2019s down. His yard answers to you now.'],
+              ['mb2_arcade', 'Good. I\u2019ll send a couple of my boys to pick Masa up and put him somewhere I can watch him. A boss goes down, his people don\u2019t. They wait. They remember who they used to answer to.'],
+              ['aoi', 'So you keep him close.'],
+              ['mb2_arcade', '{slow}Closer than that.{/slow} My yard. My lights. My clock.']
+            ], function () {
+              /* Item #8 (no_early_despawn_before_fade): keep Flip visible in place until fade-to-black is 100% opaque */
+              beat5BackRoom(flipA);
+            });
+          });
         });
       });
     }
 
-    function beat5BackRoom() {
+    function beat5BackRoom(flipFromArcade) {
       evn('gg276:beat5:nback_cut');
       var nailsB = null, flipB = null;
       gg276FadeSwap(function () {
-        /* Direct cinematic cut straight into Nails' Back Room (no long hallway walk) */
+        /* Despawn arcade Flip only while fade-to-black is 100% opaque */
+        try { if (flipFromArcade) killN(flipFromArcade); } catch (eK) {}
+        /* Direct cinematic cut straight into Nails' Back Room (no long hallway walk; layout/props untouched) */
         c2Go('nback', [1180, 740, 3]);
         W.cut = true; W.c2busy = 1; W.path = [];
         try {
           if (W.ryo) { W.ryo.x = 1185; W.ryo.y = 745; W.ryo.dir = 3; place(W.ryo, 0); }
           if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = 1265; W.aoi.y = 760; W.aoi.dir = 3; place(W.aoi, 0); }
+          if (typeof c2SideTrail === 'function') c2SideTrail();
           nailsB = mkNpc('mb2_arcade', 1305, 625, -Math.PI / 2, 'gg276');
           flipB = mkNpc('n13flip', 1095, 700, 0, 'gg276');
           if (typeof camera === 'function') camera(true);
@@ -104386,54 +104462,83 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           try { AU.play('place', { gain: 0.8 }); } catch (eA) {}
           gg276ShowBoxCloseup(true);
           evn('gg276:beat5:masa_slot');
-          var pKey = (typeof c2Path === 'function' && (c2Path() === 'fierce' || c2Path() === 'strategic')) ? c2Path() : 'balanced';
-          var pLines = (D1R && D1R[pKey]) ? D1R[pKey] : [];
           talk([
             ['', '<p class="dim">Nails sets the medallion into the MASA slot of the black lacquer box, closes it, and turns two padlocks. A key turns. Then another.</p>'],
             ['mb2_arcade', 'It stays in the box. One slot for every boss. One\u2019s full now.']
           ], function () {
             gg276ShowBoxCloseup(false);
-            talk(pLines.concat([
-              ['mb2_arcade', 'Next up is G\u014dda. He\u2019s been watching me from his bathhouse long enough \u2014 I want G\u014dda\u2019s medallion in the next slot.'],
-              ['mb2_arcade', 'Flip \u2014 time for the next target. Take these two with you.'],
-              ['n13flip', 'Sure thing, boss.']
-            ]), function () {
-              try { if (nailsB) killN(nailsB); if (flipB) killN(flipB); } catch (eK) {}
-              beat5Overworld();
+            /* Item #9: cut Masa's crew lines; Nails turns to face Ryo & Aoi straight into "Next up is Goda...", then turns to face Flip */
+            try {
+              if (nailsB && W.ryo && typeof c2Face === 'function') {
+                var midX = W.aoi ? (W.ryo.x + W.aoi.x) / 2 : W.ryo.x;
+                var midY = W.aoi ? (W.ryo.y + W.aoi.y) / 2 : W.ryo.y;
+                gg276Face(nailsB, midX, midY);
+              }
+            } catch (eFn1) {}
+            evn('gg276:beat5:nails_face_duo');
+            talk([
+              ['mb2_arcade', 'Next up is G\u014dda. He\u2019s been watching me from his bathhouse long enough \u2014 I want G\u014dda\u2019s medallion in the next slot.']
+            ], function () {
+              try {
+                if (nailsB && flipB && typeof c2Face === 'function') {
+                  gg276Face(nailsB, flipB.x, flipB.y);
+                  gg276Face(flipB, nailsB.x, nailsB.y);
+                }
+              } catch (eFn2) {}
+              evn('gg276:beat5:nails_face_flip');
+              talk([
+                ['mb2_arcade', 'Flip \u2014 time for the next target. Take these two with you.'],
+                ['n13flip', 'Sure thing, boss.']
+              ], function () {
+                /* no_early_despawn_before_fade: keep Nails and Flip visible until fade-to-black is 100% opaque */
+                beat5Overworld(nailsB, flipB);
+              });
             });
           });
         });
       });
     }
 
-    function beat5Overworld() {
+    function beat5Overworld(nailsFromBack, flipFromBack) {
       evn('gg276:beat5:overworld_cut');
       var flipO = null;
       var ARC_X = 2180, ARC_Y = 3352;
       gg276FadeSwap(function () {
+        /* Despawn nback NPCs only while fade-to-black is 100% opaque */
+        try { if (nailsFromBack) killN(nailsFromBack); if (flipFromBack) killN(flipFromBack); } catch (eK) {}
+        /* Ensure Ginkgo Arcade stays permanently open (no purple Punk doorman, no padlock) */
+        var e0 = E(); e0.baseOpen_arc = 1; e0.guardGone_arcade = 1; sv();
         /* Direct cinematic exit straight outside Nails' base in town */
-        c2Go('town', [ARC_X, ARC_Y + 54, 0]);
+        c2Go('town', [ARC_X, ARC_Y + 64, 0]);
         W.cut = true; W.c2busy = 1; W.path = [];
         try {
-          if (W.ryo) { W.ryo.x = ARC_X; W.ryo.y = ARC_Y + 54; W.ryo.dir = 0; place(W.ryo, 0); }
-          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = ARC_X - 46; W.aoi.y = ARC_Y + 62; W.aoi.dir = 0; place(W.aoi, 0); }
-          flipO = mkNpc('n13flip', ARC_X + 58, ARC_Y + 52, Math.PI, 'gg276');
-          if (typeof c2Face === 'function' && W.ryo && flipO) { c2Face(W.ryo, flipO.x, flipO.y); if (W.aoi) c2Face(W.aoi, flipO.x, flipO.y); }
+          if (W.ryo) { W.ryo.x = ARC_X - 24; W.ryo.y = ARC_Y + 72; W.ryo.dir = 2; place(W.ryo, 0); }
+          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = ARC_X - 68; W.aoi.y = ARC_Y + 78; W.aoi.dir = 2; place(W.aoi, 0); }
+          if (typeof c2SideTrail === 'function') c2SideTrail();
+          /* Item #11: Flip stands clearly outside Ginkgo Arcade facing Ryo & Aoi */
+          flipO = mkNpc('n13flip', ARC_X + 46, ARC_Y + 66, Math.PI, 'gg276');
+          if (flipO && flipO.el) { flipO.el.style.visibility = 'visible'; flipO.el.style.display = ''; flipO.el.style.opacity = '1'; }
+          if (typeof c2Face === 'function' && W.ryo && flipO) { c2Face(W.ryo, flipO.x, flipO.y); if (W.aoi) c2Face(W.aoi, flipO.x, flipO.y); gg276Face(flipO, W.ryo.x, W.ryo.y); }
           if (typeof camera === 'function') camera(true);
         } catch (eOv) {}
       }, function () {
+        if (!flipO || !flipO.el || !flipO.el.isConnected) {
+          flipO = mkNpc('n13flip', ARC_X + 46, ARC_Y + 66, Math.PI, 'gg276');
+          if (typeof c2Face === 'function' && W.ryo && flipO) { c2Face(W.ryo, flipO.x, flipO.y); if (W.aoi) c2Face(W.aoi, flipO.x, flipO.y); gg276Face(flipO, W.ryo.x, W.ryo.y); }
+        }
         evn('gg276:beat5:flip_sendoff');
         talk([
           ['n13flip', 'Alright, you heard Nails \u2014 G\u014dda\u2019s next. Hit his streets, either order, you know how it works. Call me if you need me \u2014 I\u2019ll meet you there.']
         ], function () {
-          /* Flip strolls back inside Nails' base */
-          gg276WalkTo(flipO, ARC_X, ARC_Y - 12, 130, function () {
+          /* Item #11: Flip walks back inside Ginkgo Arcade with active walk cycle (zero sliding) and clean entry/despawn */
+          evn('gg276:beat5:flip_walk_in');
+          gg276WalkTo(flipO, ARC_X, ARC_Y - 6, 125, function () {
             try { if (flipO) killN(flipO); } catch (eK) {}
-            /* Ryo & Aoi's quiet overworld aside */
+            try { AU.play('door', { gain: 0.45 }); } catch (eDr) {}
+            /* Item #12: Ryo & Aoi's quiet overworld aside (purple-hands line cut; keep "He doesn't want the streets — he wants people he can watch." + closing smile / walk-off) */
             talk([
               ['ryo', '{quiet}He locked it away like it was already his.{/quiet}'],
-              ['aoi', 'The purple, in his hands again. Same as Masa\u2019s men.'],
-              ['ryo', 'He doesn\u2019t want the streets. He wants people he can watch.'],
+              ['ryo', 'He doesn\u2019t want the streets \u2014 he wants people he can watch.'],
               ['aoi', 'Then we keep counting the slots. Smile. Walk.']
             ], function () {
               /* Activate Stage 2 Goda street-takeover quest & unlock player controls immediately */
@@ -107360,7 +107465,9 @@ root.c2TerrOwner = c2TerrOwner;
   function p2Css() { if (document.getElementById('dpP2Css')) return; var st = document.createElement('style'); st.id = 'dpP2Css'; st.textContent = P2_CSS; (document.head || document.documentElement).appendChild(st); }
   function p2Key(c, dim) { return '<svg viewBox="0 0 24 24"><g fill="none" stroke="' + c + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="' + (dim ? '.55' : '1') + '"><circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21M18 12v3.4M15.2 12v2.4"/></g>' + (dim ? '' : '<circle cx="8" cy="12" r="1.4" fill="' + c + '"/>') + '</svg>'; }
   function depotHud() { try {
-    var k = room(), show = inDep(k) && !E().seal_depot;
+    var nsSt = (root.FFF_NS && root.FFF_NS.ST) ? root.FFF_NS.ST() : {};
+    var masaEnded = !!(E().seal_depot || E().down_dep || E().shutterOpen || window.__bmMasaMid || (E().s2p5 && (E().s2p5.stg === 'won' || E().s2p5.stg === 'done')) || (SAVE && SAVE.mb && SAVE.mb.mb2_depot) || nsSt.postMasaFlow || nsSt.postMasaDone);
+    var k = room(), show = inDep(k) && !masaEnded;
     syncAlarm(k, show);
     if (!show) { if (KH) KH.style.display = 'none'; KH_SIG = ''; return; }
     p2Css();

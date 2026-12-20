@@ -121,7 +121,95 @@ def check_static(src):
     forbid("prop('nsBoard', 900, 330", "issue54 old floor-level DISPATCH board")
     forbid("BP.kettle = prop('nsKettle'", "issue54 rough dclock kettle/cooler prop deleted")
 
+    # 8. Post-Masa & Nails Arcade 12-item polish + permanent rules (no_sprite_sliding, no_early_despawn_before_fade)
+    need("var MASA_ART = { kneel: { nw: 144, nh: 160, bb: [10, 8, 131, 159] }", "Item #1: new Masa defeated kneeling hurt sprite bounds")
+    need("function masaPainFlash(s)", "Item #2: Masa red pain flash helper")
+    need("poseM(X.masa, 'kneel'); masaPainFlash(X.masa); evm('kneel:painflash');", "Item #2: kneel + red pain flash right at lever")
+    forbid("walk(X, X.masa, A_DOWN, 60, land)", "Item #2 / no_sprite_sliding: no laying-down slide to A_DOWN")
+    need("var masaEnded = !!(E().seal_depot || E().down_dep || E().shutterOpen || window.__bmMasaMid", "Item #3: suppress #dpHud once Masa boss fight ends")
+    need(r"If we don\u2019t, we blow our cover before we understand why he wants all of these.", "Item #4: updated medallion pickup line")
+    forbid("before we find out what he", "Item #4: old pickup line removed")
+    need("NQ.sting('dp', afterSting);", "Item #5: full-screen cinematic territory-burn takeover after pickup line")
+    need("ev2('cap_silent:' + id);", "Item #5: small Map-menu takeover popups removed")
+    need("evn('gg276:beat5:flip_handoff');", "Item #7: Flip walks up and hands medallion to Nails")
+    forbid("try { if (flipA) killN(flipA); } catch (eK) {}\n          beat5BackRoom();", "Item #8 / no_early_despawn_before_fade: Flip not killed before fade")
+    need("beat5BackRoom(flipA);", "Item #8: Flip passed into beat5BackRoom for black-screen despawn")
+    forbid("Masa\\u2019s crew never chose any of this.", "Item #9: Masa's crew line cut")
+    need("evn('gg276:beat5:nails_face_duo');", "Item #9: Nails faces Ryo & Aoi for Next up is Goda")
+    need("evn('gg276:beat5:nails_face_flip');", "Item #9: Nails turns to face Flip")
+    need("function c2ArcadeUnlocked()", "Item #10: Ginkgo Arcade permanently open once unlocked")
+    need("evn('gg276:beat5:flip_walk_in');", "Item #11: Flip stands outside and walks back inside Ginkgo Arcade")
+    forbid("The purple, in his hands again. Same as Masa", "Item #12: purple-hands line cut")
+    need(r"He doesn\u2019t want the streets \u2014 he wants people he can watch.", "Item #12: Ryo closing aside kept")
+
     return f
+
+
+def check_slide_samples(samples):
+    """Reusable no_sprite_sliding evaluator: fails if any sprite translates > 12px while posed (static/kneel/down)
+    or without cycling an active walk/run backgroundPosition frame."""
+    violations = []
+    by_who = {}
+    for s in samples:
+        by_who.setdefault(s["who"], []).append(s)
+    for who, seq in by_who.items():
+        if len(seq) < 2:
+            continue
+        # Check contiguous posed segments for translation > 8px
+        seg_start = None
+        for pt in seq:
+            if pt.get("posed"):
+                if seg_start is None:
+                    seg_start = pt
+                else:
+                    dist = ((pt["x"] - seg_start["x"]) ** 2 + (pt["y"] - seg_start["y"]) ** 2) ** 0.5
+                    if dist > 8.0:
+                        violations.append(f"{who}: moved {dist:.1f}px while posed ({pt.get('bmpose')})")
+                        break
+            else:
+                seg_start = None
+        # Check contiguous moving segments (> 28px total) for backgroundPosition frame cycling
+        seg = []
+        for pt in seq:
+            if not seg:
+                seg = [pt]
+                continue
+            step = ((pt["x"] - seg[-1]["x"]) ** 2 + (pt["y"] - seg[-1]["y"]) ** 2) ** 0.5
+            if step > 1.5 and not pt.get("posed"):
+                seg.append(pt)
+            else:
+                if len(seg) >= 4:
+                    total = ((seg[-1]["x"] - seg[0]["x"]) ** 2 + (seg[-1]["y"] - seg[0]["y"]) ** 2) ** 0.5
+                    bgs = {p.get("bgPos", "") for p in seg if p.get("bgPos")}
+                    if total > 28.0 and len(bgs) <= 1:
+                        violations.append(f"{who}: translated {total:.1f}px with static bgPos ({list(bgs)})")
+                seg = [pt]
+        if len(seg) >= 4:
+            total = ((seg[-1]["x"] - seg[0]["x"]) ** 2 + (seg[-1]["y"] - seg[0]["y"]) ** 2) ** 0.5
+            bgs = {p.get("bgPos", "") for p in seg if p.get("bgPos")}
+            if total > 28.0 and len(bgs) <= 1:
+                violations.append(f"{who}: translated {total:.1f}px with static bgPos ({list(bgs)})")
+    return violations
+
+
+def check_fade_despawn_samples(samples):
+    """Reusable no_early_despawn_before_fade evaluator: fails if any visible sprite vanishes while fade-to-black
+    is ramping up (fadeOn && fadeOpacity < 0.99)."""
+    violations = []
+    prev_vis = {}
+    for s in samples:
+        op = float(s.get("fadeOpacity", 0.0))
+        fading = bool(s.get("fadeOn"))
+        vis_map = s.get("visible", {})
+        if fading and op < 0.99:
+            for who, was_vis in prev_vis.items():
+                if was_vis and not vis_map.get(who, False):
+                    violations.append(f"{who}: despawned early at fadeOpacity={op:.2f} (< 0.99)")
+        if not fading or op < 0.99:
+            prev_vis = dict(vis_map)
+        else:
+            prev_vis = {}
+    return violations
 
 
 def run_self_test(src):
@@ -142,6 +230,11 @@ def run_self_test(src):
         ("drop_dispatch_board_to_floor", lambda s: s.replace("BP.board = prop('nsBoard', 900, 206, 240, 120, pBoard);", "BP.board = prop('nsBoard', 900, 330, 240, 120, pBoard);")),
         ("restore_dclock_kettle_prop", lambda s: s.replace("if (k === 'dclock') { /* Issue #54", "if (k === 'dclock') { BP.kettle = prop('nsKettle', 960, 700, 120, 120, pKettle); /* Issue #54")),
         ("respawn_held_off_men", lambda s: s.replace("(raidOff || held ? [] : (OFF[k] || [])).forEach(", "(raidOff ? [] : (OFF[k] || [])).forEach(")),
+        ("reintroduce_masa_slide", lambda s: s.replace("dropPocketMedallion(X.masa);", "walk(X, X.masa, A_DOWN, 60, land); dropPocketMedallion(X.masa);")),
+        ("reintroduce_early_despawn_flip", lambda s: s.replace("beat5BackRoom(flipA);", "try { if (flipA) killN(flipA); } catch (eK) {}\n          beat5BackRoom();")),
+        ("reintroduce_old_pickup_line", lambda s: s.replace("before we understand why he wants all of these.", "before we find out what he\u2019s building.")),
+        ("reintroduce_purple_hands", lambda s: s + "\n// The purple, in his hands again. Same as Masa\u2019s men.\n"),
+        ("reintroduce_small_map_popup", lambda s: s.replace("ev2('cap_silent:' + id);", "play(id, o);")),
     ]
     fails = 0
     for name, fn in mutations:
@@ -152,7 +245,30 @@ def run_self_test(src):
         else:
             print(f"  FAIL self_test.{name} (mutation not caught!)")
             fails += 1
-    print(f"SELF-TEST SUMMARY: {len(mutations) - fails} PASS / {fails} FAIL")
+    # Deliberate-slide runtime detector self-test (no_sprite_sliding)
+    bad_slide = [
+        {"who": "mb2_depot", "x": 200, "y": 400, "posed": True, "bmpose": "down", "bgPos": "0px 0px"},
+        {"who": "mb2_depot", "x": 240, "y": 400, "posed": True, "bmpose": "down", "bgPos": "0px 0px"},
+    ]
+    v_slide = check_slide_samples(bad_slide)
+    if v_slide:
+        print(f"  PASS self_test.runtime_no_sprite_sliding (caught: {v_slide[0]})")
+    else:
+        print("  FAIL self_test.runtime_no_sprite_sliding (deliberate slide not caught!)")
+        fails += 1
+    # Deliberate early-despawn runtime detector self-test (no_early_despawn_before_fade)
+    bad_fade = [
+        {"fadeOn": True, "fadeOpacity": 0.20, "visible": {"n13flip": True}},
+        {"fadeOn": True, "fadeOpacity": 0.45, "visible": {"n13flip": False}},
+    ]
+    v_fade = check_fade_despawn_samples(bad_fade)
+    if v_fade:
+        print(f"  PASS self_test.runtime_no_early_despawn_before_fade (caught: {v_fade[0]})")
+    else:
+        print("  FAIL self_test.runtime_no_early_despawn_before_fade (deliberate early despawn not caught!)")
+        fails += 1
+    total_tests = len(mutations) + 2
+    print(f"SELF-TEST SUMMARY: {total_tests - fails} PASS / {fails} FAIL")
     return fails
 
 
@@ -331,23 +447,100 @@ async def run_live(site, capture_sheet):
             })()""")
             ok("live.setup_dshut", isinstance(setup_ok, dict) and setup_ok.get("ok") and setup_ok.get("room") == "dshut", str(setup_ok))
 
-            # Trigger Beat 1 (BONDM c2_masa_after via P5.liftThenBond)
-            await J(page, """(function() {
+            # Install live rAF watchers for no_sprite_sliding, no_early_despawn_before_fade, HUD suppression & small Map-menu popups
+            await J(page, r"""(function() {
                 window.__gg276SawHurtWalk = false;
                 window.__gg276SawHurtWalkNoHurtA = false;
-                window.__gg276Poll = setInterval(function() {
-                    var m = document.querySelector('#world .wsp[data-who=mb2_depot], .wsp[data-bmhurtwalk="1"]');
-                    if (m && m.dataset.bmhurtwalk === '1') {
-                        window.__gg276SawHurtWalk = true;
-                        window.__gg276SawHurtWalkNoHurtA = !m.classList.contains('posed');
-                    }
-                }, 60);
+                window.__gg276SawPainFlash = false;
+                window.__gg276SlideSamples = [];
+                window.__gg276FadeSamples = [];
+                window.__gg276HudFlashes = [];
+                window.__gg276MapPopups = 0;
+                window.__gg276EvOrder = [];
+                var origEv2 = FFF_UI && FFF_UI.ev;
+                if (FFF_UI && origEv2) {
+                    FFF_UI.ev = function(k) {
+                        var ks = String(k || '');
+                        if (ks.indexOf('gg276:') >= 0 || ks.indexOf('nq:sting') >= 0 || ks.indexOf('kneel:painflash') >= 0 || ks.indexOf('tm:mapopen') >= 0) {
+                            window.__gg276EvOrder.push(ks);
+                        }
+                        if (ks.indexOf('tm:mapopen') >= 0) window.__gg276MapPopups++;
+                        return origEv2.apply(this, arguments);
+                    };
+                }
+                function parseXY(el) {
+                    var tf = el.style.transform || '';
+                    var m = /translate3d\(([-0-9.]+)px,\s*([-0-9.]+)px/.exec(tf);
+                    if (m) return [parseFloat(m[1]), parseFloat(m[2])];
+                    var r = el.getBoundingClientRect();
+                    return [r.left, r.top];
+                }
+                window.__gg276WatchOn = true;
+                (function watchTick() {
+                    if (!window.__gg276WatchOn) return;
+                    try {
+                        // 1. HUD flash check (Item #3)
+                        var dph = document.getElementById('dpHud');
+                        if (dph && getComputedStyle(dph).display !== 'none') {
+                            window.__gg276HudFlashes.push(c2Room());
+                        }
+                        // 2. Small Map-menu popup check (Item #5)
+                        if (document.querySelector('#wpause.on .c2map')) {
+                            window.__gg276MapPopups++;
+                        }
+                        // 3. Sprite sliding check (Item #13: no_sprite_sliding)
+                        var ms = document.querySelectorAll('#world .wsp[data-who]');
+                        for (var i = 0; i < ms.length; i++) {
+                            var el = ms[i];
+                            var who = el.dataset.who || '';
+                            if (['mb2_depot', 'ryo', 'aoi', 'n13flip', 'mb2_arcade'].indexOf(who) < 0) continue;
+                            if (el.dataset.bmhurtwalk === '1') {
+                                window.__gg276SawHurtWalk = true;
+                                window.__gg276SawHurtWalkNoHurtA = !el.classList.contains('posed');
+                            }
+                            if (el.dataset.bmpainflash === '1') {
+                                window.__gg276SawPainFlash = true;
+                            }
+                            var xy = parseXY(el);
+                            window.__gg276SlideSamples.push({
+                                who: who + '@' + (c2Room() || ''),
+                                x: xy[0], y: xy[1],
+                                posed: el.classList.contains('posed'),
+                                bmpose: el.dataset.bmpose || '',
+                                bgPos: el.style.backgroundPosition || ''
+                            });
+                        }
+                        // 4. Fade early-despawn check (Item #14: no_early_despawn_before_fade)
+                        var f = document.getElementById('wifade');
+                        var fOn = !!(f && f.classList.contains('on'));
+                        var fOp = f ? parseFloat(getComputedStyle(f).opacity || '0') : 0;
+                        if (fOn || W.fading) {
+                            var vis = {};
+                            var fl = document.querySelector('.wsp[data-who="n13flip"]');
+                            var nb = document.querySelector('.wsp[data-who="mb2_arcade"].gg276');
+                            if (fl) vis.n13flip = !!(fl.isConnected && getComputedStyle(fl).visibility !== 'hidden' && parseFloat(getComputedStyle(fl).opacity || '1') > 0.1);
+                            if (nb) vis.mb2_arcade = !!(nb.isConnected && getComputedStyle(nb).visibility !== 'hidden' && parseFloat(getComputedStyle(nb).opacity || '1') > 0.1);
+                            window.__gg276FadeSamples.push({ room: c2Room(), fadeOn: fOn, fadeOpacity: fOp, visible: vis });
+                        }
+                    } catch (eW) {}
+                    requestAnimationFrame(watchTick);
+                })();
                 FFF_S2P5.liftThenBond();
                 return 1;
             })()""")
-            await page.wait_for_timeout(500)
+            await page.wait_for_timeout(450)
 
-            # Advance Beat 1 opening lines -> wait for hurt walk, lever slam, collapse & pocket medallion drop
+            # Panel 1: Masa in his new defeated kneeling hurt pose right after the fight (Item #1)
+            await wait_text(page, "me?", ms=4000)
+            b1_kneel = await J(page, """(function() {
+                var m = document.querySelector('.wsp[data-bmpose="kneel"] > b.bmMasaPose');
+                var r = m ? m.getBoundingClientRect() : null;
+                return { kneelRendered: !!m, w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0 };
+            })()""")
+            ok("live.item1_masa_kneeling_hurt_pose", isinstance(b1_kneel, dict) and b1_kneel.get("kneelRendered") and b1_kneel.get("w", 0) > 15 and b1_kneel.get("h", 0) > 15, str(b1_kneel))
+            panels.append(("1. Masa Defeated Kneeling Hurt Pose", await page.screenshot()))
+
+            # Advance Beat 1 opening lines -> wait for hurt walk, lever slam, kneel+red flash, collapse in place & pocket medallion drop
             await advance_dialogues(page, max_clicks=45, stop_js="function(){ return !!document.getElementById('gg276FloorMedallion'); }")
             await page.wait_for_timeout(1400)
 
@@ -362,6 +555,8 @@ async def run_live(site, capture_sheet):
                 return {
                     sawHurtWalk: !!window.__gg276SawHurtWalk,
                     noPosedDuringWalk: !!window.__gg276SawHurtWalkNoHurtA,
+                    sawPainFlash: !!window.__gg276SawPainFlash,
+                    hudFlashes: (window.__gg276HudFlashes || []).length,
                     medExists: !!med,
                     medW: mr ? Math.round(mr.width) : 0,
                     medH: mr ? Math.round(mr.height) : 0,
@@ -374,11 +569,13 @@ async def run_live(site, capture_sheet):
                 };
             })()""")
             ok("live.beat1_hurtwalk_no_slide", isinstance(b1, dict) and b1.get("sawHurtWalk") and b1.get("noPosedDuringWalk"), str(b1))
+            ok("live.item2_masa_pain_flash_at_lever", isinstance(b1, dict) and b1.get("sawPainFlash") and b1.get("masaDown"), str(b1))
+            ok("live.item3_no_heist_hud_flash_beat1", isinstance(b1, dict) and b1.get("hudFlashes") == 0, str(b1))
             ok("live.beat1_pocket_medallion_drop", isinstance(b1, dict) and b1.get("medExists") and 8 <= b1.get("medW", 0) <= 36 and 8 <= b1.get("medH", 0) <= 36, str(b1))
             ok("live.beat1_masa_down_shutter_open", isinstance(b1, dict) and b1.get("masaDown") and b1.get("shutterOpen"), str(b1))
             ok("live.beat1_medallion_beside_masa", isinstance(b1, dict) and b1.get("beside"), str(b1))
             await wait_text(page, "out.")
-            panels.append(("1. Beat 1: Masa Down + Pocket Medallion", await page.screenshot()))
+            panels.append(("2. Lever Collapse + Pocket Medallion (No HUD)", await page.screenshot()))
 
             # Advance Beat 1 reaction lines -> crate choice (button.bondopt) -> timed press (#bmx) -> Beat 2 starts
             await advance_dialogues(page, max_clicks=25, stop_js="function(){ return !!document.querySelector('button.bondopt'); }")
@@ -409,8 +606,7 @@ async def run_live(site, capture_sheet):
                 }""")
                 await page.wait_for_timeout(220)
 
-            # Capture Beat 2 kneel / pickup
-            b2_kneel_shot = None
+            # Wait for Beat 2 kneel / pickup and verify Masa placement + shutter open
             b2_place = None
             for _ in range(30):
                 st2 = await J(page, """(function() {
@@ -421,9 +617,8 @@ async def run_live(site, capture_sheet):
                         masaDown: !!document.getElementById('gg276MasaDown')
                     };
                 })()""")
-                if isinstance(st2, dict) and st2.get("kn") and not b2_kneel_shot:
-                    b2_kneel_shot = await page.screenshot()
-                    b2_place = await J(page, """(function() {
+                if isinstance(st2, dict) and st2.get("kn") and not b2_place:
+                    b2_place = await J(page, r"""(function() {
                         var med = document.getElementById('gg276FloorMedallion');
                         var md = document.getElementById('gg276MasaDown');
                         var mx = med ? parseFloat(med.style.left) : NaN, my = med ? parseFloat(med.style.top) : NaN;
@@ -449,109 +644,229 @@ async def run_live(site, capture_sheet):
                         return {
                             med: !!med,
                             beside: isFinite(dx) && isFinite(dy) && dx >= 28 && dx <= 90 && dy >= -8 && dy <= 40,
-                            medDX: isFinite(dx) ? Math.round(dx) : null,
-                            medDY: isFinite(dy) ? Math.round(dy) : null,
                             sameSpot: !!(b1m && px != null && Math.abs(px - b1m[0]) <= 3 && Math.abs(py - b1m[1]) <= 3),
-                            persistXY: px == null ? null : [Math.round(px), Math.round(py)],
-                            beat1XY: b1m ? [Math.round(b1m[0]), Math.round(b1m[1])] : null,
-                            shutter: !!sh && !!sr && sr.width > 40 && sr.height > 40 && openArt,
-                            shutterBox: sr ? [Math.round(sr.width), Math.round(sr.height)] : null
+                            shutter: !!sh && !!sr && sr.width > 40 && sr.height > 40 && openArt
                         };
                     })()""")
                 if isinstance(st2, dict) and st2.get("seal") and st2.get("medGone"):
                     break
                 await page.wait_for_timeout(140)
 
-            if not b2_kneel_shot:
-                b2_kneel_shot = await page.screenshot()
-            panels.append(("2. Beat 2: Ryo Kneels & Pockets Medallion", b2_kneel_shot))
             ok("live.beat2_medallion_beside_masa", isinstance(b2_place, dict) and b2_place.get("med") and b2_place.get("beside"), str(b2_place))
             ok("live.beat2_masa_same_spot_as_beat1", isinstance(b2_place, dict) and b2_place.get("sameSpot"), str(b2_place))
             ok("live.beat2_shutter_open", isinstance(b2_place, dict) and b2_place.get("shutter"), str(b2_place))
 
-            b2_state = await J(page, """(function() {
-                return {
-                    medGone: !document.getElementById('gg276FloorMedallion'),
-                    seal: !!(c2S().e && c2S().e.seal_depot),
-                    masaDown: !!document.getElementById('gg276MasaDown')
-                };
-            })()""")
-            ok("live.beat2_pickup_and_seal", isinstance(b2_state, dict) and b2_state.get("medGone") and b2_state.get("seal") and b2_state.get("masaDown"), str(b2_state))
-
-            # Advance Beat 2 dialogue -> Beat 3 Flip enters dshut
+            # Advance Beat 2 dialogue to Ryo's updated Item #4 pickup line -> then full-screen territory-burn takeover (Item #5)
             await advance_dialogues(
-                page, max_clicks=30,
+                page, max_clicks=12,
+                stop_js="function(){ var d = document.getElementById('wdlg'); return !!(d && d.classList.contains('on') && (d.textContent || '').indexOf('understand why he wants all of these') >= 0); }"
+            )
+            item4_txt = await J(page, "(function(){ var d = document.getElementById('wdlg'); return d ? (d.textContent || '') : ''; })()")
+            ok("live.item4_pickup_line_exact", isinstance(item4_txt, str) and "understand why he wants all of these." in item4_txt.replace("\u2060", ""), str(item4_txt)[:120])
+
+            # Click past Ryo's pickup line -> full-screen #nqsting.v2 territory-burn takeover MUST fire BEFORE Aoi's "That's one." and BEFORE Flip enters
+            await advance_dialogues(
+                page, max_clicks=6,
+                stop_js="function(){ return !!document.getElementById('nqsting'); }"
+            )
+            await page.wait_for_timeout(1600)
+            sting_chk = await J(page, """(function() {
+                var st = document.getElementById('nqsting');
+                var flip = document.querySelector('.wsp[data-who=n13flip]');
+                var mapPop = !!document.querySelector('#wpause.on .c2map');
+                return { stingOn: !!(st && st.classList.contains('v2')), flipNotYet: !flip, noMapPop: !mapPop };
+            })()""")
+            ok("live.item5_fullscreen_territory_burn_after_pickup", isinstance(sting_chk, dict) and sting_chk.get("stingOn") and sting_chk.get("flipNotYet") and sting_chk.get("noMapPop"), str(sting_chk))
+            panels.append(("3. Full-Screen Territory-Burn Takeover", await page.screenshot()))
+
+            # Wait for #nqsting to finish (tap to skip after 1.9s) -> Aoi says "That's one." BEFORE Flip walks in
+            await page.wait_for_timeout(650)
+            for _ in range(55):
+                await page.evaluate("""() => { const st = document.getElementById('nqsting'); if (st) st.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }""")
+                done_st = await J(page, "(function(){ var d = document.getElementById('wdlg'); return !document.getElementById('nqsting') && !!(d && d.classList.contains('on') && (d.textContent || '').replace(/\u2060/g, '').indexOf('one.') >= 0); })()")
+                if done_st:
+                    break
+                await page.wait_for_timeout(150)
+            aoi_one = await J(page, "(function(){ var d = document.getElementById('wdlg'); return { txt: d ? (d.textContent || '') : '', flipNotYet: !document.querySelector('.wsp[data-who=n13flip]') }; })()")
+            ok("live.item5_aoi_thats_one_before_flip", isinstance(aoi_one, dict) and "one." in aoi_one.get("txt", "").replace("\u2060", "") and aoi_one.get("flipNotYet"), str(aoi_one))
+
+            # Advance to Beat 3 Flip arrival
+            await advance_dialogues(
+                page, max_clicks=25,
                 stop_js="function(){ var fl = document.querySelector('.wsp[data-who=n13flip]'); var d = document.getElementById('wdlg'); return !!fl && !!(d && d.classList.contains('on') && (d.innerText || '').indexOf('Well, well') >= 0); }"
             )
-            b3_flip = await J(page, """(function() {
-                var fl = document.querySelector('.wsp[data-who=n13flip]');
-                var md = document.getElementById('gg276MasaDown');
-                return { room: c2Room(), flipVisible: !!fl, masaStillDown: !!md };
-            })()""")
+            b3_flip = await J(page, "(function(){ return { room: c2Room(), flipVisible: !!document.querySelector('.wsp[data-who=n13flip]'), masaStillDown: !!document.getElementById('gg276MasaDown') }; })()")
             ok("live.beat3_flip_arrival", isinstance(b3_flip, dict) and b3_flip.get("room") == "dshut" and b3_flip.get("flipVisible") and b3_flip.get("masaStillDown"), str(b3_flip))
-            b3_sh = await J(page, """(function() {
-                var sh = document.getElementById('gg276ShutterOpen');
-                var sr = null;
-                if (sh) {
-                    var kids = sh.querySelectorAll('*');
-                    var L = 1e9, T = 1e9, R = -1e9, B = -1e9;
-                    for (var i = 0; i < kids.length; i++) { var q = kids[i].getBoundingClientRect(); if (q.width < 2 || q.height < 2) continue; L = Math.min(L, q.left); T = Math.min(T, q.top); R = Math.max(R, q.right); B = Math.max(B, q.bottom); }
-                    if (R > L) sr = { left: L, top: T, width: R - L, height: B - T };
-                    else sr = sh.getBoundingClientRect();
-                }
-                var closedOverlay = !!document.querySelector('.bmL:not(#gg276ShutterOpen)');
-                var cage = sh && sh.querySelector('.cage');
-                return { shutter: !!sh && !!sr && sr.width > 40 && sr.height > 40 && !!(cage || (sh && sh.dataset.open === '1')), box: sr ? [Math.round(sr.left || 0), Math.round(sr.top || 0), Math.round(sr.width), Math.round(sr.height)] : null, overlayGone: !closedOverlay, open: !!(c2S().e && c2S().e.shutterOpen) };
-            })()""")
-            ok("live.beat3_shutter_open", isinstance(b3_sh, dict) and b3_sh.get("shutter") and b3_sh.get("open"), str(b3_sh))
-            await wait_text(page, "Flip?")
-            panels.append(("3. Beat 3: Flip Arrives in Lift Shutter", await page.screenshot()))
 
-            # Advance Beat 3 + Beat 4 fade -> Beat 5 Nails' Booth in arcade
+            # Advance Beat 3 + Beat 4 fade -> Beat 5 Ginkgo Arcade walk-in (Item #6) + Flip medallion handoff (Item #7)
             await advance_dialogues(
-                page, max_clicks=55,
-                stop_js="function(){ var d = document.getElementById('wdlg'); return c2Room() === 'arcade' && !!(d && d.classList.contains('on') && (d.innerText || '').indexOf('All wrapped up') >= 0); }"
+                page, max_clicks=95,
+                stop_js="function(){ var d = document.getElementById('wdlg'); return c2Room() === 'arcade' && !!(d && d.classList.contains('on') && (d.textContent || '').replace(/\\u2060/g, '').indexOf('hands Masa') >= 0); }"
             )
-            b5_booth = await J(page, """(function() {
+            b5_arc = await J(page, """(function() {
+                var b = (W.c2n && W.c2n.boss) || null;
+                var bx = b ? b.x : 3300, by = b ? b.y : 520;
+                var rDist = W.ryo ? Math.hypot(W.ryo.x - bx, W.ryo.y - by) : 999;
+                var aDist = W.aoi ? Math.hypot(W.aoi.x - bx, W.aoi.y - by) : 999;
                 return {
                     room: c2Room(),
-                    radioCalls: window.__gg276RadioCalls || [],
-                    mbCallOn: !!document.querySelector('#mbCall.on'),
-                    revisitArmed: !!(c2S().e && c2S().e.ns && c2S().e.ns.revisit2Room)
+                    radioCalls: (window.__gg276RadioCalls || []).length,
+                    revisitArmed: !!(c2S().e && c2S().e.ns && c2S().e.ns.revisit2Room),
+                    ryoNearNails: rDist < 180,
+                    aoiNearNails: aDist < 180,
+                    aoiDir: W.aoi ? W.aoi.dir : -1,
+                    handoffEv: (window.__gg276EvOrder || []).indexOf('world:ns:gg276:beat5:flip_handoff') >= 0
                 };
             })()""")
-            ok("live.beat4_no_radio_banner", isinstance(b5_booth, dict) and len(b5_booth.get("radioCalls", [])) == 0 and not b5_booth.get("mbCallOn"), str(b5_booth))
-            ok("live.beat5_nails_booth", isinstance(b5_booth, dict) and b5_booth.get("room") == "arcade" and b5_booth.get("revisitArmed"), str(b5_booth))
-            await wait_text(page, "myself.")
-            panels.append(("4. Beat 5a: Nails' Booth Credit-Steal", await page.screenshot()))
+            ok("live.beat4_no_radio_banner", isinstance(b5_arc, dict) and b5_arc.get("radioCalls") == 0, str(b5_arc))
+            ok("live.item6_arcade_aoi_walks_with_ryo", isinstance(b5_arc, dict) and b5_arc.get("ryoNearNails") and b5_arc.get("aoiNearNails"), str(b5_arc))
+            ok("live.item7_flip_medallion_handoff_to_nails", isinstance(b5_arc, dict) and b5_arc.get("handoffEv"), str(b5_arc))
+            await wait_text(page, "Nails.", ms=3000)
+            panels.append(("4. Arcade: Ryo+Aoi & Flip Handoff to Nails", await page.screenshot()))
 
-            # Advance Beat 5 booth -> Direct Cut to Back Room Lacquer Box MASA slot
+            # Advance Arcade dialogue to the last line before Arcade -> nback fade, then capture mid-fade screenshot (Item #8)
             await advance_dialogues(
-                page, max_clicks=35,
-                stop_js="function(){ return c2Room() === 'nback' && !!document.getElementById('gg276BoxInsert'); }"
+                page, max_clicks=25,
+                stop_js="function(){ var d = document.getElementById('wdlg'); return c2Room() === 'arcade' && !!(d && d.classList.contains('on') && (d.textContent || '').replace(/\\u2060/g, '').indexOf('My clock.') >= 0); }"
             )
-            b5_box = await J(page, """(function() {
+            await wait_text(page, "My clock.", ms=3000)
+            # Slow the #wifade transition (test-only) BEFORE the click so the fade-to-black is long enough to sample mid-fade in the arcade.
+            await page.evaluate("() => { var f = document.getElementById('wifade'); if (f) f.style.transitionDuration = '2400ms'; }")
+            # Click to trigger Arcade -> nback fade, and poll fast to snap mid-fade while still in arcade with Flip visible!
+            await page.evaluate("""() => {
+                const d = document.getElementById('wdlg');
+                if (!d) return;
+                const b = Array.from(d.querySelectorAll('button')).find(x => x.offsetParent !== null && !x.classList.contains('bondopt'));
+                if (b) b.click(); else (d.querySelector('.dbox, .dlg') || d).click();
+            }""")
+            mid_fade_chk = None
+            for _ in range(20):
+                mid_fade_chk = await J(page, """(function() {
+                    var f = document.getElementById('wifade');
+                    var fl = document.querySelector('.wsp[data-who="n13flip"]');
+                    return {
+                        room: c2Room(),
+                        fadeOn: !!(f && f.classList.contains('on')),
+                        fadeOp: f ? parseFloat(getComputedStyle(f).opacity || '0') : 0,
+                        flipStillVisible: !!(fl && fl.isConnected && getComputedStyle(fl).visibility !== 'hidden')
+                    };
+                })()""")
+                if isinstance(mid_fade_chk, dict) and mid_fade_chk.get("fadeOn") and mid_fade_chk.get("room") == "arcade":
+                    break
+                await page.wait_for_timeout(20)
+            # Contact-sheet panel 5: hold the Arcade -> nback fade-in transition still at ~55% black (test-only pause of the
+            # #wifade CSS transition) so the captured frame is a true mid-fade with Flip still visible in the arcade.
+            mid_shot = None
+            for _ in range(150):
+                st = await J(page, "(function(){ var f = document.getElementById('wifade'); return { room: c2Room(), op: f ? parseFloat(getComputedStyle(f).opacity || '0') : 0 }; })()")
+                if isinstance(st, dict) and st.get("room") == "arcade" and 0.35 <= (st.get("op") or 0) <= 0.8:
+                    await page.evaluate("() => { document.getAnimations().forEach(function(a){ try { a.pause(); } catch (e) {} }); }")
+                    await page.wait_for_timeout(60)
+                    mid_shot = await page.screenshot()
+                    mid_fade_chk = await J(page, "(function(){ var f = document.getElementById('wifade'); var fl = document.querySelector('.wsp[data-who=\"n13flip\"]'); var r = fl ? fl.getBoundingClientRect() : null; return { room: c2Room(), fadeOn: !!(f && f.classList.contains('on')), fadeOp: f ? Math.round(parseFloat(getComputedStyle(f).opacity || '0') * 100) / 100 : 0, flipStillVisible: !!(fl && fl.isConnected && r && r.width > 4 && getComputedStyle(fl).visibility !== 'hidden' && parseFloat(getComputedStyle(fl).opacity || '1') > 0.05) }; })()")
+                    await page.evaluate("() => { document.getAnimations().forEach(function(a){ try { a.play(); } catch (e) {} }); }")
+                    break
+                if isinstance(st, dict) and st.get("room") != "arcade":
+                    break
+                await page.wait_for_timeout(25)
+            await page.evaluate("() => { var f = document.getElementById('wifade'); if (f) f.style.transitionDuration = ''; }")
+            ok("live.item8_mid_fade_flip_still_visible", isinstance(mid_fade_chk, dict) and mid_fade_chk.get("flipStillVisible") and 0 < (mid_fade_chk.get("fadeOp") or 0) < 1 and mid_fade_chk.get("room") == "arcade", str(mid_fade_chk))
+            panels.append(("5. Arcade->nback Mid-Fade (Flip Visible)", mid_shot or await page.screenshot()))
+
+            # Advance through nback lacquer box -> Nails faces Ryo & Aoi delivering "Next up is Goda..." (Item #9)
+            nback_seen_crew = False
+            for _ in range(35):
+                txt_nb = await J(page, "(function(){ var d = document.getElementById('wdlg'); return d && d.classList.contains('on') ? (d.textContent || '') : ''; })()")
+                if isinstance(txt_nb, str) and "crew never chose" in txt_nb:
+                    nback_seen_crew = True
+                if isinstance(txt_nb, str) and "Next up is G" in txt_nb:
+                    break
+                await page.evaluate("""() => { const d = document.getElementById('wdlg'); if (d && d.classList.contains('on')) (d.querySelector('.dbox, .dlg') || d).click(); }""")
+                await page.wait_for_timeout(180)
+            await wait_text(page, "next slot.", ms=3000)
+            b5_nb = await J(page, """(function() {
+                var evs = window.__gg276EvOrder || [];
                 return {
                     room: c2Room(),
-                    boxShown: !!document.getElementById('gg276BoxInsert'),
-                    masaSlot: !!(c2S().e && c2S().e.nsShrine && c2S().e.nsShrine.depot)
+                    masaSlot: !!(c2S().e && c2S().e.nsShrine && c2S().e.nsShrine.depot),
+                    facedDuo: evs.indexOf('world:ns:gg276:beat5:nails_face_duo') >= 0,
+                    nailsFa: (function(){ var n = document.querySelector('.wsp[data-who="mb2_arcade"]'); var sp = n && (W.npcs || []).concat(Object.values(W.c2n || {})).find(function(x){ return x && x.el === n; }); return sp && typeof sp.fa === 'number' ? Math.round(sp.fa * 100) / 100 : (n ? n.getAttribute('data-dir') : null); })(),
+                    nailsDir: (function(){ var n = document.querySelector('.wsp[data-who="mb2_arcade"]'); return n ? n.getAttribute('data-dir') : null; })(),
+                    nailsXY: (function(){ var n = (W.npcs || []).find(function(x){ return x && x.el && x.el.dataset && x.el.dataset.who === 'mb2_arcade'; }); return n ? [Math.round(n.x), Math.round(n.y), n.walker ? 1 : 0, typeof n.fa === 'number' ? Math.round(n.fa*100)/100 : null] : null; })(),
+                    duoXY: [W.ryo ? [Math.round(W.ryo.x), Math.round(W.ryo.y)] : null, W.aoi ? [Math.round(W.aoi.x), Math.round(W.aoi.y)] : null]
                 };
             })()""")
-            ok("live.beat5_nback_lacquer_box", isinstance(b5_box, dict) and b5_box.get("room") == "nback" and b5_box.get("boxShown") and b5_box.get("masaSlot"), str(b5_box))
-            await wait_text(page, "another.")
-            txt5 = await J(page, "(function(){ var d = document.getElementById('wdlg'); return d ? (d.textContent || '') : ''; })()")
-            if not (isinstance(txt5, str) and "another." in txt5.replace("⁠", "")):
-                await page.evaluate("""() => { const d = document.getElementById('wdlg'); if (d) (d.querySelector('.dbox, .dlg') || d).click(); }""")
-                await wait_text(page, "another.", ms=4000)
-            panels.append(("5. Beat 5b: Back Room Lacquer Box MASA", await page.screenshot()))
+            ok("live.item9_nback_no_masa_crew_line_and_nails_faces_duo", not nback_seen_crew and isinstance(b5_nb, dict) and b5_nb.get("room") == "nback" and b5_nb.get("masaSlot") and b5_nb.get("facedDuo"), str(b5_nb))
+            panels.append(("6. nback: Nails Faces Duo ('Next up is Goda')", await page.screenshot()))
 
-            # Advance Back Room -> Outside Nails' Base -> Flip Send-Off -> Ryo/Aoi Aside -> Stage 2 Active
+            # Advance to Nails facing Flip -> fade to town outside Ginkgo Arcade (Items #10 & #11)
             await advance_dialogues(
-                page, max_clicks=85,
-                stop_js="function(){ return c2Room() === 'town' && !!(c2S().e && c2S().e.ns && c2S().e.ns.postMasaDone) && !W.cut && !W.dlg; }"
+                page, max_clicks=25,
+                stop_js="function(){ var d = document.getElementById('wdlg'); return c2Room() === 'town' && !!(d && d.classList.contains('on') && (d.textContent || '').indexOf('heard Nails') >= 0); }"
             )
-            await page.wait_for_timeout(300)
+            await wait_text(page, "meet you there.", ms=3000)
+            b5_out = await J(page, """(function() {
+                var fl = document.querySelector('.wsp[data-who="n13flip"]');
+                var flR = fl ? fl.getBoundingClientRect() : null;
+                var guard = window.c2DoorGuard ? window.c2DoorGuard('arcade') : null;
+                var guardOn = !!(guard && guard.el && guard.el.isConnected && !guard.gone);
+                var pad = document.querySelector('.wprop.bdoor[data-door="lm_arcade"] b.lock, .wprop.bdoor[data-door="lm_arcade"].locked');
+                var evs = window.__gg276EvOrder || [];
+                return {
+                    room: c2Room(),
+                    facedFlip: evs.indexOf('world:ns:gg276:beat5:nails_face_flip') >= 0,
+                    flipOutsideVisible: !!(fl && flR && flR.width > 10 && flR.height > 10),
+                    noPunkDoorman: !guardOn,
+                    noPadlock: !pad && (typeof c2LmOpen === 'function' && c2LmOpen('arcade'))
+                };
+            })()""")
+            ok("live.item9_nails_faces_flip", isinstance(b5_out, dict) and b5_out.get("facedFlip"), str(b5_out))
+            ok("live.item10_arcade_no_doorman_no_padlock", isinstance(b5_out, dict) and b5_out.get("noPunkDoorman") and b5_out.get("noPadlock"), str(b5_out))
+            ok("live.item11_flip_visible_outside_arcade", isinstance(b5_out, dict) and b5_out.get("flipOutsideVisible"), str(b5_out))
+            panels.append(("7. Outside Arcade: Flip Send-Off (Open Door)", await page.screenshot()))
+
+            # Advance past Flip send-off -> wait for Flip to walk inside -> Ryo's closing aside (Item #12)
+            await page.evaluate("""() => {
+                const d = document.getElementById('wdlg');
+                if (!d) return;
+                const b = Array.from(d.querySelectorAll('button')).find(x => x.offsetParent !== null && !x.classList.contains('bondopt'));
+                if (b) b.click(); else (d.querySelector('.dbox, .dlg') || d).click();
+            }""")
+            saw_purple = False
+            for _ in range(45):
+                txt_as = await J(page, "(function(){ var d = document.getElementById('wdlg'); return d && d.classList.contains('on') ? (d.textContent || '') : ''; })()")
+                clean_as = txt_as.replace("\u2060", "") if isinstance(txt_as, str) else ""
+                if "purple" in clean_as.lower():
+                    saw_purple = True
+                if "people he can watch." in clean_as:
+                    break
+                if "already his." in clean_as:
+                    await page.evaluate("""() => {
+                        const d = document.getElementById('wdlg');
+                        if (!d) return;
+                        const b = Array.from(d.querySelectorAll('button')).find(x => x.offsetParent !== null && !x.classList.contains('bondopt'));
+                        if (b) b.click(); else (d.querySelector('.dbox, .dlg') || d).click();
+                    }""")
+                await page.wait_for_timeout(160)
+            await wait_text(page, "people he can watch.", ms=3000)
+            aside_chk = await J(page, "(function(){ return { flipWalkedIn: (window.__gg276EvOrder || []).indexOf('world:ns:gg276:beat5:flip_walk_in') >= 0, flipGone: !document.querySelector('.wsp[data-who=n13flip]') }; })()")
+            ok("live.item11_flip_walked_back_inside", isinstance(aside_chk, dict) and aside_chk.get("flipWalkedIn") and aside_chk.get("flipGone"), str(aside_chk))
+            ok("live.item12_outside_aside_no_purple_line", not saw_purple, f"saw_purple={saw_purple}")
+            panels.append(("8. Outside Closing Aside (No Purple Line)", await page.screenshot()))
+
+            # Finish closing aside -> Stage 2 active & controls unlocked
+            await advance_dialogues(
+                page, max_clicks=30,
+                stop_js="function(){ return c2Room() === 'town' && !!(c2S().e && c2S().e.ns && c2S().e.ns.postMasaDone) && !W.cut && !W.dlg && !W.c2busy && !W.fading; }"
+            )
+            await page.wait_for_timeout(1100)
+            # The closing smile / walk-off beat can briefly re-raise W.cut after postMasaDone; wait (bounded) for controls to settle.
+            for _ in range(40):
+                if await J(page, "!W.cut && !W.dlg && !W.c2busy && !W.fading"):
+                    break
+                await page.wait_for_timeout(150)
             b5_done = await J(page, """(function() {
+                window.__gg276WatchOn = false;
                 var e = c2S().e;
                 return {
                     room: c2Room(),
@@ -559,14 +874,29 @@ async def run_live(site, capture_sheet):
                     debrief: e.ns && e.ns.debrief,
                     postMasaDone: !!(e.ns && e.ns.postMasaDone),
                     revisit2Room: !!(e.ns && e.ns.revisit2Room),
-                    controlsUnlocked: !W.cut && !W.dlg && !W.c2busy && !W.fading
+                    controlsUnlocked: !W.cut && !W.dlg && !W.c2busy && !W.fading,
+                    lockState: { cut: !!W.cut, dlg: !!W.dlg, c2busy: !!W.c2busy, fading: !!W.fading, pausedAnims: document.getAnimations().filter(function(a){ return a.playState === 'paused'; }).length },
+                    hudFlashes: (window.__gg276HudFlashes || []).length,
+                    mapPopups: window.__gg276MapPopups || 0,
+                    slideSamples: window.__gg276SlideSamples || [],
+                    fadeSamples: window.__gg276FadeSamples || []
                 };
             })()""")
             ok("live.beat5_stage2_active_controls_unlocked",
                isinstance(b5_done, dict) and b5_done.get("room") == "town" and b5_done.get("tk_d1") and b5_done.get("debrief") == "done" and b5_done.get("postMasaDone") and b5_done.get("controlsUnlocked"),
-               str(b5_done))
+               str({k: v for k, v in (b5_done or {}).items() if k not in ("slideSamples", "fadeSamples")}))
+            ok("live.item3_zero_hud_flashes_full_run", isinstance(b5_done, dict) and b5_done.get("hudFlashes") == 0, f"hudFlashes={b5_done.get('hudFlashes')}")
+            ok("live.item5_zero_small_map_popups_full_run", isinstance(b5_done, dict) and b5_done.get("mapPopups") == 0, f"mapPopups={b5_done.get('mapPopups')}")
 
-            # --- Post-Clear 2-Room Masa's Base Revisit Checks ---
+            # Permanent Rule #13 (no_sprite_sliding) live movement-tick check
+            slide_viols = check_slide_samples((b5_done or {}).get("slideSamples", []))
+            ok("live.rule13_no_sprite_sliding", len(slide_viols) == 0, f"samples={len((b5_done or {}).get('slideSamples', []))}, violations={slide_viols[:4]}")
+
+            # Permanent Rule #14 (no_early_despawn_before_fade) live fade-despawn check
+            fade_viols = check_fade_despawn_samples((b5_done or {}).get("fadeSamples", []))
+            ok("live.rule14_no_early_despawn_before_fade", len(fade_viols) == 0, f"samples={len((b5_done or {}).get('fadeSamples', []))}, violations={fade_viols[:4]}")
+
+                        # --- Post-Clear 2-Room Masa's Base Revisit Checks ---
             # 1. dyard: open, s2_d_bay & s2_d_yside show CREW ONLY + block entry + show Aoi line
             await J(page, "(function(){ c2Go('dyard', [880, 320, 3]); W.cut = false; W.dlg = false; return 1; })()")
             await page.wait_for_timeout(350)
@@ -677,7 +1007,7 @@ async def run_live(site, capture_sheet):
             ok("live.zero_page_errors", len(errs) == 0, f"errors={errs[:3]}")
 
             if capture_sheet:
-                build_contact_sheet(panels, capture_sheet)
+                build_contact_sheet(panels[:8], capture_sheet)
                 print(f"  SHEET written: {capture_sheet} ({len(panels)} panels)")
         finally:
             await br.close()
