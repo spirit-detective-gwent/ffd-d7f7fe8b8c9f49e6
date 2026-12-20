@@ -68,7 +68,7 @@ async def check(pg, J, add):
     face = [(s['tag'], f['key'], f['dir'], f.get('st')) for s in samples for f in s.get('foes') or [] if f.get('into')]
     add('no_enemy_facing_wall', 'FAIL' if face else 'PASS', {'enemy_samples': nf, 'facing_into_solid': face[:12], 'rule': 'drawn facing must not point into a wall. Walking north (dir 3) on open floor is fine.'})
     mix = [(s['tag'], f['key'], f['id'], f['gv'], f['bg']) for s in samples for f in s.get('foes') or [] if not standard(f)]
-    mix += [(s['tag'], 'crew', c) for s in samples for c in s.get('crew') or [] if 'K1' in c or c.startswith('mdc_R')]
+    mix += [(s['tag'], 'crew', c) for s in samples for c in s.get('crew') or [] if 'K1' in c or c.startswith('mdc_' + 'R')]
     mix += [(s['tag'], 'downed', c) for s in samples for c in s.get('lies') or [] if 'bosoK1' in c]
     add('standard_crew', 'FAIL' if mix or nf == 0 else 'PASS', {'enemy_samples': nf, 'not_depot_crew': mix[:12], 'allowed': list(CREW_OK)})
     old = [(s['tag'], m) for s in samples for m in s.get('masa') or [] if 'mb2_masab' in (m.get('bg') or '') or m.get('who') == 'mb2_masab' or 's2/sprites/masa' in (m.get('bg') or '') or not (m.get('bg') or '')]
