@@ -1187,7 +1187,7 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
   #wdlg.chalk .rbl.chalknotes li{font-size:clamp(14px,3.4vw,16px);margin:5px 0}
 }
 #wifade{position:absolute;inset:0;z-index:45;background:#0b0a08;opacity:0;pointer-events:none;transition:opacity .26s}
-#wifade.on{opacity:1;pointer-events:auto}
+#wifade.on{opacity:1;pointer-events:none} /* GG-265: the door fade never swallows a touch; input gating stays in stickDown / stickFree / onTap */
 /* v4.12 item-use animations: while the nurse patches you up the rest bar sits low and clear so the bandage frames show */
 #wrest.act{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(240,250,255,.05);justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 15vh)}
 
@@ -19093,6 +19093,7 @@ var FLAVOR = {
 root.FFF_RYOSCR = function () { try { var r = view.getBoundingClientRect(); return { x: r.left + (W.ryo.x - W.cam.x) * W.S, y: r.top + (W.ryo.y - W.cam.y) * W.S - 34 * W.S }; } catch (e) { return null; } }; /* GGD-362 powder source */
 function toWorld(e) { var r = view.getBoundingClientRect(); return { x: W.cam.x + (e.clientX - r.left) / W.S, y: W.cam.y + (e.clientY - r.top) / W.S }; }
 function onTap(e) { if (W.runUp) { ev('world:runup:tapblocked'); return; } /* v4.34: input locked while Ryo runs up to a fight */
+  if (typeof fadeCover === 'function' && fadeCover()) { ev('world:input:ignored:tap:fade'); return; } /* GG-265 review: #wifade no longer swallows touches, so a tap while the black door fade covers the screen is ignored here (Buttons mode went to tap-to-walk) */
   if (!W.on || W.busy || W.dlg || W.pan) return; if (W.scr || W.cut) { ev2('world:input:ignored:tap'); return; } AU.init && UI.unlock();
   var p = toWorld(e), now = performance.now(), lt = W.lastTap; W.ambT = null; // v4.2: a second tap near the first within 320 ms = run
   W.run = !!(lt && now - lt.t < 320 && Math.hypot(e.clientX - lt.x, e.clientY - lt.y) < 56);
@@ -19226,13 +19227,32 @@ function ctlMode() { var c = (ST.set && ST.set.ctl) || ''; return c === 'buttons
 if (AU && AU.play && !AU.play.fx31) { (function (p0) { AU.play = function (n, o) { if (ST.set && ST.set.fx === false) return null; return p0.call(AU, n, o); }; AU.play.fx31 = 1; })(AU.play); }
 function setCtl(m) { ST.set.ctl = m === 'buttons' ? 'buttons' : 'stick'; try { localStorage.setItem('fff_set', JSON.stringify(ST.set)); } catch (e) {} ev('set:ctl:' + ST.set.ctl); stickEnd(); }
 function stickEl() { var e = $('#wstick'); if (!e) { e = document.createElement('div'); e.id = 'wstick'; e.innerHTML = '<i></i>'; $('#world').appendChild(e); } return e; }
-function stickFree() { return W.on && !W.runUp && !W.busy && !W.dlg && !W.pan && !W.cut && !W.scr && !W.forced && !W.paused && !W.fading; }
+/* GG-265 (Ernest t4932u): the brief analog-stick lock right after entering an area (Kissa Gekko, Kitsune-Chu-o, East Canal Bridge, Ch1 rooms).
+ * intFade() keeps W.fading true through the visible fade-out (~290 ms after #wifade.on is removed at the reveal). stickFree() refused the stick for all of
+ * W.fading while onTap() never checked W.fading, so a thumb put down as the new area appeared was diverted into tap-to-walk and never became a stick.
+ * Now only the covered part of a door fade (black up: #wifade.on) blocks the stick; the visible fade-out does not. Cutscenes, dialogue, battles, menus unchanged. */
+function fadeCover() { if (!W.fading) return false; var f = document.getElementById('wifade'); return !f || f.classList.contains('on'); }
+function stickBase() { return W.on && !W.runUp && !W.busy && !W.dlg && !W.pan && !W.cut && !W.scr && !W.forced && !W.paused; }
+/* GG-265: c2Enter / c2Out / roomEnter raise W.dlg themselves for the fade-in part of a door fade (cleared in intFade's mid callback).
+ * That is the door fade, not a dialogue: while the black covers the screen and no dialogue box is open, it must not stop a held thumb from being remembered. */
+function doorFadeDlg() { return !!W.fading && !!W.dlg && !W.cut && !(W.scr > 0) && !document.querySelector('#wdlg.on'); }
+function stickBasePend() { return W.on && !W.runUp && !W.busy && (!W.dlg || doorFadeDlg()) && !W.pan && !W.cut && !W.scr && !W.forced && !W.paused; }
+function fadePendOk() { return !!W.fading && fadeCover() && stickBasePend() && !document.querySelector('#wdlg.on,#wpause.on,#game.on,#result.on'); }
+function stickFree() { return stickBase() && !fadeCover(); }
 /* v4.30.2 (Ernest): input lock for every scripted scene (the opening and any other cutscene): taps on the ground and the
  * stick / keys / pad are ignored from the scene's first line to its end (cines and the camera pan included); control comes back after */
 function sLock(on, why) { var was = W.scr | 0; W.scr = Math.max(0, was + (on ? 1 : -1));
   if (on) { W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.stv = null; if (W.stk) stickEnd(); }
   if (!was && W.scr) ev('world:input:lock:' + why); else if (was && !W.scr) ev('world:input:free:' + why); }
+function stickArm(k) { /* GG-265: a thumb held through the black of a door fade becomes the stick once the black lifts */
+  if (!k || k.on || !stickFree()) return false; var dx = k.x - k.sx, dy = k.y - k.sy; if (Math.hypot(dx, dy) <= STK.TAP) return false;
+  k.on = true; k.pend = false; W.path = []; W.arrive = null; stickEl().className = 'on'; ev('world:stick:on'); ev('world:stick:fade:arm'); return true; }
 function stickDown(e) {
+  if (ctlMode() === 'stick' && !(e.pointerType === 'mouse' && !root.FFF_STICK_MOUSE) && !stickFree() && fadePendOk()) { /* GG-265: remember the thumb through the black instead of dropping it or turning it into a tap */
+    if (W.stk) stickEnd();
+    W.stk = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, t: performance.now(), on: false, lock: false, pend: true };
+    try { view.setPointerCapture(e.pointerId); } catch (er) {}
+    ev('world:stick:fade:pend'); return; }
   if (ctlMode() !== 'stick' || (e.pointerType === 'mouse' && !root.FFF_STICK_MOUSE) || !stickFree()) return onTap(e);
   if (W.stk && !(e.isPrimary && W.stk.id !== e.pointerId)) return; // one thumb steers; a second finger is ignored (v4.13: a new first finger replaces a stuck one whose release was lost)
   if (W.stk) stickEnd();
@@ -19242,12 +19262,13 @@ function stickDown(e) {
 }
 function stickMove(e) { var k = W.stk; if (!k || e.pointerId !== k.id) return; k.x = e.clientX; k.y = e.clientY;
   var dx = k.x - k.sx, dy = k.y - k.sy, d = Math.hypot(dx, dy);
-  if (!k.on && d > STK.TAP) { if (!stickFree()) return; k.on = true; W.path = []; W.arrive = null; stickEl().className = 'on'; ev('world:stick:on'); }
+  if (!k.on && d > STK.TAP) { if (!stickFree()) { if (!(k.pend && fadePendOk())) k.pend = false; return; } k.pend = false; k.on = true; W.path = []; W.arrive = null; stickEl().className = 'on'; ev('world:stick:on'); }
   if (!k.on) return;
   if (d > STK.R) { k.sx = k.x - dx / d * STK.R; k.sy = k.y - dy / d * STK.R; dx = k.x - k.sx; dy = k.y - k.sy; d = STK.R; } // the base trails the thumb
   var s = stickEl(); s.style.left = k.sx.toFixed(1) + 'px'; s.style.top = k.sy.toFixed(1) + 'px'; s.firstChild.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
 }
 function stickUp(e) { var k = W.stk; if (!k || e.pointerId !== k.id) return; stickEnd();
+  if (k.pend && !stickFree()) return; /* GG-265: a touch released while the door fade still covers the screen does nothing */
   if (!k.on && e.type === 'pointerup' && performance.now() - k.t < 500) onTap({ clientX: k.sx, clientY: k.sy }); // a plain tap
   else if (k.on) ev('world:stick:off'); }
 function stickEnd() { W.stk = null; var s = $('#wstick'); if (s) s.className = ''; }
@@ -19307,6 +19328,7 @@ function slideStep(r, ux, uy, s) {
 function ev2(s) { if (!W.evT || W.evT[s] == null || W.t - W.evT[s] > 1) { (W.evT || (W.evT = {}))[s] = W.t; ev(s); } } // a once-a-second event (tests)
 /* v4.13: walking into a door no longer goes through it (the old stickDoor + its leave-and-return latch are gone): tap the door's glowing tag */
 function moveRyo(dt) { // v4.2: snappy easing (fast accel, short decisive brake), corner look-ahead, run speed on double-tap
+  if (W.stk && W.stk.pend && !W.stk.on) stickArm(W.stk); /* GG-265 */
   var r = W.ryo, moved = 0, sv = stickVec(dt);
   if (sv) { W.path = []; W.arrive = null; moved = stickStep(dt, sv[0], sv[1]); }
   else if (W.path.length && !W.busy) {
@@ -76517,8 +76539,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
      (finite, one rAF run); the quay crew holds him and two parked bikes, the approach crew a bike roadblock. All sprites are the existing full-body sheets; the
      bikes are code-painted SVG props. Nothing runs unless Ryo is in town near a Masa street. */
   var SHOP = {
-    br: { who: 'nq_books', at: [3665, 3395], fa: Math.PI, c: [3611, 3540] } /* GGD-337: Old Man Tetsuo (npc_ramen) lives only on the Neon Strip; the bridge vendor is Mr. Hon the bookseller, off the red gate lantern and the post-alley exit */, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
-    qy: { who: 'npc_courier', at: [3838, 3692], fa: 0, c: [3950, 3706] }, ap: { who: null, use: function () { var d = root.FFF_DKW; return d && d.s && d.s.el && d.s.el.parentNode ? d.s : null; }, at: [4600, 3686], fa: Math.PI / 2, c: [4550, 3706] } /* GGD-324: Bunta the yard hand (FFF_DKW); the train attendant stays at the north station */
+    br: { who: 'nq_books', use: function () { return tkResident('nq_books'); }, at: [3745, 3408], fa: Math.PI, c: [3611, 3540] } /* GG-265: reuse the permanent bridge resident Mr. Hon (FFF_ROSTER.OUT.br [3745, 3408]); never spawn a second one */ /* GGD-337: Old Man Tetsuo (npc_ramen) lives only on the Neon Strip; the bridge vendor is Mr. Hon the bookseller, off the red gate lantern and the post-alley exit */, mi: { who: null, use: function () { var q = W.c2n && W.c2n.informant; return q && q.el && q.el.parentNode ? q : null; }, at: [4352, 3346], fa: Math.PI / 2, c: [4500, 3362] } /* GGD-324: Mina stays only at her Nails post; Minato-so's resident is Taro (no extra sprite) */,
+    qy: { who: 'c2r_fuyuko', use: function () { return tkResident('c2r_fuyuko'); }, at: [3735, 3746], fa: 0, c: [3950, 3706] }, /* GG-265: Stallkeep Hana (npc_courier) lives on Bath Row; South Quay's beats use its permanent resident Fuyuko, the ferry ticket clerk (FFF_ROSTER.OUT.qy [3735, 3746]) */ ap: { who: null, use: function () { var d = root.FFF_DKW; return d && d.s && d.s.el && d.s.el.parentNode ? d.s : null; }, at: [4600, 3686], fa: Math.PI / 2, c: [4550, 3706] } /* GGD-324: Bunta the yard hand (FFF_DKW); the train attendant stays at the north station */
   };
   var BIKES = { qy: [[3930, 3738], [4040, 3742]], ap: [[4470, 3742], [4560, 3746], [4660, 3738]] };
   var VM = TK.VM = {
@@ -76531,9 +76553,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     scoutA: [['', '<p class="dim">An engine whines up Minato-s\u014d. A Rider on a motorbike skids to a stop, engine ticking over, and stares at the Punk colours.</p>'], ['n13flip', 'Scout! He\u2019s going to warn the quay.'], ['aoi', 'Then the quay knows we\u2019re coming.']],
     scoutG: [['', '<p class="dim">He guns it. The engine screams off down Minato-s\u014d, flat out for the quay.</p>']],
     scoutR: { fierce: [['ryo', 'Let him. We\u2019re going there anyway.']], strategic: [['ryo', 'He just told us where the next crew is.']], balanced: [['ryo', 'Quay. Now, before they dig in.']] },
-    pre_qy: [['npc_courier', 'Garage drops go through Masa\u2019s boys. Always have.'], ['npc_courier', 'He\u2019s here! The schoolkid the scout told you about!'], ['aoi', 'The scout. Two bikes across the garage lane. They knew we were coming.']],
+    pre_qy: [['c2r_fuyuko', 'Garage drops go through Masa\u2019s boys. Always have.'], ['c2r_fuyuko', 'He\u2019s here! The schoolkid the scout told you about!'], ['aoi', 'The scout. Two bikes across the garage lane. They knew we were coming.']],
     pre_qyR: { fierce: [['ryo', 'Then they\u2019re all in one place.']], strategic: [['ryo', 'Bikes block their own way out too.']], balanced: [['ryo', 'Keep out of the lane. This is between us and them.']] },
-    re_qy: [['npc_courier', '\u2026So I log the garage drops with the Punks now. Masa won\u2019t like it.'], ['n13flip', 'Garage street\u2019s ours. Three of four. One street between us and Masa.']],
+    re_qy: [['c2r_fuyuko', '\u2026So I log the garage drops with the Punks now. Masa won\u2019t like it.'], ['n13flip', 'Garage street\u2019s ours. Three of four. One street between us and Masa.']],
     pre_ap: [['nq_bunta', 'Yard road\u2019s shut. Masa\u2019s orders. Nobody past the pallets.'], ['nq_bunta', 'Oi! Riders! They came up the quay!'], ['aoi', 'Bikes across the whole approach. This is the last line before his door.']],
     pre_apR: { fierce: [['ryo', 'Then we go through the last line.']], strategic: [['ryo', 'They hold the street. That means they\u2019re not at his door.']], balanced: [['ryo', 'Last one. Then the yard.']] },
     re_ap: [['nq_bunta', '\u2026I move crates for whoever holds the road. Looks like that\u2019s you lot now.'], ['n13flip', 'That\u2019s the whole of Riders\u2019 Ground. Four streets, all Nails\u2019 red.']]
@@ -76562,11 +76584,13 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function wantIds() { return want().map(function (c) { return stOf(c.k); }); }
   /* GGD-337: a vendor is never spawned twice on the overworld: skip when another live townsperson with the same id already stands out there (Check #16: unique NPCs) */
   function dupWho(who, self) { try { var n = 0, seen = []; function chk(t) { if (t && t !== self && t.el && t.el.isConnected && seen.indexOf(t) < 0) { seen.push(t); if ((t.el.dataset.npc || t.el.dataset.who) === who) n++; } } (W.ints || []).forEach(chk); Object.keys(W.c2cit || {}).forEach(function (k) { chk(W.c2cit[k]); }); Object.keys(W.c2n || {}).forEach(function (k) { chk(W.c2n[k]); }); return n > 0; } catch (e) { return false; } }
+  /* GG-265: the permanent street resident sprite (FFF_ROSTER), or null. Street takeovers never create a citizen sprite. */
+  function tkResident(who) { try { var R = root.FFF_ROSTER, s = R && R.sp && R.sp[who]; if (s && s.el && s.el.parentNode && !s.gone) return s; var q = W.c2n && W.c2n['rost_' + who]; return q && q.el && q.el.parentNode && !q.gone ? q : null; } catch (e) { return null; } }
   function popStreets() {
     var act = nailsRun() && inTown() && (qOn(QD) || q9(QD)), cur = act ? wantIds() : [];
     ['br', 'mi', 'qy', 'ap'].forEach(function (id) {
       var C = SHOP[id], show = act && (stWon(id) || cur.indexOf(id) >= 0) && near(C.c[0], C.c[1], 1100);
-      if (C.use) { SHP[id] = show ? C.use() : null; } else { if (show && !alive(SHP[id]) && !dupWho(C.who, SHP[id])) { SHP[id] = npc(C.who, C.at[0], C.at[1], C.fa); } if (!show && SHP[id]) { kill(SHP[id]); SHP[id] = null; } }
+      SHP[id] = (show && C.use) ? C.use() : null; /* GG-265: every Masa-street vendor beat reuses a permanent resident; popStreets never spawns or removes a citizen */
       var bs = BIKES[id], showB = act && bs && cur.indexOf(id) >= 0 && !stWon(id) && near(C.c[0], C.c[1], 1100);
       if (bs) { if (showB && !(BKP[id] && BKP[id].length && alive(BKP[id][0]))) BKP[id] = bs.map(function (b, i) { return bikeProp(b[0], b[1], i % 2); }); if (!showB && BKP[id]) { BKP[id].forEach(kill); BKP[id] = null; } }
     });
@@ -86613,7 +86637,6 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     tk_br: [{ x: 3572, y: 3470, wall: 'W' }], tk_mi: [{ x: 4620, y: 3316, wall: 'N' }], tk_qy: [{ x: 4060, y: 3676, wall: 'N' }], tk_ap: [{ x: 4640, y: 3676, wall: 'N' }],
     tk_ch: [{ x: 1800, y: 1660, wall: 'N' }, { x: 1990, y: 1664, wall: 'N' }], tk_es: [{ x: 3520, y: 2240, wall: 'W' }, { x: 3700, y: 2360, wall: 'E' }], tk_ne: [{ x: 4300, y: 1664, wall: 'N' }, { x: 4470, y: 1668, wall: 'N' }]
   };
-  var TKV = { tk_br: { who: 'nq_books', at: [3665, 3395], wall: 'E' }, tk_mi: { who: 'informant', at: [4352, 3346], wall: 'N' }, tk_qy: { who: 'npc_courier', at: [3838, 3692], wall: 'W' }, tk_ap: { who: 'nq_bunta', at: [4600, 3686], wall: 'N' } };
   /* the crew that lost each street (for FFF_NAILS_RETAKE) */
   var LOST = { udon: 'c2_boso', waga: 'c2_boso', west: 'c2_hustler', hotel: 'c2_hustler', wall: 'c2_hustler', door: 'c2_hustler', tk_br: 'c2_boso', tk_mi: 'c2_boso', tk_qy: 'c2_boso', tk_ap: 'c2_boso', tk_ch: 'c2_suit', tk_es: 'c2_suit', tk_ne: 'c2_suit' };
   var GANGID = { H: 'c2_hustler', R: 'c2_boso', S: 'c2_suit', P: 'c2_punk' };
