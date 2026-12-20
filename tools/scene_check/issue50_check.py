@@ -77,6 +77,11 @@ def check_static(src):
     need("c2_nq_dclock: {\n    go: function (at) { c2Go('dclock', at); },", "SITR c2_nq_dclock registered")
     need("pq.className = 'lplaq dpsafe dclockwall'; pq.textContent = 'SAFE ROOM';", "dclock keeps the Ch1-style SAFE ROOM lplaq mounted on its north wall")
     need(".wsafe.dpsafe b{display:none}", "duplicate SAFE ROOM label low on dclock's south exit door hidden")
+    need("pq.style.cssText = 'left:690px;top:206px;z-index:45'; h.appendChild(pq);", "dclock SAFE ROOM plaque mounted up on the north wall (bottom y 206 < wall foot 230)")
+    forbid("pq.style.cssText = 'left:544px;top:246px;z-index:45'", "dclock SAFE ROOM plaque not down on the floor below the wall seam")
+    _gw = re.findall(r"hb\(g, 380, T - (\d+), 240, 26, '#1e6a3a'", src)
+    if len(_gw) < 2 or any(int(v) < 34 for v in _gw):
+        f.append(f"static (Ch2 tower safe-room plaques on the upper north wall at T - 34): offsets from T = {_gw}")
     need("[380, 396, 580, 488]", "dclock counter/desk solid in VD.block")
     forbid("Rest on the futon for a quiet breather", "Codex tip_dpsafe updated from futon to couch")
 
@@ -117,6 +122,8 @@ def self_test():
         ("item5_no_c2hq_sfx", "root.FFF_C2HQ_SFX = { HQ_ROOMS: HQ_ROOMS, isCh2HqObj: isCh2HqObj };", "root.FFF_C2HQ_SFX = null;"),
         ("item6_dant_chain_moved", "{ id: 'md_i_dant_hooks', r: [170, 90, 250, 260], at: [210, 286], face: 3, lab: 'Pull chain' }", "{ id: 'md_i_dant_hooks', r: [110, 400, 310, 620], at: [210, 520], face: 3, lab: 'Look' }"),
         ("item7_dclock_futon_back", "{ t: 'couch', x: 700, y: 600, w: 210, d: 86, col: '#6d7278' }", "{ t: 'futon', x: 700, y: 600, w: 230, d: 100 }"),
+        ("item7_dclock_plaque_on_floor", "pq.style.cssText = 'left:690px;top:206px;z-index:45'; h.appendChild(pq);", "pq.style.cssText = 'left:544px;top:246px;z-index:45'; h.appendChild(pq);"),
+        ("item7_tower_plaque_below_seam", "hb(g, 380, T - 34, 240, 26, '#1e6a3a'", "hb(g, 380, T + 8, 240, 26, '#1e6a3a'"),
         ("item7_dclock_desk_walkable", "[380, 396, 580, 488]", "[0, 0, 0, 0]"),
         ("item8_breaker_reload_bug", "if (done) { BRK_SEEN = true; return; }", "if (false) { BRK_SEEN = true; return; }"),
     ]
@@ -338,11 +345,17 @@ async def run_live(site, capture_sheet=None):
               var wb=wall[0]&&wall[0].getBoundingClientRect();
               var dup=[].slice.call(document.querySelectorAll('.wsafe.dpsafe b')).filter(function(b){return getComputedStyle(b).display!=='none'&&b.getBoundingClientRect().width>0});
               var all=[].slice.call(document.querySelectorAll('.lplaq')).filter(function(e){return /SAFE ROOM/.test(e.textContent)});
-              return {room:c2Room(),wall:wall.length,wallBox:wb&&[Math.round(wb.left),Math.round(wb.top),Math.round(wb.bottom)],dup:dup.length,plaques:all.length,
+              var m=document.getElementById('wimap'), mr=m.getBoundingClientRect(), sc=mr.width/m.offsetWidth;
+              var rb=wb&&[(wb.left-mr.left)/sc,(wb.top-mr.top)/sc,(wb.right-mr.left)/sc,(wb.bottom-mr.top)/sc].map(function(v){return Math.round(v*10)/10});
+              var seam=230, sign=[420,140,540,174], clock=[526,46,594,114], lamp=[784,112,818,150];
+              var hit=function(a,b){return a&&a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]};
+              var overlap=[sign,clock,lamp].filter(function(b){return hit(rb,b)}).length;
+              return {room:c2Room(),wall:wall.length,wallBox:wb&&[Math.round(wb.left),Math.round(wb.top),Math.round(wb.bottom)],roomBox:rb,seam:seam,onNorthWall:!!(rb&&rb[3]<seam&&rb[1]>0),overlap:overlap,dup:dup.length,plaques:all.length,
                 desk:!okAt(480,440)&&!okAt(420,460)&&!okAt(540,460),front:okAt(480,520),sitr:!!SITR.c2_nq_dclock}})()""")
             await J(pg, HIDE_BANNER)
             shots["dclock"] = await pg.screenshot()
-            ok(room == "dclock" and r7["wall"] == 1 and r7["dup"] == 0 and r7["plaques"] == 1 and r7["desk"] and r7["front"] and r7["sitr"],
+            ok(room == "dclock" and r7["wall"] == 1 and r7["dup"] == 0 and r7["plaques"] == 1 and r7["desk"] and r7["front"] and r7["sitr"]
+               and r7["onNorthWall"] and r7["overlap"] == 0,
                "live.item7.dclock_safe_room", json.dumps(r7))
             await J(pg, "c2Act('dp_rest')")
             seated = None

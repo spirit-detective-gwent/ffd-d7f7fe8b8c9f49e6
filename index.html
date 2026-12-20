@@ -106642,7 +106642,7 @@ root.c2TerrOwner = c2TerrOwner;
       var sf = document.createElement('i'); sf.className = 'wsafe dpsafe'; sf.innerHTML = '<b>SAFE ROOM</b>';
       sf.style.cssText = 'left:66px;top:232px;width:956px;height:526px;z-index:35;border-radius:6px'; /* masa-depot-fixes BF-007: flush to the room walls */ h.appendChild(sf);
       var pq = document.createElement('i'); pq.className = 'lplaq dpsafe dclockwall'; pq.textContent = 'SAFE ROOM';
-      pq.style.cssText = 'left:544px;top:246px;z-index:45'; h.appendChild(pq); /* GG-272: the Ch1-style lplaq stays mounted on the north wall (wall foot y 230) inside dclock; the .wsafe <b> label low on the south exit door is hidden below so there is no duplicate */
+      pq.style.cssText = 'left:690px;top:206px;z-index:45'; h.appendChild(pq); /* GG-272 + Erik t2707u: the Ch1-style lplaq is mounted UP on dclock's north wall (bottom y 206, well above the wall foot / floor seam y 230), right of the clock and the 打刻 sign, left of the wall lamp; the .wsafe <b> label low on the south exit door is hidden below so there is no duplicate */
       [['soda', FFF_DPVM.soda], ['food', FFF_DPVM.food]].forEach(function (v) {
         var vm = document.createElement('i'); vm.className = 'wvend in dpsafe' + (v[0] === 'food' ? ' food' : '');
         if (typeof IMG !== 'undefined' && IMG.vend) vm.style.backgroundImage = 'url(' + IMG.vend + ')';
