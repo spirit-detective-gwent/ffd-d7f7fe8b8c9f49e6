@@ -49,7 +49,7 @@ has("M: 'c2_rider_mechanic'", 'crew/mechanic_sheet', 'Rider Mechanic must spawn 
 has('function depH(fid)', 'crew/dep_scale', 'depot height must go through depH, not the street C2K 1.15/1.20')
 add('FAIL' if 'SPH * (C2K[fid] || C2K.c2_boso || 1.15)' in src else 'PASS', 'crew/no_bulky_c2k',
     '' if 'SPH * (C2K[fid] || C2K.c2_boso || 1.15)' not in src else 'depot spawn still uses the bulky C2K fallback')
-has('return SPH * ((root.FFF_NS && root.FFF_NS.K) || 0.86)', 'crew/boso_matches_ryo', 'c2_bosoD uses NS.K so the painted figure matches Ryo')
+has("function depH(fid) { if (fid === 'c2_boso') return SPH * 1.08; return SPH; }", 'crew/boso_matches_ryo', 'c2_bosoD uses SPH * 1.08 so the adult Dock Hand matches Ryo (GG-269 #1, Issue #50; the old NS.K 0.86 shrank him)')
 has('if (q.dpLoop)', 'ambush/route_wraps', 'routeNext must wrap a depot loop so the man keeps walking and shows his back')
 has('q.dpLoop && q.dpRoute', 'ambush/route_kept', 'routeOn must keep the authored loop instead of a 150px home radius')
 has('dpPhase', 'ambush/phase_kept', 'each man keeps his phase on the loop so they do not restack after a scan')
