@@ -93,6 +93,8 @@ def check_static(site):
         rec(f"c2BossRoomReg('{rkey}'" in src, f"static.ch2_boss_room.{rkey}")
     rec("r = bossRoomUnbeatenSave(r);" in src, "static.intSaveAt_unbeaten_redirect")
     rec("bossEscapeRelocate(W.inside.id);" in src, "static.escaped_relocates_outside")
+    rec("if (st0.escaped && (c.caHold || c.caDoor)) {" in src, "static.heist_escape_skips_holdout_doorscene")
+    rec("decal('dhCards', 470, 500, 200, 90, 1, pCards); decal('dhCards2', 190, 690, 180, 60, 1, pCards);" in src, "static.dhCards.floor_decals_below_sprite_layer")
 
     # 4. dclock dhCards never grants battle card or Spirit Essence
     m_col = re.search(r"function collectCards\(\)\s*\{.*?\n  \}", src, re.S)
@@ -110,6 +112,46 @@ def check_static(site):
     rec(len(bad) == 0 and n_blocks > 0, "static.node_check", f"{n_blocks} JS blocks" if not bad else "; ".join(bad))
 
     return results
+
+
+SNAP_JS = """(function () {
+  var d = document.getElementById('wdlg');
+  var dlgOn = !!(d && d.classList.contains('on'));
+  var g = document.getElementById('game');
+  var st = root.FFF_UI && FFF_UI.ST;
+  return {
+    room: W.inside && W.inside.id,
+    c2: (typeof c2Room === 'function') ? c2Room() : null,
+    dlgOn: dlgOn,
+    dlgText: dlgOn ? (d.textContent || '').replace(/\\s+/g, ' ').slice(0, 90) : '',
+    battle: !!(g && g.classList.contains('on')) || !!(st && st.inGame && st.b && !st.b.over),
+    unlocked: !W.busy && !W.dlg && !W.cut && !W.c2busy && !!W.on,
+    ryo: [Math.round(W.ryo.x), Math.round(W.ryo.y)],
+    aoi: [Math.round(W.aoi.x), Math.round(W.aoi.y)]
+  };
+})()"""
+
+
+async def advance_dialogues(pg, n=30):
+    for _ in range(n):
+        info = await pg.evaluate("() => { const d=document.getElementById('wdlg'); const on=!!(d&&d.classList.contains('on')); if(!on) return {on}; const all=Array.from(d.querySelectorAll('button')).filter(x=>x.offsetParent!==null); return {on, btns: all.map(x=>[x.className,x.textContent.trim().slice(0,25)])}; }")
+        if info.get("on"):
+            bt = info.get("btns") or []
+            pick = None
+            for idx, (c, t) in enumerate(bt):
+                if "bondopt" in c:
+                    pick = idx
+                    break
+            if pick is None:
+                for idx, (c, t) in enumerate(bt):
+                    if t.startswith("Next") or t.startswith("OK") or t.startswith("Got it"):
+                        pick = idx
+                        break
+            if pick is not None:
+                await pg.evaluate("(i) => { const d=document.getElementById('wdlg'); Array.from(d.querySelectorAll('button')).filter(x=>x.offsetParent!==null)[i].click(); }", pick)
+        await pg.wait_for_timeout(250)
+    return not await pg.evaluate("() => { const d=document.getElementById('wdlg'); return !!(d&&d.classList.contains('on')); }")
+
 
 
 async def run_live(site, capture_sheet=None):
@@ -316,6 +358,68 @@ async def run_live(site, capture_sheet=None):
                 await pg2.wait_for_timeout(200)
                 shots["masa_escaped_dant"] = await pg2.screenshot(type="png")
 
+            # LIVE (PR #58 review Fix 1): Flip (cahold, caHold: 1) and Nails corridor (cadoor, caDoor: 1) escapes
+            # must not trigger the heist loss re-entry (holdOut() / doorScene()) ~0.6 s later.
+            await J(pg2, "(function(){var S=c2S();S.e=S.e||{};S.e.run_fac='arc';return 1})()")
+            for label, room_key, enter_at, fight_js, boss_rooms, outside_id in [
+                ("cahold_flip", "cahold", "[450, 320, 0]",
+                 "fight(['n13flip'],false,{dg:'c2',dgk:'ca_hold_flip',flv:8,mini:'n13flip',caHold:1,_ru:1})",
+                 ("c2_j6_cahold",), "c2_j6_castock"),
+                ("cadoor_nails", "cadoor", "[450, 980, 3]",
+                 "fight(['mb2_arcade'],false,{dg:'c2',dgk:'ca_nails_door',flv:9,mini:'mb2_arcade',caDoor:1,_ru:1})",
+                 ("c2_j6_cadoor", "c2_arcade"), "c2_club"),
+            ]:
+                await advance_dialogues(pg2, 12)
+                ent = await J(pg2, "(function(){try{W.busy=false;W.dlg=false;W.cut=false;FFF_S2P6.enterRoom('%s',%s);return 1}catch(e){return 'err '+e.message}})()" % (room_key, enter_at))
+                await pg2.wait_for_timeout(900)
+                await advance_dialogues(pg2, 12)
+                started = await J(pg2, "(function(){W.busy=false;W.dlg=false;W.cut=false;%s;return 1})()" % fight_js)
+                in_fight = False
+                for _ in range(40):
+                    await pg2.wait_for_timeout(400)
+                    in_fight = await J(pg2, "!!(root.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.inGame&&FFF_UI.ST.b&&!FFF_UI.ST.b.over&&FFF_UI.ST.story)")
+                    if in_fight is True:
+                        break
+                await pg2.wait_for_timeout(800)
+                fight_info = await J(pg2, "({ingame:!!root.FFF_UI.ST.inGame,esc:root.FFF_UI.ST.story&&root.FFF_UI.ST.story.esc,ctx:root.FFF_UI.ST.story&&JSON.stringify(root.FFF_UI.ST.story.ctx||{}),room:W.inside&&W.inside.id})")
+                await J(pg2, "root.FFF_ESC_ROLL = 0; 1")
+                clicked = False
+                for _ in range(30):
+                    try:
+                        btn = pg2.locator('#btnRun')
+                        if await btn.is_visible() and await btn.is_enabled():
+                            await btn.click(timeout=2000)
+                            clicked = True
+                            break
+                    except Exception:
+                        pass
+                    await pg2.wait_for_timeout(400)
+                # sample for >= 4 s after the escape press (the old regression fired ~0.6-1.5 s later)
+                samples = []
+                for t in range(9):
+                    await pg2.wait_for_timeout(500)
+                    samples.append(await J(pg2, SNAP_JS))
+                late = samples[2:]  # from ~1.5 s onward
+                rooms = [x.get("room") for x in late if isinstance(x, dict)]
+                dlg_texts = [x.get("dlgText") for x in late if isinstance(x, dict) and x.get("dlgOn")]
+                replay = any(("Flip is in the Hold" in (d or "")) or ("Nails is at his toll" in (d or "")) for d in dlg_texts)
+                ok_esc = (
+                    str(ent) == "1" and in_fight is True and clicked
+                    and isinstance(fight_info, dict) and fight_info.get("esc") == 0.4
+                    and len(late) >= 6
+                    and all(rm == outside_id for rm in rooms)
+                    and not any(rm in boss_rooms for rm in rooms)
+                    and not replay
+                    and not dlg_texts
+                    and not any(x.get("battle") for x in late if isinstance(x, dict))
+                    and all(x.get("unlocked") for x in late if isinstance(x, dict))
+                )
+                rec(ok_esc, f"live.ch2.{label}_escape_stays_outside_4s_no_replay_no_restart_unlocked",
+                    json.dumps({"enter": ent, "fight": fight_info, "clicked": clicked, "samples": [(round(0.5 * (i + 1), 1), x.get("room"), x.get("dlgOn"), x.get("dlgText"), x.get("battle"), x.get("unlocked")) for i, x in enumerate(samples) if isinstance(x, dict)]}))
+                if capture_sheet:
+                    shots[label] = await pg2.screenshot(type="png")
+                await J(pg2, "root.FFF_ESC_ROLL = null; 1")
+
             # LIVE 3: Post-clear dclock dhCards collectible + lighter lore sparkle
             dclock_pre = await J(pg2, """(function () {
               var S = c2S(); S.e = S.e || {}; S.e.run_fac = 'arc'; S.e.seal_depot = 1;
@@ -356,6 +460,45 @@ async def run_live(site, capture_sheet=None):
             if capture_sheet:
                 await pg2.wait_for_timeout(200)
                 shots["dclock_pre"] = await pg2.screenshot(type="png")
+
+            # PR #58 review Fix 2: floor time cards must render strictly below Ryo and Aoi.
+            zinfo = await J(pg2, """(function () {
+              function z(e) { return e ? getComputedStyle(e).zIndex : null; }
+              var c1 = document.getElementById('dhCards'), c2 = document.getElementById('dhCards2');
+              var wisp = document.getElementById('wisp');
+              function under(card, spr) {
+                if (!card || !spr) return false;
+                var cz = parseFloat(z(card)), sz = parseFloat(z(spr));
+                if (card.parentNode === spr.parentNode) return cz < sz;
+                // card is a sibling of the sprite layer (#wisp): compare its z against the layer's z
+                var layer = spr.parentNode;
+                return !!layer && card.parentNode === layer.parentNode && cz < parseFloat(z(layer)) ;
+              }
+              return {
+                dhCards: z(c1), dhCards2: z(c2),
+                dhCardsParent: c1 && c1.parentNode.id, dhCards2Parent: c2 && c2.parentNode.id,
+                ryo: z(W.ryo.el), aoi: z(W.aoi.el), ryoParent: W.ryo.el.parentNode.id, aoiParent: W.aoi.el.parentNode.id,
+                wisp: z(wisp),
+                cardsUnderRyo: under(c1, W.ryo.el), cardsUnderAoi: under(c1, W.aoi.el),
+                cards2UnderRyo: under(c2, W.ryo.el), cards2UnderAoi: under(c2, W.aoi.el)
+              };
+            })()""")
+            ok_z = (
+                isinstance(zinfo, dict)
+                and all(zinfo.get(k) for k in ("cardsUnderRyo", "cardsUnderAoi", "cards2UnderRyo", "cards2UnderAoi"))
+                and float(zinfo.get("ryo")) > float(zinfo.get("dhCards"))
+                and float(zinfo.get("aoi")) > float(zinfo.get("dhCards"))
+            )
+            rec(ok_z, "live.dclock.dhCards_zindex_strictly_below_ryo_and_aoi", json.dumps(zinfo))
+
+            if capture_sheet:
+                # clear the safe-room help tip + any dialogue, then stand Ryo and Aoi on the dhCards pile
+                await advance_dialogues(pg2, 30)
+                await pg2.wait_for_timeout(6000)
+                await advance_dialogues(pg2, 10)
+                await J(pg2, "(function(){W.ryo.x=535;W.ryo.y=575;W.ryo.dir=0;W.aoi.x=605;W.aoi.y=580;W.aoi.dir=0;W.trail=[];return 1})()")
+                await pg2.wait_for_timeout(400)
+                shots["dclock_on_cards"] = await pg2.screenshot(type="png")
 
             pick = await J(pg2, "(function(){var i0=SAVE.items|0,e0=SAVE.ess|0,o0=JSON.stringify(SAVE.own||{});c2ActC('dclock','dh_cards');return {yen:(SAVE.items|0)-i0,ess:(SAVE.ess|0)-e0,own:JSON.stringify(SAVE.own||{})===o0}})()")
             await pg2.wait_for_timeout(200)
@@ -407,6 +550,8 @@ async def run_live(site, capture_sheet=None):
             rec(ok_dc_post, "live.dclock.dhCards_pickup_persisted_no_card_sparkle_gone", json.dumps({"pickup": pick, **dclock_post}))
             if capture_sheet:
                 await pg2.wait_for_timeout(200)
+                await advance_dialogues(pg2, 30)
+                await pg2.wait_for_timeout(5800)
                 shots["dclock_post"] = await pg2.screenshot(type="png")
         finally:
             await b2.close()
@@ -421,12 +566,15 @@ async def run_live(site, capture_sheet=None):
             ("2. Ch2 Unbeaten Boss Save -> dant (ck:boss)", shots.get("ch2_autoload")),
             ("3. Masa Boss Battle (Escape = 40%)", shots.get("masa_battle_esc")),
             ("4. After Masa Escape -> Outside dant", shots.get("masa_escaped_dant")),
-            ("5. dclock dhCards Before Pickup (Lore Sparkle)", shots.get("dclock_pre")),
-            ("6. dclock dhCards After Pickup + Re-entry", shots.get("dclock_post")),
+            ("5. cahold Flip Escape +4s -> castock", shots.get("cahold_flip")),
+            ("6. cadoor Nails Escape +4s -> club", shots.get("cadoor_nails")),
+            ("7. dclock Ryo & Aoi Standing On dhCards", shots.get("dclock_on_cards")),
+            ("8. dclock dhCards Before Pickup (Lore Sparkle)", shots.get("dclock_pre")),
+            ("9. dclock dhCards After Pickup + Re-entry", shots.get("dclock_post")),
         ]
         W0, H0 = 320, 692
         pad, hdr = 14, 34
-        cols, rows = 3, 2
+        cols, rows = 3, 3
         sheet = Image.new("RGB", (cols * W0 + (cols + 1) * pad, rows * (H0 + hdr) + (rows + 1) * pad), (18, 20, 26))
         dr = ImageDraw.Draw(sheet)
         for idx, (label, raw) in enumerate(panels):

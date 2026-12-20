@@ -85232,6 +85232,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   if (typeof c2Back === 'function') { var cbH = c2Back; c2Back = function (win, st0) { var c = st0 && st0.ctx || {};
       if (!(c.caHold || c.caStock || c.caDoor)) return cbH.apply(this, arguments);
       try { W.c2busy = 0; var h = hs();
+        if (st0.escaped && (c.caHold || c.caDoor)) { /* GG-273 (PR #58 review): escaping Flip (cahold) / Nails (cadoor) is not a heist loss re-entry: no holdOut() / doorScene() replay; escaped() leaves Ryo & Aoi outside */ if (c.caDoor) CA._doorLive = 0; evc('heist:escaped:' + (c.dgk || '')); return cbH.apply(this, arguments); }
         if (!win || st0.escaped) { if (c.caDoor) CA._doorLive = 0; evc('heist:lost:' + (c.dgk || '')); later(600, function () { whenFree(function () { if (c.caHold) holdOut(); else if (c.caStock) stockFight(); else doorScene(); }); }); return; }
         if (c.caHold) { h.st = 'out'; h.flip = 1; sv(); evc('heist:flip:down'); later(700, function () { whenFree(function () { talk([['', '<p class="dim">Flip goes down. A wisp of purple leaves him, then sinks back in. He gets up, sits on his chair, and turns to face the wall with the others.</p>'], ['aoi', 'He\u2019s still under. They all are. Nails first.']], function () { P6.enterRoom('castock', [450, 300, 0]); later(900, function () { whenFree(stockFight); }); }); }); }); return; }
         if (c.caStock) { evc('heist:stock:down'); later(700, function () { whenFree(function () { talk([['aoi', 'Front door. He\u2019ll be waiting.']], doorScene); }); }); return; }
@@ -106712,7 +106713,7 @@ root.c2TerrOwner = c2TerrOwner;
   DH.cardsSpot = DH_CARDS_SPOT; DH.cardsAvail = cardsAvail; DH.cardsTaken = cardsTaken; DH.collectCards = collectCards;
   function paint() { clear(); ensureCardSpot(); cardGlintReg(); var k = room(); if (!DEP[k] || !sealed() || happy()) return; var o = holder();
     if (k === 'dyard') { decal('dhSkid', 860, 500, 360, 100, 40, pSkid); decal('dhCrate', 360, 860, 190, 90, 41, pCrate); if (o) decal('dhSign', 1120, 150, 130, 54, 120, pSign(o)); }
-    if (k === 'dclock') { decal('dhCards', 470, 500, 200, 90, 40, pCards); decal('dhCards2', 190, 690, 180, 60, 40, pCards); try { if (typeof glintSync === 'function') glintSync(); } catch (eG2) {} }
+    if (k === 'dclock') { decal('dhCards', 470, 500, 200, 90, 1, pCards); decal('dhCards2', 190, 690, 180, 60, 1, pCards); /* PR #58 review (Ernest): floor time cards sit under the #wisp sprite layer (z-index 2), so Ryo & Aoi always walk over them */ try { if (typeof glintSync === 'function') glintSync(); } catch (eG2) {} }
     evn('paint:' + k + ':' + (o || 'none')); }
   /* Endo's turn: the first time Ryo sees the held counter, the holder's sparkles pour in from the yard door and settle into him; after that he simply has the look */
   function endo() { var k = room(), o = holder(), s = W.c2n && W.c2n.s2depclk; if (k !== 'dclock' || !s || !s.el) return; var L = root.FFF_TERR && root.FFF_TERR.look; if (!L) return;
