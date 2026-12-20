@@ -20862,7 +20862,16 @@ function encounter(p, n) {
 function bubble(t) { var b = $('#wbub'); b.textContent = t; b.style.left = W.ryo.x + 'px'; b.style.top = (W.ryo.y - SPH - 6) + 'px'; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
 function clearFoes() { W.foes.forEach(function (f) { f.s.el.remove(); }); W.foes = []; }
 var ESC = (STORY && STORY.SD.escape) || { bully: 0.6, mini: 0.4, boss: 0.25 };
-function escChance(boss, mini) { return root.FFF_ESC != null ? root.FFF_ESC : boss ? ESC.boss : mini ? ESC.mini : ESC.bully; } // v4.5 Escape button odds
+/* GG-273: permanent Ch1+Ch2 Boss Escape odds — boss & mini-boss strictly 40% (ESC.mini), chapter-final strictly 25% (ESC.boss), never 60% */
+var FINAL_BOSS_IDS = { gouki: 1, c2_boss: 1 };
+var BOSS_MINI_IDS = { mb_lib: 1, mb_art: 1, mb_cafe: 1, mb_field: 1, hall_mon: 1, mb2_arcade: 1, mb2_game: 1, mb2_sento: 1, mb2_depot: 1, c2_doorman: 1, nq_kaji: 1, nq_sada: 1, chinpira1: 1, n13flip: 1, enforcer: 1 };
+function escChance(boss, mini, foes, ctx) {
+  if (root.FFF_ESC != null) return root.FFF_ESC;
+  var c = ctx || {}, F = Array.isArray(foes) ? foes : [];
+  if (boss || c.c2boss || F.some(function (id) { return !!FINAL_BOSS_IDS[id]; })) return ESC.boss;
+  if (mini || F.some(function (id) { return !!BOSS_MINI_IDS[id]; })) return ESC.mini;
+  return ESC.bully;
+}
 /* v4.24: the level of a fight's enemies for the Bond XP falloff (W.fLv = set by the caller from the roamers it pulled in; else the
  * building's or the zone's level). Relays, Gouki and the nurse's fight give full XP (null). */
 function fightLv(ctx) { var v = W.fLv, va = W.fLvA; W.fLv = null; W.fLvA = null; if (ctx.mini || ctx.nurse) return null; if (v != null) { if (va && va.length) ctx.flvs = va.slice(); return v; } if (ctx.dg) return Math.max(1, dgLvNow(ctx.dg).b);
@@ -20961,7 +20970,7 @@ ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
   var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); if (ctx.naBoss && typeof naPst === 'function') pst0 = naPst(pst0); if (ctx.jbBoss && typeof jbPst === 'function') pst0 = jbPst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
   fightVsOpen(fightVsId(boss, ctx, grp), function () { swirl(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
-    esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
+    esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini, foes, ctx)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
 }
 /* v4.24 tag-in: once the courtyard choice has bound the two of them, the partner waits on the bench in every fight with their
@@ -21344,6 +21353,13 @@ function escaped(st) {
   if (st.endHp != null) { SAVE.hp = Math.max(1, Math.min(MAXHP, st.endHp)); SAVE.sp = Math.max(0, Math.min(SPMAX, st.endSpirit | 0)); } keepPartnerSp(st); // v4.24.1
   keep.forEach(function (f, i) { if (W.roam.length >= SP.roamMax) { f.s.el.remove(); return; } var id = (st.grp && st.grp[i]) || BULLIES[0]; f.s.el.classList.add('foe', 'roam'); W.roam.push({ id: id, s: f.s, hx: f.s.x, hy: f.s.y, path: [], wait: 2 + Math.random(), st: 'wander', door: null, t: 1, dazed: SP.daze }); });
   if (typeof encCamRestore === 'function') encCamRestore(); /* v6564-gangcam */
+  /* GG-273: escaping a Ch1 or Ch2 boss/mini-boss fight lands Ryo and Aoi at the safe pre-boss spot outside the boss room, unlocks controls, and saves there */
+  try {
+    var _escBoss = !!(st.boss || st.mini || (st.ctx && st.ctx.c2boss));
+    if (typeof bossEscapeRelocate === 'function' && W.inside && (_escBoss || (typeof bossRoomOutsideSpot === 'function' && bossRoomOutsideSpot(W.inside.id, false)))) {
+      bossEscapeRelocate(W.inside.id);
+    }
+  } catch (eBE) { ev('world:boss:escape:err:' + (eBE && eBE.message)); }
   save(); enter(true); syncVend(); ev('world:back:escape');
 }
 /* ---------- HUD / dialogs ---------- */
@@ -41368,7 +41384,7 @@ function ckPunkIn() {
   sLock(1, 'ckpunk'); W.ckBoss = 1;
   scene(null, [['chinpira1', 'Watched you on six screens, kid.{p} {slow}You fight like you owe somebody.{/slow}'], ['ryo', ryo], ['chinpira1', punk], ['aoi', 'He\'s all yours, Ryo. I\'ll watch the door.']], function () {
     sLock(0, 'ckpunk'); try { if (typeof ckSurfWall === 'function') ckSurfWall(false); AU.music('ck_backroom'); } catch (e) {}
-    fight(['chinpira1'], false, { dg: 'c2', dgk: 'ck6', flv: 7, ckOffice: 1, joinIn: { id: 'ck_dealer', round: 3, nm: 'Club Dealer', line: 'A Club Dealer joins Punk on round 3.' } });
+    fight(['chinpira1'], false, { dg: 'c2', dgk: 'ck6', flv: 7, mini: 'chinpira1', ckOffice: 1, joinIn: { id: 'ck_dealer', round: 3, nm: 'Club Dealer', line: 'A Club Dealer joins Punk on round 3.' } });
   });
 }
 function ckWon(id) {
@@ -46164,7 +46180,7 @@ ckPunkIn = function () {
   var tipLn = tip ? [['chinpira1', 'My Thursday crates never showed.{p} {slow}Somebody talked.{/slow}']] : [];
   scene(null, [['chinpira1', open0]].concat(tipLn, [['ryo', ryo], ['chinpira1', 'I\u2019m the guy in the middle. Middle pays best.'], ['chinpira1', punk], ['aoi', 'He\'s all yours, Ryo. I\'ll watch the door.']]), function () {
     sLock(0, 'ckpunk'); try { if (typeof ckSurfWall === 'function') ckSurfWall(false); AU.music('ck_backroom'); } catch (e) {}
-    fight(['chinpira1'], false, { dg: 'c2', dgk: 'ck6', flv: 7, ckOffice: 1, joinIn: tip ? undefined : { id: 'ck_dealer', round: 3, nm: 'Club Dealer', line: 'A Club Dealer joins Punk on round 3.' } }); }); };
+    fight(['chinpira1'], false, { dg: 'c2', dgk: 'ck6', flv: 7, mini: 'chinpira1', ckOffice: 1, joinIn: tip ? undefined : { id: 'ck_dealer', round: 3, nm: 'Club Dealer', line: 'A Club Dealer joins Punk on round 3.' } }); }); };
 ckAfterPunk = function () {
   var p = ckPath(), ryo = p === 'fierce' ? 'Then you\u2019re out of a job.' : p === 'strategic' ? 'Then your books can talk for you.' : 'Go home, Tetsu. The middle\u2019s closed.';
   ckSnd('page', 0.7);
@@ -46232,7 +46248,7 @@ function c2sBanTalk() { var e = c2sE(), b = W.c2n && W.c2n.ban; if (W.c2busy || 
   var L = e.banMet ? [['enforcer', 'Back already? Good. Again.']] : [['enforcer', 'Kazan. Thought I told you to bring a crew.'], ['ryo', e.run_fac ? 'I brought one. The ' + c2sFacName(e.run_fac) + ' have my back.' : 'I brought her. That\u2019s enough.'],
     ['enforcer', 'The coat pays me to keep this door.'], ['ryo', 'You trained in Genji\u2019s gym. You know what I learned.'], ['enforcer', '{slow}Show me.{/slow}']];
   try { if (window.FFF_MASA_BM) L = window.FFF_MASA_BM.ban(L); } catch (eMb) {} /* GGD-391 M1: Ban counts the crates */
-  scene(null, L, function () { e.banMet = 1; save(); v640EnforcerFoe(2); fight(['enforcer'], false, { dg: 'c2', dgk: 'banre', flv: 8, c2ban: 1 }); }); }
+  scene(null, L, function () { e.banMet = 1; save(); v640EnforcerFoe(2); fight(['enforcer'], false, { dg: 'c2', dgk: 'banre', flv: 8, mini: 'enforcer', c2ban: 1 }); }); }
 var c2sBack0 = c2Back;
 c2Back = function (win, st) { var c = st && st.ctx || {};
   if (c2sOn() && c.dg === 'c2' && c.enfDoom && !win) W.c2sBanLoss = c.enfTry | 0;
@@ -57711,7 +57727,7 @@ function camPan(to, o, done) {
     move(DM.k, [[330, 918]], 90, function () { face(DM.k, r.x, r.y); lockIn(false);
       W.dlg = true; W.bentS = DM.k ? { id: 'c2_doorman', s: DM.k } : null;
       bossEnt('c2_doorman', typeof pv === 'function' ? pv(VO.door) : VO.door, function () { W.dlg = false; /* v6.5.63: first meeting = MGS arrival */
-        DM.f = 1; fight(['c2_doorman', H, H], false, { dg: 'c2', dgk: 'nq_d_0', dgks: ['nq_d_0', 'nq_d_1', 'nq_d_2'], nqk: 'nq_d', c2pos: [['c2_doorman', DM.k.x, DM.k.y], [H, DM.g[0].x, DM.g[0].y], [H, DM.g[1].x, DM.g[1].y]] }); }); });
+        DM.f = 1; fight(['c2_doorman', H, H], false, { dg: 'c2', dgk: 'nq_d_0', dgks: ['nq_d_0', 'nq_d_1', 'nq_d_2'], nqk: 'nq_d', mini: 'c2_doorman', c2pos: [['c2_doorman', DM.k.x, DM.k.y], [H, DM.g[0].x, DM.g[0].y], [H, DM.g[1].x, DM.g[1].y]] }); }); });
   }
   function doorWon() {
     if (!DM || !DM.k || !DM.k.el || !DM.k.el.isConnected) { if (DM) { kill(DM.k); (DM.g || []).forEach(kill); } DM = { k: npc('c2_doorman', 330, 930, Math.PI / 2), g: [] }; }
@@ -65661,14 +65677,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
-    var ctx = { dg: 'c2', dgk: 's2_lk_0', dgks: ['s2_lk_0', 's2_lk_1'], s2k: 's2_lk', s2: 1, s2lk: 1 };
+    var ctx = { dg: 'c2', dgk: 's2_lk_0', dgks: ['s2_lk_0', 's2_lk_1'], s2k: 's2_lk', s2: 1, s2lk: 1, mini: 'nq_kaji' };
     try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function startQuayFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
-    var ctx = { dg: 'c2', dgk: 's2_qy_0', dgks: ['s2_qy_0', 's2_qy_1'], s2k: 's2_qy', s2: 1, s2qy: 1, freeOpen: 1 };
+    var ctx = { dg: 'c2', dgk: 's2_qy_0', dgks: ['s2_qy_0', 's2_qy_1'], s2k: 's2_qy', s2: 1, s2qy: 1, freeOpen: 1, mini: 'nq_kaji' };
     try { s2LtFoe('nq_kaji', 'Kaji', 'Funayado lookout'); fight(['nq_kaji', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p3:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
@@ -66129,14 +66145,14 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
-    var ctx = { dg: 'c2', dgk: 's2_gg_0', dgks: ['s2_gg_0', 's2_gg_1', 's2_gg_2'], s2k: 's2_gg', s2: 1, s2gg: 1 };
+    var ctx = { dg: 'c2', dgk: 's2_gg_0', dgks: ['s2_gg_0', 's2_gg_1', 's2_gg_2'], s2k: 's2_gg', s2: 1, s2gg: 1, mini: 'nq_sada' };
     try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function startApproachFight() {
     if (fighting || busy()) return;
     fighting = 1;
     lockIn(0);
-    var ctx = { dg: 'c2', dgk: 's2_ap_0', dgks: ['s2_ap_0', 's2_ap_1', 's2_ap_2'], s2k: 's2_ap', s2: 1, s2ap: 1, freeOpen: 1 };
+    var ctx = { dg: 'c2', dgk: 's2_ap_0', dgks: ['s2_ap_0', 's2_ap_1', 's2_ap_2'], s2k: 's2_ap', s2: 1, s2ap: 1, freeOpen: 1, mini: 'nq_sada' };
     try { s2LtFoe('nq_sada', 'Sada', 'Quay garage dispatch'); fight(['nq_sada', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p4:err:fight:' + (eF && eF.message)); }
   }
   function finishQuest() {
@@ -66814,7 +66830,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (fighting || busy()) { if (fighting) CINE.on = 0; return; }
     fighting = 1; CINE.on = 0;
     lockIn(0);
-    var ctx = { dg: 'c2', dgk: 's2_sh_0', dgks: ['s2_sh_0', 's2_sh_1', 's2_sh_2'], s2k: 's2_sh', s2: 1, s2sh: 1 }; /* masa-depot-fixes post-fight: no mid-fight Round 2 bond moment; the freight-lift scene plays after Masa is defeated */
+    var ctx = { dg: 'c2', dgk: 's2_sh_0', dgks: ['s2_sh_0', 's2_sh_1', 's2_sh_2'], s2k: 's2_sh', s2: 1, s2sh: 1, mini: 'mb2_depot' }; /* masa-depot-fixes post-fight: no mid-fight Round 2 bond moment; the freight-lift scene plays after Masa is defeated */
     try { fight(['mb2_depot', 'c2_boso', 'c2_boso'], false, ctx); } catch (eF) { fighting = 0; ev('world:s2p5:err:fight:' + (eF && eF.message)); }
   }
   function introThenFight() {
@@ -70150,7 +70166,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (room() !== 'ckoff' || !clubLive()) return;
       if (tetsuDone()) { clubLink('old'); return; }
       lockIn(1);
-      talk(pv(VO.ckIn), function () { startFight('ckoff', ['chinpira1'], { bt: 'ckoff', ctx: { flv: 7, j6nm: 'Punk Tetsu', joinIn: { id: 'ck_dealer', round: 3, nm: 'Club Dealer', line: 'A Club Dealer joins Punk on round 3.' } } }); });
+      talk(pv(VO.ckIn), function () { startFight('ckoff', ['chinpira1'], { bt: 'ckoff', ctx: { flv: 7, mini: 'chinpira1', j6nm: 'Punk Tetsu', joinIn: { id: 'ck_dealer', round: 3, nm: 'Club Dealer', line: 'A Club Dealer joins Punk on round 3.' } } }); });
     });
   }
   FIGHT.ckoff = {
@@ -85092,7 +85108,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       ['chinpira1', 'Nails?{p} {slow}That cheap little\u2026{/slow}'], ['n13flip', 'Your dealer\u2019s taking a nap. Your Suits are busy with us.'], ['n13flip', 'He\u2019s yours, kid. Make it quick.']]);
     else L.push(['aoi', s.alert ? 'They know we\u2019re here. Make it fast, Ryo. I\u2019ll hold the door.' : 'He\u2019s all yours, Ryo. I\u2019ll watch the door.']);
     scene(null, L, function () { sLock(0, 'ckpunk'); try { if (typeof ckSurfWall === 'function') ckSurfWall(false); AU.music('ck_backroom'); } catch (e) {}
-      var ctx = { dg: 'c2', dgk: 'ck6', flv: 7, ckOffice: 1, caTet: 1 }, j = tetsuJoin(); if (j) ctx.joinIn = j; evc('cas:tetsu:fight:' + (j ? j.round : 0));
+      var ctx = { dg: 'c2', dgk: 'ck6', flv: 7, mini: 'chinpira1', ckOffice: 1, caTet: 1 }, j = tetsuJoin(); if (j) ctx.joinIn = j; evc('cas:tetsu:fight:' + (j ? j.round : 0));
       fight(['chinpira1'], false, ctx); }); };
   /* Flip and two Leopard Punks at the office's side door (only when Nails backs the job); gone once the ledger is out */
   var FCREW = [];
@@ -85175,7 +85191,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     later(900, function () { whenFree(function () { flipChar(); var fl = mk('n13flip', 450, 560, U_, 'caflip'); CA._fl = fl;
       talk([['', '<p class="dim">Flip is in the Hold now, between Ryo and the stock door, in front of the frozen men.</p>'], ['n13flip', 'He gave us the streets.'], ['n13flip', '{slow}You\u2019re giving them back to nobody.{/slow}'], ['aoi', 'He\u2019s not going to move, Ryo.']], function () {
         npcKill(fl); var loud = h.gr === 'loud';
-        fight(['n13flip'], false, { dg: 'c2', dgk: 'ca_hold_flip', flv: 8, caHold: 1, joinIn: { id: 'c2_punk', round: loud ? 2 : 3, n: 1, nm: 'Leopard Punk', line: loud ? 'The whole building is up. A Leopard Punk is already in on round 2.' : 'A Leopard Punk comes in from the stock room on round 3.' } }); evc('heist:flip:fight:' + (loud ? 2 : 3)); }); }); }); }
+        fight(['n13flip'], false, { dg: 'c2', dgk: 'ca_hold_flip', flv: 8, mini: 'n13flip', caHold: 1, joinIn: { id: 'c2_punk', round: loud ? 2 : 3, n: 1, nm: 'Leopard Punk', line: loud ? 'The whole building is up. A Leopard Punk is already in on round 2.' : 'A Leopard Punk comes in from the stock room on round 3.' } }); evc('heist:flip:fight:' + (loud ? 2 : 3)); }); }); }); }
   CA.holdOut = holdOut;
   /* Flip's special in the Hold only: Red Rag (a feint, then two hits; Guard 2+ on the feint breaks it) */
   try { var BSC = root.BOSSSPEC && BOSSSPEC.CFG; if (BSC && !BSC.n13flip) BSC.n13flip = { who: 'FLIP', col: '#d02a2a', col2: '#ffc0c0', pal: ['#fff0f0', '#ff6060', '#8a1010', '#ffb0b0', '#ff3030'], start: 20, turn: 26, dmg: 1.4,
@@ -85931,7 +85947,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   var RULE = { FM: ['FIRST MOVE', 'F'], TC: ['THIRD CHAIR', '3'], HR: ['HIGH ROLLER', 'H'], DH: ['DRY HAND', 'D'] };
   JR.RULE = RULE;
   function foe(id, x, y, fa, key, k) { var s = intSprite(id + '_map', SPH * (k || (typeof C2K !== 'undefined' && C2K[id]) || 1.15), 'dgfoe'); s.el.classList.add('foe', 'actor', 'jrfoe'); s.el.dataset.jr = key; s.x = x; s.y = y; place(s, 0); waddle(s, 0, fa == null ? D_ : fa); s.jrKey = key; s.jrId = id; return s; }
-  function startFight(ids, o, lv) { o = o || {}; var ctx = { dg: 'c2', dgk: (o.dgks || ['jr'])[0], dgks: o.dgks || [], dgm: o.dgm || (W.inside && W.inside.id), jrk: o.jrk, jr: o.jr || {}, c2pos: o.c2pos, freeOpen: 0 };
+  function startFight(ids, o, lv) { o = o || {}; var ctx = { dg: 'c2', dgk: (o.dgks || ['jr'])[0], dgks: o.dgks || [], dgm: o.dgm || (W.inside && W.inside.id), jrk: o.jrk, jr: o.jr || {}, c2pos: o.c2pos, freeOpen: 0 }; if (o.mini) ctx.mini = o.mini;
     if (o.rule === 'FM') ctx.foeOpen = 1;
     if (o.rule === 'TC' && ids.length < 3) ctx.joinIn = { id: o.joinId || HUS, round: 2, n: 1, nm: (typeof NM !== 'undefined' && NM[o.joinId || HUS]) || 'Hustler', line: 'THIRD CHAIR: another man pulls up a chair.' };
     if (o.rule === 'DH') ctx.jrDry = 1;
@@ -86103,7 +86119,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function godaTick() { if (GODHOLD) { if (!GOD || !GOD.el.isConnected || room() !== 'sento' || !W.ryo) return; var d = Math.hypot(GOD.x - W.ryo.x, GOD.y - W.ryo.y);
       if (GODHOLD === 1) { if (d > 150) GODHOLD = 2; return; } if (d > 150) return; GODHOLD = 0; evj('goda:rematch'); }
     godaStart(); }
-  function godaFight(L) { var o = { jrk: 'goda', rule: 'HR', dgks: ['jr_goda'], dgm: W.inside && W.inside.id, c2pos: [[GODA, GOD ? GOD.x : 430, GOD ? GOD.y : 470]] }, ids = [GODA];
+  function godaFight(L) { var o = { jrk: 'goda', mini: 'mb2_sento', rule: 'HR', dgks: ['jr_goda'], dgm: W.inside && W.inside.id, c2pos: [[GODA, GOD ? GOD.x : 430, GOD ? GOD.y : 470]] }, ids = [GODA];
     if (L <= 0) o.joinIn = { id: HUS, round: 3, n: 1, nm: 'Hustler', line: 'A Hustler comes up out of the steam.' };
     else if (L === 1) { ids.push(HUS); o.dgks.push('jr_goda_1'); o.joinIn = { id: HUS, round: 2, n: 1, nm: 'Hustler', line: 'Another Hustler steps through the boiler door.' }; }
     else { ids.push(HUS); o.dgks.push('jr_goda_1'); o.foeOpen = 1; o.joinIn = { id: HUS, round: 2, n: 1, nm: 'Veteran', line: 'A veteran steps in. The house learned your hands.' }; o.jr = { hp: Math.min(10, 5 * L) }; }
@@ -91666,9 +91682,78 @@ c2BossRoomReg('ckoff', { id: 'casino_back', room: 'ckoff', chapter: 2, boss: 'ch
 c2BossRoomReg('roof', { id: 'central_tower_roof', room: 'roof', chapter: 2, boss: 'c2_boss',
   doneFlag: 'bossWon', sceneFlag: 'ch2done',
   outside: { '*': { loc: 'c2_town', x: 3000, y: 3720, d: 0 } } });
+/* GG-273: Ch1 + Ch2 unbeaten boss-room save redirect & post-escape relocation (preserves ckKind === 'boss' checkpoints; does not alter Ch1 story beats/lead-ins) */
+c2BossRoomReg('cadoor', { id: 'club_corridor', room: 'cadoor', chapter: 2, boss: 'mb2_arcade',
+  doneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!((SAVE.mb && SAVE.mb.mb2_arcade) || (e.ca && e.ca.nailsDown) || e.seal_arcade); } catch (x) { return false; } },
+  outside: { '*': { loc: 'c2_club', x: 300, y: 240, d: 0 } } });
+c2BossRoomReg('cahold', { id: 'nails_hold', room: 'cahold', chapter: 2, boss: 'n13flip',
+  doneFlag: function () { try { var S = c2S(), e = (S && S.e) || {}; return !!(e.ca && (e.ca.flipDown || e.ca.box)); } catch (x) { return false; } },
+  outside: { '*': { loc: 'c2_j6_castock', x: 450, y: 300, d: 0 } } });
+var CH1_BOSS_ROOMS = {
+  dl_archive: { id: 'dl_archive', boss: 'mb_lib', done: function () { return typeof beaten === 'function' && beaten('mb_lib'); },
+    outside: function () { var p = typeof libLand === 'function' && typeof LIBG !== 'undefined' ? libLand(LIBG.ante, 'gW') : [216, 498, 2]; return { id: 'dl_ante', x: Math.round(p[0]), y: Math.round(p[1]), d: p[2] | 0 }; } },
+  am_stage: { id: 'am_stage', boss: 'mb_art', done: function () { return typeof beaten === 'function' && beaten('mb_art'); },
+    outside: function () { var p = typeof libLand === 'function' && typeof ARTG !== 'undefined' ? libLand(ARTG.hall, 'gN') : [637, 252, 0]; return { id: 'am_hall', x: Math.round(p[0]), y: Math.round(p[1]), d: p[2] | 0 }; } },
+  cf_dining: { id: 'cf_dining', boss: 'mb_cafe', done: function () { return typeof beaten === 'function' && beaten('mb_cafe'); },
+    outside: function () { var p = typeof libLand === 'function' && typeof CAFG !== 'undefined' ? libLand(CAFG.line, 'gN') : [573, 238, 0]; return { id: 'cf_line', x: Math.round(p[0]), y: Math.round(p[1]), d: p[2] | 0 }; } },
+  sf_track: { id: 'sf_track', boss: 'mb_field', done: function () { return typeof beaten === 'function' && beaten('mb_field'); },
+    outside: function () { var p = typeof libLand === 'function' && typeof FLDG !== 'undefined' ? libLand(FLDG.lockers, 'gN') : [573, 238, 0]; return { id: 'sf_lockers', x: Math.round(p[0]), y: Math.round(p[1]), d: p[2] | 0 }; } },
+  gy_arena: { id: 'gy_arena', boss: 'gouki', final: 1, done: function () { return !!(SAVE.gouki || (typeof goukiDown === 'function' && goukiDown())); },
+    outside: function () { var p = typeof libLand === 'function' && typeof GYMG !== 'undefined' ? libLand(GYMG.side, 'gN') : [573, 238, 0]; return { id: 'gy_side', x: Math.round(p[0]), y: Math.round(p[1]), d: p[2] | 0 }; } }
+};
+function bossRoomOutsideSpot(intId, includeDone) {
+  if (!intId || typeof INT === 'undefined' || !INT[intId]) return null;
+  var c1 = CH1_BOSS_ROOMS[intId];
+  if (c1) {
+    if (!includeDone && c1.done()) return null;
+    var o1 = c1.outside();
+    return o1 && INT[o1.id] ? o1 : null;
+  }
+  var k = INT[intId].c2, c2 = k && CH2_BOSS_ROOMS[k];
+  if (c2) {
+    var route = c2BossRoute();
+    if (c2BossExempt(c2, route)) return null;
+    if (!includeDone && c2BossFlag(c2.doneFlag)) return null;
+    var o2 = c2OutsideReloadFor(k, route);
+    return o2 && INT[o2.id] ? o2 : null;
+  }
+  return null;
+}
+function bossRoomUnbeatenSave(r) {
+  if (!r || !r.id) return r;
+  var o = bossRoomOutsideSpot(r.id, false);
+  if (!o) return r;
+  ev('world:boss:save:out:' + r.id + '->' + o.id);
+  return o;
+}
+function bossEscapeRelocate(fromId) {
+  var o = bossRoomOutsideSpot(fromId, true);
+  if (!o || !INT[o.id]) return false;
+  var D = INT[o.id], at = [o.x, o.y, o.d | 0];
+  W.c2busy = 0; W.gymBossBusy = 0; W.gkCine = 0; W.gkLock = 0; W.fldBossBusy = 0;
+  W.busy = false; W.dlg = false; W.cut = false; W.forced = null; W.path = []; W.arrive = null; W.dgFight = null;
+  if (D.c2 && typeof c2Go === 'function') { W.ckQuietGo = 1; c2Go(D.c2, at); }
+  else if (D.lib && typeof libGo === 'function') libGo(D.lib, at);
+  else if (D.art && typeof artGo === 'function') artGo(D.art, at);
+  else if (D.cafe && typeof cafGo === 'function') cafGo(D.cafe, at);
+  else if (D.field && typeof fldGo === 'function') fldGo(D.field, at);
+  else if (D.gym && typeof gymGo === 'function') gymGo(D.gym, at);
+  else if (typeof intGo === 'function') intGo(o.id, { at: at });
+  if (W.ryo) { W.ryo.x = o.x; W.ryo.y = o.y; W.ryo.dir = o.d | 0; W.ryo.v = 0; W.ryo.moving = false; place(W.ryo, 0); }
+  if (typeof resetTrail === 'function') resetTrail(o.x, o.y, o.d | 0);
+  if (W.aoi) place(W.aoi, 0);
+  if (typeof camera === 'function') camera(true);
+  W.busy = false; W.dlg = false; W.cut = false; W.c2busy = 0; W.gymBossBusy = 0;
+  ev('world:boss:escape:out:' + fromId + '->' + o.id);
+  return true;
+}
 var isaBossOut = intSaveAt;
-intSaveAt = function () { var r = isaBossOut.apply(this, arguments); try { r = c2BossOutsideSave(r); } catch (eBO) {} return r; };
-try { root.CH2_BOSS_ROOMS = CH2_BOSS_ROOMS; root.c2RecordBossClear = c2RecordBossClear; root.c2OutsideReloadFor = c2OutsideReloadFor; } catch (eBX) {}
+intSaveAt = function () { var r = isaBossOut.apply(this, arguments); try { r = c2BossOutsideSave(r); r = bossRoomUnbeatenSave(r); } catch (eBO) {} return r; };
+try {
+  root.CH1_BOSS_ROOMS = CH1_BOSS_ROOMS; root.CH2_BOSS_ROOMS = CH2_BOSS_ROOMS;
+  root.c2RecordBossClear = c2RecordBossClear; root.c2OutsideReloadFor = c2OutsideReloadFor;
+  root.FFF_GG273 = { CH1_BOSS_ROOMS: CH1_BOSS_ROOMS, CH2_BOSS_ROOMS: CH2_BOSS_ROOMS, FINAL_BOSS_IDS: FINAL_BOSS_IDS, BOSS_MINI_IDS: BOSS_MINI_IDS, escChance: escChance, bossRoomOutsideSpot: bossRoomOutsideSpot };
+} catch (eBX) {}
 /* GG-245 PR T1 (Issue #31): Chapter 2 street takeovers resolve from the CONTROLLING faction (the run's faction, c2S().e.run_fac).
    Chapter 1 is locked: nothing here touches Chapter 1. Rule: every corrupted citizen, ambient callout, street prop / banner / marker and
    street beat on a street taken for a faction comes from THAT faction's spec, never another faction's (no Nails copy, Punks crew or
@@ -106572,9 +106657,62 @@ root.c2TerrOwner = c2TerrOwner;
   function pSign(o) { return function (g, w, h) { g.fillStyle = '#efe6cf'; g.fillRect(2, 2, w - 4, h - 4); g.strokeStyle = COL[o]; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8);
     g.fillStyle = COL[o]; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('CREW ONLY', w / 2, 24); g.font = 'bold 12px sans-serif'; g.fillStyle = '#2a1a10'; g.fillText('\u95a2\u4fc2\u8005\u4ee5\u5916\u7acb\u5165\u7981\u6b62', w / 2, 42);
     g.fillStyle = '#888'; g.beginPath(); g.arc(10, 10, 2, 0, 6.3); g.arc(w - 10, 10, 2, 0, 6.3); g.fill(); }; }
-  function paint() { clear(); var k = room(); if (!DEP[k] || !sealed() || happy()) return; var o = holder();
+  /* GGD-462: post-clear dclock scattered floor card stack (dhCards) — one-time non-battle lore + yen pickup, lighter lore sparkle aligned directly on hotspot */
+  var DH_CARDS_SPOT = { id: 'dh_cards', r: [510, 510, 630, 580], at: [570, 545], face: 3, lab: 'Check cards' };
+  function cardsTaken() { return !!E().dh_cards_taken; }
+  function cardsAvail() { return room() === 'dclock' && sealed() && !happy() && !cardsTaken(); }
+  function ensureCardSpot() {
+    try {
+      var D = typeof INT !== 'undefined' && INT.c2_nq_dclock;
+      if (D && Array.isArray(D.spots) && !D.spots.some(function (s) { return s && s.id === 'dh_cards'; })) D.spots.push(DH_CARDS_SPOT);
+    } catch (eSp) {}
+  }
+  ensureCardSpot();
+  if (typeof tagDefs === 'function' && !DH._tagW) {
+    DH._tagW = 1;
+    var tdDH = tagDefs;
+    tagDefs = function () {
+      var out = tdDH.apply(this, arguments);
+      if (out && Array.isArray(out)) out = out.filter(function (t) {
+        if (t && t.key && t.key.indexOf(':dh_cards') >= 0) return cardsAvail();
+        return true;
+      });
+      return out;
+    };
+  }
+  var _dhGl = 0;
+  function cardGlintReg() {
+    if (_dhGl || typeof glintReg !== 'function' || typeof glintAt !== 'function') return false;
+    _dhGl = 1;
+    glintReg('dheld_cards', function () {
+      if (!cardsAvail()) return;
+      var r = DH_CARDS_SPOT.r;
+      glintAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 'look', 'dh:cards');
+    });
+    return true;
+  }
+  if (!cardGlintReg()) setTimeout(cardGlintReg, 0);
+  function collectCards() {
+    if (!cardsAvail()) return true;
+    var S0 = c2S(); S0.e = S0.e || {}; S0.e.dh_cards_taken = 1;
+    SAVE.items = (SAVE.items | 0) + 200;
+    try { if (typeof bumpItems === 'function') bumpItems(); } catch (eB) {}
+    try { if (typeof AU !== 'undefined' && AU && AU.play) AU.play('select', { gain: 0.55 }); } catch (eA) {}
+    try { if (typeof glintSync === 'function') glintSync(); } catch (eG) {}
+    try { save(); } catch (eS) {}
+    evn('cards:pickup:200');
+    tk([
+      ['ryo', 'Scattered time cards and a folded shift slip underneath. Looks like someone dropped two hundred yen in the rush.'],
+      ['aoi', 'Masa’s drivers clocked out fast. Pocket the yen — the time cards stay on the floor.']
+    ], function () {
+      try { if (typeof toast === 'function') toast('Found ¥200 in the scattered time cards'); } catch (eT2) {}
+    });
+    return true;
+  }
+  DH.cardsSpot = DH_CARDS_SPOT; DH.cardsAvail = cardsAvail; DH.cardsTaken = cardsTaken; DH.collectCards = collectCards;
+  function paint() { clear(); ensureCardSpot(); cardGlintReg(); var k = room(); if (!DEP[k] || !sealed() || happy()) return; var o = holder();
     if (k === 'dyard') { decal('dhSkid', 860, 500, 360, 100, 40, pSkid); decal('dhCrate', 360, 860, 190, 90, 41, pCrate); if (o) decal('dhSign', 1120, 150, 130, 54, 120, pSign(o)); }
-    if (k === 'dclock') { decal('dhCards', 470, 500, 200, 90, 40, pCards); decal('dhCards2', 190, 690, 180, 60, 40, pCards); }
+    if (k === 'dclock') { decal('dhCards', 470, 500, 200, 90, 40, pCards); decal('dhCards2', 190, 690, 180, 60, 40, pCards); try { if (typeof glintSync === 'function') glintSync(); } catch (eG2) {} }
     evn('paint:' + k + ':' + (o || 'none')); }
   /* Endo's turn: the first time Ryo sees the held counter, the holder's sparkles pour in from the yard door and settle into him; after that he simply has the look */
   function endo() { var k = room(), o = holder(), s = W.c2n && W.c2n.s2depclk; if (k !== 'dclock' || !s || !s.el) return; var L = root.FFF_TERR && root.FFF_TERR.look; if (!L) return;
@@ -106588,6 +106726,7 @@ root.c2TerrOwner = c2TerrOwner;
   var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { paint(); endo(); } catch (e) { evn('err:pop:' + (e && e.message)); } return r; };
   function crewOnly(o, A) { var on = A === 'ns_board' ? 'pinned over the dispatch board' : (A === 'ns_break_heal' ? 'stuck on the kettle' : 'taped across the door'); try { tk([['', '<p class="dim">A sign in ' + NAME[o] + '\u2019s colours is ' + on + ': CREW ONLY.</p>'], ['aoi', '{quiet}Their place now. The counter\u2019s still open.{/quiet}']]); } catch (e) {} evn('crew_only:' + o); return true; }
   var actH = c2ActC; c2ActC = function (k, a) { try { var A = String(a || ''), o = holder();
+      if (A === 'dh_cards') return collectCards();
       if (o && OPEN[room()] && /^s2_d_/.test(A) && A !== 's2_d_clock') return crewOnly(o, A);
       if (o && /^ns_(hatch|tunnel|board|break_heal)$/.test(A)) { if (/^ns_(hatch|tunnel)$/.test(A) && root.FFF_NS && FFF_NS.revisitLocked && FFF_NS.revisitLocked() && FFF_NS.sayCrewOnly) { FFF_NS.sayCrewOnly(A); return true; } /* GG-276: Nails' route 2-room revisit hatch -> locked chain line + lock rattle + Aoi line */ return crewOnly(o, A); } /* Erik/parent 1:46 AM: the older Nails extras (dispatch board errands, break-room heal, tunnel hatch) are crew-only while a crew holds the depot; all open after Kagero */
     } catch (e) { evn('err:act:' + (e && e.message)); } return actH.apply(this, arguments); };
