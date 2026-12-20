@@ -1369,6 +1369,7 @@ body:has(#game.on) #jbHeat,body:has(#game.on) #gbHeat,body:has(#game.on) #wsHud{
 @keyframes ecgRun{to{stroke-dashoffset:0}}
 /* v4.13 dungeons: safe room glow, indoor machines, patrols, the food pop, gear overlays + portrait badges, save slots, credits */
 .wsafe{position:absolute;pointer-events:none;border-radius:18px;background:radial-gradient(ellipse at 50% 60%,rgba(120,255,190,.16),rgba(120,255,190,0) 70%);box-shadow:inset 0 0 0 2px rgba(140,255,200,.22);z-index:1}
+.wsafe.dpsafe b{display:none}/* GG-272: no second SAFE ROOM label low on dclock's south exit door; the wall lplaq is the one plaque */
 .wsafe b{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:700 13px/1 system-ui,sans-serif;letter-spacing:.18em;color:rgba(190,255,220,.85);text-shadow:0 1px 3px #000}
 .wvend.in{margin:-100px 0 0 -26px}
 .wvend.in.food{filter:hue-rotate(150deg) saturate(1.2) drop-shadow(0 4px 3px rgba(0,0,0,.45)) drop-shadow(0 0 6px rgba(31,111,120,.55))}
@@ -6450,8 +6451,12 @@ function partyChime() {
   root.FFF_preloadInteractCues = preload;
   if (root.FFF_INTERACT_SFX == null) root.FFF_INTERACT_SFX = 1;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));
+var _lastInteractT = 0;
 function interactSfx(opt) {
   opt = opt || {};
+  var _nowI = (root.performance && performance.now) ? performance.now() : Date.now();
+  if (!opt.force && _nowI - _lastInteractT < 120) return true;
+  _lastInteractT = _nowI;
   if (!A.ctx) { try { init(); } catch (e0) {} }
   if (!A.ctx) return false;
   if (!opt.force && A.sfxOn === false) return false;
@@ -20664,7 +20669,23 @@ function ambDown(q) { var s = q.s, lf = q.lieFl != null ? q.lieFl : W.ambOn && !
   dn.style.transform = 'translate3d(' + (s.x - h * 260 / 128) + 'px,' + (s.y - h + 4) + 'px,0)' + (s.flip ? ' scaleX(-1)' : ''); dn.style.zIndex = 100 + Math.round(s.y); layer.appendChild(dn); s.el.remove();
   setTimeout(function () { dn.classList.add('out'); setTimeout(function () { dn.remove(); }, 700); }, 1600); }
 /* not a knockout: the fight starts at once, that enemy on reduced HP (its group and anyone already alerted close by join, as in v4.22) */
-function noticeHot(o) { return !!(o && (o.st === 'alert' || o.st === 'chase' || o.st === 'force' || o.qm || (o.sus || 0) >= AW.susQ)); }
+function ambSafeSpot(x, y, fx, fy) { /* GG-269 #3: keep ambush landing & post-fight return clear of interior tables/furniture */
+  var ok = function (px, py) { if (typeof okAt !== 'function') return true; if (!okAt(px, py)) return false; if (W.inside && (!okAt(px - 10, py) || !okAt(px + 10, py) || !okAt(px, py - 6) || !okAt(px, py + 6))) return false; return true; };
+  if (ok(x, y)) return [x, y];
+  if (fx != null && fy != null && ok(fx, fy)) return [fx, fy];
+  var best = null, bd = 1e9, r, a, nx, ny, d;
+  for (r = 12; r <= 180; r += 12) {
+    for (a = 0; a < 16; a++) {
+      nx = Math.round(x + Math.cos(a * Math.PI / 8) * r); ny = Math.round(y + Math.sin(a * Math.PI / 8) * r);
+      if (!ok(nx, ny)) continue;
+      d = (fx != null && fy != null) ? Math.hypot(nx - fx, ny - fy) : r;
+      if (d < bd) { bd = d; best = [nx, ny]; }
+    }
+    if (best) return best;
+  }
+  return [fx != null ? fx : x, fy != null ? fy : y];
+}
+function noticeHot(o) { return !!(o && (o.st === 'alert' || o.st === 'chase' || o.st === 'force' || o.skSpot || o.qm || (o.sus || 0) >= AW.susQ || (o.st === 'search' && o.chaseT && performance.now() - o.chaseT < 3500))); }
 function stampNotice(o) { if (noticeHot(o)) o.noteT = performance.now(); }
 function ambNoticed(o) { if (!o || o.stun > 0 || o.off) return false; if (noticeHot(o)) return true; return !!(o.noteT && performance.now() - o.noteT < 1000); }
 function noticedPack(primary, list) { var grp = [primary], extra = []; (list || []).forEach(function (o) { stampNotice(o); if (o === primary || !ambNoticed(o)) return; extra.push([Math.hypot(o.s.x - primary.s.x, o.s.y - primary.s.y), o]); }); extra.sort(function (a, b) { return a[0] - b[0]; }); extra.forEach(function (e) { if (grp.length < 3) grp.push(e[1]); }); return grp; }
@@ -27393,7 +27414,7 @@ function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) retu
     if (tickAI || hot) { var sdt = f.aiDt; f.aiDt = 0;
     if (f.st !== 'alert' && f.st !== 'chase') { var k = !peace && can && (!D.art || artOnCam(s.x, s.y)) && !(f.c2 && hidFrom(d)) && !(f.grd && grdPeek(f)) ? seeK(f, r.x, r.y, okAt) : 0; /* v5.2 Hidden: sight shrinks to arm's length */ /* v4.37c: Wing patrols only notice you on camera */ if (susStep(f, k, sdt) && can) { alertOn(f, W.dgF, d < AW.sense ? 'near' : 'sight', okAt); if (!f.nobk) groupPull(f, W.dgF, okAt); /* t3280u: the quest monitor fights alone */ } else if (k > 0 && !f.grd) f.fa += angD(Math.atan2(r.y - s.y, r.x - s.x), f.fa) * Math.min(1, dt * 2); }
     if (f.st === 'alert') { if (!can) f.st = 'scan', f.wait = AW.lookT, f.lk0 = f.fa; else { f.at -= dt; f.fa = Math.atan2(r.y - s.y, r.x - s.x); if (f.at <= 0) { f.st = 'chase'; chaseSee(f, r); ev('world:chase:run:' + f.key); } } }
-    else if (f.st === 'chase') { var seen = can && (d < AW.sense || losClear(s.x, s.y, r.x, r.y, okAt) && !(f.c2 && hidFrom(d))); if (seen) chaseSee(f, r); else f.lost = (f.lost || 0) + dt;
+    else if (f.st === 'chase') { f.chaseT = performance.now(); var seen = can && (d < AW.sense || losClear(s.x, s.y, r.x, r.y, okAt) && !(f.c2 && hidFrom(d))); if (seen) chaseSee(f, r); else f.lost = (f.lost || 0) + dt;
       if (!can || f.lost > CHASE.lostT || d > chaseFar()) { f.st = 'search'; s.runK = 0; f.sT = CHASE.searchT; bubbleOn(s, '?'); ev('world:aware:lost:' + f.key); } else { to = seen ? [r.x, r.y] : (trailNext(f) || [f.lx, f.ly]); sp = baseWalkOn() ? FAST_WALK : chaseSpd(); if (!f._bwEv && baseWalkOn()) { f._bwEv = 1; ev('world:basewalk:chase:' + f.key); } } }
     else if (f.st === 'search') { s.runK = 0; to = [f.lx, f.ly]; if (Math.hypot(f.lx - s.x, f.ly - s.y) < 4) { f.st = 'scan'; f.wait = f.sT || AW.lookT; f.sT = 0; f.lk0 = f.fa; to = null; } }
     else if (f.st === 'scan') { f.wait -= dt; f.fa = f.lk0 + Math.sin(f.t * 3.2) * 1.1; if (f.wait <= 0) { f.sus = 0; f.qm = 0; if (f.grd) { f.st = 'ret'; f.rp = null; if (f.team) grdDismiss(f); ev('world:cafe:guard:ret:' + f.key); } else if (f.g38m) f.st = 'g38'; else routeOn(f, f.c2 ? c2Turf(f, okIn) : okIn, null); } }
@@ -27507,7 +27528,7 @@ hearHookAmb();
 /* ==== FFF_HEAR END ==== */
 function dgAfter(win, st) { var c = st && st.ctx; if (!c || !c.dg) return; if (win && c.dg === 'art' && c.amb && c.amb.ko && typeof artQuiet === 'function') artQuiet('ko'); /* sun3-dread-art: a quiet knockout wipes a Mark */ if (win && c.dg === 'cafe' && c.amb && c.amb.ko && typeof cafQuiet === 'function') cafQuiet('ko'); /* sun3-dread-cafe */ if (win && c.dg === 'gym' && c.amb && c.amb.ko && typeof gkQuiet === 'function') gkQuiet('ko'); /* sun3-dread-gouki */ var ks = c.dgks || [c.dgk], fs = (W.dgF || []).filter(function (q) { return ks.indexOf(q.key) >= 0; }); W.dgFight = null;
   if (win && !st.escaped) { ks.forEach(function (k) { if (typeof dgRefilled === 'function' && dgRefilled(c.dg) && typeof dgRfDown === 'function') dgRfDown(c.dg, k); else dgS(c.dg).f[k] = 1; }); save(); fs.forEach(function (f) { if (typeof grdConeOff === 'function') grdConeOff(f); f.s.el.classList.add('out'); setTimeout(function () { f.s.el.remove(); }, 600); W.dgF.splice(W.dgF.indexOf(f), 1); }); ks.forEach(function (k) { ev('world:dg:down:' + c.dg + ':' + k); }); if (typeof sqAfterFight === 'function') sqAfterFight(win, st); }
-  else fs.forEach(function (f) { f.stun = 3; f.st = 'scan'; f.wait = AW.lookT; f.lk0 = f.fa || 0; f.sus = 0; }); } // v4.22 / v4.66 refill visit flags + side-quest kills
+  else fs.forEach(function (f) { f.stun = 3; f.st = 'scan'; f.wait = AW.lookT; f.lk0 = f.fa || 0; f.sus = 0; }); if (W.inside && c.dg === 'c2' && W.ryo && typeof ambSafeSpot === 'function') { var _rs = ambSafeSpot(W.ryo.x, W.ryo.y, W.ryo.x, W.ryo.y); if (_rs[0] !== W.ryo.x || _rs[1] !== W.ryo.y) { W.ryo.x = _rs[0]; W.ryo.y = _rs[1]; place(W.ryo, 0); } } } // v4.22 / v4.66 refill visit flags + side-quest kills + GG-269 #3
 /* the indoor soda + food machines (two per building: soda + food). Food: \u00a57, heals 30% at once, 3 per machine, 4 foods */
 var FOODS = { melon: { n: 'Melon bread', ic: '\ud83c\udf48' }, onigiri: { n: 'Onigiri', ic: '\ud83c\udf59' }, yakisoba: { n: 'Yakisoba bread', ic: '\ud83e\udd56' }, pudding: { n: 'Custard pudding', ic: '\ud83c\udf6e' } }, FOOD = { cost: 7, pct: 0.3, uses: 3 }, DSODA = 2;
 function dgVendAct(a) { var k = INT[W.inside.id].dg, S0 = dgS(k);
@@ -66371,7 +66392,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     [],
     {
       fierce: [['ryo', 'Shuttered. Come back when the yard is ours.']],
-      strategic: [['aoi', 'Closed until the medallion is done. The sheet stays on that side.']],
+      strategic: [['aoi', 'Window\u2019s shuttered until Masa\u2019s emblem is ours. The clerk\u2019s not clocking anyone in tonight.']],
       balanced: [['ryo', 'Someone still clocks in here. Not tonight.']]
     },
     []
@@ -67372,6 +67393,19 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       g.strokeStyle = '#6a6e76'; g.lineWidth = 5; g.strokeRect(a.x, a.y + a.d - (a.H || 220), a.w, a.H || 220); rect(g, a.x + a.w / 2 - 50, a.y + a.d - 90, 100, 90, 'rgba(30,30,36,.25)'); rect(g, a.x + a.w / 2 + 30, a.y + a.d - 54, 14, 20, '#c9a227'); },
     futon: function (g, a) { soft(g, a.x, a.y, a.w, a.d, 0.3); rr(g, a.x, a.y - 12, a.w, a.d, 14); g.fillStyle = '#3f5f8e'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke(); rr(g, a.x + 10, a.y - 4, 70, a.d - 18, 10); g.fillStyle = '#e9e4d6'; g.fill(); g.stroke();
       for (var i = 0; i < 4; i++) line(g, a.x + 100, a.y + i * a.d / 4, a.x + a.w - 8, a.y + i * a.d / 4, 'rgba(255,255,255,.18)', 3); },
+    couch: function (g, a) { /* GG-272: gray recolor of the sittable Ch1 safe-room couch */
+      var x = a.x, y = a.y, w = a.w || 210, d = a.d || 86, col = a.col || '#6d7278', dk = '#4c5158', hi = '#8a9097';
+      soft(g, x, y + 6, w, d, 0.38);
+      rr(g, x + 6, y - 36, w - 12, 46, 10); g.fillStyle = dk; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+      rr(g, x + 14, y - 30, w - 28, 32, 8); g.fillStyle = hi; g.fill();
+      rr(g, x + 14, y + 4, w - 28, d - 16, 8); g.fillStyle = col; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+      var cw = (w - 40) / 2;
+      rr(g, x + 18, y + 6, cw - 2, d - 28, 6); g.fillStyle = hi; g.fill(); g.strokeStyle = '#383c42'; g.lineWidth = 2; g.stroke();
+      rr(g, x + 22 + cw, y + 6, cw - 2, d - 28, 6); g.fillStyle = hi; g.fill(); g.strokeStyle = '#383c42'; g.lineWidth = 2; g.stroke();
+      rr(g, x, y - 16, 22, d - 2, 7); g.fillStyle = dk; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+      rr(g, x + w - 22, y - 16, 22, d - 2, 7); g.fillStyle = dk; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+      rect(g, x + 14, y + d - 14, w - 28, 10, dk); g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(x + 14, y + d - 14, w - 28, 10);
+      rect(g, x + 12, y + d - 4, 12, 8, '#3b2d22'); rect(g, x + w - 24, y + d - 4, 12, 8, '#3b2d22'); },
     table: function (g, a, r) { box3(g, a.x, a.y, a.w, a.d, 34, '#9a7a50', '#6a5034'); if (a.cards) { for (var i = 0; i < 8; i++) { g.save(); g.translate(a.x + 30 + r() * (a.w - 60), a.y - 34 + 10 + r() * (a.d - 20)); g.rotate(r() * 3); rect(g, -9, -13, 18, 26, i % 3 ? '#f4f1e8' : '#c0392b'); g.strokeStyle = '#333'; g.lineWidth = 1; g.strokeRect(-9, -13, 18, 26); g.restore(); }
         rect(g, a.x + a.w - 50, a.y - 34 + 8, 20, 24, '#d8dde3'); g.fillStyle = 'rgba(220,180,60,.9)'; g.beginPath(); g.arc(a.x + 50, a.y - 34 + a.d / 2, 10, 0, 7); g.fill(); }
       if (a.kettle) { g.fillStyle = '#b8bcc4'; g.beginPath(); g.ellipse(a.x + a.w / 2, a.y - 34 + a.d / 2, 22, 16, 0, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 2; g.stroke(); line(g, a.x + a.w / 2 + 18, a.y - 34 + a.d / 2 - 4, a.x + a.w / 2 + 34, a.y - 34 + a.d / 2 - 14, '#9aa0a8', 5); rect(g, a.x + 20, a.y - 34 + 10, 26, 18, '#e9e2d2'); } },
@@ -67505,7 +67539,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       { t: 'cooler', x: 120, y: 330, w: 50, d: 44, ins: { id: 'cooler', lab: 'Look', fx: 'glug', say: [['', 'The water cooler glugs. Somebody taped a note on it: \u201cNOT FOR THE BOSS\u2019S THERMOS.\u201d']] } },
       /* masa-depot-fixes BF-008: the painted blue barley-tea machine was a mystery duplicate next to the real food & soda machines; removed */
       { t: 'table', x: 140, y: 600, w: 180, d: 70, kettle: 1, ins: { id: 'kettle', lab: 'Look', fx: 'steam', say: [['', 'The kettle\u2019s on. Somebody always keeps it on.']] } },
-      { t: 'futon', x: 700, y: 600, w: 230, d: 100 }
+      { t: 'couch', x: 700, y: 600, w: 210, d: 86, col: '#6d7278' }
     ] };
   L.dbay = { lights: [[300, 240, 300, '255,214,150'], [940, 240, 300, '255,214,150'], [672, 700, 420, '255,226,170']], dark: 0.48, sh: { floor: '#67656a', wall: 'corr', wallCol: '#5d6a74', side: '#3e3e46', seed: 13 },
     wall: function (g, r) { liftGate(g, 875); sign(g, 480, 40, 260, 44, '#2a2a30', '\u7a4d\u8377\u53b3\u7981', '#e0b02a', 24); wallLamp(g, 620, 150); },
@@ -67548,7 +67582,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     wall: function (g, r) { liftGate(g, 695); chain(g, 210, 20, 230); sign(g, 120, 40, 180, 32, '#e8e2d0', '\u6607\u964d\u6a5f', '#2a2a30', 18); },
     floor: function (g, r) { hatch(g, 330, WALL + 8, 180, 24, r); oil(g, 600, 480, 40, r); },
     props: [
-      { t: 'pallet', x: 110, y: 520, w: 200, d: 100, load: 1, ins: { id: 'hooks', lab: 'Look', fx: 'chain', say: [['', 'A lifting chain hangs over the pallet. Ryo knocks it. It swings, clinks, and takes a long time to stop.']] } },
+      { t: 'pallet', x: 110, y: 520, w: 200, d: 100, load: 1 },
       { t: 'crate', x: 640, y: 540, w: 130, d: 70, H: 90, lab: '\u8ca8\u7269', col: '#7a8a8e', ins: { id: 'graycrate', lab: 'Look', fx: 'rattle', say: [['', 'One crate is painted gray. No stencil, no destination. Something inside shifts when Ryo leans on it.'], ['aoi', 'Leave it. It goes up. They always go up.']] } }
     ] };
   L.dshut = { lights: [[200, 240, 300, '255,214,150'], [1400, 240, 300, '255,214,150'], [800, 300, 420, '220,220,240'], [800, 760, 460, '255,226,170']], dark: 0.5, sh: { floor: '#5a585e', wall: 'corr', wallCol: '#434b54', side: '#34343b', seed: 23 },
@@ -67583,7 +67617,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     R.props.forEach(function (a) { if (a.solid === 0) return; var f = foot(a), up = a.vh != null ? a.vh : vh(a); /* the room is one flat canvas: block the strip the prop's body covers too, so nobody stands "behind" it */
       out.push([Math.round(f[0]), Math.round(Math.max(WALL - 28, f[1] - up)), Math.round(f[0] + f[2]), Math.round(f[1] + f[3])]); }); return out; }
   var VH = { crate: 60, crates: 60, cartons: 40, drum: 30, drums: 30, rack: 150, forklift: 120, jack: 0, desk: 20, bench: 10, lockers: 150, vending: 150, bike: 30, tires: 20, cone: 10,
-    cage: 0, futon: 0, table: 10, tv: 120, workbench: 30, truck: 150, booth: 60, fence: 0, ice: 20, hang: 0, board: 0, filing: 130, safe: 90, hatchF: 0, rug: 0, lamp: 60, pegboard: 0, chainF: 0, cooler: 110, sofa: 20, pallet: 20 };
+    cage: 0, futon: 0, couch: 28, table: 10, tv: 120, workbench: 30, truck: 150, booth: 60, fence: 0, ice: 20, hang: 0, board: 0, filing: 130, safe: 90, hatchF: 0, rug: 0, lamp: 60, pegboard: 0, chainF: 0, cooler: 110, sofa: 20, pallet: 20 };
   VH.vending = 180; /* GGD-356 (Erik): the water cooler, filing cabinets, vending machines, safe and TV are solid to their full painted height (box3 H), so nobody walks "into" them */
   function vh(a) { var b = VH[a.t] != null ? VH[a.t] : 30; if (a.H) b = Math.max(b, a.H * 0.7); if ((a.t === 'crates' || a.t === 'cartons') && a.hi) b *= Math.min(2, a.hi); return Math.min(a.t === 'vending' ? 190 : 170, b); }
   function items(k) { var R = L[k]; if (!R) return []; return R.props.filter(function (a) { return a.ins; }).map(function (a) { var f = foot(a); return { k: k, a: a, ins: a.ins, f: f }; }); }
@@ -67645,6 +67679,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
         it.sid = sid; it.at = st; it.r = [f[0], top, f[0] + f[2], f[1] + f[3]];
         if (!D.spots.some(function (s) { return s.id === sid; })) D.spots.push({ id: sid, r: it.r, at: [st[0], st[1]], face: st[2], lab: it.ins.lab || 'Look' });
         ids.push(sid); });
+      if (k === 'dant' && !D.spots.some(function (s) { return s.id === 'md_i_dant_hooks'; })) { var _hc = { id: 'md_i_dant_hooks', r: [170, 90, 250, 260], at: [210, 286], face: 3, lab: 'Pull chain' }; D.spots.push(_hc); ITEMS[k].push({ k: 'dant', a: { t: 'chainF', x: 170, y: 90, w: 80, d: 170, sid: 'md_i_dant_hooks' }, ins: { id: 'hooks', lab: 'Pull chain', fx: 'chain', say: [['', 'A heavy iron shutter release chain hangs down the north wall.']] }, f: [170, 90, 80, 170], sid: 'md_i_dant_hooks', at: [210, 286, 3], r: [170, 90, 250, 260] }); ids.push('md_i_dant_hooks'); }
       M.quiet = M.quiet || {}; M.quiet[id] = ids; });
   }
   setup();
@@ -67652,7 +67687,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function glintUp() { if (M.gl || typeof glintReg !== 'function' || typeof glintAt !== 'function') return; M.gl = 1;
     try { Object.keys(M.quiet || {}).forEach(function (id) { if (typeof glintQuiet === 'function') glintQuiet(id, M.quiet[id]); }); } catch (eQ) {}
     glintReg('mdep', function () { if (!on() || !inDep()) return; var k = room(), seen = MS().seen || {}, nsC = (root.FFF_NS && root.FFF_NS.CL) ? root.FFF_NS.CL() : {};
-      (ITEMS[k] || []).forEach(function (it) { var isObj = (it.sid === 'md_i_dant_hooks' && !nsC.rag && !sealed()); if (isObj) { glintAt(210, 128, 'quest', 'md:' + it.sid); return; } /* t4604u: the Lift anteroom shutter chain star sits ON the hanging chain (x 210, y 20-230), not on the pallet spot below it */ if (it.sid === 'md_i_dant_hooks') return; if (seen[it.sid]) return; var r = it.r, tall = r[3] - r[1] > 160; glintAt(tall ? (r[0] + r[2]) / 2 : r[2] - 10, tall ? r[1] + 30 : r[1] + 14, isObj ? 'quest' : 'gear', 'md:' + it.sid); }); });
+      (ITEMS[k] || []).forEach(function (it) { var isObj = (it.sid === 'md_i_dant_hooks' && !nsC.rag && !sealed()); if (isObj) { glintAt(210, 128, 'quest', 'md:' + it.sid); return; } if (it.sid === 'md_i_dant_hooks') return; if (seen[it.sid]) return; var r = it.r, tall = r[3] - r[1] > 160; glintAt(tall ? (r[0] + r[2]) / 2 : r[2] - 10, tall ? r[1] + 30 : r[1] + 14, 'look', 'md:' + it.sid); }); });
     ev('world:mdep:glint'); }
   M.glintUp = glintUp;
 
@@ -67690,6 +67725,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   M.react = react;
   function look(it) { var m = MS(); m.seen = m.seen || {}; var first = !m.seen[it.sid]; m.seen[it.sid] = 1; sv();
     try { if (typeof glintSeen === 'function') glintSeen('md:' + it.sid); } catch (e) {}
+    try { if (root.AUDIO && root.AUDIO.interactSfx) root.AUDIO.interactSfx({ gain: 0.8 }); } catch (eSfx) {}
     react(it); ev('world:mdep:look:' + it.sid);
     var L = it.ins.say || []; if (sealed() && it.ins.sayS) L = it.ins.sayS;
     if (!first && it.ins.again) L = [['', it.ins.again]];
@@ -75953,7 +75989,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* sight decides, not touch: the posted man never wakes by himself (as sk.js) */
   var gp0 = gangPeace; gangPeace = function (f) { try { if (f && typeof f === 'object' && f.hcPost && !f.hcGo) return true; } catch (e) {} return gp0.apply(this, arguments); };
   var as0 = ambSide; ambSide = function (q) { try { if (q && q.hcPost && !q.skSpot && W.ryo && q.s) return inCone(q) ? 'front' : 'back'; } catch (e) {} return as0.apply(this, arguments); };
-  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.hcPost && g && g.length > 1) { g.forEach(function (o) { if (o !== q && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = [q]; } } catch (e) {} return g; }; }
+  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.hcPost && g && g.length > 1) { var keep = g.filter(function (o) { return o === q || o.st === 'chase' || o.st === 'alert' || o.skSpot; }); g.forEach(function (o) { if (keep.indexOf(o) < 0 && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = keep.length ? keep : [q]; } } catch (e) {} return g; }; }
   /* the wings count as safe rooms for the town; a posted man there can still be jumped */
   if (typeof ambCtxOk === 'function') { var ac0 = ambCtxOk; ambCtxOk = function (fq) { var D = W.inside && INT[W.inside.id]; if (fq && fq.hcPost && D && WING[D.c2] && !D.c2lm) { D.c2lm = 1; try { return ac0.apply(this, arguments); } finally { delete D.c2lm; } } return ac0.apply(this, arguments); }; }
   /* after a won post fight in the kitchen / corridor: NQ's own "clear" line once both keys are down */
@@ -76215,7 +76251,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
    * let allFlags(_, 3) trip after the first 2-man fight. */
   var mn0 = c2v2Men; c2v2Men = function (k) { var L = mn0.apply(this, arguments); try { var c = SK.cap; if (c && c.crew === k && c.skPost) { var n = haN(); if (L.indexOf(c) < 0) L = [c].concat(L); if (L.length > n) L = L.slice(0, n); ev('world:sk:han:' + c.key + ':' + L.length); return L; } } catch (e) {} return L; };
   var go0 = c2v2Go; c2v2Go = function (f, why) { var p = SK.cap; SK.cap = f && f.skPost ? f : null; try { return go0.apply(this, arguments); } finally { SK.cap = p; } };
-  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var n = haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
+  if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (q) { var g = np0.apply(this, arguments); try { if (q && q.skPost && g) { var inHq = typeof c2Room === 'function' && c2Room() && c2Room() !== 'town'; var n = inHq ? Math.max(haN(), g.filter(function (o) { return o === q || o.st === 'chase' || o.st === 'alert' || o.skSpot; }).length) : haN(); if (g.indexOf(q) < 0) g = [q].concat(g); if (g.length > n) { g.slice(n).forEach(function (o) { if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); g = g.slice(0, n); } ev('world:sk:han:amb:' + q.key + ':' + g.length); } } catch (e) {} return g; }; }
   /* ---- spotted: that one man fights head-on ---- */
   function bub(f, t) { try { bubbleOn(f.s, t); } catch (e) {} }
   function spot(f, why) { if (f.skSpot) return; f.skSpot = 1; f.skGoT = now() + 420; SK.spots++; var r = W.ryo; f.skLook = Math.atan2(r.y - f.s.y, r.x - f.s.x);
@@ -91847,6 +91883,15 @@ var SITR = {
     approach: { ryo: [149, 832], aoi: [192, 835] },
     chat: [['aoi', 'Strange. Everything stops when you sit down. All of it\u2019s still out there.'], ['ryo', 'It\u2019ll be there when we stand up. Breathe.'], ['aoi', '\u2026A minute, then. Then we get back to it.']],
     annex: 0
+  },
+  /* GG-272: Masa's Base Time Clock safe-room gray couch (block [700,572,910,686]). */
+  c2_nq_dclock: {
+    go: function (at) { c2Go('dclock', at); },
+    sofa: [700, 572, 910, 686],
+    seat: { ryo: [730, 616], aoi: [776, 619] },
+    approach: { ryo: [730, 728], aoi: [776, 731] },
+    chat: [['', 'Ryo and Aoi drop onto the gray break-room couch. Outside, the depot hums low through the concrete.'], ['aoi', 'Catch your breath. Then we finish this.']],
+    annex: 0
   }
 };
 
@@ -100152,7 +100197,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     if (A && A.fx && T.mv) csHp(A.fx, q, P.side, crew); /* @@CSC4: a lone enemy stays down; a crew fights from the impact frame on reduced HP */
     var ko = demo || cine || !!(A.fx && A.fx.ko), /* no ambOn = the Nails-gang shadow demo (n13 GGD-27): plays through like a lone KO, no sting */ vic = csVic(q, T.mv), mir = T.x0 > s.x; /* attacker on his right: mirror */ if (root.FFF_SPV) { vic = (root.FFF_SPV_OLN = T.mv ? 0 : 1, root.FFF_SPV.begin)(F, q, vic, T.mv ? (P.side || 'back') : 'back', 'side', mir); if (root.FFF_SPV.setMove) root.FFF_SPV.setMove(F, P); } /* @@SPVIC (@@CSC3: front follow-ups face the attacker) */
     var ofk = !nl && typeof ofEq === 'function' ? ofEq(who) : null, ME = nl ? 'NAILS' : ryo ? 'RYO' : 'AOI', keepV = F.VARS[ME]; if (ofk && F.VARS[ME + '_' + ofk]) F.VARS[ME] = F.VARS[ME + '_' + ofk];
-    var K = SPH * ((T.mv ? r.k : s.k) || 1) * (235 / 272) / hOf(ME), HSv = (function (o) { o[ME] = F.heroScale(ME, r.k, K, hOf(ME)); return o; })({}) /* @@HEROSIZE */, CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = cine ? 4 : Math.min(4, 2 * Math.max(1, W.S || 1)); if (root.FFF_AMBLW) { root.FFF_AMBLW.f = SPH * (s.k || 1) / 256; root.FFF_AMBLW.look = root.FFF_AMBLW.lookOf(q); } /* GG ambushsoft: sprite line weight + his sprite's colours */
+    var _adB = BODY && BODY.of ? BODY.of(q) : null, _vk0 = (s.k || 1), _rk0 = (r.k || 1), _adFloor = (_adB && _adB.build !== 'Student') ? Math.max(_vk0, _rk0) : _vk0, K = SPH * ((T.mv ? _rk0 : _adFloor) || 1) * (235 / 272) / hOf(ME), HSv = (function (o) { o[ME] = F.heroScale(ME, _rk0, K, hOf(ME)); return o; })({}) /* @@HEROSIZE + GG-269 #1 */, CW = 300, CH = 200, vxC = 210, gyC = CH - 14, RS = cine ? 4 : Math.min(4, 2 * Math.max(1, W.S || 1)); if (root.FFF_AMBLW) { root.FFF_AMBLW.f = SPH * (s.k || 1) / 256; root.FFF_AMBLW.look = root.FFF_AMBLW.lookOf(q); } /* GG ambushsoft: sprite line weight + his sprite's colours */
     var SO = { vx: vxC, gy: gyC, ak: nl ? (r.k || 1) / (s.k || 1) * 1.076 : 1 }; if (T.mv && csVic.B) { SO.vk = SPH * (s.k || 1) * csVic.B.ff / hOf(csVic.v) / K; SO.lift = csVic.B.lift; SO.girth = csVic.B.girth; } /* @@FFF_BODY */ /* 1.076: his sheet's figure fills 238 of 256 px (Ryo's 235/272 basis) */ /* @@NAILSDEMO: Nails is drawn at his own sprite scale */ var cv = document.createElement('canvas'); cv.className = T.mv ? 'td3 cs3' : 'td3'; cv.width = CW * RS; cv.height = CH * RS; var g = cv.getContext('2d');
     cv.style.cssText = 'position:absolute;left:0;top:0;width:' + CW + 'px;height:' + CH + 'px;pointer-events:none;transform:translate3d(' + (s.x - (mir ? CW - vxC : vxC)).toFixed(1) + 'px,' + (s.y - gyC).toFixed(1) + 'px,0)' + (mir ? ' scaleX(-1)' : '') + ';transform-origin:50% 50%;z-index:' + (102 + Math.round(s.y));
     var wv0 = document.getElementById('wv') || document.body, qms = [].slice.call(wv0.querySelectorAll('.qmark,.wemo,[class*="ntc"],[class*="sus"],[class*="qm"]')).concat([].slice.call(wv0.querySelectorAll('i,b,span,div')).filter(function (e) { return !e.childElementCount && /^[!?\u2757\u2753]$/.test((e.textContent || '').trim()); })).filter(function (e) { return e !== cv && e.style.visibility !== 'hidden'; }); qms.forEach(function (e) { e.style.visibility = 'hidden'; }); /* no ! / ? bubble over the takedown */
@@ -100166,7 +100211,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     function draw() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); F.HSC = HSv; try { var S = P.state(f, vic, SO, K); if (root.FFF_SPV) root.FFF_SPV.tick(f, S, P.mood ? P.mood(f) : null); paint(g, S, K); } finally { F.HSC = {}; } AX.draw(g, dtL); dtL = 0; return S; }
     function restore() { try { if (AX) AX.unduck(0.4); } catch (eU) {} if (cine) ACX.ZP = zp0; F.VARS[ME] = keepV; qms.forEach(function (e) { if (ko && csOver(e, s.el)) return; e.style.visibility = ''; }); if (F.TD2 && F.TD2._lk) { F.TD2._lk.forEach(function (c) { c.width = c.height = 0; }); F.TD2._lk = null; } } /* GG alleysoft: the headlock overlay canvases are let go when the takedown ends (no memory held between takedowns) */
     function finish(S) { if (ended) return; ended = true; restore(); var a = S && S.list[0];
-      if (a) { var wx = mir ? s.x + (vxC - a.o.cx) : s.x - (vxC - a.o.cx); if (typeof okAt !== 'function' || okAt(wx, s.y)) r.x = wx; r.y = s.y; r.dir = (mir ? 1 : 2) ^ (P.endTurn ? 3 : 0); } /* @@CSC4: front follow-ups end turned round */
+      if (a) { var wx = mir ? s.x + (vxC - a.o.cx) : s.x - (vxC - a.o.cx), _sp = (typeof ambSafeSpot === 'function') ? ambSafeSpot(wx, s.y, r.x, r.y) : ((typeof okAt !== 'function' || okAt(wx, s.y)) ? [wx, s.y] : [r.x, r.y]); r.x = _sp[0]; r.y = _sp[1]; r.dir = (mir ? 1 : 2) ^ (P.endTurn ? 3 : 0); } /* @@CSC4 + GG-269 #3: never snap r.y into table/furniture collision */
       r.el.style.visibility = vis0[0]; r.sheet = null; place(r, 0); T.gone = 1;
       ev('world:td3:end:' + (ko ? 'ko' : 'fight') + ':' + Math.round(opnNow() - t0));
       if (ko) { q.lieFl = csLieFl(mir); if (S && S.drift) { s.x += (mir ? -1 : 1) * S.drift; place(s, 0); } /* @@AC2: he was swept forward as he fell */ var I = W.inside, D = I && typeof INT !== 'undefined' ? INT[I.id] : null; s.el.style.visibility = vis0[1];
@@ -102351,7 +102396,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     function restore() { F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); }
     function finish() { if (ended) return; ended = true; if (ambPan && W.pan === ambPan) W.pan = null; camBack(); /* camera back to Ryo (eased by the game's own follow), world scale eased back */ var a = S.list[0], v = S.list[1];
       var wx = s.x + sx * (a.o.cx - vxC), ex = s.x + sx * (v.o.cx - vxC), wy = s.y + (a.o.gy - gyC), ey = s.y + (v.o.gy - gyC);
-      if (typeof okAt !== 'function' || okAt(wx, s.y)) { r.x = wx; r.y = view === 'side' ? s.y : wy; } r.dir = view === 'down' ? 0 : view === 'up' ? 3 : (mir ? 1 : 2); if (ko) r.el.style.visibility = vis0[0]; r.sheet = null; place(r, 0);
+      var _ty = view === 'side' ? s.y : wy, _sp2 = (typeof ambSafeSpot === 'function') ? ambSafeSpot(wx, _ty, r.x, r.y) : ((typeof okAt !== 'function' || okAt(wx, _ty)) ? [wx, _ty] : [r.x, r.y]); r.x = _sp2[0]; r.y = _sp2[1]; r.dir = view === 'down' ? 0 : view === 'up' ? 3 : (mir ? 1 : 2); if (ko) r.el.style.visibility = vis0[0]; r.sheet = null; place(r, 0);
       if (typeof okAt !== 'function' || okAt(ex, s.y)) { s.x = ex; if (view !== 'side') s.y = ey; place(s, 0); }
       ev('world:amb2f:end:' + (ko ? 'ko' : 'fight') + ':' + Math.round(opnNow() - t0));
       if (ko) { var cx2 = document.createElement('canvas'); cx2.width = cv.width; cx2.height = cv.height; cx2.className = cv.className; cx2.getContext('2d').drawImage(cv, 0, 0); cx2.style.cssText = cv.style.cssText; cx2.style.zIndex = String((+cv.style.zIndex || 0) + 1); layer.appendChild(cx2); /* no one-frame swap: the last painted pose fades out over ~6 frames above his real standing sprite */
@@ -102938,7 +102983,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     var kx = SPW * SP.k / c.w, ky = SPH * SP.k / c.h, G = pupGeo(J, o, 0), Lt = pupLen(A.hp, A.nk, kx, ky) * 0.62; return [G.hp[0] + Math.cos(G.aT) * Lt, G.hp[1] + Math.sin(G.aT) * Lt]; }
   function begin(F, q, vic, side, view, mir) { SP = null; var b = base(q); if (root.FFF_SPV_OFF || !b || !F || !F.VARS || !F.VARS[vic] || !IMG[b + '_hurt']) { ev('world:spv:rig:' + (q && q.id) + ':' + vic); return vic; }
     install(F); warm(b); fcPre(b); F.VARS[VK] = F.VARS[vic]; var Q = JSON.parse(JSON.stringify(F.raIdle(0))); F.use(VK); F.grounded(Q); var J = F.joints(Q);
-    SP = { b: b, id: q.id, k: (q.s && q.s.k) || 1, side: side === 'front' ? 'front' : 'back', view: view === 'up' || view === 'down' ? view : 'side', mir: !!mir, f: 0, hitF: null, lieF: null, H0: Math.max(40, (J && J.head && J.head[1]) || 150), outl: root.FFF_SPV_OLN ? 1 : 0 }; root.FFF_SPV_OLN = 0;
+    var _spK = (q.s && q.s.k) || 1; try { var _spB = root.FFF_BODY && root.FFF_BODY.of ? root.FFF_BODY.of(q) : null; var _spRk = (W && W.ryo && W.ryo.k) || 1; if (_spB && _spB.build !== 'Student' && _spK < _spRk) _spK = _spRk; } catch (eSk) {} SP = { b: b, id: q.id, k: _spK, side: side === 'front' ? 'front' : 'back', view: view === 'up' || view === 'down' ? view : 'side', mir: !!mir, f: 0, hitF: null, lieF: null, H0: Math.max(40, (J && J.head && J.head[1]) || 150), outl: root.FFF_SPV_OLN ? 1 : 0 }; root.FFF_SPV_OLN = 0;
     ev('world:spv:begin:' + q.id + ':' + b + ':' + vic + ':' + SP.view + ':' + SP.side + ':' + (mir ? 'm' : 'n')); return VK; }
   function tick(f, S, md) { if (!SP) return; SP.f = f; SP.S = S; md = md || null; SP.tl = (root.performance && performance.now) ? performance.now() : Date.now(); if (arguments.length > 2) SP.ac2 = 1; if (md !== SP.mood) { SP.mood = md; SP.moodF = f; } var a = S && S.list && S.list[0]; if (SP.hitF == null && ((a && a.flash) || (S && (S.hitPt || S.flash)))) SP.hitF = f;
     if (SP.hits && SP.F && a && a.sw) { var hw = hitW(f); if (hw && (hw[2] === 'tip' || hw[2] === 'mid')) try { aimSaya(SP.F, S, a, hw); } catch (e) { SP.rec = null; } } }
@@ -104021,7 +104066,7 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
     desk(g, 400, 330, 200, 60, '#8a6a46'); hb(g, 430, 314, 40, 30, '#c0c4cc', 2, 8); hb(g, 500, 318, 24, 24, '#f2efe6', 1.5, 4); hb(g, 536, 318, 24, 24, '#f2efe6', 1.5, 4);
     desk(g, 360, 520, 280, 120, '#a08060'); [[340, 500], [660, 500], [340, 640], [660, 640]].forEach(function (p) { hb(g, p[0] - 18, p[1] - 14, 36, 28, '#5a6a8a', 2, 6); });
     kitBox(g, 830, 300);
-    g.fillStyle = 'rgba(80,200,120,.14)'; g.fillRect(90, T, w - 180, h - T - 50); hb(g, 380, T + 8, 240, 26, '#1e6a3a', 2, 4); ht(g, 'SAFE ROOM', 500, T + 21, 12, '#d8ffe6', 900);
+    g.fillStyle = 'rgba(80,200,120,.14)'; g.fillRect(90, T, w - 180, h - T - 50); hb(g, 380, T - 34, 240, 26, '#1e6a3a', 2, 4); ht(g, 'SAFE ROOM', 500, T - 21, 12, '#d8ffe6', 900);
     lamp(g, 500, 300, 260, 'rgba(255,220,160,.22)'); };
   /* 8. Tether Hall: rows of black stands, each thread running down into a floor crack; the four bosses' stands slack and thin */
   PAINT.teth = function (g, D) { var w = D.w, h = D.h, T = D.T; concrete(g, 90, T, w - 180, h - T - 50, '#3e3a44', 23); wallBand(g, w, T, '#2a2632', '#221e2a', 120); crack(g, 980, 30, T - 18, 0.5, 91, 1);
@@ -104057,7 +104102,7 @@ root.GW_ART = {"gw_chan_fig":"assets/img/483b99386dc0c87e.webp","gw_chan_fig_hur
     hb(g, 300, 400, 400, 160, '#4a2e22', 4, 30); g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(320, 410, 360, 8); he(g, 500, 480, 50, 20, '#c9a54a', 3); for (var i = 0; i < 4; i++) he(g, 470 + i * 20, 478, 7, 4, 'rgba(0,0,0,.25)', 0);
     [[360, 380], [500, 380], [640, 380], [360, 580], [640, 580]].forEach(function (p) { hb(g, p[0] - 22, p[1] - 16, 44, 32, '#5a2a30', 2, 6); }); paper(g, 420, 470, 34, 24, -0.1); paper(g, 590, 470, 34, 24, 0.12);
     kitBox(g, 830, 300);
-    g.fillStyle = 'rgba(80,200,120,.12)'; g.fillRect(90, T, w - 180, h - T - 50); hb(g, 380, T + 8, 240, 26, '#1e6a3a', 2, 4); ht(g, 'SAFE ROOM', 500, T + 21, 12, '#d8ffe6', 900);
+    g.fillStyle = 'rgba(80,200,120,.12)'; g.fillRect(90, T, w - 180, h - T - 50); hb(g, 380, T - 34, 240, 26, '#1e6a3a', 2, 4); ht(g, 'SAFE ROOM', 500, T - 21, 12, '#d8ffe6', 900);
     lamp(g, 500, 300, 260, 'rgba(255,220,160,.20)'); };
   /* 13. Elevator Hall: the brass express lift and its gate; chalk strokes in threes on the west wall */
   PAINT.elev = function (g, D) { var w = D.w, h = D.h, T = D.T; marble(g, 90, T, w - 180, h - T - 50, '#4a4650', '#423e48', 90, 13); wallBand(g, w, T, '#3a3430', '#322c28', 120);
@@ -105567,7 +105612,7 @@ root.c2TerrOwner = c2TerrOwner;
       if (acc + seg >= dist - 0.01 || i === poly.length - 1) { var t = Math.max(0, Math.min(1, (dist - acc) / seg)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, i]; } acc += seg; }
     return [poly[0][0], poly[0][1], 0]; }
   /* c2_bosoD's sheet paints tall next to Ryo; NS.K (0.86) brings the painted figure to his height. Loader and Mechanic fill the standard cell, same box as Ryo (dgPop uses SPH). */
-  function depH(fid) { if (fid === 'c2_boso') return SPH * ((root.FFF_NS && root.FFF_NS.K) || 0.86); return SPH; }
+  function depH(fid) { if (fid === 'c2_boso') return SPH * 1.08; return SPH; } /* GG-269 #1: c2_bosoD fills 84.2% of 272px cell (229px vs Ryo 243px); 1.08 matches adult scale */
   DP.depH = depH; DP.polyAt = polyAt; DP.polyLen = polyLen;
   var LAYOUT = DP.LAYOUT = {};
   Object.keys(ROUTES).forEach(function (rk) { var poly = ROUTES[rk], per = polyLen(poly); LAYOUT[rk] = [];
@@ -105619,7 +105664,7 @@ root.c2TerrOwner = c2TerrOwner;
   if (typeof c2Frame === 'function') { var fr0 = c2Frame; c2Frame = function () { var r = fr0.apply(this, arguments); if (flag && !flag.c2lm) flag.c2lm = 1; return r; }; }
   if (typeof ambCtxOk === 'function') { var ac0 = ambCtxOk; ambCtxOk = function (fq) { var D = W.inside && INT[W.inside.id]; if (fq && isMine(fq) && D && !D.c2lm) { D.c2lm = 1; try { return ac0.apply(this, arguments); } finally { delete D.c2lm; } } return ac0.apply(this, arguments); }; }
   /* the fight: always orange Riders in the close-up, the depot battle room, and the room flag off while the fight is built */
-  if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { var c = ctx || {}, mine = /^(dp356_|dpw2_)/.test(String(c.dgk || '')), D = W.inside && INT[W.inside.id], had = D && D.c2lm === 1 && D.s2dep;
+  if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) { var c = ctx || {}, _ks = (c.dgks && c.dgks.length ? c.dgks : [c.dgk]), mine = _ks.some(function (k) { return /^(dp356_|dpw2_)/.test(String(k || '')); }), D = W.inside && INT[W.inside.id], had = D && D.c2lm === 1 && D.s2dep;
       if (mine) { try { root.FFF_GANG_FORCE = { c2_boso: 'c2_bosoD' }; } catch (e) {} c.dp356 = 1; dv('fight:' + c.dgk + ':' + (grp || []).length); }
       if (had) delete D.c2lm; try { return fg0.apply(this, arguments); } finally { if (had && flag === D) D.c2lm = 1; } }; }
   /* keys and counts after a win: a cleared patrol stays down (c2S().f), the crate-stack men carry the cold-store key, the bay men the loft key */
@@ -105659,7 +105704,7 @@ root.c2TerrOwner = c2TerrOwner;
   var DPVM = window.FFF_DPVM = { soda: 392, food: 470, base: 336 }; /* masa-depot-fixes BF-006: machines stand on open floor under the wall, right of the punch-card rack (x 150..320) */
   function spotsFor(k) { var s = ST(), o = [];
     if (k === 'dclock') {
-      o.push({ id: 'dp_rest', r: [690, 560, 940, 700], at: [815, 738], face: 3, lab: 'Rest' });
+      o.push({ id: 'dp_rest', r: [700, 572, 910, 686], at: [760, 730], face: 3, lab: 'Sit' });
       o.push({ id: 'dp_vsoda', r: [FFF_DPVM.soda - 35, FFF_DPVM.base - 110, FFF_DPVM.soda + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.soda, FFF_DPVM.base + 66], face: 3, lab: 'Soda machine', vm: 'soda' });
       o.push({ id: 'dp_vfood', r: [FFF_DPVM.food - 35, FFF_DPVM.base - 110, FFF_DPVM.food + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.food, FFF_DPVM.base + 66], face: 3, lab: 'Snack machine', vm: 'food' });
       if (!s.dclockBond) o.push({ id: 'dp_bond', r: [190, 520, 340, 650], at: [265, 680], face: 3, lab: 'Barley tea' });
@@ -105669,14 +105714,14 @@ root.c2TerrOwner = c2TerrOwner;
     return o; }
   /* MASA-ALARM-RAID: cut dp_hiro/dp_power/dp_lift; bright stars on rest spots & Bike Bay Alarm Breaker */
   function dpGlints() { if (typeof glintReg !== 'function' || typeof glintAt !== 'function') return false; glintReg('dp356', function () { var live = on(); var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
-      (D.spots || []).forEach(function (q) { if (!q.r || !/^(dp_rest|dp_yrest|dp_vsoda|dp_vfood|dp_bond|dp_breaker|s2_depot_shop)$/.test(q.id)) return; if (live && q.id === 's2_depot_shop') return; var isQ = (q.id === 'dp_breaker' || q.id === 'dp_bond'); glintAt((q.r[0] + q.r[2]) / 2, q.r[1] + 24, isQ ? 'quest' : 'gear', 'dp:' + q.id); }); }); return true; }
+      (D.spots || []).forEach(function (q) { if (!q.r || !/^(dp_rest|dp_yrest|dp_vsoda|dp_vfood|dp_bond|dp_breaker|s2_depot_shop)$/.test(q.id)) return; if (live && q.id === 's2_depot_shop') return; var _gk = q.id === 'dp_breaker' ? 'quest' : q.id === 'dp_bond' ? 'bond' : 'look'; glintAt((q.r[0] + q.r[2]) / 2, q.r[1] + 24, _gk, 'dp:' + q.id); }); }); return true; }
   if (!dpGlints()) setTimeout(dpGlints, 0);
   function hiroNpc() { if (!W.c2n) W.c2n = {}; if (W.c2n.hiro && W.c2n.hiro.el && W.c2n.hiro.el.isConnected) return W.c2n.hiro; if (!IMG.ns_hire_hiro_map) { dv('err:hiro:noart'); return null; }
     var s = c2Npc('ns_hire_hiro', HIRO[0], HIRO[1], Math.PI / 2); s.el.classList.add('dp356npc'); W.c2n.hiro = s; (W.ints = W.ints || []).push(s); return s; }
   function dress() { var k = DP.room(); if (!DP.inDep(k)) return; var D = INT['c2_nq_' + k]; if (!D) return;
     D.spots = (D.spots || []).filter(function (q) { return !/^dp_/.test(q.id); }).concat(spotsFor(k));
     /* MASA-ALARM-RAID: no friendly Hiro NPC in dbike */
-    if (k === 'dclock' && !ST().safeTip) { ST().safeTip = 1; sv(); setTimeout(function () { try { helpTip('dpsafe', { t: 'Safe room', h: '<p>The Time clock room is a <b>safe room</b>: no patrols come in here.</p><p><b>Rest</b> on the futon for a quiet breather. The <b>food</b> and <b>soda</b> machines still work.</p>' }); } catch (e) {} }, 700); }
+    if (k === 'dclock' && !ST().safeTip) { ST().safeTip = 1; sv(); setTimeout(function () { try { helpTip('dpsafe', { t: 'Safe room', h: '<p>The Time clock room is a <b>safe room</b>: no patrols come in here.</p><p><b>Sit</b> on the couch for a quiet breather. The <b>food</b> and <b>soda</b> machines still work.</p>' }); } catch (e) {} }, 700); }
     try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} }
   DP.dress = dress;
   /* keep the Rider spots clear of Hiro in the Parts cage */
@@ -105697,11 +105742,19 @@ root.c2TerrOwner = c2TerrOwner;
     return true;
   }
   DP.roomAllClear = roomAllClear;
+  var KEY_LINES = {
+    cold: [['ryo', 'Got it \u2014 Cold Key right off the foreman\u2019s belt.'], ['aoi', 'That unlocks the Cold Store on the north wall. Let\u2019s move.']],
+    loft: [['ryo', 'Snagged the Loft Key. Thing\u2019s freezing cold.'], ['aoi', 'That breaks the chain into the Dispatch Office from the Bike Bay.']],
+    lift: [['ryo', 'Lift Key\u2019s ours. Dropped right by the racks.'], ['aoi', 'Good \u2014 that opens the door from the Dispatch Office to the Lift Anteroom.']],
+    shut: [['ryo', 'Found the Shutter Override on the dispatch desk.'], ['aoi', 'That\u2019s the last one. Take it to the Lift Anteroom and pull the shutter chain \u2014 Masa\u2019s right behind it.']]
+  };
+  DP.KEY_LINES = KEY_LINES;
+  function awardKey(k, why) { if (!giveKey(k, why)) return; if (KEY_LINES[k]) talk(KEY_LINES[k]); }
   function drops() { if (!on() || busy()) return;
-    if (roomAllClear('dbay')  && !haveKey('cold')) giveKey('cold', 'Loading Bay cleared');
-    if (roomAllClear('dcold') && !haveKey('loft')) giveKey('loft', 'Cold Store cleared');
-    if (roomAllClear('dbike') && !haveKey('lift')) giveKey('lift', 'Bike Bay cleared');
-    if (roomAllClear('dloft') && !haveKey('shut')) giveKey('shut', 'Dispatch Office cleared'); }
+    if (roomAllClear('dbay')  && !haveKey('cold')) { awardKey('cold', 'Loading Bay cleared'); return; }
+    if (roomAllClear('dcold') && !haveKey('loft')) { awardKey('loft', 'Cold Store cleared'); return; }
+    if (roomAllClear('dbike') && !haveKey('lift')) { awardKey('lift', 'Bike Bay cleared'); return; }
+    if (roomAllClear('dloft') && !haveKey('shut')) { awardKey('shut', 'Dispatch Office cleared'); return; } }
   if (typeof c2Frame === 'function') { var fr0 = c2Frame, t0 = 0; c2Frame = function () { var r = fr0.apply(this, arguments); var n = Date.now(); if (n - t0 > 400) { t0 = n; try { if (DP.inDep()) drops(); } catch (e) {} } return r; }; }
   function moveRoom(to, at, tag) { if (W.fading) return; W.dlg = true; W.path = []; dv('lift:' + tag);
     var go = function () { try { c2Go(to, at); } catch (e) { dv('err:lift:' + (e && e.message)); } };
@@ -105709,7 +105762,7 @@ root.c2TerrOwner = c2TerrOwner;
   function act(k, a) {
     if (gateShut(k, a)) { if (busy()) return true; snd('clash', 0.3); dv('gate:locked:' + a); talk(GATES[a].line); return true; }
     if (a === 'dp_yrest') { dv('yrest'); var fullY = SAVE.hp >= MAXHP; talk(fullY ? [['aoi', 'You\u2019re fine. Sit a second anyway.'], ['', 'Ryo sits on the bench by the burn barrel. The heat comes off it in waves.']] : [['', 'Ryo drops onto the bench by the burn barrel. Aoi hands him a can of warm coffee from the truck cab.'], ['aoi', 'Drink. Then we go.']], function () { if (fullY) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Warm coffee\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } dv('yrest:heal'); }); return true; }
-    if (a === 'dp_rest') { dv('rest'); /* masa-depot-fixes BF-009: the futon is a quiet rest, not the herbalist's full heal (c2Heal always ends on Dr. Tsukikage's tea lines). Snacks from the food machine still heal. */ talk([['', 'Ryo sits down on the futon for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
+    if (a === 'dp_rest') { dv('rest'); if (W.sit && W.sit.phase) return true; if (typeof sitBeginWalk === 'function') { sitBeginWalk(false); return true; } talk([['', 'Ryo and Aoi sit on the gray couch for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
     if (a === 'dp_vsoda') { dv('vsoda'); var c = (typeof SODA !== 'undefined' && SODA.cost) || 10, it = SAVE.items | 0;
       dialog('<b>Depot Soda Machine</b><p>Cold ramune cans. Refills your battle sodas.</p>', [['Close', null], [it < c ? 'Buy 1 \u00b7 need \u00a5' + c : 'Buy 1 \u00b7 \u00a5' + c, function () { if (typeof buyTrainSoda === 'function') buyTrainSoda(1); }, 'hot buy', it < c]]); return true; }
     if (a === 'dp_vfood') { dv('vfood'); var fc = 12, it2 = SAVE.items | 0;
@@ -105735,6 +105788,25 @@ root.c2TerrOwner = c2TerrOwner;
     return false; }
   if (typeof c2Act === 'function') { var act0 = c2Act; c2Act = function (a) { try { var k = DP.room(); if (DP.inDep(k) && act(k, a)) return; } catch (e) { dv('err:act:' + (e && e.message)); } return act0.apply(this, arguments); }; }
   DP.act = act;
+  /* GG-270: standardize object-interaction sound across all 4 Chapter 2 boss HQs (Masa, Nails, Jin, Goda) to AUDIO.interactSfx; Ch1 untouched */
+  (function () {
+    var HQ_ROOMS = { dyard: 1, dclock: 1, dbay: 1, dcold: 1, dbike: 1, dloft: 1, dant: 1, dshut: 1, arcade: 1, game: 1, gc: 1, gcback: 1, gccard: 1, gccam: 1, ckback: 1, ckoff: 1, cacage: 1, cacam: 1, sento: 1, sentoU: 1, sentoK: 1 };
+    var NON_OBJ = /^(exit|lk_.*|s2_d_.*|s2_talk_.*|jr_gate_.*|jb_door_.*|j6_gc_staff|.*_door|.*_exit|nq_bandai|gb_hirata|dp_hiro|s2_depot_shop)$/; /* GG-270: doors, exits and NPC talks are not object inspections (prefix alternatives must match the rest of the id) */
+    function isCh2HqObj(a) {
+      if (!a || NON_OBJ.test(String(a))) return false;
+      if (typeof chN === 'function' && chN() !== 2) return false;
+      var rm = typeof c2Room === 'function' ? c2Room() : '';
+      return !!HQ_ROOMS[rm];
+    }
+    root.FFF_C2HQ_SFX = { HQ_ROOMS: HQ_ROOMS, isCh2HqObj: isCh2HqObj };
+    if (typeof c2ActC === 'function') {
+      var _acSfx = c2ActC;
+      c2ActC = function (k, a) {
+        if (isCh2HqObj(a)) { try { if (root.AUDIO && root.AUDIO.interactSfx) root.AUDIO.interactSfx({ gain: 0.8 }); } catch (e) {} }
+        return _acSfx.apply(this, arguments);
+      };
+    }
+  })();
   dv('events:ready');
 })(window);
 /* KURO2_BEGIN (GGD-309): Genji's Chapter 2 redraw on the Ch2 rig goes in under its own keys (kurogane2_*), so Chapter 1's gym keeps its art: on every Chapter 2 room pop IMG.kurogane_fig / idle / map / walk point at the kurogane2 sheets, and back to the Chapter 1 art otherwise. */
@@ -106568,24 +106640,22 @@ root.c2TerrOwner = c2TerrOwner;
     }
     if (k === 'dclock') {
       var sf = document.createElement('i'); sf.className = 'wsafe dpsafe'; sf.innerHTML = '<b>SAFE ROOM</b>';
-      sf.style.cssText = 'left:66px;top:232px;width:956px;height:526px;z-index:35;border-radius:6px'; /* masa-depot-fixes BF-007: flush to the room walls (side walls x 64..1024, wall foot y 230, south wall y 758), like the Ch1 safe room */ h.appendChild(sf);
-      var pq = document.createElement('i'); pq.className = 'lplaq dpsafe'; pq.textContent = 'SAFE ROOM';
-      pq.style.cssText = 'left:544px;top:246px;z-index:45'; h.appendChild(pq);
+      sf.style.cssText = 'left:66px;top:232px;width:956px;height:526px;z-index:35;border-radius:6px'; /* masa-depot-fixes BF-007: flush to the room walls */ h.appendChild(sf);
+      var pq = document.createElement('i'); pq.className = 'lplaq dpsafe dclockwall'; pq.textContent = 'SAFE ROOM';
+      pq.style.cssText = 'left:544px;top:246px;z-index:45'; h.appendChild(pq); /* GG-272: the Ch1-style lplaq stays mounted on the north wall (wall foot y 230) inside dclock; the .wsafe <b> label low on the south exit door is hidden below so there is no duplicate */
       [['soda', FFF_DPVM.soda], ['food', FFF_DPVM.food]].forEach(function (v) {
         var vm = document.createElement('i'); vm.className = 'wvend in dpsafe' + (v[0] === 'food' ? ' food' : '');
         if (typeof IMG !== 'undefined' && IMG.vend) vm.style.backgroundImage = 'url(' + IMG.vend + ')';
         vm.style.cssText += ';left:' + v[1] + 'px;top:' + FFF_DPVM.base + 'px;z-index:44'; h.appendChild(vm);
       });
-      /* hotfix t4645u: the two safe-room vending machines are solid. .wvend.in is 52x106, anchored bottom-centre (margin -100px 0 0 -26px),
-       * so soda (175,296) spans x 149..201 and food (255,296) spans x 229..281, y 196..296. Block the footprint; the stand points
-       * dp_vsoda [176,404] and dp_vfood [255,368] stay on open floor in front. */
+      /* hotfix t4645u + GG-272: vending machines AND the counter/desk [380,396,580,488] in front of them are solid in the walkability grid */
       try { var VD = INT[C2R.dclock]; if (VD && !VD._dpVend) { VD._dpVend = 1; VD.block = VD.block || [];
-        [[FFF_DPVM.soda - 26, FFF_DPVM.base - 60, FFF_DPVM.soda + 26, FFF_DPVM.base + 2], [FFF_DPVM.food - 26, FFF_DPVM.base - 60, FFF_DPVM.food + 26, FFF_DPVM.base + 2]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
-        VD.G = null; if (typeof intGrid === 'function') { VD.G = intGrid(VD); if (W.inside && W.inside.id === VD.id) GRID = VD.G.g; } /* t4645u: the live grid must point at the rebuilt one */ } } catch (eV) {}
+        [[FFF_DPVM.soda - 26, FFF_DPVM.base - 60, FFF_DPVM.soda + 26, FFF_DPVM.base + 2], [FFF_DPVM.food - 26, FFF_DPVM.base - 60, FFF_DPVM.food + 26, FFF_DPVM.base + 2], [380, 396, 580, 488]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
+        VD.G = null; if (typeof intGrid === 'function') { VD.G = intGrid(VD); if (W.inside && W.inside.id === VD.id) GRID = VD.G.g; } } } catch (eV) {}
     }
     (P5.DOORS[k] || []).forEach(function (d) { if (d[3] !== 'dclock') return; var b = boxOf(k, d); if (!b) return;
       var dpq = document.createElement('i'); dpq.className = 'lplaq dpsafe'; dpq.textContent = 'SAFE ROOM';
-      dpq.style.cssText = 'left:' + Math.round(b[0] + b[2] / 2) + 'px;top:' + Math.max(16, Math.round(b[1] - 10)) + 'px;z-index:46'; h.appendChild(dpq); });
+      dpq.style.cssText = 'left:' + Math.round(b[0] + b[2] / 2) + 'px;top:' + Math.max(16, Math.round(b[1] - 4)) + 'px;z-index:46'; h.appendChild(dpq); });
     dv('build:' + k + ':' + Object.keys(EL).length); }
   function lockEl(id) { var e = EL[id]; return e && e.querySelector('b'); }
   function pop(id) { var b = lockEl(id); if (!b) return; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
@@ -107560,7 +107630,7 @@ var CODEX2 = {
   tip_c2hq: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Your Chapter 2 base', role: 'Tip', blurb: 'Genji’s gym has his quests, a slow healing patch, the ring for training with Aoi, and the bags. Real healing is at Dr. Tsukikage’s apothecary.', hint: 'Wake up at the gym.' },
   tip_c2hide: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Hidden', role: 'Tip', blurb: 'Step into dark cover like crates, dumpsters and shadowed corners and you are Hidden: crews only spot you up close. Strike from cover for an ambush from behind.', hint: 'Step into dark cover.' },
   tip_c2counter: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A counter blocks the first hit of a string and cuts the rest. Aoi shows you the parry.', hint: 'Meet a fast string.' },
-  tip_dpsafe: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot time clock room', role: 'Tip', blurb: 'The depot Time clock room is a safe room. Rest on the futon for a quiet breather; the food and soda machines still work.', hint: 'Find the depot Time clock room.' },
+  tip_dpsafe: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot time clock room', role: 'Tip', blurb: 'The depot Time clock room is a safe room. Sit on the couch for a quiet breather; the food and soda machines still work.', hint: 'Find the depot Time clock room.' },
   tip_c2call: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Main story ready', role: 'Tip', blurb: 'When Genji calls, the journal marks the main trail. Track it and the map points the way.', hint: 'Finish some side jobs.' },
   tech_sneak: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Hit them before they square up and the fight starts with more Spirit. From behind is better. Bosses give nothing extra.', hint: 'Train with Genji.' },
   tech_assist: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Break their stance and your partner is already moving. Your partner is not furniture.', hint: 'Train with Genji.' },
@@ -112665,12 +112735,16 @@ function synth(ac, dest, n, t, o) {
 
   /* ---- Bike Bay Alarm Breaker: Heat -2 and reinforcements cancelled (c2Act is closure-scoped, so the cut is detected from the save flag) ---- */
   var BRK_SEEN = null;
-  function breakerTick() { try { var cut = !!dp().brkCut;
+  function breakerTick() { try { var s = dp(), cut = !!s.brkCut, done = !!s.mbCut;
+      if (done) { BRK_SEEN = true; return; }
+      var dep = root.FFF_DEP356, inDep = !!(dep && dep.inDep && dep.inDep());
+      var sealed = !!(typeof c2S === 'function' && c2S().e && c2S().e.seal_depot);
+      if (!inDep || sealed) { BRK_SEEN = cut; return; }
       if (BRK_SEEN === null) { BRK_SEEN = cut; return; }
-      if (cut && !BRK_SEEN) { BRK_SEEN = true; var h0 = root.FFF_NS && FFF_NS.heat ? FFF_NS.heat() | 0 : 0;
+      if (cut && !BRK_SEEN && !s.mbCut) { BRK_SEEN = true; var h0 = root.FFF_NS && FFF_NS.heat ? FFF_NS.heat() | 0 : 0;
         /* the relay already drops Heat by 1; bring it down by 2 in total (1-2 pips per spec) */
         var want = Math.max(0, h0 - 1); if (h0 > 0 && root.FFF_NS && FFF_NS.setHeat) FFF_NS.setHeat(want, 'breaker');
-        dp().mbCut = 1; try { if (root.WORLD_API && WORLD_API.save) WORLD_API.save(); } catch (eS) {}
+        s.mbCut = 1; try { if (root.WORLD_API && WORLD_API.save) WORLD_API.save(); } catch (eS) {}
         var h1 = root.FFF_NS && FFF_NS.heat ? FFF_NS.heat() | 0 : 0;
         lg('breaker:cut:' + h0 + '>' + h1);
         callout('ALARM CUT \u2014 NO REINFORCEMENTS', 'Heat ' + Math.min(3, h0 + 1) + ' \u2192 ' + h1 + ' \u00b7 Masa\u2019s reinforcements cancelled'); }
