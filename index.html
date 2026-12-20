@@ -66594,6 +66594,10 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   /* every door: the Library's libThrough (interior fade, the room swaps under black, the door sound), landing beside the partner door */
   function moveTo(k, via) {
     var d = doorOf(k, via); if (!d || d[3] === 'town') return false; var to = d[3], land = d[4] || linkIn(to, k);
+    if (root.FFF_NS && FFF_NS.isClosedRevisitRoom && FFF_NS.isClosedRevisitRoom(to)) {
+      if (FFF_NS.sayCrewOnly) FFF_NS.sayCrewOnly(via);
+      return false;
+    }
     function go() {
       try { if (typeof c2Go === 'function') { var L0 = dSpot(to, land); c2Go(to, L0 ? [L0.at[0], L0.at[1], L0.face] : null); } } catch (eG) { ev('world:s2p5:err:go:' + (eG && eG.message)); return false; }
       settleParty(to, land);
@@ -66842,7 +66846,9 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     /* depot-seal-fix: let the battle's own post-win beats (first-win 'why' talk, infirmary hint, card drop) claim the dialog first;
        starting the win lines at the same moment let that beat replace them, the callback was lost and the seal never came (stuck at 'won') */
     P5._wonT = Date.now();
-    later(1100, function () { whenFree(function () { P5._wonT = Date.now(); talk(pv(VO.wonFight), function () { liftThenBond(); }); }); });
+    later(1100, function () { whenFree(function () { P5._wonT = Date.now();
+      if (root.FFF_NS && FFF_NS.isNailsRun && FFF_NS.isNailsRun()) { liftThenBond(); return; }
+      talk(pv(VO.wonFight), function () { liftThenBond(); }); }); });
   }
   /* depot-seal-fix: resume the after-win chain (bond -> fate -> seal) if it ever stalls in the shutter room, e.g. a save parked at 'won'.
      Called from the existing c2Frame wrap; only checks a few flags, fires at most once every 4 s after 1.5 s of idle. */
@@ -66951,6 +66957,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   function askBond() {
     if (E().seal_depot) { finishQuest(); return; }
+    if (root.FFF_NS && FFF_NS.isNailsRun && FFF_NS.isNailsRun() && FFF_NS.runPostMasa) { FFF_NS.runPostMasa(); return; }
     try { var Lm = window.FFF_MASA_BM ? window.FFF_MASA_BM.take() : []; if (Lm.length) { lockIn(1); talk(Lm, function () { askBond(); }); return; } } catch (eMl) {} /* GGD-391 M1: Ryo and Aoi talk over the lift moment first */
     var ans = pickedBond();
     if (ans && !E().masaFate) { E().masaFate = fateOf(ans); if (ans === 'strategic') E().dockNotes = 1; sv(); }
@@ -83543,35 +83550,134 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       [].slice.call(document.querySelectorAll('.masa-crew')).forEach(function (el) { el.style.setProperty('visibility', 'hidden', 'important'); }); } catch (eH) {} /* defeated Raiders stay hidden: never restored while or after the scene */
     try { document.body.classList.add('bmMasaPost'); X.on(function () { document.body.classList.remove('bmMasaPost'); }); } catch (eB) {}
     try { var dl = document.getElementById('wdlg'); if (dl) { dl.classList.remove('on'); } } catch (eD) {}
-    X.masa = sp3(X, 'mb2_depot', [214, 404], Math.PI); poseM(X.masa, 'hurt'); put(X, r, A_RYO); if (a) put(X, a, A_AOI); try { if (typeof c2SideTrail === 'function') c2SideTrail(); } catch (e) {}
+    /* GG-276 Beat 1: Masa starts on his knees at center floor, then uses a real hurt walk cycle (waddle walk frames, zero sliding) to the lever */
+    function hurtWalkOn(s) {
+      if (!s || !s.el) return;
+      s.hurtA = null;
+      var pp = s.el.querySelector(':scope > b.wpose.bmMasaPose');
+      if (pp) pp.remove();
+      s.el.classList.remove('posed');
+      s.el.style.rotate = ''; s.el.style.translate = ''; s.el.style.filter = 'brightness(.93)';
+      s.el.dataset.bmpose = 'hurtwalk'; s.el.dataset.bmhurtwalk = '1';
+      try { if (typeof waddle === 'function') waddle(s, 0, Math.PI); } catch (eW) {}
+    }
+    function dropPocketMedallion(m) {
+      try {
+        if (!m || !layer) return;
+        var oldM = document.getElementById('gg276FloorMedallion'); if (oldM) oldM.remove();
+        var oldS = document.getElementById('gg276FloorMedShadow'); if (oldS) oldS.remove();
+        if (!document.getElementById('gg276MedCss')) {
+          var st = document.createElement('style'); st.id = 'gg276MedCss';
+          st.textContent = '@keyframes gg276MedGlint{0%,72%,100%{filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)) brightness(1)}84%{filter:drop-shadow(0 0 6px rgba(255,224,132,.95)) brightness(1.45)}}' +
+            '.gg276-med{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;pointer-events:none;will-change:transform}' +
+            '.gg276-med.rest{animation:gg276MedGlint 2.2s ease-in-out infinite}' +
+            '.gg276-med-sh{position:absolute;width:14px;height:6px;margin:-3px 0 0 -7px;border-radius:50%;background:rgba(0,0,0,.42);pointer-events:none;transition:opacity .2s}';
+          (document.head || document.documentElement).appendChild(st);
+        }
+        var cv = document.createElement('canvas'); cv.id = 'gg276FloorMedallion'; cv.className = 'gg276-med'; cv.width = 32; cv.height = 32; cv.dataset.medallion = 'floor';
+        var g = cv.getContext('2d');
+        if (window.FFF_NS && typeof FFF_NS.paintMedal === 'function') {
+          FFF_NS.paintMedal(g, 16, 16, 1.65, '214,124,62', 3);
+        } else {
+          g.beginPath(); g.arc(16, 16, 13, 0, Math.PI * 2); g.fillStyle = '#1b1416'; g.fill();
+          g.lineWidth = 2.4; g.strokeStyle = '#c98a4a'; g.stroke();
+          g.beginPath(); g.arc(16, 16, 8, 0, Math.PI * 2); g.lineWidth = 1.4; g.strokeStyle = 'rgba(214,124,62,.7)'; g.stroke();
+        }
+        var sh = document.createElement('i'); sh.id = 'gg276FloorMedShadow'; sh.className = 'gg276-med-sh'; sh.style.opacity = '0';
+        var p0 = [m.x + 12, m.y - 10], p1 = [m.x + 22, m.y - 6], g1 = [m.x + 34, m.y + 8], g2 = [m.x + 42, m.y + 10], g3 = [Math.min(1440, m.x + 56), Math.min(980, m.y + 14)];
+        window.__gg276MasaPos = [m.x, m.y];
+        window.__gg276MedPos = [g3[0], g3[1]];
+        sh.style.left = g3[0] + 'px'; sh.style.top = (g3[1] + 5) + 'px'; sh.style.zIndex = 100 + Math.round(g3[1]) - 1;
+        layer.appendChild(sh); layer.appendChild(cv);
+        function placeMed(x, y, rot, z) {
+          cv.style.left = x.toFixed(1) + 'px'; cv.style.top = y.toFixed(1) + 'px';
+          cv.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)';
+          cv.style.zIndex = 100 + Math.round(z);
+        }
+        function tw(ms, stepFn, doneFn) {
+          var t0 = performance.now(), dur = Math.max(16, tm(ms));
+          (function tick(now) {
+            var u = Math.min(1, (now - t0) / dur);
+            stepFn(u);
+            if (u < 1) requestAnimationFrame(tick); else if (doneFn) doneFn();
+          })(t0);
+        }
+        placeMed(p0[0], p0[1], -18, m.y + 1);
+        evm('medallion:drop:start');
+        /* Phase 1: slides out of Masa's pocket */
+        tw(240, function (u) { var q = 1 - Math.pow(1 - u, 2); placeMed(p0[0] + (p1[0] - p0[0]) * q, p0[1] + (p1[1] - p0[1]) * q, -18 + 38 * q, m.y + 2); }, function () {
+          /* Phase 2: parabolic tumble to the concrete floor */
+          tw(300, function (u) { var hgt = 15 * 4 * u * (1 - u); placeMed(p1[0] + (g1[0] - p1[0]) * u, p1[1] + (g1[1] - p1[1]) * u - hgt, 20 + 210 * u, g1[1] + 2); }, function () {
+            sfx3('tick', 0.55); evm('medallion:drop:bounce');
+            /* Phase 3: one low bounce */
+            tw(180, function (u) { var hgt = 5 * 4 * u * (1 - u); placeMed(g1[0] + (g2[0] - g1[0]) * u, g1[1] + (g2[1] - g1[1]) * u - hgt, 230 + 55 * u, g2[1] + 2); }, function () {
+              sfx3('tick', 0.3); sh.style.opacity = '1';
+              /* Phase 4: short skid onto open floor beside Masa */
+              tw(340, function (u) { var q = 1 - Math.pow(1 - u, 3); placeMed(g2[0] + (g3[0] - g2[0]) * q, g2[1] + (g3[1] - g2[1]) * q, 285 + 75 * q, g3[1] + 2); }, function () {
+                placeMed(g3[0], g3[1], 0, g3[1] + 2); cv.classList.add('rest'); evm('medallion:drop:rest');
+              });
+            });
+          });
+        });
+      } catch (eMed) { evm('err:meddrop:' + (eMed && eMed.message)); }
+    }
+    var GG276 = false; try { GG276 = !!(window.FFF_NS && FFF_NS.isNailsRun && FFF_NS.isNailsRun()); } catch (eG) {} /* GG-276 is Nails' route only: every other route keeps the original freight-lift scene */
+    X.masa = sp3(X, 'mb2_depot', [214, 404], Math.PI); poseM(X.masa, GG276 ? 'kneel' : 'hurt'); put(X, r, A_RYO); if (a) put(X, a, A_AOI); try { if (typeof c2SideTrail === 'function') c2SideTrail(); } catch (e) {}
     try { if (a && a.el) a.el.style.visibility = ''; } catch (eA) {}
     BM.fx.tint('#ff2a1a', 500); sfx3('clash', 0.4);
-    /* the scene plays out on the canvas: beaten Masa, in his hurt pose, staggers to the freight lever, slams it as a last-ditch move and collapses to the side;
-     * the cage with the three gray crates rides up toward the Tower roof; Ryo and Aoi, who do not know what is in the crates, talk before the choices appear. */
-    /* masa v2 (Ernest + Bot 2, Issue #9 7858350087): no floating caption / subtitle text anywhere in this scene. Every spoken line uses the game's
-     * regular portrait dialogue box (#wdlg scene box). Masa's physical beat (stagger to the lever, slam, lift start-up, kneel, collapse) plays out with no text over it. */
+    /* the scene plays out on the canvas: beaten Masa starts on his knees, pushes into a real hurt walk to the freight lever, slams it, and collapses face-down while a pocket-sized medallion pops out onto the floor beside him. */
     function say(lines, done) { var fin = 0, go = function () { if (fin) return; fin = 1; try { W.dlg = false; } catch (e) {} done(); };
       try { if (typeof scene !== 'function') { go(); return; } W.dlg = true; scene(null, lines, go); try { var dd = document.getElementById('wdlg'); if (dd) { dd.classList.remove('dock-top'); dd.classList.add('bmMasaDlg'); } } catch (eD) {} }
       catch (eS) { evm('err:say:' + (eS && eS.message)); go(); } }
     var T = [];
     function at(ms, fn) { T.push(setTimeout(function () { try { fn(); } catch (e) { evm('err:stage:' + (e && e.message)); } }, tm(ms))); }
-    X.on(function () { T.forEach(clearTimeout); });
+    X.on(function () {
+      T.forEach(clearTimeout);
+      /* Persist Masa face-down on the floor into Beat 2 on Nails' route so he never vanishes or snaps upright */
+      try {
+        if (window.FFF_NS && FFF_NS.isNailsRun && FFF_NS.isNailsRun() && !(eM() && eM().seal_depot) && window.FFF_NS.ensureMasaDown) {
+          FFF_NS.ensureMasaDown(window.__gg276MasaPos);
+        }
+      } catch (ePersist) {}
+      /* GG-276: keep the Beat 1 open freight lift as the room's shutter after the bond overlay is removed */
+      try {
+        if (window.FFF_NS && FFF_NS.isNailsRun && FFF_NS.isNailsRun() && eM() && eM().shutterOpen && q && q.c) {
+          window.__gg276ShutterHTML = q.c.outerHTML;
+          window.__gg276ShutterTf = q.c.style.transform;
+          if (FFF_NS.syncOpenShutter) FFF_NS.syncOpenShutter();
+        }
+      } catch (eSh) {}
+    });
     function act() {
       var t = 250;
-      at(t, function () { sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); });
-      t += 1500;
-      at(t, function () { try { if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); comicBurst('slam'); /* masa v3: manga SLAM!! burst above the left lever instead of the plain SLAM! pop */ });
+      if (GG276) { at(t, function () { sfx3('tick', 0.4); hurtWalkOn(X.masa); evm('hurtwalk:start'); walk(X, X.masa, A_MASA, 58); }); t += 1700; }
+      else { at(t, function () { sfx3('tick', 0.4); walk(X, X.masa, A_MASA, 70); }); t += 1500; }
+      at(t, function () { try { delete X.masa.el.dataset.bmhurtwalk; if (typeof waddle === 'function') waddle(X.masa, 0, Math.PI); } catch (e) {} poseM(X.masa, 'hurt'); q.lv.classList.add('down'); sfx3('hit', 0.7); BM.fx.impact(); BM.fx.shake(); comicBurst('slam'); try { if (GG276 && eM()) eM().shutterOpen = 1; } catch (eSo) {} });
       t += 700;
       at(t, function () { sfx3('gear_off', 0.5); var cg = q.cage; cg.style.transition = 'top ' + tm(2600) + 'ms linear'; setTop(X, STOPS[1]); lights(X, 1);
         at(2600, function () { cg.style.transition = 'top 0s linear'; }); });
       t += 1300;
       at(t, function () { lights(X, 2); sfx3('tick', 0.5); poseM(X.masa, 'kneel'); });
       t += 520;
-      at(t, function () { walk(X, X.masa, A_DOWN, 60); poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse'); });
-      t += 1100 + 600; /* collapsed; the lift start-up breathes ~600 ms before anyone speaks */
-      at(t, function () { evm('portrait:react'); say([['ryo', 'What\u2019s in those gray crates?'], ['aoi', 'No idea \u2014 but he spent his last breath sending them up. Nothing good. We stop them.']], function () { evm('portrait:react:done'); next(); }); });
+      if (GG276) {
+        at(t, function () { poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse');
+          /* GG-276: the pocket medallion drops only after Masa has finished the collapse walk and lies face-down at A_DOWN,
+             so it rests beside his body and Beat 2 persists him at that same spot */
+          var landed = 0, land = function () { if (landed) return; landed = 1; try { poseM(X.masa, 'down'); } catch (eL) {} dropPocketMedallion(X.masa); };
+          walk(X, X.masa, A_DOWN, 60, land); at(3600, land); });
+        t += 1450; /* collapsed + medallion drop settles before Ryo & Aoi speak */
+        at(t, function () { var tries = 0, speak = function () { var md = document.getElementById('gg276FloorMedallion');
+            if (!(md && md.classList.contains('rest')) && tries++ < 50) { setTimeout(speak, 120); return; }
+            evm('portrait:react'); say([['ryo', 'He’s out.'], ['aoi', 'And he spent his last strength sending that lift up. Stop it.']], function () { evm('portrait:react:done'); next(); }); };
+          speak(); });
+      } else {
+        at(t, function () { walk(X, X.masa, A_DOWN, 60); poseM(X.masa, 'down'); sfx3('hit', 0.35); evm('collapse'); });
+        t += 1100 + 600; /* collapsed; the lift start-up breathes ~600 ms before anyone speaks */
+        at(t, function () { evm('portrait:react'); say([['ryo', 'What\u2019s in those gray crates?'], ['aoi', 'No idea \u2014 but he spent his last breath sending them up. Nothing good. We stop them.']], function () { evm('portrait:react:done'); next(); }); });
+      }
     }
-    say([['mb2_depot', 'You think\u2026 it ends with me?', { mood: 'calm' }], ['mb2_depot', 'Too late\u2026 last load\u2019s going up to the roof.', { mood: 'calm' }]], act); }
+    if (GG276) say([['mb2_depot', 'You think\u2026 it ends with me?', { mood: 'calm' }], ['mb2_depot', 'Too late\u2026 last load\u2019s going up.', { mood: 'calm' }]], act);
+    else say([['mb2_depot', 'You think\u2026 it ends with me?', { mood: 'calm' }], ['mb2_depot', 'Too late\u2026 last load\u2019s going up to the roof.', { mood: 'calm' }]], act); }
   /* masa v2 (Ernest + Bot 2, Issue #9 7858350087): physical crash first, then a bold tilted comic-book impact burst drawn in code (SVG, no art files). */
   function fxr() { var o = document.getElementById('bmfx'); if (!o) { try { BM.fx.pop('', -999, -999, 1); } catch (e) {} o = document.getElementById('bmfx'); } return o || document.body; }
   function starPts(cx, cy, n, ro, ri, jag) { var p = []; for (var i = 0; i < n * 2; i++) { var a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? ri : ro; if (jag && i % 2 === 0) rr *= (i % 4 === 0 ? 1.0 : 0.86); if (jag && i % 2 === 1) rr *= (i % 4 === 1 ? 1.12 : 0.9); p.push((cx + Math.cos(a) * rr).toFixed(1) + ',' + (cy + Math.sin(a) * rr).toFixed(1)); } return p.join(' '); }
@@ -103440,7 +103546,21 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     s2_d_loft: { room: 'dbike', key: 'loft', line: T3([['ryo', 'Chained shut. Needs the Loft Key.'], ['aoi', 'Clear the Cold Store crew to get it.']], [['aoi', 'Chained shut. Clear the Cold Store for the Loft Key.']], [['aoi', 'Locked. Clear the Cold Store crew for the Loft Key.']]) },
     s2_d_ant: { room: 'dloft', key: 'lift', line: T3([['ryo', 'Locked. Needs the Lift Key.'], ['aoi', 'Clear the Bike Bay crew to grab it.']], [['aoi', 'Locked. Clear the Bike Bay for the Lift Key.']], [['aoi', 'Locked. Clear the Bike Bay crew for the Lift Key.']]) },
     s2_d_shut: { room: 'dant', need: 4, line: T3([['ryo', 'Barred shut.'], ['aoi', 'Use the Shutter Override from the Dispatch Office on the chain here to unbar it.']], [['aoi', 'The Lift Shutter is barred. Pull the Shutter Release chain here with the Shutter Override.']], [['aoi', 'Barred shut. Pull the Shutter Release chain here once you have the Shutter Override.']]) } };
-  NS.doorShut = function (a, k) { var d = DOORS[a]; if (!d || (k || room()) !== d.room || !live()) return false; if (d.key && haveKey(d.key)) return false; if (d.need && clStep() >= d.need) return false; return true; }; /* MASA-REBUILD: the door kit's lock look */
+  var REVISIT_CLOSED_ROOMS = { dbay: 1, dcold: 1, dbike: 1, dloft: 1, dant: 1, dshut: 1 };
+  var REVISIT_CREW_DOORS = { s2_d_bay: 1, s2_d_yside: 1, s2_d_cbay: 1 };
+  function revisitLocked() { var s = ST(); return nailsRun() && !!(s.revisit2Room || s.postMasaDone || s.debrief === 'done'); }
+  NS.revisitLocked = revisitLocked;
+  NS.isNailsRun = nailsRun;
+  NS.isClosedRevisitRoom = function (rk) { return revisitLocked() && !!REVISIT_CLOSED_ROOMS[rk]; };
+  NS.isCrewOnlyDoor = function (a, k) { return revisitLocked() && !!REVISIT_CREW_DOORS[a]; };
+  var CREW_ONLY_LINES = [['', '<p class="dim">A chain and a Punk-red CREW ONLY sign bar the door.</p>'], ['aoi', 'Their rooms now. The yard and the time clock are still open.']];
+  NS.sayCrewOnly = function (doorId) {
+    try { if (typeof AU !== 'undefined' && AU.play) AU.play('clash', { gain: 0.42 }); } catch (eA) {}
+    try { if (doorId && root.FFF_BDOOR && FFF_BDOOR.pop) FFF_BDOOR.pop(doorId); } catch (eP) {}
+    evn('revisit:crewonly:' + (doorId || 'door'));
+    talk(CREW_ONLY_LINES);
+  };
+  NS.doorShut = function (a, k) { if (revisitLocked() && REVISIT_CREW_DOORS[a]) return true; var d = DOORS[a]; if (!d || (k || room()) !== d.room || !live()) return false; if (d.key && haveKey(d.key)) return false; if (d.need && clStep() >= d.need) return false; return true; }; /* MASA-REBUILD + GG-276: door kit lock + 2-room revisit */
   function doorBlock(a) { var d = DOORS[a]; if (!d || room() !== d.room || !live()) return false;
     if (d.key && haveKey(d.key)) return false; if (d.need && clStep() >= d.need) return false;
     if (busy()) return true; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} snd('clash', 0.3); evn('door:locked:' + a); talk(d.line); return true; }
@@ -103649,7 +103769,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   function patchVO() { if (!P5.VO) return; var v = P5.VO, oldWon = v.wonFight; try { Object.defineProperty(v, 'wonFight', { configurable: true, enumerable: true, get: function () { if (!nailsRun()) return oldWon || []; try { if (root.FFF_DSP && FFF_DSP.mapWisp) FFF_DSP.mapWisp(['mb2_depot'], 'depot'); } catch (e) {} return wonTab(); } }); } catch (e) { evn('err:vo:' + e.message); }
     v.taken = ptab(function (p) { return [['', 'Masa stays on the floor, breathing, a long way from awake. The yard\u2019s alarm gives one last cough and quits.']]; });
     ['leave', 'notes', 'help'].forEach(function (k) { v[k] = v.taken; }); /* row 77 cut: the old Leave / Notes / Help picks and their fate art are gone */
-    v.emptyShutDone = [['', 'The lift shutter is empty. The cardboard he lay on is still warm.'], ['', '<p class="dim">The depot radio mutters: \u201cMasa woke up and walked.\u201d</p>']]; }
+    v.emptyShutDone = [['', 'The lift shutter is quiet. The gray medallion is off the floor.']]; }
   patchVO();
   /* the medallion scene runs on the existing takeSeal: it never asks the old pick (a 'taken' fate is preset), and its Ch2 "stand down" line is Nails' now */
   function presetFate() { try { if (nailsRun() && E().masaFate !== 'taken') { E().masaFate = 'taken'; sv(); } } catch (e) {} }
@@ -103688,8 +103808,8 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     ST().turfPainted = 1; evn('turf:painted:' + n); return n; }
   NS.paintMasa = paintMasa;
   /* the yard's radio on the next visit, and the held crew's lines on every depot pop */
-  if (typeof c2Pop === 'function') { var pop3 = c2Pop; c2Pop = function () { var r = pop3.apply(this, arguments); try { if (on() && sealed() && nailsRun() && inDep()) { heldCrew(); if (room() === 'dyard' && ST().takeoverDone && !ST().wakeSaid) { ST().wakeSaid = 1; sv(); later(1800, function () { if (room() === 'dyard') radio('GATE', 'Masa woke up and walked.', { red: 1, ms: 4800 }); }); } } } catch (e) {} return r; }; }
-  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev1 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev1.apply(this, arguments); try { if (k === 'world:s2p5:done' && nailsRun() && sealed() && !ST().takeover) later(1200, takeover); } catch (e) {} return r; }; }
+  if (typeof c2Pop === 'function') { var pop3 = c2Pop; c2Pop = function () { var r = pop3.apply(this, arguments); try { if (on() && sealed() && nailsRun() && inDep()) { heldCrew(); } } catch (e) {} return r; }; }
+  if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uev1 = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uev1.apply(this, arguments); try { if (k === 'world:s2p5:done' && nailsRun() && sealed() && !ST().takeover && !ST().postMasaFlow && !ST().postMasaDone) later(1200, takeover); } catch (e) {} return r; }; }
 
 
   /* ================= milestone d (1): the takeover hands off to Nails' debrief =================
@@ -103719,8 +103839,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     try { NB.d1 = D1.slice(); NB.d1R = D1R; NB.d1E = NS.nextTarget().E.slice(); NB.a1 = A1.slice(); NS.debriefWired = 1; evn('debrief:wired:' + NS.NEXT_TARGET); return true; } catch (e) { evn('err:debrief:' + (e && e.message)); return false; } }
   NS.debriefLines = debriefLines;
   if (nailsRun() || true) debriefLines();
-  NS.onTakeover = function () { var s = ST(); if (s.debrief) return; s.debrief = 'due'; sv(); debriefLines(); evn('debrief:due');
-    var fl = function (n) { if (W.paused || document.querySelector('#wpause.on,#wpause .c2map')) { if (n < 8) later(1500, function () { fl(n + 1); }); return; } radio('FLIP', 'Nails wants you at the booth. Bring the medallion.', { ms: 4200 }); }; later(2600, function () { fl(0); }); };
+  NS.onTakeover = function () { var s = ST(); if (s.debrief) return; s.debrief = 'due'; sv(); debriefLines(); evn('debrief:due'); /* GG-276: old blue radio handoff cut completely; Beat 4 fades directly to Ginko Shotengai Arcade */ };
   FFF_NS.onTakeover = NS.onTakeover;
   if (root.FFF_UI && typeof FFF_UI.ev === 'function') { var uevD = FFF_UI.ev; FFF_UI.ev = function (k) { var r = uevD.apply(this, arguments);
       try { if (k === 'world:tk:briefed:d1' && nailsRun()) { var s = ST(); s.debrief = 'done'; var e = E(); e.nsShrine = e.nsShrine || {}; e.nsShrine.depot = 1; sv(); evn('debrief:done:' + NS.NEXT_TARGET); evn('shrine:placed:depot'); if (typeof NS.shrineSync === 'function') NS.shrineSync(); } } catch (eD) {} return r; }; }
@@ -103848,7 +103967,16 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   function pKettle(g, w, h) { pR(g, 10, h - 46, w - 20, 40, '#3e5a8e', 3); pR(g, 14, h - 34, w - 28, 3, '#2a3e64', 0); g.fillStyle = '#c9ccd0'; g.beginPath(); g.moveTo(w / 2 - 26, h - 46); g.lineTo(w / 2 + 26, h - 46); g.lineTo(w / 2 + 20, h - 86); g.lineTo(w / 2 - 20, h - 86); g.closePath(); g.fill(); g.strokeStyle = '#1a1220'; g.lineWidth = 3; g.stroke();
     g.beginPath(); g.moveTo(w / 2 + 22, h - 70); g.lineTo(w / 2 + 40, h - 84); g.stroke(); g.beginPath(); g.arc(w / 2, h - 92, 12, Math.PI, 0); g.stroke(); pR(g, w / 2 - 34, h - 60, 14, 14, '#f4ecd8', 2); }
   function pHatch(g, w, h) { pR(g, 6, 6, w - 12, h - 12, '#5e646c', 4); pR(g, 18, 18, w - 36, h - 36, '#474c53', 3); for (var i = 0; i < 4; i++) pE(g, [24, w - 24, 24, w - 24][i], [24, 24, h - 24, h - 24][i], 4, 4, '#2a2d31', 0);
-    pE(g, w / 2, h / 2, 16, 16, null, 4); g.strokeStyle = '#d6243a'; g.lineWidth = 6; g.beginPath(); g.moveTo(26, h - 30); g.lineTo(w / 2, 30); g.lineTo(w - 26, h - 30); g.stroke(); pT(g, 'PUNKS', w / 2, h - 18, 14, '#ff4a5a'); }
+    if (revisitLocked()) {
+      /* GG-276: Punk-red chain, brass padlock, and CREW ONLY sign across sealed tunnel hatch */
+      g.strokeStyle = '#15131b'; g.lineWidth = 10; g.beginPath(); g.moveTo(14, 22); g.lineTo(w - 14, h - 22); g.moveTo(w - 14, 22); g.lineTo(14, h - 22); g.stroke();
+      g.strokeStyle = '#d6243a'; g.lineWidth = 6; g.setLineDash([8, 4]); g.beginPath(); g.moveTo(14, 22); g.lineTo(w - 14, h - 22); g.moveTo(w - 14, 22); g.lineTo(14, h - 22); g.stroke(); g.setLineDash([]);
+      pR(g, w / 2 - 12, h / 2 - 8, 24, 20, '#d8b048', 2);
+      g.strokeStyle = '#9aa0a8'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2 - 8, 7, Math.PI, 0); g.stroke();
+      pR(g, 14, h - 34, w - 28, 22, '#b8182a', 2); pT(g, 'CREW ONLY', w / 2, h - 23, 12, '#fff5f5');
+    } else {
+      pE(g, w / 2, h / 2, 16, 16, null, 4); g.strokeStyle = '#d6243a'; g.lineWidth = 6; g.beginPath(); g.moveTo(26, h - 30); g.lineTo(w / 2, 30); g.lineTo(w - 26, h - 30); g.stroke(); pT(g, 'PUNKS', w / 2, h - 18, 14, '#ff4a5a');
+    } }
   /* ---- errands ---- */
   var ERR = NS.ERR = [
     { k: 'cold', room: 'dcold', yen: 15, n: 'Count Masa\u2019s crates', d: 'Cold store. Count what\u2019s still in there and come back.' },
@@ -103880,8 +104008,28 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     if (k === 'dclock') BP.board = prop('nsBoard', 900, 330, 240, 120, pBoard);
     if (k === 'dclock') { BP.kettle = prop('nsKettle', 960, 700, 120, 120, pKettle); HIRES.forEach(function (n, i) { var st = NS.SEATS[i] || NS.SEATS[0]; if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), st[0], st[1], 0, 'nsbase'); }); /* v6.5.79: open floor between the side table and the cot, clear of the card table, the lockers and the held men (the old x 1000 seat sat on the lockers) */ }
     if (k === 'dloft') BP.hatch = prop('nsHatch', 1000, 820, 140, 110, pHatch);
-    if (k === 'nback') BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch);
+    if (k === 'nback') { BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch); if (BP.hatch2 && revisitLocked()) BP.hatch2.dataset.crewonly = '1'; }
+    syncRevisitBlocks(k);
     evn('base:pop:' + k); }
+  function syncRevisitBlocks(k) {
+    try {
+      var rk = k === 'nback' ? BACK_ID : (C2R && C2R[k]);
+      var D = rk && INT[rk];
+      if (!D) return;
+      D.block = (D.block || []).filter(function (b) { return !(b && b.gg276co); });
+      if (revisitLocked()) {
+        var add = [];
+        /* Solid collision strictly inside the doorway sills / hatch body (keeping standpoints walkable for building_check) */
+        if (k === 'dyard') { add.push([848, 226, 952, 260], [1268, 514, 1344, 574]); }
+        else if (k === 'dclock') { add.push([1016, 474, 1088, 534]); }
+        else if (k === 'nback') { add.push([240, 796, 360, 904]); }
+        add.forEach(function (q) { var b = q.slice(); b.gg276co = 1; D.block.push(b); });
+      }
+      D.G = null;
+      if (typeof intGrid === 'function') { D.G = intGrid(D); if (W.inside && W.inside.id === D.id) GRID = D.G.g; }
+    } catch (eRb) { evn('err:revblk:' + (eRb && eRb.message)); }
+  }
+  NS.syncRevisitBlocks = syncRevisitBlocks;
   NS.bpRefresh = bpRefresh;
   (function () { var D = INT[BACK_ID]; if (D && !D.spots.some(function (q) { return q.id === 'ns_hatch'; })) D.spots.push({ id: 'ns_hatch', r: [230, 790, 370, 910], at: [300, 960], face: 3, lab: 'Hatch' }); })();
   /* the first time you come back to the held depot, a Punk at the gate greets you (once per save) */
@@ -103898,10 +104046,14 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           if (A === 'ns_board') return boardOpen();
           if (A === 'ns_break_heal') return healTry();
           if (A === 's2_depot_shop' && room() === 'dclock' && !ST().endoBase) { ST().endoBase = 1; sv(); evn('base:endo'); talk(BASE_L.endo); return true; }
-          if (A === 'ns_tunnel') { evn('base:tunnel:in'); backGo2('nback', [300, 990, 0]); return true; } }
-        if (A === 'ns_hatch' && room() === 'nback') { if (!based()) { talk([['', '<p class="dim">A steel hatch in the floor, bolted from below.</p>']]); return true; } evn('base:tunnel:out'); backGo2('dloft', [1000, 650, 0]); return true; } } catch (e) { evn('err:base:' + (e && e.message)); }
+          if (A === 'ns_tunnel') { if (revisitLocked()) { NS.sayCrewOnly('ns_tunnel'); return true; } evn('base:tunnel:in'); backGo2('nback', [300, 990, 0]); return true; } }
+        if (A === 'ns_hatch' && room() === 'nback') {
+          if (revisitLocked()) { NS.sayCrewOnly('ns_hatch'); return true; }
+          if (!based()) { talk([['', '<p class="dim">A steel hatch in the floor, bolted from below.</p>']]); return true; }
+          evn('base:tunnel:out'); backGo2('dloft', [1000, 650, 0]); return true;
+        } } catch (e) { evn('err:base:' + (e && e.message)); }
       return caH.apply(this, arguments); }; }
-  function backGo2(k, at) { try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(k, at); }
+  function backGo2(k, at) { if (revisitLocked() && REVISIT_CLOSED_ROOMS[k]) { NS.sayCrewOnly(k); return; } try { W.path = []; if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e) {} c2Go(k, at); }
   if (typeof c2Enter === 'function') { var enB = c2Enter; c2Enter = function (k) { try { if (k === 'depot' && based()) { ST().healUsed = 0; sv(); evn('base:visit'); } } catch (e) {} return enB.apply(this, arguments); }; }
   if (typeof c2Pop === 'function') { var popH = c2Pop; c2Pop = function () { var r = popH.apply(this, arguments); try { bpRefresh(); errTick(); } catch (e) { evn('err:basepop:' + (e && e.message)); } return r; }; }
 
@@ -103917,6 +104069,446 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           var b = W.c2n && W.c2n.boss, r = W.ryo; if (b && r && Math.hypot(b.x - r.x, b.y - r.y) > 330) { var sp = debriefSpot(b), nx = sp[0], ny = sp[1]; W.path = []; r.v = 0; try { stickEnd(); } catch (e) {} r.x = nx; r.y = ny; try { place(r, 0); } catch (e1) {}
             try { if (W.aoi) { W.aoi.x = nx - 40; W.aoi.y = ny + 20; place(W.aoi, 0); } } catch (e2) {} try { camera(true); } catch (e3) {} evn('debrief:walk_to_nails'); } } } catch (e) { evn('err:nailswalk:' + (e && e.message)); }
       return lb0.apply(this, arguments); }; }
+
+  /* ================= GG-276: Post-Masa & Nails' Office 5-Beat Cinematic (Update 1, Nails' route only) ================= */
+  function gg276EnsureMasaDown(pos) {
+    try {
+      if (room() !== 'dshut') return null;
+      var host = (typeof layer !== 'undefined' && layer) || document.getElementById('wimap') || document.getElementById('world');
+      if (!host) return null;
+      var p = pos || window.__gg276MasaPos || [720, 565];
+      var ex = document.getElementById('gg276MasaDown'); if (ex) ex.remove();
+      var el = document.createElement('div'); el.id = 'gg276MasaDown'; el.className = 'wsp posed'; el.dataset.who = 'mb2_depot'; el.dataset.bmpose = 'down';
+      var k = (typeof C2K === 'object' && C2K.mb2_depot) || 1.2;
+      var w = SPW * k, h = SPH * k;
+      el.style.cssText = 'position:absolute;left:0;top:0;width:' + w.toFixed(1) + 'px;height:' + h.toFixed(1) + 'px;pointer-events:none;z-index:' + (100 + Math.round(p[1])) + ';transform:translate3d(' + (p[0] - w / 2).toFixed(1) + 'px,' + (p[1] - h + 4).toFixed(1) + 'px,0)';
+      var sh = document.createElement('i'); sh.className = 'wshadow'; sh.style.cssText = 'width:190%;left:-45%;right:-45%;bottom:-3px'; el.appendChild(sh);
+      var url = (typeof IMG !== 'undefined' && (IMG.mb2_depot_fig_down || IMG.mb2_depot_fig_hurt)) || '';
+      var art = document.createElement('b'); art.className = 'wpose bmMasaPose'; art.dataset.bmposeart = 'down';
+      var standLen = h * (178 / 192), dh = standLen / ((226 - 21) / 224), dw = dh * (248 / 224);
+      art.style.cssText = 'background-image:url(' + url + ');background-size:contain;background-repeat:no-repeat;background-position:50% 100%;height:' + dh.toFixed(1) + 'px;width:' + dw.toFixed(1) + 'px;bottom:0px';
+      el.appendChild(art);
+      host.appendChild(el);
+      return el;
+    } catch (eMd) { evn('err:masadown:' + (eMd && eMd.message)); return null; }
+  }
+  NS.ensureMasaDown = gg276EnsureMasaDown;
+
+  function gg276EnsureFloorMedallion(pos) {
+    var cur = document.getElementById('gg276FloorMedallion');
+    if (cur && cur.isConnected) return cur;
+    var host = (typeof layer !== 'undefined' && layer) || document.getElementById('wimap') || document.getElementById('world');
+    if (!host) return null;
+    var p = pos || window.__gg276MedPos || [776, 579];
+    var cv = document.createElement('canvas'); cv.id = 'gg276FloorMedallion'; cv.className = 'gg276-med rest'; cv.width = 32; cv.height = 32; cv.dataset.medallion = 'floor';
+    var g = cv.getContext('2d');
+    if (typeof paintMedal === 'function') paintMedal(g, 16, 16, 1.65, '214,124,62', 3);
+    cv.style.cssText = 'position:absolute;left:' + p[0] + 'px;top:' + p[1] + 'px;width:16px;height:16px;margin:-8px 0 0 -8px;z-index:' + (100 + Math.round(p[1]) + 2) + ';pointer-events:none';
+    host.appendChild(cv);
+    window.__gg276MedPos = [p[0], p[1]];
+    return cv;
+  }
+
+  function gg276RyoKneel(onFlag, faceDir) {
+    var r = W.ryo; if (!r || !r.el) return;
+    if (onFlag) {
+      var k = r.k || 1, w = (typeof spWho === 'function' ? spWho(r) : 'ryo'), sh = w + '_kn';
+      if (typeof IMG !== 'undefined' && IMG[sh] && typeof frameBg === 'function') {
+        r.dir = faceDir != null ? faceDir : 1; r.sheet = sh; r.el.style.backgroundImage = 'url(' + IMG[sh] + ')';
+        frameBg(r.el, sh, 0, r.dir, SPW * k, SPH * k); r.el.dataset.kn = 'still'; place(r, 0);
+      }
+      evn('gg276:ryo:kneel');
+    } else {
+      delete r.el.dataset.kn;
+      try { if (typeof v640MapStand === 'function') v640MapStand(r, faceDir != null ? faceDir : 0); else if (typeof animWalk === 'function') { r.dir = faceDir != null ? faceDir : 0; animWalk(r, 0); } } catch (eS) {}
+      try { place(r, 0); } catch (eP) {}
+      evn('gg276:ryo:stand');
+    }
+  }
+
+  function gg276GlintAt(x, y, col) {
+    try {
+      var host = (typeof layer !== 'undefined' && layer) || document.getElementById('wimap') || document.getElementById('world');
+      if (!host) return;
+      if (!document.getElementById('gg276FxCss')) {
+        var st = document.createElement('style'); st.id = 'gg276FxCss';
+        st.textContent = '@keyframes gg276GlintPop{0%{transform:translate(-50%,-50%) scale(.25) rotate(0deg);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2) rotate(45deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.5) rotate(120deg);opacity:0}}' +
+          '.gg276-glint{position:absolute;width:36px;height:36px;pointer-events:none;z-index:9990;animation:gg276GlintPop .58s ease-out forwards}' +
+          '#gg276BoxInsert{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:9960;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 12px 8px;border-radius:10px;background:rgba(12,10,18,.94);border:2px solid #c9a54a;box-shadow:0 10px 30px rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}' +
+          '#gg276BoxInsert .lbl{font:900 12px/1.2 system-ui,sans-serif;letter-spacing:.12em;color:#f3d68a;text-transform:uppercase}';
+        (document.head || document.documentElement).appendChild(st);
+      }
+      var d = document.createElement('div'); d.id = 'gg276PickupGlint'; d.className = 'gg276-glint';
+      d.style.left = x + 'px'; d.style.top = y + 'px';
+      var c = col || '#ffe58a';
+      d.innerHTML = '<svg viewBox="0 0 36 36" width="36" height="36"><path d="M18 1 L21 15 L35 18 L21 21 L18 35 L15 21 L1 18 L15 15 Z" fill="' + c + '" stroke="#fff" stroke-width="1.2"/></svg>';
+      host.appendChild(d);
+      setTimeout(function () { if (d && d.parentNode) d.remove(); }, 650);
+    } catch (eG) {}
+  }
+
+  function gg276ShowBoxCloseup(show) {
+    var old = document.getElementById('gg276BoxInsert'); if (old) old.remove();
+    if (!show) return;
+    try {
+      var wrap = document.createElement('div'); wrap.id = 'gg276BoxInsert';
+      var cv = document.createElement('canvas'); cv.width = 336; cv.height = 148;
+      var g = cv.getContext('2d'); g.lineJoin = g.lineCap = 'round';
+      g.fillStyle = '#181320'; g.fillRect(0, 0, 336, 148);
+      paintBox(g, 168, 72, 3.3, shrineState());
+      g.font = '900 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#f3d68a';
+      ['MASA', 'G\u014cDA', 'JIN', '\u2014'].forEach(function (nm, i) { g.fillText(nm, 168 + (i - 1.5) * 66, 134); });
+      var lb = document.createElement('div'); lb.className = 'lbl'; lb.textContent = 'LACQUER BOX \u00b7 MASA SLOT LOCKED';
+      wrap.appendChild(cv); wrap.appendChild(lb);
+      document.body.appendChild(wrap);
+      evn('gg276:box:closeup');
+    } catch (eBx) {}
+  }
+
+  function gg276PurpleFlash() {
+    try {
+      var o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:9950;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(168,72,255,.34),rgba(70,16,120,.14) 55%,transparent 80%);transition:opacity .65s ease-out';
+      document.body.appendChild(o);
+      setTimeout(function () { o.style.opacity = '0'; }, 180);
+      setTimeout(function () { if (o.parentNode) o.remove(); }, 860);
+    } catch (ePf) {}
+  }
+
+  function gg276WalkTo(sp, tx, ty, spd, done) {
+    var fin = 0, go = function () { if (fin) return; fin = 1; if (done) done(); };
+    if (!sp || typeof c2Walk !== 'function') { go(); return; }
+    var d = Math.hypot(tx - sp.x, ty - sp.y), ms = Math.max(400, Math.min(4500, Math.round(d / Math.max(40, spd) * 1000) + 700));
+    try { c2Walk(sp, tx, ty, spd, go); } catch (eW) { go(); }
+    setTimeout(go, ms);
+  }
+
+  function gg276FadeSwap(midFn, afterFn) {
+    if (typeof intFade === 'function') {
+      intFade(function () { try { midFn(); } catch (eM) { evn('err:fade:' + (eM && eM.message)); } }, function () { if (afterFn) afterFn(); });
+    } else {
+      try { midFn(); } catch (eM2) {}
+      setTimeout(function () { if (afterFn) afterFn(); }, 120);
+    }
+  }
+
+  var GG276_RUN = 0;
+  function runPostMasa() {
+    if (GG276_RUN || ST().postMasaDone) return;
+    if (!nailsRun()) return;
+    GG276_RUN = 1;
+    var s = ST(); s.postMasaFlow = 1; sv();
+    W.cut = true; W.c2busy = 1; W.path = []; try { if (W.ryo) W.ryo.v = 0; stickEnd(); } catch (e0) {}
+    evn('gg276:start');
+
+    /* --- BEAT 2: Medallion Pickup in dshut --- */
+    var masaPos = window.__gg276MasaPos || [720, 565];
+    var medPos = window.__gg276MedPos || [masaPos[0] + 56, masaPos[1] + 14];
+    gg276EnsureMasaDown(masaPos);
+    gg276EnsureFloorMedallion(medPos);
+    var r = W.ryo, a = W.aoi;
+    if (a) a.actMove = 1;
+    var pickX = Math.max(180, Math.min(1420, medPos[0] + 30)), pickY = Math.max(380, Math.min(980, medPos[1] + 6));
+    evn('gg276:beat2:walk');
+    gg276WalkTo(r, pickX, pickY, 130, function () {
+      try { if (typeof c2Face === 'function') c2Face(r, medPos[0], medPos[1]); } catch (eF) {}
+      gg276RyoKneel(true, medPos[0] < r.x ? 1 : 2);
+      later(280, function () {
+        gg276GlintAt(medPos[0], medPos[1], '#ffe58a');
+        try { AU.play('place', { gain: 0.75 }); } catch (eA) {}
+        evn('gg276:beat2:pickup');
+        later(260, function () {
+          var fm = document.getElementById('gg276FloorMedallion'); if (fm) fm.remove();
+          var fs = document.getElementById('gg276FloorMedShadow'); if (fs) fs.remove();
+          gg276RyoKneel(false, 0);
+          /* Mark seal + Masa defeat state cleanly (without old jacket/bond/radio chain) */
+          var e = E();
+          e.seal_depot = 1; e.down_dep = 1; e.masaFate = 'taken';
+          if (e.run_fac && !e.c2sUp) { e.c2sUp = 1; try { if (root.FFF_OPN && typeof C2S_SET === 'object') root.FFF_OPN.grant(C2S_SET[e.run_fac][1]); } catch (eG) {} }
+          s.takeover = 1; s.takeoverDone = 1; sv();
+          try { if (typeof c2sLocksSync === 'function') c2sLocksSync(); } catch (eS) {}
+          try { if (typeof c2SqRefresh === 'function') c2SqRefresh(); } catch (eQ) {}
+          try { if (root.FFF_S2P5 && FFF_S2P5.finishQuest) FFF_S2P5.finishQuest(); } catch (eFq) {}
+          ev('world:c2:seal:depot:' + (typeof c2Seals === 'function' ? c2Seals() : 1));
+          ev('world:s2p5:seal');
+
+          talk([
+            ['', '<p class="dim">Ryo kneels and pockets the gray medallion off the floor. A small engraved token, a serial on the back.</p>'],
+            ['aoi', 'That\u2019s one.']
+          ], function () {
+            /* Map turns Nails' color (no duplicate jacket/bond lines) */
+            try { if (root.FFF_TURFMAP) paintMasa(); } catch (eTm) {}
+            evn('gg276:beat2:turf');
+            later(260, function () {
+              talk([
+                ['ryo', 'Hold on\u2026 look at the engraving. This is the same kind of medallion G\u014dki had.'],
+                ['aoi', 'Same stamp, different boss. Are we really handing this straight to Nails?'],
+                ['ryo', 'If we don\u2019t, we blow our cover before we find out what he\u2019s building.']
+              ], beat3Flip);
+            });
+          });
+        });
+      });
+    });
+
+    /* --- BEAT 3: Flip Enters dshut Collision-Free & Leads Out South Door --- */
+    function beat3Flip() {
+      evn('gg276:beat3:start');
+      var flip = mkNpc('n13flip', 800, 1020, -Math.PI / 2, 'gg276');
+      var targetX = Math.max(830, Math.min(1060, (W.ryo ? W.ryo.x + 85 : 880))), targetY = Math.max(660, Math.min(780, (W.ryo ? W.ryo.y + 80 : 720)));
+      gg276WalkTo(flip, targetX, targetY, 135, function () {
+        try {
+          if (typeof c2Face === 'function' && W.ryo) { c2Face(W.ryo, flip.x, flip.y); c2Face(flip, W.ryo.x, W.ryo.y); if (W.aoi) c2Face(W.aoi, flip.x, flip.y); }
+        } catch (eF) {}
+        evn('gg276:beat3:banter');
+        talk([
+          ['n13flip', '(brushing off his jacket) Well, well. Look at you two.'],
+          ['n13flip', 'Masa face-down by his own lever. Beautiful work, rookies. Really.'],
+          ['aoi', 'Where were you, Flip?'],
+          ['n13flip', 'Right outside, sweetheart. Somebody had to watch the yard door. That\u2019s the hard part.'],
+          ['n13flip', 'Now. That medallion. Nails wants it in his hands tonight, and he\u2019s touchy about who carries it.'],
+          ['ryo', 'We\u2019ll carry it.'],
+          ['n13flip', 'Course you will. But Nails trusts me with the delicate stuff. Hand it over and I\u2019ll walk it in for you. Looks better for all of us.'],
+          ['aoi', 'He wants to hand it over himself.'],
+          ['ryo', '\u2026'],
+          ['n13flip', 'Come on. I\u2019ll lead you straight to the booth. You\u2019ll get your thank-you from Nails himself.']
+        ], function () {
+          /* Clean Chained Echoes handover beat (no sprite-to-sprite handoff animations) */
+          var r2 = W.ryo;
+          gg276WalkTo(r2, flip.x - 42, flip.y + 4, 120, function () {
+            try { if (typeof c2Face === 'function') { c2Face(r2, flip.x, flip.y); c2Face(flip, r2.x, r2.y); } } catch (eF2) {}
+            gg276GlintAt((r2.x + flip.x) / 2, r2.y - 26, '#ffe58a');
+            try { AU.play('place', { gain: 0.65 }); } catch (eA) {}
+            talk([['', '<p class="dim">Handed the Masa Medallion to Flip.</p>']], function () {
+              evn('gg276:beat3:exitwalk');
+              /* Flip leads Ryo and Aoi out the south door in real walk cycles */
+              var a2 = W.aoi;
+              gg276WalkTo(flip, 800, 1035, 130);
+              if (a2) { a2.actMove = 1; gg276WalkTo(a2, 835, 990, 125); }
+              later(160, function () {
+                gg276WalkTo(r2, 775, 995, 125, function () {
+                  try { killN(flip); } catch (eK) {}
+                  beat4Transition();
+                });
+              });
+            });
+          });
+        });
+      });
+    }
+
+    /* --- BEAT 4: Movie Fade to Black (Masa's Base flips to 2-room revisit) -> Ginko Shotengai Arcade --- */
+    function beat4Transition() {
+      evn('gg276:beat4:fade');
+      gg276FadeSwap(function () {
+        /* While screen is black: switch Masa's Base to its 2-room revisit layout & clean up dshut Masa prop */
+        var md = document.getElementById('gg276MasaDown'); if (md) md.remove();
+        s.revisit2Room = 1; s.debrief = 'due'; sv();
+        evn('gg276:revisit:armed');
+        c2Go('arcade');
+        W.cut = true; W.c2busy = 1; W.path = [];
+        try {
+          var b = (W.c2n && W.c2n.boss) || null;
+          var bx = b ? b.x : (C2LM && C2LM.arcade ? C2LM.arcade.bat[0] : 3300);
+          var by = b ? b.y : (C2LM && C2LM.arcade ? C2LM.arcade.bat[1] : 520);
+          var startY = by + 230;
+          if (W.ryo) { W.ryo.x = bx - 30; W.ryo.y = startY; W.ryo.dir = 3; place(W.ryo, 0); }
+          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = bx + 28; W.aoi.y = startY + 14; W.aoi.dir = 3; place(W.aoi, 0); }
+          if (typeof camera === 'function') camera(true);
+        } catch (ePos) {}
+      }, function () {
+        /* Fade in inside Ginko Shotengai Arcade walking toward Nails' booth */
+        evn('gg276:beat4:arcade_in');
+        var b = (W.c2n && W.c2n.boss) || null;
+        var bx = b ? b.x : (C2LM && C2LM.arcade ? C2LM.arcade.bat[0] : 3300);
+        var by = b ? b.y : (C2LM && C2LM.arcade ? C2LM.arcade.bat[1] : 520);
+        var flipA = mkNpc('n13flip', bx - 78, by + 185, -Math.PI / 2, 'gg276');
+        gg276WalkTo(flipA, bx - 78, by + 92, 115);
+        if (W.aoi) { W.aoi.actMove = 1; gg276WalkTo(W.aoi, bx + 28, by + 124, 115); }
+        gg276WalkTo(W.ryo, bx - 22, by + 116, 115, function () {
+          try {
+            if (typeof c2Face === 'function') {
+              c2Face(W.ryo, bx, by);
+              if (W.aoi) c2Face(W.aoi, bx, by);
+              c2Face(flipA, bx, by);
+            }
+          } catch (eF) {}
+          beat5Booth(flipA);
+        });
+      });
+    }
+
+    /* --- BEAT 5: Nails' Booth Credit-Steal -> Direct Cut to Back Room Lacquer Box -> Outside Nails' Base Send-Off --- */
+    function beat5Booth(flipA) {
+      evn('gg276:beat5:booth');
+      talk([
+        ['n13flip', 'All wrapped up, boss. Just like I drew it up. I broke Masa\u2019s line, knocked him out, and brought you the medallion myself.'],
+        ['ryo', 'What?! You weren\u2019t even\u2014'],
+        ['aoi', 'Drop it, Ryo.'],
+        ['', '<p class="dim">Nails\u2019 eyes flick from Flip\u2019s spotless jacket to Ryo\u2019s scraped knuckles.</p>']
+      ], function () {
+        gg276PurpleFlash();
+        talk([
+          ['', '<p class="dim">Nails turns Masa\u2019s medallion over under the booth lamp. For a moment the light on it goes purple.</p>'],
+          ['mb2_arcade', 'And these two?'],
+          ['n13flip', 'Oh, they took out the basic thugs. Worth keeping \u2019em around for the grunt work.'],
+          ['mb2_arcade', 'Masa\u2019s medallion. And Masa himself?'],
+          ['ryo', 'He\u2019s down. His yard answers to you now.'],
+          ['mb2_arcade', 'Good. I\u2019ll send a couple of my boys to pick Masa up and put him somewhere I can watch him. A boss goes down, his people don\u2019t. They wait. They remember who they used to answer to.'],
+          ['aoi', 'So you keep him close.'],
+          ['mb2_arcade', '{slow}Closer than that.{/slow} My yard. My lights. My clock.']
+        ], function () {
+          try { if (flipA) killN(flipA); } catch (eK) {}
+          beat5BackRoom();
+        });
+      });
+    }
+
+    function beat5BackRoom() {
+      evn('gg276:beat5:nback_cut');
+      var nailsB = null, flipB = null;
+      gg276FadeSwap(function () {
+        /* Direct cinematic cut straight into Nails' Back Room (no long hallway walk) */
+        c2Go('nback', [1180, 740, 3]);
+        W.cut = true; W.c2busy = 1; W.path = [];
+        try {
+          if (W.ryo) { W.ryo.x = 1185; W.ryo.y = 745; W.ryo.dir = 3; place(W.ryo, 0); }
+          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = 1265; W.aoi.y = 760; W.aoi.dir = 3; place(W.aoi, 0); }
+          nailsB = mkNpc('mb2_arcade', 1305, 625, -Math.PI / 2, 'gg276');
+          flipB = mkNpc('n13flip', 1095, 700, 0, 'gg276');
+          if (typeof camera === 'function') camera(true);
+        } catch (eNb) {}
+      }, function () {
+        evn('gg276:beat5:nback_in');
+        talk([['mb2_arcade', 'Some things you keep where only you can reach them.']], function () {
+          /* Lock Masa Medallion into the black lacquer box MASA slot */
+          var e = E(); e.nsShrine = e.nsShrine || {}; e.nsShrine.depot = 1; sv();
+          if (typeof NS.shrineSync === 'function') NS.shrineSync();
+          try { AU.play('place', { gain: 0.8 }); } catch (eA) {}
+          gg276ShowBoxCloseup(true);
+          evn('gg276:beat5:masa_slot');
+          var pKey = (typeof c2Path === 'function' && (c2Path() === 'fierce' || c2Path() === 'strategic')) ? c2Path() : 'balanced';
+          var pLines = (D1R && D1R[pKey]) ? D1R[pKey] : [];
+          talk([
+            ['', '<p class="dim">Nails sets the medallion into the MASA slot of the black lacquer box, closes it, and turns two padlocks. A key turns. Then another.</p>'],
+            ['mb2_arcade', 'It stays in the box. One slot for every boss. One\u2019s full now.']
+          ], function () {
+            gg276ShowBoxCloseup(false);
+            talk(pLines.concat([
+              ['mb2_arcade', 'Next up is G\u014dda. He\u2019s been watching me from his bathhouse long enough \u2014 I want G\u014dda\u2019s medallion in the next slot.'],
+              ['mb2_arcade', 'Flip \u2014 time for the next target. Take these two with you.'],
+              ['n13flip', 'Sure thing, boss.']
+            ]), function () {
+              try { if (nailsB) killN(nailsB); if (flipB) killN(flipB); } catch (eK) {}
+              beat5Overworld();
+            });
+          });
+        });
+      });
+    }
+
+    function beat5Overworld() {
+      evn('gg276:beat5:overworld_cut');
+      var flipO = null;
+      var ARC_X = 2180, ARC_Y = 3352;
+      gg276FadeSwap(function () {
+        /* Direct cinematic exit straight outside Nails' base in town */
+        c2Go('town', [ARC_X, ARC_Y + 54, 0]);
+        W.cut = true; W.c2busy = 1; W.path = [];
+        try {
+          if (W.ryo) { W.ryo.x = ARC_X; W.ryo.y = ARC_Y + 54; W.ryo.dir = 0; place(W.ryo, 0); }
+          if (W.aoi) { W.aoi.actMove = 1; W.aoi.x = ARC_X - 46; W.aoi.y = ARC_Y + 62; W.aoi.dir = 0; place(W.aoi, 0); }
+          flipO = mkNpc('n13flip', ARC_X + 58, ARC_Y + 52, Math.PI, 'gg276');
+          if (typeof c2Face === 'function' && W.ryo && flipO) { c2Face(W.ryo, flipO.x, flipO.y); if (W.aoi) c2Face(W.aoi, flipO.x, flipO.y); }
+          if (typeof camera === 'function') camera(true);
+        } catch (eOv) {}
+      }, function () {
+        evn('gg276:beat5:flip_sendoff');
+        talk([
+          ['n13flip', 'Alright, you heard Nails \u2014 G\u014dda\u2019s next. Hit his streets, either order, you know how it works. Call me if you need me \u2014 I\u2019ll meet you there.']
+        ], function () {
+          /* Flip strolls back inside Nails' base */
+          gg276WalkTo(flipO, ARC_X, ARC_Y - 12, 130, function () {
+            try { if (flipO) killN(flipO); } catch (eK) {}
+            /* Ryo & Aoi's quiet overworld aside */
+            talk([
+              ['ryo', '{quiet}He locked it away like it was already his.{/quiet}'],
+              ['aoi', 'The purple, in his hands again. Same as Masa\u2019s men.'],
+              ['ryo', 'He doesn\u2019t want the streets. He wants people he can watch.'],
+              ['aoi', 'Then we keep counting the slots. Smile. Walk.']
+            ], function () {
+              /* Activate Stage 2 Goda street-takeover quest & unlock player controls immediately */
+              var e = E();
+              e.tk = e.tk || {}; e.tk.d1 = 1;
+              e.nsShrine = e.nsShrine || {}; e.nsShrine.depot = 1;
+              s.debrief = 'done'; s.postMasaDone = 1; s.postMasaFlow = 0; s.revisit2Room = 1;
+              sv();
+              GG276_RUN = 0;
+              if (W.aoi) W.aoi.actMove = 0;
+              W.cut = false; W.dlg = false; W.c2busy = 0; W.fading = false; W.path = [];
+              try { if (typeof cinBars === 'function') cinBars(0); } catch (eCb) {}
+              try { if (typeof resetTrail === 'function' && W.ryo) resetTrail(W.ryo.x, W.ryo.y, W.ryo.dir); } catch (eTr) {}
+              ev('world:tk:briefed:d1');
+              evn('gg276:done');
+              try { if (typeof c2SqRefresh === 'function') c2SqRefresh(); } catch (eSq) {}
+              try { if (typeof hud === 'function') hud(); } catch (eH) {}
+              try { if (typeof qBanner === 'function') qBanner('NAILS\u2019 ORDERS', 'G\u014dda\u2019s Hustlers', 'G\u014dda\u2019s streets \u2014 either order.'); } catch (eQb) {}
+            });
+          });
+        });
+      });
+    }
+  }
+  function gg276ShutterWanted() {
+    try {
+      if (room() !== 'dshut') return false;
+      var e = c2S().e || {};
+      if (!e.shutterOpen) return false;
+      return !!(nailsRun && nailsRun());
+    } catch (e) { return false; }
+  }
+  function gg276FallbackOpenShutter(host) {
+    var cv = document.createElement('canvas'); cv.id = 'gg276ShutterOpen'; cv.width = 920; cv.height = 340;
+    cv.dataset.open = '1';
+    var g = cv.getContext('2d');
+    g.fillStyle = '#18181e'; g.fillRect(0, 0, 920, 340);
+    g.fillStyle = '#0b0908'; g.fillRect(24, 46, 872, 280);
+    for (var j = 0; j < 42; j += 12) { g.fillStyle = j % 24 ? '#6e737b' : '#5d626a'; g.fillRect(24, 8 + j, 872, 10); }
+    g.fillStyle = '#e0b02a'; g.fillRect(0, 0, 24, 340); g.fillRect(896, 0, 24, 340);
+    g.fillStyle = '#dba31b'; g.fillRect(20, 318, 880, 14);
+    cv.style.cssText = 'position:absolute;left:340px;top:14px;width:920px;height:340px;z-index:3;pointer-events:none';
+    host.appendChild(cv);
+    return cv;
+  }
+  function syncOpenShutter() {
+    try {
+      var ex = document.getElementById('gg276ShutterOpen');
+      if (!gg276ShutterWanted()) { if (ex) ex.remove(); return; }
+      var live = document.querySelector('.bmL:not(#gg276ShutterOpen)');
+      if (live) { if (ex) ex.remove(); return; }
+      if (ex && ex.isConnected) return;
+      var host = (typeof wkitLayer === 'function' && wkitLayer()) || document.getElementById('wisp') || document.getElementById('wimap');
+      if (!host) return;
+      if (window.__gg276ShutterHTML) {
+        var box = document.createElement('div');
+        box.innerHTML = window.__gg276ShutterHTML;
+        var el = box.firstElementChild;
+        if (el) {
+          el.id = 'gg276ShutterOpen';
+          el.dataset.open = '1';
+          if (window.__gg276ShutterTf) el.style.transform = window.__gg276ShutterTf;
+          el.style.pointerEvents = 'none';
+          el.style.zIndex = '3';
+          host.appendChild(el);
+          return;
+        }
+      }
+      gg276FallbackOpenShutter(host);
+    } catch (eS) { evn('err:shutter:' + (eS && eS.message)); }
+  }
+  NS.syncOpenShutter = syncOpenShutter;
+  if (typeof c2Frame === 'function') { var frSh = c2Frame; c2Frame = function (dt) { var r = frSh.apply(this, arguments); try { syncOpenShutter(); } catch (eF) {} return r; }; }
+
+  NS.runPostMasa = runPostMasa;
   evn('ready');
   } catch (eM) { try { ev('world:ns:err:init:' + (eM && eM.message)); console.warn('NS init', eM); } catch (e2) {} }
 })(typeof window !== 'undefined' ? window : this);
@@ -105880,7 +106472,7 @@ root.c2TerrOwner = c2TerrOwner;
   function crewOnly(o, A) { var on = A === 'ns_board' ? 'pinned over the dispatch board' : (A === 'ns_break_heal' ? 'stuck on the kettle' : 'taped across the door'); try { tk([['', '<p class="dim">A sign in ' + NAME[o] + '\u2019s colours is ' + on + ': CREW ONLY.</p>'], ['aoi', '{quiet}Their place now. The counter\u2019s still open.{/quiet}']]); } catch (e) {} evn('crew_only:' + o); return true; }
   var actH = c2ActC; c2ActC = function (k, a) { try { var A = String(a || ''), o = holder();
       if (o && OPEN[room()] && /^s2_d_/.test(A) && A !== 's2_d_clock') return crewOnly(o, A);
-      if (o && /^ns_(hatch|tunnel|board|break_heal)$/.test(A)) return crewOnly(o, A); /* Erik/parent 1:46 AM: the older Nails extras (dispatch board errands, break-room heal, tunnel hatch) are crew-only while a crew holds the depot; all open after Kagero */
+      if (o && /^ns_(hatch|tunnel|board|break_heal)$/.test(A)) { if (/^ns_(hatch|tunnel)$/.test(A) && root.FFF_NS && FFF_NS.revisitLocked && FFF_NS.revisitLocked() && FFF_NS.sayCrewOnly) { FFF_NS.sayCrewOnly(A); return true; } /* GG-276: Nails' route 2-room revisit hatch -> locked chain line + lock rattle + Aoi line */ return crewOnly(o, A); } /* Erik/parent 1:46 AM: the older Nails extras (dispatch board errands, break-room heal, tunnel hatch) are crew-only while a crew holds the depot; all open after Kagero */
     } catch (e) { evn('err:act:' + (e && e.message)); } return actH.apply(this, arguments); };
   evn('on');
   } catch (eT) { try { ev('world:dheld:err:' + (eT && eT.message)); } catch (e9) {} }
@@ -106609,6 +107201,11 @@ root.c2TerrOwner = c2TerrOwner;
     '.wprop.bdoor b.bar{left:-15px;right:-15px;top:46%;height:16px;border-radius:4px;background:repeating-linear-gradient(135deg,#f2c230 0 4px,#1c1622 4px 8px) left/11px 100% no-repeat,repeating-linear-gradient(135deg,#f2c230 0 4px,#1c1622 4px 8px) right/11px 100% no-repeat,linear-gradient(180deg,#f4f7fa 0,#c3cad2 22%,#8a939d 62%,#4d545d 100%);box-shadow:inset 0 0 0 2px #15131b,0 4px 5px rgba(0,0,0,.5)}' +
     '.wprop.bdoor b.pad{left:calc(50% - 12px);top:52%;width:24px;height:22px;border-radius:4px;background:linear-gradient(180deg,#e8c25a,#b8902a);box-shadow:inset 0 0 0 2px #15131b}.wprop.bdoor b.pad::before{content:"";position:absolute;left:4px;top:-12px;width:10px;height:12px;border:3px solid #9aa0a8;border-bottom:0;border-radius:8px 8px 0 0}' +
     '.wprop.bdoor b.chain{left:-6px;right:-6px;top:50%;height:12px;background:repeating-linear-gradient(90deg,#b8bcc4 0 8px,transparent 8px 10px,#7d828a 10px 18px,transparent 18px 20px);transform:rotate(-14deg);filter:drop-shadow(0 2px 1px rgba(0,0,0,.6))}.wprop.bdoor b.chain::after{content:"";position:absolute;left:calc(50% - 11px);top:4px;width:22px;height:20px;border-radius:4px;background:linear-gradient(180deg,#e8c25a,#b8902a);box-shadow:inset 0 0 0 2px #15131b}' +
+    '.wprop.bdoor b.crewonly{left:-6px;right:-6px;top:24%;height:62%;pointer-events:none}' +
+    '.wprop.bdoor b.crewonly .co-chain{position:absolute;left:0;right:0;top:38%;height:12px;background:repeating-linear-gradient(90deg,#d6243a 0 8px,#15131b 8px 10px,#ff4a5a 10px 18px,#15131b 18px 20px);transform:rotate(-11deg);box-shadow:0 2px 3px rgba(0,0,0,.7)}' +
+    '.wprop.bdoor b.crewonly .co-pad{position:absolute;left:calc(50% - 11px);top:42%;width:22px;height:20px;border-radius:4px;background:linear-gradient(180deg,#e8c25a,#b8902a);box-shadow:inset 0 0 0 2px #15131b,0 2px 3px rgba(0,0,0,.6)}' +
+    '.wprop.bdoor b.crewonly .co-pad::before{content:"";position:absolute;left:4px;top:-10px;width:10px;height:10px;border:3px solid #c6ccd4;border-bottom:0;border-radius:7px 7px 0 0}' +
+    '.wprop.bdoor b.crewonly .co-sign{position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:2px 6px;border-radius:3px;background:#b8182a;border:2px solid #15131b;color:#fff5f5;font:900 10px/1.1 system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.65);font-style:normal}' +
     '.wprop.bdoor b.key{right:-26px;top:38%;width:20px;height:34px;border-radius:3px;background:#2b2c30;box-shadow:inset 0 0 0 2px #15131b}.wprop.bdoor b.key::after{content:"";position:absolute;left:5px;top:6px;width:10px;height:10px;border-radius:50%;background:#e0402e;box-shadow:0 0 8px #e0402e}.wprop.bdoor b.key.ok::after{background:#3ecf6a;box-shadow:0 0 8px #3ecf6a}' +
     '@keyframes bdPop{0%{transform:translate(0,0) rotate(0)}18%{transform:translate(3px,-7px) rotate(-7deg) scale(1.12)}36%{transform:translate(-3px,-2px) rotate(6deg) scale(1.08)}54%{transform:translate(2px,-4px) rotate(-4deg)}72%{transform:translate(-1px,0) rotate(2deg)}100%{transform:translate(0,0) rotate(0)}}' +
     '.wprop.bdoor b.pop{animation:bdPop .45s ease-out}' +
@@ -106636,10 +107233,10 @@ root.c2TerrOwner = c2TerrOwner;
   function build() { Object.keys(EL).forEach(function (id) { var e = EL[id]; if (e && e.parentNode) e.parentNode.removeChild(e); }); EL = {};
     var k = room(); if (!inDep(k)) return; css(); var h = host(); if (!h) return;
     try { if (BAN_RK !== k) { BAN_RK = k; var wb = document.getElementById('dpWaveBan'); if (wb) wb.remove(); } } catch (eB) {} /* t4582u: a Wave 2 banner never follows Ryo into the next room */
-    (P5.DOORS[k] || []).forEach(function (d) { var b = boxOf(k, d); if (!b) return; var e = document.createElement('i'), two = d[5] === 'steel2', lk = lockOn(k, d[0]), shut = locked(k, d[0]) || !!lk;
-      e.className = 'wprop bdoor k-' + d[5] + (two ? ' two' : '') + (d[1] === 'E' ? ' sE' : d[1] === 'W' ? ' sW' : '') + (shut ? '' : ' ajar'); e.dataset.door = d[0];
+    (P5.DOORS[k] || []).forEach(function (d) { var b = boxOf(k, d); if (!b) return; var e = document.createElement('i'), two = d[5] === 'steel2', co = !!(root.FFF_NS && FFF_NS.isCrewOnlyDoor && FFF_NS.isCrewOnlyDoor(d[0], k)), lk = co ? 'crewonly' : lockOn(k, d[0]), shut = co || locked(k, d[0]) || !!lk;
+      e.className = 'wprop bdoor k-' + d[5] + (two ? ' two' : '') + (d[1] === 'E' ? ' sE' : d[1] === 'W' ? ' sW' : '') + (co ? ' crewonly' : '') + (shut ? '' : ' ajar'); e.dataset.door = d[0]; if (co) e.dataset.crewonly = '1';
       e.style.left = Math.round(b[0]) + 'px'; e.style.top = Math.round(b[1]) + 'px'; e.style.width = b[2] + 'px'; e.style.height = b[3] + 'px'; e.style.zIndex = 40;
-      e.innerHTML = '<s></s><u class="a"></u>' + (two ? '<u class="b"></u>' : '') + (lk ? '<b class="' + lk + '"></b>' : '');
+      e.innerHTML = '<s></s><u class="a"></u>' + (two ? '<u class="b"></u>' : '') + (co ? '<b class="crewonly"><i class="co-chain"></i><i class="co-pad"></i><em class="co-sign">CREW ONLY</em></b>' : (lk ? '<b class="' + lk + '"></b>' : ''));
       h.appendChild(e); EL[d[0]] = e; });
     [].slice.call(h.querySelectorAll('.dpsafe')).forEach(function (n) { n.remove(); });
     if (!E().seal_depot && (k === 'dclock' || k === 'dyard')) {
@@ -106684,6 +107281,7 @@ root.c2TerrOwner = c2TerrOwner;
   c2Act = function (a) { try { var k = room();
       if (inDep(k) && P5.doorOf(k, a) && a !== 'exit') { var d = P5.doorOf(k, a);
         if (hold || busy()) return; 
+        if (root.FFF_NS && FFF_NS.isCrewOnlyDoor && FFF_NS.isCrewOnlyDoor(a, k)) { W.doorHold = a; FFF_NS.sayCrewOnly(a); return; }
         if (locked(k, a)) { W.doorHold = a; pop(a); if (a === 's2_d_yside') { snd('clash', 0.4); dv('fire:barred'); talk([['ryo', 'Barred from the other side.']]); return; } return act0.apply(this, arguments); }
         var lk = lockOn(k, a), args = arguments, self = this; hold = 1; W.dlg = true; W.path = []; try { if (W.ryo) W.ryo.v = 0; } catch (eV) {}
         var go = function () { hold = 0; W.dlg = false; if (a === 's2_d_shside' && !ST().fire) { ST().fire = 1; sv(); dv('fire:open'); } act0.apply(self, args); };
