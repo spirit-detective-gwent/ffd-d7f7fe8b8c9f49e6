@@ -78100,7 +78100,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var CFG = WS.CFG = { qT: 0.5, qCaught: false, qCd: 1.1, coreR: 0.6, coreA: 0.7, hearR: 140, closeR: 100, walkR: 110, walkT: 0.9, walkTurn: 0.6,
     acR: 165, acAuto: 58, hideSeeR: 40, litK: 1.3, rimK: 1.15, opK: 1.4, opDmg: 1, whistleT: 4.2, seenT: 0.7, lockT: 1.8, grace: 1.2,
     chK: 1.0,               /* every character on the street at the town-map scale (Ryo's town height = SPH; Erik t1428u / t1429u) */
-    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3 };
+    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3, pairR: 100, acK: 0.62, acBuddyK: 0.82, preMax: 160 }; /* GG-266 */
   if (DEF && DEF.cfg) Object.assign(CFG, DEF.cfg); /* MS_HOOK */
   /* ================= THE ROUTES (who holds the row, who takes it) ================= */
   var R0 = 'c2_boso';
@@ -78657,7 +78657,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tickMan(f, dt) {
     var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0 && !(DEF && DEF.deaf && DEF.deaf(f)); f.mv = 0; /* MS_HOOK: deaf (upper level) */
     if (f.stun > 0) { f.stun -= dt; }
-    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) f.hrLock = 0; /* GGD-338: an expired lock used to stay negative = truthy, so hearLock() forced every later strike on him to a front ambush */ turnTo(f, toRyo(f), dt, 9); }
+    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) { f.hrLock = 0; f.hrBack = 0; f.qm = 0; f.sus = 0; clearQBub(f); coneDraw(f); } /* GGD-338 + GG-266 */ else turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
@@ -78669,7 +78669,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       else if (f.hT) f.hT = Math.max(0, f.hT - dt * 0.6);
       if (sg === 2) { spotted(f, 'core'); return; }
       if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; f.hrBack = 0; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
-      if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; evw('q:clear:' + f.key); } }
+      if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; f.wq = ''; f.hrBack = 0; f.qm = 0; f.sus = 0; clearQBub(f); if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; coneDraw(f); evw('q:clear:' + f.key); } } /* GG-266 */
       if (f.qCd > 0) f.qCd -= dt;
     }
     f.ring.classList.toggle('on', running() && dRyo(f) < CFG.hearR + 120); if (!(f.hrLock > 0)) f.ring.classList.remove('hot');
@@ -78680,7 +78680,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function zoneOf(f) { return f.p.z; }
   function mates(f, n, pool) { var L = (pool || live()).filter(function (o) { return o !== f && !o.p.scout && zoneOf(o) === zoneOf(f); }).sort(function (a, b) { return Math.hypot(a.s.x - f.s.x, a.s.y - f.s.y) - Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y); }); return L.slice(0, Math.max(0, n)); }
   function pull(f) { var n = haN(); return [f].concat(mates(f, n - 1)); }
+  function acPack(f) { var r = CFG.pairR || 100; var near = live().filter(function (o) { return o !== f && !o.p.scout && Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y) <= r; }).sort(function (a, b) { return Math.hypot(a.s.x - f.s.x, a.s.y - f.s.y) - Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y); }); return near.length ? [f, near[0]] : [f]; } /* GG-266 Option C */
   WS.pullOf = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? pull(f).map(function (o) { return o.key; }) : []; };
+  WS.acPackOf = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? acPack(f).map(function (o) { return o.key; }) : []; };
   function reinf(grp) { var z1 = grp.some(function (o) { return zoneOf(o) === 1; }); if (!z1) return []; return live().filter(function (o) { return zoneOf(o) === 2 && grp.indexOf(o) < 0; }).slice(0, 3); }
   function markSeen(why) { var s = ST(); if (!s.seen) { s.seen = 1; s.seenWhy = why; sv(); } hud(); }
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
@@ -78770,7 +78772,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       })();
     });
   }
-  function spotted(f, why) { if (W.wsSeen || busy()) return; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
+  function spotted(f, why) { if (W.wsSeen || busy()) return; PRE = null; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
     try { bubbleOn(f.s, '!'); } catch (e) {} snd('cutin', 0.6); W.busy = true; W.path = []; W.ryo.v = 0; try { stickEnd(); } catch (e2) {}
     var scout = f.p.scout, grp;
     if (scout) {
@@ -78786,7 +78788,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (nx.length) { W.wavePend = { t: performance.now(), grp: grp.slice(), list: W.dgF, cap: 3, next: nx, inside: true, dgm: RID }; evw('wave:shop:' + nx.length); }
     W.fLv = grpLv(grp); W.dgFight = grp[0]; evw('fight:caught:' + ids.length + ':' + ctx.dgks.join(','));
     fight(ids, false, ctx); }
-  function closeFight(f) { if (busy()) return; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
+  function closeFight(f) { if (busy()) return; PRE = null; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
     try { ambStrike(f, 'tap', 'front'); } finally { if (!W.ambOn) { W.hid = h0; W.hidT = t0; } } }
   function callOut(b, ctx) { ctx.wsCalled = 1; markSeen('callout'); evw('callout'); scoutGo('callout');
     var inF = (ctx.dgks || []), grp = MEN.filter(function (o) { return inF.indexOf(o.key) >= 0; }), base = grp[0];
@@ -78915,10 +78917,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
   var PRE = null;
-  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
-  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
-    live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
-    MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
+  function clearQBub(f) { try { document.querySelectorAll('.wbub2').forEach(function (b) { var tx = (b.textContent || '').trim(); if (f && f.s) { if (tx !== '?') return; var bx = parseFloat(b.style.left), by = parseFloat(b.style.top); if (isFinite(bx) && isFinite(by) && Math.abs(bx - f.s.x) < 64 && Math.abs(by - (f.s.y - SPH - 4)) < 90) b.remove(); } else if (tx === '?' || tx === '!') { b.remove(); } }); } catch (eB) {} } /* GG-266 */
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (LASTQ.s && Math.hypot(p[0] - LASTQ.s.x, p[1] - LASTQ.s.y) > (CFG.preMax || 160)) { evw('ret:pre:skip:far'); return; } if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); } /* GG-266 */
+  WS.pre = function () { return PRE ? PRE.slice() : null; }; WS.setPre = function (p) { PRE = p ? [p[0], p[1]] : null; }; WS.backToPre = backToPre; WS.afterFight = afterFight; WS.clearQBub = clearQBub;
+  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); clearQBub(null); hud();
+    live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.wq = ''; o.hrBack = 0; o.hT = 0; o.qCd = 0; o.qm = 0; o.sus = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
+    MEN.slice().forEach(function (o) { if (!alive(o)) { o.wsQ = 0; o.hrLock = 0; o.wsX = 0; o.wq = ''; o.qm = 0; o.sus = 0; try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
     if (!live().some(function (o) { return o.p.scout; }) && BIKE && posted().some(function (p) { return p.scout && down(p.k); })) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
     if (allDone() && ST().st !== 'done') { layDown(); later(300, finaleWhenFree); } }
   /* the last fight won: back on the street, the last man lies where he fell (his down frame) for the hit-freeze */
@@ -79138,7 +79142,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { PRE = null; LASTQ = null; clearQBub(null); /* GG-266 */ if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
     if (k !== KEY) return; if (CKAOI) { CKAOI = 0; ckAoi(); } dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
@@ -79186,26 +79190,32 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof inSafe === 'function') { var sf0 = inSafe; inSafe = function () { if (inRoom()) return false; return sf0.apply(this, arguments); }; }
     if (typeof walkTo === 'function') { var wk0 = walkTo; walkTo = function (x, y, fromTap) { if (fromTap && !INTAP) { try { var r = tapStreet(x, y); if (r != null) return r; } catch (e) { evw('err:tap:' + (e && e.message)); } } return wk0.apply(this, arguments); }; }
     try { var UI0 = root.FFF_UI; if (UI0 && typeof UI0.startMatch === 'function') { var smW = UI0.startMatch; UI0.startMatch = function (me, story) { var r = smW.apply(this, arguments);
-      try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
+      try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b;
+        if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} }
+        if (c && c.ws && c.wsAc && b && b.grp && !c._wsAcHpDone) { c._wsAcHpDone = 1; var k0 = (c.amb && c.amb.k) || CFG.acK || 0.62, k1 = (c.amb && c.amb.buddyK) || CFG.acBuddyK || 0.82; b.grp.forEach(function (g, idx) { if (!g) return; var mx = g.max || g.hp; g.hp = Math.max(1, Math.round(mx * (idx === 0 ? k0 : k1))); }); b.turn = 0; evw('ac:hp:' + b.grp.map(function (g) { return Math.round(g.hp * 100 / (g.max || g.hp)) + '%'; }).join(',')); try { if (UI0.render) UI0.render(); } catch (eR2) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
+    if (typeof opnSnkEnd === 'function') { var se0 = opnSnkEnd; opnSnkEnd = function (why) { if (inRoom() && why !== 'td') PRE = null; return se0.apply(this, arguments); }; } /* GG-266 */
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
-    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
+    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { if (W.wsNoKO) { if (W.wsAlley && side === 'back') return { k: CFG.acK || 0.62 }; var fx = af0.call(this, side, Math.max(d, -1)); return (fx && fx.ko) ? { k: side === 'back' ? (CFG.acK || 0.62) : 0.8 } : fx; } return af0.call(this, side, d); }; } /* GG-266: Alley Cat NEVER instant-KOs (silent KOs belong only to Cheap Shot) */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
       if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front'; if (via === 'csc' && sd) side = sd; /* GGD-332 */
-        LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
-        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
-        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; if (side === 'front') { PRE = null; W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; var pm = CFG.preMax || 160; if (via === 'sneak') { var td0 = W.opnTD && W.opnTD.q === q && W.opnTD.x0 != null ? [W.opnTD.x0, W.opnTD.y0] : [W.ryo.x, W.ryo.y]; if (!PRE || (q.s && Math.hypot(PRE[0] - q.s.x, PRE[1] - q.s.y) > pm)) PRE = td0; } else PRE = [W.ryo.x, W.ryo.y];
+        if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; W.wsAlley = 1; try { var rTd = opnTD(q); if (!W.ambOn && !W.dgFight) PRE = null; return rTd; } finally { W.wsNoKO = 0; W.wsAlley = 0; } } /* Erik t1460u + GG-266 */
+        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; W.wsAlley = 1; try { var rBk = st0.call(this, q, via, 'back'); if (!W.ambOn && !W.dgFight) PRE = null; return rBk; } finally { W.wsNoKO = 0; W.wsAlley = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
-      try { if (primary && primary.ws && inRoom()) { W.wavePend = null; g = pull(primary).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, 3); evw('pull:' + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
+      try { if (primary && primary.ws && inRoom()) { W.wavePend = null; var isAc = !!(W.ambOn && W.ambOn.q === primary && W.ambOn.side === 'back'); g = (isAc ? acPack(primary) : pull(primary)).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, isAc ? 2 : 3); evw((isAc ? 'acpull:' : 'pull:') + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
     if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) {
       try { if (inRoom() && ctx && ctx.dg === 'c2') { ctx.ws = 1; ctx.dgm = ctx.dgm || RID; var w2 = ctx.wave && ctx.wave.n === 2;
+        if (!w2 && !ctx.wsCaught && ctx.amb && ctx.amb.side === 'back') { ctx.wsAc = 1; ctx.amb.k = CFG.acK || 0.62; if ((grp || []).length >= 2) ctx.amb.buddyK = CFG.acBuddyK || 0.82; ctx.freeOpen = 1; }
         if (!w2 && !ctx.wsCaught && W.wsHeardQ && performance.now() - (W.wsHeardT || 0) < 8000) { ctx.wsHeard = 1; evw('fight:heard:' + W.wsHeardQ.key); }
         if (w2 && W.wsOP && !ctx.wsOP) { overpower(ctx, grp); evw('wave2:op'); }
         W.wsHeardQ = null; evw('fight:' + (grp || []).length + ':' + (ctx.wsCaught ? 'caught' : ctx.wsHeard ? 'heard' : ctx.amb ? 'amb_' + ctx.amb.side : w2 ? 'wave2' : 'plain') + (ctx.wsOP ? ':op' : '') + (ctx.wave ? ':wave' + ctx.wave.n : '')); } } catch (e) { evw('err:fight:' + (e && e.message)); }
       return fg0.apply(this, arguments); }; }
     if (typeof c2Back === 'function') { var bk0 = c2Back; c2Back = function (win, st) { var r = bk0.apply(this, arguments);
       try { var c = st && st.ctx; if (c && (c.ws || c.dgm === RID)) { var more = !!(win && !st.escaped && c.wave && c.wave.n === 1 && W.waveQ);
+          if (!win || (st && st.escaped)) PRE = null; /* GG-266: clear PRE on escape/loss */
           evw('back:' + (win && !st.escaped ? 'win' : st && st.escaped ? 'esc' : 'loss') + (more ? ':more' : '') + ':' + nDown());
           if (!more) W.wsOP = 0; GRACE = CFG.grace; later(60, afterFight); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
     try { var EN = root.ENGINE; if (EN && typeof EN.dueJoin === 'function') { var dj0 = EN.dueJoin; EN.dueJoin = function (b) { var r = dj0.apply(this, arguments);
@@ -79279,7 +79289,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var CFG = WS.CFG = { qT: 0.5, qCaught: false, qCd: 1.1, coreR: 0.6, coreA: 0.7, hearR: 140, closeR: 100, walkR: 110, walkT: 0.9, walkTurn: 0.6,
     acR: 165, acAuto: 58, hideSeeR: 40, litK: 1.3, rimK: 1.15, opK: 1.4, opDmg: 1, whistleT: 4.2, seenT: 0.7, lockT: 1.8, grace: 1.2,
     chK: 1.0,               /* every character on the street at the town-map scale (Ryo's town height = SPH; Erik t1428u / t1429u) */
-    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3 };
+    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3, pairR: 100, acK: 0.62, acBuddyK: 0.82, preMax: 160 }; /* GG-266 */
   if (DEF && DEF.cfg) Object.assign(CFG, DEF.cfg); /* MS_HOOK */
   /* ================= THE ROUTES (who holds the row, who takes it) ================= */
   var R0 = 'c2_boso';
@@ -79835,7 +79845,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tickMan(f, dt) {
     var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0 && !(DEF && DEF.deaf && DEF.deaf(f)); f.mv = 0; /* MS_HOOK: deaf (upper level) */
     if (f.stun > 0) { f.stun -= dt; }
-    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) f.hrLock = 0; /* GGD-338: an expired lock used to stay negative = truthy, so hearLock() forced every later strike on him to a front ambush */ turnTo(f, toRyo(f), dt, 9); }
+    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) { f.hrLock = 0; f.hrBack = 0; f.qm = 0; f.sus = 0; clearQBub(f); coneDraw(f); } /* GGD-338 + GG-266 */ else turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
@@ -79847,7 +79857,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       else if (f.hT) f.hT = Math.max(0, f.hT - dt * 0.6);
       if (sg === 2) { spotted(f, 'core'); return; }
       if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; f.hrBack = 0; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
-      if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; evw('q:clear:' + f.key); } }
+      if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; f.wq = ''; f.hrBack = 0; f.qm = 0; f.sus = 0; clearQBub(f); if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; coneDraw(f); evw('q:clear:' + f.key); } } /* GG-266 */
       if (f.qCd > 0) f.qCd -= dt;
     }
     f.ring.classList.toggle('on', running() && dRyo(f) < CFG.hearR + 120); if (!(f.hrLock > 0)) f.ring.classList.remove('hot');
@@ -79858,7 +79868,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function zoneOf(f) { return f.p.z; }
   function mates(f, n, pool) { var L = (pool || live()).filter(function (o) { return o !== f && !o.p.scout && zoneOf(o) === zoneOf(f); }).sort(function (a, b) { return Math.hypot(a.s.x - f.s.x, a.s.y - f.s.y) - Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y); }); return L.slice(0, Math.max(0, n)); }
   function pull(f) { var n = haN(); return [f].concat(mates(f, n - 1)); }
+  function acPack(f) { var r = CFG.pairR || 100; var near = live().filter(function (o) { return o !== f && !o.p.scout && Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y) <= r; }).sort(function (a, b) { return Math.hypot(a.s.x - f.s.x, a.s.y - f.s.y) - Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y); }); return near.length ? [f, near[0]] : [f]; } /* GG-266 Option C */
   WS.pullOf = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? pull(f).map(function (o) { return o.key; }) : []; };
+  WS.acPackOf = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? acPack(f).map(function (o) { return o.key; }) : []; };
   function reinf(grp) { var z1 = grp.some(function (o) { return zoneOf(o) === 1; }); if (!z1) return []; return live().filter(function (o) { return zoneOf(o) === 2 && grp.indexOf(o) < 0; }).slice(0, 3); }
   function markSeen(why) { var s = ST(); if (!s.seen) { s.seen = 1; s.seenWhy = why; sv(); } hud(); }
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
@@ -79948,7 +79960,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       })();
     });
   }
-  function spotted(f, why) { if (W.wsSeen || busy()) return; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
+  function spotted(f, why) { if (W.wsSeen || busy()) return; PRE = null; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
     try { bubbleOn(f.s, '!'); } catch (e) {} snd('cutin', 0.6); W.busy = true; W.path = []; W.ryo.v = 0; try { stickEnd(); } catch (e2) {}
     var scout = f.p.scout, grp;
     if (scout) {
@@ -79964,7 +79976,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (nx.length) { W.wavePend = { t: performance.now(), grp: grp.slice(), list: W.dgF, cap: 3, next: nx, inside: true, dgm: RID }; evw('wave:shop:' + nx.length); }
     W.fLv = grpLv(grp); W.dgFight = grp[0]; evw('fight:caught:' + ids.length + ':' + ctx.dgks.join(','));
     fight(ids, false, ctx); }
-  function closeFight(f) { if (busy()) return; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
+  function closeFight(f) { if (busy()) return; PRE = null; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
     try { ambStrike(f, 'tap', 'front'); } finally { if (!W.ambOn) { W.hid = h0; W.hidT = t0; } } }
   function callOut(b, ctx) { ctx.wsCalled = 1; markSeen('callout'); evw('callout'); scoutGo('callout');
     var inF = (ctx.dgks || []), grp = MEN.filter(function (o) { return inF.indexOf(o.key) >= 0; }), base = grp[0];
@@ -80093,10 +80105,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
   var PRE = null;
-  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
-  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
-    live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
-    MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
+  function clearQBub(f) { try { document.querySelectorAll('.wbub2').forEach(function (b) { var tx = (b.textContent || '').trim(); if (f && f.s) { if (tx !== '?') return; var bx = parseFloat(b.style.left), by = parseFloat(b.style.top); if (isFinite(bx) && isFinite(by) && Math.abs(bx - f.s.x) < 64 && Math.abs(by - (f.s.y - SPH - 4)) < 90) b.remove(); } else if (tx === '?' || tx === '!') { b.remove(); } }); } catch (eB) {} } /* GG-266 */
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (LASTQ.s && Math.hypot(p[0] - LASTQ.s.x, p[1] - LASTQ.s.y) > (CFG.preMax || 160)) { evw('ret:pre:skip:far'); return; } if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); } /* GG-266 */
+  WS.pre = function () { return PRE ? PRE.slice() : null; }; WS.setPre = function (p) { PRE = p ? [p[0], p[1]] : null; }; WS.backToPre = backToPre; WS.afterFight = afterFight; WS.clearQBub = clearQBub;
+  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); clearQBub(null); hud();
+    live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.wq = ''; o.hrBack = 0; o.hT = 0; o.qCd = 0; o.qm = 0; o.sus = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
+    MEN.slice().forEach(function (o) { if (!alive(o)) { o.wsQ = 0; o.hrLock = 0; o.wsX = 0; o.wq = ''; o.qm = 0; o.sus = 0; try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
     if (!live().some(function (o) { return o.p.scout; }) && BIKE && posted().some(function (p) { return p.scout && down(p.k); })) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
     if (allDone() && ST().st !== 'done') { layDown(); later(300, finaleWhenFree); } }
   /* the last fight won: back on the street, the last man lies where he fell (his down frame) for the hit-freeze */
@@ -80314,7 +80328,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { PRE = null; LASTQ = null; clearQBub(null); /* GG-266 */ if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
     if (k !== KEY) return; if (CKAOI) { CKAOI = 0; ckAoi(); } dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
@@ -80362,26 +80376,32 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof inSafe === 'function') { var sf0 = inSafe; inSafe = function () { if (inRoom()) return false; return sf0.apply(this, arguments); }; }
     if (typeof walkTo === 'function') { var wk0 = walkTo; walkTo = function (x, y, fromTap) { if (fromTap && !INTAP) { try { var r = tapStreet(x, y); if (r != null) return r; } catch (e) { evw('err:tap:' + (e && e.message)); } } return wk0.apply(this, arguments); }; }
     try { var UI0 = root.FFF_UI; if (UI0 && typeof UI0.startMatch === 'function') { var smW = UI0.startMatch; UI0.startMatch = function (me, story) { var r = smW.apply(this, arguments);
-      try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
+      try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b;
+        if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} }
+        if (c && c.ws && c.wsAc && b && b.grp && !c._wsAcHpDone) { c._wsAcHpDone = 1; var k0 = (c.amb && c.amb.k) || CFG.acK || 0.62, k1 = (c.amb && c.amb.buddyK) || CFG.acBuddyK || 0.82; b.grp.forEach(function (g, idx) { if (!g) return; var mx = g.max || g.hp; g.hp = Math.max(1, Math.round(mx * (idx === 0 ? k0 : k1))); }); b.turn = 0; evw('ac:hp:' + b.grp.map(function (g) { return Math.round(g.hp * 100 / (g.max || g.hp)) + '%'; }).join(',')); try { if (UI0.render) UI0.render(); } catch (eR2) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
+    if (typeof opnSnkEnd === 'function') { var se0 = opnSnkEnd; opnSnkEnd = function (why) { if (inRoom() && why !== 'td') PRE = null; return se0.apply(this, arguments); }; } /* GG-266 */
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
-    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
+    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { if (W.wsNoKO) { if (W.wsAlley && side === 'back') return { k: CFG.acK || 0.62 }; var fx = af0.call(this, side, Math.max(d, -1)); return (fx && fx.ko) ? { k: side === 'back' ? (CFG.acK || 0.62) : 0.8 } : fx; } return af0.call(this, side, d); }; } /* GG-266: Alley Cat NEVER instant-KOs (silent KOs belong only to Cheap Shot) */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
       if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front'; if (via === 'csc' && sd) side = sd; /* GGD-332 */
-        LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
-        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
-        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; if (side === 'front') { PRE = null; W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; var pm = CFG.preMax || 160; if (via === 'sneak') { var td0 = W.opnTD && W.opnTD.q === q && W.opnTD.x0 != null ? [W.opnTD.x0, W.opnTD.y0] : [W.ryo.x, W.ryo.y]; if (!PRE || (q.s && Math.hypot(PRE[0] - q.s.x, PRE[1] - q.s.y) > pm)) PRE = td0; } else PRE = [W.ryo.x, W.ryo.y];
+        if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; W.wsAlley = 1; try { var rTd = opnTD(q); if (!W.ambOn && !W.dgFight) PRE = null; return rTd; } finally { W.wsNoKO = 0; W.wsAlley = 0; } } /* Erik t1460u + GG-266 */
+        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; W.wsAlley = 1; try { var rBk = st0.call(this, q, via, 'back'); if (!W.ambOn && !W.dgFight) PRE = null; return rBk; } finally { W.wsNoKO = 0; W.wsAlley = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
-      try { if (primary && primary.ws && inRoom()) { W.wavePend = null; g = pull(primary).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, 3); evw('pull:' + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
+      try { if (primary && primary.ws && inRoom()) { W.wavePend = null; var isAc = !!(W.ambOn && W.ambOn.q === primary && W.ambOn.side === 'back'); g = (isAc ? acPack(primary) : pull(primary)).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, isAc ? 2 : 3); evw((isAc ? 'acpull:' : 'pull:') + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
     if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) {
       try { if (inRoom() && ctx && ctx.dg === 'c2') { ctx.ws = 1; ctx.dgm = ctx.dgm || RID; var w2 = ctx.wave && ctx.wave.n === 2;
+        if (!w2 && !ctx.wsCaught && ctx.amb && ctx.amb.side === 'back') { ctx.wsAc = 1; ctx.amb.k = CFG.acK || 0.62; if ((grp || []).length >= 2) ctx.amb.buddyK = CFG.acBuddyK || 0.82; ctx.freeOpen = 1; }
         if (!w2 && !ctx.wsCaught && W.wsHeardQ && performance.now() - (W.wsHeardT || 0) < 8000) { ctx.wsHeard = 1; evw('fight:heard:' + W.wsHeardQ.key); }
         if (w2 && W.wsOP && !ctx.wsOP) { overpower(ctx, grp); evw('wave2:op'); }
         W.wsHeardQ = null; evw('fight:' + (grp || []).length + ':' + (ctx.wsCaught ? 'caught' : ctx.wsHeard ? 'heard' : ctx.amb ? 'amb_' + ctx.amb.side : w2 ? 'wave2' : 'plain') + (ctx.wsOP ? ':op' : '') + (ctx.wave ? ':wave' + ctx.wave.n : '')); } } catch (e) { evw('err:fight:' + (e && e.message)); }
       return fg0.apply(this, arguments); }; }
     if (typeof c2Back === 'function') { var bk0 = c2Back; c2Back = function (win, st) { var r = bk0.apply(this, arguments);
       try { var c = st && st.ctx; if (c && (c.ws || c.dgm === RID)) { var more = !!(win && !st.escaped && c.wave && c.wave.n === 1 && W.waveQ);
+          if (!win || (st && st.escaped)) PRE = null; /* GG-266: clear PRE on escape/loss */
           evw('back:' + (win && !st.escaped ? 'win' : st && st.escaped ? 'esc' : 'loss') + (more ? ':more' : '') + ':' + nDown());
           if (!more) W.wsOP = 0; GRACE = CFG.grace; later(60, afterFight); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
     try { var EN = root.ENGINE; if (EN && typeof EN.dueJoin === 'function') { var dj0 = EN.dueJoin; EN.dueJoin = function (b) { var r = dj0.apply(this, arguments);
@@ -80931,7 +80951,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var CFG = WS.CFG = { qT: 0.5, qCaught: false, qCd: 1.1, coreR: 0.6, coreA: 0.7, hearR: 140, closeR: 100, walkR: 110, walkT: 0.9, walkTurn: 0.6,
     acR: 165, acAuto: 58, hideSeeR: 40, litK: 1.3, rimK: 1.15, opK: 1.4, opDmg: 1, whistleT: 4.2, seenT: 0.7, lockT: 1.8, grace: 1.2,
     chK: 1.0,               /* every character on the street at the town-map scale (Ryo's town height = SPH; Erik t1428u / t1429u) */
-    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3 };
+    throwR: 200, lookT: 4.0, lureR: 360, freeze: 0.3, pairR: 100, acK: 0.62, acBuddyK: 0.82, preMax: 160 }; /* GG-266 */
   if (DEF && DEF.cfg) Object.assign(CFG, DEF.cfg); /* MS_HOOK */
   /* ================= THE ROUTES (who holds the row, who takes it) ================= */
   var R0 = 'c2_boso';
@@ -81487,7 +81507,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function tickMan(f, dt) {
     var s = f.s, can = !busy() && !W.wsSeen && tagsLive() && GRACE <= 0 && !(DEF && DEF.deaf && DEF.deaf(f)); f.mv = 0; /* MS_HOOK: deaf (upper level) */
     if (f.stun > 0) { f.stun -= dt; }
-    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) f.hrLock = 0; /* GGD-338: an expired lock used to stay negative = truthy, so hearLock() forced every later strike on him to a front ambush */ turnTo(f, toRyo(f), dt, 9); }
+    if (f.hrLock > 0) { f.hrLock -= dt; if (f.hrLock <= 0) { f.hrLock = 0; f.hrBack = 0; f.qm = 0; f.sus = 0; clearQBub(f); coneDraw(f); } /* GGD-338 + GG-266 */ else turnTo(f, toRyo(f), dt, 9); }
     else if (f.wsQ > 0) { turnTo(f, toRyo(f), dt, 5); }
     else { var a = routine(f, dt); turnTo(f, a, dt, f.whT > 0 ? 7 : 3.2); }
     if (can) {
@@ -81499,7 +81519,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       else if (f.hT) f.hT = Math.max(0, f.hT - dt * 0.6);
       if (sg === 2) { spotted(f, 'core'); return; }
       if (sg === 1) { if (CFG.qCaught) { spotted(f, 'edge'); return; } if (!(f.wsQ > 0) && !(f.qCd > 0)) { f.wsQ = CFG.qT; f.wq = 'edge'; f.hrBack = 0; try { bubbleOn(s, '?'); } catch (e3) {} snd('tick', 0.5); evw('q:' + f.key); } }
-      if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; evw('q:clear:' + f.key); } }
+      if (f.wsQ > 0) { f.wsQ -= dt; if (f.wsQ <= 0) { f.wsQ = 0; f.wq = ''; f.hrBack = 0; f.qm = 0; f.sus = 0; clearQBub(f); if (sight(f) > 0) { spotted(f, 'q'); return; } f.qCd = CFG.qCd; coneDraw(f); evw('q:clear:' + f.key); } } /* GG-266 */
       if (f.qCd > 0) f.qCd -= dt;
     }
     f.ring.classList.toggle('on', running() && dRyo(f) < CFG.hearR + 120); if (!(f.hrLock > 0)) f.ring.classList.remove('hot');
@@ -81510,7 +81530,9 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function zoneOf(f) { return f.p.z; }
   function mates(f, n, pool) { var L = (pool || live()).filter(function (o) { return o !== f && !o.p.scout && zoneOf(o) === zoneOf(f); }).sort(function (a, b) { return Math.hypot(a.s.x - f.s.x, a.s.y - f.s.y) - Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y); }); return L.slice(0, Math.max(0, n)); }
   function pull(f) { var n = haN(); return [f].concat(mates(f, n - 1)); }
+  function acPack(f) { var r = CFG.pairR || 100; var near = live().filter(function (o) { return o !== f && !o.p.scout && Math.hypot(o.s.x - f.s.x, o.s.y - f.s.y) <= r; }).sort(function (a, b) { return Math.hypot(a.s.x - f.s.x, a.s.y - f.s.y) - Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y); }); return near.length ? [f, near[0]] : [f]; } /* GG-266 Option C */
   WS.pullOf = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? pull(f).map(function (o) { return o.key; }) : []; };
+  WS.acPackOf = function (k) { var f = MEN.filter(function (m) { return m.key === k; })[0]; return f ? acPack(f).map(function (o) { return o.key; }) : []; };
   function reinf(grp) { var z1 = grp.some(function (o) { return zoneOf(o) === 1; }); if (!z1) return []; return live().filter(function (o) { return zoneOf(o) === 2 && grp.indexOf(o) < 0; }).slice(0, 3); }
   function markSeen(why) { var s = ST(); if (!s.seen) { s.seen = 1; s.seenWhy = why; sv(); } hud(); }
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
@@ -81525,7 +81547,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     try { comment([['aoi', 'The scout! He\u2019s riding for the quay.']]); } catch (e2) {} hud(); return true; }
   function overpower(ctx, ids) { var CH = {}; try { CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {}; } catch (e) {}
     ctx.toughHp = ids.map(function (id) { var b = ((CH[id] || {}).hp | 0) || 38; if (ids.length === 3 && typeof GROUP3_HP === 'number' && GROUP3_HP > b) b = GROUP3_HP; return Math.round(b * CFG.opK); }); ctx.c2dmg = (ctx.c2dmg | 0) + CFG.opDmg; ctx.wsOP = 1; }
-  function spotted(f, why) { if (W.wsSeen || busy()) return; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
+  function spotted(f, why) { if (W.wsSeen || busy()) return; PRE = null; W.wsSeen = 1; f.wsX = 1; coneDraw(f); evw('spot:' + f.key + ':' + why); markSeen(f.key + ':' + why);
     try { bubbleOn(f.s, '!'); } catch (e) {} snd('cutin', 0.6); W.busy = true; W.path = []; W.ryo.v = 0; try { stickEnd(); } catch (e2) {}
     var scout = f.p.scout, grp; if (scout) { scoutGo('seen'); var r67 = live().filter(function (o) { return zoneOf(o) === zoneOf(f) && !o.p.scout; }).sort(function (a, b) { return dRyo(a) - dRyo(b); }); if (!r67.length) { W.busy = false; W.wsSeen = 0; afterFight(); return; } grp = pull(r67[0]); }
     else { scoutGo('alarm'); grp = (DEF && DEF.caughtN) ? [f].concat(mates(f, DEF.caughtN - 1)) : pull(f); } /* GS_HOOK: caught = spotter + zone-mates */
@@ -81536,7 +81558,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (nx.length) { W.wavePend = { t: performance.now(), grp: grp.slice(), list: W.dgF, cap: 3, next: nx, inside: true, dgm: RID }; evw('wave:shop:' + nx.length); }
     W.fLv = grpLv(grp); W.dgFight = grp[0]; evw('fight:caught:' + ids.length + ':' + ctx.dgks.join(','));
     fight(ids, false, ctx); }
-  function closeFight(f) { if (busy()) return; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
+  function closeFight(f) { if (busy()) return; PRE = null; evw('close:' + f.key); W.wsHeardQ = f; W.wsHeardT = performance.now(); var h0 = W.hid, t0 = W.hidT; W.hid = null; W.hidT = -9;
     try { ambStrike(f, 'tap', 'front'); } finally { if (!W.ambOn) { W.hid = h0; W.hidT = t0; } } }
   function callOut(b, ctx) { ctx.wsCalled = 1; markSeen('callout'); evw('callout'); scoutGo('callout');
     var inF = (ctx.dgks || []), grp = MEN.filter(function (o) { return inF.indexOf(o.key) >= 0; }), base = grp[0];
@@ -81665,10 +81687,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- after each fight ---------------- */
   /* the Alley Cat turnaround leaves Ryo standing in front of the man; back on the street he is returned to the spot he struck from (hidden behind the post) so a mate's cone doesn't catch him the instant the fight ends */
   var PRE = null;
-  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); }
-  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); hud();
-    live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
-    MEN.slice().forEach(function (o) { if (!alive(o)) { try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
+  function clearQBub(f) { try { document.querySelectorAll('.wbub2').forEach(function (b) { var tx = (b.textContent || '').trim(); if (f && f.s) { if (tx !== '?') return; var bx = parseFloat(b.style.left), by = parseFloat(b.style.top); if (isFinite(bx) && isFinite(by) && Math.abs(bx - f.s.x) < 64 && Math.abs(by - (f.s.y - SPH - 4)) < 90) b.remove(); } else if (tx === '?' || tx === '!') { b.remove(); } }); } catch (eB) {} } /* GG-266 */
+  function backToPre() { var p = PRE; PRE = null; if (!p || !W.ryo || !LASTQ || alive(LASTQ)) return; if (LASTQ.s && Math.hypot(p[0] - LASTQ.s.x, p[1] - LASTQ.s.y) > (CFG.preMax || 160)) { evw('ret:pre:skip:far'); return; } if (Math.hypot(W.ryo.x - p[0], W.ryo.y - p[1]) < 4) return; W.path = []; W.arrive = null; W.ryo.v = 0; W.ryo.moving = false; W.ryo.x = p[0]; W.ryo.y = p[1]; place(W.ryo, 0); if (W.aoi) { var La = landPt(p[0], p[1] + 26); W.aoi.x = La[0]; W.aoi.y = La[1]; place(W.aoi, 0); } try { camera(true); } catch (e) {} evw('ret:pre'); } /* GG-266 */
+  WS.pre = function () { return PRE ? PRE.slice() : null; }; WS.setPre = function (p) { PRE = p ? [p[0], p[1]] : null; }; WS.backToPre = backToPre; WS.afterFight = afterFight; WS.clearQBub = clearQBub;
+  function afterFight() { if (!inRoom()) return; W.tagSig = ''; GRACE = CFG.grace; backToPre(); clearQBub(null); hud();
+    live().forEach(function (o) { o.hrLock = 0; o.wsQ = 0; o.wsX = 0; o.wq = ''; o.hrBack = 0; o.hT = 0; o.qCd = 0; o.qm = 0; o.sus = 0; o.lure = null; o.whT = 0; o.st = 'post'; if (Math.hypot(o.s.x - o.p.x, o.s.y - o.p.y) > 4 && o.p.pose !== 'pace') { o.s.x = o.p.x; o.s.y = o.p.y; place(o.s, 0); } coneDraw(o); });
+    MEN.slice().forEach(function (o) { if (!alive(o)) { o.wsQ = 0; o.hrLock = 0; o.wsX = 0; o.wq = ''; o.qm = 0; o.sus = 0; try { o.cone.remove(); o.ring.remove(); } catch (e) {} MEN.splice(MEN.indexOf(o), 1); } });
     if (!live().some(function (o) { return o.p.scout; }) && BIKE && posted().some(function (p) { return p.scout && down(p.k); })) { try { BIKE.el.remove(); } catch (e2) {} BIKE = null; }
     if (allDone() && ST().st !== 'done') { layDown(); later(300, finaleWhenFree); } }
   /* the last fight won: back on the street, the last man lies where he fell (his down frame) for the hit-freeze */
@@ -81886,7 +81910,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the frame ---------------- */
   var lastK = null;
   function frame(dt) { var k = room();
-    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
+    if (k !== lastK) { var was = lastK; lastK = k; if (k === KEY) { if (POPPED !== W.inside) popRoom(); } else { if (was === KEY) { PRE = null; LASTQ = null; clearQBub(null); /* GG-266 */ if (DEF && DEF.leave) try { DEF.leave(); } catch (eL) {} /* MS_HOOK */ MEN.length = 0; HUD = null; WH = null; BIKE = null; resetThrowables(); AIMSVG = null; THR = null; POPVISIT = false; partyScale(false); rain(false); if (!SEQ) musDuck(null); if (LB) { LB.forEach(function (d) { d.remove(); }); LB = null; } try { var wLb = document.getElementById('world'); if (wLb && !document.querySelector('.wslb')) { wLb.classList.remove('wslbOn'); W.lbPad = 0; } } catch (eLb) {} } if (k === 'town' && was === KEY) alertSync(); } }
     if (k === 'town') { if (!frame._t || performance.now() - frame._t > 250) { frame._t = performance.now(); try { townTick(); } catch (e) { evw('err:town:' + (e && e.message)); } } return; }
     if (ALB && ALB.classList.contains('on')) ALB.classList.remove('on');
     if (k !== KEY) return; if (CKAOI) { CKAOI = 0; ckAoi(); } dt = Math.min(0.1, dt || 0.016); if (DEF && DEF.tick) DEF.tick(dt); /* MS_HOOK: the twist clock */ ventTick(dt); if (GRACE > 0) GRACE -= dt; pickSprites(); aimTick();
@@ -81934,26 +81958,32 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     if (typeof inSafe === 'function') { var sf0 = inSafe; inSafe = function () { if (inRoom()) return false; return sf0.apply(this, arguments); }; }
     if (typeof walkTo === 'function') { var wk0 = walkTo; walkTo = function (x, y, fromTap) { if (fromTap && !INTAP) { try { var r = tapStreet(x, y); if (r != null) return r; } catch (e) { evw('err:tap:' + (e && e.message)); } } return wk0.apply(this, arguments); }; }
     try { var UI0 = root.FFF_UI; if (UI0 && typeof UI0.startMatch === 'function') { var smW = UI0.startMatch; UI0.startMatch = function (me, story) { var r = smW.apply(this, arguments);
-      try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b; if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
+      try { var c = story && story.ctx, b = UI0.ST && UI0.ST.b;
+        if (c && c.wsOP && b && b.grp && !c._wsOpDone) { c._wsOpDone = 1; b.grp.forEach(function (g) { if (!g) return; var m = Math.round((g.max || g.hp) * CFG.opK); g.hp = Math.round(g.hp * CFG.opK); g.max = m; }); evw('op:hp:' + b.grp.map(function (g) { return g.hp; }).join('-')); try { if (UI0.render) UI0.render(); } catch (eR) {} }
+        if (c && c.ws && c.wsAc && b && b.grp && !c._wsAcHpDone) { c._wsAcHpDone = 1; var k0 = (c.amb && c.amb.k) || CFG.acK || 0.62, k1 = (c.amb && c.amb.buddyK) || CFG.acBuddyK || 0.82; b.grp.forEach(function (g, idx) { if (!g) return; var mx = g.max || g.hp; g.hp = Math.max(1, Math.round(mx * (idx === 0 ? k0 : k1))); }); b.turn = 0; evw('ac:hp:' + b.grp.map(function (g) { return Math.round(g.hp * 100 / (g.max || g.hp)) + '%'; }).join(',')); try { if (UI0.render) UI0.render(); } catch (eR2) {} } } catch (e) { evw('err:op:' + (e && e.message)); }
       return r; }; } } catch (eU) {}
+    if (typeof opnSnkEnd === 'function') { var se0 = opnSnkEnd; opnSnkEnd = function (why) { if (inRoom() && why !== 'td') PRE = null; return se0.apply(this, arguments); }; } /* GG-266 */
     if (typeof ambSide === 'function') { var sd0 = ambSide; ambSide = function (q) { if (q && q.ws && inRoom()) return sideOf(q); return sd0.apply(this, arguments); }; }
-    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { return af0.call(this, side, W.wsNoKO ? Math.max(d, -1) : d); }; } /* Erik rule: sneaking up on a stealth-street man ALWAYS opens the Alley Cat fight (he starts on the floor, Ryo gets the free first turn), never a silent knockout */
+    if (typeof ambFx === 'function') { var af0 = ambFx; ambFx = function (side, d) { if (W.wsNoKO) { if (W.wsAlley && side === 'back') return { k: CFG.acK || 0.62 }; var fx = af0.call(this, side, Math.max(d, -1)); return (fx && fx.ko) ? { k: side === 'back' ? (CFG.acK || 0.62) : 0.8 } : fx; } return af0.call(this, side, d); }; } /* GG-266: Alley Cat NEVER instant-KOs (silent KOs belong only to Cheap Shot) */
     if (typeof ambStrike === 'function') { var st0 = ambStrike; ambStrike = function (q, via, sd) {
       if (q && q.ws && inRoom()) { var side = via === 'sneak' ? 'back' : sideOf(q); if (sd === 'front') side = 'front'; if (via === 'csc' && sd) side = sd; /* GGD-332 */
-        LASTQ = q; if (side === 'front') { W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
-        LASTQ = q; if (via !== 'sneak') PRE = [W.ryo.x, W.ryo.y]; if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; try { return opnTD(q); } finally { W.wsNoKO = 0; } } /* Erik t1460u: every stealth back strike is the REAL Alley Cat (opnTD: turnaround, plant-and-punch to the gut, sting + two zooms); opnTD re-enters here with via 'sneak' for the hit itself */
-        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'back'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; if (side === 'front') { PRE = null; W.wsHeardQ = q; W.wsHeardT = performance.now(); W.hid = null; W.hidT = -9; evw('strike:front:' + q.key + ':' + via); W.wsNoKO = 1; try { return st0.call(this, q, via, 'front'); } finally { W.wsNoKO = 0; } } /* no-KO */
+        LASTQ = q; var pm = CFG.preMax || 160; if (via === 'sneak') { var td0 = W.opnTD && W.opnTD.q === q && W.opnTD.x0 != null ? [W.opnTD.x0, W.opnTD.y0] : [W.ryo.x, W.ryo.y]; if (!PRE || (q.s && Math.hypot(PRE[0] - q.s.x, PRE[1] - q.s.y) > pm)) PRE = td0; } else PRE = [W.ryo.x, W.ryo.y];
+        if (via !== 'sneak' && via !== 'csc' && typeof opnTD === 'function' && !W.opnTD) { evw('ac:path:opnTD:' + q.key + ':' + via); W.wsNoKO = 1; W.wsAlley = 1; try { var rTd = opnTD(q); if (!W.ambOn && !W.dgFight) PRE = null; return rTd; } finally { W.wsNoKO = 0; W.wsAlley = 0; } } /* Erik t1460u + GG-266 */
+        evw('strike:back:' + q.key + ':' + via); W.wsNoKO = 1; W.wsAlley = 1; try { var rBk = st0.call(this, q, via, 'back'); if (!W.ambOn && !W.dgFight) PRE = null; return rBk; } finally { W.wsNoKO = 0; W.wsAlley = 0; } } /* no-KO */
       return st0.apply(this, arguments); }; }
     if (typeof noticedPack === 'function') { var np0 = noticedPack; noticedPack = function (primary, list) { var g = np0.apply(this, arguments);
-      try { if (primary && primary.ws && inRoom()) { W.wavePend = null; g = pull(primary).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, 3); evw('pull:' + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
+      try { if (primary && primary.ws && inRoom()) { W.wavePend = null; var isAc = !!(W.ambOn && W.ambOn.q === primary && W.ambOn.side === 'back'); g = (isAc ? acPack(primary) : pull(primary)).filter(alive); if (g.indexOf(primary) < 0) g.unshift(primary); g = g.slice(0, isAc ? 2 : 3); evw((isAc ? 'acpull:' : 'pull:') + g.length + ':' + g.map(function (o) { return o.key; }).join(',')); } } catch (e) { evw('err:pull:' + (e && e.message)); } return g; }; }
     if (typeof fight === 'function') { var fg0 = fight; fight = function (grp, boss, ctx) {
       try { if (inRoom() && ctx && ctx.dg === 'c2') { ctx.ws = 1; ctx.dgm = ctx.dgm || RID; var w2 = ctx.wave && ctx.wave.n === 2;
+        if (!w2 && !ctx.wsCaught && ctx.amb && ctx.amb.side === 'back') { ctx.wsAc = 1; ctx.amb.k = CFG.acK || 0.62; if ((grp || []).length >= 2) ctx.amb.buddyK = CFG.acBuddyK || 0.82; ctx.freeOpen = 1; }
         if (!w2 && !ctx.wsCaught && W.wsHeardQ && performance.now() - (W.wsHeardT || 0) < 8000) { ctx.wsHeard = 1; evw('fight:heard:' + W.wsHeardQ.key); }
         if (w2 && W.wsOP && !ctx.wsOP) { overpower(ctx, grp); evw('wave2:op'); }
         W.wsHeardQ = null; evw('fight:' + (grp || []).length + ':' + (ctx.wsCaught ? 'caught' : ctx.wsHeard ? 'heard' : ctx.amb ? 'amb_' + ctx.amb.side : w2 ? 'wave2' : 'plain') + (ctx.wsOP ? ':op' : '') + (ctx.wave ? ':wave' + ctx.wave.n : '')); } } catch (e) { evw('err:fight:' + (e && e.message)); }
       return fg0.apply(this, arguments); }; }
     if (typeof c2Back === 'function') { var bk0 = c2Back; c2Back = function (win, st) { var r = bk0.apply(this, arguments);
       try { var c = st && st.ctx; if (c && (c.ws || c.dgm === RID)) { var more = !!(win && !st.escaped && c.wave && c.wave.n === 1 && W.waveQ);
+          if (!win || (st && st.escaped)) PRE = null; /* GG-266: clear PRE on escape/loss */
           evw('back:' + (win && !st.escaped ? 'win' : st && st.escaped ? 'esc' : 'loss') + (more ? ':more' : '') + ':' + nDown());
           if (!more) W.wsOP = 0; GRACE = CFG.grace; later(60, afterFight); } } catch (e) { evw('err:back:' + (e && e.message)); } return r; }; }
     try { var EN = root.ENGINE; if (EN && typeof EN.dueJoin === 'function') { var dj0 = EN.dueJoin; EN.dueJoin = function (b) { var r = dj0.apply(this, arguments);
