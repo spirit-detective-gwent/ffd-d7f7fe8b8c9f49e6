@@ -103,6 +103,11 @@ What they share, and what the rules below turn into checks:
 - [auto] The recorder notes visible phone-call / radio banners and toasts (\`#nsRadio.on\`, \`#radio\`, \`.phone\`, toast elements) on every sample, and scene_check reads them again right after the scene, after the settle, and after re-entry. The game's \`radio:<who>\` events count too. Any hit during or immediately after the scene FAILS.
 - [manual] **Key-beat still audit:** before PR review, compare the key beat stills (the contact strip and beat stills scene_check saves) with the dialogue script. If the text says a character is kneeling, slumped, down, or holding something, the rendered pose and the room must show it (section 8).
 
+### S16. Scripted vehicle heading vs facing (VEH_FACE, Erik t2702u, Dec 19, 2026)  [auto]
+- Any scripted vehicle ride whose travel vector is predominantly vertical (|dy| > |dx|) must use a declared rear-view (north / away, dy < 0) or front-view (south / toward, dy > 0) vehicle+rider asset, never a side-view sprite; side-view (world/props/bike_rider.webp) is strictly east/west (|dx| >= |dy|). The rear-view rider is scaled to the standing rider's real size in the scene (t2703u).
+- [auto] `python3 tools/scene_check/vehicle_facing_check.py` reads the declared `VEH_VIEWS` registry, runs `vehView(dx, dy)` on probe vectors, checks every scout ride (scoutGo and scoutCinematic in all street-engine copies) picks its view from its travel vector, checks each street's scout ride vector against the required view, and checks the declared assets exist on disk. Without `--static-only` it also plays the Minato-sō alley cinematic live and reads the riding bike's `data-veh-view` and frames. `--self-test` proves it fails when a vertical ride uses the side-view sprite, when front and rear are swapped, when a rear asset is missing, and when a south ride has no front-view art.
+- Applies to Chapter 2 and later scripted vehicle rides. Chapter 1 is locked and has no scripted vehicle rides.
+
 ## 3. Declaring a scene
 
 See `tools/scene_check/README.md` for the full schema. In short:

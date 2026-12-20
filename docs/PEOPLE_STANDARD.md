@@ -145,6 +145,14 @@ After changing the tool, run `python3 tools/sprite_check/selftest.py`: it damage
 
 ---
 
+## Vehicle + rider directional facing (Erik t2702u / t2703u, Dec 19, 2026)
+
+- Any scripted vehicle ride whose travel vector is predominantly vertical (|dy| > |dx|) must use a declared rear-view (north / away, dy < 0) or front-view (south / toward, dy > 0) vehicle+rider asset, never a side-view sprite; side-view (world/props/bike_rider.webp) is strictly east/west (|dx| >= |dy|). The rear-view rider is scaled to the standing rider's real size in the scene (t2703u).
+- A vehicle+rider sprite is drawn for one facing: side view shows the rider in profile, rear view shows the rider's back, front view shows the rider's face. Never rotate, flip vertically or reuse a side-view sprite for a vertical ride.
+- Declared views live in `VEH_VIEWS` in `index.html` (FFF_PROPS): side = `world/props/bike_rider.webp`; rear = `world/props/bike_scout_rear_0..3.webp` (mount_rear, ride_away_1/2/3; 320x300 cells, rear-tyre anchor (160, 288)); front = none yet, so a south/toward ride needs new front-view art first.
+- Scale: the mounted rider's helmet, shoulders and torso match the same character standing in the scene. On Minato-sō the rear-view cell is drawn at 0.3 x 1.25 (120x112.5 box) so it matches the standing Depot Dock Hand (`c2_bosoK2_idle`).
+- Check: `tools/scene_check/vehicle_facing_check.py (+ --self-test)`.
+
 ## Body builds
 
 (Erik, Dec 15, 2026, t2537u-t2542u.) Every enemy body is one of four locked builds, so the overworld ambush and Alley Cat moves work on every enemy, including Chapters 3 to 5:
