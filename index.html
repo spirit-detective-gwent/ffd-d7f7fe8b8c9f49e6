@@ -5140,7 +5140,22 @@ var _menuHold = false; /* save-solid: the Menu holds the clock + timers like an 
     var src = SRC[rider ? 'bike_rider' : 'bike'];
     return '<img alt="" draggable="false" src="' + src + '" style="position:absolute;left:0;bottom:0;width:100%;height:76px;object-fit:contain;' + (flip ? 'transform:scaleX(-1);' : '') + '">';
   }
-  root.FFF_PROPS = { draw: draw, ok: ok, bikeHtml: bikeHtml, src: SRC };
+  /* VEH_FACE (Erik t2702u / t2703u, Gwent Game 7875774840): vehicle heading-vs-facing rule.
+   * A scripted vehicle ride whose travel vector is predominantly vertical (|dy| > |dx|) must use a declared rear-view
+   * (north / away, dy < 0) or front-view (south / toward, dy > 0) vehicle+rider asset; the side-view sprite
+   * (bike_rider.webp) is strictly east/west (|dx| >= |dy|). Declared views (checked by tools/scene_check/vehicle_facing_check.py):
+   *   side  = world/props/bike_rider.webp
+   *   rear  = world/props/bike_scout_rear_0..3.webp (0 = mount_rear, 1..3 = ride_away_1..3), 320x300 cells,
+   *           rear-tyre contact anchor (160, 288), drawn at 0.3 like bike_rider.webp in the 96px .wsbike box.
+   *   front = none drawn yet (a south / toward ride must get its own front-view art; never reuse side or rear). */
+  var VEH_VIEWS = { side: ['world/props/bike_rider.webp'], rear: ['world/props/bike_scout_rear_0.webp', 'world/props/bike_scout_rear_1.webp', 'world/props/bike_scout_rear_2.webp', 'world/props/bike_scout_rear_3.webp'], front: [] };
+  VEH_VIEWS.rear.forEach(function (u) { var im = new Image(); im.decoding = 'async'; im.src = u + '?v=p1'; }); /* preload */
+  function vehView(dx, dy) { return Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 'rear' : 'front') : 'side'; }
+  function rearBikeHtml(fr) {
+    fr = Math.max(0, Math.min(VEH_VIEWS.rear.length - 1, fr | 0));
+    return '<img alt="" draggable="false" data-veh-view="rear" data-veh-frame="' + fr + '" src="' + VEH_VIEWS.rear[fr] + '?v=p1" style="position:absolute;left:0;top:0;width:120px;height:112.5px;">';
+  }
+  root.FFF_PROPS = { draw: draw, ok: ok, bikeHtml: bikeHtml, src: SRC, vehViews: VEH_VIEWS, vehView: vehView, rearBikeHtml: rearBikeHtml };
 })(typeof window !== 'undefined' ? window : this);
 function _holdAudioCard() {
   try { if (root.AUDIO && root.AUDIO.holdOut) root.AUDIO.holdOut('hold'); else { var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state === 'running') A.ctx.suspend(); } } catch (e3) {} /* MUSICFULL: ease out, then suspend */
@@ -78562,8 +78577,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var sm = rider ? '' : '<circle cx="6" cy="54" r="4" fill="rgba(220,220,230,.5)"><animate attributeName="r" values="2;6;2" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="1.2s" repeatCount="indefinite"/></circle>';
     return '<svg viewBox="0 -4 96 76" width="96" height="76" style="position:absolute;left:0;bottom:0;overflow:visible">' + b + m + sm + '</svg>'; }
   var BK = 0.8 * ((DEF && DEF.cfg && DEF.cfg.chK) || 1); /* the code-painted bike at the town scale; MS_HOOK: the street's character scale */
-  function mkBike(x, y, rider) { var e = document.createElement('div'); e.className = 'wsbike'; e.innerHTML = bikeSvg(rider); e.style.width = '96px'; e.style.height = '76px'; layer.appendChild(e); var o = { el: e, x: x, y: y };
-    o.place = function () { e.style.transform = 'translate3d(' + (o.x - 48 * BK).toFixed(1) + 'px,' + (o.y - 72 * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); }; o.place(); W.ints.push(o); return o; }
+  function mkBike(x, y, rider, view) { var e = document.createElement('div'); e.className = 'wsbike'; var rear = view === 'rear' && !!(window.FFF_PROPS && window.FFF_PROPS.rearBikeHtml); /* VEH_FACE */
+    e.innerHTML = rear ? window.FFF_PROPS.rearBikeHtml(0) : bikeSvg(rider); e.style.width = rear ? '120px' : '96px'; e.style.height = rear ? '112.5px' : '76px'; e.setAttribute('data-veh-view', rear ? 'rear' : 'side'); layer.appendChild(e); var o = { el: e, x: x, y: y, view: rear ? 'rear' : 'side', fr: 0 };
+    /* VEH_FACE + t2703u scale: rear-view cell 320x300 at 0.3 x 1.25 = 0.375 px per source px -> 120x112.5 box, rear-tyre anchor (160, 288) -> (60, 108) in the box */
+    o.place = function () { e.style.transform = 'translate3d(' + (o.x - (rear ? 60 : 48) * BK).toFixed(1) + 'px,' + (o.y - (rear ? 108 : 72) * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); };
+    o.setFrame = function (fr) { if (!rear) return; fr = fr | 0; if (fr === o.fr) return; var im = e.querySelector('img'); if (im) { im.src = window.FFF_PROPS.vehViews.rear[fr] + '?v=p1'; im.setAttribute('data-veh-frame', String(fr)); } o.fr = fr; };
+    o.place(); W.ints.push(o); return o; }
+  /* VEH_FACE: pick the vehicle+rider view from the ride's travel vector (first scoutPath leg away from the parked bike). */
+  function vehRideView(x, y, pts) { var p = (pts && pts[0]) || [x + 1, y]; var dx = p[0] - x, dy = p[1] - y; return (window.FFF_PROPS && window.FFF_PROPS.vehView) ? window.FFF_PROPS.vehView(dx, dy) : 'side'; }
   /* ---------------- HUD: the stealth banner + the carried throwable + the whistle ---------------- */
   var ICON = {
     bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
@@ -78665,9 +78686,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
     try { bubbleOn(r8.s, '!'); } catch (e) {} snd('rumble', 0.5);
     W.dgF = W.dgF.filter(function (o) { return o !== r8; }); r8.off = 1; r8.cone.remove(); r8.ring.remove(); r8.s.el.remove(); MEN.splice(MEN.indexOf(r8), 1); if (BIKE) { BIKE.el.remove(); }
-    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1); b.el.classList.add('go'); var pts = STREET.scoutPath || [[520, 288], [640, 286]]; /* MS_HOOK */
-    var i = 0, t0 = performance.now(); (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); } requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
+    var pts = STREET.scoutPath || [[520, 288], [640, 286]]; /* MS_HOOK */
+    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1, vehRideView(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, pts)); b.el.classList.add('go'); /* VEH_FACE */
+    var i = 0, t0 = performance.now(), rfT = 0; (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+      var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); }
+      if (b.view === 'rear') { rfT += dtt; b.setFrame(1 + (Math.floor(rfT / 0.11) % 3)); } /* VEH_FACE: cycle ride_away_1..3 */
+      requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
     try { comment([['aoi', 'The scout! He\u2019s riding for the quay.']]); } catch (e2) {} hud(); return true; }
   function overpower(ctx, ids) { var CH = {}; try { CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {}; } catch (e) {}
     ctx.toughHp = ids.map(function (id) { var b = ((CH[id] || {}).hp | 0) || 38; if (ids.length === 3 && typeof GROUP3_HP === 'number' && GROUP3_HP > b) b = GROUP3_HP; return Math.round(b * CFG.opK); }); ctx.c2dmg = (ctx.c2dmg | 0) + CFG.opDmg; ctx.wsOP = 1; }
@@ -78691,6 +78715,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       } catch (e0) {}
     }
     var bx = r8.p.bike ? r8.p.bike[0] : (r8.s.x + 22), by = r8.p.bike ? r8.p.bike[1] : (r8.s.y + 30);
+    var rideView = vehRideView(bx, by, STREET.scoutPath || [[520, 288], [640, 286]]); /* VEH_FACE: rear-view when the ride goes north / away */
     talk([['c2_boso', 'Hey\u2014it\u2019s Nails\u2019s kid! I\u2019m warning Masa!']], function () {
       evw('scout:mount');
       /* Beat 2a: walk visibly from standing spot to parked motorcycle with a real walk cycle */
@@ -78708,20 +78733,20 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         try { r8.s.el.remove(); } catch (eR) {}
         var mi = MEN.indexOf(r8); if (mi >= 0) MEN.splice(mi, 1);
         if (BIKE) { try { BIKE.el.remove(); } catch (eB) {} BIKE = null; }
-        var b = mkBike(bx, by, 1); b.el.classList.add('go');
-        evw('scout:rev'); sfx('scooter'); snd('rumble', 0.55); puff(bx - 16, by - 4);
+        var b = mkBike(bx, by, 1, rideView); b.el.classList.add('go'); /* VEH_FACE: mount_rear (frame 0) for a north / away ride */
+        evw('scout:rev'); sfx('scooter'); snd('rumble', 0.55); if (rideView === 'rear') puff(bx + 9, by + 2); else puff(bx - 16, by - 4); /* VEH_FACE: rear exhaust comes out behind (south of) the bike */
         var rev0 = performance.now(), revDur = 540, pCnt = 0;
         (function revStep() {
           if (!b.el.isConnected) return;
           var elR = performance.now() - rev0;
           b.x = bx + Math.sin(elR * 0.09) * 1.8; b.y = by + Math.cos(elR * 0.11) * 1.0; b.place();
-          if (elR > (pCnt + 1) * 160 && pCnt < 3) { pCnt++; puff(b.x - 16, b.y - 4); }
+          if (elR > (pCnt + 1) * 160 && pCnt < 3) { pCnt++; if (rideView === 'rear') puff(b.x + 9, b.y + 2); else puff(b.x - 16, b.y - 4); }
           if (elR < revDur) { requestAnimationFrame(revStep); return; }
           /* Beat 3: accelerate up scoutPath off the north edge */
           b.x = bx; b.y = by; b.place();
           evw('scout:ride'); sfx('scooter'); snd('rumble', 0.45);
           var pts = (STREET.scoutPath || [[520, 288], [640, 286]]).slice();
-          var i = 0, tL = performance.now(), puffT = 0;
+          var i = 0, tL = performance.now(), puffT = 0, rideT = 0;
           (function leg() {
             if (!b.el.isConnected) return;
             var p = pts[i];
@@ -78738,6 +78763,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
             if (d < 4) { i++; }
             else { var m = Math.min(d, sp * dttL); b.x += dx / d * m; b.y += dy / d * m; b.place(); }
             puffT += dttL; if (puffT >= 0.11) { puffT = 0; puff(b.x, b.y + 8); }
+            if (b.view === 'rear') { rideT += dttL; b.setFrame(1 + (Math.floor(rideT / 0.11) % 3)); } /* VEH_FACE: cycle ride_away_1/2/3 riding north away from the camera */
             requestAnimationFrame(leg);
           })();
         })();
@@ -79730,8 +79756,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var sm = rider ? '' : '<circle cx="6" cy="54" r="4" fill="rgba(220,220,230,.5)"><animate attributeName="r" values="2;6;2" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="1.2s" repeatCount="indefinite"/></circle>';
     return '<svg viewBox="0 -4 96 76" width="96" height="76" style="position:absolute;left:0;bottom:0;overflow:visible">' + b + m + sm + '</svg>'; }
   var BK = 0.8 * ((DEF && DEF.cfg && DEF.cfg.chK) || 1); /* the code-painted bike at the town scale; MS_HOOK: the street's character scale */
-  function mkBike(x, y, rider) { var e = document.createElement('div'); e.className = 'wsbike'; e.innerHTML = bikeSvg(rider); e.style.width = '96px'; e.style.height = '76px'; layer.appendChild(e); var o = { el: e, x: x, y: y };
-    o.place = function () { e.style.transform = 'translate3d(' + (o.x - 48 * BK).toFixed(1) + 'px,' + (o.y - 72 * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); }; o.place(); W.ints.push(o); return o; }
+  function mkBike(x, y, rider, view) { var e = document.createElement('div'); e.className = 'wsbike'; var rear = view === 'rear' && !!(window.FFF_PROPS && window.FFF_PROPS.rearBikeHtml); /* VEH_FACE */
+    e.innerHTML = rear ? window.FFF_PROPS.rearBikeHtml(0) : bikeSvg(rider); e.style.width = rear ? '120px' : '96px'; e.style.height = rear ? '112.5px' : '76px'; e.setAttribute('data-veh-view', rear ? 'rear' : 'side'); layer.appendChild(e); var o = { el: e, x: x, y: y, view: rear ? 'rear' : 'side', fr: 0 };
+    /* VEH_FACE + t2703u scale: rear-view cell 320x300 at 0.3 x 1.25 = 0.375 px per source px -> 120x112.5 box, rear-tyre anchor (160, 288) -> (60, 108) in the box */
+    o.place = function () { e.style.transform = 'translate3d(' + (o.x - (rear ? 60 : 48) * BK).toFixed(1) + 'px,' + (o.y - (rear ? 108 : 72) * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); };
+    o.setFrame = function (fr) { if (!rear) return; fr = fr | 0; if (fr === o.fr) return; var im = e.querySelector('img'); if (im) { im.src = window.FFF_PROPS.vehViews.rear[fr] + '?v=p1'; im.setAttribute('data-veh-frame', String(fr)); } o.fr = fr; };
+    o.place(); W.ints.push(o); return o; }
+  /* VEH_FACE: pick the vehicle+rider view from the ride's travel vector (first scoutPath leg away from the parked bike). */
+  function vehRideView(x, y, pts) { var p = (pts && pts[0]) || [x + 1, y]; var dx = p[0] - x, dy = p[1] - y; return (window.FFF_PROPS && window.FFF_PROPS.vehView) ? window.FFF_PROPS.vehView(dx, dy) : 'side'; }
   /* ---------------- HUD: the stealth banner + the carried throwable + the whistle ---------------- */
   var ICON = {
     bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
@@ -79832,9 +79864,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
     try { bubbleOn(r8.s, '!'); } catch (e) {} snd('rumble', 0.5);
     W.dgF = W.dgF.filter(function (o) { return o !== r8; }); r8.off = 1; r8.cone.remove(); r8.ring.remove(); r8.s.el.remove(); MEN.splice(MEN.indexOf(r8), 1); if (BIKE) { BIKE.el.remove(); }
-    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1); b.el.classList.add('go'); var pts = STREET.scoutPath || [[520, 288], [640, 286]]; /* MS_HOOK */
-    var i = 0, t0 = performance.now(); (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); } requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
+    var pts = STREET.scoutPath || [[520, 288], [640, 286]]; /* MS_HOOK */
+    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1, vehRideView(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, pts)); b.el.classList.add('go'); /* VEH_FACE */
+    var i = 0, t0 = performance.now(), rfT = 0; (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+      var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); }
+      if (b.view === 'rear') { rfT += dtt; b.setFrame(1 + (Math.floor(rfT / 0.11) % 3)); } /* VEH_FACE: cycle ride_away_1..3 */
+      requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
     try { comment([['aoi', 'The scout! He\u2019s riding for the quay.']]); } catch (e2) {} hud(); return true; }
   function overpower(ctx, ids) { var CH = {}; try { CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {}; } catch (e) {}
     ctx.toughHp = ids.map(function (id) { var b = ((CH[id] || {}).hp | 0) || 38; if (ids.length === 3 && typeof GROUP3_HP === 'number' && GROUP3_HP > b) b = GROUP3_HP; return Math.round(b * CFG.opK); }); ctx.c2dmg = (ctx.c2dmg | 0) + CFG.opDmg; ctx.wsOP = 1; }
@@ -79858,6 +79893,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       } catch (e0) {}
     }
     var bx = r8.p.bike ? r8.p.bike[0] : (r8.s.x + 22), by = r8.p.bike ? r8.p.bike[1] : (r8.s.y + 30);
+    var rideView = vehRideView(bx, by, STREET.scoutPath || [[520, 288], [640, 286]]); /* VEH_FACE: rear-view when the ride goes north / away */
     talk([['c2_boso', 'Hey\u2014it\u2019s Nails\u2019s kid! I\u2019m warning Masa!']], function () {
       evw('scout:mount');
       /* Beat 2a: walk visibly from standing spot to parked motorcycle with a real walk cycle */
@@ -79875,20 +79911,20 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
         try { r8.s.el.remove(); } catch (eR) {}
         var mi = MEN.indexOf(r8); if (mi >= 0) MEN.splice(mi, 1);
         if (BIKE) { try { BIKE.el.remove(); } catch (eB) {} BIKE = null; }
-        var b = mkBike(bx, by, 1); b.el.classList.add('go');
-        evw('scout:rev'); sfx('scooter'); snd('rumble', 0.55); puff(bx - 16, by - 4);
+        var b = mkBike(bx, by, 1, rideView); b.el.classList.add('go'); /* VEH_FACE: mount_rear (frame 0) for a north / away ride */
+        evw('scout:rev'); sfx('scooter'); snd('rumble', 0.55); if (rideView === 'rear') puff(bx + 9, by + 2); else puff(bx - 16, by - 4); /* VEH_FACE: rear exhaust comes out behind (south of) the bike */
         var rev0 = performance.now(), revDur = 540, pCnt = 0;
         (function revStep() {
           if (!b.el.isConnected) return;
           var elR = performance.now() - rev0;
           b.x = bx + Math.sin(elR * 0.09) * 1.8; b.y = by + Math.cos(elR * 0.11) * 1.0; b.place();
-          if (elR > (pCnt + 1) * 160 && pCnt < 3) { pCnt++; puff(b.x - 16, b.y - 4); }
+          if (elR > (pCnt + 1) * 160 && pCnt < 3) { pCnt++; if (rideView === 'rear') puff(b.x + 9, b.y + 2); else puff(b.x - 16, b.y - 4); }
           if (elR < revDur) { requestAnimationFrame(revStep); return; }
           /* Beat 3: accelerate up scoutPath off the north edge */
           b.x = bx; b.y = by; b.place();
           evw('scout:ride'); sfx('scooter'); snd('rumble', 0.45);
           var pts = (STREET.scoutPath || [[520, 288], [640, 286]]).slice();
-          var i = 0, tL = performance.now(), puffT = 0;
+          var i = 0, tL = performance.now(), puffT = 0, rideT = 0;
           (function leg() {
             if (!b.el.isConnected) return;
             var p = pts[i];
@@ -79905,6 +79941,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
             if (d < 4) { i++; }
             else { var m = Math.min(d, sp * dttL); b.x += dx / d * m; b.y += dy / d * m; b.place(); }
             puffT += dttL; if (puffT >= 0.11) { puffT = 0; puff(b.x, b.y + 8); }
+            if (b.view === 'rear') { rideT += dttL; b.setFrame(1 + (Math.floor(rideT / 0.11) % 3)); } /* VEH_FACE: cycle ride_away_1/2/3 riding north away from the camera */
             requestAnimationFrame(leg);
           })();
         })();
@@ -81371,8 +81408,14 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var sm = rider ? '' : '<circle cx="6" cy="54" r="4" fill="rgba(220,220,230,.5)"><animate attributeName="r" values="2;6;2" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0;.7" dur="1.2s" repeatCount="indefinite"/></circle>';
     return '<svg viewBox="0 -4 96 76" width="96" height="76" style="position:absolute;left:0;bottom:0;overflow:visible">' + b + m + sm + '</svg>'; }
   var BK = 0.8 * ((DEF && DEF.cfg && DEF.cfg.chK) || 1); /* the code-painted bike at the town scale; MS_HOOK: the street's character scale */
-  function mkBike(x, y, rider) { var e = document.createElement('div'); e.className = 'wsbike'; e.innerHTML = bikeSvg(rider); e.style.width = '96px'; e.style.height = '76px'; layer.appendChild(e); var o = { el: e, x: x, y: y };
-    o.place = function () { e.style.transform = 'translate3d(' + (o.x - 48 * BK).toFixed(1) + 'px,' + (o.y - 72 * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); }; o.place(); W.ints.push(o); return o; }
+  function mkBike(x, y, rider, view) { var e = document.createElement('div'); e.className = 'wsbike'; var rear = view === 'rear' && !!(window.FFF_PROPS && window.FFF_PROPS.rearBikeHtml); /* VEH_FACE */
+    e.innerHTML = rear ? window.FFF_PROPS.rearBikeHtml(0) : bikeSvg(rider); e.style.width = rear ? '120px' : '96px'; e.style.height = rear ? '112.5px' : '76px'; e.setAttribute('data-veh-view', rear ? 'rear' : 'side'); layer.appendChild(e); var o = { el: e, x: x, y: y, view: rear ? 'rear' : 'side', fr: 0 };
+    /* VEH_FACE + t2703u scale: rear-view cell 320x300 at 0.3 x 1.25 = 0.375 px per source px -> 120x112.5 box, rear-tyre anchor (160, 288) -> (60, 108) in the box */
+    o.place = function () { e.style.transform = 'translate3d(' + (o.x - (rear ? 60 : 48) * BK).toFixed(1) + 'px,' + (o.y - (rear ? 108 : 72) * BK).toFixed(1) + 'px,0) scale(' + BK + ')'; e.style.transformOrigin = '0 0'; e.style.zIndex = 100 + Math.round(o.y); };
+    o.setFrame = function (fr) { if (!rear) return; fr = fr | 0; if (fr === o.fr) return; var im = e.querySelector('img'); if (im) { im.src = window.FFF_PROPS.vehViews.rear[fr] + '?v=p1'; im.setAttribute('data-veh-frame', String(fr)); } o.fr = fr; };
+    o.place(); W.ints.push(o); return o; }
+  /* VEH_FACE: pick the vehicle+rider view from the ride's travel vector (first scoutPath leg away from the parked bike). */
+  function vehRideView(x, y, pts) { var p = (pts && pts[0]) || [x + 1, y]; var dx = p[0] - x, dy = p[1] - y; return (window.FFF_PROPS && window.FFF_PROPS.vehView) ? window.FFF_PROPS.vehView(dx, dy) : 'side'; }
   /* ---------------- HUD: the stealth banner + the carried throwable + the whistle ---------------- */
   var ICON = {
     bottle: '<svg width="14" height="16" viewBox="0 0 14 16"><path d="M5 1h4v3l2 3v8H3V7l2-3z" fill="#6fbf8a" stroke="#17141a" stroke-width="1.4" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="3" fill="#f4ead2"/></svg>',
@@ -81473,9 +81516,12 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function scoutGo(why) { var r8 = live().filter(function (o) { return o.p.scout; })[0]; if (!r8 || ST().rode) return false; ST().rode = 1; sv(); evw('scout:ride:' + why);
     try { bubbleOn(r8.s, '!'); } catch (e) {} snd('rumble', 0.5);
     W.dgF = W.dgF.filter(function (o) { return o !== r8; }); r8.off = 1; r8.cone.remove(); r8.ring.remove(); r8.s.el.remove(); MEN.splice(MEN.indexOf(r8), 1); if (BIKE) { BIKE.el.remove(); }
-    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1); b.el.classList.add('go'); var pts = STREET.scoutPath || [[520, 288], [640, 286]]; /* MS_HOOK */
-    var i = 0, t0 = performance.now(); (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
-      var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); } requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
+    var pts = STREET.scoutPath || [[520, 288], [640, 286]]; /* MS_HOOK */
+    var b = mkBike(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, 1, vehRideView(r8.p.bike ? r8.p.bike[0] : r8.s.x, r8.p.bike ? r8.p.bike[1] : r8.s.y, pts)); b.el.classList.add('go'); /* VEH_FACE */
+    var i = 0, t0 = performance.now(), rfT = 0; (function leg() { if (!b.el.isConnected) return; var p = pts[i]; if (!p) { b.el.remove(); return; } var sp = 520, now = performance.now(), dtt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+      var dx = p[0] - b.x, dy = p[1] - b.y, d = Math.hypot(dx, dy); if (d < 3) { i++; } else { var m = Math.min(d, sp * dtt); b.x += dx / d * m; b.y += dy / d * m; b.place(); }
+      if (b.view === 'rear') { rfT += dtt; b.setFrame(1 + (Math.floor(rfT / 0.11) % 3)); } /* VEH_FACE: cycle ride_away_1..3 */
+      requestAnimationFrame(leg); })(); /* finite: ends off the map edge */
     try { comment([['aoi', 'The scout! He\u2019s riding for the quay.']]); } catch (e2) {} hud(); return true; }
   function overpower(ctx, ids) { var CH = {}; try { CH = root.ENGINE && ENGINE.chars ? ENGINE.chars() : {}; } catch (e) {}
     ctx.toughHp = ids.map(function (id) { var b = ((CH[id] || {}).hp | 0) || 38; if (ids.length === 3 && typeof GROUP3_HP === 'number' && GROUP3_HP > b) b = GROUP3_HP; return Math.round(b * CFG.opK); }); ctx.c2dmg = (ctx.c2dmg | 0) + CFG.opDmg; ctx.wsOP = 1; }
