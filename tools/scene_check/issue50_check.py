@@ -85,7 +85,7 @@ def check_static(src):
     _gw = re.findall(r"hb\(g, 380, T - (\d+), 240, 26, '#1e6a3a'", src)
     if len(_gw) < 2 or any(int(v) < 34 for v in _gw):
         f.append(f"static (Ch2 tower safe-room plaques on the upper north wall at T - 34): offsets from T = {_gw}")
-    need("[380, 396, 580, 488]", "dclock counter/desk solid in VD.block")
+    need("[380, 412, 580, 488]", "dclock counter/desk solid in VD.block")
     forbid("Rest on the futon for a quiet breather", "Codex tip_dpsafe updated from futon to couch")
 
     # 8. Reload ALARM CUT banner bug (GG-277)
@@ -128,7 +128,7 @@ def self_test():
         ("item7_dclock_futon_back", "{ t: 'couch', x: 700, y: 600, w: 210, d: 86, col: '#6d7278' }", "{ t: 'futon', x: 700, y: 600, w: 230, d: 100 }"),
         ("item7_dclock_plaque_on_floor", "pq.style.cssText = 'left:690px;top:206px;z-index:45'; h.appendChild(pq);", "pq.style.cssText = 'left:544px;top:246px;z-index:45'; h.appendChild(pq);"),
         ("item7_tower_plaque_below_seam", "hb(g, 380, T - 34, 240, 26, '#1e6a3a'", "hb(g, 380, T + 8, 240, 26, '#1e6a3a'"),
-        ("item7_dclock_desk_walkable", "[380, 396, 580, 488]", "[0, 0, 0, 0]"),
+        ("item7_dclock_desk_walkable", "[380, 412, 580, 488]", "[0, 0, 0, 0]"),
         ("item8_breaker_reload_bug", "if (done) { BRK_SEEN = true; return; }", "if (false) { BRK_SEEN = true; return; }"),
     ]
     fails = []
@@ -362,6 +362,25 @@ async def run_live(site, capture_sheet=None):
             ok(isinstance(pre_l, dict) and not pre_l.get("started") and bo.get("enemies") == 1 and len(fo.get("dgks") or []) == 1,
                "live.item3.lone_spotted_guard_fights_alone", f"pre={pre_l} enemies={bo.get('enemies')} fight={fo}")
             await leave_battle(pg)
+
+            # PR #51 review blocker 2: spot-timer edge case. Guard A spots Ryo (HPC.spot arms the ~420 ms skGoT timer) while buddy B is
+            # chase / alert but not skSpot; B relaxes back to hcp during the wait, then the real timer fires goFront. The battle must still spawn both.
+            for rm, at, park, rx, relax in [("sento", [900, 1000], [600, 300], "^lm_sento_", "hcp"), ("game", [600, 500], [100, 525], "^lm_game_[2-5]", "scan")]:
+                pre_t = await enter_clear(pg, rm, at, park)
+                room = pre_t.get("room") if isinstance(pre_t, dict) else pre_t
+                clean_t = isinstance(pre_t, dict) and not pre_t.get("started")
+                await J(pg, HOOK)
+                st_t = await J(pg, f"""(function(){{var fs=(W.dgF||[]).filter(function(f){{return f&&/{rx}/.test(f.key)&&f.hcPost}});if(fs.length<2)return {{ok:false,n:fs.length}};
+                  fs.forEach(function(f){{f.st='hcp';f.skSpot=0;f.skGoT=0;f.chaseT=0;f.noteT=0;f.skPack=null}});
+                  var A=fs[0],B=fs[1];B.st='chase';B.chaseT=performance.now();
+                  FFF_HPC.spot(A,'sight');var snap=(A.skPack||[]).map(function(o){{return o.key}});
+                  B.st='{relax}';B.chaseT=0;B.noteT=0;B.skSpot=0;
+                  return {{ok:true,A:A.key,B:B.key,snap:snap,goT:Math.round(A.skGoT-(typeof now==='function'?now():performance.now())),packNow:noticedPack(A,W.dgF).map(function(o){{return o.key}})}}}})()""")
+                bt = await battle_after(pg)
+                ft = (bt.get("fights") or [{}])[0]
+                ok(clean_t and isinstance(st_t, dict) and st_t.get("ok") and len(st_t.get("snap") or []) >= 2 and (bt.get("enemies") or 0) >= 2 and len(ft.get("dgks") or []) >= 2 and len(ft.get("grp") or []) >= 2,
+                   f"live.item3.{rm}_spot_timer_keeps_linked_buddy", f"room={room} setup={st_t} enemies={bt.get('enemies')} fight={ft}")
+                await leave_battle(pg)
 
             # ---------- LIVE 4: explicit 4-key pickup dialogue (clear one room at a time, read the dialogue before anything taps it) ----------
             keymap = [("dbay", "cold", "Cold Key"), ("dcold", "loft", "Loft Key"), ("dbike", "lift", "Lift Key"), ("dloft", "shut", "Shutter Override")]

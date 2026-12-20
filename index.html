@@ -76006,13 +76006,19 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   HPC.inCone = inCone;
   function bub(f, t) { try { bubbleOn(f.s, t); } catch (e) {} }
   function spot(f, why) { if (f.skSpot) return; f.skSpot = 1; f.skGoT = now() + 420; HPC.spots++; var r = W.ryo; f.skLook = Math.atan2(r.y - f.s.y, r.x - f.s.x);
+    /* PR #51 review: snapshot the linked posted guards now; a chasing / alerted buddy can relax back to hcp during the 420 ms skGoT wait and would otherwise drop out of the pack */
+    try { var rmS = rk(), matesS = HPC.posts.filter(function (o) { return o === f || (live(o) && (!o.hcRoom || o.hcRoom === rmS)); }); f.skPack = (typeof noticedPack === 'function' ? noticedPack(f, matesS) : [f]).filter(function (o) { return o === f || live(o); }); if (f.skPack.indexOf(f) < 0) f.skPack.unshift(f); } catch (eS) { f.skPack = [f]; }
     kids(f.s); try { celLoopOff(f.s); } catch (e) {} f.s.sq = ''; f.s.el.classList.remove('skglance'); f.fa = f.skLook; f.face = f.skLook; try { waddle(f.s, 0, f.skLook); } catch (e) {}
     bub(f, '!'); coneDraw(f); ev('world:hpc:spot:' + f.key + ':' + (why || 'sight')); }
   HPC.spot = spot;
   function goFront(f) { if (busyW() || !live(f)) return; f.skGoT = 0; var I = W.inside; f.hcGo = 1;
     try { W.dgFight = f; W.path = []; if (W.ryo) W.ryo.v = 0;
       /* GG-269 #5 (PR #51 review): a spotted posted guard starts the fight with every posted guard in this room that noticed Ryo (chasing / alerted / spotted), via noticedPack, so 2+ linked guards fight together (cap 3) */
-      var grp = [f]; try { var rmH = rk(), mates = HPC.posts.filter(function (o) { return o === f || (live(o) && (!o.hcRoom || o.hcRoom === rmH)); }); if (typeof noticedPack === 'function') grp = noticedPack(f, mates).filter(function (o) { return o === f || live(o); }); if (grp.indexOf(f) < 0) grp.unshift(f); if (grp.length > 3) grp = grp.slice(0, 3); } catch (eP) { grp = [f]; }
+      var grp = [f]; try { var rmH = rk(), mates = HPC.posts.filter(function (o) { return o === f || (live(o) && (!o.hcRoom || o.hcRoom === rmH)); }); if (typeof noticedPack === 'function') grp = noticedPack(f, mates).filter(function (o) { return o === f || live(o); }); if (grp.indexOf(f) < 0) grp.unshift(f);
+        /* PR #51 review: merge the pack snapshotted at spot time (still-live, same-room posted guards), deduped, f first, cap 3 */
+        if (f.skPack && f.skPack.length) { var rmK = rk(); f.skPack.forEach(function (o) { if (o && o !== f && grp.indexOf(o) < 0 && live(o) && (!o.hcRoom || o.hcRoom === rmK)) grp.push(o); }); }
+        grp = [f].concat(grp.filter(function (o) { return o !== f; })); if (grp.length > 3) grp = grp.slice(0, 3); } catch (eP) { grp = [f]; }
+      f.skPack = null;
       try { W.fLv = grpLv(grp); } catch (e) {}
       grp.forEach(function (q) { if (q !== f && q.s && q.s.el) q.s.el.style.visibility = 'hidden'; });
       fight(grp.map(function (q) { return q.id; }), false, { dg: 'c2', dgk: f.key, dgks: grp.map(function (q) { return q.key; }), dgm: I && I.id, c2pos: grp.map(function (q) { return [q.id, q.s.x, q.s.y]; }), hpcPost: 1 }); ev('world:hpc:fight:front:' + f.key + ':' + grp.length); }
@@ -76061,7 +76067,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     HPC.posts = HPC.posts.filter(function (f) { if (live(f)) return true; if (f.skCone && f.skCone.parentNode) f.skCone.remove(); return false; });
     HPC.posts.forEach(function (f) {
       /* GGD-388: a posted man belongs to the room he stands in. If Ryo has left it, drop any spot or fight he had queued (he used to pull Ryo into a fight in the next room) */
-      var rmNow = rk(); if (!f.hcRoom) f.hcRoom = rmNow; if (f.hcRoom !== rmNow) { if (f.skSpot || f.skGoT) { f.skSpot = 0; f.skGoT = 0; f.skM = 0; f.skQ = 0; ev('world:hpc:cancel:' + f.key + ':' + f.hcRoom + '>' + rmNow); } return; }
+      var rmNow = rk(); if (!f.hcRoom) f.hcRoom = rmNow; if (f.hcRoom !== rmNow) { if (f.skSpot || f.skGoT) { f.skSpot = 0; f.skGoT = 0; f.skM = 0; f.skQ = 0; f.skPack = null; ev('world:hpc:cancel:' + f.key + ':' + f.hcRoom + '>' + rmNow); } return; }
       var vis = typeof visible !== 'function' || visible(f.s.x, f.s.y, 160);
       if (!fz) { if (f.skRot) rotTick(f, step, t); else glance(f, t); }
       if (vis) { poseTick(f, t); coneDraw(f); }
@@ -78758,7 +78764,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     }
     var bx = r8.p.bike ? r8.p.bike[0] : (r8.s.x + 22), by = r8.p.bike ? r8.p.bike[1] : (r8.s.y + 30);
     var rideView = vehRideView(bx, by, STREET.scoutPath || [[520, 288], [640, 286]]); /* VEH_FACE: rear-view when the ride goes north / away */
-    talk([['c2_boso', 'Hey\u2014it\u2019s Nails\u2019s kid! I\u2019m warning Masa!']], function () {
+    talk([['c2_boso', 'Hey\u2014it\u2019s Nails\u2019 kid! I\u2019m warning Masa!']], function () {
       evw('scout:mount');
       /* Beat 2a: walk visibly from standing spot to parked motorcycle with a real walk cycle */
       var w0 = performance.now(), sx0 = r8.s.x, sy0 = r8.s.y, wDist = Math.hypot(bx - sx0, by - sy0), wDur = Math.max(360, Math.round(wDist / 85 * 1000));
@@ -79946,7 +79952,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     }
     var bx = r8.p.bike ? r8.p.bike[0] : (r8.s.x + 22), by = r8.p.bike ? r8.p.bike[1] : (r8.s.y + 30);
     var rideView = vehRideView(bx, by, STREET.scoutPath || [[520, 288], [640, 286]]); /* VEH_FACE: rear-view when the ride goes north / away */
-    talk([['c2_boso', 'Hey\u2014it\u2019s Nails\u2019s kid! I\u2019m warning Masa!']], function () {
+    talk([['c2_boso', 'Hey\u2014it\u2019s Nails\u2019 kid! I\u2019m warning Masa!']], function () {
       evw('scout:mount');
       /* Beat 2a: walk visibly from standing spot to parked motorcycle with a real walk cycle */
       var w0 = performance.now(), sx0 = r8.s.x, sy0 = r8.s.y, wDist = Math.hypot(bx - sx0, by - sy0), wDur = Math.max(360, Math.round(wDist / 85 * 1000));
@@ -106652,9 +106658,9 @@ root.c2TerrOwner = c2TerrOwner;
         if (typeof IMG !== 'undefined' && IMG.vend) vm.style.backgroundImage = 'url(' + IMG.vend + ')';
         vm.style.cssText += ';left:' + v[1] + 'px;top:' + FFF_DPVM.base + 'px;z-index:44'; h.appendChild(vm);
       });
-      /* hotfix t4645u + GG-272: vending machines AND the counter/desk [380,396,580,488] in front of them are solid in the walkability grid */
+      /* hotfix t4645u + GG-272: vending machines AND the counter/desk [380,412,580,488] are solid; the desk block starts at y 412 so the vending standpoints dp_vsoda/dp_vfood at y 402 stay on open floor (PR #51 review) in the walkability grid */
       try { var VD = INT[C2R.dclock]; if (VD && !VD._dpVend) { VD._dpVend = 1; VD.block = VD.block || [];
-        [[FFF_DPVM.soda - 26, FFF_DPVM.base - 60, FFF_DPVM.soda + 26, FFF_DPVM.base + 2], [FFF_DPVM.food - 26, FFF_DPVM.base - 60, FFF_DPVM.food + 26, FFF_DPVM.base + 2], [380, 396, 580, 488]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
+        [[FFF_DPVM.soda - 26, FFF_DPVM.base - 60, FFF_DPVM.soda + 26, FFF_DPVM.base + 2], [FFF_DPVM.food - 26, FFF_DPVM.base - 60, FFF_DPVM.food + 26, FFF_DPVM.base + 2], [380, 412, 580, 488]].forEach(function (q) { var b = q.slice(); b.dpv = 1; VD.block.push(b); });
         VD.G = null; if (typeof intGrid === 'function') { VD.G = intGrid(VD); if (W.inside && W.inside.id === VD.id) GRID = VD.G.g; } } } catch (eV) {}
     }
     (P5.DOORS[k] || []).forEach(function (d) { if (d[3] !== 'dclock') return; var b = boxOf(k, d); if (!b) return;
