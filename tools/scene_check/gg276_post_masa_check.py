@@ -14,6 +14,37 @@ sys.path.insert(0, HERE)
 from sclib import serve, newpage, boot_ch2, J  # noqa: E402
 
 
+
+_SITE = [ROOT]
+OLD_SHEET = "mdc_" + "R"
+SKIP_DIRS = {".git", "__pycache__", "node_modules"}
+BIN_EXT = {".png", ".webp", ".jpg", ".jpeg", ".gif", ".mp3", ".ogg", ".wav", ".pyc", ".zip", ".mp4", ".woff", ".woff2", ".ttf"}
+
+
+def repo_old_refs(site):
+    """Issue #54: every file named after, or containing a reference to, the deleted old purple bowler-hat sheet."""
+    hits = []
+    for dp, dns, fns in os.walk(site):
+        dns[:] = [d for d in dns if d not in SKIP_DIRS]
+        for fn in fns:
+            fp = os.path.join(dp, fn)
+            rel = os.path.relpath(fp, site)
+            if OLD_SHEET in fn:
+                hits.append(rel)
+                continue
+            if os.path.splitext(fn)[1].lower() in BIN_EXT:
+                continue
+            try:
+                if os.path.getsize(fp) > 40_000_000:
+                    continue
+                with open(fp, "rb") as fh:
+                    if OLD_SHEET.encode() in fh.read():
+                        hits.append(rel)
+            except OSError:
+                pass
+    return sorted(hits)
+
+
 def check_static(src):
     f = []
 
@@ -75,6 +106,21 @@ def check_static(src):
     need("CREW ONLY", "CREW ONLY sign text")
     need("syncRevisitBlocks", "revisit solid collision blocks")
 
+    # 7. Issue #54 (Ernest t4997u + Erik t2708u): old purple bowler-hat sheet deleted, post-clear revisit cleanup
+    if OLD_SHEET in src:
+        f.append("static (issue54 old bowler-hat sheet): forbidden old purple bowler-hat sheet reference still present in index.html")
+    left = repo_old_refs(_SITE[0])
+    if left:
+        f.append(f"static (issue54 old bowler-hat sheet): old sheet files/references remain: {left[:6]}")
+    if not os.path.isfile(os.path.join(_SITE[0], "world", "mdc_D.webp")):
+        f.append("static (issue54): world/mdc_D.webp (Masa's orange Dock Hand pose sheet) must stay")
+    need("(raidOff || held ? [] : (OFF[k] || [])).forEach(", "issue54 held OFF bowler-hat men removed in Nails' hold")
+    need("BP.p2 = mkNpc('c2_punk', 1060, 745, L_, 'nsbase');", "issue54 dyard Punk guard moved off the grey guard desk")
+    forbid("mkNpc('c2_punk', 960, 700, L_, 'nsbase')", "issue54 old dyard guard spot on the desk")
+    need("BP.board = prop('nsBoard', 900, 206, 240, 120, pBoard);", "issue54 dclock DISPATCH board mounted on the north wall")
+    forbid("prop('nsBoard', 900, 330", "issue54 old floor-level DISPATCH board")
+    forbid("BP.kettle = prop('nsKettle'", "issue54 rough dclock kettle/cooler prop deleted")
+
     return f
 
 
@@ -91,6 +137,11 @@ def run_self_test(src):
         ("remove_crewonly_rooms", lambda s: s.replace("var REVISIT_CLOSED_ROOMS = { dbay: 1, dcold: 1, dbike: 1, dloft: 1, dant: 1, dshut: 1 };", "")),
         ("introduce_emblem", lambda s: s.replace("Handed the Masa Medallion to Flip.", "Handed the Masa Emblem to Flip.")),
         ("introduce_nails_s", lambda s: s.replace(r"Nails\u2019 eyes flick", "Nails's eyes flick")),
+        ("reintroduce_old_bowler_sheet_ref", lambda s: s + "\nIMG['" + OLD_SHEET + "'] = 1;\n"),
+        ("put_dyard_guard_back_on_desk", lambda s: s.replace("BP.p2 = mkNpc('c2_punk', 1060, 745, L_, 'nsbase');", "BP.p2 = mkNpc('c2_punk', 960, 700, L_, 'nsbase');")),
+        ("drop_dispatch_board_to_floor", lambda s: s.replace("BP.board = prop('nsBoard', 900, 206, 240, 120, pBoard);", "BP.board = prop('nsBoard', 900, 330, 240, 120, pBoard);")),
+        ("restore_dclock_kettle_prop", lambda s: s.replace("if (k === 'dclock') { /* Issue #54", "if (k === 'dclock') { BP.kettle = prop('nsKettle', 960, 700, 120, 120, pKettle); /* Issue #54")),
+        ("respawn_held_off_men", lambda s: s.replace("(raidOff || held ? [] : (OFF[k] || [])).forEach(", "(raidOff ? [] : (OFF[k] || [])).forEach(")),
     ]
     fails = 0
     for name, fn in mutations:
@@ -185,6 +236,40 @@ def build_contact_sheet(panels, out_path):
         sheet.paste(im, (x, y + hdr))
         dr.rectangle([x, y, x + cw, y + hdr + ch], outline=(95, 84, 118), width=2)
     sheet.save(out_path)
+
+
+def build_issue54_sheet(panels, out_path):
+    """Issue #54: side-by-side full-resolution panels of post-clear dyard and dclock."""
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    ims = []
+    for title, raw in panels:
+        with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
+            tf.write(raw); tmp = tf.name
+        try:
+            ims.append((title, Image.open(tmp).convert("RGB")))
+        finally:
+            os.unlink(tmp)
+    pad, hdr = 16, 34
+    W = sum(i.width for _, i in ims) + pad * (len(ims) + 1)
+    H = max(i.height for _, i in ims) + hdr + pad * 2 + 36
+    sheet = Image.new("RGB", (W, H), (16, 14, 22))
+    dr = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 18)
+    except Exception:
+        font = None
+    dr.text((pad, 10), "Issue #54 - Post-clear Masa's Base cleanup: old bowler-hat men gone, guard off the desk, DISPATCH on the wall, rough dclock props deleted", fill=(245, 222, 156), font=font)
+    x = pad
+    for title, im in ims:
+        y = 36 + pad
+        dr.rectangle([x, y, x + im.width, y + hdr], fill=(34, 28, 44))
+        dr.text((x + 8, y + 8), title, fill=(240, 236, 245), font=font)
+        sheet.paste(im, (x, y + hdr))
+        dr.rectangle([x, y, x + im.width, y + hdr + im.height], outline=(95, 84, 118), width=2)
+        x += im.width + pad
+    sheet.save(out_path)
+    print(f"  ISSUE54 SHEET written: {out_path}")
+
 
 
 async def run_live(site, capture_sheet):
@@ -538,6 +623,56 @@ async def run_live(site, capture_sheet):
             ok("live.revisit_nback_hatch_blocked", isinstance(hatch_res, dict) and hatch_res.get("room") == "nback" and hatch_res.get("hatchCrewOnly") and "CREW ONLY" in hatch_res.get("dlg", ""), str(hatch_res))
             panels.append(("8. Revisit: Back Room Sealed Hatch", await page.screenshot()))
 
+            # --- Issue #54: old purple bowler-hat sheet gone, guard off the desk, DISPATCH on the wall, rough dclock props gone ---
+            i54_panels = []
+            NPCS_JS = """(function(){ var D = W.inside && INT[W.inside.id]; var m = document.getElementById('wimap') || document.getElementById('world');
+                var bgOf = function(e){ var b = ''; try { b = getComputedStyle(e).backgroundImage || ''; [].forEach.call(e.querySelectorAll('*'), function(x){ b += ' ' + (getComputedStyle(x).backgroundImage || ''); }); var im = e.querySelector('img'); if (im) b += ' ' + (im.getAttribute('src') || ''); } catch(_){} return b; };
+                var npcs = []; [].forEach.call(m.querySelectorAll('.wsp'), function(e){ if (!e.isConnected) return; var cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+                  npcs.push({ npc: e.dataset.npc || e.dataset.who || '', cls: String(e.className), bg: bgOf(e) }); });
+                var crew = (root.FFF_MDEP && FFF_MDEP.crew) ? FFF_MDEP.crew().filter(function(q){ return q && !q.gone; }).map(function(q){ return { k: q.mdK, i: String(q.mdI), x: q.x, y: q.y, look: q.mdLook, off: !!q.mdOff, bg: q.el ? bgOf(q.el) : '' }; }) : [];
+                var base = []; [].forEach.call(m.querySelectorAll('.wsp.nsbase'), function(e){ base.push({ npc: e.dataset.npc || '', bg: bgOf(e) }); });
+                var pos = []; (W.ints || []).forEach(function(s){ try { if (!s || !s.el || !s.el.isConnected || s === W.ryo || s === W.aoi) return; if (getComputedStyle(s.el).display === 'none') return; var seated = !!(s.sitSheet || s.sit || s.seated || s.n13seat); pos.push({ id: (s.el.dataset && (s.el.dataset.npc || s.el.dataset.who)) || '?', x: Math.round(s.x), y: Math.round(s.y), seated: seated, base: !!(s.el.classList && s.el.classList.contains('nsbase')) }); } catch(_){} });
+                var ids = {}; [].forEach.call(m.querySelectorAll('[id]'), function(e){ ids[e.id] = 1; });
+                var bd = document.getElementById('nsBoard'); var bdr = null; if (bd) { var r = bd.getBoundingClientRect(), mr = m.getBoundingClientRect(), sc = mr.width / m.offsetWidth; bdr = [Math.round((r.left-mr.left)/sc), Math.round((r.top-mr.top)/sc), Math.round((r.right-mr.left)/sc), Math.round((r.bottom-mr.top)/sc)]; }
+                var pq = document.querySelector('.lplaq.dclockwall'); var pqb = null; if (pq) { var r2 = pq.getBoundingClientRect(), mr2 = m.getBoundingClientRect(), sc2 = mr2.width / m.offsetWidth; pqb = Math.round((r2.bottom-mr2.top)/sc2); }
+                return { room: c2Room(), npcs: npcs, crew: crew, base: base, pos: pos, ids: Object.keys(ids), board: bdr, plaqueBottom: pqb };
+            })()"""
+            FURN = {"dyard": [[770, 672, 990, 780], [900, 840, 1080, 890], [110, 490, 410, 770]],
+                    "dclock": [[380, 409, 580, 484], [140, 590, 320, 670], [700, 572, 910, 686]]}
+            for rm, at in (("dyard", "[900, 860, 3]"), ("dclock", "[760, 560, 3]")):
+                await J(page, f"(function(){{ c2Go('{rm}', {at}); W.cut = false; W.dlg = false; return 1; }})()")
+                await page.wait_for_timeout(900)
+                await J(page, "(function(){ var d = document.getElementById('wdlg'); if (d) d.classList.remove('on'); W.dlg = false; return 1; })()")
+                await page.wait_for_timeout(300)
+                d = await J(page, NPCS_JS)
+                if not isinstance(d, dict) or d.get("room") != rm:
+                    ok(f"live.issue54_{rm}_probe", False, str(d)[:300]); continue
+                old = [n for n in d["npcs"] if OLD_SHEET in n["bg"]] + [c for c in d["crew"] if OLD_SHEET in c["bg"] or c.get("look") == "R"]
+                offs = [c for c in d["crew"] if c.get("off")]
+                ok(f"live.issue54_{rm}_zero_old_bowler_hat_sprites", not old and not offs, f"old={old[:3]} offDuty={offs[:3]} crew={d['crew']}")
+                broken = [n for n in d["npcs"] if ("c2npc" in n["cls"]) and "url(" not in n["bg"]]
+                ok(f"live.issue54_{rm}_no_broken_npc_images", not broken, f"broken={broken[:4]}")
+                if rm == "dyard":
+                    punks = [b for b in d["base"] if b["npc"] == "c2_punk" and "c2_punk" in b["bg"]]
+                    ok("live.issue54_dyard_nails_punk_guards_current_art", len(d["base"]) >= 2 and len(punks) == len(d["base"]), f"base={d['base']}")
+                onf = []
+                for n in d["pos"]:
+                    if n["seated"] or n.get("x") is None or n.get("y") is None:
+                        continue
+                    for fb in FURN[rm]:
+                        if fb[0] - 2 <= n["x"] <= fb[2] + 2 and fb[1] - 2 <= n["y"] <= fb[3] + 2:
+                            onf.append({"npc": n["id"], "feet": [n["x"], n["y"]], "furniture": fb})
+                base_seen = [n for n in d["pos"] if n["base"]]
+                ok(f"live.issue54_{rm}_no_npc_on_furniture", not onf and (rm != "dyard" or len(base_seen) >= 2), f"on_furniture={onf} npcs={[(n['id'], n['x'], n['y']) for n in d['pos']]}")
+                if rm == "dclock":
+                    b = d.get("board")
+                    ok("live.issue54_dclock_dispatch_board_on_north_wall", bool(b) and b[3] <= 230 and b[1] >= 0, f"board={b} seam_y=230 plaque_bottom={d.get('plaqueBottom')}")
+                    ok("live.issue54_dclock_rough_extra_props_deleted", "nsKettle" not in d["ids"], f"nsprops={[i for i in d['ids'] if i.startswith('ns')]}")
+                    ok("live.issue54_dclock_floor_cards_kept", "dhCards" in d["ids"] and "dhCards2" in d["ids"], f"cards={[i for i in d['ids'] if i.startswith('dh')]}")
+                i54_panels.append((f"{'1' if rm == 'dyard' else '2'}. Post-clear {rm} (Issue #54 cleanup)", await page.screenshot()))
+            if len(i54_panels) == 2:
+                build_issue54_sheet(i54_panels, os.path.join(ROOT, "review", "issue54_post_masa_cleanup.png"))
+
             await J(page, "(function(){ if (window.__gg276Poll) clearInterval(window.__gg276Poll); return 1; })()")
             ok("live.zero_page_errors", len(errs) == 0, f"errors={errs[:3]}")
 
@@ -560,6 +695,7 @@ def main():
     ap.add_argument("--capture-sheet", default=os.path.join(ROOT, "review", "gg276_post_masa_nails_office.png"))
     args = ap.parse_args()
 
+    _SITE[0] = args.site
     src = open(os.path.join(args.site, "index.html"), encoding="utf-8").read()
 
     if args.self_test:

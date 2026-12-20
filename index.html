@@ -67739,12 +67739,12 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (L.length) later(260, function () { talk(L); }); }
 
   /* ---------- crew: living posts (max 3 per fight group), off-duty men that talk ----------
-   * Every man is doing something natural for a freight depot, painted on the mdc_D / mdc_R pose sheets (tools/masadepot/crewart.py,
+   * Every man is doing something natural for a freight depot, painted on the mdc_D pose sheet (tools/masadepot/crewart.py; the old purple bowler-hat Rider pose sheet was deleted, Issue #54:
    * full-body, 4-frame cel loops on the game's existing CEL_RAF; nothing new runs on its own). Posts that fight pause the loop and
    * turn to Ryo when they spot him; after the seal the same men stand calm, still at it. At most 2 men per room after the seal. */
   var ROW = { sweep: 0, carry: 1, bento: 2, lean: 3, drive: 4, cards: 5, can: 6 };
   var MSX = { sweep: 300, carry: 520, bento: 560, lean: 640, drive: 560, cards: 640, can: 600 };
-  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { ['D', 'R'].forEach(function (L) { IMG['mdc_' + L] = wUrl('mdc_' + L); if (typeof SHC === 'object') SHC['mdc_' + L] = 4; if (typeof SHR === 'object') SHR['mdc_' + L] = 7; }); } } catch (eS) {}
+  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { ['D'].forEach(function (L) { IMG['mdc_' + L] = wUrl('mdc_' + L); if (typeof SHC === 'object') SHC['mdc_' + L] = 4; if (typeof SHR === 'object') SHR['mdc_' + L] = 7; }); } } catch (eS) {}
   /* fighting posts [x, y, pose, (hop x, hop y)]; every fight group stays a pair (no balance change) */
   var POST = {
     dbay: [[880, 880, 'can'], [640, 640, 'carry']], /* GGD-356 (Erik): the forklift driver stands on open floor beside the forklift (was drawn sitting on it) */
@@ -67777,7 +67777,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function lifeLoop(s) { if (!s || !s.mdPose || typeof celLoop !== 'function') return; var P = s.mdPose;
     var act = s.mdLook === 'D' ? 'c2x_act_bosoK2' : 'c2x_act_boso'; /* GGD-319: Masa's orange men use the orange act sheet (was always the purple one) */
     try { if (P === 'phone') celLoop(s, act, 0, { ms: 380 }); else if (P === 'arms') celLoop(s, act, 3, { ms: 420 });
-      else celLoop(s, 'mdc_' + (s.mdLook === 'D' ? 'D' : 'R'), ROW[P], { ms: MSX[P] || 500 }); } catch (eL) {} }
+      else if (s.mdLook === 'D') celLoop(s, 'mdc_D', ROW[P], { ms: MSX[P] || 500 }); /* Issue #54: no purple pose sheet any more */ } catch (eL) {} }
   function lifeStop(s) { try { if (typeof celLoopOff === 'function') celLoopOff(s); } catch (e) {} }
   /* the Rider id is handed a random Rider/Dock Hand look by the gang pass; the crew's look is chosen here, so pin it (sheet, walk sheet, dialogue name) */
   function pinLook(s, id) { try { if (id !== 'c2_boso' || !s.gv || s.gv === id) return; var re = /^c2_bosoD_/;
@@ -67796,10 +67796,10 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       if (pair && (sf[cKey(k, 1)] && !sl)) return;
       var s = postNpc(k, i, pair ? Math.round((p[0] + P[1][0]) / 2) : p[0], p[1], depLook()); s.mdPose = p[2]; s.mdHome = [s.x, s.y]; s.mdHop = p[3] ? [p[3], p[4]] : null; s.mdPair = pair; s.mdKeys = pair ? [key, cKey(k, 1)] : [key];
       s.mdFight = !sl; if (sl) s.mdCalm = 1; if (pair) s.mdLines = CALMP[k]; else s.mdLine = (CALMP[k] || [])[i]; CREW.push(s); lifeLoop(s); });
-    var held = sl && S().e && S().e.run_fac === 'arc'; /* v6.5.79 (Erik): in Nails' hold nobody wears Masa's orange: the held men are in Nails' purple (the hand-painted mdc_R look) */
+    var held = sl && S().e && S().e.run_fac === 'arc'; /* v6.5.79 (Erik): in Nails' hold nobody wears Masa's orange: the held men are in Nails' purple (the old hand-painted purple bowler-hat look, deleted in Issue #54) */
     var raidOff = !E().seal_depot; /* MASA-ALARM-RAID t4582u: during the raid the off-duty men are gone from every depot room, and so are their md_c_* Talk spots and '...' bubbles */
-    (raidOff ? [] : (OFF[k] || [])).forEach(function (o, i) { var look = held ? 'R' : 'D'; /* GGD-319 (Erik): Masa's base holds only Masa's Riders (orange) on every route; purple only in Nails' hold after the seal */ var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
-      if (s.mdPair) s.mdPoseSheet = held ? 'R' : 'D'; CREW.push(s); lifeLoop(s); });
+    (raidOff || held ? [] : (OFF[k] || [])).forEach(function (o, i) { /* Issue #54 (Ernest t4997u): in Nails' hold the old held off-duty men are gone (they wore the deleted old purple bowler-hat look); only Flip's c2_punk guards stand in the post-clear revisit */ var look = held ? 'R' : 'D'; /* GGD-319 (Erik): Masa's base holds only Masa's Riders (orange) on every route; purple only in Nails' hold after the seal */ var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
+      if (s.mdPair) s.mdPoseSheet = 'D'; CREW.push(s); lifeLoop(s); });
     crewSpots(k); ev('world:mdep:crew:' + k + ':' + CREW.length); }
   M.crewPop = crewPop; M.crew = function () { return CREW; };
   /* nearest walkable spot to a wanted Talk position (the forklift driver sits on a blocked cell) */
@@ -103997,16 +103997,16 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     try { dialog(html, btn); } catch (e) { evn('err:board:' + (e && e.message)); } return true; }
   NS.boardOpen = boardOpen;
   /* ---- per-room dressing ---- */
-  var BASE_SPOTS = { dyard: [{ id: 'ns_base_punk', r: [560, 560, 720, 720], at: [640, 760], face: 3, lab: 'Talk' }], dclock: [{ id: 'ns_board', r: [780, 236, 1020, 330], at: [900, 380], face: 3, lab: 'Board' }, { id: 'ns_break_heal', r: [900, 590, 1020, 700], at: [960, 736], face: 3, lab: 'Rest' }],
+  var BASE_SPOTS = { dyard: [{ id: 'ns_base_punk', r: [560, 560, 720, 720], at: [640, 760], face: 3, lab: 'Talk' }], dclock: [{ id: 'ns_board', r: [780, 86, 1020, 206], at: [900, 380], face: 3, lab: 'Board' }, { id: 'ns_break_heal', r: [900, 590, 1020, 700], at: [960, 736], face: 3, lab: 'Rest' }],
     dloft: [{ id: 'ns_tunnel', r: [930, 710, 1070, 820], at: [1000, 690], face: 0, lab: 'Hatch' }] }; /* MASA-REBUILD: the kettle and rest moved into the Time clock room, the spur hatch into the dispatch loft */
   function spotsFor(k) { var D = INT[C2R[k]]; if (!D || !D.spots) return; var want = based() ? (BASE_SPOTS[k] || []) : [], ids = (BASE_SPOTS[k] || []).map(function (q) { return q.id; });
     var cur = D.spots.filter(function (q) { return ids.indexOf(q.id) < 0; }); D.spots = cur.concat(want); }
   NS.SEATS = [[200, 720], [300, 720], [400, 720]]; /* MASA-REBUILD: Time clock room */ /* break-room crate seats (feet): blocks there are the side table 150-350 x 470-560, the cot 150-410 x 820-940, the card table 590-870 x 670-790 */
   function bpRefresh() { bpClear(); var k = room(); if (BASE_SPOTS[k]) { spotsFor(k); try { if (typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} } if (!based()) return; var hh = hires();
-    if (k === 'dyard') { BP.p1 = mkNpc('c2_punk', 640, 660, D_, 'nsbase'); BP.p2 = mkNpc('c2_punk', 960, 700, L_, 'nsbase'); }
+    if (k === 'dyard') { BP.p1 = mkNpc('c2_punk', 640, 660, D_, 'nsbase'); BP.p2 = mkNpc('c2_punk', 1060, 745, L_, 'nsbase'); /* Issue #54 (Erik t2708u): was [960, 700], standing on top of the grey guard desk [770..990 x 672..780]; now on open floor beside it */ }
     if (k === 'dyard' && !ST().greeted) later(1500, punkGreet);
-    if (k === 'dclock') BP.board = prop('nsBoard', 900, 330, 240, 120, pBoard);
-    if (k === 'dclock') { BP.kettle = prop('nsKettle', 960, 700, 120, 120, pKettle); HIRES.forEach(function (n, i) { var st = NS.SEATS[i] || NS.SEATS[0]; if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), st[0], st[1], 0, 'nsbase'); }); /* v6.5.79: open floor between the side table and the cot, clear of the card table, the lockers and the held men (the old x 1000 seat sat on the lockers) */ }
+    if (k === 'dclock') BP.board = prop('nsBoard', 900, 206, 240, 120, pBoard); /* Issue #54 (Erik t2708u): mounted up on the north wall (bottom y 206, level with the SAFE ROOM plaque, above the floor seam y 230); was bottom 330, down on the floor */
+    if (k === 'dclock') { /* Issue #54 (Erik t2708u): the rough blue kettle/cooler prop is gone; dclock keeps its own drawn room art (+ the floor cards). The Rest spot stays. */ HIRES.forEach(function (n, i) { var st = NS.SEATS[i] || NS.SEATS[0]; if (hh[n] === 'saved') BP['h' + i] = sitNpc(hireId(n), st[0], st[1], 0, 'nsbase'); }); /* v6.5.79: open floor between the side table and the cot, clear of the card table, the lockers and the held men (the old x 1000 seat sat on the lockers) */ }
     if (k === 'dloft') BP.hatch = prop('nsHatch', 1000, 820, 140, 110, pHatch);
     if (k === 'nback') { BP.hatch2 = prop('nsHatch2', 300, 900, 120, 110, pHatch); if (BP.hatch2 && revisitLocked()) BP.hatch2.dataset.crewonly = '1'; }
     syncRevisitBlocks(k);

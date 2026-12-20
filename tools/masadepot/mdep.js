@@ -106,12 +106,12 @@
     if (L.length) later(260, function () { talk(L); }); }
 
   /* ---------- crew: living posts (max 3 per fight group), off-duty men that talk ----------
-   * Every man is doing something natural for a freight depot, painted on the mdc_D / mdc_R pose sheets (tools/masadepot/crewart.py,
+   * Every man is doing something natural for a freight depot, painted on the mdc_D pose sheet (tools/masadepot/crewart.py,
    * full-body, 4-frame cel loops on the game's existing CEL_RAF; nothing new runs on its own). Posts that fight pause the loop and
    * turn to Ryo when they spot him; after the seal the same men stand calm, still at it. At most 2 men per room after the seal. */
   var ROW = { sweep: 0, carry: 1, bento: 2, lean: 3, drive: 4, cards: 5, can: 6 };
   var MSX = { sweep: 300, carry: 520, bento: 560, lean: 640, drive: 560, cards: 640, can: 600 };
-  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { ['D', 'R'].forEach(function (L) { IMG['mdc_' + L] = wUrl('mdc_' + L); if (typeof SHC === 'object') SHC['mdc_' + L] = 4; if (typeof SHR === 'object') SHR['mdc_' + L] = 7; }); } } catch (eS) {}
+  try { if (typeof IMG !== 'undefined' && typeof wUrl === 'function') { ['D'].forEach(function (L) { IMG['mdc_' + L] = wUrl('mdc_' + L); if (typeof SHC === 'object') SHC['mdc_' + L] = 4; if (typeof SHR === 'object') SHR['mdc_' + L] = 7; }); } } catch (eS) {}
   /* fighting posts [x, y, pose, (hop x, hop y)]; every fight group stays a pair (no balance change) */
   var POST = {
     dbay: [[1068, 716, 'drive', 940, 800], [520, 700, 'carry']],
@@ -152,7 +152,7 @@
   function cKey(k, i) { return 'md_' + k + '_' + i; }
   function lifeLoop(s) { if (!s || !s.mdPose || typeof celLoop !== 'function') return; var P = s.mdPose;
     try { if (P === 'phone') celLoop(s, 'c2x_act_boso', 0, { ms: 380 }); else if (P === 'arms') celLoop(s, 'c2x_act_boso', 3, { ms: 420 });
-      else celLoop(s, 'mdc_' + (s.mdLook === 'D' ? 'D' : 'R'), ROW[P], { ms: MSX[P] || 500 }); } catch (eL) {} }
+      else if (s.mdLook === 'D') celLoop(s, 'mdc_D', ROW[P], { ms: MSX[P] || 500 }); } catch (eL) {} }
   function lifeStop(s) { try { if (typeof celLoopOff === 'function') celLoopOff(s); } catch (e) {} }
   /* the Rider id is handed a random Rider/Dock Hand look by the gang pass; the crew's look is chosen here, so pin it (sheet, walk sheet, dialogue name) */
   function pinLook(s, id) { try { if (id !== 'c2_boso' || !s.gv || s.gv === id) return; var re = /^c2_bosoD_/;
@@ -167,9 +167,9 @@
       if (pair && (sf[cKey(k, 1)] && !sl)) return;
       var s = postNpc(k, i, pair ? Math.round((p[0] + P[1][0]) / 2) : p[0], p[1], 'R'); s.mdPose = p[2]; s.mdHome = [s.x, s.y]; s.mdHop = p[3] ? [p[3], p[4]] : null; s.mdPair = pair; s.mdKeys = pair ? [key, cKey(k, 1)] : [key];
       s.mdFight = !sl; if (sl) s.mdCalm = 1; if (pair) s.mdLines = CALMP[k]; else s.mdLine = (CALMP[k] || [])[i]; CREW.push(s); lifeLoop(s); });
-    var held = sl && S().e && S().e.run_fac === 'arc'; /* v6.5.79 (Erik): in Nails' hold nobody wears Masa's orange: the held men are in Nails' purple (the hand-painted mdc_R look) */
-    (OFF[k] || []).forEach(function (o, i) { var look = held ? 'R' : o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
-      if (s.mdPair) s.mdPoseSheet = held ? 'R' : 'D'; CREW.push(s); lifeLoop(s); });
+    var held = sl && S().e && S().e.run_fac === 'arc'; /* v6.5.79 (Erik): in Nails' hold nobody wears Masa's orange: the held men are in Nails' purple (the old hand-painted purple bowler-hat look, deleted in Issue #54) */
+    (held ? [] : (OFF[k] || [])).forEach(function (o, i) { var look = held ? 'R' : o[2] === 'P' ? 'D' : o[2]; var s = postNpc(k, 'o' + i, o[0], o[1], look); s.mdPose = o[3]; s.mdOff = sl ? o[5] : o[4]; s.mdPair = o[2] === 'P'; s.mdFight = 0; s.mdKeys = [];
+      if (s.mdPair) s.mdPoseSheet = 'D'; CREW.push(s); lifeLoop(s); });
     crewSpots(k); ev('world:mdep:crew:' + k + ':' + CREW.length); }
   M.crewPop = crewPop; M.crew = function () { return CREW; };
   /* nearest walkable spot to a wanted Talk position (the forklift driver sits on a blocked cell) */

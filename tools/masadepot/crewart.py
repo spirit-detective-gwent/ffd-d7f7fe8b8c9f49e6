@@ -1,8 +1,8 @@
 #!/workspace/pwenv/bin/python3
 """Depot crew pose sheets (code-painted full-body bodies, each look's own drawn head from the existing idle sheet).
-Writes world/mdc_D.webp (orange Dock Hand) and world/mdc_R.webp (purple Rider): 4 cols x 7 rows of 208x272 cells.
+Writes world/mdc_D.webp (orange Dock Hand); the old purple bowler-hat Rider sheet was deleted (Issue #54): 4 cols x 7 rows of 208x272 cells.
 rows: 0 sweep, 1 carry crate (loading), 2 eat bento (seated on a crate), 3 lean + hot cup (steam), 4 forklift driver (seated),
-5 cards pair (D + R on crates, same sheet), 6 sit on crate and drink can. Painted at 4x, downscaled."""
+5 cards pair (D + D on crates), 6 sit on crate and drink can. Painted at 4x, downscaled."""
 import math, os, sys, random
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__)); WT = os.path.join(HERE, '..', '..')
@@ -207,12 +207,12 @@ def build(look):
     sheet = Image.new('RGBA', (CW * 4, CH * len(ROWS)), (0, 0, 0, 0))
     for r, fn in enumerate(ROWS):
         for f in range(4):
-            if fn is None: cell = cards_cell(f, ('D', 'R') if look == 'D' else ('R', 'R'))
+            if fn is None: cell = cards_cell(f, ('D', 'D'))  # Issue #54: both card players are Masa's orange Dock Hands (the old purple bowler-hat R look is deleted)
             else:
                 J = fn(f, look); cell = figure(LOOK[look], look, J)
                 if fn is p_lean: cell = cell.rotate(-6, resample=Image.BICUBIC, center=(104 * S, 258 * S))
             cell = cell.resize((CW, CH), Image.LANCZOS); sheet.alpha_composite(cell, (f * CW, r * CH))
     return sheet
 if __name__ == '__main__':
-    for look in ('D', 'R'):
+    for look in ('D',):  # Issue #54: the old purple bowler-hat Rider sheet is deleted
         sh = build(look); sh.save(os.path.join(WT, 'world', 'mdc_%s.webp' % look), quality=92, method=6); print('wrote', look, sh.size)
