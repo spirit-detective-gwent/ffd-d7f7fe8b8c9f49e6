@@ -33708,10 +33708,11 @@ function c2LmOpen(k) { var S = c2S(); if (k === 'roof') return c2Seals() >= C2LM
 /* GGD-362 boss door hint (mock363 F, Erik approved): only while Ryo is near an open boss landmark door in the Ch2 town whose boss is still up.
  * Recommended = the boss's fixed level - 1 (Masa Lv 6 -> 5). Amber when the party is under it, gold "Ready" at or above. Bosses never scale. */
 var BDH = { el: null, k: '' };
+function bdhNailsArcadeQuiet() { /* Ernest 7889075563 #1: on Nails' route Ginkgo Arcade is Nails' own base (never a boss door for Ryo) once Masa is down: no BOSS / recommended-level card outside it */ try { var e = (c2S() && c2S().e) || {}; return e.run_fac === 'arc' && !!(e.seal_depot || e.baseOpen_arc || (e.ns && (e.ns.postMasaDone || e.ns.postMasaFlow))); } catch (eB) { return false; } }
 function bdhBossLv(k) { var L = C2LM[k], b = L && XP3.BOSS[L.boss]; if (!b) return 0; return c2BossLv(b, 5); } /* GGD-218: the shared helper (by the order the rivals fall) */
 function bdhTick() { try { var show = null, bd = 1e9;
   if (W.on && !W.dlg && !W.cut && W.ryo && c2On() && c2Room() === 'town' && !document.querySelector('#game.on,#wpause.on')) {
-    Object.keys(C2LM).forEach(function (k) { var L = C2LM[k]; if (!L.boss || (SAVE.mb && SAVE.mb[L.boss]) || !c2LmOpen(k)) return; var D = c2DoorOf(k); if (!D || !D.r) return;
+    Object.keys(C2LM).forEach(function (k) { var L = C2LM[k]; if (!L.boss || (SAVE.mb && SAVE.mb[L.boss]) || !c2LmOpen(k)) return; if (k === 'arcade' && bdhNailsArcadeQuiet()) return; var D = c2DoorOf(k); if (!D || !D.r) return;
       var cx = (D.r[0] + D.r[2]) / 2, cy = (D.r[1] + D.r[3]) / 2, dx = W.ryo.x - cx, dy = W.ryo.y - cy, d = Math.sqrt(dx * dx + dy * dy); if (d < 240 && d < bd) { bd = d; show = { k: k, x: cx, y: D.r[1] }; } }); }
   var map = (W.ryo && W.ryo.el && W.ryo.el.parentNode) || document.getElementById('wmap'); /* the layer the walkers live in */
   if (!show || !map) { if (BDH.el) BDH.el.classList.remove('on'); BDH.k = ''; return; }
@@ -33754,9 +33755,9 @@ function c2Route(x0, y0, x1, y1, lead) { if (c2LineOk(x0, y0, x1, y1, lead)) ret
       var ng = g[cur] + (dx && dy ? 1.414 : 1); if (ng < g[ni]) { g[ni] = ng; from[ni] = cur; hpush([ng + hh(ni), ni]); } } }
   if (from[ti] < 0 && ti !== si) return null; var pts = [], i2 = ti; while (i2 !== si && i2 >= 0) { pts.push([cx(i2), cy(i2)]); i2 = from[i2]; } pts.reverse(); pts[pts.length - 1] = [x1, y1];
   var out = [], px = x0, py = y0, k2 = 0; while (k2 < pts.length) { var j = pts.length - 1; while (j > k2 && !c2LineOk(px, py, pts[j][0], pts[j][1], lead)) j--; out.push(pts[j]); px = pts[j][0]; py = pts[j][1]; k2 = j + 1; } return out; }
-function c2Walk(s, x, y, sp, done) { if (!s || !s.el) { if (done) done(); return; } if (!s._rtIn && !s._noRoute) { var lead = s === W.ryo || s === W.aoi, RP = null; try { RP = c2Route(s.x, s.y, x, y, lead); } catch (eR) { RP = null; } if (RP && RP.length > 1) { s._rtIn = 1; ev('world:c2:walk:route:' + RP.length); var i0 = 0, nx = function () { if (i0 >= RP.length) { s._rtIn = 0; if (done) done(); return; } var q = RP[i0++]; c2Walk(s, q[0], q[1], sp, nx); }; nx(); return; } } /* CH2-PLAYTEST-FIX #11 */ s.actMove = 1; var run = sp > 160; s.run = run; var last = performance.now(), t0 = last, lim = 1000 * (Math.hypot(x - s.x, y - s.y) / Math.max(20, sp)) + 2500;
+function c2Walk(s, x, y, sp, done) { if (!s || !s.el) { if (done) done(); return; } if (!s._rtIn && !s._noRoute) { var lead = s === W.ryo || s === W.aoi, RP = null; try { RP = c2Route(s.x, s.y, x, y, lead); } catch (eR) { RP = null; } if (RP && RP.length > 1) { s._rtIn = 1; ev('world:c2:walk:route:' + RP.length); var i0 = 0, nx = function () { if (i0 >= RP.length) { s._rtIn = 0; if (done) done(); return; } var q = RP[i0++]; c2Walk(s, q[0], q[1], sp, nx); }; nx(); return; } } /* CH2-PLAYTEST-FIX #11 */ s.actMove = 1; var wkT = s._wkTok = (s._wkTok | 0) + 1; /* Ernest 7889075563 #4: a newer c2Walk on the same sprite cancels an older walk still stepping (e.g. Aoi's dshut exit walk carried across the fade into the Arcade) */ var run = sp > 160; s.run = run; var last = performance.now(), t0 = last, lim = 1000 * (Math.hypot(x - s.x, y - s.y) / Math.max(20, sp)) + 2500;
   ev('world:c2:walk:' + (s === W.ryo ? 'ryo' : s === W.aoi ? 'aoi' : 'npc'));
-  (function step() { var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+  (function step() { if (s._wkTok !== wkT) return; var now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
     var dx = x - s.x, dy = y - s.y, d = Math.hypot(dx, dy), mv = Math.min(d, sp * dt);
     if (d < 1.5 || now - t0 > lim || !s.el.parentNode) { s.actMove = 0; s.run = false; if (s.walker) animWalk(s, 0); else waddle(s, 0, s.fa); place(s, 0); if (done) done(); return; }
     s.x += dx / d * mv; s.y += dy / d * mv;
@@ -83645,7 +83646,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var GG276 = false; try { GG276 = !!(window.FFF_NS && FFF_NS.isNailsRun && FFF_NS.isNailsRun()); } catch (eG) {} /* GG-276 is Nails' route only: every other route keeps the original freight-lift scene */
     X.masa = sp3(X, 'mb2_depot', [214, 404], Math.PI); poseM(X.masa, GG276 ? 'kneel' : 'hurt'); put(X, r, A_RYO); if (a) put(X, a, A_AOI); try { if (typeof c2SideTrail === 'function') c2SideTrail(); } catch (e) {}
     try { if (a && a.el) a.el.style.visibility = ''; } catch (eA) {}
-    BM.fx.tint('#ff2a1a', 500); sfx3('clash', 0.4);
+    if (!GG276) BM.fx.tint('#ff2a1a', 500); /* Ernest 7889075563 #2: no full-screen red tint at the Lift Shutter start on Nails' route; the red pain flash stays on Masa's sprite at the lever */
+    sfx3('clash', 0.4);
     /* the scene plays out on the canvas: beaten Masa starts on his knees, pushes into a real hurt walk to the freight lever, slams it, and collapses face-down while a pocket-sized medallion pops out onto the floor beside him. */
     function say(lines, done) { var fin = 0, go = function () { if (fin) return; fin = 1; try { W.dlg = false; } catch (e) {} done(); };
       try { if (typeof scene !== 'function') { go(); return; } W.dlg = true; scene(null, lines, go); try { var dd = document.getElementById('wdlg'); if (dd) { dd.classList.remove('dock-top'); dd.classList.add('bmMasaDlg'); } } catch (eD) {} }
@@ -83693,7 +83695,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
             });
             at(1950, function () { var tries = 0, speak = function () { var md = document.getElementById('gg276FloorMedallion');
                 if (!(md && md.classList.contains('rest')) && tries++ < 50) { setTimeout(speak, 120); return; }
-                evm('portrait:react'); say([['ryo', 'He\u2019s out.'], ['aoi', 'And he spent his last strength sending that lift up. Stop it.']], function () { evm('portrait:react:done'); next(); }); };
+                evm('portrait:react'); say([['ryo', 'He\u2019s out.'], ['aoi', 'And he spent his last strength sending that lift up. We need to stop it!', { mood: 'rage' }]], function () { evm('portrait:react:done'); next(); }); };
               speak(); });
           };
           walk(X, X.masa, A_MASA, 105, onReachLever);
@@ -103865,7 +103867,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     ['mb2_arcade', 'Good. I want them where I can see them. Every one.'], ['mb2_arcade', 'A boss goes down, his people don\u2019t. They wait. They remember who they used to answer to.'],
     ['aoi', 'So you keep them close.'], ['mb2_arcade', '{slow}Closer than that.{/slow} My yard. My lights. My clock.'],
     ['', '<p class="dim">He doesn\u2019t hand it back. He carries it through the curtain into the back room. A key turns. Then another.</p>'],
-    ['mb2_arcade', 'It stays in the box. One slot for every boss. One\u2019s full now.']];
+    ['mb2_arcade', 'It stays in the box. One slot for every one of these crooks. One\u2019s full now.']];
   var D1R = { fierce: [['ryo', 'Fill the rest yourself, then.'], ['mb2_arcade', 'No. You fill them. I watch.']],
     strategic: [['ryo', 'A box in your back room is the first place the coat will look.'], ['mb2_arcade', 'Let him look. Then I\u2019ll know his face.']],
     balanced: [] };
@@ -104291,6 +104293,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
               var NQ = root.FFF_NQ;
               if (NQ && NQ.BLK && typeof NQ.sting === 'function') {
                 if (!NQ.BLK.dp) NQ.BLK.dp = { n: 'FREIGHT YARDS', r: [3540, 3300, 4900, 3900] };
+                try { var eTk = E(); eTk.tk = eTk.tk && typeof eTk.tk === 'object' ? eTk.tk : {}; eTk.tk.ySt = 1; sv(); } catch (eYs) {} /* Ernest 7889075563 #1: the dp takeover IS the Freight Yards takeover; stamps() must never replay it as 'yards' after the ending */
                 NQ.sting('dp', afterSting);
               } else {
                 afterSting();
@@ -104391,7 +104394,15 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           beat5Booth(flipA);
         };
         gg276WalkTo(flipA, bx - 78, by + 96, 115, onArr);
-        if (W.aoi) { W.aoi.actMove = 1; gg276WalkTo(W.aoi, bx + 28, by + 118, 115, onArr); }
+        if (W.aoi) {
+          /* Ernest 7889075563 #4: Aoi walks straight up beside Ryo (no pathfinding detour west and back), stays under cutscene
+             control (actMove held) so nothing walks her off, and finishes beside Ryo facing north toward Nails */
+          W.aoi.actMove = 1; W.aoi._noRoute = 1;
+          gg276WalkTo(W.aoi, bx + 28, by + 118, 115, function () {
+            try { W.aoi._noRoute = 0; W.aoi.actMove = 1; W.aoi.dir = 3; W.aoi.moving = false; if (typeof animWalk === 'function') animWalk(W.aoi, 0); place(W.aoi, 0); evn('gg276:beat4:aoi_beside_ryo'); } catch (eAb) {}
+            onArr();
+          });
+        }
         gg276WalkTo(W.ryo, bx - 22, by + 116, 115, onArr);
       });
     }
@@ -104464,7 +104475,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
           evn('gg276:beat5:masa_slot');
           talk([
             ['', '<p class="dim">Nails sets the medallion into the MASA slot of the black lacquer box, closes it, and turns two padlocks. A key turns. Then another.</p>'],
-            ['mb2_arcade', 'It stays in the box. One slot for every boss. One\u2019s full now.']
+            ['mb2_arcade', 'It stays in the box. One slot for every one of these crooks. One\u2019s full now.']
           ], function () {
             gg276ShowBoxCloseup(false);
             /* Item #9: cut Masa's crew lines; Nails turns to face Ryo & Aoi straight into "Next up is Goda...", then turns to face Flip */
@@ -104536,6 +104547,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
             try { if (flipO) killN(flipO); } catch (eK) {}
             try { AU.play('door', { gain: 0.45 }); } catch (eDr) {}
             /* Item #12: Ryo & Aoi's quiet overworld aside (purple-hands line cut; keep "He doesn't want the streets — he wants people he can watch." + closing smile / walk-off) */
+            try { if (W.ryo && W.aoi && typeof c2Face === 'function') { c2Face(W.ryo, W.aoi.x, W.aoi.y); evn('gg276:beat5:ryo_face_aoi'); } } catch (eRf) {} /* Ernest 7889075563 #6: Ryo turns to face Aoi for the closing aside */
             talk([
               ['ryo', '{quiet}He locked it away like it was already his.{/quiet}'],
               ['ryo', 'He doesn\u2019t want the streets \u2014 he wants people he can watch.'],

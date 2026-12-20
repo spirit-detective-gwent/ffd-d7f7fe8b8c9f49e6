@@ -142,6 +142,20 @@ def check_static(src):
     forbid("The purple, in his hands again. Same as Masa", "Item #12: purple-hands line cut")
     need(r"He doesn\u2019t want the streets \u2014 he wants people he can watch.", "Item #12: Ryo closing aside kept")
 
+    # 9. Ernest 7889075563 walkthrough patches #1-#6
+    need("eTk.tk.ySt = 1;", "Patch #1: dp takeover marks the Freight Yards stamp as shown (no duplicate yards sting)")
+    need("if (k === 'arcade' && bdhNailsArcadeQuiet()) return;", "Patch #1: Arcade boss-door card suppressed on Nails' route")
+    need("if (!GG276) BM.fx.tint('#ff2a1a', 500);", "Patch #2: no full-screen red tint at Lift Shutter start on Nails' route")
+    need("poseM(X.masa, GG276 ? 'kneel' : 'hurt');", "Patch #2: Masa posed kneeling synchronously at scene start")
+    need("sending that lift up. We need to stop it!', { mood: 'rage' }", "Patch #3: Aoi urgent line + rage portrait")
+    forbid("sending that lift up. Stop it.", "Patch #3: old calm 'Stop it.' line removed")
+    need("s._wkTok = (s._wkTok | 0) + 1;", "Patch #4: newer c2Walk cancels an older walk on the same sprite")
+    need("if (s._wkTok !== wkT) return;", "Patch #4: stale walk steps stop")
+    need("evn('gg276:beat4:aoi_beside_ryo');", "Patch #4: Aoi finishes beside Ryo facing north")
+    need("One slot for every one of these crooks.", "Patch #5: Nails lacquer-box line in-world voice")
+    forbid("one slot for every boss", "Patch #5: meta 'one slot for every boss' removed")
+    need("evn('gg276:beat5:ryo_face_aoi');", "Patch #6: Ryo turns to face Aoi on the closing aside")
+
     return f
 
 
@@ -235,6 +249,13 @@ def run_self_test(src):
         ("reintroduce_old_pickup_line", lambda s: s.replace("before we understand why he wants all of these.", "before we find out what he\u2019s building.")),
         ("reintroduce_purple_hands", lambda s: s + "\n// The purple, in his hands again. Same as Masa\u2019s men.\n"),
         ("reintroduce_small_map_popup", lambda s: s.replace("ev2('cap_silent:' + id);", "play(id, o);")),
+        ("drop_yards_stamp_guard", lambda s: s.replace("eTk.tk.ySt = 1;", "")),
+        ("drop_arcade_card_suppression", lambda s: s.replace("if (k === 'arcade' && bdhNailsArcadeQuiet()) return;", "")),
+        ("reintroduce_lift_red_tint", lambda s: s.replace("if (!GG276) BM.fx.tint('#ff2a1a', 500);", "BM.fx.tint('#ff2a1a', 500);")),
+        ("revert_aoi_urgent_line", lambda s: s.replace("sending that lift up. We need to stop it!', { mood: 'rage' }", "sending that lift up. Stop it.'")),
+        ("drop_walk_token_cancel", lambda s: s.replace("if (s._wkTok !== wkT) return;", "")),
+        ("reintroduce_meta_boss_slot", lambda s: s.replace("One slot for every one of these crooks.", "One slot for every boss.")),
+        ("drop_ryo_face_aoi", lambda s: s.replace("evn('gg276:beat5:ryo_face_aoi');", "")),
     ]
     fails = 0
     for name, fn in mutations:
@@ -479,6 +500,62 @@ async def run_live(site, capture_sheet):
                 (function watchTick() {
                     if (!window.__gg276WatchOn) return;
                     try {
+                        // Ernest 7889075563 patches #1-#6 watchers
+                        var E6 = window.__p6 || (window.__p6 = { red: [], masa: [], stingStarts: [], cards: [], cardsAfter: 0, aoiArc: [], aoiLines: [], nbackTxt: [], ryoFace: [], done: false, t0: performance.now() });
+                        var tt = Math.round(performance.now() - E6.t0);
+                        // #2 full-screen red tint
+                        var allEls = document.body.querySelectorAll('div');
+                        for (var ri = 0; ri < allEls.length; ri++) {
+                            var re_ = allEls[ri], rr_ = re_.getBoundingClientRect();
+                            if (rr_.width < innerWidth * 0.8 || rr_.height < innerHeight * 0.8) continue;
+                            var rcs = getComputedStyle(re_), bm = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/.exec(rcs.backgroundColor || '');
+                            if (!bm || rcs.visibility === 'hidden' || rcs.display === 'none') continue;
+                            var ra = (bm[4] == null ? 1 : +bm[4]) * parseFloat(rcs.opacity || '1');
+                            if (ra >= 0.08 && +bm[1] > 150 && +bm[2] < 110 && +bm[3] < 110 && E6.red.length < 50) E6.red.push([tt, rcs.backgroundColor, ra.toFixed(2)]);
+                        }
+                        // #2 Masa pose from the very first frames of the Lift Shutter scene
+                        if (E6.masa.length < 30) {
+                            var mEl = document.querySelector('.wsp[data-who="mb2_depot"][data-bmpose]');
+                            if (mEl) { var mp = mEl.querySelector(':scope > b.wpose.bmMasaPose'); E6.masa.push({ t: tt, pose: mEl.dataset.bmpose || '', art: mp ? (mp.dataset.bmposeart || '') : '', bg: mp ? (mp.style.backgroundImage || '') : (mEl.style.backgroundImage || '') }); }
+                        }
+                        // #1 territory takeover starts + boss/post level cards
+                        var stingsNow = document.querySelectorAll('#nqsting').length;
+                        if (stingsNow && !E6.stingOn) E6.stingStarts.push([tt, c2Room()]);
+                        E6.stingOn = !!stingsNow;
+                        var nsNow = c2S().e && c2S().e.ns;
+                        if (nsNow && nsNow.postMasaDone) E6.done = true;
+                        var cardEls = document.querySelectorAll('.bdh362');
+                        for (var ci = 0; ci < cardEls.length; ci++) {
+                            var ce = cardEls[ci], ccs = getComputedStyle(ce);
+                            if (ccs.display !== 'none' && ccs.visibility !== 'hidden' && parseFloat(ccs.opacity || '1') > 0.1) {
+                                var ctxt = (ce.textContent || '').trim().slice(0, 80);
+                                if (E6.cards.length < 40 && (!E6.cards.length || E6.cards[E6.cards.length - 1][2] !== ctxt)) E6.cards.push([tt, c2Room(), ctxt, E6.done]);
+                                if (E6.done) E6.cardsAfter++;
+                            }
+                        }
+                        // #1 any visible element whose text starts with POST/BOSS + middot (level cards) after the ending
+                        if (E6.done) {
+                            var cand = document.querySelectorAll('div, span, b');
+                            for (var pi = 0; pi < cand.length; pi++) {
+                                var pe = cand[pi]; if (pe.children.length > 4 || pe.closest('#wdlg')) continue;
+                                var ptx = (pe.textContent || '').trim();
+                                if (/^(POST|BOSS)\s*\u00b7/i.test(ptx) && ptx.length < 120) { var pcs = getComputedStyle(pe); if (pcs.display !== 'none' && pcs.visibility !== 'hidden' && parseFloat(pcs.opacity || '1') > 0.1 && pe.getBoundingClientRect().width > 0) { E6.cardsAfter++; if (E6.cards.length < 40) E6.cards.push([tt, c2Room(), ptx.slice(0, 80), true]); } }
+                            }
+                        }
+                        // #4 Aoi arcade walk-in samples
+                        if (c2Room() === 'arcade' && W.aoi && W.ryo) E6.aoiArc.push([tt, Math.round(W.aoi.x), Math.round(W.aoi.y), W.aoi.dir, Math.round(W.ryo.x), Math.round(W.ryo.y), W.ryo.dir]);
+                        // #3 Aoi line + portrait, #5 Nails line, #6 Ryo facing
+                        var dl6 = document.getElementById('wdlg');
+                        if (dl6 && dl6.classList.contains('on')) {
+                            var dtxt = (dl6.textContent || '').replace(/\u2060/g, '');
+                            if (c2Room() === 'dshut' && dtxt.indexOf('stop it') >= 0) {
+                                var pim = dl6.querySelector('.sh .pt2, .pt2');
+                                var pbg = pim ? (pim.style.backgroundImage || getComputedStyle(pim).backgroundImage || '') : '';
+                                if (!E6.aoiLines.length || E6.aoiLines[E6.aoiLines.length - 1].bg !== pbg || E6.aoiLines[E6.aoiLines.length - 1].txt !== dtxt.slice(0, 160)) E6.aoiLines.push({ txt: dtxt.slice(0, 160), bg: pbg });
+                            }
+                            if (c2Room() === 'nback' && dtxt.indexOf('slot') >= 0) E6.nbackTxt.push(dtxt.slice(0, 200));
+                            if (c2Room() === 'town' && dtxt.indexOf('people he can watch') >= 0 && W.ryo && W.aoi) E6.ryoFace.push([W.ryo.dir, Math.round(W.aoi.x - W.ryo.x), Math.round(W.aoi.y - W.ryo.y), Math.round(W.ryo.x), Math.round(W.ryo.y)]);
+                        }
                         // 1. HUD flash check (Item #3)
                         var dph = document.getElementById('dpHud');
                         if (dph && getComputedStyle(dph).display !== 'none') {
@@ -865,6 +942,9 @@ async def run_live(site, capture_sheet):
                 if await J(page, "!W.cut && !W.dlg && !W.c2busy && !W.fading"):
                     break
                 await page.wait_for_timeout(150)
+            await page.wait_for_timeout(6000)  # Ernest 7889075563 #1: watch past the ending for a delayed duplicate takeover / boss card
+            p6 = await J(page, "window.__p6 || null")
+            p6_ev = await J(page, "(window.__gg276EvOrder || []).filter(function (k) { return /nq:sting:/.test(k) && !/:done$/.test(k); })")
             b5_done = await J(page, """(function() {
                 window.__gg276WatchOn = false;
                 var e = c2S().e;
@@ -887,6 +967,46 @@ async def run_live(site, capture_sheet):
                str({k: v for k, v in (b5_done or {}).items() if k not in ("slideSamples", "fadeSamples")}))
             ok("live.item3_zero_hud_flashes_full_run", isinstance(b5_done, dict) and b5_done.get("hudFlashes") == 0, f"hudFlashes={b5_done.get('hudFlashes')}")
             ok("live.item5_zero_small_map_popups_full_run", isinstance(b5_done, dict) and b5_done.get("mapPopups") == 0, f"mapPopups={b5_done.get('mapPopups')}")
+
+            # --- Ernest 7889075563 walkthrough patches #1-#6 ---
+            p6 = p6 if isinstance(p6, dict) else {}
+            sting_starts = p6.get("stingStarts") or []
+            ev_stings = p6_ev if isinstance(p6_ev, list) else []
+            ok("live.patch1_territory_takeover_fires_once", len(sting_starts) == 1 and len(ev_stings) == 1,
+               f"dom_starts={sting_starts}, events={ev_stings}")
+            ok("live.patch1_zero_boss_post_cards_after_ending", p6.get("cardsAfter", -1) == 0 and bool(p6.get("done")),
+               f"cardsAfter={p6.get('cardsAfter')}, cards={p6.get('cards')}, done={p6.get('done')}")
+            red = p6.get("red") or []
+            ok("live.patch2_no_fullscreen_red_tint_lift_start", len(red) == 0, f"red={red[:4]}")
+            masa = p6.get("masa") or []
+            m0 = masa[0] if masa else {}
+            ok("live.patch2_masa_kneel_at_frame0", bool(masa) and m0.get("pose") == "kneel" and "mb2_depot_fig_kneel" in (m0.get("bg") or "")
+               and all(m.get("pose") in ("kneel", "hurtwalk", "down") for m in masa),
+               f"first={m0}, poses={[m.get('pose') for m in masa[:8]]}")
+            aoi_lines = p6.get("aoiLines") or []
+            aoi_full = [a for a in aoi_lines if "We need to stop it!" in a.get("txt", "")]
+            ok("live.patch3_aoi_we_need_to_stop_it_line", bool(aoi_full) and not any("Stop it." in a.get("txt", "") for a in aoi_lines),
+               f"lines={[a.get('txt')[-70:] for a in aoi_lines][:4]}")
+            ok("live.patch3_aoi_rage_portrait_rendered", bool(aoi_full) and all("aoi_rage" in (a.get("bg") or "") for a in aoi_full),
+               f"portraits={[a.get('bg') for a in aoi_lines][:4]}")
+            arc = p6.get("aoiArc") or []
+            xs = [a[1] for a in arc]
+            max_west = (max(arc[0][1] - x for x in xs) if xs else 999)
+            drift_back = 0
+            if arc:
+                min_i = min(range(len(arc)), key=lambda i: arc[i][2])
+                drift_back = max(a[1] for a in arc[min_i:]) - arc[min_i][1]
+            settled = arc[-1] if arc else None
+            beside = bool(settled) and abs(settled[1] - settled[4]) <= 70 and abs(settled[2] - settled[5]) <= 30
+            ok("live.patch4_aoi_arcade_walkin_clean_beside_ryo_facing_north",
+               len(arc) > 5 and max_west <= 6 and drift_back <= 6 and bool(settled) and settled[3] == 3 and beside,
+               f"samples={len(arc)}, max_west_dev={max_west}, east_drift_after={drift_back}, end={settled}")
+            nb = " ".join(p6.get("nbackTxt") or [])
+            ok("live.patch5_nails_crooks_line", "One slot for every one of these crooks." in nb and "one slot for every boss" not in nb.lower(),
+               f"nback_samples={len(p6.get('nbackTxt') or [])}, seen_crooks={'crooks' in nb}")
+            rf = p6.get("ryoFace") or []
+            face_ok = bool(rf) and all(f[0] == 1 and f[1] < -8 for f in rf)
+            ok("live.patch6_ryo_faces_left_toward_aoi_closing_line", face_ok, f"samples={rf[:4]}")
 
             # Permanent Rule #13 (no_sprite_sliding) live movement-tick check
             slide_viols = check_slide_samples((b5_done or {}).get("slideSamples", []))
