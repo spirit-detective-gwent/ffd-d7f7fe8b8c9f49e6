@@ -159,3 +159,12 @@ Permanent rules across **Chapter 1 and Chapter 2** (and all future chapters):
    - Never fall back to the regular bully **60%** (`ESC.bully = 0.6`). Scripted un-escapable fights (`ckDoom`, `enfDoom`, `banF`, `hbF`) remain **0%**; spars remain **100%**.
 3. **Escaping a boss fight.** Successfully escaping from any Chapter 1 or Chapter 2 boss or mini-boss fight relocates Ryo and Aoi to the safe pre-boss outside spot (`bossEscapeRelocate`), unlocks controls (no instant re-trigger), and writes the save there.
 4. **Check.** `/workspace/pwenv/bin/python3 tools/scene_check/gg273_boss_escape_dclock_check.py --capture-sheet review/dclock_cards_boss_escape.png` (static + live Playwright + visual sheet) must reach **0 FAIL**.
+
+## 13. Multi-Enemy Battle Target Selection (GG-274)
+
+Permanent rule across **Chapter 1 and Chapter 2** (and all future chapters):
+
+1. **Chips are always on top for taps.** In every battle arena and every viewport (`390×844` and `375×667` portrait, `844×390` phone landscape, `1280×800` desktop `pc-arena` and touch), every living target chip `#foeRow .fchip` must be the top hit-test element (`document.elementFromPoint` at its center and edges lands on that chip or inside it). Tapping it switches `ST.tgt` and moves the `.on` highlight; a KO chip can never be selected.
+2. **`#pvSlot` never swallows chip taps.** `#pvSlot` keeps `pointer-events: none` on its empty area in portrait, landscape, and desktop. Only an active child (the live card preview `#preview.live`) takes taps. Never give `#pvSlot` or `#pvSlot > *` `pointer-events: auto`.
+3. **Other battle HUD layers stay click-through over the chips.** In phone landscape the `.ctrl` column (`#hint` text) and the empty right end of `#handRow` are click-through, while their buttons and hand cards stay tappable. On the wide centered column (tablet / touch laptop) the chips keep clear of the LOG tab and its tap pad.
+4. **Check.** `/workspace/pwenv/bin/python3 tools/scene_check/gg274_target_selection_check.py --capture-sheet review/gg274_target_selection.png` (static + live Playwright + visual sheet) must reach **0 FAIL**.
