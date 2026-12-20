@@ -64,6 +64,9 @@ def check_static(src):
         f.append('static stick: held pending thumb is not armed when the black lifts (stickArm missing from moveRyo)')
     if 'function doorFadeDlg()' not in src or 'stickBasePend() &&' not in src:
         f.append('static stick: the door fade own W.dlg (raised by c2Enter / c2Out / roomEnter during the fade-in) still stops a thumb pressed under the black from being remembered (doorFadeDlg / stickBasePend missing)')
+    ot = _block(src, '\nfunction onTap(e) { if (W.runUp)', '\n}')
+    if not ot or 'fadeCover()' not in ot:
+        f.append('static buttons: onTap() (Buttons-mode map tap, reached from stickDown) does not ignore taps while the black door fade covers the screen (fadeCover missing)')
     return f
 
 def node_check(site):
@@ -93,6 +96,7 @@ def self_test():
         ('stickFree old fading lock', src.replace('function stickFree() { return stickBase() && !fadeCover(); }', 'function stickFree() { return stickBase() && !W.fading; }', 1), 'stickFree'),
         ('door fade dlg blocks pending', src.replace('stickBasePend() &&', 'stickBase() &&', 1), 'doorFadeDlg'),
         ('pending stick removed', src.replace('pend: true };', 'pend: false };', 1), 'stickDown'),
+        ('onTap fade gate removed', src.replace("  if (typeof fadeCover === 'function' && fadeCover()) { ev('world:input:ignored:tap:fade'); return; }", '', 1), 'onTap'),
         ('stickArm removed', src.replace('stickArm(W.stk)', 'void 0', 1), 'stickArm'),
     ]
     ok = 0; errs = []
@@ -362,6 +366,95 @@ async def drag_entry(pg, cdp, js, label, passes, fails, shots):
     await J(pg, js + ';1')
     await drag_on_reveal(pg, cdp, label, passes, fails, shots)
 
+async def buttons_black_tap(p, site, boot, prep, js, label, passes, fails, shots_note=None):
+    """Buttons mode: taps while #wifade.on covers the screen (after the room switch, once the door fade's own W.dlg is cleared) must not start tap-to-walk:
+       W.path stays empty and Ryo does not move while black or after the fade lifts. Then a tap after the fade lifted must still walk (control)."""
+    errs = []
+    srv, b, ctx, pg = await boot(p, site, errs)
+    try:
+        cdp = await ctx.new_cdp_session(pg)
+        if prep: await prep(pg)
+        await J(pg, "setCtl('buttons');1")
+        mode = await J(pg, 'ctlMode()')
+        await wait_settled(pg); await pg.wait_for_timeout(700)
+        pre = await J(pg, ST)
+        await J(pg, js + ';1')
+        # in-page recorder: logs every pointerdown / pointerup with the fade state at that instant, so only taps that landed while #wifade.on was up are judged
+        await J(pg, "(function(){window.__bt=[];if(window.__btOn)return 1;window.__btOn=1;['pointerdown','pointerup'].forEach(function(ty){document.addEventListener(ty,function(e){var f=document.getElementById('wifade');__bt.push({ty:ty,t:performance.now(),on:!!(f&&f.classList.contains('on')),fading:!!W.fading,dlg:!!W.dlg,path:W.path.length,x:W.ryo.x,y:W.ryo.y,room:(W.inside&&W.inside.id)||'out'})},true)});return 1})()")
+        taps = 0
+        for i in range(600):
+            s = await J(pg, ST)
+            if s['fading'] and s['on'] and s['op'] > 0.98 and s['room'] != pre['room'] and not s['dlg']:
+                tx, ty = (300, 640) if taps % 2 == 0 else (90, 640)
+                await touch(cdp, 'touchStart', [{'x': tx, 'y': ty, 'id': 1}])
+                await touch(cdp, 'touchEnd', [])
+                taps += 1
+                await pg.wait_for_timeout(25)
+                continue
+            if taps and not (s['fading'] and s['on']): break
+            if not s['fading'] and i > 30: break
+            await pg.wait_for_timeout(8)
+        evs = await J(pg, 'window.__bt')
+        downs = [e for e in evs if e['ty'] == 'pointerdown' and e['on'] and e['fading']]
+        trace = []
+        base = None
+        t = 0
+        while t < 1600:
+            s = await J(pg, ST); trace.append(s)
+            await pg.wait_for_timeout(40); t += 40
+        # judge only if at least one pointerdown landed while #wifade.on covered the screen
+        path_max = 0; moved = 0.0
+        if downs:
+            t_first = downs[0]['t']
+            room_fin = downs[-1]['room']
+            bx, by = downs[-1]['x'], downs[-1]['y']
+            rel = [s for s in trace if s['room'] == room_fin]
+            # movement is measured from Ryo's spot at the last covered pointerdown; ignore nothing else
+            moved = max([((s['x'] - bx) ** 2 + (s['y'] - by) ** 2) ** 0.5 for s in rel] or [0])
+            path_max = max([e['path'] for e in evs if e['t'] >= t_first] + [s['path'] for s in trace])
+            # a tap that landed after the black lifted is legitimate: if any pointerdown happened after the lift, judge path/movement only from covered taps
+            later = [e for e in evs if e['ty'] == 'pointerdown' and not e['on'] and e['t'] > t_first]
+            if later:
+                tl = later[0]['t']
+                path_max = max([e['path'] for e in evs if t_first <= e['t'] < tl] + [0])
+                before = [s for s in trace if s['t'] < tl and s['room'] == room_fin]
+                # trace samples are after the loop; if the late tap came before sampling started, fall back to event positions
+                if before:
+                    moved = max(((s['x'] - bx) ** 2 + (s['y'] - by) ** 2) ** 0.5 for s in before)
+                else:
+                    evb = [e for e in evs if t_first <= e['t'] < tl and e['room'] == room_fin]
+                    moved = max([((e['x'] - bx) ** 2 + (e['y'] - by) ** 2) ** 0.5 for e in evb] or [0])
+        ok_ignored = mode == 'buttons' and len(downs) >= 1 and path_max == 0 and moved < 3
+        if ok_ignored:
+            passes.append('buttons-mode tap under black %s: %d tap(s) that landed while #wifade.on covered the screen were ignored (ctl=%s, path 0, Ryo moved %.0f px while black and after the fade lifted)' % (label, len(downs), mode, moved))
+        else:
+            fails.append('buttons-mode tap under black %s: ctl=%s covered_pointerdowns=%d max_path=%s moved=%.0f px events=%s' % (label, mode, len(downs), path_max, moved, [(e['ty'], e['on'], e['path']) for e in evs]))
+        # control: a Buttons-mode tap after the fade lifted still walks
+        await pg.wait_for_timeout(300)
+        c0 = await J(pg, ST)
+        cx, cy = (300, 600) if abs(c0['x']) >= 0 else (90, 600)
+        await touch(cdp, 'touchStart', [{'x': cx, 'y': cy, 'id': 1}]); await touch(cdp, 'touchEnd', [])
+        cmax = 0.0
+        for k in range(25):
+            await pg.wait_for_timeout(40)
+            c1 = await J(pg, ST); cmax = max(cmax, ((c1['x'] - c0['x']) ** 2 + (c1['y'] - c0['y']) ** 2) ** 0.5)
+        if cmax >= 6:
+            passes.append('buttons-mode tap after fade %s: a tap after the door fade lifted still walks (Ryo moved %.0f px)' % (label, cmax))
+        else:
+            fails.append('buttons-mode tap after fade %s: tap after the fade lifted did not walk (moved %.0f px)' % (label, cmax))
+        if errs: fails.append('page errors: %s' % '; '.join(errs[:3]))
+    finally:
+        await b.close(); srv.shutdown()
+
+async def buttons_live(site, passes, fails):
+    from playwright.async_api import async_playwright
+    async with async_playwright() as p:
+        await buttons_black_tap(p, site, boot_ch1, None, "roomEnter()", 'Chapter 1 hallway entry', passes, fails)
+        await buttons_black_tap(p, site, boot_ch2, None, "c2Enter('gekko')", 'Kissa Gekko entry', passes, fails)
+        async def gekko(pg):
+            await J(pg, "c2Enter('gekko');1"); await pg.wait_for_timeout(2500); await wait_settled(pg); await pg.wait_for_timeout(600)
+        await buttons_black_tap(p, site, boot_ch2, gekko, "c2Out('gekko')", 'Kissa Gekko exit', passes, fails)
+
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site', default=ROOT)
@@ -381,6 +474,7 @@ async def main():
         print('VERDICT', 'FAIL' if sf or bad else 'PASS'); sys.exit(1 if sf or bad else 0)
     if a.shots: os.makedirs(a.shots, exist_ok=True)
     passes, lf = await check_live(a.site, a.shots)
+    await buttons_live(a.site, passes, lf)
     for x in passes: print('PASS', x)
     for x in lf: print('FAIL', x)
     tot = len(sf) + len(bad) + len(lf)

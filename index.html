@@ -19093,6 +19093,7 @@ var FLAVOR = {
 root.FFF_RYOSCR = function () { try { var r = view.getBoundingClientRect(); return { x: r.left + (W.ryo.x - W.cam.x) * W.S, y: r.top + (W.ryo.y - W.cam.y) * W.S - 34 * W.S }; } catch (e) { return null; } }; /* GGD-362 powder source */
 function toWorld(e) { var r = view.getBoundingClientRect(); return { x: W.cam.x + (e.clientX - r.left) / W.S, y: W.cam.y + (e.clientY - r.top) / W.S }; }
 function onTap(e) { if (W.runUp) { ev('world:runup:tapblocked'); return; } /* v4.34: input locked while Ryo runs up to a fight */
+  if (typeof fadeCover === 'function' && fadeCover()) { ev('world:input:ignored:tap:fade'); return; } /* GG-265 review: #wifade no longer swallows touches, so a tap while the black door fade covers the screen is ignored here (Buttons mode went to tap-to-walk) */
   if (!W.on || W.busy || W.dlg || W.pan) return; if (W.scr || W.cut) { ev2('world:input:ignored:tap'); return; } AU.init && UI.unlock();
   var p = toWorld(e), now = performance.now(), lt = W.lastTap; W.ambT = null; // v4.2: a second tap near the first within 320 ms = run
   W.run = !!(lt && now - lt.t < 320 && Math.hypot(e.clientX - lt.x, e.clientY - lt.y) < 56);
