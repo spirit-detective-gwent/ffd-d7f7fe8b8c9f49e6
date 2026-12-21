@@ -7260,6 +7260,7 @@ function musKeep() {
   var k = {};
   if (A.want) k[A.want] = 1;
   if (A.track) k[A.track] = 1;
+  if (A.c2pre && A.mbuf.c2complex) k.c2complex = 1; /* GG-290 QC: keep the background pre-decoded c2complex buffer (title-slam downbeat) */
   if (Object.keys(k).length < 2) { var extra = A.fading || (A.track ? null : A.keep); /* CRASHFIX v1: no preloaded 2nd track while one plays */ if (extra && !k[extra]) k[extra] = 1; }
   return k;
 }
@@ -7513,8 +7514,23 @@ function music(name, opt) { name = MALIAS[name] || name; // opt.slow: slow fade-
   A._ldn = name; A._ldt = Date.now();
   loadTrack(name, function () { if (A._ldn === name) A._ldn = null; if (A.want === name && A.musicOn && A.sfxOn && A.track !== name) { startTrack(name, A.slow); try { A.mus.gain.setTargetAtTime(musLevel(), now(), 0.05); } catch (e2) {} evMus('start:' + name); } });
 }
+/* GG-290 QC: background fetch + WebAudio decodeAudioData of c2complex.mp3 even while another track (ch1_chase) plays or streams,
+ * so the CHAPTER TWO / KITSUNE-CHUŌ downbeat slam starts lag-free. Cached as a decoded AudioBuffer in A.mbuf.c2complex. */
+function predecodeC2() {
+  var name = 'c2complex';
+  if (!A.ctx || A.mbuf[name] || A.c2preLoading || !canFetch()) return;
+  A.c2preLoading = 1;
+  root.fetch(musicUrl(name)).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+    .then(function (ab) { decodeAB(ab, function (b) {
+      A.c2preLoading = 0;
+      if (!b || b.duration < 150) { evMus('c2pre:short'); return; }
+      A.c2pre = 1; A.mbuf[name] = b; evMus('c2pre:ready');
+    }, function () { A.c2preLoading = 0; evMus('c2pre:decode-fail'); }); })
+    .catch(function () { A.c2preLoading = 0; evMus('c2pre:fail'); });
+}
 function preloadMusic(name) {
   name = MALIAS[name] || name; if (!name) return; A.keep = name;
+  if (name === 'c2complex') predecodeC2();
   if (!(A.ctx && A.musicOn)) return;
   var room = musKeep(); if (!room[name] && Object.keys(room).length >= 2) return; if (A.track && A.track !== name && !A.mbuf[name]) return; /* CRASHFIX v1 */
   loadTrack(name, function () { trimMusic(); });
@@ -7538,7 +7554,7 @@ A.mem = function () {
 };
 function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); } else stopTrack(0.2); }
 function setSfx(on) { A.sfxOn = on; if (A.ctx) { A.master.gain.setTargetAtTime(on ? 0.9 : 0, now(), 0.02); if (A.hf) A.hf.mGain.gain.setTargetAtTime(on ? 1 : 0, now(), 0.02); } setMusic(A.musicOn); }
-root.AUDIO = { isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN /* CH2-PLAYTEST-FIX #1 */ };
+root.AUDIO = { predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN /* CH2-PLAYTEST-FIX #1 */ };
 })(this);
 
 ;
@@ -36315,8 +36331,11 @@ function ofSlotOpen() {
 function dollArt(ch) {
   var key = ch === 'aoi' ? 'aoi_blade' : 'ryo_plain';
   var of = typeof ofEq === 'function' && ofSlotOpen() ? ofEq(ch) : null; /* menu-fixes 3.1: the equipped outfit's art, the uniform art as the fallback */
-  if (of && IMG['cb_' + ch + '_' + of + '_' + key]) return IMG['cb_' + ch + '_' + of + '_' + key];
-  return 'assets/menu-poses/' + (ch === 'aoi' ? 'aoi_equip_fullbody.webp' : 'ryo_equip_fullbody.webp');
+  if (of) { /* GG-290 QC: a non-default Ch2+ outfit keeps its existing outfit-aware art (never overridden by the default Retina pose) */
+    if (IMG['cb_' + ch + '_' + of + '_' + key]) return IMG['cb_' + ch + '_' + of + '_' + key];
+    return IMG[key] || '';
+  }
+  return 'assets/menu-poses/' + (ch === 'aoi' ? 'aoi_equip_fullbody.webp' : 'ryo_equip_fullbody.webp'); /* default outfit: keyed transparent Retina full-body pose */
 }
 /* menu-fixes 3.2: outfit tile thumbnail (outfit art where it exists, otherwise a clean hanger tile) */
 function ofThumb(ch, k) { var key = ch === 'aoi' ? 'aoi_blade' : 'ryo_plain', u = IMG['cb_' + ch + '_' + k + '_' + key]; return u ? '<span class="of-th"><img src="' + u + '" alt=""></span>' : '<span class="of-th none"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15a4 4 0 1 1 4-4M24 15v4L7 31c-2 1.5-1 4 1.5 4h31c2.5 0 3.5-2.5 1.5-4L24 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
@@ -91997,9 +92016,24 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function turnAway(go) { sev('arv:away'); if (cit) { c2Face(cit, cit.x, cit.y - 100); walk(cit, cit.x + 8, cit.y - 12, 60, function () { c2Face(cit, cit.x, cit.y - 100); }); } if (a) c2Face(a, r.x, r.y); later(500, go); }
     function seeBo(go) { sev('arv:bo'); if (!bo) { go(); return; } c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); shot([r, a, bo], 1.2, 800, 0.5); later(500, go); }
     function stride(go) { sev('arv:stride'); if (!bo) { go(); return; } pair(bo.x - 58, bo.y + 2, bo.x - 150, bo.y - 6, 190, function () { c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); c2Face(bo, r.x, r.y); shot([r, bo, a], 1.5, 700, 0.5); later(400, go); }); }
+    /* GG-290 QC (no_sprite_sliding): the bouncer's shove knocks Ryo backward; he keeps facing the bouncer and cycles his walk/step-back frames the whole way (never a static standing slide), with a slight recoil lean */
+    function shoveKnockback(r, from, done) { if (!r) { if (done) done(); return; } var dx = from && from.x < r.x ? 1 : -1;
+      try { wShake(); } catch (e) {} flash(from); /* GG-290 QC: the single crisp shove thud is sfxThud() in shove() */
+      try { if (r.act && typeof actStop === 'function') actStop(r, true); } catch (eA) {}
+      if (from) c2Face(r, from.x, from.y);
+      r.run = false; r.actMove = 1;
+      var t0 = performance.now(), x0 = r.x, dist = 40, dur = 560, ph0 = r.ph || 0;
+      var who = r.el.getAttribute('data-who') || 'ryo', NC = 8; try { NC = shCols(who + '_walk') || 8; } catch (eN) {}
+      ev('world:c2intro:shove:knockback');
+      (function mv() { var k = Math.min(1, (performance.now() - t0) / dur), ease = 1 - (1 - k) * (1 - k);
+        r.x = x0 + dx * dist * ease; if (r.act) r.act.x = r.x;
+        r.ph = (ph0 + k * NC * 1.1) % NC; r.fr = Math.floor(r.ph) % NC; r.idle = 0;
+        var tilt = -dx * 6 * Math.sin(k * Math.PI);
+        try { place(r, k < 1 ? 1.2 * Math.abs(Math.sin(r.ph * Math.PI / 2)) : 0, ' rotate(' + tilt.toFixed(2) + 'deg)'); } catch (eP) {}
+        if (k < 1) requestAnimationFrame(mv); else { r.actMove = 0; try { animWalk(r, 0); place(r, 0); } catch (eE) {} if (done) setTimeout(done, 260); } })(); }
     function shove(go) { sev('arv:shove'); if (!bo) { go(); return; } var cx = (r.x + bo.x) / 2, cy = Math.min(r.y, bo.y) - SPH * 0.62; c2Face(bo, r.x, r.y); bo.x -= 10; place(bo, 0);
       later(160, function () { try { if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.sfxThud) root.FFF_CH2_INTRO.sfxThud(); } catch (eT) {} darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); try { flash(bo); } catch (e) {} bo.x += 10; place(bo, 0);
-        hitReact(r, bo, function () { sev('arv:clench'); var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r, bo, a], 1.6, 600, 0.5); /* both of them (and Aoi) stay in frame */
+        shoveKnockback(r, bo, function () { sev('arv:clench'); var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r, bo, a], 1.6, 600, 0.5); /* both of them (and Aoi) stay in frame */
           if (e) framesR(e, r.dir | 0, [0, 1, 2, 3, 2, 3], 300, go); else go(); }); }); }
     function backToPost(go) { sev('arv:post'); free(r); if (bo) c2Face(bo, bo.x + 100, bo.y); later(400, go); }
     /* Erik t1857u: after the brush-off Ryo punches the shopfront wall north of the corner (walkable to ~248 px up); that is what splits the wrap */
@@ -92007,7 +92041,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (wy === r.y) wy = r.y - 200; var n = both(a ? 2 : 1, function () { r.dir = 3; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.7, 600, 0.55);
         /* Erik t1971u: back to the camera, facing the shopfront; the code-painted back-facing wall punch (world/ch2s_ryo_wallpunch.webp, 7 cells: guard, wind-up, cock, thrust, hold, recoil, clench) drives his LEFT fist into the wall (GGD-302: the same hand ryo_clench raises and closes next; screen-left from behind), the impact (spark, sound, shake) lands on those left knuckles */
         r.dir = 3; animWalk(r, 0); place(r, 0); var sc = SPH * (r.k || 1) / 256, hit = 0, e = hold(r, 'ryo_wallpunch', 0, 0); if (e) { var sh = document.createElement('i'); sh.style.cssText = 'position:absolute;pointer-events:none;border-radius:50%;background:rgba(8,6,16,.38);left:' + (104 * sc - 30 * sc).toFixed(1) + 'px;top:' + (259 * sc - 6 * sc).toFixed(1) + 'px;width:' + (60 * sc).toFixed(1) + 'px;height:' + (12 * sc).toFixed(1) + 'px;z-index:-1'; e.insertBefore(sh, e.firstChild); } /* the pose sheet has no ground shadow of its own */
-        function impact() { if (hit++) return; if (e && e.parentNode) e.at(r.x, r.y - 12); try { if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.sfxCrack) root.FFF_CH2_INTRO.sfxCrack(); } catch (eC) {} sfx('fist', 0.8); sfx('hit', 1); fx('ch2sHit', r.x - 50 * sc, r.y - 12 - 186 * sc, 320); try { wShake(); } catch (eS) {} W.arvWall = 1; sev('arv:wallhit'); }
+        function impact() { if (hit++) return; if (e && e.parentNode) e.at(r.x, r.y - 12); try { if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.sfxCrack) root.FFF_CH2_INTRO.sfxCrack(); } catch (eC) {} /* GG-290 QC: one crisp wall-punch crack only (legacy sfx fist/hit removed) */ fx('ch2sHit', r.x - 50 * sc, r.y - 12 - 186 * sc, 320); try { wShake(); } catch (eS) {} W.arvWall = 1; sev('arv:wallhit'); }
         function after() { var e2 = hold(r, 'ryo_clench', 0, 3); if (e2) framesR(e2, 3, [0, 1, 2, 3], 200, go); else later(500, go); }
         if (!e) { later(260, function () { impact(); later(400, after); }); return; }
         var seq = [[0, 520], [1, 300], [2, 150], [3, 90], [4, 340], [5, 220], [6, 300]], i = 0;
@@ -93062,7 +93096,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     var direct = !!opt.direct;
     var old = document.getElementById('ch2TrainBridge'); if (old) old.remove();
     var el = document.createElement('div'); el.id = 'ch2TrainBridge';
-    el.innerHTML = '<canvas></canvas><div class="tb-door l"></div><div class="tb-door r"></div><div class="tb-black"></div><div class="tb-shout">Ryo: \u201cNext train \u2014 move!\u201d</div>';
+    el.innerHTML = '<canvas></canvas><div class="tb-door l"><i class="tb-pillar"></i><i class="tb-win"></i></div><div class="tb-door r"><i class="tb-pillar"></i><i class="tb-win"></i></div><div class="tb-black"></div><div class="tb-shout">Ryo: \u201cNext train \u2014 move!\u201d</div>';
     document.body.appendChild(el);
     var oldBan = document.getElementById('ch2BanWin'); if (oldBan) oldBan.remove();
 
@@ -93123,17 +93157,17 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     st.despawnAtOpaqueBlack = 1;
     if (onMidBlack) { try { onMidBlack(); } catch (eM2) { console.error(eM2); } }
 
-    /* Snap metallic train doors shut at start -> reveal painted neon tunnel glass behind door frames */
-    el.classList.add('shut');
+    /* GG-290 QC: the two dark metallic train doors slide shut cleanly at the start of the tunnel ride; their glass panes
+       keep the painted neon tunnel, 60fps neon flashes and live rain visible through the ride */
+    el.classList.remove('shut');
     setTimeout(function () {
       blk.classList.remove('on');
+      el.classList.add('shut');
+      st.doorsShutAtStart = 1;
+      evi('bridge:doors_shut');
       shout.classList.add('on');
       try { if (typeof AU !== 'undefined' && AU.play) AU.play('door', { gain: 0.7 }); } catch (eD) {}
-    }, 90);
-    setTimeout(function () {
-      /* Doors slide clear so the painted interior train door + neon tunnel canvas fills the viewport cleanly */
-      el.classList.remove('shut');
-    }, 460);
+    }, 120);
     setTimeout(function () { shout.classList.remove('on'); }, 950);
 
     sfxRailClack(0.75);
@@ -93207,8 +93241,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     rafId = requestAnimationFrame(tick);
 
     setTimeout(function () {
-      el.classList.add('shut');
-      blk.classList.add('on');
+      /* arrival: doors stay shut, NO black cut; the live plaza is already built underneath */
       sfxAirBrake();
     }, 2200);
     setTimeout(function () {
@@ -93221,7 +93254,8 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
       blk.classList.remove('on');
       el.style.background = 'transparent';
       if (g) g.clearRect(0, 0, cv.width, cv.height);
-      el.classList.remove('shut');
+      el.classList.remove('shut'); /* GG-290 QC: doors slide open directly over live Kitsune-Chuō Central Station Plaza */
+      st.doorsOpenedOverPlaza = 1;
       evi('bridge:doors_open');
     }, 2720);
     setTimeout(function () {
@@ -93241,6 +93275,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     ts.innerHTML = '<div class="ts-eyebrow">CHAPTER TWO</div><div class="ts-rule"></div><div class="ts-main">KITSUNE-CH\u016a\u014c</div>';
     document.body.appendChild(lb);
     document.body.appendChild(ts);
+    document.body.classList.add('c2-lb-hidehud'); /* GG-290 QC: no HUD peeking past the letterbox */
 
     st.phase = 'title_slam';
     st.titleShown++;
@@ -93257,10 +93292,12 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     setTimeout(function () {
       ts.classList.remove('on');
       lb.classList.remove('on');
+      document.body.classList.remove('c2-lb-hidehud'); /* HUD fades back in as the bars retract */
     }, 2050);
     setTimeout(function () {
       if (ts.parentNode) ts.remove();
       if (lb.parentNode) lb.remove();
+      document.body.classList.remove('c2-lb-hidehud');
       st.phase = 'live_control';
       evi('live_control');
       if (onDone) onDone();
@@ -93308,6 +93345,9 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
         curMusic: (A && (A.track || A.want)) || null,
         banWinCount: document.querySelectorAll('#ch2BanWin').length,
         bridgeCount: document.querySelectorAll('#ch2TrainBridge').length,
+        doorsShutAtStart: st.doorsShutAtStart || 0,
+        doorsOpenedOverPlaza: st.doorsOpenedOverPlaza || 0,
+        bridgeDoors: (function () { var b = document.getElementById('ch2TrainBridge'); if (!b) return null; var l = b.querySelector('.tb-door.l'), r = b.querySelector('.tb-door.r'), bl = b.querySelector('.tb-black'); var lr = l.getBoundingClientRect(), rr = r.getBoundingClientRect(); return { shut: b.classList.contains('shut'), lLeft: Math.round(lr.left), rRight: Math.round(rr.right), vw: innerWidth, black: bl ? +(+getComputedStyle(bl).opacity).toFixed(2) : 0, bg: getComputedStyle(b).backgroundColor }; })(),
         letterboxCount: document.querySelectorAll('#c2Letterbox').length,
         titleSlamCount: document.querySelectorAll('#c2TitleSlam').length,
         wchapCount: document.querySelectorAll('#wchap').length
@@ -118644,13 +118684,25 @@ function synth(ac, dest, n, t, o) {
 #ch2TrainBridge .tb-door{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(180deg,#1a1d26 0%,#0f1118 45%,#090b10 100%);box-shadow:inset 0 0 0 2px rgba(230,211,173,.16);transition:transform .38s cubic-bezier(.22,.9,.3,1);z-index:3}
 #ch2TrainBridge .tb-door.l{left:0;border-right:3px solid #2b2722;transform:translateX(-102%)}
 #ch2TrainBridge .tb-door.r{right:0;border-left:3px solid #2b2722;transform:translateX(102%)}
-#ch2TrainBridge .tb-door.l::after,#ch2TrainBridge .tb-door.r::after{content:"";position:absolute;top:14%;bottom:38%;left:18%;right:18%;border-radius:10px;border:2px solid rgba(140,115,80,.32);background:linear-gradient(160deg,rgba(24,32,48,.48),rgba(8,10,16,.76))}
+/* GG-290 QC Option B: metallic door leaves with a clear glass pane (tunnel / plaza visible through it) + centre pillar seam */
+#ch2TrainBridge .tb-door{background:linear-gradient(180deg,#232733 0%,#151821 40%,#0c0e14 100%);transition:transform .5s cubic-bezier(.3,.8,.3,1)}
+/* punch the glass pane out of each metallic leaf so the neon tunnel (and then the live plaza) shows through the door windows */
+#ch2TrainBridge .tb-door{-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 13% no-repeat,linear-gradient(#000 0 0) 0 100%/100% 30% no-repeat,linear-gradient(#000 0 0) 0 0/12% 100% no-repeat,linear-gradient(#000 0 0) 100% 0/12% 100% no-repeat;mask:linear-gradient(#000 0 0) 0 0/100% 13% no-repeat,linear-gradient(#000 0 0) 0 100%/100% 30% no-repeat,linear-gradient(#000 0 0) 0 0/12% 100% no-repeat,linear-gradient(#000 0 0) 100% 0/12% 100% no-repeat}
+#ch2TrainBridge .tb-door .tb-win{position:absolute;top:13%;bottom:30%;left:12%;right:12%;border-radius:12px;border:3px solid #3a3f4d;box-shadow:inset 0 0 0 2px rgba(230,211,173,.22),inset 0 0 26px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.06);background:linear-gradient(155deg,rgba(190,220,255,.07) 0%,rgba(190,220,255,.015) 40%,rgba(255,255,255,0) 60%);pointer-events:none}
+#ch2TrainBridge .tb-door .tb-pillar{position:absolute;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#2c303b,#14161d);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#ch2TrainBridge .tb-door.l .tb-pillar{right:0}
+#ch2TrainBridge .tb-door.r .tb-pillar{left:0}
+#ch2TrainBridge .tb-door.l::after,#ch2TrainBridge .tb-door.r::after{content:"";position:absolute;left:22%;right:22%;bottom:12%;height:5%;border-radius:6px;background:linear-gradient(180deg,#3a3326,#1d1a14);border:1px solid rgba(140,115,80,.45)}
+#ch2TrainBridge .tb-door.l::before,#ch2TrainBridge .tb-door.r::before{content:"";position:absolute;left:0;right:0;top:6%;height:2px;background:rgba(230,211,173,.14)}
 #ch2TrainBridge.shut .tb-door.l,#ch2TrainBridge.shut .tb-door.r{transform:translateX(0)}
 #ch2TrainBridge .tb-shout{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:10px;background:rgba(16,14,12,.92);border:1.5px solid #8C7350;color:#E6D3AD;font:800 16px/1.2 Cinzel,Georgia,serif;letter-spacing:.06em;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.7);opacity:0;transition:opacity .18s ease}
 #ch2TrainBridge .tb-shout.on{opacity:1}
 #ch2TrainBridge .tb-black{position:absolute;inset:0;z-index:4;background:#040407;opacity:0;transition:opacity .28s ease;pointer-events:none}
 #ch2TrainBridge .tb-black.on{opacity:1}
-#c2Letterbox{position:fixed;inset:0;z-index:9500;pointer-events:none}
+#c2Letterbox{position:fixed;inset:0;z-index:9900;pointer-events:none}
+/* GG-290 QC: the top gameplay HUD (#uiBadge / #uiRow / zone pill / yen) extends below the 46px top bar, so hide it while the letterbox is on and fade it back as the bars retract */
+body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
+:is(#whud,#uiBadge,#uiRow,#witems,#wloc){transition:opacity .3s ease}
 #c2Letterbox .lb-bar{position:absolute;left:0;right:0;height:46px;background:#050508;transition:transform .32s cubic-bezier(.22,.9,.3,1)}
 #c2Letterbox .lb-bar.top{top:0;transform:translateY(-100%)}
 #c2Letterbox .lb-bar.bot{bottom:0;transform:translateY(100%)}

@@ -9,6 +9,7 @@
 5. Captures 390x844 contact sheet (review/retina_and_ch2_intro_review.png)
    and 1x uninterrupted walkthrough MP4 (review/ch2_ban_intro_walkthrough.mp4).
 """
+import re
 import asyncio
 import http.server
 import json
@@ -117,6 +118,34 @@ def run_static_checks():
         "static_crafting_ingredients_seen_clearing",
         "SAVE.cfNewIng marks owned ingredients seen on open"
     )
+    # GG-290 QC Fix #3: dollArt keeps outfit-aware art for non-default outfits
+    m_doll = re.search(r"function dollArt\(ch\) \{(.*?)\n\}", html, re.S)
+    doll_src = m_doll.group(1) if m_doll else ""
+    check("if (of) {" in doll_src and "cb_' + ch + '_' + of" in doll_src and doll_src.index("if (of) {") < doll_src.index("menu-poses/"),
+          "static_dollart_outfit_branch_before_default_retina_pose", "non-default outfit returns outfit art; default falls through to Retina pose")
+    # GG-290 QC Fix #4: wall punch plays only sfxCrack; shove plays only sfxThud
+    m_imp = re.search(r"function impact\(\) \{ if \(hit\+\+\) return;(.*?)fx\('ch2sHit'", html, re.S)
+    imp = m_imp.group(1) if m_imp else "MISSING"
+    m_kb = re.search(r"function shoveKnockback\(r, from, done\) \{(.*?)ev\('world:c2intro:shove:knockback'\)", html, re.S)
+    kb_src = m_kb.group(1) if m_kb else "MISSING"
+    m_shove = re.search(r"function shove\(go\) \{(.*?)shoveKnockback", html, re.S)
+    shove_src = m_shove.group(1) if m_shove else ""
+    check("sfxCrack" in imp and "sfx('fist'" not in imp and "sfx('hit'" not in imp
+          and "sfx('" not in kb_src and shove_src.count("sfxThud()") == 1,
+          "static_single_shove_thud_and_single_wall_punch_crack",
+          {"impact": imp.strip()[:160], "knockbackLegacySfx": "sfx('" in kb_src, "shoveThuds": shove_src.count("sfxThud()")})
+    # GG-290 QC: skipping the old boarding card in mbEnd still pays + saves Essence
+    m_mb = re.search(r"function mbEnd\(B, grade\) \{.*?\n\}\n", html, re.S)
+    mb = m_mb.group(0) if m_mb else ""
+    ess_paid = "SAVE.ess = (SAVE.ess | 0) + n" in mb
+    fin_saves = re.search(r"var fin = function \(\) \{ save\(\);", mb) is not None
+    skip_calls_fin = "if (root.FFF_CH2_INTRO) { fin(); return; }" in mb
+    check(ess_paid and fin_saves and skip_calls_fin and mb.index("SAVE.ess = (SAVE.ess | 0) + n") < mb.index("var fin = function"),
+          "static_mbEnd_skip_boarding_card_still_saves_essence",
+          {"essencePaid": ess_paid, "finCallsSave": fin_saves, "skipPathCallsFin": skip_calls_fin})
+    check("function predecodeC2()" in html and "if (name === 'c2complex') predecodeC2();" in html and "A.c2pre && A.mbuf.c2complex" in html,
+          "static_c2complex_background_predecode_wired", "predecodeC2 fetch+decodeAudioData hooked into preloadMusic and pinned in musKeep")
+
     check(
         'window.FFF_BUILD="v672"' in html,
         "static_fff_build_untouched",
@@ -296,6 +325,39 @@ async def run_live(port):
         }""")
         check(pl_aoi["loaded"] and "aoi_equip_fullbody.webp" in pl_aoi["src"], "live_player_aoi_transparent_pose", pl_aoi)
 
+        # GG-290 QC Fix #3: dollArt default outfit -> Retina pose; equipped Ch2+ outfit -> outfit art
+        outfit_res = await J(pg, """(function(){
+            var out = { keys: OF_KEYS.slice(), owned: {} };
+            OF_KEYS.forEach(function (k) { out.owned[k] = ofOwned(k); });
+            out.slotOpen = ofSlotOpen();
+            out.def = { ryo: dollArt('ryo'), aoi: dollArt('aoi') };
+            var g = gearS(); out.savedEq = JSON.parse(JSON.stringify(g.eq || {}));
+            out.alt = {};
+            ['ryo', 'aoi'].forEach(function (ch) {
+              out.alt[ch] = {};
+              OF_KEYS.forEach(function (k) {
+                g.of = g.of || {}; var had = g.of[k]; g.of[k] = 1;
+                g.eq[ch] = g.eq[ch] || {}; var prev = g.eq[ch].tm; g.eq[ch].tm = k;
+                out.alt[ch][k] = { eq: ofEq(ch), art: dollArt(ch), outfitArt: IMG['cb_' + ch + '_' + k + '_' + (ch === 'aoi' ? 'aoi_blade' : 'ryo_plain')] || null };
+                g.eq[ch].tm = prev; if (!had) delete g.of[k];
+              });
+            });
+            g.eq = out.savedEq; delete out.savedEq;
+            return out; })()""")
+        if isinstance(outfit_res, str): outfit_res = json.loads(outfit_res)
+        def_ok = "ryo_equip_fullbody.webp" in outfit_res["def"]["ryo"] and "aoi_equip_fullbody.webp" in outfit_res["def"]["aoi"]
+        alt_bad = []
+        alt_n = 0
+        for ch in ("ryo", "aoi"):
+            for k, v in outfit_res["alt"][ch].items():
+                if v["eq"] != k:
+                    continue
+                alt_n += 1
+                if "equip_fullbody" in (v["art"] or "") or (v["outfitArt"] and v["art"] != v["outfitArt"]):
+                    alt_bad.append(f"{ch}/{k}: {v['art']}")
+        check(def_ok and alt_n >= 2 and not alt_bad, "live_dollart_default_retina_pose_and_ch2_outfit_not_overridden",
+              {"default": outfit_res["def"], "outfitCases": alt_n, "bad": alt_bad, "sample": {ch: {k: v["art"][-60:] for k, v in outfit_res["alt"][ch].items()} for ch in ("ryo", "aoi")}})
+
         # 3. Upgrade 4: Crafting Ingredients SAVE.cfNewIng seen-state clearing
         await pg.evaluate("() => window.FFF_FOLIO.open('bag')")
         await pg.wait_for_timeout(350)
@@ -384,6 +446,25 @@ async def run_live(port):
             return 1;
         })()""")
 
+        # GG-290 QC Fix #2: per-frame recorder of the bridge's metallic doors + black overlay
+        await vpg.evaluate("""() => {
+            window.__gg290doors = [];
+            (function tick() {
+              var b = document.getElementById('ch2TrainBridge');
+              if (b) {
+                var l = b.querySelector('.tb-door.l'), r = b.querySelector('.tb-door.r'), bl = b.querySelector('.tb-black');
+                var lr = l.getBoundingClientRect(), rr = r.getBoundingClientRect(), vw = innerWidth;
+                var covL = Math.max(0, Math.min(lr.right, vw / 2) - Math.max(lr.left, 0)) / (vw / 2);
+                var covR = Math.max(0, Math.min(rr.right, vw) - Math.max(rr.left, vw / 2)) / (vw / 2);
+                var wins = b.querySelectorAll('.tb-door .tb-win').length;
+                window.__gg290doors.push({ t: Math.round(performance.now()), phase: window.FFF_CH2_INTRO.state().phase, shut: b.classList.contains('shut'),
+                  cov: +Math.min(covL, covR).toFixed(3), black: bl ? +(+getComputedStyle(bl).opacity).toFixed(2) : 0, wins: wins,
+                  bgA: (function(){ var m = getComputedStyle(b).backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) return 1; var p = m[1].split(','); return p.length > 3 ? +p[3] : 1; })() });
+              }
+              requestAnimationFrame(tick);
+            })();
+        }""")
+
         await vpg.wait_for_timeout(1300)
         ban_st = await vpg.evaluate("""() => {
             var st = window.FFF_CH2_INTRO.state();
@@ -404,14 +485,42 @@ async def run_live(port):
         await vpg.wait_for_timeout(500)
 
         slide_violations = []
+        dlg_waits = []
+        truncated_clicks = []
+        dlg_lines_advanced = 0
         silence_observed = False
         shove_snapped = False
         title_slam_seen = False
+        title_pre = {}
         title_slam_snapped = False
         prev_pos = {}
 
+        # GG-290 QC recorders: per-frame Ryo sprite state (shove knockback) + HUD visibility during the title slam
+        await J(vpg, r"""(function(){
+            root.__gg290kb = []; root.__gg290hudSlam = [];
+            var HUD = ['#whud', '#uiBadge', '#uiRow', '#witems', '#wloc', '#whud #wSwap', '#whud #wMenu', '#whud #wMap', '#whud #wbag', '#whud #wdrink'];
+            function vis(el) { if (!el) return false; var cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false; var q = el.parentElement; while (q && q !== document.body) { var c2 = getComputedStyle(q); if (c2.display === 'none' || c2.visibility === 'hidden' || parseFloat(c2.opacity) < 0.05) return false; q = q.parentElement; } var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; }
+            function hudVisible() { var out = []; HUD.forEach(function (sel) { document.querySelectorAll(sel).forEach(function (el) { if (vis(el)) out.push(sel); }); }); return out; }
+            function tick() {
+              var r = W && W.ryo;
+              if (r && r.el) root.__gg290kb.push({ t: Math.round(performance.now()), x: +r.x.toFixed(2), y: +r.y.toFixed(2), bg: r.el.style.backgroundPosition, sh: (r.el.style.backgroundImage || '').slice(-40), fr: r.fr });
+              var lb = document.getElementById('c2Letterbox');
+              if (lb && lb.classList.contains('on') && root.FFF_CH2_INTRO.state().phase === 'title_slam') {
+                var top = lb.querySelector('.lb-bar.top'), bot = lb.querySelector('.lb-bar.bot');
+                var tr = top.getBoundingClientRect(), br = bot.getBoundingClientRect();
+                root.__gg290hudSlam.push({ t: Math.round(performance.now()), hud: hudVisible(), hideCls: document.body.classList.contains('c2-lb-hidehud'),
+                  topFlush: Math.abs(tr.top) < 0.5 && tr.height > 0, botFlush: Math.abs(br.bottom - innerHeight) < 1.5,
+                  lbZ: parseInt(getComputedStyle(lb).zIndex, 10) || 0 });
+              }
+              requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+            root.__gg290hudVisible = hudVisible;
+            return 1;
+        })()""")
+
         t_start = time.time()
-        while time.time() - t_start < 65.0:
+        while time.time() - t_start < 330.0:
             raw_info = await J(vpg, """JSON.stringify((function(){
                 var st = root.FFF_CH2_INTRO.state();
                 var dlg = document.getElementById('wdlg');
@@ -419,14 +528,33 @@ async def run_live(port):
                 var dlgTxt = dlgOn ? (dlg.innerText || '').trim() : '';
                 var ryo = W && W.ryo ? { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), moving: !!(W.ryo.v || W.ryo.loop || (W.c2a && W.c2a.some(function(a){return a.s===W.ryo;}))), bg: W.ryo.el ? W.ryo.el.style.backgroundPosition : '' } : null;
                 var aoi = W && W.aoi ? { x: Math.round(W.aoi.x), y: Math.round(W.aoi.y), moving: !!(W.aoi.v || W.aoi.loop || (W.c2a && W.c2a.some(function(a){return a.s===W.aoi;}))), bg: W.aoi.el ? W.aoi.el.style.backgroundPosition : '' } : null;
+                var tw = dlgOn ? dlg.querySelector('.tw') : null;
+                var typing = !!(tw && tw.classList.contains('typing') && !tw.classList.contains('done'));
                 return {
-                    st: st, dlgOn: dlgOn, dlgTxt: dlgTxt.slice(0, 140),
+                    st: st, dlgOn: dlgOn, dlgTxt: dlgTxt.slice(0, 140), typing: typing,
                     cut: !!(W && W.cut), wdlg: !!(W && W.dlg),
                     ch: SAVE.chapter, ryo: ryo, aoi: aoi
                 };
             })())""")
             info = raw_info if isinstance(raw_info, dict) else json.loads(raw_info)
             st_cur = info["st"]
+            if info["dlgOn"] and info.get("typing"):
+                # GG-290 QC Fix #5: let the line finish typing before reading it / snapping it
+                for _ in range(120):
+                    await vpg.wait_for_timeout(100)
+                    if not await vpg.evaluate("() => { var t = document.querySelector('#wdlg.on .tw'); return !!(t && t.classList.contains('typing') && !t.classList.contains('done')); }"):
+                        break
+                raw_info = await J(vpg, """JSON.stringify((function(){
+                var st = root.FFF_CH2_INTRO.state();
+                var dlg = document.getElementById('wdlg');
+                var dlgOn = !!(dlg && dlg.classList.contains('on'));
+                var dlgTxt = dlgOn ? (dlg.innerText || '').trim() : '';
+                return { st: st, dlgOn: dlgOn, dlgTxt: dlgTxt.slice(0, 140), typing: false, cut: !!(W && W.cut), wdlg: !!(W && W.dlg), ch: SAVE.chapter,
+                  ryo: W && W.ryo ? { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), moving: !!(W.ryo.v || W.ryo.loop), bg: W.ryo.el ? W.ryo.el.style.backgroundPosition : '' } : null,
+                  aoi: W && W.aoi ? { x: Math.round(W.aoi.x), y: Math.round(W.aoi.y), moving: !!(W.aoi.v || W.aoi.loop), bg: W.aoi.el ? W.aoi.el.style.backgroundPosition : '' } : null };
+            })())""")
+                info = raw_info if isinstance(raw_info, dict) else json.loads(raw_info)
+                st_cur = info["st"]
 
             if ("barely evening" in info["dlgTxt"] or "Ryo. Listen." in info["dlgTxt"]) and st_cur.get("curMusic") is None:
                 silence_observed = True
@@ -437,6 +565,8 @@ async def run_live(port):
 
             if st_cur["phase"] == "title_slam" and st_cur["letterboxCount"] == 1 and st_cur["titleSlamCount"] == 1:
                 title_slam_seen = True
+                if not title_pre:
+                    title_pre = {"c2Predecoded": st_cur.get("c2Predecoded")}
                 if not title_slam_snapped:
                     await vpg.wait_for_timeout(500)
                     await snap(vpg, "CHAPTER TWO / KITSUNE-CHŪŌ")
@@ -456,12 +586,73 @@ async def run_live(port):
                 break
 
             if info["dlgOn"]:
+                # GG-290 QC Fix #5: never advance while the line is still typing (no mid-word truncation)
+                tw_wait = 0
+                while info.get("typing") and tw_wait < 12000:
+                    await vpg.wait_for_timeout(100)
+                    tw_wait += 100
+                    t_now = await vpg.evaluate("() => { var t = document.querySelector('#wdlg.on .tw'); return !!(t && t.classList.contains('typing') && !t.classList.contains('done')); }")
+                    info["typing"] = bool(t_now)
+                if tw_wait:
+                    dlg_waits.append(tw_wait)
+                await vpg.wait_for_timeout(850)  # natural beat to read the finished line
+                still_typing = await vpg.evaluate("() => { var t = document.querySelector('#wdlg.on .tw'); return !!(t && t.classList.contains('typing') && !t.classList.contains('done')); }")
+                if still_typing:
+                    truncated_clicks.append(info["dlgTxt"][:40])
+                dlg_lines_advanced += 1
                 await vpg.mouse.click(195, 760)
                 await vpg.wait_for_timeout(420)
             else:
                 await vpg.wait_for_timeout(150)
 
         await vpg.wait_for_timeout(600)
+        hud_after = await J(vpg, "(function(){ return { hud: root.__gg290hudVisible ? root.__gg290hudVisible() : [], hideCls: document.body.classList.contains('c2-lb-hidehud'), letterbox: document.querySelectorAll('#c2Letterbox').length }; })()")
+        if isinstance(hud_after, str): hud_after = json.loads(hud_after)
+        kb = await J(vpg, "root.__gg290kb || []")
+        if isinstance(kb, str): kb = json.loads(kb)
+        slam = await J(vpg, "root.__gg290hudSlam || []")
+        if isinstance(slam, str): slam = json.loads(slam)
+
+        kb_segments = []
+        cur = []
+        for i in range(1, len(kb)):
+            a0, b0 = kb[i - 1], kb[i]
+            if b0["x"] < a0["x"] - 0.05 and abs(b0["y"] - a0["y"]) < 0.5:
+                if not cur: cur = [a0]
+                cur.append(b0)
+            else:
+                if len(cur) >= 3: kb_segments.append(cur)
+                cur = []
+        if len(cur) >= 3: kb_segments.append(cur)
+        kb_report = []
+        kb_ok = False
+        for seg in kb_segments:
+            dist = seg[0]["x"] - seg[-1]["x"]
+            frames = len({q["bg"] + "|" + q["sh"] for q in seg})
+            # longest distance Ryo travels while showing ONE unchanged sprite frame (a static slide would cover the whole knockback)
+            static_steps = 0
+            run_d = 0.0
+            for j in range(1, len(seg)):
+                if seg[j]["bg"] == seg[j - 1]["bg"] and seg[j]["sh"] == seg[j - 1]["sh"]:
+                    run_d += seg[j - 1]["x"] - seg[j]["x"]
+                else:
+                    run_d = 0.0
+                static_steps = max(static_steps, run_d)
+            static_steps = round(static_steps, 1)
+            kb_report.append({"dist": round(dist, 1), "samples": len(seg), "distinctFrames": frames, "maxPxOnOneFrame": static_steps, "ms": seg[-1]["t"] - seg[0]["t"]})
+            if dist >= 12 and frames >= 3 and static_steps <= 8:
+                kb_ok = True
+        check(kb_ok, "live_shove_knockback_ryo_cycles_walk_frames_no_static_slide", kb_report or f"no backward segments found in {len(kb)} samples")
+
+        settled = [q for q in slam if q["topFlush"] and q["botFlush"]]  # bars fully slid in (flush top:0 / bottom:0)
+        peek = [q for q in slam if q["hud"]]  # any slam frame, including the slide-in, with a visible HUD element
+        flush_ok = bool(settled) and all(q["lbZ"] >= 9900 and q["hideCls"] for q in slam) and slam[-1]["topFlush"] and slam[-1]["botFlush"]
+        check(len(settled) >= 10 and not peek and flush_ok,
+              "live_title_slam_zero_hud_peeking_over_letterbox",
+              {"slamFrames": len(slam), "settledFrames": len(settled), "framesWithHudPeek": len(peek), "example": peek[:2], "flushAndZ": flush_ok})
+        check(not hud_after["hideCls"] and hud_after["letterbox"] == 0 and len(hud_after["hud"]) >= 2,
+              "live_hud_restored_after_letterbox_retraction", hud_after)
+
         final_st = await J(vpg, """({
             st: root.FFF_CH2_INTRO.state(),
             cut: !!(W && W.cut),
@@ -474,6 +665,8 @@ async def run_live(port):
         check(len(slide_violations) == 0, "live_no_sprite_sliding_during_arrival",
               "0 slide violations" if not slide_violations else str(slide_violations[:5]))
         check(title_slam_seen, "live_title_slam_letterbox_and_kitsune_chuo_shown", f"title_slam_seen={title_slam_seen}")
+        pre_st = await vpg.evaluate("() => { var A = window.AUDIO && window.AUDIO.st; var b = A && A.mbuf && A.mbuf.c2complex; return { c2Predecoded: !!(b && b.duration > 150), dur: b ? +b.duration.toFixed(1) : 0, pinned: !!(A && A.c2pre), strm: !!(A && A.strm) }; }")
+        check(pre_st["c2Predecoded"] and title_pre.get("c2Predecoded") is True, "live_c2complex_predecoded_before_title_slam", {"atTitleSlam": title_pre, "after": pre_st})
         check(
             final_st["st"]["phase"] == "live_control"
             and not final_st["cut"] and not final_st["dlg"]
@@ -487,6 +680,77 @@ async def run_live(port):
             "live_exact_counts_zero_leftovers_and_immediate_live_control",
             final_st
         )
+
+        check(dlg_lines_advanced > 0 and not truncated_clicks,
+              "live_walkthrough_dialogue_fully_typed_before_advance",
+              {"linesAdvanced": dlg_lines_advanced, "waitsForTyping": len(dlg_waits), "truncatedClicks": truncated_clicks})
+
+        # GG-290 QC Fix #2: metallic doors slide shut at bridge start, stay shut through the ride, slide open over the live plaza (no black cut)
+        doors = await vpg.evaluate("() => window.__gg290doors || []")
+        br = [d for d in doors if d["phase"] in ("train_bridge",)]
+        start_open = [d for d in br[:40] if d["cov"] < 0.15]
+        mid = br[len(br) // 3: (2 * len(br)) // 3] if br else []
+        mid_shut = bool(mid) and all(d["cov"] > 0.95 for d in mid)
+        closing_motion = any(0.15 <= d["cov"] <= 0.9 for d in br[:60])
+        # end: after the bridge element turns transparent, doors move from shut to open while the plaza shows
+        tail = [d for d in doors if d["bgA"] < 0.5 or d["phase"] == "plaza_arrival"]
+        opening_motion = any(0.1 <= d["cov"] <= 0.9 for d in tail)
+        end_open = bool(tail) and tail[-1]["cov"] < 0.15
+        black_at_end = [d for d in br if d["black"] > 0.05 and d["t"] > (br[0]["t"] + 1500)] if br else []
+        wins_ok = bool(br) and all(d["wins"] == 2 for d in br)
+        check(bool(start_open) and closing_motion and mid_shut and wins_ok,
+              "live_bridge_metallic_doors_slide_shut_at_start",
+              {"bridgeFrames": len(br), "startOpenFrames": len(start_open), "closingMotionSeen": closing_motion, "midRideShut": mid_shut, "glassPanes": wins_ok})
+        check(opening_motion and end_open and not black_at_end,
+              "live_bridge_doors_slide_open_over_live_plaza_no_black_cut",
+              {"tailFrames": len(tail), "openingMotionSeen": opening_motion, "endOpen": end_open, "blackFramesLateInBridge": len(black_at_end), "tailCov": [d["cov"] for d in tail[::max(1, len(tail)//8)]]})
+
+        # GG-290 QC Fix #5: ~10-15s showcase of the Retina binder, poses and Crafting New dots, recorded in the same 1x video
+        show = {}
+        await J(vpg, """(function(){
+            if (window.FFF_SS && window.FFF_SS.giveCard) { for (var i = 1; i <= 60; i++) window.FFF_SS.giveCard('ss_' + (i < 10 ? '0' + i : '' + i), true); }
+            var h = (typeof herbS === 'function') ? herbS() : (SAVE.herbs = SAVE.herbs || {});
+            h.leaf = 4; h.ginger = 2; h.gauze = 3; h.tape = 2; delete SAVE.cfNewIng; save();
+            return 1; })()""")
+        await vpg.evaluate("() => window.FFF_SS_BINDER.open({ from: 'menu' })")
+        await vpg.wait_for_timeout(1800)
+        show["binder"] = await vpg.evaluate("() => { var ov = document.getElementById('ssb-ov'); return ov ? ov.querySelectorAll('img.ssb-webp').length : 0; }")
+        await vpg.click('#ssb-ov .ssb-slot[data-id="ss_01"]')
+        await vpg.wait_for_timeout(1800)
+        show["dossier"] = await vpg.evaluate("() => !!document.getElementById('ssb-mo')")
+        await vpg.evaluate("() => { window.FFF_SS_BINDER.closeCard(); window.FFF_SS_BINDER.close(); }")
+        await vpg.wait_for_timeout(400)
+        await vpg.evaluate("() => window.FFF_FOLIO.open('equip')")
+        await vpg.wait_for_timeout(500)
+        await vpg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('#wpause .doll-tabs button')).find(function(x){ return /Ryo/.test(x.innerText); }); if (b) b.click(); }""")
+        await vpg.wait_for_timeout(1400)
+        show["eqRyo"] = await vpg.evaluate("() => { var d = document.querySelector('#wpause .doll-art'); return d ? getComputedStyle(d).backgroundImage.indexOf('ryo_equip_fullbody.webp') >= 0 : false; }")
+        await vpg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('#wpause .doll-tabs button')).find(function(x){ return /Aoi/.test(x.innerText); }); if (b) b.click(); }""")
+        await vpg.wait_for_timeout(1400)
+        show["eqAoi"] = await vpg.evaluate("() => { var d = document.querySelector('#wpause .doll-art'); return d ? getComputedStyle(d).backgroundImage.indexOf('aoi_equip_fullbody.webp') >= 0 : false; }")
+        await vpg.evaluate("() => window.FFF_FOLIO.open('player')")
+        await vpg.wait_for_timeout(400)
+        await vpg.click('#wpause .ph-switch button[data-ch="ryo"]')
+        await vpg.wait_for_timeout(1300)
+        show["plRyo"] = await vpg.evaluate("() => { var im = document.querySelector('#wpause .cf-player-pose img, #wpause .mx-hero img'); return !!(im && /ryo_equip_fullbody/.test(im.getAttribute('src') || '')); }")
+        await vpg.click('#wpause .ph-switch button[data-ch="aoi"]')
+        await vpg.wait_for_timeout(1300)
+        show["plAoi"] = await vpg.evaluate("() => { var im = document.querySelector('#wpause .cf-player-pose img, #wpause .mx-hero img'); return !!(im && /aoi_equip_fullbody/.test(im.getAttribute('src') || '')); }")
+        await vpg.evaluate("() => window.FFF_FOLIO.open('bag')")
+        await vpg.wait_for_timeout(400)
+        await vpg.click('#wpause .ph-tabs button[data-s="ing"]')
+        await vpg.wait_for_timeout(1600)
+        show["dotsFirst"] = await vpg.evaluate("() => document.querySelectorAll('#wpause .cf-new-dot').length")
+        await vpg.click('#wpause .ph-tabs button[data-s="heal"]')
+        await vpg.wait_for_timeout(700)
+        await vpg.click('#wpause .ph-tabs button[data-s="ing"]')
+        await vpg.wait_for_timeout(1600)
+        show["dotsSecond"] = await vpg.evaluate("() => document.querySelectorAll('#wpause .cf-new-dot').length")
+        await vpg.evaluate("() => { var b = document.querySelector('#wpause [data-a=close], #wpause .ph-x'); if (b) b.click(); }")
+        await vpg.wait_for_timeout(900)
+        check(show.get("binder") == 60 and show.get("dossier") and show.get("eqRyo") and show.get("eqAoi") and show.get("plRyo") and show.get("plAoi")
+              and show.get("dotsFirst", 0) >= 1 and show.get("dotsSecond") == 0,
+              "live_walkthrough_showcase_binder_dossier_poses_newdots", show)
 
         vid_path = await vpg.video.path()
         await vctx.close()
