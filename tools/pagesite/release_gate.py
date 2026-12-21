@@ -436,6 +436,15 @@ def parse_gg279_goda(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_gg279_3b(text, rc):
+    match = _last_match(r'GG-279 RELEASE 3B CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_down_fit(text, rc):
     match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -655,6 +664,14 @@ def run_build_checks(root, args):
         rows.append(run_checker('gg279_goda_pr_a --static', [py, gg279, '--site', root, '--static'], root, 300, parse_gg279_goda))
     else:
         rows.append(Row('FAIL', 'gg279_goda_pr_a --static', 'tools/scene_check/gg279_goda_pr_a_check.py missing', 0, 0, 1))
+
+    # GG-279 permanent guardrail (Release 3B): Ban #2/#3 fixes, Gym & Hotel polish,
+    # Equipment .dslot absolute CSS rule + 390x844 menu viewport bounds, and Codex unlocks.
+    gg279_3b = os.path.join(root, 'tools', 'scene_check', 'gg279_release_3b_check.py')
+    if os.path.exists(gg279_3b):
+        rows.append(run_checker('gg279_release_3b --static', [py, gg279_3b, '--site', root, '--static'], root, 300, parse_gg279_3b))
+    else:
+        rows.append(Row('FAIL', 'gg279_release_3b --static', 'tools/scene_check/gg279_release_3b_check.py missing', 0, 0, 1))
 
     # GGD-471 permanent guardrail (Erik t2729u / t2730u): Kitsune-no-Yu Bath Hall ginger tabby ledge cat.
     # Old baked cat removed, live sprite at the same anchor (2200, 598), module inside the world IIFE, no talk bubble or

@@ -14,6 +14,11 @@ Shared working rules for **Ernest**, **Gwent Game**, and **Bot 2**. Both bots re
 
 Moves and combat belong to Gwent Game. Sprite and portrait art belongs to Bot 2. Neither bot publishes or pushes `main` without Ernest's go-ahead.
 
+### Permanent Builder / Reviewer QA Split (Ernest, Dec 21, 2026)
+
+- **Level 1 — Builder (Bot 2):** runs all automated checks while building (Real-World Scale, 4-Side Solid Collision & Y-Depth, frame-by-frame Ryo/Aoi coordinate & dialogue companion-distance checks) and records **ONE** real-gameplay 1× normal-speed walkthrough MP4 (no fake script teleports) included with the PR.
+- **Level 2 — Reviewer (Bot 1 / Gwent Game):** does **NOT** re-record a duplicate walkthrough. Runs **ONE** fresh-eyes end-to-end 1× video QC pass on Bot 2's walkthrough MP4 + `release_gate.py` before merging and publishing live (only recording fresh if a PR lacks a clip or missed a scene).
+
 ## 2. PR-only rule (zero missed merges)
 
 - Every finished piece of work is pushed to `origin` and opened as a **GitHub Pull Request against `main`**. No work stays on a loose local branch or an unopened remote branch.
