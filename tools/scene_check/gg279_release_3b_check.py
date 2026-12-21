@@ -167,6 +167,17 @@ def static_checks(site):
     else:
         rec(True, "static_build_version_untouched", "origin/main unavailable; skipped diff")
 
+    # 10. Companion Aoi pathing, Ban redirect trail/hold, and doorPinAoi room-change safety nets
+    rec(
+        "function followLineOk(" in src
+        and "function followSnapBeside(" in src
+        and "if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring)" in src
+        and "var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid" in src
+        and "W.chbTrack = 0; W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0;" in src,
+        "static_aoi_companion_pathing_and_doorpin_safety",
+        "followLineOk + followSnapBeside + Ban hold + doorPinAoi room-change cancel + release() chbTrack reset wired"
+    )
+
 
 POSE_JS = """
               function poseOf(sp, b) { if (!sp || !sp.el) return null; var e = sp.el, bg = e.style.backgroundImage || '';
@@ -516,6 +527,181 @@ async def live_checks(site, capture):
                 len(codex_res.get('missing') or []) == 0,
                 "live_codex_gsk_and_ch2_tips_unlocked",
                 str(codex_res)
+            )
+
+            # --- 6b. Frame-by-frame Ryo & Aoi Coordinate Checks (Real Walking & Transitions, No Fake Teleports) ---
+            await J(pg, '''(() => {
+              if (typeof close === 'function') close();
+              var wp = document.getElementById('wpause'); if (wp) wp.className = '';
+              var wc = document.getElementById('wcards'); if (wc) wc.className = '';
+              var st = document.getElementById('settings'); if (st) st.classList.remove('on');
+              try { UI.show('world'); } catch (eU) {}
+              W.on = true; W.paused = false; W.dlg = false; W.cut = false; W.busy = false;
+              window.__AOI_REC = { on: true, tag: 'init', samples: [], raf: 0 };
+              function tickRec() {
+                var R = window.__AOI_REC;
+                if (!R || !R.on) return;
+                try {
+                  var r = W.ryo, a = W.aoi;
+                  if (r && a && !W.fading) {
+                    var room = W.inside ? W.inside.id : 'overworld';
+                    var dist = Math.hypot(r.x - a.x, r.y - a.y);
+                    var rok = typeof okAt === 'function' ? !!okAt(r.x, r.y) : true;
+                    var aok = typeof okAt === 'function' ? !!okAt(a.x, a.y) : true;
+                    R.samples.push({
+                      tag: R.tag, room: room,
+                      rx: Math.round(r.x), ry: Math.round(r.y),
+                      ax: Math.round(a.x), ay: Math.round(a.y),
+                      rok: rok, aok: aok, dist: Math.round(dist),
+                      rMoving: !!r.moving, aMoving: !!a.moving,
+                      scripted: !!(W.cut || W.chbTrack || W.chbKeepBan || W.g38Ring), inRing: !!(W.g38Ring && typeof g38InRing === 'function' && g38InRing(a))
+                    });
+                  }
+                } catch (eR) {}
+                R.raf = requestAnimationFrame(tickRec);
+              }
+              window.__AOI_REC.raf = requestAnimationFrame(tickRec);
+              window.__walkReal = function(tx, ty) {
+                if (!W.ryo) return false;
+                var pts = null;
+                try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) pts = c2Route(W.ryo.x, W.ryo.y, tx, ty, 1); } catch (e1) {}
+                if (!pts || !pts.length) { try { if (typeof findPath === 'function') pts = findPath(W.ryo.x, W.ryo.y, tx, ty); } catch (e2) {} }
+                if (!pts || !pts.length) pts = [[tx, ty]];
+                W.path = pts; W.goal = pts[pts.length - 1];
+                return true;
+              };
+            })()''')
+
+            # (a) Ban #3 doorway redirect & ambush + post-battle via real walk toward n13gekko
+            await J(pg, '''(() => {
+              var e = c2S().e;
+              e.huntOn = 1; e.hbDone = 1; e.banL1 = 1; e.banL2 = 1; e.banL3 = 0; e.banDue = 3;
+              e.banSpot = [400, 3300];
+              SAVE.c2les = { assist: 1, sneak: 1 };
+              W.chbTrack = 0; W.chbKeepBan = 0; W.cut = false; W.dlg = false; W.busy = false; W.c2busy = 0; W.chbBusy = 0; W.cool = 0;
+              /* Start just outside Ban doorway trigger radius near n13gekko, then walk naturally into range */
+              var sp = (INT.c2_town && INT.c2_town.spots || []).filter(function(s){ return s.id === 'n13gekko'; })[0];
+              var gx = sp ? sp.at[0] : 2180, gy = sp ? sp.at[1] : 2650;
+              var startX = gx - 290, startY = gy + 40;
+              if (typeof c2EnsureWalkable === 'function') { var p0 = c2EnsureWalkable(startX, startY, 1); startX = p0[0]; startY = p0[1]; }
+              c2Go('town', [startX, startY, 2]);
+              window.__AOI_REC.tag = 'ban3_walk_and_ambush';
+              window.__walkReal(gx - 120, gy + 40);
+            })()''')
+            await pg.wait_for_timeout(2400)
+            # Trigger Ban #2 post-battle kneel & Ban #3 post-battle beat while recording frames
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'ban2_post_battle';
+              if (typeof close === 'function') close();
+              W.dlg = false; W.cut = false;
+              CH2BAN.track(2, false);
+            })()''')
+            await pg.wait_for_timeout(700)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'ban3_post_battle';
+              if (typeof close === 'function') close();
+              W.dlg = false; W.cut = false;
+              CH2BAN.track(3, false);
+            })()''')
+            await pg.wait_for_timeout(700)
+            await J(pg, '''(() => {
+              if (typeof close === 'function') close();
+              W.dlg = false; W.cut = false;
+              CH2BAN.release();
+            })()''')
+
+            # (b) Kurogane Boxing Gym ring, auto-exit, real walk to exit door & real exit to street
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'gym_enter_and_ring';
+              c2Go('gym', [640, 820, 3]);
+              window.__walkReal(570, 690);
+            })()''')
+            await pg.wait_for_timeout(1200)
+            await J(pg, '''(() => {
+              g38Put(W.ryo, G38.RING.r[0], G38.RING.r[1], 2);
+              g38Put(W.aoi, G38.RING.a[0], G38.RING.a[1], 1);
+              W.g38Ring = 1;
+              if (typeof c2SideTrail === 'function') c2SideTrail();
+              camera(true);
+            })()''')
+            await pg.wait_for_timeout(400)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'gym_ring_exit';
+              g38RingBack();
+            })()''')
+            await pg.wait_for_timeout(1100)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'gym_walk_to_door';
+              window.__walkReal(640, 875);
+            })()''')
+            await pg.wait_for_timeout(1600)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'gym_exit_to_town';
+              c2Out('gym');
+            })()''')
+            await pg.wait_for_timeout(1000)
+
+            # (c) Kitsune Hotel lobby walk -> 7F walk -> real elevator hr_down back to lobby -> lobby walk
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'hotel_lobby_walk';
+              c2Go('hotel', [640, 820, 3]);
+              window.__walkReal(640, 440);
+            })()''')
+            await pg.wait_for_timeout(1600)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'hotel_7f_walk';
+              c2Go('hup');
+              window.__walkReal(900, 340);
+            })()''')
+            await pg.wait_for_timeout(1200)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'hotel_7f_elev_down';
+              var sp = (INT.c2_nq_hup && INT.c2_nq_hup.spots || []).filter(function(s){ return s.id === 'hr_down'; })[0];
+              if (sp) intAct(sp);
+            })()''')
+            await pg.wait_for_timeout(1200)
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'hotel_lobby_after_elev';
+              window.__walkReal(640, 460);
+            })()''')
+            await pg.wait_for_timeout(1400)
+
+            aoi_audit = await J(pg, '''(() => {
+              var R = window.__AOI_REC;
+              R.on = false;
+              try { cancelAnimationFrame(R.raf); } catch (eC) {}
+              var blocked = [], overlaps = [], drifted = [], maxDist = 0, minWalkDist = 9999;
+              R.samples.forEach(function(s) {
+                if (s.dist > maxDist) maxDist = s.dist;
+                if (!s.aok && !s.inRing) blocked.push(s);
+                if (s.rMoving && s.aMoving) {
+                  if (s.dist < minWalkDist) minWalkDist = s.dist;
+                  if (s.dist < 14) overlaps.push(s);
+                }
+                if (!s.scripted && s.dist > 120) drifted.push(s);
+              });
+              var byTag = {};
+              R.samples.forEach(function(s) { byTag[s.tag] = (byTag[s.tag] || 0) + 1; });
+              return {
+                totalFrames: R.samples.length,
+                byTag: byTag,
+                maxDist: maxDist,
+                minWalkDist: minWalkDist === 9999 ? null : minWalkDist,
+                blockedCount: blocked.length,
+                blockedSample: blocked.slice(0, 3),
+                overlapCount: overlaps.length,
+                overlapSample: overlaps.slice(0, 3),
+                driftedCount: drifted.length,
+                driftedSample: drifted.slice(0, 3)
+              };
+            })()''')
+            rec(
+                aoi_audit.get('totalFrames', 0) >= 60
+                and aoi_audit.get('blockedCount') == 0
+                and aoi_audit.get('overlapCount') == 0
+                and aoi_audit.get('driftedCount') == 0,
+                "live_frame_by_frame_aoi_coords_ban_gym_hotel",
+                str({k: aoi_audit[k] for k in ('totalFrames','maxDist','minWalkDist','blockedCount','overlapCount','driftedCount','blockedSample','overlapSample','driftedSample')})
             )
 
             # --- 7. Zero console / page errors ---
