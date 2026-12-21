@@ -76758,7 +76758,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function react(id, then) { var t = T(), k = 'r_' + id; if (!VM['re_' + id] || t[k]) { then(); return; } t[k] = 1; sv(); face(SHP[id], W.ryo.x, W.ryo.y);
     var n = ['br', 'mi', 'qy', 'ap'].filter(stWon).length; if (!(n === 4 && root.FFF_G355 && root.FFF_G355.hold && root.FFF_G355.hold('masa'))) { try { qBanner('RIDERS\u2019 GROUND', n + ' / 4 streets', ST[id].z); } catch (e) {} } /* GGD-355: the 4/4 tally gives way to Flip's briefing banner (one gold banner) */
     /* GGD-352: no automatic citizen conversation / narration after a takeover (the cinematic carries it; townsfolk can still be tapped). Only Flip's halfway check-in (GGD-353) remains. */
-    if (id === 'mi' && n === 2 && inTown() && W.ryo) { try { flipCheckIn(id, function () { then(); }); } catch (eF) { ev('world:tk:flipci:err:' + (eF && eF.message)); W.c2busy = 0; W.cut = false; then(); } return; }
+    if (id === 'mi' && n === 2 && inTown() && W.ryo && !nailsRun()) { try { flipCheckIn(id, function () { then(); }); } /* GG-275: on Nails' route Flip's in-street 2nd-street check-in replaces the legacy mi-only town check-in */ catch (eF) { ev('world:tk:flipci:err:' + (eF && eF.message)); W.c2busy = 0; W.cut = false; then(); } return; }
     then(); }
   TK.live = function () { return { scout: !!SCOUT, flash: !!(FLASH && FLASH.parentNode) }; }; TK.react = react; TK.popStreets = popStreets; TK.scoutRide = scoutRide; TK.flipWash = flipWash;
   var VO = TK.VO = {
@@ -76788,6 +76788,11 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function advance(id) {
     var t = T();
     if (qOn(QD) && SHOP[id] && !t['r_' + id]) { react(id, function () { advance(id); }); return; }
+    if (qOn(QD) && nailsRun()) { /* GG-275: Masa's four streets in any order; the cleared count drives the step, and the 4th cleared street (whichever it is) hands off to Flip's pre-base briefing */
+      var nA = ['br', 'mi', 'qy', 'ap'].filter(stWon).length;
+      if (nA >= 4) { if (t.dep !== 'done') { t.dep = 'done'; qStep(QD, 4); sv(); } crewSync(); g355('masa'); return; }
+      if (nA > 0 && (S().q[QD] | 0) < nA) { qStep(QD, nA); sv(); } crewSync(); ev('world:tk:gg275:adv:' + nA); return;
+    }
     if (qOn(QD)) {
       if (t.dep === 'br' && stWon('br') && stWon('mi')) { t.dep = 'qy'; qStep(QD, 2); sv(); crewSync(); talk([['n13flip', 'South quay next. The garage street.']], function () { if (!t.sc) scoutRide(); }); return; }
       if (t.dep === 'br') { if (stWon('br')) qStep(QD, 1); crewSync(); talk(id === 'br' ? [['aoi', 'Bridge is ours. Minato-s\u014d street next.']] : [['aoi', 'Minato-s\u014d street is red.']]); return; }
@@ -77013,7 +77018,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       ['@fn', g349Out],
       ['n13flip', 'Bingo. Smart girl. Clean, classy\u2014nobody has to explain a thing twice.'],
       ['mb2_arcade', 'One at a time. Masa first. His Riders run on a schedule, and schedules break.'], ['mb2_arcade', 'Hit Wagashi Row hard. His scouts will run to the quay to warn him.'],
-      ['mb2_arcade', 'Follow the runners. The bridge, Minato-s\u014d, the south quay, the approach. Street by street, up to his yard door.'],
+      ['mb2_arcade', 'Follow the runners. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach. Any order. Take all four and his yard door opens.'],
       ['mb2_arcade', 'Take out their eyes quiet. Nobody watches my house and walks away. And you two\u2014come straight back when it\u2019s done. No detours.']],
     b0R: { fierce: [['ryo', 'Then we start tonight.']], strategic: [['ryo', 'Cut the schedule, then the man.']], balanced: [['ryo', 'And the people who live on those streets?'], ['mb2_arcade', 'Keep them out of it. Red streets pay better with the shops open.']] },
     b0E: [['mb2_arcade', 'Go. Flip, walk them out.']],
@@ -77067,7 +77072,8 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function briefPop() { var due = briefDue(); if (TK.walking && room() === 'arcade') return; if (room() !== 'arcade' || due < 0) { if (BFLIP) { kill(BFLIP); BFLIP = null; } return; }
     if (!alive(BFLIP)) { var L = C2LM.arcade; BFLIP = npc('n13flip', L.bat[0] - 110, L.bat[1] + 80, -Math.PI / 4); } }
   /* Erik t1907u: Flip is Nails' two-faced runner. Right outside the arcade after the first briefing (once only, T().flipOut) he sweet-talks Ryo and Aoi toward Wagashi row. */
-  var FLIPOUT = [['n13flip', 'Hey\u2014don\u2019t sweat Nails, he\u2019s always like that. Start over on Wagashi row where Masa\u2019s riders are posted. If it gets hairy, just holler\u2014I\u2019ll be right around the corner to back you up. Gotta look out for my recruits, right?'], ['ryo', '\u2026Sure. See you there.']];
+  var FLIPOUT = [['n13flip', 'Hey\u2014don\u2019t sweat Nails, he\u2019s always like that. Masa\u2019s yard door stays shut until his four streets are red: the East Canal Bridge, Minato-s\u014d Street, the South Quay and the Depot Approach.'],
+    ['n13flip', 'Hit them in any order you like. All four are pinned on your Map. If it gets hairy, just holler\u2014I\u2019ll be right around the corner to back you up. Gotta look out for my recruits, right?'], ['ryo', '\u2026Sure. Any order works for me.']]; /* GG-275: lists all four Masa streets, any order */
   function flipSend(done) {
     var r = W.ryo, sx = ARC_DOOR[0], sy = ARC_DOOR[1] - 30, tx = r.x + 62, ty = r.y + 6;
     try { if (typeof okAt === 'function' && !okAt(tx, ty)) { tx = r.x - 62; if (!okAt(tx, ty)) { tx = r.x; ty = r.y + 60; } } } catch (e0) {}
@@ -77125,6 +77131,20 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   TK.tgt = tgt;
   if (typeof c2QT === 'function') { var qt0 = c2QT; c2QT = function () { try { var t = tgt(); if (t) return t; } catch (e) { ev('world:tk:err:qt:' + (e && e.message)); }
     var r = qt0.apply(this, arguments); try { if (nailsRun() && depotStale(r) && c2Seals() < 4) { var bT2 = briefT(); if (bT2) return bT2;  if (false && nextBoss() === 'sento' && !NS().udon) return { qid: LOCKS, kind: 'main', lab: 'Kitsune Udon', x: 950, y: 3300, dg: 'c2', c2: 'town', rooms: [], loc: 'Kitsune Udon \u00b7 the udon corner, G\u014dda\u2019s west', n: 'Four Corners' }; var oT2 = orderT(); if (oT2) return oT2; } if (outOfOrder(r)) { ev('world:tk:qt:order'); var oT = orderT(); if (oT) return oT; } if (depotStale(r)) { ev('world:tk:qt:nodepot'); var e2 = E(); if (e2.roofTold) { var dT = c2DoorOf('roof'); return { qid: LOCKS, kind: 'main', lab: 'Tower', x: dT.at[0], y: dT.at[1] - 80, dg: 'c2', c2: 'town', rooms: [], loc: 'Central Tower \u00b7 the door', n: 'Four Corners' }; } } } catch (e3) {} return r; }; }
+  /* GG-275 rev: Nails' route Stage 1 is any order: Journal CURRENT OBJECTIVE / Now: and the Map "Next:" badge show any-order progress, and the badge sits on Masa's yard gate, clear of the 4 street pins */
+  function gg275Any() { try { return nailsRun() && qOn(QD); } catch (e) { return false; } }
+  function gg275N() { try { return ['br', 'mi', 'qy', 'ap'].filter(stWon).length; } catch (e) { return 0; } }
+  function gg275Obj() { var n = gg275N(); return n >= 4 ? 'Meet Flip at Masa\u2019s yard \u00b7 4 / 4 streets taken' : 'Take Masa\u2019s 4 streets (any order) \u00b7 ' + n + ' / 4'; }
+  TK.gg275Obj = gg275Obj;
+  if (typeof c2QDetail === 'function') { var qdG = c2QDetail;
+    c2QDetail = function (id, o) { var r = qdG.apply(this, arguments);
+      try { if (r && id === QD && r.status !== 'done' && gg275Any()) { var lab = gg275Obj(); r.steps = [[lab, false]]; r.prog = lab; r.loc = 'Masa\u2019s four streets \u00b7 any order'; if (r.rich) r.rich = null; } } catch (eG) {}
+      return r; }; }
+  if (typeof c2QT === 'function') { var qtG = c2QT;
+    c2QT = function () { var t = qtG.apply(this, arguments);
+      try { if (t && gg275Any() && (t.qid === QD || /East Canal|Minato|Quay|Approach/i.test(String(t.lab || '')))) { var D5 = root.FFF_S2P5, door = D5 && D5.DEPOT_DOOR ? D5.DEPOT_DOOR.at : [4300, 3800];
+          t = Object.assign({}, t, { qid: QD, lab: gg275Obj(), x: door[0], y: door[1] - 1900, gg275any: 1, c2: 'town', loc: 'Masa\u2019s four streets \u00b7 any order', n: QM[QD].n }); } } catch (eQ) {}
+      return t; }; }
   if (typeof c2LocksT === 'function') { var lt0 = c2LocksT; c2LocksT = function () { try { if (S().qa === LOCKS) { var t = tgt(); if (t) return t; } } catch (e) {} return lt0.apply(this, arguments); }; }
   if (typeof c2QDetail === 'function') {
     var qd0 = c2QDetail;
@@ -77852,6 +77872,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       hook: [['n13flip', 'Hear those engines? Masa\u2019s had every bike in that garage running all night. Shutters down. Nobody riding.'],
         ['n13flip', 'Word on the quay is he\u2019s not fixing bikes in there. He\u2019s keeping the engines warm for a buyer. Fella in a long coat. Don\u2019t ask me how I know.'],
         ['n13flip', 'Front shutters are for show. Hit the yard door, keep it quick\u2014and when Nails asks who opened it up for you, I\u2019m flexible on the details.']],
+      keys: [['n13flip', '{quiet}(the padlock hits the ground){/quiet} There. Lock\u2019s off, and it\u2019s staying off. Masa\u2019s yard is yours to walk into.'],
+        ['n13flip', 'Now the layout, room by room, because there are four keys between this gate and Masa. The Loading Bay crew carries the Cold-Store Key\u2014the cold store is padlocked.'],
+        ['n13flip', 'The Cold Store crew carries the Loft Key for the chained Dispatch loft. The Bike Bay crew has the Lift Key for the lift gate in the anteroom.'],
+        ['n13flip', 'And Hiro, the mechanic, is tied up by the Parts cage. Cut him loose and he\u2019ll get you the last of it. Four keys, rookies\u2014then Masa, at the lift shutter.']],
       after: [['aoi', '{quiet}A buyer in a long coat. He said that like he\u2019s met him.{/quiet}'], ['ryo', 'Then we ask Masa first. The yard door.']] },
     goda: { lt: 'n13flip', art: 'goda', banner: ['NEXT TARGET', 'Storm G\u014dda\u2019s Bathhouse', 'Lantern Alley \u00b7 the bath door is open'],
       intro: [['n13flip', '{quiet}(brushing off his jacket){/quiet} Easy, easy\u2014save some for the rest of us. Bath Row\u2019s red, Kaneda\u2019s napping on the step, and you\u2019re welcome. I told you which door to lean on.'],
@@ -77992,6 +78016,20 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   function stand(sp) { var r = W.ryo, sd = sp[0] > r.x ? 1 : -1, c = [[r.x + 72 * sd, r.y + 8], [r.x + 72 * sd, r.y + 50], [r.x - 72 * sd, r.y + 8], [r.x, r.y + 70]], i; for (i = 0; i < c.length; i++) { try { if (typeof okAt !== 'function' || okAt(c[i][0], c[i][1])) return c[i]; } catch (e) {} } return c[0]; }
   function lock() { W.c2busy = 1; W.cut = true; W.path = []; if (W.ryo) W.ryo.v = 0; try { stickEnd(); } catch (e) {} }
   function free() { W.c2busy = 0; W.cut = false; }
+  /* GG-275 rev (GG-267 beat, Flip only, Nails' route): Flip physically pops the padlock off Masa's locked yard gate; it drops (bdDrop) and stays off. */
+  function gg275Padlock(f) { var e = c2S().e; if (e.run_fac !== 'arc') return; var g = document.querySelector('.wprop.bdgate'); if (!g) { ev2('padlock:nogate'); return; }
+    var b = g.querySelector('b.chain'); if (!b) return; if (e.gg275pad) { b.classList.add('gg275off'); return; }
+    try { if (f) c2Face(f, 4300, 3785); } catch (eF) {}
+    setTimeout(function () { try { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('slide'); try { AU.play('clash', { gain: 0.4 }); } catch (eA) {}
+        e.gg275pad = 1; try { save(); } catch (eS) {} ev2('padlock:pop');
+        setTimeout(function () { b.classList.add('gg275off'); }, 950); } catch (eB) {} }, 700); }
+  G.padlock = gg275Padlock;
+  try { var pst = document.createElement('style'); pst.id = 'gg275padcss'; pst.textContent = '.wprop.bdgate b.chain.gg275off{display:none!important}'; document.head.appendChild(pst); } catch (eC) {}
+  /* reload safety: a reload right after 4/4 (briefing still pending) puts Ryo & Aoi back outside Masa's Base, not at whichever 4th-street gate */
+  try { if (typeof c2Go === 'function' && !c2Go._gg275) { var cg0 = c2Go; c2Go = function (rm) { var rr = cg0.apply(this, arguments);
+      try { var e = c2S().e, t = e.tk || {}; if (rm === 'town' && e.run_fac === 'arc' && t.gg275yard && G.pend() === 'masa' && W.ryo && Math.hypot(W.ryo.x - 4300, W.ryo.y - 3712) > 260) {
+          W.ryo.x = 4300; W.ryo.y = 3712; place(W.ryo, 0); if (W.aoi) { W.aoi.x = 4238; W.aoi.y = 3718; place(W.aoi, 0); } try { camera(true); } catch (e3) {} ev2('yard:reload'); } } catch (eR) {}
+      return rr; }; Object.keys(cg0).forEach(function (k) { c2Go[k] = cg0[k]; }); c2Go._gg275 = 1; } } catch (eW) {}
   G.run = function (key, o) { o = o || {}; var R = RT[key];
     var un = 0, unlock = function (why) { if (un++) return; try { if (o.unlock) o.unlock(); ev2('unlock:' + key + ':' + why); } catch (e) { ev2('err:unlock:' + (e && e.message)); } };
     if (!R || G.on || !W.ryo || !inTown()) { unlock('direct'); try { if (o.done) o.done(); } catch (e2) {} return false; }
@@ -78011,9 +78049,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       if (G.ph !== 't1' && G.ph !== 't2' && G.ph !== 't3') { idle = 0; return; } var d = document.getElementById('wdlg'); if (W.dlg || (d && d.classList.contains('on'))) idle = 0; else if (++idle >= 5) { ev2('stale:' + G.ph); finish('stale'); } }, 500);
     function face() { try { if (f) c2Face(f, W.ryo.x, W.ryo.y); c2Face(W.ryo, f ? f.x : W.ryo.x + 60, f ? f.y : W.ryo.y); if (W.aoi) c2Face(W.aoi, f ? f.x : W.ryo.x + 60, f ? f.y : W.ryo.y); } catch (e) {} }
     var a1 = 0, arrived = function () { if (a1++ || fin) return; face(); G.ph = 't1'; free(); ev2('intro:' + key);
+      if (key === 'masa') { try { gg275Padlock(f); } catch (eP) { ev2('err:padlock:' + (eP && eP.message)); } }
       talk(hold(R.intro), function () { if (fin) return; G.ph = 'shot'; lock();
         shot(R.art || key, function () { if (fin) return; face(); G.ph = 't2'; free(); ev2('hook:' + key);
-          talk(hold(R.hook), function () { if (fin) return; G.ph = 'off'; lock(); ev2('off:' + key);
+          talk(hold(R.hook).concat(key === 'masa' && R.keys && c2S().e.run_fac === 'arc' ? hold(R.keys) : []), function () { if (fin) return; G.ph = 'off'; lock(); ev2('off:' + key);
             var o1 = 0, gone = function () { if (o1++ || fin) return; drop(); G.ph = 't3'; free(); talk(hold(R.after), function () { finish('end'); }); };
             if (f) { try { (W.c2a = W.c2a || []).push({ s: f, tx: sp[0], ty: sp[1], sp: 150, fa: sp[0] > W.ryo.x ? 0 : Math.PI, done: gone }); } catch (eM) { gone(); } setTimeout(gone, 5000); } else gone(); }); }); }); };
     if (f) { try { (W.c2a = W.c2a || []).push({ s: f, tx: st[0], ty: st[1], sp: 150, fa: sp[0] > W.ryo.x ? Math.PI : 0, done: arrived }); } catch (eA) { arrived(); } setTimeout(arrived, 4500); } else arrived();
@@ -79867,7 +79906,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var EYE_SLASH = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="none" stroke="#9fe6c0" stroke-width="1.7"/><circle cx="10" cy="7" r="2.4" fill="#9fe6c0"/><path d="M2 12.5 L18 1.5" stroke="#9fe6c0" stroke-width="2.2" stroke-linecap="round"/></svg>',
     EYE_OPEN = '<svg width="20" height="14" viewBox="0 0 20 14"><path d="M1 7 Q10 -1 19 7 Q10 15 1 7 Z" fill="rgba(255,60,50,.25)" stroke="#ff5a4a" stroke-width="1.9"/><circle cx="10" cy="7" r="3" fill="#ff4638"/><circle cx="11" cy="6" r=".9" fill="#fff"/></svg>';
   function hud() { if (!inRoom()) return; try { thrSync(); } catch (eT) {} if (!HUD) { HUD = document.createElement('div'); HUD.id = 'wsHud'; $('#world').appendChild(HUD); W.ints.push({ el: HUD }); }
-    var s = ST(); if (s.st === 'done') { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
+    var s = ST(); var ggHide = !!(FINON || (MS.gg275 && (MS.gg275.running || MS.gg275.yard))); /* GG-275 rev: the stealth pill stays hidden through finale(), the 2nd-street check-in and the 4th-street movie */ HUD.dataset.gghide = ggHide ? '1' : '0'; if (s.st === 'done' || ggHide) { HUD.style.display = 'none'; if (WH) WH.style.display = 'none'; return; } HUD.style.display = ''; if (WH) WH.style.display = ''; var P = posted(), nd = P.filter(gone).length, h = '<span class="row"><span class="ey ' + (s.seen ? 'sp' : 'un') + '">' + (s.seen ? EYE_OPEN : EYE_SLASH) + '</span><span class="nm">' + STREET.name + '</span><span class="ct"><b>' + nd + '</b>/' + P.length + '</span>' + (CARRY ? '<span class="cy">' + ICON[CARRY.kind] + '</span>' : '') + '</span>';
     if (HUD._h !== h) { HUD._h = h; HUD.innerHTML = h; }
     if (!WH) { WH = document.createElement('button'); WH.id = 'wsWh'; WH.addEventListener('click', function (e) { e.stopPropagation(); whistle(); }); WH.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); $('#world').appendChild(WH); W.ints.push({ el: WH }); if (DEF) WH.className = 'ms'; /* MS_HOOK: whistle stacks top-right */ }
     var nm = charName(route().attacker.whistleChar), lab = '\u266a ' + nm + '\u2019s whistle'; if (WH.textContent !== lab) WH.textContent = lab;
@@ -80277,7 +80316,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* TAKEOVER: hit-freeze + silence, the end crew walks in, the banner unfurls, cloth + lanterns flip one by one rolling toward the camera,
      shopkeepers peek out, letterbox away, pull up + out into the town view of the same street (already taken), the stamp, control back. */
   var FINON = 0; /* batch4: in-memory guard; the saved s.fin blocked every retry after an interrupted finale (the N/N soft-lock) */
-  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || FINON) return; FINON = 1; later(20000, function () { if (ST().st === 'done') return; evw('fin:watchdog'); try { exitOut(); } catch (eW) { var s2 = ST(); s2.st = 'done'; s2.t = Date.now(); sv(); try { route().quest.take(); } catch (eT) {} SEQ = 0; lockIn(false); W.dlg = false; } }); s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
+  function finale() { var s = ST(), rt = route(), A = rt.attacker; if (s.st === 'done' || FINON) return; FINON = 1; later(20000, function wd() { if (ST().st === 'done') return; if (MS.gg275 && MS.gg275.running) { later(500, wd); return; } /* GG-275: never cut Nails' 2nd-street check-in short */ evw('fin:watchdog'); try { exitOut(); } catch (eW) { var s2 = ST(); s2.st = 'done'; s2.t = Date.now(); sv(); try { route().quest.take(); } catch (eT) {} SEQ = 0; lockIn(false); W.dlg = false; } }); s.fin = 1; sv(); evw('finale:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     SEQ = 1; lockIn(true); W.tagSig = ''; musDuck(0); rain(false); hud(); hitFreeze();
     later(Math.round(CFG.freeze * 1000) + 350, function () { var r = W.ryo, y0 = Math.min(RH - 60, r.y + 210), cast = [];
       var Rs = scr(r.x, r.y), xL = r.x - Rs[0] - 44; /* the world x just off the screen's left edge */
@@ -80364,7 +80403,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       parent.appendChild(r); var ra = r.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(.6)', opacity: 1, offset: 0.25 }, { transform: 'scale(1.15)', opacity: 0 }], { duration: 520, delay: 140, easing: 'ease-out', fill: 'both' }); ra.onfinish = function () { r.remove(); }; }
     return d; };
   })();
-  function exitOut() { var rt = route(), A = rt.attacker, s = ST(), v = wv(); letterbox(false);
+  function exitOut() { if (DEF && DEF.beforeExit && !exitOut._ggSkip) { var held = false; try { held = DEF.beforeExit(function () { exitOut._ggSkip = 1; try { exitOut(); } finally { exitOut._ggSkip = 0; } }); } catch (eB) { held = false; evw('err:beforeExit:' + (eB && eB.message)); } if (held) return; } /* GG-275: Nails' 2nd-street check-in plays on the street before the exit */ var rt = route(), A = rt.attacker, s = ST(), v = wv(); letterbox(false);
     s.st = 'done'; s.t = Date.now(); sv(); try { rt.quest.take(); } catch (e) { evw('err:take:' + (e && e.message)); } evw('done:' + (s.seen ? 'seen' : 'unseen') + ':' + (s.rode ? 'rode' : 'clean'));
     var Rr = scr(W.ryo.x, W.ryo.y - 40);
     later(300, function () { edge(true); zoomAt(v, Rr, 'scale(.68)', 1000, 'cubic-bezier(.45,0,.7,0)'); dip(true, 1000);
@@ -80583,7 +80622,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   /* ---------------- the takeover quest (tk.js cq2_tk_dep) ---------------- */
   function tkOn() { var s = S(); return s.e.run_fac === 'arc' && s.q.cq2_tk_dep != null && s.q.cq2_tk_dep !== 9; }
   function tkT() { var e = E(); if (!e.tk || typeof e.tk !== 'object') e.tk = {}; return e.tk; }
-  function tkActive(id) { if (!tkOn()) return false; var t = tkT(); if (t['w_' + id]) return false; if (id === 'br') return t.dep === 'br'; if (id === 'mi') return t.dep === 'mi' || (t.dep === 'br' && !!t.w_br); return t.dep === id; } /* C2QUAD: bridge, then Minato-so Street */
+  function tkActive(id) { if (!tkOn()) return false; var t = tkT(); if (t['w_' + id]) return false; /* GG-275: Nails' route (tkOn = run_fac 'arc') opens all four Masa streets at once, any order */ return ['br', 'mi', 'qy', 'ap'].indexOf(id) >= 0; }
   MS.active = tkActive;
   var FL = 0;
   function flush() { /* back on the town map: a street taken in its own room moves the old chain on (vendor beat, journal, next stage) */
@@ -80851,6 +80890,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var DEF = { ns: ns, gid: 'ms_gate_' + D.id, street: D.street, cfg: scaled(D), routes: { nails: routeOf(D) },
       paint: function (T) { return paintFrom(D, !!T); }, waveItems: function () { return ((ART && ART[D.id] && ART[D.id].wave) || []).slice(); }, btHook: btHookFor(D),
       bind: function (a) { ns.api = a; },
+      beforeExit: function (cont) { return ggBeforeExit(D, cont); }, /* GG-275 */
       pop: function () { css(); preload(D); if (tw.pop) tw.pop(); },
       tick: function (dt) { if (tw.tick) tw.tick(dt); },
       leave: function () { if (tw.leave) tw.leave(); },
@@ -80886,6 +80926,195 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     intro: function (I) { return [['c2_punk', I.total + ' of Masa\u2019s on the bridge. ' + I.groups + '.'], ['c2_punk', 'Scooters run the lanes. Get caught in a headlight and they all know.'], ['c2_punk', 'Duck behind something or hang off the rail till it passes. I whistle once if you need it.']]; },
     fin: [['c2_punk', 'That\u2019s the bridge.'], ['c2_punk', 'Red\u2019s up!']],
     bt: { mood: 'rain', rain: 60, ropes: ropesSweep('255,200,130'), lights: [[144, 92, '255,180,90', 130, 0.36, 'flick'], [576, 92, '255,180,90', 130, 0.36, 'flick'], [70, 300, '255,220,170', 80, 0.2, 'lantern']] } };
+  /* ================= GG-275: Nails' dynamic 2nd-street check-in (Nails' route only) =================
+   * Masa's four streets open in any order. When the player clears their 2nd Masa street (whichever it is), Nails walks onto THAT street
+   * on his real overworld sprite before the street's exit back to town, checks in, and walks back off the way he came. Paths are planned
+   * on a grid against the street's own collision (open area, every block / prop / wire, hide props, lamps) with Nails' body half-width,
+   * and every walk leg goes through c2a, which cycles his walk sheet on every moving frame (no_sprite_sliding). No fade is used, and Nails
+   * is removed only after he has walked off the bottom edge (no_early_despawn_before_fade). Saved flag e.tk.gg275ci: exactly once. */
+  var GG = MS.gg275 = { v: 1, running: 0, nails: null };
+  function ggArc() { try { return E().run_fac === 'arc'; } catch (e) { return false; } }
+  function ggDone(D) { var m = E()['ms_' + D.id]; return !!((m && m.st === 'done') || tkT()['w_' + D.tk]); }
+  function ggCount(cur) { var n = 0; MS.list.forEach(function (D) { if (D === cur ? true : ggDone(D)) n++; }); return n; }
+  GG.count = function () { var n = 0; MS.list.forEach(function (D) { if (ggDone(D)) n++; }); return n; };
+  function ggSolids(D) { var st = D.street, B = (st.block || []).slice(), k = D.scale || 1, q = Math.round(16 * k);
+    (st.hides || []).forEach(function (h) { var hit = B.some(function (r) { return h.at[0] >= r[0] - 2 && h.at[0] <= r[2] + 2 && h.at[1] >= r[1] - 2 && h.at[1] <= r[3] + 2; });
+      if (!hit) B.push([h.at[0] - q, h.at[1] - q, h.at[0] + q, h.at[1] + q]); });
+    return B; }
+  GG.solids = ggSolids;
+  function ggHalfW(D) { return SPW * (C2K.n13flip || 1.28) * (D.scale || 1) / 2 + 3; }
+  function ggFree(D, x, y, hw) { var st = D.street, OP = st.open || [[0, 0, st.w, st.h]];
+    if (!OP.some(function (r) { return x >= r[0] + 4 && x <= r[2] - 4 && y >= r[1] + 6 && y <= r[3] - 2; })) return false;
+    var B = D._ggB || (D._ggB = ggSolids(D));
+    if (B.some(function (r) { return x + hw > r[0] && x - hw < r[2] && y + 4 > r[1] && y - 10 < r[3]; })) return false;
+    if ((st.lamps || []).some(function (l) { return Math.hypot(l.x - x, l.y - y) < 20; })) return false;
+    return true; }
+  GG.free = ggFree;
+  function ggSeg(D, a, b, hw) { var d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(d / 4));
+    for (var i = 0; i <= n; i++) { var x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (!ggFree(D, x, y, hw)) return false; } return true; }
+  function ggPath(D, a, b, hw) { if (ggSeg(D, a, b, hw)) return [a, b];
+    var G = 8, key = function (i, j) { return i + ',' + j; }, st = {}, q = [[Math.round(a[0] / G), Math.round(a[1] / G)]], head = 0; st[key(q[0][0], q[0][1])] = null;
+    var goal = null, bd = 1e9, N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+    while (head < q.length && head < 60000) { var c = q[head++], cx = c[0] * G, cy = c[1] * G, dd = Math.hypot(cx - b[0], cy - b[1]);
+      if (dd < bd && ggSeg(D, [cx, cy], b, hw)) { bd = dd; goal = c; if (dd <= G) break; }
+      for (var n = 0; n < 8; n++) { var i2 = c[0] + N8[n][0], j2 = c[1] + N8[n][1], kk = key(i2, j2); if (kk in st) continue;
+        if (!ggFree(D, i2 * G, j2 * G, hw) || !ggSeg(D, [cx, cy], [i2 * G, j2 * G], hw)) { continue; } st[kk] = c; q.push([i2, j2]); } }
+    if (!goal) return null; var P = [], g = goal; while (g) { P.push([g[0] * G, g[1] * G]); g = st[key(g[0], g[1])]; } P.reverse(); P[0] = a; P.push(b);
+    var S2 = [P[0]], i = 0; while (i < P.length - 1) { var j = P.length - 1; while (j > i + 1 && !ggSeg(D, P[i], P[j], hw)) j--; S2.push(P[j]); i = j; } return S2; }
+  GG.path = ggPath;
+  function ggPlan(D, rx, ry) { var hw = ggHalfW(D), st = D.street, ex = st.exit && st.exit.at ? st.exit.at : [st.w / 2, st.h - 10];
+    var side = [[64, 6], [-64, 6], [64, 40], [-64, 40], [0, 72], [80, -20], [-80, -20], [0, -70]], cands = side.map(function (o) { return [rx + o[0], ry + o[1]]; });
+    for (var ci = 0; ci < cands.length; ci++) { var c = cands[ci]; if (!ggFree(D, c[0], c[1], hw)) continue;
+      if ([W.ryo, W.aoi].some(function (p) { return p && Math.hypot(p.x - c[0], p.y - c[1]) < 44; })) continue;
+      var ent = [ex[0], Math.min(st.h - 6, ex[1] + 4)];
+      if (!ggFree(D, ent[0], ent[1], hw)) { var f2 = null; for (var dx = 8; dx <= 120 && !f2; dx += 8) { if (ggFree(D, ex[0] + dx, ent[1], hw)) f2 = [ex[0] + dx, ent[1]]; else if (ggFree(D, ex[0] - dx, ent[1], hw)) f2 = [ex[0] - dx, ent[1]]; } if (!f2) continue; ent = f2; }
+      var P = ggPath(D, ent, c, hw); if (!P) continue; return { stand: c, entry: ent, path: P, hw: hw, off: [ent[0], st.h + 60 + Math.ceil(SPH * (C2K.n13flip || 1.28) * (D.scale || 1)) + 40] }; /* fully past the bottom edge before he is removed */ }
+    return null; }
+  /* GG-275 lane staging (parent course-correction): each street has a hand-checked, collision-free open lane from the south
+     entrance up to a wide southern clearing. At the hand-off the street dips to full black, and only while it is fully black are
+     Ryo & Aoi set down in that clearing (facing south). Nails then walks the lane in and back out, so the walk is deterministic
+     from any fight spot (upper floors, balconies, past the wire gaps) and never meets a chokepoint. */
+  var GG_LANE = {
+    bridge: { ryo: [260, 1400], aoi: [330, 1400], wp: [[300, 1494], [300, 1462], [240, 1462]] },
+    minato: { ryo: [285, 1400], aoi: [345, 1400], wp: [[262, 1794], [262, 1560], [300, 1472]] },
+    quay: { ryo: [430, 1690], aoi: [495, 1690], wp: [[360, 1794], [360, 1772], [462, 1752]] },
+    approach: { ryo: [250, 1520], aoi: [320, 1520], wp: [[200, 1794], [200, 1584], [285, 1584]] } };
+  GG.lane = GG_LANE;
+  function ggLanePlan(D) { var L = GG_LANE[D.id]; if (!L) return null; var hw = ggHalfW(D), st = D.street, k = D.scale || 1;
+    var path = L.wp.map(function (p) { return [p[0], p[1]]; }), stand = path[path.length - 1];
+    var off = [path[0][0], st.h + 60 + Math.ceil(SPH * (C2K.n13flip || 1.28) * k) + 40]; /* fully past the bottom edge before he is removed */
+    var P = [off].concat(path); for (var i = 1; i < P.length; i++) { var a = P[i - 1], b = P[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2));
+      for (var j = 0; j <= n; j++) { var x = a[0] + (b[0] - a[0]) * j / n, y = a[1] + (b[1] - a[1]) * j / n; if (y <= st.h - 2 && !ggFree(D, x, y, hw)) { evm('gg275:lane:blocked:' + D.id + ':' + Math.round(x) + ',' + Math.round(y)); return null; } } }
+    if (!ggFree(D, L.ryo[0], L.ryo[1], hw) || !ggFree(D, L.aoi[0], L.aoi[1], hw)) { evm('gg275:lane:clearing:' + D.id); return null; }
+    return { stand: stand, entry: path[0], path: path, hw: hw, off: off, lane: L }; }
+  GG.lanePlan = function (id) { var D = MS.list.filter(function (d) { return d.id === id; })[0]; return D ? ggLanePlan(D) : null; };
+  GG.plan = function (id) { var D = MS.list.filter(function (d) { return d.id === id; })[0]; return D && W.ryo ? ggPlan(D, W.ryo.x, W.ryo.y) : null; };
+  function ggWalk(s, pts, sp, done) { var i = 1, n = 0;
+    (function nx() { if (i >= pts.length) { if (!n++) done(); return; } var p = pts[i++];
+      (W.c2a = W.c2a || []).push({ s: s, tx: p[0], ty: p[1], sp: sp, straight: 1, done: nx }); })();
+    setTimeout(function () { if (!n) { try { W.c2a = (W.c2a || []).filter(function (q) { return q.s !== s; }); } catch (e) {} n++; done(); } }, 16000); }
+  function ggFace(s, x, y) { try { waddle(s, 0, Math.atan2(y - s.y, x - s.x)); } catch (e) {} }
+  GG.LINES = function (name) { return [ /* GG-275 rev: Flip (n13flip) does the 2nd-street check-in (Ernest), adapted from Flip's town check-in */
+    ['n13flip', 'Well, well\u2014my two favorite rookies! ' + name + '\u2019s red. Two of four, and you made it look easy. Nails is going to eat this up.'],
+    ['aoi', 'Look at the people on this block, Flip. They\u2019re not relieved. They\u2019re twitchy. They keep checking the windows.'],
+    ['ryo', 'And they\u2019re glowing purple. Same as the medallions. Same as Nails.'],
+    ['n13flip', 'Relax, sweetheart\u2014that\u2019s just the block getting used to new management. Purple\u2019s a very Punk shade, is all. Two down, two to go\u2014any order. Keep it up, rookies.'] ]; };
+  function lockInSafe(v) { W.cut = !!v; W.path = []; if (W.ryo) W.ryo.v = 0; try { stickEnd(); } catch (e) {} }
+  function npcGG(D, x, y) { var s = c2Npc('n13flip', x, y, -Math.PI / 2), k = (D.scale || 1) * (s.k || 1); s.k = k; s.el.style.width = (SPW * k) + 'px'; s.el.style.height = (SPH * k) + 'px'; place(s, 0);
+    s.el.classList.add('wsnpc', 'gg275nails'); s.el.dataset.npc = 'n13flip'; return s; }
+  function ggBlackEl() { var w = $('#world'); if (!w) return null; var f = document.getElementById('gg275black');
+    if (!f) { f = document.createElement('div'); f.id = 'gg275black'; f.style.cssText = 'position:fixed;inset:0;background:#050407;opacity:0;pointer-events:none;z-index:99999;transition:opacity 420ms linear'; document.body.appendChild(f); }
+    return f; }
+  function ggBlackOp() { var f = document.getElementById('gg275black'); return f ? parseFloat(getComputedStyle(f).opacity || '0') : 0; }
+  GG.blackOp = ggBlackOp;
+  function ggStage(D, L) { var r = W.ryo; if (!r) return;
+    try { r.el.classList.remove('msup'); if (W.aoi) W.aoi.el.classList.remove('msup'); } catch (eU) {}
+    r.x = L.ryo[0]; r.y = L.ryo[1]; r.v = 0; W.path = []; r.moving = false; place(r, 0); try { waddle(r, 0, Math.PI / 2); } catch (e) {}
+    if (W.aoi) { W.aoi.x = L.aoi[0]; W.aoi.y = L.aoi[1]; W.aoi.v = 0; W.aoi.path = []; W.aoi.moving = false; place(W.aoi, 0); try { waddle(W.aoi, 0, Math.PI / 2); } catch (e2) {} }
+    try { if (typeof c2SideTrail === 'function') c2SideTrail(); else W.trail = [[r.x, r.y]]; } catch (eT) {} /* GG-275: Aoi's follow trail restarts at Ryo so she stays beside him */
+    try { camera(true); } catch (e3) {} evm('gg275:staged:' + D.id); }
+  function ggCheckIn(D, cont) {
+    var r = W.ryo; if (!r) return false; var plan = ggLanePlan(D); if (!plan) { evm('gg275:nopath:' + D.id); return false; }
+    var t = tkT(); t.gg275ci = 1; t.gg275ciAt = D.tk; sv();
+    GG.running = 1; GG.planNow = plan; GG.street = D.id; lockInSafe(true); W.c2busy = 1; evm('gg275:ci:start:' + D.id);
+    var s = null, fin = 0, end = function () { if (fin++) return; try { if (s) W.c2a = (W.c2a || []).filter(function (q) { return q.s !== s; }); } catch (e) {} try { if (s && s.el && s.el.parentNode) s.el.remove(); } catch (e2) {}
+      try { var fb = document.getElementById('gg275black'); if (fb && fb.parentNode) fb.parentNode.removeChild(fb); } catch (e4) {}
+      GG.nails = null; GG.running = 0; W.c2busy = 0; evm('gg275:ci:end:' + D.id);
+      try { cont(); } catch (eC) { evm('gg275:err:cont:' + (eC && eC.message)); } };
+    setTimeout(end, 75000);
+    var inPts = [plan.off].concat(plan.path), f = ggBlackEl();
+    if (f) { f.style.transition = 'opacity 420ms linear'; void f.offsetWidth; f.style.opacity = '1'; }
+    /* no_early_despawn_before_fade: relocate / hide only once the black overlay is fully opaque (opacity >= 0.999), one frame later */
+    var t0 = Date.now();
+    function stage() {
+      if (f && ggBlackOp() < 0.999 && Date.now() - t0 < 3000) { requestAnimationFrame(stage); return; }
+      requestAnimationFrame(function () {
+        if (f && ggBlackOp() < 0.999) { f.style.transition = 'none'; f.style.opacity = '1'; }
+        GG.stageOp = ggBlackOp(); GG.stageAt = { ryo: [W.ryo.x, W.ryo.y], aoi: W.aoi ? [W.aoi.x, W.aoi.y] : null };
+        ggStage(D, plan.lane);
+        try { document.querySelectorAll('.wsp.wsnpc').forEach(function (el) { if (el.dataset.who === 'c2_punk') el.style.visibility = 'hidden'; }); } catch (eP) {}
+        try { document.querySelectorAll('.wbub2').forEach(function (b) { b.remove(); }); } catch (eB) {}
+        s = npcGG(D, plan.off[0], plan.off[1]); GG.nails = s;
+        evm('gg275:staged:op:' + GG.stageOp);
+        requestAnimationFrame(function () {
+          setTimeout(function () { if (f) { f.style.transition = 'opacity 420ms linear'; f.style.opacity = '0'; } }, 120);
+          setTimeout(function () {
+            try { if (f && f.parentNode) f.parentNode.removeChild(f); } catch (e5) {}
+            ggWalk(s, inPts, 120, function () {
+              evm('gg275:ci:arrived:' + D.id);
+              ggFace(s, W.ryo.x, W.ryo.y); try { ggFace(W.ryo, s.x, s.y); if (W.aoi) ggFace(W.aoi, s.x, s.y); } catch (eF) {}
+              W.dlg = true;
+              scene(null, GG.LINES(D.street.name), function () {
+                W.dlg = false; evm('gg275:ci:talked:' + D.id);
+                ggWalk(s, inPts.slice().reverse(), 130, function () { evm('gg275:ci:off:' + D.id); end(); });
+              });
+            });
+          }, 700);
+        });
+      });
+    }
+    requestAnimationFrame(stage);
+    return true; }
+  function ggBeforeExit(D, cont) {
+    try {
+      if (GG.running) return true;
+      if (!ggArc()) return false;
+      var t = tkT();
+      if (ggCount(D) === 4 && !t.gg275yard) return ggYard(D, cont); /* checked before the check-in flag: gg275ci is already set once the 2nd-street check-in played */
+      if (t.gg275ci) return false; /* GG-275 rev: the 4th street (whichever it is) -> wrap line -> movie fade to black -> outside Masa's Base */
+      if (ggCount(D) !== 2) return false;
+      return ggCheckIn(D, cont);
+    } catch (e) { evm('gg275:err:' + (e && e.message)); GG.running = 0; return false; } }
+
+  /* ================= GG-275 rev: 4th Masa street -> movie fade-to-black -> outside Masa's Base -> Flip's padlock + 4-key briefing =================
+   * On Nails' route, when the 4th Masa street is cleared (whichever it is), Ryo & Aoi get a short wrap line on THAT street, the street fades to
+   * 100% opaque black (every sprite stays visible until then: no_early_despawn_before_fade), and only while fully black does the normal street exit
+   * run with its town landing redirected to outside Masa's Base (DEPOT_DOOR.out). Once town is up, still fully black, Ryo & Aoi stand at the yard
+   * gate facing it; then the black fades out onto them and the town flush hands off to Flip's briefing (g355 'masa') with the padlock beat.
+   * Saved e.tk.gg275yard = 1 once the relocation happened (a reload afterwards resumes the briefing at the yard through G355.pend). */
+  var GG_YARD = [4300, 3712];
+  GG.yard = 0;
+  function ggBodyBlack() { var f = ggBlackEl(); return f; }
+  function ggYard(D, cont) {
+    var r = W.ryo; if (!r) return false;
+    var t = tkT(); GG.running = 1; GG.yard = 1; GG.yardStreet = D.id; lockInSafe(true); W.c2busy = 1; evm('gg275:yard:start:' + D.id);
+    W.dlg = true;
+    scene(null, [['aoi', 'That\u2019s all four streets. Every one of Masa\u2019s corners is red.'], ['ryo', 'Let\u2019s meet up with Flip at Masa\u2019s yard.']], function () {
+      W.dlg = false; evm('gg275:yard:wrap:' + D.id);
+      var f = ggBodyBlack();
+      if (f) { f.style.transition = 'opacity 600ms linear'; void f.offsetWidth; f.style.opacity = '1'; }
+      var t0 = Date.now();
+      (function waitBlack() {
+        if (f && ggBlackOp() < 0.999 && Date.now() - t0 < 3500) { requestAnimationFrame(waitBlack); return; }
+        requestAnimationFrame(function () {
+          if (f && ggBlackOp() < 0.999) { f.style.transition = 'none'; f.style.opacity = '1'; }
+          GG.yardBlackOp = ggBlackOp(); evm('gg275:yard:black:' + GG.yardBlackOp);
+          /* redirect the street exit's town landing to outside Masa's Base, only while fully black */
+          var g0 = c2Go, moved = 0;
+          c2Go = function (rm) { var a = [].slice.call(arguments); if (rm === 'town' && !moved) { moved = 1; a[1] = [GG_YARD[0], GG_YARD[1], 3]; GG.yardRedirectOp = ggBlackOp(); try { t.gg275yard = 1; sv(); } catch (eS) {} evm('gg275:yard:redirect:' + D.id); }
+            var rr = g0.apply(this, a); if (moved === 1) { moved = 2; setTimeout(function () { if (c2Go !== g0) c2Go = g0; }, 0); } return rr; };
+          setTimeout(function () { if (c2Go !== g0) c2Go = g0; }, 12000);
+          GG.running = 0;
+          try { cont(); } catch (eC) { evm('gg275:err:yardcont:' + (eC && eC.message)); }
+          ggYardArrive(0);
+        });
+      })();
+    });
+    return true; }
+  function ggYardArrive(n) {
+    var f = document.getElementById('gg275black');
+    var town = false; try { town = c2Room() === 'town'; } catch (e) {}
+    if ((!town || !W.ryo) && n < 200) { setTimeout(function () { ggYardArrive(n + 1); }, 50); return; }
+    try { if (town && W.ryo) { var r = W.ryo; r.x = GG_YARD[0]; r.y = GG_YARD[1]; r.v = 0; W.path = []; place(r, 0); try { waddle(r, 0, Math.PI / 2); } catch (e1) {}
+        if (W.aoi) { W.aoi.x = GG_YARD[0] - 62; W.aoi.y = GG_YARD[1] + 6; W.aoi.v = 0; place(W.aoi, 0); try { waddle(W.aoi, 0, Math.PI / 2); } catch (e2) {} }
+        try { if (typeof c2SideTrail === 'function') c2SideTrail(); else W.trail = [[r.x, r.y]]; } catch (eT) {}
+        try { camera(true); } catch (e3) {}
+        GG.yardAt = [Math.round(r.x), Math.round(r.y)]; GG.yardArriveOp = ggBlackOp(); evm('gg275:yard:arrive:' + GG.yardAt.join(',') + ':op:' + GG.yardArriveOp); try { sv(); } catch (eS) {} } } catch (eA) { evm('gg275:err:arrive:' + (eA && eA.message)); }
+    setTimeout(function () {
+      if (f) { f.style.transition = 'opacity 700ms linear'; f.style.opacity = '0'; }
+      setTimeout(function () { try { if (f && f.parentNode) f.parentNode.removeChild(f); } catch (e) {} GG.yard = 0; W.c2busy = 0; evm('gg275:yard:end'); }, 800);
+    }, 450); }
+  GG.yardPos = GG_YARD;
   MS.STREETS = [BRIDGE];
   var MINATO = { scale: 0.8, id: 'minato', tk: 'mi', pre: 'msm_', legacy: ['tk_mi_0', 'tk_mi_1', 'tk_mi_2'],
     street: { key: 'msminato', rid: 'c2_ms_minato', extraThrowables: [{ at: [250, 1380], kind: 'tile' }, { at: [270, 560], kind: 'bottle' }], name: 'Minato-s\u014d Street', w: 600, h: 1800,
@@ -82533,7 +82762,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
     var GS = root.FFF_GS, JS = root.FFF_JS, MS = root.FFF_MS, TM = root.FFF_TURFMAP;
     if (GS && GS.active) L = L.concat(grp(GS, function (id) { return GS.took(id) || GS.did(id); }, GS.active));
     if (JS && JS.active) L = L.concat(grp(JS, function (id) { return JS.took(id) || JS.did(id); }, JS.active));
-    if (MS && MS.active) L = L.concat(grp(MS, function (id) { return TM && TM.isCaptured && TM.isCaptured(id); }, MS.active));
+    if (MS && MS.active) L = L.concat(grp(MS, function (id) { var tk = ({ bridge: 'br', minato: 'mi', quay: 'qy', approach: 'ap' })[id] || id; /* GG-275: Masa streets are captured on the Map under their turf id (br|mi|qy|ap) */ try { if (c2S().e.tk && c2S().e.tk['w_' + tk]) return true; } catch (eW) {} return !!(TM && TM.isCaptured && (TM.isCaptured(tk) || TM.isCaptured(id))); }, function (id) { return MS.active(({ bridge: 'br', minato: 'mi', quay: 'qy', approach: 'ap' })[id] || id); }));
     return L; }
   root.FFF_TKTGT = { targets: targets };
   function css() { if (document.getElementById('tktgtcss')) return; var s = document.createElement('style'); s.id = 'tktgtcss'; s.textContent =
@@ -106211,7 +106440,7 @@ root.c2TerrOwner = c2TerrOwner;
   if (typeof c2Frame === 'function') { var fb0 = c2Frame; c2Frame = function (dt) { fb0.apply(this, arguments); bubSync(); }; }
   if (typeof c2Frame === 'function') { var f0 = c2Frame; c2Frame = function (dt) { f0.apply(this, arguments); try { acc += dt || 0.016; if (acc < 0.5) return; acc = 0; if (nailsRun()) migrate(); } catch (e) { if (!QM.ferr) { QM.ferr = 1; evq('err:frame:' + (e && e.message)); } } }; }
   if (typeof c2Pop === 'function') { var p0 = c2Pop; c2Pop = function () { try { if (nailsRun()) migrate(); } catch (e) { evq('err:pop:' + (e && e.message)); } return p0.apply(this, arguments); }; }
-  try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is four streets deep. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach.'], ['n13flip', 'Riders on all of them. Take the four and the door\u2019s ours to knock on.'], ['aoi', 'Bridge first.']]; } catch (eV) {}
+  try { if (R.FFF_TKQ && R.FFF_TKQ.VO) R.FFF_TKQ.VO.depOpen = [['n13flip', 'Masa\u2019s yard door is four streets deep. The East Canal Bridge, Minato-s\u014d Street, the South Quay, the Depot Approach.'], ['n13flip', 'Riders on all of them. Take the four and the door\u2019s ours to knock on.'], ['aoi', 'Any order. All four are on the Map.']]; } catch (eV) {} /* GG-275 */
   /* Sada's garage is a normal shopfront now: a tap target (like Minato-so / Hase), never a walk-in trigger on the quay -> approach path */
   try { if (typeof TRANS !== 'undefined') delete TRANS.s2_e_gar; } catch (eT) {}
   /* Kaji (Funayado) and Sada (the quay garage) stay on as locals: with their scrapped quests never opening, their Talk tag used to do nothing.
