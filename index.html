@@ -3709,9 +3709,9 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 #wpause .mx-pstrip b{display:block;margin-top:3px;font:800 17px/1 system-ui}
 #wpause .mx-tech,#wpause .mx-sig{margin:4px 2px;font:500 12.5px/1.35 system-ui;color:#c9d6e4}
 #wpause .mx-sig b{color:#ffcf40}
-#wpause .mx-hero{position:absolute;top:64px;right:-4px;width:150px;height:236px;pointer-events:none;z-index:0;animation:mxHeroIn .42s cubic-bezier(.2,.9,.25,1.15) both}
+#wpause .mx-hero{position:absolute;top:56px;right:2px;width:156px;height:244px;pointer-events:none;z-index:0;animation:mxHeroIn .42s cubic-bezier(.2,.9,.25,1.15) both}
 #wpause .mx-hero.lo{animation:mxHeroLo .2s linear both}
-#wpause .mx-hero img{width:100%;height:100%;object-fit:contain;object-position:right top}
+#wpause .mx-hero img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
 #wpause.player .ph-body{position:relative}
 #wpause.player .ph-body>*:not(.mx-hero){position:relative;z-index:1}
 @keyframes mxHeroIn{0%{transform:translateX(120px)}100%{transform:translateX(0)}}
@@ -34291,6 +34291,8 @@ function c2Begin(freshStart) { if (!C2W) return; ev('world:c2:begin:' + (freshSt
   /* nocityrun (Ernest t4265u): the crane pan (Ryo and Aoi running up the road to the town) no longer plays here. c2Slide: a cover slides in (over the
    * Chapter One card when it comes from there), the card and the Ch1 stage go under it, the town is built and its music starts, the cover slides out,
    * then the arrival cinematic. Same steps as the pan's mid / late / done. c2Trans stays for the Ch2 -> Ch3 handoff (c3). */
+  if (W._ch2BridgeActive) { c2AbortTalk(); c2CardOff(); go(true); W.cut = true; try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (ePre) {} return; }
+  if (!root.FFF_SKIP_C2_TRANS && root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.playTrainBridge && (W.c2Card || c2TransOn(freshStart))) { W.dlg = true; root.FFF_CH2_INTRO.playTrainBridge({ direct: !!freshStart }, function () { c2AbortTalk(); c2CardOff(); go(true); W.cut = true; try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (ePre2) {} }, function () { W.cut = false; var S = c2S(); if (W._c2SkipCine && S && !S.e.arrive) { S.e.arrive = 1; save(); c2QStart(CQ.arrive); ev('world:c2:cine:skip'); W._c2SkipCine = 0; c2AbortTalk(); return; } if (!S.e.arrive) c2Cine(); else c2AbortTalk(); }); return; }
   if (!root.FFF_SKIP_C2_TRANS && (W.c2Card || c2TransOn(freshStart))) { W.dlg = true; c2Slide(function () { c2AbortTalk(); c2CardOff(); go(); W.cut = true; }, function () { W.cut = false; var S = c2S(); if (W._c2SkipCine && S && !S.e.arrive) { S.e.arrive = 1; save(); c2QStart(CQ.arrive); ev('world:c2:cine:skip'); W._c2SkipCine = 0; c2AbortTalk(); return; } if (!S.e.arrive) c2Cine(); else c2AbortTalk(); }); return; }
   if (W.c2Card) c2CardOff();
   W.dlg = true; fadeBlack(function () { W.dlg = false; go(); }, function () { var S = c2S(); if (!S.e.arrive) c2Cine(); else toast('Kitsune-Ch\u016b\u014d \u00b7 Chapter Two'); }); }
@@ -36314,7 +36316,7 @@ function dollArt(ch) {
   var key = ch === 'aoi' ? 'aoi_blade' : 'ryo_plain';
   var of = typeof ofEq === 'function' && ofSlotOpen() ? ofEq(ch) : null; /* menu-fixes 3.1: the equipped outfit's art, the uniform art as the fallback */
   if (of && IMG['cb_' + ch + '_' + of + '_' + key]) return IMG['cb_' + ch + '_' + of + '_' + key];
-  return IMG[key] || '';
+  return 'assets/menu-poses/' + (ch === 'aoi' ? 'aoi_equip_fullbody.webp' : 'ryo_equip_fullbody.webp');
 }
 /* menu-fixes 3.2: outfit tile thumbnail (outfit art where it exists, otherwise a clean hanger tile) */
 function ofThumb(ch, k) { var key = ch === 'aoi' ? 'aoi_blade' : 'ryo_plain', u = IMG['cb_' + ch + '_' + k + '_' + key]; return u ? '<span class="of-th"><img src="' + u + '" alt=""></span>' : '<span class="of-th none"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 15a4 4 0 1 1 4-4M24 15v4L7 31c-2 1.5-1 4 1.5 4h31c2.5 0 3.5-2.5 1.5-4L24 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'; }
@@ -37440,7 +37442,7 @@ function sotaShrineTune(nx) { var A = root.AUDIO && root.AUDIO.st, k = cinK(), s
     setTimeout(function () { try { if (AU.music) AU.music(null); if (root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('ch1_chase'); } catch (e) {} nx(); }, Math.round(len * 1000) + Math.round(450 * Math.max(0.3, k))); }, 320); }
 function sotaChaseMusic() { var A = root.AUDIO && root.AUDIO.st; if (!A || !AU.music) return; W.ch1Chase = 1; ev('world:bike:mus:start'); AU.music('ch1_chase');
   sotaMusWait('ch1_chase', function (A, t) { if (!W.ch1Chase) return; try { if (A.sg) { A.sg.gain.cancelScheduledValues(t); A.sg.gain.setValueAtTime(1, t); } A.mus.gain.cancelScheduledValues(t); A.mus.gain.setValueAtTime(sotaMusLvl(A), t); } catch (e) {} ev('world:bike:mus:in'); }); }
-function sotaChaseCut(why) { if (!W.ch1Chase) return; W.ch1Chase = 0; var A = root.AUDIO && root.AUDIO.st; try { if (A && A.ctx) { var t = A.ctx.currentTime; A.mus.gain.cancelScheduledValues(t); A.mus.gain.setValueAtTime(0, t); } if (AU.music) AU.music(null); } catch (e) {} ev('world:bike:mus:cut:' + (why || 'end')); }
+function sotaChaseCut(why) { if (W.ch2IntroArc && why !== 'aoi_silence' && why !== 'force') return; if (!W.ch1Chase) return; W.ch1Chase = 0; var A = root.AUDIO && root.AUDIO.st; try { if (A && A.ctx) { var t = A.ctx.currentTime; A.mus.gain.cancelScheduledValues(t); A.mus.gain.setValueAtTime(0, t); } if (AU.music) AU.music(null); } catch (e) {} ev('world:bike:mus:cut:' + (why || 'end')); }
 function sotaHush() { var A = root.AUDIO && root.AUDIO.st; try { if (A && A.ctx) { var t = A.ctx.currentTime; A.mus.gain.cancelScheduledValues(t); A.mus.gain.setValueAtTime(0, t); } } catch (e) {} }
 function sotaFade(sec) { var A = root.AUDIO && root.AUDIO.st; try { if (A && A.ctx) { var t = A.ctx.currentTime; A.mus.gain.cancelScheduledValues(t); A.mus.gain.setValueAtTime(A.mus.gain.value, t); A.mus.gain.linearRampToValueAtTime(0.1, t + sec); } } catch (e) {} ev('world:sota:fade'); }
 /* the story camera for the death: the map layer is moved by a Web Animation (compositor-driven: no per-frame main-thread raster, so it stays smooth under load);
@@ -37663,8 +37665,10 @@ function sotaShrine(done) { ev('world:sota:shrine'); sotaShrineMusic(); W.dlg = 
  * the scooter chase that wraps it): a quick ~0.3 s fade to black, the stage clears UNDER it, the card comes up over the black and the black lifts behind it. Every other fadeBlack is the engine's. */
 (function () { if (typeof fadeBlack !== 'function' || fadeBlack._sq) return; var fb0 = fadeBlack;
   fadeBlack = function (mid, done) { if (mid !== sotaShrineOff || done !== chapterCard) return fb0(mid, done);
-    /* nocityrun (Ernest t4265u, no fades): the Chapter One card slides up over the station's last frame instead of the quick black; the stage clears under the card (mid) once it covers the screen */
-    ev('world:sota:endslide'); done(mid); };
+    /* GG-290: remove Chapter One Complete wall; transition seamlessly via ~3s train bridge into Central Station Plaza */
+    SAVE.ch1 = 1; save(); ev('world:chapter1:complete'); ev('world:sota:endslide');
+    if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.transitionFromCh1) { root.FFF_CH2_INTRO.transitionFromCh1(mid); return; }
+    done(mid); };
   fadeBlack._sq = 1; })();
 (function () { if (document.getElementById('sotacss')) return; var st = document.createElement('style'); st.id = 'sotacss'; st.textContent =
   '#sotadusk{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:4}#sotadusk i{position:absolute;left:0;top:0;right:0;bottom:0;transition:opacity 5s ease}' +
@@ -38882,7 +38886,7 @@ function bkTrainTop(B, g, D, vw, vh) { var im = bkTrainImg(); if (!im.complete |
 /* the quick in-engine close-up: one element (Ban's own map sprite, sprite-style smirk / wave reaction frame, in the Ch2 train window, drawn on the sprite's pixel grid) that the camera pushes in on from the window's own screen spot, holds, and cuts away */
 /* Ban's close-up (Ernest t3606u): a HARD CUT to his own front sprite's head and shoulders, sharp (world/bike_ban_cuhd.webp: his cel-rig model drawn at 18x,
    frame 0 = the smirk, frame 1 = smug), filling the frame behind the train window's glass; it holds, then cuts back. No push-in, no side view. */
-function bkCloseUp(B, kind, hold, then) { var vw = innerWidth, vh = innerHeight, e = document.createElement('div'), H0 = Math.max(vh * 0.8, vw * 1.05 * 1362 / 1100), W0 = H0 * 1100 / 1362; /* fills the frame: head + shoulders, the coat runs off the bottom and sides */
+function bkCloseUp(B, kind, hold, then) { if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.playBanWindow) { W.ch2IntroArc = 1; root.FFF_CH2_INTRO.playBanWindow(B && B.el ? B.el : document.body, { kind: kind }, then); return; } var vw = innerWidth, vh = innerHeight, e = document.createElement('div'), H0 = Math.max(vh * 0.8, vw * 1.05 * 1362 / 1100), W0 = H0 * 1100 / 1362; /* fills the frame: head + shoulders, the coat runs off the bottom and sides */
   e.className = 'bkcu'; e.innerHTML = '<i style="width:' + W0.toFixed(1) + 'px;height:' + H0.toFixed(1) + 'px;left:' + ((vw - W0) / 2).toFixed(1) + 'px;top:' + (vh - H0 + vh * 0.03).toFixed(1) + 'px;background-position:' + (kind === 'wave' ? '100%' : '0') + ' 0"></i><b></b>';
   B.el.appendChild(e); ev('world:bike:closeup:' + kind); setTimeout(function () { e.remove(); ev('world:bike:closeup:end'); if (then) then(); }, hold); }
 /* the ending: platform / gate run the station scene (concourse -> stairs -> platform, the Ch2 train; Ban front-facing in the last car's window, then the hard-cut close-up);
@@ -39089,10 +39093,8 @@ function mbEnd(B, grade) { if (B.end) return; if (grade === 'gate' && !B.gateOK)
   var L = { platform: [['', '<p class="dim">They hit the platform as the doors slide shut in their faces.</p>'], ['', '<p class="dim">Behind the glass, the man in the long coat smirks.</p>'], ['aoi', 'Seconds. We missed him by seconds.']],
     gate: [['', '<p class="dim">Up the stairs, ' + TD.train + ' is already sliding out.</p>'], ['', '<p class="dim">From the last car, he watches them. Pleased with himself.</p>'], ['ryo', 'He waited to see us.']] }[grade];
   var tm = Math.floor(t / 60) + ':' + ('0' + (t % 60).toFixed(1)).slice(-4);
-  var fin = function () { save(); ev('world:ess:' + n + ':bike'); if (typeof hud === 'function') hud(); toast((n ? '+' + n + ' Spirit Essence \u00b7 ' : '') + (grade === 'platform' && t > 0 ? 'Time ' + tm + (B.newBest ? ' \u00b7 new best' : '') : 'The station')); if (n) mbChip(B, '+' + n + ' Spirit Essence', grade === 'platform' && t > 0 ? 'Time ' + tm + (B.newBest ? ' \u00b7 new best' : '') : 'Ban got away');
-    scene(null, [['', '<p class="dim">Twelve minutes later, the all-stations local slides into Platform 2. Same line, slower.</p>'], ['aoi', 'He thinks he lost us.'], ['ryo', 'Let him think it.'],
-      ['', '<p class="dim">The scooters stay in the station lot. They step aboard. The doors close on ' + ST.name + '.</p>']], function () { ev('world:bike:board'); mbClose(B); var d = B.done; if (d) d(); }); };
-  var DZ = root.FFF_DISTRICT; if (DZ && DZ.stopSound) DZ.stopSound(); scene(null, L, fin); }
+  var fin = function () { save(); ev('world:ess:' + n + ':bike'); if (typeof hud === 'function') hud(); ev('world:bike:board'); W.ch2IntroArc = 1; mbClose(B); var d = B.done; if (d) d(); };
+  var DZ = root.FFF_DISTRICT; if (DZ && DZ.stopSound) DZ.stopSound(); if (root.FFF_CH2_INTRO) { fin(); return; } scene(null, L, fin); }
 /* the station's last frame and the held map stay up until the stage clears under the next black (sotaShrineOff), so the plaza never flashes back */
 function mbClose(B) { if (B.closed) return; B.closed = 1; sotaChaseCut('close'); mbEngine('stop'); mbUnzoom(B); if (B.stn) { try { B.stn.stop(); } catch (x) {} B.stn = null; } var DZ = root.FFF_DISTRICT; if (DZ && DZ.stopSound) DZ.stopSound(); mbDrop();
   [W.ryo, W.aoi].forEach(function (s, i) { s.x = B.home[i][0]; s.y = B.home[i][1]; s.dir = B.home[i][2]; });
@@ -91973,6 +91975,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
    * one shove = the dark flash + hitReact + clench, everyone in frame; then the hook on Ryo's hand. Everything staged is removed by stgClear(). */
   var ARV = { cit: [1720, 915], mk: [1846, 966], bo: [1622, 1082] };
   STG.arrive = function (L) { var S = c2S(), r = actorSp('ryo'), a = actorSp('aoi'); try { c2MaskTetsu(); } catch (e0) {}
+    try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (eP2) {}
     S.e.arrive = 1; save(); ev('world:c2:cine:start'); sev('arrive');
     r.x = C2W.start[0]; r.y = C2W.start[1]; r.dir = 0; if (a) { a.x = r.x + 56; a.y = r.y + 6; a.dir = 0; } resetTrail(r.x, r.y, 0); place(r); if (a) place(a); camera(true); sLock(1, 'c2cine'); W.cut = true;
     var aVis = a && a.el ? a.el.style.visibility : ''; aoiShow(); if (a) place(a, 0);
@@ -91995,7 +91998,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     function seeBo(go) { sev('arv:bo'); if (!bo) { go(); return; } c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); shot([r, a, bo], 1.2, 800, 0.5); later(500, go); }
     function stride(go) { sev('arv:stride'); if (!bo) { go(); return; } pair(bo.x - 58, bo.y + 2, bo.x - 150, bo.y - 6, 190, function () { c2Face(r, bo.x, bo.y); if (a) c2Face(a, bo.x, bo.y); c2Face(bo, r.x, r.y); shot([r, bo, a], 1.5, 700, 0.5); later(400, go); }); }
     function shove(go) { sev('arv:shove'); if (!bo) { go(); return; } var cx = (r.x + bo.x) / 2, cy = Math.min(r.y, bo.y) - SPH * 0.62; c2Face(bo, r.x, r.y); bo.x -= 10; place(bo, 0);
-      later(160, function () { darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); try { flash(bo); } catch (e) {} bo.x += 10; place(bo, 0);
+      later(160, function () { try { if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.sfxThud) root.FFF_CH2_INTRO.sfxThud(); } catch (eT) {} darkFlash(); fx('ch2sFl', cx, cy, 800); fx('ch2sHit', cx, cy + 6, 300); try { flash(bo); } catch (e) {} bo.x += 10; place(bo, 0);
         hitReact(r, bo, function () { sev('arv:clench'); var e = hold(r, 'ryo_clench', 0, r.dir | 0); shot([r, bo, a], 1.6, 600, 0.5); /* both of them (and Aoi) stay in frame */
           if (e) framesR(e, r.dir | 0, [0, 1, 2, 3, 2, 3], 300, go); else go(); }); }); }
     function backToPost(go) { sev('arv:post'); free(r); if (bo) c2Face(bo, bo.x + 100, bo.y); later(400, go); }
@@ -92004,7 +92007,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (wy === r.y) wy = r.y - 200; var n = both(a ? 2 : 1, function () { r.dir = 3; animWalk(r, 0); place(r, 0); if (a) c2Face(a, r.x, r.y); shot([r, a].filter(Boolean), 1.7, 600, 0.55);
         /* Erik t1971u: back to the camera, facing the shopfront; the code-painted back-facing wall punch (world/ch2s_ryo_wallpunch.webp, 7 cells: guard, wind-up, cock, thrust, hold, recoil, clench) drives his LEFT fist into the wall (GGD-302: the same hand ryo_clench raises and closes next; screen-left from behind), the impact (spark, sound, shake) lands on those left knuckles */
         r.dir = 3; animWalk(r, 0); place(r, 0); var sc = SPH * (r.k || 1) / 256, hit = 0, e = hold(r, 'ryo_wallpunch', 0, 0); if (e) { var sh = document.createElement('i'); sh.style.cssText = 'position:absolute;pointer-events:none;border-radius:50%;background:rgba(8,6,16,.38);left:' + (104 * sc - 30 * sc).toFixed(1) + 'px;top:' + (259 * sc - 6 * sc).toFixed(1) + 'px;width:' + (60 * sc).toFixed(1) + 'px;height:' + (12 * sc).toFixed(1) + 'px;z-index:-1'; e.insertBefore(sh, e.firstChild); } /* the pose sheet has no ground shadow of its own */
-        function impact() { if (hit++) return; if (e && e.parentNode) e.at(r.x, r.y - 12); sfx('fist', 0.8); sfx('hit', 1); fx('ch2sHit', r.x - 50 * sc, r.y - 12 - 186 * sc, 320); try { wShake(); } catch (eS) {} W.arvWall = 1; sev('arv:wallhit'); }
+        function impact() { if (hit++) return; if (e && e.parentNode) e.at(r.x, r.y - 12); try { if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.sfxCrack) root.FFF_CH2_INTRO.sfxCrack(); } catch (eC) {} sfx('fist', 0.8); sfx('hit', 1); fx('ch2sHit', r.x - 50 * sc, r.y - 12 - 186 * sc, 320); try { wShake(); } catch (eS) {} W.arvWall = 1; sev('arv:wallhit'); }
         function after() { var e2 = hold(r, 'ryo_clench', 0, 3); if (e2) framesR(e2, 3, [0, 1, 2, 3], 200, go); else later(500, go); }
         if (!e) { later(260, function () { impact(); later(400, after); }); return; }
         var seq = [[0, 520], [1, 300], [2, 150], [3, 90], [4, 340], [5, 220], [6, 300]], i = 0;
@@ -92016,9 +92019,19 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         if (e) framesR(e, r.dir | 0, [1, 0, 1, 0, 1], 160, go); else go(); });
       walk(r, r.x - 130, r.y + 40, 110, n); if (a) walk(a, r.x - 186, r.y + 48, 110, n); }
     function fist(go) { var e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 2, 3], 220, go); }
-    function fin() { sev('arv:end'); stgClear(); W.arv = null; W.arvWall = 0; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
-      setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); }
-    var rules = [[/Gray coat\. Tall\. He came|Gates, underpass|He was on that train/, walkOut], [/turns a full circle|eyes go gate|searches the faces/, scan], [/A woman stands outside the hotel shopfront/, toCit], [/Her eyes flick to the glowing post/, glance], [/Keep your voice down\. Don/, lookBack],
+    function sharpSilence(go) { sev('arv:silence'); W.ch2IntroArc = 0; try { if (typeof sotaChaseCut === 'function') sotaChaseCut('aoi_silence'); } catch (eS1) {} try { if (typeof AU !== 'undefined' && AU.music) AU.music(null); else if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (eS2) {} try { var A = root.AUDIO && root.AUDIO.st; if (A && A.sg && A.ctx) { var t = A.ctx.currentTime; A.sg.gain.cancelScheduledValues(t); A.sg.gain.setValueAtTime(0, t); } } catch (eS3) {} ev('world:ch2intro:silence'); setTimeout(function () { try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (eP3) {} }, 120); go(); }
+    function fin() {
+      var unlock = function () { sev('arv:end'); stgClear(); W.arv = null; W.arvWall = 0; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; W.dlg = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
+        setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); };
+      if (root.FFF_CH2_INTRO && root.FFF_CH2_INTRO.playTitleSlam) {
+        free(r); if (a) free(a);
+        try { shot([r, a].filter(Boolean), 1.0, 700, 0.5); } catch (eSh) {}
+        root.FFF_CH2_INTRO.playTitleSlam(r, a, unlock);
+        return;
+      }
+      unlock();
+    }
+    var rules = [[/Gray coat\. Tall\. He came|Gates, underpass|He was on that train/, walkOut], [/turns a full circle|eyes go gate|searches the faces/, scan], [/Ryo\. Listen\.|barely evening/, sharpSilence], [/A woman stands outside the hotel shopfront/, toCit], [/Her eyes flick to the glowing post/, glance], [/Keep your voice down\. Don/, lookBack],
       [/She turns her back on them/, turnAway], [/A big man in a black suit holds the corner/, seeBo], [/A tall guy in a gray coat came out of that station/, stride], [/One flat hand to Ryo/, shove, 1], [/He turns back to his post/, backToPost], [/drives his fist into it/, wallPunch],
       [/Ryo looks down at his own hand/, hand], [/clenches the fist hard/, fist]];
     var out = ins(L, rules); scene(null, out, fin); return true; };
@@ -92789,6 +92802,519 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
   } catch (eAll) { try { ev('world:fc:err:' + (eAll && eAll.message)); } catch (e9) {} }
 })();
 /* FC_END */
+/* GG290_CH2_INTRO: Ban rain-window cinematic + ~3s train bridge + Central Station Plaza tension arc & CHAPTER TWO / KITSUNE-CHŪŌ slam */
+(function () {
+  var root = window;
+  var BASE_URL = 'assets/ch2-intro/ban_train_window_base.webp';
+  var REFL_URL = 'assets/ch2-intro/ban_train_window_reflections.webp';
+  var TUNNEL_URL = 'assets/ch2-intro/ch2_train_tunnel_backdrop.webp';
+  var imBase = null, imRefl = null, imTunnel = null, reflMaskCv = null;
+  var st = { phase: 'idle', banShown: 0, bridgeShown: 0, titleShown: 0, despawnAtOpaqueBlack: 0, silenceHit: 0, c2Predecoded: 0 };
+
+  function evi(name) { try { if (typeof ev === 'function') ev('world:ch2intro:' + name); } catch (e) {} }
+
+  function warmArt() {
+    if (!imBase) { imBase = new Image(); imBase.src = BASE_URL; }
+    if (!imRefl) { imRefl = new Image(); imRefl.src = REFL_URL; }
+    if (!imTunnel) { imTunnel = new Image(); imTunnel.src = TUNNEL_URL; }
+  }
+  warmArt();
+
+  function getReflCanvas() {
+    if (reflMaskCv) return reflMaskCv;
+    if (!imBase || !imRefl || !imBase.complete || !imRefl.complete || !imBase.naturalWidth || !imRefl.naturalWidth) return null;
+    try {
+      var w = 360, h = 640;
+      var c1 = document.createElement('canvas'); c1.width = w; c1.height = h;
+      var g1 = c1.getContext('2d'); g1.drawImage(imBase, 0, 0, w, h);
+      var d1 = g1.getImageData(0, 0, w, h).data;
+      var c2 = document.createElement('canvas'); c2.width = w; c2.height = h;
+      var g2 = c2.getContext('2d'); g2.drawImage(imRefl, 0, 0, w, h);
+      var id2 = g2.getImageData(0, 0, w, h), d2 = id2.data;
+      var cutY = Math.floor(h * 0.42);
+      for (var y = 0; y < h; y++) {
+        var rowOff = y * w * 4;
+        var yFade = y < cutY ? 0 : Math.min(1, (y - cutY) / (h * 0.08));
+        for (var x = 0; x < w; x++) {
+          var i = rowOff + x * 4;
+          if (yFade <= 0) { d2[i + 3] = 0; continue; }
+          var diff = Math.abs(d2[i] - d1[i]) + Math.abs(d2[i + 1] - d1[i + 1]) + Math.abs(d2[i + 2] - d1[i + 2]);
+          var a = diff <= 16 ? 0 : Math.min(1, (diff - 16) / 68) * yFade;
+          d2[i + 3] = Math.round(a * 235);
+        }
+      }
+      g2.putImageData(id2, 0, 0);
+      reflMaskCv = c2;
+      return reflMaskCv;
+    } catch (e) { return null; }
+  }
+
+  function getAC() {
+    try {
+      var A = root.AUDIO && root.AUDIO.st;
+      if (A && A.ctx) { if (A.ctx.state === 'suspended') A.ctx.resume().catch(function () {}); return A.ctx; }
+    } catch (e) {}
+    return null;
+  }
+  function sfxRailClack(delaySec) {
+    var ctx = getAC(); if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime + (delaySec || 0);
+      [0, 0.13].forEach(function (off) {
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(118, t0 + off);
+        osc.frequency.exponentialRampToValueAtTime(42, t0 + off + 0.075);
+        g.gain.setValueAtTime(0.001, t0 + off);
+        g.gain.linearRampToValueAtTime(0.14, t0 + off + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + off + 0.085);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t0 + off); osc.stop(t0 + off + 0.09);
+      });
+    } catch (e) {}
+  }
+  function sfxAirBrake() {
+    var ctx = getAC(); if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime, dur = 0.55;
+      var buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ch.length * 0.65));
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(2400, t0); bp.frequency.exponentialRampToValueAtTime(950, t0 + dur); bp.Q.value = 2.8;
+      var g = ctx.createGain(); g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.16, t0 + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+      src.start(t0); src.stop(t0 + dur);
+      var sc = ctx.createOscillator(), sg = ctx.createGain();
+      sc.type = 'sine'; sc.frequency.setValueAtTime(1780, t0); sc.frequency.exponentialRampToValueAtTime(1120, t0 + 0.36);
+      sg.gain.setValueAtTime(0.001, t0); sg.gain.linearRampToValueAtTime(0.035, t0 + 0.04); sg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.38);
+      sc.connect(sg); sg.connect(ctx.destination); sc.start(t0); sc.stop(t0 + 0.4);
+    } catch (e) {}
+  }
+  function sfxStationChime() {
+    var ctx = getAC(); if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime;
+      [[659.25, 0], [830.61, 0.14], [987.77, 0.28]].forEach(function (n) {
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(n[0], t0 + n[1]);
+        g.gain.setValueAtTime(0.001, t0 + n[1]);
+        g.gain.linearRampToValueAtTime(0.11, t0 + n[1] + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + n[1] + 0.38);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t0 + n[1]); osc.stop(t0 + n[1] + 0.4);
+      });
+    } catch (e) {}
+  }
+  function sfxThud() {
+    var ctx = getAC(); if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime;
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(105, t0); osc.frequency.exponentialRampToValueAtTime(32, t0 + 0.24);
+      g.gain.setValueAtTime(0.001, t0); g.gain.linearRampToValueAtTime(0.32, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.26);
+      osc.connect(g); g.connect(ctx.destination); osc.start(t0); osc.stop(t0 + 0.28);
+    } catch (e) {}
+  }
+  function sfxCrack() {
+    var ctx = getAC(); if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime, dur = 0.16;
+      var buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ch.length * 0.22));
+      var src = ctx.createBufferSource(); src.buffer = buf;
+      var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+      var g = ctx.createGain(); g.gain.setValueAtTime(0.28, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(hp); hp.connect(g); g.connect(ctx.destination); src.start(t0); src.stop(t0 + dur);
+    } catch (e) {}
+  }
+
+  function playBanWindow(parentEl, opt, onDone) {
+    warmArt();
+    var old = document.getElementById('ch2BanWin'); if (old) old.remove();
+    var el = document.createElement('div'); el.id = 'ch2BanWin';
+    var cv = document.createElement('canvas'); el.appendChild(cv);
+    (parentEl || document.body).appendChild(el);
+    st.phase = 'ban_window'; st.banShown++;
+    evi('ban_window:start');
+
+    var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    var g = cv.getContext('2d');
+
+    var drops = [];
+    for (var i = 0; i < 38; i++) {
+      drops.push({ x: Math.random() * vw, y: Math.random() * vh, vy: 58 + Math.random() * 92, len: 8 + Math.random() * 16, r: 1.1 + Math.random() * 1.4, a: 0.25 + Math.random() * 0.45 });
+    }
+    var bokeh = [
+      { x0: vw * 1.15, y: vh * 0.18, r: 54, sp: 0.62, c: 'rgba(255,204,116,.24)' },
+      { x0: vw * 1.45, y: vh * 0.34, r: 72, sp: 0.78, c: 'rgba(255,180,88,.20)' },
+      { x0: vw * 1.78, y: vh * 0.26, r: 46, sp: 0.92, c: 'rgba(255,222,150,.22)' },
+      { x0: vw * 2.05, y: vh * 0.52, r: 64, sp: 0.85, c: 'rgba(255,168,92,.18)' },
+      { x0: vw * 1.32, y: vh * 0.68, r: 40, sp: 0.70, c: 'rgba(255,212,130,.16)' }
+    ];
+
+    requestAnimationFrame(function () { el.classList.add('on'); });
+
+    var DUR = 2800, t0 = performance.now(), last = t0, rafId = 0, finished = 0;
+    function finish() {
+      if (finished) return; finished = 1;
+      cancelAnimationFrame(rafId);
+      st.phase = 'ban_window_done';
+      evi('ban_window:end');
+      if (onDone) onDone();
+      setTimeout(function () { if (el.parentNode && !document.getElementById('ch2TrainBridge')) el.remove(); }, 220);
+    }
+
+    function drawCover(img, sc, dx, dy, ax, ay) {
+      var iw = img.naturalWidth || img.width || 720, ih = img.naturalHeight || img.height || 1280;
+      var baseSc = Math.max(vw / iw, vh / ih);
+      var dw = iw * baseSc * sc, dh = ih * baseSc * sc;
+      var ox = (vw - dw) * ax + dx, oy = (vh - dh) * ay + dy;
+      g.drawImage(img, ox, oy, dw, dh);
+    }
+
+    function tick(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var elap = now - t0, u = Math.min(1, elap / DUR);
+      if (g) {
+        g.save();
+        g.scale(dpr, dpr);
+        g.fillStyle = '#06070c';
+        g.fillRect(0, 0, vw, vh);
+
+        var ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        var push = 1.0 + 0.15 * ease;
+        var pullU = Math.max(0, (u - 0.78) / 0.22);
+        var trainDx = -24 * u - 260 * pullU * pullU;
+        var jolt = 0;
+        if (Math.abs(u - 0.32) < 0.045) jolt += Math.sin((u - 0.32) * 140) * 2.6;
+        if (Math.abs(u - 0.64) < 0.045) jolt += Math.sin((u - 0.64) * 140) * 2.4;
+
+        if (imBase && imBase.complete && imBase.naturalWidth) {
+          drawCover(imBase, push, trainDx, jolt, 0.48, 0.34);
+        }
+
+        var rc = getReflCanvas();
+        if (rc) {
+          g.save();
+          g.globalAlpha = Math.max(0, 0.92 * (1 - pullU * 1.15));
+          drawCover(rc, 1.0 + 0.04 * ease, trainDx * 0.07, jolt * 0.25, 0.5, 0.5);
+          g.restore();
+        } else if (imRefl && imRefl.complete && imRefl.naturalWidth) {
+          g.save(); g.globalAlpha = 0.65 * (1 - pullU); drawCover(imRefl, push, trainDx * 0.5, jolt, 0.48, 0.34); g.restore();
+        }
+
+        g.save();
+        g.globalCompositeOperation = 'screen';
+        for (var b = 0; b < bokeh.length; b++) {
+          var bk = bokeh[b];
+          var bx = bk.x0 - (u * vw * 2.1 + pullU * vw * 1.1) * bk.sp;
+          var grd = g.createRadialGradient(bx, bk.y, 2, bx, bk.y, bk.r);
+          grd.addColorStop(0, bk.c); grd.addColorStop(1, 'rgba(255,190,90,0)');
+          g.fillStyle = grd;
+          g.beginPath(); g.arc(bx, bk.y, bk.r, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+
+        g.save();
+        g.lineCap = 'round';
+        for (var d = 0; d < drops.length; d++) {
+          var dr = drops[d];
+          dr.y += dr.vy * dt * (1 + pullU * 0.6);
+          dr.x -= (14 + pullU * 140) * dt;
+          if (dr.y > vh * 0.92) { dr.y = -12; dr.x = Math.random() * (vw + 40); }
+          if (dr.x < -10) dr.x = vw + 10;
+          g.strokeStyle = 'rgba(220,235,255,' + (dr.a * (1 - pullU * 0.4)).toFixed(2) + ')';
+          g.lineWidth = dr.r;
+          g.beginPath(); g.moveTo(dr.x, dr.y); g.lineTo(dr.x - pullU * 10, dr.y + dr.len); g.stroke();
+        }
+        g.restore();
+
+        if (pullU > 0.01) {
+          g.save();
+          g.globalCompositeOperation = 'screen';
+          for (var s = 0; s < 14; s++) {
+            var sy = ((s * 67 + 41) % Math.max(100, Math.floor(vh)));
+            var sw = 90 + pullU * 260;
+            var sx = vw - ((u * 2400 + s * 173) % (vw + sw));
+            g.fillStyle = s % 2 ? 'rgba(255,208,132,' + (0.28 * pullU).toFixed(2) + ')' : 'rgba(130,175,255,' + (0.22 * pullU).toFixed(2) + ')';
+            g.fillRect(sx, sy, sw, 2 + (s % 3));
+          }
+          g.restore();
+          var blk = Math.max(0, (pullU - 0.55) / 0.45);
+          if (blk > 0) {
+            g.fillStyle = 'rgba(5,5,9,' + Math.min(1, blk).toFixed(3) + ')';
+            g.fillRect(0, 0, vw, vh);
+          }
+        }
+        g.restore();
+      }
+      if (u >= 1) finish(); else rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function playTrainBridge(opt, onMidBlack, onDone) {
+    opt = opt || {};
+    var direct = !!opt.direct;
+    var old = document.getElementById('ch2TrainBridge'); if (old) old.remove();
+    var el = document.createElement('div'); el.id = 'ch2TrainBridge';
+    el.innerHTML = '<canvas></canvas><div class="tb-door l"></div><div class="tb-door r"></div><div class="tb-black"></div><div class="tb-shout">Ryo: \u201cNext train \u2014 move!\u201d</div>';
+    document.body.appendChild(el);
+    var oldBan = document.getElementById('ch2BanWin'); if (oldBan) oldBan.remove();
+
+    var cv = el.querySelector('canvas'), blk = el.querySelector('.tb-black'), shout = el.querySelector('.tb-shout');
+    var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+    var g = cv.getContext('2d');
+
+    st.phase = direct ? 'direct_doors' : 'train_bridge';
+    st.bridgeShown++;
+    evi('bridge:start');
+
+    try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (ePre) {}
+
+    if (direct) {
+      el.classList.add('shut');
+      blk.classList.add('on');
+      st.despawnAtOpaqueBlack = 1;
+      if (onMidBlack) { try { onMidBlack(); } catch (eM) { console.error(eM); } }
+      sfxAirBrake();
+      setTimeout(function () { sfxStationChime(); evi('bridge:chime'); }, 220);
+      setTimeout(function () {
+        blk.classList.remove('on');
+        el.style.background = 'transparent';
+        if (g) g.clearRect(0, 0, cv.width, cv.height);
+        el.classList.remove('shut');
+        evi('bridge:doors_open');
+      }, 480);
+      setTimeout(function () {
+        if (el.parentNode) el.remove();
+        st.phase = 'plaza_arrival';
+        evi('bridge:end');
+        if (onDone) onDone();
+      }, 920);
+      return;
+    }
+
+    warmArt();
+    var streaks = [];
+    for (var i = 0; i < 44; i++) {
+      streaks.push({
+        x: Math.random() * vw,
+        y: vh * 0.16 + Math.random() * vh * 0.68,
+        w: 58 + Math.random() * 180,
+        h: 1.8 + Math.random() * 3.4,
+        sp: 780 + Math.random() * 1120,
+        c: i % 3 === 0 ? '#38e8ff' : (i % 3 === 1 ? '#ff3b7f' : '#ffb65c')
+      });
+    }
+    var tDrops = [];
+    for (var j = 0; j < 42; j++) {
+      tDrops.push({ x: Math.random() * vw, y: vh * 0.14 + Math.random() * vh * 0.72, vy: 85 + Math.random() * 145, vx: -18 - Math.random() * 32, len: 9 + Math.random() * 18, a: 0.24 + Math.random() * 0.42 });
+    }
+
+    /* 0ms: 100% opaque black covers screen -> safe to clear Ch1 & build Ch2 under black (no_early_despawn_before_fade) */
+    blk.classList.add('on');
+    st.despawnAtOpaqueBlack = 1;
+    if (onMidBlack) { try { onMidBlack(); } catch (eM2) { console.error(eM2); } }
+
+    /* Snap metallic train doors shut at start -> reveal painted neon tunnel glass behind door frames */
+    el.classList.add('shut');
+    setTimeout(function () {
+      blk.classList.remove('on');
+      shout.classList.add('on');
+      try { if (typeof AU !== 'undefined' && AU.play) AU.play('door', { gain: 0.7 }); } catch (eD) {}
+    }, 90);
+    setTimeout(function () {
+      /* Doors slide clear so the painted interior train door + neon tunnel canvas fills the viewport cleanly */
+      el.classList.remove('shut');
+    }, 460);
+    setTimeout(function () { shout.classList.remove('on'); }, 950);
+
+    sfxRailClack(0.75);
+    sfxRailClack(1.35);
+    sfxRailClack(1.95);
+
+    var t0 = performance.now(), last = t0, rafId = 0, doorsOpened = 0;
+    function tick(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var elap = now - t0, u = Math.min(1, elap / 2650);
+      if (g && !doorsOpened) {
+        g.save();
+        g.scale(dpr, dpr);
+        var grd = g.createLinearGradient(0, 0, 0, vh);
+        grd.addColorStop(0, '#070810'); grd.addColorStop(0.5, '#110e1b'); grd.addColorStop(1, '#07060d');
+        g.fillStyle = grd; g.fillRect(0, 0, vw, vh);
+
+        var speedK = elap < 1900 ? 1 : Math.max(0.08, 1 - (elap - 1900) / 550);
+        /* Subtle camera push-in (1.0x -> 1.07x) + gentle train rumble/shake */
+        var push = 1.0 + 0.07 * u;
+        var rumX = (Math.sin(elap * 0.045) * 1.1 + Math.sin(elap * 0.11) * 0.6) * speedK;
+        var rumY = (Math.cos(elap * 0.058) * 1.4 + Math.sin(elap * 0.14) * 0.7) * speedK;
+
+        if (imTunnel && imTunnel.complete && imTunnel.naturalWidth) {
+          var iw = imTunnel.naturalWidth, ih = imTunnel.naturalHeight;
+          var baseSc = Math.max(vw / iw, vh / ih);
+          var dw = iw * baseSc * push, dh = ih * baseSc * push;
+          var ox = (vw - dw) * 0.5 + rumX, oy = (vh - dh) * 0.48 + rumY;
+          g.drawImage(imTunnel, ox, oy, dw, dh);
+        }
+
+        /* Live 60fps cyan / magenta / amber neon light flashes flying past the glass */
+        g.save();
+        g.globalCompositeOperation = 'screen';
+        for (var k = 0; k < streaks.length; k++) {
+          var sr = streaks[k];
+          sr.x -= sr.sp * speedK * dt;
+          if (sr.x + sr.w < -20) { sr.x = vw + Math.random() * 90; sr.y = vh * 0.16 + Math.random() * vh * 0.68; }
+          g.globalAlpha = (0.18 + 0.44 * speedK);
+          g.fillStyle = sr.c;
+          g.fillRect(sr.x, sr.y, sr.w * (0.45 + 0.55 * speedK), sr.h);
+        }
+        /* Periodic neon wash pulse across the glass */
+        var flashA = Math.max(0, Math.sin(elap * 0.014)) * 0.14 * speedK;
+        if (flashA > 0.01) {
+          var flc = (Math.floor(elap / 440) % 3 === 0) ? 'rgba(56,232,255,' : ((Math.floor(elap / 440) % 3 === 1) ? 'rgba(255,59,127,' : 'rgba(255,182,92,');
+          g.fillStyle = flc + flashA.toFixed(3) + ')';
+          g.fillRect(0, vh * 0.16, vw, vh * 0.68);
+        }
+        g.restore();
+
+        /* Live rain streaking / dripping down the window glass */
+        g.save();
+        g.lineCap = 'round';
+        for (var r2 = 0; r2 < tDrops.length; r2++) {
+          var dr = tDrops[r2];
+          dr.y += dr.vy * dt;
+          dr.x += dr.vx * speedK * dt;
+          if (dr.y > vh * 0.86) { dr.y = vh * 0.14; dr.x = Math.random() * (vw + 30); }
+          if (dr.x < -10) dr.x = vw + 10;
+          g.strokeStyle = 'rgba(218,236,255,' + dr.a.toFixed(2) + ')';
+          g.lineWidth = 1.25;
+          g.beginPath(); g.moveTo(dr.x, dr.y); g.lineTo(dr.x + dr.vx * 0.06 * speedK, dr.y + dr.len); g.stroke();
+        }
+        g.restore();
+
+        g.restore();
+      }
+      if (elap < 2650) rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+
+    setTimeout(function () {
+      el.classList.add('shut');
+      blk.classList.add('on');
+      sfxAirBrake();
+    }, 2200);
+    setTimeout(function () {
+      sfxStationChime();
+      evi('bridge:chime');
+    }, 2480);
+    setTimeout(function () {
+      doorsOpened = 1;
+      cancelAnimationFrame(rafId);
+      blk.classList.remove('on');
+      el.style.background = 'transparent';
+      if (g) g.clearRect(0, 0, cv.width, cv.height);
+      el.classList.remove('shut');
+      evi('bridge:doors_open');
+    }, 2720);
+    setTimeout(function () {
+      if (el.parentNode) el.remove();
+      st.phase = 'plaza_arrival';
+      evi('bridge:end');
+      if (onDone) onDone();
+    }, 3150);
+  }
+
+  function playTitleSlam(r, a, onDone) {
+    var oldLb = document.getElementById('c2Letterbox'); if (oldLb) oldLb.remove();
+    var oldTs = document.getElementById('c2TitleSlam'); if (oldTs) oldTs.remove();
+    var lb = document.createElement('div'); lb.id = 'c2Letterbox';
+    lb.innerHTML = '<div class="lb-bar top"></div><div class="lb-bar bot"></div>';
+    var ts = document.createElement('div'); ts.id = 'c2TitleSlam';
+    ts.innerHTML = '<div class="ts-eyebrow">CHAPTER TWO</div><div class="ts-rule"></div><div class="ts-main">KITSUNE-CH\u016a\u014c</div>';
+    document.body.appendChild(lb);
+    document.body.appendChild(ts);
+
+    st.phase = 'title_slam';
+    st.titleShown++;
+    try { var A = root.AUDIO && root.AUDIO.st; st.c2Predecoded = !!(A && A.mbuf && A.mbuf.c2complex); } catch (eA) {}
+
+    try { if (typeof AU !== 'undefined' && AU.music) AU.music('c2complex'); else if (root.AUDIO && root.AUDIO.music) root.AUDIO.music('c2complex'); } catch (eM) {}
+    evi('title_slam');
+
+    requestAnimationFrame(function () {
+      lb.classList.add('on');
+      ts.classList.add('on');
+    });
+
+    setTimeout(function () {
+      ts.classList.remove('on');
+      lb.classList.remove('on');
+    }, 2050);
+    setTimeout(function () {
+      if (ts.parentNode) ts.remove();
+      if (lb.parentNode) lb.remove();
+      st.phase = 'live_control';
+      evi('live_control');
+      if (onDone) onDone();
+    }, 2420);
+  }
+
+  function transitionFromCh1(sotaShrineOffFn) {
+    W.ch2IntroArc = 1;
+    W._ch2BridgeActive = 1;
+    playTrainBridge({ direct: false }, function () {
+      SAVE.ch1 = 1; SAVE.chase = 1; delete SAVE.chk;
+      try { if (typeof save === 'function') save(); } catch (eSv) {}
+      if (typeof sotaShrineOffFn === 'function') { try { sotaShrineOffFn(); } catch (e0) { console.error(e0); } }
+      if (typeof c2Begin === 'function') c2Begin(false);
+      if (W.ch2IntroArc && typeof AU !== 'undefined' && AU.music) { try { AU.music('ch1_chase'); } catch (eCh) {} }
+      W._ch2BridgeActive = 0;
+    }, function () {
+      W.cut = false;
+      var S = typeof c2S === 'function' ? c2S() : null;
+      if (S && !S.e.arrive && typeof c2Cine === 'function') c2Cine();
+      else if (typeof c2AbortTalk === 'function') c2AbortTalk();
+    });
+  }
+
+  root.FFF_CH2_INTRO = {
+    playBanWindow: playBanWindow,
+    playTrainBridge: playTrainBridge,
+    playTitleSlam: playTitleSlam,
+    transitionFromCh1: transitionFromCh1,
+    sfxThud: sfxThud,
+    sfxCrack: sfxCrack,
+    sfxAirBrake: sfxAirBrake,
+    sfxStationChime: sfxStationChime,
+    warmArt: warmArt,
+    state: function () {
+      var A = root.AUDIO && root.AUDIO.st;
+      return {
+        phase: st.phase,
+        banShown: st.banShown,
+        bridgeShown: st.bridgeShown,
+        titleShown: st.titleShown,
+        despawnAtOpaqueBlack: st.despawnAtOpaqueBlack,
+        c2Predecoded: !!(A && A.mbuf && A.mbuf.c2complex),
+        tunnelLoaded: !!(imTunnel && imTunnel.complete && imTunnel.naturalWidth === 720),
+        curMusic: (A && (A.track || A.want)) || null,
+        banWinCount: document.querySelectorAll('#ch2BanWin').length,
+        bridgeCount: document.querySelectorAll('#ch2TrainBridge').length,
+        letterboxCount: document.querySelectorAll('#c2Letterbox').length,
+        titleSlamCount: document.querySelectorAll('#c2TitleSlam').length,
+        wchapCount: document.querySelectorAll('#wchap').length
+      };
+    }
+  };
+})();
 root.WORLD_API = { commentX: function (lines) { if (typeof comment === 'function') comment(lines); return root._commentState && root._commentState(); }, commentStateX: function () { return root._commentState && root._commentState(); }, commentHideX: function () { if (typeof commentHide === 'function') commentHide(); }, cineX: function (kind, d) { cine(kind, d || function () {}); }, waitX: function (ms) { return root.FFF_WAIT(ms); }, animDoneX: function (anim, fin, ms) { root.FFF_ANIMDONE(anim, fin, ms); }, commentTickX: function () { if (typeof commentTick === 'function') commentTick(); }, saveX: function () { return SAVE; }, intGoX: function (id, o) { intGo(id, o || {}); return W.inside && W.inside.id; }, walkToX: function (x, y) { var p = findPath(W.ryo.x, W.ryo.y, x, y); if (!p || !p.length) return 0; W.dlg = false; W.busy = false; W.path = p; W.goal = p[p.length - 1]; W.run = false; return p.length; }, fightX: function (ids, ctx) { fight(ids, false, ctx || { flv: 1 }); return true; }, posX: function () { return { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), inside: W.inside && W.inside.id, ess: SAVE.ess | 0, seal: SAVE.seal | 0, enh: SAVE.enhIntro | 0 }; }, trainMatX: function () { trainMat(); return true; }, ch1HeavyNm: function (id, ctx) { return heavyLabel(id, ctx); }, dialogX: function (h, b, pt, o) { dialog(h, b, pt, o); } /* v6.0.1 tests: a plain choice box */, ambReach: function () { try { return !!(W.on && !W.dlg && !W.busy && ambCtxOk(W.forced) && ambNear(Math.max(SNK.reach, SNK.tapReach + 16))); } catch (e) { return false; } }, /* v6.0: an enemy in immediate strike reach */ ambushAct: function () { return ambushAct(); }, ambushNear: function () { return ambushNear(); }, c2Reset: function () { c2Reset(); }, pauseX: function (t) { pause(t); }, chTitleX: function (done) { chTitle(done || function () {}); }, c2RoomX: function () { return c2Room(); }, c2Start: function () { return C2W ? C2W.start.slice() : null; }, mapW: function () { return [MW, MH]; }, bindsSave: function (B) { bindsSave(B); }, pcApply: function () { pcApply(); }, slotWriteX: function (i) { slotWrite(i); }, slotLoadX: function (i) { return slotLoad(i); }, artGoX: function (k) { artGo(k); }, libGoX: function (k, at) { W.fading = false; W.dlg = false; libGo(k, at); }, libKeyX: function (k) { libS()[k] = 1; }, libPutX: function (x, y) { W.path = []; W.arrive = null; W.dlg = false; W.ryo.x = x; W.ryo.y = y; intDoorsFrame(); return { id: W.inside && W.inside.id, x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), hold: W.doorHold || '' }; }, libUseX: function () { interact(); return { id: W.inside && W.inside.id }; }, libClickX: function (x, y) { var ok = walkTo(x, y, true); return { ok: !!ok, arrive: W.arrive && W.arrive.id || '', goal: W.goal ? [Math.round(W.goal[0]), Math.round(W.goal[1])] : null }; }, c2GoX: function (k) { c2Go(k); }, placeS: place, hSlots: function () { return hSlots(); }, /* v5.1 */ dropRoll: function (k, r) { return dropRoll(k, r); }, DROPT: DROPT, c2DropT: function () { return C2DROP; }, c2StreetRoll: function (r) { return c2StreetRoll(r); }, dropEitherX: function (rar, only) { return dropEither(rar, { cards: [], cardCh: {} }, null, only); }, c2BossDrop: function (res) { return c2BossDrop(res || { cards: [] }); }, c2MiniDrop: function (res) { return c2MiniDrop(res || { cards: [] }); }, refundChar: function (C) { return refundChar(C); }, /* v6.0 */ enterCh3: function () { c3Title(); }, c3Begin: function (f) { c3Begin(f); }, c3Reset: function () { c3Reset(); }, c3Ask: function () { c3Ask(); }, c3Leave: function (n) { c3Leave(n); }, c3Station: function () { c3Station(); }, chN: function () { return chN(); }, chUse: function (n) { chUse(n); }, c3: function () { return c3Api(); }, /* v5.0 */ enterCh2: function () { c2Title(); }, c2Begin: function (f) { c2Begin(f); }, c2Go: function (k, at) { c2Go(k, at); }, c2CallFire: function () { c2CallFire(); }, c2S: function () { return c2S(); }, c2On: function () { return c2On(); }, c2W: function () { return C2W; }, c2QT: function () { return c2QT(); }, c2Act: function (a) { c2Act(a); }, c2Wake: function () { c2Wake(); }, c2Heal: function (c) { c2Heal(c); }, c2Genji: function () { c2Genji(); }, c2Sumire: function () { c2Sumire(); }, c2Punk: function () { c2Punk(); }, c2Leave: function () { c2Leave(); }, c2Cine: function () { c2Cine(); }, c2D: function () { return { /* v5.3 */ G5BAG: G5BAG, KREC: KREC, HERB: HERB, C2HERBS: C2HERBS, C2_TEA: C2_TEA, bag: c2Bag, reveal: c2GenjiReveal, genjiMenu: c2GenjiMenu, patch: c2Patch, train: c2Train, drill: c2Drill, spar: c2Spar, sparGo: c2SparGo, kettle: c2Kettle, kPlan: kPlan, kBrew: kBrew, kq: function (r, n) { W.kq = W.kq || { bandage: 1, potion: 1 }; W.kq[r] = n; kPaint(); }, kChip: function (k) { kPaint(k); }, kClose: kClose, sumireMenu: c2SumireMenu, mugShop: c2MugShop, mugBuy: c2MugBuy, cyc: c2Cyc, refresh: c2RefreshCycle, herbs: herbS, herbAdd: herbAdd, books: bookS, bookAdd: bookAdd, herbsPop: g5HerbsPop, trans: c2Trans, transOn: c2TransOn, rush: c2Rush, punk: c2Punk, bouncer: c2Bouncer, sqProx: sqProxTick, guard: sqGuardSpr, crew: c2Crew, itemsX: c2ItemsX, gk: function () { return { K: GK_C, floor: gkFloorPose, stage: gkStage }; } }; }, c2C: function () { return { C2LM: C2LM, C2LMK: C2LMK, SHOPS: SHOPS, OF_N: OF_N, OF_KEYS: OF_KEYS, MUS_CRED: MUS_CRED, CXD: CXD, BOND_Q: BOND_Q, seals: c2Seals, open: c2LmOpen, door: c2DoorOf, boss: c2LmBoss, bossUp: c2BossUp, seal: c2LmSeal, roof: c2RoofCine, hideAt: c2HideAt, shop: c2Shop, shopClose: shopClose, buy: shopBuy, shopWhy: shopWhy, shopLeft: shopLeft, ofWear: ofWear, ofEq: ofEq, ofOpen: ofOpen, ofOwned: ofOwned, locker: c2Locker, locksT: c2LocksT, locksStart: c2LocksStart, walk: c2Walk, act: c2ActC, amb: function (v) { return ambTry(v || 'test'); }, gearS: gearS, hidFrom: hidFrom, qDetail: function (id) { return c2QDetail(id, {}); } }; }, /* v5.2 */ c2X: function () { return { C2CREW: C2CREW, C2SQ: C2SQ, C2SQ_IDS: C2SQ_IDS, C2K: C2K, C2TALIS: C2TALIS, C2HP3: C2HP3, C2_INTEL: C2_INTEL, C2Q: C2Q, CXD: CXD, sq: c2Sq, sqTalk: c2SqTalk, sqStart: c2SqStart, sqKill: c2SqKill, sqItemAct: c2SqItemAct, sqTurnIn: c2SqTurnIn, sqDetail: function (id) { return c2SqDetail(id, {}); }, qDetail: function (id) { return c2QDetail(id, {}); }, targets: c2Targets, turfDown: c2TurfDown, turfN: c2TurfN, talis: c2Talis, crews: c2Crews, respawn: c2Respawn, callout: c2Callout, tense: function () { return !!W.c2tense; }, sideRows: c2SqRows }; }, /* v5.1 test hooks */ c2Map: function () { return c2Map(); }, chapterCard: function () { chapterCard(); }, surfaceAt: function (x, y) { return surfaceAt(x, y); }, INT: INT, /* v4.72 */ cafBondT: function () { cafBondScene(); }, artBondT: function () { artBondScene(); }, celLoop: celLoop, celLoops: function () { return CEL_LOOPS; }, PT: PT, NM: NM, /* v4.71 */ gymBossT: function () { gymBoss(); }, gkSpr: function () { return gkSpr(); }, pairKneel: function (on) { pairKneel(on); }, gymWalkIn: function () { return gymWalkIn(); }, GK_FIN: GK_FIN, /* v4.70 */ libPostT: function (cb) { libPost(cb); }, aoiDullOk: function (st) { return aoiDullOk(st); }, AOI_DULL: AOI_DULL, eatFx: eatFx, vendFx: vendFx, fldBondSceneT: function () { fldBondScene(); }, fldBossT: function (o) { fldBoss(o); }, fldSlotProp: function (id) { return fldSlotProp(id); }, FLDG: FLDG, CAFG: CAFG, GYMG: GYMG, LIBG: LIBG, ARTG: ARTG, BOND_TXT: BOND_TXT, BANTER: BANTER, QTALK_MZ: QTALK_MZ, LIB_SC: LIB_SC, ART_SC: ART_SC, FLD_SC: FLD_SC, camAt: camAt, artBackT: function (w, st) { artBack(w, st); }, back: function (w, st) { back(w, st); }, libNpcT: function (k, id) { libNpc(k, id); }, IMG: IMG,  qFix: function () { qFix(); }, intGo: function (id, o) { intGo(id, o); }, intActT: function (a) { intAct(a); }, stuTalkT: function (s) { stuTalk(s); }, artPortAskT: function () { artPortAsk(); }, artActT: function (a) { artAct(a); }, cafGo: function (k, at) { cafGo(k, at); }, cafActT: function (a) { cafAct(a); }, cafS: function () { return cafS(); }, cafPostT: function () { cafPost(); }, fldGo: function (k, at) { fldGo(k, at); }, fldCueOut: function () { fldCueOut(); }, fldActT: function (a) { fldAct(a); }, fldS: function () { return fldS(); }, fldPostT: function (cb) { fldPost(cb); }, fldDone: function () { return fldDone(); }, FLDG: FLDG, gymGo: function (k, at) { gymGo(k, at); }, gymActT: function (a) { gymAct(a); }, gymS: function () { return gymS(); }, gymDone: function () { return gymDone(); }, GYMG: GYMG, qReady: function () { return qReady(); }, artPostT: function (cb) { artPost(cb); }, artNpcT: function (id) { artNpc(artRoom(), id); }, bxpPop: bxpPop, intSaveAt: intSaveAt, intRestore: intRestore, dgRestK: dgRestK, roomIn: roomIn, tagsBuild: tagsBuild, autoOn: autoOn, autoSet: autoSet, autoMs: autoMs, scene: scene, SODA_IND: SODA_IND, CXD: CXD, SODA_BF: SODA_BF, sodaTap: sodaTap, drinkSoda: drinkSoda, ARTG: ARTG, artGo: artGo, artS: artS, artMurN: artMurN, artRoom: artRoom, TEMPO: TEMPO, CHASE: CHASE, chaseSpd: chaseSpd, chaseFar: chaseFar, keyUse: keyUse, scriptedFight: scriptedFight, SCR: SCR, boardLines: boardLines, ORDERS: ORDERS, qBeat: qBeat, qCur: qCur, qStart: qStart, qList: qList, qEnsure: qEnsure, qReady: qReady, QSTU: QSTU, NURSE_TXT: NURSE_TXT, hitSched: hitSched, HITMAN: HITMAN, TITLE: TITLE, titleT: titleT, sLock: sLock, dropFor: dropFor, swapTap: swapTap, curNote: curNote, PTABS: PTABS, SETP: SETP, LEGT: LEGT, refundChar: refundChar, dropEither: dropEither, viewOf: viewOf, ENTS: ENTS, entOf: entOf, entUse: entUse, entIn: entIn, entNear: entNear, hideAt: hideAt, HIDE: HIDE, beatRoute: beatRoute, trainEnter: trainEnter, fight: fight, libEnter: libEnter, gearPaint: gearPaint, runUp: runUp, runUpTarget: runUpTarget, libS: libS, libKeyHud: libKeyHud, keyPick: keyPick, useHeal: useHeal, roomVendAct: roomVendAct, buyBandage: buyBandage, eatFood: eatFood, AID: AID, HITEM: HITEM, intAct: intAct, zoneOf: zoneOf, HOMES: HOMES, AMB: AMB, VMS: VMS, CUT: CUT, OPEN_R: OPEN_R, NURSE_PATH_R: NURSE_PATH_R, openAway: openAway, nurseAt: nurseAt, place: place, cine: cine, cineCharge: cineCharge, kneelCut: kneelCut, CIN: CIN, knStand: knStand, healAnim: healAnim, nurseAnim: nurseAnim, patOn: patOn, patOff: patOff, roomBullies: roomBullies, NANIM: NANIM, celKneel: celKneel, mbSprite: mbSprite, hurtPlay: hurtPlay, lieEl: lieEl, ambDown: ambDown, kneelers: kneelers, LIEC: LIEC, animWalk: animWalk, SHEETCOLS: shCols, frameBg: frameBg, rdyOn: rdyOn, rdyOff: rdyOff, BOND_NURSE: BOND_NURSE, bondPathKey: bondPathKey, pathLines: pathLines, nurseTxt: nurseTxt, cafBossLines: cafBossLines, LIB_BOND: LIB_BOND, BOND_REACT: BOND_REACT, endingLines: endingLines, QTALK_MZ_TAIL: QTALK_MZ_TAIL, V640_LOSS_SAY: V640_LOSS_SAY, c2RoofLines: c2RoofLines, CAF_SC: CAF_SC, cxLvInfo: cxLvInfo, bullyLvRange: bullyLvRange, ambSees: ambSees, ambOkTap: ambOkTap, sprite: sprite, bwSheet: bwSheet, bwDir: bwDir, waddle: waddle, LV: LV, SNK: SNK, AMBA: AMBA, playerLv: playerLv, foeLv: foeLv, tierOf: tierOf, ambTry: ambTry, ambTap: ambTap, ambStrike: ambStrike, ambSide: ambSide, ambFx: ambFx, ambOkFoe: ambOkFoe, ambCtxOk: ambCtxOk, AW: AW, calmAt: calmAt, engage: engage, NOTICE: NOTICE, seeK: seeK, losClear: losClear, mkRoute: mkRoute, talkPair: talkPair, okSee: okSee, okOut: okOut, grpLeave: grpLeave, stickStep: stickStep, okAt: okAt, gridNow: function () { return { CELL: CELL, GW: GW, GH: GH, MW: MW, MH: MH, GRID: GRID }; }, toast: toast, miniScene: miniScene, helpTip: helpTip, tipsOn: tipsOn, HELP: HELP, intro: intro, known: known, CXD: CXD, BOND_TXT: BOND_TXT, KN_ART: KN_ART, DGS: DGS, DGYM: DGYM, dgOn: dgOn, dgEnter: dgEnter, dgAct: dgAct, eatFood: eatFood, FOODS: FOODS, FOOD: FOOD, GEAR: GEAR, gearFind: gearFind, gearSet: gearSet, gearHide: gearHide, gearS: gearS, gearOpen: gearOpen, gearPst: gearPst, gearEq: gearEq, gearFx: gearFx, gearVis: gearVis, gearPt: gearPt, gfindShow: gfindShow, gfindClose: gfindClose, gearTry: gearTry, gearGate: gearGate, gearTempoOk: gearTempoOk, gearLampEarned: gearLampEarned, gearLampHint: gearLampHint, artPhonesHint: artPhonesHint, artPhonesStill: artPhonesStill, artFreeLines: artFreeLines, artTalkLines: artTalkLines, libLampLines: libLampLines, gearCapCheck: gearCapCheck, gearCapOnWin: gearCapOnWin, cafMaybeShiny: cafMaybeShiny, GYMG: typeof GYMG !== 'undefined' ? GYMG : null, CAFG: typeof CAFG !== 'undefined' ? CAFG : null, FLDG: typeof FLDG !== 'undefined' ? FLDG : null, hasNewGear: hasNewGear, gearMarkSeen: gearMarkSeen, gearSeenInit: gearSeenInit, gearViewSlot: gearViewSlot, gearSeenPersist: gearSeenPersist, gearPop: gearPop, savesMenu: savesMenu, slotWrite: slotWrite, slotLoad: slotLoad, slotRead: slotRead, slotSum: slotSum, slotDel: slotDel, inSafe: inSafe, gymSide: gymSide, LIBG: LIBG, LIBP: LIBP, libS: libS, libGo: libGo, libAct: libAct, libLocked: libLocked, libVend: libVend, libBuySoda: libBuySoda, libVmLeft: libVmLeft, libUnp: libUnp, LIB_FOES: LIB_FOES, dgFoes: function () { return (W.dgF || []).map(function (f) { return { key: f.key, x: f.s.x, y: f.s.y }; }); },  pingTarget: pingTarget, questTargets: function (a) { return questTargets(a); }, qIsOff: function (id) { return qIsOff(id); }, qSetOff: function (id, o) { qSetOff(id, o); }, questDetail: function (id) { return questDetail(id); }, nurseMarkKind: function () { return nurseMarkKind(); }, sqSig: function () { return sqSig(); }, sqPropsSync: function () { sqPropsSync(); }, sqTalkT: function (n, s) { return sqTalk(n, s); }, sqTurnIn: function (id, cb) { sqTurnIn(id, cb); }, sqEssence: function (n, r) { return sqEssence(n, r); }, sqTags: function () { return (W.tagL || []).map(function (t) { return { key: t.key, lab: t.lab, qm: t.qm || '', ax: t.ax, ay: t.ay, px: t.px, py: t.py, sqp: t.sqp || '' }; }); }, pingOn: pingOn, setPing: setPing, CHAIN: CHAIN, settle: settle, bondAsk: bondAsk, bondPane: bondPane, HITEM: HITEM, dropSpot: dropSpot, interact: interact, stickFree: stickFree, tagDefs: tagDefs, tagNear: tagNear, tagTap: tagTap, tagUse: tagUse, exitAt: exitAt, intRestore: intRestore, intSaveAt: intSaveAt, ctlMode: ctlMode, setCtl: setCtl, STK: STK, roomEnter: roomEnter, INT: INT, intGo: intGo, intExit: intExit, intAct: intAct, intSpotAt: intSpotAt, free: function (x, y) { var c = cellOf(x, y); return free(c[0], c[1]); }, actPlay: actPlay, actStop: actStop, ACTROW: ACTROW, dialog: dialog, cxNote: cxNote, roomOpen: roomOpen, roomLeave: roomLeave, rmAct: rmAct, nurseDone: nurseDone, told: told, boardLines: boardLines, ROOM: ROOM, NURSE_TXT: NURSE_TXT, chTitle: chTitle,  syncMinis: syncMinis, camera: camera, ngPlus: function (mode) { var o = v640NgBase(); if (mode === 'refund') o.enh = 'fresh'; if (mode === 'fresh') o = v640NgFresh(); return v640NgStart(o); } /* old API name: keep / refund / fresh */, spiritDialog: spiritDialog, syncWardens: syncWardens, gkStage: gkStage, goukiDown: goukiDown, chapterEnd: chapterEnd, chapterCard: chapterCard, pause: pause, typewrite: typewrite, crowdGone: crowdGone, relaysDown: relaysDown, switchChar: switchChar, settle: settle, hall: hall, vend: vend, buySoda: buySoda, buyTrainSoda: buyTrainSoda, trainVendAct: trainVendAct, drinkSoda: drinkSoda, sodaMenu: sodaMenu, sodaTap: sodaTap, vmTap: vmTap, nurseAt: nurseAt, ryoBark: ryoBark, RYO_BARK: RYO_BARK, RYO_MINI: RYO_MINI, RYO_MINI_P: RYO_MINI_P, RYO_GYM: RYO_GYM, RYO_GYM_P: RYO_GYM_P, MINI: MINI, sodaN: sodaN, beaten: beaten, useHeal: useHeal, healDrops: healDrops, VMS: VMS, SODA: SODA, SODAS: SODAS, HITEM: HITEM, syncVend: syncVend, bossQuiet: bossQuiet, GCROWD: GCROWD, GRESP: GRESP, crowdN: crowdN, nobr: nobr, PAN: PAN, SCENES: SCENES, LIB_SC: LIB_SC, ryoPt: ryoPt, crowdZone: crowdZone, crowds: crowds, ringPts: ringPts, CROWDS: CROWDS, AMB: AMB, ambCheck: ambCheck, nearSafe: nearSafe, PLACES: PLACES, crowdOne: crowdOne, CROWD_TALK: CROWD_TALK, okRing: okRing, infirmary: infirmary, rest: rest, nurseHeal: nurseHeal, lvShow: lvShow, lvDefer: lvDefer, lvCalm: lvCalm, lvQueue: lvQueue, hallbEarlyExit: hallbEarlyExit, cafBondEarlyExit: cafBondEarlyExit, fldBondEarlyExit: fldBondEarlyExit, partyCheer: partyCheer, healCost: healCost, freeLeft: freeLeft, save: save, reset: reset, enter: enter, walkTo: walkTo, W: W, SAVE: function () { return SAVE; }, findPath: findPath, walkableAt: walkableAt, encounter: function (id) { var p = PLACES.find(function (q) { return q.id === id; }); encounter(p || PLACES[1]); }, toScreen: function (x, y) { var r = view.getBoundingClientRect(); return { x: r.left + (x - W.cam.x) * W.S, y: r.top + (y - W.cam.y) * W.S }; }, places: PLACES, resume: function () { enter(true); }, SP: SP, MAXHP: MAXHP, spawnRoamer: spawnRoamer, hud: hud, MINIS: MINIS, miniDialog: function (id) { miniDialog(miniOf(id)); }, spawnK: spawnK, zoneOf: zoneOf, goukiK: goukiK, joinWarn: joinWarn, gymDialog: function () { gymDialog(); }, gkFight: function () { gkFight(); }, gkCallOut: function () { gkCallOut(); }, dblUnlocked: function () { return dblUnlocked(); }, gkFinaleMid: function () { gkFinaleMid(); }, gkFinaleBond: function () { gkFinaleBond(); }, gkFinPunch: function (cb) { gkFinPunch(cb); }, dgShouldSpawn: function (d, m) { return typeof dgShouldSpawn === 'function' ? dgShouldSpawn(d, m) : true; }, dgRefilled: function (d) { return typeof dgRefilled === 'function' && dgRefilled(d); }, dgMarkRefill: function (d) { if (typeof dgMarkRefill === 'function') dgMarkRefill(d); }, sqState: function (id) { return typeof sqState === 'function' ? sqState(id) : null; }, sqEnsureAll: function () { if (typeof sqEnsureAll === 'function') sqEnsureAll(); }, sqStart: function (id) { if (typeof sqStart === 'function') sqStart(id); }, sqGiveItem: function (id) { return typeof sqGiveItem === 'function' && sqGiveItem(id); }, SIDEQ: function () { return typeof SQDEF !== 'undefined' ? SQDEF : null; }, gkLoopFight: function () { gkLoopFight(1); }, gkReviveAgain: function (st) { gkReviveAgain(st || {}); }, relaysDown: relaysDown, GYM: GYM, HOMES: HOMES, scene: scene, talkP1: talkP1, talkP2: talkP2, talkP3: talkP3, WD: WD, surfaceAt: surfaceAt, libEnterAV: libEnterAV, doorLip: doorLip, reachSide: reachSide, rectDist: rectDist, doorNear: function () { return doorNear(); } };
 root.WORLD_API.freshEnter = function () { try { localStorage.removeItem('fff_world'); } catch (e) {} titleReset(); enter(false); };
 root.WORLD_API.reloadEnter = function () { if (typeof wvZoomClear === 'function') wvZoomClear(); titleReset(); enter(true); };
@@ -112021,7 +112547,7 @@ var CODEX2_ICONS = {
         '<button type="button" data-a="pch" data-ch="aoi"' + (ch === 'aoi' ? ' class="on"' : '') + '>AOI \u00b7 Partner</button></div>';
       h += '<div class="cf-story-strip"><div><span class="cf-st-lbl">CURRENT STORY</span><span class="cf-st-txt">' + phEsc(cfStoryHeadline()) + '</span></div>' +
         '<button type="button" class="cf-pill-cta" data-a="go" data-s="journal">Journal \u203a</button></div>';
-      h += '<div class="cf-panel cf-bond-card"><div class="cf-bond-top"><i class="cf-ava" style="' + (typeof faceCss === 'function' ? faceCss(ch, 64) : '') + '"></i>' +
+      h += '<div class="cf-panel cf-bond-card"><div class="cf-bond-top"><div class="cf-player-pose"><img alt="' + phEsc(CNAME[ch] || ch) + '" src="' + dollArt(ch) + '"></div>' +
         '<div style="flex:1;min-width:0"><small style="font:700 9.5px Cinzel,serif;letter-spacing:1.4px;color:#b0a594">SHARED BY RYO &amp; AOI</small>' +
         '<div class="cf-blv">BOND LEVEL ' + (X.lv || playerLv()) + '</div>' +
         '<div class="cf-bond-bar"><i style="width:' + Math.round((X.frac || 0) * 100) + '%"></i></div>' +
@@ -112113,14 +112639,22 @@ var CODEX2_ICONS = {
         var newIng = (SAVE.cfNewIng && typeof SAVE.cfNewIng === 'object') ? SAVE.cfNewIng : null;
         h += '<div class="cf-item-list">';
         var shown = 0;
+        var seenAny = false;
         ingMeta.forEach(function (m) {
           var qty = herbs[m[0]] | 0;
           if (qty <= 0) return;
           shown++;
+          var isNew = newIng ? !!newIng[m[0]] : true;
           h += '<div class="cf-item-row"><div class="cf-item-ico">\u2726</div>' +
-            '<div class="cf-item-info"><b>' + phEsc(m[1]) + ((newIng ? !!newIng[m[0]] : true) ? ' <i class="cf-new-dot" aria-label="New"></i>' : '') + '</b><small>' + phEsc(m[2]) + '</small></div>' +
+            '<div class="cf-item-info"><b>' + phEsc(m[1]) + (isNew ? ' <i class="cf-new-dot" aria-label="New"></i>' : '') + '</b><small>' + phEsc(m[2]) + '</small></div>' +
             '<span class="cf-qty">\u00d7' + qty + '</span></div>';
+          seenAny = true;
         });
+        if (seenAny || !SAVE.cfNewIng) {
+          SAVE.cfNewIng = (SAVE.cfNewIng && typeof SAVE.cfNewIng === 'object') ? SAVE.cfNewIng : {};
+          ingMeta.forEach(function (m) { if ((herbs[m[0]] | 0) > 0) SAVE.cfNewIng[m[0]] = 0; });
+          try { if (typeof save === 'function') save(); } catch (eIngS) {}
+        }
         if (!shown) {
           h += '<div class="cf-item-row"><div class="cf-item-info"><b>No crafting ingredients yet</b><small>Forage along Kitsune Ridge or shop on the Sh\u014dtengai.</small></div></div>';
         }
@@ -118099,4 +118633,37 @@ function synth(ac, dest, n, t, o) {
 })();
 /* SS_BINDER_END */
 </script>
+
+<!-- GG290_CH2_INTRO_BEGIN -->
+<style id="gg290-ch2-intro-css">
+#ch2BanWin{position:fixed;inset:0;z-index:9600;background:#07080d url(assets/ch2-intro/ban_train_window_reflections.webp) center/cover no-repeat;opacity:0;transition:opacity .4s ease;overflow:hidden;pointer-events:auto}
+#ch2BanWin.on{opacity:1}
+#ch2BanWin canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ch2TrainBridge{position:fixed;inset:0;z-index:9650;background:#050509;overflow:hidden;pointer-events:auto;opacity:1}
+#ch2TrainBridge canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ch2TrainBridge .tb-door{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(180deg,#1a1d26 0%,#0f1118 45%,#090b10 100%);box-shadow:inset 0 0 0 2px rgba(230,211,173,.16);transition:transform .38s cubic-bezier(.22,.9,.3,1);z-index:3}
+#ch2TrainBridge .tb-door.l{left:0;border-right:3px solid #2b2722;transform:translateX(-102%)}
+#ch2TrainBridge .tb-door.r{right:0;border-left:3px solid #2b2722;transform:translateX(102%)}
+#ch2TrainBridge .tb-door.l::after,#ch2TrainBridge .tb-door.r::after{content:"";position:absolute;top:14%;bottom:38%;left:18%;right:18%;border-radius:10px;border:2px solid rgba(140,115,80,.32);background:linear-gradient(160deg,rgba(24,32,48,.48),rgba(8,10,16,.76))}
+#ch2TrainBridge.shut .tb-door.l,#ch2TrainBridge.shut .tb-door.r{transform:translateX(0)}
+#ch2TrainBridge .tb-shout{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:10px;background:rgba(16,14,12,.92);border:1.5px solid #8C7350;color:#E6D3AD;font:800 16px/1.2 Cinzel,Georgia,serif;letter-spacing:.06em;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.7);opacity:0;transition:opacity .18s ease}
+#ch2TrainBridge .tb-shout.on{opacity:1}
+#ch2TrainBridge .tb-black{position:absolute;inset:0;z-index:4;background:#040407;opacity:0;transition:opacity .28s ease;pointer-events:none}
+#ch2TrainBridge .tb-black.on{opacity:1}
+#c2Letterbox{position:fixed;inset:0;z-index:9500;pointer-events:none}
+#c2Letterbox .lb-bar{position:absolute;left:0;right:0;height:46px;background:#050508;transition:transform .32s cubic-bezier(.22,.9,.3,1)}
+#c2Letterbox .lb-bar.top{top:0;transform:translateY(-100%)}
+#c2Letterbox .lb-bar.bot{bottom:0;transform:translateY(100%)}
+#c2Letterbox.on .lb-bar.top,#c2Letterbox.on .lb-bar.bot{transform:translateY(0)}
+#c2TitleSlam{position:fixed;inset:0;z-index:9510;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:scale(1.06);transition:opacity .32s ease,transform .45s cubic-bezier(.16,1,.3,1);background:radial-gradient(ellipse at 50% 50%,rgba(8,6,4,.48) 0%,rgba(5,4,3,.18) 58%,rgba(0,0,0,0) 100%)}
+#c2TitleSlam.on{opacity:1;transform:scale(1)}
+#c2TitleSlam .ts-eyebrow{font:700 13px/1.2 Cinzel,Georgia,serif;letter-spacing:.34em;color:#E6D3AD;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.95);margin-bottom:8px}
+#c2TitleSlam .ts-rule{width:132px;height:1.5px;background:linear-gradient(90deg,transparent,#C8A86B,transparent);margin:0 auto 10px}
+.cf-player-pose{width:88px;height:118px;flex:0 0 88px;border-radius:12px;background:linear-gradient(180deg,#1d1a16,#151311);border:1px solid rgba(140,115,80,.42);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:3px 2px 0}
+.cf-player-pose img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+#c2TitleSlam .ts-main{font:800 clamp(26px,7.6vw,38px)/1.12 Cinzel,Georgia,serif;letter-spacing:.14em;color:#E6D3AD;text-transform:uppercase;text-shadow:0 3px 20px rgba(0,0,0,.96),0 0 26px rgba(200,152,72,.45)}
+</style>
+
+<!-- GG290_CH2_INTRO_END -->
+
 </body></html>
