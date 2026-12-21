@@ -173,7 +173,8 @@ def static_checks(site):
         and "function followSnapBeside(" in src
         and "if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring)" in src
         and "var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid" in src
-        and "W.chbTrack = 0; W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0;" in src,
+        and "W.chbTrack = 0; W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0;" in src
+        and "var minSep = W.hid ? 24 : 40;" in src,
         "static_aoi_companion_pathing_and_doorpin_safety",
         "followLineOk + followSnapBeside + Ban hold + doorPinAoi room-change cancel + release() chbTrack reset wired"
     )
@@ -610,26 +611,18 @@ async def live_checks(site, capture):
               CH2BAN.release();
             })()''')
 
-            # (b) Kurogane Boxing Gym ring, auto-exit, real walk to exit door & real exit to street
+            # (b) Kurogane Boxing Gym: real g38IntoRing() -> real g38RingBack() -> walk to exit door & exit to street
             await J(pg, '''(() => {
               window.__AOI_REC.tag = 'gym_enter_and_ring';
               c2Go('gym', [640, 820, 3]);
-              window.__walkReal(570, 690);
+              g38IntoRing();
             })()''')
-            await pg.wait_for_timeout(1200)
-            await J(pg, '''(() => {
-              g38Put(W.ryo, G38.RING.r[0], G38.RING.r[1], 2);
-              g38Put(W.aoi, G38.RING.a[0], G38.RING.a[1], 1);
-              W.g38Ring = 1;
-              if (typeof c2SideTrail === 'function') c2SideTrail();
-              camera(true);
-            })()''')
-            await pg.wait_for_timeout(400)
+            await pg.wait_for_timeout(3200)
             await J(pg, '''(() => {
               window.__AOI_REC.tag = 'gym_ring_exit';
               g38RingBack();
             })()''')
-            await pg.wait_for_timeout(1100)
+            await pg.wait_for_timeout(1200)
             await J(pg, '''(() => {
               window.__AOI_REC.tag = 'gym_walk_to_door';
               window.__walkReal(640, 875);
@@ -664,7 +657,23 @@ async def live_checks(site, capture):
               window.__AOI_REC.tag = 'hotel_lobby_after_elev';
               window.__walkReal(640, 460);
             })()''')
-            await pg.wait_for_timeout(1400)
+            await pg.wait_for_timeout(1800)
+
+            # (d) Kitsune-no-Yu Bath Hall tubs: real walking around both big tub [1700,360,2240,600] and small tub [1700,880,1960,1060]
+            await J(pg, '''(() => {
+              window.__AOI_REC.tag = 'bath_hall_tubs_walk';
+              c2Go('sento', [1650, 720, 2]);
+              window.__walkReal(2060, 660);
+            })()''')
+            await pg.wait_for_timeout(1800)
+            await J(pg, '''(() => {
+              window.__walkReal(2060, 1080);
+            })()''')
+            await pg.wait_for_timeout(1800)
+            await J(pg, '''(() => {
+              window.__walkReal(1660, 1100);
+            })()''')
+            await pg.wait_for_timeout(1800)
 
             aoi_audit = await J(pg, '''(() => {
               var R = window.__AOI_REC;
@@ -674,9 +683,9 @@ async def live_checks(site, capture):
               R.samples.forEach(function(s) {
                 if (s.dist > maxDist) maxDist = s.dist;
                 if (!s.aok && !s.inRing) blocked.push(s);
-                if (s.rMoving && s.aMoving) {
+                if (!s.scripted) {
                   if (s.dist < minWalkDist) minWalkDist = s.dist;
-                  if (s.dist < 14) overlaps.push(s);
+                  if (s.dist < 32) overlaps.push(s);
                 }
                 if (!s.scripted && s.dist > 120) drifted.push(s);
               });

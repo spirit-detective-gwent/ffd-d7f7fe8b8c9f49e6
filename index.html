@@ -19476,6 +19476,11 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   /* Release 3B companion safety net: never walk Aoi onto blocked tiles or across a stale trail (>160 px away) */
   if (!okAt(a.x, a.y)) { followSnapBeside(a, r); return; }
   var dToT = Math.hypot(tx - a.x, ty - a.y), dTtoR = Math.hypot(tx - r.x, ty - r.y), dAtoR = Math.hypot(r.x - a.x, r.y - a.y);
+  var minSep = W.hid ? 24 : 40; /* Release 3B: companion spacing buffer so Aoi never walks into or overlaps Ryo when Ryo stops */
+  if (!r.moving && dAtoR <= minSep + 2) {
+    if (dAtoR < minSep - 6) { followSnapBeside(a, r); return; }
+    a.v = 0; a.moving = false; animWalk(a, 0); return;
+  }
   if (dTtoR > 160 || (dToT > 160 && dAtoR > 160)) {
     if (dAtoR > 160 || !followLineOk(a.x, a.y, r.x, r.y)) { followSnapBeside(a, r); return; }
     try { if (typeof c2SideTrail === 'function') c2SideTrail(); else resetTrail(r.x, r.y, r.dir); } catch (eTr) {}
@@ -19497,9 +19502,10 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   var moved = false;
   if (st > 0.05) {
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
-    if (okAt(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
-    else if (Math.abs(dx) > 0.5 && okAt(nx, a.y)) { a.x = nx; moved = true; }
-    else if (Math.abs(dy) > 0.5 && okAt(a.x, ny)) { a.y = ny; moved = true; }
+    var stepOk = function (px, py) { if (!okAt(px, py)) return false; var dn = Math.hypot(px - r.x, py - r.y); return dn >= minSep || dn >= dAtoR; };
+    if (stepOk(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
+    else if (Math.abs(dx) > 0.5 && stepOk(nx, a.y)) { a.x = nx; moved = true; }
+    else if (Math.abs(dy) > 0.5 && stepOk(a.x, ny)) { a.y = ny; moved = true; }
     if (moved && dd > 3) a.dir = faceDir(a.dir, dx, dy);
   } else if (!r.moving && Math.hypot(r.x - a.x, r.y - a.y) < 120) { /* idle: keep facing */ }
   a.moving = moved; animWalk(a, a.moving ? st : 0);
@@ -33069,7 +33075,7 @@ function c2Ret() { return [WD.start[0], WD.start[1], 0]; } /* leaving Kitsune-Ch
 var C2HUB = {
   gym: { n: 'Kurogane Boxing Gym', w: 1280, h: 960, src: 'world/c2_gym_hq.webp', mus: 'gym', safe: 1,
     open: [[95, 175, 1185, 878], [585, 870, 695, 948]],
-    block: [[340, 300, 800, 650], [100, 300, 172, 560], [930, 640, 1150, 740], [130, 700, 330, 780], [838, 168, 892, 262], [930, 330, 990, 376], [1060, 340, 1120, 384]],
+    block: [[336, 296, 816, 666], [100, 300, 172, 560], [930, 640, 1150, 740], [130, 700, 330, 780], [838, 168, 892, 262], [930, 330, 990, 376], [1060, 340, 1120, 384]],
     'in': [640, 820, 3], spots: [{ id: 'exit', r: [575, 870, 705, 950], at: [640, 905], face: 0 }, { id: 'genji', r: [690, 660, 790, 770], at: [740, 800], face: 3 },
       { id: 'bench', r: [930, 640, 1150, 740], at: [1040, 775], face: 3 }, { id: 'bag_red', r: [930, 230, 990, 376], at: [960, 415], face: 3, lab: 'Punch Bag' }, { id: 'bag_black', r: [1060, 240, 1120, 384], at: [1090, 420], face: 3, lab: 'Kick Bag' }, /* v5.3: the split bags (practice, not upgrades) */
       { id: 'board', r: [860, 30, 1160, 160], at: [1025, 230], face: 3 }, { id: 'ring', r: [340, 300, 800, 650], at: [570, 690], face: 3, lab: function () { return c2S().e.genji ? 'Spar' : 'Look'; } }, { id: 'cooler', r: [838, 160, 892, 262], at: [865, 300], face: 3 },
@@ -90951,7 +90957,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if (a && a.el) {
       if (typeof c2AoiShow === 'function') c2AoiShow();
       a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = '1';
-      var AC = [[-pick.sd * 54, 6], [-pick.sd * 54, -8], [-pick.sd * 66, 10], [-pick.sd * 44, 14], [-pick.sd * 60, -16]];
+      var AC = [[-pick.sd * 54, 6], [-pick.sd * 54, -8], [-pick.sd * 66, 10], [-pick.sd * 44, 14], [-pick.sd * 60, -16], [0, 48], [0, -48], [pick.sd * 48, 36], [-pick.sd * 48, 36]];
       for (var j = 0; j < AC.length; j++) { var ax = r.x + AC[j][0], ay = r.y + AC[j][1]; if (clear(ax, ay)) { a.x = ax; a.y = ay; break; } }
     }
     [r, a].forEach(function (sp) { if (!sp || !sp.el) return;
