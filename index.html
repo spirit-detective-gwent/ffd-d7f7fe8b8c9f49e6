@@ -35266,6 +35266,14 @@ function phClose() {
   W.paused = false; W.ptab = ''; try { root.FFF_FRZ_SETTLE('menu'); } catch (eS) {}
   setTimeout(function () { if (!$('#wdlg').classList.contains('on') && !(STORY && STORY.isOpen && STORY.isOpen()) && !W.cut && !(W.scr > 0)) W.dlg = false; }, 40); /* save-solid: a Menu opened mid-scene must not unlock input on Close */
 }
+root.FFF_PHONE_BRIDGE = { /* GG-259 phone binder: lets the binder overlay (outside this closure) reuse the phone Menu close / Back */
+  close: function () { phClose(); },
+  home: function () { try { pause('home'); } catch (e) { phClose(); } },
+  hold: function () { W.paused = true; W.dlg = true; },
+  state: function () { return { paused: !!W.paused, dlg: !!W.dlg, ptab: W.ptab || '' }; },
+  sfx: function (n) { try { AU.play(n); } catch (e) {} },
+  ev: function (n) { try { ev(n); } catch (e) {} }
+};
 function phScrollSave() { var b = document.querySelector('#wpause .ph-body'); if (b) { W.phScroll = W.phScroll || {}; W.phScroll[W.ptab || 'home'] = b.scrollTop; } }
 function phScrollBack() { var b = document.querySelector('#wpause .ph-body'); var y = W.phScroll && W.phScroll[W.ptab]; if (b && y) b.scrollTop = y; }
 function phWho() { return (W.pch === 'aoi' || W.pch === 'ryo') ? W.pch : (SAVE.act === 'aoi' ? 'aoi' : 'ryo'); }
@@ -114803,4 +114811,575 @@ function synth(ac, dest, n, t, o) {
   B.hudTick = hudTick;
 })(window);
 /* @@MBAL_END */</script>
+<script>
+/* SS_BINDER_BEGIN gg259-phone-binder */
+/* GG-259 Phone Binder Viewer (Release 2 wrap): Vol. I Shonen Showdown Collector Card Binder on the 390x844 phone Menu.
+ * Reads SS_CARDS + SAVE.ssCards through window.FFF_SS only. Binder collectibles only: never touches Ryo's battle deck. */
+(function () {
+  var root = typeof window !== 'undefined' ? window : this;
+  if (typeof document === 'undefined') return;
+  var TOTAL = 60;
+  var REALMS = [
+    { key: 'modern', n: 'Modern Realm', short: 'Modern', c: '#b48cff', c2: '#3a1f78', stage: 'modern' },
+    { key: 'victorian', n: 'Victorian Realm', short: 'Victorian', c: '#ff7ab8', c2: '#5a1238', stage: 'victorian' },
+    { key: 'steamwar', n: 'Steam-War Realm', short: 'Steam-War', c: '#ffa04d', c2: '#5a2e12', stage: 'steamwar' },
+    { key: 'industrial', n: 'Industrial Realm', short: 'Industrial', c: '#7fd0ff', c2: '#16284a', stage: 'industrial' },
+    { key: 'feudal', n: 'Feudal Realm', short: 'Feudal', c: '#ff6b6b', c2: '#6a0f22', stage: 'feudal' },
+    { key: 'year2140', n: 'Year 2140 Realm', short: 'Year 2140', c: '#5ff0e0', c2: '#0c3a48', stage: 'year2140' },
+    { key: 'six', n: 'Six Realms', short: 'Six Realms', c: '#ffd860', c2: '#5a4410', stage: null }
+  ];
+  var REALM_BY_NAME = {}; REALMS.forEach(function (r) { REALM_BY_NAME[r.n] = r; });
+  /* display-only rarity tiers (the 60-card data carries category, not rarity): mirrors Collector Card shop pricing */
+  var RARITY = {
+    champion: { n: 'Grail', c: '#ffd860', stars: 5 },
+    seal: { n: 'Rare', c: '#5aa8ff', stars: 3 },
+    lore: { n: 'Epic', c: '#c77dff', stars: 4 },
+    ally: { n: 'Common', c: '#c9ced6', stars: 1 }
+  };
+  var HERO_SHEET = { ss_01: 'jin', ss_02: 'masa', ss_03: 'ryo', ss_04: 'goda', ss_05: 'nails', ss_06: 'aoi' };
+  var GOLD = '#e9c46a';
+
+  function SS() { return root.FFF_SS; }
+  function cards() { var S = SS(); return (S && S.CARDS) ? S.CARDS.slice().sort(function (a, b) { return a.id < b.id ? -1 : 1; }) : []; }
+  function owned(c) { try { return !!(SS() && SS().hasCard(c.id)); } catch (e) { return false; } }
+  function realmOf(c) { return REALM_BY_NAME[c.realm] || REALMS[6]; }
+  function rarityOf(c) {
+    if (c.cat === 'ally') {
+      var k = parseInt(String(c.num).replace(/\D/g, ''), 10) || 0;
+      return (k % 3 === 0) ? { n: 'Uncommon', c: '#5fdc7a', stars: 2 } : RARITY.ally;
+    }
+    return RARITY[c.cat] || RARITY.ally;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+  function numOf(c) { return parseInt(String(c.num).replace(/\D/g, ''), 10) || 0; }
+
+  /* ---------- art ---------- */
+  var IMG = {};
+  function img(url, cb) {
+    if (IMG[url]) { if (IMG[url].complete && IMG[url].naturalWidth) cb && cb(IMG[url]); else if (cb) IMG[url].addEventListener('load', function () { cb(IMG[url]); }); return IMG[url]; }
+    var im = new Image(); IMG[url] = im; if (cb) im.addEventListener('load', function () { cb(im); }); im.src = url; return im;
+  }
+  function heroMeta(c) {
+    var S = SS(), k = HERO_SHEET[c.id]; if (!S || !k || !S.SPR_META || !S.SPR_META[k]) return null;
+    return S.SPR_META[k];
+  }
+  function stageUrl(r) {
+    var S = SS(); if (!r.stage || !S || !S.STAGE_META || !S.STAGE_META[r.stage]) return null;
+    return S.STAGE_META[r.stage].bg;
+  }
+  function emblem(g, key, cx, cy, s, col, lw) {
+    g.save(); g.translate(cx, cy); g.scale(s, s); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw || 2; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath();
+    if (key === 'modern') { /* Veil eye */
+      g.moveTo(-30, 0); g.quadraticCurveTo(0, -22, 30, 0); g.quadraticCurveTo(0, 22, -30, 0); g.stroke();
+      g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(0, 0, 3.5, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(0, -30); g.lineTo(0, -24); g.moveTo(-20, -24); g.lineTo(-16, -19); g.moveTo(20, -24); g.lineTo(16, -19); g.stroke();
+    } else if (key === 'victorian') { /* black rose */
+      for (var i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.ellipse(0, -13, 7, 12, 0, 0, Math.PI * 2); g.stroke(); g.restore(); }
+      g.beginPath(); g.arc(0, 0, 5, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.moveTo(0, 20); g.quadraticCurveTo(4, 28, 0, 34); g.moveTo(1, 26); g.quadraticCurveTo(10, 22, 14, 26); g.stroke();
+    } else if (key === 'steamwar') { /* iron gear + bolt */
+      for (var j = 0; j < 8; j++) { g.save(); g.rotate(j * Math.PI / 4); g.strokeRect(-5, -30, 10, 9); g.restore(); }
+      g.beginPath(); g.arc(0, 0, 21, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(3, -8); g.lineTo(-4, 1); g.lineTo(1, 1); g.lineTo(-3, 9); g.lineTo(5, -1); g.lineTo(0, -1); g.closePath(); g.fill();
+    } else if (key === 'industrial') { /* crossed pistols */
+      [-1, 1].forEach(function (d) { g.save(); g.rotate(d * 0.7); g.strokeRect(-3, -30, 6, 26); g.beginPath(); g.moveTo(d * 3, -6); g.lineTo(d * 12, 4); g.lineTo(d * 7, 9); g.lineTo(d * -2, -2); g.stroke(); g.restore(); });
+      g.beginPath(); g.arc(0, 18, 4, 0, Math.PI * 2); g.stroke();
+    } else if (key === 'feudal') { /* torii gate */
+      g.lineWidth = (lw || 2) + 0.6;
+      g.beginPath(); g.moveTo(-32, -20); g.quadraticCurveTo(0, -28, 32, -20); g.moveTo(-26, -12); g.lineTo(26, -12);
+      g.moveTo(-18, -24); g.lineTo(-21, 30); g.moveTo(18, -24); g.lineTo(21, 30); g.moveTo(0, -25); g.lineTo(0, -12); g.stroke();
+    } else if (key === 'year2140') { /* imperial dragon coil / neon hex */
+      for (var h = 0; h < 6; h++) { var a = h * Math.PI / 3 - Math.PI / 6; g.lineTo(Math.cos(a) * 28, Math.sin(a) * 28); } g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(-12, 10); g.bezierCurveTo(-18, -10, 6, -20, 12, -6); g.bezierCurveTo(16, 4, 2, 8, 0, 0); g.stroke();
+      g.beginPath(); g.moveTo(12, -6); g.lineTo(20, -12); g.lineTo(16, -2); g.stroke();
+    } else { /* six realms: hexagram of six points */
+      g.arc(0, 0, 27, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(0, -20); g.lineTo(17, 10); g.lineTo(-17, 10); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(0, 20); g.lineTo(17, -10); g.lineTo(-17, -10); g.closePath(); g.stroke();
+      for (var p = 0; p < 6; p++) { var b = p * Math.PI / 3; g.beginPath(); g.arc(Math.cos(b) * 27, Math.sin(b) * 27, 3, 0, Math.PI * 2); g.fill(); }
+    }
+    g.restore();
+  }
+  /* ally portrait: deterministic illustrated bust (skin, hair style/colour, outfit by realm, role prop) */
+  var LOOKS = {
+    7:  { fem: 0, age: 'old', hair: 'bald', beard: 'long', hc: '#d8d8de', fit: 'robe' },
+    8:  { fem: 1, hair: 'bob', hc: '#3a2418', fit: 'coat', prop: 'notebook' },
+    9:  { fem: 0, hair: 'mohawk', hc: '#c8262c', fit: 'vest', prop: 'fists' },
+    10: { fem: 1, hair: 'pony', hc: '#1d1a2a', fit: 'lab', prop: 'glasses' },
+    11: { fem: 0, hair: 'short', hc: '#20202a', fit: 'jacket', prop: 'scarf' },
+    12: { fem: 1, hair: 'updo', hc: '#e6e2ea', fit: 'gown', prop: 'fan' },
+    13: { fem: 0, hair: 'spiky', hc: '#2a4a8a', fit: 'coat', prop: 'scarf' },
+    14: { fem: 0, age: 'old', hair: 'bald', beard: 'long', hc: '#eeeeee', fit: 'robe', prop: 'staff' },
+    15: { fem: 1, hair: 'braid', hc: '#6a3e22', fit: 'robe', prop: 'herb' },
+    16: { fem: 0, hair: 'topknot', hc: '#15151c', fit: 'armor', prop: 'katana', beard: 'short' },
+    17: { fem: 1, hair: 'pony', hc: '#8a2a2a', fit: 'gi', prop: 'katana' },
+    18: { fem: 0, hair: 'long', hc: '#cfcfd6', fit: 'robe', prop: 'katana' },
+    19: { fem: 0, hair: 'spiky', hc: '#1a1a22', fit: 'gi', prop: 'katana', scar: 1 },
+    20: { fem: 1, hair: 'hime', hc: '#14121c', fit: 'miko', prop: 'gohei' },
+    21: { fem: 0, age: 'mid', hair: 'short', hc: '#6a6a72', fit: 'coat', prop: 'glasses' },
+    22: { fem: 1, hair: 'bun', hc: '#b8452a', fit: 'lab', prop: 'glasses' },
+    23: { fem: 0, hair: 'messy', hc: '#d8a43a', fit: 'jacket' },
+    24: { fem: 1, hair: 'bob', hc: '#20202c', fit: 'suit' },
+    25: { fem: 0, age: 'mid', hair: 'slick', hc: '#3a3a44', fit: 'suit', prop: 'glasses' },
+    26: { fem: 1, hair: 'long', hc: '#2a1c14', fit: 'coat', prop: 'notebook' },
+    27: { fem: 0, hair: 'hood', hc: '#0c0a12', fit: 'hood', shadow: 1 },
+    28: { fem: 0, age: 'mid', hair: 'short', hc: '#9a9aa2', fit: 'military', prop: 'cap', beard: 'short' },
+    29: { fem: 1, hair: 'bun', hc: '#e2c27a', fit: 'lab', prop: 'glasses' },
+    30: { fem: 0, hair: 'short', hc: '#5a3a22', fit: 'military', scar: 1 },
+    31: { fem: 1, hair: 'pony', hc: '#c8903a', fit: 'overalls', prop: 'goggles' },
+    32: { fem: 1, age: 'mid', hair: 'updo', hc: '#d8d0c0', fit: 'gown', prop: 'fan' },
+    33: { fem: 0, hair: 'messy', hc: '#7a4a2a', fit: 'overalls', prop: 'goggles', beard: 'short' },
+    34: { fem: 0, age: 'mid', hair: 'short', hc: '#4a3a2a', fit: 'military', prop: 'cap' },
+    35: { fem: 0, age: 'old', hair: 'slick', hc: '#cfcfd6', fit: 'suit', beard: 'short' },
+    36: { fem: 1, age: 'mid', hair: 'updo', hc: '#5a3a2a', fit: 'gown', prop: 'fan' },
+    37: { fem: 0, age: 'old', hair: 'short', hc: '#bdbdc6', fit: 'vest', prop: 'pistol', beard: 'short' },
+    38: { fem: 1, hair: 'curly', hc: '#a85a2a', fit: 'suit', prop: 'rapier' },
+    39: { fem: 0, hair: 'slick', hc: '#1a1a20', fit: 'coat', scar: 1 },
+    40: { fem: 1, age: 'mid', hair: 'updo', hc: '#2a2230', fit: 'gown', prop: 'fan' },
+    41: { fem: 0, age: 'mid', hair: 'long', hc: '#8a8a92', fit: 'suit', prop: 'rapier' },
+    42: { fem: 0, age: 'mid', hair: 'topknot', hc: '#2a2a32', fit: 'kimono', prop: 'katana', beard: 'short' },
+    43: { fem: 1, age: 'mid', hair: 'hime', hc: '#1c1a24', fit: 'kimono' },
+    44: { fem: 0, hair: 'pony', hc: '#1c1a24', fit: 'kimono', prop: 'katana' },
+    45: { fem: 0, age: 'old', hair: 'topknot', hc: '#e0e0e6', fit: 'kimono', prop: 'staff', beard: 'long' },
+    46: { fem: 1, hair: 'curly', hc: '#e6c878', fit: 'gown', prop: 'fan' },
+    47: { fem: 0, hair: 'slick', hc: '#2a2030', fit: 'suit', beard: 'short' },
+    48: { fem: 0, hair: 'messy', hc: '#b01828', fit: 'coat', prop: 'mask' }
+  };
+  var OUTFIT = {
+    robe: ['#3d5a8a', '#24365a'], coat: ['#3a3450', '#221e33'], vest: ['#7a2a2a', '#4a1616'], lab: ['#e8e8ee', '#b8bcc8'],
+    jacket: ['#2e3a55', '#1a2236'], gown: ['#6a2a5a', '#3e1636'], gi: ['#e6e0d0', '#b8b09c'], armor: ['#5a1a1a', '#2e0c0c'],
+    miko: ['#f4f0ea', '#cfc8bc'], suit: ['#2a2e3e', '#161a26'], hood: ['#1a1626', '#0c0a14'], military: ['#4a5236', '#2a3020'],
+    overalls: ['#6a5236', '#3e2e1c'], kimono: ['#2e3a6a', '#1a2244']
+  };
+  function shade(hex, f) {
+    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * f))); g = Math.max(0, Math.min(255, Math.round(g * f))); b = Math.max(0, Math.min(255, Math.round(b * f)));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+  function portrait(g, c, r) {
+    var n = numOf(c), L = LOOKS[n] || { fem: 0, hair: 'short', hc: '#222', fit: 'coat' };
+    var skin = L.shadow ? '#2a2438' : (n % 5 === 0 ? '#e8b88e' : n % 3 === 0 ? '#f1c9a5' : '#f6d3b3');
+    var skinD = shade(L.shadow ? '#2a2438' : '#f1c9a5', 0.82);
+    var ink = '#1a1220', hc = L.hc, hcD = shade(hc === '#eeeeee' ? '#dddddd' : hc, 0.7);
+    var of = OUTFIT[L.fit] || OUTFIT.coat, oc = of[0], ocD = of[1];
+    var old = L.age === 'old';
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    function outline() { g.strokeStyle = ink; g.lineWidth = 1.6; g.stroke(); }
+    /* back hair */
+    g.fillStyle = hcD;
+    if (L.hair === 'long' || L.hair === 'hime' || L.hair === 'braid') { rr(g, -19, -26, 38, L.hair === 'braid' ? 50 : 58, 12); g.fill(); outline(); }
+    if (L.hair === 'pony') { g.beginPath(); g.moveTo(12, -24); g.quadraticCurveTo(34, -18, 30, 16); g.quadraticCurveTo(26, 26, 20, 18); g.quadraticCurveTo(24, 0, 12, -10); g.closePath(); g.fill(); outline(); }
+    if (L.hair === 'braid') { g.fillStyle = hc; g.beginPath(); g.moveTo(-12, 8); g.quadraticCurveTo(-26, 18, -20, 40); g.lineTo(-12, 40); g.quadraticCurveTo(-16, 22, -6, 12); g.closePath(); g.fill(); outline(); }
+    /* shoulders / outfit */
+    g.beginPath(); g.moveTo(-34, 40); g.quadraticCurveTo(-32, 14, -12, 9); g.lineTo(12, 9); g.quadraticCurveTo(32, 14, 34, 40); g.closePath();
+    g.fillStyle = oc; g.fill(); outline();
+    g.save(); g.clip();
+    g.fillStyle = ocD; g.fillRect(14, 8, 22, 34);
+    g.restore();
+    /* outfit details */
+    g.strokeStyle = ink; g.lineWidth = 1.4;
+    if (L.fit === 'miko') { g.fillStyle = '#c8263a'; g.beginPath(); g.moveTo(-34, 40); g.lineTo(-14, 26); g.lineTo(0, 40); g.closePath(); g.fill(); g.beginPath(); g.moveTo(34, 40); g.lineTo(14, 26); g.lineTo(0, 40); g.closePath(); g.fill(); }
+    else if (L.fit === 'gi' || L.fit === 'kimono' || L.fit === 'robe') { g.fillStyle = r.c; g.beginPath(); g.moveTo(-9, 9); g.lineTo(0, 24); g.lineTo(9, 9); g.lineTo(5, 8); g.lineTo(0, 17); g.lineTo(-5, 8); g.closePath(); g.fill(); g.strokeStyle = shade(ocD, 0.8); g.beginPath(); g.moveTo(-30, 30); g.lineTo(30, 30); g.stroke(); if (L.fit !== 'gi') { g.strokeStyle = r.c; g.lineWidth = 3; g.beginPath(); g.moveTo(-31, 30); g.lineTo(31, 30); g.stroke(); } }
+    else if (L.fit === 'lab') { g.strokeStyle = '#6a7080'; g.beginPath(); g.moveTo(-8, 9); g.lineTo(-12, 40); g.moveTo(8, 9); g.lineTo(12, 40); g.stroke(); g.fillStyle = r.c; g.fillRect(-3, 14, 6, 18); }
+    else if (L.fit === 'suit') { g.fillStyle = '#f0ece4'; g.beginPath(); g.moveTo(-8, 9); g.lineTo(0, 22); g.lineTo(8, 9); g.closePath(); g.fill(); g.fillStyle = r.c; g.beginPath(); g.moveTo(-2, 12); g.lineTo(2, 12); g.lineTo(3, 30); g.lineTo(0, 34); g.lineTo(-3, 30); g.closePath(); g.fill(); g.strokeStyle = ink; g.beginPath(); g.moveTo(-8, 9); g.lineTo(-16, 26); g.moveTo(8, 9); g.lineTo(16, 26); g.stroke(); }
+    else if (L.fit === 'military') { g.fillStyle = '#d8b24a'; [-18, 18].forEach(function (x) { g.fillRect(x - 6, 12, 12, 4); }); g.fillStyle = r.c; g.fillRect(-2, 10, 4, 30); g.fillStyle = '#d8b24a'; g.beginPath(); g.arc(-8, 24, 2, 0, 7); g.fill(); }
+    else if (L.fit === 'armor') { g.strokeStyle = '#d8b24a'; g.lineWidth = 2; [-22, -12, 12, 22].forEach(function (x) { g.beginPath(); g.moveTo(x, 18); g.lineTo(x + (x < 0 ? -4 : 4), 40); g.stroke(); }); g.fillStyle = '#d8b24a'; g.fillRect(-28, 16, 56, 3); }
+    else if (L.fit === 'gown') { g.strokeStyle = '#e9c46a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-14, 12); g.quadraticCurveTo(0, 30, 14, 12); g.stroke(); g.fillStyle = r.c; g.beginPath(); g.arc(0, 24, 3, 0, 7); g.fill(); }
+    else if (L.fit === 'overalls') { g.fillStyle = '#3a4a6a'; g.fillRect(-16, 20, 32, 20); g.fillRect(-16, 12, 5, 12); g.fillRect(11, 12, 5, 12); g.fillStyle = '#d8b24a'; g.fillRect(-15, 20, 3, 3); g.fillRect(12, 20, 3, 3); }
+    else { g.strokeStyle = r.c; g.lineWidth = 2.4; g.beginPath(); g.moveTo(-7, 9); g.lineTo(-12, 40); g.moveTo(7, 9); g.lineTo(12, 40); g.stroke(); }
+    if (L.prop === 'scarf') { g.fillStyle = r.c; rr(g, -13, 6, 26, 8, 3); g.fill(); outline(); g.beginPath(); g.moveTo(6, 12); g.lineTo(12, 34); g.lineTo(4, 32); g.closePath(); g.fill(); outline(); }
+    /* neck */
+    g.fillStyle = skinD; g.fillRect(-6, -2, 12, 13);
+    /* head */
+    g.fillStyle = skin; g.beginPath(); g.ellipse(0, -13, 14, 16, 0, 0, Math.PI * 2); g.fill(); outline();
+    if (!L.shadow) { g.fillStyle = skin; g.beginPath(); g.ellipse(-14, -12, 2.6, 3.6, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(14, -12, 2.6, 3.6, 0, 0, 7); g.fill(); }
+    /* face */
+    if (!L.shadow) {
+      g.fillStyle = ink;
+      var ey = -12;
+      if (L.fem) { g.beginPath(); g.ellipse(-5.5, ey, 2.1, 2.8, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(5.5, ey, 2.1, 2.8, 0, 0, 7); g.fill(); g.strokeStyle = ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-8.5, ey - 2); g.lineTo(-10, ey - 4); g.moveTo(8.5, ey - 2); g.lineTo(10, ey - 4); g.stroke(); }
+      else { g.beginPath(); g.ellipse(-5.5, ey, 1.8, 2.3, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(5.5, ey, 1.8, 2.3, 0, 0, 7); g.fill(); }
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(-5, ey - 1, 0.8, 0, 7); g.fill(); g.beginPath(); g.arc(6, ey - 1, 0.8, 0, 7); g.fill();
+      g.strokeStyle = L.fem ? hcD : shade(hc === '#eeeeee' ? '#999' : hc, 0.6); g.lineWidth = old ? 2.2 : 1.6;
+      g.beginPath(); g.moveTo(-9, ey - 5.5); g.lineTo(-2.5, ey - (L.fem ? 6.5 : 5.5)); g.moveTo(2.5, ey - (L.fem ? 6.5 : 5.5)); g.lineTo(9, ey - 5.5); g.stroke();
+      g.strokeStyle = skinD; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0.5, ey + 2); g.lineTo(-1, ey + 5); g.lineTo(1.2, ey + 5.4); g.stroke();
+      g.strokeStyle = '#9a3a3a'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-4, -2.5); g.quadraticCurveTo(0, old ? -1.5 : 0.5, 4, -2.5); g.stroke();
+      if (L.fem) { g.fillStyle = 'rgba(230,110,110,.35)'; g.beginPath(); g.ellipse(-9, -7, 3, 1.6, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(9, -7, 3, 1.6, 0, 0, 7); g.fill(); }
+      if (old) { g.strokeStyle = 'rgba(120,70,50,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, -16); g.lineTo(-9, -15); g.moveTo(9, -15); g.lineTo(12, -16); g.stroke(); }
+      if (L.scar) { g.strokeStyle = '#b0504a'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(6, -19); g.lineTo(9, -7); g.stroke(); }
+    } else {
+      g.fillStyle = '#c9b6ff'; g.shadowColor = '#c9b6ff'; g.shadowBlur = 6; g.beginPath(); g.ellipse(-5, -12, 2.4, 1.4, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(5, -12, 2.4, 1.4, 0, 0, 7); g.fill(); g.shadowBlur = 0;
+    }
+    /* front hair */
+    g.fillStyle = hc; g.strokeStyle = ink; g.lineWidth = 1.6;
+    var h = L.hair;
+    if (h === 'hood') { g.fillStyle = '#1a1626'; g.beginPath(); g.moveTo(-22, 8); g.quadraticCurveTo(-24, -34, 0, -36); g.quadraticCurveTo(24, -34, 22, 8); g.lineTo(15, 6); g.quadraticCurveTo(17, -22, 0, -24); g.quadraticCurveTo(-17, -22, -15, 6); g.closePath(); g.fill(); outline(); }
+    else if (h !== 'bald') {
+      g.beginPath();
+      if (h === 'spiky' || h === 'mohawk') {
+        g.moveTo(-15, -14); g.lineTo(-20, -26); g.lineTo(-12, -24); g.lineTo(-12, -36); g.lineTo(-5, -28); g.lineTo(0, -40); g.lineTo(5, -28); g.lineTo(12, -36); g.lineTo(12, -24); g.lineTo(20, -26); g.lineTo(15, -14); g.quadraticCurveTo(8, -20, 0, -18); g.quadraticCurveTo(-8, -20, -15, -14);
+      } else if (h === 'hime') {
+        g.moveTo(-16, -6); g.lineTo(-16, -16); g.quadraticCurveTo(-14, -31, 0, -31); g.quadraticCurveTo(14, -31, 16, -16); g.lineTo(16, -6); g.lineTo(12, -6); g.lineTo(12, -18); g.lineTo(-12, -18); g.lineTo(-12, -6); g.closePath();
+      } else if (h === 'slick') {
+        g.moveTo(-15, -12); g.quadraticCurveTo(-17, -30, 0, -30); g.quadraticCurveTo(17, -30, 15, -12); g.quadraticCurveTo(10, -22, 2, -21); g.quadraticCurveTo(-8, -20, -15, -12);
+      } else if (h === 'messy') {
+        g.moveTo(-15, -12); g.lineTo(-17, -24); g.lineTo(-11, -23); g.lineTo(-9, -31); g.lineTo(-3, -26); g.lineTo(3, -33); g.lineTo(6, -26); g.lineTo(14, -29); g.lineTo(13, -22); g.lineTo(17, -20); g.lineTo(15, -12); g.quadraticCurveTo(6, -19, -2, -17); g.quadraticCurveTo(-9, -20, -15, -12);
+      } else if (h === 'curly') {
+        g.moveTo(-16, -10); for (var k = 0; k < 7; k++) { var a = Math.PI + k * Math.PI / 6; g.arc(Math.cos(a) * 15, -17 + Math.sin(a) * 14, 5.5, 0, 7); } g.moveTo(-15, -12); g.quadraticCurveTo(0, -22, 15, -12);
+      } else {
+        g.moveTo(-15, -12); g.quadraticCurveTo(-17, -31, 0, -31); g.quadraticCurveTo(17, -31, 15, -12); g.quadraticCurveTo(9, -19, 4, -18); g.quadraticCurveTo(-2, -24, -8, -18); g.quadraticCurveTo(-12, -17, -15, -12);
+      }
+      g.closePath(); g.fill(); outline();
+      /* hair shine */
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.4; g.beginPath(); g.arc(-2, -20, 8, Math.PI * 1.15, Math.PI * 1.5); g.stroke();
+    } else {
+      g.strokeStyle = 'rgba(120,70,50,.35)'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, -18, 8, Math.PI * 1.2, Math.PI * 1.8); g.stroke();
+    }
+    if (h === 'bun' || h === 'updo') { g.fillStyle = hc; g.beginPath(); g.arc(0, -33, 6.5, 0, 7); g.fill(); outline(); if (h === 'updo') { g.fillStyle = r.c; g.beginPath(); g.arc(5, -35, 2, 0, 7); g.fill(); } }
+    if (h === 'topknot') { g.fillStyle = hc; rr(g, -3.5, -40, 7, 11, 3); g.fill(); outline(); }
+    if (h === 'pony') { g.fillStyle = r.c; g.beginPath(); g.arc(13, -22, 2.6, 0, 7); g.fill(); }
+    /* facial hair */
+    if (L.beard === 'long') { g.fillStyle = hc; g.beginPath(); g.moveTo(-11, -8); g.quadraticCurveTo(-12, 12, 0, 24); g.quadraticCurveTo(12, 12, 11, -8); g.quadraticCurveTo(6, -2, 0, -1); g.quadraticCurveTo(-6, -2, -11, -8); g.closePath(); g.fill(); outline(); g.strokeStyle = hcD; g.lineWidth = 1; g.beginPath(); g.moveTo(-4, 4); g.lineTo(-3, 16); g.moveTo(4, 4); g.lineTo(3, 16); g.stroke(); g.fillStyle = hc; g.beginPath(); g.moveTo(-7, -5); g.quadraticCurveTo(0, -8, 7, -5); g.quadraticCurveTo(0, -3, -7, -5); g.fill(); }
+    else if (L.beard === 'short') { g.fillStyle = shade(hc, 0.9); g.globalAlpha = 0.85; g.beginPath(); g.moveTo(-12, -9); g.quadraticCurveTo(-10, 5, 0, 7); g.quadraticCurveTo(10, 5, 12, -9); g.quadraticCurveTo(7, 0, 0, 0); g.quadraticCurveTo(-7, 0, -12, -9); g.closePath(); g.fill(); g.globalAlpha = 1; }
+    /* props */
+    var p = L.prop;
+    if (p === 'glasses') { g.strokeStyle = '#e9c46a'; g.lineWidth = 1.4; g.beginPath(); g.arc(-5.5, -12, 4.4, 0, 7); g.stroke(); g.beginPath(); g.arc(5.5, -12, 4.4, 0, 7); g.stroke(); g.beginPath(); g.moveTo(-1.1, -12); g.lineTo(1.1, -12); g.moveTo(-9.9, -12.5); g.lineTo(-14, -14); g.moveTo(9.9, -12.5); g.lineTo(14, -14); g.stroke(); }
+    if (p === 'goggles') { g.fillStyle = '#5a3a1a'; rr(g, -15, -30, 30, 5, 2); g.fill(); g.fillStyle = '#9ad8ff'; g.strokeStyle = '#c8a050'; g.lineWidth = 1.6; [-7, 7].forEach(function (x) { g.beginPath(); g.arc(x, -27.5, 5, 0, 7); g.fill(); g.stroke(); }); }
+    if (p === 'cap') { g.fillStyle = ocD; g.beginPath(); g.arc(0, -24, 16, Math.PI, 0); g.closePath(); g.fill(); outline(); g.fillStyle = '#1a1220'; g.beginPath(); g.ellipse(0, -23.5, 20, 3.2, 0, 0, 7); g.fill(); g.fillStyle = '#d8b24a'; g.beginPath(); g.arc(0, -30, 2.4, 0, 7); g.fill(); }
+    if (p === 'mask') { g.fillStyle = '#1a1220'; g.beginPath(); g.moveTo(-14, -8); g.lineTo(14, -8); g.quadraticCurveTo(10, 4, 0, 5); g.quadraticCurveTo(-10, 4, -14, -8); g.closePath(); g.fill(); outline(); }
+    if (p === 'katana') { g.save(); g.rotate(0.32); g.fillStyle = '#e8eef6'; g.strokeStyle = ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(27, -44); g.lineTo(31, -42); g.lineTo(29, 8); g.lineTo(26, 8); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#d8b24a'; g.fillRect(23, 8, 9, 3); g.fillStyle = '#2a2236'; g.fillRect(25.5, 11, 4, 18); g.restore(); }
+    if (p === 'rapier') { g.save(); g.rotate(-0.3); g.strokeStyle = '#e8eef6'; g.lineWidth = 2; g.beginPath(); g.moveTo(-28, -42); g.lineTo(-27, 10); g.stroke(); g.strokeStyle = '#d8b24a'; g.lineWidth = 1.6; g.beginPath(); g.arc(-27, 13, 4, 0, 7); g.stroke(); g.restore(); }
+    if (p === 'staff') { g.strokeStyle = '#8a5a2a'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(28, -40); g.lineTo(26, 40); g.stroke(); g.fillStyle = r.c; g.beginPath(); g.arc(28, -40, 4, 0, 7); g.fill(); }
+    if (p === 'gohei') { g.strokeStyle = '#c8a050'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(27, -30); g.lineTo(27, 38); g.stroke(); g.fillStyle = '#fbf8f0'; g.strokeStyle = ink; g.lineWidth = 1; [-1, 1].forEach(function (d) { g.beginPath(); g.moveTo(27, -28); g.lineTo(27 + d * 9, -22); g.lineTo(27 + d * 3, -18); g.lineTo(27 + d * 10, -12); g.lineTo(27 + d * 3, -8); g.lineTo(27, -6); g.closePath(); g.fill(); g.stroke(); }); }
+    if (p === 'fan') { g.save(); g.translate(-27, 18); g.fillStyle = r.c; g.strokeStyle = ink; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 16, Math.PI * 1.15, Math.PI * 1.85); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = '#e9c46a'; for (var f = 1; f < 5; f++) { var aa = Math.PI * 1.15 + f * Math.PI * 0.7 / 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(aa) * 16, Math.sin(aa) * 16); g.stroke(); } g.restore(); }
+    if (p === 'notebook') { g.save(); g.translate(-25, 26); g.rotate(-0.2); g.fillStyle = '#f4ecd8'; rr(g, -8, -11, 16, 22, 2); g.fill(); outline(); g.strokeStyle = '#8a8070'; g.lineWidth = 1; g.beginPath(); g.moveTo(-4, -5); g.lineTo(4, -5); g.moveTo(-4, 0); g.lineTo(4, 0); g.moveTo(-4, 5); g.lineTo(2, 5); g.stroke(); g.restore(); }
+    if (p === 'herb') { g.strokeStyle = '#5fae4a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-27, 36); g.quadraticCurveTo(-26, 20, -24, 8); g.stroke(); g.fillStyle = '#7fd06a'; [[-29, 14], [-21, 18], [-28, 24], [-20, 28]].forEach(function (q) { g.beginPath(); g.ellipse(q[0], q[1], 4.5, 2.2, q[0] < -25 ? -0.6 : 0.6, 0, 7); g.fill(); }); }
+    if (p === 'pistol') { g.save(); g.translate(-26, 20); g.fillStyle = '#6a6a74'; rr(g, -12, -4, 24, 5, 1.5); g.fill(); outline(); g.fillStyle = '#5a3a22'; g.beginPath(); g.moveTo(-8, 1); g.lineTo(-3, 1); g.lineTo(-5, 13); g.lineTo(-11, 13); g.closePath(); g.fill(); outline(); g.restore(); }
+    if (p === 'fists') { g.fillStyle = skin; [-26, 26].forEach(function (x) { g.beginPath(); g.arc(x, 24, 7, 0, 7); g.fill(); outline(); g.strokeStyle = skinD; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 4, 22); g.lineTo(x + 4, 22); g.moveTo(x - 4, 26); g.lineTo(x + 4, 26); g.stroke(); }); }
+  }
+  function motif(g, c, cx, cy, s, col) { /* role-flavoured figure/object drawn over the realm backdrop */
+    var role = (c.role || '').toLowerCase(), n = numOf(c);
+    g.save(); g.translate(cx, cy); g.scale(s, s); g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2.2; g.lineJoin = 'round'; g.lineCap = 'round';
+    if (c.cat === 'seal') {
+      if (/pistol/.test((c.n || '').toLowerCase())) { g.strokeRect(-26, -12, 40, 10); g.beginPath(); g.moveTo(-14, -2); g.lineTo(-20, 22); g.lineTo(-8, 22); g.lineTo(-4, -2); g.stroke(); g.beginPath(); g.arc(22, -7, 6, 0, Math.PI * 2); g.stroke(); }
+      else if (/scroll/.test((c.n || '').toLowerCase())) { g.strokeRect(-22, -24, 44, 48); g.beginPath(); g.moveTo(-28, -24); g.lineTo(28, -24); g.moveTo(-28, 24); g.lineTo(28, 24); g.moveTo(-12, -12); g.lineTo(12, -12); g.moveTo(-12, -2); g.lineTo(12, -2); g.moveTo(-12, 8); g.lineTo(6, 8); g.stroke(); }
+      else if (/core/.test((c.n || '').toLowerCase())) { g.beginPath(); for (var k = 0; k < 6; k++) { var a = k * Math.PI / 3; g.lineTo(Math.cos(a) * 26, Math.sin(a) * 26); } g.closePath(); g.stroke(); g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill(); }
+      else if (/heart/.test((c.n || '').toLowerCase())) { g.beginPath(); g.moveTo(0, 24); g.bezierCurveTo(-34, 0, -22, -26, 0, -10); g.bezierCurveTo(22, -26, 34, 0, 0, 24); g.stroke(); g.beginPath(); g.moveTo(-8, -2); g.lineTo(0, 6); g.lineTo(12, -10); g.stroke(); }
+      else if (/stone|veil/.test((c.n || '').toLowerCase())) { g.beginPath(); g.moveTo(0, -28); g.lineTo(20, -8); g.lineTo(12, 26); g.lineTo(-12, 26); g.lineTo(-20, -8); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(0, -28); g.lineTo(0, 26); g.moveTo(-20, -8); g.lineTo(20, -8); g.stroke(); }
+      else { g.beginPath(); g.moveTo(-18, -26); g.lineTo(18, -26); g.lineTo(22, 4); g.quadraticCurveTo(0, 34, -22, 4); g.closePath(); g.stroke(); g.beginPath(); g.arc(0, -4, 7, 0, Math.PI * 2); g.fill(); }
+    } else if (c.cat === 'lore') {
+      if (n === 58) { /* tournament: crossed blades over a ring */
+        g.beginPath(); g.arc(0, 4, 26, 0, Math.PI * 2); g.stroke();
+        [-1, 1].forEach(function (d) { g.save(); g.rotate(d * 0.6); g.beginPath(); g.moveTo(0, -32); g.lineTo(0, 22); g.moveTo(-8, 14); g.lineTo(8, 14); g.stroke(); g.restore(); });
+      } else if (n === 59) { /* broken seals */
+        g.beginPath(); g.arc(-8, 0, 22, 0.6, Math.PI * 1.7); g.stroke(); g.beginPath(); g.arc(10, 2, 22, Math.PI * 0.8, Math.PI * 2.4); g.stroke();
+        g.beginPath(); g.moveTo(-2, -26); g.lineTo(4, -8); g.lineTo(-4, 4); g.lineTo(3, 26); g.stroke();
+      } else if (n === 60) { /* war between realms: banners */
+        [-1, 1].forEach(function (d) { g.beginPath(); g.moveTo(d * 20, -30); g.lineTo(d * 20, 30); g.stroke(); g.beginPath(); g.moveTo(d * 20, -28); g.lineTo(d * 2, -22); g.lineTo(d * 20, -12); g.closePath(); g.fill(); });
+        g.beginPath(); g.moveTo(-10, 10); g.lineTo(10, -4); g.moveTo(10, 10); g.lineTo(-10, -4); g.stroke();
+      } else if (n === 56) { /* sagas: open book */
+        g.beginPath(); g.moveTo(0, -18); g.quadraticCurveTo(-16, -26, -30, -20); g.lineTo(-30, 20); g.quadraticCurveTo(-16, 14, 0, 22); g.quadraticCurveTo(16, 14, 30, 20); g.lineTo(30, -20); g.quadraticCurveTo(16, -26, 0, -18); g.lineTo(0, 22); g.stroke();
+      } else { /* convergence: six orbs meeting */
+        for (var q = 0; q < 6; q++) { var b = q * Math.PI / 3; g.beginPath(); g.arc(Math.cos(b) * 22, Math.sin(b) * 22, 6, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(Math.cos(b) * 15, Math.sin(b) * 15); g.lineTo(Math.cos(b) * 6, Math.sin(b) * 6); g.stroke(); }
+        g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill();
+      }
+    } else {
+      portrait(g, c, realmOf(c));
+    }
+    g.restore();
+  }
+  function drawArt(cv, c, big) {
+    var r = realmOf(c), w = cv.width, h = cv.height, g = cv.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    var hero = heroMeta(c);
+    var bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, r.c2); bg.addColorStop(1, '#0a0714');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    var su = stageUrl(r);
+    function finish() {
+      if (su) {
+        var im = IMG[su];
+        if (im && im.complete && im.naturalWidth) {
+          g.save(); g.globalAlpha = 0.55; var sc = Math.max(w / im.naturalWidth, h / im.naturalHeight); var dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+          g.drawImage(im, (w - dw) / 2, (h - dh) * 0.35, dw, dh); g.restore();
+          var vg = g.createLinearGradient(0, 0, 0, h); vg.addColorStop(0, 'rgba(8,4,16,.15)'); vg.addColorStop(1, 'rgba(8,4,16,.85)'); g.fillStyle = vg; g.fillRect(0, 0, w, h);
+        }
+      }
+      /* sunburst */
+      g.save(); g.translate(w / 2, h * 0.5); g.globalAlpha = 0.13; g.fillStyle = r.c;
+      for (var i = 0; i < 12; i++) { g.rotate(Math.PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-w * 0.06, -h); g.lineTo(w * 0.06, -h); g.closePath(); g.fill(); }
+      g.restore();
+      if (hero) {
+        emblem(g, r.key, w * 0.5, h * 0.46, Math.min(w, h) / (big ? 78 : 70), 'rgba(255,255,255,.28)', 2.4);
+        var hm = hero, fr = hm.frames && hm.frames.idle_0;
+        var him = IMG[hm.sheet];
+        if (fr && him && him.complete && him.naturalWidth) {
+          var scale = (h * (big ? 0.9 : 0.88)) / fr.h; scale = Math.max(1, Math.round(scale * 2) / 2);
+          var dw2 = fr.w * scale, dh2 = fr.h * scale;
+          g.save(); g.imageSmoothingEnabled = false;
+          g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6; g.shadowOffsetY = 3;
+          g.drawImage(him, fr.x, fr.y, fr.w, fr.h, Math.round((w - dw2) / 2), Math.round(h - dh2 - h * 0.03), Math.round(dw2), Math.round(dh2));
+          g.restore();
+        }
+      } else {
+        emblem(g, r.key, w * 0.5, h * 0.47, Math.min(w, h) / (big ? 95 : 88), 'rgba(255,255,255,.20)', 2.4);
+        if (c.cat === 'ally') {
+          emblem(g, r.key, w * 0.5, h * 0.42, Math.min(w, h) / (big ? 80 : 76), 'rgba(255,255,255,.16)', 2.4);
+          motif(g, c, w * 0.5, h * (big ? 0.52 : 0.58), Math.min(w, h) / (big ? 104 : 80), r.c);
+        } else {
+          motif(g, c, w * 0.5, h * 0.5, Math.min(w, h) / (big ? 78 : 74), r.c);
+          motif(g, c, w * 0.5 - 1, h * 0.5 - 1.5, Math.min(w, h) / (big ? 78 : 74), 'rgba(255,248,230,.92)');
+        }
+      }
+      /* frame lines */
+      g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; g.strokeRect(3.5, 3.5, w - 7, h - 7);
+      cv.dataset.drawn = '1';
+    }
+    var waits = [];
+    if (su) waits.push(su);
+    if (hero) waits.push(hero.sheet);
+    var left = 0;
+    waits.forEach(function (u) { var im = img(u); if (!(im.complete && im.naturalWidth)) left++; });
+    finish();
+    if (left) waits.forEach(function (u) { var im = IMG[u]; if (!(im.complete && im.naturalWidth)) im.addEventListener('load', function () { if (cv.isConnected) finish(); }, { once: true }); });
+  }
+  function drawSleeve(cv, c) {
+    var r = realmOf(c), w = cv.width, h = cv.height, g = cv.getContext('2d');
+    g.clearRect(0, 0, w, h);
+    var bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#26223a'); bg.addColorStop(1, '#15121f'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    g.save(); g.globalAlpha = 0.16; g.fillStyle = r.c; g.fillRect(0, 0, w, h); g.restore();
+    /* embossed plastic pocket seams */
+    g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 1.5; g.strokeRect(6.5, 6.5, w - 13, h - 13);
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.strokeRect(8.5, 8.5, w - 17, h - 17);
+    g.save(); g.globalAlpha = 0.22; emblem(g, r.key, w / 2, h * 0.5, Math.min(w, h) / 80, '#d8d2e6', 2.2); g.restore();
+    g.save(); g.globalAlpha = 0.10; g.strokeStyle = '#fff'; for (var y = -h; y < h * 2; y += 9) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w); g.stroke(); } g.restore();
+    cv.dataset.drawn = '1';
+  }
+
+  /* ---------- state ---------- */
+  var B = null, M = null, filter = 'all', scrollY = 0, scrollPend = false, curId = null, lastFocus = null;
+  function list() { var all = cards(); return filter === 'all' ? all : all.filter(function (c) { return realmOf(c).key === filter; }); }
+  function counts() {
+    var all = cards(), out = { all: { got: 0, tot: all.length } };
+    REALMS.forEach(function (r) { out[r.key] = { got: 0, tot: 0 }; });
+    all.forEach(function (c) { var k = realmOf(c).key, o = owned(c); out[k].tot++; if (o) { out[k].got++; out.all.got++; } });
+    return out;
+  }
+
+  function css() {
+    if (document.getElementById('ssb-css')) return;
+    var st = document.createElement('style'); st.id = 'ssb-css';
+    st.textContent = [
+      '#ssb-ov{position:fixed;inset:0;z-index:130;background:radial-gradient(120% 70% at 50% 0%,#2a2140 0%,#14101f 55%,#0b0912 100%);color:#f4efe4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}',
+      '#ssb-ov *{box-sizing:border-box}',
+      '#ssb-ov .ssb-hd{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0));border-bottom:1px solid rgba(233,196,106,.35)}',
+      '#ssb-ov .ssb-top{display:flex;align-items:center;gap:8px}',
+      '#ssb-ov .ssb-ttl{flex:1;min-width:0;text-align:center}',
+      '#ssb-ov .ssb-ttl b{display:block;font:800 21px/1.05 Georgia,"Iowan Old Style",Palatino,serif;letter-spacing:.08em;color:#f6d98a;text-shadow:0 2px 0 #4a2f08,0 0 14px rgba(233,196,106,.35);white-space:nowrap}',
+      '#ssb-ov .ssb-ttl small{display:block;margin-top:3px;font:700 10.5px/1 system-ui;letter-spacing:.24em;color:#d9cdb0}',
+      '#ssb-ov .ssb-back,#ssb-ov .ssb-x{flex:0 0 auto;min-width:58px;height:40px;border-radius:12px;border:0;background:#24384f;color:#f4f7fb;box-shadow:inset 0 0 0 1.5px rgba(190,214,232,.45);font:700 14px system-ui;padding:0 10px}',
+      '#ssb-ov .ssb-x{min-width:44px;width:44px;font-size:22px;padding:0}',
+      '#ssb-ov .ssb-prog{display:flex;align-items:center;gap:10px;margin-top:9px}',
+      '#ssb-ov .ssb-cnt{flex:0 0 auto;font:800 13px/1 system-ui;color:#f6d98a;white-space:nowrap}',
+      '#ssb-ov .ssb-bar{flex:1;height:10px;border-radius:999px;background:#0c0a14;box-shadow:inset 0 0 0 1px rgba(233,196,106,.45);overflow:hidden}',
+      '#ssb-ov .ssb-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#a8741a,#f6d98a 60%,#fff1bf);box-shadow:0 0 8px rgba(246,217,138,.6)}',
+      '#ssb-ov .ssb-filters{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08)}',
+      '#ssb-ov .ssb-pill{min-width:0;height:38px;border-radius:12px;border:1.5px solid var(--rc,#888);background:rgba(255,255,255,.04);color:#ece6da;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;overflow:hidden}',
+      '#ssb-ov .ssb-pill span{display:block;max-width:100%;font:700 11px/1 system-ui;white-space:nowrap;overflow:hidden;text-overflow:clip}',
+      '#ssb-ov .ssb-pill em{font:700 10px/1 system-ui;font-style:normal;color:var(--rc,#ccc);opacity:.95}',
+      '#ssb-ov .ssb-pill.on{background:var(--rc,#888);color:#120c1a;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.4)}',
+      '#ssb-ov .ssb-pill.on em{color:#120c1a}',
+      '#ssb-ov .ssb-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 10px calc(env(safe-area-inset-bottom) + 16px);background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px),linear-gradient(180deg,#1d1830,#141020)}',
+      '#ssb-ov .ssb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}',
+      '#ssb-ov .ssb-slot{position:relative;min-width:0;border:0;padding:5px;border-radius:9px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 2px 6px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:4px;text-align:center;color:inherit}',
+      '#ssb-ov .ssb-card{position:relative;border-radius:6px;overflow:hidden;border:2.5px solid var(--rar,#c9ced6);background:#0b0912;box-shadow:0 3px 8px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.25)}',
+      '#ssb-ov .ssb-card canvas{display:block;width:100%;height:auto;aspect-ratio:5/6}',
+      '#ssb-ov .ssb-rh{position:absolute;left:0;right:0;top:0;height:15px;background:var(--rc);color:#120c1a;font:800 8.5px/15px system-ui;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden}',
+      '#ssb-ov .ssb-num{position:absolute;left:3px;bottom:3px;padding:1px 4px;border-radius:4px;background:rgba(0,0,0,.72);color:#f6d98a;font:800 10px/1.2 system-ui}',
+      '#ssb-ov .ssb-nm{display:block;font:700 11px/1.15 system-ui;color:#fff;min-height:25px;overflow:hidden;overflow-wrap:anywhere}',
+      '#ssb-ov .ssb-rr{display:flex;align-items:center;justify-content:center;gap:3px;font:800 9px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--rar,#ccc)}',
+      '#ssb-ov .ssb-slot.empty .ssb-card{border:2px dashed rgba(220,214,236,.38);box-shadow:inset 0 3px 10px rgba(0,0,0,.7)}',
+      '#ssb-ov .ssb-slot.empty .ssb-rh{opacity:.45}',
+      '#ssb-ov .ssb-slot.empty .ssb-num{color:#bdb6cc;background:rgba(0,0,0,.5)}',
+      '#ssb-ov .ssb-q{position:absolute;left:0;right:0;top:56%;text-align:center;font:800 20px/1 Georgia,serif;color:rgba(235,230,245,.55);letter-spacing:.1em;text-shadow:0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(0,0,0,.6)}',
+      '#ssb-ov .ssb-slot.empty .ssb-nm{color:rgba(220,214,236,.5);letter-spacing:.2em}',
+      '#ssb-ov .ssb-slot.empty .ssb-rr{color:rgba(200,194,214,.55)}',
+      '#ssb-ov .ssb-lock{position:absolute;right:4px;bottom:3px;width:11px;height:12px}',
+      '#ssb-mo{position:fixed;inset:0;z-index:140;background:rgba(4,3,10,.86);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4efe4;overflow:hidden}',
+      '#ssb-mo *{box-sizing:border-box}',
+      '#ssb-mo .ssm-nav{flex:0 0 auto;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}',
+      '#ssb-mo .ssm-nav span{font:700 12px system-ui;color:#d9cdb0;letter-spacing:.08em}',
+      '#ssb-mo button{border:0;border-radius:12px;background:#24384f;color:#f4f7fb;box-shadow:inset 0 0 0 1.5px rgba(190,214,232,.45);font:700 14px system-ui;height:40px;min-width:44px;padding:0 12px}',
+      '#ssb-mo button[disabled]{opacity:.35}',
+      '#ssb-mo .ssm-card{flex:1 1 auto;min-height:0;width:min(100%,340px);display:flex;flex-direction:column;border-radius:16px;padding:10px;background:linear-gradient(160deg,#2b2340,#15111f);border:4px solid var(--rar,#c9ced6);box-shadow:0 0 0 2px #0a0714,0 0 0 4px var(--rar,#c9ced6),0 18px 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.25);overflow:hidden}',
+      '#ssb-mo .ssm-card.locked{border-style:dashed;border-color:rgba(220,214,236,.45);box-shadow:0 0 0 2px #0a0714,0 18px 40px rgba(0,0,0,.7)}',
+      '#ssb-mo .ssm-h{flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-bottom:8px}',
+      '#ssb-mo .ssm-no{flex:0 0 auto;padding:4px 7px;border-radius:7px;background:#0b0912;color:#f6d98a;font:800 14px/1 system-ui;border:1px solid rgba(246,217,138,.5)}',
+      '#ssb-mo .ssm-name{flex:1;min-width:0;font:800 19px/1.1 Georgia,Palatino,serif;color:#fff;overflow-wrap:anywhere}',
+      '#ssb-mo .ssm-art{position:relative;flex:0 0 auto;width:100%;border-radius:10px;overflow:hidden;border:2px solid var(--rc);background:#0b0912}',
+      '#ssb-mo .ssm-art canvas{display:block;width:100%;height:auto;aspect-ratio:6/5}',
+      '#ssb-mo .ssm-rh{position:absolute;left:0;right:0;top:0;height:20px;background:var(--rc);color:#120c1a;font:800 11px/20px system-ui;letter-spacing:.12em;text-transform:uppercase;text-align:center}',
+      '#ssb-mo .ssm-badges{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}',
+      '#ssb-mo .ssm-bd{padding:4px 9px;border-radius:999px;font:800 11px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid currentColor}',
+      '#ssb-mo .ssm-role{flex:0 0 auto;font:700 12px/1.2 system-ui;color:#f6d98a;margin:0 0 6px}',
+      '#ssb-mo .ssm-lore{flex:1 1 auto;min-height:0;overflow-y:auto;margin:0;padding:8px 10px;border-radius:9px;background:rgba(0,0,0,.32);font:500 13.5px/1.38 Georgia,Palatino,serif;color:#f1ebdf}',
+      '#ssb-mo .ssm-tag{flex:0 0 auto;margin-top:7px;text-align:center;font:700 10.5px/1 system-ui;letter-spacing:.1em;text-transform:uppercase;color:#cdbf9a}',
+      '#ssb-mo .ssm-foot{flex:0 0 auto;width:100%;display:flex;gap:8px;margin-top:10px}',
+      '#ssb-mo .ssm-foot button{flex:1}',
+      '#ssb-mo .ssm-q{position:absolute;left:0;right:0;top:58%;text-align:center;font:800 40px/1 Georgia,serif;color:rgba(235,230,245,.55);letter-spacing:.12em}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function slotHtml(c) {
+    var r = realmOf(c), o = owned(c), rar = rarityOf(c);
+    var head = '<i class="ssb-rh">' + esc(r.short) + '</i>';
+    if (o) {
+      return '<button type="button" class="ssb-slot got" data-id="' + c.id + '" data-num="' + esc(c.num) + '" style="--rc:' + r.c + ';--rar:' + rar.c + '" aria-label="Collector Card ' + esc(c.num) + ' ' + esc(c.n) + '">' +
+        '<span class="ssb-card">' + head + '<canvas width="200" height="240" data-art="' + c.id + '"></canvas><b class="ssb-num">' + esc(c.num) + '</b></span>' +
+        '<span class="ssb-nm">' + esc(c.n) + '</span><span class="ssb-rr">' + esc(rar.n) + ' ' + '\u2605'.repeat(Math.min(rar.stars, 5)) + '</span></button>';
+    }
+    return '<button type="button" class="ssb-slot empty" data-id="' + c.id + '" data-num="' + esc(c.num) + '" style="--rc:' + r.c + '" aria-label="Binder slot ' + esc(c.num) + ', not yet collected">' +
+      '<span class="ssb-card">' + head + '<canvas width="200" height="240" data-sleeve="' + c.id + '"></canvas><b class="ssb-num">' + esc(c.num) + '</b><i class="ssb-q">???</i>' +
+      '<svg class="ssb-lock" viewBox="0 0 12 13" aria-hidden="true"><rect x="1.5" y="5.5" width="9" height="6.5" rx="1.2" fill="rgba(220,214,236,.55)"/><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="rgba(220,214,236,.55)" stroke-width="1.4"/></svg></span>' +
+      '<span class="ssb-nm">???</span><span class="ssb-rr">Empty sleeve</span></button>';
+  }
+  function paintBinder(keepScroll) {
+    if (!B) return;
+    var sc = B.querySelector('.ssb-scroll'), y = keepScroll && sc ? sc.scrollTop : 0;
+    var cn = counts(), all = cards();
+    var pills = [{ key: 'all', short: 'All', c: GOLD }].concat(REALMS).map(function (r) {
+      var k = cn[r.key] || { got: 0, tot: 0 };
+      return '<button type="button" class="ssb-pill' + (filter === r.key ? ' on' : '') + '" data-f="' + r.key + '" style="--rc:' + r.c + '" aria-pressed="' + (filter === r.key) + '"><span>' + esc(r.short) + '</span><em>' + k.got + '/' + k.tot + '</em></button>';
+    }).join('');
+    var pct = cn.all.tot ? Math.round(cn.all.got * 100 / cn.all.tot) : 0;
+    B.querySelector('.ssb-filters').innerHTML = pills;
+    B.querySelector('.ssb-cnt').textContent = cn.all.got + ' / ' + TOTAL + ' Collected';
+    B.querySelector('.ssb-bar i').style.width = pct + '%';
+    B.querySelector('.ssb-bar').setAttribute('aria-valuenow', String(cn.all.got));
+    var L = list(), byId = {}; all.forEach(function (c) { byId[c.id] = c; });
+    B.querySelector('.ssb-grid').innerHTML = L.map(slotHtml).join('');
+    B.querySelectorAll('canvas[data-art]').forEach(function (cv) { drawArt(cv, byId[cv.dataset.art], false); });
+    B.querySelectorAll('canvas[data-sleeve]').forEach(function (cv) { drawSleeve(cv, byId[cv.dataset.sleeve]); });
+    sc = B.querySelector('.ssb-scroll'); if (sc) sc.scrollTop = y;
+  }
+  function sfx(n) { try { var PB = root.FFF_PHONE_BRIDGE; if (PB && PB.sfx) PB.sfx(n); } catch (e) {} }
+
+  function openBinder(opts) {
+    css(); closeModal(); if (B) { B.remove(); B = null; }
+    filter = 'all'; scrollY = 0;
+    B = document.createElement('div'); B.id = 'ssb-ov'; B.setAttribute('role', 'dialog'); B.setAttribute('aria-label', 'Shonen Showdown Vol. I Collector Binder');
+    B.innerHTML = '<header class="ssb-hd"><div class="ssb-top"><button type="button" class="ssb-back" data-b="back">\u2039 Back</button>' +
+      '<div class="ssb-ttl"><b>SH\u014cNEN SHOWDOWN</b><small>VOL. I COLLECTOR BINDER</small></div>' +
+      '<button type="button" class="ssb-x" data-b="close" aria-label="Close binder">\u00d7</button></div>' +
+      '<div class="ssb-prog"><span class="ssb-cnt">0 / 60 Collected</span><div class="ssb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0"><i style="width:0%"></i></div></div></header>' +
+      '<nav class="ssb-filters" aria-label="Realm filter"></nav><div class="ssb-scroll"><div class="ssb-grid"></div></div>';
+    B.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.b === 'back') { sfx('ui_back'); closeBinder(true); return; }
+      if (b.dataset.b === 'close') { sfx('ui_back'); closeBinder(false); return; }
+      if (b.dataset.f) { sfx('ui_sel'); filter = b.dataset.f; paintBinder(false); return; }
+      if (b.dataset.id) { sfx('ui_sel'); var sc = B.querySelector('.ssb-scroll'); if (!scrollPend) scrollY = sc ? sc.scrollTop : 0; scrollPend = false; openModal(b.dataset.id); return; }
+    });
+    B.addEventListener('pointerdown', function (e) { e.stopPropagation();
+      var sl = e.target.closest && e.target.closest('.ssb-slot'); if (sl) { var sc0 = B.querySelector('.ssb-scroll'); scrollY = sc0 ? sc0.scrollTop : 0; scrollPend = true; } }, true);
+    document.body.appendChild(B);
+    paintBinder(false);
+    try { var PB = root.FFF_PHONE_BRIDGE; if (PB) PB.hold(); } catch (e) {}
+    try { var PB2 = root.FFF_PHONE_BRIDGE; if (PB2 && PB2.ev) PB2.ev('world:menu:binder'); } catch (e2) {}
+  }
+  function closeBinder(toMenu) {
+    closeModal();
+    if (B) { B.remove(); B = null; }
+    try {
+      var PB = root.FFF_PHONE_BRIDGE;
+      if (PB) { if (toMenu) PB.home(); else PB.close(); return; }
+    } catch (e) {}
+  }
+
+  function hintFor(c) {
+    var ch = c.ch | 0;
+    return ch ? ('Hint: a Volume I card from the Chapter ' + ch + ' set.') : 'Hint: keep exploring Kitsune Ridge and Kitsune-Ch\u016b\u014d.';
+  }
+  function openModal(id) {
+    css(); closeModal();
+    var L = list(), idx = -1; L.forEach(function (c, i) { if (c.id === id) idx = i; });
+    if (idx < 0) return;
+    curId = id;
+    M = document.createElement('div'); M.id = 'ssb-mo'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true');
+    document.body.appendChild(M);
+    paintModal();
+    M.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    M.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('button'); if (!b) { if (e.target === M) closeModal(); return; }
+      var L2 = list(), i2 = -1; L2.forEach(function (c, i) { if (c.id === curId) i2 = i; });
+      if (b.dataset.m === 'close') { sfx('ui_back'); closeModal(); return; }
+      if (b.dataset.m === 'prev' && i2 > 0) { sfx('ui_sel'); curId = L2[i2 - 1].id; paintModal(); return; }
+      if (b.dataset.m === 'next' && i2 < L2.length - 1) { sfx('ui_sel'); curId = L2[i2 + 1].id; paintModal(); return; }
+    });
+  }
+  function paintModal() {
+    if (!M) return;
+    var L = list(), idx = -1; L.forEach(function (c, i) { if (c.id === curId) idx = i; });
+    if (idx < 0) { closeModal(); return; }
+    var c = L[idx], r = realmOf(c), o = owned(c), rar = rarityOf(c);
+    var nav = '<div class="ssm-nav"><button type="button" data-m="prev"' + (idx <= 0 ? ' disabled' : '') + ' aria-label="Previous card">\u2039 Prev</button><span>' + (idx + 1) + ' / ' + L.length + (filter === 'all' ? '' : ' \u00b7 ' + esc(REALMS.filter(function (x) { return x.key === filter; })[0].short)) + '</span><button type="button" data-m="next"' + (idx >= L.length - 1 ? ' disabled' : '') + ' aria-label="Next card">Next \u203a</button></div>';
+    var body;
+    if (o) {
+      body = '<div class="ssm-card" data-id="' + c.id + '" data-state="collected" style="--rc:' + r.c + ';--rar:' + rar.c + '">' +
+        '<div class="ssm-h"><span class="ssm-no">' + esc(c.num) + '</span><span class="ssm-name">' + esc(c.n) + '</span></div>' +
+        '<div class="ssm-art"><canvas width="480" height="400" data-art="' + c.id + '"></canvas><i class="ssm-rh">' + esc(r.n) + '</i></div>' +
+        '<div class="ssm-badges"><span class="ssm-bd" style="color:' + r.c + '">' + esc(r.n) + '</span><span class="ssm-bd" data-rarity="' + esc(rar.n) + '" style="color:' + rar.c + '">' + esc(rar.n) + ' ' + '\u2605'.repeat(rar.stars) + '</span></div>' +
+        '<p class="ssm-role">' + esc(c.role || '') + '</p>' +
+        '<p class="ssm-lore">' + esc(c.desc || '') + '</p>' +
+        '<div class="ssm-tag">Non-battle Collector Card \u00b7 Binder Only</div></div>';
+    } else {
+      body = '<div class="ssm-card locked" data-id="' + c.id + '" data-state="locked" style="--rc:' + r.c + '">' +
+        '<div class="ssm-h"><span class="ssm-no">' + esc(c.num) + '</span><span class="ssm-name" style="color:rgba(235,230,245,.6);letter-spacing:.2em">???</span></div>' +
+        '<div class="ssm-art" style="border-style:dashed"><canvas width="480" height="400" data-sleeve="' + c.id + '"></canvas><i class="ssm-rh" style="opacity:.5">' + esc(r.n) + '</i><i class="ssm-q">???</i></div>' +
+        '<div class="ssm-badges"><span class="ssm-bd" style="color:' + r.c + '">' + esc(r.n) + '</span><span class="ssm-bd" style="color:rgba(220,214,236,.6)">Uncollected</span></div>' +
+        '<p class="ssm-role" style="color:#e9e2f2">Not yet collected</p>' +
+        '<p class="ssm-lore" style="color:#cfc8dc">' + esc(hintFor(c)) + ' Find it and it slides into this sleeve.</p>' +
+        '<div class="ssm-tag">Non-battle Collector Card \u00b7 Binder Only</div></div>';
+    }
+    M.innerHTML = nav + body + '<div class="ssm-foot"><button type="button" data-m="close">Close</button></div>';
+    var byId = {}; cards().forEach(function (x) { byId[x.id] = x; });
+    M.querySelectorAll('canvas[data-art]').forEach(function (cv) { drawArt(cv, byId[cv.dataset.art], true); });
+    M.querySelectorAll('canvas[data-sleeve]').forEach(function (cv) { drawSleeve(cv, byId[cv.dataset.sleeve]); });
+  }
+  function closeModal() {
+    if (M) { M.remove(); M = null; curId = null; }
+    if (B) { var sc = B.querySelector('.ssb-scroll'); if (sc) sc.scrollTop = scrollY; }
+  }
+
+  /* ---------- phone Menu entry: Menu > More > Card Binder (DOM hook: the phone code lives in a closure) ---------- */
+  var ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H12z"/><path d="M12 9v30"/><path d="M18 15h11v12H18z"/><path d="M35 16h3M35 22h3M35 28h3"/></svg>';
+  function ensureEntry() {
+    var grid = document.querySelector('#wpause.ph.home .ph-mgrid');
+    if (!grid || grid.querySelector('[data-s="binder"]')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ph-m'; b.dataset.a = 'go'; b.dataset.s = 'binder';
+    b.innerHTML = ICON + 'Card Binder';
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); openBinder({ from: 'menu' }); });
+    var cx = grid.querySelector('[data-s="codex"]');
+    if (cx && cx.nextSibling) grid.insertBefore(b, cx.nextSibling); else if (cx) grid.appendChild(b); else grid.appendChild(b);
+  }
+  try {
+    var mo = new MutationObserver(function () { ensureEntry(); });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+    ensureEntry();
+  } catch (eM) {}
+
+  root.FFF_SS_BINDER = {
+    open: openBinder, close: closeBinder, openCard: openModal, closeCard: closeModal,
+    counts: counts, realms: REALMS, rarityOf: rarityOf, isOpen: function () { return !!B; }, modalOpen: function () { return !!M; },
+    filter: function () { return filter; }, current: function () { return curId; }
+  };
+})();
+/* SS_BINDER_END */
+</script>
 </body></html>
