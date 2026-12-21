@@ -37,6 +37,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RES = []
 STATIC_SPOTS = []
+HEROES = {'ss_%02d' % i for i in range(1, 7)}
+ACTIVE_25 = {'ss_%02d' % i for i in range(7, 25)} | {'ss_%02d' % i for i in range(55, 61)} | {'ss_02'}
 SHOTS = {}
 
 SHEETS = ['raven', 'reika', 'magnus', 'lucien', 'genzo', 'shonryu']
@@ -268,14 +270,98 @@ def static_checks(site):
             spots.append({'card': mm.group(1), 'room': mm.group(2), 'r': [float(v) for v in mm.group(3).split(',')], 'at': [float(v) for v in mm.group(4).split(',')]})
     STATIC_SPOTS.extend(spots)
     want_spots = {
-        'ss_01': 'train', 'ss_02': 'out', 'ss_03': 'hall', 'ss_04': 'cf_dining', 'ss_05': 'cmus', 'ss_06': 'dl_stacks',
+        'ss_55': 'train', 'ss_56': 'out', 'ss_57': 'hall', 'ss_58': 'cf_dining', 'ss_59': 'cmus', 'ss_60': 'dl_stacks',
         'ss_07': 'room', 'ss_08': 'c1a', 'ss_09': 'sf_coach', 'ss_10': 'c1b', 'ss_11': 'mainhall', 'ss_12': 'hstaff',
         'ss_21': 'c2_j6_gc', 'ss_22': 'c2_gekko', 'ss_23': 'c2_arcade', 'ss_24': 'c2_nq_mina'}
     got_spots = {s.get('card'): s.get('room') for s in spots}
     ids = [s.get('card') for s in spots]
     rec(len(spots) == 16 and len(set(ids)) == 16 and got_spots == want_spots, 'static.c2cards.16_glint_spots_unique_expected_rooms', got_spots)
     placed = ids + ['ss_18', 'ss_19', 'ss_20']
-    rec(len(placed) == 19 and len(set(placed)) == 19 and not (set(placed) & {'ss_13', 'ss_14', 'ss_15', 'ss_16', 'ss_17'}), 'static.c2cards.19_placements_unique_no_held_gk_cards', sorted(placed))
+    gk_items = {}
+    for sid in ('nq_gk4', 'nq_gk3'):
+        m = re.search(r"SHOPS\." + sid + r"\s*=\s*\{", src)
+        if not m:
+            continue
+        i, depth, j = m.end() - 1, 0, m.end() - 1
+        while j < len(src):
+            if src[j] == '{': depth += 1
+            elif src[j] == '}':
+                depth -= 1
+                if depth == 0: break
+            j += 1
+        d = src[i:j + 1]
+        for o in re.findall(r"\{[^{}]*\bid: 'ss_gk[34]_card\d+'[^{}]*\}", d):
+            gk_items[re.search(r"cardId: '(ss_\d+)'", o).group(1)] = (sid, re.search(r"k: '(\w+)'", o).group(1), (re.search(r"icon: '(\w+)'", o) or re.search(r'()', 'x')).group(1) if re.search(r"icon: '(\w+)'", o) else None, d)
+    gk_ok = ({c: v[0] for c, v in gk_items.items()} == {'ss_13': 'nq_gk4', 'ss_14': 'nq_gk4', 'ss_15': 'nq_gk4', 'ss_16': 'nq_gk3', 'ss_17': 'nq_gk3', 'ss_02': 'nq_gk3'}
+             and all(v[1] == 'sscard' and v[2] in ('sscard', 'sslore') and 'Restocking soon' not in v[3] for v in gk_items.values()))
+    rec(gk_ok, 'static.c2cards.gk_shops_restocked_exact_ss13_15_ss16_17_drawn_icons', {c: v[:3] for c, v in gk_items.items()})
+    rec("else if (it.k === 'sscard')" in src and "if (!hadSS) gotSS = FFF_SS.giveCard(it.cardId, true)" in src and "it.k === 'sscard') { var su" in src,
+        'static.c2cards.gk_shop_buy_awards_exact_card_once_drawn_icon')
+    # GG-259 commit 3: shop Collector Cards priced at collectible tier, scaled by rarity
+    #   standard Collector Card ¥100 · Lore Card (sslore) ¥200-¥300 · named playable fighter card (ss_01-ss_06) ¥500
+    def _tier_price(cid, icon):
+        if cid in {'ss_%02d' % n for n in range(1, 7)}:
+            return (500, 500)
+        if icon == 'sslore':
+            return (200, 300)
+        return (100, 100)
+    price_bad, price_seen = [], {}
+    for sid in ('nq_gk4', 'nq_gk3'):
+        m = re.search(r"SHOPS\." + sid + r"\s*=\s*\{", src)
+        if not m:
+            price_bad.append(sid + ':missing'); continue
+        d = src[m.start():m.start() + 4000]
+        for o in re.findall(r"\{[^{}]*\bid: 'ss_gk[34]_card\d+'[^{}]*\}", d):
+            cid = re.search(r"cardId: '(ss_\d+)'", o).group(1)
+            ic = re.search(r"icon: '(\w+)'", o)
+            c = re.search(r"\bcost: (\d+)", o)
+            cost = int(c.group(1)) if c else -1
+            lo, hi = _tier_price(cid, ic.group(1) if ic else '')
+            price_seen[cid] = cost
+            if not (lo <= cost <= hi and 100 <= cost <= 500):
+                price_bad.append('%s %s cost %s want %s-%s' % (sid, cid, cost, lo, hi))
+    dm = re.search(r"var DEPOT_ITEMS = \[", src)
+    if not dm:
+        price_bad.append('DEPOT_ITEMS missing')
+    else:
+        dd = src[dm.end():src.find('\n  ];', dm.end())]
+        for o in re.findall(r"\{[^{}]*\bid: 'ss_depot_card\d+'[^{}]*\}", dd):
+            cid = re.search(r"cardId: '(ss_\d+)'", o).group(1)
+            ic = re.search(r"icon: '(\w+)'", o)
+            bb = re.search(r"\bbase: (\d+)", o); c = re.search(r"\bcost: (\d+)", o)
+            base, cost = (int(bb.group(1)) if bb else -1), (int(c.group(1)) if c else -1)
+            lo, hi = _tier_price(cid, ic.group(1) if ic else '')
+            price_seen[cid] = [base, cost]
+            if not (lo <= base <= hi and 100 <= base <= 500):
+                price_bad.append('s2_depot %s base %s want %s-%s' % (cid, base, lo, hi))
+            if cost != int(round(base * 0.8)) and cost != base * 4 // 5:
+                price_bad.append('s2_depot %s Nails cost %s not 20%% off base %s' % (cid, cost, base))
+    rec(not price_bad and set(price_seen) == {'ss_02', 'ss_13', 'ss_14', 'ss_15', 'ss_16', 'ss_17', 'ss_18', 'ss_19'},
+        'static.c2cards.shop_collector_card_prices_100_500_rarity_scaled', price_bad or price_seen)
+    placed = placed + list(gk_items)
+    rec(len(placed) == 25 and len(set(placed)) == 25 and set(placed) == ACTIVE_25, 'static.c2cards.25_placements_unique_cover_ss07_24_ss55_60_ss02', sorted(placed))
+    # Ernest lock (Issue #9): (a) no named hero cards #01-#06 on casual Ch1/Ch2 floor glints, (b) at most one hero card in static Ch2 vendor stock at ¥500,
+    # (c) non-hero shop Collector Cards ¥100-¥300, (d) 25 active cards unique. No trophy rewards / dynamic boss-HQ stock unlocks.
+    glint_cards = [s.get('card') for s in spots]
+    dh = re.findall(r"giveCard\('(ss_\d+)'", src)
+    hero_glints = sorted(set(c for c in glint_cards + dh if c in HEROES))
+    rec(not hero_glints and 'ss_20' in dh, 'static.grail.a_no_named_hero_cards_on_ch1_ch2_floor_glints_or_dh_cards2', {'hero_glints': hero_glints, 'glints': glint_cards, 'giveCard_ids': sorted(set(dh))})
+    vendor = []
+    for m in re.finditer(r"\{[^{}]*\bk: 'sscard'[^{}]*\}", src):
+        o = m.group(0)
+        cid = re.search(r"cardId: '(ss_\d+)'", o)
+        iid = re.search(r"\bid: '([^']+)'", o)
+        if not cid or not iid:
+            continue
+        pr = re.search(r"\bbase: (\d+)", o) or re.search(r"\bcost: (\d+)", o)
+        vendor.append((iid.group(1), cid.group(1), int(pr.group(1)) if pr else -1))
+    heroes_v = [v for v in vendor if v[1] in HEROES]
+    rec(len(heroes_v) <= 1 and all(v[2] == 500 for v in heroes_v) and heroes_v == [('ss_gk3_card02', 'ss_02', 500)],
+        'static.grail.b_at_most_one_named_hero_card_in_static_ch2_vendor_stock_at_500', {'vendor': vendor, 'heroes': heroes_v})
+    nonhero = [v for v in vendor if v[1] not in HEROES]
+    rec(bool(nonhero) and all(100 <= v[2] <= 300 for v in nonhero), 'static.grail.c_non_hero_shop_collector_cards_100_to_300', nonhero)
+    dyn = re.findall(r"(?:giveCard|ownCard)\([^)]*\)[^\n]{0,80}(?:trophy|achieve)", src, re.I)
+    rec(not dyn, 'static.grail.no_trophy_or_achievement_card_rewards', dyn[:5] or 'none')
     blk = ''
     if '/* SS_CARD_SPOTS_BEGIN' in src:
         blk = src[src.index('/* SS_CARD_SPOTS_BEGIN'):src.index('/* SS_CARD_SPOTS_END */')]
@@ -284,12 +370,15 @@ def static_checks(site):
         base = subprocess.run(['git', '-C', site, 'show', 'origin/main:index.html'], capture_output=True, timeout=60).stdout.decode('utf-8', 'replace')
         def gk_lines(t):
             return sorted(l.strip() for l in t.split('\n') if re.search(r'nq_gk[34]', l) and 'SS_CARD_SPOTS' not in l and 'gg259 commit 2' not in l and 'held for GG-258' not in l)
-        rec(gk_lines(base) == gk_lines(src), 'static.c2cards.nq_gk3_nq_gk4_untouched_vs_main', 'main=%d branch=%d' % (len(gk_lines(base)), len(gk_lines(src))))
+        def _shopdef(sid):
+            a = src.index('SHOPS.' + sid + ' ='); return src[a:src.index('\n', src.index('items: [', a)) + 400] if 'items: [' in src[a:a+300] else src[a:a+400]
+        gk_banned = [sid for sid in ('nq_gk3', 'nq_gk4') if re.search(r"k: '(card|book|ess|capsule)'", _shopdef(sid))]
+        rec(not gk_banned, 'static.c2cards.nq_gk3_nq_gk4_no_battle_cards_books_or_essence', gk_banned or 'only non-battle sscard stock')
         # Ch1 story / cutscene / battle code untouched: the card block only wraps tagDefs, intAct, tagsFrame and registers a glint provider
         wrap_ok = all(w in blk for w in ['var tdSSC = tagDefs;', 'var iaSSC = intAct;', 'return iaSSC.apply(this, arguments);']) and not re.search(r'\b(CUT|SCENES|battle|startFight|dgFight)\b\s*[=(]', blk)
         rec(wrap_ok, 'static.c2cards.ch1_story_cutscene_battle_untouched_wrappers_only')
     except Exception as e:
-        rec(False, 'static.c2cards.nq_gk3_nq_gk4_untouched_vs_main', str(e))
+        rec(False, 'static.c2cards.nq_gk3_nq_gk4_no_battle_cards_books_or_essence', str(e))
 
     s2p = os.path.join(site, 'tools', 's2', 's2arc_fight.js')
     if os.path.isfile(s2p):
@@ -400,6 +489,33 @@ async def live(site, capture):
                 break
         await pg.wait_for_timeout(1500)
         rec(st == 'play/fight', 'live.kitsune_boy.match_running', st)
+        # GG-259 commit 3: Kitsune BOY HUD names never overlap the round-win circles beside the timer
+        hud_res = {}
+        for me, foe in [('nails', 'goda'), ('goda', 'nails'), ('aoi', 'masa'), ('ryo', 'jin')]:
+            await J(pg, "try{ if (FFF_HH.cur && FFF_HH.cur()) FFF_HH.cur().close && FFF_HH.cur().close(); }catch(e){};1")
+            await pg.wait_for_timeout(400)
+            await J(pg, "FFF_HH.play({foe:'%s',foeSt:1,me:'%s',title:'VS CPU',onEnd:function(){}});1" % (foe, me))
+            for _ in range(40):
+                await pg.wait_for_timeout(300)
+                st2 = await J(pg, "(function(){var H=FFF_HH.cur();return H?H.st()+'/'+H.G.phase():'none'})()")
+                if st2 == 'play/fight':
+                    break
+            await pg.wait_for_timeout(800)
+            hb = await J(pg, "JSON.stringify(window.__G259 && window.__G259.hudBoxes ? window.__G259.hudBoxes() : null)")
+            hud_res[me + '_vs_' + foe] = {'st': st2, 'boxes': hb}
+            if capture and me == 'nails':
+                SHOTS['12 Kitsune BOY long-name HUD'] = await pg.screenshot()
+        PIP_L, PIP_R = 362 / 2 - 34 - 14 - 5 - 1.5, 362 / 2 + 34 + 14 + 5 + 1.5
+        hud_bad = []
+        for k, v in hud_res.items():
+            bx = v['boxes']
+            if v['st'] != 'play/fight' or not isinstance(bx, list) or len(bx) != 2:
+                hud_bad.append('%s: no HUD boxes %s' % (k, v)); continue
+            if bx[0]['x1'] > PIP_L - 3:
+                hud_bad.append('%s: %s ends %.1f overlaps left round circle %.1f' % (k, bx[0]['n'], bx[0]['x1'], PIP_L))
+            if bx[1]['x0'] < PIP_R + 3:
+                hud_bad.append('%s: %s starts %.1f overlaps right round circle %.1f' % (k, bx[1]['n'], bx[1]['x0'], PIP_R))
+        rec(not hud_bad, 'live.kitsune_boy.hud_names_clear_of_round_win_circles', hud_bad or {k: [(b['n'], round(b['x0'], 1), round(b['x1'], 1)) for b in v['boxes']] for k, v in hud_res.items()})
         if capture:
             SHOTS['4 Kitsune BOY 4-shade match'] = await pg.screenshot()
         lcd = await J(pg, "(function(){var cs=[...document.querySelectorAll('#j6hh canvas')].filter(function(c){return c.width===362&&c.height===500}); if(!cs.length) return {err:'no 362x500 LCD canvas'}; var out=[]; cs.forEach(function(c){ try { var d=c.getContext('2d').getImageData(0,0,362,500).data, m={}; for(var i=0;i<d.length;i+=4){ var k=d[i]+','+d[i+1]+','+d[i+2]; m[k]=(m[k]|0)+1; } out.push(m); } catch(e){ out.push({err:String(e)}); } }); return out;})()")
@@ -457,6 +573,7 @@ async def live(site, capture):
         if capture:
             SHOTS['7 dclock corner cards'] = await pg.screenshot()
         rec(isinstance(pre, dict) and pre.get('avail') and isinstance(got, dict) and got.get('taken') and len(got.get('cards') or []) == 1 and got.get('ch') == [2], 'live.dclock.dh_cards2_awards_ch2_collector_card', {'pre': pre, 'got': got})
+        dclock_cards = await J(pg, "JSON.stringify(SAVE.ssCards||{})")  # GG-259 C3: ss_20 is kept across the later reboots
         await pg.wait_for_timeout(600)
         # ---- GG-259 Commit 2 live: v2 select sprites, drawn shop icons, 19 Collector Card placements ----
         from sclib import boot_ch1, skipall
@@ -469,6 +586,9 @@ async def live(site, capture):
         await J(pg, DI_HOOK)
         await J(pg, HOOK)
         await J(pg, "FFF_S2ARC.cabPlay('fighter',{onEnd:function(){return {}},onClose:function(){}});1")
+        await pg.wait_for_timeout(1200)
+        if capture:
+            SHOTS['0 Arcade Title'] = await pg.screenshot()
         await pg.wait_for_timeout(2000)
         await J(pg, "window.__di=[];1")
         await pg.touchscreen.tap(225, 713)
@@ -489,7 +609,7 @@ async def live(site, capture):
         kbshot = await pg.screenshot()
         if capture:
             SHOTS['8 Kitsune BOY Character Select'] = kbshot
-        kbi = await J(pg, """(function(){ var e=document.getElementById('hhsel'); if(!e) return {err:'no hhsel'}; var out=[];
+        kbi = await J(pg, r"""(function(){ var e=document.getElementById('hhsel'); if(!e) return {err:'no hhsel'}; var out=[];
  [...e.querySelectorAll('.hh-f .im')].forEach(function(d){ var m=/url\("?([^"\)]+)/.exec(d.style.backgroundImage||''); if(!m){ out.push({err:'noimg'}); return; }
    var im=new Image(); im.src=m[1]; var c=document.createElement('canvas'); c.width=im.naturalWidth||120; c.height=im.naturalHeight||112; var g=c.getContext('2d'); g.drawImage(im,0,0);
    var dd=g.getImageData(0,0,c.width,c.height).data, cols={}, sprite=0, off=0;
@@ -503,6 +623,7 @@ async def live(site, capture):
         await J(pg, "try{FFF_HH.select.close()}catch(e){};1")
 
         # shop icons
+        ch2_pre_depot = dict(dclock_cards or {})  # GG-259 C3: keep ss_20 from the dclock pickup before the depot resets cards
         await J(pg, "SAVE.items=5000; SAVE.ssCards={}; var S=c2S(); S.e=S.e||{}; S.e.seal_depot=1; FFF_S2MENUS.open('s2_depot');1")
         await pg.wait_for_timeout(1100)
         ic = await J(pg, """(function(){ var P=FFF_S2P, q=P.menuIconUrl('__no_such_icon__',128);
@@ -546,6 +667,36 @@ async def live(site, capture):
         rec(all(v['room'] == r and isinstance(v['reach'], dict) and v['reach'].get('tag') and v['reach'].get('ok') and v['reach'].get('path') and v['gone_after'] for v, r in zip(ch2_res.values(), ['c2_j6_gc', 'c2_gekko', 'c2_arcade', 'c2_nq_mina']))
             and isinstance(ch2_cards, dict) and all(ch2_cards.get(c) == 1 for c in ['ss_18', 'ss_19', 'ss_21', 'ss_22', 'ss_23', 'ss_24']),
             'live.c2cards.ch2_district_glints_21_24_reachable_exact_once', {'spots': ch2_res, 'cards': ch2_cards})
+        # GG-259 commit 3: Gacha Corner (nq_gk4 #13-#15) and Hon's Used Books (nq_gk3 #16-#17) restocked with non-battle Collector Cards
+        gk_live = {}
+        await J(pg, "SAVE.items=5000;1")
+        for sid, wants in [('nq_gk4', {'ss_gk4_card13': 'ss_13', 'ss_gk4_card14': 'ss_14', 'ss_gk4_card15': 'ss_15'}), ('nq_gk3', {'ss_gk3_card16': 'ss_16', 'ss_gk3_card17': 'ss_17', 'ss_gk3_card02': 'ss_02'})]:
+            await J(pg, "c2Shop('%s');1" % sid)
+            await pg.wait_for_timeout(900)
+            dom = await J(pg, r"""(function(){ var P=FFF_S2P, q=P.menuIconUrl('__no_such_icon__',96); var m=document.getElementById('wshop');
+ var rows=[...m.querySelectorAll('.shit')].map(function(e){ var i=e.querySelector('.shic'); var bg=i?i.style.backgroundImage:''; var mm=/url\("?([^"\)]+)/.exec(bg); return [e.dataset.i, !!(i && /shsscard/.test(i.className) && mm && mm[1]!==q && mm[1].indexOf('data:image')===0), e.innerText.indexOf('?')>=0]; });
+ return JSON.stringify({rows:rows, restock: !!m.querySelector('.shrestock'), text:m.innerText.replace(/\s+/g,' ')});})()""")
+            if capture:
+                SHOTS['10 Gacha Corner Collector Cards' if sid == 'nq_gk4' else "11 Hon's Used Books Collector Cards"] = await pg.screenshot()
+            bought = {}
+            for iid, cid in wants.items():
+                await J(pg, "shopBuy('%s','%s');1" % (sid, iid))
+                await pg.wait_for_timeout(300)
+                bought[iid] = await J(pg, "JSON.stringify(SAVE.ssCards||{})")
+            for iid in wants:
+                await J(pg, "shopBuy('%s','%s');1" % (sid, iid))
+            after = await J(pg, "JSON.stringify(SAVE.ssCards||{})")
+            soldout = await J(pg, "JSON.stringify([...document.querySelectorAll('#wshop .shit button')].map(function(b){return b.textContent.trim()}))")
+            await J(pg, "try{shopClose()}catch(e){};1")
+            await pg.wait_for_timeout(300)
+            rows = (dom or {}).get('rows') if isinstance(dom, dict) else None
+            exact = isinstance(after, dict) and all(after.get(c) == 1 for c in wants.values())
+            gk_live[sid] = {'rows': rows, 'restock': (dom or {}).get('restock') if isinstance(dom, dict) else None, 'cards': after, 'soldout': soldout,
+                            'ok': bool(rows) and [r[0] for r in rows] == list(wants) and all(r[1] and not r[2] for r in rows) and not dom.get('restock') and exact
+                            and isinstance(soldout, list) and all(t == 'Sold out' for t in soldout) and 'Restocking soon' not in (dom.get('text') or '')}
+        rec(all(v['ok'] for v in gk_live.values()), 'live.c2cards.gk_shops_nq_gk4_13_15_nq_gk3_16_17_exact_once_drawn_icons_no_question_marks', gk_live)
+        ch2_all = await J(pg, "JSON.stringify(SAVE.ssCards||{})")
+        if isinstance(ch2_all, dict) and isinstance(ch2_pre_depot, dict): ch2_all = dict(ch2_pre_depot, **ch2_all)
         errs.extend(errs3 + errs4)
         await b.close(); srv.shutdown()
 
@@ -555,12 +706,12 @@ async def live(site, capture):
         STORY_SIG = "JSON.stringify({intro:SAVE.intro, sc:(function(){var o={},k; for(k in (SAVE.sc||{})) if(!/Visit$/.test(k)) o[k]=SAVE.sc[k]; return o;})(), ch1:SAVE.ch1||0, chapter:SAVE.chapter||1, bx:SAVE.bx||{}, gouki:SAVE.gouki||0, mb:SAVE.mb||{}})"
         sig0 = await J(pg, STORY_SIG)
         await J(pg, "SAVE.ssCards={}; SAVE.ssCardSpots={};1")
-        out_r = await J(pg, "JSON.stringify((%s)('ssc_ss_02'))" % REACH)
+        out_r = await J(pg, "JSON.stringify((%s)('ssc_ss_56'))" % REACH)
         out_gl = await J(pg, "(function(){var e=document.getElementById('sscOutGlint'); return !!(e && e.style.display!=='none');})()")
-        await J(pg, "(function(){var t=(W.tagL||[]).filter(function(t){return t.key.indexOf('ssc_ss_02')>=0})[0]; if(t) tagUse(t);})();1")
+        await J(pg, "(function(){var t=(W.tagL||[]).filter(function(t){return t.key.indexOf('ssc_ss_56')>=0})[0]; if(t) tagUse(t);})();1")
         await pg.wait_for_timeout(700)
         await skipall(pg, 6)
-        ch1_res = {'ss_02': {'reach': out_r, 'sparkle': out_gl}}
+        ch1_res = {'ss_56': {'reach': out_r, 'sparkle': out_gl}}
         GO = {'train': "intGo('train')", 'hall': "intGo('hall')", 'cf_dining': "cafGo('dining')", 'cmus': "intGo('cmus')", 'dl_stacks': "libGo('stacks')",
               'room': "intGo('room')", 'c1a': "intGo('c1a')", 'sf_coach': "fldGo('coach')", 'c1b': "intGo('c1b')", 'mainhall': "intGo('mainhall')", 'hstaff': "intGo('hstaff')"}
         for s in STATIC_SPOTS:
@@ -580,13 +731,16 @@ async def live(site, capture):
             ch1_res[s['card']] = {'room': await J(pg, "W.inside&&W.inside.id"), 'want': s['room'], 'reach': rr, 'gone_after': str(again) == '0'}
         ch1_cards = await J(pg, "JSON.stringify(SAVE.ssCards||{})")
         sig1 = await J(pg, STORY_SIG)
-        want12 = ['ss_%02d' % i for i in range(1, 13)]
+        want12 = ['ss_%02d' % i for i in range(7, 13)] + ['ss_%02d' % i for i in range(55, 61)]
         rec(isinstance(out_r, dict) and out_r.get('tag') and out_r.get('ok') and out_r.get('path') and out_gl
-            and all(ch1_res.get(c, {}).get('room') == ch1_res.get(c, {}).get('want') and ch1_res[c]['reach'].get('tag') and ch1_res[c]['reach'].get('ok') and ch1_res[c]['reach'].get('path') and ch1_res[c]['gone_after'] for c in want12 if c != 'ss_02')
+            and all(ch1_res.get(c, {}).get('room') == ch1_res.get(c, {}).get('want') and ch1_res[c]['reach'].get('tag') and ch1_res[c]['reach'].get('ok') and ch1_res[c]['reach'].get('path') and ch1_res[c]['gone_after'] for c in want12 if c != 'ss_56')
             and isinstance(ch1_cards, dict) and sorted(ch1_cards) == want12 and all(v == 1 for v in ch1_cards.values()),
             'live.c2cards.ch1_glints_01_12_reachable_exact_once_no_duplicates', {'spots': ch1_res, 'cards': ch1_cards})
         rec(sig0 == sig1, 'live.c2cards.ch1_story_state_unchanged_by_card_pickups', '' if sig0 == sig1 else {'before': sig0, 'after': sig1})
         rec(not errs5, 'live.c2cards.ch1_no_console_or_page_errors', errs5[:5])
+        all24 = sorted(set((ch1_cards or {}).keys()) | set((ch2_all or {}).keys())) if isinstance(ch1_cards, dict) and isinstance(ch2_all, dict) else []
+        rec(all24 == sorted(ACTIVE_25) and all(v == 1 for v in ch1_cards.values()) and all(v == 1 for v in (ch2_all or {}).values()) and not (set(all24) & (HEROES - {'ss_02'})),
+            'live.grail.d_all_25_active_cards_ss07_24_ss55_60_ss02_obtained_once_zero_duplicates', {'ch1': ch1_cards, 'ch2': ch2_all, 'union': all24})
         errs.extend(errs5)
         await b.close(); srv.shutdown()
         rec(not errs, 'live.no_console_or_page_errors_total', errs[:6])

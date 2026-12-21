@@ -1056,9 +1056,19 @@
       hud(g, t);
     };
     function bar(g, x, y, w, v, max, flip, col) { rr(g, x, y, w, 16, 4, '#1a0a0a', 2.5); var k = clamp(v / max, 0, 1), bw = (w - 4) * k; rr(g, flip ? x + w - 2 - bw : x + 2, y + 2, bw, 12, 3, k > 0.3 ? col : '#ff3a3a', 0); }
+    var HUD_BOXES = [];
+    function hudName(g, s, x, y, al, maxW) {
+      var px = 12; g.font = '900 ' + px + 'px system-ui,"Noto Sans CJK JP",sans-serif';
+      var w = g.measureText(s).width;
+      while (w > maxW && px > 7) { px -= 0.5; g.font = '900 ' + px + 'px system-ui,"Noto Sans CJK JP",sans-serif'; w = g.measureText(s).width; }
+      g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(s, x, y, maxW);
+      HUD_BOXES.push({ n: s, x0: al === 'left' ? x : x - w, x1: al === 'left' ? x + w : x, px: px });
+    }
     function hud(g, t) {
+      HUD_BOXES.length = 0;
       bar(g, 10, 30, 146, P.hp, P.max, false, '#ffd860'); bar(g, SW - 156, 30, 146, E.hp, E.max, true, '#ffd860');
-      txt(g, P.c.n, 12, 56, 12, '#fff', 'left'); txt(g, E.c.n, SW - 12, 56, 12, '#fff', 'right');
+      /* GG-259 C3: long HUD names (MAGNUS STEELBORNE, LUCIEN DE VALMONT) shrink to stay clear of the round-win circles beside the timer */
+      hudName(g, P.c.n, 12, 56, 'left', SW / 2 - 34 - 14 - 5 - 12 - 6); hudName(g, E.c.n, SW - 12, 56, 'right', SW - 12 - (SW / 2 + 34 + 14 + 5 + 12));
       if (P.pk && P.pk.st > 1) txt(g, '\u2605' + P.pk.st, 12, 72, 10, '#ffd860', 'left'); if (E.pk && E.pk.st > 1) txt(g, '\u2605' + E.pk.st, SW - 12, 72, 10, '#ffd860', 'right'); /* v6568-hhsp: star level */
       for (var i = 0; i < 2; i++) { ell(g, SW / 2 - 34 - i * 14, 56, 5, 5, i < wins[0] ? '#ffd860' : 'rgba(255,255,255,.2)', 1.5); ell(g, SW / 2 + 34 + i * 14, 56, 5, 5, i < wins[1] ? '#ffd860' : 'rgba(255,255,255,.2)', 1.5); } /* v6566-shonen: round pips beside the timer so long names fit */
       rr(g, SW / 2 - 22, 28, 44, 34, 6, 'rgba(0,0,0,.6)', 2, '#ffd860'); mono(g, String(Math.max(0, Math.ceil(roundT))), SW / 2, 46, 20, roundT < 10 ? '#ff4a5a' : '#ffd860', 'center');
@@ -1074,7 +1084,7 @@
     function drawSelect(g, t) {
       var bg = g.createLinearGradient(0, 0, 0, SH); bg.addColorStop(0, '#2a0a06'); bg.addColorStop(1, '#0a0614'); g.fillStyle = bg; g.fillRect(0, 0, SW, SH);
       var c = CH[ORDER[sel]]; g.drawImage(glow(c.aura, 90), 90 - 90, 170 - 90);
-      drawFighter(g, { c: c, pose: lerpPose(POSE.idle, POSE.idle, 0), face: 1, flash: 0, x: 92, y: 250, st: 'idle' }, t, 1.6);
+      drawFighter(g, { c: c, pose: lerpPose(POSE.idle, POSE.idle, 0), face: 1, flash: 0, x: 92, y: 268, st: 'idle' }, t, 1.22); /* GG-259 C3: preview stays below SELECT YOUR FIGHTER */
       /* v6566-shonen t604u: keep the tall hair at full size; paint the title last so it sits above the spikes */
       otxt(g, 'SELECT YOUR FIGHTER', SW / 2, 44, 20, '#ffd860');
       otxt(g, c.n, 262, 84, c.n.length > 9 ? 20 : 24, '#fff'); txt(g, c.full, 262, 108, 10, '#ffd860');
@@ -1082,7 +1092,7 @@
       txt(g, c.role || '', 262, 218, 10, '#7aff9a', 'center', 800); txt(g, 'HP ' + c.hp + '  \u00b7  SPEED ' + c.spd, 262, 232, 10, 'rgba(255,255,255,.7)');
       for (var i = 0; i < 6; i++) { var C0 = CH[ORDER[i]], x = 34 + (i % 3) * 102, y = 280 + ((i / 3) | 0) * 92, on = i === sel;
         rr(g, x, y, 92, 84, 10, on ? 'rgba(' + C0.aura + ',.35)' : 'rgba(255,255,255,.06)', on ? 4 : 2, on ? '#ffd860' : 'rgba(255,255,255,.25)');
-        g.save(); g.beginPath(); g.rect(x + 2, y + 2, 88, 64); g.clip(); drawFighter(g, { c: C0, pose: POSE.idle, face: 1, flash: 0, x: x + 46, y: y + 76, st: 'idle' }, t, 0.62); g.restore();
+        g.save(); g.beginPath(); g.rect(x + 2, y + 2, 88, 64); g.clip(); drawFighter(g, { c: C0, pose: POSE.idle, face: 1, flash: 0, x: x + 46, y: y + 64, st: 'idle' }, t, 0.39); g.restore(); /* GG-259 C3: whole fighter head-to-feet inside the tile above the name bar */
         g.fillStyle = 'rgba(8,4,12,.72)'; g.fillRect(x + 3, y + 66, 86, 15);
         txt(g, C0.n, x + 46, y + 74, C0.n.length > 13 ? 8 : C0.n.length > 9 ? 9 : 10, on ? '#ffd860' : '#fff'); }
       rr(g, SW - 84, 246, 76, 22, 6, 'rgba(255,216,96,0.18)', 1.5, '#ffd860');
@@ -1121,7 +1131,7 @@
         otxt(q, '\u5c11\u5e74\u5bfe\u6c7a', SW / 2, 64, 34, '#ffd860'); otxt(q, 'SH\u014cNEN', SW / 2, 112, 46, '#fff', 'center', '#ff5a1a'); otxt(q, 'SHOWDOWN', SW / 2, 160, 44, '#ff9a3a'); });
       K.blit(g, TT, 0, 0);
       var a = CH[ORDER[((t / 2.2) | 0) % 6]], b = CH[ORDER[(((t / 2.2) | 0) + 3) % 6]];
-      drawFighter(g, { c: a, pose: POSE.p, face: 1, flash: 0, x: 100, y: 410, st: 'atk' }, t, 1.6); drawFighter(g, { c: b, pose: POSE.block, face: -1, flash: 0, x: 262, y: 410, st: 'idle' }, t, 1.6);
+      drawFighter(g, { c: a, pose: POSE.p, face: 1, flash: 0, x: 100, y: 440, st: 'atk' }, t, 1.3); drawFighter(g, { c: b, pose: POSE.block, face: -1, flash: 0, x: 262, y: 440, st: 'idle' }, t, 1.3); /* GG-259 C3: fighters clear of the subtitle */
       txt(g, '6 FIGHTERS \u00b7 5-MATCH ARCADE LADDER', SW / 2, 196, 12, '#fff'); txt(g, 'Two buttons \u00b7 auto-block \u00b7 supers', SW / 2, 216, 11, '#ffe0c0', 'center', 700);
     };
     G.dispose = function () { sprClear(); bgL = {}; TT = null; };
@@ -1129,6 +1139,7 @@
     G.phase = function () { return phase; }; G.setStageSel = function (i) { stageSel = i | 0; }; G.stageSel = function () { return stageSel; }; G._pe = function () { return [P, E]; }; G._pj = function () { return proj.length; };
     /* v6566-handheld: one still figure for the menu cards / LCD (no loop) */
     G.figure = function (q, id, x, y, sc, pose) { var c = CH[id]; if (!c) return; drawFighter(q, { c: c, pose: POSE[pose || 'win'] || POSE.idle, face: 1, flash: 0, x: x, y: y, st: 'idle' }, 0, sc || 1); };
+    G.hudBoxes = function () { return HUD_BOXES.map(function (h) { return { n: h.n, x0: h.x0, x1: h.x1, px: h.px }; }); };
     G.wins = function () { return wins ? wins.slice() : [0, 0]; };
     G.post = function (g, t) { if (P && E && phase !== 'select') gbFx(g, t); }; /* glitchdbg: hhPlay calls this after hhGreen */
     G._gb = function () { return gbF ? { on: 1, ai: !!gbF.ai, t0: gbT0 } : { on: 0 }; }; /* glitchdbg: test hook (burst state) */
