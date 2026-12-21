@@ -19457,9 +19457,11 @@ function followLineOk(x0, y0, x1, y1) {
   for (var i = 1; i <= n; i++) { var f = i / n; if (!aoiOkAt(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; }
   return true;
 }
+function aoiBoxOverlap(ax, ay, rx, ry) { /* Release 3B: ~34x86 sprite boxes (feet at y) overlap when |dx| < 34 and |dy| < 88; keep 2 px daylight */
+  return Math.abs(ax - rx) < 36 && Math.abs(ay - ry) < 90; }
 function followSnapBeside(a, r) {
   if (!a || !r) return false;
-  var cand = [[58, 6], [-58, 6], [0, 66], [0, -66], [50, 40], [-50, 40], [50, -40], [-50, -40], [72, 0], [-72, 0]];
+  var cand = [[58, 6], [-58, 6], [58, -4], [-58, -4], [66, 0], [-66, 0], [50, 44], [-50, 44], [50, -44], [-50, -44], [0, 100], [0, -100]];
   for (var i = 0; i < cand.length; i++) {
     var sx = r.x + cand[i][0], sy = r.y + cand[i][1];
     if (aoiOkAt(sx, sy)) {
@@ -19487,11 +19489,44 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   /* Release 3B companion safety net: never walk Aoi onto blocked tiles or across a stale trail (>160 px away) */
   if (!okAt(a.x, a.y)) { followSnapBeside(a, r); return; }
   var dToT = Math.hypot(tx - a.x, ty - a.y), dTtoR = Math.hypot(tx - r.x, ty - r.y), dAtoR = Math.hypot(r.x - a.x, r.y - a.y);
-  var sameCol = Math.abs(a.x - r.x) < 28;
-  var minSep = W.hid ? 26 : (sameCol ? 64 : 56); /* Release 3B: full sprite-height spacing buffer so Aoi never overlaps Ryo vertically or horizontally when walking or stopped */
-  if (!r.moving && dAtoR <= minSep + 2) {
-    if (dAtoR < minSep - 8) { followSnapBeside(a, r); return; }
+  /* Release 3B: true 2D sprite-box clearance. Same column (|dx| < 36) needs |dy| >= 90 so Aoi's head never overlaps Ryo's legs. */
+  if (aoiBoxOverlap(a.x, a.y, r.x, r.y)) {
+    if (!r.moving) { followSnapBeside(a, r); return; }
+    /* Ryo is walking into / through Aoi: she steps aside (walkably), preferring straight away from him horizontally, and only accepts a spot fully outside his sprite box; otherwise the best partial step */
+    var awayX = (a.x - r.x) >= 0 ? 1 : -1, awayY = (a.y - r.y) >= 0 ? 1 : -1;
+    var esc = [[awayX * 16, 0], [awayX * 14, 10], [awayX * 14, -10], [awayX * 10, 14], [0, 16], [0, -16], [-awayX * 8, 16], [-awayX * 8, -16]];
+    if (Math.abs(a.x - r.x) < 8) esc = [[16, awayY * 6], [-16, awayY * 6], [0, awayY * 16], [14, 0], [-14, 0], [0, -awayY * 16]];
+    var bestE = null, bestScore = -1e9;
+    for (var ei = 0; ei < esc.length; ei++) {
+      var ex = a.x + esc[ei][0], ey = a.y + esc[ei][1];
+      if (!okAt(ex, ey)) continue;
+      if (!aoiBoxOverlap(ex, ey, r.x, r.y)) { bestE = [ex, ey]; break; }
+      var score = Math.abs(ex - r.x) * 1.0 + Math.abs(ey - r.y) * 0.5 - ei * 0.01;
+      if (score > bestScore && (Math.abs(ex - r.x) > Math.abs(a.x - r.x) + 1 || Math.abs(ey - r.y) > Math.abs(a.y - r.y) + 1)) { bestScore = score; bestE = [ex, ey]; }
+    }
+    if (bestE) { a.x = bestE[0]; a.y = bestE[1]; a.moving = true; try { animWalk(a, 14); } catch (eE) {} return; }
+  } else if (r.moving && !W.hid && Math.abs(a.x - r.x) < 48 && Math.abs(a.y - r.y) < 94) {
+    /* Ryo is closing on Aoi: she yields before their sprite boxes touch (walkably, away from him) */
+    var ax0 = a.x - r.x, ay0 = a.y - r.y, away = ax0 >= 0 ? 1 : -1, vaway = ay0 >= 0 ? 1 : -1;
+    var yld = [[away * 16, 0], [away * 12, 14], [away * 12, -10], [0, 16], [0, -14], [-away * 12, 16]];
+    if (Math.abs(ax0) < 8) yld = [[0, vaway * 16], [16, vaway * 10], [-16, vaway * 10], [16, 0], [-16, 0]];
+    for (var yi = 0; yi < yld.length; yi++) {
+      var yx = a.x + yld[yi][0], yy = a.y + yld[yi][1];
+      if (aoiOkAt(yx, yy) && (Math.abs(yx - r.x) >= 48 || Math.abs(yy - r.y) >= 94) ) { a.x = yx; a.y = yy; a.moving = true; try { animWalk(a, 14); } catch (eY) {} return; }
+    }
+    for (var yj = 0; yj < yld.length; yj++) {
+      var yx2 = a.x + yld[yj][0], yy2 = a.y + yld[yj][1];
+      if (aoiOkAt(yx2, yy2) && (Math.abs(yx2 - r.x) > Math.abs(ax0) + 2 || Math.abs(yy2 - r.y) > Math.abs(ay0) + 2)) { a.x = yx2; a.y = yy2; a.moving = true; try { animWalk(a, 14); } catch (eY2) {} return; }
+    }
+  } else if (!r.moving && Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 100 && dToT < 40) {
     a.v = 0; a.moving = false; animWalk(a, 0); return;
+  }
+  if (aoiBoxOverlap(tx, ty, r.x, r.y)) { /* follow target itself sits inside Ryo's sprite box: aim for a clear spot beside him instead */
+    var sideC = [[58, 4], [-58, 4], [66, 0], [-66, 0]], picked = null;
+    for (var sc_ = 0; sc_ < sideC.length; sc_++) { var qx = r.x + sideC[sc_][0], qy = r.y + sideC[sc_][1]; if (aoiOkAt(qx, qy) && followLineOk(a.x, a.y, qx, qy)) { picked = [qx, qy]; break; } }
+    if (picked) { tx = picked[0]; ty = picked[1]; }
+    else { var vy = a.y >= r.y ? 1 : -1; tx = r.x; ty = r.y + vy * 100; }
+    dToT = Math.hypot(tx - a.x, ty - a.y);
   }
   if (dTtoR > 160 || (dToT > 160 && dAtoR > 160)) {
     if (dAtoR > 160 || !followLineOk(a.x, a.y, r.x, r.y)) { followSnapBeside(a, r); return; }
@@ -19517,9 +19552,11 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
     var padCur = aoiOkAt(a.x, a.y);
     var stepOk = function (px, py) {
       if (padCur ? !aoiOkAt(px, py) : !okAt(px, py)) return false;
-      var sep = W.hid ? 26 : (Math.abs(px - r.x) < 28 ? 64 : 56);
-      var dn = Math.hypot(px - r.x, py - r.y);
-      return dn >= sep || dn >= dAtoR;
+      if (W.hid) return true;
+      if (!aoiBoxOverlap(px, py, r.x, r.y)) return true;
+      /* never step INTO Ryo's sprite box from outside; if already inside, only move further out of it */
+      if (!aoiBoxOverlap(a.x, a.y, r.x, r.y)) return false;
+      return Math.abs(px - r.x) + Math.abs(py - r.y) * 0.4 > Math.abs(a.x - r.x) + Math.abs(a.y - r.y) * 0.4;
     };
     if (stepOk(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
     else if (Math.abs(dx) > 0.5 && stepOk(nx, a.y)) { a.x = nx; moved = true; }
@@ -26721,7 +26758,8 @@ var DOOR_HOLD = 130;
 function doorAoiSnap() { /* CH2-PLAYTEST-FIX #3: Aoi stands on her follow spot (the point on Ryo's trail she is walking to) before the black lifts, so she never creeps the last few px in view */
   var a = W.aoi, t = W.trail; if (!a || !a.el || !t || !t.length || W.ambOn || W.g38Ring) return; /* W.cut is up during c2Enter's own fade: she still lands on her spot */ var need = W.hid ? 26 : 66, acc = 0, tx = t[0][0], ty = t[0][1];
   for (var i = t.length - 1; i > 0; i--) { var d = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (acc + d >= need) { var k = (need - acc) / d; tx = t[i][0] + (t[i - 1][0] - t[i][0]) * k; ty = t[i][1] + (t[i - 1][1] - t[i][1]) * k; break; } acc += d; }
-  if (Math.hypot(tx - a.x, ty - a.y) > 160) { aoiRest(); return; } a.x = tx; a.y = ty; a.v = 0; aoiRest(); a.v = 0; a.moving = false; try { animWalk(a, 0); } catch (e) {} }
+  if (Math.hypot(tx - a.x, ty - a.y) > 160) { aoiRest(); return; } a.x = tx; a.y = ty; a.v = 0; aoiRest(); a.v = 0; a.moving = false;
+  try { if (!W.hid && W.ryo && typeof aoiBoxOverlap === 'function' && aoiBoxOverlap(a.x, a.y, W.ryo.x, W.ryo.y)) followSnapBeside(a, W.ryo); } catch (eOv) {} /* Release 3B: never reveal Aoi stacked on Ryo's sprite box (same-column 66 px behind overlaps by ~20 px) */ try { animWalk(a, 0); } catch (e) {} }
 function aoiRest() { /* CH2-PLAYTEST-FIX #3: run her real follow() behind the black until she is at rest, so the reveal never shows her finishing the walk */
   try { if (typeof follow !== 'function' || !W.aoi || !W.trail || !W.trail.length) return; for (var n = 0; n < 240; n++) { follow(1 / 60); if (!W.aoi.moving && n > 4) break; } W.aoi.v = 0; W.aoi.moving = false; animWalk(W.aoi, 0); } catch (e) {} }
 function doorSettle() { try { doorAoiSnap(); [W.ryo, W.aoi].forEach(function (s) { if (s && s.el) place(s, 0); }); if (typeof camera === 'function') camera(true); } catch (e) {} }
@@ -33189,7 +33227,7 @@ function c2PropTick() { c2CullProps(); var t = performance.now() / 1000; (W.c2p 
 /* ---------- getting in and around ---------- */
 function c2Regrid(id) { var D = INT[id]; if (!D.G) D.G = intGrid(D); }
 function c2Go(k, at) { var id = C2R[k], D = INT[id]; if (!D) return; c2Regrid(id); intGo(id, { at: at || D['in'] }); W.inRet = c2Ret();
-  var S = c2S(); if (k === 'town' && S.room && S.room !== 'town') c2Respawn(); S.room = k; W.cool = Math.max(W.cool, 1.2); c2Pop(); save(); ev('world:c2:room:' + k); if (typeof helpBannerOff === 'function') helpBannerOff(''); }
+  var S = c2S(); if (k === 'town' && S.room && S.room !== 'town') c2Respawn(); S.room = k; W.cool = Math.max(W.cool, 1.2); c2Pop(); try { if (W.aoi && W.ryo && !W.g38Ring && !W.hid && typeof aoiBoxOverlap === 'function' && aoiBoxOverlap(W.aoi.x, W.aoi.y, W.ryo.x, W.ryo.y)) followSnapBeside(W.aoi, W.ryo); } catch (eOv) {} /* Release 3B: room entry never shows Aoi stacked on Ryo's sprite box */ save(); ev('world:c2:room:' + k); if (typeof helpBannerOff === 'function') helpBannerOff(''); }
 function c2Pop() { var k = c2Room(); if (!k) return; var S = c2S(); W.dgF = []; W.dgRelay = null; W.c2n = {}; W.c2p = []; W.c2a = [];
   $('#world').classList.toggle('c2town', k === 'town'); $('#world').classList.add('c2');
   var _oldB = document.getElementById('c2bake'); if (_oldB) _oldB.remove(); W.c2bake = null; W.c2bakeOn = 0;
@@ -42740,7 +42778,7 @@ var G38 = {
   },
   ROPES: { r: [842, 500], a: [842, 590] },
   RING: { r: [500, 520, 2], a: [650, 520, 1] },
-  OUT: { r: [955, 505, 1], a: [955, 595, 1] },
+  OUT: { r: [955, 505, 1], a: [1015, 508, 1] }, /* Release 3B: Aoi side-by-side with Ryo on ring exit (was [955, 595]: same column 90 px below, stacked on Ryo) */
   REF: [850, 470],
   RINGBOX: [340, 300, 800, 650],
   SP: 110, WSP: 120
@@ -58330,7 +58368,7 @@ function camPan(to, o, done) {
   var S_BLOCK = [
     /* A: lockers, bandai */ [96, 930, 180, 1230], [600, 940, 780, 1040],
     /* B: basket shelves, bench, scale, milk fridge, massage chair */ [880, 900, 1300, 950], [1000, 1150, 1260, 1190], [1420, 930, 1500, 1010], [1500, 1180, 1576, 1330], [840, 1240, 930, 1330],
-    /* C: the big tub, the small tub, the washing row + stools + Kerorin buckets (GG-279 solid), the crate */ [1688, 352, 2248, 624], [1688, 868, 1972, 1076], [2186, 700, 2310, 1320], [1640, 1180, 1740, 1260],
+    /* C: the big tub, the small tub, the washing row + stools + Kerorin buckets (GG-279 solid), the crate */ [1680, 348, 2252, 646], [1680, 864, 1976, 1102], [2186, 700, 2310, 1320], [1640, 1180, 1740, 1260],
     /* D: pipes along the wall, laundry carts, coal sacks */ [820, 300, 1580, 340], [960, 560, 1080, 640], [1300, 600, 1420, 680], [1480, 720, 1576, 816],
     /* E: the boiler, the coal pile, his chair, the shrine */ [180, 300, 560, 400], [600, 640, 760, 790], [110, 690, 200, 780], [640, 320, 760, 380]];
   var S_HIDE = [[96, 1232, 190, 1290], [600, 1042, 780, 1090], [1000, 1192, 1260, 1240], [1640, 1262, 1740, 1310], [960, 642, 1080, 690], [1300, 682, 1420, 730], [600, 792, 760, 820]];

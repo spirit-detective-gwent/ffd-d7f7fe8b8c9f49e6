@@ -175,7 +175,9 @@ def static_checks(site):
         and "var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid" in src
         and "W.chbTrack = 0; W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0;" in src
         and "function aoiOkAt(" in src
-        and "var minSep = W.hid ? 26 : (sameCol ? 64 : 56);" in src,
+        and "function aoiBoxOverlap(" in src
+        and "OUT: { r: [955, 505, 1], a: [1015, 508, 1] }" in src
+        and "[1680, 348, 2252, 646], [1680, 864, 1976, 1102]," in src,
         "static_aoi_companion_pathing_and_doorpin_safety",
         "followLineOk + followSnapBeside + Ban hold + doorPinAoi room-change cancel + release() chbTrack reset wired"
     )
@@ -690,7 +692,7 @@ async def live_checks(site, capture):
                 if (!s.aok && !s.inRing) blocked.push(s);
                 if (!s.scripted) {
                   if (s.dist < minWalkDist) minWalkDist = s.dist;
-                  if (s.dist < 48) overlaps.push(s);
+                  if (Math.abs(s.ax - s.rx) < 34 && Math.abs(s.ay - s.ry) < 88) overlaps.push(s);  /* true 2D sprite-box overlap */
                 }
                 if (!s.scripted && s.dist > 120) drifted.push(s);
               });
