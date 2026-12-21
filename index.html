@@ -63141,6 +63141,42 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     g.fillRect(30, 24, 4, 12); g.fillRect(26, 28, 12, 4);
   };
 
+  /* gg259 commit 2: Collector Card + Head/Hands/Legs mod-part icons (64x64 design space) */
+  function spark(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * 0.28, y - r * 0.28); g.lineTo(x + r, y); g.lineTo(x + r * 0.28, y + r * 0.28); g.lineTo(x, y + r); g.lineTo(x - r * 0.28, y + r * 0.28); g.lineTo(x - r, y); g.lineTo(x - r * 0.28, y - r * 0.28); g.closePath(); g.fill(); }
+  ICONS.sscard = function (g) {
+    g.save(); g.translate(35, 33); g.rotate(0.16); rr(g, -17, -23, 34, 46, 4, '#3a2a5a', INK, 2.5); g.restore();
+    g.save(); g.translate(29, 32); g.rotate(-0.08);
+    rr(g, -17, -23, 34, 46, 4, '#f6c945', INK, 2.5);
+    rr(g, -13, -19, 26, 28, 2, '#2a1e44', 0);
+    g.fillStyle = '#7a3fc0'; g.beginPath(); g.moveTo(-13, 9); g.lineTo(-2, -8); g.lineTo(5, 0); g.lineTo(13, -12); g.lineTo(13, 9); g.closePath(); g.fill();
+    spark(g, 4, -10, 6, '#fff3b0');
+    g.fillStyle = '#fff8ee'; g.fillRect(-12, 12, 24, 4); g.fillStyle = '#c0392b'; g.fillRect(-12, 17, 16, 2);
+    g.restore();
+  };
+  ICONS.sslore = function (g) {
+    ICONS.sscard(g);
+    g.save(); g.translate(29, 32); g.rotate(-0.08); g.fillStyle = '#c0392b'; g.beginPath(); g.arc(11, 20, 4.5, 0, Math.PI * 2); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke(); g.restore();
+  };
+  function chip(g, col) { rr(g, 14, 40, 36, 16, 3, '#2f6b3a', INK, 2.5); for (var i = 0; i < 5; i++) { g.fillStyle = '#d8b24a'; g.fillRect(18 + i * 6, 56, 3, 4); } g.fillStyle = col; g.fillRect(26, 44, 12, 8); g.strokeStyle = INK; g.lineWidth = 1.2; g.strokeRect(26, 44, 12, 8); }
+  ICONS.ssmod_head = function (g) {
+    chip(g, '#7fe8ff');
+    g.beginPath(); g.moveTo(14, 30); g.lineTo(14, 22); g.quadraticCurveTo(32, 4, 50, 22); g.lineTo(50, 30); g.closePath(); g.fillStyle = '#8e44ad'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
+    rr(g, 12, 27, 40, 8, 3, '#d8b24a', INK, 2); spark(g, 32, 18, 5, '#fff3b0');
+  };
+  ICONS.ssmod_hands = function (g) {
+    chip(g, '#ffb36b');
+    rr(g, 17, 14, 30, 22, 6, '#b5651d', INK, 2.5);
+    for (var i = 0; i < 3; i++) rr(g, 19 + i * 8, 6, 6, 12, 3, '#d68a3c', INK, 2);
+    rr(g, 44, 20, 9, 7, 3, '#d68a3c', INK, 2);
+    g.fillStyle = '#f2d38a'; g.fillRect(22, 24, 20, 4);
+  };
+  ICONS.ssmod_legs = function (g) {
+    chip(g, '#9be07a');
+    g.beginPath(); g.moveTo(22, 6); g.lineTo(38, 6); g.lineTo(38, 24); g.lineTo(50, 30); g.lineTo(50, 37); g.lineTo(18, 37); g.lineTo(18, 30); g.lineTo(22, 26); g.closePath();
+    g.fillStyle = '#3d5a80'; g.fill(); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
+    g.fillStyle = '#d8b24a'; g.fillRect(20, 20, 18, 4); g.fillStyle = '#1a1220'; g.fillRect(18, 34, 32, 3);
+  };
+
   function paintIcon(g, id, s) {
     s = s || 64;
     g.save(); g.scale(s / 64, s / 64);
@@ -68006,21 +68042,21 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   }
   var HASE_ITEMS = haseItems();
   var DEPOT_ITEMS = [
-    { id: 'ss_depot_card1', k: 'sscard', cardCh: 2, n: 'Sh\u014dnen Showdown Collector Card (Vol. I)', jp: '\u53ce\u96c6\u30ab\u30fc\u30c9', icon: 'yardmap', base: 45, cost: 40, stock: 1,
+    { id: 'ss_depot_card1', k: 'sscard', cardCh: 2, cardId: 'ss_18', n: 'Sh\u014dnen Showdown Collector Card (Vol. I)', jp: '\u53ce\u96c6\u30ab\u30fc\u30c9', icon: 'sscard', base: 45, cost: 40, stock: 1,
       eff: 'Non-battle binder collectible (Ch2 set)', flavor: 'Left behind in a Rider locker. Foil corner still crisp.' },
-    { id: 'ss_depot_card2', k: 'sscard', cardCh: 2, n: 'Six Realms Lore Card (Vol. I)', jp: '\u516d\u754c\u30ab\u30fc\u30c9', icon: 'yardmap', base: 50, cost: 45, stock: 1,
+    { id: 'ss_depot_card2', k: 'sscard', cardCh: 2, cardId: 'ss_19', n: 'Six Realms Lore Card (Vol. I)', jp: '\u516d\u754c\u30ab\u30fc\u30c9', icon: 'sslore', base: 50, cost: 45, stock: 1,
       eff: 'Non-battle binder collectible (Ch2 set)', flavor: 'Tucked inside Endo\u2019s night ledger.' },
-    { id: 'raven_umbral_sight', k: 'ssmod', modId: 'raven_umbral_sight', n: 'Umbral Sight (Raven · Head)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'tape', base: 80, cost: 72,
+    { id: 'raven_umbral_sight', k: 'ssmod', modId: 'raven_umbral_sight', n: 'Umbral Sight (Raven · Head)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'ssmod_head', base: 80, cost: 72,
       eff: '+35% counter SP · 1.35\u00d7 counter crit · \u22125% atk', flavor: 'Sh\u014dnen Showdown fighter mod part.' },
-    { id: 'reika_crimson_edge', k: 'ssmod', modId: 'reika_crimson_edge', n: 'Crimson Edge (Reika · Hands)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'tape', base: 85, cost: 76,
+    { id: 'reika_crimson_edge', k: 'ssmod', modId: 'reika_crimson_edge', n: 'Crimson Edge (Reika · Hands)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'ssmod_hands', base: 85, cost: 76,
       eff: '\u221222% chain startup · \u22128% chain dmg', flavor: 'Sh\u014dnen Showdown fighter mod part.' },
-    { id: 'magnus_aegis_anchors', k: 'ssmod', modId: 'magnus_aegis_anchors', n: 'Aegis Anchors (Magnus · Legs)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'tape', base: 90, cost: 80,
+    { id: 'magnus_aegis_anchors', k: 'ssmod', modId: 'magnus_aegis_anchors', n: 'Aegis Anchors (Magnus · Legs)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'ssmod_legs', base: 90, cost: 80,
       eff: '+32% poise · \u22128% walk (floor 60) · \u22123% jump', flavor: 'Sh\u014dnen Showdown fighter mod part.' },
-    { id: 'lucien_clockwork_cylinder', k: 'ssmod', modId: 'lucien_clockwork_cylinder', n: 'Clockwork Cylinder (Lucien · Hands)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'tape', base: 85, cost: 76,
+    { id: 'lucien_clockwork_cylinder', k: 'ssmod', modId: 'lucien_clockwork_cylinder', n: 'Clockwork Cylinder (Lucien · Hands)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'ssmod_hands', base: 85, cost: 76,
       eff: '+25% shot cadence · \u221215% shot dmg · 0 chip', flavor: 'Sh\u014dnen Showdown fighter mod part.' },
-    { id: 'genzo_ronins_calm', k: 'ssmod', modId: 'genzo_ronins_calm', n: 'Ronin\u2019s Calm (Genz\u014d · Head)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'tape', base: 75, cost: 68,
+    { id: 'genzo_ronins_calm', k: 'ssmod', modId: 'genzo_ronins_calm', n: 'Ronin\u2019s Calm (Genz\u014d · Head)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'ssmod_head', base: 75, cost: 68,
       eff: '1.30\u00d7 opener crit · +25% close meter · \u22128% proj def', flavor: 'Sh\u014dnen Showdown fighter mod part.' },
-    { id: 'shonryu_imperial_stride', k: 'ssmod', modId: 'shonryu_imperial_stride', n: 'Imperial Stride (Sh\u014dn\u2019Ryu · Legs)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'tape', base: 95, cost: 85,
+    { id: 'shonryu_imperial_stride', k: 'ssmod', modId: 'shonryu_imperial_stride', n: 'Imperial Stride (Sh\u014dn\u2019Ryu · Legs)', jp: '\u6539\u9020\u30d1\u30fc\u30c4', icon: 'ssmod_legs', base: 95, cost: 85,
       eff: '+8% walk · +15% air/rise dmg · \u22128% atk def', flavor: 'Sh\u014dnen Showdown fighter mod part.' }
   ];
 
@@ -68377,7 +68413,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       after(); return;
     }
     if (it.k === 'sscard') {
-      try { if (root.FFF_SS && FFF_SS.giveCard) FFF_SS.giveCard(it.cardCh || 2); } catch (eC) {}
+      try { if (root.FFF_SS && FFF_SS.giveCard) FFF_SS.giveCard(it.cardId || it.cardCh || 2); } catch (eC) {} /* gg259 commit 2: depot cards are pinned to exact ids */
       after(); return;
     }
     if (it.id === 'yardmap') {
@@ -71912,7 +71948,8 @@ IZ_B.ok = true; }
         var owned = !!st.owned[m.id], can = !owned && y >= m.cost;
         var btn = owned ? '<button class="ssm-btn off" disabled>Owned</button>'
           : '<button class="ssm-btn' + (can ? '' : ' off') + '" data-buy="' + m.id + '"' + (can ? '' : ' disabled') + '>¥' + m.cost + '</button>';
-        return '<div class="ssm-row' + (owned ? ' eq' : '') + '" data-mod="' + m.id + '"><div class="ssm-tx"><b>' + m.n + ' <em style="color:#7fe8ff;font-style:normal;font-size:10px">(' + m.chName + ' · ' + m.slot.toUpperCase() + ')</em></b><small>' + m.eff + '</small><span>' + m.d + '</span></div>' + btn + '</div>';
+        var icu = ''; try { icu = (root.FFF_S2P && FFF_S2P.menuIconUrl) ? FFF_S2P.menuIconUrl('ssmod_' + m.slot, 96) : ''; } catch (eI) {}
+        return '<div class="ssm-row' + (owned ? ' eq' : '') + '" data-mod="' + m.id + '" data-icon="ssmod_' + m.slot + '">' + (icu ? '<img class="ssm-ic" alt="" src="' + icu + '" style="width:40px;height:40px;flex:0 0 40px;image-rendering:auto">' : '') + '<div class="ssm-tx"><b>' + m.n + ' <em style="color:#7fe8ff;font-style:normal;font-size:10px">(' + m.chName + ' · ' + m.slot.toUpperCase() + ')</em></b><small>' + m.eff + '</small><span>' + m.d + '</span></div>' + btn + '</div>';
       }).join('');
       ov.innerHTML = '<div class="ssm-box" role="dialog" aria-label="Hon’s Arcade Mods"><div class="ssm-hd"><b>HON’S ARCADE MODS · ¥' + y + '</b><button class="ssm-x" data-x="1">Close</button></div><p style="font-size:11px;color:#cfc8dc;margin:0 0 8px">Character-locked Shōnen Showdown fighter mods. One-time unlock; equip inside Shōnen Showdown.</p>' + rows + '<div style="margin-top:10px;text-align:right"><button class="ssm-btn" data-eqopen="1">Open Loadout UI</button></div></div>';
     }
@@ -71950,11 +71987,134 @@ IZ_B.ok = true; }
       SHOPS.s2_arcmods = {
         n: 'Hon’s Arcade Mods', who: 'npc_clerk', hi: 'Custom fighter chips for Shōnen Showdown. Character-locked, one-time unlock.', nq: 1,
         items: SS_MODS.filter(function (m) { return !!m.starter; }).map(function (m) {
-          return { id: m.id, k: 'ssmod', modId: m.id, n: m.n, cost: m.cost, d: m.chName + ' (' + m.slot + '): ' + m.eff };
+          return { id: m.id, k: 'ssmod', modId: m.id, n: m.n, cost: m.cost, icon: 'ssmod_' + m.slot, d: m.chName + ' (' + m.slot + '): ' + m.eff };
         })
       };
     }
   } catch (eSh) {}
+  /* SS_CARD_SPOTS_BEGIN gg259 commit 2: 16 light-lore Collector Card glints (#01-#12 Ch1, #21-#24 Ch2), one data-driven table + one handler.
+   * Each spot: exact card id, room (or 'out' for the Chapter 1 campus), floor rect r, stand point at. One-time pickup per save (SAVE.ssCardSpots),
+   * awards the exact card via giveCard(cardId) and never increments a card already in the binder. Light 'look' sparkle, gone once taken.
+   * Wraps only tagDefs / intAct / glintReg; no Chapter 1 story, cutscene or battle code is touched. nq_gk3 / nq_gk4 (#13-#17) stay untouched (held for GG-258). */
+  var SS_CARD_SPOTS = [
+    { card: 'ss_01', room: 'train', r: [100, 438, 140, 470], at: [120, 455], face: 1, where: 'the bench beside Genji\u2019s practice mat' },
+    { card: 'ss_02', room: 'out', r: [876, 3336, 924, 3370], at: [900, 3382], face: 3, where: 'the stone bench on Front Gate Road' },
+    { card: 'ss_03', room: 'hall', r: [1460, 232, 1500, 250], at: [1480, 255], face: 3, where: 'the hallway notice board' },
+    { card: 'ss_04', room: 'cf_dining', r: [180, 326, 220, 344], at: [200, 340], face: 3, where: 'the cafeteria\u2019s back table' },
+    { card: 'ss_05', room: 'cmus', r: [690, 226, 730, 244], at: [710, 250], face: 3, where: 'the music room cabinet' },
+    { card: 'ss_06', room: 'dl_stacks', r: [180, 912, 220, 930], at: [200, 930], face: 0, where: 'the back-stacks reading table' },
+    { card: 'ss_07', room: 'room', r: [130, 464, 170, 482], at: [150, 480], face: 1, where: 'the nurse\u2019s office magazine rack' },
+    { card: 'ss_08', room: 'c1a', r: [230, 528, 270, 546], at: [250, 545], face: 0, where: 'the rear desk in Class 1-A' },
+    { card: 'ss_09', room: 'sf_coach', r: [860, 322, 900, 340], at: [880, 340], face: 3, where: 'the coach\u2019s office equipment shelf' },
+    { card: 'ss_10', room: 'c1b', r: [100, 212, 140, 230], at: [120, 230], face: 3, where: 'the Class 1-B window sill' },
+    { card: 'ss_11', room: 'mainhall', r: [280, 1382, 320, 1400], at: [300, 1400], face: 0, where: 'the shoe-locker alcove' },
+    { card: 'ss_12', room: 'hstaff', r: [430, 432, 470, 450], at: [450, 450], face: 0, where: 'the bench in the On-Call Room off the hallway' },
+    { card: 'ss_21', room: 'c2_j6_gc', r: [380, 296, 420, 314], at: [400, 312], face: 3, where: 'the floor beside the Sh\u014dnen Showdown cabinet' },
+    { card: 'ss_22', room: 'c2_gekko', r: [680, 402, 720, 420], at: [700, 420], face: 0, where: 'Kissa Gekko\u2019s magazine shelf' },
+    { card: 'ss_23', room: 'c2_arcade', r: [880, 382, 920, 400], at: [900, 400], face: 3, where: 'the Sh\u014dtengai arcade notice board' },
+    { card: 'ss_24', room: 'c2_nq_mina', r: [400, 682, 440, 700], at: [420, 700], face: 0, where: 'the Minato-s\u014d lobby table' }
+  ];
+  SS_CARD_SPOTS.forEach(function (s) { s.id = 'ssc_' + s.card; });
+  root.SS_CARD_SPOTS = SS_CARD_SPOTS;
+  function sscTaken() { var S = typeof SAVE !== 'undefined' && SAVE ? SAVE : (root.SAVE = root.SAVE || {}); if (!S.ssCardSpots || typeof S.ssCardSpots !== 'object') S.ssCardSpots = {}; return S.ssCardSpots; }
+  function sscCh() { try { return (typeof SAVE !== 'undefined' && SAVE && SAVE.chapter) | 0; } catch (e) { return 0; } }
+  function sscChapterOk(s) { var ch = sscCh(); return s.card === 'ss_02' || s.room.indexOf('c2_') === 0 ? true : ch !== 2 && ch !== 3 || true; }
+  function sscHere(s) {
+    if (typeof W === 'undefined' || !W) return false;
+    if (s.room === 'out') return !W.inside && sscCh() !== 2 && sscCh() !== 3;
+    return !!(W.inside && W.inside.id === s.room);
+  }
+  function sscAvail(s) { return !sscTaken()[s.id] && sscHere(s); }
+  function sscSpotOf(room, a) { for (var i = 0; i < SS_CARD_SPOTS.length; i++) { var s = SS_CARD_SPOTS[i]; if (s.room === room && s.id === a) return s; } return null; }
+  function sscEnsureSpots() {
+    SS_CARD_SPOTS.forEach(function (s) {
+      if (s.room === 'out') return;
+      try {
+        var D = typeof INT !== 'undefined' && INT[s.room]; if (!D || !Array.isArray(D.spots)) return;
+        if (!D.spots.some(function (q) { return q && q.id === s.id; })) D.spots.push({ id: s.id, r: s.r.slice(), at: s.at.slice(), face: s.face, lab: 'Pick up card' });
+        if (typeof TAGS_IN !== 'undefined') { TAGS_IN[s.room] = TAGS_IN[s.room] || {}; if (!TAGS_IN[s.room][s.id]) TAGS_IN[s.room][s.id] = 1; }
+        try { if (root.FFF_GLINT && FFF_GLINT.quiet) FFF_GLINT.quiet(s.room, [s.id]); } catch (eQ) {}
+      } catch (eS) {}
+    });
+  }
+  function sscTag(s, key) {
+    return { key: key, lab: '', cls: ' quiet', qm: false, silent: true, x: (s.r[0] + s.r[2]) / 2, y: s.r[1] - 4, below: false, ax: s.at[0], ay: s.at[1], R: 64, vm: false,
+      obj: s.r.slice(), fn: function () { sscPick(s); } };
+  }
+  function sscPick(s) {
+    if (sscTaken()[s.id]) return true;
+    sscTaken()[s.id] = 1;
+    var card = CARD_BY_ID[s.card], had = hasCard(s.card), got = null;
+    if (!had) { try { got = giveCard(s.card, true); } catch (eG) {} }
+    try { if (typeof AU !== 'undefined' && AU && AU.play) AU.play('select', { gain: 0.55 }); } catch (eA) {}
+    try { save(); } catch (eS) {}
+    try { if (typeof glintSync === 'function') glintSync(); } catch (eY) {}
+    try { W.tagSig = ''; } catch (eT) {}
+    try { ev('world:sscard:pickup:' + s.card + ':' + s.room + (had ? ':owned' : '')); } catch (eE) {}
+    var cname = card ? (card.num + ' \u2014 ' + card.n) : 'Sh\u014dnen Showdown Collector Card';
+    var lines = had
+      ? [['ryo', 'Another Sh\u014dnen Showdown Collector Card by ' + s.where + ': ' + cname + '. I already have this one in the binder.'], ['aoi', 'Non-battle binder series. Keep it anyway, someone might trade.']]
+      : [['ryo', 'A foil Sh\u014dnen Showdown Collector Card by ' + s.where + ': ' + cname + '.'], ['aoi', 'Non-battle binder series \u2014 Volume I. Nice find.']];
+    var done = function () { try { if (typeof toast === 'function') toast((had ? 'Found Collector Card: ' : 'Got Collector Card: ') + cname); } catch (eT2) {} try { W.dlg = false; } catch (eD) {} };
+    try { if (typeof scene === 'function') { W.dlg = true; scene(null, lines, done); return true; } } catch (eC) {}
+    done(); return true;
+  }
+  sscEnsureSpots();
+  if (typeof tagDefs === 'function') {
+    var tdSSC = tagDefs;
+    tagDefs = function () {
+      var out = tdSSC.apply(this, arguments) || [];
+      try {
+        sscEnsureSpots();
+        var I = W.inside, ids = {};
+        SS_CARD_SPOTS.forEach(function (s) { ids[s.id] = s; });
+        out = out.filter(function (t) {
+          if (!t || !t.key) return true; var sid = String(t.key).split(':').pop(); var s = ids[sid];
+          if (!s || String(t.key).indexOf(sid) < 0) return true;
+          return false; /* our own chip-less tag is added below */
+        });
+        SS_CARD_SPOTS.forEach(function (s) {
+          if (!sscAvail(s)) return;
+          if (s.room === 'out') { if (!W.inside && sscCh() !== 2 && sscCh() !== 3) out.push(sscTag(s, 'out:' + s.id)); }
+          else if (I && I.id === s.room) out.push(sscTag(s, s.room + ':' + s.id));
+        });
+      } catch (eF) {}
+      return out;
+    };
+  }
+  if (typeof intAct === 'function') {
+    var iaSSC = intAct;
+    intAct = function (a) { try { var I = W.inside; var s = I && sscSpotOf(I.id, a); if (s) { sscPick(s); return; } } catch (eI) {} return iaSSC.apply(this, arguments); };
+  }
+  var sscOutEl = null;
+  function sscOutdoorSparkle() { /* the glint layer only draws indoors: one light sparkle for the Front Gate Road bench card */
+    try {
+      var s = SS_CARD_SPOTS[1], on = sscAvail(s) && typeof tagsLive === 'function' && tagsLive();
+      if (!on) { if (sscOutEl) sscOutEl.style.display = 'none'; return; }
+      var host = document.getElementById('wglint') || (typeof view !== 'undefined' && view) || document.getElementById('wv');
+      if (!host) return;
+      if (!sscOutEl || !sscOutEl.isConnected) {
+        sscOutEl = document.createElement('i'); sscOutEl.id = 'sscOutGlint';
+        sscOutEl.style.cssText = 'position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:13;background:radial-gradient(circle,#fff 0 18%,#ffe9a0 30%,rgba(255,220,120,.55) 55%,rgba(255,220,120,0) 72%)';
+        if (!document.getElementById('sscOutCss')) { var cs = document.createElement('style'); cs.id = 'sscOutCss'; cs.textContent = '@keyframes sscTw{0%,100%{opacity:.15;transform:translate(var(--x),var(--y)) scale(.6)}50%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.15)}}#sscOutGlint{animation:sscTw 3.4s ease-in-out infinite}'; document.head.appendChild(cs); }
+        host.appendChild(sscOutEl);
+      }
+      var S = W.S, x = ((s.r[0] + s.r[2]) / 2 - W.cam.x) * S, y = ((s.r[1] + s.r[3]) / 2 - W.cam.y) * S;
+      sscOutEl.style.display = 'block'; sscOutEl.style.setProperty('--x', Math.round(x) + 'px'); sscOutEl.style.setProperty('--y', Math.round(y) + 'px');
+      sscOutEl.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    } catch (eO) {}
+  }
+  if (typeof tagsFrame === 'function') { var tfSSC = tagsFrame; tagsFrame = function () { var r = tfSSC.apply(this, arguments); sscOutdoorSparkle(); return r; }; }
+  (function reg() {
+    var ready = false; try { ready = typeof glintReg === 'function' && typeof glintAt === 'function' && typeof GL !== 'undefined' && !!GL && Array.isArray(GL.prov); } catch (eR) {}
+    if (!ready) { setTimeout(reg, 50); return; }
+    sscEnsureSpots();
+    glintReg('ss_card_spots', function () {
+      SS_CARD_SPOTS.forEach(function (s) { if (s.room === 'out' || !sscAvail(s)) return; glintAt((s.r[0] + s.r[2]) / 2, (s.r[1] + s.r[3]) / 2, 'look', 'sscard:' + s.card); });
+    });
+  })();
+  root.FFF_SS_CARD_SPOTS = { list: SS_CARD_SPOTS, avail: sscAvail, pick: sscPick, taken: sscTaken };
+  /* SS_CARD_SPOTS_END */
 })();
 /* SS_DATA_END */
 
@@ -72000,6 +72160,8 @@ IZ_B.ok = true; }
       mv: { p: ['Imperial Strike', 5], p2: 'Dragon Claw', p3: 'Emperor’s Wrath', k: ['Dragon Tail', 9], jk: 'Heaven’s Descent', sp: ['Dragon Flurry', 11, 'flurry'], spf: ['Imperial Dragon Wave', 9, 'proj'], spu: ['Dragon Emperor Ascension', 11, 'rise'], su: ['Dragon Throne Judgment', 32, 'comet'] },
       role: 'DRAGON POWERHOUSE · VILLAIN', sty: { seq: 'pppk', pP: 'p', kP: 'k', pS: 0.92, kS: 0.95 }, stage: 'year2140', where: 'Year 2140 Realm · Neo-Tokyo' }
   };
+  /* gg259 commit 2: every CH entry knows its id so menu/select/title/figure draws resolve the v2 sprite sheet (no procedural fallback) */
+  Object.keys(CH).forEach(function (k) { CH[k].id = k; });
   var ORDER = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'], LADDER = ['masa', 'aoi', 'goda', 'nails', 'ryo', 'jin'];
   /* v6568-hhsp: what each fighter's SUPER does (move list, VS screen) */
   var SUDESC = { fox: 'RUSH', storm: 'WHIRLWIND', press: 'GRAB', honor: 'COUNTER', shutter: 'DROP', comet: 'UPPERCUT', rush: 'RUSH', drop: 'DROP' };
@@ -96928,7 +97090,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function hhRivN(ch) { var h = hhS(), L = ch === 2 ? HH_ORDER2 : HH_ORDER; return L.filter(function (k) { return h.beat[k]; }).length + '/' + L.length; }
   function hhFighterGrid(h) { return '<div class="hh-fg">' + HH_FORDER.map(function (f) { var u = !!h.unl[f], src = HH_ORDER.filter(function (k) { return HH_CH[k].f === f && k !== 'yuto'; })[0], sub;
         if (u) sub = hhStars(f) >= HH_STAR_MAX ? 'max' : hhQ(f) + ' / 4 to \u2605' + (hhStars(f) + 1); else sub = (typeof libLostId === 'function' && HH_CH[src] && HH_CH[src].npc && libLostId(HH_CH[src].npc)) ? 'Gone \u00b7 sent to the gym' : 'Beat ' + (src === 'glitch' && hhFive() < 5 ? '???' : HH_CH[src] ? HH_CH[src].n.split(' ')[1] : '???');
-        return '<button type="button" class="hh-f' + (h.sel === f ? ' sel' : '') + (u ? '' : ' lock') + '" data-hh="sel" data-v="' + f + '"><div class="im" style="background-image:url(' + hhFigUrl(f, 120, 112, 0.5, false) + ')"></div><b>' + (u ? HH_FIG[f] : '???') + '</b>' + (u ? hhStarBar(f) : '') + '<small>' + sub + '</small>' + (u ? hhPerkHtml(f) : '') + '</button>'; }).join('') + '</div>'; } /* sun3-kboy: the same roster tiles for the Handheld pane and the first-match fighter select */
+        return '<button type="button" class="hh-f' + (h.sel === f ? ' sel' : '') + (u ? '' : ' lock') + '" data-hh="sel" data-v="' + f + '"><div class="im" style="background-image:url(' + hhFigUrl(f, 120, 112, 0.5, true) + ')"></div><b>' + (u ? HH_FIG[f] : '???') + '</b>' + (u ? hhStarBar(f) : '') + '<small>' + sub + '</small>' + (u ? hhPerkHtml(f) : '') + '</button>'; }).join('') + '</div>'; } /* sun3-kboy: the same roster tiles for the Handheld pane and the first-match fighter select */
   function hhCondPane(h) { var l = hhCondLevel(), nx = COND.unlock[l], top = l >= COND.unlock.length, sub, nt;
     if (l) { sub = 'Combos cost less \u00b7 ' + hhCondTxt(l); nt = top ? 'max' : 'Next \u2605' + nx; }
     else { sub = 'Pooled stars from every fighter \u00b7 combos cost less'; nt = '\u2605' + nx; }
@@ -107479,7 +107641,7 @@ root.c2TerrOwner = c2TerrOwner;
   function collectCards2() {
     if (!cards2Avail()) return true;
     var S0 = c2S(); S0.e = S0.e || {}; S0.e.dh_cards2_taken = 1;
-    var card = (root.FFF_SS && FFF_SS.giveCard) ? FFF_SS.giveCard(2, true) : null;
+    var card = (root.FFF_SS && FFF_SS.giveCard) ? FFF_SS.giveCard('ss_20', true) : null; /* gg259 commit 2: dh_cards2 pinned to #20 Lady Tsukiko */
     try { if (typeof AU !== 'undefined' && AU && AU.play) AU.play('select', { gain: 0.55 }); } catch (eA) {}
     try { if (typeof glintSync === 'function') glintSync(); } catch (eG) {}
     try { save(); } catch (eS) {}

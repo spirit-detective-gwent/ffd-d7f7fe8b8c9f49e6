@@ -39,6 +39,8 @@
       mv: { p: ['Imperial Strike', 5], p2: 'Dragon Claw', p3: 'Emperor’s Wrath', k: ['Dragon Tail', 9], jk: 'Heaven’s Descent', sp: ['Dragon Flurry', 11, 'flurry'], spf: ['Imperial Dragon Wave', 9, 'proj'], spu: ['Dragon Emperor Ascension', 11, 'rise'], su: ['Dragon Throne Judgment', 32, 'comet'] },
       role: 'DRAGON POWERHOUSE · VILLAIN', sty: { seq: 'pppk', pP: 'p', kP: 'k', pS: 0.92, kS: 0.95 }, stage: 'year2140', where: 'Year 2140 Realm · Neo-Tokyo' }
   };
+  /* gg259 commit 2: every CH entry knows its id so menu/select/title/figure draws resolve the v2 sprite sheet (no procedural fallback) */
+  Object.keys(CH).forEach(function (k) { CH[k].id = k; });
   var ORDER = ['ryo', 'aoi', 'goda', 'nails', 'masa', 'jin'], LADDER = ['masa', 'aoi', 'goda', 'nails', 'ryo', 'jin'];
   /* v6568-hhsp: what each fighter's SUPER does (move list, VS screen) */
   var SUDESC = { fox: 'RUSH', storm: 'WHIRLWIND', press: 'GRAB', honor: 'COUNTER', shutter: 'DROP', comet: 'UPPERCUT', rush: 'RUSH', drop: 'DROP' };

@@ -36,6 +36,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 RES = []
+STATIC_SPOTS = []
 SHOTS = {}
 
 SHEETS = ['raven', 'reika', 'magnus', 'lucien', 'genzo', 'shonryu']
@@ -236,10 +237,59 @@ def static_checks(site):
         rec(n1 <= n0, 'static.shop.no_new_battle_card_items_vs_main', 'main=%d branch=%d' % (n0, n1))
     except Exception as e:
         rec(False, 'static.shop.no_new_battle_card_items_vs_main', str(e))
-    rec("var DH_CARDS2_SPOT = { id: 'dh_cards2'" in src and "if (A === 'dh_cards2') return collectCards2();" in src and "FFF_SS.giveCard(2, true)" in src, 'static.dclock.dh_cards2_spot_awards_collector_card')
+    rec("var DH_CARDS2_SPOT = { id: 'dh_cards2'" in src and "if (A === 'dh_cards2') return collectCards2();" in src and "FFF_SS.giveCard('ss_20', true)" in src, 'static.dclock.dh_cards2_spot_awards_collector_card')
     rec("decal('dhCards', 470, 500" in src and "id: 'dh_cards', r: [510, 510, 630, 580]" in src, 'static.dclock.front_dhCards_shift_slip_kept')
     rec("function drawStageSelect(g, t)" in fight and "'RANDOM REALM'" in fight and "phase = 'stagesel'" in fight, 'static.arcade.stage_select_6_realms_random')
     rec("function drawSheetFighter(" in fight and "function drawPerspectiveFloor(" in fight, 'static.render.sheet_sprites_perspective_floor')
+
+    # ---- GG-259 Commit 2: Character Select v2 sheets, shop icons, 19 pinned Collector Card placements ----
+    fight2 = ''
+    try:
+        fa = src.index('/* S2ARCFIGHT_BEGIN v6564-arcade */'); fb = src.index('/* S2ARCFIGHT_END */', fa); fight2 = src[fa:fb]
+    except ValueError:
+        pass
+    idline = "Object.keys(CH).forEach(function (k) { CH[k].id = k; });"
+    s2sync = open(os.path.join(site, 'tools', 's2', 's2arc_fight.js'), encoding='utf-8').read() if os.path.isfile(os.path.join(site, 'tools', 's2', 's2arc_fight.js')) else ''
+    rec(idline in fight2 and idline in s2sync and '(F.c && F.c.id) || F.id' in fight2, 'static.c2select.CH_entries_carry_id_for_v2_sheets')
+    icons = ['sscard', 'sslore', 'ssmod_head', 'ssmod_hands', 'ssmod_legs']
+    miss_ic = [i for i in icons if ('ICONS.%s = function' % i) not in src]
+    rec(not miss_ic, 'static.c2icons.drawn_icons_registered_in_menu_icon_table', 'missing=%s' % miss_ic)
+    dep = re.search(r'var DEPOT_ITEMS = \[(.*?)\n  \];', src, re.S)
+    dep_icons = re.findall(r"icon: '([^']+)'", dep.group(1)) if dep else []
+    rec(len(dep_icons) == 8 and all(i in icons for i in dep_icons) and dep_icons.count('sscard') == 1 and dep_icons.count('sslore') == 1, 'static.c2icons.s2_depot_items_use_drawn_icons', dep_icons)
+    am2 = re.search(r'SHOPS\.s2_arcmods = \{(.*?)\n      \};', src, re.S)
+    rec(bool(am2) and "icon: 'ssmod_' + m.slot" in am2.group(1) and "data-icon=\"ssmod_' + m.slot" in src and "menuIconUrl('ssmod_' + m.slot, 96)" in src, 'static.c2icons.s2_arcmods_uses_drawn_slot_icons')
+    rec("'ss_depot_card1', k: 'sscard', cardCh: 2, cardId: 'ss_18'" in src and "'ss_depot_card2', k: 'sscard', cardCh: 2, cardId: 'ss_19'" in src and 'FFF_SS.giveCard(it.cardId || it.cardCh || 2)' in src and "FFF_SS.giveCard('ss_20', true)" in src and "FFF_SS.giveCard(2, true)" not in src,
+        'static.c2cards.depot_and_dclock_pinned_ss18_ss19_ss20')
+    spots = []
+    msp = re.search(r'var SS_CARD_SPOTS = \[(.*?)\n  \];', src, re.S)
+    if msp:
+        for mm in re.finditer(r"\{ card: '(ss_\d+)', room: '(\w+)', r: \[([\d, ]+)\], at: \[([\d, ]+)\]", msp.group(1)):
+            spots.append({'card': mm.group(1), 'room': mm.group(2), 'r': [float(v) for v in mm.group(3).split(',')], 'at': [float(v) for v in mm.group(4).split(',')]})
+    STATIC_SPOTS.extend(spots)
+    want_spots = {
+        'ss_01': 'train', 'ss_02': 'out', 'ss_03': 'hall', 'ss_04': 'cf_dining', 'ss_05': 'cmus', 'ss_06': 'dl_stacks',
+        'ss_07': 'room', 'ss_08': 'c1a', 'ss_09': 'sf_coach', 'ss_10': 'c1b', 'ss_11': 'mainhall', 'ss_12': 'hstaff',
+        'ss_21': 'c2_j6_gc', 'ss_22': 'c2_gekko', 'ss_23': 'c2_arcade', 'ss_24': 'c2_nq_mina'}
+    got_spots = {s.get('card'): s.get('room') for s in spots}
+    ids = [s.get('card') for s in spots]
+    rec(len(spots) == 16 and len(set(ids)) == 16 and got_spots == want_spots, 'static.c2cards.16_glint_spots_unique_expected_rooms', got_spots)
+    placed = ids + ['ss_18', 'ss_19', 'ss_20']
+    rec(len(placed) == 19 and len(set(placed)) == 19 and not (set(placed) & {'ss_13', 'ss_14', 'ss_15', 'ss_16', 'ss_17'}), 'static.c2cards.19_placements_unique_no_held_gk_cards', sorted(placed))
+    blk = ''
+    if '/* SS_CARD_SPOTS_BEGIN' in src:
+        blk = src[src.index('/* SS_CARD_SPOTS_BEGIN'):src.index('/* SS_CARD_SPOTS_END */')]
+    rec(bool(blk) and 'giveCard(s.card, true)' in blk and 'if (!had)' in blk and "glintAt(" in blk and "'look'" in blk and 'sscTaken()[s.id] = 1' in blk, 'static.c2cards.one_time_exact_pickup_light_look_glint')
+    try:
+        base = subprocess.run(['git', '-C', site, 'show', 'origin/main:index.html'], capture_output=True, timeout=60).stdout.decode('utf-8', 'replace')
+        def gk_lines(t):
+            return sorted(l.strip() for l in t.split('\n') if re.search(r'nq_gk[34]', l) and 'SS_CARD_SPOTS' not in l and 'gg259 commit 2' not in l and 'held for GG-258' not in l)
+        rec(gk_lines(base) == gk_lines(src), 'static.c2cards.nq_gk3_nq_gk4_untouched_vs_main', 'main=%d branch=%d' % (len(gk_lines(base)), len(gk_lines(src))))
+        # Ch1 story / cutscene / battle code untouched: the card block only wraps tagDefs, intAct, tagsFrame and registers a glint provider
+        wrap_ok = all(w in blk for w in ['var tdSSC = tagDefs;', 'var iaSSC = intAct;', 'return iaSSC.apply(this, arguments);']) and not re.search(r'\b(CUT|SCENES|battle|startFight|dgFight)\b\s*[=(]', blk)
+        rec(wrap_ok, 'static.c2cards.ch1_story_cutscene_battle_untouched_wrappers_only')
+    except Exception as e:
+        rec(False, 'static.c2cards.nq_gk3_nq_gk4_untouched_vs_main', str(e))
 
     s2p = os.path.join(site, 'tools', 's2', 's2arc_fight.js')
     if os.path.isfile(s2p):
@@ -408,9 +458,138 @@ async def live(site, capture):
             SHOTS['7 dclock corner cards'] = await pg.screenshot()
         rec(isinstance(pre, dict) and pre.get('avail') and isinstance(got, dict) and got.get('taken') and len(got.get('cards') or []) == 1 and got.get('ch') == [2], 'live.dclock.dh_cards2_awards_ch2_collector_card', {'pre': pre, 'got': got})
         await pg.wait_for_timeout(600)
+        # ---- GG-259 Commit 2 live: v2 select sprites, drawn shop icons, 19 Collector Card placements ----
+        from sclib import boot_ch1, skipall
+        DI_HOOK = """(function(){ if(window.__di) { window.__di=[]; return 1; } window.__di=[]; var o=CanvasRenderingContext2D.prototype.drawImage; CanvasRenderingContext2D.prototype.drawImage=function(im){ try{ var s=(im&&(im.src||''))||''; if(/shonen_showdown\\/\\w+_sheet/.test(s)) window.__di.push([s.split('/').pop(), this.canvas.width, this.canvas.height]); }catch(e){} return o.apply(this, arguments); }; return 1;})()"""
+        DI_COUNT = "JSON.stringify(window.__di.reduce(function(m,d){m[d[0]]=(m[d[0]]|0)+1;return m},{}))"
+        SHEET_NAMES = {'raven_sheet.png', 'reika_sheet.png', 'magnus_sheet.png', 'lucien_sheet.png', 'genzo_sheet.png', 'shonryu_sheet.png'}
+        await b.close(); srv.shutdown()
+        errs3 = []
+        srv, b, ctx, pg = await boot_ch2(p, site, errs3)
+        await J(pg, DI_HOOK)
+        await J(pg, HOOK)
+        await J(pg, "FFF_S2ARC.cabPlay('fighter',{onEnd:function(){return {}},onClose:function(){}});1")
+        await pg.wait_for_timeout(2000)
+        await J(pg, "window.__di=[];1")
+        await pg.touchscreen.tap(225, 713)
+        await pg.wait_for_timeout(1500)
+        ph = await J(pg, PHASE)
+        dc = await J(pg, DI_COUNT)
+        if capture:
+            SHOTS['1 Arcade Character Select'] = await pg.screenshot()
+        rec(ph == 'select' and isinstance(dc, dict) and set(dc) == SHEET_NAMES and min(dc.values()) >= 6, 'live.c2select.arcade_character_select_draws_all_6_v2_sheets', {'phase': ph, 'draws': dc})
+        await b.close(); srv.shutdown()
+
+        errs4 = []
+        srv, b, ctx, pg = await boot_ch2(p, site, errs4)
+        await J(pg, DI_HOOK)
+        await J(pg, "SAVE.hh=SAVE.hh||{}; SAVE.hh.own=1; SAVE.hh.clr=1; FFF_HH.select.open(function(){});1")
+        await pg.wait_for_timeout(1500)
+        kbdc = await J(pg, DI_COUNT)
+        kbshot = await pg.screenshot()
+        if capture:
+            SHOTS['8 Kitsune BOY Character Select'] = kbshot
+        kbi = await J(pg, """(function(){ var e=document.getElementById('hhsel'); if(!e) return {err:'no hhsel'}; var out=[];
+ [...e.querySelectorAll('.hh-f .im')].forEach(function(d){ var m=/url\("?([^"\)]+)/.exec(d.style.backgroundImage||''); if(!m){ out.push({err:'noimg'}); return; }
+   var im=new Image(); im.src=m[1]; var c=document.createElement('canvas'); c.width=im.naturalWidth||120; c.height=im.naturalHeight||112; var g=c.getContext('2d'); g.drawImage(im,0,0);
+   var dd=g.getImageData(0,0,c.width,c.height).data, cols={}, sprite=0, off=0;
+   for(var i=0;i<dd.length;i+=4){ if(dd[i+3]<200) continue; var k=dd[i]+','+dd[i+1]+','+dd[i+2]; cols[k]=(cols[k]|0)+1; }
+   out.push({cols:Object.keys(cols), n:Object.keys(cols).length}); });
+ return out;})()""")
+        dmgk2 = {'155,188,15', '139,172,15', '48,98,48', '15,56,15'}
+        kb_ok = isinstance(kbi, list) and len(kbi) == 6 and all(isinstance(x, dict) and 'cols' in x and set(x['cols']) <= dmgk2 and len(set(x['cols']) & dmgk2) >= 2 for x in kbi)
+        rec(isinstance(kbdc, dict) and set(kbdc) == SHEET_NAMES and kb_ok,
+            'live.c2select.kitsune_boy_character_select_v2_sheets_strict_4_shade', {'draws': kbdc, 'portraits': kbi})
+        await J(pg, "try{FFF_HH.select.close()}catch(e){};1")
+
+        # shop icons
+        await J(pg, "SAVE.items=5000; SAVE.ssCards={}; var S=c2S(); S.e=S.e||{}; S.e.seal_depot=1; FFF_S2MENUS.open('s2_depot');1")
+        await pg.wait_for_timeout(1100)
+        ic = await J(pg, """(function(){ var P=FFF_S2P, q=P.menuIconUrl('__no_such_icon__',128);
+ var reg={}; ['sscard','sslore','ssmod_head','ssmod_hands','ssmod_legs'].forEach(function(k){ reg[k]=P.menuIconUrl(k,128)!==q; });
+ var dep=[...document.querySelectorAll('.s2m-it')].map(function(e){var el=e.querySelector('.s2m-ic'); var bg=el?el.style.backgroundImage:''; var m=/url\\("?([^"\\)]+)/.exec(bg); return [e.dataset.i, !!m && m[1]!==q];});
+ return JSON.stringify({reg:reg, dep:dep});})()""")
+        if capture:
+            SHOTS['6 Endo Depot Counter'] = await pg.screenshot()
+        rec(isinstance(ic, dict) and all((ic.get('reg') or {}).values()) and len(ic.get('reg') or {}) == 5 and len(ic.get('dep') or []) == 8 and all(x[1] for x in ic['dep']),
+            'live.c2icons.s2_depot_8_items_drawn_icons_zero_question_marks', ic)
+        for iid in ['ss_depot_card1', 'ss_depot_card2']:
+            await J(pg, "FFF_S2MENUS.buy('s2_depot','%s');1" % iid)
+            await pg.wait_for_timeout(600)
+            await skipall(pg, 4)
+        dep_cards = await J(pg, "JSON.stringify(Object.keys(SAVE.ssCards||{}).sort())")
+        rec(dep_cards == ['ss_18', 'ss_19'], 'live.c2cards.depot_buys_award_exact_ss18_ss19', dep_cards)
+        await J(pg, "try{FFF_S2MENUS.close()}catch(e){}; FFF_SS.openModShop();1")
+        await pg.wait_for_timeout(500)
+        am = await J(pg, "JSON.stringify([...document.querySelectorAll('#ssmod-ov .ssm-row')].map(function(r){var i=r.querySelector('img.ssm-ic'); return [r.dataset.mod, r.dataset.icon, !!(i&&i.complete&&i.naturalWidth>0)];}))")
+        if capture:
+            SHOTS['9 Hon Arcade Mods icons'] = await pg.screenshot()
+        rec(isinstance(am, list) and len(am) == 6 and all(x[2] and x[1] in ('ssmod_head', 'ssmod_hands', 'ssmod_legs') for x in am) and {x[1] for x in am} == {'ssmod_head', 'ssmod_hands', 'ssmod_legs'},
+            'live.c2icons.s2_arcmods_6_rows_drawn_slot_icons_zero_question_marks', am)
+        await J(pg, "FFF_SS.closeOv();1")
+
+        # Ch2 district glints #21-#24 reachable + exact pickup
+        REACH = """(function(sid){ var L=(W.tagL||[]).concat(tagDefs()||[]); var t=L.filter(function(t){return t.key && t.key.indexOf(sid)>=0})[0];
+ if(!t) return {tag:false}; var p=findPath(W.ryo.x, W.ryo.y, t.ax, t.ay); return {tag:true, ok:okAt(t.ax,t.ay), path:!!(p&&p.length), at:[t.ax,t.ay]};})"""
+        ch2_res = {}
+        for room, card in [('c2_j6_gc', 'ss_21'), ('c2_gekko', 'ss_22'), ('c2_arcade', 'ss_23'), ('c2_nq_mina', 'ss_24')]:
+            await J(pg, "try{ if(W.inside) intExit(true); }catch(e){}; SAVE.chapter=2; intGo('%s');1" % room)
+            await pg.wait_for_timeout(1700)
+            await skipall(pg, 4)
+            rr = await J(pg, "JSON.stringify((%s)('ssc_%s'))" % (REACH, card))
+            await J(pg, "(function(){var t=(W.tagL||[]).filter(function(t){return t.key.indexOf('ssc_%s')>=0})[0]; if(t) tagUse(t);})();1" % card)
+            await pg.wait_for_timeout(700)
+            await skipall(pg, 6)
+            again = await J(pg, "JSON.stringify((tagDefs()||[]).filter(function(t){return t.key.indexOf('ssc_%s')>=0}).length)" % card)
+            ch2_res[card] = {'room': await J(pg, "W.inside&&W.inside.id"), 'reach': rr, 'gone_after': str(again) == '0'}
+        ch2_cards = await J(pg, "JSON.stringify(SAVE.ssCards||{})")
+        rec(all(v['room'] == r and isinstance(v['reach'], dict) and v['reach'].get('tag') and v['reach'].get('ok') and v['reach'].get('path') and v['gone_after'] for v, r in zip(ch2_res.values(), ['c2_j6_gc', 'c2_gekko', 'c2_arcade', 'c2_nq_mina']))
+            and isinstance(ch2_cards, dict) and all(ch2_cards.get(c) == 1 for c in ['ss_18', 'ss_19', 'ss_21', 'ss_22', 'ss_23', 'ss_24']),
+            'live.c2cards.ch2_district_glints_21_24_reachable_exact_once', {'spots': ch2_res, 'cards': ch2_cards})
+        errs.extend(errs3 + errs4)
+        await b.close(); srv.shutdown()
+
+        # Ch1 glints #01-#12 reachable + exact one-time pickup, story state untouched
+        errs5 = []
+        srv, b, ctx, pg = await boot_ch1(p, site, errs5)
+        STORY_SIG = "JSON.stringify({intro:SAVE.intro, sc:(function(){var o={},k; for(k in (SAVE.sc||{})) if(!/Visit$/.test(k)) o[k]=SAVE.sc[k]; return o;})(), ch1:SAVE.ch1||0, chapter:SAVE.chapter||1, bx:SAVE.bx||{}, gouki:SAVE.gouki||0, mb:SAVE.mb||{}})"
+        sig0 = await J(pg, STORY_SIG)
+        await J(pg, "SAVE.ssCards={}; SAVE.ssCardSpots={};1")
+        out_r = await J(pg, "JSON.stringify((%s)('ssc_ss_02'))" % REACH)
+        out_gl = await J(pg, "(function(){var e=document.getElementById('sscOutGlint'); return !!(e && e.style.display!=='none');})()")
+        await J(pg, "(function(){var t=(W.tagL||[]).filter(function(t){return t.key.indexOf('ssc_ss_02')>=0})[0]; if(t) tagUse(t);})();1")
+        await pg.wait_for_timeout(700)
+        await skipall(pg, 6)
+        ch1_res = {'ss_02': {'reach': out_r, 'sparkle': out_gl}}
+        GO = {'train': "intGo('train')", 'hall': "intGo('hall')", 'cf_dining': "cafGo('dining')", 'cmus': "intGo('cmus')", 'dl_stacks': "libGo('stacks')",
+              'room': "intGo('room')", 'c1a': "intGo('c1a')", 'sf_coach': "fldGo('coach')", 'c1b': "intGo('c1b')", 'mainhall': "intGo('mainhall')", 'hstaff': "intGo('hstaff')"}
+        for s in STATIC_SPOTS:
+            if s['room'] == 'out' or s['room'].startswith('c2_'):
+                continue
+            await J(pg, "try{ if(W.inside) intExit(true); }catch(e){}; %s;1" % GO[s['room']])
+            await pg.wait_for_timeout(1700)
+            await skipall(pg, 4)
+            rr = await J(pg, "JSON.stringify((%s)('ssc_%s'))" % (REACH, s['card']))
+            await J(pg, "(function(){var t=(W.tagL||[]).filter(function(t){return t.key.indexOf('ssc_%s')>=0})[0]; if(t) tagUse(t); else intAct('ssc_%s');})();1" % (s['card'], s['card']))
+            await pg.wait_for_timeout(700)
+            await skipall(pg, 6)
+            again = await J(pg, "JSON.stringify((tagDefs()||[]).filter(function(t){return t.key.indexOf('ssc_%s')>=0}).length)" % s['card'])
+            await J(pg, "intAct('ssc_%s');1" % s['card'])
+            await pg.wait_for_timeout(300)
+            await skipall(pg, 4)
+            ch1_res[s['card']] = {'room': await J(pg, "W.inside&&W.inside.id"), 'want': s['room'], 'reach': rr, 'gone_after': str(again) == '0'}
+        ch1_cards = await J(pg, "JSON.stringify(SAVE.ssCards||{})")
+        sig1 = await J(pg, STORY_SIG)
+        want12 = ['ss_%02d' % i for i in range(1, 13)]
+        rec(isinstance(out_r, dict) and out_r.get('tag') and out_r.get('ok') and out_r.get('path') and out_gl
+            and all(ch1_res.get(c, {}).get('room') == ch1_res.get(c, {}).get('want') and ch1_res[c]['reach'].get('tag') and ch1_res[c]['reach'].get('ok') and ch1_res[c]['reach'].get('path') and ch1_res[c]['gone_after'] for c in want12 if c != 'ss_02')
+            and isinstance(ch1_cards, dict) and sorted(ch1_cards) == want12 and all(v == 1 for v in ch1_cards.values()),
+            'live.c2cards.ch1_glints_01_12_reachable_exact_once_no_duplicates', {'spots': ch1_res, 'cards': ch1_cards})
+        rec(sig0 == sig1, 'live.c2cards.ch1_story_state_unchanged_by_card_pickups', '' if sig0 == sig1 else {'before': sig0, 'after': sig1})
+        rec(not errs5, 'live.c2cards.ch1_no_console_or_page_errors', errs5[:5])
+        errs.extend(errs5)
+        await b.close(); srv.shutdown()
         rec(not errs, 'live.no_console_or_page_errors_total', errs[:6])
-        await b.close()
-        srv.shutdown()
 
 
 def shot_path_tmp(data):
