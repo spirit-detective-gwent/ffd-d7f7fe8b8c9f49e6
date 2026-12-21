@@ -11,6 +11,7 @@ Live (Playwright, 390x844 phone), Chapter 1 and Chapter 2 overworld:
   * Opens in one tap from the phone Menu; 60 slots #01-#60; All = 60; 7 realm pills whose totals sum to 60.
   * Counter matches fresh (0/60), partial (incl. #02 + #55-#60) and full (60/60) saves.
   * Collected vs uncollected sleeves are visually distinct; uncollected slots never leak name / role / lore.
+  * Detail modal: opaque backdrop, binder header fully hidden (no bleed-through) for collected + locked cards.
   * Detail modal: #NN, name, realm, rarity, lore, non-empty art (real sprite art for #02 Son Genzo, illustrated art
     for non-hero cards), Prev/Next within the active filter, Close returns to the same binder scroll position.
   * Zero horizontal overflow, no overlapping pills / slots, vertical scroll works, Close returns to a playable overworld.
@@ -183,6 +184,31 @@ MODAL = """JSON.stringify((function(){
 })())"""
 
 
+OCCLUSION = """JSON.stringify((function(){
+  var mo = document.getElementById('ssb-mo'), ov = document.getElementById('ssb-ov');
+  if (!mo || !ov) return { modal: !!mo, binder: !!ov };
+  var cs = getComputedStyle(mo), bg = cs.backgroundColor, m = bg.match(/rgba?\\(([^)]+)\\)/), alpha = 1;
+  if (m) { var p = m[1].split(',').map(function(x){ return parseFloat(x); }); alpha = p.length > 3 ? p[3] : 1; }
+  var hdr = ov.querySelector('.ssb-hd'), filt = ov.querySelector('.ssb-filters');
+  var hv = hdr ? getComputedStyle(hdr).visibility : 'none', ovv = getComputedStyle(ov).visibility;
+  var pts = [], leaks = [];
+  [hdr, filt].forEach(function(el){ if (!el) return; var r = el.getBoundingClientRect();
+    [0.08, 0.3, 0.5, 0.7, 0.92].forEach(function(fx){ [0.3, 0.7].forEach(function(fy){ pts.push([r.left + r.width * fx, r.top + r.height * fy]); }); }); });
+  pts.forEach(function(pt){ var e = document.elementFromPoint(pt[0], pt[1]);
+    var inModal = !!(e && (e === mo || mo.contains(e)));
+    var hidden = false; if (e) { var q = e; while (q && q !== document.body) { if (getComputedStyle(q).visibility === 'hidden') { hidden = true; break; } q = q.parentNode; } }
+    if (!inModal && !hidden) leaks.push([Math.round(pt[0]), Math.round(pt[1]), e ? (e.id || e.className || e.tagName) : null]); });
+  var nav = mo.querySelector('.ssm-nav'), navTop = null;
+  if (nav) { var nr = nav.getBoundingClientRect(); var e2 = document.elementFromPoint(195, Math.max(2, nr.top - 5)); navTop = e2 ? (e2.id || e2.className || e2.tagName) : null; }
+  return { modal: true, binder: true, bg: bg, alpha: alpha, opacity: parseFloat(cs.opacity), binderVisibility: ovv, headerVisibility: hv,
+    points: pts.length, leaks: leaks, aboveNav: navTop, card: (mo.querySelector('.ssm-card')||{}).dataset ? mo.querySelector('.ssm-card').dataset.state : null };
+})())"""
+
+
+def occluded(o):
+    return (isinstance(o, dict) and o.get('modal') and o.get('alpha') == 1 and o.get('opacity') == 1 and not o.get('leaks')
+            and o.get('points', 0) >= 10 and (o.get('binderVisibility') == 'hidden' or o.get('headerVisibility') == 'hidden'))
+
 def overlap(rects):
     bad = []
     for i in range(len(rects)):
@@ -289,6 +315,8 @@ async def live(site, capture):
         rec(isinstance(md, dict) and md.get('prevDis') and not md.get('nextDis'), 'live.ch1.first_slot_prev_disabled_next_enabled', md and [md.get('prevDis'), md.get('nextDis')])
         if capture:
             SHOTS['6 Detail - #01 Uncollected Sleeve'] = await pg.screenshot()
+        oc = await J(pg, OCCLUSION)
+        rec(occluded(oc) and isinstance(oc, dict) and oc.get('card') == 'locked', 'live.ch1.locked_modal_opaque_no_binder_header_bleed_through', oc)
         await pg.locator('#ssb-mo [data-m="next"]').tap()
         await pg.wait_for_timeout(400)
         md = await modal(pg)
@@ -296,6 +324,8 @@ async def live(site, capture):
         await pg.locator('#ssb-mo [data-m="close"]').tap()
         await pg.wait_for_timeout(300)
         rec(not await J(pg, "!!document.getElementById('ssb-mo')") and await J(pg, "!!document.getElementById('ssb-ov')"), 'live.ch1.modal_close_returns_to_binder')
+        rec(await J(pg, "(function(){var o=document.getElementById('ssb-ov'); return !!o && getComputedStyle(o).visibility === 'visible' && !o.classList.contains('ssb-behind');})()") is True,
+            'live.ch1.binder_visible_again_after_locked_modal_close')
 
         # close binder -> playable overworld
         await pg.locator('#ssb-ov .ssb-x').tap()
@@ -374,6 +404,8 @@ async def live(site, capture):
             'live.ch1.detail_modal_fits_390x844_no_overlap', {'parts': parts, 'card': cr})
         if capture:
             SHOTS['4 Detail - #02 Son Genzo (hero)'] = await pg.screenshot()
+        oc = await J(pg, OCCLUSION)
+        rec(occluded(oc) and isinstance(oc, dict) and oc.get('card') == 'collected', 'live.ch1.collected_modal_02_opaque_no_binder_header_bleed_through', oc)
         await pg.locator('#ssb-mo [data-m="next"]').tap()
         await pg.wait_for_timeout(500)
         md = await modal(pg)
@@ -401,6 +433,10 @@ async def live(site, capture):
             'live.ch1.detail_20_lady_tsukiko_lore_and_illustrated_art', {'name': (md or {}).get('name'), 'badges': (md or {}).get('badges'), 'art': art})
         if capture:
             SHOTS['5 Detail - #20 Lady Tsukiko (non-hero)'] = await pg.screenshot()
+        oc = await J(pg, OCCLUSION)
+        rec(occluded(oc) and isinstance(oc, dict) and oc.get('card') == 'collected', 'live.ch1.collected_modal_20_opaque_no_binder_header_bleed_through', oc)
+        common_col = await J(pg, "(function(){var b=document.querySelector('#ssb-mo .ssm-bd[data-rarity=Common]'); return b ? getComputedStyle(b).color : null;})()")
+        rec(common_col == 'rgb(196, 204, 224)', 'live.ch1.common_rarity_label_brightened_c4cce0', common_col)
         await pg.locator('#ssb-mo [data-m="close"]').tap()
         await pg.wait_for_timeout(300)
         top1 = await J(pg, "document.querySelector('#ssb-ov .ssb-scroll').scrollTop")
@@ -467,6 +503,8 @@ async def live(site, capture):
         await pg.wait_for_timeout(700)
         md = await modal(pg)
         rec(isinstance(md, dict) and md.get('no') == '#20' and md.get('state') == 'collected', 'live.ch2.detail_modal_opens', md and md.get('no'))
+        oc = await J(pg, OCCLUSION)
+        rec(occluded(oc), 'live.ch2.detail_modal_opaque_no_binder_header_bleed_through', oc)
         await pg.locator('#ssb-mo [data-m="close"]').tap()
         await pg.wait_for_timeout(300)
         await pg.locator('#ssb-ov .ssb-x').tap()
