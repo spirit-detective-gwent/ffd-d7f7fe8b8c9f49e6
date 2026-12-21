@@ -5437,6 +5437,101 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 
 #settings .top button, #settings header button, #wpause.ph-legacy .ph button { background: linear-gradient(180deg, #24201b, #151311) !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; color: #f0e8da !important; }
 #wpause .jrecap, #wpause .story-so-far { background: linear-gradient(180deg, #1d1a16, #151311) !important; border: 1px solid #8C7350 !important; border-left: 3px solid #8e1f2b !important; border-radius: 0 !important; }
+/* GG289_POLISH2 */
+/* 1. Menu Home: hide the legacy status strip / story line / Mark all seen above the Collector's Folio header */
+#wpause.ph.home .ph-body > .mx-strip,
+#wpause.ph.home .ph-body > .mx-story1,
+#wpause.ph.home .ph-body > .mx-allseen { display: none !important; }
+
+/* 2. Equipment: Ryo / Aoi switch + active slot in Warm Parchment, charcoal-slate backdrop, bronze borders */
+#wpause .doll-tabs { background: #110f0d !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; padding: 4px !important; }
+#wpause .doll-tabs button { background: #151311 !important; color: #d6cbb9 !important; border: 1px solid rgba(140,115,80,.35) !important; border-radius: 0 !important; }
+#wpause .doll-tabs button.on,
+#wpause.ph.equip .doll-tabs button.on,
+#wpause button.dslot.on,
+#wpause .dslot.on,
+#wpause .dslot.filled.on {
+  background: #E6D3AD !important;
+  background-image: none !important;
+  background-color: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 6px rgba(0,0,0,.45) !important;
+}
+#wpause .doll-tabs button.on small, #wpause .doll-tabs button.on b { color: #181512 !important; }
+#wpause .dslot.on .plus, #wpause .dslot.on .gic { color: #181512 !important; }
+#wpause .dslot { background: #151311 !important; box-shadow: inset 0 0 0 2px #8C7350, 0 2px 8px rgba(0,0,0,.45) !important; }
+#wpause .dslot.on { box-shadow: inset 0 0 0 2px #8C7350, 0 2px 6px rgba(0,0,0,.45) !important; }
+#wpause .dslot.filled { box-shadow: inset 0 0 0 2px #8C7350 !important; }
+#wpause .doll-stage { background: linear-gradient(180deg, #1d1a16, #151311) !important; border: 1px solid rgba(140,115,80,.45); border-radius: 0 !important; }
+#wpause.ph.equip .ph-body { background: transparent !important; }
+
+/* 3. Codex outer container: pure charcoal-slate with antique bronze border */
+#wpause.ph-legacy:has(.cx2) .pbox,
+#wpause.ph-legacy .pbox:has(.cx2) {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  box-shadow: 0 0 0 1px #8C7350, 0 10px 30px rgba(0,0,0,.7) !important;
+  border-radius: 0 !important;
+  color: #e5dfd4 !important;
+}
+#wpause .cx2 .cx2-tabs button.on,
+#wpause .cx2 .cx2-tabs button[aria-selected="true"],
+#wpause .cx2 .cx2-chs button.on,
+#wpause .cx2 .cx2-pills button.on {
+  background: #E6D3AD !important;
+  background-image: none !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+#wpause .cx2 .cx2-tabs button.on span, #wpause .cx2 .cx2-tabs button.on svg { color: #181512 !important; }
+
+/* GG289_POLISH3: Journal -- zero leftover navy / teal. Story so far + Current objective in charcoal-slate with bronze borders;
+   Main / Side / In progress / Tracked badges in Warm Parchment or charcoal with bronze borders. */
+#wpause .mx-recap, #wpause.ph .mx-recap {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  box-shadow: inset 0 0 0 1px #8C7350 !important;
+  border-left: 3px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #e5dfd4 !important;
+}
+#wpause .mx-recap > b { color: #E6D3AD !important; }
+#wpause .mx-recap > small { color: #b8a684 !important; }
+#wpause .mx-recap p, #wpause .mx-recap ol { color: #d6cbb9 !important; }
+#wpause .bg3now, #wpause.ph .bg3now {
+  background: #151311 !important;
+  box-shadow: inset 3px 0 0 #8C7350, inset 0 0 0 1px rgba(140,115,80,.55) !important;
+  border-radius: 0 !important;
+  color: #e5dfd4 !important;
+}
+#wpause .bg3now .bg3k { color: #c9a86a !important; }
+#wpause .bg3now .bg3t { color: #f0e8da !important; }
+#wpause .bg3now .bg3h { color: #d6cbb9 !important; }
+#wpause .bg3now .bg3loc { color: #d6cbb9 !important; border-top-color: rgba(140,115,80,.45) !important; }
+#wpause .jcard .badge, #wpause.ph .jcard .badge, #wpause .jcard .badge.side, #wpause.ph .jcard .badge.side {
+  background: #1d1a16 !important;
+  background-image: none !important;
+  color: #E6D3AD !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+}
+#wpause .jcard .badge.turn, #wpause.ph .jcard .badge.turn {
+  background: #E6D3AD !important;
+  background-image: none !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+}
+#wpause .jcard .badge.track, #wpause.ph .jcard .badge.track, #wpause .cf-badge-tracked {
+  background: #110f0d !important;
+  background-image: none !important;
+  color: #E6D3AD !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+}
+#wpause .jnote, #wpause.ph .jnote { color: #b8a684 !important; }
+#wpause .jcard .from, #wpause.ph .jcard .from { color: #a89880 !important; }
+#wpause.ph.journal, #wpause.ph.journal .ph-top { background: #0f0d0b !important; }
 </style>
 
 </head><body>
@@ -19368,7 +19463,7 @@ var HITEM = { candy: { n: 'Candy bar', pct: 0.1, ic: '\ud83c\udf6b', rank: 1 }, 
 var W = { guards: [], paused: false, run: false, lastTap: null, dust: 0, on: false, S: 0.7, cam: { x: 0, y: 0 }, vw: 0, vh: 0, tiles: {}, path: [], trail: [], walked: 0, rollAcc: 0, cool: 0, busy: false, foes: [], roam: [], roamT: SP.roamFirst, dlg: null, t: 0, safe: 0 };
 function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST.set.binds)) : null; } catch (e) { return null; } }
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
-function fresh() { return { chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
+function fresh() { return { ssCards: null /* GG-287: Collector Card binder ownership; listed so load() keeps it (was dropped on every reload / Continue) */, ssCardSpots: null /* GG-259: one-time floor card pickups; listed so load() keeps them */, chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
   act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ntCrew: {} /* NTI */, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: 'normal' /* v6.5.15; GGD-362: Grinder removed, always Normal */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common\u2192Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
@@ -111109,6 +111204,29 @@ var CODEX2_ICONS = {
   map: '<path d="M8 12l10-4 12 4 10-4v28l-10 4-12-4-10 4z"/><path d="M18 8v28M30 12v28"/>'
 };
 
+/* GG289_TITLE_SAVE_GUARD
+ * Root cause of the reload save wipe: CODEX2 cxBackfill() runs at install (and again 2.5 s later) while the Title
+ * Screen is still up, before Continue / New Game has loaded fff_world into SAVE. cxSeen() then calls save(), which
+ * wrote the default in-memory Chapter 1 SAVE (ch1=0, gouki=0, no ssCards) over the stored fff_world. That disabled
+ * New Game Plus and locked every binder card after a reload. While the world has not been built since the page
+ * loaded (built === false, i.e. the Title Screen before Continue / New Game / Load), SAVE is not the stored game,
+ * so save() must not write. Once enter() builds the world and loads the save, saves work exactly as before. */
+(function () {
+  if (typeof save !== 'function' || save._gg289TitleGuard) return;
+  var _gg289Save0 = save;
+  var guarded = function () {
+    try {
+      if (typeof built !== 'undefined' && !built) {
+        try { ev('world:save:skip:title_not_loaded'); } catch (e0) {}
+        return false;
+      }
+    } catch (e) {}
+    return _gg289Save0.apply(this, arguments);
+  };
+  guarded._gg289TitleGuard = 1;
+  save = guarded;
+})();
+
 /* CODEX2_UI.js  (GGD-414 Phase 1 prep; drop-in for wt/index.html, see CODEX2_SPEC.md)
  *
  * The 5-tab Codex (People / Enemies / Places / Items / Guide) with the Ch 2 / Ch 1 / All switcher, sub-filter pills,
@@ -112278,7 +112396,9 @@ var CODEX2_ICONS = {
       try {
         if (root.FFF_SS_BINDER && typeof root.FFF_SS_BINDER.counts === 'function') {
           var c = root.FFF_SS_BINDER.counts();
-          return (c.got | 0) + ' / ' + (c.total || 60) + ' Cards';
+          /* GG-289 fix: counts() returns { all: { got, tot }, <realm>: ... }, so read c.all (c.got was always undefined -> "0 / 60 Cards") */
+          var a = (c && c.all) ? c.all : c;
+          if (a && typeof a.got === 'number') return (a.got | 0) + ' / ' + ((a.tot | 0) || 60) + ' Cards';
         }
       } catch (e) {}
       var n = 0;

@@ -292,6 +292,26 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
             shots["02_menu_home"] = await pg.screenshot()
             await check_tab("home", expect_active=False)
 
+            home_strip = await pg.evaluate("""() => {
+                var vis = [];
+                document.querySelectorAll('#wpause.ph.home .ph-body > .mx-strip, #wpause.ph.home .ph-body > .mx-story1, #wpause.ph.home .ph-body > .mx-allseen').forEach(function(e){
+                    var cs = getComputedStyle(e), r = e.getBoundingClientRect();
+                    if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0) vis.push(e.className);
+                });
+                var txt = document.querySelector('#wpause .ph-body').innerText || '';
+                return { visibleLegacy: vis, markAllSeen: txt.indexOf('Mark all seen') >= 0 };
+            }""")
+            rec(len(home_strip.get("visibleLegacy", [])) == 0 and not home_strip.get("markAllSeen"), "live_menu_home_no_legacy_status_strip", str(home_strip))
+
+            # Menu Home COLLECTOR'S FOLIO tile must show the real live collected count (60 cards granted above)
+            folio_tile = await pg.evaluate("""() => {
+                var t = document.querySelector('#wpause .cf-home-grid .ph-card[data-s="binder"] small');
+                var owned = (window.FFF_SS && FFF_SS.ownedCards) ? FFF_SS.ownedCards().length : -1;
+                return { tile: t ? t.textContent.trim() : null, owned: owned };
+            }""")
+            rec(folio_tile.get("owned") == 60 and folio_tile.get("tile") == "60 / 60 Cards",
+                "live_menu_home_folio_tile_shows_real_card_count", str(folio_tile))
+
             # 3. Player (Ryo & Aoi)
             await pg.evaluate("() => window.FFF_FOLIO.open('player')")
             await pg.wait_for_timeout(550)
@@ -303,6 +323,9 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
             # 4. Equipment (Ryo & Aoi) — verify .dslot absolute + bounds
             await pg.evaluate("() => window.FFF_FOLIO.open('equip')")
             await pg.wait_for_timeout(550)
+            # Panel "Equipment (Ryo)": the Player screen left Aoi selected, so click Ryo before capturing
+            await pg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('#wpause .doll-tabs button')).find(function(x){ return /Ryo/.test(x.innerText); }); if (b) b.click(); }""")
+            await pg.wait_for_timeout(500)
             shots["03_equip"] = await pg.screenshot()
             eq_res = await pg.evaluate("""() => {
                 var ds = [].slice.call(document.querySelectorAll('#wpause .dslot'));
@@ -315,6 +338,36 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
                 return { count: ds.length, bad: bad };
             }""")
             rec(eq_res.get("count", 0) >= 3 and len(eq_res.get("bad", [])) == 0, "live_equip_dslot_absolute_and_bounds", str(eq_res))
+
+            EQ_COL = r"""() => {
+                var bad = [], seen = [];
+                var sw = document.querySelector('#wpause .doll-tabs button.on');
+                var slot = document.querySelector('#wpause .dslot.on');
+                [['switch', sw], ['slot', slot]].forEach(function(p){
+                    if (!p[1]) { bad.push(p[0] + ':missing'); return; }
+                    var cs = getComputedStyle(p[1]);
+                    seen.push(p[0] + '=' + cs.backgroundColor + '/' + cs.color + '/' + cs.backgroundImage.slice(0, 40));
+                    if (cs.backgroundColor !== 'rgb(230, 211, 173)' || cs.color !== 'rgb(24, 21, 18)' || /47, 157, 146|31, 122, 114/.test(cs.backgroundImage)) bad.push(p[0]);
+                });
+                var teal = [];
+                document.querySelectorAll('#wpause.equip button, #wpause.equip .doll-stage, #wpause.equip .doll-tabs').forEach(function(e){
+                    var cs = getComputedStyle(e), all = cs.backgroundColor + ' ' + cs.backgroundImage + ' ' + cs.boxShadow;
+                    if (/47, 157, 146|28, 110, 104|31, 122, 114|47, 194, 174|120, 210, 190/.test(all)) teal.push(e.className);
+                });
+                var stage = document.querySelector('#wpause .doll-stage');
+                var stImg = stage ? getComputedStyle(stage).backgroundImage : '';
+                var who = sw ? (sw.innerText || '').replace(/\s+/g, ' ').trim() : '';
+                return { bad: bad, seen: seen, teal: teal, stage: stImg.slice(0, 80), who: who };
+            }"""
+            eq_ryo = await pg.evaluate(EQ_COL)
+            rec(not eq_ryo.get("bad") and not eq_ryo.get("teal") and '29, 26, 22' in eq_ryo.get("stage", ""), "live_equip_ryo_parchment_switch_slot_no_teal", str(eq_ryo))
+            rec("Ryo" in eq_ryo.get("who", "") and "Aoi" not in eq_ryo.get("who", ""), "live_equip_ryo_panel_shows_ryo_selected", eq_ryo.get("who", ""))
+            await pg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('#wpause .doll-tabs button')).find(function(x){ return /Aoi/.test(x.innerText); }); if (b) b.click(); }""")
+            await pg.wait_for_timeout(500)
+            shots["03b_equip_aoi"] = await pg.screenshot()
+            eq_aoi = await pg.evaluate(EQ_COL)
+            rec(not eq_aoi.get("bad") and not eq_aoi.get("teal"), "live_equip_aoi_parchment_switch_slot_no_teal", str(eq_aoi))
+            rec("Aoi" in eq_aoi.get("who", ""), "live_equip_aoi_panel_shows_aoi_selected", eq_aoi.get("who", ""))
 
             # 5. Items -> Key Items -> "Tap to look ›" inspection
             await pg.evaluate("() => window.FFF_FOLIO.open('bag')")
@@ -348,11 +401,52 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
             shots["05_codex"] = await pg.screenshot()
             await check_tab("codex", expect_active=False)
 
+            CX_COL = """() => {
+                var pb = document.querySelector('#wpause .pbox');
+                var img = pb ? getComputedStyle(pb).backgroundImage : '';
+                var on = document.querySelector('#wpause .cx2-tabs button.on');
+                var cs = on ? getComputedStyle(on) : null;
+                return { pbox: img.slice(0, 90), charcoal: /29, 26, 22/.test(img) && /21, 19, 17/.test(img) && !/28, 49, 72|20, 36, 51/.test(img),
+                         tab: on ? on.innerText.trim().split(String.fromCharCode(10))[0] : '', bg: cs ? cs.backgroundColor : '', ink: cs ? cs.color : '' };
+            }"""
+            cx0 = await pg.evaluate(CX_COL)
+            await pg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('#wpause .cx2-tabs button')).find(function(x){ return /Enemies/.test(x.innerText); }); if (b) b.click(); }""")
+            await pg.wait_for_timeout(450)
+            cx1 = await pg.evaluate(CX_COL)
+            shots["05b_codex_enemies"] = await pg.screenshot()
+            rec(cx0.get("charcoal") and cx1.get("charcoal")
+                and cx0.get("bg") == "rgb(230, 211, 173)" and cx0.get("ink") == "rgb(24, 21, 18)"
+                and cx1.get("bg") == "rgb(230, 211, 173)" and cx1.get("ink") == "rgb(24, 21, 18)" and cx1.get("tab") == "Enemies",
+                "live_codex_charcoal_container_and_parchment_top_tabs", str({"initial": cx0, "afterSwitch": cx1}))
+
             # 7. Journal (no NG+ button)
             await pg.evaluate("() => window.FFF_FOLIO.open('journal')")
             await pg.wait_for_timeout(550)
             shots["06_journal"] = await pg.screenshot()
             await check_tab("journal", expect_active=True)
+
+            jr = await pg.evaluate("""() => {
+                function bg(sel) { var e = document.querySelector(sel); if (!e) return null; var cs = getComputedStyle(e); return cs.backgroundColor + ' | ' + cs.backgroundImage + ' | ' + cs.color; }
+                var out = { recap: bg('#wpause .mx-recap'), now: bg('#wpause .bg3now'), badges: [] };
+                document.querySelectorAll('#wpause .jcard .badge').forEach(function(e){ var cs = getComputedStyle(e); out.badges.push((e.textContent.trim()) + '=' + cs.backgroundColor + '/' + cs.color + '/' + cs.backgroundImage.slice(0, 30)); });
+                var navyTeal = [];
+                var root = document.querySelector('#wpause .ph-body') || document.getElementById('wpause');
+                root.querySelectorAll('*').forEach(function(e){
+                    var r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+                    var cs = getComputedStyle(e), all = cs.backgroundColor + ' ' + cs.backgroundImage + ' ' + cs.color;
+                    var m = all.match(/rgba?\((\d+), (\d+), (\d+)/g) || [];
+                    m.forEach(function(c){ var v = c.match(/\d+/g).map(Number), R = v[0], G = v[1], B = v[2];
+                        var navy = B > R + 18 && B > G + 8 && B > 40;
+                        var teal = G > R + 25 && B > R + 15 && Math.abs(G - B) < 60 && G > 60;
+                        if (navy || teal) navyTeal.push((e.className || e.tagName) + ':' + c);
+                    });
+                });
+                out.navyTeal = navyTeal.slice(0, 12);
+                out.navyTealCount = navyTeal.length;
+                return out;
+            }""")
+            rec(jr.get("navyTealCount") == 0 and len(jr.get("badges", [])) >= 2,
+                "live_journal_no_navy_or_teal_folio_palette", str(jr))
 
             # 8. Settings (dynamic Version matches window.FFF_BUILD, no NG+ button)
             await pg.evaluate("() => window.FFF_FOLIO.open('set')")
@@ -467,6 +561,37 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
             await pg.click('#ssb-ov button[data-b="close"]')
             await pg.wait_for_timeout(350)
 
+            # Permanent reload-persistence + Continue-persistence check (cxBackfill title wipe + fresh() ssCards drop)
+            await J(pg, """(function(){ SAVE.ssCardSpots = SAVE.ssCardSpots || {}; SAVE.ssCardSpots['gg289_probe_spot'] = 1; save(); return 1; })()""")
+            await pg.wait_for_timeout(300)
+            STORED = """() => { var o = JSON.parse(localStorage.getItem('fff_world') || 'null') || {};
+                return { ch1: o.ch1 | 0, gouki: o.gouki | 0, chapter: o.chapter | 0,
+                         ss: o.ssCards ? Object.keys(o.ssCards).filter(function(k){ return !!o.ssCards[k]; }).length : 0,
+                         spots: o.ssCardSpots ? Object.keys(o.ssCardSpots).filter(function(k){ return !!o.ssCardSpots[k]; }).length : 0 }; }"""
+            before_rl = await pg.evaluate(STORED)
+            await pg.reload(wait_until="networkidle")
+            await pg.wait_for_timeout(4000)
+            after_rl = await pg.evaluate(STORED)
+            ng_rl = await pg.evaluate("""() => { var b = document.getElementById('btnNg'); var t = document.getElementById('title');
+                return { titleOn: !!(t && t.classList.contains('on')), ngDisabled: b ? b.disabled : null }; }""")
+            rec(before_rl.get("ss") == 60 and before_rl.get("spots", 0) >= 1
+                and after_rl.get("ch1") == 1 and after_rl.get("gouki") == 1 and after_rl.get("chapter") == 2
+                and after_rl.get("ss") == 60 and after_rl.get("spots") == before_rl.get("spots")
+                and ng_rl.get("ngDisabled") is False,
+                "live_reload_on_title_does_not_wipe_fff_world", str({"before": before_rl, "after": after_rl, "title": ng_rl}))
+            await pg.evaluate("() => { var b = document.getElementById('btnStory'); if (b) b.click(); }")
+            await pg.wait_for_timeout(3000)
+            await skipall(pg, 6)
+            await pg.wait_for_timeout(800)
+            after_cont = await pg.evaluate(STORED)
+            live_cont = await J(pg, """(function(){ return { ch1: SAVE.ch1 | 0, chapter: SAVE.chapter | 0,
+                ss: SAVE.ssCards ? Object.keys(SAVE.ssCards).filter(function(k){ return !!SAVE.ssCards[k]; }).length : 0,
+                spots: SAVE.ssCardSpots ? Object.keys(SAVE.ssCardSpots).filter(function(k){ return !!SAVE.ssCardSpots[k]; }).length : 0,
+                owned: (typeof FFF_SS !== 'undefined' && FFF_SS.ownedCards) ? FFF_SS.ownedCards().length : -1 }; })()""")
+            rec(after_cont.get("ss") == 60 and after_cont.get("spots") == before_rl.get("spots")
+                and live_cont.get("ss") == 60 and live_cont.get("owned") == 60 and live_cont.get("spots") == before_rl.get("spots"),
+                "live_continue_preserves_sscards_and_sscardspots", str({"stored": after_cont, "live": live_cont}))
+
             vid_path = await pg.video.path() if (record_walkthrough and pg.video) else None
             await ctx.close()
             await browser.close()
@@ -481,9 +606,11 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
             if capture_sheet and shots:
                 order = [
                     ("02_menu_home", "Menu Home"),
-                    ("03_equip", "Equipment"),
+                    ("03_equip", "Equipment (Ryo)"),
+                    ("03b_equip_aoi", "Equipment (Aoi)"),
                     ("04_key_items_inspect", "Key Items (Tap to look)"),
                     ("05_codex", "Codex"),
+                    ("05b_codex_enemies", "Codex (Enemies)"),
                     ("06_journal", "Journal"),
                     ("07_settings", "Settings (Dynamic Ver)"),
                     ("08_saves", "Saves (AUTO-SAVE LIVE)"),
