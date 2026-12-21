@@ -418,6 +418,15 @@ def parse_gg259_binder(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_gg279_goda(text, rc):
+    match = _last_match(r'GG-279 GODA PR A CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_down_fit(text, rc):
     match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -629,6 +638,14 @@ def run_build_checks(root, args):
         rows.append(run_checker('gg259_phone_binder --static', [py, gpb, '--site', root, '--static'], root, 300, parse_gg259_binder))
     else:
         rows.append(Row('FAIL', 'gg259_phone_binder --static', 'tools/scene_check/gg259_phone_binder_check.py missing', 0, 0, 1))
+
+    # GG-279 permanent guardrail (Release 3 PR A): Goda's 3-street flow, Kitsune-no-Yu bathhouse,
+    # Alley Cat freeOpen on HQ guards, post-Goda cinematic, 2-room post-clear revisit, varied post-takeover dialogue.
+    gg279 = os.path.join(root, 'tools', 'scene_check', 'gg279_goda_pr_a_check.py')
+    if os.path.exists(gg279):
+        rows.append(run_checker('gg279_goda_pr_a --static', [py, gg279, '--site', root, '--static'], root, 300, parse_gg279_goda))
+    else:
+        rows.append(Row('FAIL', 'gg279_goda_pr_a --static', 'tools/scene_check/gg279_goda_pr_a_check.py missing', 0, 0, 1))
 
     # Street-takeover faction-match guardrail (GG-245 PR T1, Issue #31): every controlling faction's
     # CH2_TAKEOVER_FACTIONS spec maps its corrupted citizens, callouts, props / markers and street beats
