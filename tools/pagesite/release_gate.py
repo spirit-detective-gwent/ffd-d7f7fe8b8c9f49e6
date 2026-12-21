@@ -21,6 +21,7 @@ Checks, in order:
      - tools/codex_check/codex_check.py --static, requiring 0 FAIL
      - tools/sprite_check/down_fit_check.py (DOWN_FIT bottom-row guardrail), requiring 0 FAIL
      - tools/takeover_check/takeover_check.py (Ch2 street-takeover faction match + negative self-test), requiring 0 FAIL
+     - tools/scene_check/gg258_shop_rule_check.py --static (GG-258: no shop sells battle cards, card capsules or Spirit Essence), requiring 0 FAIL
      - when asked: building_check, people_check, balance_check, music_check
 
   4. Open PRs and unmerged branches (open-prs). Runs on every invocation.
@@ -389,6 +390,15 @@ def parse_takeover(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_gg258_shop(text, rc):
+    match = _last_match(r'GG-258 SHOP RULE CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_down_fit(text, rc):
     match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -577,6 +587,14 @@ def run_build_checks(root, args):
     slc = os.path.join(root, 'tools', 'slot_check', 'slot_check.py')
     if os.path.exists(slc):
         rows.append(run_checker('slot_check', [py, slc, '--site', root], root, 900, parse_slot_check))
+    # GG-258 permanent Shop & Move-Learning Rule (Dec 19 2026): no shop, vendor or gacha in Ch1 / Ch2 may sell
+    # battle cards, card capsules or Spirit Essence. Fast static scan of every shop stock table in index.html.
+    gsc = os.path.join(root, 'tools', 'scene_check', 'gg258_shop_rule_check.py')
+    if os.path.exists(gsc):
+        rows.append(run_checker('gg258_shop_rule --static', [py, gsc, '--site', root, '--static'], root, 300, parse_gg258_shop))
+    else:
+        rows.append(Row('FAIL', 'gg258_shop_rule --static', 'tools/scene_check/gg258_shop_rule_check.py missing', 0, 0, 1))
+
     # Street-takeover faction-match guardrail (GG-245 PR T1, Issue #31): every controlling faction's
     # CH2_TAKEOVER_FACTIONS spec maps its corrupted citizens, callouts, props / markers and street beats
     # to that faction only; includes a negative self-test that injects Nails content under Masa.
