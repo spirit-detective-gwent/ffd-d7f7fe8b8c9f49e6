@@ -110684,13 +110684,26 @@ var CODEX2_ICONS = {
  *  - tap him / interact near him  -> he stays curled and purrs (gentle body rumble + soft WebAudio purr)
  *  - walk into him from any angle -> tiny startle hop, then he runs right (real run cycle) off the Bath Hall and stays gone
  *  - leave the Bath Hall and come back -> he is curled up on his ledge again
- * Same size and spot as the old painted cat: anchor (2200, 598), drawn ~62 x 42 world px. */
+ * Same spot as the old painted cat: anchor (2200, 598).
+ * GGD-473 (Ernest PR #68 review, Issue #9 7918082998):
+ *  - Real-world house-cat scale: every pose (curled rest, purr, startle, all 4 run frames) is drawn at K = 0.5 around the
+ *    anchor -> curled ~32 x 21 world px (was ~62 x 42), knee/shin height beside Ryo's boots. Tap hitbox scaled too.
+ *  - Y-depth: the sprite lives on #wisp (the walkers' layer, z-index 2) with zIndex = 100 + round(catFootY), the same
+ *    formula place() uses for Ryo / NPCs. It used to hang on #wimap, whose children stack ABOVE the whole #wisp layer,
+ *    so the cat always painted over Ryo and Ryo vanished under it.
+ *  - Solid footprint: while he rests / purrs, SOLID blocks Ryo's feet (okAt + a per-frame guard for tap-to-walk paths and
+ *    teleports), so Ryo stops at its edge; touching that edge startles him into the run right. Inactive once he fled. */
 (function () {
   var root = window;
   var HX = 2200, HY = 598;            /* old H.cat(g, 2200, 598) anchor */
   var HALL = [1560, 290, 2320, 1345];  /* Bath Hall (east wing of c2_sento) */
   var HALL_RIGHT = 2312;              /* inside face of the east wall */
   var DPR = 3;
+  var K = 0.5;                  /* GGD-473: real house-cat scale (~50% of the PR #68 sprite) */
+  /* solid footprint of the resting cat (world px): body + curled tail, south edge = its ground line */
+  var SOLID = [HX - 16, HY - 13, HX + 17, HY + 6];
+  var FOOT_Y = SOLID[3];
+  var TOUCH = 46;               /* Ryo's feet this close to the solid edge (incl. the established west/east lane at y 640) = bump -> startled scurry */
   var BOX = { l: -60, t: -52, w: 114, h: 70 }; /* canvas around the anchor, leaves room for run poses */
   var INK = '#2a1d14';
   var C = {
@@ -110910,7 +110923,7 @@ var CODEX2_ICONS = {
   function render() {
     var g = S.g; if (!g) return;
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, BOX.w, BOX.h);
-    g.save(); g.translate(-BOX.l, -BOX.t);
+    g.save(); g.translate(-BOX.l, -BOX.t); g.scale(K, K);
     var t = now();
     if (S.mode === 'run' || S.mode === 'startle') {
       if (S.mode === 'startle') drawRest(g, { perk: 1 });
@@ -110924,8 +110937,10 @@ var CODEX2_ICONS = {
 
   /* ---------------- DOM ---------------- */
   function mapEl() { return document.getElementById('wimap'); }
+  /* GGD-473 Y-depth: share the walkers' layer (#wisp) so zIndex = 100 + footY sorts against Ryo / NPCs / props */
+  function spriteLayer() { var m = mapEl(); if (!m || m.dataset.int !== 'c2_sento') return null; return m.querySelector('#wisp') || m; }
   function ensureEl() {
-    var m = mapEl(); if (!m || m.dataset.int !== 'c2_sento') return null;
+    var m = spriteLayer(); if (!m) return null;
     if (S.el && S.el.isConnected && S.el.parentNode === m) return S.el;
     var old = document.getElementById('gg471BathCat'); if (old) old.remove();
     var c = document.createElement('canvas'); c.id = 'gg471BathCat'; c.className = 'gg471-bath-cat';
@@ -110936,10 +110951,12 @@ var CODEX2_ICONS = {
   }
   function placeEl(dx, dy) {
     if (!S.el) return;
-    var gy = S.y + 6;
+    var gy = (S.mode === 'run') ? S.y + 8 * K + 4 : FOOT_Y; /* resting ground line; running paws */
     S.el.style.left = (S.x + BOX.l + (dx || 0)) + 'px';
     S.el.style.top = (S.y + BOX.t + (dy || 0) - (S.hop || 0)) + 'px';
-    S.el.style.zIndex = String(100 + Math.round(gy));
+    /* resting: 100 + round(footY) - 1, so Ryo stopped just south of the solid edge (feet ~604.2, z 704) still draws strictly in front */
+    S.el.style.zIndex = String(100 + Math.round(gy) - ((S.mode === 'run') ? 0 : 1));
+    S.footY = gy;
   }
   function show(v) { if (S.el) S.el.style.visibility = v ? 'visible' : 'hidden'; }
   function removeEl() { var o = document.getElementById('gg471BathCat'); if (o) o.remove(); S.el = null; S.cv = null; S.g = null; }
@@ -111018,13 +111035,45 @@ var CODEX2_ICONS = {
       if (!S._lastBreath || t - S._lastBreath > 80) { S._lastBreath = t; render(); }
     }
   }
+  /* ---------------- GGD-473 solid footprint ---------------- */
+  /* solid until he is gone: during the startle hop and while he runs off, Ryo still cannot step onto the spot he is leaving */
+  function solidOn() { return inHallNow() && (S.mode === 'rest' || S.mode === 'purr' || S.mode === 'startle' || S.mode === 'run'); }
+  /* distance from a point to the rect grown by m (0 when inside) */
+  function edgeDist(x, y, R, m) {
+    var dx = Math.max(R[0] - m - x, 0, x - (R[2] + m)), dy = Math.max(R[1] - m - y, 0, y - (R[3] + m));
+    return Math.hypot(dx, dy);
+  }
+  function inSolid(x, y) { return x > SOLID[0] && x < SOLID[2] && y > SOLID[1] && y < SOLID[3]; }
+  var touched = 0;
+  /* stick / keys / controller: the shared walkability test refuses steps into the resting cat */
+  try {
+    if (typeof okAt === 'function') {
+      var okAt0 = okAt;
+      okAt = function (x, y) {
+        if (!okAt0(x, y)) return false;
+        try { if (solidOn() && inSolid(x, y)) { touched = now(); return false; } } catch (eS) {}
+        return true;
+      };
+    }
+  } catch (eO) {}
+  /* tap-to-walk paths and scripted placements ignore okAt: push Ryo's feet back out to the nearest solid edge */
+  function guardSolid() {
+    if (!solidOn() || !W.ryo) return;
+    var r = W.ryo;
+    if (!inSolid(r.x, r.y)) return;
+    var dl = r.x - SOLID[0], dr = SOLID[2] - r.x, dt = r.y - SOLID[1], db = SOLID[3] - r.y;
+    var m = Math.min(dl, dr, dt, db), nx = r.x, ny = r.y;
+    if (m === db) ny = SOLID[3] + 0.5; else if (m === dl) nx = SOLID[0] - 0.5; else if (m === dr) nx = SOLID[2] + 0.5; else ny = SOLID[1] - 0.5;
+    r.x = nx; r.y = ny; touched = now();
+    try { place(r, 0); } catch (eP) {}
+  }
+
   function bumpCheck() {
     if ((S.mode !== 'rest' && S.mode !== 'purr') || !W.ryo || busyScene()) return;
     var rx = W.ryo.x, ry = W.ryo.y;
-    /* cat body spans roughly x 2172..2232, y 564..606; Ryo's feet point touching its proximity from any reachable side */
-    var cx = Math.max(2174, Math.min(2230, rx)), cy = Math.max(576, Math.min(604, ry));
-    var d = Math.hypot(rx - cx, ry - cy);
-    if (d < 40) flee();
+    /* GGD-473: contact with the solid footprint edge (from any reachable side) startles him */
+    var d = edgeDist(rx, ry, SOLID, 0);
+    if (d <= TOUCH) flee();
   }
   function tick(ts) {
     try {
@@ -111045,7 +111094,10 @@ var CODEX2_ICONS = {
           S.inHall = true;
           if (S.el && S.mode !== 'gone' && S.el.style.visibility === 'hidden' && !busyScene()) show(true);
           if (S.mode === 'gone' && S.el) show(false);
+          guardSolid();
           bumpCheck();
+          /* pushing into the solid edge counts as contact even if the feet stay a hair outside */
+          if ((S.mode === 'rest' || S.mode === 'purr') && touched && now() - touched < 120 && !busyScene()) flee();
           step(dt);
         }
       }
@@ -111058,7 +111110,8 @@ var CODEX2_ICONS = {
     if (!S.el || (S.mode !== 'rest' && S.mode !== 'purr')) return false;
     if (!inHallNow()) return false;
     try { if (typeof toWorld !== 'function') return false; var p = toWorld(e);
-      return p.x >= HX - 33 && p.x <= HX + 35 && p.y >= HY - 38 && p.y <= HY + 12; } catch (x) { return false; }
+      /* GGD-473: tap hitbox scaled with the sprite (~50%), kept a little forgiving for fingers */
+      return p.x >= HX - 19 && p.x <= HX + 20 && p.y >= HY - 21 && p.y <= HY + 9; } catch (x) { return false; }
   }
   function freeWorld() { try { return !(W.dlg || W.cut || W.busy || W.fading || W.paused || W.dgFight); } catch (e) { return false; } }
   var pend = null;
@@ -111107,13 +111160,17 @@ var CODEX2_ICONS = {
       }).length;
       return { mode: S.mode, visible: visible(), x: S.x, y: S.y, frame: S.frame, runFrames: Object.keys(S.runFrames).length,
         fled: !!S.fled, inHall: S.inHall, purrs: S.purrs, flees: S.flees, resets: S.resets, sounds: S.snd, bubblesNear: bubbles,
-        rect: r ? [r.left, r.top, r.width, r.height] : null, hop: S.hop,
+        rect: r ? [r.left, r.top, r.width, r.height] : null, hop: S.hop, scale: K,
+        solid: solidOn() ? SOLID.slice() : null, solidRect: SOLID.slice(), footY: S.footY,
+        z: S.el ? +S.el.style.zIndex : null, parent: S.el && S.el.parentNode ? S.el.parentNode.id : null,
+        ryoZ: (typeof W !== 'undefined' && W.ryo && W.ryo.el) ? +W.ryo.el.style.zIndex : null,
+        ryo: (typeof W !== 'undefined' && W.ryo) ? [W.ryo.x, W.ryo.y] : null,
         styleLeft: S.el ? parseFloat(S.el.style.left) : null, styleTop: S.el ? parseFloat(S.el.style.top) : null };
     },
     visibleCount: function () { return [].slice.call(document.querySelectorAll('#gg471BathCat')).filter(function (c) { var cs = getComputedStyle(c); return cs.visibility !== 'hidden' && cs.display !== 'none'; }).length && visible() ? 1 : 0; },
     purr: purr, flee: flee,
     pose: function (kind, f) { /* review helper: draw a pose without changing behaviour */
-      var g = S.g; if (!g) return false; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, BOX.w, BOX.h); g.save(); g.translate(-BOX.l, -BOX.t);
+      var g = S.g; if (!g) return false; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, BOX.w, BOX.h); g.save(); g.translate(-BOX.l, -BOX.t); g.scale(K, K);
       if (kind === 'run') drawRun(g, f | 0); else drawRest(g, { purr: kind === 'purr' }); g.restore(); return true; }
   };
 })();

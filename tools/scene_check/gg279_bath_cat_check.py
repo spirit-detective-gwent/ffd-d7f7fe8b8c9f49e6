@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GGD-471 Kitsune-no-Yu Bath Hall ginger tabby cat (Erik t2729u / t2730u).
+"""GGD-471 / GGD-473 Kitsune-no-Yu Bath Hall ginger tabby cat (Erik t2729u / t2730u).
 
 Static:
   * the old background cat H.cat(g, 2200, 598) is gone; the live #gg471BathCat sprite module is present
@@ -186,8 +186,15 @@ async def live_checks(site, capture):
             rec(bub == 0 and s['bubblesNear'] == 0 and not await J(pg, DLG_ON), "live_zero_talk_bubbles_at_rest", {'bubbles': bub})
             SHOTS['2_in_room'] = await shot(pg)
             if capture:
-                el = await pg.query_selector('#gg471BathCat')
+                # Panel 1: Ryo side-by-side south-west of the cat so boots/shins and the curled tabby are both unoccluded
+                await J(pg, "W.ryo.x = 2145; W.ryo.y = 640; W.ryo.dir = 2; place(W.ryo, 0); 1")
+                await pg.wait_for_timeout(250)
+                await calm(pg)
                 SHOTS['1_closeup'] = await pg.screenshot(type='png', clip=await closeup_clip(pg))
+                await J(pg, "W.ryo.x = 2060; W.ryo.y = 700; place(W.ryo, 0); 1")
+                await pg.wait_for_timeout(200)
+
+            await parameter_checks(pg)
 
             # --- tap him -> purr ---
             ryo0 = await J(pg, "JSON.stringify([W.ryo.x, W.ryo.y])")
@@ -306,16 +313,113 @@ async def live_checks(site, capture):
 
 async def closeup_clip(pg):
     r = (await J_(pg, STATE))['rect']
-    x0 = max(0, r[0] - 45)
-    return {'x': x0, 'y': max(0, r[1] - 20), 'width': min(r[2] + 80, 348 - x0), 'height': r[3] + 50}
+    rr = await J_(pg, "JSON.stringify((function(){ var q = W.ryo.el.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; })())")
+    x0 = max(0, min(r[0], rr[0]) - 30)
+    x1 = min(390, max(r[0] + r[2], rr[0] + rr[2]) + 30)
+    y0 = max(0, min(r[1], rr[1]) - 24)
+    y1 = min(844, max(r[1] + r[3], rr[1] + rr[3]) + 24)
+    return {'x': x0, 'y': y0, 'width': x1 - x0, 'height': y1 - y0}
+
+
+SOLID = [2184, 585, 2217, 604]
+
+CAT_BBOX = """(function(){ var c = document.getElementById('gg471BathCat'); if (!c) return null;
+  var g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height).data, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) { if (d[(y * c.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  if (x1 < 0) return null; var r = c.getBoundingClientRect(), k = r.width / c.width;
+  return [(x1 - x0 + 1) * k, (y1 - y0 + 1) * k]; })()"""
+
+RYO_BOX = """(function(){ var q = W.ryo.el.getBoundingClientRect(); return [q.width, q.height]; })()"""
+
+RYO_VIS = """(function(){ var e = W.ryo.el, cs = getComputedStyle(e), q = e.getBoundingClientRect();
+  return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.99 && q.width > 0 && q.height > 0 && e.parentNode && e.parentNode.id === 'wisp'; })()"""
+
+
+def _inside(x, y):
+    return SOLID[0] < x < SOLID[2] and SOLID[1] < y < SOLID[3]
+
+
+async def _walk_until_startle(pg, key, max_ms=4000):
+    pts = []
+    await pg.keyboard.down(key)
+    t = 0
+    startled_at = None
+    while t < max_ms:
+        await pg.wait_for_timeout(40)
+        t += 40
+        q = await J_(pg, "JSON.stringify([W.ryo.x, W.ryo.y, FFF_BATH_CAT.state().mode, FFF_BATH_CAT.state().z, FFF_BATH_CAT.state().ryoZ, FFF_BATH_CAT.state().footY, (" + RYO_VIS + ")])")
+        pts.append(q)
+        if q[2] not in ('rest', 'purr') and startled_at is None:
+            startled_at = t
+        if startled_at is not None and t - startled_at > 900:
+            break
+    await pg.keyboard.up(key)
+    await pg.wait_for_timeout(150)
+    return pts
+
+
+async def parameter_checks(pg):
+    # Permanent QA Parameter A (real-world scale) and Parameter B (solid collision & Y-depth occlusion).
+    await leave_to_town(pg)
+    await enter_hall(pg, 2145, 640)
+    cb = await J_(pg, "JSON.stringify(%s)" % CAT_BBOX)
+    rb = await J_(pg, "JSON.stringify(%s)" % RYO_BOX)
+    st = await J_(pg, STATE)
+    okA = bool(cb and rb) and st['mode'] == 'rest' and cb[1] <= 0.35 * rb[1] and cb[0] <= 0.75 * rb[0]
+    rec(okA, "paramA_real_world_scale_cat_vs_ryo_390x844",
+        {'catPx': cb and [round(v, 1) for v in cb], 'ryoPx': [round(v, 1) for v in rb],
+         'heightRatio': cb and round(cb[1] / rb[1], 3), 'widthRatio': cb and round(cb[0] / rb[0], 3), 'scale': st.get('scale')})
+
+    rec(st.get('parent') == 'wisp' and st.get('z') == 100 + round(st.get('footY') or -999) - 1,
+        "paramB_cat_on_wisp_layer_y_sorted_zindex", {'parent': st.get('parent'), 'z': st.get('z'), 'footY': st.get('footY')})
+
+    approaches = [('south', (2200, 690), 'ArrowUp'), ('west', (2125, 640), 'ArrowRight'),
+                  ('east', (2290, 640), 'ArrowLeft'), ('northeast', (2275, 560), 'ArrowLeft')]
+    for name, start, key in approaches:
+        await leave_to_town(pg)
+        await enter_hall(pg, *start)
+        await calm(pg)
+        pts = await _walk_until_startle(pg, key)
+        present = [q for q in pts if q[2] != 'gone']
+        inside = [q for q in present if _inside(q[0], q[1])]
+        startled = any(q[2] in ('startle', 'run', 'gone') for q in pts)
+        end = present[-1] if present else None
+        rec(bool(present) and not inside and startled, "paramB_solid_collision_%s_ryo_feet_stay_outside_cat_footprint" % name,
+            {'insideFrames': len(inside), 'startled': startled, 'lastBeforeGone': end and [round(end[0], 1), round(end[1], 1), end[2]], 'solid': SOLID})
+        settled = [q for q in present if q[2] in ('rest', 'purr', 'startle')]
+        if settled:
+            end = settled[-1]
+        if name in ('south', 'northeast') and end:
+            ry, cz, rz, fy = end[1], end[3], end[4], end[5]
+            if name == 'south':
+                order = ry > fy and rz > cz
+            else:
+                order = ry < fy and cz > rz
+            vis = all(bool(q[6]) for q in present)
+            rec(order and vis, "paramB_y_depth_%s_%s" % (name, 'ryo_in_front' if name == 'south' else 'cat_in_front'),
+                {'ryoY': round(ry, 1), 'catFootY': fy, 'ryoZ': rz, 'catZ': cz, 'ryoFullyVisible': vis})
+
+    await leave_to_town(pg)
+    await enter_hall(pg, 2060, 700)
+    await J_(pg, "W.cut = true; W.ryo.x = 2200; W.ryo.y = 595; 1")
+    await pg.wait_for_timeout(250)
+    rp = await J_(pg, "JSON.stringify([W.ryo.x, W.ryo.y])")
+    await J_(pg, "W.cut = false; 1")
+    rec(not _inside(rp[0], rp[1]), "paramB_feet_placed_inside_footprint_pushed_out", rp)
+
+    await leave_to_town(pg)
+    await enter_hall(pg, 2060, 700)
+    st2 = await J_(pg, STATE)
+    rec(st2['mode'] == 'rest' and st2.get('solid') == SOLID, "paramB_solid_footprint_active_again_after_reentry", {'mode': st2['mode'], 'solid': st2.get('solid')})
+
 
 
 def make_sheet(path):
     from PIL import Image, ImageDraw
-    panels = [('1_closeup', '1. Close-up: painted ginger tabby on the hot-bath ledge'),
-              ('2_in_room', '2. Bath Hall 390x844: same size & spot, no chat bubble'),
+    panels = [('1_closeup', '1. Close-up: Ryo side-by-side with the 0.5x house-cat tabby (scale + Y-depth)'),
+              ('2_in_room', '2. Bath Hall 390x844: house-cat scale, no chat bubble'),
               ('3_purr', '3. Tap / interact: purring in place'),
-              ('4_mid_scurry', '4. Bumped: mid-scurry running right'),
+              ('4_mid_scurry', '4. Bumped: mid-scurry running right at house-cat scale'),
               ('5_fled_empty_ledge', '5. Fled: empty ledge (returns on re-entry)')]
     ims = []
     for k, lab in panels:
