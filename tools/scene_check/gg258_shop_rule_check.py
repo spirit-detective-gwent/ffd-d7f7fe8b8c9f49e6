@@ -10,10 +10,11 @@ Static (fast, wired into tools/pagesite/release_gate.py as "gg258_shop_rule --st
     GK_MENU, CHIYO / DEPOT / RAMEN / IZAK item lists, HASE fallback, P2.MENU) is scanned: FAIL on any item
     with k 'card' / 'book' / 'ess' / 'capsule', or whose text sells a battle card, card capsule, fight
     manual or Spirit Essence.
-  * Gacha Corner (nq_gk4) and Hon's Used Books (nq_gk3) stock nothing and say "Restocking soon".
+  * Gacha Corner (nq_gk4) and Hon's Used Books (nq_gk3) stock only non-battle Shonen Showdown Collector Cards
+    (k 'sscard': #13-#15 and #16-#17, GG-259 commit 3), with drawn icons and no "Restocking soon" note.
 Live (390x844 Playwright, Chapter 2 Ginko Shotengai arcade):
   * Runtime scan of every live shop table (SHOPS, S2 menu shops, udon / Gekko menus, vending foods).
-  * Open Gacha Corner and Hon's Used Books: zero items listed, clean "Restocking soon" note, no banned words.
+  * Open Gacha Corner and Hon's Used Books: only the non-battle Collector Cards listed, no "Restocking soon" note, no banned words.
   * Control: Dagashi Fumi still lists its snacks. 0 console / page errors.
   * --capture-sheet PATH writes the review sheet.
 
@@ -164,12 +165,22 @@ def static_checks(site):
     rec(not bad, "static.no_shop_sells_battle_cards_capsules_or_spirit_essence", bad or "0 banned items in %d shop items" % total)
     rec(not stray, "static.no_priced_card_book_or_essence_item_anywhere", stray or "only the Codex registry placeholder")
 
-    for sid, want in (("nq_gk4", "non-battle collectible trading cards"), ("nq_gk3", "Shonen Shogun gear")):
+    # GG-259 commit 3: both stalls are restocked with strictly non-battle Shonen Showdown Collector Cards (k 'sscard').
+    WANT_STOCK = {"nq_gk4": {"ss_gk4_card13": "ss_13", "ss_gk4_card14": "ss_14", "ss_gk4_card15": "ss_15"},
+                  "nq_gk3": {"ss_gk3_card16": "ss_16", "ss_gk3_card17": "ss_17", "ss_gk3_card02": "ss_02"}}
+    for sid, want in (("nq_gk4", "Collector Card"), ("nq_gk3", "Collector Cards")):
         d = shop_def(src, sid)
-        rec(bool(d) and re.search(r"items\s*:\s*\[\s*\]", d) is not None, "static.%s_stock_empty" % sid, d[:160])
-        rec("Restocking soon" in d and want in d, "static.%s_says_restocking_soon" % sid, d[:220])
+        its = [o for _, o in items_in(d)]
+        got = {field(o, "id"): field(o, "cardId") for o in its}
+        kinds = {field(o, "k") for o in its}
+        icons = [field(o, "icon") for o in its]
+        stocks = [re.search(r"\bstock\s*:\s*(\d+)", o) for o in its]
+        rec(bool(d) and got == WANT_STOCK[sid] and kinds == {"sscard"} and all(m and m.group(1) == "1" for m in stocks),
+            "static.%s_restocked_nonbattle_collector_cards" % sid, {"items": got, "kinds": sorted(k for k in kinds if k)})
+        rec(bool(icons) and all(i in ("sscard", "sslore") for i in icons) and "Restocking soon" not in d,
+            "static.%s_drawn_card_icons_no_restocking_note" % sid, icons)
         greeting = " ".join(filter(None, [field(d, "hi"), field(d, "restock")]))
-        rec(bool(greeting) and not BANNED_TEXT.search(greeting) and not re.search(r"\bcards?\b", greeting.replace("collectible trading cards", ""), re.I),
+        rec(bool(greeting) and not BANNED_TEXT.search(greeting) and not re.search(r"\bcards?\b", greeting.replace("collectible trading cards", "").replace("Collector Cards", "").replace("Collector Card", ""), re.I),
             "static.%s_copy_never_offers_banned_goods" % sid, greeting)
     rec("k: 'card'" not in shop_def(src, "nq_gk4") and "k: 'book'" not in shop_def(src, "nq_gk3"), "static.banned_kinds_removed_from_both_stalls")
     rec('if (!P.items.length && P.restock) h += \'<p class="shrestock">\'' in src, "static.empty_stall_shows_restock_note")
@@ -182,12 +193,21 @@ def static_checks(site):
         for sid in ("nq_motors", "nq_gk1", "nq_gk2", "yk_west"):
             if shop_def(base, sid) != shop_def(src, sid):
                 changed.append(sid)
-        for name in ("UDON_MENU", "GK_MENU", "CHIYO_ITEMS", "DEPOT_ITEMS", "RAMEN_ITEMS", "IZAK_ITEMS", "HASE_FALLBACK"):
+        for name in ("UDON_MENU", "GK_MENU", "CHIYO_ITEMS", "RAMEN_ITEMS", "IZAK_ITEMS", "HASE_FALLBACK"):
+            # DEPOT_ITEMS is checked separately below (GG-259 intentionally restocked Endo's counter)
             def arr(s):
                 m = re.search(r"\b" + name + r"\s*=\s*(?:root\." + name + r"\s*=\s*)?\[", s)
                 return balanced(s, m.end() - 1) if m else None
             if arr(base) != arr(src):
                 changed.append(name)
+        def arr_d(s):
+            m = re.search(r"\bDEPOT_ITEMS\s*=\s*\[", s)
+            return balanced(s, m.end() - 1) if m else None
+        dd = arr_d(src) or ''
+        ditems = [o for _, o in items_in(dd)]
+        dbad = [field(o, 'id') for o in ditems if (field(o, 'k') or '') not in ('sscard', 'ssmod') or banned_reason(o)]
+        dcards = sorted(field(o, 'cardId') or '' for o in ditems if field(o, 'k') == 'sscard')
+        rec(bool(ditems) and not dbad and dcards == ['ss_18', 'ss_19'], 'static.depot_restock_only_nonbattle_collector_cards_and_mods', {'bad': dbad, 'cards': dcards})
         fb = re.search(r"Object\.keys\(FAC_SHOP\)\.forEach[^\n]*", base)
         fs = re.search(r"Object\.keys\(FAC_SHOP\)\.forEach[^\n]*", src)
         if (fb.group(0) if fb else None) != (fs.group(0) if fs else None):
@@ -249,7 +269,8 @@ async def live(site):
             rec(not scan["errs"], "live.runtime_scan_no_errors", scan["errs"])
             for sid in ("nq_gk4", "nq_gk3"):
                 s = scan["shops"].get(sid) or {}
-                rec(s.get("items") == [], "live.%s_runtime_stock_empty" % sid, s)
+                want = {"nq_gk4": ["ss_gk4_card13:sscard", "ss_gk4_card14:sscard", "ss_gk4_card15:sscard"], "nq_gk3": ["ss_gk3_card16:sscard", "ss_gk3_card17:sscard", "ss_gk3_card02:sscard"]}[sid]
+                rec(s.get("items") == want and "Restocking soon" not in (s.get("hi") or ""), "live.%s_runtime_stock_nonbattle_collector_cards" % sid, s)
 
             async def open_shop(sid, key):
                 await J(pg, "c2Shop('%s');1" % sid)
@@ -263,10 +284,11 @@ async def live(site):
             for sid, key, word in (("nq_gk4", "gacha_corner_nq_gk4", "collectible trading cards"), ("nq_gk3", "hons_used_books_nq_gk3", "Shonen Shogun gear")):
                 d = await open_shop(sid, key)
                 rec(d.get("open") == 1 and d.get("shop") == sid, "live.%s_shop_opens" % sid, {k: d.get(k) for k in ("open", "shop", "title")})
-                rec(d.get("rows") == [] and d.get("buys") == 0, "live.%s_lists_zero_items" % sid, d.get("rows"))
-                rec("Restocking soon" in (d.get("restock") or "") and word in (d.get("restock") or "") and d.get("restockVisible"),
-                    "live.%s_shows_restocking_soon" % sid, d.get("restock"))
-                rec("Restocking soon" in (d.get("hi") or ""), "live.%s_greeting_says_restocking_soon" % sid, d.get("hi"))
+                want_ids = {"nq_gk4": ["ss_gk4_card13", "ss_gk4_card14", "ss_gk4_card15"], "nq_gk3": ["ss_gk3_card16", "ss_gk3_card17", "ss_gk3_card02"]}[sid]
+                rows = d.get("rows") or []
+                rec([r.split("|")[0] for r in rows] == want_ids and all("Collector Card" in r for r in rows), "live.%s_lists_collector_cards" % sid, rows)
+                rec(not d.get("restock") and not d.get("restockVisible"), "live.%s_no_restocking_soon_note" % sid, d.get("restock"))
+                rec("Restocking soon" not in (d.get("hi") or "") and "Collector Card" in (d.get("hi") or ""), "live.%s_greeting_offers_collector_cards" % sid, d.get("hi"))
                 t = d.get("text") or ""
                 rec(not re.search(r"spirit essence|fight manual|capsule|\bmanual|NEW CARD|battle card", t, re.I), "live.%s_no_banned_words_on_screen" % sid, t[:200])
                 bx = d.get("box")
