@@ -409,6 +409,15 @@ def parse_gg259_showdown(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_gg259_binder(text, rc):
+    match = _last_match(r'GG-259 PHONE BINDER CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_down_fit(text, rc):
     match = _last_match(r'DOWN_FIT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -612,6 +621,14 @@ def run_build_checks(root, args):
         rows.append(run_checker('gg259_shonen_showdown --static', [py, g9c, '--site', root, '--static'], root, 300, parse_gg259_showdown))
     else:
         rows.append(Row('FAIL', 'gg259_shonen_showdown --static', 'tools/scene_check/gg259_shonen_showdown_check.py missing', 0, 0, 1))
+    # GG-259 permanent Phone Binder Viewer guardrail (Release 2 wrap, Dec 21 2026): Menu > More > Card Binder on the
+    # 390x844 phone in Ch1 and Ch2, 60 Vol. I sleeves, realm filters summing to 60, fresh/partial/full counters,
+    # locked sleeves without lore spoilers, detail modal art/lore/Prev/Next/Close, no overflow, battle deck untouched.
+    gpb = os.path.join(root, 'tools', 'scene_check', 'gg259_phone_binder_check.py')
+    if os.path.exists(gpb):
+        rows.append(run_checker('gg259_phone_binder --static', [py, gpb, '--site', root, '--static'], root, 300, parse_gg259_binder))
+    else:
+        rows.append(Row('FAIL', 'gg259_phone_binder --static', 'tools/scene_check/gg259_phone_binder_check.py missing', 0, 0, 1))
 
     # Street-takeover faction-match guardrail (GG-245 PR T1, Issue #31): every controlling faction's
     # CH2_TAKEOVER_FACTIONS spec maps its corrupted citizens, callouts, props / markers and street beats
