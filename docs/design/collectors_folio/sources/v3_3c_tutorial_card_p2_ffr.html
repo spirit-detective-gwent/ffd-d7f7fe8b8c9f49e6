@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=base.css><style>
+.emb{width:30px;height:30px;margin:0 auto 2px;display:block}
+.hd0{text-align:center;padding:0 16px}
+.hd0 h1{font:700 24px 'Cinzel',serif;letter-spacing:6px;background:linear-gradient(#f4f2ee,#b9b6b0 55%,#e9e6e0);-webkit-background-clip:text;color:transparent}
+.hd0 .sub{font:600 9px 'Cinzel',serif;letter-spacing:3px;color:#8d8a85;margin-top:3px}
+.hd0 .fil{margin-top:6px;padding:0 40px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 16px 0}
+.tab{height:34px;display:flex;align-items:center;justify-content:center;font:600 11.5px 'Cinzel',serif;letter-spacing:1.2px;color:#a6a39e;border:1px solid #3d3b3f;background:linear-gradient(#232226,#151417);text-transform:uppercase}
+.tab.on{color:#0f0e10;border-color:#d6d3cd;background:linear-gradient(#f1efea,#b3b0aa 60%,#d9d6d0)}
+.list{margin:10px 16px 0;border:1px solid #555358;background:linear-gradient(180deg,#1b1a1d,#131215)}
+.tr{display:flex;align-items:center;gap:12px;padding:0 14px;height:52px;border-bottom:1px solid #2a282c}
+.tr b{font:600 15px 'Archivo',sans-serif;color:#f1efe9}
+.ci{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid #b8706c;background:#3a1c1a}
+.veil{position:absolute;inset:0;background:rgba(5,4,6,.78);z-index:3}
+.card{position:absolute;left:16px;right:16px;top:96px;z-index:4;padding:5px;background:linear-gradient(135deg,#7a787c,#2a292c 30%,#5e5c60 55%,#232225 80%,#6a686c);box-shadow:0 10px 30px rgba(0,0,0,.85), inset 0 0 0 1px #0a0a0b}
+.inner{position:relative;background:linear-gradient(180deg,#1b1a1d,#100f12);border:1px solid #0a0a0b;padding:12px 8px 12px}
+.inner:before{content:'';position:absolute;inset:5px;border:1px solid rgba(200,198,192,.16);pointer-events:none}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:0 10px}
+.hd small{font:700 10.5px 'Cinzel',serif;letter-spacing:2.6px;color:#a6a39e;display:flex;align-items:center;gap:7px}
+.hd small i{width:14px;height:14px;border-radius:50%;border:1px solid #b8706c;background:radial-gradient(circle at 40% 35%,#6e2f2c,#2c1413);display:inline-block}
+.hd .pg{font:600 11px 'Cinzel',serif;letter-spacing:1.5px;color:#d8d5cf;border:1px solid #4a484c;padding:2px 7px;background:#121114}
+.stage{display:flex;align-items:center;gap:2px;margin-top:8px}
+.nav{flex:none;width:30px;height:64px;display:flex;align-items:center;justify-content:center;font:500 30px 'Archivo',sans-serif;color:#e6e3dc;border:1px solid #4a484c;background:linear-gradient(#232226,#151417)}
+.nav.off{opacity:.3}
+.diagram{flex:1;position:relative;height:236px;border:1px solid #555358;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#291c1e,#101014 78%);padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.row-foe{display:flex;align-items:center;gap:12px;background:rgba(12,11,14,.84);border:1px solid #5a3836;padding:10px 11px}
+.tok{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid #c9c6c0;box-shadow:0 0 0 2px #0a0a0b;background:#151417}
+.tok img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.finfo{flex:1;min-width:0}
+.ftop{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.fname{font:700 11px 'Cinzel',serif;letter-spacing:1.3px;color:#f1efe9}
+.fbadge{font:700 9.5px 'Archivo',sans-serif;color:#ff9e96;background:#3a1918;border:1px solid #9e4b47;padding:2px 6px}
+.bar{height:9px;background:#1a1719;border:1px solid #4c484c;position:relative;overflow:hidden}
+.bar-fill{height:100%;width:65%;background:linear-gradient(90deg,#b8453e,#e06e64)}
+.bar-cut{position:absolute;right:0;top:0;bottom:0;width:35%;background:repeating-linear-gradient(-45deg,rgba(255,158,150,.22),rgba(255,158,150,.22) 3px,transparent 3px,transparent 6px)}
+.fsub{display:flex;justify-content:space-between;margin-top:4px;font:600 10px 'Archivo',sans-serif;color:#c9c6c0}
+.fsub em{font-style:normal;color:#ff9e96}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{background:rgba(14,13,17,.88);border:1px solid #4a484c;padding:8px 9px}
+.pill small{display:block;font:700 8.5px 'Cinzel',serif;letter-spacing:1.3px;color:#a6a39e;text-transform:uppercase;margin-bottom:3px}
+.pill b{display:block;font:700 12.5px 'Archivo',sans-serif;color:#f4f2ee}
+.pill span{display:block;font:500 10px 'Archivo',sans-serif;color:#b9b6b0;margin-top:2px}
+.pill.gold{border-color:#8b784e}
+.pill.gold b{color:#f0d794}
+.pill.crimson{border-color:#8a4945}
+.pill.crimson b{color:#f3a8a2}
+.note-line{text-align:center;font:600 9.5px 'Cinzel',serif;letter-spacing:1.4px;color:#c9c6c0;padding:4px 8px;border:1px solid #3f3d42;background:rgba(10,10,11,.78)}
+.txt{padding:0 14px}
+h2{text-align:center;font:700 26px 'Cinzel',serif;letter-spacing:4px;margin:12px 0 3px;background:linear-gradient(#f4f2ee,#b9b6b0 55%,#e9e6e0);-webkit-background-clip:text;color:transparent;text-transform:uppercase}
+.fil{margin:0 40px 10px}
+h3{font:700 15px 'Archivo',sans-serif;color:#f4f2ee;margin-bottom:5px}
+.txt p{font:500 13px/1.4 'Archivo',sans-serif;color:#d6d3cd}
+.txt p b{color:#fff}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+.dots i{width:7px;height:7px;border-radius:50%;border:1px solid #8f8c88}
+.dots i.on{background:#e6e3dc}
+.foot{display:flex;justify-content:center;margin-top:9px}
+.foot span{font:600 11px 'Archivo',sans-serif;color:#b9b6b0;border:1px solid #4a484c;border-radius:12px;padding:4px 11px;background:#121114}
+.foot span b{color:#eceae4}
+.btns{display:flex;gap:8px;margin:12px 10px 0}
+.btns div{flex:1;height:42px;display:flex;align-items:center;justify-content:center;font:700 13px 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase}
+.btns .close{border:1px solid #5a585c;color:#c9c6c0;background:linear-gradient(#232226,#151417)}
+.btns .next{color:#0f0e10;border:1px solid #f1efea;background:linear-gradient(#f4f2ee,#b9b6b0 60%,#dcd9d3);box-shadow:inset 0 1px 0 #fff}
+</style></head><body>
+<div class=sb><span>8:29</span><div class=isl></div><span class=r>●●● ▮</span></div>
+<div class=hd0>
+ <svg class=emb viewBox="0 0 44 44" fill=none stroke="#b9b6b0" stroke-width=1.2><path d="M22 3l5 8 9-2-2 9 8 5-8 5 2 9-9-2-5 8-5-8-9 2 2-9-8-5 8-5-2-9 9 2z"/><circle cx=22 cy=22 r=6/><path d="M22 18v8M18 22h8"/></svg>
+ <h1>Codex</h1><div class=sub>The Blade and the Flame</div>
+ <div class=fil><hr><i></i><hr></div>
+</div>
+<div class=tabs><div class=tab>People</div><div class=tab>Enemies</div><div class=tab>Places</div><div class=tab>Items</div><div class=tab>Skills</div><div class="tab on">Tutorials</div></div>
+<div class=list><div class=tr><span class=ci></span><b>Alley Cat</b></div><div class=tr><span class=ci></span><b>Cheap Shot</b></div><div class=tr><span class=ci></span><b>Combo Fuel</b></div></div>
+<div class=veil></div>
+
+<div class=card><div class=inner>
+ <div class=hd><small><i></i>Tutorial · Street Skills</small><span class=pg>2 / 2</span></div>
+ <div class=stage>
+  <div class=nav>‹</div>
+  <div class=diagram>
+   <div class=row-foe>
+    <div class=tok><img src="/workspace/pub/portraits/chinpira_neutral.webp"></div>
+    <div class=finfo>
+     <div class=ftop><span class=fname>STREET CREW</span><span class=fbadge>−35% AMBUSH</span></div>
+     <div class=bar><div class=bar-fill></div><div class=bar-cut></div></div>
+     <div class=fsub><span>Starts at 65% HP</span><em>Before turn 1</em></div>
+    </div>
+   </div>
+   <div class=pills>
+    <div class="pill gold"><small>With Sneak Attack</small><b>+20 Spirit</b><span>Back ambush bonus</span></div>
+    <div class="pill crimson"><small>Chains Into</small><b>Cheap Shot</b><span>Hits an extra foe</span></div>
+   </div>
+   <div class=note-line>AMBUSHES DON'T TRIGGER ON BOSSES</div>
+  </div>
+  <div class="nav off">›</div>
+ </div>
+ <h2>Alley Cat</h2>
+ <div class=fil><hr><i></i><hr></div>
+ <div class=txt>
+  <h3>Ambush payoff &amp; chaining</h3>
+  <p>The enemy starts the fight at <b>65% HP</b> and you act first. Once you learn <b>Cheap Shot</b>, landing an Alley Cat ambush automatically hits a second crew member too.</p>
+ </div>
+ <div class=dots><i></i><i class=on></i></div>
+ <div class=foot><span>✓ Saved to <b>Codex → Tutorials</b></span></div>
+ <div class=btns><div class=close>‹ Back</div><div class=next>Got It</div></div>
+</div></div>
+</body></html>

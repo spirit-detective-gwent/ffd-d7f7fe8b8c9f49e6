@@ -1,0 +1,165 @@
+<!doctype html><html><head><meta charset=utf-8><style>*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:'Archivo','Noto Sans CJK JP',sans-serif;color:#dcd9d3;position:relative;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(130,130,140,.16),transparent 55%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),
+  repeating-linear-gradient(-45deg,rgba(0,0,0,.18) 0 2px,transparent 2px 6px),
+  linear-gradient(#141216,#09080a)}
+.sb{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font:600 13px 'Archivo',sans-serif;color:#b9b6b0;position:relative}
+.sb .isl{width:104px;height:26px;border-radius:14px;background:#000;position:absolute;left:143px;top:8px}
+.sb .r{display:flex;gap:5px;align-items:center;font-size:11px}
+.top{display:flex;align-items:center;gap:14px;padding:2px 16px 8px}
+.back{height:42px;padding:0 16px;display:flex;align-items:center;font:600 15px 'Archivo',sans-serif;color:#e6e3dc;
+ border:1px solid #5a585c;background:linear-gradient(#232226,#151417);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 5px rgba(0,0,0,.5)}
+.title{font:700 30px/1 'Cinzel','Trajan Pro',serif;letter-spacing:3px;background:linear-gradient(#f4f2ee,#b9b6b0 55%,#e9e6e0);-webkit-background-clip:text;color:transparent;text-transform:uppercase}
+.fil{display:flex;align-items:center;gap:8px;color:#9a9792}
+.fil hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,transparent,#8f8c88,transparent)}
+.fil i{font-style:normal;font-size:9px;transform:rotate(45deg);display:inline-block;width:6px;height:6px;background:#9a9792}
+.seg{display:flex;margin:0 16px;padding:4px;gap:4px;background:#0f0e10;border:1px solid #3d3b3f;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.seg div{flex:1;height:48px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#a6a39e;font:600 15px 'Archivo',sans-serif;border:1px solid transparent}
+.seg div.on{color:#0f0e10;border-color:#d6d3cd;background:linear-gradient(#f1efea,#b3b0aa 60%,#d9d6d0);box-shadow:inset 0 1px 0 #fff}
+.seg img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 8%;background:#1c1b1e;box-shadow:0 0 0 1.5px #8f8c88}
+.seg b{font-family:'Cinzel',serif;letter-spacing:1px}
+.seg small{display:block;font:500 11px 'Archivo',sans-serif;opacity:.8;letter-spacing:.3px}
+.panel{margin:10px 16px 0;position:relative;background:linear-gradient(180deg,#1d1c1f,#141316);
+ border:1px solid #555358;box-shadow:inset 0 0 0 1px #0a0a0b, inset 0 0 0 4px #17161a, inset 0 0 0 5px rgba(200,198,192,.14),0 4px 12px rgba(0,0,0,.5)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:9px 16px 5px}
+.ph b{font:700 12px 'Cinzel',serif;letter-spacing:2.2px;text-transform:uppercase;color:#d8d5cf}
+.ph span{font:500 12px 'Archivo',sans-serif;color:#9a9792}
+.arr{color:#c9c6c0;font:500 18px 'Archivo',sans-serif}
+</style><style>.card{position:relative;flex:0 0 auto;border-radius:9px;overflow:hidden;background:#222}
+.card{--rc:#a4abb3;--rd:#3b3f44;--rg:rgba(164,171,179,0)}
+.card{box-shadow:0 0 0 3px var(--rc),0 0 0 4px var(--rd),0 0 9px var(--rg),0 4px 8px rgba(0,0,0,.6)}
+/* real battle-card CSS lifted from index.html */
+.card.hand.deal{animation:deal .38s cubic-bezier(.2,1.3,.4,1) backwards}
+.card.hand.marked{filter:grayscale(.7) brightness(.6);transform:translateY(4px)}
+.card .art{position:absolute;inset:0;background-repeat:no-repeat;background-color:#2a2030}
+.card .shine{position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18),transparent 35%,transparent 60%,rgba(0,0,0,.55))}
+.card.rar-common{--rc:#a4abb3;--rd:#3b3f44;--rg:rgba(164,171,179,0)}
+.card.rar-uncommon{--rc:#2fd35a;--rd:#0b4a1d;--rg:rgba(47,211,90,.35)}
+.card.rar-rare{--rc:#2f86ff;--rd:#0a2a66;--rg:rgba(47,134,255,.5)}
+.card.rar-epic{--rc:#b04dff;--rd:#3d0e66;--rg:rgba(176,77,255,.65)}
+.card.rar-legendary{--rc:#ff8a00;--rd:#5c2a00;--rg:rgba(255,138,0,.85)}
+.card .art{background-color:#2a2a30}
+.card .rgem{position:absolute;left:50%;top:3px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:var(--rc);box-shadow:0 0 0 1px var(--rd),0 0 0 2px rgba(255,255,255,.55),0 0 6px var(--rg);z-index:2}
+.card.big .rgem{display:none}
+.card .chb{position:absolute;left:3px;top:28px;min-width:13px;height:13px;padding:0 2px;border-radius:3px;font:900 8px/13px system-ui;text-align:center;color:#fff;letter-spacing:.3px;background:rgba(0,0,0,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);z-index:2}
+.card.ch-ryo .chb{color:#ffc39a}.card.ch-aoi .chb{color:#b9f4ff}
+.card.big .chb{left:6px;top:47px;height:15px;font:900 9px/15px system-ui;padding:0 6px;background:rgba(0,0,0,.55)}
+.card.big .rlab{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:2px 8px;border-radius:9px;font:900 calc(10px * var(--ts, 1))/1.2 system-ui;letter-spacing:1px;text-transform:uppercase;color:#fff;background:var(--rc);box-shadow:0 0 0 1.5px var(--rd),0 0 8px var(--rg);text-shadow:0 1px 1px rgba(0,0,0,.7);z-index:3}
+.card .pow{position:absolute;left:3px;top:3px;min-width:22px;height:22px;padding:0 3px;border-radius:11px;display:grid;place-items:center;font:900 13px "Arial Black",system-ui;color:#fff;background:radial-gradient(circle at 35% 30%,#7fb2ff,#1846b8 70%);box-shadow:0 0 0 2px #0a1a44,0 2px 3px rgba(0,0,0,.6);text-shadow:0 1px 0 #000;z-index:2}
+.card .mvic{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:5px;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#ffd98a}
+.card.ch-aoi .mvic{color:#9ff6ff}.card .mvic svg{width:13px;height:13px}
+.card .name{position:absolute;left:0;right:0;bottom:0;padding:3px 3px 4px;font:800 calc(9px * clamp(0.9, var(--ts, 1), 1.18))/1.05 system-ui;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.85) 30%);color:#fff;text-shadow:0 1px 0 #000;border-bottom:3px solid var(--rc)}
+.card.hand{overflow:hidden}
+.card.hand .name{white-space:normal;line-height:1.05;min-height:28px;padding:2px 3px 3px;overflow:hidden}
+.card.hand .kw{bottom:34px}
+.card .kw{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;padding:1px 5px;border-radius:5px;font:900 calc(8px * clamp(0.9, var(--ts, 1), 1.18)) system-ui;letter-spacing:.4px;white-space:nowrap;background:#2b2f55;color:#cfe;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.card.hand.sel{transform:translateY(-5px) scale(1.03);box-shadow:0 0 0 3px var(--rc),0 0 0 5px #fff,0 0 16px rgba(255,255,255,.8)}
+.card.big{width:calc(168px * max(1, var(--ts, 1)));height:calc(236px * max(1, var(--ts, 1)));border-radius:14px}
+.card.big .pow{min-width:36px;height:36px;border-radius:18px;font-size:19px;left:6px;top:6px;padding:0 5px}
+.card.big .mvic{width:26px;height:26px;right:6px;top:6px}.card.big .mvic svg{width:19px;height:19px}
+.card.big .art{bottom:42%}
+.card.big .name{bottom:auto;top:56%;transform:translateY(calc(-100% - 7px));font-size:calc(14px * var(--ts, 1));padding:4px;background:linear-gradient(90deg,transparent,rgba(0,0,0,.85),transparent);border-bottom:0}
+.card.big{box-shadow:0 0 0 4px var(--rc),0 0 0 6px var(--rd),0 0 16px var(--rg),0 6px 14px rgba(0,0,0,.7)}
+.card.big .kw{bottom:auto;top:56%;transform:translate(-50%,-50%);font-size:calc(10px * var(--ts, 1));z-index:3}
+.card.big .txt{position:absolute;left:0;right:0;bottom:0;height:42%;padding:20px 8px 6px;border-top:3px solid var(--rc);font-size:calc(10.5px * var(--ts, 1));line-height:1.25;background:linear-gradient(180deg,#f3e6c8,#d8c39a);color:#2a1a08;font-weight:600;text-align:center}
+.card.big .txt i{display:block;margin-top:3px;font-size:calc(9.5px * var(--ts, 1));color:#6a4a20}
+.card.big .clipb{display:block;margin-top:3px;font-size:calc(9px * var(--ts, 1));color:#a1100a}
+.card.t-atk .pow{background:radial-gradient(circle at 35% 30%,#ff9a8a,#c0180c 70%);box-shadow:0 0 0 2px #4a0600,0 2px 3px rgba(0,0,0,.6)}
+.card.t-heal .pow{background:radial-gradient(circle at 35% 30%,#ffb8d8,#d42a78 70%);box-shadow:0 0 0 2px #4a0026,0 2px 3px rgba(0,0,0,.6)}
+.card.t-guard .pow{background:radial-gradient(circle at 35% 30%,#d8e6f5,#4f6c8c 70%);box-shadow:0 0 0 2px #142234,0 2px 3px rgba(0,0,0,.6)}
+.card.t-charge .pow{background:radial-gradient(circle at 35% 30%,#fff6b0,#d9a400 70%);color:#2a1600;text-shadow:none;box-shadow:0 0 0 2px #4a3000,0 2px 3px rgba(0,0,0,.6)}
+.card.t-taunt .pow{background:radial-gradient(circle at 35% 30%,#e6d4ff,#7a4cc0 70%);box-shadow:0 0 0 2px #25104a}
+.card.t-taunt .mvic{color:#c9a6ff}.card.t-taunt .kw{background:linear-gradient(180deg,#9a6ad8,#4a2a86);color:#fff}
+.card.t-sig .pow{background:radial-gradient(circle at 35% 30%,#ffe08a,#ff6a00 70%);box-shadow:0 0 0 2px #5c2a00,0 0 8px #ff8a00}
+.card.t-atk .mvic{color:#ff8a7a}.card.t-heal .mvic{color:#ff8ac0}.card.t-guard .mvic{color:#bcd6f0}.card.t-charge .mvic{color:#ffe070}.card.t-sig .mvic{color:#ffb040}
+.card.t-atk .kw{background:linear-gradient(180deg,#ff4a3a,#a1100a);color:#fff}.card.t-heal .kw{background:linear-gradient(180deg,#ff5fa2,#9a1050);color:#fff}
+.card.t-guard .kw{background:linear-gradient(180deg,#6f8fb0,#2c4560);color:#fff}.card.t-charge .kw{background:linear-gradient(180deg,#ffd84a,#b88400);color:#2a1600}
+.card.t-sig .kw{background:linear-gradient(180deg,#ffb020,#c43a00);color:#fff}
+.card .lvb{position:absolute;right:3px;bottom:3px;z-index:4;padding:0 4px;border-radius:6px;font:900 10px/14px system-ui;color:#fff;background:#c2410c;box-shadow:0 0 0 1px #fff}
+.card.big .lvb{font-size:13px;line-height:18px;padding:0 6px;right:6px;bottom:auto;top:46px}
+.card.hand.mate{box-shadow:0 0 0 2px #ffd84a,0 0 10px rgba(255,216,74,.75);animation:matep .9s ease-in-out infinite alternate}
+.card.hand.cmb{box-shadow:0 0 0 3px #ffd84a,0 0 0 5px #fff,0 0 16px rgba(255,216,74,.9)}
+.card.big.combo2{box-shadow:7px -7px 0 -1px rgba(255,216,74,.75),0 0 18px rgba(255,216,74,.5)}
+.card.big.combo3{box-shadow:7px -7px 0 -1px rgba(255,216,74,.8),14px -14px 0 -2px rgba(255,216,74,.55),0 0 22px rgba(255,216,74,.55)}
+.card.hand.cmk{box-shadow:0 0 0 2px var(--cg)}
+.card.hand.marked{filter:none}
+.card.hand.marked .art,.card.hand.marked .shine{filter:grayscale(.7) brightness(.6)}
+html[data-txtsize]:not([data-txtsize="md"]) .card.big .txt{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+html[data-txtsize]:not([data-txtsize="md"]) .card.big .txt::-webkit-scrollbar{display:none}
+.card.hand{width:96px;height:135px}
+</style><style>.stk{position:relative;flex:none}
+.stk .cw{position:absolute;left:0;top:0;width:96px;height:135px;transform-origin:0 0;z-index:2}
+.stk .bk{position:absolute;width:100%;height:100%;border-radius:9px;background:linear-gradient(160deg,#34333a,#1a191d);border:1.5px solid #6a686e;box-shadow:0 3px 8px rgba(0,0,0,.6);z-index:1}
+.stk .b1{left:5px;top:5px}
+.stk .b2{left:10px;top:10px}
+.qn{position:absolute;right:-7px;top:-9px;z-index:6;min-width:30px;height:24px;padding:0 7px;display:flex;align-items:center;justify-content:center;font:800 13.5px 'Archivo',sans-serif;color:#141316;
+ background:linear-gradient(#f6f4ef,#b8b5af 60%,#dedbd5);border:1px solid #f6f4ef;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.75)}
+</style><style>
+body{background:
+ radial-gradient(ellipse at 50% -5%,rgba(150,150,165,.14),transparent 50%),
+ radial-gradient(ellipse at 50% 110%,rgba(120,20,30,.16),transparent 55%),
+ repeating-linear-gradient(45deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),
+ repeating-linear-gradient(-45deg,rgba(0,0,0,.2) 0 2px,transparent 2px 6px),
+ linear-gradient(#151418,#0a090b)}
+.hd{position:relative;margin:2px 12px 0;height:54px;display:flex;align-items:center;gap:10px;padding:0 8px;
+ background:linear-gradient(180deg,#3a3a40 0%,#26262b 18%,#1b1b1f 52%,#232328 80%,#141417 100%);
+ border:1px solid #5d5b61;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 #000,0 4px 10px rgba(0,0,0,.6)}
+.hd:before{content:"";position:absolute;inset:3px;border:1px solid rgba(200,198,192,.16);pointer-events:none}
+.hd .bk{height:36px;padding:0 11px;display:flex;align-items:center;font:600 14px 'Archivo',sans-serif;color:#e6e3dc;border:1px solid #6a686e;background:linear-gradient(#2c2b30,#17161a);white-space:nowrap}
+.hd h1{flex:1;text-align:center;font:700 23px/1 'Cinzel',serif;letter-spacing:3px;background:linear-gradient(#f6f4f0,#bdbab4 55%,#ece9e3);-webkit-background-clip:text;color:transparent;text-transform:uppercase;white-space:nowrap}
+.hd .dc{height:36px;min-width:56px;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #6a686e;background:#0f0e11;line-height:1}
+.hd .dc b{white-space:nowrap;font:800 13.5px 'Archivo',sans-serif;color:#f1efe9}
+.hd .dc small{font:700 8px 'Cinzel',serif;letter-spacing:1.6px;color:#a6a39e;margin-top:3px}
+.meta{display:flex;align-items:center;justify-content:space-between;margin:14px 16px 0}
+.se{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 11px;border-radius:18px;
+ background:linear-gradient(180deg,#2e2d33,#151418 60%,#1f1e23);border:1px solid #8c8884;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 3px #0c0b0d,0 0 0 4px rgba(170,166,160,.35),0 3px 8px rgba(0,0,0,.6)}
+.se i{font-style:normal;font-size:17px;background:linear-gradient(#fff,#bdb9b2);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 4px rgba(255,220,170,.35))}
+.se b{font:800 18px 'Archivo',sans-serif;color:#f6f4ef}
+.se span{font:700 11px 'Cinzel',serif;letter-spacing:1.4px;color:#c9c5be;text-transform:uppercase}
+.tap{font:500 11.5px 'Archivo',sans-serif;color:#8f8c87;font-style:italic}
+.fili{display:flex;align-items:center;gap:8px;margin:12px 18px 0}
+.fili hr{flex:1;border:0;height:1px}
+.fili hr.a{background:linear-gradient(90deg,transparent,#8e1f2b 30%,#c9c6c0)}
+.fili hr.b{background:linear-gradient(90deg,#c9c6c0,#8e1f2b 70%,transparent)}
+.fili i{width:7px;height:7px;transform:rotate(45deg);background:linear-gradient(135deg,#f1efea,#8f8c88);box-shadow:0 0 0 1px #5a1018}
+.fili u{width:5px;height:5px;transform:rotate(45deg);background:#8e1f2b;text-decoration:none}
+.sort{display:flex;align-items:center;gap:6px;margin:11px 16px 0}
+.sort em{font:700 11px 'Cinzel',serif;letter-spacing:1.6px;color:#a6a39e;font-style:normal;text-transform:uppercase;margin-right:2px}
+.sort span{flex:1;height:32px;display:flex;align-items:center;justify-content:center;font:600 12.5px 'Archivo',sans-serif;color:#b0ada8;
+ border:1px solid #454349;background:linear-gradient(#1e1d21,#131215);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.sort span.on{color:#0f0e10;border-color:#e2dfd9;background:linear-gradient(#f3f1ec,#b6b3ad 60%,#dcd9d3);font-weight:800;box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(0,0,0,.5)}
+.sec{display:flex;align-items:center;gap:9px}
+.sec b{font:700 11.5px 'Cinzel',serif;letter-spacing:2.2px;text-transform:uppercase;color:#dcd8cf;white-space:nowrap}
+.sec span{margin-left:auto;font:500 11px 'Archivo',sans-serif;color:#8f8c87;font-style:italic;white-space:nowrap}
+.sec hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,rgba(201,168,96,.55),rgba(142,31,43,.55) 60%,transparent)}
+.spot{position:relative;margin:12px 12px 0;height:204px;padding:10px 12px 0;
+ background:radial-gradient(ellipse at 50% 0%,rgba(201,168,96,.10),transparent 60%),linear-gradient(180deg,#0e0d10,#161519 55%,#121115);
+ border:1px solid #5b564c;
+ box-shadow:inset 0 0 0 1px #070608,inset 0 0 0 3px #1a181b,inset 0 0 0 4px rgba(201,168,96,.28),inset 0 3px 10px rgba(0,0,0,.7),0 4px 12px rgba(0,0,0,.5)}
+.spot .sec{margin:0 4px;height:18px}
+.sigrow{display:flex;justify-content:center;gap:40px;margin-top:12px}
+.sigw{position:relative}
+.sigw.l{transform:rotate(-1.2deg)}
+.sigw.r{transform:rotate(1.2deg)}
+.sigw .fr{position:absolute;inset:-6px;border:1px solid rgba(214,178,104,.55);border-radius:11px;box-shadow:0 0 0 1px rgba(90,16,24,.6),0 0 16px rgba(214,160,70,.18),0 10px 18px rgba(0,0,0,.7)}
+.rest-h{margin:10px 18px 0;height:18px}
+.gal{position:absolute;left:0;right:0;top:464px;bottom:32px;overflow:hidden;padding:12px 14px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);row-gap:16px;justify-items:center}
+.cell{display:flex;justify-content:center;width:100%}
+.fade{position:absolute;left:0;right:0;bottom:30px;height:46px;background:linear-gradient(transparent,rgba(10,9,11,.78) 40%,#0a090b 78%);pointer-events:none;z-index:5}
+.note{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:italic 500 11px 'Archivo',sans-serif;color:#8f8c87;z-index:6}
+.note:before,.note:after{content:"◆";font-size:6px;vertical-align:middle;margin:0 6px;color:#8e1f2b;font-style:normal}
+</style></head><body><div class=sb><span>10:04</span><div class=isl></div><span class=r>●●● ▮</span></div>
+<div class=hd><div class=bk>‹ Player</div><h1>Battle Deck</h1><div class=dc><b>20 / 20</b><small>DECK</small></div></div>
+<div class=meta><div class=se><i>✦</i><b>140</b><span>Spirit Essence</span></div><div class=tap>Tap a card to inspect</div></div>
+<div class=fili><hr class=a><u></u><i></i><u></u><hr class=b></div>
+<div class=sort><em>Sort</em><span class="on">Rarity</span><span class="">Type</span><span class="">Name</span><span class="">Level</span><span class="">Damage</span></div>
+<div class=spot><div class="sec"><b>Signature Spotlight</b><hr><span>2 cards</span></div><div class=sigrow><div class="sigw l"><div class=fr></div><div class="stk" style="width:108px;height:152px;--s:1.1250"><div class="cw" style="transform:scale(1.1250)"><div class="card hand ch-ryo rar-legendary t-sig"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:220% auto;background-position:18% 22%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">10</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg></div><div class="name">Ember Breaker</div><div class="chb">R</div><div class="kw">SIGNATURE 10</div></div></div><span class="qn">×1</span></div></div><div class="sigw r"><div class=fr></div><div class="stk" style="width:108px;height:152px;--s:1.1250"><div class="cw" style="transform:scale(1.1250)"><div class="card hand ch-ryo rar-legendary t-sig"><div class="art" style="background-image:url('/workspace/pub/assets/img/7b9d1cfe6fb04908.webp');background-size:100% auto;background-position:50% 30%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">10</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg></div><div class="name">Detention Slip</div><div class="chb">R</div><div class="kw">SIGNATURE 10</div></div></div><span class="qn">×1</span></div></div></div></div>
+<div class="sec rest-h"><b>Deck · 18 Cards</b><hr><span>10 stacks</span></div>
+<div class=gal><div class=grid><div class=cell><div class="stk q2" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-epic t-charge"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:150% auto;background-position:40% 14%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">+15</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><div class="name">Gang Leader's Call</div><div class="chb">R</div><div class="kw">CHARGE +15</div></div></div><span class="qn">×2</span></div></div><div class=cell><div class="stk q2" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-rare t-guard"><div class="art" style="background-image:url('/workspace/pub/assets/img/9058be27df992a70.webp');background-size:300% auto;background-position:50% 8%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">5</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></div><div class="name">Stand Firm</div><div class="chb">R</div><div class="kw">GUARD 5</div></div></div><span class="qn">×2</span></div></div><div class=cell><div class="stk" style="width:92px;height:129px;--s:0.9583"><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-atk"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:300% auto;background-position:85% 40%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">4</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M3 21L19 5l2-2v4L5 22z"/><path d="M6 15l3 3M4 20l-1 1" fill="none" stroke-width="2"/></svg></div><div class="name">Street Jab</div><div class="chb">R</div><div class="kw">ATTACK 4</div><div class="lvb">+1</div></div></div><span class="qn">×1</span></div></div><div class=cell><div class="stk q2" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-atk"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:300% auto;background-position:85% 40%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">3</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M3 21L19 5l2-2v4L5 22z"/><path d="M6 15l3 3M4 20l-1 1" fill="none" stroke-width="2"/></svg></div><div class="name">Street Jab</div><div class="chb">R</div><div class="kw">ATTACK 3</div></div></div><span class="qn">×2</span></div></div><div class=cell><div class="stk" style="width:92px;height:129px;--s:0.9583"><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-atk"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:280% auto;background-position:70% 38%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">3</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M3 21L19 5l2-2v4L5 22z"/><path d="M6 15l3 3M4 20l-1 1" fill="none" stroke-width="2"/></svg></div><div class="name">Knuckle Crack</div><div class="chb">R</div><div class="kw">ATTACK 3</div><div class="lvb">+1</div></div></div><span class="qn">×1</span></div></div><div class=cell><div class="stk q2" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-atk"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:280% auto;background-position:70% 38%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">2</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M3 21L19 5l2-2v4L5 22z"/><path d="M6 15l3 3M4 20l-1 1" fill="none" stroke-width="2"/></svg></div><div class="name">Knuckle Crack</div><div class="chb">R</div><div class="kw">ATTACK 2</div></div></div><span class="qn">×2</span></div></div><div class=cell><div class="stk q2" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-atk"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:120% auto;background-position:50% 75%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">5</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M3 21L19 5l2-2v4L5 22z"/><path d="M6 15l3 3M4 20l-1 1" fill="none" stroke-width="2"/></svg></div><div class="name">Wind-Up Hook</div><div class="chb">R</div><div class="kw">ATTACK 5</div></div></div><span class="qn">×2</span></div></div><div class=cell><div class="stk q2" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-guard"><div class="art" style="background-image:url('/workspace/pub/assets/img/9058be27df992a70.webp');background-size:220% auto;background-position:50% 30%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">4</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></div><div class="name">Tape Up</div><div class="chb">R</div><div class="kw">GUARD 4</div><div class="lvb">+1</div></div></div><span class="qn">×2</span></div></div><div class=cell><div class="stk" style="width:92px;height:129px;--s:0.9583"><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-guard"><div class="art" style="background-image:url('/workspace/pub/assets/img/9058be27df992a70.webp');background-size:220% auto;background-position:50% 30%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">3</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg></div><div class="name">Tape Up</div><div class="chb">R</div><div class="kw">GUARD 3</div></div></div><span class="qn">×1</span></div></div><div class=cell><div class="stk q2 q3" style="width:92px;height:129px;--s:0.9583"><i class="bk b1"></i><i class="bk b2"></i><div class="cw" style="transform:scale(0.9583)"><div class="card hand ch-ryo rar-common t-charge"><div class="art" style="background-image:url('/workspace/pub/assets/img/f7e78bcb435ea9e8.webp');background-size:300% auto;background-position:78% 40%"></div><div class="shine"></div><div class="rgem"></div><div class="pow">+5</div><div class="mvic"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg></div><div class="name">Kazan Ouendan</div><div class="chb">R</div><div class="kw">CHARGE +5</div></div></div><span class="qn">×3</span></div></div></div></div>
+<div class=fade></div>
+<div class=note>Edit &amp; enhance cards with Aoi (Ch. 1) or Genji (Ch. 2) during training.</div></body></html>

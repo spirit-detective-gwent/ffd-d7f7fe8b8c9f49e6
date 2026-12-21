@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=base.css><style>
+.top{padding-bottom:6px}
+.top .title{flex:1}
+.yen{font:700 14px 'Archivo',sans-serif;color:#f1efe9;border:1px solid #5a585c;padding:6px 11px;background:#0f0e10}
+.tabs{display:flex;margin:4px 16px 0;padding:4px;gap:4px;background:#0f0e10;border:1px solid #3d3b3f;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
+.tabs span{flex:1;height:38px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 13.5px 'Archivo',sans-serif;color:#a6a39e;border:1px solid transparent}
+.tabs span.on{color:#0f0e10;border-color:#d6d3cd;background:linear-gradient(#f1efea,#b3b0aa 60%,#d9d6d0);box-shadow:inset 0 1px 0 #fff;font-weight:700}
+.tabs em{font-style:normal;font-size:11px;opacity:.75}
+.st{margin:10px 16px 0;display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid #4a484c;background:linear-gradient(90deg,#232226,#17161a)}
+.st img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 6%;border:1.5px solid #b9b6b0;flex:none;background:#151417}
+.st .bars{flex:1;display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;align-items:center;gap:8px}
+.bar small{width:42px;font:700 10px 'Cinzel',serif;letter-spacing:1.6px;color:#a6a39e}
+.bar .tr{flex:1;height:9px;background:#0b0a0c;border:1px solid #4a484c;overflow:hidden}
+.bar .tr i{display:block;height:100%}
+.bar b{width:62px;text-align:right;font:700 12.5px 'Archivo',sans-serif;color:#f1efe9}
+.hp i{background:linear-gradient(90deg,#6f8f62,#b9d3a8)}
+.sp i{background:linear-gradient(90deg,#8f8c88,#f1efea)}
+.lh{display:flex;justify-content:space-between;margin:13px 18px 6px;font:700 10.5px 'Cinzel',serif;letter-spacing:2px;color:#a6a39e;text-transform:uppercase}
+.lh em{font:500 11.5px 'Archivo',sans-serif;letter-spacing:0;color:#8d8a85;font-style:normal;text-transform:none}
+.wrap{position:relative;margin:0 16px}
+.it{position:relative;display:flex;align-items:center;gap:11px;height:68px;margin-bottom:7px;padding:0 10px 0 10px;
+ background:linear-gradient(180deg,#1d1c1f,#141316);border:1px solid #4f4d51;
+ box-shadow:inset 0 0 0 1px #0a0a0b, inset 0 0 0 3px #17161a, inset 0 0 0 4px rgba(200,198,192,.11),0 3px 8px rgba(0,0,0,.45)}
+.it .ic{flex:none;width:46px;height:46px;display:flex;align-items:center;justify-content:center;border:1px solid #6a686c;background:radial-gradient(circle at 50% 30%,#26252a,#0f0e10);box-shadow:inset 0 0 0 2px #0b0a0c}
+.tx{flex:1;min-width:0}
+.l1{display:flex;align-items:center;gap:7px}
+.l1 b{font:700 15px 'Archivo',sans-serif;color:#f1efe9;white-space:nowrap}
+.q{font:700 11px 'Archivo',sans-serif;color:#e6e3dc;border:1px solid #5a585c;padding:0 6px;line-height:17px;background:#0f0e10}
+.tx small{display:block;font:500 12px/1.3 'Archivo',sans-serif;color:#b9b6b0;margin-top:3px}
+.use{flex:none;width:58px;height:34px;display:flex;align-items:center;justify-content:center;font:700 12px 'Cinzel',serif;letter-spacing:1.6px;color:#141316;
+ background:linear-gradient(#f1efea,#b3b0aa 60%,#d9d6d0);border:1px solid #d6d3cd;box-shadow:inset 0 1px 0 #fff,0 2px 4px rgba(0,0,0,.5)}
+.sec{display:flex;align-items:center;gap:8px;margin:12px 2px 7px;font:700 10.5px 'Cinzel',serif;letter-spacing:2px;color:#a6a39e;text-transform:uppercase}
+.sec hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,#6f6d70,transparent)}
+.foot{position:absolute;left:16px;right:16px;bottom:14px;height:40px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;
+ border:1px solid #3d3b3f;background:#100f12;font:500 12px 'Archivo',sans-serif;color:#a6a39e;font-style:italic}
+
+.tabs{margin-top:8px}
+.tabs span{font-size:13px;white-space:nowrap;padding:0 4px}
+.tabs span:nth-child(1){flex:0.8}
+.tabs span:nth-child(2){flex:1.5}
+.tabs span:nth-child(3){flex:0.9}
+.lh{margin:16px 18px 8px}
+.it{height:78px;margin-bottom:9px;padding:0 12px 0 12px}
+.it .ic{width:52px;height:52px}
+.q{margin-left:auto;flex:none;min-width:40px;height:28px;display:flex;align-items:center;justify-content:center;font:700 14px 'Archivo',sans-serif;color:#141316;
+ background:linear-gradient(#f1efea,#b3b0aa 60%,#d9d6d0);border:1px solid #f4f2ee;border-radius:14px;padding:0 9px;line-height:1;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.tx small{font-size:12.5px;margin-top:4px}
+.l1 b{font-size:16px}
+</style></head><body>
+<div class=sb><span>9:56</span><div class=isl></div><span class=r>●●● ▮</span></div>
+<div class=top><div class=back>‹ Menu</div><div class=title>Items</div><span class=yen>¥4,850</span></div>
+<div class=tabs><span class=on>Healing</span><span>Crafting Ingredients</span><span>Key Items</span></div>
+<div class=lh><span>Healing · 6 kinds · 13 items</span><em>read-only</em></div>
+<div class=wrap>
+<div class=it><div class=ic><svg width=30 height=30 viewBox="0 0 24 24" fill="none" stroke="#d6d3cd" stroke-width="1.5"><path d="M10 3h4M10.5 3v5L6 17.5A2.5 2.5 0 0 0 8.3 21h7.4a2.5 2.5 0 0 0 2.3-3.5L13.5 8V3"/><path d="M7.8 15h8.4"/></svg></div><div class=tx><div class=l1><b>Kampo Potion</b></div><small>Restores 25% max HP · perfect timing 35%</small></div><span class=q>×3</span></div>
+<div class=it><div class=ic><svg width=30 height=30 viewBox="0 0 24 24" fill="none" stroke="#d6d3cd" stroke-width="1.5"><path d="M10 3h4M10.5 3v5L6 17.5A2.5 2.5 0 0 0 8.3 21h7.4a2.5 2.5 0 0 0 2.3-3.5L13.5 8V3"/><path d="M7.8 15h8.4"/><path d="M19.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#d6d3cd"/></svg></div><div class=tx><div class=l1><b>Fine Kampo</b></div><small>Restores 35% max HP · a perfectly brewed potion</small></div><span class=q>×1</span></div>
+<div class=it><div class=ic><svg width=30 height=30 viewBox="0 0 24 24" fill="none" stroke="#d6d3cd" stroke-width="1.5"><path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M3 20.5h18"/><path d="M9 3c-1 1.5 1 2.2 0 4M13 3c-1 1.5 1 2.2 0 4"/><path d="M14 5l6-2.5M14.8 7.5L21 5"/></svg></div><div class=tx><div class=l1><b>Hot Ramen</b></div><small>Restores 50% max HP</small></div><span class=q>×1</span></div>
+<div class=it><div class=ic><svg width=30 height=30 viewBox="0 0 24 24" fill="none" stroke="#d6d3cd" stroke-width="1.5"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M10.3 10.3l3.4 3.4M12 8.8l3.4 3.4M8.6 11.8l3.4 3.4"/></svg></div><div class=tx><div class=l1><b>Bandage</b></div><small>Restores 20% max HP</small></div><span class=q>×2</span></div>
+<div class=it><div class=ic><svg width=30 height=30 viewBox="0 0 24 24" fill="none" stroke="#d6d3cd" stroke-width="1.5"><rect x="4" y="6" width="16" height="12" rx="1.5"/><path d="M8 6v12M12 6v12M16 6v12"/></svg></div><div class=tx><div class=l1><b>Candy bar</b></div><small>Restores 10% max HP</small></div><span class=q>×4</span></div>
+<div class=it><div class=ic><svg width=30 height=30 viewBox="0 0 24 24" fill="none" stroke="#d6d3cd" stroke-width="1.5"><path d="M8 3h8l-1 6h-6z"/><path d="M9 9l-.8 12h7.6L15 9"/><circle cx="12" cy="6.2" r="1.2" fill="#d6d3cd"/></svg></div><div class=tx><div class=l1><b>Soda (Ramune)</b></div><small>+5 Spirit on the map · full on a shake-and-chug win</small></div><span class=q>×2</span></div>
+</div>
+<div class=foot>Read-only bag — use healing items from the overworld or in battle.</div>
+</body></html>

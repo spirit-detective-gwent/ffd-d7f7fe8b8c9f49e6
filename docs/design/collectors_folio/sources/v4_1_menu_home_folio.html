@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=base.css><style>
+.hd{margin:2px 16px 0;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;position:relative;
+ background:linear-gradient(180deg,#1d1c1f,#141316);border:1px solid #555358;
+ box-shadow:inset 0 0 0 1px #0a0a0b, inset 0 0 0 4px #17161a, inset 0 0 0 5px rgba(200,198,192,.14),0 4px 12px rgba(0,0,0,.5)}
+.hd .pt{width:62px;height:62px;border-radius:50%;flex:none;overflow:hidden;border:1.5px solid #c9c6c0;box-shadow:0 0 0 3px #0d0c0e,0 0 0 4px #6a686c;background:#151417}
+.hd .pt img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:scale(1.12);transform-origin:50% 10%}
+.hd .who{flex:1;min-width:0}
+.hd .nm{font:700 22px/1 'Cinzel',serif;letter-spacing:3px;background:linear-gradient(#f4f2ee,#b9b6b0 55%,#e9e6e0);-webkit-background-clip:text;color:transparent}
+.hd .bl{font:600 13px 'Archivo',sans-serif;color:#e2dfd8;margin-top:6px}
+.hd .bl b{font-weight:700;color:#f4f2ee}
+.hd .who{padding-right:40px}
+.hd .bl{display:flex;align-items:center;gap:8px;margin-top:7px;white-space:nowrap}
+.hd .bl .dot{color:#6f6d70}
+.yen{font:700 13px 'Archivo',sans-serif;color:#f1efe9;border:1px solid #5a585c;padding:2px 8px;background:#0f0e10}
+.chp{display:inline-block;margin-top:6px;font:600 10.5px 'Cinzel',serif;letter-spacing:1.2px;color:#c9c6c0;white-space:nowrap;text-transform:uppercase}
+.x{position:absolute;right:10px;top:12px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font:500 17px 'Archivo',sans-serif;color:#e6e3dc;border:1px solid #5a585c;background:linear-gradient(#232226,#151417)}
+.story{margin:10px 16px 0;min-height:46px;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;border:1px solid #555358;
+ background:linear-gradient(90deg,#232226,#16151a);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.story .t{flex:1;min-width:0}
+.story small{display:block;font:700 9.5px 'Cinzel',serif;letter-spacing:2px;color:#a6a39e;text-transform:uppercase}
+.story b{display:block;font:600 13px/1.25 'Archivo',sans-serif;color:#eceae4;margin-top:2px}
+.pill{flex:none;display:flex;align-items:center;gap:4px;height:30px;padding:0 10px;font:700 11px 'Cinzel',serif;letter-spacing:1.4px;color:#141316;
+ background:linear-gradient(#f1efea,#b3b0aa 60%,#d9d6d0);border:1px solid #d6d3cd;box-shadow:inset 0 1px 0 #fff}
+.mh{margin:14px 16px 0;display:flex;align-items:center;gap:10px}
+.mh b{font:700 13px 'Cinzel',serif;letter-spacing:4px;color:#d8d5cf}
+.mh hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,#8f8c88,transparent)}
+.mh i{width:6px;height:6px;background:#9a9792;transform:rotate(45deg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px 0}
+.tile{height:146px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+ background:linear-gradient(180deg,#1e1d20,#131215);border:1px solid #555358;
+ box-shadow:inset 0 0 0 1px #0a0a0b, inset 0 0 0 4px #18171b, inset 0 0 0 5px rgba(200,198,192,.14),0 4px 12px rgba(0,0,0,.5)}
+.tile .ic{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #6f6d70;background:radial-gradient(circle at 50% 35%,#26252a,#111013);box-shadow:inset 0 0 0 2px #0b0a0c}
+.tile b{font:700 16px 'Cinzel',serif;letter-spacing:1.6px;color:#f1efe9;text-transform:uppercase}
+.tile small{font:500 12px 'Archivo',sans-serif;color:#a6a39e;margin-top:-3px}
+.tile .cnt{position:absolute;top:10px;right:10px;font:700 10.5px 'Archivo',sans-serif;color:#d6d3cd;border:1px solid #5a585c;padding:1px 6px;background:#0f0e10}
+.util{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 16px 0}
+.util{grid-template-columns:1fr 1fr}
+.util>div{height:62px;display:flex;align-items:center;gap:10px;padding:0 10px;min-width:0;border:1px solid #4a484c;background:linear-gradient(180deg,#1a191c,#121114);box-shadow:inset 0 0 0 3px #151417, inset 0 0 0 4px rgba(200,198,192,.09)}
+.util .ic{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid #5f5d60;background:#0f0e10}
+.util b{display:block;font:700 12.5px 'Cinzel',serif;letter-spacing:.8px;color:#eceae4;text-transform:uppercase}
+.util small{display:block;font:500 11px 'Archivo',sans-serif;color:#9a9792;margin-top:2px;white-space:nowrap}
+.foot{position:absolute;left:0;right:0;bottom:16px;text-align:center;font:600 10px 'Cinzel',serif;letter-spacing:3px;color:#6f6d70}
+</style></head><body>
+<div class=sb><span>9:36</span><div class=isl></div><span class=r>●●● ▮</span></div>
+
+<div class=hd>
+ <div class=pt><img src="/workspace/pub/portraits/ryo_neutral.webp"></div>
+ <div class=who><div class=nm>Ryo</div><div class=bl>Bond Level <b>14</b><span class=dot>·</span><span class=yen>¥4,850</span></div><div class=chp>Ch. 2 — Shinjuku Nights</div></div>
+ <div class=x>✕</div>
+</div>
+
+<div class=story><div class=t><small>Current Story</small><b>Confront the Nails Syndicate — 2/3 Streets Cleared</b></div><span class=pill>› Journal</span></div>
+
+<div class=mh><i></i><hr><b>MENU</b><hr><i></i></div>
+
+<div class=grid>
+ <div class=tile><div class=ic><svg width=28 height=28 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.8-4.2 3.8-6.5 7.5-6.5s6.7 2.3 7.5 6.5"/></svg></div><b>Player</b><small>Stats, Skills &amp; Deck</small></div>
+ <div class=tile><div class=ic><svg width=28 height=28 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><path d="M12 3l7 3v5.5c0 4.6-3 8-7 9.5-4-1.5-7-4.9-7-9.5V6z"/><path d="M12 7.5l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/></svg></div><b>Equipment</b><small>Head · Acc · Outfit</small></div>
+ <div class=tile><div class=ic><svg width=28 height=28 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><path d="M9 3h6M10 3v3.2L5.5 17a3 3 0 0 0 2.8 4h7.4a3 3 0 0 0 2.8-4L14 6.2V3"/><path d="M7.3 14h9.4"/></svg></div><b>Items</b><small>Healing &amp; Key Items</small></div>
+ <div class=tile><div class=ic><svg width=28 height=28 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><path d="M4 5.5c2.6-1 5.3-1 8 .6 2.7-1.6 5.4-1.6 8-.6v13c-2.6-1-5.3-1-8 .6-2.7-1.6-5.4-1.6-8-.6z"/><path d="M12 6.1v13"/></svg></div><b>Codex</b><small>Lore, Skills &amp; Tutorials</small></div>
+ <div class=tile><div class=ic><svg width=28 height=28 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><rect x="3.5" y="6" width="10" height="14" rx="1" transform="rotate(-12 8.5 13)"/><rect x="10" y="4" width="10" height="14" rx="1" transform="rotate(10 15 11)"/><path d="M13.2 9.2l.8 1.6 1.8.2-1.3 1.2.4 1.8-1.7-.9-1.7.9.4-1.8-1.3-1.2 1.8-.2z"/></svg></div><b>Collector's Folio</b><small>18 / 60 Cards</small></div>
+ <div class=tile><div class=ic><svg width=28 height=28 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></div><b>Save / Load</b><small>Checkpoints &amp; Slots</small></div>
+</div>
+
+<div class=util>
+ <div><div class=ic><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><circle cx=12 cy=12 r=3/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/></svg></div><div><b>Settings</b><small>Tutorial Pop-Ups</small></div></div>
+ <div><div class=ic><svg width=20 height=20 viewBox="0 0 24 24" fill=none stroke="#d6d3cd" stroke-width=1.5><path d="M10 4H5v16h5"/><path d="M9 12h11M16 8l4 4-4 4"/></svg></div><div><b>Title Screen</b><small>Back to title</small></div></div>
+</div>
+<div class=foot>THE BLADE AND THE FLAME</div>
+</body></html>

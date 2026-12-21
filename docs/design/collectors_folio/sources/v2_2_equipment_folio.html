@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=base.css><style>
+.stage{margin:10px 16px 0;height:424px;position:relative;overflow:hidden;border:1px solid #555358;
+ background:radial-gradient(ellipse at 50% 40%,#26252a,#121114 70%);box-shadow:inset 0 0 0 1px #0a0a0b, inset 0 0 0 4px #17161a, inset 0 0 0 5px rgba(200,198,192,.14),0 4px 12px rgba(0,0,0,.5)}
+.stage .art{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:292px;height:416px;overflow:hidden;
+ -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 42%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 42%,#000 55%,transparent 100%)}
+.stage .art img{width:292px;height:390px;object-fit:cover;object-position:50% 0;display:block}
+.slot{position:absolute;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 50% 35%,#2a292d,#131215);border:1.5px solid #8f8c88;box-shadow:0 0 0 3px rgba(10,10,11,.8),0 3px 8px rgba(0,0,0,.6)}
+.slot.on{border-color:#f1efea;box-shadow:0 0 0 3px rgba(10,10,11,.8),0 0 0 5px rgba(230,227,220,.35),0 3px 8px rgba(0,0,0,.6)}
+.slot.filled{border-color:#d6d3cd;background:radial-gradient(circle at 50% 35%,#3a383d,#17161a)}
+.lbl{position:absolute;width:80px;text-align:center;font:700 11px 'Cinzel',serif;letter-spacing:2px;color:#d8d5cf}
+.plus{font:300 30px 'Archivo',sans-serif;color:#cfccc6;line-height:1}
+.detail{margin:10px 16px 0;display:flex;gap:12px;align-items:center;padding:12px 14px;background:linear-gradient(180deg,#f1efea,#d6d3cd);color:#16151a;border:1px solid #f4f2ee;box-shadow:inset 0 0 0 3px #e6e3dc, inset 0 0 0 4px #b3b0aa,0 3px 8px rgba(0,0,0,.5)}
+.detail .ico{width:48px;height:48px;border-radius:50%;flex:none;border:1.5px solid #6a686c;display:flex;align-items:center;justify-content:center;font:300 26px 'Archivo';color:#3a383d;background:#fff}
+.detail small{font:700 10px 'Cinzel',serif;letter-spacing:2px;color:#5a585c}
+.detail b{display:block;font:700 18px 'Cinzel',serif;letter-spacing:1px;margin:1px 0}
+.detail p{font:500 12.5px 'Archivo',sans-serif;color:#3a383d}
+.list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:2px 12px 14px}
+.tile{border:1px solid #3d3b3f;background:#111012;text-align:center;padding:11px 4px 9px}
+.tile.on{border-color:#e6e3dc;box-shadow:inset 0 0 0 1px #e6e3dc}
+.tile .g{width:46px;height:46px;margin:0 auto 6px;border-radius:50%;border:1px solid #6a686c;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#2a292d,#131215)}
+.tile b{display:block;font:700 13px 'Archivo',sans-serif;color:#f1efe9}
+.tile small{font:500 11px 'Archivo',sans-serif;color:#9a9792}
+</style></head><body>
+<div class=sb><span>8:29</span><div class=isl></div><span class=r>●●● ▮</span></div>
+<div class=top><div class=back>‹ Back</div><div class=title>Equipment</div></div>
+<div class=seg><div><img src="/workspace/pub/portraits/ryo_neutral.webp"><span><b>Ryo</b><small>Lead</small></span></div><div class=on><img src="/workspace/pub/portraits/aoi_neutral.webp"><span><b>Aoi</b><small>Partner</small></span></div></div>
+
+<div class=stage>
+ <div class=art><img src="/workspace/pub/pose/aoi_v03.webp"></div>
+ <!-- HEAD top-left -->
+ <div class="slot on" style="left:22px;top:34px"><span class=plus>+</span></div>
+ <div class=lbl style="left:14px;top:106px">Head</div>
+ <!-- ACC top-right -->
+ <div class="slot filled" style="right:22px;top:34px"><span style="font-size:26px;color:#e6e3dc;line-height:1">◈</span></div>
+ <div class=lbl style="right:14px;top:106px">Acc</div>
+ <!-- OUTFIT bottom-center -->
+ <div class="slot filled" style="left:50%;margin-left:-32px;bottom:40px"><svg width=30 height=30 viewBox="0 0 24 24" fill=none stroke="#e6e3dc" stroke-width=1.6 stroke-linejoin=round><path d="M8 4l4 3 4-3 4 3-2 4-1-1v10H7V10l-1 1-2-4z"/></svg></div>
+ <div class=lbl style="left:50%;margin-left:-40px;bottom:18px">Outfit</div>
+</div>
+
+<div class=detail><div class=ico>+</div><div><small>Headwear · Aoi</small><b>Empty</b><p>Tap a piece below to equip it on Aoi.</p></div></div>
+
+<div class=panel>
+ <div class=ph><b>Headwear in Bag</b><span>2 owned</span></div>
+ <div class=list>
+  <div class="tile on"><div class=g><svg width=26 height=26 viewBox="0 0 24 24" fill=none stroke="#e6c9cf" stroke-width=1.6><path d="M12 12L5 8v8zM12 12l7-4v8z"/><circle cx=12 cy=12 r=1.8/></svg></div><b>Ribbon</b><small>Spirit +2</small></div>
+  <div class=tile><div class=g><svg width=26 height=26 viewBox="0 0 24 24" fill=none stroke="#bcd0e6" stroke-width=1.6><path d="M4 16c0-6 3.5-9 8-9s8 3 8 9"/><path d="M3 16h18v2H3z"/></svg></div><b>Cap</b><small>DEF +1</small></div>
+  <div class=tile style="opacity:.6"><div class=g><span style="color:#8f8c88;font-size:20px">–</span></div><b>None</b><small>Unequip</small></div>
+ </div>
+</div>
+</body></html>
