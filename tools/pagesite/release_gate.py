@@ -418,6 +418,15 @@ def parse_gg259_binder(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_gg279_bath_cat(text, rc):
+    match = _last_match(r'GG-279 BATH CAT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_gg279_goda(text, rc):
     match = _last_match(r'GG-279 GODA PR A CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -663,6 +672,15 @@ def run_build_checks(root, args):
         rows.append(run_checker('gg279_release_3b --static', [py, gg279_3b, '--site', root, '--static'], root, 300, parse_gg279_3b))
     else:
         rows.append(Row('FAIL', 'gg279_release_3b --static', 'tools/scene_check/gg279_release_3b_check.py missing', 0, 0, 1))
+
+    # GGD-471 permanent guardrail (Erik t2729u / t2730u): Kitsune-no-Yu Bath Hall ginger tabby ledge cat.
+    # Old baked cat removed, live sprite at the same anchor (2200, 598), module inside the world IIFE, no talk bubble or
+    # dialogue for the cat, multi-frame run cycle (no_sprite_sliding), FFF_BUILD / #ver unchanged.
+    gbc = os.path.join(root, 'tools', 'scene_check', 'gg279_bath_cat_check.py')
+    if os.path.exists(gbc):
+        rows.append(run_checker('gg279_bath_cat --static', [py, gbc, '--site', root, '--static'], root, 300, parse_gg279_bath_cat))
+    else:
+        rows.append(Row('FAIL', 'gg279_bath_cat --static', 'tools/scene_check/gg279_bath_cat_check.py missing', 0, 0, 1))
 
     # Street-takeover faction-match guardrail (GG-245 PR T1, Issue #31): every controlling faction's
     # CH2_TAKEOVER_FACTIONS spec maps its corrupted citizens, callouts, props / markers and street beats
