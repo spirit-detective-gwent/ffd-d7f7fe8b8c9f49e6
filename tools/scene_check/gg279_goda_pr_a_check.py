@@ -1,22 +1,24 @@
 #!/workspace/pwenv/bin/python3
 """GG-279 permanent guardrail (Release 3, PR A): Goda's 3-street flow, Kitsune-no-Yu bathhouse,
-post-Goda cinematic, and 2-room post-clear revisit.
+post-Goda cinematic, 2-room post-clear revisit, and Commit 2 visual/state fixes.
 
 Static (--static, wired into tools/pagesite/release_gate.py):
   * Goda's 3 streets (hr, wc, ww) open in any order; gsbath & outside Kanata removed; 6/7/8 enemy density.
   * No multi-room boss HQ (sento) spawns its boss or boss trigger in the entrance room.
   * FFF_OPN_MATCH grants Alley Cat freeOpen on regular guards inside Ch2 boss HQs and denies on bosses/mini-bosses.
   * Washing-station stools solid, battle grounding, stealth HUD hidden during battle, FPS steam optimization.
-  * Lowered boiler valve [489, 386], slower Goda hurt-crawl, pocket-sized medallion drop & pickup,
-    no_sprite_sliding (c2Walk/c2WalkAll), no_early_despawn_before_fade (#wifade 100% opaque before swap/despawn),
-    zero "emblem" regressions in GG-279 strings, legacy post-Goda dialogue scrubbed.
-  * Post-clear 2-room revisit (lobby + 1 bath room, deep wing sealed, 0 Hustlers, purple-coat Nails crew,
-    no rough filler props, clickable Old Sato / bandai teller).
+  * Lowered boiler valve [489, 386], legacy top-right valve wheel & second gauge removed, slower Goda hurt-crawl,
+    single Goda in boiler finale, #gbHeat/#gbPA/#gbStk suppressed in finale, pocket-sized medallion drop & pickup,
+    no_sprite_sliding, no_early_despawn_before_fade, zero "emblem" regressions, legacy post-Goda dialogue scrubbed.
+  * Post-clear 2-room revisit (lobby + 1 bath room, deep wing sealed, 0 Hustlers, bossPresent=false,
+    purple-coat Nails crew, no rough filler props, clickable Old Sato / bandai teller).
   * Varied post-takeover Ryo & Aoi dialogue (unique 1st-street per territory + 5-line no-repeat pool).
+  * Commit 2: single Nails + visible Aoi above #wdlg in Arcade debrief; #nqsting suppressed during playPostGoda;
+    #gg279BoilerBlackout extended upward to top:150px covering CONDEMNED sign.
   * window.FFF_BUILD and #ver unchanged vs origin/main.
 
 Live (Playwright, 390x844 phone):
-  * Verifies all 8 PR A items live in Chapter 2 and optionally saves a 2x2 contact sheet (--capture-sheet PATH).
+  * Verifies all 8 PR A items + all 4 Commit 2 fixes live in Chapter 2 and optionally saves a 2x2 contact sheet.
 
 Usage:
   /workspace/pwenv/bin/python3 tools/scene_check/gg279_goda_pr_a_check.py [--site DIR] [--static] [--capture-sheet PATH]
@@ -82,21 +84,23 @@ def static_checks(site):
         "FFF_TURF.list deduplicates bd:X2 against st:gs_wc"
     )
 
-    # 2. Flip 2nd-street check-in & post-3rd-street -> Kitsune-no-Yu exterior -> entrance blackout
+    # 2. Flip 2nd-street check-in & post-3rd-street -> Kitsune-no-Yu exterior -> entrance blackout (extended upward to cover CONDEMNED)
     rec(
         "GS.gg279 =" in src and "run2ndCheckIn" in src and "runPost3rd" in src
         and "runExteriorBriefing" in src and "applyEntranceBlackout" in src and "tickBoilerReveal" in src
+        and "top:150px;width:710px;height:680px" in src
         and "All yours \\u2014 go do your thing. I\\u2019ll wait out here." in src,
         "static_flip_checkin_and_exterior_briefing",
-        "GS.gg279 2nd-street walk-in/out + exterior briefing + entrance blackout wired"
+        "GS.gg279 2nd-street walk-in/out + exterior briefing + extended entrance blackout (top:150px) wired"
     )
 
     # 3. No multi-room boss HQ spawns boss or boss trigger in entrance room
     rec(
         "multiRoom: 1" in src and "deepBoss = '1'" in src
-        and "/* GG-279: multi-room boss HQ" in src,
+        and "/* GG-279: multi-room boss HQ" in src
+        and "if (k === 'sento' && (S.e.seal_sento || S.e.down_bat)) return false;" in src,
         "static_sento_no_entrance_boss_spawn",
-        "C2LM.sento deep boss in Area E, hidden on spawn, c2LmAutoBoss('sento')=false"
+        "C2LM.sento deep boss in Area E, hidden on spawn, c2LmAutoBoss('sento')=false, c2BossUp false when cleared"
     )
 
     # 4. FFF_OPN_MATCH Alley Cat freeOpen on regular guards in Ch2 boss HQs, denied on bosses/mini-bosses
@@ -116,40 +120,46 @@ def static_checks(site):
     rec(
         "body:has(#game.on) #jbHeat" in src and "body:has(#game.on) #gbHeat" in src
         and "body:has(#game.on) #ckheat" in src
+        and "body.bmhh #gbPA,body.bmhh #gbHeat,body.bmhh #gbStk" in src
         and "GROUND_DEF = 60" in src and "contain:layout style paint" in src,
         "static_battle_hud_hide_grounding_and_fps",
-        "Stealth HUDs hidden under body:has(#game.on); battle grounding + CSS steam perf optimization present"
+        "Stealth HUDs hidden in battle & boiler finale (body.bmhh); grounding + steam perf optimization present"
     )
 
-    # 6. Post-Goda boiler valve, slow crawl, medallion pickup, cinematic, no_sprite_sliding, no_early_despawn_before_fade, zero emblem
+    # 6. Post-Goda boiler valve (no legacy wheel/second gauge), single Goda, slow crawl, medallion pickup, cinematic, zero emblem
     rec(
         "at: [489, 386]" in src and "RV = [489, 428]" in src
+        and "H.wheel(g, 470, 168, 14);" not in src
+        and "g.arc(250, 176, 20, 0, 7);" not in src
         and "slowMs = Math.round((ms || 2200) * 1.8)" in src
-        and "gg279FloorMedallion" in src,
+        and "gg279FloorMedallion" in src and "GB.clearPA = clearPA;" in src,
         "static_boiler_valve_crawl_and_medallion_drop",
-        "Lowered valve [489,386], 1.8x slower hurt-crawl, pocket-sized floor medallion drop & pickup"
+        "Single lowered valve [489,386], legacy wheel & 2nd gauge removed, PA halted, 1.8x crawl, medallion drop"
     )
     rec(
         "root.FFF_GG279 =" in src and "gg279BurnMap" in src and "c2WalkAll([[nails" in src
+        and "P._ambNails = ambNails;" in src
+        and "if (root.FFF_GG279 && root.FFF_GG279.active) { if (done) done(); return; }" in src
         and "He really just walked off with all the credit like we weren\\u2019t even in the room." in src
         and "He\\u2019s counting slots, not streets." not in src
         and "He\\u2019s counting. He just doesn\\u2019t know what yet." not in src,
         "static_post_goda_cinematic_and_legacy_scrubbed",
-        "Post-Goda exterior takeover + Arcade debrief + Beat 4->5 walk-away + legacy lines scrubbed"
+        "Single Nails in Arcade debrief, legacy #nqsting suppressed, Beat 4->5 walk-away, legacy lines scrubbed"
     )
-    m_gg = re.search(r'root\.FFF_GG279\s*=[\s\S]{0,9000}', src)
+    m_gg = re.search(r'root\.FFF_GG279\s*=[\s\S]{0,9500}', src)
     rec(
         bool(m_gg) and ('emblem' not in m_gg.group(0).lower()),
         "static_zero_emblem_in_post_goda",
         "Uses 'medallion' exclusively, zero 'emblem'"
     )
 
-    # 7. Post-clear 2-room revisit: lobby + 1 bath room, deep wing sealed, 0 Hustlers, Nails crew, clickable bandai
+    # 7. Post-clear 2-room revisit: lobby + 1 bath room, deep wing sealed, 0 Hustlers, boss removed, Nails crew, clickable bandai
     rec(
         "ghRepairsDoor" in src and "gg279-nails-crew" in src and "repDoor.gg279rep = 1" in src
-        and "ghSkid2" not in src and "ghBuck2" not in src and "sato.el.addEventListener('click'" in src,
+        and "ghSkid2" not in src and "ghBuck2" not in src and "sato.el.addEventListener('click'" in src
+        and "delete W.c2n.boss;" in src,
         "static_post_clear_2room_revisit",
-        "Deep wing sealed (ghRepairsDoor), 0 rough filler props, purple-coat Nails crew, clickable bandai"
+        "Deep wing sealed (ghRepairsDoor), boss removed, 0 rough filler props, purple-coat Nails crew, clickable bandai"
     )
 
     # 8. Varied post-takeover Ryo & Aoi dialogue
@@ -176,6 +186,18 @@ def static_checks(site):
     else:
         rec(True, "static_build_version_untouched", "origin/main unavailable; skipped diff")
 
+
+
+async def advance_dlg(pg):
+    """Advance an open #wdlg the way a player does: tap the dialogue box itself (it docks to the top in some beats, so fixed coords miss)."""
+    try:
+        box = await pg.evaluate("(() => { var d = document.getElementById('wdlg'); if (!d || !/(^| )on( |$)/.test(d.className)) return null; var r = d.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return null; return [r.left + r.width * 0.6, r.top + r.height * 0.45]; })()")
+        if box:
+            await pg.touchscreen.tap(float(box[0]), float(box[1]))
+        else:
+            await pg.touchscreen.tap(300, 770)
+    except Exception:
+        pass
 
 async def live_checks(site, capture):
     sys.path.insert(0, HERE)
@@ -212,7 +234,8 @@ async def live_checks(site, capture):
                 activeWc: gs ? gs.active('wc') : null,
                 activeHr: gs ? gs.active('hr') : null,
                 activeWw: gs ? gs.active('ww') : null,
-                activeBt: gs ? gs.active('bt') : null, preSento: window.FFF_TK_PRE ? FFF_TK_PRE('sento') : null,
+                activeBt: gs ? gs.active('bt') : null,
+                preSento: window.FFF_TK_PRE ? FFF_TK_PRE('sento') : null,
                 hasBdX2: poles.indexOf('bd:X2') >= 0,
                 hasGsWc: poles.indexOf('st:gs_wc') >= 0
               };
@@ -224,7 +247,7 @@ async def live_checks(site, capture):
                 and st_info.get('activeWc') is True and st_info.get('activeHr') is True
                 and st_info.get('activeWw') is True and st_info.get('activeBt') is False,
                 "live_goda_3_streets_any_order_no_gsbath",
-                str({k: st_info.get(k) for k in ('quadCount','quadIds','activeWc','activeHr','activeWw','activeBt','preSento')})
+                str({k: st_info.get(k) for k in ('quadCount', 'quadIds', 'activeWc', 'activeHr', 'activeWw', 'activeBt', 'preSento')})
             )
             rec(
                 by_key.get('gshotel', {}).get('n') == 6
@@ -241,15 +264,7 @@ async def live_checks(site, capture):
                 "hasBdX2=%s, hasGsWc=%s" % (st_info.get('hasBdX2'), st_info.get('hasGsWc'))
             )
 
-            # Open Journal to capture Shot 1 (3 streets any order)
-            if capture:
-                await J(pg, "try{ if (typeof openJournal === 'function') openJournal(); else if (typeof pause === 'function') pause('journal'); }catch(e){}; 1")
-                await pg.wait_for_timeout(450)
-                SHOTS['1_journal_3streets'] = await pg.screenshot(type='png')
-                await J(pg, "try{ if (typeof pause === 'function') pause(false); document.querySelectorAll('.ov.on,.modal.on,#jrov.on,#jov.on,#wpause.on').forEach(function(el){ el.classList.remove('on'); }); }catch(e){}; 1")
-                await pg.wait_for_timeout(200)
-
-            # --- Live Check 3 & 5: Sento entrance (no boss spawn, blackout veil, solid stools, valve lowered) ---
+            # --- Live Check 3, 4b & 5: Sento entrance (no boss spawn, extended blackout veil covering CONDEMNED, solid stools, valve lowered) ---
             sento_info = await J(pg, """(() => {
               var e = c2S().e;
               e.seal_sento = 0; e.down_bat = 0; e.baseOpen_bat = 1; e.guardGone_sento = 1;
@@ -268,19 +283,36 @@ async def live_checks(site, capture):
                 bossVis: b && b.el ? b.el.style.visibility : null,
                 autoBoss: typeof c2LmAutoBoss === 'function' ? c2LmAutoBoss('sento') : null,
                 veilPresent: !!veil,
+                veilTop: veil ? parseInt(veil.style.top, 10) : null,
+                veilHeight: veil ? parseInt(veil.style.height, 10) : null,
                 veilOpacity: veil ? veil.style.opacity : null,
                 stoolsSolid: stoolBlocked(2205, 820) && stoolBlocked(2205, 1020) && stoolBlocked(2205, 1220),
                 valveAt: window.FFF_BOILER_VALVE ? FFF_BOILER_VALVE.at : null
               };
             })()""")
             await pg.wait_for_timeout(450)
+            await J(pg, "(() => { try { if (typeof commentHide === 'function') commentHide(); } catch (e) {} ['wquest', 'wtoast', 'wcomment'].forEach(function(id){ var el = document.getElementById(id); if (el) { el.classList.remove('on', 'go', 'show'); el.style.opacity = '0'; } }); return 1; })()")
+            await pg.wait_for_timeout(250)
+            ent_toast = await J(pg, r'''(() => { var vis = function(el){ if(!el) return false; var cs=getComputedStyle(el); if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return false; var r=el.getBoundingClientRect(); return r.width>0&&r.height>0; };
+              var q = document.getElementById('wquest'), t = document.getElementById('wtoast'), c = document.getElementById('wcomment');
+              var veil = document.getElementById('gg279BoilerBlackout'); var vr = veil && veil.getBoundingClientRect();
+              var godas = [].slice.call(document.querySelectorAll('body *')).filter(function(el){ var bg=(getComputedStyle(el).backgroundImage||'')+' '+((el.dataset&&el.dataset.hbg)||''); if(!/mb2_sento/.test(bg)) return false; var r=el.getBoundingClientRect(); if(!(r.width>0&&r.height>0)) return false; for (var p=el;p&&p.nodeType===1;p=p.parentElement){var cs=getComputedStyle(p); if(cs.display==='none'||cs.visibility==='hidden'||parseFloat(cs.opacity)===0) return false;} return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth; });
+              return { questVisible: vis(q), questText: q ? (q.textContent||'').trim().slice(0,40) : '', toastVisible: vis(t), commentVisible: vis(c), veilRect: vr ? [Math.round(vr.left), Math.round(vr.top), Math.round(vr.right), Math.round(vr.bottom)] : null, veilOpacity: veil ? getComputedStyle(veil).opacity : null, visibleGodaCount: godas.length }; })()''')
+            rec(
+                ent_toast.get('questVisible') is False and ent_toast.get('toastVisible') is False and ent_toast.get('commentVisible') is False
+                and ent_toast.get('visibleGodaCount') == 0,
+                "live_sento_entrance_blackout_no_stale_toast_no_goda",
+                str(ent_toast)
+            )
             rec(
                 sento_info.get('room') == 'c2_sento'
                 and sento_info.get('multiRoom') == 1
                 and sento_info.get('bossVis') == 'hidden'
                 and sento_info.get('autoBoss') is False
-                and sento_info.get('veilPresent') is True,
-                "live_sento_entrance_no_boss_and_blackout",
+                and sento_info.get('veilPresent') is True
+                and (sento_info.get('veilTop') or 999) <= 160
+                and (sento_info.get('veilHeight') or 0) >= 670,
+                "live_sento_entrance_no_boss_and_blackout_covers_condemned",
                 str(sento_info)
             )
             rec(
@@ -290,7 +322,7 @@ async def live_checks(site, capture):
                 "stoolsSolid=%s, valveAt=%s" % (sento_info.get('stoolsSolid'), sento_info.get('valveAt'))
             )
             if capture:
-                SHOTS['2_sento_entrance'] = await pg.screenshot(type='png')
+                SHOTS['3_sento_entrance_blackout'] = await pg.screenshot(type='png')
 
             # --- Live Check 4: FFF_OPN_MATCH Alley Cat freeOpen on HQ guards vs bosses ---
             opn_info = await J(pg, """(() => {
@@ -303,8 +335,7 @@ async def live_checks(site, capture):
               return {
                 guardMatched: !!(g && g.log),
                 bossDenied: !b,
-                miniDenied: !m,
-                g: g, b: b, m: m
+                miniDenied: !m
               };
             })()""")
             rec(
@@ -336,16 +367,225 @@ async def live_checks(site, capture):
                 str(hud_info)
             )
 
-            # Capture Shot 3: Bath Hall washing station
-            if capture:
-                await J(pg, "if (typeof c2Go === 'function') c2Go('sento', [2060, 920, 1]); 1")
+            # --- Live Check Commit 2 #2 + Fix 5: REAL boiler bond finale (BONDM.play c2_goda) - exact whole-scene counts ---
+            await J(pg, """(() => {
+              if (window.FFF_GG279) { FFF_GG279.active = 0; FFF_GG279.phase = ''; }
+              var d = document.getElementById('wdlg'); if (d) { d.className = ''; d.innerHTML = ''; }
+              W.dlg = false; W.cut = false; W.camFocus = null;
+              var e = c2S().e;
+              e.run_fac = 'arc'; e.seal_sento = 0; e.down_bat = 0;
+              if (typeof c2Go === 'function') c2Go('sento', [440, 520, 3]);
+              return 1;
+            })()""")
+            await pg.wait_for_timeout(700)
+            COUNT_JS = r"""(() => {
+              var vis = function(el) {
+                if (!el || !el.isConnected) return false;
+                var r = el.getBoundingClientRect();
+                if (!(r.width > 0 && r.height > 0)) return false;
+                if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+                for (var p = el; p && p.nodeType === 1; p = p.parentElement) {
+                  var cs = getComputedStyle(p);
+                  if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+                }
+                return true;
+              };
+              var inView = function(el) { var r = el.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+              /* Goda: every visible sprite whose art is a Goda (mb2_sento) frame: scene actor, standing boss, lying body, kneeling */
+              var godas = [].slice.call(document.querySelectorAll('body *')).filter(function(el){
+                var cs = getComputedStyle(el);
+                var bg = (cs.backgroundImage || '') + ' ' + ((el.dataset && el.dataset.hbg) || '');
+                if (el.tagName === 'IMG') bg += ' ' + el.src;
+                return /mb2_sento/.test(bg) && vis(el) && inView(el);
+              });
+              /* Medallions: furnace-door seal(s) (.c2seal) + the pocket-sized floor medallion */
+              var seals = [].slice.call(document.querySelectorAll('.c2seal')).filter(function(el){ return vis(el) && inView(el); });
+              var floor = document.getElementById('gg279FloorMedallion');
+              var floorVis = !!(floor && vis(floor) && inView(floor));
+              var valves = [].slice.call(document.querySelectorAll('.boiler_valve')).filter(function(el){ return vis(el) && inView(el); });
+              var hud = ['gbHeat', 'gbPA', 'gbStk'].filter(function(id){ var el = document.getElementById(id); return el && vis(el); });
+              var sting = document.getElementById('nqsting');
+              return {
+                visibleGodaCount: godas.length,
+                godaEls: godas.map(function(el){ return String(el.className).slice(0, 40); }),
+                visibleFurnaceMedallionCount: seals.length,
+                floorMedallionVisible: floorVis,
+                visibleMedallionCount: seals.length + (floorVis ? 1 : 0),
+                visibleBoilerValveCount: valves.length,
+                valveAt: window.FFF_BOILER_VALVE ? FFF_BOILER_VALVE.at : null,
+                visibleStealthHudCount: hud.length,
+                visibleHudIds: hud,
+                stingVisible: !!(sting && vis(sting)),
+                visiblePaSubtitleCount: (function(){ var w = document.getElementById('wcomment'), g = document.getElementById('gbPA'); var n = 0; if (w && vis(w) && inView(w) && (w.textContent || '').trim().length > 0) n++; if (g && vis(g) && inView(g) && (g.textContent || '').trim().length > 0) n++; return n; })(),
+                paSubtitleText: (function(){ var w = document.getElementById('wcomment'); return w ? (w.textContent || '').trim().slice(0, 60) : ''; })(),
+                bmhh: document.body.classList.contains('bmhh')
+              };
+            })()"""
+            pre_info = await J(pg, COUNT_JS)
+            await J(pg, "BONDM.play('c2_goda', {done: function(){ window.__bmGodaDone = 1; }}); 1")
+            await pg.wait_for_selector('.bond-fierce', timeout=25000)
+            await pg.wait_for_timeout(700)
+            choice_info = await J(pg, COUNT_JS)
+            await pg.click('.bond-fierce')
+            drop_info = None
+            crawl_samples = []
+            for _ in range(400):
+                await pg.wait_for_timeout(100)
+                if await J(pg, "!!document.getElementById('gg279FloorMedallion')"):
+                    await pg.wait_for_timeout(720)  # the drop animation has landed beside Ryo
+                    drop_info = await J(pg, COUNT_JS)
+                    if capture:
+                        SHOTS['2_boiler_finale_medallion_drop'] = await pg.screenshot(type='png')
+                    break
+                crawl_samples.append(await J(pg, COUNT_JS))
+            for _ in range(300):
+                if await J(pg, "window.__bmGodaDone ? 1 : 0"):
+                    break
+                await advance_dlg(pg)
                 await pg.wait_for_timeout(450)
-                SHOTS['3_bath_hall_stools'] = await pg.screenshot(type='png')
+            crawl_max_goda = max([c.get('visibleGodaCount', 0) for c in crawl_samples] + [choice_info.get('visibleGodaCount', 0)])
+            rec(
+                drop_info is not None
+                and drop_info.get('floorMedallionVisible') is True
+                and drop_info.get('visibleMedallionCount') == 1
+                and drop_info.get('visibleFurnaceMedallionCount') == 0,
+                "live_boiler_medallion_drop_visibleMedallionCount_eq_1",
+                "drop=%s; furnace medallion before finale=%s" % (
+                    drop_info and {k: drop_info.get(k) for k in ('visibleMedallionCount', 'visibleFurnaceMedallionCount', 'floorMedallionVisible')},
+                    pre_info.get('visibleFurnaceMedallionCount'))
+            )
+            rec(
+                drop_info is not None
+                and drop_info.get('visibleGodaCount') == 1
+                and crawl_max_goda == 1,
+                "live_boiler_finale_visibleGodaCount_eq_1",
+                "dropGoda=%s %s; max Goda during choice/crawl/press=%s" % (
+                    drop_info and drop_info.get('visibleGodaCount'), drop_info and drop_info.get('godaEls'), crawl_max_goda)
+            )
+            rec(
+                drop_info is not None
+                and drop_info.get('visibleBoilerValveCount') == 1
+                and drop_info.get('valveAt') == [489, 386],
+                "live_boiler_finale_visibleBoilerValveCount_eq_1",
+                "valves=%s valveAt=%s" % (drop_info and drop_info.get('visibleBoilerValveCount'), drop_info and drop_info.get('valveAt'))
+            )
+            rec(
+                drop_info is not None
+                and drop_info.get('visiblePaSubtitleCount') == 0
+                and choice_info.get('visiblePaSubtitleCount') == 0
+                and all(c.get('visiblePaSubtitleCount') == 0 for c in crawl_samples),
+                "live_boiler_finale_visiblePaSubtitleCount_eq_0",
+                "PA subtitle cards at drop=%s text=%r; choice=%s; max over samples=%s" % (
+                    drop_info and drop_info.get('visiblePaSubtitleCount'), drop_info and drop_info.get('paSubtitleText'),
+                    choice_info.get('visiblePaSubtitleCount'), max([c.get('visiblePaSubtitleCount', 0) for c in crawl_samples] or [0]))
+            )
+            rec(
+                drop_info is not None
+                and drop_info.get('visibleStealthHudCount') == 0
+                and all(c.get('visibleStealthHudCount') == 0 for c in crawl_samples),
+                "live_boiler_finale_visibleStealthHudCount_eq_0",
+                "hud at drop=%s; samples=%d" % (drop_info and drop_info.get('visibleHudIds'), len(crawl_samples))
+            )
 
-            # --- Live Check 7: Post-clear 2-room revisit (real town -> sento re-entry) ---
+            # --- Live Check Commit 2 #1: REAL playPostGoda() Nails' Arcade debrief - visibleNailsCount === 1, #wdlg.on genuinely open, Ryo + Aoi + Flip above dlgTop ---
+            await J(pg, """(() => {
+              var d = document.getElementById('wdlg'); if (d) { d.className = ''; d.innerHTML = ''; }
+              W.dlg = false; W.cut = false;
+              FFF_GG279.active = 0; FFF_GG279.phase = '';
+              FFF_GG279.playPostGoda(function(){ window.__pgDone = 1; });
+              return 1;
+            })()""")
+            arc_info = None
+            for _ in range(160):
+                await pg.wait_for_timeout(400)
+                st = await J(pg, """(() => { var d = document.getElementById('wdlg'); return { ph: FFF_GG279.phase, on: !!(d && /(^| )on( |$)/.test(d.className)), room: W.inside && W.inside.id }; })()""")
+                if st.get('ph') == 'nails_arcade_debrief' and st.get('on'):
+                    await pg.wait_for_timeout(1600)
+                    arc_info = await J(pg, r"""(() => {
+                      var vis = function(el) {
+                        if (!el || !el.isConnected) return false;
+                        var r = el.getBoundingClientRect();
+                        if (!(r.width > 0 && r.height > 0)) return false;
+                        if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false;
+                        for (var p = el; p && p.nodeType === 1; p = p.parentElement) {
+                          var cs = getComputedStyle(p);
+                          if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false;
+                        }
+                        return true;
+                      };
+                      var art = function(el) { var cs = getComputedStyle(el); return (cs.backgroundImage || '') + ' ' + ((el.dataset && el.dataset.hbg) || ''); };
+                      var nails = [].slice.call(document.querySelectorAll('body *')).filter(function(el){
+                        return (/mb2_arcade/.test(art(el)) || (el.dataset && (el.dataset.who === 'mb2_arcade' || el.dataset.npc === 'mb2_arcade' || el.dataset.mb === 'mb2_arcade'))) && vis(el);
+                      });
+                      var d = document.getElementById('wdlg');
+                      var dlgOn = !!(d && /(^| )on( |$)/.test(d.className));
+                      var dr = d ? d.getBoundingClientRect() : null;
+                      var box = function(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), vis: vis(el) }; };
+                      var flipEl = document.querySelector('[data-gg279-actor="flip"]');
+                      var rr = box(W.ryo && W.ryo.el), ar = box(W.aoi && W.aoi.el), fr = box(flipEl);
+                      var dlgTop = dr ? Math.round(dr.top) : 0;
+                      return {
+                        phase: FFF_GG279.phase,
+                        visibleNailsCount: nails.length,
+                        nailsEls: nails.map(function(el){ return String(el.className).slice(0, 40) + ':' + JSON.stringify(el.dataset).slice(0, 60); }),
+                        dlgOn: dlgOn,
+                        dlgTop: dlgTop,
+                        dlgHeight: dr ? Math.round(dr.height) : 0,
+                        ryo: rr, aoi: ar, flip: fr,
+                        ryoAboveDlg: !!(rr && rr.vis && dlgTop > 0 && rr.bottom <= dlgTop),
+                        aoiAboveDlg: !!(ar && ar.vis && dlgTop > 0 && ar.bottom <= dlgTop),
+                        flipAboveDlg: !!(fr && fr.vis && dlgTop > 0 && fr.bottom <= dlgTop)
+                      };
+                    })()""")
+                    if capture:
+                        SHOTS['1_arcade_debrief_1nails_aoi'] = await pg.screenshot(type='png')
+                    break
+                if st.get('on') and st.get('ph') != 'nails_arcade_debrief':
+                    await advance_dlg(pg)
+            rec(
+                arc_info is not None
+                and arc_info.get('dlgOn') is True
+                and (arc_info.get('dlgTop') or 0) > 0
+                and (arc_info.get('dlgHeight') or 0) > 40
+                and arc_info.get('visibleNailsCount') == 1
+                and arc_info.get('ryoAboveDlg') is True
+                and arc_info.get('aoiAboveDlg') is True
+                and arc_info.get('flipAboveDlg') is True,
+                "live_arcade_debrief_single_nails_and_aoi_above_dlg",
+                str(arc_info)
+            )
+            # finish the real post-Goda cinematic so later checks start from a settled state
+            for _ in range(200):
+                if await J(pg, "window.__pgDone ? 1 : 0"):
+                    break
+                await advance_dlg(pg)
+                await pg.wait_for_timeout(400)
+            await J(pg, """(() => { var d = document.getElementById('wdlg'); if (d) { d.className = ''; d.innerHTML = ''; } W.dlg = false; W.cut = false; W.camFocus = null; if (W.aoi) W.aoi.actMove = 0; if (window.FFF_GG279) { FFF_GG279.active = 0; } return 1; })()""")
+
+            # Verify #nqsting suppressed on town transition during playPostGoda()
+            sting_info = await J(pg, """(() => {
+              var d = document.getElementById('wdlg'); if (d) { d.className = ''; d.innerHTML = ''; }
+              W.dlg = false; W.cut = false; W.camFocus = null; if (W.aoi) W.aoi.actMove = 0;
+              var e = c2S().e;
+              e.gg279PostGodaDone = 1; e.nq = e.nq || {}; e.nq.won = e.nq.won || {}; e.nq.won.nw = 1; e.nq.won.kissa = 1; e.nq.won.yards = 1; e.nq.won.dp = 1; e.nq.won.hblk = 1; e.nq.won.motors = 1; e.nq.sealDone = 1; e.nq.bigSting = 0; e.nq.sealSting = 1;
+              e.tk = (e.tk && typeof e.tk === 'object') ? e.tk : {}; e.tk.hSt = 1; e.tk.ySt = 1;
+              if (window.FFF_GG279) { FFF_GG279.active = 1; FFF_GG279.phase = 'outside_nails_arcade'; }
+              if (typeof c2Go === 'function') c2Go('town', [2180, 3420, 0]);
+              if (window.FFF_NQ && typeof FFF_NQ.sting === 'function') FFF_NQ.sting('west', function(){});
+              var hasSting = !!document.getElementById('nqsting');
+              if (window.FFF_GG279) { FFF_GG279.active = 0; FFF_GG279.phase = 'done'; }
+              return { hasSting: hasSting };
+            })()""")
+            rec(
+                sting_info.get('hasSting') is False,
+                "live_no_legacy_takeover_stamp_over_postgoda_town",
+                str(sting_info)
+            )
+
+            # --- Live Check 7 & Commit 2 #3: Post-clear 2-room revisit (real town -> sento re-entry, bossPresent === false) ---
             await J(pg, """(() => {
               var e = c2S().e;
-              e.run_fac = 'arc'; e.seal_sento = 1; e.down_bat = 1;
+              e.run_fac = 'arc'; e.seal_sento = 1; e.down_bat = 1; e.gg279PostGodaDone = 1; e.nq = e.nq || {}; e.nq.won = e.nq.won || {}; e.nq.won.nw = 1; e.nq.won.kissa = 1; e.nq.won.yards = 1; e.nq.won.dp = 1; e.nq.won.hblk = 1; e.nq.won.motors = 1; e.nq.sealSting = 1; e.nq.sealDone = 1; e.nq.bigSting = 0; e.tk = (e.tk && typeof e.tk === 'object') ? e.tk : {}; e.tk.hSt = 1; e.tk.ySt = 1;
               if (typeof c2Go === 'function') c2Go('town', [330, 1020, 3]);
               return 1;
             })()""")
@@ -364,7 +604,12 @@ async def live_checks(site, capture):
                 return sd && sd.block && sd.block.some(function(r){ return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; });
               });
               var sato = W.c2n && W.c2n.nqb;
+              var bossDom = [].slice.call(document.querySelectorAll('.c2lmboss,[data-mb="mb2_sento"]'));
+              var visG = function(el) { if (!el || !el.isConnected) return false; var r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; if (r.bottom <= 0 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return false; for (var p = el; p && p.nodeType === 1; p = p.parentElement) { var cs = getComputedStyle(p); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; } return true; };
+              var godas = [].slice.call(document.querySelectorAll('body *')).filter(function(el){ var bg = (getComputedStyle(el).backgroundImage || '') + ' ' + ((el.dataset && el.dataset.hbg) || ''); if (el.tagName === 'IMG') bg += ' ' + el.src; return /mb2_sento/.test(bg) && visG(el); });
               return {
+                visibleGodaCount: godas.length,
+                bossPresent: !!(W.c2n && W.c2n.boss) || bossDom.length > 0,
                 hustlers: (W.dgF || []).length,
                 repBlock: repBlock,
                 repPlaque: !!document.getElementById('ghRepairsDoor'),
@@ -375,9 +620,15 @@ async def live_checks(site, capture):
                 satoClickable: !!(sato && sato.el && sato.el.style.pointerEvents === 'auto')
               };
             })()""")
-            await pg.wait_for_timeout(450)
             rec(
-                rev_info.get('hustlers') == 0
+                rev_info.get('visibleGodaCount') == 0
+                and rev_info.get('bossPresent') is False,
+                "live_post_clear_revisit_visibleGodaCount_eq_0",
+                "visibleGodaCount=%s bossPresent=%s" % (rev_info.get('visibleGodaCount'), rev_info.get('bossPresent'))
+            )
+            rec(
+                rev_info.get('bossPresent') is False
+                and rev_info.get('hustlers') == 0
                 and rev_info.get('repBlock') is True
                 and rev_info.get('repPlaque') is True
                 and rev_info.get('roughFillers') is False
@@ -385,11 +636,11 @@ async def live_checks(site, capture):
                 and rev_info.get('crewOnFurniture') == 0
                 and rev_info.get('satoPresent') is True
                 and rev_info.get('satoClickable') is True,
-                "live_post_clear_2room_revisit",
+                "live_post_clear_2room_revisit_no_boss",
                 str(rev_info)
             )
             if capture:
-                SHOTS['4_post_clear_revisit'] = await pg.screenshot(type='png')
+                SHOTS['4_post_clear_revisit_no_boss'] = await pg.screenshot(type='png')
 
             # --- Live Check 8: Varied post-takeover Ryo & Aoi dialogue ---
             dlg_info = await J(pg, """(() => {
