@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset=utf-8><link rel="stylesheet" href="cards.css"><style>
+html,body{width:900px;height:1240px;overflow:hidden}
+body{font-family:'Archivo',sans-serif;color:#eee;background:radial-gradient(ellipse at 50% 0%,#26221c,#121214 55%,#0b0b0d);position:relative}
+.hd{text-align:center;padding:30px 20px 0}
+.hd h1{font:700 36px 'Cinzel',serif;letter-spacing:2px;white-space:nowrap;color:#f1e3bd;text-transform:uppercase}
+.hd p{margin-top:8px;font:500 18px 'Archivo';color:#b9ad95}
+.grid{position:absolute;left:0;right:0;top:172px;display:grid;grid-template-columns:1fr 1fr;justify-items:center;row-gap:64px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:22px}
+.cap{font:700 17px 'Archivo';letter-spacing:2.5px;text-transform:uppercase;color:#cbb98f}
+</style></head><body>
+<div class="hd"><h1>Variation 2 · Shōnen Manga Impact</h1><p>Art-first ink frame · angled damage badge · border-break glow on Epic & Legendary</p></div>
+<div class="grid" id="g"></div>
+<script src="cards.js"></script>
+<script>
+const caps=['Basic · Street Jab (fist)','Rare · Kazan Headbutt (headbutt)','Epic · Guard Breaker +3 (flaming fist, enhanced)','Legendary · Ember Breaker (Signature)'];
+document.getElementById('g').innerHTML=CARDS.map((c,i)=>'<div class="cell">'+v2(c,340)+'<div class="cap">'+caps[i]+'</div></div>').join('');
+</script></body></html>

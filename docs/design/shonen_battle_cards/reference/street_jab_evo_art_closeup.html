@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset=utf-8><link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="evo.css"><style>
+html,body{width:900px;height:1240px;overflow:hidden}
+body{font-family:'Archivo',sans-serif;color:#eee;background:radial-gradient(ellipse at 50% 0%,#26221c,#121214 55%,#0b0b0d);position:relative}
+.hd{text-align:center;padding:26px 20px 0}
+.hd h1{font:700 34px 'Cinzel',serif;letter-spacing:2px;color:#f1e3bd;text-transform:uppercase;white-space:nowrap}
+.hd p{margin-top:7px;font:500 18px 'Archivo';color:#b9ad95}
+.grid{position:absolute;left:0;right:0;top:140px;display:grid;grid-template-columns:1fr 1fr;justify-items:center;row-gap:64px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:24px}
+.cap{font:700 17px 'Archivo';letter-spacing:1.6px;text-transform:uppercase;color:#cbb98f}
+</style></head><body>
+<div class="hd"><h1>Street Jab Evolution · Art Close-Up</h1><p>Variation 2 · Shōnen Manga Impact · Common → Uncommon → both Rare branches</p></div>
+<div class="grid" id="g"></div>
+<script src="evo.js"></script>
+<script>
+const caps={jab:'Common · Street Jab',one:'Uncommon · One-Two',chain:'Rare · Branch A · Chain Jabs',rib:'Rare · Branch B · Rib-Rattle Combo'};
+g.innerHTML=['jab','one','chain','rib'].map(k=>'<div class="cell">'+evoCard(k,340)+'<div class="cap">'+caps[k]+'</div></div>').join('');
+</script></body></html>

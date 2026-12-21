@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset=utf-8><link rel="stylesheet" href="cards.css"><link rel="stylesheet" href="evo.css"><style>
+html,body{width:900px;height:1480px;overflow:hidden}
+body{font-family:'Archivo',sans-serif;color:#eee;background:radial-gradient(ellipse at 50% 0%,#26221c,#121214 55%,#0b0b0d);position:relative}
+.hd{text-align:center;padding:26px 20px 0}
+.hd h1{font:700 36px 'Cinzel',serif;letter-spacing:2px;color:#f1e3bd;text-transform:uppercase;white-space:nowrap}
+.hd p{margin-top:7px;font:500 18px 'Archivo';color:#b9ad95}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:70px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:16px}
+.cap{font:700 16px 'Archivo';letter-spacing:.4px;color:#d8ccb0;text-align:center;white-space:nowrap}
+.cap b{color:#fff}
+.arrow{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}
+.arrow .lbl{font:900 17px 'Archivo';font-style:italic;letter-spacing:3px;color:#f1e3bd;background:#0b0b0d;padding:2px 12px;border:2px solid #0a0a0a;text-shadow:1px 1px 0 #000}
+svg.ar{display:block;overflow:visible}
+.bl{position:absolute;font:900 17px 'Archivo';font-style:italic;letter-spacing:2.5px;padding:3px 12px;background:#0a0a0a;border:2px solid;transform:rotate(-8deg)}
+.bl.a{color:#b9d8ff;border-color:#3f8cff;left:196px}
+.bl.b{color:#ffd08a;border-color:#e08a2a;right:196px;transform:rotate(8deg)}
+</style></head><body>
+<div class="hd"><h1>Street Jab · Evolution Tree</h1><p>Variation 2 · Shōnen Manga Impact · how the concept art changes as the move evolves</p></div>
+<div class="row" style="top:112px"><div class="cell"><div id="c1"></div><div class="cap"><b>Common:</b> single taped-fist jab · crisp white speedlines · neutral gray</div></div></div>
+<div class="arrow" style="top:506px"><svg class="ar" width="40" height="62" viewBox="0 0 40 62"><path d="M20 0v44" stroke="#f1e3bd" stroke-width="6"/><path d="M4 40l16 20 16-20z" fill="#f1e3bd" stroke="#0a0a0a" stroke-width="2"/></svg><div class="lbl" style="margin-top:-46px">EVOLVES INTO</div></div>
+<div class="row" style="top:592px"><div class="cell"><div id="c2"></div><div class="cap"><b>Uncommon:</b> dual jab-cross · teal kinetic trails · emerald trim</div></div></div>
+<div class="arrow" style="top:984px"><svg class="ar" width="560" height="70" viewBox="0 0 560 70"><path d="M280 0v16" stroke="#f1e3bd" stroke-width="6"/><path d="M280 16H130v30" stroke="#3f8cff" stroke-width="6" fill="none"/><path d="M280 16h150v30" stroke="#e08a2a" stroke-width="6" fill="none"/><path d="M114 42l16 22 16-22z" fill="#3f8cff" stroke="#0a0a0a" stroke-width="2"/><path d="M414 42l16 22 16-22z" fill="#e08a2a" stroke="#0a0a0a" stroke-width="2"/></svg></div>
+<div class="bl a" style="top:996px">BRANCH A</div><div class="bl b" style="top:996px">BRANCH B</div>
+<div class="row" style="top:1068px">
+ <div class="cell"><div id="c3"></div><div class="cap"><b>Rare A:</b> 3-hit flurry · blue blur &amp; frame break</div></div>
+ <div class="cell"><div id="c4"></div><div class="cap"><b>Rare B:</b> guard-shattering cross · fox-fire sparks</div></div>
+</div>
+<script src="evo.js"></script>
+<script>
+c1.innerHTML=evoCard('jab',250); c2.innerHTML=evoCard('one',250); c3.innerHTML=evoCard('chain',250); c4.innerHTML=evoCard('rib',250);
+</script></body></html>
