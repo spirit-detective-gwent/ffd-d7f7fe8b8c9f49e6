@@ -3685,7 +3685,7 @@ html.pc-desk #wstat>#wbag{position:static;top:auto;right:auto;left:auto;margin-l
 .sc362 .sci{margin:4px 0 0}
 .sc362 .scr small.scn{display:block;margin-top:2px}
 #wpause .mx-dot{display:inline-block;width:8px;height:8px;margin:0 0 1px 6px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 2px rgba(14,24,38,.55);vertical-align:middle}
-#wpause .ph-card,#wpause .ph-m,#wpause .dslot{position:relative}
+#wpause .ph-card,#wpause .ph-m{position:relative}
 #wpause .ph-card>.mx-dot,#wpause .ph-m>.mx-dot,#wpause .dslot>.mx-dot{position:absolute;top:8px;right:8px;margin:0}
 #wpause .mx-strip{margin:0 0 6px;padding:8px 12px;border-radius:12px;background:rgba(18,32,50,.88);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 #wpause .mx-l1{margin:0;font:600 12.5px/1.3 system-ui;color:#c9d6e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -21809,7 +21809,7 @@ Object.assign(HELP, {
 var TIP_ALIAS = { dgsafe: 'safe' };
 function tipKey(id) { return TIP_ALIAS[id] || id; }
 function tipSeen(id) { return !!(SAVE.tips && SAVE.tips[tipKey(id)]); }
-function tipMark(id) { var k = tipKey(id); SAVE.tips = SAVE.tips || {}; if (!SAVE.tips[k]) { SAVE.tips[k] = 1; save(); } if (CXD['tip_' + k]) cxAdd('tip_' + k, 1); else if (CXD[k] && CXD[k].k === 'Tip') cxAdd(k, 1); }
+function tipMark(id) { var k = tipKey(id); SAVE.tips = SAVE.tips || {}; if (!SAVE.tips[k]) { SAVE.tips[k] = 1; save(); } if (CXD['tip_' + k]) cxAdd('tip_' + k, 1); else if (CXD[k] && CXD[k].k === 'Tip') cxAdd(k, 1); if (typeof cxSeen === 'function') cxSeen('tip_' + k, true); }
 /* old saves: tips the player has clearly already seen are marked, so nobody sees them again */
 function tipMigrate() { if (SAVE.tipsV) return; SAVE.tipsV = 1; SAVE.tips = SAVE.tips || {}; var T = SAVE.tips;
   if (SAVE.intro) T.howto = 1; var dg = SAVE.dg || {}; if (Object.keys(dg).some(function (k) { return dg[k] && dg[k].seen; })) T.safe = 1;
@@ -21819,9 +21819,10 @@ var HQ = [];
 function tipsOn() { return !(ST.set && ST.set.tips === false); }
 function hxHtml(t, body, cls) { return '<div class="hxbox' + (cls ? ' ' + cls : '') + '"><div class="hxh"><i class="hxs" aria-hidden="true"><svg class="hxmark" viewBox="0 0 24 16" width="1.15em" height="0.8em" aria-hidden="true" focusable="false"><path d="M7 14.2c-2.4-1.2-3.2-3.4-2.4-5.4.7-1.8 2.2-2.4 2.4-4.6.2 2.2 1.7 2.8 2.4 4.6.8 2 .1 4.2-2.4 5.4z" fill="currentColor"/><path d="M15 1.8l1.2 9.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.1 12.5h5.8" stroke="#f3d48a" stroke-width="1.6" stroke-linecap="round"/></svg></i><span class="hxk">Help Index</span>' + (t ? '<b class="hxt">' + t + '</b>' : '') + '</div><div class="hxb">' + nobr(body) + '</div></div>'; }
 function helpTip(id, o) { o = o || {}; var H = HELP[id] || [], t = twStrip(o.t != null ? o.t : H[0]), body = twStrip(o.h != null ? o.h : (id === 'bond' && root.bondHelpBody ? root.bondHelpBody() : H[1] || '')), done = o.done;
-  if (!o.force && tipSeen(id)) { ev('world:tip:once:' + id); if (done) done(); return false; } /* v4.37d: once only */
+  if (!o.force && tipSeen(id)) { tipMark(id); ev('world:tip:once:' + id); if (done) done(); return false; } /* v4.37d: once only */
+  tipMark(id);
   if (!tipsOn()) { ev('world:tip:skip:' + id); if (done) done(); return false; }
-  ev('world:tip:' + id); tipMark(id);
+  ev('world:tip:' + id);
   if (o.modal) { dialog(hxHtml(t, body), [[o.btn || 'Got it \u25b8', done || null, 'hot hxok']], null); var d = $('#wdlg'); d.classList.add('help'); d.dataset.tip = id; AU.play('tap', { gain: 0.4 }); return true; }
   HQ.push([id, t, body]); if (HQ.length === 1) helpNext(); return true; }
 var HXGEN = 0;
@@ -27121,6 +27122,8 @@ function tagNpcSprite(t) {
   else if (/:enforcer$/.test(k) && W.c2n && W.c2n.enforcer) sp = W.c2n.enforcer;
   else if (/:informant$/.test(k) && W.c2n && W.c2n.informant) sp = W.c2n.informant;
   else if (/:nurse$/.test(k) && W.intNurse) sp = W.intNurse;
+  else if (/:nq_hotel_desk$/.test(k) && W.c2n && (W.c2n.nq_clerk || W.c2n.nq)) sp = W.c2n.nq_clerk || W.c2n.nq;
+  else if (/:(nq_udon_order|nq_motors_shop)$/.test(k) && W.c2n && W.c2n.nq) sp = W.c2n.nq;
   if (!sp || !sp.el || !sp.el.parentNode) {
     sp = null;
     var best = null, bd = 110, tx = t.x, ty = t.ay != null ? t.ay : t.y;
@@ -33133,7 +33136,21 @@ function c2Pop() { var k = c2Room(); if (!k) return; var S = c2S(); W.dgF = []; 
 function c2Npc(id, x, y, fa) { var s = intSprite(id + '_map', SPH * (C2K[id] || 1.15), 'c2npc'); s.el.dataset.cel = 1; s.el.dataset.who = id; s.x = x; s.y = y; place(s, 0); waddle(s, 0, fa); return s; }
 function c2Enter(k) { if (W.fading) return; var S = c2S(); W.path = []; W.dlg = true; ev('world:c2:enter:' + k);
   intFade(function () { W.dlg = false; c2Go(k); AU.play('door', { gain: 0.55 }); }, function () { c2Arrive(k); }); }
-function c2Out(k) { var d = c2DoorOf(k), o = d.out || [d.at[0], d.at[1] + 30]; W.dlg = true; ev('world:c2:out:' + k);
+function c2EnsureWalkable(x, y, preferDy) {
+  if (typeof okAt !== 'function' || okAt(x, y)) return [x, y];
+  var sg = preferDy ? (preferDy > 0 ? 1 : -1) : 1;
+  for (var r = 12; r <= 180; r += 12) {
+    var pts = [[0, sg * r], [-r, sg * r], [r, sg * r], [-r, 0], [r, 0], [0, -sg * r], [-r, -sg * r], [r, -sg * r]];
+    for (var i = 0; i < pts.length; i++) {
+      var nx = x + pts[i][0], ny = y + pts[i][1];
+      if (okAt(nx, ny)) return [nx, ny];
+    }
+  }
+  try { if (typeof c2Ok === 'function') { var fb = c2Ok(x, y, x, y + sg * 60); if (fb && okAt(fb[0], fb[1])) return fb; } } catch (eOk) {}
+  return [x, y];
+}
+root.c2EnsureWalkable = c2EnsureWalkable;
+function c2Out(k) { var d = (k === 'gym' && typeof C2W !== 'undefined' && C2W && C2W.doors && C2W.doors.gym) ? C2W.doors.gym : c2DoorOf(k), o = (d && d.out) || [d.at[0], d.at[1] + 30]; W.dlg = true; ev('world:c2:out:' + k);
   intFade(function () { W.dlg = false; c2Go('town', [o[0], o[1], 0]); AU.play('exit', { gain: 0.5 }); /* EXIT-SFX c2Out */ c2StepOut(d, o); }, function () { c2PendBanner(); /* CH2-PLAYTEST-FIX #3: a held banner lands once the street is revealed */ }); }
 /* GGD-347: Aoi's trail runs from where SHE stands to Ryo (never the stock resetTrail column north of Ryo, which pointed back into the door and walked her into the doorway). */
 function c2SideTrail() { var r = W.ryo, a = W.aoi; if (!r || !a) return; W.trail = []; for (var i = 0; i <= 20; i++) W.trail.push([a.x + (r.x - a.x) * i / 20, a.y + (r.y - a.y) * i / 20]); }
@@ -33145,7 +33162,7 @@ function c2PendBanner(why) { var b = window.__c2PendBanner; if (!b || W.fading |
 function c2AoiShow() { try { var a = W.aoi, e = a && a.el; if (!e || a._stg) return; e.style.visibility = ''; e.style.display = ''; e.style.opacity = '1'; if (getComputedStyle(e).visibility === 'hidden') e.style.visibility = 'visible'; } catch (x) {} }
 function c2StepOut(d, o) { try { var r = W.ryo, a = W.aoi; if (!r || !a || c2Room() !== 'town') return; c2AoiShow(); var R = d && d.r, sg = !R || o[1] >= (R[1] + R[3]) / 2 ? 1 : -1, ex = !R ? o[1] : (sg > 0 ? R[3] : R[1]); /* which side of the door the street is on */
     var st = R ? Math.max(24, 44 - sg * (o[1] - ex)) : 40, ty = o[1] + sg * st, tx = o[0]; var ax = tx - 48, ay = ty; /* >= 44 px clear of the door rect, and always a visible 24 px+ step */
-    if (typeof okAt === 'function') { for (var i = 0; i < 5 && !okAt(tx, ty); i++) ty -= sg * 10; var fa = function () { for (var j = 0; j < 5; j++) if (okAt(ax, ay - sg * j * 8)) { ay -= sg * j * 8; return true; } return false; }; if (!fa()) { ax = tx + 48; ay = ty; if (!fa()) { ax = tx - 48; ay = ty - sg * 26; if (!fa()) { ax = tx - 48; ay = ty; } } } }
+    if (typeof okAt === 'function') { for (var i = 0; i < 5 && !okAt(tx, ty); i++) ty -= sg * 10; if (!okAt(tx, ty)) { var rt = c2EnsureWalkable(tx, ty, sg); tx = rt[0]; ty = rt[1]; } ax = tx - 48; ay = ty; var fa = function () { for (var j = 0; j < 5; j++) if (okAt(ax, ay - sg * j * 8)) { ay -= sg * j * 8; return true; } return false; }; if (!fa()) { ax = tx + 48; ay = ty; if (!fa()) { ax = tx - 48; ay = ty - sg * 26; if (!fa()) { var at2 = c2EnsureWalkable(tx - 48, ty, sg); ax = at2[0]; ay = at2[1]; } } } if (!okAt(ax, ay)) { var at3 = c2EnsureWalkable(tx, ty, sg); ax = at3[0]; ay = at3[1]; } }
     /* CH2-PLAYTEST-FIX #3: both leads are placed straight on their final street spots under the black (no walk out of the doorway, so nobody is ever drawn in the door); intFade's doorHold lifts the black only after they are drawn there. Control is back at once. */
     r.x = tx; r.y = ty; r.dir = sg > 0 ? 0 : 3; a.x = ax; a.y = ay; a.dir = r.dir; r.v = 0; r.actMove = 0; a.actMove = 0; place(r, 0); place(a, 0); c2SideTrail(); W.path = []; W.arrive = null; W.cut = false; W.stepOut = 0;
     c2AoiShow(); window.__c2ExitAt = [r.x, r.y, performance.now()]; ev('world:c2:stepout:done'); c2PendBanner(); } catch (e) { W.stepOut = 0; W.cut = false; } }
@@ -34504,7 +34521,7 @@ function c2SparSnap() { W.sparSnap = JSON.parse(JSON.stringify({ hp: SAVE.hp, sp
 function c2RingMenu() { var o = other(SAVE.act);
   dialog(ptFace('kurogane', 'In the ring', IMG.kurogane_fig) + '<div class="tw"><p class="q">\u201cYou\u2019re inside. Spar ' + CNAME[o] + ', or train while you\u2019re here.\u201d</p></div>', [
     ['Spar', function () { c2RingFight(); }, 'hot'],
-    ['Enhance cards', function () { setTimeout(function () { if (root.ENH && root.ENH.openEnhance) { var opt = trainOpt(); opt.onBack = c2RingMenu; root.ENH.openEnhance(SAVE, opt); } }, 0); }],
+    ['Enhance cards', function () { setTimeout(function () { if (root.ENH && root.ENH.openEnhance) { var opt = trainOpt(); opt.onBack = c2RingMenu; if (typeof g38Gym === 'function' && g38Gym()) { opt.spar = function () { c2RingFight(); }; opt.onClose = function () { var r = W.ryo, a = W.aoi; if (r) rdyOff(r); if (a) rdyOff(a); if (typeof g38RingBack === 'function' && g38RingBack()) return; W.g5busy = 0; W.cut = false; W.dlg = false; hud(); }; } root.ENH.openEnhance(SAVE, opt); } }, 0); }],
     ['Change deck', function () { setTimeout(c2RingDeck, 0); }],
     ['Back', function () { var r = W.ryo, a = W.aoi; if (r) rdyOff(r); if (a) rdyOff(a); if (typeof g38RingBack === 'function' && g38RingBack()) return; W.g5busy = 0; W.cut = false; }, 'glater']
   ]); $('#wdlg').classList.add('scene', 'c2hq'); ptLift(); ev('world:c2:ring:menu'); }
@@ -34726,10 +34743,10 @@ C2SC.lesSneak = [['kurogane', 'Sneak Attack. First lesson.', { mood: 'neutral' }
 C2SC.lesAssist = [['kurogane', 'Sync Break. Your partner is not furniture.', { mood: 'neutral' }], ['kurogane', 'Some of them hide behind a guard. Some of them only know how to swing. Look for the shield or the fist over their head.', { mood: 'neutral' }], ['kurogane', 'Ryo. Your guard break lands on a shield while it is guarding: that guard shatters. Aoi. Your counter lands on a fist: that swing shatters.', { mood: 'neutral' }], ['aoi', 'And then?', { mood: 'neutral' }], ['kurogane', 'Then the one on the bench is already moving. The tag is free. They hit before the other side can breathe.', { mood: 'neutral' }], ['ryo', '{quiet}And after that?{/quiet}', { mood: 'neutral' }], ['kurogane', 'You pick who stays in. Once a round. A boss only breaks once a fight. Spar me. Then it sticks.', { mood: 'neutral' }]];
 C2SC.lesCover = [['kurogane', 'Cover Up. Third lesson.', { mood: 'neutral' }], ['kurogane', 'A string is not three fresh hits.', { mood: 'neutral' }], ['kurogane', 'The first lands. Every hit after it, on that same card, is one lighter.', { mood: 'neutral' }], ['aoi', 'A single punch is still a single punch.', { mood: 'neutral' }], ['kurogane', 'Spar me. Then it sticks.', { mood: 'neutral' }]];
 HELP.c2counter = ['Counters', '<p>A counter Guard strikes back when it blocks the first hit. Against a string, that cut stops the rest.</p><p>Ryo\u2019s pressure failed on that string. Aoi takes the first hit.</p>'];
-HELP.c2sneak = ['Sneak Attack', '<p>Genji\u2019s first lesson, after a real spar. A front ambush starts you at +10 Spirit. A back ambush starts you at +20. Bosses and sub-bosses get no bonus. Spirit still carries between fights.</p>'];
-HELP.c2assist = ['Sync Break', '<p>Genji\u2019s second lesson. Enemies show a shield (a Guard type) or a fist (an Attack type) over their heads. Some bosses show both.</p><p>When Ryo\u2019s guard break lands on a shield while it is guarding, or Aoi\u2019s counter lands on a fist, it is a BREAK. The enemy still takes its turn, but first the swap button turns gold and reads FREE: your partner tags in at no swap cost and acts before the enemies.</p><p>After that free action you choose who stays in. Keep the partner who came in (the default if the timer runs out or you tap away), or go back. One break window a round. A boss breaks once a fight. Not in spars.</p><p>Bond Lv 8 adds +3 to the incoming partner\u2019s first card. Bond Lv 9 gives your bench +5 Spirit on each break.</p><p>New Game Plus: once you know it, Sync Break carries into Chapter One. The school\u2019s fighters show their shield or fist too, and Gouki shows both.</p>'];
+HELP.c2sneak = ['Sneak Attack', '<p>Genji\u2019s second lesson, after a real spar. A front ambush starts you at +10 Spirit. A back ambush starts you at +20. Bosses and sub-bosses get no bonus. Spirit still carries between fights.</p>'];
+HELP.c2assist = ['Sync Break', '<p>Genji\u2019s first lesson. Enemies show a shield (a Guard type) or a fist (an Attack type) over their heads. Some bosses show both.</p><p>When Ryo\u2019s guard break lands on a shield while it is guarding, or Aoi\u2019s counter lands on a fist, it is a BREAK. The enemy still takes its turn, but first the swap button turns gold and reads FREE: your partner tags in at no swap cost and acts before the enemies.</p><p>After that free action you choose who stays in. Keep the partner who came in (the default if the timer runs out or you tap away), or go back. One break window a round. A boss breaks once a fight. Not in spars.</p><p>Bond Lv 8 adds +3 to the incoming partner\u2019s first card. Bond Lv 9 gives your bench +5 Spirit on each break.</p><p>New Game Plus: once you know it, Sync Break carries into Chapter One. The school\u2019s fighters show their shield or fist too, and Gouki shows both.</p>'];
 HELP.c2cover = ['Cover Up', '<p>After the spar, an enemy attack that hits more than once lands its first hit normally. Every later hit of that same card does 1 less damage, and never less than 0. A single-hit attack is unchanged. There is no button and no Spirit cost.</p>'];
-CXD.c2sneak = { k: 'Tip', n: 'Sneak Attack', a: 'Genji\u2019s first lesson. Front ambush +10 Spirit, back ambush +20. No bonus on bosses or sub-bosses. Spirit carries between fights.' };
+CXD.c2sneak = { k: 'Tip', n: 'Sneak Attack', a: 'Genji\u2019s second lesson. Front ambush +10 Spirit, back ambush +20. No bonus on bosses or sub-bosses. Spirit carries between fights.' };
 CXD.c2assist = { k: 'Tip', n: 'Sync Break', a: 'Chapter Two, after the lesson. Shield = Guard type: Ryo\u2019s guard break on it while it guards is a break. Fist = Attack type: Aoi\u2019s counter on it is a break. A break makes the next tag FREE: the partner acts before the enemies, then you choose who stays. Once a round; bosses once a fight.' };
 CXD.c2cover = { k: 'Tip', n: 'Cover Up', a: 'Genji\u2019s third lesson. The first hit of an enemy\u2019s multi-hit attack is normal. Each later hit of that same card does 1 less damage, minimum 0. Single-hit attacks are unchanged.' };
 CXD.c2counter = { k: 'Tip', n: 'Counter a string', a: 'A counter blocks the first hit and cuts the rest of a string. Ryo\u2019s raw pressure bounced off the string. Aoi shows the parry.' };
@@ -34754,7 +34771,7 @@ C2QLOC.cq2_call = ['gym', 'Kurogane Boxing Gym · Genji'];
 function c2DigReport() { var S0 = c2S(), open = (S0.f && S0.f.punk1) || S0.e.ckSlip ? [['kurogane', 'You came back from his office.', { mood: 'neutral' }], ['ryo', 'He would not give the name behind the money.', { mood: 'neutral' }]] : [['kurogane', c2TetsuKnown() ? 'Punk Tetsu stayed shut.' : 'He stayed shut. Nobody gave a name.'], ['ryo', 'He knows. Wouldn\u2019t say.', { mood: 'neutral' }]]; scene(null, open.concat([ ['kurogane', 'Then we don\u2019t kick doors blind.', { mood: 'neutral' }], ['aoi', 'And until then?', { mood: 'neutral' }], ['kurogane', 'Streets are loud. Gangs are louder.', { mood: 'neutral' }], ['kurogane', 'A sketch, not the trail. Arcade \u2014 Nails Kuroda. Jin\u2019s neon. G\u014dda\u2019s baths. Masa\u2019s dock.', { mood: 'neutral' }], ['kurogane', 'People behind them will talk before they will.', { mood: 'neutral' }], ['kurogane', 'Help them. Three jobs, then I call, and the next hunt opens.', { mood: 'neutral' }], ['ryo', 'Four corners.{p} Same as school.', { mood: 'neutral' }], ['kurogane', 'Different evil.{p} {slow}Same cracks in the ground.{/slow}', { mood: 'neutral' }], ['aoi', 'The dark again.', { mood: 'neutral' }], ['kurogane', 'When a crew drops, watch what leaves them.', { mood: 'neutral' }], ['kurogane', 'Go. I will call when the trail is hot.', { mood: 'neutral' }]]), function () {
   if (c2QA() === CQ.scout) c2QDone(CQ.scout, true); if (c2QA() === CQ.turf) c2QDone(CQ.turf, true);
   var S = c2S(); S.e.roam = 1; S.e.sealBroke = 1; if (!S.q.cq2_dig) c2QStart('cq2_dig'); save(); c2SqUnlock(); c2Pop(); c2SqRefresh(); if (typeof sayKey === 'function') sayKey('c2', 'free_roam'); else toast('Free roam. Four crews will talk, behind their bosses\u2019 backs.'); ev('world:c2:roam'); }); }
-function c2CallFire() { var S = c2S(); if (S.e.called) return; S.e.called = 1; save(); ev('world:c2:call');
+function c2CallFire() { var S = c2S(); if (S.e.called) return; S.e.called = 1; if (typeof tipMark === 'function') tipMark('c2call'); if (typeof cxAdd === 'function') cxAdd('c2call', 1); save(); ev('world:c2:call');
   c2Now(function () { scene(null, [['', '<p class="dim">Genji\u2019s number. No hello.</p>'], ['kurogane', 'Trail\u2019s hot. Four names. Four medallions.', { mood: 'neutral' }], ['kurogane', 'Arcade \u2014 Nails Kuroda. Game Center \u2014 High-Score Jin.', { mood: 'neutral' }], ['kurogane', 'Bathhouse \u2014 G\u014dda Daiz\u014d. Depot \u2014 Foreman Masa.', { mood: 'neutral' }], ['kurogane', 'Worst in each corner. Gray coat\u2019s fingerprints on all of them.', { mood: 'neutral' }], ['kurogane', 'You can keep working the crews. Or you can go hunt.', { mood: 'neutral' }], ['kurogane', 'Either way: it took two of you for Gouki. Don\u2019t get cute.', { mood: 'neutral' }], ['aoi', 'We\u2019ll choose. Journal\u2019s updated.', { mood: 'neutral' }], ['ryo', '{brisk}Four medallions.{/brisk}{p} Then the coat.', { mood: 'neutral' }]], function () {
     if (c2QA() === 'cq2_dig') c2QDone('cq2_dig', true); if (!S.q[CQ.locks]) c2QStart(CQ.locks, true); qBanner('MAIN STORY', 'Ready', 'Talk to Genji \u2014 the gray coat\u2019s trail is hot'); cxAdd('c2call', 1); c2SqRefresh(); ev('world:c2:call:ready'); }); }); }
 CXD.c2call = { k: 'Lore', n: 'Main story ready', a: 'Genji calls once, after three faction jobs. The journal marks the main trail. Track it and the map points at him, then at the four landmarks.' };
@@ -39392,13 +39409,13 @@ function v630HowList() {
     tip_fielddg: function () { return cxLv('tip_fielddg') > 0 || (SAVE.tips && SAVE.tips.fielddg); },
     tip_gymdg: function () { return cxLv('tip_gymdg') > 0 || (SAVE.tips && SAVE.tips.gymdg); },
     tip_freeroam: function () { return cxLv('tip_freeroam') > 0 || (SAVE.tips && SAVE.tips.freeroam); },
-    c2hide: function () { return cxLv('c2hide') > 0; },
+    c2hide: function () { return cxLv('c2hide') > 0 || !!(SAVE.tips && SAVE.tips.c2hide) || !!(SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e && SAVE.dg.c2.e.hideTip); },
     c2sneak: function () { return !!(SAVE.c2les && SAVE.c2les.sneak); },
     c2charge: function () { return false; },
     c2assist: function () { return !!(SAVE.c2les && SAVE.c2les.assist); },
     c2cover: function () { return !!(SAVE.c2les && SAVE.c2les.cover); },
-    c2counter: function () { return cxLv('c2counter') > 0; },
-    c2call: function () { return cxLv('c2call') > 0; },
+    c2counter: function () { return cxLv('c2counter') > 0 || !!(SAVE.tips && SAVE.tips.c2counter) || !!(SAVE.c2les && (SAVE.c2les.cover || SAVE.c2les.assist || SAVE.c2les.sneak)); },
+    c2call: function () { return cxLv('c2call') > 0 || !!(SAVE.tips && SAVE.tips.c2call) || !!(SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e && SAVE.dg.c2.e.called); },
     c3cover: function () { return v630Ch() >= 3 && cxLv('c3cover') > 0; },
     c3shops: function () { return v630Ch() >= 3 && cxLv('c3shops') > 0; }
   };
@@ -40481,8 +40498,12 @@ function v640Kneel(who) {
   if (s._v640t) { clearInterval(s._v640t); s._v640t = 0; }
   var old = s.el.querySelector('.v640kn'); if (old) old.remove();
   s.sheet = sh; s.el.style.backgroundImage = 'url(' + IMG[sh] + ')';
-  frameBg(s.el, sh, 0, 0, SPW * (s.k || 1), SPH * (s.k || 1));
-  s.el.dataset.kn = 'still';
+  /* Release 3B: the real one-knee pose. sparkn row 0 / row 3 are standing; row 1 kneels facing left, row 2 kneels facing right.
+     Pick the side row from the facing, so a kneel never renders the standing (0,0) frame. */
+  var kRow = (s.dir === 1) ? 1 : 2;
+  if (s.dir !== 1 && s.dir !== 2) s.dir = 2;
+  frameBg(s.el, sh, 0, kRow, SPW * (s.k || 1), SPH * (s.k || 1));
+  s.el.dataset.kn = 'still'; s.el.dataset.knRow = String(kRow);
   ev('world:kneel:' + w);
 }
 if (root.V640) root.V640.kneel = v640Kneel;
@@ -45088,7 +45109,7 @@ function opnGrant(k, force) { if (OPN.KEYS.indexOf(k) < 0) return false; var g =
   var other = OPN.KEYS.filter(function (o) { return g[o] && OPN.SET[o] !== OPN.SET[k]; });
   if (other.length && !force) { ev('world:opn:grant:refused:' + k); return false; } /* one gang per run */
   if (g[k]) return false; g[k] = 1; if (OPN.UP[k]) g[OPN.UP[k]] = 1;
-  SAVE.cxNew = SAVE.cxNew || {}; SAVE.cxNew['gsk_' + k] = 1; save(); ev('world:opn:grant:' + k); return true; }
+  SAVE.cxNew = SAVE.cxNew || {}; SAVE.cxNew['gsk_' + k] = 1; if (typeof cxSeen === 'function') cxSeen('gsk_' + k, true); save(); ev('world:opn:grant:' + k); return true; }
 function opnRevoke(k) { if (!SAVE.gsk) return; if (k) delete SAVE.gsk[k]; else SAVE.gsk = {}; save(); }
 function opnWho() { return SAVE.act === 'aoi' ? 'aoi' : 'ryo'; }
 function opnName(mode, who) { return mode === 'cheap' ? OPN.UPN.cheap : (OPN.NAME[mode] || {})[who || opnWho()] || ''; }
@@ -76259,11 +76280,30 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       /* inside #world (same stacking context as #wrest, since #app is position:fixed) so the rest meter can sit above the black */
       var wl = document.getElementById('world'); (wl || document.body).appendChild(f); }
     f.style.transitionDuration = (ms || 600) + 'ms'; f.style.pointerEvents = 'all'; requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = on ? '1' : '0'; }); }); if (!on) setTimeout(function () { f.style.pointerEvents = 'none'; }, (ms || 600) + 60); /* clear again: it must never eat the dialogue taps */ }
-  /* one runner for both walkers (the world frame calls W.cutRun(dt) while W.cut) */
-  function mover(tg, done) { var fired = false, S = { r: tg.r, a: tg.a }, sp = 150;
+  /* GG-279 PR B: route walkers around solid lobby furniture via findPath / walkable waypoints (never walk through solids) */
+  function hrRoute(s, t) {
+    if (!s || !t) return [];
+    try {
+      if (typeof findPath === 'function') {
+        var fp = findPath(s.x, s.y, t[0], t[1]);
+        if (fp && fp.length) { fp.push([t[0], t[1]]); return fp; }
+      }
+    } catch (eFp) {}
+    /* Fallback: clear the lobby desk/elevator band at y=430 before turning north */
+    if (Math.abs(t[0] - s.x) > 120 && (s.y < 420 || t[1] < 420)) {
+      var midY = 430;
+      return [[s.x, midY], [t[0], midY], [t[0], t[1]]];
+    }
+    return [[t[0], t[1]]];
+  }
+  HR.routeOf = hrRoute;
+  function mover(tg, done) { var fired = false, sp = 150;
+    var tracks = [[W.ryo, tg.r], [W.aoi, tg.a]].map(function (p) { return { s: p[0], t: p[1], pts: hrRoute(p[0], p[1]), idx: 0 }; });
     function fin() { if (fired) return; fired = true; if (RUN) RUN.walk = null; W.cutRun = HOLD; done && done(); }
-    var run = function (dt) { var all = true; [[W.ryo, tg.r], [W.aoi, tg.a]].forEach(function (p) { var s = p[0], t = p[1]; if (!s || !t) return; var dx = t[0] - s.x, dy = t[1] - s.y, d = Math.hypot(dx, dy), st = sp / Math.max(0.05, cinK()) * dt;
-        if (d <= st) { s.x = t[0]; s.y = t[1]; animWalk(s, 0); place(s, 0); return; } all = false; s.x += dx / d * st; s.y += dy / d * st; s.dir = faceDir(s.dir, dx, dy); animWalk(s, st); place(s, 0); }); if (all) fin(); };
+    var run = function (dt) { var all = true; tracks.forEach(function (tr) { var s = tr.s; if (!s || !tr.t || tr.idx >= tr.pts.length) return;
+        var wp = tr.pts[tr.idx], dx = wp[0] - s.x, dy = wp[1] - s.y, d = Math.hypot(dx, dy), st = sp / Math.max(0.05, cinK()) * dt;
+        if (d <= st) { s.x = wp[0]; s.y = wp[1]; tr.idx++; if (tr.idx >= tr.pts.length) { animWalk(s, 0); place(s, 0); } else { all = false; place(s, 0); } return; }
+        all = false; s.x += dx / d * st; s.y += dy / d * st; s.dir = faceDir(s.dir, dx, dy); animWalk(s, st); place(s, 0); }); if (all) fin(); };
     W.cutRun = run; if (RUN) RUN.walk = fin; T(9000, fin); }
   function HOLD() {}
   function face(s, dir) { if (!s) return; s.dir = dir; animWalk(s, 0); place(s, 0); }
@@ -90293,7 +90333,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (e) {} lieOff(); c2Go('gym', [P0.r[0], P0.r[1], P0.r[2]]); W.cool = Math.max(W.cool || 0, 1.5); try { g38Place(p, !!withG); } catch (e2) {} W.cut = true; W.dlg = true; }
   function gymWake(lines, done) { fadeBlack(function () { var pc = R._preClr; if (pc) { R._preClr = null; try { pc(); } catch (eP) {} } /* GGD-308 v3 (Erik t2236u): the street cast is cleared only once the fade is fully black */ stageGym(true); /* CH2STG: pose Ryo on the cot while the screen is still black, so no standing frame shows after the flash */ var pre = R.STG && R.STG.pre; if (pre) { R.STG.pre = null; try { pre(); } catch (e) {} } },
       function () { var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean); scene(null, lines, function () { W.dlg = false; if (done) done(); else release(); }); }); }
-  function release() { stgClear(); aoiUp(); chbStand(leadSp()); chbStand(partnerSp()); lock(0); W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0; try { if (typeof g38Release === 'function' && typeof g38Gym === 'function' && g38Gym()) g38Release(true); } catch (e) {} W.cut = false; W.dlg = false; W.camFocus = null; retag(); popHunt(); }
+  function release() { banHideStreet(false); stgClear(); aoiUp(); chbStand(leadSp()); chbStand(partnerSp()); lock(0); W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0; try { if (typeof g38Release === 'function' && typeof g38Gym === 'function' && g38Gym()) g38Release(true); } catch (e) {} W.cut = false; W.dlg = false; W.camFocus = null; retag(); popHunt(); }
   R.release = release;
   function lie(on1, who) { var sp = actorSp(who || 'ryo'); if (!sp || !sp.el) return; lieOff(); if (!on1) return; var w = spWho(sp); var le = typeof lieEl === 'function' ? lieEl(w, sp.x, sp.y + 10, sp.k || 1, 0, 0) : null; if (!le) return; sp.el.style.visibility = 'hidden'; sp.el.parentNode.appendChild(le); W.chbLie = le; W.chbLieSp = sp; setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 200); }
   function lieOff() { var le = W.chbLie; if (le) { try { le.remove(); } catch (e) {} W.chbLie = null; } var sp = W.chbLieSp || actorSp('ryo'); W.chbLieSp = null; if (sp && sp.el) sp.el.style.visibility = ''; }
@@ -90549,20 +90589,20 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       var fin3 = function () { stgClear(); lieOff(); try { var gg = typeof g38G === 'function' ? g38G() : null; if (gg && gg.el) gg.el.style.visibility = ''; } catch (eG) {} W.dlg = false; lesson('assist'); }; if (root.FFF_FC && FFF_FC.wake) { var wl0 = FFF_FC.wakeLines; if (R.STG && wl0) FFF_FC.wakeLines = function () { FFF_FC.wakeLines = wl0; return R.STG.wake3(wl0.apply(this, arguments)); }; /* CH2STG v1 */ FFF_FC.wake(L, fin3); } else scene(null, L, fin3); }); } /* FC */
   R.threeDays = threeDays;
 
-  /* lessons: Sync Break (after Loss 1) > Cover Up (Loss 2) > Sneak Attack (Loss 3) */
+  /* lessons (Release 3B): Sync Break (after Loss 1) > Sneak Attack (Loss 2) > Cover Up (Loss 3) */
   function lesson(which) { W.chbSend = which; E().lesPend = which; W.cut = false; W.dlg = false; W.chbBusy = 0; SAVE.c2lesReady = ''; save(); evx('lesson:' + which);
     if (typeof g38LessonGo === 'function') g38LessonGo(which, 'ban'); else if (typeof c2LessonOffer === 'function') c2LessonOffer(which); }
   R.lesson = lesson;
   function strip(A) { return (A || []).filter(function (l) { return !(l && typeof l[1] === 'string' && /Ban said you telegraph|Ban\u2019s words|Ban made you eat/.test(l[1])); }); }
-  try { C2SC.lesAssist = strip(C2SC.lesAssist); C2SC.lesCover = strip(C2SC.lesCover).map(function (l) { return l && l[1] === 'Cover Up. Third lesson.' ? ['kurogane', 'Cover Up. Second lesson.'] : l; });
-    C2SC.lesSneak = strip(C2SC.lesSneak).map(function (l) { return l && l[1] === 'Sneak Attack. First lesson.' ? ['kurogane', 'Sneak Attack. Last lesson.'] : l; });
-    [C2SC.lesAssist, C2SC.lesCover, C2SC.lesSneak].forEach(function (A) { if (A) A.c2s = 1; }); } catch (e) {}
+  try { C2SC.lesAssist = strip(C2SC.lesAssist); C2SC.lesSneak = strip(C2SC.lesSneak).map(function (l) { return l && l[1] === 'Sneak Attack. First lesson.' ? ['kurogane', 'Sneak Attack. Second lesson.'] : l; });
+    C2SC.lesCover = strip(C2SC.lesCover).map(function (l) { return l && l[1] === 'Cover Up. Third lesson.' ? ['kurogane', 'Cover Up. Last lesson.'] : l; });
+    [C2SC.lesAssist, C2SC.lesSneak, C2SC.lesCover].forEach(function (A) { if (A) A.c2s = 1; }); } catch (e) {}
   function lesFront(which) {
     if (which === 'assist') return [['kurogane', 'Lesson one. Not what I planned. What you need.'], ['kurogane', 'She was right there. You still swung alone.'], ['kurogane', 'Sync Break. Your partner is not furniture.'], ['kurogane', 'Dark that heavy breaks one fighter. Between two, it splits.']];
-    if (which === 'cover') return cat([D('Ryo walks in on his own feet. Aoi a step beside him. Genji looks at his face, then his hands.'), ['kurogane', 'Sit.'], ['ryo', 'Not yet.']],
+    if (which === 'sneak') return cat([D('Ryo walks in on his own feet. Aoi a step beside him. Genji looks at his face, then his hands.'), ['kurogane', 'Sit.'], ['ryo', 'Not yet.']],
       pp({ fierce: [['ryo', 'I hit him. Once. Teach me the next thing.']], strategic: [['ryo', 'He played with me. I could see him doing it. What\u2019s next?']], balanced: [['ryo', 'He laughed at us. I don\u2019t want him laughing at Aoi. Teach me.']] }),
-      [['kurogane', 'You asked first. Good.'], ['kurogane', 'He played with you because you eat every hit whole.'], ['kurogane', 'Cover Up. A string is not three fresh hits.']]);
-    return [['kurogane', 'He walked off.'], ['kurogane', 'Men like Ban don\u2019t walk off from a fight they\u2019re sure of.'], ['ryo', 'Teach me the last one.'], ['kurogane', 'Sneak Attack. Hit them before they square up.'], ['kurogane', 'But not Ban. Never Ban. He hears you from the corner. I taught him that, too.'], ['kurogane', 'It\u2019s for the men between you and him.']]; }
+      [['kurogane', 'You asked first. Good.'], ['kurogane', 'Sneak Attack. Hit them before they square up.'], ['kurogane', 'But not Ban. Never Ban. He hears you from the corner. I taught him that, too.'], ['kurogane', 'It\u2019s for the men between you and him.']]);
+    return [['kurogane', 'He walked off.'], ['kurogane', 'Men like Ban don\u2019t walk off from a fight they\u2019re sure of.'], ['ryo', 'Teach me the last one.'], ['kurogane', 'Cover Up. A string is not three fresh hits.'], ['kurogane', 'He played with you because you eat every hit whole. Next time, cut the follow-through.']]; }
   R.lesFront = lesFront;
   if (typeof g38LessonLines === 'function') { var ll0 = g38LessonLines;
     g38LessonLines = function (which, why) { if (!on()) return ll0.apply(this, arguments); var base = (which === 'sneak' ? C2SC.lesSneak : which === 'assist' ? C2SC.lesAssist : C2SC.lesCover) || [];
@@ -90626,7 +90666,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         : [['kurogane', 'You went down three times.'], ['kurogane', 'Each time you got up.'], ['kurogane', 'Ban stopped getting up. A long time ago.'], ['kurogane', 'That\u2019s what you have that he doesn\u2019t.'], ['kurogane', 'Don\u2019t throw it away.']];
       L = L.concat(pp({ fierce: [['ryo', '{quiet}I\u2019ll come back stronger.{/quiet}'], ['ryo', '{fast}And I\u2019m going back out there. For this town.{/fast}'] /* FC */], strategic: [['ryo', '{brisk}I\u2019ll read the town first. Then him.{/brisk}'] /* FC */], balanced: [['ryo', '{slow}Thank you, Genji. For not giving up on me.{/slow}'], ['ryo', '{quiet}And I\u2019m not walking past anyone again.{/quiet}'] /* FC */] }),
         fcHead()); /* GGD-311: the rest (map, then fcTail) plays after the city map below */
-    } else if (which === 'cover') L = [['kurogane', 'He played with you. Next time he won\u2019t be able to.'], ['aoi', 'You stayed in reach that time.'], ['ryo', 'Five steps.']];
+    } else if (which === 'sneak') L = [['kurogane', 'He played with you. Next time he won\u2019t be able to.'], ['aoi', 'You stayed in reach that time.'], ['ryo', 'Five steps.']];
     else L = [['kurogane', 'You don\u2019t need me to tell you where he\u2019ll be.']];
     var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean);
     function fin() { R._sp = 0; if (R._gh) { R._gh = 0; W.g38Home = 0; } e['les_' + which + '_sent'] = 1; save();
@@ -90638,7 +90678,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* lesson rows + checks follow the Ban losses only (once the hunt has started) */
   if (typeof c2LesFix === 'function') c2LesFix = function () {};
   if (typeof c2LessonRows === 'function') { var lr0 = c2LessonRows; c2LessonRows = function () { if (!on() || !E().huntOn) return lr0.apply(this, arguments); var L = lessons(), e = E();
-      return [{ id: 'assist', n: 'Sync Break', learned: !!L.assist, avail: !L.assist && !!e.banL1 }, { id: 'cover', n: 'Cover Up', learned: !!L.cover, avail: !!L.assist && !L.cover && !!e.banL2 }, { id: 'sneak', n: 'Sneak Attack', learned: !!L.sneak, avail: !!L.cover && !L.sneak && !!e.banL3 }]; }; }
+      return [{ id: 'assist', n: 'Sync Break', learned: !!L.assist, avail: !L.assist && !!e.banL1 }, { id: 'sneak', n: 'Sneak Attack', learned: !!L.sneak, avail: !!L.assist && !L.sneak && !!e.banL2 }, { id: 'cover', n: 'Cover Up', learned: !!L.cover, avail: !!(L.sneak || L.cover) && !L.cover && !!e.banL3 }]; }; }
   if (typeof c2LessonCheck === 'function') { var lc0 = c2LessonCheck; c2LessonCheck = function (why) { if (!on() || !E().huntOn) return lc0.apply(this, arguments); }; }
   if (typeof g38NextLesson === 'function') { var nl0 = g38NextLesson; g38NextLesson = function () { if (!on() || !E().huntOn) return nl0.apply(this, arguments); return ''; }; }
   if (typeof c2Genji === 'function') { var cg0 = c2Genji; c2Genji = function () { if (!on() || c2Room() !== 'gym') return cg0.apply(this, arguments); var e = E();
@@ -90660,7 +90700,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     if ((e.banDue === 2 && n < 2) || (e.banDue === 3 && n < 4)) { evx('ban:due:reset:' + e.banDue + ':' + n); e.banDue = 0; save(); }
     if (e.banDue) return;
     if (!e.banL2 && n >= 2 && n < 5) { e.banDue = 2; save(); evx('ban:due:2'); return; }
-    if (e.banL2 && !e.banL3 && n >= 4 && n < 5 && L.cover) { e.banDue = 3; save(); evx('ban:due:3'); } }
+    if (e.banL2 && !e.banL3 && n >= 4 && n < 5 && (L.sneak || L.cover)) { e.banDue = 3; save(); evx('ban:due:3'); } }
   function baseOfRoom(rm) { if (!rm || rm === 'town') return ''; if (rm === 'club' || rm === 'ckback') return 'club';
     try { var D = typeof INT !== 'undefined' && typeof C2R !== 'undefined' && INT[C2R[rm]]; if (D && D.s2dep) return 'depot'; } catch (x) {} /* depot-seal-fix: the 13-room depot (yard exit) is the depot base */
     return (typeof C2LMK !== 'undefined' && C2LMK.indexOf(rm) >= 0) ? rm : ''; }
@@ -90669,8 +90709,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var first = !R._seen; R._seen = 1; orderSync(); armBan(); var e = E(), n = e.banDue | 0, o = bossOrder(), wb = baseOfRoom(was), wi = o.indexOf(wb);
     if (n && !W.chbTrack && wi !== 4) { var want = n === 2 ? e.banAt2 : e.banAt4, ti = o.indexOf(want);
       if ((wb && wb === want) || (wb && wi >= 0 && ti >= 0 && wi > ti && wi < 4) || first) { R._pend = n; evx('ban:pend:' + n + ':' + (wb || (first ? 'load' : '?'))); return; } }
-    if (wb && wi >= 0 && wi < 4 && !e['seed_' + wb] && (wi === 0 || wi === 2 || wb === 'sento') && !(n && (wb === e.banAt2 || wb === e.banAt4))) { R._seed = [wb, wi]; } }
-  function doorTick() { if (R._pend && !W.chbTrack && idle()) { var e = E(), n = e.banDue | 0; if (!n) { R._pend = 0; return; } if (n === 3 && !lessons().cover) { R._pend = 0; return; } R._pend = 0; trackScene(n); return; }
+    if (wb && wi >= 0 && wi < 4 && !e['seed_' + wb] && (wi === 2 || wb === 'sento') && !(n && (wb === e.banAt2 || wb === e.banAt4))) { R._seed = [wb, wi]; } }
+  function doorTick() { if (R._pend && !W.chbTrack && idle()) { var e = E(), n = e.banDue | 0; if (!n) { R._pend = 0; return; } if (n === 3 && !(lessons().sneak || lessons().cover)) { R._pend = 0; return; } R._pend = 0; trackScene(n); return; }
     if (R._seed && idle()) { var sd = R._seed; R._seed = 0; seedScene(sd[0], sd[1]); } }
   R.exitWatch = exitWatch; R.doorTick = doorTick;
   /* Ban is staged on walkable ground right by the door Ryo just came out of, inside the camera */
@@ -90680,7 +90720,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     var p = c2Ok(r.x - 230, r.y, r.x + 230, r.y); if (!okAt(p[0], p[1])) p = [r.x, r.y - 60]; return p; }
   R.banSpotNear = banSpotNear;
   /* in-base seeding (draft D11): chalk tally after boss 1 and 3, the empty coat on the bathhouse hook */
-  function seedScene(wb, wi) { var e = E(); e['seed_' + wb] = 1; save(); lock(1); evx('seed:' + wb + ':' + wi);
+  function seedScene(wb, wi) { if (wi === 0 && wb !== 'sento') return; var e = E(); e['seed_' + wb] = 1; save(); lock(1); evx('seed:' + wb + ':' + wi);
     var coat = wb === 'sento', marks = wi === 0 ? 'One mark' : 'Three marks';
     var L = coat ? [D('By the bathhouse door, a long gray coat hangs on a hook. Nobody in it.'), ['aoi', '{quiet}It\u2019s still warm.{/quiet}'], ['ryo', '{quiet}He was here. The whole time.{/quiet}']]
       : [D('On the doorframe, fresh chalk. ' + marks + '. Like someone keeping score.'), D('At the end of the street, for a second: a tall man, hands low. Then nobody.'), ['aoi', '{quiet}Was that\u2026{/quiet}'], ['ryo', '{quiet}He\u2019s counting.{/quiet}']];
@@ -90707,16 +90747,129 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function inNogo(x, y) { for (var i = 0; i < NOGO.length; i++) { var z = NOGO[i]; if (x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3]) return true; } return false; }
   function farDoors(x, y) { try { var g = C2W.doors.gym.at, c = C2W.doors.clinic.at; if (Math.hypot(x - g[0], y - g[1]) < 320 || Math.hypot(x - c[0], y - c[1]) < 320) return false;
       for (var i = 0; i < C2LMK.length; i++) { var d = c2DoorOf(C2LMK[i]); if (d && d.at && Math.hypot(x - d.at[0], y - d.at[1]) < 420) return false; } } catch (e) {} return true; }
-  R.inNogo = inNogo; R.farDoors = farDoors;
-  function trackTick(dt) { var e = E(), n = e.banDue | 0; if (!n || W.chbTrack) return; if (n === 3 && !lessons().cover) return;
-    var r = W.ryo; if (!idle() || !r || !inNogo(r.x, r.y) || !farDoors(r.x, r.y) || (W.dgF || []).some(function (o) { return o && o.s && o.s.el && o.s.el.parentNode && Math.hypot(o.s.x - r.x, o.s.y - r.y) < 420; })) { W.chbTT = 0; return; }
-    if (!W.chbTW) W.chbTW = 4 + Math.random() * 8; W.chbTT = (W.chbTT || 0) + dt; if (W.chbTT < W.chbTW) return;
-    W.chbTT = 0; W.chbTW = 0; if (n === 3 && e.banSpot && Math.hypot(e.banSpot[0] - r.x, e.banSpot[1] - r.y) < 500) return; trackScene(n); }
-  function trackScene(n) { var e = E(), r = W.ryo; W.chbTrack = n; lock(1); evx('track:' + n);
-    var dx = r.dir === 1 ? -1 : 1, p = banSpotNear(r, n, dx);
-    e.banSpot = [Math.round(r.x), Math.round(r.y)]; save(); c2Face(r, p[0], p[1]);
-    var b = put('chbBan', 'enforcer', [p[0], p[1] - 34], 'enforcer', 1); if (b) { b.el.style.opacity = '0'; b.el.style.transition = 'opacity .5s'; requestAnimationFrame(function () { b.el.style.opacity = '1'; }); }
-    W.chbKeepBan = 1; setTimeout(function () { if (b) c2Walk(b, p[0], p[1], 60, go); else go(); }, 520);
+  /* Release 3B: Ban emerges naturally from a real building doorway or side-alley mouth (never out of a solid wall, no 4-12s random delay) */
+  /* Release 3B: doorways where a street tree or the swinging door leaf covers Ban as he steps out (n13gekko: the tree right of the Gekko door) */
+  var BAN_DOOR_BLOCKED = { n13gekko: 1 };
+  function banDoorways() {
+    var out = [], seen = {};
+    try {
+      var sps = (typeof INT !== 'undefined' && INT.c2_town && INT.c2_town.spots) || [];
+      for (var i = 0; i < sps.length; i++) {
+        var sp = sps[i];
+        if (!sp || !sp.at || sp.id === 'c2gym' || sp.id === 'c2cli' || sp.id === 'c2sta') continue;
+        if (!(sp.lab === 'Enter' || (typeof TRANS !== 'undefined' && TRANS[sp.id]))) continue;
+        if (typeof okAt === 'function' && !okAt(sp.at[0], sp.at[1])) continue;
+        if (BAN_DOOR_BLOCKED[sp.id]) continue; /* Release 3B: tree / door-swing hides Ban here */
+        if (!seen[sp.id]) { seen[sp.id] = 1; out.push({ id: sp.id, at: [sp.at[0], sp.at[1]], r: sp.r || null, kind: 'doorway' }); }
+      }
+    } catch (eD) {}
+    try {
+      var dkeys = ['gswest', 'gshotel', 'gswall', 'jschuo', 'jseside', 'jsstrip', 'msbridge', 'msminato'];
+      for (var j = 0; j < dkeys.length; j++) {
+        var dk = dkeys[j], d = C2W && C2W.doors && C2W.doors[dk];
+        if (!d || !d.at) continue;
+        var pt = d.out || d.at;
+        if (typeof okAt === 'function' && !okAt(pt[0], pt[1])) continue;
+        if (!seen[dk]) { seen[dk] = 1; out.push({ id: dk, at: [pt[0], pt[1]], r: d.r || null, kind: 'alley' }); }
+      }
+    } catch (eA) {}
+    return out;
+  }
+  function banStepOutSpot(dw, r) {
+    var d = dw.at, side = (r && r.x < d[0]) ? -1 : 1;
+    var C = [[side * 64, 26], [-side * 64, 26], [side * 48, 40], [-side * 48, 40], [0, 44], [side * 84, 20], [-side * 84, 20], [0, 64], [side * 70, 56], [-side * 70, 56]];
+    for (var i = 0; i < C.length; i++) { var x = d[0] + C[i][0], y = d[1] + C[i][1];
+      try { if (okAt(x, y) && (!r || Math.hypot(x - r.x, y - r.y) >= 44)) return [x, y]; } catch (e) {} }
+    return null;
+  }
+  function pickBanDoorway(r, maxDist) {
+    var near = pickBanDoorwayIn(r, maxDist);
+    if (near || !r) return near;
+    /* Release 3B: only when Ryo is passing a blocked doorway (tree / door swing hides Ban) use the nearest clean doorway instead;
+       otherwise no doorway in range means no ambush yet, exactly as before. */
+    var blockedNear = false;
+    try { var sps = (INT.c2_town && INT.c2_town.spots) || [];
+      for (var i = 0; i < sps.length; i++) { var sp = sps[i]; if (sp && sp.at && BAN_DOOR_BLOCKED[sp.id] && Math.hypot(sp.at[0] - r.x, sp.at[1] - r.y) < (maxDist || 260)) blockedNear = true; }
+    } catch (eB) {}
+    if (!blockedNear) return null;
+    var best = pickBanDoorwayIn(r, 1e9); if (!best) return null;
+    R._redirectedFrom = 'blocked';
+    var so = banStepOutSpot(best, null) || [best.at[0], best.at[1] + 44];
+    var tx = so[0], ty = so[1] + 64;
+    if (typeof okAt === 'function' && !okAt(tx, ty)) { ty = so[1] + 36; }
+    if (typeof okAt === 'function' && !okAt(tx, ty)) return best;
+    try {
+      r.x = tx; r.y = ty; r.dir = 3; place(r, 0);
+      if (W.aoi) { W.aoi.x = tx + 56; W.aoi.y = ty + 6; if (typeof okAt === 'function' && !okAt(W.aoi.x, W.aoi.y)) W.aoi.x = tx - 56; place(W.aoi, 0); }
+      camera(true);
+    } catch (eM) {}
+    return best;
+  }
+  function pickBanDoorwayIn(r, maxDist) {
+    var list = banDoorways(), best = null, bd = maxDist || 1e9;
+    for (var i = 0; i < list.length; i++) {
+      var d = Math.hypot(list[i].at[0] - r.x, list[i].at[1] - r.y);
+      if (d < bd) { bd = d; best = list[i]; }
+    }
+    return best;
+  }
+  var _banHidden = [];
+  function banHideStreet(hide) {
+    if (hide) {
+      _banHidden = [];
+      var keep = [W.ryo && W.ryo.el, W.aoi && W.aoi.el, spr('chbBan') && spr('chbBan').el].filter(Boolean);
+      document.querySelectorAll('#world .wsp.c2npc, #world .wsp.foe, #world .wsp.c2cit').forEach(function (el) {
+        if (keep.indexOf(el) >= 0) return;
+        if (el.dataset && (el.dataset.who === 'enforcer' || el.dataset.banKeep === '1')) return;
+        if (el.style.visibility !== 'hidden') {
+          _banHidden.push([el, el.style.visibility, el.style.opacity]);
+          el.style.visibility = 'hidden';
+        }
+      });
+      try { if (root.FFF_BUB && FFF_BUB.bub) FFF_BUB.bub(); } catch (eB) {}
+    } else {
+      _banHidden.forEach(function (rec) { if (rec[0] && rec[0].isConnected) { rec[0].style.visibility = rec[1]; rec[0].style.opacity = rec[2]; } });
+      _banHidden = [];
+      try { if (root.FFF_BUB && FFF_BUB.bub) FFF_BUB.bub(); } catch (eB2) {}
+    }
+  }
+  function banStageAoi(r, p) {
+    var a = actorSp('aoi'); if (!a || !a.el || !r) return;
+    if (typeof c2AoiShow === 'function') c2AoiShow();
+    a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = '1';
+    var cand = [[56, 8], [-56, 8], [56, -12], [-56, -12], [72, 16], [-72, 16], [0, 48]];
+    for (var i = 0; i < cand.length; i++) {
+      var ax = r.x + cand[i][0], ay = r.y + cand[i][1];
+      if (typeof okAt !== 'function' || okAt(ax, ay)) {
+        if (!p || Math.hypot(ax - p[0], ay - p[1]) >= 42) { a.x = ax; a.y = ay; break; }
+      }
+    }
+    if (p) c2Face(a, p[0], p[1]);
+    try { place(a, 0); } catch (eP) {}
+  }
+  R.inNogo = inNogo; R.farDoors = farDoors; R.banDoorways = banDoorways; R.pickBanDoorway = pickBanDoorway; R.banHideStreet = banHideStreet;
+  function trackTick(dt) { var e = E(), n = e.banDue | 0; if (!n || W.chbTrack) return; if (n === 3 && !(lessons().sneak || lessons().cover)) return;
+    var r = W.ryo; if (!idle() || !r) return;
+    if (n === 3 && e.banSpot && Math.hypot(e.banSpot[0] - r.x, e.banSpot[1] - r.y) < 320) return;
+    var dw = pickBanDoorway(r, 260);
+    if (!dw) return;
+    trackScene(n, dw); }
+  function trackScene(n, door) { var e = E(), r = W.ryo; W.chbTrack = n; lock(1); evx('track:' + n);
+    var dx = r.dir === 1 ? -1 : 1, dw = door || pickBanDoorway(r, 520) || pickBanDoorway(r, 1e9);
+    var p = banSpotNear(r, n, dx);
+    /* Release 3B: with a real doorway picked, Ban always starts in that doorway and steps out of it (walk cycle) to a clear,
+       walkable spot on the street side of the door, staged to Ryo's side so he is fully in view. */
+    var useDoor = !!(dw && dw.at);
+    var spawnAt = useDoor ? [dw.at[0], dw.at[1]] : [p[0], p[1]];
+    if (typeof c2EnsureWalkable === 'function') spawnAt = c2EnsureWalkable(spawnAt[0], spawnAt[1], 1);
+    if (useDoor) { var so = banStepOutSpot(dw, r); if (so) p = so; }
+    R._lastDoor = dw ? dw.id : ''; R._lastSpawn = spawnAt.slice(); R._lastStepOut = p.slice();
+    e.banSpot = [Math.round(r.x), Math.round(r.y)]; save();
+    banHideStreet(true);
+    banStageAoi(r, p);
+    c2Face(r, spawnAt[0], spawnAt[1]);
+    var b = put('chbBan', 'enforcer', spawnAt, 'enforcer', 1); if (b) { b.el.dataset.banKeep = '1'; b.el.style.opacity = '0'; b.el.style.transition = 'opacity .28s'; requestAnimationFrame(function () { b.el.style.opacity = '1'; }); }
+    W.chbKeepBan = 1; setTimeout(function () { if (b && Math.hypot(b.x - p[0], b.y - p[1]) > 8) c2Walk(b, p[0], p[1], 92, go); else go(); }, 280);
     function go() { if (b) waddle(b, 0, Math.PI / 2); W.camFocus = [W.ryo, b, W.aoi].filter(Boolean); var L = n === 2 ? cat([D('Ban is standing right outside the door, facing them, hands low. Something swings from his fingers. Ryo\u2019s pocket is empty.'), ['enforcer', 'Thanks for carrying it.'], ['ryo', 'That\u2019s ours. We won it.'], ['enforcer', 'It was never yours.'], ['ryo', '{fast}Neither is the street.{/fast}'], ['enforcer', 'Cute.'],
         ['enforcer', 'Sota. That was the name, right?'], ['enforcer', 'He turned round smiling.'], ['enforcer', 'You look just like that. Hands down. Mouth open.'], ['ryo', '{shout}Don\u2019t you say his name!{/shout}', { mood: 'rage' }]],
         pp({ fierce: [['ryo', '{shout}Ban Shigure.{/shout}', { mood: 'rage' }], ['enforcer', 'Louder. They didn\u2019t hear you at the station.']], strategic: [['ryo', '{brisk}Ban Shigure. You came to me. That means something.{/brisk}'], ['enforcer', 'It means I was bored.']], balanced: [['ryo', '{slow}Ban Shigure.{/slow} For Sota.'], ['enforcer', 'That name again.']] }),
@@ -90725,19 +90878,53 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         pp({ fierce: [['ryo', '{quiet}No more talking.{/quiet}']], strategic: [['ryo', '{brisk}String. Then the double. I know it now.{/brisk}'], ['enforcer', 'Knowing doesn\u2019t stop it.']], balanced: [['aoi', 'Together.']] }));
       scene(null, L, function () { lock(0); fightBan(n); }); } }
   R.trackScene = trackScene;
+  /* Release 3B post-battle stance: Ban stands unobstructed to Ryo's left or right (walkable tile), Aoi beside Ryo on the far side,
+     and Ryo + Aoi face Ban horizontally so the one-knee side rows (1 = left, 2 = right) face him. On the Easter-egg win both stay standing, facing Ban. */
+  function banStagePost(win) {
+    var b = spr('chbBan'), r = W.ryo, a = W.aoi; if (!b || !r) return null;
+    function clear(x, y) { try { return okAt(x, y); } catch (e) { return true; } }
+    var order = (b.x < r.x) ? [-1, 1] : [1, -1], pick = null;
+    for (var oi = 0; oi < order.length && !pick; oi++) { var sd = order[oi];
+      var C = [[110, 0], [120, 0], [96, 0], [130, 0], [110, 14], [110, -14], [90, 10]];
+      for (var i = 0; i < C.length; i++) { var x = r.x + sd * C[i][0], y = r.y + C[i][1];
+        if (clear(x, y) && clear((x + r.x) / 2, (y + r.y) / 2)) { pick = { sd: sd, x: x, y: y }; break; } } }
+    if (!pick) { var sd2 = order[0]; pick = { sd: sd2, x: r.x + sd2 * 110, y: r.y }; }
+    b.x = pick.x; b.y = pick.y; b.dir = pick.sd > 0 ? 1 : 2;
+    try { if (typeof animNpc === 'function') animNpc(b, 0); } catch (eN) {}
+    place(b, 0);
+    if (a && a.el) {
+      if (typeof c2AoiShow === 'function') c2AoiShow();
+      a.el.style.visibility = ''; a.el.style.display = ''; a.el.style.opacity = '1';
+      var AC = [[-pick.sd * 54, 6], [-pick.sd * 54, -8], [-pick.sd * 66, 10], [-pick.sd * 44, 14], [-pick.sd * 60, -16]];
+      for (var j = 0; j < AC.length; j++) { var ax = r.x + AC[j][0], ay = r.y + AC[j][1]; if (clear(ax, ay)) { a.x = ax; a.y = ay; break; } }
+    }
+    [r, a].forEach(function (sp) { if (!sp || !sp.el) return;
+      sp.dir = (b.x < sp.x) ? 1 : 2;
+      if (!win) { sp.el.dataset.kn = 'still'; }
+      place(sp, 0); });
+    if (win) { kneel(0, 'ryo'); kneel(0, 'aoi'); [r, a].forEach(function (sp) { if (sp && sp.el) { sp.dir = (b.x < sp.x) ? 1 : 2; delete sp.el.dataset.kn; delete sp.el.dataset.knRow; animWalk(sp, 0); place(sp, 0); } }); }
+    else { kneel(1, 'ryo'); kneel(1, 'aoi'); }
+    try { camera(true); } catch (eC) {}
+    R._postStage = { side: pick.sd, ban: [Math.round(b.x), Math.round(b.y)], win: !!win };
+    return R._postStage;
+  }
+  R.banStagePost = banStagePost;
   function track(n, win) { var e = E(); lock(1);
-    function beat(eg) { var b = spr('chbBan'); kneel(1);
+    function beat(eg) { var b = spr('chbBan'), r = actorSp('ryo'), a = actorSp('aoi');
+      try { banStagePost(!!eg); } catch (eSP) {}
+      if (eg) { kneel(0, 'ryo'); kneel(0, 'aoi'); aoiUp(); } else { kneel(1, 'ryo'); kneel(1, 'aoi'); }
       var L = n === 2 ? (eg ? [D('One punch to the stomach. The same punch. Ryo folds and goes down on one knee.'), ['enforcer', 'One. Like him.'], D('Aoi\u2019s hand is over her mouth.'), ['enforcer', 'Two.'], ['enforcer', 'Keep your hands up, Kazan. {quiet}He didn\u2019t.{/quiet}']]
           : [D('Ban\u2019s string. Ryo goes down to one knee. This time he does not fall flat. Aoi is beside him, not across the street.'), ['enforcer', 'Two.'], ['enforcer', 'One punch, last time. Like the kid.'], ['ryo', '{quiet}Sota.{/quiet}'], ['enforcer', 'Say it all you want. It doesn\u2019t help him.']])
         : eg ? [D('Ban\u2019s last string lands. Ryo goes back a step, then another, and stays standing.'), D('Ryo ducks the next one. His right hand comes up. It stops an inch from Ban\u2019s face.'), D('Ban caught the wrist. His hand is shaking. Ryo sees it.'), ['ryo', '{quiet}That one was Sota\u2019s.{/quiet}'], ['enforcer', '\u2026'], ['enforcer', '{slow}\u2026Three.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2600 }], D('He waits for the next number. It does not come.'), ['enforcer', 'The Tower.'], ['enforcer', 'Come finish it.']]
           : [D('Ban\u2019s last string lands. Ryo goes back a step, then another. Then down to one knee.'), ['enforcer', '{slow}\u2026Three.{/slow}', { cam: 'bars+push', z: 1.5, ms: 2600 }], D('He waits for the next number. It does not come.'), ['enforcer', 'The Tower.'], ['enforcer', 'Come finish it.']];
-      sc(L, function () { W.cut = true; W.dlg = true; banWalkOff(b, function () { kneel(0);
+      sc(L, function () { W.cut = true; W.dlg = true; banWalkOff(b, function () { kneel(0, 'ryo'); kneel(0, 'aoi');
         var T = eg ? [D('Where Ban stood, spirit shards glint on the street. +30 Spirit Essence.'), ['aoi', (e.banEgg | 0) > 1 ? 'He left them again.' : 'He left them. On purpose.']] : [];
         T = T.concat(n === 2 ? [['aoi', '{quiet}He used Sota. On purpose.{/quiet}'], ['ryo', '{quiet}Then I make him say it right.{/quiet}'], ['aoi', 'Can you stand?'], ['ryo', '\u2026Yes.'], D('He stands on his own. Wobbles. He doesn\u2019t take her arm this time, but he walks close to her.')]
           : cat(pp({ fierce: [['ryo', 'He stopped counting.'], ['aoi', 'I heard.']], strategic: [['ryo', 'He had to breathe. I saw it.'], ['aoi', 'So did I.']], balanced: [['ryo', 'He was hurting. He just won\u2019t show it.'], ['aoi', 'Neither will you.']] }), (eg ? [['ryo', 'I almost had him.'], ['aoi', 'His hand was shaking. I saw it too.']] : []).concat([['aoi', 'You waited for me. The whole fight.'], ['ryo', 'I\u2019m done leaving you behind.']])));
         sc(T, function () { e['banL' + n] = 1; e.banDue = 0; W.chbTrack = 0; W.chbKeepBan = 0; SAVE.hp = Math.max(SAVE.hp | 0, Math.round(MAXHP * 0.5)); save(); evx('track:done:' + n);
-          var L2 = lessons(); if ((n === 2 && L2.cover) || (n === 3 && L2.sneak)) { release(); return; }
-          fadeBlack(function () { stageGym(true); }, function () { lesson(n === 2 || !L2.cover ? 'cover' : 'sneak'); }); }); }); }); }
+          var L2 = lessons(); if ((n === 2 && L2.sneak) || (n === 3 && L2.cover)) { banHideStreet(false); release(); return; }
+          var nextLes = n === 2 ? (!L2.sneak ? 'sneak' : 'cover') : (!L2.cover ? 'cover' : 'sneak');
+          fadeBlack(function () { banHideStreet(false); stageGym(true); }, function () { lesson(nextLes); }); }); }); }); }
     if (win) egg(n, function () { beat(true); }); else beat(false); }
   R.track = track;
 
@@ -107806,12 +107993,26 @@ root.c2TerrOwner = c2TerrOwner;
     return hy.exact;
   }
   B.lockTag = lockTag;
+  function npcAliveVisible(s) {
+    if (!s || !s.el || !s.el.isConnected) return false;
+    var st = s.el.style;
+    if (st.display === 'none' || st.visibility === 'hidden' || st.opacity === '0') return false;
+    return true;
+  }
+  B.npcAliveVisible = npcAliveVisible;
   function bub() {
     var wt = document.getElementById('wtags'); if (!wt) return;
     var list = W.tagL || [];
     for (var i = 0; i < list.length; i++) {
       var t = list[i];
       if (!t || t.lab !== 'Talk' || !t.el) continue;
+      var ownSp = typeof tagNpcSprite === 'function' ? tagNpcSprite(t) : null;
+      if (!npcAliveVisible(ownSp)) {
+        t.el.style.display = 'none';
+        t.el.dataset.orphanHidden = '1';
+        continue;
+      }
+      if (t.el.dataset.orphanHidden) { t.el.style.display = ''; delete t.el.dataset.orphanHidden; }
       if (!t._bubExact) lockTag(t);
       var sp = t.el.querySelector('span');
       if (sp) { if (sp.style.bottom) sp.style.bottom = ''; if (sp.getClientRects().length) edge(sp); }
@@ -107822,7 +108023,7 @@ root.c2TerrOwner = c2TerrOwner;
     if (!b.width) return; if (c < 0 || c > VW) hide = true; else if (l < M) dx = M - l; else if (r > VW - M) dx = VW - M - r;
     if (hide !== !!sp._bhid) { sp.style.visibility = hide ? 'hidden' : ''; sp._bhid = hide; }
     if (Math.abs(dx - dx0) > 0.5) { sp.style.translate = dx ? Math.round(dx) + 'px 0' : ''; sp._bdx = dx; } }
-  B.sync = bub;
+  B.sync = bub; B.bub = bub; /* Release 3B: alias so callers/checks using FFF_BUB.bub() run the orphan-bubble sweep */
   var acc = 0, bacc = 0, f0 = c2Frame;
   c2Frame = function (dt) { var r = f0.apply(this, arguments); try { if (on()) { acc += dt || 0.016; bacc += dt || 0.016; if (acc >= 0.4) { acc = 0; sync(); } if (bacc >= 0.12) { bacc = 0; bub(); } } } catch (e) { if (!D.ferr) { D.ferr = 1; evx('err:frame:' + (e && e.message)); } } return r; };
   if (typeof c2Pop === 'function') { var p0 = c2Pop; c2Pop = function () { var r = p0.apply(this, arguments); try { if (on()) { D.s = null; sync(); } } catch (e) {} return r; }; }
@@ -109421,8 +109622,18 @@ root.c2TerrOwner = c2TerrOwner;
     ca_bk_door: 1, ca_st_door: 1, ca_hd_door: 1, ns_back_exit: 1
   };
 
+  var EXEMPT_PORTAL_RE = /(?:^|_)(?:hr_down|elev|lift|freight|stair|stup|escal|shut|arch)(?:$|_)/i;
+  function isExemptPortal(D, sp) {
+    var id = typeof sp === 'string' ? sp : (sp && sp.id) || '';
+    if (!id) return false;
+    if (EXEMPT_PORTAL_RE.test(id)) return true;
+    var lab = (sp && typeof sp === 'object' && sp.lab) ? String(sp.lab) : '';
+    if (/elevator|lift|stairs|shutter|archway/i.test(lab)) return true;
+    return false;
+  }
   function isIntDoorSpot(id) {
     if (!id) return false;
+    if (isExemptPortal(null, id)) return false;
     if (EXTRA_DOOR_IDS[id]) return true;
     if (id.indexOf('gw_d_') === 0) return true;
     if (typeof TRANS !== 'undefined' && TRANS[id]) return true;
@@ -109714,7 +109925,7 @@ root.c2TerrOwner = c2TerrOwner;
     };
   }
 
-  root.FFF_BDOOR_ALL = { v: 1, build: build, clear: clear, pop: pop, swing: swing, themeFor: themeFor, TOWN_DOORS: TOWN_DOORS, EL: function () { return EL; } };
+  root.FFF_BDOOR_ALL = { v: 1, build: build, clear: clear, pop: pop, swing: swing, themeFor: themeFor, isExemptPortal: isExemptPortal, TOWN_DOORS: TOWN_DOORS, EL: function () { return EL; } };
   dv('ready');
 })(window);
 /* @@BDOOR_ALL_END */
@@ -110246,6 +110457,15 @@ var CODEX2_ICONS = {
       Object.keys(SAVE.mb || {}).forEach(function (k) { if (SAVE.mb[k]) mark(k); });
       Object.keys(SAVE.tips || {}).forEach(function (k) { if (SAVE.tips[k]) mark('tip_' + k); });
       Object.keys(SAVE.c2les || {}).forEach(function (k) { if (SAVE.c2les[k]) mark('tech_' + k); });
+      Object.keys(SAVE.gsk || {}).forEach(function (k) { if (SAVE.gsk[k]) mark('gsk_' + k); });
+      var c2e = (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e) || {};
+      if (chNow() >= 2 || (SAVE.dg && SAVE.dg.c2)) mark('tip_c2map');
+      if (c2e.gymIn || c2e.genji) mark('tip_c2hq');
+      if (c2e.hideTip) mark('tip_c2hide');
+      if (c2e.called) mark('tip_c2call');
+      if (c2e.dclockSeen || (SAVE.cx2 && (SAVE.cx2.c2_depot || SAVE.cx2.c2_nq_dclock))) mark('tip_dpsafe');
+      if ((SAVE.c2les && (SAVE.c2les.cover || SAVE.c2les.assist || SAVE.c2les.sneak)) || (SAVE.cx && SAVE.cx.c2counter)) mark('tip_c2counter');
+      if (c2e.genji && ((SAVE.c2les && (SAVE.c2les.assist || SAVE.c2les.sneak || SAVE.c2les.cover)) || (SAVE.evo && Object.keys(SAVE.evo).length))) mark('tech_evolve');
       Object.keys(SAVE.craft || {}).forEach(function (k) { if (SAVE.craft[k]) mark('heal_' + k); });
       (SAVE.heal || []).forEach(function (k) { mark('heal_' + k); });
       Object.keys(SAVE.cxFood || {}).forEach(function (k) { if (SAVE.cxFood[k]) mark('food_' + k); });
@@ -110255,7 +110475,7 @@ var CODEX2_ICONS = {
       if (SAVE.gouki || SAVE.ch1) { mark('gouki'); mark('gym'); }
       if (typeof FFF_C2QUAD === 'object' && FFF_C2QUAD && FFF_C2QUAD.BOSS && typeof FFF_C2QUAD.progress === 'function') Object.keys(FFF_C2QUAD.BOSS).forEach(function (b) { try { ((FFF_C2QUAD.progress(b) || {}).won || []).forEach(function (s) { mark('st_' + s); }); } catch (e) {} });
       var inChapter = (typeof c2On === 'function') && c2On();
-      if (inChapter && typeof c2Room === 'function') { try { mark(c2Room()); } catch (e) {} }
+      if (inChapter && typeof c2Room === 'function') { try { var curRm = c2Room(); mark(curRm); if (curRm === 'dclock') { c2e.dclockSeen = 1; mark('tip_dpsafe'); } } catch (e) {} }
     } catch (e) { try { ev('world:codex2:backfill:err:' + (e && e.message)); } catch (e2) {} }
     return n;
   }
