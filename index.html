@@ -19449,19 +19449,30 @@ function celIdleOf(s) { var raw = (s && s.src) || '', id = raw.replace(/_map$/, 
 function bwDir(s, fa) { var dirs = [2, 0, 1, 3], cen = [0, Math.PI / 2, Math.PI, -Math.PI / 2], cur = s.bwd;
   if (cur != null && Math.abs(angD(fa, cen[dirs.indexOf(cur)])) < Math.PI / 4 + 0.18) return cur;
   var i = Math.round(((fa % 6.2832) + 6.2832) % 6.2832 / (Math.PI / 2)) % 4; s.bwd = dirs[i]; return s.bwd; }
+function aoiOkAt(x, y) {
+  return okAt(x, y) && okAt(x - 10, y) && okAt(x + 10, y) && okAt(x, y - 8) && okAt(x, y + 6);
+}
 function followLineOk(x0, y0, x1, y1) {
-  var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 12));
-  for (var i = 1; i <= n; i++) { var f = i / n; if (!okAt(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; }
+  var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 8));
+  for (var i = 1; i <= n; i++) { var f = i / n; if (!aoiOkAt(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; }
   return true;
 }
 function followSnapBeside(a, r) {
   if (!a || !r) return false;
-  var cand = [[52, 6], [-52, 6], [0, 52], [0, -52], [44, 36], [-44, 36], [44, -36], [-44, -36], [64, 0], [-64, 0]];
+  var cand = [[58, 6], [-58, 6], [0, 66], [0, -66], [50, 40], [-50, 40], [50, -40], [-50, -40], [72, 0], [-72, 0]];
   for (var i = 0; i < cand.length; i++) {
     var sx = r.x + cand[i][0], sy = r.y + cand[i][1];
-    if (okAt(sx, sy)) {
+    if (aoiOkAt(sx, sy)) {
       a.x = sx; a.y = sy; a.v = 0; a.moving = false;
       try { if (typeof c2SideTrail === 'function') c2SideTrail(); else resetTrail(r.x, r.y, r.dir); animWalk(a, 0); place(a, 0); } catch (eS) {}
+      return true;
+    }
+  }
+  for (var j = 0; j < cand.length; j++) {
+    var sx2 = r.x + cand[j][0], sy2 = r.y + cand[j][1];
+    if (okAt(sx2, sy2)) {
+      a.x = sx2; a.y = sy2; a.v = 0; a.moving = false;
+      try { if (typeof c2SideTrail === 'function') c2SideTrail(); else resetTrail(r.x, r.y, r.dir); animWalk(a, 0); place(a, 0); } catch (eS2) {}
       return true;
     }
   }
@@ -19476,18 +19487,19 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   /* Release 3B companion safety net: never walk Aoi onto blocked tiles or across a stale trail (>160 px away) */
   if (!okAt(a.x, a.y)) { followSnapBeside(a, r); return; }
   var dToT = Math.hypot(tx - a.x, ty - a.y), dTtoR = Math.hypot(tx - r.x, ty - r.y), dAtoR = Math.hypot(r.x - a.x, r.y - a.y);
-  var minSep = W.hid ? 24 : 40; /* Release 3B: companion spacing buffer so Aoi never walks into or overlaps Ryo when Ryo stops */
+  var sameCol = Math.abs(a.x - r.x) < 28;
+  var minSep = W.hid ? 26 : (sameCol ? 64 : 56); /* Release 3B: full sprite-height spacing buffer so Aoi never overlaps Ryo vertically or horizontally when walking or stopped */
   if (!r.moving && dAtoR <= minSep + 2) {
-    if (dAtoR < minSep - 6) { followSnapBeside(a, r); return; }
+    if (dAtoR < minSep - 8) { followSnapBeside(a, r); return; }
     a.v = 0; a.moving = false; animWalk(a, 0); return;
   }
   if (dTtoR > 160 || (dToT > 160 && dAtoR > 160)) {
     if (dAtoR > 160 || !followLineOk(a.x, a.y, r.x, r.y)) { followSnapBeside(a, r); return; }
     try { if (typeof c2SideTrail === 'function') c2SideTrail(); else resetTrail(r.x, r.y, r.dir); } catch (eTr) {}
     tx = a.x; ty = a.y; dToT = 0;
-  } else if (dToT > 3 && (!okAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
+  } else if (dToT > 3 && (!aoiOkAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
     var rtx = tx, rty = ty;
-    if (!okAt(rtx, rty)) { rtx = r.x; rty = r.y; }
+    if (!aoiOkAt(rtx, rty)) { rtx = r.x; rty = r.y; }
     var rt = null;
     try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) rt = c2Route(a.x, a.y, rtx, rty, 1); } catch (eR1) {}
     if (!rt || !rt.length) { try { if (typeof findPath === 'function') rt = findPath(a.x, a.y, rtx, rty); } catch (eR2) {} }
@@ -19502,7 +19514,13 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   var moved = false;
   if (st > 0.05) {
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
-    var stepOk = function (px, py) { if (!okAt(px, py)) return false; var dn = Math.hypot(px - r.x, py - r.y); return dn >= minSep || dn >= dAtoR; };
+    var padCur = aoiOkAt(a.x, a.y);
+    var stepOk = function (px, py) {
+      if (padCur ? !aoiOkAt(px, py) : !okAt(px, py)) return false;
+      var sep = W.hid ? 26 : (Math.abs(px - r.x) < 28 ? 64 : 56);
+      var dn = Math.hypot(px - r.x, py - r.y);
+      return dn >= sep || dn >= dAtoR;
+    };
     if (stepOk(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
     else if (Math.abs(dx) > 0.5 && stepOk(nx, a.y)) { a.x = nx; moved = true; }
     else if (Math.abs(dy) > 0.5 && stepOk(a.x, ny)) { a.y = ny; moved = true; }
@@ -26701,7 +26719,7 @@ function intFade(mid, done) { var ms = root.FFF_HALL_MS != null ? Math.min(260, 
  * No actor is ever shown at a stale or wrong spot (the doorway, the old room's coordinates, the top of the screen). tools/building_check/door_flash.py checks it per frame. */
 var DOOR_HOLD = 130;
 function doorAoiSnap() { /* CH2-PLAYTEST-FIX #3: Aoi stands on her follow spot (the point on Ryo's trail she is walking to) before the black lifts, so she never creeps the last few px in view */
-  var a = W.aoi, t = W.trail; if (!a || !a.el || !t || !t.length || W.ambOn) return; /* W.cut is up during c2Enter's own fade: she still lands on her spot */ var need = W.hid ? 26 : 66, acc = 0, tx = t[0][0], ty = t[0][1];
+  var a = W.aoi, t = W.trail; if (!a || !a.el || !t || !t.length || W.ambOn || W.g38Ring) return; /* W.cut is up during c2Enter's own fade: she still lands on her spot */ var need = W.hid ? 26 : 66, acc = 0, tx = t[0][0], ty = t[0][1];
   for (var i = t.length - 1; i > 0; i--) { var d = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (acc + d >= need) { var k = (need - acc) / d; tx = t[i][0] + (t[i - 1][0] - t[i][0]) * k; ty = t[i][1] + (t[i - 1][1] - t[i][1]) * k; break; } acc += d; }
   if (Math.hypot(tx - a.x, ty - a.y) > 160) { aoiRest(); return; } a.x = tx; a.y = ty; a.v = 0; aoiRest(); a.v = 0; a.moving = false; try { animWalk(a, 0); } catch (e) {} }
 function aoiRest() { /* CH2-PLAYTEST-FIX #3: run her real follow() behind the black until she is at rest, so the reveal never shows her finishing the walk */
@@ -26709,7 +26727,7 @@ function aoiRest() { /* CH2-PLAYTEST-FIX #3: run her real follow() behind the bl
 function doorSettle() { try { doorAoiSnap(); [W.ryo, W.aoi].forEach(function (s) { if (s && s.el) place(s, 0); }); if (typeof camera === 'function') camera(true); } catch (e) {} }
 function doorPinAoi() { /* CH2-PLAYTEST-FIX #3 (Chained Echoes) + Release 3B: hold Aoi's revealed spot during fade lift, and cancel immediately if the active room changes so old-room coordinates can never pull her back */
   var a = W.aoi; if (!a || !a.el) return; var x = a.x, y = a.y, t0 = performance.now(), rid = W.inside ? W.inside.id : '';
-  (function hold() { var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid || performance.now() - t0 > 480 || (W.ryo && W.ryo.moving) || W.ambOn || (W.c2a || []).some(function (q) { return q.s === a; })) return; if (a.x !== x || a.y !== y) { a.x = x; a.y = y; a.v = 0; a.moving = false; try { animWalk(a, 0); place(a, 0); } catch (e) {} } requestAnimationFrame(hold); })(); }
+  (function hold() { var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid || W.g38Ring || performance.now() - t0 > 480 || (W.ryo && W.ryo.moving) || W.ambOn || (W.c2a || []).some(function (q) { return q.s === a; })) return; if (a.x !== x || a.y !== y) { a.x = x; a.y = y; a.v = 0; a.moving = false; try { animWalk(a, 0); place(a, 0); } catch (e) {} } requestAnimationFrame(hold); })(); }
 function doorHold(reveal) { var n = 0, go = function () { if (n++) return; doorSettle(); requestAnimationFrame(function () { doorSettle(); ev('world:door:reveal'); reveal(); doorPinAoi(); }); };
   requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, root.FFF_HALL_MS != null ? Math.min(DOOR_HOLD, 40) : DOOR_HOLD); }); }); setTimeout(go, 700); /* hidden tab: rAF may not run; never strand the black */ }
 /* switch the engine onto interior map id; o: { at: [x, y, dir], mode } */
@@ -58312,7 +58330,7 @@ function camPan(to, o, done) {
   var S_BLOCK = [
     /* A: lockers, bandai */ [96, 930, 180, 1230], [600, 940, 780, 1040],
     /* B: basket shelves, bench, scale, milk fridge, massage chair */ [880, 900, 1300, 950], [1000, 1150, 1260, 1190], [1420, 930, 1500, 1010], [1500, 1180, 1576, 1330], [840, 1240, 930, 1330],
-    /* C: the big tub, the small tub, the washing row + stools + Kerorin buckets (GG-279 solid), the crate */ [1700, 360, 2240, 600], [1700, 880, 1960, 1060], [2186, 700, 2310, 1320], [1640, 1180, 1740, 1260],
+    /* C: the big tub, the small tub, the washing row + stools + Kerorin buckets (GG-279 solid), the crate */ [1688, 352, 2248, 624], [1688, 868, 1972, 1076], [2186, 700, 2310, 1320], [1640, 1180, 1740, 1260],
     /* D: pipes along the wall, laundry carts, coal sacks */ [820, 300, 1580, 340], [960, 560, 1080, 640], [1300, 600, 1420, 680], [1480, 720, 1576, 816],
     /* E: the boiler, the coal pile, his chair, the shrine */ [180, 300, 560, 400], [600, 640, 760, 790], [110, 690, 200, 780], [640, 320, 760, 380]];
   var S_HIDE = [[96, 1232, 190, 1290], [600, 1042, 780, 1090], [1000, 1192, 1260, 1240], [1640, 1262, 1740, 1310], [960, 642, 1080, 690], [1300, 682, 1420, 730], [600, 792, 760, 820]];

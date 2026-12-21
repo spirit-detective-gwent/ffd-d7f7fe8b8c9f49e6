@@ -174,7 +174,8 @@ def static_checks(site):
         and "if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring)" in src
         and "var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid" in src
         and "W.chbTrack = 0; W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0;" in src
-        and "var minSep = W.hid ? 24 : 40;" in src,
+        and "function aoiOkAt(" in src
+        and "var minSep = W.hid ? 26 : (sameCol ? 64 : 56);" in src,
         "static_aoi_companion_pathing_and_doorpin_safety",
         "followLineOk + followSnapBeside + Ban hold + doorPinAoi room-change cancel + release() chbTrack reset wired"
     )
@@ -615,9 +616,10 @@ async def live_checks(site, capture):
             await J(pg, '''(() => {
               window.__AOI_REC.tag = 'gym_enter_and_ring';
               c2Go('gym', [640, 820, 3]);
-              g38IntoRing();
             })()''')
-            await pg.wait_for_timeout(3200)
+            await pg.wait_for_timeout(800)
+            await J(pg, '''(() => { g38IntoRing(); })()''')
+            await pg.wait_for_timeout(3600)
             await J(pg, '''(() => {
               window.__AOI_REC.tag = 'gym_ring_exit';
               g38RingBack();
@@ -662,6 +664,9 @@ async def live_checks(site, capture):
             # (d) Kitsune-no-Yu Bath Hall tubs: real walking around both big tub [1700,360,2240,600] and small tub [1700,880,1960,1060]
             await J(pg, '''(() => {
               window.__AOI_REC.tag = 'bath_hall_tubs_walk';
+              var e = c2S().e;
+              e.run_fac = 'arc'; e.seal_sento = 1; e.down_bat = 1; e.gg279PostGodaDone = 1;
+              e.nq = e.nq || {}; e.nq.won = { nw: 1, kissa: 1, yards: 1 };
               c2Go('sento', [1650, 720, 2]);
               window.__walkReal(2060, 660);
             })()''')
@@ -685,7 +690,7 @@ async def live_checks(site, capture):
                 if (!s.aok && !s.inRing) blocked.push(s);
                 if (!s.scripted) {
                   if (s.dist < minWalkDist) minWalkDist = s.dist;
-                  if (s.dist < 32) overlaps.push(s);
+                  if (s.dist < 48) overlaps.push(s);
                 }
                 if (!s.scripted && s.dist > 120) drifted.push(s);
               });
