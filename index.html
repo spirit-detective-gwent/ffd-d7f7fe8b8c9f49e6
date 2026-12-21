@@ -109995,6 +109995,73 @@ var CODEX2_ICONS = {
 })();
 
 /* ===== end revamped Codex ===== */
+/* GG286_BEGIN: Nails-route High Score Stop 4 soft-lock hotfix.
+ * On Nails' route the duplicate outside STAFF office (ckoff) is bolted, so Stop 4 (stage 'hotel') is only ever cleared by beating
+ * Punk Tetsu in the club's own back office (ckback). Neither ckAfterPunk path advances s2p6 past 'hotel'. Once Tetsu is dealt with,
+ * finish Stop 4 exactly like clubLink() does (tetsu, ckLink, stage 'club', qStep 4) - after the post-fight scene and on every
+ * room pop / save load, so an existing save advances on refresh without refighting him.
+ * Also: while Stop 4 was stuck at 'hotel', CHELD's clubLive() stayed true, so hideTetsu() was false and the beaten Tetsu was put back
+ * at his desk (ckPut) on every re-entry to ckback. A beaten Tetsu is never placed in ckback again. */
+(function (root) {
+  'use strict';
+  try {
+    var G = root.FFF_GG286 = { v: 1, fired: 0 };
+    function P6() { return root.FFF_S2P6; }
+    function S2() { try { return (SAVE.dg && SAVE.dg.c2) || null; } catch (e) { return null; } }
+    function nails() { try { var P = P6(); if (P && typeof P.nailsRun === 'function') return !!P.nailsRun(); var S = S2(); return !!(S && S.e && S.e.run_fac === 'arc'); } catch (e) { return false; } }
+    function dealt() {
+      try { var S = S2(); if (!S) return false;
+        if (S.ck && S.ck.f && S.ck.f.ck6) return true;
+        if (S.f && S.f.punk1) return true;
+        if (S.e && (S.e.ckSlip || S.e.down_ck)) return true;
+        var P = P6(); if (P && P.J && P.J().tetsu) return true;
+      } catch (e) { G.dealtErr = String(e && e.message || e); }
+      return false;
+    }
+    G.dealt = dealt;
+    function busyNow() { try { var d = document.getElementById('wdlg'); if (d && /\bon\b/.test(d.className || '')) return true; return !!(W.dgFight || W.dlg || W.busy || W.cut || W.fading || W.c2busy || ST.inGame); } catch (e) { return false; } }
+    function sv2() { try { if (typeof save === 'function') { save(); return; } } catch (e) {} try { root.WORLD_API.save(); } catch (e2) {} }
+    function check(why, force) {
+      try {
+        var P = P6(); if (!P || !P.J || !P.stg || !P.qOn) return false;
+        if (!nails() || !P.qOn()) return false;
+        var j = P.J();
+        if (P.stg() !== 'hotel' || j.ckLink) return false;
+        if (!dealt()) return false;
+        if (!force && busyNow()) return false;
+        var S = S2(); if (S) { S.ck = S.ck || {}; S.ck.f = S.ck.f || {}; if (!S.ck.f.ck6) S.ck.f.ck6 = 1; } /* beaten Tetsu is never a back-room foe again */
+        j.tetsu = 1; j.ckLink = 1; P.setStg('club');
+        try { var s = S2(); if (s && s.q[P.QID] != null && s.q[P.QID] !== 9) { s.q[P.QID] = Math.max(s.q[P.QID] | 0, 4); SAVE.qs = SAVE.qs || {}; SAVE.qs[P.QID] = s.q[P.QID]; } } catch (eq) {}
+        if (typeof c2RecordBossClear === 'function') { try { c2RecordBossClear('ckoff', { save: false }); } catch (er) {} }
+        try { if (typeof c2QSync === 'function') c2QSync(); } catch (es) {}
+        sv2(); G.fired++;
+        try { ev('world:gg286:stop4:' + (why || '')); } catch (ev0) {}
+        try { if (typeof P.resetPaint === 'function') P.resetPaint('ckoff'); if (typeof P.paintRoom === 'function') P.paintRoom(); } catch (ep) {}
+        try { if (typeof c2Room === 'function' && c2Room() === 'ckback') { [].slice.call(document.querySelectorAll('[data-who="chinpira1"],[data-ckf="ck6"]')).forEach(function (el) { if (!tetsuGone()) return; var s = null; (W.ints || []).forEach(function (q) { if (q && q.el === el) s = q; }); if (s) s.gone = 1; if (el.parentNode) el.parentNode.removeChild(el); }); if (typeof ckDraw === 'function') ckDraw(); } } catch (ed) {}
+        try { toast('Journal: Izakaya Tanuki, on the strip.'); } catch (et) {}
+        return true;
+      } catch (e) { G.err = String(e && e.message || e); return false; }
+    }
+    G.check = check;
+    function repairCk6() { try { if (!dealt()) return; var S = S2(); if (S && S.ck && S.ck.f && !S.ck.f.ck6) { S.ck.f.ck6 = 1; sv2(); } } catch (e) {} }
+    /* beaten Tetsu is gone from ckback, except in the visit where he was just beaten (his own post-fight lines play first) */
+    function tetsuGone() { try { if (!dealt()) return false; var CH = root.FFF_CHELD; if (CH && CH.just && typeof c2Room === 'function' && c2Room() === CH.just) return false; return true; } catch (e) { return false; } }
+    G.tetsuGone = tetsuGone;
+    if (typeof ckBackPeople === 'function') {
+      var bp0 = ckBackPeople;
+      ckBackPeople = function () {
+        repairCk6();
+        if (!tetsuGone() || !(root.FFF_CHELD && typeof root.FFF_CHELD.hideTetsu === 'function')) return bp0.apply(this, arguments);
+        var CH = root.FFF_CHELD, h0 = CH.hideTetsu; CH.hideTetsu = function () { return true; };
+        try { return bp0.apply(this, arguments); } finally { CH.hideTetsu = h0; }
+      };
+      G.wrappedBack = 1;
+    }
+    if (typeof c2Pop === 'function') { var pop0 = c2Pop; c2Pop = function () { var r = pop0.apply(this, arguments); try { repairCk6(); check('pop'); } catch (e) {} return r; }; G.wrappedPop = 1; }
+    setInterval(function () { try { check('tick'); } catch (e) {} }, 700);
+  } catch (eAll) { try { console.warn('GG286 init', eAll); } catch (e2) {} }
+})(window);
+/* GG286_END */
 })(this);
 
 ;
