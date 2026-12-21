@@ -58,14 +58,22 @@ SAMPLER = r"""(function(){ if (window.__gg275) return 1; window.__gg275 = [];
    var pk = [...document.querySelectorAll('.wsp.wsnpc')].filter(function(e){return e.dataset.who==='c2_punk'}).map(function(e){return getComputedStyle(e).visibility});
    var s = {t: Math.round(performance.now()), room: c2Room(), op: +op.toFixed(3), run: G ? G.running : 0,
      ryo: r ? [r.x, r.y] : null, aoi: a ? [a.x, a.y] : null, pk: pk.join(','), bub: document.querySelectorAll('.wbub2').length};
-   if (el && el._s) { var b = el.getBoundingClientRect(); s.n = {x: el._s.x, y: el._s.y, k: el._s.k, bg: el.style.backgroundPosition, bgi: el.dataset.bw || '', top: b.top, bot: b.bottom}; }
+   var hd = document.getElementById('wsHud'); s.hg = hd ? (hd.dataset.gghide || '') : ''; s.hud = hd ? (getComputedStyle(hd).display !== 'none' && getComputedStyle(hd).visibility !== 'hidden' ? 1 : 0) : 0;
+   var dl = document.querySelector('#wdlg.on'); s.dlg = dl ? dl.innerText.replace(/\s+/g, ' ').slice(0, 160) : '';
+   s.yard = G ? (G.yard || 0) : 0; var g5e = document.getElementById('g355'); s.shot = g5e ? 1 : 0;
+   var gt = document.querySelector('.wprop.bdgate b.chain'); s.gate = gt ? (gt.className + '|' + getComputedStyle(gt).display) : '';
+   s.flip = [...document.querySelectorAll('.wsp')].filter(function(e){return e.dataset && (e.dataset.who==='n13flip' || e.dataset.npc==='n13flip') && getComputedStyle(e).display!=='none'}).length;
+   s.nails = [...document.querySelectorAll('.wsp')].filter(function(e){return e.dataset && (e.dataset.who==='mb2_arcade' || e.dataset.npc==='mb2_arcade')}).length;
+   if (el && el._s) { var b = el.getBoundingClientRect(); s.n = {who: el.dataset.npc || el.dataset.who, x: el._s.x, y: el._s.y, k: el._s.k, bg: el.style.backgroundPosition, bgi: el.dataset.bw || '', top: b.top, bot: b.bottom}; }
    window.__gg275.push(s);
  } catch(e) { window.__gg275err = String(e); } requestAnimationFrame(tick); } requestAnimationFrame(tick); return 1; })()"""
 
-STATE = """JSON.stringify({room:c2Room(), cnt:FFF_MS.gg275.count(), ci:c2S().e.tk.gg275ci||0, at:c2S().e.tk.gg275ciAt||'', run:FFF_MS.gg275.running,
- dep:c2S().e.tk.dep, q:c2S().q.cq2_tk_dep, w:['br','mi','qy','ap'].map(function(k){return c2S().e.tk['w_'+k]?1:0}),
+STATE = """JSON.stringify({room:c2Room(), cnt:FFF_MS.gg275.count(), ci:c2S().e.tk.gg275ci||0, at:c2S().e.tk.gg275ciAt||'', run:FFF_MS.gg275.running, yardrun:FFF_MS.gg275.yard||0,
+ dep:c2S().e.tk.dep, yard:c2S().e.tk.gg275yard||0, rx:W.ryo?Math.round(W.ryo.x):0, ry:W.ryo?Math.round(W.ryo.y):0, q:c2S().q.cq2_tk_dep, w:['br','mi','qy','ap'].map(function(k){return c2S().e.tk['w_'+k]?1:0}),
  cut:!!W.cut, busy:W.c2busy||0, g355:!!document.getElementById('g355'), g5on:FFF_G355.on||0, g5key:FFF_G355.key||'', g5ph:FFF_G355.ph||'', g5done:FFF_G355.done('masa'),
  base:[c2S().e.baseOpen_dep||0, c2S().e.guardGone_depot||0], pend:FFF_G355.pend(), stageOp:FFF_MS.gg275.stageOp, rk:W.ryo&&W.ryo.k})"""
+
+EVHOOK = "(function(){ if (window.__gg275ev) return 1; window.__gg275ev = []; var U = root.FFF_UI; if (U && typeof U.ev === 'function') { var o = U.ev; U.ev = function (k) { try { window.__gg275ev.push([Math.round(performance.now()), String(k), c2Room()]); } catch (e) {} return o.apply(this, arguments); }; } return 1; })()"
 
 LANECHK = r"""(function(){ var out = {}; var G = FFF_MS.gg275; MS = FFF_MS;
  FFF_MS.list.forEach(function(D){ var L = G.lane[D.id]; var pl = G.lanePlan(D.id); var st = D.street; var hw = pl ? pl.hw : 30; var bad = 0, n = 0;
@@ -78,8 +86,18 @@ LANECHK = r"""(function(){ var out = {}; var G = FFF_MS.gg275; MS = FFF_MS;
 def static_checks(site):
     src = open(os.path.join(site, "index.html"), encoding="utf-8").read()
     rec("GG-275: Nails' dynamic 2nd-street check-in" in src, "static.module_present")
-    rec("nailsRun() && root.FFF_MS && FFF_MS.live)) { try { flipCheckIn" in src,
-        "static.flip_town_checkin_skipped_only_on_nails_route")
+    rec("inTown() && W.ryo && !nailsRun()) { try { flipCheckIn" in src and "FFF_MS.live)) { try { flipCheckIn" not in src,
+        "static.legacy_town_flipCheckIn_always_skipped_on_nails_route")
+    rec("c2Npc('n13flip', x, y, -Math.PI / 2)" in src and "s.el.dataset.npc = 'n13flip'" in src and "C2K.n13flip || 1.28) * (D.scale || 1) / 2" in src,
+        "static.checkin_actor_is_flip_n13flip")
+    _gl = re.search(r"GG\.LINES = function \(name\) \{ return \[(.*?)\n  function lockInSafe", src, re.S)
+    _glt = _gl.group(1) if _gl else ""
+    rec("['n13flip'," in _glt and "mb2_arcade" not in _glt, "static.checkin_dialogue_is_flip")
+    rec("if (ggCount(D) === 4 && !t.gg275yard) return ggYard(D, cont);" in src and "a[1] = [GG_YARD[0], GG_YARD[1], 3]" in src and "var GG_YARD = [4300, 3712];" in src,
+        "static.fourth_street_movie_relocates_to_masa_base")
+    rec("function gg275Padlock(f)" in src and "R.keys" in src, "static.padlock_beat_and_4key_briefing_present")
+    rec("var ggHide = !!(FINON || (MS.gg275 && (MS.gg275.running || MS.gg275.yard)));" in src, "static.stealth_hud_hidden_in_finale_and_checkin")
+    rec("function gg275Obj()" in src and "Take Masa\\u2019s 4 streets (any order)" in src, "static.any_order_objective_text")
     m = re.search(r"if \(qOn\(QD\) && nailsRun\(\)\) \{ /\* GG-275", src)
     rec(bool(m), "static.advance_any_order_gated_by_nailsRun")
     rec("function ggArc() { try { return E().run_fac === 'arc'; } catch (e) { return false; } }" in src and "if (!ggArc()) return false;" in src,
@@ -134,6 +152,7 @@ async def enter_street(pg, sid):
 async def clear_street(pg, sid, tag, shots=False, observe_brief=False):
     await enter_street(pg, sid)
     room = await J(pg, "c2Room()")
+    hud_before = await J(pg, "(function(){var h=document.getElementById('wsHud'); return h ? (getComputedStyle(h).display !== 'none' ? 1 : 0) : -1})()")
     await J(pg, "window.__gg275 = []; 1")
     await J(pg, "FFF_MS.streets['%s'].finale()" % sid)
     t = 0
@@ -141,10 +160,11 @@ async def clear_street(pg, sid, tag, shots=False, observe_brief=False):
     shot_ci = shot_talk = shot_out = False
     talked = False
     lines = []
+    ys = {"wrap": False}
     while t < 80000:
         await pg.wait_for_timeout(400); t += 400
         st = await J(pg, STATE)
-        if st['run']:
+        if st['run'] and not st.get('yardrun'):
             seen_ci = True
             if shots and not shot_ci and t > 0:
                 n = await J(pg, "(function(){var e=document.querySelector('.gg275nails'); if(!e||!e._s) return null; var f=document.getElementById('gg275black'); var b=e.getBoundingClientRect(); return [e._s.y, f?+getComputedStyle(f).opacity:0, b.top, b.bottom, innerHeight, getComputedStyle(e).visibility]})()")
@@ -162,9 +182,13 @@ async def clear_street(pg, sid, tag, shots=False, observe_brief=False):
         if d and st['run']:
             if d not in lines:
                 lines.append(d)
-            if shots and not shot_talk and 'two of Masa' in d:
+            if shots and not shot_talk and 'favorite rookies' in d:
                 await pg.wait_for_timeout(300)
                 await shot(pg, "ci_talk_" + sid); shot_talk = True
+        if shots and d and 'meet up with Flip' in d and not ys["wrap"]:
+            await pg.wait_for_timeout(1500)
+            if 'meet up with Flip' in (await dlg_text(pg)):
+                await shot(pg, "yard_wrap"); ys["wrap"] = True
         if st['room'] == 'town' and t > 3000 and not st['run']:
             break
         if d and t % 1200 < 400:
@@ -176,7 +200,8 @@ async def clear_street(pg, sid, tag, shots=False, observe_brief=False):
     # wins (w_*) and quest step are recorded; wait (up to ~32 s) until town is idle, clicking through the dialogue / Map paint
     idle = 0
     waited = 0
-    limit = 32000
+    limit = 60000 if observe_brief else 32000
+    yb = yp = yk = False
     while waited < limit:
         await pg.wait_for_timeout(500); waited += 500
         st = await J(pg, STATE)
@@ -192,6 +217,18 @@ async def clear_street(pg, sid, tag, shots=False, observe_brief=False):
                         break
                 await pg.wait_for_timeout(1800)
                 await shot(pg, "g355"); brief["shot"] = True
+        if observe_brief and shots and st['room'] == 'town':
+            if not yb and not g5 and not d and math.hypot(st.get('rx', 0) - 4300, st.get('ry', 0) - 3712) < 60:
+                op = await J(pg, "(function(){var f=document.getElementById('gg275black'); return f ? +getComputedStyle(f).opacity : 0})()")
+                if float(op or 0) < 0.05:
+                    await shot(pg, "yard_base"); yb = True
+            if not yp:
+                g = await J(pg, "(function(){var b=document.querySelector('.wprop.bdgate b.chain'); return b ? b.className : ''})()")
+                if g and 'slide' in g:
+                    await shot(pg, "yard_padlock"); yp = True
+            if not yk and d and ('key' in d.lower()) and ('Flip' in d):
+                await pg.wait_for_timeout(1600)
+                await shot(pg, "yard_keys"); yk = True
         if d and not st['g355']:
             await click_dlg(pg)
         if observe_brief and st['g355'] and waited % 1500 < 500:
@@ -205,7 +242,7 @@ async def clear_street(pg, sid, tag, shots=False, observe_brief=False):
     await pg.wait_for_timeout(800)
     st = await J(pg, STATE)
     st['brief_seen'] = brief["seen"]
-    return {"room_in": room, "seen_ci": seen_ci, "lines": lines, "samples": samples, "end": st, "brief": brief}
+    return {"hud_before": hud_before, "room_in": room, "seen_ci": seen_ci, "lines": lines, "samples": samples, "end": st, "brief": brief}
 
 
 def analyze(sid, samples):
@@ -399,6 +436,7 @@ async def live(site, capture):
         if capture:
             await shot(pg, 'map')
         await J(pg, "try{phClose()}catch(e){};1"); await pg.wait_for_timeout(800); await J(pg, HUSH)
+        await objective_checks(pg, "start", 0, capture)
         await J(pg, "phShell('journal');1"); await pg.wait_for_timeout(1500)
         jt = await J(pg, "(document.getElementById('wpause')||document.body).innerText.replace(/\\s+/g,' ')")
         rec(re.search(r"streets to take\s*·\s*0\s*/\s*4\s*·\s*any order", jt, re.I) is not None, "live.journal_card_any_order", jt[:300])
@@ -428,6 +466,7 @@ async def live(site, capture):
             srv, b, ctx, pg = await boot_ch2(p, site, errs)
             e0 = len(errs)
             await setup_stage1(pg)
+            await J(pg, EVHOOK)
             await J(pg, SAMPLER)
             tag = "_".join(order)
             ci_streets = []
@@ -440,20 +479,29 @@ async def live(site, capture):
                     ci_streets.append(sid)
                 if n == 1:
                     rec(not res['seen_ci'] and not end['ci'], "%s.street1_no_checkin" % tag, end)
+                if len(order) == 4 and n < 4:
+                    await objective_checks(pg, tag, n, capture and n in (1, 3))
                 if n == 2:
                     rec(res['seen_ci'] and end['ci'] == 1 and end['at'] == TKID[sid], "%s.street2_checkin_on_%s" % (tag, sid), {"at": end['at'], "lines": res['lines']})
                     an = analyze(sid, res['samples'])
-                    rec(an["appearances"] == 1, "%s.checkin_nails_appears_once" % tag, an["appearances"])
+                    rec(an["appearances"] == 1, "%s.checkin_flip_appears_once" % tag, an["appearances"])
                     rec(an["slides"] == 0 and an["moving"] > 20, "%s.no_sprite_sliding" % tag, {"slides": an["slides"], "moving": an["moving"]})
-                    rec(an["despawn_ok"], "%s.nails_removed_only_past_bottom_edge" % tag)
+                    rec(an["despawn_ok"], "%s.flip_removed_only_past_bottom_edge" % tag)
                     rec(an["relocs"] and all(o >= 0.999 for o in an["relocs"]), "%s.relocation_only_at_full_black" % tag, an["relocs"])
                     rec(end.get('stageOp') is not None and end['stageOp'] >= 0.999, "%s.staging_opacity_full_black" % tag, end.get('stageOp'))
                     rec(an["pk_visible"] == 0, "%s.punk_cast_hidden_during_checkin" % tag, an["pk_visible"])
                     rec(an["bub"] == 0, "%s.no_stray_bubbles" % tag, an["bub"])
-                    k_expect = {'bridge': 0.819, 'minato': 0.936, 'quay': 0.819, 'approach': 0.8775}[sid]
-                    rec(an["k"] is not None and abs(an["k"] - k_expect) < 0.01, "%s.nails_scale_matches_street" % tag, an["k"])
+                    k_expect = {'bridge': 0.7, 'minato': 0.8, 'quay': 0.7, 'approach': 0.75}[sid] * 1.28
+                    rec(an["k"] is not None and abs(an["k"] - k_expect) < 0.01, "%s.flip_scale_matches_street_C2K_n13flip" % tag, {"k": an["k"], "expect": round(k_expect, 4)})
                     joined = " ".join(res['lines'])
-                    rec("two of Masa" in joined or len(res['lines']) >= 1, "%s.checkin_dialogue_played" % tag, joined[:300])
+                    rec("favorite rookies" in joined and "Nails" not in joined.split("favorite rookies")[0][-40:], "%s.checkin_dialogue_is_flip" % tag, joined[:300])
+                    whos = sorted({sm['n'].get('who') for sm in res['samples'] if sm.get('n')})
+                    rec(whos == ['n13flip'], "%s.checkin_sprite_is_flip_n13flip" % tag, whos)
+                    hud_fin = [sm for sm in res['samples'] if sm['room'] == ROOM[sid] and sm.get('hud') and sm.get('hg') == '1']
+                    hud_cine = len([sm for sm in res['samples'] if sm['room'] == ROOM[sid] and sm.get('hg') == '1'])
+                    rec(hud_cine > 0, '%s.finale_or_checkin_observed_for_hud_check' % tag, hud_cine)
+                    rec(not hud_fin, "%s.stealth_hud_hidden_during_finale_and_checkin" % tag, len(hud_fin))
+                    rec(str(res.get('hud_before')) == '1', "%s.stealth_hud_shown_normally_on_entering_street" % tag, res.get('hud_before'))
                     st, moved = await controls_free(pg)
                     rec(st['room'] == 'town' and not st['cut'] and not st['busy'] and moved > 12, "%s.controls_unlock_in_town_after_checkin" % tag, {"moved": round(moved, 1), "cut": st['cut'], "busy": st['busy']})
                     if do_reload:
@@ -477,20 +525,98 @@ async def live(site, capture):
                     rec(seen_brief and res['brief'].get('key', 'masa') in ('masa', '') or (end['g5on'] and end.get('g5key') == 'masa') or end['g355'],
                         "%s.street4_g355_masa_briefing" % tag, {"seen": seen_brief, "key": res['brief'].get('key'), "done": end['g5done'], "ph": end['g5ph']})
                     rec(end['dep'] == 'done' and end['q'] == 9 and end['base'] == [1, 1], "%s.street4_unlocks_masa_base" % tag, end)
+                    await yard_checks(pg, tag, order, capture)
                     st, moved = await controls_free(pg)
                     rec(st['room'] == 'town' and not st['cut'] and not st['busy'] and moved > 12, "%s.controls_unlock_after_4of4" % tag, {"moved": round(moved, 1), "cut": st['cut'], "busy": st['busy']})
                 if len(order) < 4 and n == 2:
                     rec(end['q'] == 2, "%s.journal_progress_2" % tag, end['q'])
             rec(ci_streets == [order[1]], "%s.checkin_exactly_on_second_street" % tag, ci_streets)
+            evs = await pg.evaluate("() => window.__gg275ev || []")
+            fci = [e for e in evs if 'flipci:in' in e[1]]
+            rec(not fci, "%s.legacy_town_flipCheckIn_never_fires" % tag, fci[:4])
             rec(len(errs) == e0, "%s.zero_console_page_errors" % tag, errs[e0:])
             await b.close()
 
+
+
+LINEAR = ["Take the East Canal Bridge", "Take Minato-s", "Take the South Quay", "Take the Depot Approach", "East Canal Bridge", "Minato-s", "South Quay", "Depot Approach"]
+
+
+async def objective_checks(pg, tag, n, capture):
+    """Journal CURRENT OBJECTIVE / Now: and the Map 'Next:' badge show any-order progress; badge clear of the street pins."""
+    await J(pg, "try{phClose()}catch(e){};1"); await pg.wait_for_timeout(500)
+    await J(pg, "phShell('journal');1"); await pg.wait_for_timeout(1500)
+    jt = await J(pg, "(document.getElementById('wpause')||document.body).innerText.replace(/\\s+/g,' ')")
+    m = re.search(r"CURRENT OBJECTIVE\s*(.{0,80})", jt, re.I)
+    cur = m.group(1) if m else ""
+    m2 = re.search(r"Now:\s*(.{0,110})", jt)
+    now = m2.group(1) if m2 else ""
+    want = ("%d / 4" % n)
+    ok_cur = "any order" in cur.lower() and want in cur and not any(cur.strip().startswith(x) for x in ["Take the East", "Take Minato", "Take the South", "Take the Depot"])
+    rec(ok_cur, "%s.journal_current_objective_any_order_%d" % (tag, n), cur)
+    rec("any order" in now.lower() and want in now, "%s.journal_now_any_order_%d" % (tag, n), now)
+    if capture:
+        await shot(pg, "journal_%d" % n)
+    await J(pg, "try{phClose()}catch(e){};1"); await pg.wait_for_timeout(600)
+    await J(pg, "W.busy=false; W.phFrom='hud'; W.phBack='home'; pause('map');1"); await pg.wait_for_timeout(1800)
+    mp = await J(pg, """(function(){ var root = document.getElementById('wpause'); var nx = [...root.querySelectorAll('.mk.main')].map(function(e){var b=e.getBoundingClientRect(); var sp=e.querySelector('span'); var sb=sp?sp.getBoundingClientRect():b; return {t:(sp?sp.textContent:e.textContent).trim(), r:[b.left,b.top,b.right,b.bottom], s:[sb.left,sb.top,sb.right,sb.bottom]}; });
+      var pins = [...root.querySelectorAll('.tktgt')].map(function(e){var b=e.getBoundingClientRect(); var sp=e.querySelector('span'); var sb=sp?sp.getBoundingClientRect():b; return {t:(sp?sp.textContent:'').trim(), r:[b.left,b.top,b.right,b.bottom], s:[sb.left,sb.top,sb.right,sb.bottom]}; });
+      return {nx: nx, pins: pins}; })()""")
+    nx = mp.get('nx', []) if isinstance(mp, dict) else []
+    pins = mp.get('pins', []) if isinstance(mp, dict) else []
+    labs = [x['t'] for x in nx]
+    rec(bool(nx) and all("any order" in t.lower() and ("%d / 4" % n) in t for t in labs), "%s.map_next_badge_any_order_%d" % (tag, n), labs)
+    def ov(a, b):
+        return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+    hits = []
+    for x in nx:
+        for pn in pins:
+            if ov(x['s'], pn['s']) or ov(x['s'], pn['r']) or ov(x['r'], pn['s']) or ov(x['r'], pn['r']):
+                hits.append((x['t'], pn['t']))
+    rec(not hits and len(pins) == 4 - n, "%s.map_next_badge_clear_of_pins_%d" % (tag, n), {"hits": hits, "pins": len(pins), "nx": [ [round(v) for v in x['s']] for x in nx], "pinboxes": [[pn['t'], [round(v) for v in pn['s']]] for pn in pins]})
+    if capture:
+        await shot(pg, "map_%d" % n)
+    await J(pg, "try{phClose()}catch(e){};1"); await pg.wait_for_timeout(600); await J(pg, HUSH)
+
+
+async def yard_checks(pg, tag, order, capture):
+    S = [x for x in (await pg.evaluate("() => window.__gg275 || []"))]
+    sid = order[-1]
+    wrap = [x for x in S if x['room'] == ROOM[sid] and 'meet up with Flip' in (x.get('dlg') or '')]
+    rec(bool(wrap), "%s.yard_wrap_line_on_4th_street_%s" % (tag, sid), (wrap[0]['dlg'] if wrap else [x.get('dlg') for x in S if x.get('dlg')][-3:]))
+    # fade to black on the 4th street after the wrap line, sprites visible until full black
+    idx = S.index(wrap[0]) if wrap else 0
+    after = S[idx:]
+    blacks = [x for x in after if x['room'] == ROOM[sid] and x['op'] >= 0.999]
+    rec(bool(blacks), "%s.yard_fade_reaches_full_black_on_4th_street" % tag, max([x['op'] for x in after if x['room'] == ROOM[sid]] or [0]))
+    # relocation happens while black: first town sample
+    town = [x for x in after if x['room'] == 'town']
+    first_town = town[0] if town else None
+    rec(bool(first_town) and first_town['op'] >= 0.999, "%s.yard_town_entered_while_full_black" % tag, first_town and first_town['op'])
+    near = [x for x in town if x.get('ryo') and math.hypot(x['ryo'][0] - 4300, x['ryo'][1] - 3712) < 40]
+    rec(bool(near), "%s.yard_relocated_outside_masa_base" % tag, first_town and first_town.get('ryo'))
+    fade_in = [x for x in town if x.get('ryo') and math.hypot(x['ryo'][0] - 4300, x['ryo'][1] - 3712) < 40 and x['op'] < 0.05]
+    rec(bool(fade_in), "%s.yard_fade_in_outside_masa_base" % tag)
+    gates = [x.get('gate') for x in S if x.get('gate')]
+    rec(any('slide' in g for g in gates), "%s.flip_padlock_pops_off_yard_gate" % tag, sorted(set(gates))[:6])
+    rec(any('gg275off' in g or g.endswith('none') for g in gates), "%s.padlock_stays_off_after_drop" % tag, sorted(set(gates))[:6])
+    shotseen = any(x.get('shot') for x in town)
+    rec(shotseen, "%s.establishing_shot_played_at_masa_base" % tag)
+    lines = []
+    for x in town:
+        d = x.get('dlg') or ''
+        if d and d not in lines:
+            lines.append(d)
+    allt = " | ".join(lines)
+    rec("four keys" in allt.lower() or "Four keys" in allt, "%s.flip_4key_room_by_room_briefing" % tag, allt[:500])
+    hud = [x for x in S if x['room'] == ROOM[sid] and x.get('hud') and x.get('hg') == '1']
+    rec(not hud, "%s.stealth_hud_hidden_during_4th_street_finale" % tag, len(hud))
 
 def write_sheet(path):
     from PIL import Image, ImageDraw, ImageFont
     import io
     bridge = ['ci_walk_bridge', 'ci_talk_bridge', 'ci_walkout_bridge']
-    keys = ['flip_brief', 'map', 'journal'] + bridge + sorted(k for k in SHOTS if k.startswith('ci_') and k not in bridge) + ['g355']
+    keys = ['flip_brief', 'map', 'journal', 'map_0', 'journal_0', 'map_1', 'journal_1', 'map_3', 'journal_3', 'yard_wrap', 'yard_base', 'yard_padlock', 'yard_keys'] + bridge + sorted(k for k in SHOTS if k.startswith('ci_') and k not in bridge) + ['g355']
     ims = [(k, Image.open(io.BytesIO(SHOTS[k])).convert('RGB')) for k in keys if k in SHOTS]
     if not ims:
         return
