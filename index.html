@@ -58659,7 +58659,7 @@ function camPan(to, o, done) {
       box(g, 1650, 1130, 80, 52, '#8e939c', 4, 2.5); tx(g, '\u25a0', 1690, 1156, 12, '#55585f', 900); g.strokeStyle = '#a27c56'; g.lineWidth = 3; g.beginPath(); g.moveTo(1650, 1150); g.lineTo(1745, 1220); g.moveTo(1745, 1150); g.lineTo(1650, 1220); g.stroke();
       H.sign(g, 1970, 618, 120, 30, '#efe6d2', '\u3042\u3064\u3044\u6e6f 44\u2103', 13, '#c0392b'); H.sign(g, 1830, 1076, 110, 28, '#efe6d2', '\u306c\u308b\u3044\u6e6f', 13, '#3a6fa0'); H.sign(g, 2140, 274, 150, 34, '#f2c230', '\u3059\u3079\u308a\u6ce8\u610f', 13, '#2a211c', 'SLIPPERY', '#2a211c');
       g.save(); g.fillStyle = '#ffe35a'; g.beginPath(); g.ellipse(1860, 470, 12, 9, 0, 0, 7); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke(); g.beginPath(); g.arc(1868, 460, 7, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#f08a2a'; g.fillRect(1873, 459, 7, 4); g.restore();
-      H.cat(g, 2200, 598);
+      /* GGD-471: the ledge cat is now the live ambient sprite #gg471BathCat (BATH_CAT module), same size & spot */
       H.beams(g, [1640, 1900, 2140], 250, 1100, 0.07);
       [[1800, 420, 160, 0.34], [2060, 400, 190, 0.3], [1960, 520, 150, 0.22], [1820, 930, 120, 0.3], [1760, 760, 110, 0.14], [2200, 980, 140, 0.12], [1700, 340, 120, 0.2]].forEach(function (s) { H.steam(g, s[0], s[1], s[2], s[3]); });
       H.vig(g, 1620, 300, 2310, 1340, 0.28);
@@ -100845,6 +100845,7 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
     P.coat = { dz: -3, dx: 2 * s, fl: 2 + Math.abs(c), ph: p, hy: 0 }; P.px = 0.6 * s; return P; }
   root.RA = { snkPose: snkPose, ryoRun: ryoRun, aoiRun: aoiRun, ryoWalk: ryoWalk, aoiWalk: aoiWalk, raIdle: raIdle, raReady: raReady, use: use, VARS: VARS, paint: paint, figure: figure, joints: joints, walkPose: walkPose, idlePose: idlePose, hurtPose: hurtPose, kneelPose: kneelPose, readyPose: readyPose,
     bladePose: bladePose, bossIdle: bossIdle, bossReady: bossReady, bossStrike: bossStrike, swagPose: swagPose, snapPose: snapPose, slouchPose: slouchPose, smokePose: smokePose, shovePose: shovePose, leanPose: leanPose, sprayPose: sprayPose, FACE: FACE, cellCanvas: cellCanvas, COL: COL, S: S, base: base, pocket: pocket, grounded: grounded };
+
 })(this);
 
 /* tools/ryoaoi/wardrobe.js: every Ryo / Aoi outfit as a VARS delta on the approved v7 / v4 rig (load after ra.js).
@@ -110677,6 +110678,446 @@ var CODEX2_ICONS = {
   } catch (eAll) { try { console.warn('GG286 init', eAll); } catch (e2) {} }
 })(window);
 /* GG286_END */
+/* BATH_CAT_BEGIN */
+/* GGD-471 (Erik t2729u / t2730u): Kitsune-no-Yu Bath Hall ginger tabby on the hot-bath corner ledge.
+ * Chained Echoes-style ambient animal: no chat bubble, no dialogue, ever.
+ *  - tap him / interact near him  -> he stays curled and purrs (gentle body rumble + soft WebAudio purr)
+ *  - walk into him from any angle -> tiny startle hop, then he runs right (real run cycle) off the Bath Hall and stays gone
+ *  - leave the Bath Hall and come back -> he is curled up on his ledge again
+ * Same size and spot as the old painted cat: anchor (2200, 598), drawn ~62 x 42 world px. */
+(function () {
+  var root = window;
+  var HX = 2200, HY = 598;            /* old H.cat(g, 2200, 598) anchor */
+  var HALL = [1560, 290, 2320, 1345];  /* Bath Hall (east wing of c2_sento) */
+  var HALL_RIGHT = 2312;              /* inside face of the east wall */
+  var DPR = 3;
+  var BOX = { l: -60, t: -52, w: 114, h: 70 }; /* canvas around the anchor, leaves room for run poses */
+  var INK = '#2a1d14';
+  var C = {
+    base: '#e39a45', base2: '#d98a36', light: '#f2b869', shade: '#b8651f', deep: '#8e4716',
+    stripe: '#a8531a', stripe2: '#8c4214', cream: '#f6e3bf', cream2: '#ecd2a6',
+    pink: '#ee9a96', pink2: '#d9787a', nose: '#d9716c', eye: '#8aa33a', eyeRim: '#3a2a16'
+  };
+  var S = { mode: 'off', x: HX, y: HY, el: null, cv: null, g: null, frame: 0, t0: 0, purrT: 0, hop: 0, runT: 0, fled: 0,
+            inHall: false, inRoom: false, framesSeen: {}, lastRunX: null, runFrames: {}, purrs: 0, flees: 0, resets: 0, snd: 0 };
+  function now() { return performance.now(); }
+  function inSento() { try { return !!(typeof W !== 'undefined' && W && W.inside && W.inside.id === 'c2_sento' && W.ryo); } catch (e) { return false; } }
+  function inHallNow() { if (!inSento()) return false; var x = W.ryo.x, y = W.ryo.y; return x >= HALL[0] && x <= HALL[2] && y >= HALL[1] && y <= HALL[3]; }
+  function busyScene() { try { return !!(W.cut || W.fading || W.dgFight || document.querySelector('#game.on')); } catch (e) { return false; } }
+
+  /* ---------------- painting ---------------- */
+  function ell(g, x, y, rx, ry, rot, fill, stroke, lw) {
+    g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1.6; g.stroke(); }
+  }
+  function furNoise(g, path, x0, y0, x1, y1, n, seed) {
+    g.save(); g.beginPath(); path(); g.clip();
+    var s = seed || 7;
+    function rnd() { s = (s * 16807) % 2147483647; return s / 2147483647; }
+    for (var i = 0; i < n; i++) {
+      var x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0), a = 0.05 + rnd() * 0.09;
+      g.strokeStyle = rnd() < 0.5 ? 'rgba(255,226,170,' + a + ')' : 'rgba(120,60,20,' + a + ')';
+      g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 1.2 + rnd() * 1.6, y + 0.6 + rnd() * 0.8); g.stroke();
+    }
+    g.restore();
+  }
+  function bodyPath(g) {
+    g.beginPath();
+    g.moveTo(-25, -6);
+    g.bezierCurveTo(-29, -18, -18, -25, -6, -24.5);
+    g.bezierCurveTo(4, -24, 10, -22, 14, -19);
+    g.bezierCurveTo(20, -14, 20, -4, 16, 1);
+    g.bezierCurveTo(10, 6.5, -6, 7, -16, 5.5);
+    g.bezierCurveTo(-24, 4, -27, 0, -25, -6);
+    g.closePath();
+  }
+  function drawRest(g, o) {
+    o = o || {};
+    var breathe = o.breathe || 0; /* 0..1 */
+    /* contact shadow */
+    g.save(); var sh = g.createRadialGradient(-2, 6, 2, -2, 6, 30); sh.addColorStop(0, 'rgba(20,14,10,.34)'); sh.addColorStop(1, 'rgba(20,14,10,0)');
+    g.fillStyle = sh; g.beginPath(); g.ellipse(-2, 6.5, 31, 5.5, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    g.save(); g.scale(1, 1 + breathe * 0.025); g.translate(0, -breathe * 0.4);
+    /* tail curled around the front, from the left haunch along the bottom to the right */
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-23, -2); g.bezierCurveTo(-31, 2, -29, 9, -18, 8.6); g.bezierCurveTo(-8, 8.4, 2, 8.8, 9, 6.6);
+    g.strokeStyle = INK; g.lineWidth = 8.2; g.stroke();
+    g.strokeStyle = C.base2; g.lineWidth = 6; g.stroke();
+    g.save(); g.beginPath(); g.moveTo(-23, -2); g.bezierCurveTo(-31, 2, -29, 9, -18, 8.6); g.bezierCurveTo(-8, 8.4, 2, 8.8, 9, 6.6);
+    g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,0)'; g.stroke(); g.restore();
+    /* tail rings */
+    g.strokeStyle = C.stripe; g.lineWidth = 1.8;
+    [[-27.5, 4.2, -25.5, 7.4], [-20, 5.6, -19.6, 8.8], [-12, 5.6, -12, 8.8], [-4, 5.8, -4.2, 8.9], [3.5, 5.2, 3, 8.2]].forEach(function (p) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.stroke(); });
+    g.fillStyle = C.cream; g.beginPath(); g.arc(9.2, 6.5, 2.4, 0, 7); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.1; g.stroke();
+    /* body */
+    bodyPath(g);
+    var bg = g.createLinearGradient(0, -25, 0, 7);
+    bg.addColorStop(0, C.light); bg.addColorStop(0.45, C.base); bg.addColorStop(1, C.base2);
+    g.fillStyle = bg; g.fill();
+    g.save(); bodyPath(g); g.clip();
+    /* belly / lower shade */
+    var sg = g.createLinearGradient(0, -4, 0, 8); sg.addColorStop(0, 'rgba(142,71,22,0)'); sg.addColorStop(1, 'rgba(142,71,22,.45)');
+    g.fillStyle = sg; g.fillRect(-30, -6, 52, 14);
+    /* haunch */
+    g.strokeStyle = 'rgba(120,60,20,.45)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(-15, -7, 8.5, 11, -0.25, Math.PI * 0.75, Math.PI * 1.75); g.stroke();
+    /* tabby stripes over the back */
+    g.fillStyle = C.stripe;
+    [[-19, -0.35], [-12.5, -0.2], [-6, -0.08], [0.5, 0.02], [6.5, 0.12]].forEach(function (s, i) {
+      var x = s[0]; g.save(); g.translate(x, -22); g.rotate(s[1]);
+      g.beginPath(); g.moveTo(-1.4, -2); g.quadraticCurveTo(-2.6, 5, -1.2, 10 + (i % 2)); g.lineTo(1.3, 9.5 + (i % 2)); g.quadraticCurveTo(0.6, 4, 1.5, -2); g.closePath(); g.fill(); g.restore();
+    });
+    /* spine line hint */
+    g.strokeStyle = 'rgba(140,66,20,.55)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(-22, -20); g.quadraticCurveTo(-8, -24.6, 8, -20.5); g.stroke();
+    /* mackerel flecks on the flank */
+    g.fillStyle = 'rgba(168,83,26,.55)';
+    [[-17, -3], [-11, -1], [-5, -2], [1, -1], [-14, 2], [-8, 3]].forEach(function (p) { g.beginPath(); g.ellipse(p[0], p[1], 1.3, 0.8, 0.3, 0, 7); g.fill(); });
+    furNoise(g, function () { bodyPath(g); }, -28, -26, 20, 8, 150, 11);
+    g.restore();
+    bodyPath(g); g.strokeStyle = INK; g.lineWidth = 1.7; g.stroke();
+    /* tucked cream front paws */
+    ell(g, 8.5, 4.2, 4.2, 2.2, 0, C.cream, INK, 1.1); ell(g, 13.2, 4.0, 3.6, 2.1, 0, C.cream2, INK, 1.1);
+    g.strokeStyle = 'rgba(120,80,50,.6)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(8, 3); g.lineTo(8, 5.4); g.moveTo(10, 3.2); g.lineTo(10, 5.4); g.stroke();
+    /* head */
+    var hx = 20.5, hy = -16.5;
+    /* ears */
+    function ear(ax, bx, tipx, tipy, inner) {
+      g.beginPath(); g.moveTo(ax, hy - 6); g.lineTo(tipx, tipy); g.lineTo(bx, hy - 7.5); g.closePath();
+      g.fillStyle = C.base; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.lineJoin = 'round'; g.stroke();
+      if (inner) { g.beginPath(); g.moveTo(ax + 1.3, hy - 7); g.lineTo(tipx + inner, tipy + 3.2); g.lineTo(bx - 1.2, hy - 7.8); g.closePath(); g.fillStyle = C.pink; g.fill(); }
+    }
+    var perk = o.perk ? -1.6 : 0;
+    ear(hx - 9.5, hx - 3.2, hx - 7.6, hy - 17 + perk, -0.3);
+    ear(hx + 2.2, hx + 8.6, hx + 7.2, hy - 17.5 + perk, 0.2);
+    /* skull + cheeks */
+    g.beginPath();
+    g.moveTo(hx - 10.5, hy - 3);
+    g.bezierCurveTo(hx - 11, hy - 9, hx - 5, hy - 11.5, hx, hy - 11.3);
+    g.bezierCurveTo(hx + 6, hy - 11.4, hx + 10.6, hy - 8.5, hx + 10.8, hy - 2.5);
+    g.bezierCurveTo(hx + 11.2, hy + 2.5, hx + 8.5, hy + 7.2, hx + 3, hy + 8.4);
+    g.bezierCurveTo(hx - 2, hy + 9.4, hx - 8.5, hy + 7.6, hx - 10.4, hy + 3);
+    g.closePath();
+    var hg = g.createRadialGradient(hx - 2, hy - 5, 2, hx, hy, 13); hg.addColorStop(0, C.light); hg.addColorStop(0.6, C.base); hg.addColorStop(1, C.base2);
+    g.fillStyle = hg; g.fill();
+    g.save(); g.clip();
+    /* forehead M / tabby lines */
+    g.strokeStyle = C.stripe; g.lineWidth = 1.2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx - 3.5, hy - 10.5); g.lineTo(hx - 2.6, hy - 6.5); g.moveTo(hx, hy - 11); g.lineTo(hx, hy - 7); g.moveTo(hx + 3.5, hy - 10.5); g.lineTo(hx + 2.6, hy - 6.5); g.stroke();
+    /* cheek stripes */
+    g.lineWidth = 1; g.beginPath(); g.moveTo(hx - 10, hy + 1); g.lineTo(hx - 6.5, hy + 1.6); g.moveTo(hx - 9.8, hy + 3.6); g.lineTo(hx - 6.8, hy + 3.6); g.stroke();
+    g.beginPath(); g.moveTo(hx + 10.4, hy + 0.5); g.lineTo(hx + 7.2, hy + 1.2); g.stroke();
+    furNoise(g, function () { g.rect(hx - 12, hy - 12, 24, 22); }, hx - 11, hy - 11, hx + 11, hy + 8, 50, 5);
+    g.restore();
+    g.beginPath();
+    g.moveTo(hx - 10.5, hy - 3);
+    g.bezierCurveTo(hx - 11, hy - 9, hx - 5, hy - 11.5, hx, hy - 11.3);
+    g.bezierCurveTo(hx + 6, hy - 11.4, hx + 10.6, hy - 8.5, hx + 10.8, hy - 2.5);
+    g.bezierCurveTo(hx + 11.2, hy + 2.5, hx + 8.5, hy + 7.2, hx + 3, hy + 8.4);
+    g.bezierCurveTo(hx - 2, hy + 9.4, hx - 8.5, hy + 7.6, hx - 10.4, hy + 3);
+    g.closePath(); g.strokeStyle = INK; g.lineWidth = 1.6; g.stroke();
+    /* cream muzzle */
+    ell(g, hx - 2.2, hy + 4.6, 3.6, 2.6, 0, C.cream, null); ell(g, hx + 2.6, hy + 4.6, 3.6, 2.6, 0, C.cream, null);
+    /* eyes: relaxed / happy squint while purring */
+    g.strokeStyle = '#2a1a10'; g.lineWidth = 1.3; g.lineCap = 'round';
+    if (o.purr) {
+      g.beginPath(); g.moveTo(hx - 6.6, hy - 1.2); g.quadraticCurveTo(hx - 4, hy - 3.6, hx - 1.4, hy - 1.2); g.stroke();
+      g.beginPath(); g.moveTo(hx + 2.2, hy - 1.2); g.quadraticCurveTo(hx + 4.8, hy - 3.6, hx + 7.4, hy - 1.2); g.stroke();
+    } else {
+      g.beginPath(); g.moveTo(hx - 6.6, hy - 2); g.quadraticCurveTo(hx - 4, hy - 0.6, hx - 1.4, hy - 2); g.stroke();
+      g.beginPath(); g.moveTo(hx + 2.2, hy - 2); g.quadraticCurveTo(hx + 4.8, hy - 0.6, hx + 7.4, hy - 2); g.stroke();
+      g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 0.7;
+      g.beginPath(); g.moveTo(hx - 6.2, hy - 3.6); g.quadraticCurveTo(hx - 4, hy - 4.6, hx - 1.8, hy - 3.6); g.stroke();
+    }
+    /* nose + mouth */
+    g.fillStyle = C.nose; g.beginPath(); g.moveTo(hx - 1.3, hy + 2.6); g.lineTo(hx + 1.5, hy + 2.6); g.lineTo(hx + 0.1, hy + 4.1); g.closePath(); g.fill();
+    g.strokeStyle = '#5a2a1a'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(hx + 0.1, hy + 4.1); g.lineTo(hx + 0.1, hy + 5); g.moveTo(hx + 0.1, hy + 5); g.quadraticCurveTo(hx - 1.4, hy + 6.2, hx - 2.6, hy + 5.2); g.moveTo(hx + 0.1, hy + 5); g.quadraticCurveTo(hx + 1.6, hy + 6.2, hx + 2.8, hy + 5.2); g.stroke();
+    /* whiskers */
+    g.strokeStyle = 'rgba(255,248,230,.8)'; g.lineWidth = 0.55;
+    g.beginPath(); g.moveTo(hx - 3, hy + 4.2); g.lineTo(hx - 14, hy + 2.6); g.moveTo(hx - 3, hy + 5.2); g.lineTo(hx - 13.5, hy + 6.4);
+    g.moveTo(hx + 3.4, hy + 4.2); g.lineTo(hx + 13.5, hy + 2.8); g.moveTo(hx + 3.4, hy + 5.2); g.lineTo(hx + 13, hy + 6.6); g.stroke();
+    g.restore();
+  }
+  /* running poses facing right. f = 0..3 : 0 stretched stride, 1 tucked gather, 2 mid-bound (airborne), 3 landing reach */
+  function leg(g, x0, y0, x1, y1, x2, y2, col, w) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2);
+    g.strokeStyle = INK; g.lineWidth = w + 2.2; g.stroke();
+    g.strokeStyle = col; g.lineWidth = w; g.stroke();
+    ell(g, x2, y2 + 0.4, 2.1, 1.5, 0, C.cream, INK, 0.9);
+  }
+  function drawRun(g, f) {
+    var air = (f === 2) ? -5 : (f === 1 ? -1.5 : 0);
+    /* ground shadow (smaller when airborne) */
+    g.save(); var sw = f === 2 ? 22 : 28; g.fillStyle = 'rgba(20,14,10,' + (f === 2 ? .18 : .3) + ')'; g.beginPath(); g.ellipse(-2, 9, sw, 3.6, 0, 0, 7); g.fill(); g.restore();
+    g.save(); g.translate(0, air);
+    var stretch = f === 0 ? 1.12 : f === 1 ? 0.86 : f === 2 ? 1.06 : 1.0;
+    /* far legs */
+    if (f === 0) { leg(g, -14, -4, -22, 1, -29, 5, C.shade, 2.6); leg(g, 12, -4, 20, 0, 27, 3, C.shade, 2.4); }
+    else if (f === 1) { leg(g, -13, -4, -10, 3, -6, 6, C.shade, 2.6); leg(g, 11, -4, 9, 2, 12, 6, C.shade, 2.4); }
+    else if (f === 2) { leg(g, -14, -4, -20, -2, -27, -4, C.shade, 2.6); leg(g, 12, -4, 17, -1, 23, -3, C.shade, 2.4); }
+    else { leg(g, -14, -4, -19, 2, -22, 7, C.shade, 2.6); leg(g, 12, -4, 18, 2, 22, 7, C.shade, 2.4); }
+    /* tail streaming behind (left) */
+    g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-20 * stretch, -12);
+    if (f === 1) { g.bezierCurveTo(-30, -16, -34, -26, -30, -31); } else if (f === 2) { g.bezierCurveTo(-32, -13, -40, -15, -44, -20); } else { g.bezierCurveTo(-32, -12, -40, -14, -45, -17); }
+    g.strokeStyle = INK; g.lineWidth = 6.4; g.stroke(); g.strokeStyle = C.base2; g.lineWidth = 4.4; g.stroke();
+    g.strokeStyle = C.stripe; g.lineWidth = 1.4;
+    [[-28, -13.2], [-34, -14.2], [-40, -15.6]].forEach(function (p) { if (f === 1) return; g.beginPath(); g.moveTo(p[0], p[1] - 2.4); g.lineTo(p[0] + 0.6, p[1] + 2.4); g.stroke(); });
+    /* body */
+    g.save(); g.scale(stretch, 1);
+    g.beginPath();
+    g.moveTo(-21, -10);
+    g.bezierCurveTo(-22, -19, -12, -22, -2, -21.5);
+    g.bezierCurveTo(8, -21.5, 16, -19, 19, -13);
+    g.bezierCurveTo(21, -8, 18, -3, 12, -2.5);
+    g.bezierCurveTo(2, -1.5, -12, -1.5, -18, -3.5);
+    g.bezierCurveTo(-22, -5, -22, -7, -21, -10);
+    g.closePath();
+    var bg = g.createLinearGradient(0, -22, 0, -2); bg.addColorStop(0, C.light); bg.addColorStop(0.5, C.base); bg.addColorStop(1, C.base2);
+    g.fillStyle = bg; g.fill();
+    g.save(); g.clip();
+    g.fillStyle = C.stripe;
+    [-15, -9.5, -4, 1.5, 7].forEach(function (x, i) { g.save(); g.translate(x, -21); g.rotate(-0.1 + i * 0.05); g.beginPath(); g.moveTo(-1.3, -1); g.quadraticCurveTo(-2.2, 5, -1, 9); g.lineTo(1.2, 8.6); g.quadraticCurveTo(0.6, 4, 1.4, -1); g.closePath(); g.fill(); g.restore(); });
+    g.fillStyle = 'rgba(246,227,191,.75)'; g.beginPath(); g.ellipse(-2, -3.2, 14, 2.2, 0, 0, 7); g.fill();
+    furNoise(g, function () { g.rect(-24, -24, 46, 24); }, -22, -22, 20, -2, 90, 3);
+    g.restore();
+    g.strokeStyle = INK; g.lineWidth = 1.7; g.stroke();
+    g.restore();
+    /* near legs */
+    if (f === 0) { leg(g, -12, -3, -19, 3, -26, 8, C.base2, 3); leg(g, 13, -3, 21, 2, 29, 6, C.base, 2.8); }
+    else if (f === 1) { leg(g, -11, -3, -4, 2, -9, 7, C.base2, 3); leg(g, 12, -3, 6, 2, 11, 7, C.base, 2.8); }
+    else if (f === 2) { leg(g, -12, -3, -22, 0, -30, -1, C.base2, 3); leg(g, 13, -3, 20, 1, 28, 0, C.base, 2.8); }
+    else { leg(g, -12, -3, -17, 3, -20, 8.5, C.base2, 3); leg(g, 13, -3, 19, 3, 24, 8.5, C.base, 2.8); }
+    /* neck + head */
+    var hx = 22 * (f === 1 ? 0.95 : 1) + 1, hy = -19;
+    g.beginPath(); g.moveTo(hx - 9, hy - 6.5); g.lineTo(hx - 8.5, hy - 16); g.lineTo(hx - 3, hy - 8.5); g.closePath(); g.fillStyle = C.base; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.moveTo(hx - 8, hy - 7.5); g.lineTo(hx - 8.2, hy - 13.5); g.lineTo(hx - 4.6, hy - 8.8); g.closePath(); g.fillStyle = C.pink; g.fill();
+    g.beginPath(); g.moveTo(hx + 1.5, hy - 8); g.lineTo(hx + 5.5, hy - 16.5); g.lineTo(hx + 7.5, hy - 6.5); g.closePath(); g.fillStyle = C.base; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.moveTo(hx + 2.8, hy - 8.4); g.lineTo(hx + 5.3, hy - 13.8); g.lineTo(hx + 6.3, hy - 7.4); g.closePath(); g.fillStyle = C.pink; g.fill();
+    g.beginPath(); g.moveTo(hx - 10, hy - 2); g.bezierCurveTo(hx - 10, hy - 8, hx - 4, hy - 10.5, hx + 1, hy - 10);
+    g.bezierCurveTo(hx + 6, hy - 9.6, hx + 9, hy - 6.5, hx + 11.5, hy - 2.5); g.quadraticCurveTo(hx + 13, hy - 0.5, hx + 11, hy + 1);
+    g.bezierCurveTo(hx + 8, hy + 5.5, hx + 1, hy + 7, hx - 5, hy + 5.5); g.bezierCurveTo(hx - 9, hy + 4.5, hx - 10.2, hy + 1.5, hx - 10, hy - 2); g.closePath();
+    var hg = g.createRadialGradient(hx - 2, hy - 4, 2, hx, hy, 12); hg.addColorStop(0, C.light); hg.addColorStop(1, C.base2); g.fillStyle = hg; g.fill();
+    g.save(); g.clip(); g.strokeStyle = C.stripe; g.lineWidth = 1.1; g.beginPath(); g.moveTo(hx - 3, hy - 9.5); g.lineTo(hx - 2.4, hy - 6); g.moveTo(hx, hy - 10); g.lineTo(hx + 0.4, hy - 6.5); g.stroke(); g.restore();
+    g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke();
+    /* cream muzzle */
+    ell(g, hx + 8.6, hy + 1.2, 3.4, 2.4, 0.2, C.cream, null);
+    g.fillStyle = C.nose; g.beginPath(); g.arc(hx + 11.4, hy - 0.4, 1.2, 0, 7); g.fill();
+    /* alert eye */
+    ell(g, hx + 2.6, hy - 2.6, 2.3, 2.5, 0, '#c9d46a', INK, 0.9); ell(g, hx + 3, hy - 2.6, 0.9, 2, 0, '#1a120a', null);
+    g.restore();
+  }
+  function render() {
+    var g = S.g; if (!g) return;
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, BOX.w, BOX.h);
+    g.save(); g.translate(-BOX.l, -BOX.t);
+    var t = now();
+    if (S.mode === 'run' || S.mode === 'startle') {
+      if (S.mode === 'startle') drawRest(g, { perk: 1 });
+      else drawRun(g, S.frame % 4);
+    } else {
+      var purring = S.mode === 'purr';
+      drawRest(g, { breathe: purring ? 0 : (Math.sin(t / 650) * 0.5 + 0.5), purr: purring });
+    }
+    g.restore();
+  }
+
+  /* ---------------- DOM ---------------- */
+  function mapEl() { return document.getElementById('wimap'); }
+  function ensureEl() {
+    var m = mapEl(); if (!m || m.dataset.int !== 'c2_sento') return null;
+    if (S.el && S.el.isConnected && S.el.parentNode === m) return S.el;
+    var old = document.getElementById('gg471BathCat'); if (old) old.remove();
+    var c = document.createElement('canvas'); c.id = 'gg471BathCat'; c.className = 'gg471-bath-cat';
+    c.width = BOX.w * DPR; c.height = BOX.h * DPR;
+    c.style.cssText = 'position:absolute;width:' + BOX.w + 'px;height:' + BOX.h + 'px;pointer-events:none;image-rendering:auto;';
+    m.appendChild(c); S.el = c; S.cv = c; S.g = c.getContext('2d');
+    return c;
+  }
+  function placeEl(dx, dy) {
+    if (!S.el) return;
+    var gy = S.y + 6;
+    S.el.style.left = (S.x + BOX.l + (dx || 0)) + 'px';
+    S.el.style.top = (S.y + BOX.t + (dy || 0) - (S.hop || 0)) + 'px';
+    S.el.style.zIndex = String(100 + Math.round(gy));
+  }
+  function show(v) { if (S.el) S.el.style.visibility = v ? 'visible' : 'hidden'; }
+  function removeEl() { var o = document.getElementById('gg471BathCat'); if (o) o.remove(); S.el = null; S.cv = null; S.g = null; }
+
+  function spawnRest() {
+    S.x = HX; S.y = HY; S.mode = 'rest'; S.fled = 0; S.frame = 0; S.hop = 0;
+    if (!ensureEl()) return;
+    S.el.dataset.state = 'rest'; show(true); placeEl(0, 0); render();
+  }
+
+  /* ---------------- sound ---------------- */
+  function purrSound() {
+    try {
+      var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || A.sfxOn === false) return false;
+      var c = A.ctx; if (c.state && c.state !== 'running') { try { c.resume && c.resume(); } catch (eR) {} }
+      var t = c.currentTime, dur = 1.45, v = 0.16 * (A.sfxVol == null ? 1 : A.sfxVol);
+      var o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(27, t);
+      var o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.setValueAtTime(54, t);
+      var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(220, t); lp.Q.value = 1.2;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.18);
+      g.gain.setValueAtTime(v, t + dur - 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      /* 25 Hz purr pulse */
+      var lfo = c.createOscillator(); lfo.type = 'sine'; lfo.frequency.setValueAtTime(25, t);
+      var lg = c.createGain(); lg.gain.setValueAtTime(v * 0.55, t);
+      lfo.connect(lg); lg.connect(g.gain);
+      var g2 = c.createGain(); g2.gain.value = 0.5;
+      o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(A.fx || c.destination);
+      o.start(t); o2.start(t); lfo.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+      S.snd++; return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------------- behaviour ---------------- */
+  function purr() {
+    if (S.mode !== 'rest' && S.mode !== 'purr') return false;
+    S.mode = 'purr'; S.purrT = now(); S.purrs++; if (S.el) S.el.dataset.state = 'purr';
+    purrSound(); return true;
+  }
+  function flee() {
+    if (S.mode !== 'rest' && S.mode !== 'purr') return false;
+    S.mode = 'startle'; S.t0 = now(); S.flees++; S.runFrames = {}; if (S.el) S.el.dataset.state = 'startle';
+    render(); return true;
+  }
+  var RUN_V = 330; /* world px / s */
+  function step(dt) {
+    var t = now();
+    if (S.mode === 'purr') {
+      var e = t - S.purrT;
+      if (e >= 1400) { S.mode = 'rest'; if (S.el) S.el.dataset.state = 'rest'; placeEl(0, 0); render(); return; }
+      var env = Math.min(1, e / 120) * Math.min(1, (1400 - e) / 200);
+      var dx = Math.sin(e / 1000 * Math.PI * 2 * 17) * 1.25 * env;
+      var dy = Math.sin(e / 1000 * Math.PI * 2 * 23) * 0.45 * env;
+      placeEl(dx, dy);
+      if (!S._lastPurrDraw || t - S._lastPurrDraw > 90) { S._lastPurrDraw = t; render(); }
+      return;
+    }
+    if (S.mode === 'startle') {
+      var es = t - S.t0;
+      S.hop = Math.sin(Math.min(1, es / 170) * Math.PI) * 5;
+      placeEl(0, 0);
+      if (es >= 170) { S.hop = 0; S.mode = 'run'; S.runT = t; S.frame = 0; S.lastRunX = S.x; if (S.el) S.el.dataset.state = 'run'; render(); }
+      return;
+    }
+    if (S.mode === 'run') {
+      var er = t - S.runT;
+      S.x += RUN_V * dt;
+      var nf = Math.floor(er / 75) % 4;
+      if (nf !== S.frame) { S.frame = nf; render(); }
+      S.runFrames[S.frame] = 1;
+      placeEl(0, 0);
+      if (S.x + BOX.l > HALL_RIGHT + 2) { S.mode = 'gone'; S.fled = 1; show(false); if (S.el) S.el.dataset.state = 'gone'; }
+      return;
+    }
+    if (S.mode === 'rest') {
+      if (!S._lastBreath || t - S._lastBreath > 80) { S._lastBreath = t; render(); }
+    }
+  }
+  function bumpCheck() {
+    if ((S.mode !== 'rest' && S.mode !== 'purr') || !W.ryo || busyScene()) return;
+    var rx = W.ryo.x, ry = W.ryo.y;
+    /* cat body spans roughly x 2172..2232, y 564..606; Ryo's feet point touching its proximity from any reachable side */
+    var cx = Math.max(2174, Math.min(2230, rx)), cy = Math.max(576, Math.min(604, ry));
+    var d = Math.hypot(rx - cx, ry - cy);
+    if (d < 40) flee();
+  }
+  function tick(ts) {
+    try {
+      var dt = Math.min(0.05, (ts - (S._last || ts)) / 1000); S._last = ts;
+      var room = inSento(), hall = inHallNow();
+      if (!room) { if (S.inRoom) { removeEl(); } S.inRoom = false; S.inHall = false; S.mode = 'off'; S.fled = 0; }
+      else {
+        S.inRoom = true;
+        if (!hall) { if (S.inHall && S.fled) { S.fled = 0; S.leftHall = 1; } S.inHall = false; if (S.el) show(false); }
+        else {
+          if (!S.inHall) {
+            /* entered the Bath Hall: always curled up on his ledge */
+            var wasGone = S.mode === 'gone' || S.leftHall;
+            spawnRest(); if (wasGone) S.resets++; S.leftHall = 0;
+          } else if (!S.el || !S.el.isConnected) {
+            if (S.mode !== 'gone') { var m0 = S.mode; spawnRest(); } else { ensureEl(); show(false); }
+          }
+          S.inHall = true;
+          if (S.el && S.mode !== 'gone' && S.el.style.visibility === 'hidden' && !busyScene()) show(true);
+          if (S.mode === 'gone' && S.el) show(false);
+          bumpCheck();
+          step(dt);
+        }
+      }
+    } catch (eT) {}
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------------- input: tap him = purr (never walks Ryo onto him) ---------------- */
+  function catScreenHit(e) {
+    if (!S.el || (S.mode !== 'rest' && S.mode !== 'purr')) return false;
+    if (!inHallNow()) return false;
+    try { if (typeof toWorld !== 'function') return false; var p = toWorld(e);
+      return p.x >= HX - 33 && p.x <= HX + 35 && p.y >= HY - 38 && p.y <= HY + 12; } catch (x) { return false; }
+  }
+  function freeWorld() { try { return !(W.dlg || W.cut || W.busy || W.fading || W.paused || W.dgFight); } catch (e) { return false; } }
+  var pend = null;
+  document.addEventListener('pointerdown', function (e) {
+    pend = null;
+    if (!catScreenHit(e) || !freeWorld()) return;
+    pend = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    e.stopPropagation(); e.preventDefault();
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    if (!pend || pend.id !== e.pointerId) return;
+    var p = pend; pend = null; e.stopPropagation();
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < 14 && freeWorld()) purr();
+  }, true);
+  document.addEventListener('pointercancel', function () { pend = null; }, true);
+  /* E / Enter / controller Use near him: purr, with no tag and no dialogue */
+  try {
+    if (typeof interact === 'function') {
+      var i0 = interact;
+      interact = function () {
+        try {
+          if (inHallNow() && (S.mode === 'rest' || S.mode === 'purr') && W.ryo && freeWorld()) {
+            var d = Math.hypot(W.ryo.x - HX, (W.ryo.y - HY) * 0.9);
+            if (d < 96) { purr(); return true; }
+          }
+        } catch (eI) {}
+        return i0.apply(this, arguments);
+      };
+    }
+  } catch (eW) {}
+
+  requestAnimationFrame(tick);
+
+  function visible() {
+    if (!S.el || !S.el.isConnected || S.mode === 'gone' || S.mode === 'off') return false;
+    var cs = getComputedStyle(S.el); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) return false;
+    return true;
+  }
+  root.FFF_BATH_CAT = {
+    home: [HX, HY],
+    state: function () {
+      var r = S.el ? S.el.getBoundingClientRect() : null;
+      var bubbles = [].slice.call(document.querySelectorAll('#wtags .wtag, .wtag.talk')).filter(function (b) {
+        var q = b.getBoundingClientRect(); if (!(q.width > 0 && q.height > 0)) return false; if (!r) return false;
+        return !(q.right < r.left - 30 || q.left > r.right + 30 || q.bottom < r.top - 60 || q.top > r.bottom + 10);
+      }).length;
+      return { mode: S.mode, visible: visible(), x: S.x, y: S.y, frame: S.frame, runFrames: Object.keys(S.runFrames).length,
+        fled: !!S.fled, inHall: S.inHall, purrs: S.purrs, flees: S.flees, resets: S.resets, sounds: S.snd, bubblesNear: bubbles,
+        rect: r ? [r.left, r.top, r.width, r.height] : null, hop: S.hop,
+        styleLeft: S.el ? parseFloat(S.el.style.left) : null, styleTop: S.el ? parseFloat(S.el.style.top) : null };
+    },
+    visibleCount: function () { return [].slice.call(document.querySelectorAll('#gg471BathCat')).filter(function (c) { var cs = getComputedStyle(c); return cs.visibility !== 'hidden' && cs.display !== 'none'; }).length && visible() ? 1 : 0; },
+    purr: purr, flee: flee,
+    pose: function (kind, f) { /* review helper: draw a pose without changing behaviour */
+      var g = S.g; if (!g) return false; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, BOX.w, BOX.h); g.save(); g.translate(-BOX.l, -BOX.t);
+      if (kind === 'run') drawRun(g, f | 0); else drawRest(g, { purr: kind === 'purr' }); g.restore(); return true; }
+  };
+})();
+/* BATH_CAT_END */
 })(this);
 
 ;
