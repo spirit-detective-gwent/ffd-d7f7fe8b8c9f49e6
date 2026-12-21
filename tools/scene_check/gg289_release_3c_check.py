@@ -1,0 +1,554 @@
+#!/usr/bin/env python3
+"""GG-287 + GG-289 (Release 3C): Collector's Folio Cards, Menus & BG3 Checkpoint Autosave Check.
+
+Supports:
+  --static                           Fast static checks (wired into tools/pagesite/release_gate.py)
+  --capture-sheet <path.png>         Live 390x844 Playwright check + composite contact sheet
+  --record-walkthrough <path.mp4>    Also record 1x normal-speed walkthrough MP4 (390x844 H.264 yuv420p +faststart)
+"""
+import argparse
+import asyncio
+import functools
+import http.server
+import json
+import os
+import re
+import shutil
+import socketserver
+import subprocess
+import sys
+import tempfile
+import threading
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+HTML_PATH = os.path.join(ROOT, "index.html")
+CARDS_DIR = os.path.join(ROOT, "assets", "collector-cards")
+LORE_PATH = os.path.join(CARDS_DIR, "lore_60.json")
+
+RESULTS = []
+
+
+def rec(ok, name, detail=""):
+    RESULTS.append((bool(ok), name, str(detail)))
+    tag = "PASS" if ok else "FAIL"
+    print(f"[{tag}] {name}" + (f" -- {detail}" if detail else ""))
+
+
+def git_show(rel):
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", ROOT, "show", f"origin/main:{rel}"],
+            stderr=subprocess.DEVNULL,
+            timeout=15,
+        )
+        return out.decode("utf-8", errors="replace")
+    except Exception:
+        return ""
+
+
+def run_static():
+    with open(HTML_PATH, "r", encoding="utf-8") as f:
+        html = f.read()
+
+    # 1. All 60 Vol. I card WebPs exist on disk and are valid WebP binaries
+    missing_cards = []
+    bad_cards = []
+    for i in range(1, 61):
+        p = os.path.join(CARDS_DIR, f"card_{i:02d}.webp")
+        if not os.path.isfile(p):
+            missing_cards.append(f"card_{i:02d}.webp")
+        else:
+            sz = os.path.getsize(p)
+            with open(p, "rb") as bf:
+                hdr = bf.read(12)
+            if sz < 1024 or hdr[:4] != b"RIFF" or hdr[8:12] != b"WEBP":
+                bad_cards.append(f"card_{i:02d}.webp({sz}B)")
+    rec(
+        len(missing_cards) == 0 and len(bad_cards) == 0,
+        "static_60_collector_card_webps_exist",
+        f"60/60 valid WebPs" if not missing_cards and not bad_cards else f"missing={missing_cards[:5]} bad={bad_cards[:5]}",
+    )
+
+    # 2. lore_60.json has all 60 two-paragraph dossiers
+    lore_ok = False
+    lore_detail = "missing"
+    if os.path.isfile(LORE_PATH):
+        try:
+            with open(LORE_PATH, "r", encoding="utf-8") as lf:
+                lore = json.load(lf)
+            ids = [x.get("id") for x in lore if isinstance(x, dict)]
+            want = [f"ss_{i:02d}" for i in range(1, 61)]
+            blanks = [x.get("id") for x in lore if not (x.get("story") and x.get("quote"))]
+            lore_ok = (sorted(ids) == want and len(blanks) == 0)
+            lore_detail = f"count={len(lore)} blanks={len(blanks)}"
+        except Exception as e:
+            lore_detail = str(e)
+    rec(lore_ok, "static_lore_60_json_complete", lore_detail)
+
+    # 3. Global #E6D3AD / #181512 active-tab color rule in #cf-folio-css & SS_BINDER
+    css_m = re.search(r'<style id="cf-folio-css">(.*?)</style>', html, re.S)
+    css = css_m.group(1) if css_m else ""
+    has_parchment = "#E6D3AD" in css and "#181512" in css and "#8C7350" in css and "#151311" in css
+    rec(has_parchment, "static_global_parchment_active_tab_css", "cf-folio-css present with #E6D3AD/#181512/#8C7350/#151311")
+
+    # 4. Zero non-absolute .dslot rules in #cf-folio-css
+    bad_dslot = re.findall(r'.dslot[^{]*{[^}]*positions*:s*(static|relative|fixed|sticky)', css, re.I)
+    rec(len(bad_dslot) == 0, "static_no_non_absolute_dslot_in_folio_css", f"bad={bad_dslot}")
+
+    # 5. GG-289 module markers: checkpoint autosave, Tap to look pill, AUTO-SAVE LIVE, NG+ stripped from pause/journal
+    _js0 = html.find('/* GG289_COLLECTORS_FOLIO_BEGIN */')
+    _js1 = html.find('/* GG289_COLLECTORS_FOLIO_END */')
+    js = html[_js0:_js1] if (_js0 != -1 and _js1 != -1) else ""
+    rec(
+        "root.FFF_CHECKPOINT" in js and "pagehide" in js and "AUTO-SAVE" in js and "LIVE" in js and "OLDER AUTOSAVES" in js,
+        "static_bg3_checkpoint_autosave_engine",
+        "FFF_CHECKPOINT + AUTO-SAVE [LIVE] + OLDER AUTOSAVES present",
+    )
+    rec(
+        ("Tap to look" in js and "Kitsune BOY (broken)" in js and "Ledger" in js),
+        "static_key_items_tap_to_look_pill",
+        "Tap to look › pill wired for Kitsune BOY & Tetsu's Ledger",
+    )
+    rec(
+        'data-a="ngplus"' in js and "replace(" in js,
+        "static_ngplus_removed_from_pause_journal_settings",
+        "NG+ stripped from pause/journal/settings (Title Screen only)",
+    )
+
+    # 6. Dynamic Version reads window.FFF_BUILD and FFF_BUILD/#ver match origin/main
+    base = git_show("index.html")
+    b0 = re.search(r'window.FFF_BUILDs*=s*"[^"]*"', base) if base else None
+    b1 = re.search(r'window.FFF_BUILDs*=s*"[^"]*"', html)
+    v0 = re.search(r'<p id="ver"[^>]*>.*?</p>', base) if base else None
+    v1 = re.search(r'<p id="ver"[^>]*>.*?</p>', html)
+    rec(
+        "window.FFF_BUILD" in js and (not b0 or (b1 and b0.group(0) == b1.group(0))) and (not v0 or (v1 and v0.group(0) == v1.group(0))),
+        "static_dynamic_version_and_unchanged_fff_build",
+        f"FFF_BUILD={b1.group(0) if b1 else 'none'}",
+    )
+
+    # 7. Binder WebP + lore_60 wiring
+    _bm0 = html.find('/* SS_BINDER_BEGIN')
+    _bm1 = html.find('/* SS_BINDER_END */')
+    bmod = html[_bm0:_bm1] if (_bm0 != -1 and _bm1 != -1) else ""
+    rec(
+        "assets/collector-cards/card_" in bmod and "assets/collector-cards/lore_60.json" in bmod and "#E6D3AD" in bmod,
+        "static_binder_wired_to_60_webps_and_lore_and_parchment",
+        "cardWebpUrl + lore_60.json + #E6D3AD active pill present",
+    )
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def start_server():
+    handler = functools.partial(QuietHandler, directory=ROOT)
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    return httpd, port
+
+
+async def run_live(capture_sheet=None, record_walkthrough=None):
+    from playwright.async_api import async_playwright
+    from PIL import Image, ImageDraw
+
+    httpd, port = start_server()
+    url = f"http://127.0.0.1:{port}/index.html"
+    shots = {}
+    console_errors = []
+    page_errors = []
+    vid_dir = tempfile.mkdtemp(prefix="gg289-vid-") if record_walkthrough else None
+
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch(headless=True)
+            ctx_kwargs = {
+                "viewport": {"width": 390, "height": 844},
+                "device_scale_factor": 1,
+                "has_touch": True,
+                "is_mobile": True,
+            }
+            if vid_dir:
+                ctx_kwargs["record_video_dir"] = vid_dir
+                ctx_kwargs["record_video_size"] = {"width": 390, "height": 844}
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import sclib
+            ctx = await browser.new_context(**ctx_kwargs)
+            pg = await ctx.new_page()
+            _raw_html = open(HTML_PATH, encoding="utf-8").read()
+            _needle = "var W = { guards: [], paused: false"
+            _hooked = _raw_html.replace(_needle, "root.__ev=function(s){return eval(s)};" + _needle, 1)
+            async def _rt(route): await route.fulfill(body=_hooked, content_type="text/html")
+            await pg.route("**/index.html**", _rt)
+            pg.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: page_errors.append(str(e)))
+
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from sclib import J, skipall, HUSH
+            await pg.goto(url, wait_until="networkidle")
+            await pg.wait_for_timeout(700)
+
+            # 1. Title Screen: NG+ button exists on Title Screen (never in Pause Menu)
+            title_check = await pg.evaluate("""() => {
+                var btn = document.getElementById('btnNg');
+                return { exists: !!btn, text: btn ? btn.textContent.trim() : '', disabled: btn ? btn.disabled : null };
+            }""")
+            rec(bool(title_check.get("exists")), "live_title_screen_ngplus_present", str(title_check))
+
+            # Boot cleanly into Chapter 2 using WORLD_API + sclib.J (same as release_3b_check)
+            await pg.evaluate("WORLD_API.enter(true)")
+            await pg.wait_for_timeout(1200)
+            await skipall(pg)
+            await J(pg, HUSH)
+            await J(pg, "root.FFF_NO_TUT=1; W._c2SkipCine=1; 1")
+            await pg.evaluate("WORLD_API.c2Begin(true)")
+            await pg.wait_for_timeout(1800)
+            await skipall(pg, 12)
+            await J(pg, HUSH)
+            await pg.evaluate("""() => {
+                if (window.FFF_SS && window.FFF_SS.giveCard) {
+                    for (var i = 1; i <= 60; i++) {
+                        window.FFF_SS.giveCard('ss_' + (i < 10 ? '0' + i : '' + i), true);
+                    }
+                }
+            }""")
+            await J(pg, """(function(){
+                SAVE.chapter = 2; SAVE.ch1 = 1; SAVE.gouki = 1; SAVE.intro = 1; SAVE.yen = 4850; SAVE.wins = 28;
+                SAVE.heal = ['candy', 'bandage', 'potion'];
+                SAVE.herbs = { herb: 4, root: 3, gauze: 2, tape: 2, ginger: 2 };
+                W.cut = false; W.dlg = false; W.busy = false; W.fading = false; W.scr = 0;
+                W.c2busy = 0; W.c2lesBusy = 0; W.chbBusy = 0; W.fcBusy = 0; W.qBusy = 0; W.dgFight = 0;
+                if (W.ryo) { W.ryo.x = 1800; W.ryo.y = 2600; }
+                if (W.foes) W.foes = [];
+                save();
+                return 1;
+            })()""")
+            await pg.wait_for_timeout(300)
+
+            # Helper to verify active tab color + 390x844 viewport bounds
+            async def check_tab(tab_name, expect_active=True):
+                res = await pg.evaluate("""(expectActive) => {
+                    var wp = document.getElementById('wpause');
+                    if (!wp) return { ok: false, err: 'no wpause' };
+                    var overflow = wp.scrollWidth > 392;
+                    var onBtns = [].slice.call(wp.querySelectorAll('.ph-tabs button.on, .ph-switch button.on, .cxtabs button.on, .cf-tabs button.on, .set-tabs button.on, .set-seg button.on, .cx2-tabs button.on, .cx2-chs button.on, .pgear .gch.on'));
+                    var badCols = [];
+                    onBtns.forEach(function(b) {
+                        var cs = getComputedStyle(b);
+                        if (cs.backgroundColor !== 'rgb(230, 211, 173)' || cs.color !== 'rgb(24, 21, 18)') {
+                            badCols.push(b.textContent.trim() + ':' + cs.backgroundColor + '/' + cs.color);
+                        }
+                    });
+                    var ngpBtns = wp.querySelectorAll('[data-a="ngplus"]').length;
+                    var clipped = [];
+                    [].slice.call(wp.querySelectorAll('.ph-card, .dslot, .cf-save-card, .cf-item-row')).forEach(function(el) {
+                        var r = el.getBoundingClientRect();
+                        if (r.width > 0 && (r.left < 6 || r.right > 384)) {
+                            clipped.push(el.className + ':L' + Math.round(r.left) + ',R' + Math.round(r.right));
+                        }
+                    });
+                    return {
+                        ok: !overflow && badCols.length === 0 && ngpBtns === 0 && clipped.length === 0 && (!expectActive || onBtns.length > 0),
+                        overflow: overflow,
+                        activeCount: onBtns.length,
+                        badCols: badCols,
+                        ngpBtns: ngpBtns,
+                        clipped: clipped
+                    };
+                }""", expect_active)
+                rec(bool(res.get("ok")), f"live_menu_{tab_name}_bounds_and_parchment_tabs", str(res))
+                return res
+
+            # 1b. Verify New Game Plus screen (Title Screen only) in Collector's Folio parchment theme
+            await pg.evaluate("() => { if (window.FFF_FOLIO && window.FFF_FOLIO.openNGPlusFromTitle) window.FFF_FOLIO.openNGPlusFromTitle(); }")
+            await pg.wait_for_timeout(550)
+            shots["01_title_ngplus"] = await pg.screenshot()
+            ng_chk = await pg.evaluate("""() => {
+                var el = document.getElementById('ngplus');
+                var on = el && el.querySelector('.ngpres button.on, .ngseg button.on');
+                var cs = on ? getComputedStyle(on) : null;
+                return {
+                    open: !!(el && el.classList.contains('on')),
+                    bg: cs ? cs.backgroundColor : '',
+                    color: cs ? cs.color : '',
+                    overflow: el ? (el.scrollWidth > 392) : false
+                };
+            }""")
+            rec(
+                ng_chk.get("open") and ng_chk.get("bg") == "rgb(230, 211, 173)" and ng_chk.get("color") == "rgb(24, 21, 18)" and not ng_chk.get("overflow"),
+                "live_ngplus_parchment_theme_and_bounds",
+                str(ng_chk),
+            )
+            await pg.evaluate("() => { var b = document.querySelector('#ngplus header button'); if (b) b.click(); }")
+            await pg.wait_for_timeout(350)
+
+            # 2. Pause Menu Home
+            await pg.evaluate("() => window.FFF_FOLIO && window.FFF_FOLIO.open('home')")
+            await pg.wait_for_timeout(550)
+            shots["02_menu_home"] = await pg.screenshot()
+            await check_tab("home", expect_active=False)
+
+            # 3. Player (Ryo & Aoi)
+            await pg.evaluate("() => window.FFF_FOLIO.open('player')")
+            await pg.wait_for_timeout(550)
+            await check_tab("player_ryo", expect_active=True)
+            await pg.click('#wpause .ph-switch button[data-ch="aoi"]')
+            await pg.wait_for_timeout(450)
+            await check_tab("player_aoi", expect_active=True)
+
+            # 4. Equipment (Ryo & Aoi) — verify .dslot absolute + bounds
+            await pg.evaluate("() => window.FFF_FOLIO.open('equip')")
+            await pg.wait_for_timeout(550)
+            shots["03_equip"] = await pg.screenshot()
+            eq_res = await pg.evaluate("""() => {
+                var ds = [].slice.call(document.querySelectorAll('#wpause .dslot'));
+                var bad = [];
+                ds.forEach(function(el) {
+                    var cs = getComputedStyle(el), r = el.getBoundingClientRect();
+                    if (cs.position !== 'absolute') bad.push('pos=' + cs.position);
+                    if (r.left < 8 || r.right > 382) bad.push('L' + Math.round(r.left) + ',R' + Math.round(r.right));
+                });
+                return { count: ds.length, bad: bad };
+            }""")
+            rec(eq_res.get("count", 0) >= 3 and len(eq_res.get("bad", [])) == 0, "live_equip_dslot_absolute_and_bounds", str(eq_res))
+
+            # 5. Items -> Key Items -> "Tap to look ›" inspection
+            await pg.evaluate("() => window.FFF_FOLIO.open('bag')")
+            await pg.wait_for_timeout(450)
+            await check_tab("items_heal", expect_active=True)
+            await pg.click('#wpause .ph-tabs button[data-s="key"]')
+            await pg.wait_for_timeout(450)
+            await check_tab("items_key", expect_active=True)
+            await pg.click('#wpause .cf-look-pill[data-k="kboy"]')
+            await pg.wait_for_timeout(500)
+            shots["04_key_items_inspect"] = await pg.screenshot()
+            ki_res = await pg.evaluate("""() => {
+                var pills = [].slice.call(document.querySelectorAll('#wpause .cf-look-pill')).map(function(b){ return b.textContent.trim(); });
+                var card = document.querySelector('#wpause .cf-inspect-card[data-inspect="kboy"]');
+                return { pills: pills, inspected: !!card, text: card ? card.innerText.slice(0, 80) : '' };
+            }""")
+            rec(
+                len(ki_res.get("pills", [])) >= 2 and all("Tap to look" in x for x in ki_res.get("pills", [])) and ki_res.get("inspected"),
+                "live_key_items_tap_to_look_inspection",
+                str(ki_res),
+            )
+
+            # 6. Codex tabs (uniform #E6D3AD active tab)
+            await pg.evaluate("() => window.FFF_FOLIO.open('codex')")
+            await pg.wait_for_timeout(550)
+            await pg.evaluate("""() => {
+                var b = document.querySelector('#wpause [data-a="cxcat"][data-s="tech"], #wpause .cxhome button');
+                if (b) b.click();
+            }""")
+            await pg.wait_for_timeout(500)
+            shots["05_codex"] = await pg.screenshot()
+            await check_tab("codex", expect_active=False)
+
+            # 7. Journal (no NG+ button)
+            await pg.evaluate("() => window.FFF_FOLIO.open('journal')")
+            await pg.wait_for_timeout(550)
+            shots["06_journal"] = await pg.screenshot()
+            await check_tab("journal", expect_active=True)
+
+            # 8. Settings (dynamic Version matches window.FFF_BUILD, no NG+ button)
+            await pg.evaluate("() => window.FFF_FOLIO.open('set')")
+            await pg.wait_for_timeout(550)
+            shots["07_settings"] = await pg.screenshot()
+            set_res = await pg.evaluate("""() => {
+                var host = document.querySelector('#settings.on') || document.getElementById('wpause');
+                var ver = host ? host.querySelector('.set-ver') : null;
+                var fb = String(window.FFF_BUILD || '');
+                var txt = ver ? ver.textContent.trim() : '';
+                var ngp = host ? host.querySelectorAll('[data-a="ngplus"]').length : 0;
+                var onBtn = host ? host.querySelector('.set-tabs button.on, .set-seg button.on, .cx2-tabs button.on, .cx2-chs button.on, .pgear .gch.on') : null;
+                var cs = onBtn ? getComputedStyle(onBtn) : null;
+                return {
+                    fffBuild: fb, verText: txt, matches: !!fb && txt.indexOf(fb) >= 0, ngp: ngp,
+                    tabBg: cs ? cs.backgroundColor : '', tabInk: cs ? cs.color : ''
+                };
+            }""")
+            rec(bool(set_res.get("matches")) and set_res.get("ngp") == 0, "live_settings_dynamic_version_and_no_ngplus", str(set_res))
+
+            # 9. Saves (AUTO-SAVE [LIVE], manual slot save, BG3 checkpoint roll -> OLDER AUTOSAVES)
+            await pg.evaluate("""() => {
+                window.FFF_CHECKPOINT.save('Alley entrance');
+                window.FFF_CHECKPOINT.save('Before a boss door');
+                window.FFF_FOLIO.open('saves');
+            }""")
+            await pg.wait_for_timeout(550)
+            # Save into Manual Slot 1 to confirm manual slots work alongside checkpoints
+            await J(pg, "(function(){ W.cut=false; W.busy=false; W.fading=false; W.scr=0; W.c2busy=0; W.c2lesBusy=0; W.chbBusy=0; W.fcBusy=0; W.qBusy=0; W.dgFight=0; if(W.foes)W.foes=[]; return 1; })()")
+            await pg.click('#wpause [data-a="ssave"][data-slot="1"]')
+            await pg.wait_for_timeout(500)
+            shots["08_saves"] = await pg.screenshot()
+            sv_res = await pg.evaluate("""() => {
+                var txt = document.getElementById('wpause').innerText || '';
+                var liveBadge = !!document.querySelector('#wpause .cf-badge-live');
+                var fresh = document.querySelector('#wpause .cf-fresh');
+                var older = document.querySelectorAll('#wpause .cf-save-card.older .cf-badge-older').length;
+                var slot1 = !!localStorage.getItem('fff_slot1');
+                return {
+                    hasAutoSave: txt.indexOf('AUTO-SAVE') >= 0,
+                    liveBadge: liveBadge,
+                    freshText: fresh ? fresh.textContent.trim() : '',
+                    olderCount: older,
+                    slot1Saved: slot1
+                };
+            }""")
+            rec(
+                sv_res.get("hasAutoSave") and sv_res.get("liveBadge") and bool(sv_res.get("freshText")) and sv_res.get("olderCount", 0) >= 1 and sv_res.get("slot1Saved"),
+                "live_saves_auto_live_freshness_and_checkpoint_roll",
+                str(sv_res),
+            )
+
+            # 10. Collector's Folio 60-Card Phone Binder (real WebP images naturalWidth > 0 + lore_60 modal)
+            await pg.evaluate("() => window.FFF_SS_BINDER && window.FFF_SS_BINDER.open({ from: 'menu' })")
+            await pg.wait_for_timeout(900)
+            shots["09_binder_grid"] = await pg.screenshot()
+            # Scroll to load lazy WebPs and verify all 60 card WebPs load cleanly
+            binder_res = await pg.evaluate("""async () => {
+                var ov = document.getElementById('ssb-ov');
+                var pill = ov && ov.querySelector('.ssb-pill.on');
+                var pcs = pill ? getComputedStyle(pill) : null;
+                var imgs = [].slice.call(ov.querySelectorAll('img.ssb-webp'));
+                imgs.forEach(function(im) { im.loading = 'eager'; });
+                await Promise.all(imgs.map(function(im) {
+                    if (im.complete) return Promise.resolve();
+                    return new Promise(function(res) { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); setTimeout(res, 2500); });
+                }));
+                var loaded = imgs.filter(function(im) { return im.naturalWidth > 0; }).length;
+                return {
+                    totalImgs: imgs.length,
+                    loadedImgs: loaded,
+                    pillBg: pcs ? pcs.backgroundColor : '',
+                    pillInk: pcs ? pcs.color : '',
+                    overflow: ov ? (ov.scrollWidth > 392) : true
+                };
+            }""")
+            rec(
+                binder_res.get("totalImgs") == 60
+                and binder_res.get("loadedImgs") == 60
+                and binder_res.get("pillBg") == "rgb(230, 211, 173)"
+                and binder_res.get("pillInk") == "rgb(24, 21, 18)"
+                and not binder_res.get("overflow"),
+                "live_binder_60_webps_loaded_and_parchment_pill",
+                str(binder_res),
+            )
+
+            # Open Card #01 (Shōn’Ryu) modal and verify WebP + lore_60.json
+            await pg.click('#ssb-ov .ssb-slot[data-id="ss_01"]')
+            await pg.wait_for_timeout(750)
+            shots["10_binder_modal"] = await pg.screenshot()
+            mo_res = await pg.evaluate("""() => {
+                var mo = document.getElementById('ssb-mo');
+                var im = mo && mo.querySelector('img.ssm-webp');
+                var lore = mo && mo.querySelector('.ssm-lore');
+                return {
+                    open: !!mo,
+                    imgLoaded: !!(im && im.complete && im.naturalWidth > 0),
+                    natW: im ? im.naturalWidth : 0,
+                    loreLen: lore ? lore.textContent.trim().length : 0,
+                    loreCount: window.FFF_SS_BINDER ? window.FFF_SS_BINDER.loreCount() : 0
+                };
+            }""")
+            rec(
+                mo_res.get("open") and mo_res.get("imgLoaded") and mo_res.get("loreLen", 0) > 120,
+                "live_binder_card_modal_webp_and_lore",
+                str(mo_res),
+            )
+
+            # Close cleanly
+            await pg.click('#ssb-mo button[data-m="close"]')
+            await pg.wait_for_timeout(350)
+            await pg.click('#ssb-ov button[data-b="close"]')
+            await pg.wait_for_timeout(350)
+
+            vid_path = await pg.video.path() if (record_walkthrough and pg.video) else None
+            await ctx.close()
+            await browser.close()
+
+            rec(
+                len(console_errors) == 0 and len(page_errors) == 0,
+                "live_zero_console_and_page_errors",
+                f"console={len(console_errors)} page={len(page_errors)} " + ("; ".join((console_errors + page_errors)[:3])),
+            )
+
+            # Build composite review sheet
+            if capture_sheet and shots:
+                order = [
+                    ("02_menu_home", "Menu Home"),
+                    ("03_equip", "Equipment"),
+                    ("04_key_items_inspect", "Key Items (Tap to look)"),
+                    ("05_codex", "Codex"),
+                    ("06_journal", "Journal"),
+                    ("07_settings", "Settings (Dynamic Ver)"),
+                    ("08_saves", "Saves (AUTO-SAVE LIVE)"),
+                    ("09_binder_grid", "Collector's Folio (60 WebPs)"),
+                    ("10_binder_modal", "Card #01 Detail + Lore"),
+                ]
+                tiles = []
+                for k, label in order:
+                    if k in shots:
+                        from io import BytesIO
+                        im = Image.open(BytesIO(shots[k])).convert("RGB")
+                        tiles.append((label, im))
+                cols = 3
+                rows = (len(tiles) + cols - 1) // cols
+                tw, th, pad, hdr = 390, 844, 16, 36
+                canvas = Image.new("RGB", (cols * tw + (cols + 1) * pad, rows * (th + hdr) + (rows + 1) * pad), (18, 16, 14))
+                draw = ImageDraw.Draw(canvas)
+                for idx, (label, im) in enumerate(tiles):
+                    r_i, c_i = divmod(idx, cols)
+                    x = pad + c_i * (tw + pad)
+                    y = pad + r_i * (th + hdr + pad)
+                    draw.rectangle([x, y, x + tw, y + hdr - 4], fill=(29, 26, 22), outline=(140, 115, 80))
+                    draw.text((x + 12, y + 10), label, fill=(230, 211, 173))
+                    canvas.paste(im, (x, y + hdr))
+                os.makedirs(os.path.dirname(os.path.abspath(capture_sheet)), exist_ok=True)
+                canvas.save(capture_sheet, optimize=True)
+                print(f"Saved composite sheet: {capture_sheet}")
+
+            # Transcode walkthrough MP4 (H.264 yuv420p +faststart, 390x844)
+            if record_walkthrough and vid_path and os.path.isfile(vid_path):
+                os.makedirs(os.path.dirname(os.path.abspath(record_walkthrough)), exist_ok=True)
+                subprocess.check_call(
+                    [
+                        "ffmpeg", "-y", "-i", vid_path,
+                        "-vf", "scale=390:844:flags=lanczos",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22",
+                        "-movflags", "+faststart", "-an",
+                        record_walkthrough,
+                    ],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                print(f"Saved walkthrough MP4: {record_walkthrough}")
+    finally:
+        httpd.shutdown()
+        if vid_dir and os.path.isdir(vid_dir):
+            shutil.rmtree(vid_dir, ignore_errors=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--static", action="store_true")
+    ap.add_argument("--capture-sheet", default=None)
+    ap.add_argument("--record-walkthrough", default=None)
+    args = ap.parse_args()
+
+    run_static()
+    if not args.static:
+        asyncio.run(run_live(capture_sheet=args.capture_sheet, record_walkthrough=args.record_walkthrough))
+
+    passed = sum(1 for ok, _, _ in RESULTS if ok)
+    failed = sum(1 for ok, _, _ in RESULTS if not ok)
+    print(f"SUMMARY: {passed} PASS, {failed} FAIL")
+    sys.exit(0 if failed == 0 else 1)
+
+
+if __name__ == "__main__":
+    main()

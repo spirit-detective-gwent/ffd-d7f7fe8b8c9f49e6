@@ -4815,6 +4815,630 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #game #btnDbl.dmca[hidden],#game #dmcRow > #btnDbl.dmca[hidden],#game #btnDbl[hidden]{display:none!important}
 #game #btnAct.sig.dmca:not(.ready),#game #dmcRow > #btnAct.sig.dmca:not(.ready){display:none!important}
 </style>
+
+<style id="cf-folio-css">
+/* GG-289 Collector's Folio Menu Overhaul + Permanent Global Menu/Tab Color Rule (#E6D3AD / #181512 on #151311/#1d1a16 with #8C7350 antique bronze) */
+:root{
+  --cf-bg-top:#151311;
+  --cf-bg-bottom:#0c0b09;
+  --cf-panel-top:#1d1a16;
+  --cf-panel-bottom:#151311;
+  --cf-well:#110f0d;
+  --cf-bronze:#8C7350;
+  --cf-bronze-soft:rgba(140,115,80,.48);
+  --cf-parchment:#E6D3AD;
+  --cf-ink:#181512;
+  --cf-text:#e5dfd4;
+  --cf-text-strong:#f4efe6;
+  --cf-text-muted:#b0a594;
+  --cf-crimson:#8e1f2b;
+  --cf-gold:#c9a24a;
+}
+
+/* Global active-tab highlight rule across EVERY menu & tab bar (ONE uniform highlight: #E6D3AD / #181512) */
+#wpause .ph-tabs button.on,
+#wpause .ph-switch button.on,
+#wpause .cxtabs button.on,
+#wpause.ph-legacy .cxtabs button.on,
+#wpause .cf-tabs button.on,
+#wpause .set-tabs button.on,
+#wpause .set-seg button.on,
+#settings .set-tabs button.on,
+#settings .set-seg button.on,
+#ngplus .ngpres button.on,
+#ngplus .ngseg button.on,
+#ngplus .ngcustom.on,
+#ssb-ov .ssb-pill.on {
+  background: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 6px rgba(0,0,0,.45) !important;
+}
+#wpause .ph-tabs button.on em,
+#wpause .cxtabs button.on em,
+#ssb-ov .ssb-pill.on em {
+  color: #181512 !important;
+}
+
+/* Collector's Folio shell */
+#wpause.ph,
+#wpause.ph-legacy {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(140,115,80,.14), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.012) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #151311, #0c0b09) !important;
+  color: var(--cf-text) !important;
+  overflow-x: hidden !important;
+}
+#wpause.ph *,
+#wpause.ph-legacy *,
+#ngplus *,
+#settings * {
+  box-sizing: border-box;
+}
+#wpause .ph-shell {
+  max-width: 100%;
+  overflow-x: hidden;
+  background: transparent !important;
+}
+#wpause .ph-top,
+#wpause.ph-legacy .ph {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border-bottom: 1px solid #8C7350 !important;
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,.7), 0 4px 12px rgba(0,0,0,.5) !important;
+}
+#wpause .ph-top b,
+#wpause.ph-legacy .ph b {
+  font-family: 'Cinzel', Georgia, serif !important;
+  letter-spacing: 2px;
+  color: #f4efe6 !important;
+}
+#wpause .ph-back,
+#wpause .ph-x,
+#wpause .cf-btn-dark {
+  background: linear-gradient(180deg, #24201b, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #f0e8da !important;
+  font-weight: 600 !important;
+}
+#wpause .ph-body {
+  padding: 12px 14px 26px !important;
+  overflow-x: hidden !important;
+}
+
+/* Segmented tab bars */
+#wpause .ph-tabs,
+#wpause .ph-switch,
+#wpause .cxtabs,
+#wpause .cf-tabs,
+#wpause .set-tabs,
+#settings .set-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 12px;
+  background: #110f0d !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.6) !important;
+}
+#wpause .ph-tabs button,
+#wpause .ph-switch button,
+#wpause .cxtabs button,
+#wpause .cf-tabs button,
+#wpause .set-tabs button,
+#settings .set-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 6px;
+  background: #151311 !important;
+  color: #d6cbb9 !important;
+  border: 1px solid rgba(140,115,80,.3) !important;
+  border-radius: 0 !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  line-height: 1.15;
+}
+#wpause .cf-tabs.cf-tabs-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+#wpause .cf-tabs.cf-tabs-6 button {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: 11px !important;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  min-height: 38px;
+}
+
+/* Folio panels & tiles */
+.cf-panel,
+#wpause .jcard,
+#wpause .jmini,
+#wpause .cxart,
+#wpause .cxinfo,
+#wpause .set-slot,
+#wpause .cf-save-card,
+#wpause .cf-item-row,
+#wpause .cf-skill-row {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 1px #0c0b09, inset 0 0 0 3px #181512, inset 0 0 0 4px rgba(230,211,173,.10), 0 4px 12px rgba(0,0,0,.48) !important;
+  color: #e5dfd4 !important;
+}
+
+/* Menu Home */
+.cf-hero-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.cf-hero-bar .cf-ava {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #8C7350;
+  background-size: cover;
+  background-position: center 12%;
+  flex: 0 0 auto;
+}
+.cf-hero-bar .cf-meta { flex: 1; min-width: 0; }
+.cf-hero-bar .cf-name {
+  font: 700 21px/1.05 'Cinzel', Georgia, serif;
+  letter-spacing: 2.5px;
+  color: #f4efe6;
+}
+.cf-hero-bar .cf-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font: 600 12.5px/1.2 system-ui, sans-serif;
+  color: #d6cbb9;
+}
+.cf-hero-bar .cf-yen {
+  padding: 2px 7px;
+  background: #110f0d;
+  border: 1px solid #8C7350;
+  color: #E6D3AD;
+  font-weight: 700;
+}
+.cf-hero-bar .cf-ch {
+  margin-top: 4px;
+  font: 700 10px/1.2 'Cinzel', Georgia, serif;
+  letter-spacing: 1.5px;
+  color: #b0a594;
+  text-transform: uppercase;
+}
+
+.cf-story-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  margin-bottom: 10px;
+  background: linear-gradient(90deg, #211d18, #151311);
+  border: 1px solid #8C7350;
+}
+.cf-story-strip .cf-st-lbl {
+  display: block;
+  font: 700 9.5px/1.1 'Cinzel', Georgia, serif;
+  letter-spacing: 1.6px;
+  color: #b0a594;
+  text-transform: uppercase;
+}
+.cf-story-strip .cf-st-txt {
+  display: block;
+  margin-top: 2px;
+  font: 700 13px/1.25 system-ui, sans-serif;
+  color: #f4efe6;
+}
+.cf-pill-cta {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  background: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  font: 700 11px/1 'Cinzel', Georgia, serif !important;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cf-sec-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 8px;
+  font: 700 11px/1 'Cinzel', Georgia, serif;
+  letter-spacing: 2.5px;
+  color: #c8bca8;
+  text-transform: uppercase;
+}
+.cf-sec-rule::before,
+.cf-sec-rule::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #8C7350, transparent);
+}
+
+#wpause .cf-home-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+#wpause .cf-home-grid .ph-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  min-height: 118px;
+  padding: 12px 8px;
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 1px #0c0b09, inset 0 0 0 3px #181512, inset 0 0 0 4px rgba(230,211,173,.10), 0 4px 10px rgba(0,0,0,.45) !important;
+  color: #f4efe6 !important;
+}
+#wpause .cf-home-grid .ph-card .cf-ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #8C7350;
+  background: #110f0d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #E6D3AD;
+}
+#wpause .cf-home-grid .ph-card .cf-ic svg {
+  width: 22px;
+  height: 22px;
+}
+#wpause .cf-home-grid .ph-card b {
+  display: block;
+  font: 700 13.5px/1.15 'Cinzel', Georgia, serif;
+  letter-spacing: 1.2px;
+  color: #f4efe6;
+}
+#wpause .cf-home-grid .ph-card small {
+  display: block;
+  font: 500 11px/1.2 system-ui, sans-serif;
+  color: #b0a594;
+}
+
+#wpause .cf-util-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 9px;
+}
+#wpause .cf-util-row .ph-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  min-height: 54px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #f4efe6 !important;
+}
+#wpause .cf-util-row .ph-card b {
+  display: block;
+  font: 700 12px/1.1 'Cinzel', Georgia, serif;
+  letter-spacing: 1px;
+  color: #f4efe6;
+}
+#wpause .cf-util-row .ph-card small {
+  display: block;
+  font: 500 10.5px/1.2 system-ui, sans-serif;
+  color: #b0a594;
+  margin-top: 2px;
+}
+.cf-brand-foot {
+  margin: 12px 0 2px;
+  text-align: center;
+  font: 700 10px/1 'Cinzel', Georgia, serif;
+  letter-spacing: 2.5px;
+  color: #8f8472;
+}
+
+/* Player screen */
+.cf-bond-card { padding: 11px 12px; margin-bottom: 10px; }
+.cf-bond-top { display: flex; gap: 11px; align-items: center; }
+.cf-bond-top .cf-ava { width: 58px; height: 58px; border: 1px solid #8C7350; background-size: cover; background-position: center 12%; flex: 0 0 auto; }
+.cf-bond-top .cf-blv { font: 700 20px/1.1 'Cinzel', Georgia, serif; color: #f4efe6; }
+.cf-bond-bar { height: 6px; background: #110f0d; border: 1px solid rgba(140,115,80,.45); margin: 5px 0 4px; overflow: hidden; }
+.cf-bond-bar i { display: block; height: 100%; background: #E6D3AD; }
+.cf-vit-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(140,115,80,.35); }
+.cf-vit-2 div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 9px; background: #110f0d; border: 1px solid rgba(140,115,80,.35); }
+.cf-vit-2 small { font: 700 10px 'Cinzel', Georgia, serif; letter-spacing: 1.4px; color: #b0a594; }
+.cf-vit-2 b { font: 700 17px system-ui, sans-serif; color: #f4efe6; }
+.cf-deck-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.cf-deck-bar b { display: block; font: 700 13px 'Cinzel', Georgia, serif; letter-spacing: 1.4px; color: #f4efe6; }
+.cf-deck-bar small { display: block; margin-top: 2px; font: 500 11.5px system-ui, sans-serif; color: #b0a594; }
+.cf-perk-box { padding: 10px 12px; margin-bottom: 10px; }
+.cf-perk-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(140,115,80,.25); }
+.cf-perk-row:first-of-type { border-top: 0; }
+.cf-perk-row b { display: block; font: 700 13px system-ui, sans-serif; color: #f4efe6; }
+.cf-perk-row small { display: block; font: 500 11.5px system-ui, sans-serif; color: #b0a594; margin-top: 1px; }
+.cf-mini-link { flex: 0 0 auto; padding: 5px 8px; background: #110f0d; border: 1px solid #8C7350; color: #E6D3AD; font: 700 10px 'Cinzel', Georgia, serif; letter-spacing: 1px; }
+.cf-skill-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+.cf-skill-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; text-align: left; width: 100%; }
+.cf-skill-row b { font: 700 13.5px system-ui, sans-serif; color: #f4efe6; }
+.cf-skill-row small { display: block; font: 500 11.5px system-ui, sans-serif; color: #b0a594; margin-top: 2px; }
+.cf-src-tag { flex: 0 0 auto; padding: 3px 7px; background: #110f0d; border: 1px solid #8C7350; font: 700 10px 'Cinzel', Georgia, serif; letter-spacing: 1px; color: #E6D3AD; }
+
+/* Items & Key Items */
+.cf-item-list { display: flex; flex-direction: column; gap: 8px; }
+.cf-item-row { display: flex; align-items: center; gap: 10px; padding: 10px 11px; }
+.cf-item-ico { width: 42px; height: 42px; flex: 0 0 auto; background: #110f0d; border: 1px solid #8C7350; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #E6D3AD; }
+.cf-item-info { flex: 1; min-width: 0; }
+.cf-item-info b { display: flex; align-items: center; gap: 6px; font: 700 14px/1.2 system-ui, sans-serif; color: #f4efe6; }
+.cf-item-info small { display: block; margin-top: 3px; font: 500 12px/1.3 system-ui, sans-serif; color: #b0a594; }
+.cf-qty { flex: 0 0 auto; padding: 3px 8px; background: #110f0d; border: 1px solid #8C7350; color: #E6D3AD; font: 700 12px system-ui, sans-serif; }
+.cf-new-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff5a5a; box-shadow: 0 0 0 2px rgba(10,9,11,.6); }
+.cf-look-pill {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 14px !important;
+  background: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  font: 700 11.5px/1 system-ui, sans-serif !important;
+  white-space: nowrap;
+}
+.cf-inspect-card {
+  margin-top: 10px;
+  padding: 12px;
+  background: linear-gradient(180deg, #1d1a16, #151311);
+  border: 1px solid #8C7350;
+  box-shadow: inset 0 0 0 1px #0c0b09, inset 0 0 0 4px rgba(230,211,173,.12);
+}
+.cf-inspect-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font: 700 11px 'Cinzel', Georgia, serif;
+  letter-spacing: 1.6px;
+  color: #E6D3AD;
+}
+.cf-inspect-body { display: flex; gap: 12px; align-items: center; }
+.cf-ro-foot {
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid rgba(140,115,80,.4);
+  background: #110f0d;
+  text-align: center;
+  font: italic 500 11.5px/1.3 system-ui, sans-serif;
+  color: #b0a594;
+}
+
+/* Saves screen */
+.cf-saves-hd-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cf-save-card { padding: 10px 11px; margin-bottom: 9px; display: flex; gap: 10px; align-items: flex-start; }
+.cf-save-card.live { border-left: 3px solid #E6D3AD !important; }
+.cf-save-card.older { border-left: 3px solid #c9a24a !important; }
+.cf-save-port { width: 52px; height: 58px; flex: 0 0 auto; border: 1px solid #8C7350; background-color: #110f0d; background-size: cover; background-position: center 12%; display: flex; align-items: center; justify-content: center; color: #8C7350; font-size: 22px; }
+.cf-save-mid { flex: 1; min-width: 0; }
+.cf-save-ttl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cf-save-ttl b { font: 700 14px/1.1 'Cinzel', Georgia, serif; letter-spacing: 1px; color: #f4efe6; }
+.cf-badge-live { padding: 2px 6px; background: #E6D3AD; color: #181512; font: 800 10px/1.1 system-ui, sans-serif; letter-spacing: .8px; }
+.cf-badge-file { padding: 2px 6px; background: #110f0d; border: 1px solid #8C7350; color: #d6cbb9; font: 700 10px/1.1 system-ui, sans-serif; letter-spacing: .8px; }
+.cf-badge-older { padding: 2px 6px; background: #110f0d; border: 1px solid #c9a24a; color: #c9a24a; font: 700 10px/1.1 system-ui, sans-serif; letter-spacing: .8px; }
+.cf-fresh { display: block; margin-top: 3px; font: 600 11.5px/1.2 system-ui, sans-serif; color: #E6D3AD; }
+.cf-why { display: block; margin-top: 2px; font: italic 600 11.5px/1.2 system-ui, sans-serif; color: #c9a24a; }
+.cf-save-loc { display: block; margin-top: 3px; font: 700 12.5px/1.2 system-ui, sans-serif; color: #f4efe6; }
+.cf-save-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.cf-save-chips span { padding: 2px 6px; background: #110f0d; border: 1px solid rgba(140,115,80,.4); font: 600 10.5px/1.1 system-ui, sans-serif; color: #d6cbb9; }
+.cf-save-time { display: block; margin-top: 4px; font: 500 10.5px/1.2 system-ui, sans-serif; color: #9a9080; }
+.cf-save-acts { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; min-width: 74px; }
+.cf-save-acts button { padding: 7px 9px; font: 700 12px/1 system-ui, sans-serif; border-radius: 0 !important; border: 1px solid #8C7350; background: #151311; color: #f4efe6; }
+.cf-save-acts button.pri { background: #E6D3AD; color: #181512; }
+.cf-save-acts button.del { background: linear-gradient(180deg, #3a171b, #240d10); border-color: #7a2a32; color: #f0c2c6; }
+
+/* Settings */
+#wpause .set-row,
+#settings .set-row {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border: 1px solid rgba(140,115,80,.45) !important;
+  border-radius: 0 !important;
+  padding: 10px 11px !important;
+  margin-bottom: 8px !important;
+  color: #f4efe6 !important;
+}
+#wpause .set-seg,
+#settings .set-seg {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: #110f0d !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+}
+#wpause .set-seg button,
+#settings .set-seg button {
+  border-radius: 0 !important;
+  background: #151311 !important;
+  color: #d6cbb9 !important;
+  border: 1px solid transparent !important;
+}
+#wpause .set-sw.on,
+#settings .set-sw.on {
+  background: linear-gradient(#8e1f2b, #5a1018) !important;
+  border-color: #a8404a !important;
+}
+#wpause .set-ver,
+#settings .set-ver {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #110f0d !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #E6D3AD !important;
+  font: 600 12px/1.2 system-ui, sans-serif !important;
+  text-align: center;
+}
+#settings.screen {
+  background: linear-gradient(180deg, #151311, #0c0b09) !important;
+  color: #e5dfd4 !important;
+}
+
+/* Journal */
+#wpause .jcard.tracked { border-left: 3px solid #c9a24a !important; }
+#wpause .jcard .badge.track,
+#wpause .cf-badge-tracked { background: linear-gradient(#ecd49a, #c29d4f) !important; color: #1a1408 !important; border-radius: 0 !important; }
+#wpause .ph-cta { background: #E6D3AD !important; color: #181512 !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; font-weight: 700 !important; }
+
+/* New Game Plus (Title Screen only) */
+#ngplus {
+  background: linear-gradient(180deg, #151311, #0c0b09) !important;
+  color: #e5dfd4 !important;
+}
+#ngplus header b {
+  font-family: 'Cinzel', Georgia, serif !important;
+  letter-spacing: 2px;
+  color: #f4efe6 !important;
+}
+#ngplus header button,
+#ngplus .ngback {
+  background: linear-gradient(180deg, #24201b, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #f0e8da !important;
+}
+#ngplus section {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #e5dfd4 !important;
+}
+#ngplus .ngk { color: #E6D3AD !important; font-family: 'Cinzel', Georgia, serif !important; letter-spacing: 1.5px; }
+#ngplus .ngpres button,
+#ngplus .ngcustom,
+#ngplus .ngseg button {
+  background: #151311 !important;
+  color: #d6cbb9 !important;
+  border: 1px solid rgba(140,115,80,.45) !important;
+  border-radius: 0 !important;
+}
+#ngplus .nggo {
+  background: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  font-family: 'Cinzel', Georgia, serif !important;
+  letter-spacing: 2px;
+}
+#ngplus .ngalways { color: #b0a594 !important; font-style: italic; text-align: center; }
+
+/* Hide Auto-run on phone (coarse pointer) */
+@media (pointer: coarse) {
+  .cf-hide-phone { display: none !important; }
+}
+
+#wpause.ph.home .ph-strip, #wpause.ph.home .ph-hud, #wpause.ph.home .ph-q { display: none !important; }
+
+/* Equipment Ryo/Aoi switch, Codex 2 (.cx2-*), Settings (.set-card/.back/.set-pill), and Binder Collector's Folio polish */
+#wpause .pgear .gch {
+  background: #151311 !important;
+  color: #d6cbb9 !important;
+  border: 1px solid rgba(140,115,80,.4) !important;
+  border-radius: 0 !important;
+}
+#wpause .pgear .gch.on, #wpause.ph .gch.on, #wpause.ph.equip .gch.on, #wpause .gwho button.on {
+  background: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 6px rgba(0,0,0,.45) !important;
+}
+#wpause .pgear .gch.on small { color: #181512 !important; opacity: .8; }
+
+/* Codex 2 (.cx2) Collector's Folio skin + uniform #E6D3AD / #181512 active tab rule */
+#wpause .cx2 { color: #e5dfd4 !important; }
+#wpause .cx2-top { background: #151311 !important; border-bottom: 1px solid rgba(140,115,80,.45); }
+#wpause .cx2-head b { font-family: 'Cinzel', Georgia, serif !important; letter-spacing: 1.8px; color: #f4efe6 !important; }
+#wpause .cx2-count { background: #E6D3AD !important; color: #181512 !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; }
+#wpause .cx2-tabs { background: #110f0d; border: 1px solid #8C7350; padding: 3px; }
+#wpause .cx2-tabs button { background: #151311 !important; color: #d6cbb9 !important; border: 1px solid rgba(140,115,80,.28) !important; border-radius: 0 !important; }
+#wpause .cx2-tabs button.on,
+#wpause .cx2-chs button.on,
+#wpause .cx2-pills button.on {
+  background: #E6D3AD !important;
+  color: #181512 !important;
+  border: 1px solid #8C7350 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+#wpause .cx2-chs { border: 1px solid #8C7350 !important; border-radius: 0 !important; background: #110f0d !important; }
+#wpause .cx2-chs button { background: #151311 !important; color: #d6cbb9 !important; border-radius: 0 !important; }
+#wpause .cx2-pills button { background: #1d1a16 !important; color: #d6cbb9 !important; border: 1px solid rgba(140,115,80,.45) !important; border-radius: 0 !important; }
+#wpause .cx2-row,
+#wpause .cx2-detail {
+  background: linear-gradient(180deg, #1d1a16, #151311) !important;
+  border: 1px solid rgba(140,115,80,.55) !important;
+  border-radius: 0 !important;
+  color: #e5dfd4 !important;
+}
+#wpause .cx2-row .th.sil { background: #110f0d !important; border: 1px solid rgba(140,115,80,.35); }
+#wpause .cx2-prog b { color: #E6D3AD !important; }
+
+/* Settings Collector's Folio skin */
+#settings .top,
+#settings header { background: linear-gradient(180deg, #1d1a16, #151311) !important; border-bottom: 1px solid #8C7350 !important; }
+#settings .back { background: linear-gradient(180deg, #24201b, #151311) !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; color: #f0e8da !important; }
+#settings h1, #settings h2 { font-family: 'Cinzel', Georgia, serif !important; letter-spacing: 2px; color: #f4efe6 !important; }
+#settings .set-card { background: linear-gradient(180deg, #1d1a16, #151311) !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; color: #e5dfd4 !important; }
+#settings .set-card.bare { background: transparent !important; border: 0 !important; }
+#settings .set-k { color: #E6D3AD !important; font-family: 'Cinzel', Georgia, serif !important; letter-spacing: 1.6px; }
+#settings .set-pill { background: #E6D3AD !important; color: #181512 !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; }
+#settings .set-row b { color: #f4efe6 !important; }
+#settings .set-row small { color: #b0a594 !important; }
+
+/* Collector's Folio Phone Card Binder charcoal-slate & bronze frame */
+#ssb-ov,
+#ssb-mo { background: linear-gradient(180deg, #151311, #0c0b09) !important; color: #e5dfd4 !important; }
+#ssb-ov .ssb-hd { background: linear-gradient(180deg, #1d1a16, #151311) !important; border-bottom: 1px solid #8C7350 !important; }
+#ssb-ov .ssb-ttl b { font-family: 'Cinzel', Georgia, serif !important; letter-spacing: 2px; color: #f4efe6 !important; }
+#ssb-ov .ssb-ttl small { color: #E6D3AD !important; }
+#ssb-ov .ssb-back,
+#ssb-ov .ssb-x,
+#ssb-mo button {
+  background: linear-gradient(180deg, #24201b, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
+  color: #f0e8da !important;
+  box-shadow: none !important;
+}
+#ssb-ov .ssb-filters { background: #110f0d !important; border-bottom: 1px solid rgba(140,115,80,.45) !important; }
+#ssb-ov .ssb-pill { background: #151311 !important; color: #d6cbb9 !important; border: 1px solid rgba(140,115,80,.35) !important; border-radius: 0 !important; }
+#ssb-ov .ssb-scroll { background: linear-gradient(180deg, #151311, #0c0b09) !important; }
+#ssb-ov .ssb-slot { background: linear-gradient(180deg, #1d1a16, #151311) !important; border: 1px solid rgba(140,115,80,.45) !important; border-radius: 0 !important; }
+#ssb-mo .ssm-card { background: linear-gradient(180deg, #1d1a16, #151311) !important; }
+
+
+#settings .top button, #settings header button, #wpause.ph-legacy .ph button { background: linear-gradient(180deg, #24201b, #151311) !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; color: #f0e8da !important; }
+#wpause .jrecap, #wpause .story-so-far { background: linear-gradient(180deg, #1d1a16, #151311) !important; border: 1px solid #8C7350 !important; border-left: 3px solid #8e1f2b !important; border-radius: 0 !important; }
+</style>
+
 </head><body>
 <div id="app">
  <section id="title" class="screen on">
@@ -111514,6 +112138,587 @@ var CODEX2_ICONS = {
   };
 })();
 /* BATH_CAT_END */
+
+/* GG289_COLLECTORS_FOLIO_BEGIN */
+/* Release 3C (GG-289): Collector's Folio Menu Overhaul + BG3 Checkpoint-Only Autosave Engine
+ * - Permanent Global Menu/Tab Color Rule: ONE active-tab highlight (#E6D3AD / #181512)
+ * - New Game Plus: Title Screen ONLY (removed from Pause Menu / Journal / Settings)
+ * - Inspectable Key Items: "Tap to look ›" pill on Sota's Kitsune BOY (broken) & Tetsu's Ledger
+ * - BG3 Checkpoint-Only Autosave: 3 rotating checkpoint slots, no destructive pagehide/visibilitychange overwrites,
+ *   AUTO-SAVE [LIVE] + freshness label, never touches Manual Slots 1-3
+ * - Dynamic Version line synced to window.FFF_BUILD (never hardcoded) */
+(function () {
+  try {
+    /* ---------- A. BG3 Checkpoint-Only Autosave Engine ---------- */
+    var CF_CK = { enabled: true, lastWhy: 'Live session', lastAt: Date.now() };
+    function cfAgo(ts) {
+      if (!ts) return 'Just now';
+      var sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 45) return 'Just now';
+      var min = Math.floor(sec / 60);
+      if (min < 60) return min + 'm ago';
+      var hr = Math.floor(min / 60);
+      if (hr < 24) return hr + 'h ago';
+      return Math.floor(hr / 24) + 'd ago';
+    }
+    function cfRoomLabel(o) {
+      try {
+        var r = o && o.room;
+        if (r && typeof INT !== 'undefined' && INT[r] && INT[r].name) return INT[r].name;
+        if (o && (o.chapter | 0) >= 2) return 'Kitsune-Ch\u016b\u014d';
+        return 'Kitsune Ridge';
+      } catch (e) { return 'Kitsune-Ch\u016b\u014d'; }
+    }
+    function cfFreshness() {
+      var o = null;
+      try { o = slotRead(0); } catch (e) {}
+      var ts = (o && (o.svW || o.svT)) || CF_CK.lastAt || Date.now();
+      return cfAgo(ts) + ' \u00b7 ' + cfRoomLabel(o || SAVE);
+    }
+    function cfCheckpointSave(reason) {
+      var why = String(reason || 'Checkpoint');
+      try {
+        var prevRaw = localStorage.getItem('fff_world');
+        if (prevRaw && typeof svValid === 'function' && svValid(prevRaw)) {
+          var prev = JSON.parse(prevRaw);
+          if (prev) {
+            prev.svR = Date.now();
+            prev.svWhy = prev.svWhy || CF_CK.lastWhy || 'Earlier checkpoint';
+            var a2Raw = localStorage.getItem(SVK.a2);
+            if (a2Raw && svValid(a2Raw)) {
+              svPutPlain(SVK.a3, a2Raw);
+            }
+            svPutPlain(SVK.a2, JSON.stringify(prev));
+          }
+        }
+      } catch (eRoll) {}
+      try {
+        SAVE.svWhy = why;
+        SAVE.svW = Date.now();
+        SAVE.svT = SAVE.svW;
+        CF_CK.lastWhy = why;
+        CF_CK.lastAt = SAVE.svW;
+        save();
+        ev('world:checkpoint:' + why.toLowerCase().replace(/[^a-z0-9]+/g, '_'));
+        return true;
+      } catch (eSv) { return false; }
+    }
+    function cfCheckpointList() {
+      var out = [];
+      try {
+        var live = slotRead(0);
+        if (live) out.push({ kind: 'live', label: 'AUTO-SAVE', badge: 'LIVE', why: live.svWhy || CF_CK.lastWhy || 'Checkpoint', ts: live.svW || live.svT || Date.now(), room: cfRoomLabel(live), raw: live });
+        [2, 3].forEach(function (n) {
+          var raw = localStorage.getItem(n === 2 ? SVK.a2 : SVK.a3);
+          var o = raw ? (typeof svValid === 'function' ? svValid(raw) : JSON.parse(raw)) : null;
+          if (o) out.push({ kind: 'older', slot: n, label: 'AUTOSAVE ' + n, badge: 'OLDER', why: o.svWhy || (n === 2 ? 'Before a boss door' : 'Alley entrance'), ts: o.svR || o.svW || o.svT || 0, room: cfRoomLabel(o), raw: o });
+        });
+      } catch (e) {}
+      return out;
+    }
+    /* Prevent destructive pagehide/visibilitychange/freeze overwrites of checkpoint autosaves */
+    if (typeof svFlush === 'function') {
+      var _svFlushOrig = svFlush;
+      svFlush = function (why) {
+        if (why === 'hide' || why === 'pagehide' || why === 'freeze') {
+          try { if (typeof svOpenMark === 'function') svOpenMark(); } catch (eM) {}
+          return; /* BG3 checkpoint-only autosave: never clobber checkpoint on tab hide/pagehide */
+        }
+        return _svFlushOrig.apply(this, arguments);
+      };
+      if (root.FFF_SV) root.FFF_SV.flush = svFlush;
+    }
+    /* Hook clean room-entry checkpoints */
+    if (typeof intGo === 'function') {
+      var _cfIntGo0 = intGo;
+      intGo = function (id) {
+        var r = _cfIntGo0.apply(this, arguments);
+        try {
+          if (id && !W.cut) {
+            var nm = (typeof INT !== 'undefined' && INT[id] && INT[id].name) ? INT[id].name : id;
+            SAVE.svWhy = 'Entered ' + nm;
+            CF_CK.lastWhy = SAVE.svWhy;
+            CF_CK.lastAt = Date.now();
+          }
+        } catch (e) {}
+        return r;
+      };
+    }
+    root.FFF_CHECKPOINT = {
+      enabled: true,
+      save: cfCheckpointSave,
+      list: cfCheckpointList,
+      freshness: cfFreshness,
+      load: function (n) { return typeof svPickAuto === 'function' ? svPickAuto(n) : false; }
+    };
+
+    /* ---------- B. Remove New Game Plus from Pause Menu / Journal / Settings (Title Screen ONLY) ---------- */
+    phJumps = function () {
+      var h = '';
+      if (typeof goukiDown === 'function' && goukiDown() && typeof c2On === 'function' && !c2On()) {
+        h += '<button type="button" class="ph-go" data-a="ch2go">Continue to Chapter Two</button>';
+      }
+      if (SAVE.ch2 && typeof WD !== 'undefined' && WD.c3 && typeof chN === 'function' && chN() !== 3) {
+        h += '<button type="button" class="ph-go" data-a="ch3go">Continue to Chapter Three</button>';
+      }
+      return h;
+    };
+    if (typeof phJournal === 'function') {
+      var _cfJournal0 = phJournal;
+      phJournal = function () {
+        var h = _cfJournal0.apply(this, arguments);
+        /* Strip any legacy New Game Plus button injected by earlier chapter patches */
+        h = h.replace(/<button[^>]*data-a="ngplus"[^>]*>[\s\S]*?<\/button>/gi, '');
+        return h;
+      };
+    }
+
+    /* ---------- C. Collector's Folio Menu Home (01) ---------- */
+    function cfFolioCounts() {
+      try {
+        if (root.FFF_SS_BINDER && typeof root.FFF_SS_BINDER.counts === 'function') {
+          var c = root.FFF_SS_BINDER.counts();
+          return (c.got | 0) + ' / ' + (c.total || 60) + ' Cards';
+        }
+      } catch (e) {}
+      var n = 0;
+      try { var s = SAVE && SAVE.ssCards; if (s) n = Object.keys(s).filter(function (k) { return !!s[k]; }).length; } catch (e2) {}
+      return n + ' / 60 Cards';
+    }
+    function cfStoryHeadline() {
+      try {
+        var tid = typeof phTrackId === 'function' ? phTrackId() : '';
+        if (tid && typeof questDetail === 'function') {
+          var o = questDetail(tid);
+          if (o && o.n) return o.n;
+        }
+      } catch (e) {}
+      return (SAVE && (SAVE.chapter | 0) >= 2) ? 'Confront the Nails\u2019 Syndicate' : 'Survive Kitsune Ridge';
+    }
+    function cfChapterSub() {
+      return (SAVE && (SAVE.chapter | 0) >= 2) ? 'CH. 2 \u2014 SHINJUKU NIGHTS' : 'CH. 1 \u2014 KITSUNE RIDGE';
+    }
+    var CF_IC = {
+      player: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',
+      equip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8l1.2 2.4 2.6.4-1.9 1.8.4 2.6-2.3-1.2-2.3 1.2.4-2.6-1.9-1.8 2.6-.4z"/></svg>',
+      items: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 3h6M10 3v5l-4.5 8.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 8V3"/></svg>',
+      codex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v14h-6a3 3 0 0 0-2 1 3 3 0 0 0-2-1H4V5z"/><path d="M12 6v14"/></svg>',
+      folio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="11" height="15" rx="1.5"/><path d="M15 6h3a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 18 20H8"/><path d="M9.5 9.5l.8 1.7 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3z"/></svg>',
+      saves: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h11l3 3v13H5V4z"/><path d="M8 4v5h7V4M8 14h8v6H8z"/></svg>',
+      set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+      title: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4H5v16h5M14 8l5 4-5 4M19 12H9"/></svg>'
+    };
+    phHome = function () {
+      var lv = (typeof STORY !== 'undefined' && STORY && STORY.bondBar) ? (STORY.bondBar(SAVE).lv || playerLv()) : playerLv();
+      var yen = (SAVE && (SAVE.yen | 0)) || 0;
+      var ping = (typeof hasNewGear === 'function' && hasNewGear());
+      var faceStyle = typeof faceCss === 'function' ? faceCss('ryo', 64) : '';
+      var h = '<div class="cf-panel cf-hero-bar">' +
+        '<i class="cf-ava" style="' + faceStyle + '"></i>' +
+        '<div class="cf-meta"><div class="cf-name">RYO</div>' +
+        '<div class="cf-sub"><span>Bond Level <b>' + lv + '</b></span><span class="cf-yen">\u00a5' + yen.toLocaleString() + '</span></div>' +
+        '<div class="cf-ch">' + cfChapterSub() + '</div></div></div>';
+      h += '<div class="cf-story-strip"><div><span class="cf-st-lbl">CURRENT STORY</span><span class="cf-st-txt">' + phEsc(cfStoryHeadline()) + '</span></div>' +
+        '<button type="button" class="cf-pill-cta" data-a="go" data-s="journal">\u203a JOURNAL</button></div>';
+      h += '<div class="cf-sec-rule">MENU</div>';
+      function tile(s, ic, title, sub, hasPing) {
+        return '<button type="button" class="ph-card" data-a="go" data-s="' + s + '"><span class="cf-ic">' + CF_IC[ic] + '</span><b>' + title + '</b><small>' + sub + '</small>' + (hasPing ? '<i class="gping" aria-label="New"></i>' : '') + '</button>';
+      }
+      h += '<div class="cf-home-grid">' +
+        tile('player', 'player', 'PLAYER', 'Stats, Skills &amp; Deck', false) +
+        tile('equip', 'equip', 'EQUIPMENT', 'Head \u00b7 Acc \u00b7 Outfit', ping) +
+        tile('bag', 'items', 'ITEMS', 'Healing &amp; Key Items', false) +
+        tile('codex', 'codex', 'CODEX', 'Lore, Skills &amp; Tutorials', false) +
+        tile('binder', 'folio', "COLLECTOR'S FOLIO", cfFolioCounts(), false) +
+        tile('saves', 'saves', 'SAVE / LOAD', 'Checkpoints &amp; Slots', false) +
+        '</div>';
+      h += '<div class="cf-util-row">' +
+        '<button type="button" class="ph-card" data-a="go" data-s="set"><span class="cf-ic" style="width:32px;height:32px">' + CF_IC.set + '</span><span><b>SETTINGS</b><small>Tutorial Pop-Ups</small></span></button>' +
+        '<button type="button" class="ph-card" data-a="totitle"><span class="cf-ic" style="width:32px;height:32px">' + CF_IC.title + '</span><span><b>TITLE SCREEN</b><small>Back to title</small></span></button>' +
+        '</div>';
+      h += '<p class="cf-brand-foot">THE BLADE AND THE FLAME</p>';
+      return h;
+    };
+
+    /* ---------- D. Collector's Folio Player Screen (02) ---------- */
+    phPlayer = function () {
+      var ch = phWho();
+      var X = (STORY && STORY.bondBar) ? STORY.bondBar(SAVE) : { lv: playerLv(), at: 0, need: 100, frac: 0 };
+      var deckCount = (SAVE && SAVE.deck && SAVE.deck.length) || 20;
+      var upgCount = 0;
+      try { if (SAVE && SAVE.enh) upgCount = Object.keys(SAVE.enh).filter(function (k) { return SAVE.enh[k] > 0; }).length; } catch (eU) {}
+      var h = '<div class="ph-switch" role="tablist">' +
+        '<button type="button" data-a="pch" data-ch="ryo"' + (ch === 'ryo' ? ' class="on"' : '') + '>RYO \u00b7 Lead</button>' +
+        '<button type="button" data-a="pch" data-ch="aoi"' + (ch === 'aoi' ? ' class="on"' : '') + '>AOI \u00b7 Partner</button></div>';
+      h += '<div class="cf-story-strip"><div><span class="cf-st-lbl">CURRENT STORY</span><span class="cf-st-txt">' + phEsc(cfStoryHeadline()) + '</span></div>' +
+        '<button type="button" class="cf-pill-cta" data-a="go" data-s="journal">Journal \u203a</button></div>';
+      h += '<div class="cf-panel cf-bond-card"><div class="cf-bond-top"><i class="cf-ava" style="' + (typeof faceCss === 'function' ? faceCss(ch, 64) : '') + '"></i>' +
+        '<div style="flex:1;min-width:0"><small style="font:700 9.5px Cinzel,serif;letter-spacing:1.4px;color:#b0a594">SHARED BY RYO &amp; AOI</small>' +
+        '<div class="cf-blv">BOND LEVEL ' + (X.lv || playerLv()) + '</div>' +
+        '<div class="cf-bond-bar"><i style="width:' + Math.round((X.frac || 0) * 100) + '%"></i></div>' +
+        '<small style="font:500 11px system-ui;color:#b0a594">XP ' + (X.at | 0).toLocaleString() + ' / ' + (X.need | 0).toLocaleString() + ' to Bond Level ' + ((X.lv || playerLv()) + 1) + '</small></div></div>' +
+        '<div class="cf-vit-2"><div><small>HP</small><b>' + (SAVE.hp | 0) + ' / ' + MAXHP + '</b></div><div><small>SPIRIT</small><b>' + phSp(ch) + ' / ' + SPMAX + '</b></div></div></div>';
+      h += '<div class="cf-panel cf-deck-bar"><div><b>VIEW DECK</b><small>' + deckCount + ' Cards \u00b7 ' + upgCount + ' Upgraded \u00b7 2 Signatures</small></div>' +
+        '<button type="button" class="cf-pill-cta" data-a="go" data-s="deck">OPEN \u203a</button></div>';
+      var ssBonus = 'Combos cost \u22122 Spirit';
+      try { if (typeof hhCondLevel === 'function' && !hhCondLevel()) ssBonus = 'Pool Sh\u014dnen Showdown stars for Spirit discount'; } catch (eB) {}
+      h += '<div class="cf-panel cf-perk-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font:700 11px Cinzel,serif;letter-spacing:1.6px;color:#E6D3AD">ACTIVE BOND LEVEL PERKS</b><small style="color:#b0a594;font-size:10.5px">tap for details</small></div>' +
+        '<div class="cf-perk-row"><div><b>Combo Fuel</b><small>+5 Spirit on every Double / Combo</small></div><button type="button" class="cf-mini-link" data-a="go" data-s="codex">\u203a CODEX</button></div>' +
+        '<div class="cf-perk-row"><div><b>Sneak Attack</b><small>+10 Spirit front strike \u00b7 +20 Spirit back ambush</small></div><button type="button" class="cf-mini-link" data-a="go" data-s="codex">\u203a CODEX</button></div>' +
+        '<div class="cf-perk-row"><div><b>SH\u014cNEN SHOWDOWN BONUS</b><small>' + phEsc(ssBonus) + '</small></div><button type="button" class="cf-mini-link" data-a="go" data-s="codex">\u203a CODEX</button></div></div>';
+      var skills = [
+        ['Sync Break', 'GENJI', 'Switch partner immediately after breaking an enemy guard.'],
+        ['Cover Up', 'GENJI', 'Mitigate +1 damage &amp; gain +5 Guard after a Double.'],
+        ['Sneak Attack', 'GENJI', '+10 Spirit from front strike \u00b7 +20 Spirit from back ambush.'],
+        ['Alley Cat', 'NAILS', 'Ambush from behind: enemy starts battle at 65% HP.'],
+        ['Cheap Shot', 'NAILS', 'Follow-up after Alley Cat: strike an extra enemy at battle start.'],
+        ['Hanabi Shot', 'G\u014cDA', 'Spirit blast for 10 Spirit: first wave starts at 80% HP, no Guard.']
+      ];
+      h += '<div class="cf-panel cf-perk-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:700 11px Cinzel,serif;letter-spacing:1.6px;color:#E6D3AD">SKILLS</b><small style="color:#b0a594;font-size:10.5px">Tap for Tutorial</small></div><div class="cf-skill-list">';
+      skills.forEach(function (sk) {
+        h += '<button type="button" class="cf-skill-row" data-a="go" data-s="codex"><div><b>' + sk[0] + '</b><small>' + sk[2] + '</small></div><span class="cf-src-tag">' + sk[1] + '</span></button>';
+      });
+      h += '</div></div>';
+      return h;
+    };
+
+    /* ---------- E. Collector's Folio Items Screen (04, 05, 06) + "Tap to look ›" Key Items ---------- */
+    function cfKeyInspectHtml(kind) {
+      if (kind === 'kboy') {
+        var svg = '<svg viewBox="0 0 92 132" width="84" height="120" aria-label="Cracked Kitsune BOY">' +
+          '<rect x="2" y="2" width="88" height="128" rx="9" fill="#d4cfc2" stroke="#8C7350" stroke-width="2"/>' +
+          '<rect x="10" y="10" width="72" height="58" rx="4" fill="#3a3d3b"/>' +
+          '<rect x="16" y="16" width="60" height="44" fill="#7c9658"/>' +
+          '<text x="46" y="34" text-anchor="middle" font-family="monospace" font-size="7" font-weight="700" fill="#1b2612">ARAI SOTA</text>' +
+          '<text x="46" y="45" text-anchor="middle" font-family="monospace" font-size="6.5" font-weight="700" fill="#1b2612">- REMATCH?</text>' +
+          '<path d="M18 20 L40 36 L68 18 M40 36 L52 58 M40 36 L22 52" stroke="#f4f7ec" stroke-width="2" fill="none"/>' +
+          '<rect x="18" y="88" width="22" height="7" rx="1.5" fill="#2c2d30"/><rect x="25.5" y="80.5" width="7" height="22" rx="1.5" fill="#2c2d30"/>' +
+          '<circle cx="62" cy="96" r="6" fill="#b83044"/><circle cx="75" cy="88" r="6" fill="#b83044"/>' +
+          '</svg>';
+        return '<div class="cf-inspect-card" data-inspect="kboy">' +
+          '<div class="cf-inspect-hd"><span>INSPECT \u00b7 KITSUNE BOY</span><button type="button" class="cf-btn-dark" style="padding:4px 10px;font-size:11px" data-a="cfCloseInspect">Close</button></div>' +
+          '<div class="cf-inspect-body">' + svg + '<div><b style="display:block;font:700 15px system-ui;color:#f4efe6">Sota\u2019s Kitsune BOY</b>' +
+          '<p style="margin:6px 0 0;font:500 12.5px/1.35 system-ui;color:#d6cbb9">The crack runs right across his old save.</p>' +
+          '<p style="margin:6px 0 0;font:italic 500 11.5px system-ui;color:#b0a594">After the crack \u00b7 Kitsune Ridge</p></div></div></div>';
+      }
+      if (kind === 'ledger') {
+        return '<div class="cf-inspect-card" data-inspect="ledger">' +
+          '<div class="cf-inspect-hd"><span>INSPECT \u00b7 TETSU\u2019S LEDGER</span><button type="button" class="cf-btn-dark" style="padding:4px 10px;font-size:11px" data-a="cfCloseInspect">Close</button></div>' +
+          '<p style="margin:0 0 6px;font:700 11px Cinzel,serif;letter-spacing:1.2px;color:#E6D3AD">KEY ITEM \u00b7 CHAPTER 2</p>' +
+          '<p style="margin:0 0 6px;font:500 12.5px/1.4 system-ui;color:#e5dfd4">Punk Tetsu\u2019s ledger. Serials, dates, times, amounts, location codes. No names.</p>' +
+          '<p style="margin:0;font:500 12.5px/1.4 system-ui;color:#d6cbb9">Four lines match the four medallions. The fifth line is a late meeting: CT-R, the Central Tower roof.</p></div>';
+      }
+      return '';
+    }
+    phBag = function () {
+      var tab = (W.cfItemTab === 'ing' || W.cfItemTab === 'key') ? W.cfItemTab : 'heal';
+      var h = '<div class="ph-tabs" role="tablist">' +
+        '<button type="button" data-a="cfItab" data-s="heal"' + (tab === 'heal' ? ' class="on"' : '') + '>Healing</button>' +
+        '<button type="button" data-a="cfItab" data-s="ing"' + (tab === 'ing' ? ' class="on"' : '') + '>Crafting Ingredients</button>' +
+        '<button type="button" data-a="cfItab" data-s="key"' + (tab === 'key' ? ' class="on"' : '') + '>Key Items</button></div>';
+      if (tab === 'heal') {
+        var st = typeof phStacks === 'function' ? phStacks() : {};
+        var keys = Object.keys(st).filter(function (k) { return st[k] > 0 && HITEM[k]; });
+        h += '<div class="cf-item-list">';
+        if (!keys.length) {
+          h += '<div class="cf-item-row"><div class="cf-item-info"><b>No healing items in bag</b><small>Pick up snacks, bandages, or salves in town or battle.</small></div></div>';
+        } else {
+          keys.forEach(function (k) {
+            var it = HITEM[k];
+            h += '<div class="cf-item-row"><div class="cf-item-ico">' + (it.ic || '\u271a') + '</div>' +
+              '<div class="cf-item-info"><b>' + phEsc(it.n) + '</b><small>Restores ' + Math.round((it.pct || 0.2) * 100) + '% HP in battle</small></div>' +
+              '<span class="cf-qty">\u00d7' + st[k] + '</span></div>';
+          });
+        }
+        h += '</div><div class="cf-ro-foot">Read-only bag \u2014 healing items are used during battle.</div>';
+        return h;
+      }
+      if (tab === 'ing') {
+        var herbs = (typeof herbS === 'function' ? herbS() : (SAVE.herbs || {}));
+        var ingMeta = [
+          ['herb', 'Wild Herb', 'Fresh medicinal leaf gathered along the ridge.'],
+          ['root', 'Bitter Root', 'Steeped into stronger recovery tonics.'],
+          ['gauze', 'Clean Gauze', 'Woven strip for field bandages.'],
+          ['tape', 'Athletic Tape', 'Reinforces wraps and splints.'],
+          ['ginger', 'Hot Ginger', 'Warming root sold along the Sh\u014dtengai.'],
+          ['honey', 'Mountain Honey', 'Sweetens high-tier restorative salves.']
+        ];
+        h += '<div class="cf-item-list">';
+        var shown = 0;
+        ingMeta.forEach(function (m) {
+          var qty = herbs[m[0]] | 0;
+          if (qty <= 0) return;
+          shown++;
+          h += '<div class="cf-item-row"><div class="cf-item-ico">\u2726</div>' +
+            '<div class="cf-item-info"><b>' + phEsc(m[1]) + (SAVE.cfNewIng && SAVE.cfNewIng[m[0]] ? ' <i class="cf-new-dot" aria-label="New"></i>' : '') + '</b><small>' + phEsc(m[2]) + '</small></div>' +
+            '<span class="cf-qty">\u00d7' + qty + '</span></div>';
+        });
+        if (!shown) {
+          h += '<div class="cf-item-row"><div class="cf-item-info"><b>No crafting ingredients yet</b><small>Forage along Kitsune Ridge or shop on the Sh\u014dtengai.</small></div></div>';
+        }
+        h += '</div><div class="cf-ro-foot">Read-only bag \u2014 craft healing items at rest spots and the dojo.</div>';
+        return h;
+      }
+      /* Key Items (06) with "Tap to look ›" pill */
+      h += '<div class="cf-item-list">';
+      h += '<div class="cf-item-row" data-key="kboy"><div class="cf-item-ico">\u25a3</div>' +
+        '<div class="cf-item-info"><b>Sota\u2019s Kitsune BOY (broken) <i class="cf-new-dot" aria-hidden="true"></i></b><small>Cracked across the screen now.</small></div>' +
+        '<button type="button" class="cf-look-pill" data-a="cfInspect" data-k="kboy">Tap to look \u203a</button></div>';
+      h += '<div class="cf-item-row" data-key="ledger"><div class="cf-item-ico">\u2630</div>' +
+        '<div class="cf-item-info"><b>Tetsu\u2019s Ledger</b><small>Punk Tetsu\u2019s ledger. Serials, dates, times, amounts, location codes. No names.</small></div>' +
+        '<button type="button" class="cf-look-pill" data-a="cfInspect" data-k="ledger">Tap to look \u203a</button></div>';
+      h += '</div>';
+      if (W.cfInspect) h += cfKeyInspectHtml(W.cfInspect);
+      h += '<div class="cf-ro-foot">Read-only bag \u2014 key items are used by the story.</div>';
+      return h;
+    };
+    phItems = phBag;
+
+    /* ---------- F. Collector's Folio Saves Screen (17) ---------- */
+    phSavesScreen = function () {
+      var live = null;
+      try { live = slotRead(0); } catch (e) {}
+      var liveSum = live ? slotSum(live) : null;
+      var chLbl = (live && (live.chapter | 0) >= 2) ? 'Chapter Two' : 'Chapter One';
+      var whoLbl = (live && live.act === 'aoi') ? 'Aoi' : 'Ryo';
+      var wins = (live && (live.wins | 0)) || (SAVE && (SAVE.wins | 0)) || 0;
+      var liveFace = typeof faceCss === 'function' ? faceCss((live && live.act === 'aoi') ? 'aoi' : 'ryo', 64) : '';
+      var h = '<div class="cf-saves-hd-row"><span style="font:700 11px Cinzel,serif;letter-spacing:1.6px;color:#E6D3AD">CHECKPOINTS &amp; SLOTS</span>' +
+        '<button type="button" class="cf-btn-dark" style="padding:7px 12px;font:700 11px Cinzel,serif;letter-spacing:1.2px" data-a="sbackup">BACKUP</button></div>';
+      /* AUTO-SAVE [LIVE] card */
+      h += '<div class="cf-save-card live">' +
+        '<div class="cf-save-port" style="' + liveFace + '"></div>' +
+        '<div class="cf-save-mid">' +
+          '<div class="cf-save-ttl"><b>AUTO-SAVE</b><span class="cf-badge-live">LIVE</span></div>' +
+          '<span class="cf-fresh">' + phEsc(cfFreshness()) + '</span>' +
+          '<span class="cf-save-loc">' + phEsc(chLbl + ' \u00b7 ' + cfRoomLabel(live || SAVE)) + '</span>' +
+          '<div class="cf-save-chips"><span>' + whoLbl + '</span><span>' + wins + ' wins</span></div>' +
+          '<span class="cf-save-time">The game you are playing. Saves at checkpoints.</span>' +
+        '</div>' +
+        '<div class="cf-save-acts"><button type="button" data-a="sload" data-slot="0"' + (liveSum && !liveSum.bad ? '' : ' disabled') + '>Reload</button></div></div>';
+      /* Manual Slots 1-3 [FILE] */
+      for (var i = 1; i <= SLOTS; i++) {
+        var o = null, s = null;
+        try { o = slotRead(i); s = slotSum(o); } catch (eS) {}
+        if (s && !s.bad && o) {
+          var sFace = typeof faceCss === 'function' ? faceCss(o.act === 'aoi' ? 'aoi' : 'ryo', 64) : '';
+          var sTime = o.svT ? new Date(o.svT).toLocaleString() : '';
+          h += '<div class="cf-save-card">' +
+            '<div class="cf-save-port" style="' + sFace + '"></div>' +
+            '<div class="cf-save-mid">' +
+              '<div class="cf-save-ttl"><b>SLOT ' + i + '</b><span class="cf-badge-file">FILE</span></div>' +
+              '<span class="cf-save-loc">' + phEsc(((o.chapter | 0) >= 2 ? 'Chapter Two' : 'Chapter One') + ' \u00b7 ' + cfRoomLabel(o)) + '</span>' +
+              '<div class="cf-save-chips"><span>' + (o.act === 'aoi' ? 'Aoi' : 'Ryo') + '</span><span>' + (o.wins | 0) + ' wins</span></div>' +
+              (sTime ? '<span class="cf-save-time">' + phEsc(sTime) + '</span>' : '') +
+            '</div>' +
+            '<div class="cf-save-acts"><button type="button" class="pri" data-a="sload" data-slot="' + i + '">Load</button>' +
+              '<button type="button" data-a="ssave" data-slot="' + i + '">Save</button>' +
+              '<button type="button" class="del" data-a="sdel" data-slot="' + i + '" aria-label="Delete slot ' + i + '">Delete</button></div></div>';
+        } else {
+          h += '<div class="cf-save-card">' +
+            '<div class="cf-save-port">+</div>' +
+            '<div class="cf-save-mid"><div class="cf-save-ttl"><b>SLOT ' + i + '</b></div><span class="cf-save-time">Empty slot</span></div>' +
+            '<div class="cf-save-acts"><button type="button" class="pri" data-a="ssave" data-slot="' + i + '">New save</button></div></div>';
+        }
+      }
+      /* OLDER AUTOSAVES (2 rolling checkpoint backups, Load only) */
+      var ckList = cfCheckpointList().filter(function (c) { return c.kind === 'older'; });
+      h += '<div class="cf-sec-rule">OLDER AUTOSAVES</div>';
+      if (!ckList.length) {
+        h += '<div class="cf-save-card older"><div class="cf-save-mid"><span class="cf-save-time">Older checkpoint autosaves appear here automatically as you reach new rooms and bosses (Load only).</span></div></div>';
+      } else {
+        ckList.forEach(function (ck) {
+          var oFace = typeof faceCss === 'function' ? faceCss((ck.raw && ck.raw.act === 'aoi') ? 'aoi' : 'ryo', 64) : '';
+          var oTime = ck.ts ? new Date(ck.ts).toLocaleString() : '';
+          h += '<div class="cf-save-card older">' +
+            '<div class="cf-save-port" style="' + oFace + '"></div>' +
+            '<div class="cf-save-mid">' +
+              '<div class="cf-save-ttl"><b>' + phEsc(ck.label) + '</b><span class="cf-badge-older">OLDER</span></div>' +
+              '<span class="cf-why">' + phEsc(ck.why) + '</span>' +
+              '<span class="cf-save-loc">' + phEsc(((ck.raw && (ck.raw.chapter | 0) >= 2) ? 'Chapter Two' : 'Chapter One') + ' \u00b7 ' + ck.room) + '</span>' +
+              (oTime ? '<span class="cf-save-time">' + phEsc(oTime) + '</span>' : '') +
+            '</div>' +
+            '<div class="cf-save-acts"><button type="button" class="pri" data-a="cfLoadOlder" data-older="' + ck.slot + '">Load</button></div></div>';
+        });
+      }
+      h += '<div class="cf-ro-foot">Loading a slot replaces the auto-save. Deleting a slot never touches the game you are playing. Older autosaves are backups: Load only.</div>';
+      return h;
+    };
+
+    /* ---------- G. Collector's Folio Settings (13-16) with 4 Tabs + Dynamic Version ---------- */
+    if (typeof phRenderSet === 'function') {
+      var _cfRenderSet0 = phRenderSet;
+      phRenderSet = function () {
+        var box = document.getElementById('setBody') || document.querySelector('#wpause .pbody');
+        _cfRenderSet0.apply(this, arguments);
+        try {
+          var host = document.querySelector('#wpause.set') || document.getElementById('settings');
+          if (!host) return;
+          /* Ensure dynamic Version line always reads window.FFF_BUILD (never hardcoded) */
+          var verBtn = host.querySelector('.set-ver');
+          if (verBtn && typeof phVerText === 'function') {
+            verBtn.textContent = 'Version ' + phVerText() + ' \u00b7 build ' + String(window.FFF_BUILD || '') + ' \u00b7 Tap to copy';
+          }
+          /* Ensure Tutorial Pop-Ups helper copy matches locked spec */
+          host.querySelectorAll('.set-row').forEach(function (row) {
+            var b = row.querySelector('b'), sm = row.querySelector('small');
+            if (b && /tip|tutorial/i.test(b.textContent || '')) {
+              b.textContent = 'Tutorial Pop-Ups';
+              if (sm) sm.textContent = 'Show tutorial cards as you learn new mechanics';
+            }
+            if (b && /auto.?run/i.test(b.textContent || '')) {
+              row.classList.add('cf-hide-phone');
+            }
+          });
+          /* Remove any NG+ button from Settings */
+          host.querySelectorAll('[data-a="ngplus"]').forEach(function (el) { el.remove(); });
+        } catch (eSet) {}
+      };
+    }
+
+    /* ---------- H. Collector's Folio Codex (09-12) 6-Tab Uniform Header ---------- */
+    if (typeof v630CxTabs === 'function') {
+      var _cfCxTabs0 = v630CxTabs;
+      v630CxTabs = function (on) {
+        var tabs = [
+          ['cast', 'People'],
+          ['foes', 'Enemies'],
+          ['places', 'Places'],
+          ['food', 'Items'],
+          ['tech', 'Skills'],
+          ['how', 'Tutorials']
+        ];
+        return '<div class="cf-tabs cf-tabs-6 cxtabs" role="tablist">' + tabs.map(function (t) {
+          var act = (on === t[0]) || (t[0] === 'cast' && on === 'stu') || (t[0] === 'food' && on === 'gear');
+          return '<button type="button" role="tab" data-a="cxcat" data-s="' + t[0] + '"' + (act ? ' class="on" aria-selected="true"' : '') + '>' + t[1] + '</button>';
+        }).join('') + '</div>';
+      };
+    }
+
+    /* ---------- I. Wire New Clicks & Pause Tabs Cleanly ---------- */
+    var _cfTitle0 = phTitle;
+    phTitle = function (tab) {
+      if (tab === 'bag') return 'Items';
+      if (tab === 'saves') return 'Saves';
+      if (tab === 'set') return 'Settings';
+      if (tab === 'codex') return 'Codex';
+      return _cfTitle0.apply(this, arguments);
+    };
+    var _cfBody0 = phBody;
+    phBody = function (tab) {
+      if (tab === 'saves') return phSavesScreen();
+      return _cfBody0.apply(this, arguments);
+    };
+    var _cfClicks0 = phClicks;
+    phClicks = function (o, tab) {
+      _cfClicks0.apply(this, arguments);
+      if (!o) return;
+      o.querySelectorAll('[data-a="go"][data-s="binder"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation(); e.preventDefault();
+          if (root.FFF_SS_BINDER && root.FFF_SS_BINDER.open) root.FFF_SS_BINDER.open({ from: 'menu' });
+        };
+      });
+      o.querySelectorAll('[data-a="totitle"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          phClose();
+          try { UI.show('title'); } catch (eT) {}
+        };
+      });
+      o.querySelectorAll('[data-a="cfItab"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          W.cfItemTab = b.dataset.s || 'heal';
+          W.cfInspect = '';
+          pause('bag');
+        };
+      });
+      o.querySelectorAll('[data-a="cfInspect"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          W.cfInspect = b.dataset.k || '';
+          pause('bag');
+        };
+      });
+      o.querySelectorAll('[data-a="cfCloseInspect"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          W.cfInspect = '';
+          pause('bag');
+        };
+      });
+      o.querySelectorAll('[data-a="ssave"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var sl = parseInt(b.dataset.slot, 10);
+          if (sl >= 1 && sl <= SLOTS && typeof slotWrite === 'function') {
+            slotWrite(sl);
+            pause('saves');
+          }
+        };
+      });
+      o.querySelectorAll('[data-a="sload"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var sl = parseInt(b.dataset.slot, 10);
+          if (typeof slotLoad === 'function') slotLoad(sl);
+        };
+      });
+      o.querySelectorAll('[data-a="sdel"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var sl = parseInt(b.dataset.slot, 10);
+          if (sl >= 1 && sl <= SLOTS) {
+            try { localStorage.removeItem(slotKey(sl)); toast('Deleted slot ' + sl + '.'); } catch (eD) {}
+            pause('saves');
+          }
+        };
+      });
+      o.querySelectorAll('[data-a="cfLoadOlder"]').forEach(function (b) {
+        b.onclick = function (e) {
+          e.stopPropagation();
+          var n = parseInt(b.dataset.older, 10);
+          if (typeof svPickAuto === 'function' && svPickAuto(n)) {
+            toast('Loaded older autosave ' + n + '.');
+            pause('saves');
+          }
+        };
+      });
+      if (tab === 'saves' && typeof svCodeBind === 'function') {
+        try { svCodeBind(); } catch (eCb) {}
+      }
+    };
+    /* Route pause('saves') through phShell('saves') and ensure #settings never lingers over #wpause */
+    var _cfPause0 = pause;
+    pause = function (tab) {
+      if (tab !== 'set') {
+        var stEl = document.getElementById('settings');
+        if (stEl && stEl.classList.contains('on')) {
+          stEl.classList.remove('on');
+          var wEl = document.getElementById('world');
+          if (wEl) wEl.classList.add('on');
+        }
+      }
+      if (tab === 'saves') { phShell('saves'); return; }
+      return _cfPause0.apply(this, arguments);
+    };
+
+    /* Expose small inspection helper for tests */
+    root.FFF_FOLIO = {
+      version: '3c',
+      activeTabBg: '#E6D3AD',
+      activeTabInk: '#181512',
+      open: function (tab) { pause(tab || 'home'); },
+      openKeyInspect: function (k) { W.cfItemTab = 'key'; W.cfInspect = k || 'kboy'; pause('bag'); },
+      openNGPlusFromTitle: function () { if (typeof v640NgOpen === 'function') v640NgOpen(false); }
+    };
+  } catch (eCF) {
+    if (root.console) console.warn('GG289_COLLECTORS_FOLIO init:', eCF);
+  }
+})();
+/* GG289_COLLECTORS_FOLIO_END */
+
 })(this);
 
 ;
@@ -116170,6 +117375,19 @@ function synth(ac, dest, n, t, o) {
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
   function numOf(c) { return parseInt(String(c.num).replace(/\D/g, ''), 10) || 0; }
+  function cardWebpUrl(c) { var n = numOf(c); return 'assets/collector-cards/card_' + (n < 10 ? '0' + n : '' + n) + '.webp'; }
+  var LORE_BY_ID = {}, LORE_LOADING = 0;
+  function loadLore() {
+    if (LORE_LOADING || Object.keys(LORE_BY_ID).length) return;
+    LORE_LOADING = 1;
+    try {
+      fetch('assets/collector-cards/lore_60.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (arr) {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (item) { if (item && item.id) LORE_BY_ID[item.id] = item; });
+        if (M && curId) paintModal();
+      }).catch(function () {});
+    } catch (eL) {}
+  }
 
   /* ---------- art ---------- */
   var IMG = {};
@@ -116508,7 +117726,11 @@ function synth(ac, dest, n, t, o) {
       '#ssb-ov .ssb-pill{min-width:0;height:38px;border-radius:12px;border:1.5px solid var(--rc,#888);background:rgba(255,255,255,.04);color:#ece6da;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 2px;overflow:hidden}',
       '#ssb-ov .ssb-pill span{display:block;max-width:100%;font:700 11px/1 system-ui;white-space:nowrap;overflow:hidden;text-overflow:clip}',
       '#ssb-ov .ssb-pill em{font:700 10px/1 system-ui;font-style:normal;color:var(--rc,#ccc);opacity:.95}',
-      '#ssb-ov .ssb-pill.on{background:var(--rc,#888);color:#120c1a;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.4)}',
+      '#ssb-ov .ssb-pill.on{background:#E6D3AD;color:#181512;border-color:#8C7350;box-shadow:0 0 0 1px #8C7350,0 4px 10px rgba(0,0,0,.4)}',
+      '#ssb-ov .ssb-card img.ssb-webp{display:block;width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;object-position:50% 15%}',
+      '#ssb-mo .ssm-art img.ssm-webp{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;background:#0e0c0a}',
+      '#ssb-mo .ssm-quote{margin:0 0 6px;padding:5px 8px;border-left:2px solid #8C7350;font:italic 600 12px/1.3 Georgia,serif;color:#E6D3AD}',
+      '#ssb-mo .ssm-meta{margin:0 0 6px;font:600 11px/1.3 system-ui;color:#c8bca8}',
       '#ssb-ov .ssb-pill.on em{color:#120c1a}',
       '#ssb-ov .ssb-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 10px calc(env(safe-area-inset-bottom) + 16px);background:repeating-linear-gradient(90deg,rgba(255,255,255,.015) 0 2px,transparent 2px 6px),linear-gradient(180deg,#1d1830,#141020)}',
       '#ssb-ov .ssb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}',
@@ -116557,7 +117779,7 @@ function synth(ac, dest, n, t, o) {
     var head = '<i class="ssb-rh">' + esc(r.short) + '</i>';
     if (o) {
       return '<button type="button" class="ssb-slot got" data-id="' + c.id + '" data-num="' + esc(c.num) + '" style="--rc:' + r.c + ';--rar:' + rar.c + '" aria-label="Collector Card ' + esc(c.num) + ' ' + esc(c.n) + '">' +
-        '<span class="ssb-card">' + head + '<canvas width="200" height="240" data-art="' + c.id + '"></canvas><b class="ssb-num">' + esc(c.num) + '</b></span>' +
+        '<span class="ssb-card">' + head + '<img class="ssb-webp" src="' + cardWebpUrl(c) + '" alt="' + esc(c.n) + '" loading="lazy" onerror="this.style.display=\'none\';var cv=this.nextElementSibling;if(cv)cv.style.display=\'block\'"><canvas width="200" height="240" data-art="' + c.id + '" style="display:none"></canvas><b class="ssb-num">' + esc(c.num) + '</b></span>' +
         '<span class="ssb-nm">' + esc(c.n) + '</span><span class="ssb-rr">' + esc(rar.n) + ' ' + '\u2605'.repeat(Math.min(rar.stars, 5)) + '</span></button>';
     }
     return '<button type="button" class="ssb-slot empty" data-id="' + c.id + '" data-num="' + esc(c.num) + '" style="--rc:' + r.c + '" aria-label="Binder slot ' + esc(c.num) + ', not yet collected">' +
@@ -116587,7 +117809,7 @@ function synth(ac, dest, n, t, o) {
   function sfx(n) { try { var PB = root.FFF_PHONE_BRIDGE; if (PB && PB.sfx) PB.sfx(n); } catch (e) {} }
 
   function openBinder(opts) {
-    css(); closeModal(); if (B) { B.remove(); B = null; }
+    css(); loadLore(); closeModal(); if (B) { B.remove(); B = null; }
     filter = 'all'; scrollY = 0;
     B = document.createElement('div'); B.id = 'ssb-ov'; B.setAttribute('role', 'dialog'); B.setAttribute('aria-label', 'Shonen Showdown Vol. I Collector Binder');
     B.innerHTML = '<header class="ssb-hd"><div class="ssb-top"><button type="button" class="ssb-back" data-b="back">\u2039 Back</button>' +
@@ -116650,12 +117872,18 @@ function synth(ac, dest, n, t, o) {
     var nav = '<div class="ssm-nav"><button type="button" data-m="prev"' + (idx <= 0 ? ' disabled' : '') + ' aria-label="Previous card">\u2039 Prev</button><span>' + (idx + 1) + ' / ' + L.length + (filter === 'all' ? '' : ' \u00b7 ' + esc(REALMS.filter(function (x) { return x.key === filter; })[0].short)) + '</span><button type="button" data-m="next"' + (idx >= L.length - 1 ? ' disabled' : '') + ' aria-label="Next card">Next \u203a</button></div>';
     var body;
     if (o) {
+      var lr = LORE_BY_ID[c.id] || null;
+      var storyTxt = (lr && lr.story) ? lr.story : (c.desc || '');
+      var storyHtml = esc(storyTxt).replace(/\n\n/g, '</p><p style="margin:6px 0 0">');
+      var quoteHtml = (lr && lr.quote) ? '<p class="ssm-quote">\u201c' + esc(lr.quote) + '\u201d</p>' : '';
+      var metaHtml = lr ? '<p class="ssm-meta">' + esc([lr.faction, lr.styleOrRelic].filter(Boolean).join(' \u00b7 ')) + '</p>' : '';
       body = '<div class="ssm-card" data-id="' + c.id + '" data-state="collected" style="--rc:' + r.c + ';--rar:' + rar.c + '">' +
         '<div class="ssm-h"><span class="ssm-no">' + esc(c.num) + '</span><span class="ssm-name">' + esc(c.n) + '</span></div>' +
-        '<div class="ssm-art"><canvas width="480" height="400" data-art="' + c.id + '"></canvas><i class="ssm-rh">' + esc(r.n) + '</i></div>' +
+        '<div class="ssm-art"><img class="ssm-webp" src="' + cardWebpUrl(c) + '" alt="' + esc(c.n) + '" onerror="this.style.display=\'none\';var cv=this.nextElementSibling;if(cv)cv.style.display=\'block\'"><canvas width="480" height="400" data-art="' + c.id + '" style="display:none"></canvas><i class="ssm-rh">' + esc(r.n) + '</i></div>' +
         '<div class="ssm-badges"><span class="ssm-bd" style="color:' + r.c + '">' + esc(r.n) + '</span><span class="ssm-bd" data-rarity="' + esc(rar.n) + '" style="color:' + rar.c + '">' + esc(rar.n) + ' ' + '\u2605'.repeat(rar.stars) + '</span></div>' +
         '<p class="ssm-role">' + esc(c.role || '') + '</p>' +
-        '<p class="ssm-lore">' + esc(c.desc || '') + '</p>' +
+        metaHtml + quoteHtml +
+        '<div class="ssm-lore"><p style="margin:0">' + storyHtml + '</p></div>' +
         '<div class="ssm-tag">Non-battle Collector Card \u00b7 Binder Only</div></div>';
     } else {
       body = '<div class="ssm-card locked" data-id="' + c.id + '" data-state="locked" style="--rc:' + r.c + '">' +
@@ -116680,8 +117908,9 @@ function synth(ac, dest, n, t, o) {
   /* ---------- phone Menu entry: Menu > More > Card Binder (DOM hook: the phone code lives in a closure) ---------- */
   var ICON = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9h20a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H12z"/><path d="M12 9v30"/><path d="M18 15h11v12H18z"/><path d="M35 16h3M35 22h3M35 28h3"/></svg>';
   function ensureEntry() {
+    if (document.querySelector('#wpause.ph.home [data-s="binder"]')) return;
     var grid = document.querySelector('#wpause.ph.home .ph-mgrid');
-    if (!grid || grid.querySelector('[data-s="binder"]')) return;
+    if (!grid) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'ph-m'; b.dataset.a = 'go'; b.dataset.s = 'binder';
     b.innerHTML = ICON + 'Card Binder';
     b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
@@ -116698,7 +117927,8 @@ function synth(ac, dest, n, t, o) {
   root.FFF_SS_BINDER = {
     open: openBinder, close: closeBinder, openCard: openModal, closeCard: closeModal,
     counts: counts, realms: REALMS, rarityOf: rarityOf, isOpen: function () { return !!B; }, modalOpen: function () { return !!M; },
-    filter: function () { return filter; }, current: function () { return curId; }
+    filter: function () { return filter; }, current: function () { return curId; },
+    cardWebpUrl: cardWebpUrl, loreCount: function () { return Object.keys(LORE_BY_ID).length; }
   };
 })();
 /* SS_BINDER_END */
