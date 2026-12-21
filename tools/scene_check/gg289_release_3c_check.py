@@ -137,6 +137,30 @@ def run_static():
         "cardWebpUrl + lore_60.json + #E6D3AD active pill present",
     )
 
+    # 8. Binder grid card art: 3:4 WebPs shown uncropped at the top (no cropped character heads)
+    m = re.search(r"#ssb-ov \.ssb-card img\.ssb-webp\{([^}]*)\}", html)
+    rule = m.group(1) if m else ""
+    rec(
+        "aspect-ratio:3/4" in rule.replace(" ", "") and "object-position:50%0%" in rule.replace(" ", "") and "aspect-ratio:5/6" not in rule.replace(" ", ""),
+        "static_binder_grid_webp_3x4_top_anchored",
+        rule or "rule missing",
+    )
+    # 9. NG+ carry-over row wording
+    rec(
+        "title: 'Healing ingredients'" in html and "Items &amp; ingredients" not in html and "Items & ingredients" not in html,
+        "static_ngplus_healing_ingredients_wording",
+        "NG+ carry-over row says Healing ingredients",
+    )
+    # 10. Settings source: locked 4 tabs Play | Controls | Display | Sound, split pill, no Saves / Help index in GAME DATA
+    rec(
+        "[['play', 'Play'], ['controls', 'Controls'], ['display', 'Display'], ['sound', 'Sound']]" in html
+        and 'class="set-seg cf-ctl-seg"' in html
+        and 'data-a="saves"><b>Saves</b>' not in html
+        and 'data-a="help"><b>Help index</b>' not in html,
+        "static_settings_four_folio_tabs_split_pill_no_saves_help",
+        "Play|Controls|Display|Sound + Floating stick|Buttons pill; Saves/Help index removed",
+    )
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
@@ -520,7 +544,11 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
                     loadedImgs: loaded,
                     pillBg: pcs ? pcs.backgroundColor : '',
                     pillInk: pcs ? pcs.color : '',
-                    overflow: ov ? (ov.scrollWidth > 392) : true
+                    overflow: ov ? (ov.scrollWidth > 392) : true,
+                    aspect: imgs.length ? getComputedStyle(imgs[0]).aspectRatio : '',
+                    objPos: imgs.length ? getComputedStyle(imgs[0]).objectPosition : '',
+                    objFit: imgs.length ? getComputedStyle(imgs[0]).objectFit : '',
+                    nat: imgs.length ? [imgs[0].naturalWidth, imgs[0].naturalHeight] : []
                 };
             }""")
             rec(
@@ -531,6 +559,11 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
                 and not binder_res.get("overflow"),
                 "live_binder_60_webps_loaded_and_parchment_pill",
                 str(binder_res),
+            )
+            rec(
+                binder_res.get("aspect") == "3 / 4" and binder_res.get("objPos") == "50% 0%" and binder_res.get("objFit") == "cover",
+                "live_binder_grid_webp_3x4_top_anchored_no_head_crop",
+                str({"aspect": binder_res.get("aspect"), "objPos": binder_res.get("objPos"), "objFit": binder_res.get("objFit"), "natural": binder_res.get("nat")}),
             )
 
             # Open Card #01 (Shōn’Ryu) modal and verify WebP + lore_60.json
@@ -561,6 +594,109 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
             await pg.click('#ssb-ov button[data-b="close"]')
             await pg.wait_for_timeout(350)
 
+            # QC3: Settings 4 tabs, Controls split pill, GAME DATA without Saves / Help Index
+            await pg.evaluate("() => window.FFF_FOLIO.open('set')")
+            await pg.wait_for_timeout(550)
+            SET_INFO = """() => {
+                var h = document.getElementById('settings');
+                var tabs = [].slice.call(h.querySelectorAll('.set-tabs button'));
+                var on = tabs.filter(function(b){ return b.classList.contains('on'); });
+                var cs = on[0] ? getComputedStyle(on[0]) : null;
+                var gd = null, gdBtns = [];
+                [].slice.call(h.querySelectorAll('.set-k')).forEach(function(k){ if (/GAME DATA/i.test(k.textContent)) gd = k; });
+                if (gd) { var nx = gd.nextElementSibling; if (nx) gdBtns = [].slice.call(nx.querySelectorAll('button')).map(function(b){ return b.innerText.replace(/\s+/g, ' ').trim(); }); }
+                var seg = [].slice.call(h.querySelectorAll('.cf-ctl-seg button')).map(function(b){ var c = getComputedStyle(b); var r = b.getBoundingClientRect();
+                    return { t: b.textContent.trim(), on: b.classList.contains('on'), bg: c.backgroundColor, fg: c.color, l: Math.round(r.left), r: Math.round(r.right) }; });
+                var ver = h.querySelector('.set-ver'); var vr = ver ? ver.getBoundingClientRect() : null;
+                return { tabs: tabs.map(function(b){ return b.textContent.trim(); }), active: on.map(function(b){ return b.textContent.trim(); }),
+                         activeBg: cs ? cs.backgroundColor : null, activeFg: cs ? cs.color : null,
+                         gameData: !!gd, gdBtns: gdBtns, saves: !!h.querySelector('[data-a="saves"]'), help: !!h.querySelector('[data-a="help"]'),
+                         seg: seg, text: h.innerText, ver: ver ? ver.innerText : '', verVisible: !!(vr && vr.top >= 0 && vr.bottom <= 844) };
+            }"""
+            set_tabs_seen = {}
+            for st_tab in ['play', 'controls', 'display', 'sound']:
+                await pg.evaluate("(t) => { var b = document.querySelector('#settings .set-tabs button[data-v=\"' + t + '\"]'); if (b) b.click(); }", st_tab)
+                await pg.wait_for_timeout(450)
+                set_tabs_seen[st_tab] = await pg.evaluate(SET_INFO)
+                shots["set_" + st_tab] = await pg.screenshot()
+            sp = set_tabs_seen['play']
+            tabs_ok = all(v.get("tabs") == ["Play", "Controls", "Display", "Sound"] for v in set_tabs_seen.values())
+            active_ok = (set_tabs_seen['play'].get("active") == ["Play"] and set_tabs_seen['controls'].get("active") == ["Controls"]
+                         and set_tabs_seen['display'].get("active") == ["Display"] and set_tabs_seen['sound'].get("active") == ["Sound"])
+            parch_ok = all(v.get("activeBg") == "rgb(230, 211, 173)" and v.get("activeFg") == "rgb(24, 21, 18)" for v in set_tabs_seen.values())
+            gd_ok = sp.get("gameData") and not sp.get("saves") and not sp.get("help") and not any(re.search(r"Saves|Help Index", b, re.I) for b in sp.get("gdBtns", []))
+            ver_ok = True  # version match vs window.FFF_BUILD already covered by live_settings_dynamic_version_and_no_ngplus
+            rec(tabs_ok and active_ok and parch_ok and gd_ok and ver_ok, "live_settings_exactly_four_folio_tabs_and_clean_game_data",
+                str({k: {"tabs": v.get("tabs"), "active": v.get("active"), "bg": v.get("activeBg"), "fg": v.get("activeFg"), "ver": v.get("ver")} for k, v in set_tabs_seen.items()} | {"gdBtns": sp.get("gdBtns"), "saves": sp.get("saves"), "help": sp.get("help")}))
+            await pg.evaluate("() => { var b = document.querySelector('#settings .set-tabs button[data-v=controls]'); if (b) b.click(); }")
+            await pg.wait_for_timeout(450)
+            set_tabs_seen['controls'] = await pg.evaluate(SET_INFO)
+            sc_ = set_tabs_seen['controls']
+            seg = sc_.get("seg", [])
+            seg_ok = [x.get("t") for x in seg] == ["Floating stick", "Buttons"] and all(x.get("l", 0) >= 8 and x.get("r", 999) <= 382 for x in seg)
+            stick_on = len(seg) == 2 and seg[0].get("on") and seg[0].get("bg") == "rgb(230, 211, 173)" and seg[0].get("fg") == "rgb(24, 21, 18)"
+            await pg.evaluate("""() => { var b = document.querySelector('#settings .cf-ctl-seg button[data-v="buttons"]'); if (b) b.click(); }""")
+            await pg.wait_for_timeout(400)
+            seg2 = (await pg.evaluate(SET_INFO)).get("seg", [])
+            buttons_on = len(seg2) == 2 and seg2[1].get("on") and seg2[1].get("bg") == "rgb(230, 211, 173)" and seg2[1].get("fg") == "rgb(24, 21, 18)"
+            ctl_saved = await pg.evaluate("() => (JSON.parse(localStorage.getItem('fff_set') || '{}')).ctl")
+            await pg.evaluate("""() => { var b = document.querySelector('#settings .cf-ctl-seg button[data-v="stick"]'); if (b) b.click(); }""")
+            await pg.wait_for_timeout(300)
+            shots["set_controls"] = await pg.screenshot()
+            rec(seg_ok and stick_on and buttons_on and ctl_saved == "buttons" and "Map pings" in sc_.get("text", ""),
+                "live_settings_controls_floating_stick_buttons_split_pill", str({"seg": seg, "afterButtons": seg2, "ctl": ctl_saved}))
+
+            # QC3: Battle Deck - Signature Spotlight tray + 3-col grid + Spirit Essence + Sort + tap-to-inspect modal
+            await pg.evaluate("() => window.FFF_FOLIO.open('player')")
+            await pg.wait_for_timeout(450)
+            await pg.click('#wpause .cf-deck-bar button[data-s="deck"]')
+            await pg.wait_for_timeout(1000)
+            shots["deck"] = await pg.screenshot()
+            deck_res = await pg.evaluate("""() => {
+                var w = document.getElementById('wcards');
+                var tray = w.querySelector('.cf-sig-tray');
+                var grid = w.querySelector('.cf-deck-grid');
+                var cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0;
+                var tiles = grid ? [].slice.call(grid.querySelectorAll('.ctile')) : [];
+                var art = tiles.filter(function(t){ return !!t.querySelector('.card') && t.querySelectorAll('*').length >= 3; }).length;
+                var txt = w.innerText;
+                return { open: w.classList.contains('on'), title: (w.querySelector('.ch b') || {}).textContent || '',
+                         tray: !!tray, trayHd: tray ? /Signature Spotlight/i.test(tray.innerText) : false, sigCards: tray ? tray.querySelectorAll('.ctile').length : 0,
+                         cols: cols, tiles: tiles.length, art: art, essence: /Spirit Essence/i.test(txt),
+                         sort: [].slice.call(w.querySelectorAll('.sorts button')).map(function(b){ return b.textContent.trim(); }) };
+            }""")
+            await pg.click('#wcards .cf-deck-grid .ctile')
+            await pg.wait_for_timeout(600)
+            shots["deck_inspect"] = await pg.screenshot()
+            insp = await pg.evaluate("""() => { var d = document.querySelector('#wcards .det'); return { on: !!(d && d.classList.contains('on')), txt: d ? d.innerText.slice(0, 80).replace(/\\s+/g, ' ') : '' }; }""")
+            rec(deck_res.get("open") and deck_res.get("title") == "Battle Deck" and deck_res.get("tray") and deck_res.get("trayHd") and deck_res.get("sigCards", 0) >= 2
+                and deck_res.get("cols") == 3 and deck_res.get("tiles", 0) >= 3 and deck_res.get("art") == deck_res.get("tiles")
+                and deck_res.get("essence") and deck_res.get("sort") == ["Rarity", "Type", "Name", "Level", "Damage"] and insp.get("on"),
+                "live_battle_deck_spotlight_3col_grid_essence_sort_inspect", str({"deck": deck_res, "inspect": insp}))
+            await pg.evaluate("""() => { var b = [].slice.call(document.querySelectorAll('#wcards .det button')).find(function(x){ return /Close/.test(x.textContent); }); if (b) b.click(); }""")
+            await pg.wait_for_timeout(300)
+            await pg.click('#wcards .deck-back')
+            await pg.wait_for_timeout(700)
+
+            # QC3: Items > Crafting Ingredients flat list with red New dots, no chapter headers
+            await sclib.J(pg, "(function(){ var h = (typeof herbS === 'function') ? herbS() : (SAVE.herbs = SAVE.herbs || {}); h.leaf = 4; h.ginger = 2; h.gauze = 3; h.tape = 2; return 1; })()")
+            await pg.evaluate("() => window.FFF_FOLIO.open('bag')")
+            await pg.wait_for_timeout(450)
+            await pg.click('#wpause .ph-tabs button[data-s="ing"]')
+            await pg.wait_for_timeout(500)
+            shots["items_ing"] = await pg.screenshot()
+            ing_res = await pg.evaluate("""() => {
+                var b = document.querySelector('#wpause .ph-body');
+                var rows = [].slice.call(b.querySelectorAll('.cf-item-list .cf-item-row'));
+                var dots = [].slice.call(b.querySelectorAll('.cf-new-dot')).filter(function(d){ var c = getComputedStyle(d).backgroundColor; return /rgb\(255, 90, 90\)/.test(c); });
+                var heads = [].slice.call(b.querySelectorAll('.cf-item-list h3, .cf-item-list h4, .cf-ch-hd, .cf-chapter')).map(function(e){ return e.textContent.trim(); });
+                var txt = b.innerText;
+                return { rows: rows.length, names: rows.map(function(r){ var x = r.querySelector('b'); return x ? x.textContent.trim() : ''; }), redDots: dots.length,
+                         chapterHeaders: heads, chapterText: /Chapter\s*[12]|Ch\.\s*[12]/i.test(txt.replace(/Read-only[\s\S]*$/, '')), empty: /No crafting ingredients yet/.test(txt) };
+            }""")
+            rec(ing_res.get("rows", 0) >= 4 and ing_res.get("redDots", 0) >= 1 and not ing_res.get("chapterHeaders") and not ing_res.get("chapterText") and not ing_res.get("empty"),
+                "live_items_crafting_ingredients_flat_list_red_new_dots", str(ing_res))
+
             # Permanent reload-persistence + Continue-persistence check (cxBackfill title wipe + fresh() ssCards drop)
             await J(pg, """(function(){ SAVE.ssCardSpots = SAVE.ssCardSpots || {}; SAVE.ssCardSpots['gg289_probe_spot'] = 1; save(); return 1; })()""")
             await pg.wait_for_timeout(300)
@@ -579,6 +715,14 @@ async def run_live(capture_sheet=None, record_walkthrough=None):
                 and after_rl.get("ss") == 60 and after_rl.get("spots") == before_rl.get("spots")
                 and ng_rl.get("ngDisabled") is False,
                 "live_reload_on_title_does_not_wipe_fff_world", str({"before": before_rl, "after": after_rl, "title": ng_rl}))
+            await pg.evaluate("() => { var b = document.getElementById('btnNg'); if (b) b.click(); }")
+            await pg.wait_for_timeout(900)
+            shots["ngplus"] = await pg.screenshot()
+            ng_res = await pg.evaluate("""() => { var n = document.getElementById('ngplus'); var t = n ? n.innerText : '';
+                return { open: !!(n && n.classList.contains('on')), healing: /Healing ingredients/.test(t), old: /Items & ingredients/i.test(t) }; }""")
+            rec(ng_res.get("open") and ng_res.get("healing") and not ng_res.get("old"), "live_ngplus_carry_over_healing_ingredients_wording", str(ng_res))
+            await pg.evaluate("""() => { var b = document.querySelector('#ngplus button[data-a="back"]'); if (b) b.click(); }""")
+            await pg.wait_for_timeout(500)
             await pg.evaluate("() => { var b = document.getElementById('btnStory'); if (b) b.click(); }")
             await pg.wait_for_timeout(3000)
             await skipall(pg, 6)

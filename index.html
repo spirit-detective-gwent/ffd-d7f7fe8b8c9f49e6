@@ -5532,6 +5532,45 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wpause .jnote, #wpause.ph .jnote { color: #b8a684 !important; }
 #wpause .jcard .from, #wpause.ph .jcard .from { color: #a89880 !important; }
 #wpause.ph.journal, #wpause.ph.journal .ph-top { background: #0f0d0b !important; }
+
+/* GG289_QC3: Settings 4 tabs + Touch controls split pill, Warm Parchment active state */
+#settings .set-tabs.cf-set-tabs4 button.on, #wpause .set-tabs.cf-set-tabs4 button.on {
+  background: #E6D3AD !important; background-image: none !important; color: #181512 !important; border: 1px solid #8C7350 !important;
+}
+#settings .cf-ctl-seg, #wpause .cf-ctl-seg { display: inline-flex !important; flex: 0 0 auto; padding: 0 !important; border: 1px solid #8C7350 !important; background: #110f0d !important; border-radius: 0 !important; overflow: hidden; }
+#settings .cf-ctl-seg button, #wpause .cf-ctl-seg button {
+  letter-spacing: 0 !important;
+  min-height: 40px; min-width: 78px; padding: 0 12px; border: 0 !important; border-radius: 0 !important;
+  background: #151311 !important; background-image: none !important; color: #d6cbb9 !important; font: 700 13px system-ui, sans-serif;
+}
+#settings .cf-ctl-seg button + button, #wpause .cf-ctl-seg button + button { border-left: 1px solid #8C7350 !important; }
+#settings .cf-ctl-seg button.on, #wpause .cf-ctl-seg button.on {
+  background: #E6D3AD !important; background-image: none !important; color: #181512 !important;
+}
+
+/* GG289_QC3b: Controls row stacks label over the split pill; Battle Deck Signature Spotlight + 3-col grid */
+#settings .set-row.cf-ctl-row { flex-direction: column; align-items: stretch; gap: 8px; }
+#settings .set-row.cf-ctl-row > span { flex: 0 0 auto; }
+#settings .set-row.cf-ctl-row .cf-ctl-seg { align-self: flex-start; width: 100%; }
+#settings .set-row.cf-ctl-row .cf-ctl-seg button { flex: 1 1 0; min-width: 0; }
+#wcards.hall, #wcards { background: linear-gradient(180deg, #1d1a16, #12100e) !important; }
+#wcards .ch b { font-family: Cinzel, Georgia, serif; letter-spacing: 1.5px; text-transform: uppercase; }
+#wcards .tabs.cf-deck-count { background: transparent !important; }
+#wcards .tabs.cf-deck-count button { background: #151311 !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; color: #E6D3AD !important; display: flex; flex-direction: column; align-items: center; line-height: 1.1; padding: 4px 10px; }
+#wcards .tabs.cf-deck-count button small { font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; }
+#wcards .note.cf-deck-hint { text-align: right; font-style: italic; color: #b8a684 !important; margin: 2px 4px 4px; }
+#wcards .note.cf-deck-note { display: none; }
+#wcards .cf-sig-tray { margin: 6px 2px 12px; padding: 10px 10px 12px; border: 1px solid rgba(201,168,96,.7); background: linear-gradient(180deg, #221d17, #151311); box-shadow: inset 0 0 0 1px rgba(214,178,104,.25); }
+#wcards .cf-sig-hd { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 8px; }
+#wcards .cf-sig-hd b { font: 700 12px Cinzel, Georgia, serif; letter-spacing: 2px; text-transform: uppercase; color: #E6D3AD; }
+#wcards .cf-sig-hd span { font: 600 11px system-ui; color: #b8a684; }
+#wcards .cf-sig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; justify-items: center; }
+#wcards .cf-sig-grid .ctile { width: 100%; max-width: 150px; }
+#wcards .cf-sig-grid .ctile .card, #wcards .cf-sig-grid .ctile > *:first-child { outline: 2px solid #d6b268; outline-offset: 1px; }
+#wcards .drule.cf-deck-rule { display: flex; justify-content: space-between; color: #E6D3AD; text-transform: uppercase; letter-spacing: 1.2px; font-size: 12px; }
+#wcards .drule.cf-deck-rule span { color: #b8a684; text-transform: none; letter-spacing: 0; }
+#wcards .grid.cf-deck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px 10px; }
+#wcards .sorts button.on { background: #E6D3AD !important; color: #181512 !important; }
 </style>
 
 </head><body>
@@ -18720,15 +18759,15 @@ var NM = { ryo: 'Ryo', aoi: 'Aoi' };
 var FACE = { ryo: { img: 'ryo_plain', w: 359, x: 128, y: 14, cw: 112, ch: 66 }, aoi: { img: 'aoi_blade', w: 331, x: 96, y: 22, cw: 112, ch: 66 } };
 function faceCss(ch, px) { var u = (typeof ptPaintUrl === 'function' && ptPaintUrl(ch, 'neutral')) || (ch === 'aoi' ? 'portraits/aoi_neutral.webp' : (ch === 'ryo' ? 'portraits/ryo_neutral.webp' : '')); if (u) return 'background-image:url(' + u + ');background-repeat:no-repeat;background-size:cover;background-position:center 14%;width:' + px + 'px;height:' + px + 'px'; var f = FACE[ch] || FACE.ryo, I = (root.ASSETS && root.ASSETS.img) || {}, k = px / f.cw; return 'background-image:url(' + I[f.img] + ');background-size:' + (f.w * k).toFixed(1) + 'px auto;background-position:' + (-f.x * k).toFixed(1) + 'px ' + (-f.y * k).toFixed(1) + 'px;width:' + px + 'px;height:' + Math.round(f.ch * k) + 'px'; }
 function head(S) { var to = S.act === 'aoi' ? 'ryo' : 'aoi';
-  return '<div class="ch"><button type="button" class="ph-back deck-back" aria-label="Back">Back</button><b>' + (V.canSpend ? 'Deck' : 'Cards') + '</b><span class="who">' + (CF(S).name || '') + '</span>' + (!V.canSpend && V.onSwitch ? '<button class="sw to-' + to + '" data-a="switch">Switch to ' + NM[to] + '</button>' : '') + '</div>' + curBar(S);
+  return '<div class="ch"><button type="button" class="ph-back deck-back" aria-label="Back to Player">‹ Player</button><b>' + (V.canSpend ? 'Battle Deck' : 'Cards') + '</b><span class="who">' + (CF(S).name || '') + '</span>' + (!V.canSpend && V.onSwitch ? '<button class="sw to-' + to + '" data-a="switch">Switch to ' + NM[to] + '</button>' : '') + '</div>' + curBar(S);
 }
 function render() {
   var S = V.S, w = $('#wcards'), cp = caps(S);
   w.innerHTML = head(S) +
-    '<div class="tabs"><button data-t="deck" class="on">Deck ' + S.deck.length + '</button></div>' +
+    '<div class="tabs cf-deck-count"><button data-t="deck" class="on"><b>' + S.deck.length + ' / ' + DMAX + '</b><small>Deck</small></button></div>' +
     (V.canSpend && V.onSwitch ? '<div class="uswslot"></div>' : '') +
     '<div class="sorts"><span>Sort</span>' + ['rarity', 'type', 'name', 'level', 'damage'].map(function (k) { return '<button data-s="' + k + '"' + ((S.sort || 'rarity') === k ? ' class="on"' : '') + '>' + k.charAt(0).toUpperCase() + k.slice(1) + '</button>'; }).join('') + '</div>' +
-    '<p class="note">' + (V.canSpend ? 'Add, remove, or swap. The deck needs at least <b>' + DMIN + '</b> cards (up to ' + DMAX + '). Copies of the same move combo together, even with different enhancements.' : 'View only. Change the deck from the training mat. Enhance cards there too: Train with Aoi.') + '</p><div class="list"></div><div class="det"></div>';
+    '<p class="note cf-deck-hint">' + (V.canSpend ? 'Tap a card to inspect' : 'View only.') + '</p><p class="note cf-deck-note">' + (V.canSpend ? 'Add, remove, or swap. The deck needs at least <b>' + DMIN + '</b> cards (up to ' + DMAX + '). Copies of the same move combo together, even with different enhancements.' : 'View only. Change the deck from the training mat. Enhance cards there too: Train with Aoi.') + '</p><div class="list"></div><div class="det"></div>';
   var xb = w.querySelector('.deck-back') || w.querySelector('.x'); if (xb) xb.onclick = function (e) { e.stopPropagation(); AU.play('ui_back'); close(); };
   var swb = w.querySelector('.ch .sw'); if (swb) swb.onclick = function (e) { e.stopPropagation(); AU.play('ui_sel'); doSwitch(); };
   w.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === V.tab); b.onclick = function (e) { e.stopPropagation(); AU.play('ui_sel'); V.tab = b.dataset.t; ev('cards:tab:' + V.tab); render(); }; });
@@ -18737,8 +18776,17 @@ function render() {
   var uss = w.querySelector('.uswslot'); if (uss) uss.appendChild(swRow(S));
   var L = w.querySelector('.list'), all = groups(S, S.cards.map(function (r) { return r.k; }));
   if (V.tab === 'deck') {
-    L.appendChild(el('p', 'drule', '<b>' + S.deck.length + '</b> cards (' + DMIN + '\u2013' + DMAX + ') \u00b7 copies of one move: Common/Uncommon/Rare ' + COP.rare + ', Epic ' + COP.epic + ', Legendary ' + COP.legendary));
-    var g2 = el('div', 'grid deck'); groups(S, S.deck).forEach(function (q) { g2.appendChild(tile(S, q, null, function () { detail(q.keys[0], 'deck'); }, '\u00d7' + q.keys.length + ' in deck')); }); L.appendChild(g2);
+    /* GG-289 QC: Signature Spotlight tray (both fighters' Bond signatures), locked mockups 07 / 08 */
+    var sigs = [];
+    try { ['ryo', 'aoi'].forEach(function (who) { var sc = bondSig(S, who); if (sc) { sc.cfWho = who; sigs.push(sc); } }); } catch (eSig) { sigs = sigCards(S); }
+    var tray = el('section', 'cf-sig-tray');
+    tray.innerHTML = '<div class="cf-sig-hd"><b>Signature Spotlight</b><span>' + sigs.length + ' cards</span></div>';
+    var sg = el('div', 'cf-sig-grid');
+    sigs.forEach(function (sc) { var t = tile(S, null, sc, function () { detail('sig', null, sc); }); t.classList.add('cf-sig-card'); t.dataset.who = sc.cfWho || ''; sg.appendChild(t); });
+    tray.appendChild(sg); L.appendChild(tray);
+    var dg = groups(S, S.deck);
+    L.appendChild(el('p', 'drule cf-deck-rule', '<b>Deck \u00b7 ' + S.deck.length + ' cards</b><span>' + dg.length + ' stacks</span>'));
+    var g2 = el('div', 'grid deck cf-deck-grid'); dg.forEach(function (q) { g2.appendChild(tile(S, q, null, function () { detail(q.keys[0], 'deck'); }, '\u00d7' + q.keys.length + ' in deck')); }); L.appendChild(g2);
     var sp = groups(S, spareKeys(S));
     L.appendChild(el('p', 'drule', sp.length ? 'Not in your deck (tap one to add it' + (V.canSpend ? '' : ' on the training mat') + '):' : 'Every card you own is in your deck. Fights pay Spirit Essence, not cards.'));
     var g3 = el('div', 'grid spare'); sp.forEach(function (q) { var t = tile(S, q, null, function () { detail(q.keys[0], 'spare'); }, '\u00d7' + q.keys.length + ' spare'); t.classList.add('spare'); g3.appendChild(t); }); L.appendChild(g3);
@@ -36630,10 +36678,10 @@ function phVerText() { var b = String(window.FFF_BUILD || ''), d = b.replace(/\D
 function phRenderSet() {
   var U = phSetUI(), s = U.ST.set, box = document.getElementById('setBox'); if (!box) return;
   if (s.musVol == null) s.musVol = 100; if (s.sfxVol == null) s.sfxVol = 100;
-  var tab = W.phSetTab === 'sound' || W.phSetTab === 'display' ? W.phSetTab : 'play'; /* menu-fixes 5.4: the one-setting Gameplay tab is folded into Play */
+  var tab = ['controls', 'sound', 'display'].indexOf(W.phSetTab) >= 0 ? W.phSetTab : 'play'; /* GG-289 QC: locked 4 Collector's Folio tabs Play | Controls | Display | Sound */
   var prev = box.querySelector('.set-scroll'), y = prev && W.phSetKeep ? prev.scrollTop : 0; W.phSetKeep = false;
   var h = '<div class="set-shell"><header class="set-top"><button type="button" class="ph-back" data-a="setx">Back</button><div><b>Settings</b><i class="ph-rule"></i></div></header>';
-  h += '<div class="set-tabs" role="tablist"><button type="button" data-a="stab" data-v="sound"' + (tab === 'sound' ? ' class="on"' : '') + '>Sound</button><button type="button" data-a="stab" data-v="display"' + (tab === 'display' ? ' class="on"' : '') + '>Display</button><button type="button" data-a="stab" data-v="play"' + (tab === 'play' ? ' class="on"' : '') + '>Play</button></div>';
+  h += '<div class="set-tabs cf-set-tabs4" role="tablist">' + [['play', 'Play'], ['controls', 'Controls'], ['display', 'Display'], ['sound', 'Sound']].map(function (t) { return '<button type="button" role="tab" data-a="stab" data-v="' + t[0] + '"' + (tab === t[0] ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '>' + t[1] + '</button>'; }).join('') + '</div>';
   h += '<div class="set-scroll">';
   if (W.phAsk) h += '<section class="set-card set-ask"><b>' + W.phAsk.title + '</b><p>' + W.phAsk.body + '</p><div class="set-askb"><button type="button" data-a="askno">Cancel</button>' + (W.phAsk.alt2 ? '<button type="button" data-a="askalt2">' + W.phAsk.alt2 + '</button>' : '') + (W.phAsk.alt ? '<button type="button" class="' + (/^bike/.test(W.phAsk.altKind || '') ? '' : 'set-reset') + '" data-a="askalt">' + W.phAsk.alt + '</button>' : '') + '<button type="button" class="' + (W.phAsk.danger ? 'set-reset' : '') + '" data-a="askyes">' + W.phAsk.yes + '</button></div></section>';
   if (tab === 'game') {
@@ -36669,17 +36717,11 @@ function phRenderSet() {
       h += '<div class="set-row col"><span><b>PC scale</b><small>How big the game draws on a desktop</small></span>' + phSeg('pc', pc, [['100', '100%'], ['125', '125%'], ['150', '150%']]) + '</div>';
     }
     h += '</section>';
-  } else {
+  } else if (tab === 'controls') {
+    /* GG-289 QC: Controls tab (locked mockup 14) */
     var stick = s.ctl !== 'buttons', pad = phPadOn(), desk = phDesktop();
-    var ts2 = ['slow', 'medium', 'fast', 'instant'].indexOf(s.txt) >= 0 ? s.txt : 'medium';
-    h += '<section class="set-card"><p class="set-k">PLAY</p>';
-    h += '<div class="set-row col"><span><b>Text speed</b><small>How fast dialogue types out</small></span>' + phSeg('txt', ts2, [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast'], ['instant', 'Instant']]) + '</div>';
-    h += phRow('Auto-advance', 'Advance story text automatically', phSw('auto', typeof autoOn === 'function' ? autoOn() : false));
-    h += phRow('Help tips', 'Show narrator tips while you play', phSw('tips', s.tips !== false));
-    h += '<div class="set-row col set-foe"><span><b>Enemy strength</b><small>Story is gentler. Hard: higher-level enemies hit harder. Hardest: bosses and lieutenants also save an elite move. Same XP and Essence on every setting.</small></span>' + phSeg('foe', s.foeStr === 'weak' || s.foeStr === 'strong' || s.foeStr === 'max' ? s.foeStr : 'normal', [['weak', 'Story'], ['normal', 'Normal'], ['strong', 'Hard'], ['max', 'Hardest']]) + '</div>'; /* menu-fixes 5.4: moved here from the Gameplay tab */
-    h += '</section>';
     h += '<section class="set-card"><p class="set-k">CONTROLS</p>';
-    h += phRow('Touch controls', 'Floating stick or on-screen buttons', '<button type="button" class="set-pill" data-a="ctl">' + (stick ? 'Floating stick' : 'Buttons') + '</button>');
+    h += phRow('Touch controls', 'Floating stick or on-screen buttons', '<div class="set-seg cf-ctl-seg" role="group" aria-label="Touch controls"><button type="button" data-a="ctl" data-v="stick"' + (stick ? ' class="on"' : '') + '>Floating stick</button><button type="button" data-a="ctl" data-v="buttons"' + (!stick ? ' class="on"' : '') + '>Buttons</button></div>').replace('<div class="set-row">', '<div class="set-row col cf-ctl-row">');
     h += phRow('Auto-run', 'Keep running without holding the stick', phSw('autorun', !!s.autoRun));
     h += phRow('Map pings', 'Only the tracked quest pulses', phSw('ping', typeof pingOn === 'function' ? pingOn() : true));
     h += '</section>';
@@ -36698,17 +36740,22 @@ function phRenderSet() {
       h += '<button type="button" class="set-link" data-a="keys">' + (U.ST.rebind ? 'Hide keyboard and mouse' : 'Keyboard and mouse') + '</button>';
       if (U.ST.rebind && root.INPUT && root.INPUT.bindHtml) h += '<div class="set-bind">' + root.INPUT.bindHtml() + '</div>';
     }
-    h += '</section><p class="set-k out">GAME DATA</p><section class="set-card bare">';
-    h += '<button type="button" class="set-data" data-a="saves"><b>Saves</b><small>' + (W.phSaves ? 'Hide slots' : 'Open save slots') + '</small></button>';
-    if (W.phSaves) h += phSavesBlock();
-    var locked = typeof v640Cleared === 'function' ? !v640Cleared() : (typeof goukiDown === 'function' && !goukiDown());
-    h += '<button type="button" class="set-data" data-a="ng"' + (locked ? ' disabled' : '') + '><b>New Game Plus</b><small>' + (locked ? 'Locked until Gouki' : 'Start a new run') + '</small></button>';
+    h += '</section>';
+  } else {
+    var stick = s.ctl !== 'buttons', pad = phPadOn(), desk = phDesktop();
+    var ts2 = ['slow', 'medium', 'fast', 'instant'].indexOf(s.txt) >= 0 ? s.txt : 'medium';
+    h += '<section class="set-card"><p class="set-k">PLAY</p>';
+    h += '<div class="set-row col"><span><b>Text speed</b><small>How fast dialogue types out</small></span>' + phSeg('txt', ts2, [['slow', 'Slow'], ['medium', 'Medium'], ['fast', 'Fast'], ['instant', 'Instant']]) + '</div>';
+    h += phRow('Auto-advance', 'Advance story text automatically', phSw('auto', typeof autoOn === 'function' ? autoOn() : false));
+    h += phRow('Help tips', 'Show narrator tips while you play', phSw('tips', s.tips !== false));
+    h += '<div class="set-row col set-foe"><span><b>Enemy strength</b><small>Story is gentler. Hard: higher-level enemies hit harder. Hardest: bosses and lieutenants also save an elite move. Same XP and Essence on every setting.</small></span>' + phSeg('foe', s.foeStr === 'weak' || s.foeStr === 'strong' || s.foeStr === 'max' ? s.foeStr : 'normal', [['weak', 'Story'], ['normal', 'Normal'], ['strong', 'Hard'], ['max', 'Hardest']]) + '</div>'; /* menu-fixes 5.4: moved here from the Gameplay tab */
+    h += '</section>';
+    h += '<p class="set-k out">GAME DATA</p><section class="set-card bare">';
     if (U.ST.inGame) h += '<button type="button" class="set-data" data-a="quit"><b>Quit match</b><small>Leave the current battle</small></button>';
-    h += '<button type="button" class="set-data" data-a="help"><b>Help index</b><small>How to play and tips</small></button>';
     h += '<button type="button" class="set-data set-reset" data-a="reset"><b>Reset game</b><small>Asks to confirm before erasing</small></button>';
     h += '</section>';
-    h += '<button type="button" class="set-ver" data-a="ver" aria-label="Copy the version">Version ' + phVerText() + ' \u00b7 build ' + phEsc(String(window.FFF_BUILD || '')) + '<small>Tap to copy</small></button>'; /* menu-fixes 5.3 */
   }
+  h += '<button type="button" class="set-ver" data-a="ver" aria-label="Copy the version">Version ' + phVerText() + ' \u00b7 build ' + phEsc(String(window.FFF_BUILD || '')) + '<small>Tap to copy</small></button>'; /* menu-fixes 5.3; GG-289 QC: on every Settings tab */
   h += '</div></div>';
   box.innerHTML = h;
   var sc = box.querySelector('.set-scroll'); if (sc && W.phAsk && W.phAsk !== W.phAskShown) { sc.scrollTop = 0; W.phAskShown = W.phAsk; } else if (sc && y) sc.scrollTop = y; if (!W.phAsk) W.phAskShown = null; /* a new confirm card (it renders at the top) scrolls into view */
@@ -36738,7 +36785,7 @@ function phSetWire(box) {
       if (a === 'cam') { s.cam = s.cam === 'off' ? 'on' : 'off'; phSaveSet(); ev('set:cam:' + s.cam); paint(); return; } /* v6.5.59 */
       if (a === 'flash') { s.flash = s.flash === 'low' ? 'normal' : 'low'; phSaveSet(); paint(); return; }
       if (a === 'pc') { s.pcScale = v; phSaveSet(); try { pcApply(); } catch (e3) {} paint(); return; }
-      if (a === 'ctl') { s.ctl = s.ctl === 'buttons' ? 'stick' : 'buttons'; if (typeof setCtl === 'function') setCtl(s.ctl); else phSaveSet(); paint(); return; }
+      if (a === 'ctl') { s.ctl = (v === 'stick' || v === 'buttons') ? v : (s.ctl === 'buttons' ? 'stick' : 'buttons'); if (typeof setCtl === 'function') setCtl(s.ctl); else phSaveSet(); paint(); return; }
       if (a === 'autorun') { s.autoRun = !s.autoRun; SAVE.autoRun = !!s.autoRun; phSaveSet(); paint(); return; }
       if (a === 'tips') { s.tips = s.tips === false; phSaveSet(); paint(); return; }
       /* v6.5.32: findhi click removed */
@@ -41010,7 +41057,7 @@ ngOpt({ k: 'ess', sec: 'DECK &amp; CARDS', title: 'Spirit essences', base: 'keep
   keys: ['ess', 'seal', 'books'], apply: function (S, v) { if (v === 'reset') { S.ess = 0; S.seal = 0; S.books = { common: 0, uncommon: 0 }; } } });
 ngOpt({ k: 'acc', sec: 'GEAR &amp; BAG', title: 'Accessories', base: 'keep', fresh: 'hide', ch: [['keep', 'Keep'], ['hide', 'Hidden again in the world']], rv: { keep: 'Kept', hide: 'Hidden in the world' },
   keys: ['gear'], apply: function (S, v) { if (v === 'hide' && S.gear) { delete S.gear.ofudaHold; delete S.gear.ofudaWait; /* v6566-ofuda: a held Ofuda from the last run is re-earned, not carried */ S.gear.own = {}; S.gear.of = {}; S.gear.ofNew = {}; Object.keys(S.gear.eq || {}).forEach(function (ch) { if (S.gear.eq[ch]) { S.gear.eq[ch].head = null; S.gear.eq[ch].acc = null; S.gear.eq[ch].tm = null; } }); } } });
-ngOpt({ k: 'items', sec: 'GEAR &amp; BAG', title: 'Items &amp; ingredients', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Reset']], rv: { keep: 'Kept', reset: 'Reset' },
+ngOpt({ k: 'items', sec: 'GEAR &amp; BAG', title: 'Healing ingredients', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Reset']], rv: { keep: 'Kept', reset: 'Reset' },
   keys: ['heal', 'soda', 'sodaOn', 'sodaK', 'herbs'], apply: function (S, v) { if (v === 'reset') { S.heal = []; S.soda = {}; S.sodaOn = 0; S.sodaK = ''; S.herbs = S.herbs || {}; ['leaf', 'ginger', 'gauze', 'tape', 'kelp', 'bonito', 'pearl'].forEach(function (k) { S.herbs[k] = 0; }); } } });
 ngOpt({ k: 'yen', sec: 'GEAR &amp; BAG', title: 'Yen', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Reset']], rv: { keep: 'Kept', reset: 'Reset' },
   keys: ['items'], apply: function (S, v) { if (v === 'reset') S.items = 0; } });
@@ -112057,14 +112104,13 @@ var CODEX2_ICONS = {
       }
       if (tab === 'ing') {
         var herbs = (typeof herbS === 'function' ? herbS() : (SAVE.herbs || {}));
-        var ingMeta = [
-          ['herb', 'Wild Herb', 'Fresh medicinal leaf gathered along the ridge.'],
-          ['root', 'Bitter Root', 'Steeped into stronger recovery tonics.'],
-          ['gauze', 'Clean Gauze', 'Woven strip for field bandages.'],
-          ['tape', 'Athletic Tape', 'Reinforces wraps and splints.'],
-          ['ginger', 'Hot Ginger', 'Warming root sold along the Sh\u014dtengai.'],
-          ['honey', 'Mountain Honey', 'Sweetens high-tier restorative salves.']
-        ];
+        /* GG-289 QC: real ingredient keys (SAVE.herbs: leaf / ginger / gauze / tape) with the game's own names */
+        var ingMeta = ['leaf', 'ginger', 'gauze', 'tape'].map(function (k) {
+          var H = (typeof HERB !== 'undefined' && HERB[k]) ? HERB[k] : null;
+          var nm = (typeof PH_MAT !== 'undefined' && PH_MAT[k]) || (H && H.n) || k;
+          return [k, nm, H && H.d ? H.d : ''];
+        });
+        var newIng = (SAVE.cfNewIng && typeof SAVE.cfNewIng === 'object') ? SAVE.cfNewIng : null;
         h += '<div class="cf-item-list">';
         var shown = 0;
         ingMeta.forEach(function (m) {
@@ -112072,7 +112118,7 @@ var CODEX2_ICONS = {
           if (qty <= 0) return;
           shown++;
           h += '<div class="cf-item-row"><div class="cf-item-ico">\u2726</div>' +
-            '<div class="cf-item-info"><b>' + phEsc(m[1]) + (SAVE.cfNewIng && SAVE.cfNewIng[m[0]] ? ' <i class="cf-new-dot" aria-label="New"></i>' : '') + '</b><small>' + phEsc(m[2]) + '</small></div>' +
+            '<div class="cf-item-info"><b>' + phEsc(m[1]) + ((newIng ? !!newIng[m[0]] : true) ? ' <i class="cf-new-dot" aria-label="New"></i>' : '') + '</b><small>' + phEsc(m[2]) + '</small></div>' +
             '<span class="cf-qty">\u00d7' + qty + '</span></div>';
         });
         if (!shown) {
@@ -117847,7 +117893,7 @@ function synth(ac, dest, n, t, o) {
       '#ssb-ov .ssb-pill span{display:block;max-width:100%;font:700 11px/1 system-ui;white-space:nowrap;overflow:hidden;text-overflow:clip}',
       '#ssb-ov .ssb-pill em{font:700 10px/1 system-ui;font-style:normal;color:var(--rc,#ccc);opacity:.95}',
       '#ssb-ov .ssb-pill.on{background:#E6D3AD;color:#181512;border-color:#8C7350;box-shadow:0 0 0 1px #8C7350,0 4px 10px rgba(0,0,0,.4)}',
-      '#ssb-ov .ssb-card img.ssb-webp{display:block;width:100%;height:auto;aspect-ratio:5/6;object-fit:cover;object-position:50% 15%}',
+      '#ssb-ov .ssb-card img.ssb-webp{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:50% 0%}',
       '#ssb-mo .ssm-art img.ssm-webp{display:block;width:100%;height:auto;max-height:310px;object-fit:contain;background:#0e0c0a}',
       '#ssb-mo .ssm-quote{margin:0 0 6px;padding:5px 8px;border-left:2px solid #8C7350;font:italic 600 12px/1.3 Georgia,serif;color:#E6D3AD}',
       '#ssb-mo .ssm-meta{margin:0 0 6px;font:600 11px/1.3 system-ui;color:#c8bca8}',
