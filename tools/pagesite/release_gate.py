@@ -418,6 +418,16 @@ def parse_gg259_binder(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_gg289_3c(text, code):
+    """Parse tools/scene_check/gg289_release_3c_check.py output."""
+    m = re.search(r'SUMMARY:\s*(\d+)\s*PASS,\s*(\d+)\s*FAIL', text or '')
+    if m:
+        ok, fail = int(m.group(1)), int(m.group(2))
+        lines = [ln for ln in (text or '').splitlines() if ln.startswith('[FAIL]')][:8]
+        return ok, 0, fail, f'{ok} pass, {fail} fail', lines
+    return 0, 0, 1, f'unexpected output (exit {code})', (text or '').splitlines()[-8:]
+
+
 def parse_gg279_bath_cat(text, rc):
     match = _last_match(r'GG-279 BATH CAT CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -681,6 +691,15 @@ def run_build_checks(root, args):
         rows.append(run_checker('gg279_bath_cat --static', [py, gbc, '--site', root, '--static'], root, 300, parse_gg279_bath_cat))
     else:
         rows.append(Row('FAIL', 'gg279_bath_cat --static', 'tools/scene_check/gg279_bath_cat_check.py missing', 0, 0, 1))
+
+    # GG-287 + GG-289 permanent guardrail (Release 3C): 60 Collector's Folio Vol. I card WebPs + lore_60.json,
+    # global #E6D3AD/#181512 active-tab color rule, zero non-absolute .dslot, BG3 checkpoint autosave,
+    # Tap to look › Key Items, NG+ Title-Screen-only, dynamic Version matching window.FFF_BUILD.
+    gg289 = os.path.join(root, 'tools', 'scene_check', 'gg289_release_3c_check.py')
+    if os.path.exists(gg289):
+        rows.append(run_checker('gg289_release_3c --static', [py, gg289, '--static'], root, 300, parse_gg289_3c))
+    else:
+        rows.append(Row('FAIL', 'gg289_release_3c --static', 'tools/scene_check/gg289_release_3c_check.py missing', 0, 0, 1))
 
     # Street-takeover faction-match guardrail (GG-245 PR T1, Issue #31): every controlling faction's
     # CH2_TAKEOVER_FACTIONS spec maps its corrupted citizens, callouts, props / markers and street beats
