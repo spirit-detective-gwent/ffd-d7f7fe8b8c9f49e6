@@ -461,7 +461,13 @@ async def live(site, capture):
         ph = await J(pg, PHASE)
         rec(int(ss) == 4 and ph == 'fight', 'live.arcade.stage_pick_starts_match', 'stageSel=%s phase=%s' % (ss, ph))
         await pg.wait_for_timeout(1500)
-        info = await J(pg, "JSON.stringify((function(){var G=window.__G259,pe=G._pe(),P=pe[0],E=pe[1];return {me:P&&P.id,foe:E&&E.id,py:P&&P.y,ey:E&&E.y,pn:P&&P.c.n,en:E&&E.c.n}})())")
+        INFO = "JSON.stringify((function(){var G=window.__G259,pe=G._pe(),P=pe[0],E=pe[1];return {me:P&&P.id,foe:E&&E.id,py:P&&P.y,ey:E&&E.y,pa:!!(P&&P.air),ea:!!(E&&E.air),pn:P&&P.c.n,en:E&&E.c.n}})())"
+        info = None
+        for _ in range(40):  # C4: sample a guaranteed grounded state (both fighters on the floor, never mid-jump / mid-knockdown)
+            info = await J(pg, INFO)
+            if isinstance(info, dict) and info.get('py') == 430 and info.get('ey') == 430 and not info.get('pa') and not info.get('ea'):
+                break
+            await pg.wait_for_timeout(100)
         rec(isinstance(info, dict) and info.get('pn') == 'LADY REIKA' and info.get('py') == 430 and info.get('ey') == 430, 'live.arcade.fighters_grounded_GY430', info)
         shot = await pg.screenshot()
         if capture:
@@ -504,7 +510,7 @@ async def live(site, capture):
             hb = await J(pg, "JSON.stringify(window.__G259 && window.__G259.hudBoxes ? window.__G259.hudBoxes() : null)")
             hud_res[me + '_vs_' + foe] = {'st': st2, 'boxes': hb}
             if capture and me == 'nails':
-                SHOTS['12 Kitsune BOY long-name HUD'] = await pg.screenshot()
+                SHOTS['12 KB long-name HUD'] = await pg.screenshot()
         PIP_L, PIP_R = 362 / 2 - 34 - 14 - 5 - 1.5, 362 / 2 + 34 + 14 + 5 + 1.5
         hud_bad = []
         for k, v in hud_res.items():
@@ -608,7 +614,7 @@ async def live(site, capture):
         kbdc = await J(pg, DI_COUNT)
         kbshot = await pg.screenshot()
         if capture:
-            SHOTS['8 Kitsune BOY Character Select'] = kbshot
+            SHOTS['8 KB Character Select'] = kbshot
         kbi = await J(pg, r"""(function(){ var e=document.getElementById('hhsel'); if(!e) return {err:'no hhsel'}; var out=[];
  [...e.querySelectorAll('.hh-f .im')].forEach(function(d){ var m=/url\("?([^"\)]+)/.exec(d.style.backgroundImage||''); if(!m){ out.push({err:'noimg'}); return; }
    var im=new Image(); im.src=m[1]; var c=document.createElement('canvas'); c.width=im.naturalWidth||120; c.height=im.naturalHeight||112; var g=c.getContext('2d'); g.drawImage(im,0,0);
@@ -677,7 +683,7 @@ async def live(site, capture):
  var rows=[...m.querySelectorAll('.shit')].map(function(e){ var i=e.querySelector('.shic'); var bg=i?i.style.backgroundImage:''; var mm=/url\("?([^"\)]+)/.exec(bg); return [e.dataset.i, !!(i && /shsscard/.test(i.className) && mm && mm[1]!==q && mm[1].indexOf('data:image')===0), e.innerText.indexOf('?')>=0]; });
  return JSON.stringify({rows:rows, restock: !!m.querySelector('.shrestock'), text:m.innerText.replace(/\s+/g,' ')});})()""")
             if capture:
-                SHOTS['10 Gacha Corner Collector Cards' if sid == 'nq_gk4' else "11 Hon's Used Books Collector Cards"] = await pg.screenshot()
+                SHOTS['10 Gacha Corner cards' if sid == 'nq_gk4' else "11 Hon's Used Books cards"] = await pg.screenshot()
             bought = {}
             for iid, cid in wants.items():
                 await J(pg, "shopBuy('%s','%s');1" % (sid, iid))
@@ -742,6 +748,150 @@ async def live(site, capture):
         rec(all24 == sorted(ACTIVE_25) and all(v == 1 for v in ch1_cards.values()) and all(v == 1 for v in (ch2_all or {}).values()) and not (set(all24) & (HEROES - {'ss_02'})),
             'live.grail.d_all_25_active_cards_ss07_24_ss55_60_ss02_obtained_once_zero_duplicates', {'ch1': ch1_cards, 'ch2': ch2_all, 'union': all24})
         errs.extend(errs5)
+
+        # ---- GG-259 Commit 4: SF2 Turbo hit-impact & combat-feel polish (Arcade + Kitsune BOY) ----
+        C4 = "JSON.stringify(window.__G259 && window.__G259.c4 ? window.__G259.c4() : null)"
+        LCDCOL = "(function(){var cs=[...document.querySelectorAll('#j6hh canvas')].filter(function(c){return c.width===362&&c.height===500}); if(!cs.length) return {err:'no lcd'}; var cols={}; cs.forEach(function(c){var d=c.getContext('2d').getImageData(0,0,362,500).data; for(var i=0;i<d.length;i+=4){var k=d[i]+','+d[i+1]+','+d[i+2]; cols[k]=(cols[k]|0)+1;}}); return Object.keys(cols);})()"
+        DMG4 = {'155,188,15', '139,172,15', '48,98,48', '15,56,15'}
+
+        cols_held = None
+        async def c4_scenario(pg, tag):
+            out = {}
+            # connected light hit: hurt pose + knockback + flash + hitstop
+            await J(pg, "window.__G259.c4setup({px:150, ex:195, cpuStill:1, noBlock:1});1")
+            if capture:
+                await J(pg, "window.__G259.c4arm('hit');1")
+            await J(pg, "window.__G259.c4move('p','p');1")
+            shot_hit = None
+            if capture:
+                for _ in range(60):
+                    if await J(pg, "window.__G259.c4held()") is True:
+                        break
+                    await pg.wait_for_timeout(20)
+                shot_hit = await pg.screenshot()  # held on the exact contact frame: spark + impact flash + hurt pose
+            samples = []
+            if capture:
+                for _ in range(3):
+                    samples.append(await J(pg, C4))  # sampled while held on the contact frame
+                if tag == 'kb':
+                    cols_held = await J(pg, LCDCOL)
+                await J(pg, "window.__G259.c4arm(null);1")
+            for i in range(10):
+                await pg.wait_for_timeout(25)
+                samples.append(await J(pg, C4))
+            hit = [s for s in samples if isinstance(s, dict) and s.get('hits')]
+            h0 = hit[0]['hits'][-1] if hit else None
+            during = [s for s in hit if s['E']['hp'] < s['E']['lag'] or s['E']['hp'] < 104]
+            idle_while_dropping = [s['E'] for s in during if s['E']['st'] not in ('hit', 'down') or s['E']['fr'] not in ('hitstun', 'ko')]
+            x_before = 195
+            moved = max([abs(s['E']['x'] - x_before) for s in hit] or [0])
+            froze = any(hh and hh.get('freeze', 0) >= 0.045 for hh in [h0])
+            spark = any('spark' in (s.get('fx') or []) for s in hit)
+            lag = any(s['E']['lag'] > s['E']['hp'] for s in hit)
+            cols_hit = (cols_held if capture and cols_held else await J(pg, LCDCOL)) if tag == 'kb' else None
+            if capture and shot_hit:
+                SHOTS['13 Hit spark (%s)' % ('KB' if tag == 'kb' else 'Arcade')] = shot_hit
+            out['hit'] = {'h0': h0, 'idle_while_hp_dropping': idle_while_dropping[:2], 'knockback_px': moved, 'hitstop': froze, 'spark': spark, 'trail_lag': lag,
+                          'sfx': hit[-1].get('sfx') if hit else None, 'lcd_cols': cols_hit,
+                          'ok': bool(h0) and h0.get('st') in ('hit', 'down') and h0.get('flash') and froze and spark and moved >= 3 and not idle_while_dropping
+                          and (tag != 'kb' or (isinstance(cols_hit, list) and set(cols_hit) <= DMG4))}
+            await pg.wait_for_timeout(900)
+            # blocked hit: guard recoil + pushback
+            await J(pg, "window.__G259.c4setup({px:150, ex:195, cpuStill:1});1")  # player stands still -> auto-guard
+            await J(pg, "window.__G259.c4move('e','p');1")
+            blk = []
+            for i in range(10):
+                await pg.wait_for_timeout(25)
+                blk.append(await J(pg, C4))
+            blocked = [s for s in blk if isinstance(s, dict) and s.get('blocks')]
+            guard = [s for s in blocked if s['P']['st'] == 'block' and s['P']['fr'] == 'block']
+            push = max([150 - s['P']['x'] for s in blocked] or [0])
+            bsfx = any('block' in (s.get('sfx') or []) for s in blocked)
+            cols_blk = await J(pg, LCDCOL) if tag == 'kb' else None
+            out['block'] = {'n': len(blocked), 'guard_pose': len(guard), 'pushback_px': push, 'sfx_block': bsfx, 'lcd_cols': cols_blk,
+                            'ok': bool(guard) and push >= 3 and bsfx and (tag != 'kb' or (isinstance(cols_blk, list) and set(cols_blk) <= DMG4))}
+            await pg.wait_for_timeout(900)
+            # 3-beat throw
+            await J(pg, "window.__G259.c4setup({px:150, ex:195, cpuStill:1});1")
+            if capture:
+                await J(pg, "window.__G259.c4arm('toss');1")
+            await J(pg, "window.__G259.c4move('p','thr');1")
+            shot_toss = None
+            if capture:
+                for _ in range(80):
+                    if await J(pg, "window.__G259.c4held()") is True:
+                        break
+                    await pg.wait_for_timeout(20)
+                shot_toss = await pg.screenshot()  # held mid toss arc: defender airborne over the thrower
+                SHOTS['14 Throw toss (%s)' % ('KB' if tag == 'kb' else 'Arcade')] = shot_toss
+                await J(pg, "window.__G259.c4arm(null);1")
+            tr = []
+            for i in range(22):
+                await pg.wait_for_timeout(35)
+                tr.append(await J(pg, C4))
+            log_beats = []
+            for t_ in ((tr[-1] or {}).get('throws') or []) if tr and isinstance(tr[-1], dict) else []:
+                if not log_beats or log_beats[-1] != t_.get('beat'):
+                    log_beats.append(t_.get('beat'))
+            beats = []
+            for s in tr:
+                if isinstance(s, dict) and s['E']['thr'] and (not beats or beats[-1] != s['E']['thr']):
+                    beats.append(s['E']['thr'])
+            apex = min([s['E']['y'] for s in tr if isinstance(s, dict)] or [430])
+            slammed = any(isinstance(s, dict) and s['E']['st'] == 'down' and s['E']['hp'] < 104 for s in tr)
+            bounced = max([s.get('bounces', 0) for s in tr if isinstance(s, dict)] or [0])
+            if capture and log_beats:
+                beats = log_beats  # capture holds mid-toss, so read the full beat log (clinch recorded before the hold)
+            out['throw'] = {'beats': beats, 'apex_y': apex, 'slam_down': slammed, 'bounces': bounced,
+                            'trace': [(s['E']['thr'], s['E']['st'], s['E']['y']) for s in tr if isinstance(s, dict)],
+                            'ok': beats[:2] == [1, 2] and apex <= 380 and slammed}
+            await pg.wait_for_timeout(1400)
+            # projectile dissipation puff at max range
+            await J(pg, "window.__G259.c4setup({px:60, ex:200, cpuStill:1, noBlock:1});1")
+            await J(pg, "window.__G259.c4shot();1")
+            pf = []
+            for i in range(45):
+                await pg.wait_for_timeout(30)
+                pf.append(await J(pg, C4))
+            puffs = max([s.get('puffs', 0) for s in pf if isinstance(s, dict)] or [0])
+            puff_fx = any('ppuff' in (s.get('fx') or []) for s in pf if isinstance(s, dict))
+            out['puff'] = {'puffs': puffs, 'fx_seen': puff_fx, 'ok': puffs >= 1 and puff_fx}
+            return out
+
+        errs6 = []
+        srv, b, ctx, pg = await boot_ch2(p, site, errs6)
+        await J(pg, HOOK)
+        await J(pg, "FFF_S2ARC.cabPlay('fighter',{onEnd:function(){return {}},onClose:function(){}});1")
+        await pg.wait_for_timeout(1500)
+        for _k in range(6):
+            if await J(pg, PHASE) == 'select':
+                break
+            await pg.touchscreen.tap(225, 713); await pg.wait_for_timeout(1000)
+        await tapg(pg, 182, 322); await pg.wait_for_timeout(300)
+        await tapg(pg, 182, 322); await pg.wait_for_timeout(900)
+        await tapg(pg, 97, 324); await pg.wait_for_timeout(300)
+        await tapg(pg, 97, 324)
+        for _ in range(30):
+            await pg.wait_for_timeout(300)
+            if await J(pg, PHASE) == 'fight':
+                break
+        arc4 = await c4_scenario(pg, 'arc')
+        await b.close(); srv.shutdown()
+        errs7 = []
+        srv, b, ctx, pg = await boot_ch2(p, site, errs7)
+        await J(pg, HOOK)
+        await J(pg, "SAVE.hh=SAVE.hh||{};SAVE.hh.own=1;FFF_HH.play({foe:'masa',foeSt:1,me:'aoi',title:'VS CPU',onEnd:function(){}});1")
+        for _ in range(40):
+            await pg.wait_for_timeout(300)
+            if await J(pg, "(function(){var H=FFF_HH.cur();return H?H.st()+'/'+H.G.phase():'none'})()") == 'play/fight':
+                break
+        kb4 = await c4_scenario(pg, 'kb')
+        await b.close(); srv.shutdown()
+        rec(arc4['hit']['ok'] and kb4['hit']['ok'], 'live.c4.hurt_recoil_knockback_flash_hitstop_spark_on_hit_arcade_and_kitsune_boy_4shade', {'arcade': arc4['hit'], 'kitsune_boy': kb4['hit']})
+        rec(arc4['throw']['ok'] and kb4['throw']['ok'], 'live.c4.throw_3_beats_clinch_toss_arc_floor_slam_arcade_and_kitsune_boy', {'arcade': arc4['throw'], 'kitsune_boy': kb4['throw']})
+        rec(arc4['puff']['ok'] and kb4['puff']['ok'], 'live.c4.projectile_dissipation_puff_at_max_range_arcade_and_kitsune_boy', {'arcade': arc4['puff'], 'kitsune_boy': kb4['puff']})
+        rec(arc4['block']['ok'] and kb4['block']['ok'], 'live.c4.blocked_hit_guard_recoil_arcade_and_kitsune_boy', {'arcade': arc4['block'], 'kitsune_boy': kb4['block']})
+        errs.extend(errs6 + errs7)
         await b.close(); srv.shutdown()
         rec(not errs, 'live.no_console_or_page_errors_total', errs[:6])
 
@@ -769,7 +919,15 @@ def write_sheet(path):
     for i, (k, im) in enumerate(ims):
         x, y = (i % cols) * w, (i // cols) * (h + lab)
         out.paste(im, (x, y + lab))
-        d.text((x + 10, y + 6), k, fill=(255, 230, 180), font=font)
+        fk = font
+        for size in range(24, 11, -1):  # C4: shrink a label until it fits its own panel, so neighbouring labels never overlap
+            try:
+                fk = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', size)
+            except Exception:
+                fk = font
+            if fk.getlength(k) <= w - 20:
+                break
+        d.text((x + 10, y + 6 + (24 - getattr(fk, 'size', 24)) // 2), k, fill=(255, 230, 180), font=fk)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     out.save(path)
     print('sheet:', path, keys)
