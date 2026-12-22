@@ -917,8 +917,66 @@ async def run_checks(site_dir, out_sheet):
                 rec(ok, f"phone_menu_chapter_label_ch{pch}_exact_one_line_no_shinjuku_{pw}", pm)
                 await ppg.evaluate(PH_EV, "try { pause(null) } catch(e) {}; 1")
                 await ppg.wait_for_timeout(300)
+        # GG-291: New Game+ "Enhancements: Fresh" (refundChar) must clear r.spent, so Break Down can't pay it again
+        # ------------------------------------------------------------------
+        RF_JS = r"""(function(){
+            function ngReset(S) { var o = NG_OPTS.filter(function (d) { return d.k === 'enh'; })[0]; var e0 = S.ess | 0; o.apply(S, 'fresh', { ess: 'keep' }); return (S.ess | 0) - e0; }
+            function spareNotInDeck(S, id) { var k = STORY.grant(S, id, 1); return k; }
+            function enhance(S, r) { var c = ENGINE.cards()[r.id]; var price = ((STORY.SD.ladder || {}).enhCost || {})[c.rarity]; if (price == null) price = 8;
+                var opt = (c.enhs || [])[0]; S.ess = (S.ess | 0) - price; r.spent = (r.spent | 0) + price; r.enh = (r.enh || []).concat([opt ? opt.id : 'A']); return price; }
+            var out = {};
+            // A: enhance, keep collection, reset upgrades, break-down value must be base only
+            var A = { chapter: 2, act: 'ryo' }; STORY.ensure(A); A.ess = 200;
+            var ka = spareNotInDeck(A, 'r_hook'); var ra = STORY.rec(A, ka);
+            out.A_inDeck = (A.deck || []).indexOf(ka) >= 0;
+            out.A_enhPrice = enhance(A, ra);
+            out.A_before = STORY.breakValue(A, ra);
+            out.A_refund = ngReset(A);
+            var ra2 = STORY.rec(A, ka);
+            out.A_after = { spent: ra2.spent, enh: ra2.enh, v: STORY.breakValue(A, ra2) };
+            var e0 = A.ess | 0; var res = STORY.breakDownKeys(A, [ka]);
+            out.A_break = { ok: res.ok, total: res.total, gained: (A.ess | 0) - e0 };
+            // B: enhance, evolve, refund must return exactly what was really spent
+            var B = { chapter: 2, act: 'ryo' }; STORY.ensure(B); B.ess = 200;
+            var kb = spareNotInDeck(B, 'r_jab'); var rb = STORY.rec(B, kb);
+            var eb = B.ess | 0;
+            out.B_enhPrice = enhance(B, rb);
+            var price2 = (((STORY.SD.ladder || {}).evoCost) || {}).uncommon; if (price2 == null) price2 = 10;
+            B.ess = (B.ess | 0) - price2; rb.spent = (rb.spent | 0) + price2;
+            var from = ENGINE.cards()['r_jab'];
+            rb.id = 'r_onetwo'; rb.enh = (rb.enh || []).slice();
+            out.B_evoPrice = price2; out.B_realSpend = eb - (B.ess | 0); out.B_spentField = rb.spent; out.B_enhAfterEvo = rb.enh;
+            out.B_refund = ngReset(B);
+            var rb2 = STORY.rec(B, kb); out.B_after = { spent: rb2.spent, v: STORY.breakValue(B, rb2) };
+            // C: spent survives save and reload (JSON round trip of the save)
+            var C = { chapter: 2, act: 'ryo' }; STORY.ensure(C); C.ess = 200;
+            var kc = spareNotInDeck(C, 'r_hook'); var rc = STORY.rec(C, kc); enhance(C, rc);
+            var L = JSON.parse(JSON.stringify(C)); STORY.ensure(L);
+            var rc2 = STORY.rec(L, kc);
+            out.C = { before: rc.spent, after: rc2 ? rc2.spent : null, v: rc2 ? STORY.breakValue(L, rc2) : null };
+            return JSON.stringify(out);
+        })()"""
+        rf = await ppg.evaluate(PH_EV, RF_JS)
+        if isinstance(rf, str):
+            try: rf = json.loads(rf)
+            except Exception: rf = {"raw": rf}
+        A_after = rf.get("A_after") or {}
+        A_v = A_after.get("v") or {}
+        A_break = rf.get("A_break") or {}
+        rec((not rf.get("A_inDeck")) and A_after.get("enh") == [] and A_v.get("spent") == 0 and A_v.get("total") == A_v.get("base")
+            and A_break.get("ok") and A_break.get("gained") == A_v.get("base"),
+            "ngplus_enh_reset_then_breakdown_pays_base_only", rf)
+        B_after = rf.get("B_after") or {}
+        rec(rf.get("B_refund") == rf.get("B_realSpend") and rf.get("B_realSpend") == (rf.get("B_enhPrice") or 0) + (rf.get("B_evoPrice") or 0),
+            "ngplus_enh_reset_after_enhance_and_evolve_refunds_real_spend",
+            {k: rf.get(k) for k in ("B_enhPrice", "B_evoPrice", "B_realSpend", "B_spentField", "B_enhAfterEvo", "B_refund", "B_after")})
+        C_ = rf.get("C") or {}
+        rec(C_.get("before") and C_.get("after") == C_.get("before") and (C_.get("v") or {}).get("spent") == C_.get("before"),
+            "card_spent_survives_save_and_reload", C_)
+
         await pctx.close()
 
+        # ------------------------------------------------------------------
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
             {"console": console_errors[:3], "page": page_errors[:3]})
