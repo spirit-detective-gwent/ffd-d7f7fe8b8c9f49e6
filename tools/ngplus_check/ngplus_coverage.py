@@ -30,8 +30,12 @@ import json
 import os
 import re
 import socketserver
+import subprocess
 import sys
 import threading
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import nested_probe
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REGISTRY = os.path.join(HERE, 'ngplus_decisions.json')
@@ -452,6 +456,8 @@ def observe(res, keys):
     if errs:
         raise RuntimeError('ngBuild threw in %s: %s' % (errs[0], runs[errs[0]]['__error']))
     obs = {}
+    freshO = res.get('freshO') or {}
+    preset_runs = set(rn for rn in runs if rn.startswith('F ') and '=' in rn and freshO.get(rn.split()[1].split('=')[0]) == rn.split('=', 1)[1])
     for k in keys:
         kept = {rn: survived(k, r.get(k, '<absent>'), old, F) for rn, r in runs.items()}
         if k == 'nk':
@@ -469,8 +475,14 @@ def observe(res, keys):
             if rn.startswith('L ') and kept[rn] != kept['classic']:
                 legacy.add(rn.split()[1].split('=')[0])
         varies = len(set(menu_runs.values())) > 1
+        # F runs that set one row to its Fresh Start value are the Fresh Start preset again
+        others = [v for rn, v in menu_runs.items() if rn not in ('classic', 'fresh') and rn not in preset_runs]
         if k == 'ngp':
             beh = 'counter'
+        elif kept['classic'] and not kept['fresh'] and others and all(others):
+            # Classic keeps it, Fresh Start resets it, every Custom change (a Fresh Start preset with one row changed) keeps it
+            beh = 'fresh_reset'
+            rows = set()
         elif rows or varies:
             beh = 'row'
         elif kept['classic'] and kept['fresh']:
@@ -483,9 +495,71 @@ def observe(res, keys):
     return obs
 
 
+# ---------------------------------------------------------------- nested fields
+
+def nested_compare(args, reg, rows_known, fails, warns, passes):
+    """Check progress saved inside saved objects (card copies, per-character records, SAVE.hh, SAVE.dg, ...)."""
+    rnest = reg.get('nested_fields')
+    f0, w0, p0 = len(fails), len(warns), len(passes)
+    if rnest is None:
+        fails.append('registry has no nested_fields section: record a New Game+ decision for every field saved inside a saved object')
+        return (0, 0, 1)
+    index_html = os.path.join(args.root, 'index.html')
+    try:
+        fields, scan = nested_probe.static_fields(index_html)
+        obs, missing = nested_probe.observe_nested(sys.modules[__name__], args.root, fields, scan)
+    except Exception as exc:
+        fails.append('could not check nested saved fields: %s' % exc)
+        return (0, 0, 1)
+    if getattr(args, 'observed', False):
+        for k in sorted(obs):
+            print('OBS nested %-28s %s%s' % (k, describe(obs[k]), ' (marker missing from probe save)' if k in missing else ''))
+    found = set(obs)
+    for key in sorted(found):
+        e = rnest.get(key)
+        o = obs[key]
+        if key in missing:
+            fails.append('nested field %s: its test marker did not survive into the probe save, so its New Game+ behavior cannot be read' % key)
+            continue
+        if e is None:
+            fails.append('nested field %s has no New Game+ decision in ngplus_decisions.json (nested_fields); code today: %s' % (key, describe(o)))
+            continue
+        dec = e.get('decision')
+        bad = None
+        if dec == 'row':
+            want = sorted(e.get('rows') or ([e['row']] if e.get('row') else []))
+            if o['behavior'] != 'row' or want != o['rows']:
+                bad = 'registry says row %s, code does %s' % ('+'.join(want) or '?', describe(o))
+            elif any(r not in rows_known for r in want):
+                bad = 'registry names a menu row that does not exist: %s' % want
+            else:
+                for fld, ob in (('classic', o['classic']), ('fresh', o['fresh'])):
+                    if fld in e and bool(e[fld] == 'keep') != ob:
+                        bad = 'registry says %s %s, code %s it' % (fld, e[fld], 'keeps' if ob else 'resets')
+        elif dec in ('always_kept', 'always_reset', 'fresh_reset'):
+            if o['behavior'] != dec:
+                bad = 'registry says %s, code does %s' % (dec, describe(o))
+        else:
+            bad = 'unknown decision %r' % dec
+        if not e.get('reason'):
+            bad = bad or 'registry entry has no reason'
+        if bad:
+            fails.append('nested field %s: %s' % (key, bad))
+        elif e.get('status') == 'needs_ernest':
+            warns.append('nested field %s: %s; needs Ernest\'s decision (%s)' % (key, describe(o), e.get('reason')))
+        else:
+            passes.append('nested:' + key)
+    for key in sorted(rnest):
+        if key not in found:
+            fails.append('registry nested field %s is stale: no longer written in index.html' % key)
+    return (len(passes) - p0, len(warns) - w0, len(fails) - f0)
+
+
 # ---------------------------------------------------------------- compare
 
 def describe(o):
+    if o['behavior'] == 'fresh_reset':
+        return 'fresh_reset (Classic keeps, Fresh Start resets, Custom keeps)'
     if o['behavior'] == 'row':
         return 'row %s (Classic %s, Fresh %s)' % ('+'.join(o['rows']) or '?', 'keeps' if o['classic'] else 'resets', 'keeps' if o['fresh'] else 'resets')
     return o['behavior']
@@ -559,7 +633,7 @@ def main():
                 for fld, ob in (('classic', o['classic']), ('fresh', o['fresh'])):
                     if fld in e and bool(e[fld] == 'keep') != ob:
                         bad = 'registry says %s %s, code %s it' % (fld, e[fld], 'keeps' if ob else 'resets')
-        elif dec in ('always_kept', 'always_reset', 'counter'):
+        elif dec in ('always_kept', 'always_reset', 'counter', 'fresh_reset'):
             if o['behavior'] != dec:
                 bad = 'registry says %s, code does %s' % (dec, describe(o))
         else:
@@ -594,10 +668,14 @@ def main():
         if k not in ls_found:
             fails.append('registry localStorage key %s is stale: no longer used in index.html' % k)
 
+    nested_counts = nested_compare(args, reg, rows_known, fails, warns, passes)
+
     for f in fails:
         print('FAIL ' + f)
     for w in warns:
         print('WARN ' + w)
+    if nested_counts is not None:
+        print('NGPLUS_COVERAGE nested fields: %d PASS / %d WARN / %d FAIL' % nested_counts)
     print('NGPLUS_COVERAGE: %d PASS / %d WARN / %d FAIL' % (len(passes), len(warns), len(fails)))
     return 1 if fails else 0
 
