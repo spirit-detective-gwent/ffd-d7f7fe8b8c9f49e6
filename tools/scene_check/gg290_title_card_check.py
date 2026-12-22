@@ -74,5 +74,5 @@ async def main():
             check(not errs, f"title_no_pageerror_{tag}", f"pageerrors {errs[:2]}")
             await ctx.close()
         await b.close()
-    print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
+    print(f"SUMMARY: {sum(res)} PASS, {len(res)-sum(res)} FAIL")
 asyncio.run(main())

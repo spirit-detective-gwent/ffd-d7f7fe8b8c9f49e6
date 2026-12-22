@@ -139,5 +139,5 @@ async def main():
             summary[tag] = tm
         await b.close()
     json.dump(summary, open(f"{OUT}/A_check_{TAG}.json", "w"), indent=1, ensure_ascii=False)
-    print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
+    print(f"SUMMARY: {sum(res)} PASS, {len(res)-sum(res)} FAIL")
 asyncio.run(main())

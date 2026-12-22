@@ -127,5 +127,5 @@ async def main():
                        f"arrival placement ryo {st_['arrival']['ryo']} aoi {st_['arrival']['aoi']}; moved samples {st_['n_moved']} {st_['moved']}") if st_ else "no first visible frame")
         await b.close()
     json.dump(summary, open(f"{OUT}/C_summary_{os.environ.get('FACE_TAG','run')}.json", "w"), indent=1)
-    print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
+    print(f"SUMMARY: {sum(res)} PASS, {len(res)-sum(res)} FAIL")
 asyncio.run(main())

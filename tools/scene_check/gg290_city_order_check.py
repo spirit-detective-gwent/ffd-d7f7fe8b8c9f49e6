@@ -103,5 +103,5 @@ async def main():
     check(len(city_after) > 0, "city_shown_after_black", f"{len(city_after)}/{len(after)} frames after the black show the city")
     check(not errs, "no_pageerror", f"pageerrors {len(errs)}")
     print(f"timing: black on at {round(onT-tb) if onT else None} ms, fully opaque at {round(tFull-tb) if tFull else None} ms, black off at {round(offT-tb) if offT else None} ms, bridge removed at {round(brEnd-tb) if brEnd else None} ms (from bridge start)")
-    print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
+    print(f"SUMMARY: {sum(res)} PASS, {len(res)-sum(res)} FAIL")
 asyncio.run(main())

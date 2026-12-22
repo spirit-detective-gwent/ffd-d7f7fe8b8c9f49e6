@@ -739,6 +739,8 @@ async def run_live(port):
             var orderOk = !!(ord.banEnd && ord.platStart && ord.platEnd && ord.bridgeDoorsShut &&
                              ord.banEnd <= ord.platStart + 80 && ord.platEnd <= ord.bridgeDoorsShut + 120);
             var ryoFrames = {}, aoiFrames = {}, ryoSlide = 0, aoiSlide = 0, earlyDespawn = 0;
+            var slideSamples = [], t0s = sm.length ? sm[0].t : 0; /* GGD-477 diagnostics only: every counted slide sample, same rule */
+            function slid(who, i, a, p, d, label) { slideSamples.push({ who: label || who, i: i, prev: { x: p[who].x, y: p[who].y, fr: p[who].fr }, next: { x: a[who].x, y: a[who].y, fr: a[who].fr }, dist: +d.toFixed(2), gapMs: (a.t != null && p.t != null) ? a.t - p.t : null, elapsedMs: a.t != null ? a.t - t0s : null, u: a.u }); }
             for (var i = 0; i < sm.length; i++) {
                 var a = sm[i];
                 if (!a.ryo.vis || !a.aoi.vis) earlyDespawn++;
@@ -747,23 +749,52 @@ async def run_live(port):
                     var p = sm[i - 1];
                     var rd = Math.hypot(a.ryo.x - p.ryo.x, a.ryo.y - p.ryo.y);
                     var ad = Math.hypot(a.aoi.x - p.aoi.x, a.aoi.y - p.aoi.y);
-                    if (rd > 18 && a.ryo.fr === p.ryo.fr) ryoSlide++;
-                    if (ad > 18 && a.aoi.fr === p.aoi.fr) aoiSlide++;
+                    /* GGD-477: the 18 px / same-frame pair rule is unchanged for sample gaps up to 40 ms. A longer gap (the first
+                       boarding sample is ~66 ms after the start) is not judged by the pair alone; the frozen-frame span rule below covers every sample. */
+                    var gap = (a.t != null && p.t != null) ? a.t - p.t : 0;
+                    if (gap <= 40) {
+                        if (rd > 18 && a.ryo.fr === p.ryo.fr) { ryoSlide++; slid('ryo', i, a, p, rd); }
+                        if (ad > 18 && a.aoi.fr === p.aoi.fr) { aoiSlide++; slid('aoi', i, a, p, ad); }
+                    } else if ((rd > 18 && a.ryo.fr === p.ryo.fr) || (ad > 18 && a.aoi.fr === p.aoi.fr)) {
+                        if (rd > 18 && a.ryo.fr === p.ryo.fr) slid('ryo', i, a, p, rd, 'ryo (long gap, judged by frozen-frame span)');
+                        if (ad > 18 && a.aoi.fr === p.aoi.fr) slid('aoi', i, a, p, ad, 'aoi (long gap, judged by frozen-frame span)');
+                    }
                 }
             }
+            /* GGD-477: frozen-frame span over all samples: fail if a character keeps moving (> 0.5 px per step) while its run frame
+               stays the same for more than 120 ms (the frame normally changes every 85 ms). Also fail on more than 2 sample gaps over 40 ms. */
+            var longGaps = [], frozenSpans = [], ryoFrozen = 0, aoiFrozen = 0, maxSpan = { ryo: 0, aoi: 0 };
+            for (var gi = 1; gi < sm.length; gi++) { if (sm[gi].t != null && sm[gi - 1].t != null && sm[gi].t - sm[gi - 1].t > 40) longGaps.push({ i: gi, gapMs: sm[gi].t - sm[gi - 1].t, elapsedMs: sm[gi].t - t0s }); }
+            ['ryo', 'aoi'].forEach(function (who) {
+                var s0 = 0;
+                for (var j = 1; j <= sm.length; j++) {
+                    if (j === sm.length || sm[j][who].fr !== sm[s0][who].fr) {
+                        var lastMove = -1;
+                        for (var k = s0 + 1; k < j; k++) { if (Math.hypot(sm[k][who].x - sm[k - 1][who].x, sm[k][who].y - sm[k - 1][who].y) > 0.5) lastMove = k; }
+                        if (lastMove >= 0) {
+                            var span = sm[lastMove].t - sm[s0].t;
+                            if (span > maxSpan[who]) maxSpan[who] = span;
+                            if (span > 120) { if (who === 'ryo') ryoFrozen++; else aoiFrozen++; frozenSpans.push({ who: who, from: s0, spanMs: span, elapsedMs: sm[s0].t - t0s, fr: sm[s0][who].fr }); }
+                        }
+                        s0 = j;
+                    }
+                }
+            });
             var ryoDist = sm.length >= 2 ? +Math.hypot(sm[sm.length - 1].ryo.x - sm[0].ryo.x, sm[sm.length - 1].ryo.y - sm[0].ryo.y).toFixed(1) : 0;
             var aoiDist = sm.length >= 2 ? +Math.hypot(sm[sm.length - 1].aoi.x - sm[0].aoi.x, sm[sm.length - 1].aoi.y - sm[0].aoi.y).toFixed(1) : 0;
             return {
                 samples: sm.length, durMs: dur, orderOk: orderOk, ord: ord,
                 ryoDist: ryoDist, aoiDist: aoiDist,
                 ryoDistinctFrames: Object.keys(ryoFrames).length, aoiDistinctFrames: Object.keys(aoiFrames).length,
-                ryoSlide: ryoSlide, aoiSlide: aoiSlide, earlyDespawn: earlyDespawn
+                ryoSlide: ryoSlide, aoiSlide: aoiSlide, earlyDespawn: earlyDespawn, slideSamples: slideSamples,
+                longGaps: longGaps, longGapCount: longGaps.length, ryoFrozenSpans: ryoFrozen, aoiFrozenSpans: aoiFrozen, frozenSpans: frozenSpans, maxFrozenSpanMs: maxSpan
             };
         }""")
         check(plat_audit["orderOk"] and 1900 <= plat_audit["durMs"] <= 2800
               and plat_audit["ryoDist"] >= 80 and plat_audit["aoiDist"] >= 80
               and plat_audit["ryoDistinctFrames"] >= 6 and plat_audit["aoiDistinctFrames"] >= 6
-              and plat_audit["ryoSlide"] == 0 and plat_audit["aoiSlide"] == 0 and plat_audit["earlyDespawn"] == 0,
+              and plat_audit["ryoSlide"] == 0 and plat_audit["aoiSlide"] == 0 and plat_audit["earlyDespawn"] == 0
+              and plat_audit["ryoFrozenSpans"] == 0 and plat_audit["aoiFrozenSpans"] == 0 and plat_audit["longGapCount"] <= 2,
               "live_platform_boarding_timing_no_slide_no_early_despawn", plat_audit)
 
         await vpg.wait_for_function("() => window.FFF_CH2_INTRO.state().phase === 'plaza_arrival'", timeout=8000)

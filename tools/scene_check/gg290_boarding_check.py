@@ -203,5 +203,5 @@ async def main():
             summary[tag + "_taps"] = {"len_ms": ln, "taps": tapped}
         await b.close()
     json.dump(summary, open(f"{OUT}/BD_summary_{TAG}.json", "w"), indent=1)
-    print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
+    print(f"SUMMARY: {sum(res)} PASS, {len(res)-sum(res)} FAIL")
 asyncio.run(main())

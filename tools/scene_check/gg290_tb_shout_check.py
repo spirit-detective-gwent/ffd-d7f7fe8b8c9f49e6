@@ -104,5 +104,5 @@ async def main():
         ok = ln is not None and (old is None or abs(ln - float(old)) <= 150)
         check(ok, "bridge_length_unchanged", f"bridge added -> removed {ln} ms" + (f"; old code {old} ms" if old else " (old code reference not given)"))
     check(not errs, "no_pageerror", f"pageerrors {errs[:2]}")
-    print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
+    print(f"SUMMARY: {sum(res)} PASS, {len(res)-sum(res)} FAIL")
 asyncio.run(main())
