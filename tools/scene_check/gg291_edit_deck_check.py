@@ -990,6 +990,108 @@ async def run_checks(site_dir, out_sheet):
         rec(not _old and _src.count(_guide) == 1, "old_nothing_is_broken_down_wording_gone_and_guide_sentence_present",
             {"oldHits": len(_old), "guideCount": _src.count(_guide)})
 
+        # ------------------------------------------------------------------
+        # GG-291: approved Chapter 2 title labels (Issue #9 comment 7938087043, docs/design/ch2_title/SPEC.md "Other text")
+        _src2 = open(os.path.join(site_dir, "index.html"), encoding="utf-8").read()
+        _isopen = "Chapter Two: Fall Three, Burn Four is open."
+        _lab = {
+            "isOpenNew": _src2.count(_isopen),
+            "isOpenOld": _src2.count("Chapter Two: Kitsune-Ch\\u016b\\u014d is open"),
+            "recapNew": _src2.count("(mxCh() >= 2 ? 'Chapter Two: Fall Three, Burn Four' : 'Chapter 1')"),
+            "bannerNew": _src2.count("qBanner('CHAPTER TWO', 'Fall Three, Burn Four', 'Complete')"),
+            "bannerOld": _src2.count("The roof is quiet. Kitsune-Ch\\u016b\\u014d sleeps."),
+        }
+        rec(_lab["isOpenNew"] == 2 and _lab["recapNew"] == 1 and _lab["bannerNew"] == 1,
+            "ch2_title_labels_new_texts_present", _lab)
+        rec(_lab["isOpenOld"] == 0 and _lab["bannerOld"] == 0, "ch2_title_labels_old_kitsune_chuo_is_open_and_old_banner_gone", _lab)
+
+        LAB_FIT = r"""(function(sel){ var e = document.querySelector(sel); if (!e) return {missing: sel}; var rg = document.createRange(); rg.selectNodeContents(e); var t = rg.getBoundingClientRect();
+            var tops = {}; [].slice.call(rg.getClientRects()).forEach(function(x){ if (x.width > 0) tops[Math.round(x.top)] = 1; });
+            var cs = getComputedStyle(e);
+            return { text: e.textContent.trim(), vw: innerWidth, left: Math.round(t.left * 10) / 10, right: Math.round(t.right * 10) / 10, lines: Object.keys(tops).length,
+                visible: cs.visibility !== 'hidden' && cs.display !== 'none' && t.width > 0 && parseFloat(cs.opacity || '1') > 0.5,
+                scrollW: e.scrollWidth, clientW: e.clientWidth, inView: t.left >= -0.5 && t.right <= innerWidth + 0.5,
+                docOverflow: document.documentElement.scrollWidth > innerWidth }; })"""
+        LAB_SEED = r"""(function(){ var S=c2S(),e=S.e; SAVE.ch1=1; SAVE.bond=SAVE.bond||{}; SAVE.bond.path='balanced'; SAVE.bond.lock=1;
+            ['arrive','gymIn','genji','c2sRep','roam','called','c2lMap'].forEach(function(k){e[k]=1}); save(); try{c2QSync()}catch(x){}; c2Go('town','gym'); return 1; })()"""
+        async def _tap_text(pg, needle):
+            bs = await pg.evaluate("() => [...document.querySelectorAll('button')].filter(e=>{var r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>{var r=e.getBoundingClientRect();return [e.textContent.trim().replace(/\\s+/g,' '), Math.round(r.x+r.width/2), Math.round(r.y+r.height/2)]})")
+            for t, x, y in bs:
+                if needle in t:
+                    await pg.touchscreen.tap(x, y); await pg.wait_for_timeout(1400); return True
+            return False
+        # fresh page per width (the same boot the standalone capture used: Chapter 2 start, gym seed, then menu > JOURNAL by taps)
+        LAB_SEED = r"""(function(){ var S=c2S(),e=S.e;SAVE.bond=SAVE.bond||{};SAVE.bond.path='balanced';SAVE.bond.lock=1;['arrive','gymIn','genji','c2sRep','roam','called','c2lMap'].forEach(function(k){e[k]=1});e.run_fac='arc';
+ ['cq2_arrive','cq2_hq','cq2_scout','cq2_n_meet','cq2_n_tin','cq2_n_look'].forEach(function(q){S.q[q]=9});S.q.cq2_locks=0;SAVE.qs=SAVE.qs||{};['cq2_arrive','cq2_hq','cq2_scout','cq2_n_meet','cq2_n_tin','cq2_n_look'].forEach(function(q){SAVE.qs[q]=9});e.n13='done';e.n13corner=1;e.tk={b0:1};SAVE.gsk=SAVE.gsk||{};SAVE.gsk.alley=1; SAVE.ch1=1; save();try{c2QSync()}catch(x){};c2Go('town','gym');return 1})()"""
+        LAB_FREE = "!(document.querySelector('#result.on')||W.scr||W.dgFight||W.dlg||W.busy||W.cut||W.fading||W.ambOn||W.opnOn||document.getElementById('g352')||document.getElementById('nqsting'))"
+        async def _btn_list(pg):
+            return await pg.evaluate("() => [...document.querySelectorAll('button')].filter(e=>{var r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>{var r=e.getBoundingClientRect();return [e.textContent.trim().replace(/\\s+/g,' '), Math.round(r.x+r.width/2), Math.round(r.y+r.height/2)]})")
+        async def _tap_exact(pg, names):
+            for t, x, y in await _btn_list(pg):
+                if t in names:
+                    await pg.touchscreen.tap(x, y); await pg.wait_for_timeout(1200); return True
+            return False
+        async def _settle(pg, ms=15000):
+            q = 0; t = 0
+            while t < ms:
+                if await lpg_ev(pg, LAB_FREE) is True:
+                    q += 1
+                    if q >= 6: return True
+                else:
+                    q = 0
+                    if await lpg_ev(pg, "!!W.dlg"):
+                        if not await _tap_exact(pg, {"OK", "Next \u25b8"}):
+                            await pg.touchscreen.tap(195, 700); await pg.wait_for_timeout(600)
+                await pg.wait_for_timeout(300); t += 300
+            return False
+        async def lpg_ev(pg, code):
+            r_ = await pg.evaluate(PH_EV, code)
+            if r_ == "true": return True
+            if r_ == "false": return False
+            return r_
+        for lw, lh in ((390, 844), (375, 667)):
+            lctx = await browser.new_context(viewport={"width": lw, "height": lh}, is_mobile=True, has_touch=True, device_scale_factor=1)
+            lpg = await lctx.new_page()
+            await lpg.route("**/index.html**", _rt)
+            await lpg.goto(url, wait_until="domcontentloaded")
+            await lpg.wait_for_function("() => !!(window.WORLD_API)", timeout=30000)
+            await lpg.wait_for_timeout(800)
+            await lpg.touchscreen.tap(195, 420)
+            await lpg.evaluate("WORLD_API.enter(true)"); await lpg.wait_for_timeout(1500)
+            await lpg.evaluate(PH_EV, "W._c2SkipCine=1;1")
+            for _ in range(12):
+                if not await _tap_exact(lpg, {"Skip \u25b8\u25b8", "Skip \u25b8", "Skip"}): break
+            await lpg.evaluate("WORLD_API.c2Begin(true)"); await lpg.wait_for_timeout(2500)
+            for _ in range(12):
+                if not await _tap_exact(lpg, {"Skip \u25b8\u25b8", "Skip \u25b8", "Skip"}): break
+            await lpg.evaluate(PH_EV, "try{phClose()}catch(e){};1")
+            await lpg.evaluate(PH_EV, LAB_SEED); await lpg.wait_for_timeout(1500)
+            await _settle(pg=lpg)
+            await lpg.touchscreen.tap(lw - 54, 22); await lpg.wait_for_timeout(1400)
+            opened = await _tap_text(lpg, "JOURNAL")
+            screen = await lpg.evaluate("() => (/journal/i.test(document.body.innerText) && document.querySelector('.mx-recap') ? 'journal' : 'other')")
+            lf = await lpg.evaluate(LAB_FIT + "('.mx-recap small')")
+            rec(opened and screen == "journal" and lf.get("text") == "Chapter Two: Fall Three, Burn Four" and lf.get("visible")
+                and lf.get("lines") == 1 and lf.get("inView") and not lf.get("docOverflow"),
+                f"ch2_story_so_far_label_new_title_one_line_fits_{lw}", {"screen": screen, **lf})
+            await _tap_exact(lpg, {"Back"})
+            await _tap_exact(lpg, {"Close"})
+            await lpg.wait_for_timeout(800)
+            await _settle(lpg)
+            await lpg.evaluate(PH_EV, "qBanner('CHAPTER TWO', 'Fall Three, Burn Four', 'Complete'); 1")
+            bf = {}
+            for _ in range(28):
+                await lpg.wait_for_timeout(250)
+                bf = await lpg.evaluate(r"""(function(){ var o = document.getElementById('wquest'); if (!o || o.className.indexOf('chapter-two') < 0) return {waiting: o ? o.className : null}; var out = {};
+                    ['small','b','span'].forEach(function(s){ out[s] = (""" + LAB_FIT + r""")('#wquest > ' + s); }); out.op = parseFloat(getComputedStyle(o).opacity || '1'); return out; })()""")
+                if not bf.get("waiting") and bf.get("op", 0) > 0.8: break
+            parts = [bf.get(k) or {} for k in ("small", "b", "span")]
+            texts = [x.get("text") for x in parts]
+            rec(texts == ["CHAPTER TWO", "Fall Three, Burn Four", "Complete"] and all(x.get("lines") == 1 and x.get("inView") and x.get("visible") for x in parts)
+                and not parts[0].get("docOverflow"),
+                f"ch2_end_banner_three_lines_fit_{lw}", {"texts": texts, "parts": parts, "opacity": bf.get("op")})
+            await lctx.close()
+
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
             {"console": console_errors[:3], "page": page_errors[:3]})

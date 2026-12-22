@@ -34378,7 +34378,7 @@ function completedStoryCards() {
   Object.keys(SAVE.qs || {}).forEach(function (k) { if ((SAVE.qs[k] | 0) === 9) add(k); });
   if (told('nurse') && nurseDone()) out = '<div class="jqcard main done"><span class="jbadge story">STORY</span><b>Met the School Nurse</b><em class="jok">\u2713 Completed</em><p class="dim">Patched up and briefed in the Infirmary.</p></div>' + out;
   if (goukiDown()) add('q_gouki', 'Gouki fell. The gym went quiet.');
-  if (SAVE.ch1) out += '<div class="jqcard main done"><span class="jbadge story">STORY</span><b>Chapter One: The Worst Student</b><em class="jok">\u2713 Completed</em><p class="dim">Family send-off at the shrine. Chapter Two: Kitsune-Ch\u016b\u014d is open.</p></div>';
+  if (SAVE.ch1) out += '<div class="jqcard main done"><span class="jbadge story">STORY</span><b>Chapter One: The Worst Student</b><em class="jok">\u2713 Completed</em><p class="dim">Family send-off at the shrine. Chapter Two: Fall Three, Burn Four is open.</p></div>';
   if (!out) out = '<p class="dim">No completed story quests yet.</p>';
   return out;
 }
@@ -34843,7 +34843,7 @@ function questDetail(id) { var isSide = typeof SQDEF !== 'undefined' && !!SQDEF[
     o.canTrack = st === 2 || st === 3; o.off = qIsOff(id); o.status = st === 9 ? 'done' : st === 3 ? 'ready' : st === 2 ? (o.off ? 'off' : 'on') : st === 1 ? 'avail' : 'lock'; return o; }
   var NN = NURSE_NAME + ' (School Nurse)'; o.giver = id === 'q_ch1' ? 'The Kitsune Shrine' : NN;
   if (id === 'q_nurse') { o.n = 'Met the School Nurse'; o.prog = 'Completed \u2014 patched up and briefed.'; o.loc = "Infirmary \u00b7 Nurse's Office"; o.reward = rewardMain(id); o.status = 'done'; o.steps = []; return o; }
-  if (id === 'q_ch1') { o.n = 'Chapter One: The Worst Student'; o.prog = 'Completed \u2014 family send-off at the shrine. Chapter Two: Kitsune-Ch\u016b\u014d is open.'; o.loc = 'Kitsune Shrine'; o.reward = rewardMain(id); o.status = 'done'; o.steps = []; return o; }
+  if (id === 'q_ch1') { o.n = 'Chapter One: The Worst Student'; o.prog = 'Completed \u2014 family send-off at the shrine. Chapter Two: Fall Three, Burn Four is open.'; o.loc = 'Kitsune Shrine'; o.reward = rewardMain(id); o.status = 'done'; o.steps = []; return o; }
   var d = qDef(id) || { n: id, steps: [] }, cur = qCur(), st2 = (SAVE.qs && SAVE.qs[id]) | 0, active = cur && cur.id === id, tm = active ? qtMain() : null;
   o.n = d.n; o.reward = rewardMain(id); o.steps = d.steps.map(function (lab, i) { return [lab, st2 === 9 || (active && i < cur.st)]; });
   o.prog = st2 === 9 ? 'Completed.' : active ? (qReady() ? 'Ready to report back to ' + NURSE_NAME + '.' : 'Step ' + (cur.st + 1) + ' / ' + d.steps.length + ' \u2014 ' + d.steps[cur.st]) : 'Not started.';
@@ -36120,7 +36120,7 @@ function c2RoofCine() { var S = c2S(), b = W.c2n && W.c2n.boss, r = W.ryo, a = W
 function c2Final() { var S = c2S(); if (S.e.ch2done) return; S.e.bossWon = 1; save(); ev('world:c2:boss:won');
   scene(null, C2SC.roofOut, function () { S.e.ch2done = 1; SAVE.ch2 = 1; if (typeof c2RecordBossClear === 'function') c2RecordBossClear('roof', { flags: ['bossWon', 'ch2done'], save: false }); if (c2QA() === CQ.locks) { c2QStep(CQ.locks, 5); c2QDone(CQ.locks, true); } save(); hud();
     var se = W.c2n && W.c2n.seal; if (se) se.classList.add('broke'); AU.play('pl_heal', { gain: 0.6 });
-    qBanner('CHAPTER TWO', 'Complete', 'The roof is quiet. Kitsune-Ch\u016b\u014d sleeps.'); ev('world:c2:complete'); c2SqRefresh(); }); }
+    qBanner('CHAPTER TWO', 'Fall Three, Burn Four', 'Complete'); /* GG-291: approved end banner CHAPTER TWO / Fall Three, Burn Four / Complete */ ev('world:c2:complete'); c2SqRefresh(); }); }
 
 /* ---------- the main quest: Four Desires ---------- */
 C2Q.cq2_locks = { n: 'Four Corners', steps: ['Clear the Ginko Sh\u014dtengai Arcade', 'Clear the Neon Game Center', 'Clear the station bathhouse', 'Clear the Subway Freight Depot', 'Take the Central Tower elevator to the roof', 'Defeat Kager\u014d atop Central Tower'] };
@@ -98830,7 +98830,7 @@ function mxJournalRecap() {
     if (W.jtab === 'done') return '';
     var d = mxStoryRows(), cur = '', step = ''; var id = phTrackId(), q = id ? questDetail(id) : null; if (q && q.kind === 'main') { cur = q.n || ''; step = phObj(q); }
     if (!d.length && !cur) return '';
-    return '<section class="mx-recap"><b>Story so far</b><small>' + (mxCh() >= 2 ? 'Chapter 2' : 'Chapter 1') + '</small>' + (d.length ? '<ol>' + d.map(function (n) { return '<li>' + phEsc(n) + '</li>'; }).join('') + '</ol>' : '') + (cur ? '<p><b>Now:</b> ' + phEsc(cur) + (step && step !== cur ? '. ' + phEsc(step) : '') + '</p>' : '') + '</section>';
+    return '<section class="mx-recap"><b>Story so far</b><small>' + (mxCh() >= 2 ? 'Chapter Two: Fall Three, Burn Four' : 'Chapter 1') + '</small>' + (d.length ? '<ol>' + d.map(function (n) { return '<li>' + phEsc(n) + '</li>'; }).join('') + '</ol>' : '') + (cur ? '<p><b>Now:</b> ' + phEsc(cur) + (step && step !== cur ? '. ' + phEsc(step) : '') + '</p>' : '') + '</section>';
   } catch (e) { return ''; }
 }
 
