@@ -39225,7 +39225,13 @@ root.FFF_BIKE = { start: bikeChase, bot: bkBot, K: BK, CFG: BK_CFG, OBS: BK_OBS,
   if (typeof c2Begin === 'function' && !c2Begin._chh) { var c2b0 = c2Begin;
     c2Begin = function (freshStart) {
       if (!freshStart && W.on && !W.bike && pending()) { ev('world:chase:c2gate'); W.chGo = 1;
-        toPickup(function () { ride(function () { sotaKbKeyItem(); SAVE.ch1 = 1; SAVE.chase = 1; delete SAVE.chk; save(); ev('world:chase:c2go'); fadeBlack(sotaShrineOff, function () { c2b0(false); }); }); });
+        toPickup(function () { ride(function () { sotaKbKeyItem(); SAVE.ch1 = 1; SAVE.chase = 1; delete SAVE.chk; save(); ev('world:chase:c2go'); /* GGD-477 journal fix: fadeBlack lifts the black (0.7 s) before its done callback, so the school map showed before the train bridge. Hold the black: fade in, sotaShrineOff under it, start Chapter Two while it is held, and drop it once the bridge covers the screen. */
+        (function () { var f = document.createElement('div'); f.id = 'wfade'; document.body.appendChild(f); ev('world:fade');
+          requestAnimationFrame(function () { f.classList.add('on'); });
+          setTimeout(function () { sotaShrineOff(); c2b0(false);
+            var n = 0, drop = function () { var br = document.getElementById('ch2TrainBridge'), pb = document.getElementById('ch2PlatBoard');
+              if (br || pb || ++n > 240) { if (f.parentNode) f.remove(); return; } requestAnimationFrame(drop); };
+            requestAnimationFrame(drop); }, 800); })(); }); });
         return; }
       return c2b0.apply(this, arguments); };
     c2Begin._chh = 1; }
