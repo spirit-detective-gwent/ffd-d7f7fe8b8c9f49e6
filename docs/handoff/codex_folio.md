@@ -62,3 +62,11 @@
 9. **Mockup 10 vs build:** mockup 10 lists sample entries "Doubles & Combos" (1/2), "Doors & Safe Rooms" (1/1) and "Checkpoints & Saving" (1/2). The game's real How to Play page is titled "Double + Triple" and has one short paragraph, so its card is 1/1. The safe-room tip is titled "Safe rooms". There is no checkpoints/saving tutorial in HOWTO or HELP, so none is listed. Mockup 09's skill text is also illustrative (Cover Up "+5 Guard", Alley Cat "65% HP"); the build shows the real effects. No content was invented.
 
 Chapter 2 title: the Codex never uses "Kitsune-Chūō" as a chapter title; it is only the place/district name (Places group label, place name, map messages).
+
+### Follow-up found by the release gate
+
+`release_gate.py --allow-open-prs` on 68498dc5 failed `gg279_release_3b --static` (`static_codex_gsk_and_ch2_tips_unlocks`); the same check passes on base 6c875823. Cause: the Folio rewrite of `cxBackfill()` dropped old-save sources that the pre-Folio Codex read: `SAVE.mb`, `SAVE.craft`, `SAVE.heal` (array), `SAVE.cxFood`, `SAVE.cxItem`, `gearS().own`, the gym row, the Chapter 2 tips (`tip_c2map`, `tip_c2hq`, `tip_c2hide`, `tip_c2call`, `tip_dpsafe`, `tip_c2counter`), `tech_evolve`, Chapter 2 gang street wins, and the current Chapter 2 room. It also read `SAVE.soda` as a number, but it is `{ flavour: count }`, so soda never backfilled. All of those sources are restored. Live probe on an old-style save with `SAVE.cx2` cleared: base backfills 22 ids; the fixed Folio backfills all 22 plus `ryo`, `aoi`, `bond` and `key_gouki_medallion`.
+
+### Merging with PR #73
+
+A trial merge of this branch with `origin/bot2/gg291-edit-deck-genji-ui` (not committed anywhere) has one conflict, in `breakDown()`. Keep #73's `breakDown(S, k)` and its helpers, and change only #73's guard line `if (!S || !k) return 'Cards stay in your collection. Nothing is broken down.';` to return the approved sentence. All other Break Down texts merge cleanly with the approved wording.

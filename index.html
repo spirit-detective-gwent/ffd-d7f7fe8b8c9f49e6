@@ -112208,6 +112208,7 @@ var CODEX2_ICONS = {
   }
   function cxBackfill() {
     var s = sv(), n = 0;
+    var mark = function (id) { return put(id); };
     function put(id) {
       var k = resolve(id);
       if (k && !s[k]) { s[k] = 1; n++; }
@@ -112225,14 +112226,33 @@ var CODEX2_ICONS = {
       var mt = SAVE.mat || {}; Object.keys(mt).forEach(function (k) { if (mt[k]) put('mat_' + k); });
       var of = SAVE.outfits || {}; Object.keys(of).forEach(function (k) { if (of[k]) put('outfit_' + k); });
       var hl = SAVE.heal || {}; Object.keys(hl).forEach(function (k) { if (hl[k]) put('heal_' + k); });
-      if ((SAVE.soda | 0) > 0) put('soda');
+      Object.keys(SAVE.soda || {}).forEach(function (k) { if (SAVE.soda[k] > 0) put('soda'); }); /* SAVE.soda is { flavour: count } */
       var ls = SAVE.c2les || {}; ['sneak', 'assist', 'cover', 'evolve'].forEach(function (k) { if (ls[k]) put('tech_' + k); });
-      var gs = SAVE.gsk || {}; Object.keys(gs).forEach(function (k) { if (gs[k]) put('gsk_' + k); });
+      Object.keys(SAVE.gsk || {}).forEach(function (k) { if (SAVE.gsk[k]) mark('gsk_' + k); });
       var rm = (SAVE.dg && SAVE.dg.seen) || {}; Object.keys(rm).forEach(function (k) { if (rm[k]) put(k); });
       var c2 = (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.seen) || {}; Object.keys(c2).forEach(function (k) { if (c2[k]) put(k); });
       if (SAVE.gouki) { put('gouki'); put('key_gouki_medallion'); }
       if (SAVE.c2 && SAVE.c2.slip) put('c2_slip');
       if (typeof STORY !== 'undefined' && STORY && STORY.bond && STORY.bond(SAVE).path) put('bond');
+      /* Old-save backfill kept from the pre-Folio Codex (base 6c875823): the Folio rewrite dropped these sources. */
+      Object.keys(SAVE.mb || {}).forEach(function (k) { if (SAVE.mb[k]) put(k); });
+      Object.keys(SAVE.craft || {}).forEach(function (k) { if (SAVE.craft[k]) put('heal_' + k); });
+      if (Array.isArray(SAVE.heal)) SAVE.heal.forEach(function (k) { put('heal_' + k); });
+      Object.keys(SAVE.cxFood || {}).forEach(function (k) { if (SAVE.cxFood[k]) put('food_' + k); });
+      Object.keys(SAVE.cxItem || {}).forEach(function (k) { if (SAVE.cxItem[k]) put(k); });
+      if (typeof gearS === 'function') Object.keys(gearS().own || {}).forEach(function (k) { put('gear_' + k); });
+      if (SAVE.gouki || SAVE.ch1) { put('gouki'); put('gym'); }
+      var c2e = (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e) || {};
+      if (chNow() >= 2 || (SAVE.dg && SAVE.dg.c2)) put('tip_c2map');
+      if (c2e.gymIn || c2e.genji) put('tip_c2hq');
+      if (c2e.hideTip) mark('tip_c2hide');
+      if (c2e.called) mark('tip_c2call');
+      if (c2e.dclockSeen || (SAVE.cx2 && (SAVE.cx2.c2_depot || SAVE.cx2.c2_nq_dclock))) mark('tip_dpsafe');
+      if ((SAVE.c2les && (SAVE.c2les.cover || SAVE.c2les.assist || SAVE.c2les.sneak)) || (SAVE.cx && SAVE.cx.c2counter)) mark('tip_c2counter');
+      if (c2e.genji && ((SAVE.c2les && (SAVE.c2les.assist || SAVE.c2les.sneak || SAVE.c2les.cover)) || (SAVE.evo && Object.keys(SAVE.evo).length))) put('tech_evolve');
+      if (typeof FFF_C2QUAD === 'object' && FFF_C2QUAD && FFF_C2QUAD.BOSS && typeof FFF_C2QUAD.progress === 'function') Object.keys(FFF_C2QUAD.BOSS).forEach(function (b) { try { ((FFF_C2QUAD.progress(b) || {}).won || []).forEach(function (s) { put('st_' + s); }); } catch (e) {} });
+      var inChapter = (typeof c2On === 'function') && c2On();
+      if (inChapter && typeof c2Room === 'function') { try { var curRm = c2Room(); put(curRm); if (curRm === 'dclock') { c2e.dclockSeen = 1; mark('tip_dpsafe'); } } catch (e) {} }
       if (n && (typeof svHas === 'function' ? svHas() : true)) { try { save(); } catch (e) {} }
     } catch (e) { try { ev('world:codex2:backfill:err:' + (e && e.message)); } catch (e2) {} }
     return n;
