@@ -5309,47 +5309,325 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wpause .cf-badge-tracked { background: linear-gradient(#ecd49a, #c29d4f) !important; color: #1a1408 !important; border-radius: 0 !important; }
 #wpause .ph-cta { background: #E6D3AD !important; color: #181512 !important; border: 1px solid #8C7350 !important; border-radius: 0 !important; font-weight: 700 !important; }
 
-/* New Game Plus (Title Screen only) */
+/* === NGPLUS_FOLIO_CSS_BEGIN === */
+/* Approved Collector's Folio New Game Plus (Title Screen only) — Warm Parchment #E6D3AD highlight */
 #ngplus {
-  background: linear-gradient(180deg, #151311, #0c0b09) !important;
-  color: #e5dfd4 !important;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(140, 115, 80, .14), transparent 52%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .012) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #141216, #09080a) !important;
+  color: #f1efe9 !important;
+  padding: 0 !important;
+  font-family: 'Archivo', system-ui, -apple-system, sans-serif;
 }
-#ngplus header b {
-  font-family: 'Cinzel', Georgia, serif !important;
-  letter-spacing: 2px;
+#ngplus.on {
+  display: flex;
+  flex-direction: column;
+}
+#ngplus * {
+  box-sizing: border-box;
+}
+#ngplus button:focus,
+#ngplus button:focus-visible,
+body:not(.in-pad) #ngplus .kfocus {
+  outline: none !important;
+  animation: none !important;
+}
+#ngplus .ngf-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top, 14px)) 16px max(16px, env(safe-area-inset-bottom, 16px));
+}
+#ngplus .ngf-top {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+}
+#ngplus .ngf-back {
+  justify-self: start;
+  min-width: 72px;
+  height: 38px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #24201b, #151311) !important;
+  border: 1px solid #8C7350 !important;
+  border-radius: 0 !important;
   color: #f4efe6 !important;
+  font: 600 13px/1 'Archivo', system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
 }
-#ngplus header button,
-#ngplus .ngback {
+#ngplus .ngf-title {
+  margin: 0;
+  text-align: center;
+  font: 700 23px/1.05 'Cinzel', Georgia, serif !important;
+  letter-spacing: 2.2px;
+  color: #f4efe6 !important;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#ngplus .ngf-lead {
+  margin: 8px 0 0;
+  text-align: center;
+  font: 500 12.5px/1.35 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #b9b6b0;
+}
+#ngplus .ngf-pre {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+#ngplus .ngf-pre button {
+  height: 52px;
+  padding: 4px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid rgba(140, 115, 80, .55) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #222024, #141316) !important;
+  color: #b8b0a2 !important;
+  cursor: pointer;
+  text-align: center;
+  min-width: 0;
+}
+#ngplus .ngf-pre button b {
+  display: block;
+  font: 700 10.8px/1.1 'Cinzel', Georgia, serif;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#ngplus .ngf-pre button small {
+  display: block;
+  font: 500 9.5px/1.15 'Archivo', system-ui, -apple-system, sans-serif;
+  opacity: .88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+#ngplus .ngf-pre button.on {
+  background: linear-gradient(180deg, #efe2c4, #E6D3AD 58%, #d6be90) !important;
+  color: #181512 !important;
+  border: 1px solid #E6D3AD !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 8px rgba(0, 0, 0, .45) !important;
+}
+#ngplus .ngf-pre button.on b,
+#ngplus .ngf-pre button.on small {
+  color: #181512 !important;
+}
+#ngplus .ngf-rows {
+  margin-top: 10px;
+  border: 1px solid #8C7350;
+  background: linear-gradient(180deg, #1b1a1d, #131215);
+  box-shadow: inset 0 0 0 1px #0a0a0b, inset 0 0 0 4px #17161a, inset 0 0 0 5px rgba(140, 115, 80, .28);
+  padding: 5px 5px;
+}
+#ngplus .ngf-rw {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  min-height: 50px;
+  border-bottom: 1px solid rgba(140, 115, 80, .22);
+}
+#ngplus .ngf-rw:last-child {
+  border-bottom: 0;
+}
+#ngplus .ngf-rw .ngf-n {
+  width: 14px;
+  font: 700 11px/1 'Cinzel', Georgia, serif;
+  color: #8a7c66;
+  flex: none;
+  text-align: center;
+}
+#ngplus .ngf-rw .ngf-t {
+  flex: 1;
+  min-width: 0;
+}
+#ngplus .ngf-rw .ngf-t b {
+  display: block;
+  font: 700 13.5px/1.15 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #f1efe9;
+}
+#ngplus .ngf-rw .ngf-t small {
+  display: block;
+  font: 500 10px/1.2 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #938c82;
+  margin-top: 2px;
+}
+#ngplus .ngf-rw.stack {
+  min-height: 76px;
+  padding: 8px 9px;
+  align-items: center;
+}
+#ngplus .ngf-rw.stack .ngf-mid {
+  flex: 1;
+  min-width: 0;
+}
+#ngplus .ngf-rw.stack .ngf-opt {
+  margin-top: 6px;
+  width: 100%;
+}
+#ngplus .ngf-rw.stack .ngf-opt button {
+  flex: 1;
+  padding: 0 8px;
+}
+#ngplus .ngf-opt {
+  display: flex;
+  border: 1px solid rgba(140, 115, 80, .55);
+  background: #0e0d10;
+  flex: none;
+}
+#ngplus .ngf-opt button {
+  height: 32px;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border: 0 !important;
+  border-right: 1px solid rgba(140, 115, 80, .35) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  font: 600 11px/1 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #a69f94 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#ngplus .ngf-opt button:last-child {
+  border-right: 0 !important;
+}
+#ngplus .ngf-opt.four button {
+  padding: 0 7px;
+  font-size: 10.5px;
+}
+#ngplus .ngf-opt button.on {
+  background: linear-gradient(180deg, #efe2c4, #E6D3AD 58%, #d6be90) !important;
+  color: #181512 !important;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5) !important;
+}
+#ngplus .ngf-foot {
+  margin: 10px 12px 0;
+  text-align: center;
+  font: italic 500 11.5px/1.35 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #9f9688;
+}
+#ngplus .ngf-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#ngplus .ngf-cta {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 700 14.5px/1 'Cinzel', Georgia, serif !important;
+  letter-spacing: 2.8px;
+  text-transform: uppercase;
+  color: #181512 !important;
+  border: 1px solid #E6D3AD !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #f3e7cc, #E6D3AD 58%, #d4bb8b) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 3px 10px rgba(0, 0, 0, .55) !important;
+  cursor: pointer;
+}
+#ngplus .ngf-subbtn {
+  width: 100%;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(180deg, #24201b, #151311) !important;
   border: 1px solid #8C7350 !important;
   border-radius: 0 !important;
   color: #f0e8da !important;
+  font: 600 13px/1 'Archivo', system-ui, -apple-system, sans-serif;
+  cursor: pointer;
 }
-#ngplus section {
-  background: linear-gradient(180deg, #1d1a16, #151311) !important;
-  border: 1px solid #8C7350 !important;
-  border-radius: 0 !important;
-  color: #e5dfd4 !important;
+#ngplus .ngf-rev-pill {
+  margin: 8px auto 0;
+  padding: 4px 12px;
+  border: 1px solid #8C7350;
+  background: rgba(230, 211, 173, .1);
+  color: #E6D3AD;
+  font: 700 10.5px/1.2 'Cinzel', Georgia, serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
 }
-#ngplus .ngk { color: #E6D3AD !important; font-family: 'Cinzel', Georgia, serif !important; letter-spacing: 1.5px; }
-#ngplus .ngpres button,
-#ngplus .ngcustom,
-#ngplus .ngseg button {
-  background: #151311 !important;
-  color: #d6cbb9 !important;
-  border: 1px solid rgba(140,115,80,.45) !important;
-  border-radius: 0 !important;
+#ngplus .ngf-rev-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(140, 115, 80, .22);
 }
-#ngplus .nggo {
-  background: #E6D3AD !important;
-  color: #181512 !important;
-  border: 1px solid #8C7350 !important;
-  border-radius: 0 !important;
-  font-family: 'Cinzel', Georgia, serif !important;
-  letter-spacing: 2px;
+#ngplus .ngf-rev-row:last-child {
+  border-bottom: 0;
 }
-#ngplus .ngalways { color: #b0a594 !important; font-style: italic; text-align: center; }
+#ngplus .ngf-rev-row .ngf-n {
+  width: 14px;
+  font: 700 11px/1 'Cinzel', Georgia, serif;
+  color: #8a7c66;
+  flex: none;
+  text-align: center;
+}
+#ngplus .ngf-rev-row .ngf-mark {
+  width: 16px;
+  text-align: center;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  flex: none;
+  color: #8a7c66;
+}
+#ngplus .ngf-rev-row .ngf-mark.keep {
+  color: #E6D3AD;
+}
+#ngplus .ngf-rev-row b {
+  font: 700 13px/1.2 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #f1efe9;
+  flex: 1;
+  min-width: 0;
+}
+#ngplus .ngf-rev-row em {
+  margin-left: 6px;
+  font-style: normal;
+  font: 600 11.5px/1.2 'Archivo', system-ui, -apple-system, sans-serif;
+  color: #E6D3AD;
+  text-align: right;
+  flex: none;
+}
+#ngplus .ngf-rev-row em.rst {
+  color: #9f9688;
+}
+/* === NGPLUS_FOLIO_CSS_END === */
 
 /* Hide Auto-run on phone (coarse pointer) */
 @media (pointer: coarse) {
@@ -19527,7 +19805,7 @@ var HITEM = { candy: { n: 'Candy bar', pct: 0.1, ic: '\ud83c\udf6b', rank: 1 }, 
 var W = { guards: [], paused: false, run: false, lastTap: null, dust: 0, on: false, S: 0.7, cam: { x: 0, y: 0 }, vw: 0, vh: 0, tiles: {}, path: [], trail: [], walked: 0, rollAcc: 0, cool: 0, busy: false, foes: [], roam: [], roamT: SP.roamFirst, dlg: null, t: 0, safe: 0 };
 function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST.set.binds)) : null; } catch (e) { return null; } }
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
-function fresh() { return { ssCards: null /* GG-287: Collector Card binder ownership; listed so load() keeps it (was dropped on every reload / Continue) */, ssCardSpots: null /* GG-259: one-time floor card pickups; listed so load() keeps them */, chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
+function fresh() { return { ssCards: null /* GG-287: Collector Card binder ownership; listed so load() keeps it (was dropped on every reload / Continue) */, ssCardSpots: null /* GG-259: one-time floor card pickups; listed so load() keeps them */, ssMods: null /* NG+ Folio: Shonen Shogun fighter mods; listed so load() keeps them */, chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
   act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ntCrew: {} /* NTI */, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: 'normal' /* v6.5.15; GGD-362: Grinder removed, always Normal */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common\u2192Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
@@ -41052,6 +41330,7 @@ phJournal = function () {
  *   ngSkill('gang' | 'tech', { k: 'saveKey' })  a learned-skill store. One line: the Gang skills / Genji's techniques option
  *                                               (Keep / Learn again) clears it. { k: 'cxNew', prefix: 'gsk_' } clears only those entries. */
 var NG_OPTS = [], NG_KEEP = {}, NG_SKILLS = { gang: [], tech: [] };
+/* === NGPLUS_FOLIO_JS_BEGIN === */
 var NG_SETTINGS = ['binds', 'padBinds', 'padRev', 'pcScale', 'rumble', 'autoRun', 'audioMode', 'txtSize', 'musVol', 'sfxVol', 'shake', 'cam', 'flash', 'deadz', 'autoAdv', 'sort', 'ambRate']; /* GGD-362: xpMode (Grinder) removed */
 function ngKeep(keys) { keys.forEach(function (k) { NG_KEEP[k] = 1; }); }
 function ngSkill(group, st) { (NG_SKILLS[group] = NG_SKILLS[group] || []).push(st); NG_KEEP[st.k] = 1; }
@@ -41061,85 +41340,256 @@ function ngSkillReset(S, group) { (NG_SKILLS[group] || []).forEach(function (st)
 function ngOpt(d) { d.keys = d.keys || []; NG_OPTS.push(d); ngKeep(d.keys); return d; }
 function ngChars(S) { return [S].concat(Object.keys(S.chars || {}).map(function (k) { return S.chars[k]; }).filter(Boolean)); }
 function ngFoeNow() { var cur = (root.FFF_UI && root.FFF_UI.ST && root.FFF_UI.ST.set && root.FFF_UI.ST.set.foeStr) || 'normal'; return (cur === 'weak' || cur === 'strong' || cur === 'max') ? cur : 'normal'; }
-function ngBondNow() { var p = SAVE && SAVE.bond && SAVE.bond.path; return (p === 'fierce' || p === 'strategic' || p === 'balanced') ? p : 'reset'; } /* Classic NG+ preselects the current path; no path (or a bad one) is Reset */
-ngKeep(['cx', 'cxNew', 'cxItem', 'cxFood', 'cxSeen', 'sodaSeen', 'gseen', 'tips', 'tipsV', 'icard', 'journalLog', 'craft', 'n9craft', 'phBag', 'phMig', 'bagUp', 'wins', 'losses', 'essV', 'enhIntro', 'arcTok']); /* Codex, tutorial tips, taught recipes, bag size, counters, arcade tokens: always stay */
-ngOpt({ k: 'diff', sec: 'STORY &amp; CHALLENGE', title: 'Difficulty', base: ngFoeNow, fresh: 'normal', keepV: 'normal', ch: [['weak', 'Story'], ['normal', 'Normal'], ['strong', 'Hard'], ['max', 'Hardest']],
-  rv: { weak: 'Story', normal: 'Normal', strong: 'Hard', max: 'Hardest' }, /* GGD-362 tier names */ apply: function (S, v) { S.foeStr = v || 'normal'; } });
-ngOpt({ k: 'bond', sec: 'STORY &amp; CHALLENGE', title: 'Bond path', base: ngBondNow, fresh: 'reset', keepV: ngBondNow, ch: [['reset', 'Reset'], ['fierce', 'Fierce'], ['strategic', 'Strategic'], ['balanced', 'Compassionate']],
-  rv: { reset: 'Reset \u2014 the new run will choose', fierce: 'Fierce', strategic: 'Strategic', balanced: 'Compassionate' }, keys: ['bond'], apply: function (S, v) {
-    if (v === 'reset') { S.bond = { path: null, px: 0, picks: {} }; }
-    else if (v === 'fierce' || v === 'strategic' || v === 'balanced') { S.bond = S.bond || { px: 0, picks: {} }; S.bond.path = v; }
-  } });
-ngOpt({ k: 'cards', sec: 'DECK &amp; CARDS', title: 'Cards', base: 'keep', fresh: 'fresh', ch: [['keep', 'Keep collection'], ['fresh', 'Fresh starter deck']], rv: { keep: 'Kept', fresh: 'Fresh starter deck' },
-  keys: ['deck', 'own', 'cards', 'nk', 'chars'], apply: function (S, v) { if (v === 'fresh') { ngChars(S).forEach(function (C) { C.deck = null; C.own = null; C.cards = null; C.nk = 0; }); if (STORY && STORY.ensure) STORY.ensure(S); } } });
-ngOpt({ k: 'enh', sec: 'DECK &amp; CARDS', title: 'Enhancements', base: 'keep', fresh: 'fresh', ch: [['keep', 'Keep'], ['fresh', 'Fresh']], rv: { keep: 'Kept', fresh: 'Fresh' },
-  keys: ['lv', 'lp', 'sigLv', 'ds'], apply: function (S, v, o) { if (v === 'fresh') { var back = 0; ngChars(S).forEach(function (C) { back += refundChar(C); }); if (o.ess !== 'reset') S.ess = (S.ess | 0) + back; } } });
-ngOpt({ k: 'ess', sec: 'DECK &amp; CARDS', title: 'Spirit essences', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Reset']], rv: { keep: 'Kept', reset: 'Reset' },
-  keys: ['ess', 'seal', 'books'], apply: function (S, v) { if (v === 'reset') { S.ess = 0; S.seal = 0; S.books = { common: 0, uncommon: 0 }; } } });
-ngOpt({ k: 'acc', sec: 'GEAR &amp; BAG', title: 'Accessories', base: 'keep', fresh: 'hide', ch: [['keep', 'Keep'], ['hide', 'Hidden again in the world']], rv: { keep: 'Kept', hide: 'Hidden in the world' },
-  keys: ['gear'], apply: function (S, v) { if (v === 'hide' && S.gear) { delete S.gear.ofudaHold; delete S.gear.ofudaWait; /* v6566-ofuda: a held Ofuda from the last run is re-earned, not carried */ S.gear.own = {}; S.gear.of = {}; S.gear.ofNew = {}; Object.keys(S.gear.eq || {}).forEach(function (ch) { if (S.gear.eq[ch]) { S.gear.eq[ch].head = null; S.gear.eq[ch].acc = null; S.gear.eq[ch].tm = null; } }); } } });
-ngOpt({ k: 'items', sec: 'GEAR &amp; BAG', title: 'Healing ingredients', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Reset']], rv: { keep: 'Kept', reset: 'Reset' },
-  keys: ['heal', 'soda', 'sodaOn', 'sodaK', 'herbs'], apply: function (S, v) { if (v === 'reset') { S.heal = []; S.soda = {}; S.sodaOn = 0; S.sodaK = ''; S.herbs = S.herbs || {}; ['leaf', 'ginger', 'gauze', 'tape', 'kelp', 'bonito', 'pearl'].forEach(function (k) { S.herbs[k] = 0; }); } } });
-ngOpt({ k: 'yen', sec: 'GEAR &amp; BAG', title: 'Yen', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Reset']], rv: { keep: 'Kept', reset: 'Reset' },
-  keys: ['items'], apply: function (S, v) { if (v === 'reset') S.items = 0; } });
-ngOpt({ k: 'level', sec: 'PROGRESS', title: 'Ryo &amp; Aoi\u2019s level', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Back to 1']], rv: { keep: 'Kept', reset: 'Back to 1' },
-  keys: ['c2hp'], apply: function (S, v) { if (v === 'reset') { if (S.bond) S.bond.px = 0; S.c2hp = 0; } } });
-ngOpt({ k: 'tech', sec: 'PROGRESS', title: 'Genji\u2019s techniques', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Learn again']], rv: { keep: 'Kept', reset: 'Learn again' },
-  apply: function (S, v) { if (v === 'reset') ngSkillReset(S, 'tech'); } });
-ngOpt({ k: 'gang', sec: 'PROGRESS', title: 'Gang skills', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Learn again']], rv: { keep: 'Kept', reset: 'Learn again' },
-  apply: function (S, v) { if (v === 'reset') ngSkillReset(S, 'gang'); } });
-ngOpt({ k: 'rep', sec: 'PROGRESS', title: 'Crew rep', base: 'keep', fresh: 'reset', ch: [['keep', 'Keep'], ['reset', 'Neutral']], rv: { keep: 'Kept', reset: 'Neutral' },
-  keys: ['crewRep'], apply: function (S, v) { var st = (S.dg && S.dg.c2 && S.dg.c2.stand) || {}; S.crewRep = v === 'reset' ? { arc: 0, neo: 0, bat: 0, dep: 0 } : { arc: st.arc | 0, neo: st.neo | 0, bat: st.bat | 0, dep: st.dep | 0 }; } });
+/* Always kept across all NG+ presets (Codex, Story Journal, tutorial tips, taught recipes, bag size, counters) */
+ngKeep(['cx', 'cxNew', 'cxItem', 'cxFood', 'cxSeen', 'sodaSeen', 'gseen', 'tips', 'tipsV', 'icard', 'journalLog', 'craft', 'n9craft', 'phBag', 'phMig', 'bagUp', 'wins', 'losses', 'essV', 'enhIntro']);
+
+/* Approved 9-row Collector's Folio New Game+ registry (data-driven: future features add a row via ngOpt).
+ * Maps all 12 legacy NG+ options plus Collector's Folio (resets in Classic & Fresh) and Shonen Shogun (keeps in Classic, resets in Fresh). */
+ngOpt({
+  k: 'diff', title: 'Difficulty', sub: '', layout: 'four',
+  base: ngFoeNow, fresh: 'normal', keepV: 'normal',
+  ch: [['weak', 'Story'], ['normal', 'Normal'], ['strong', 'Hard'], ['max', 'Hardest']],
+  rv: { weak: 'Story', normal: 'Normal', strong: 'Hard', max: 'Hardest' },
+  apply: function (S, v) { S.foeStr = (v === 'weak' || v === 'strong' || v === 'max') ? v : 'normal'; }
+});
+ngOpt({
+  k: 'bond', title: 'Bond Level', sub: 'Ryo &amp; Aoi\u2019s shared Bond Level &amp; XP', layout: 'stack',
+  base: 'keep', fresh: 'reset', keepV: 'keep',
+  ch: [['keep', 'Keep current Bond Level'], ['reset', 'Reset Bond Level']],
+  rv: { keep: 'Keep current Bond Level', reset: 'Reset Bond Level' },
+  keys: ['bond', 'c2hp'],
+  apply: function (S, v, o) {
+    /* Maps legacy 'bond' (path) + 'level' (Bond XP & c2hp). Honors legacy direct path/level callers too. */
+    if (v === 'reset' || (o && o.level === 'reset')) {
+      S.bond = { path: null, px: 0, picks: {} };
+      S.c2hp = 0;
+    } else if (v === 'fierce' || v === 'strategic' || v === 'balanced') {
+      S.bond = S.bond || { px: 0, picks: {} };
+      S.bond.path = v;
+    } else {
+      if (S.bond && typeof S.bond === 'object') {
+        S.bond.picks = {};
+        delete S.bond.ask;
+      }
+    }
+  }
+});
+ngOpt({
+  k: 'cards', title: 'Cards', sub: 'Collection &amp; decks',
+  base: 'keep', fresh: 'fresh', keepV: 'keep',
+  ch: [['keep', 'Keep collection'], ['fresh', 'Starter deck']],
+  rv: { keep: 'Keep collection', fresh: 'Starter deck' },
+  keys: ['deck', 'own', 'cards', 'nk', 'chars'],
+  apply: function (S, v) {
+    if (v === 'fresh') {
+      ngChars(S).forEach(function (C) { C.deck = null; C.own = null; C.cards = null; C.nk = 0; });
+      if (typeof STORY !== 'undefined' && STORY && STORY.ensure) STORY.ensure(S);
+    }
+  }
+});
+ngOpt({
+  k: 'upgrades', title: 'Card upgrades', sub: 'Enhancements &amp; Spirit essences',
+  base: 'keep', fresh: 'reset', keepV: 'keep',
+  ch: [['keep', 'Keep'], ['reset', 'Reset']],
+  rv: { keep: 'Kept', reset: 'Reset' },
+  keys: ['lv', 'lp', 'sigLv', 'ds', 'ess', 'seal', 'books'],
+  apply: function (S, v, o) {
+    /* Maps legacy 'enh' (lv/lp/sigLv/ds) + 'ess' (ess/seal/books). */
+    var resetEnh = (v === 'reset') || (o && o.enh === 'fresh');
+    var resetEss = (v === 'reset') || (o && o.ess === 'reset');
+    if (resetEnh) {
+      var back = 0;
+      ngChars(S).forEach(function (C) { back += refundChar(C); });
+      if (!resetEss) S.ess = (S.ess | 0) + back;
+    }
+    if (resetEss) {
+      S.ess = 0; S.seal = 0; S.books = { common: 0, uncommon: 0 };
+    }
+  }
+});
+ngOpt({
+  k: 'skills', title: 'Skills &amp; Techniques', sub: 'Genji\u2019s techniques &amp; street skills',
+  base: 'keep', fresh: 'reset', keepV: 'keep',
+  ch: [['keep', 'Keep'], ['reset', 'Learn again']],
+  rv: { keep: 'Kept', reset: 'Learn again' },
+  keys: ['crewRep'],
+  apply: function (S, v, o) {
+    /* Maps legacy 'tech' (Genji lessons) + 'gang' (street/gang skills) + 'rep' (Crew standing). */
+    var rstTech = (v === 'reset') || (o && o.tech === 'reset');
+    var rstGang = (v === 'reset') || (o && o.gang === 'reset');
+    var rstRep = (v === 'reset') || (o && o.rep === 'reset');
+    if (rstTech) ngSkillReset(S, 'tech');
+    if (rstGang) ngSkillReset(S, 'gang');
+    var st = (S.dg && S.dg.c2 && S.dg.c2.stand) || S.crewRep || {};
+    S.crewRep = rstRep ? { arc: 0, neo: 0, bat: 0, dep: 0 } : { arc: st.arc | 0, neo: st.neo | 0, bat: st.bat | 0, dep: st.dep | 0 };
+  }
+});
+ngOpt({
+  k: 'items', title: 'Healing ingredients', sub: 'Healing items &amp; recipe ingredients',
+  base: 'keep', fresh: 'reset', keepV: 'keep',
+  ch: [['keep', 'Keep'], ['reset', 'Reset']],
+  rv: { keep: 'Kept', reset: 'Reset' },
+  keys: ['heal', 'soda', 'sodaOn', 'sodaK', 'herbs'],
+  apply: function (S, v) {
+    if (v === 'reset') {
+      S.heal = []; S.soda = {}; S.sodaOn = 0; S.sodaK = '';
+      S.herbs = S.herbs && typeof S.herbs === 'object' ? S.herbs : {};
+      ['leaf', 'ginger', 'gauze', 'tape', 'kelp', 'bonito', 'pearl'].forEach(function (k) { S.herbs[k] = 0; });
+    }
+  }
+});
+ngOpt({
+  k: 'folio', title: 'Collector\u2019s Folio', sub: 'Your Sh\u014dnen Showdown collector cards',
+  base: 'reset', fresh: 'reset', keepV: 'keep', /* Classic NG+ & Fresh Start both reset Collector's Folio; Custom lets player choose */
+  ch: [['keep', 'Keep'], ['reset', 'Reset']],
+  rv: { keep: 'Kept', reset: 'Reset' },
+  keys: ['ssCards', 'ssCardSpots'],
+  apply: function (S, v) {
+    if (v === 'reset') {
+      S.ssCards = {};
+      S.ssCardSpots = {};
+    } else {
+      if (!S.ssCards || typeof S.ssCards !== 'object') S.ssCards = {};
+      if (!S.ssCardSpots || typeof S.ssCardSpots !== 'object') S.ssCardSpots = {};
+    }
+  }
+});
+ngOpt({
+  k: 'equip', title: 'Equipment &amp; Yen', sub: 'Accessories &amp; money',
+  base: 'keep', fresh: 'reset', keepV: 'keep',
+  ch: [['keep', 'Keep'], ['reset', 'Reset']],
+  rv: { keep: 'Kept', reset: 'Reset' },
+  keys: ['gear', 'items'],
+  apply: function (S, v, o) {
+    /* Maps legacy 'acc' (accessories/outfits/ofuda) + 'yen' (SAVE.items). */
+    var rstAcc = (v === 'reset') || (o && o.acc === 'hide');
+    var rstYen = (v === 'reset') || (o && o.yen === 'reset');
+    if (rstAcc && S.gear) {
+      delete S.gear.ofudaHold; delete S.gear.ofudaWait;
+      S.gear.own = {}; S.gear.of = {}; S.gear.ofNew = {};
+      Object.keys(S.gear.eq || {}).forEach(function (ch) {
+        if (S.gear.eq[ch]) { S.gear.eq[ch].head = null; S.gear.eq[ch].acc = null; S.gear.eq[ch].tm = null; }
+      });
+    }
+    if (rstYen) S.items = 0;
+  }
+});
+ngOpt({
+  k: 'shogun', title: 'Shonen Shogun', sub: 'Kitsune BOY, tokens &amp; fighter gear',
+  base: 'keep', fresh: 'reset', keepV: 'keep', /* Classic NG+ keeps Shonen Shogun; Fresh Start resets it; Custom lets player choose */
+  ch: [['keep', 'Keep'], ['reset', 'Reset']],
+  rv: { keep: 'Kept', reset: 'Reset' },
+  keys: ['hh', 'arcTok', 'ssMods'],
+  apply: function (S, v) {
+    if (v === 'reset') {
+      S.hh = null;
+      S.arcTok = null;
+      S.ssMods = { owned: {}, eq: {} };
+    }
+  }
+});
+
 /* learned-skill stores: add a line here when a new learned skill gets a save key (or a Codex flag) */
-ngSkill('tech', { k: 'c2les', def: null }); ngSkill('tech', { k: 'c2lesReady', def: '' }); ngSkill('tech', { k: 'c2kos', def: 0 }); ngSkill('tech', { k: 'evoLesson', def: 0 }); ngSkill('tech', { k: 'genjiTeach', def: 0 }); /* Genji: Sync Break / Cover / Sneak, the Common to Uncommon lesson, the shadow-lesson flag, and what offers them */
-ngSkill('gang', { k: 'gsk', def: null }); ngSkill('gang', { k: 'cxNew', prefix: 'gsk_' }); /* gang skills (Hanabi Shot, Grand Finale, Kamikaze Line, Redline, Alley Cat, Cheap Shot, House, Ace) and their Codex NEW badges */
+ngSkill('tech', { k: 'c2les', def: null }); ngSkill('tech', { k: 'c2lesReady', def: '' }); ngSkill('tech', { k: 'c2kos', def: 0 }); ngSkill('tech', { k: 'evoLesson', def: 0 }); ngSkill('tech', { k: 'genjiTeach', def: 0 });
+ngSkill('gang', { k: 'gsk', def: null }); ngSkill('gang', { k: 'cxNew', prefix: 'gsk_' });
+
 function v640NgBase() { var o = {}; NG_OPTS.forEach(function (d) { o[d.k] = typeof d.base === 'function' ? d.base() : d.base; }); return o; }
 function v640NgFresh() { var o = {}; NG_OPTS.forEach(function (d) { o[d.k] = d.fresh; }); return o; }
 function v640NgSame(a, b) { return a && b && NG_OPTS.every(function (d) { return a[d.k] === b[d.k]; }); }
-function v640NgMode() { var o = W.ngOpt || v640NgBase(); if (v640NgSame(o, v640NgBase())) return 'classic'; if (v640NgSame(o, v640NgFresh())) return 'fresh'; return 'custom'; }
+function v640NgMode() {
+  var o = W.ngOpt || v640NgBase();
+  if (W.ngCustomPin) return 'custom';
+  if (v640NgSame(o, v640NgBase())) return 'classic';
+  if (v640NgSame(o, v640NgFresh())) return 'fresh';
+  return 'custom';
+}
 /* the whole New Game Plus start as a pure function: old save + choices -> the save the run starts from (fresh() + the carried keys) */
 function ngBuild(old, o) {
-  var S = JSON.parse(JSON.stringify(old)), N = fresh(); o = o || v640NgBase();
+  var S = JSON.parse(JSON.stringify(old || fresh())), N = fresh();
+  o = o || v640NgBase();
   if (!S.chars || typeof S.chars !== 'object') S.chars = {};
-  NG_OPTS.forEach(function (d) { var v = o[d.k]; if (v == null) v = typeof d.base === 'function' ? d.base() : d.base; if (d.apply) d.apply(S, v, o); });
+  NG_OPTS.forEach(function (d) {
+    var v = o[d.k];
+    if (v == null) v = typeof d.base === 'function' ? d.base() : d.base;
+    if (d.apply) d.apply(S, v, o);
+  });
   NG_SETTINGS.forEach(function (k) { if (S[k] !== undefined) N[k] = S[k]; });
   Object.keys(NG_KEEP).forEach(function (k) { if (S[k] !== undefined) N[k] = S[k]; });
-  N.foeStr = S.foeStr || 'normal'; N.ngp = (old.ngp | 0) + 1;
+  N.foeStr = S.foeStr || 'normal';
+  N.ngp = ((old && old.ngp) | 0) + 1;
   Object.keys(N.chars || {}).forEach(function (k) { var C = N.chars[k]; if (C) { C.gouki = 0; C.sp = 0; } });
-  if (N.bond && typeof N.bond === 'object') { N.bond.picks = {}; delete N.bond.ask; if (!N.bond.path) { delete N.bond.lock; N.bond.px = N.bond.px | 0; } }
-  try { if (STORY && STORY.ensure) STORY.ensure(N); } catch (e) {}
+  if (N.bond && typeof N.bond === 'object') {
+    N.bond.picks = {}; delete N.bond.ask;
+    if (!N.bond.path) { delete N.bond.lock; N.bond.px = N.bond.px | 0; }
+  }
+  try { if (typeof STORY !== 'undefined' && STORY && STORY.ensure) STORY.ensure(N); } catch (e) {}
   return N;
 }
 function v640NgOpen(review) {
   if (!v640Cleared() && !(SAVE && (SAVE.ch1 || SAVE.gouki))) { toast('Locked until Gouki.'); return; }
   try { if (!SAVE.ch1 && !SAVE.gouki) load(); } catch (e) {}
-  if (!W.ngOpt) W.ngOpt = v640NgBase();
+  if (!W.ngOpt) { W.ngOpt = v640NgBase(); W.ngCustomPin = false; }
   NG_OPTS.forEach(function (d) { if (W.ngOpt[d.k] == null) W.ngOpt[d.k] = typeof d.base === 'function' ? d.base() : d.base; });
   var o = W.ngOpt, mode = v640NgMode(), box = document.getElementById('ngplus');
   if (!box) { box = document.createElement('div'); box.id = 'ngplus'; document.getElementById('app').appendChild(box); }
-  function seg(d) { return '<div class="ngseg">' + d.ch.map(function (p) { return '<button type="button" data-k="' + d.k + '" data-v="' + p[0] + '"' + (o[d.k] === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>'; }).join('') + '</div>'; }
-  function row(d) { return '<div class="ngrow' + (d.k === 'bond' ? ' ng2x2' : '') + '"><b>' + d.title + '</b>' + seg(d) + '</div>'; }
-  var secs = []; NG_OPTS.forEach(function (d) { if (secs.indexOf(d.sec) < 0) secs.push(d.sec); });
-  var h = '<header><button type="button" data-a="back">\u2039 Back</button><b>' + (review ? 'Review' : 'New Game Plus') + '</b></header>';
-  if (!review) {
-    h += '<p class="ngslot">Slot 1 \u00b7 Story cleared \u00b7 Save stays safe</p><p class="nglead">Choose a starting path</p>';
-    h += '<div class="ngpres"><button type="button" data-pre="classic"' + (mode === 'classic' ? ' class="on"' : '') + '><b>Classic NG+</b><small>Keep everything</small></button>';
-    h += '<button type="button" data-pre="fresh"' + (mode === 'fresh' ? ' class="on"' : '') + '><b>Fresh Start</b><small>Reset all but the Codex</small></button></div>';
-    h += '<button type="button" class="ngcustom' + (mode === 'custom' ? ' on' : '') + '" data-pre="custom"><b>Custom</b><small>Set each choice yourself</small></button>';
-    h += '<p class="nghint">' + (mode === 'classic' ? 'Classic NG+ fills every choice. Change one to switch to Custom.' : mode === 'fresh' ? 'Fresh Start resets the run and keeps the Codex.' : 'Custom. Change any choice, or tap a preset above.') + '</p>';
-    secs.forEach(function (s) { h += '<section><p class="ngk">' + s + '</p>' + NG_OPTS.filter(function (d) { return d.sec === s; }).map(row).join('') + '</section>'; });
-    h += '<p class="ngalways">Codex and Journal stay with you. Side quests begin again.</p><button type="button" class="nggo" data-a="review">Review</button>';
-  } else {
-    h += '<p class="nglead">Here\u2019s how this run will start.</p><section class="ngrev">';
-    NG_OPTS.forEach(function (d) { var kv = typeof d.keepV === 'function' ? d.keepV() : (d.keepV || 'keep'); var keep = o[d.k] === kv; h += '<p><i>' + (keep ? '\u2713' : '\u25cb') + '</i><b>' + d.title + '</b><em>' + ((d.rv && d.rv[o[d.k]]) || o[d.k]) + '</em></p>'; });
-    h += '</section><p class="ngalways">Your cleared save stays safe in its slot. Codex and Journal records stay with you. Side quests always begin again.</p>';
-    h += '<button type="button" class="nggo" data-a="start">Start New Game Plus</button><button type="button" class="ngback" data-a="edit">Back</button>';
+  function optBtns(d) {
+    var cls = 'ngf-opt' + (d.layout === 'four' ? ' four' : '');
+    return '<div class="' + cls + '">' + d.ch.map(function (p) {
+      return '<button type="button" data-k="' + d.k + '" data-v="' + p[0] + '"' + (o[d.k] === p[0] ? ' class="on"' : '') + '>' + p[1] + '</button>';
+    }).join('') + '</div>';
   }
-  box.innerHTML = h; box.className = 'on';
+  function rowHtml(d, idx) {
+    var num = '<span class="ngf-n">' + (idx + 1) + '</span>';
+    var titleBlock = '<div class="ngf-t"><b>' + d.title + '</b>' + (d.sub ? '<small>' + d.sub + '</small>' : '') + '</div>';
+    if (d.layout === 'stack') {
+      return '<div class="ngf-rw stack" data-row="' + d.k + '">' + num + '<div class="ngf-mid">' + titleBlock + optBtns(d) + '</div></div>';
+    }
+    return '<div class="ngf-rw" data-row="' + d.k + '">' + num + titleBlock + optBtns(d) + '</div>';
+  }
+  var h = '<div class="ngf-shell">';
+  if (!review) {
+    h += '<div class="ngf-top"><button type="button" class="ngf-back" data-a="back">\u2039 Back</button><h1 class="ngf-title">New Game +</h1><span></span></div>';
+    h += '<p class="ngf-lead">Start a new playthrough. Choose what carries over.</p>';
+    h += '<div class="ngf-pre">';
+    h += '<button type="button" data-pre="classic"' + (mode === 'classic' ? ' class="on"' : '') + '><b>Classic NG+</b><small>Keep power \u00b7 new Folio</small></button>';
+    h += '<button type="button" data-pre="fresh"' + (mode === 'fresh' ? ' class="on"' : '') + '><b>Fresh Start</b><small>Reset everything</small></button>';
+    h += '<button type="button" data-pre="custom"' + (mode === 'custom' ? ' class="on"' : '') + '><b>Custom</b><small>Pick each row</small></button>';
+    h += '</div>';
+    h += '<div class="ngf-rows">' + NG_OPTS.map(rowHtml).join('') + '</div>';
+    h += '<p class="ngf-foot">Codex entries &amp; Story Journal always stay with you.</p>';
+    h += '<div class="ngf-actions"><button type="button" class="ngf-cta" data-a="review">Review \u203a</button></div>';
+  } else {
+    var modeLbl = mode === 'classic' ? 'Classic NG+' : mode === 'fresh' ? 'Fresh Start' : 'Custom';
+    h += '<div class="ngf-top"><button type="button" class="ngf-back" data-a="edit">\u2039 Back</button><h1 class="ngf-title">Review</h1><span></span></div>';
+    h += '<p class="ngf-lead">Here\u2019s how this run will start.</p>';
+    h += '<div class="ngf-rev-pill">' + modeLbl + '</div>';
+    h += '<div class="ngf-rows">';
+    NG_OPTS.forEach(function (d, idx) {
+      var val = o[d.k];
+      var isKeep = (d.k === 'diff') ? true : (val === (typeof d.keepV === 'function' ? d.keepV() : (d.keepV || 'keep')));
+      var valTxt = (d.rv && d.rv[val]) || val;
+      h += '<div class="ngf-rev-row" data-row="' + d.k + '"><span class="ngf-n">' + (idx + 1) + '</span><i class="ngf-mark' + (isKeep ? ' keep' : '') + '">' + (isKeep ? '\u2713' : '\u25cb') + '</i><b>' + d.title + '</b><em' + (isKeep ? '' : ' class="rst"') + '>' + valTxt + '</em></div>';
+    });
+    h += '</div>';
+    h += '<p class="ngf-foot">Your cleared save stays safe in its slot. Codex entries &amp; Story Journal always stay with you.</p>';
+    h += '<div class="ngf-actions"><button type="button" class="ngf-cta" data-a="start">Start New Game +</button><button type="button" class="ngf-subbtn" data-a="edit">Edit choices</button></div>';
+  }
+  h += '</div>';
+  box.innerHTML = h;
+  box.className = 'on ngf';
   box.onclick = function (evn) {
     var b = evn.target.closest('button'); if (!b) return;
-    if (b.dataset.pre) { W.ngOpt = b.dataset.pre === 'fresh' ? v640NgFresh() : b.dataset.pre === 'classic' ? v640NgBase() : (W.ngOpt || v640NgBase()); v640NgOpen(false); return; }
-    if (b.dataset.k) { W.ngOpt[b.dataset.k] = b.dataset.v; v640NgOpen(false); return; }
+    if (b.dataset.pre) {
+      if (b.dataset.pre === 'fresh') { W.ngCustomPin = false; W.ngOpt = v640NgFresh(); }
+      else if (b.dataset.pre === 'classic') { W.ngCustomPin = false; W.ngOpt = v640NgBase(); }
+      else { W.ngCustomPin = true; if (!W.ngOpt) W.ngOpt = v640NgBase(); }
+      v640NgOpen(false); return;
+    }
+    if (b.dataset.k) {
+      W.ngOpt[b.dataset.k] = b.dataset.v;
+      if (!v640NgSame(W.ngOpt, v640NgBase()) && !v640NgSame(W.ngOpt, v640NgFresh())) W.ngCustomPin = false;
+      v640NgOpen(false); return;
+    }
     if (b.dataset.a === 'review') { v640NgOpen(true); return; }
     if (b.dataset.a === 'edit') { v640NgOpen(false); return; }
     if (b.dataset.a === 'back') { box.className = ''; return; }
@@ -41147,6 +41597,7 @@ function v640NgOpen(review) {
   };
   ev('world:ngplus:open:' + (review ? 'review' : mode));
 }
+/* === NGPLUS_FOLIO_JS_END === */
 function v640JournalSnap() {
   var names = [];
   try { if (typeof doneStoryRows === 'function') doneStoryRows().forEach(function (r) { if (r.n) names.push(r.n); }); } catch (e) {}
