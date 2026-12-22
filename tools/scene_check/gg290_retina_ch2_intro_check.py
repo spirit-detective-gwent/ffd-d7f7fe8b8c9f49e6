@@ -1219,6 +1219,14 @@ def main():
         asyncio.run(run_live(port))
     finally:
         httpd.shutdown()
+    # GGD-477: Ban platform position check (beside this file), wired in the same way
+    bp = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "gg290_ban_platform_position_check.py")],
+                        capture_output=True, text=True)
+    bp_line = next((ln for ln in bp.stdout.splitlines() if ln.startswith("SUMMARY:")), "no summary")
+    for ln in bp.stdout.splitlines():
+        if ln.startswith("[FAIL]"):
+            print(ln[:600], flush=True)
+    check(bp.returncode == 0, "ban_platform_position_ryo_aoi_stop_at_ban_window_doors_miss_all_paths_both_sizes", bp_line)
     pas = sum(1 for ok, _, _ in results if ok)
     fai = sum(1 for ok, _, _ in results if not ok)
     print(f"SUMMARY: {pas} PASS, {fai} FAIL", flush=True)

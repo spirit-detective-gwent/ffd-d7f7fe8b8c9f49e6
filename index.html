@@ -38344,7 +38344,8 @@ S.play = function (o) { o = o || {}; var kind = o.kind || 'doors', IMGS = root.I
   function caseAt(x, y, row, s2) { var h = 86 * s2, cx = row === 0 ? x - 17 * s2 : row === 3 ? x + 17 * s2 : x + (row === 1 ? -4 : 4) * s2, cy = y - 0.3 * h; g.fillStyle = OL; g.fillRect(cx - 7 * s2, cy - 1, 14 * s2, 11 * s2); g.fillStyle = '#6b4526'; g.fillRect(cx - 6 * s2, cy, 12 * s2, 9 * s2); g.fillStyle = '#b8914f'; g.fillRect(cx - 1.5 * s2, cy + 3 * s2, 3 * s2, 2 * s2); g.strokeStyle = OL; g.lineWidth = 1.2; g.strokeRect(cx - 3 * s2, cy - 3 * s2, 6 * s2, 3 * s2); }
   function walkFr(d) { return Math.floor(Math.abs(d) / 6.5) % 8; }
   /* a rider (Ryo / Aoi run sheet); fx = { z: lift, sx, sy: squash, rot, fr: fixed frame } for the gate hop. The run cycle only plays while the rider is told they are running. */
-  function riderAt(r, x, y, s2, run, row, fx) { if (r.gone) return; if (root.__stDbg) root.__stDbg.push(['r:' + r.k, H.t, x, y, run ? 1 : 0, fx && fx.fr != null ? 'fx' : 0]); s2 = 0.95 * 0.916 * Math.max(1, s2); var im = run ? R[r.k] : RS[r.k]; if (!ok(im)) im = R[r.k]; if (!ok(im)) return; var c = run || im === R[r.k] ? cols[r.k] : 8, fw = im.naturalWidth / c, fh = im.naturalHeight / 4, f = fx && fx.fr != null ? fx.fr : run ? Math.floor(H.t * 12) % c : 0, w = 64.5 * s2, h = 86 * s2, z = fx && fx.z || 0;
+  function riderAt(r, x, y, s2, run, row, fx) { if (r.gone) return; s2 = 0.95 * 0.916 * Math.max(1, s2); var im = run ? R[r.k] : RS[r.k]; if (!ok(im)) im = R[r.k]; if (!ok(im)) return; var c = run || im === R[r.k] ? cols[r.k] : 8, fw = im.naturalWidth / c, fh = im.naturalHeight / 4, f = fx && fx.fr != null ? fx.fr : run ? Math.floor(H.t * 12) % c : 0, /* GGD-477 dbg: row + drawn frame + phase, read only by the ban-position check */ w = 64.5 * s2, h = 86 * s2, z = fx && fx.z || 0;
+    if (root.__stDbg) root.__stDbg.push(['r:' + r.k, H.t, x, y, run ? 1 : 0, row == null ? 3 : row, f, H.ph, performance.now()]);
     pc(g, 'shadow', x - 16 * s2 * (1 - z / 90), y - 4 * s2, 32 * s2 * (1 - z / 90), 9 * s2);
     if (fx && (fx.rot || fx.sx || fx.sy)) { g.save(); g.translate(x, y - z); g.rotate(fx.rot || 0); g.scale(fx.sx || 1, fx.sy || 1); g.drawImage(im, f * fw, (row == null ? 3 : row) * fh, fw, fh, -w / 2, -h, w, h); g.restore(); }
     else g.drawImage(im, f * fw, (row == null ? 3 : row) * fh, fw, fh, x - w / 2, y - h - z, w, h); }
@@ -38420,7 +38421,7 @@ S.play = function (o) { o = o || {}; var kind = o.kind || 'doors', IMGS = root.I
     items.sort(function (a, b) { return a.y - b.y; }).forEach(function (q) { q.f(); });
     g.setTransform(1, 0, 0, 1, 0, 0); if (!H.pbDone && (H.pbTry || 0) < 30) bakePlat();
     if (p >= 1) { if (kind === 'live') { H.caught = (o.dep != null ? o.dep : 106) >= RT_NOM; kind = H.caught ? 'doors' : 'miss'; tr.ban = H.caught ? 'smirk' : 'wave'; if (H.caught) { tr.door = 1; rum(0.03); } else { tr.v = -60; rum(0.1); if (depart(function () { melody(1.5); })) H.whis = -1; } }
-      rid[0].x = 610; rid[0].y = W - 30; rid[1].x = 668; rid[1].y = W + 4; phase('platform'); if (kind === 'doors') { rum(0.03); } } }
+      rid[0].x = 610; rid[0].y = W - 30; rid[1].x = 668; rid[1].y = W + 4; if (kind !== 'board') { rid[0].ty = 336; rid[1].ty = 343; rid[0].x0 = rid[0].x; rid[0].y0 = rid[0].y; rid[0].tx = 649; rid[1].x0 = rid[1].x; rid[1].y0 = rid[1].y; rid[1].tx = 666; } /* GGD-477 Ban platform position: stop closer to Ban's window, shoulder to shoulder (approved design); same start points, drift targets for the run-up; 'board' keeps the old spots */ phase('platform'); if (kind === 'doors') { rum(0.03); } } }
   /* --- the platform's static dressing, baked once (a 1999 Japanese commuter platform): door-position marks and queue lines, KIOSK stand, vending machines, payphone, waiting commuters (new-style NPCs), hanging LED departure boards, pillar ads, pillar clock --- */
   var PST = [ /* standing commuters: id, x, y, row, case */
     { id: 'rs_jun', x: 108, y: 358, row: 3 }, { id: 's_boy', x: 108, y: 392, row: 3 }, { id: 'ota', x: 261, y: 358, row: 3, cs: 1 }, { id: 'npc3_ferry', x: 261, y: 392, row: 3 },
@@ -38463,8 +38464,11 @@ S.play = function (o) { o = o || {}; var kind = o.kind || 'doors', IMGS = root.I
     [60, 330, 450, 720].forEach(function (x) { pc(g, 'post', x, 50, 14, 380); }); for (var p3 = 0; p3 < 2; p3++) pc(g, 'plat_roof', p3 * 390, 0, 390, 60); [160, 540].forEach(function (x) { pc(g, 'nextsign', x, 60, 120, 40); if (DZ.name && DZ.nameSign) { g.save(); g.translate(x, 60); DZ.nameSign(g, 'next'); g.restore(); } }); if (H.pv) g.drawImage(H.pv, 0, 0, 780, W);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(70,40,96,.12)'; g.fillRect(0, 0, cv.width, cv.height);
     /* --- the script --- */ var pt = t;
-    rid.forEach(function (r) { r.run = r.y > r.ty + 1; if (r.run) r.y = Math.max(r.ty, r.y - 270 * dt); });
-    var arrived = rid[0].y <= rid[0].ty + 1; if (arrived && !H.arr) H.arr = t;
+    rid.forEach(function (r) { r.run = r.y > r.ty + 1; if (r.run) { r.y = Math.max(r.ty, r.y - 270 * dt);
+        /* GGD-477 Ban platform position: drift x with the distance covered, x = x0 + (tx - x0) * q; not in 'board', which moves r.x itself */
+        if (kind !== 'board' && r.tx != null) { if (r.y > r.ty + 1) { var q = Math.max(0, Math.min(1, (r.y0 - r.y) / (r.y0 - r.ty))); r.x = r.x0 + (r.tx - r.x0) * q; } else { r.y = r.ty; r.x = r.tx; r.run = false; } } } });
+    /* GGD-477: arrived only when BOTH have stopped, so Ban's close-up waits for both ('board' keeps the old Ryo-only test) */
+    var arrived = kind === 'board' ? rid[0].y <= rid[0].ty + 1 : (!rid[0].run && !rid[1].run && rid[0].y0 != null && rid[1].y0 != null); if (arrived && !H.arr) H.arr = t;
     if (kind === 'doors') { if (arrived && !H.a) { H.a = t; chime(); } if (H.a && !H.cl && t - H.a > 1.1) { H.cl = t; thunk(); } if (H.cl) tr.door = Math.max(0, 1 - (t - H.cl) / 0.5);
       if (H.cl && !H.bp && t - H.cl > 0.7) { H.bp = 1; H.wait = 1; var go = function () { H.wait = 0; H.dep = H.t; depart(function () { whistle(); melody(2.4); }); H.whis = H.t; rum(0.1); }; if (o.onBan) o.onBan(H.banRect, 'smirk', go); else setTimeout(go, 1400); }
       if (H.dep) { var a = H.t - H.dep; tr.v = -Math.min(260, 20 + a * a * 60); } }
