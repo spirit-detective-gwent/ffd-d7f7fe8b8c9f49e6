@@ -12,11 +12,11 @@ Anything missed in the last run can be found again in New Game+ if it was never 
    - `delete N.gear.miss`: missed-unlock marks from the last run
    - `delete N.gear.lampOk`: library lamp flag (Lampglass Earring vs Drumline Headphones)
    - `delete N.gear.capWait`: Bando's cap "Later" wait
-   - `delete N.gear.keys`: the Locker 47 key, which comes from beating the Chapter 2 arcade boss (Nails)
+   - `delete N.gear.keys`: clears the old Locker 47 key from saves made before Locker 47 was removed (Locker 47 was removed on Dec 22, 2026; see `remove_locker_47.md`)
    - `delete N.chars[k].hp` for each parked fighter: an old low value made the paid hotel rest look needed at full health (`restFull()` reads it)
    - `gear.eq`, `gear.hide` and `gear.later` are unchanged. Owned gear (`gear.own`) still follows the Equipment & Yen row.
 2. `tools/ngplus_check/ngplus_decisions.json`, `nested_fields`:
-   - `gear.miss`, `gear.lampOk`, `gear.capWait`, `gear.keys`, `gear.keys.locker`, `char.hp`: now `always_reset`
+   - `gear.miss`, `gear.lampOk`, `gear.capWait`, `gear.keys`, `char.hp` (the `gear.keys.locker` entry was dropped when Locker 47 was removed): now `always_reset`
    - `gear.eq`: now `row equip` (Classic keeps, Fresh Start resets)
    - `gear.hide`, `gear.later`: stay `always_kept`, now marked recorded
    - the `gear.keys` note is corrected: the key comes from the arcade boss, not a shop
@@ -31,7 +31,8 @@ Anything missed in the last run can be found again in New Game+ if it was never 
 | Bando's Black Cap | 1 | After beating Bando (Sports Storehouse) | Compassionate path (`balanced`) and Bond Level 3+. Below Level 3 it waits (`capWait`) and is handed over at the next bond gain once Level 3 is reached. Other paths: never. |
 | Spirit Ofuda | 1 -> 2 | Earned when Gouki is beaten, handed over on the first Chapter 2 free walk | Fierce path, the Fierce answer at Gouki if one was picked, Bond Level 4+. |
 | Tetsu's Pager | 2 | Club Kitsune, after dealing with Tetsu | Story reward: given if not already owned. No bond path condition. |
-| Locker 47 key / reward | 2 | Key from the arcade boss (Nails); Locker 47 at the station | Beat the arcade boss to get the key. Opening Locker 47 gives +5 Spirit once per run (`dg.c2.e.locker`). |
+
+Locker 47 was removed from the game on Dec 22, 2026 (Ernest: "Just delete the locker 47"). Its reward was +5 Spirit Essence once per run.
 
 Chapter 2 has no other accessories (Ernest, Dec 16: Chapter 2 has outfits, no new accessories). Clearing the fields above cannot grant an item without its conditions: every pickup still goes through `gearGate()`, and the miss mark only decides whether the spot can still be searched.
 
@@ -45,5 +46,5 @@ See the report for exact counts. Summary:
   - the cap "Later" case on Compassionate gets the cap after Bando; before this change, the old wait handed it over at a bond gain before Bando
   - the cap is not offered on Fierce or Strategic
   - at full health the hotel rest says "you're rested"; before this change it offered the paid rest
-  - the Locker 47 key is earned again from the arcade boss win, and the reward is +5 Spirit once per run
+  - the Locker 47 key was earned again from the arcade boss win, and its reward was +5 Spirit Essence once per run (Locker 47 has since been removed)
 - Note: a missed Spork Pin already came back before this change through the cafeteria's shiny pickup, which skips the miss check. The Search tag was hidden; now it shows again.

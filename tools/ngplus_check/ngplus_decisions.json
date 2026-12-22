@@ -1722,12 +1722,7 @@
   },
   "gear.keys": {
    "decision": "always_reset",
-   "reason": "Ernest (Dec 22, 2026): the Locker 47 key, earned by beating the Chapter 2 arcade boss (Nails Kuroda), is cleared in every NG+ mode so it must be earned again; it is not sold in a shop.",
-   "status": "recorded"
-  },
-  "gear.keys.locker": {
-   "decision": "always_reset",
-   "reason": "Ernest (Dec 22, 2026): the Locker 47 key (from the Chapter 2 arcade boss) is cleared with gear.keys in every NG+ mode.",
+   "reason": "Cleared in every NG+ mode (delete N.gear.keys). Locker 47 was removed from the game (Ernest, Dec 22, 2026), so nothing writes a locker key any more; this keeps old saves that still carry gear.keys.locker from holding it into the new run. Shop key items, if any are added, are run items too.",
    "status": "recorded"
   },
   "gear.lampOk": {
