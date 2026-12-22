@@ -184,3 +184,17 @@ Permanent rules for **every** build and `scene_check`, across Chapter 1, Chapter
    - its Y-depth layering / z-order is correct when Ryo approaches from every side (above, below, left, right), so Ryo never vanishes behind or is drawn under a non-overhead object. Sprites that must Y-sort with Ryo live on the walkers' layer `#wisp` (z-index 2) with `zIndex = 100 + round(footY)`, the same formula `place()` uses for Ryo / NPCs. A node hung directly on `#wimap` stacks above the whole `#wisp` layer and always paints over Ryo (the PR #68 bath cat bug);
    - when Ryo is south of the object (`ryoY > footY`), `ryoZ > objectZ`; when Ryo is north (`ryoY < footY`), `objectZ > ryoZ`; Ryo stays 100% visible (opacity, display, visibility).
 3. **Check.** `/workspace/pwenv/bin/python3 tools/scene_check/gg279_bath_cat_check.py` asserts Parameter A (scale vs Ryo) and Parameter B (cat on `#wisp`, solid footprint keeps Ryo's feet outside `[2184, 585, 2217, 604]` from south / west / east / north-east, Y-depth order from south and north-east, Ryo fully visible) alongside the bath cat behaviour checks, and must reach **0 FAIL**.
+
+## 15. New Game+ and Codex up-front check for every new feature (Ernest, Dec 21, 2026)
+
+Rule from Ernest: when either bot adds a feature that saves progress, the bots work out how it fits the New Game+ menu, Bot 1 shows Ernest a mockup, he approves it, and only then does it ship. The decision is recorded in the registry in the same PR.
+
+1. **Before any PR is built**, the task repeat-back must state both lines:
+   - `New Game+: yes/no` — what new progress is saved, and which New Game+ menu row controls it (or always kept / always resets).
+   - `Codex: yes/no` — what is added to the Codex, and whether the Codex layout changes.
+   Bot 1 reviews both lines and tells Ernest before the build starts. If a menu changes, Ernest sees and approves a mockup first.
+2. **The same two lines go in the PR description.**
+3. **Record the decision** for every new saved key in `tools/ngplus_check/ngplus_decisions.json` in the same PR (decision = `row` + the row key(s), `always_kept`, `always_reset` or `counter`, plus a short reason). A key Ernest has not decided yet is marked `"status": "needs_ernest"` (WARN) — never passed off as approved.
+4. **New Game+ rows are data-driven:** add a new row only with `ngOpt({ k, title, sub, base, fresh, keepV, ch, rv, keys, apply, layout })`; carry a key always with `ngKeep([...])`; register a learned skill with `ngSkill(...)`. The check does **not** add menu rows by itself.
+5. **Checks:** `tools/ngplus_check/ngplus_coverage.py` runs automatically in `tools/pagesite/release_gate.py` before every release, next to `tools/codex_check/codex_check.py --static` (which already enforces missing Codex rows). It fails on a saved key with no decision, a stale registry entry, or a decision that contradicts what `ngBuild` really does.
+   `timeout 180 /workspace/pwenv/bin/python tools/ngplus_check/ngplus_coverage.py` must reach **0 FAIL**.

@@ -1,0 +1,1278 @@
+{
+ "_about": "New Game+ decisions for every saved key. decision: row (rows = menu row keys), always_kept, always_reset, counter. status: recorded (matches the approved NG+ design or plain story/run state) or needs_ernest (never decided by Ernest; the check WARNs). Add an entry in the same PR that adds a saved key. See docs/BOT_PLAYBOOK.md.",
+ "save_keys": {
+  "act": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ambRate": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "arcTok": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown row: Keep / Reset Kitsune BOY, tokens & fighter gear (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "artTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "audioMode": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "autoAdv": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "autoRun": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "bagUp": {
+   "decision": "always_kept",
+   "reason": "Bag upgrade / bag migration flags: always kept (approved always-kept list: bag upgrades).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "bent": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "bike": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "binds": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "bond": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond Level row: Keep current Bond Level / Reset Bond Level (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "books": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "bst": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "bx": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2acc": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2entry": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c2hp": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond Level row: Keep current Bond Level / Reset Bond Level (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2kos": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2les": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2lesReady": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c2own": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2pre": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2xp": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c3entry": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c3pre": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cabR": {
+   "decision": "always_reset",
+   "reason": "Nurse cabinet restock flag starts over in NG+.",
+   "status": "needs_ernest",
+   "where": "runtime SAVE"
+  },
+  "cafTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cards": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "carry": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cfNewIng": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "ch1": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ch1end": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ch2": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chapter": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chars": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chase": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chk": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "craft": {
+   "decision": "always_kept",
+   "reason": "Taught recipes: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "crewDown": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "crewRep": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cur": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cx": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cx2": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cx2New": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cxFood": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cxItem": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cxNew": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Codex NEW badges: kept, except street-skill (gsk_) badges, which the Skills & Techniques row clears on Learn again.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cxSeen": {
+   "decision": "always_kept",
+   "reason": "Codex seen flags (Soda flavours, Codex categories): always kept with the Codex.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "dbl": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "deadz": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "deck": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "dg": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "dgRf": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ds": {
+   "decision": "always_kept",
+   "reason": "Old per-save Detention Slip flag is listed under Card upgrades but stays even when upgrades are reset.",
+   "status": "needs_ernest",
+   "where": "fresh()"
+  },
+  "eMoved": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "enhIntro": {
+   "decision": "always_kept",
+   "reason": "The card-enhancement intro stays seen, so it does not replay in NG+.",
+   "status": "needs_ernest",
+   "where": "fresh()"
+  },
+  "ess": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "evoLesson": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "fights": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "find": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "flash": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "foeStr": {
+   "decision": "row",
+   "rows": [
+    "diff"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Difficulty row: Story / Normal / Hard / Hardest (Classic keeps current difficulty, Fresh Start sets Normal).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "freeT": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "g352": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "g355": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gear": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment & Yen row: Keep / Reset accessories & money (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "genjiTeach": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkBC": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkPh": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkPhp": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkPsp": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkR2": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkRevives": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkSaved": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkTalk": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkTry": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "glint": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gndSaved": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gndTaken": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gndWeak": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gouki": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gseen": {
+   "decision": "always_kept",
+   "reason": "Gear seen flags (Codex gear NEW badges): always kept with the Codex.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gsk": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gymTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "heal": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "herbs": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hh": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown row: Keep / Reset Kitsune BOY, tokens & fighter gear (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hhCon": {
+   "decision": "always_reset",
+   "reason": "Kitsune BOY screen contrast setting starts over in NG+ (and is not listed in fresh(), so a reload drops it).",
+   "status": "needs_ernest",
+   "where": "runtime SAVE"
+  },
+  "hint": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hp": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "icard": {
+   "decision": "always_kept",
+   "reason": "Character / boss intro cards already seen stay seen, so they do not replay in NG+.",
+   "status": "needs_ernest",
+   "where": "runtime SAVE"
+  },
+  "int": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "intro": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "items": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment & Yen row: Keep / Reset accessories & money (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "journalLog": {
+   "decision": "always_kept",
+   "reason": "Story Journal: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "libTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "losses": {
+   "decision": "always_kept",
+   "reason": "Lifetime fight losses carry into every NG+ run; not named in the approved always-kept list.",
+   "status": "needs_ernest",
+   "where": "fresh()"
+  },
+  "lp": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "lv": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "mb": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "mealEdge": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "musVol": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "mxBagSec": {
+   "decision": "always_reset",
+   "reason": "The last Bag section the player viewed resets in NG+.",
+   "status": "needs_ernest",
+   "where": "runtime SAVE"
+  },
+  "mxSeen": {
+   "decision": "always_kept",
+   "reason": "Menu NEW badges already seen stay seen in NG+.",
+   "status": "needs_ernest",
+   "where": "runtime SAVE"
+  },
+  "n9craft": {
+   "decision": "always_kept",
+   "reason": "Taught recipes: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ngp": {
+   "decision": "counter",
+   "reason": "NG+ run counter: goes up by 1 each New Game+ start.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "nk": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ntCrew": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "owLV": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "own": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "padBinds": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "padRev": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "patchMig": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "patchT": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "pcScale": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "phBag": {
+   "decision": "always_kept",
+   "reason": "Bag upgrade / bag migration flags: always kept (approved always-kept list: bag upgrades).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "phMig": {
+   "decision": "always_kept",
+   "reason": "Bag upgrade / bag migration flags: always kept (approved always-kept list: bag upgrades).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "pm": {
+   "decision": "always_reset",
+   "reason": "Total play time starts over in NG+.",
+   "status": "needs_ernest",
+   "where": "runtime SAVE"
+  },
+  "qOff": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qTrack": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qTrackPick": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qa": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qs": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "raceTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "rumble": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "saved": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sc": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "seal": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sfxVol": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "shake": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "shops": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sigLv": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sit": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "soda": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sodaK": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sodaOn": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sodaSeen": {
+   "decision": "always_kept",
+   "reason": "Codex seen flags (Soda flavours, Codex categories): always kept with the Codex.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "sort": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sota": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sp": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "splVs": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "sq": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ssCardSpots": {
+   "decision": "row",
+   "rows": [
+    "folio"
+   ],
+   "classic": "reset",
+   "fresh": "reset",
+   "reason": "Collector's Folio row: Keep / Reset collector cards (Classic resets, Fresh resets; Custom can keep).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ssCards": {
+   "decision": "row",
+   "rows": [
+    "folio"
+   ],
+   "classic": "reset",
+   "fresh": "reset",
+   "reason": "Collector's Folio row: Keep / Reset collector cards (Classic resets, Fresh resets; Custom can keep).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ssMods": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown row: Keep / Reset Kitsune BOY, tokens & fighter gear (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "stuT": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "supLay": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "svI": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svK": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svT": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svV": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "svW": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svWhy": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "tips": {
+   "decision": "always_kept",
+   "reason": "Tutorial tips already seen: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "tipsV": {
+   "decision": "always_kept",
+   "reason": "Tutorial tips already seen: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "txtSize": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "vm": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "wins": {
+   "decision": "always_kept",
+   "reason": "Lifetime fight wins carry into every NG+ run; not named in the approved always-kept list.",
+   "status": "needs_ernest",
+   "where": "fresh()"
+  },
+  "wkit": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "x": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "xp": {
+   "decision": "always_reset",
+   "reason": "Old Bond XP field, only restored from a Bond snapshot: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "xpMode": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "y": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  }
+ },
+ "local_storage": {
+  "fff_world": {
+   "decision": "save_blob",
+   "reason": "The current autosave: NG+ backs it up, then writes the new run over it.",
+   "status": "recorded"
+  },
+  "fff_world_prev": {
+   "decision": "save_copy",
+   "reason": "Backup copy of the autosave used for recovery.",
+   "status": "recorded"
+  },
+  "fff_world_bak": {
+   "decision": "save_copy",
+   "reason": "The pre-NG+ backup of the cleared save.",
+   "status": "recorded"
+  },
+  "fff_world_bak_t": {
+   "decision": "save_copy",
+   "reason": "Time of the pre-NG+ backup.",
+   "status": "recorded"
+  },
+  "fff_world_bak_src": {
+   "decision": "save_copy",
+   "reason": "What wrote the pre-NG+ backup (ngp / bike).",
+   "status": "recorded"
+  },
+  "fff_bootload": {
+   "decision": "save_copy",
+   "reason": "Boot-load marker for save recovery.",
+   "status": "recorded"
+  },
+  "fff_auto2": {
+   "decision": "save_copy",
+   "reason": "Older rolling autosave.",
+   "status": "recorded"
+  },
+  "fff_auto3": {
+   "decision": "save_copy",
+   "reason": "Oldest rolling autosave.",
+   "status": "recorded"
+  },
+  "fff_auto_v": {
+   "decision": "save_copy",
+   "reason": "Marks that the rolling-autosave migration ran.",
+   "status": "recorded"
+  },
+  "fff_slot": {
+   "decision": "save_copy",
+   "reason": "Manual save slots: NG+ leaves the cleared save in its slot.",
+   "status": "recorded"
+  },
+  "fff_slot1": {
+   "decision": "save_copy",
+   "reason": "Manual save slot 1.",
+   "status": "recorded"
+  },
+  "fff_slot2": {
+   "decision": "save_copy",
+   "reason": "Manual save slot 2.",
+   "status": "recorded"
+  },
+  "fff_slot3": {
+   "decision": "save_copy",
+   "reason": "Manual save slot 3.",
+   "status": "recorded"
+  },
+  "fff_auto": {
+   "decision": "settings",
+   "reason": "Auto-advance dialogue toggle (mirrors SAVE.autoAdv, kept).",
+   "status": "recorded"
+  },
+  "fff_set": {
+   "decision": "settings",
+   "reason": "Settings: kept across NG+ (NG+ writes the chosen difficulty into it).",
+   "status": "recorded"
+  },
+  "fff_ping": {
+   "decision": "settings",
+   "reason": "Ping / notification setting: kept.",
+   "status": "recorded"
+  },
+  "fff_tier1": {
+   "decision": "device",
+   "reason": "Performance tier remembered for this device: kept.",
+   "status": "recorded"
+  },
+  "tbf_axk": {
+   "decision": "cache",
+   "reason": "Asset preload cache marker: not progress.",
+   "status": "recorded"
+  },
+  "fff_duo_pic": {
+   "decision": "cache",
+   "reason": "Last versus picture shown: not progress.",
+   "status": "recorded"
+  },
+  "fff_duo_line": {
+   "decision": "cache",
+   "reason": "Last versus line shown: not progress.",
+   "status": "recorded"
+  },
+  "fff_vp_pic_": {
+   "decision": "cache",
+   "reason": "Last victory picture shown per fighter: not progress.",
+   "status": "recorded"
+  },
+  "fff_vp_line_": {
+   "decision": "cache",
+   "reason": "Last victory line shown per fighter: not progress.",
+   "status": "recorded"
+  },
+  "fff_ds": {
+   "decision": "device",
+   "reason": "Ryo's Detention Slip unlock is saved on the device, outside the save, so NG+ (and New Game) never clears it.",
+   "status": "needs_ernest"
+  }
+ }
+}

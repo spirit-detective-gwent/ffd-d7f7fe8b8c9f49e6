@@ -19,6 +19,7 @@ Checks, in order:
        (same skip rules as tools/cheapshot/check_scripts.js: external src,
        and non-JS types such as text/plain or other data blocks)
      - tools/codex_check/codex_check.py --static, requiring 0 FAIL
+     - tools/ngplus_check/ngplus_coverage.py (GG-297: every saved key has a recorded New Game+ decision), requiring 0 FAIL
      - tools/sprite_check/down_fit_check.py (DOWN_FIT bottom-row guardrail), requiring 0 FAIL
      - tools/takeover_check/takeover_check.py (Ch2 street-takeover faction match + negative self-test), requiring 0 FAIL
      - tools/scene_check/gg258_shop_rule_check.py --static (GG-258: no shop sells battle cards, card capsules or Spirit Essence), requiring 0 FAIL
@@ -367,6 +368,17 @@ def parse_codex(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_ngplus_coverage(text, rc):
+    match = _last_match(r'NGPLUS_COVERAGE: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_slot_check(text, rc):
     match = _last_match(r'SLOT_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -634,6 +646,15 @@ def run_build_checks(root, args):
         shutil.rmtree(out, ignore_errors=True)
     codex.detail = (codex.detail + '\nvia ' + py).strip()
     rows.append(codex)
+    # GG-297 permanent New Game+ coverage guardrail (Ernest, Dec 21 2026): every saved progress key
+    # (fresh(), runtime SAVE keys, separate localStorage keys) needs a recorded NG+ decision in
+    # tools/ngplus_check/ngplus_decisions.json that matches what ngBuild really does. A new key with no
+    # decision, a stale registry key or a contradiction fails; keys still waiting on Ernest's decision warn.
+    ngc = os.path.join(root, 'tools', 'ngplus_check', 'ngplus_coverage.py')
+    if os.path.exists(ngc):
+        rows.append(run_checker('ngplus_coverage', [py, ngc, '--root', root], root, 180, parse_ngplus_coverage))
+    else:
+        rows.append(Row('FAIL', 'ngplus_coverage', 'tools/ngplus_check/ngplus_coverage.py missing', 0, 0, 1))
     # DOWN_FIT bottom-row guardrail (Dec 18 2026): a redrawn battle-down whose DOWN_FIT yb was not re-measured sinks under the floor.
     dfc = os.path.join(root, 'tools', 'sprite_check', 'down_fit_check.py')
     if os.path.exists(dfc):
@@ -932,6 +953,7 @@ def skipped_build_rows():
     return [
         Row('SKIP', 'js-syntax', reason),
         Row('SKIP', 'codex_check --static', reason),
+        Row('SKIP', 'ngplus_coverage', reason),
         Row('SKIP', 'down_fit_check', reason),
         Row('SKIP', 'slot_check', reason),
         Row('SKIP', 'buildings', reason),
