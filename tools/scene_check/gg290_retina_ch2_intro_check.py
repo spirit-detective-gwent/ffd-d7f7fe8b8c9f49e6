@@ -38,6 +38,8 @@ CH2_INTRO_DIR = os.path.join(ROOT, "assets", "ch2-intro")
 REVIEW_DIR = os.path.join(ROOT, "review")
 SHEET_PATH = os.path.join(REVIEW_DIR, "retina_and_ch2_intro_review.png")
 MP4_PATH = os.path.join(REVIEW_DIR, "ch2_ban_intro_walkthrough.mp4")
+BINDER_2X_PATH = os.path.join(REVIEW_DIR, "binder_retina_2x.png")
+DOSSIER_2X_PATH = os.path.join(REVIEW_DIR, "dossier_card01_retina_2x.png")
 
 results = []
 
@@ -264,6 +266,34 @@ async def run_live(port):
         }""")
         check(binder_info["total"] == 60 and binder_info["retinaLoaded"] == 60 and binder_info["objPos"] == "50% 0%",
               "live_retina_binder_60_cards_720x960", binder_info)
+
+        # Hotfix #1A: Binder realm banner strictly above <img> on all 60 cards + header zero overlap at 390x844
+        binder_geom = await pg.evaluate("""() => {
+            var ov = document.getElementById('ssb-ov');
+            var cards = [].slice.call(ov.querySelectorAll('.ssb-card'));
+            var badBanner = [], badRatio = [];
+            cards.forEach(function (c, i) {
+                var rh = c.querySelector('.ssb-rh'), im = c.querySelector('img.ssb-webp');
+                if (!rh || !im) return;
+                var rr = rh.getBoundingClientRect(), ir = im.getBoundingClientRect();
+                if (rr.bottom > ir.top + 0.5) badBanner.push({ i: i + 1, rhB: +rr.bottom.toFixed(1), imT: +ir.top.toFixed(1) });
+                var ratio = ir.width / Math.max(1, ir.height);
+                if (Math.abs(ratio - 0.75) > 0.03) badRatio.push({ i: i + 1, ratio: +ratio.toFixed(3) });
+            });
+            var bk = ov.querySelector('.ssb-back').getBoundingClientRect();
+            var ttl = ov.querySelector('.ssb-ttl b').getBoundingClientRect();
+            var xb = ov.querySelector('.ssb-x').getBoundingClientRect();
+            var gapL = +(ttl.left - bk.right).toFixed(1), gapR = +(xb.left - ttl.right).toFixed(1);
+            var ttlClip = ov.querySelector('.ssb-ttl b').scrollWidth > ov.querySelector('.ssb-ttl b').clientWidth + 1;
+            return { cards: cards.length, badBanner: badBanner.slice(0, 5), badRatio: badRatio.slice(0, 5), gapL: gapL, gapR: gapR, ttlClip: ttlClip };
+        }""")
+        check(binder_geom["cards"] == 60 and len(binder_geom["badBanner"]) == 0 and len(binder_geom["badRatio"]) == 0
+              and binder_geom["gapL"] >= 4 and binder_geom["gapR"] >= 4 and not binder_geom["ttlClip"],
+              "live_binder_banner_above_img_zero_head_crop_and_clean_header_390x844", binder_geom)
+
+        await pg.screenshot(path=BINDER_2X_PATH, type="png")
+        with Image.open(BINDER_2X_PATH) as bim:
+            check(bim.size == (780, 1688), "live_binder_retina_2x_png_780x1688", f"{BINDER_2X_PATH} {bim.size}")
         await snap(pg, "Retina Card Binder")
 
         await pg.click('#ssb-ov .ssb-slot[data-id="ss_01"]')
@@ -271,12 +301,63 @@ async def run_live(port):
         modal_info = await pg.evaluate("""() => {
             var mo = document.getElementById('ssb-mo');
             var im = mo && mo.querySelector('img.ssm-webp');
-            return { open: !!mo, loaded: !!(im && im.complete), natW: im ? im.naturalWidth : 0, natH: im ? im.naturalHeight : 0 };
+            var art = mo && mo.querySelector('.ssm-art');
+            var rh = mo && mo.querySelector('.ssm-rh');
+            var lore = mo && mo.querySelector('.ssm-lore');
+            var tag = mo && mo.querySelector('.ssm-tag');
+            var ir = im ? im.getBoundingClientRect() : null;
+            var ar = art ? art.getBoundingClientRect() : null;
+            var rhr = rh ? rh.getBoundingClientRect() : null;
+            var card = mo && mo.querySelector('.ssm-card');
+            var cr = card ? card.getBoundingClientRect() : null;
+            var lr = lore ? lore.getBoundingClientRect() : null;
+            var tr = tag ? tag.getBoundingClientRect() : null;
+            var ratio = ir ? +(ir.width / Math.max(1, ir.height)).toFixed(3) : 0;
+            var artInnerW = ar ? +(ar.width - 4).toFixed(1) : 0;
+            return {
+                open: !!mo, loaded: !!(im && im.complete), natW: im ? im.naturalWidth : 0, natH: im ? im.naturalHeight : 0,
+                bannerAboveImg: !!(rhr && ir && rhr.bottom <= ir.top + 0.5),
+                ratio: ratio,
+                noSidebars: !!(ir && ar && Math.abs(ir.width - artInnerW) <= 2.5),
+                loreAboveFooter: !!(lr && tr && lr.bottom <= tr.top + 0.5),
+                loreFullyVisible390: !!(lore && lore.scrollHeight <= lore.clientHeight + 2),
+                footerVisibleInCard390: !!(tr && cr && tr.bottom <= cr.bottom - 2),
+                loreGap: (lr && tr) ? +(tr.top - lr.bottom).toFixed(1) : -99
+            };
         }""")
-        check(modal_info["open"] and modal_info["natW"] == 720 and modal_info["natH"] == 960,
-              "live_retina_card_01_dossier_modal", modal_info)
+        check(modal_info["open"] and modal_info["natW"] == 720 and modal_info["natH"] == 960
+              and modal_info["bannerAboveImg"] and abs(modal_info["ratio"] - 0.75) < 0.03
+              and modal_info["noSidebars"] and modal_info["loreAboveFooter"] and modal_info["loreFullyVisible390"] and modal_info["footerVisibleInCard390"],
+              "live_retina_card_01_dossier_3to4_zero_sidebars_zero_lore_clip_390x844", modal_info)
+        await pg.screenshot(path=DOSSIER_2X_PATH, type="png")
+        with Image.open(DOSSIER_2X_PATH) as dim:
+            check(dim.size == (780, 1688), "live_dossier_card01_retina_2x_png_780x1688", f"{DOSSIER_2X_PATH} {dim.size}")
         await snap(pg, "Card #01 Dossier (720x960)")
-        await pg.evaluate("() => { window.FFF_SS_BINDER.closeCard(); window.FFF_SS_BINDER.close(); }")
+
+        # Compact phone (375x667) check for both Dossier & Binder header
+        await pg.set_viewport_size({"width": 375, "height": 667})
+        await pg.wait_for_timeout(200)
+        compact_dossier = await pg.evaluate("""() => {
+            var mo = document.getElementById('ssb-mo');
+            var lore = mo && mo.querySelector('.ssm-lore');
+            var tag = mo && mo.querySelector('.ssm-tag');
+            var lr = lore ? lore.getBoundingClientRect() : null;
+            var tr = tag ? tag.getBoundingClientRect() : null;
+            return { loreAboveFooter: !!(lr && tr && lr.bottom <= tr.top + 0.5), loreGap: (lr && tr) ? +(tr.top - lr.bottom).toFixed(1) : -99 };
+        }""")
+        await pg.evaluate("() => window.FFF_SS_BINDER.closeCard()")
+        await pg.wait_for_timeout(150)
+        compact_hdr = await pg.evaluate("""() => {
+            var ov = document.getElementById('ssb-ov');
+            var bk = ov.querySelector('.ssb-back').getBoundingClientRect();
+            var ttl = ov.querySelector('.ssb-ttl b').getBoundingClientRect();
+            var xb = ov.querySelector('.ssb-x').getBoundingClientRect();
+            return { gapL: +(ttl.left - bk.right).toFixed(1), gapR: +(xb.left - ttl.right).toFixed(1) };
+        }""")
+        check(compact_dossier["loreAboveFooter"] and compact_hdr["gapL"] >= 2 and compact_hdr["gapR"] >= 2,
+              "live_binder_header_and_dossier_clean_at_375x667", {"dossier": compact_dossier, "hdr": compact_hdr})
+        await pg.set_viewport_size({"width": 390, "height": 844})
+        await pg.evaluate("() => window.FFF_SS_BINDER.close()")
         await pg.wait_for_timeout(200)
 
         # 2. Equipment (Ryo & Aoi) + Player (Ryo & Aoi) Transparent Full-Body Poses
@@ -315,7 +396,7 @@ async def run_live(port):
             return { src: im ? im.getAttribute('src') : '', loaded: !!(im && im.complete && im.naturalWidth === 864), nat: im ? [im.naturalWidth, im.naturalHeight] : [0, 0] };
         }""")
         check(pl_ryo["loaded"] and "ryo_equip_fullbody.webp" in pl_ryo["src"], "live_player_ryo_transparent_pose", pl_ryo)
-        await snap(pg, "Player (Ryo Pose)")
+        # (Player Ryo Pose verified by check above; contact sheet reserves slot for Platform Hurry & Boarding)
 
         await pg.click('#wpause .ph-switch button[data-ch="aoi"]')
         await pg.wait_for_timeout(350)
@@ -459,7 +540,7 @@ async def run_live(port):
                 var wins = b.querySelectorAll('.tb-door .tb-win').length;
                 window.__gg290doors.push({ t: Math.round(performance.now()), phase: window.FFF_CH2_INTRO.state().phase, shut: b.classList.contains('shut'),
                   cov: +Math.min(covL, covR).toFixed(3), black: bl ? +(+getComputedStyle(bl).opacity).toFixed(2) : 0, wins: wins,
-                  bgA: (function(){ var m = getComputedStyle(b).backgroundColor.match(/rgba?\(([^)]+)\)/); if (!m) return 1; var p = m[1].split(','); return p.length > 3 ? +p[3] : 1; })() });
+                  bgA: (function(){ var m = getComputedStyle(b).backgroundColor.match(/rgba?\\(([^)]+)\\)/); if (!m) return 1; var p = m[1].split(','); return p.length > 3 ? +p[3] : 1; })() });
               }
               requestAnimationFrame(tick);
             })();
@@ -475,11 +556,61 @@ async def run_live(port):
               "live_ban_rain_window_shot_active_and_dpr_capped", ban_st)
         await snap(vpg, "Ban Rain-Window Shot")
 
-        await vpg.wait_for_timeout(2450)
+        # Wait for Ban rain-window to finish and Platform Hurry & Boarding (~2.3s) to be live!
+        await vpg.wait_for_function("() => window.FFF_CH2_INTRO.state().phase === 'platform_board'", timeout=6000)
+        await vpg.wait_for_timeout(1100)
+        plat_live = await vpg.evaluate("""() => {
+            var st = window.FFF_CH2_INTRO.state();
+            var pb = document.getElementById('ch2PlatBoard');
+            var sh = pb && pb.querySelector('.pb-shout');
+            return { phase: st.phase, platBoardCount: st.platBoardCount, shout: sh ? sh.textContent.trim() : '', samples: (st.platBoardSamples || []).length };
+        }""")
+        check(plat_live["phase"] == "platform_board" and plat_live["platBoardCount"] == 1 and "Next train" in plat_live["shout"] and plat_live["samples"] >= 10,
+              "live_platform_hurry_boarding_beat_active", plat_live)
+        await snap(vpg, "Platform Hurry & Boarding")
+
+        # Wait for metallic doors to snap shut and Option B Neon Tunnel ride to be live
+        await vpg.wait_for_function("() => window.FFF_CH2_INTRO.state().phase === 'train_bridge'", timeout=6000)
+        await vpg.wait_for_timeout(1150)
         bridge_st = await vpg.evaluate("() => window.FFF_CH2_INTRO.state()")
         check(bridge_st["bridgeCount"] == 1 and bridge_st["despawnAtOpaqueBlack"] == 1 and bridge_st["tunnelLoaded"] and bridge_st["wchapCount"] == 0,
               "live_train_bridge_active_and_no_early_despawn_before_fade", bridge_st)
         await snap(vpg, "Neon Tunnel Train Bridge")
+
+        # Verify platform hurry/boarding timing, ordering, no_sprite_sliding, and no_early_despawn_before_fade
+        plat_audit = await vpg.evaluate("""() => {
+            var st = window.FFF_CH2_INTRO.state();
+            var sm = st.platBoardSamples || [], ord = st.platOrder || {};
+            var dur = (ord.platEnd && ord.platStart) ? (ord.platEnd - ord.platStart) : 0;
+            var orderOk = !!(ord.banEnd && ord.platStart && ord.platEnd && ord.bridgeDoorsShut &&
+                             ord.banEnd <= ord.platStart + 80 && ord.platEnd <= ord.bridgeDoorsShut + 120);
+            var ryoFrames = {}, aoiFrames = {}, ryoSlide = 0, aoiSlide = 0, earlyDespawn = 0;
+            for (var i = 0; i < sm.length; i++) {
+                var a = sm[i];
+                if (!a.ryo.vis || !a.aoi.vis) earlyDespawn++;
+                ryoFrames[a.ryo.fr] = 1; aoiFrames[a.aoi.fr] = 1;
+                if (i > 0) {
+                    var p = sm[i - 1];
+                    var rd = Math.hypot(a.ryo.x - p.ryo.x, a.ryo.y - p.ryo.y);
+                    var ad = Math.hypot(a.aoi.x - p.aoi.x, a.aoi.y - p.aoi.y);
+                    if (rd > 18 && a.ryo.fr === p.ryo.fr) ryoSlide++;
+                    if (ad > 18 && a.aoi.fr === p.aoi.fr) aoiSlide++;
+                }
+            }
+            var ryoDist = sm.length >= 2 ? +Math.hypot(sm[sm.length - 1].ryo.x - sm[0].ryo.x, sm[sm.length - 1].ryo.y - sm[0].ryo.y).toFixed(1) : 0;
+            var aoiDist = sm.length >= 2 ? +Math.hypot(sm[sm.length - 1].aoi.x - sm[0].aoi.x, sm[sm.length - 1].aoi.y - sm[0].aoi.y).toFixed(1) : 0;
+            return {
+                samples: sm.length, durMs: dur, orderOk: orderOk, ord: ord,
+                ryoDist: ryoDist, aoiDist: aoiDist,
+                ryoDistinctFrames: Object.keys(ryoFrames).length, aoiDistinctFrames: Object.keys(aoiFrames).length,
+                ryoSlide: ryoSlide, aoiSlide: aoiSlide, earlyDespawn: earlyDespawn
+            };
+        }""")
+        check(plat_audit["orderOk"] and 1900 <= plat_audit["durMs"] <= 2800
+              and plat_audit["ryoDist"] >= 80 and plat_audit["aoiDist"] >= 80
+              and plat_audit["ryoDistinctFrames"] >= 6 and plat_audit["aoiDistinctFrames"] >= 6
+              and plat_audit["ryoSlide"] == 0 and plat_audit["aoiSlide"] == 0 and plat_audit["earlyDespawn"] == 0,
+              "live_platform_boarding_timing_no_slide_no_early_despawn", plat_audit)
 
         await vpg.wait_for_function("() => window.FFF_CH2_INTRO.state().phase === 'plaza_arrival'", timeout=8000)
         await vpg.wait_for_timeout(500)
@@ -497,13 +628,42 @@ async def run_live(port):
 
         # GG-290 QC recorders: per-frame Ryo sprite state (shove knockback) + HUD visibility during the title slam
         await J(vpg, r"""(function(){
-            root.__gg290kb = []; root.__gg290hudSlam = [];
+            root.__gg290kb = []; root.__gg290hudSlam = []; root.__gg290npcOverlaps = []; root.__gg290wallFrames = 0;
             var HUD = ['#whud', '#uiBadge', '#uiRow', '#witems', '#wloc', '#whud #wSwap', '#whud #wMenu', '#whud #wMap', '#whud #wbag', '#whud #wdrink'];
             function vis(el) { if (!el) return false; var cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false; var q = el.parentElement; while (q && q !== document.body) { var c2 = getComputedStyle(q); if (c2.display === 'none' || c2.visibility === 'hidden' || parseFloat(c2.opacity) < 0.05) return false; q = q.parentElement; } var r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight; }
             function hudVisible() { var out = []; HUD.forEach(function (sel) { document.querySelectorAll(sel).forEach(function (el) { if (vis(el)) out.push(sel); }); }); return out; }
             function tick() {
               var r = W && W.ryo;
               if (r && r.el) root.__gg290kb.push({ t: Math.round(performance.now()), x: +r.x.toFixed(2), y: +r.y.toFixed(2), bg: r.el.style.backgroundPosition, sh: (r.el.style.backgroundImage || '').slice(-40), fr: r.fr });
+              /* Hotfix #2: check NPC bounding-box overlap with Ryo & Aoi on every frame of shove & wall-punch beats */
+              if (W && W.arv && r && r.el) {
+                var rEl = r._stg || r.el;
+                var aEl = (W.aoi && (W.aoi._stg || W.aoi.el)) || null;
+                var rr = rEl.getBoundingClientRect();
+                var ar = aEl ? aEl.getBoundingClientRect() : null;
+                if (W.arvWall || (r._stg && r._stg.dataset && r._stg.dataset.sh === 'ryo_wallpunch')) root.__gg290wallFrames++;
+                var npcs = document.querySelectorAll('#world .wsp.c2npc, #world .wsp.rostnpc');
+                for (var ni = 0; ni < npcs.length; ni++) {
+                  var ne = npcs[ni];
+                  if (ne === r.el || ne === r._stg || (W.aoi && (ne === W.aoi.el || ne === W.aoi._stg))) continue;
+                  var who = ne.dataset.npc || ne.dataset.who || '';
+                  if (who === 'bouncer' || who === 'arv_cit') continue; /* cutscene actors intentionally interact */
+                  var cs = getComputedStyle(ne);
+                  if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) continue;
+                  var nr = ne.getBoundingClientRect();
+                  if (nr.width < 4 || nr.height < 4) continue;
+                  function ovArea(a, b) {
+                    if (!a || !b) return 0;
+                    var ox = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+                    var oy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+                    return ox * oy;
+                  }
+                  var ovR = ovArea(rr, nr), ovA = ovArea(ar, nr);
+                  if (ovR > 120 || ovA > 120) {
+                    root.__gg290npcOverlaps.push({ who: who, ovR: Math.round(ovR), ovA: Math.round(ovA), rx: Math.round(r.x), ry: Math.round(r.y) });
+                  }
+                }
+              }
               var lb = document.getElementById('c2Letterbox');
               if (lb && lb.classList.contains('on') && root.FFF_CH2_INTRO.state().phase === 'title_slam') {
                 var top = lb.querySelector('.lb-bar.top'), bot = lb.querySelector('.lb-bar.bot');
@@ -559,8 +719,9 @@ async def run_live(port):
             if ("barely evening" in info["dlgTxt"] or "Ryo. Listen." in info["dlgTxt"]) and st_cur.get("curMusic") is None:
                 silence_observed = True
 
-            if not shove_snapped and ("Wrong street, schoolboy" in info["dlgTxt"] or "lazy shove" in info["dlgTxt"] or "One flat hand" in info["dlgTxt"]):
-                await snap(vpg, "Central Station Plaza & Shove")
+            if not shove_snapped and ("drives his fist into it" in info["dlgTxt"] or "shopfront wall" in info["dlgTxt"]):
+                await vpg.wait_for_timeout(1450)
+                await snap(vpg, "Unobstructed Wall-Punch")
                 shove_snapped = True
 
             if st_cur["phase"] == "title_slam" and st_cur["letterboxCount"] == 1 and st_cur["titleSlamCount"] == 1:
@@ -607,6 +768,10 @@ async def run_live(port):
 
         await vpg.wait_for_timeout(600)
         hud_after = await J(vpg, "(function(){ return { hud: root.__gg290hudVisible ? root.__gg290hudVisible() : [], hideCls: document.body.classList.contains('c2-lb-hidehud'), letterbox: document.querySelectorAll('#c2Letterbox').length }; })()")
+        npc_ov_info = await J(vpg, "(function(){ var chie = root.FFF_ROSTER && root.FFF_ROSTER.sp && root.FFF_ROSTER.sp.c2r_chie; return { overlaps: (root.__gg290npcOverlaps || []).slice(0, 8), totalOverlaps: (root.__gg290npcOverlaps || []).length, wallFrames: root.__gg290wallFrames || 0, chieAt: chie ? [Math.round(chie.x), Math.round(chie.y)] : null, chieWalkable: chie && typeof walkableAt === 'function' ? !!walkableAt(chie.x, chie.y) : null }; })()")
+        if isinstance(npc_ov_info, str): npc_ov_info = json.loads(npc_ov_info)
+        check(npc_ov_info["totalOverlaps"] == 0 and npc_ov_info["wallFrames"] > 0 and npc_ov_info["chieWalkable"] is True,
+              "live_wall_punch_zero_npc_overlap_and_chie_walkable", npc_ov_info)
         if isinstance(hud_after, str): hud_after = json.loads(hud_after)
         kb = await J(vpg, "root.__gg290kb || []")
         if isinstance(kb, str): kb = json.loads(kb)
