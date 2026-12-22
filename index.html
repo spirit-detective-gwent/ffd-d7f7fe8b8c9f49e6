@@ -93281,11 +93281,11 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     var direct = !!opt.direct;
     var old = document.getElementById('ch2TrainBridge'); if (old) old.remove();
     var el = document.createElement('div'); el.id = 'ch2TrainBridge';
-    el.innerHTML = '<canvas></canvas><div class="tb-door l"><i class="tb-pillar"></i><i class="tb-win"></i></div><div class="tb-door r"><i class="tb-pillar"></i><i class="tb-win"></i></div><div class="tb-black"></div><div class="tb-shout">Ryo: \u201cNext train \u2014 move!\u201d</div>';
+    el.innerHTML = '<canvas></canvas><div class="tb-door l"><i class="tb-pillar"></i><i class="tb-win"></i></div><div class="tb-door r"><i class="tb-pillar"></i><i class="tb-win"></i></div><div class="tb-black"></div>';
     document.body.appendChild(el);
     var oldBan = document.getElementById('ch2BanWin'); if (oldBan) oldBan.remove();
 
-    var cv = el.querySelector('canvas'), blk = el.querySelector('.tb-black'), shout = el.querySelector('.tb-shout');
+    var cv = el.querySelector('canvas'), blk = el.querySelector('.tb-black');
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
@@ -93372,10 +93372,8 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
         st.doorsShutAtStart = 1;
         st.platOrder.bridgeDoorsShut = Math.round(performance.now());
         evi('bridge:doors_shut');
-        shout.classList.add('on');
         try { if (typeof AU !== 'undefined' && AU.play) AU.play('door', { gain: 0.7 }); } catch (eD) {}
       }, 120);
-      setTimeout(function () { shout.classList.remove('on'); }, 950);
     }
 
     sfxRailClack(0.75);
@@ -118973,8 +118971,6 @@ function synth(ac, dest, n, t, o) {
 #ch2TrainBridge .tb-door.l::after,#ch2TrainBridge .tb-door.r::after{content:"";position:absolute;left:22%;right:22%;bottom:12%;height:5%;border-radius:6px;background:linear-gradient(180deg,#3a3326,#1d1a14);border:1px solid rgba(140,115,80,.45)}
 #ch2TrainBridge .tb-door.l::before,#ch2TrainBridge .tb-door.r::before{content:"";position:absolute;left:0;right:0;top:6%;height:2px;background:rgba(230,211,173,.14)}
 #ch2TrainBridge.shut .tb-door.l,#ch2TrainBridge.shut .tb-door.r{transform:translateX(0)}
-#ch2TrainBridge .tb-shout{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:10px;background:rgba(16,14,12,.92);border:1.5px solid #8C7350;color:#E6D3AD;font:800 16px/1.2 Cinzel,Georgia,serif;letter-spacing:.06em;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.7);opacity:0;transition:opacity .18s ease}
-#ch2TrainBridge .tb-shout.on{opacity:1}
 #ch2TrainBridge .tb-black{position:absolute;inset:0;z-index:4;background:#040407;opacity:0;transition:opacity .28s ease;pointer-events:none}
 #ch2TrainBridge .tb-black.on{opacity:1}
 #c2Letterbox{position:fixed;inset:0;z-index:9900;pointer-events:none}
