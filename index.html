@@ -19396,7 +19396,7 @@ function breakDownKeys(S, keys) {
   return { ok: true, count: uniq.length, base: base, spent: spent, total: total, ess: S.ess };
 }
 function breakDown(S, k) {
-  if (!S || !k) return 'Cards stay in your collection. Nothing is broken down.';
+  if (!S || !k) return 'Cards stay in your collection.';
   var res = breakDownKeys(S, [k]);
   return res.ok ? null : (res.err || 'Cannot break down.');
 }
@@ -24024,7 +24024,7 @@ Object.assign(HELP, {
   freeroam: ['Free roam', '<p>The vending machines and the nurse are still open. <b>New Game Plus</b> is in the menu.</p>'],
   soda: ['Sodas', '<p>Tap \ud83e\udd64 on the map bar to drink one. Every flavour restores <b>5 Spirit</b> on the spot. \u00a53. No yen boost and nothing saved for the next fight.</p>'],
   sodabtn: ['Quick drink', '<p>The \ud83e\udd64 button on the top bar drinks one in a single tap.</p>'],
-  money: ['Yen and Essence', '<p><b>Yen</b> buys food, drinks and potions. <b>Spirit Essence</b> comes from fights and side quests. Enhance cards with Aoi on the training mat. Nothing is broken down.</p>'],
+  money: ['Yen and Essence', '<p><b>Yen</b> buys food, drinks and potions. <b>Spirit Essence</b> comes from fights and side quests. Enhance cards with Aoi on the training mat.</p>'],
   heal: ['Healing', '<p>The nurse will bandage you for +12 HP, free, once every 90 seconds.</p>'] });
 var TIP_ALIAS = { dgsafe: 'safe' };
 function tipKey(id) { return TIP_ALIAS[id] || id; }
@@ -26986,8 +26986,8 @@ function curSoon() { if (((SAVE.cur | 0) >= 431 && !(SAVE.eMoved | 0)) || !SAVE.
 /* v4.31 balance: Energy is capped per card now; copies from older saves that had more keep their level, the extra moved to the main stat */
 function eCapNote() { var n = SAVE.eMoved | 0; if (!n) return false; SAVE.eMoved = 0; save(); ev('world:ecap:note:' + n); toast('Energy upgrades now have a per-card limit: ' + n + ' extra Energy upgrade' + (n === 1 ? '' : 's') + ' became stat upgrades on the same card' + (n === 1 ? '' : 's') + '. More: Codex \u203a Guide \u203a Enhancement.'); return true; }
 function curNote() { if ((SAVE.cur | 0) >= 431) return eCapNote(); SAVE.cur = 431; save(); ev('world:cur:note:' + (SAVE.items | 0)); if (SAVE.eMoved | 0) setTimeout(eCapNote, 4500);
-  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Nothing is broken down. More: Codex \u203a Guide \u203a Enhancement.</p>' }))
-    toast('Upgrade items are now yen (' + yenTxt(SAVE.items) + '). Cards upgrade with ' + essName() + ' from fights. Nothing is broken down.');
+  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. More: Codex \u203a Guide \u203a Enhancement.</p>' }))
+    toast('Upgrade items are now yen (' + yenTxt(SAVE.items) + '). Cards upgrade with ' + essName() + ' from fights.');
   return true; }
 function pause(tab) {
   if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
@@ -27267,7 +27267,7 @@ var HOWTO = [
   ['Double + Triple', 'Tap a card and its matching copies light up. Add 1 more for a <b>Double</b> or 2 for a <b>Triple</b>: the attacks hit harder, the combo costs some spirit. Copies of the same move combo together even when their enhancements differ.'],
   ['Yen', 'Wins sometimes give <b>yen (\u00a5)</b> (each bully about half the time). A regular A win adds 1 yen and an S win adds 2. Bosses and sub-bosses keep their own payout. In Chapter One yen buys food and drink from the machines. It never upgrades cards. Later chapters add their own shops once you are there.'],
   ['Fight grade', 'A story win is graded <b>C, B, A or S</b>. The speed par is your deck\u2019s own average damage, never below 4. S also needs you to finish on at least 70% of the HP you started with. Each regular enemy may drop 1 Spirit Essence: C 25%, B 50%, A 75%, S always. Sub-bosses, Gouki, rematches, side quests and the opening lessons keep their set amounts. An S win also restores 6 HP, unless that fight ends the chapter.'],
-  ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Nothing is broken down: the collection is permanent. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
+  ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Your cards stay in your collection unless you choose to break them down at Genji\u2019s gym for Spirit Essence. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
   ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Dressings and other heals are in <b>Menu \u2192 Player \u2192 Items</b>. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
   ['Sodas', 'Every flavour is <b>\u00a53</b> and restores <b>+5 Spirit</b> on the map, the moment you drink it. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Drink one from <b>Menu \u2192 Player \u2192 Items</b> or the \ud83e\udd64 on the top bar.'],
   ['Switch + menu', 'Tap your portrait (the one with the health ring and the <b>\u21c4</b> badge) to swap Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
@@ -27285,7 +27285,7 @@ var CXD = {
   hall_mon: { k: 'Mini-boss', img: 'hall_mon_fig', a: 'Hall monitor of the Art & Music Wing. A mini-boss before the wing\'s sub-boss: 20 HP. Write-Up marks your next attack for \u22122.', b: 'A senior with a red armband and a purple glint behind his glasses. He still writes up anyone who runs.' },
   bully1: { k: 'Possessed bully', n: 'Hothead', img: 'bully1', a: 'Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.' }, bully2: { k: 'Possessed bully', n: 'Bruiser', img: 'bully2', a: 'Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals, wears this same build, but he is a named student. A heavy anywhere else is a Bruiser.' }, bully3: { k: 'Possessed bully', n: 'Sukeban', img: 'bully3', a: 'Attacker. No opening Guard: she swings first and only covers up when hurt. The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.' }, bully4: { k: 'Possessed bully', n: 'Shun', img: 'bully4', a: 'Attacker. No opening Guard: he swings first and only covers up when hurt. The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.' },  shrine: { k: 'Place', n: 'The Broken Shrine', img: null, a: 'The school\u2019s shrine, in the old wing. Two halves of one seal, the Blade and the Flame, held the dark back for centuries. The stone is broken now, and the dark leaks out of it.' },
   infirmary: { k: 'Place', n: 'Nurse\u2019s Office', a: 'South, by the pool, under the glowing red cross. Talk to her when you are hurt and she bandages for about +12 HP. There is no paid full heal in that talk. Knocked out, you wake here and she patches you up to full. No fights right at the door.' },
-  hall: { k: 'Place', n: 'Training Room', a: 'Behind the Training door in the nurse\u2019s hallway. The exit to the grounds stays on the back wall. Tap the <b>mat</b>: Train with Aoi, then Enhance cards, or change the deck. Defeated enemies leave ' + essName() + ' and yen. Cards are not broken down.' },
+  hall: { k: 'Place', n: 'Training Room', a: 'Behind the Training door in the nurse\u2019s hallway. The exit to the grounds stays on the back wall. Tap the <b>mat</b>: Train with Aoi, then Enhance cards, or change the deck. Defeated enemies leave ' + essName() + ' and yen.' },
   gym: { k: 'Place', n: 'The Gym', a: 'North. Energy pours off the gym. It pulls students in. It overwhelms Ryo and Aoi if they walk it too early.' },
   vend: { k: 'Place', n: 'Vending Machines', a: 'Campus machines sell soda for \u00a53. Every flavour restores +5 Spirit on the map. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Food from a machine is eaten on the spot.' },
   oldwing: { k: 'Place', n: 'The Old Wing', a: 'Locked tight. Something cold seeps out from under the door. The shrine sits beside it.' },
@@ -29044,7 +29044,7 @@ function intAct(a) { var I = W.inside; if (!I) return; ev('world:int:act:' + I.i
 }
 /* v4.36 / v4.49 t1065u: chalkboard tips board "Survival Notes" (was Standing Orders); nurse gives quests; newest 3 unlocked tips */
 var ORDERS = [[0, 'Tap Guard just as the hit lands. A clean Guard blocks the most.'], [0, 'Hurt? Tap the nurse for a free bandage (+12 HP, every 90 seconds), or use a bandage from your bag.'],
-  [0, 'Spirit Essence from a fight trains a card on the mat. Nothing is broken down.'], [1, 'Sodas work once per fight. Drink one before a tough battle.'],
+  [0, 'Spirit Essence from a fight trains a card on the mat.'], [1, 'Sodas work once per fight. Drink one before a tough battle.'],
   [1, 'Hide in bushes and shadows, then tap Use beside a bully to ambush.'], [2, 'Save health items for long fights; heal before you drop low.'],
   [4, 'Gouki hits hard. Go in at full HP, best cards upgraded.']];
 function boardLines() { var n = MINIS.length - minisLeft(), l = ORDERS.filter(function (o) { return n >= o[0]; }).map(function (o) { return o[1]; }); return l.slice(-3); }

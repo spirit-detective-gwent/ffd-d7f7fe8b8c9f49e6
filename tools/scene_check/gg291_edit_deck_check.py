@@ -1,3 +1,4 @@
+import re
 import json
 #!/usr/bin/env python3
 """GG-291 Verification Suite: Aoi Edit Deck (MH-1), Genji Evolve Moves (v2_1),
@@ -977,6 +978,13 @@ async def run_checks(site_dir, out_sheet):
         await pctx.close()
 
         # ------------------------------------------------------------------
+        # GG-291: old "Nothing is broken down" wording must be gone from index.html; guide carries the approved sentence
+        _src = open(os.path.join(site_dir, "index.html"), encoding="utf-8").read()
+        _old = [m.start() for m in re.finditer(r"[Nn]othing is broken down|[Cc]ards are not broken down", _src)]
+        _guide = "Your cards stay in your collection unless you choose to break them down at Genji\\u2019s gym for Spirit Essence."
+        rec(not _old and _src.count(_guide) == 1, "old_nothing_is_broken_down_wording_gone_and_guide_sentence_present",
+            {"oldHits": len(_old), "guideCount": _src.count(_guide)})
+
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
             {"console": console_errors[:3], "page": page_errors[:3]})
