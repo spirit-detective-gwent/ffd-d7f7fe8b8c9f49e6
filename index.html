@@ -5807,6 +5807,9 @@ html.pagehid #title.tenter *{animation-play-state:paused}
   box-shadow:0 2px 0 rgba(0,0,0,.55);
 }
 #wenh.gg291 .g291-act:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
+#wenh.gg291 .g291-act[aria-disabled="true"]{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
+/* GG-291 B: the toast (z-index 60) sat under #wenh (z-index 80); lift it only while the GG-291 screen is open so its messages are visible */
+#wenh.gg291.on > #toast{z-index:90;}
 /* Hint + Footer */
 #wenh.gg291 .g291-hint{
   margin:6px 12px 0;padding:5px 8px;text-align:center;flex:0 0 auto;
@@ -6145,6 +6148,17 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wenh.gg291 .g291-enhbadge{font-size:7px;padding:0 3px;top:1px;right:1px;}
 #wenh.gg291 .g291-cnt{font-size:10px;padding:1px 7px;}
 #wenh.gg291 .g291-swap-mid{width:30px;height:36px;font-size:17px;}
+
+/* GG-291 layout pass A: Edit Deck stack cards as approved v4_1 / v4_2: no role pill, no R/A fighter badge; name fully visible (this screen's stacks only) */
+#wenh.gg291 .g291-cinner .card .kw, #wenh.gg291 .g291-cinner .card .chb{display:none !important;}
+#wenh.gg291 .g291-cinner .card.hand .name{font-size:6.5px;line-height:1.05;padding:2px 1px 3px;letter-spacing:-.1px;overflow:visible;overflow-wrap:normal;word-break:normal;hyphens:none;}
+#wenh.gg291 .g291-cw{overflow:visible;}
+#wenh.gg291 .g291-cw[data-stack]{margin-top:3px;}
+/* tap area of BENCH / ADD enlarged invisibly: 3px gap above (count pill), 2px gap below (next card), 2.5px each side */
+#wenh.gg291 .g291-act{position:relative;}
+#wenh.gg291 .g291-act::after{content:'';position:absolute;left:-2.5px;right:-2.5px;top:-3px;bottom:-2px;}
+/* swap divider stays in the 12px gutter between the panes */
+#wenh.gg291 .g291-swap-mid{width:12px;height:36px;font-size:11px;border-width:1px;border-radius:4px;}
 
 /* GG-291 layout pass: Break Down confirmations placed and sized as in approved v5_2 / v5_3 */
 #wenh.gg291 .g291-modal[data-mode="single"]{padding-top:90px;padding-bottom:26px;}
@@ -19725,6 +19739,23 @@ function owned(id) { return (V.S.cards || []).filter(function (r) { return r.id 
 function enhanceable(r) { var c = E.cards()[r.id]; if (!c || !c.ladder) return false; return offers(c, r).length > 0; }
 function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
 function host() { var n = document.getElementById('wenh'); if (!n) { n = document.createElement('div'); n.id = 'wenh'; document.body.appendChild(n); } return n; }
+/* GG-291 B: #toast lives inside #app, whose own stacking context sits under #wenh (z-index 80), so toast messages never showed on the GG-291 screens.
+   While a GG-291 screen is open the toast is moved into #wenh (and back to #app when it closes); the message text and timing are unchanged. */
+(function () {
+  function sync() {
+    var w = document.getElementById('wenh'), t = document.getElementById('toast'), app = document.getElementById('app');
+    if (!w || !t || !app) return;
+    var on = w.classList.contains('on') && w.classList.contains('gg291');
+    if (on && t.parentNode !== w) w.appendChild(t);
+    else if (!on && t.parentNode === w) app.appendChild(t);
+  }
+  function start() {
+    var w = host();
+    new MutationObserver(sync).observe(w, { attributes: true, attributeFilter: ['class'] });
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 function flameStop() { var n = document.getElementById('wenh'); if (n && n._flameStop) { n._flameStop(); n._flameStop = null; } }
 function close() { flameStop(); var n = document.getElementById('wenh'); if (n) { n.className = ''; n.innerHTML = ''; } M.step = 0; M.result = null; UI.ev('enh:close'); if (V.onClose) V.onClose(); }
 var V = { S: null, save: function () {}, onSwitch: null, onClose: null, deck: null, spar: null };
@@ -20178,6 +20209,13 @@ function edRenderInto(mainEl, shellEl, S, opts) {
         UI.ev('gg291:add:' + stk.r.id);
         edRenderInto(mainEl, shellEl, S, opts);
       };
+    }
+    if (btn.disabled) {
+      /* GG-291 B: a greyed BENCH / ADD still answers a tap with this screen's existing explanation (flash); it moves nothing */
+      btn.disabled = false; btn.setAttribute('aria-disabled', 'true');
+      var why = isDeck ? 'Active Deck needs at least ' + DMIN + ' cards.'
+        : (ED.draft.length >= DMAX ? 'Active Deck is full (' + DMAX + ').' : 'Max ' + (COP[stk.c.rarity] || 4) + ' copies of this card in deck.');
+      btn.onclick = function (e) { e.stopPropagation(); if (UI.flash) UI.flash(why); };
     }
     wrap.appendChild(btn);
     return wrap;
