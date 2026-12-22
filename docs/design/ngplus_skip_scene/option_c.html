@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>NG+ Skip this scene? subtle option</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden;background:#09080a}
+.stage{position:relative;width:390px;height:844px}
+.bg{position:absolute;inset:0;width:390px;height:844px;display:block}
+.dim{position:absolute;inset:0;pointer-events:none}
+.ng{font:700 9.5px/1 'Cinzel',serif;letter-spacing:3px;color:#E6D3AD;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.95)}
+.q{font:700 21px/1.1 'Cinzel',serif;letter-spacing:1.4px;color:#f4efe4;text-shadow:0 1px 2px #000,0 0 10px rgba(0,0,0,.95),0 0 22px rgba(0,0,0,.7)}
+.ch{min-height:44px;display:flex;align-items:center;justify-content:center;font:700 15px 'Archivo',sans-serif;letter-spacing:.3px;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.95)}
+.keep{color:#E6D3AD}
+.skip{color:#e9e4d8}
+
+.dim{background:linear-gradient(180deg, rgba(5,4,7,.40) 0%, rgba(5,4,7,.40) 100%)}
+.wrap{position:absolute;left:0;right:0;top:150px;display:flex;flex-direction:column;align-items:center}
+.wrap .q{margin-top:10px;font-size:17px;letter-spacing:3px}
+.hair{margin-top:12px;width:120px;height:1px;background:linear-gradient(90deg,transparent,#c9ad78,transparent)}
+.choices{position:absolute;left:24px;right:24px;top:226px;display:flex;justify-content:space-between}
+.choices .ch{height:44px;min-width:120px;font:700 13px 'Cinzel',serif;letter-spacing:2px;text-transform:uppercase}
+.keep{position:relative}
+.keep:after{content:'';position:absolute;left:12px;right:12px;bottom:9px;height:1.5px;background:#E6D3AD;box-shadow:0 1px 2px #000}
+.skip{color:#cfc8ba}
+
+</style></head><body><div class="stage">
+<img class="bg" src="backdrop_ch2_opening.png" alt="">
+<div class="dim"></div>
+<div class="wrap"><div class="ng">NEW GAME +</div><div class="q">Skip this scene?</div><div class="hair"></div></div>
+<div class="choices"><div class="ch keep">Keep Watching</div><div class="ch skip">Skip Scene</div></div>
+</div></body></html>

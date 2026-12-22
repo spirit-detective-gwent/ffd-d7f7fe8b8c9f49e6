@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>Ch2 crew-choice card mockup</title>
+<style>
+/* Mockup of the Chapter 2 street-brawl crew-choice card, styled like the GGD-313 lock-in
+   confirmation card (index.html origin/main 1b45621b: D3 versus band + fc313 overrides). */
+:root{ --ts:1; --acc:#e8a828; --accink:#1a1206; --goda:#e8a828; --godaink:#1a1206; --nails:#c42830; --nailsink:#fff4f2; }
+html,body{margin:0;padding:0;width:390px;height:844px;overflow:hidden;background:#07080f;}
+#stage{position:relative;width:390px;height:844px;overflow:hidden;}
+#bg{position:absolute;inset:0;width:390px;height:844px;object-fit:cover;}
+#wdlg{position:absolute;inset:0;overflow:hidden;z-index:100;
+  font:16px -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#eeefff;}
+#wdlg .d2-veil{position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,8,15,.36) 0%,rgba(7,8,15,.28) 32%,rgba(7,8,15,.70) 58%,rgba(12,10,28,.94) 100%);}
+#wdlg .d2-body{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 0 36px;}
+#wdlg .d3-vs{position:relative;margin:0 0 14px;padding:16px 18px 16px 20px;
+  background:linear-gradient(90deg,rgba(28,22,58,.96) 0%,rgba(12,10,28,.92) 70%,rgba(12,10,28,.75) 100%);
+  clip-path:polygon(0 22px,100% 0,100% calc(100% - 22px),0 100%);
+  box-shadow:inset 0 3px 0 var(--acc),inset 4px 0 0 var(--acc);
+  display:flex;gap:14px;align-items:flex-start;min-height:150px;}
+#wdlg .d3-vs .d3-face{flex:0 0 104px;width:104px;height:138px;order:2;margin-left:auto;
+  background:#181b33 url('aoi_neutral.webp') center 8%/120% auto no-repeat;
+  clip-path:polygon(0 10px,10px 0,100% 0,100% 100%,0 100%);
+  box-shadow:inset 0 0 0 2px var(--acc);}
+#wdlg .d3-vs .d3-copy{flex:1;min-width:0;order:1;}
+#wdlg .d3-vs .d3-nm{display:block;margin:0 0 8px;
+  font:900 italic calc(23px * var(--ts,1))/1.08 "Arial Black",system-ui,sans-serif;
+  color:#fff;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.7);}
+#wdlg .tag{display:inline-block;margin:0 0 8px;padding:3px 8px;font:900 11px/1 system-ui,sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;background:var(--acc);color:var(--accink);}
+#wdlg .d3-vs .d3-q{margin:0;border:0;padding:0;
+  font:italic 500 calc(20px * var(--ts,1))/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  color:#eeefff;text-shadow:0 1px 2px rgba(0,0,0,.75);}
+#wdlg .d2-rest{margin:0 20px 12px;color:#b9b0e0;
+  font:600 calc(15px * var(--ts,1))/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  text-shadow:0 1px 2px rgba(0,0,0,.75);}
+#wdlg .d2-rest p{margin:6px 0 2px;}
+#wdlg .d2-list{display:flex;flex-direction:column;gap:8px;padding:0 18px;}
+#wdlg .d2-opt{position:relative;display:block;min-height:52px;width:100%;border:0;padding:0;background:transparent;border-radius:0;box-shadow:none;}
+#wdlg .d2-opt .rib{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px 0 12px;
+  background:rgba(28,22,58,.92);box-shadow:inset 0 0 0 1px rgba(238,238,255,.1);transform:skewX(-10deg);}
+#wdlg .d2-opt .rib > *{transform:skewX(10deg);}
+#wdlg .d2-opt i{flex:0 0 16px;font-style:normal;color:transparent;font-size:15px;}
+#wdlg .d2-opt span{font:600 calc(17px * var(--ts,1))/1.2 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#eeefff;}
+#wdlg .d2-opt.crew .rib > i{color:inherit;}
+#wdlg .d2-opt.goda .rib{background:var(--goda);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 14px var(--goda);}
+#wdlg .d2-opt.goda .rib i,#wdlg .d2-opt.goda .rib span{color:var(--godaink);}
+#wdlg .d2-opt.nails .rib{background:var(--nails);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 14px var(--nails);}
+#wdlg .d2-opt.nails .rib i,#wdlg .d2-opt.nails .rib span{color:var(--nailsink);}
+#wdlg .d2-opt.crew .rib span{font-weight:700;}
+#wdlg .d2-opt.goda .rib i{color:var(--godaink);}
+#wdlg .d2-opt.nails .rib i{color:var(--nailsink);}
+</style></head>
+<body><div id="stage">
+<img id="bg" src="live/backdrop_brawl_3x.png" alt="">
+<div id="wdlg">
+  <div class="d2-veil"></div>
+  <div class="d2-body">
+    <div class="d3-vs">
+      <div class="d3-face"></div>
+      <div class="d3-copy">
+        <b class="d3-nm">Which crew do you side with?</b>
+        <p class="d3-q"><span class="tag">Story choice</span><br>Two crews are going at it right here. Pick who we jump in for — whoever we help becomes our crew.</p>
+      </div>
+    </div>
+    <div class="d2-rest"><p>You'll confirm before locking in.</p></div>
+    <div class="d2-list">
+      <div class="d2-opt"><span class="rib"><i></i><span>Walk away</span></span></div>
+      <div class="d2-opt crew goda"><span class="rib"><i>▸</i><span>Side with Gōda's Hustlers</span></span></div>
+      <div class="d2-opt crew nails"><span class="rib"><i>▸</i><span>Side with Nails' Punks</span></span></div>
+    </div>
+  </div>
+</div>
+</div></body></html>
