@@ -1493,6 +1493,18 @@ async def run_checks(site_dir, out_sheet):
             ok = ok and len(hl) == 2 and hl[0].startswith("Break down these") and hl[1] == "for Spirit Essence?"
             rec(bool(ok), f"layout_breakdown_multi_confirm_placed_and_heading_break_as_v5_3_{lt}",
                 {"modal": md, "source": "approved v5_3_breakdown_confirm_multi_wave.png: title pill top 64, buttons 760-817, heading breaks before 'for Spirit Essence?'"})
+            # Multi-card Break Down that leaves 0 spares: the "+N Spirit Essence" toast must not overlap the empty-state text
+            await lay_tap(lpg, "#g291BdYes")
+            await lpg.wait_for_timeout(700)
+            eo = await lpg.evaluate("""() => { const t = document.getElementById('toast'), emp = document.querySelector('#wenh .g291-bdempty');
+                const R = e => { const r = e.getBoundingClientRect(); return {l: r.left, t: r.top, r: r.right, b: r.bottom}; };
+                const vis = t && t.classList.contains('go') && parseFloat(getComputedStyle(t).opacity) > 0.05;
+                const a = t ? R(t) : null, b = emp ? R(emp) : null;
+                const overlap = !!(a && b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b);
+                return { spares: document.querySelectorAll('#wenh .g291-mc').length, emptyVisible: !!emp, toastVisible: !!vis, toastText: t ? t.textContent.trim() : null,
+                         toast: a && {t: Math.round(a.t), b: Math.round(a.b)}, empty: b && {t: Math.round(b.t), b: Math.round(b.b)}, overlap: overlap }; }""")
+            rec(eo["spares"] == 0 and eo["emptyVisible"] and eo["toastVisible"] and "Spirit Essence" in (eo["toastText"] or "") and not eo["overlap"],
+                f"breakdown_empty_state_toast_no_overlap_{lt}", eo)
             await lctx.close()
 
         # Console / page errors

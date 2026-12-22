@@ -20508,9 +20508,14 @@ function openLearn(S, opt) {
       HUB.bdFocus = 0;
       edReset(S);
       if (AU) AU.play('pl_heal', { gain: 0.65 });
-      if (UI.flash) UI.flash('Broken down ' + res.count + ' card' + (res.count === 1 ? '' : 's') + ' for ' + gem + ' +' + res.total + ' Spirit Essence.');
       UI.ev('gg291:breakdown:' + res.count + ':' + res.total);
       draw();
+      if (UI.flash) UI.flash('Broken down ' + res.count + ' card' + (res.count === 1 ? '' : 's') + ' for ' + gem + ' +' + res.total + ' Spirit Essence.');
+      /* GG-291: when no spares are left, the empty state sits where the toast is (top 40%); put the toast below the empty-state text so they never overlap */
+      (function () { var t = document.getElementById('toast'), emp = document.querySelector('#wenh.gg291.on .g291-bdempty'); if (!t) return;
+        t.style.top = '';
+        if (emp) { var er = emp.getBoundingClientRect(); t.style.top = Math.round(er.bottom + 18) + 'px';
+          var clr = function () { t.style.top = ''; t.removeEventListener('animationend', clr); }; t.addEventListener('animationend', clr); } })();
     }
 
     if (selRecs.length === 1) {
@@ -76380,7 +76385,7 @@ IZ_B.ok = true; }
   if (root.FFF_CH2BOND && root.FFF_CH2BOND.ids && root.FFF_CH2BOND.ids.indexOf('c2_kagero') < 0) root.FFF_CH2BOND.ids.push('c2_kagero');
   if (typeof BOND_Q === 'object') {
     BOND_Q.c2_kagero = { q: '<b>Aoi asks</b><p>He\u2019s ash. His medallion is in two halves at your feet, the crack is a hairline, and the Tower is still full of his books. What do we do before we leave?</p>',
-      o: { fierce: ['Burn the ledgers and the stands. Leave nothing to climb.', 'Fierce'], strategic: ['Take the ledgers and both halves to Genji. Every name is a lead.', 'Strategic'], balanced: ['Find the names in the ledgers and reach them first.', 'Compassionate'] } };
+      o: { fierce: ['Burn the ledgers and the stands. Leave nothing to climb', 'Fierce'], strategic: ['Take the ledgers and both halves to Genji. Every name is a lead', 'Strategic'], balanced: ['Find the names in the ledgers and reach them first', 'Compassionate'] } };
     BOND_MID.c2_kagero = 'strategic';
     BOND_TXT.c2_kagero = { _mx: 1, _noReact: 1,
       fierce: {
