@@ -716,10 +716,10 @@ async def run_live(port):
         plat_live = await vpg.evaluate("""() => {
             var st = window.FFF_CH2_INTRO.state();
             var pb = document.getElementById('ch2PlatBoard');
-            var sh = pb && pb.querySelector('.pb-shout');
-            return { phase: st.phase, platBoardCount: st.platBoardCount, shout: sh ? sh.textContent.trim() : '', samples: (st.platBoardSamples || []).length };
+            var sh = pb && pb.querySelector('.pb-dlg'); /* approved second-train boarding: Ryo talk box replaces the old .pb-shout caption */
+            return { phase: st.phase, platBoardCount: st.platBoardCount, shout: sh ? sh.textContent.trim() : '', oldShout: !!(pb && pb.querySelector('.pb-shout')), samples: (st.platBoardSamples || []).length };
         }""")
-        check(plat_live["phase"] == "platform_board" and plat_live["platBoardCount"] == 1 and "Next train" in plat_live["shout"] and plat_live["samples"] >= 10,
+        check(plat_live["phase"] == "platform_board" and plat_live["platBoardCount"] == 1 and "Next train" in plat_live["shout"] and not plat_live["oldShout"] and plat_live["samples"] >= 10,
               "live_platform_hurry_boarding_beat_active", plat_live)
         await snap(vpg, "Platform Hurry & Boarding")
 
