@@ -545,24 +545,40 @@ async def run_checks(site_dir, out_sheet):
                     window.STORY.grant(S, 'r_hook', 1); window.STORY.syncOwn(S);
                 }
             }""")
-            async def click_until(sel, pred, tries=4):
-                for _ in range(tries):
-                    try:
-                        await pg.click(sel, timeout=5000)
-                    except Exception:
-                        pass
-                    for _ in range(10):
-                        await pg.wait_for_timeout(150)
-                        if await pg.evaluate(pred):
-                            return True
-                return False
+            # Title screen must be really gone before the hub opens: while #title is the screen on show, its
+            # skip-tap guard (index.html, title entrance: capture-phase click swallow) can eat the next click.
+            # Leave the title the way the game does (WORLD_API.enter), then wait until #title is display:none.
+            title_before = await pg.evaluate("() => { const T = document.getElementById('title'); return T.className + '/' + getComputedStyle(T).display; }")
+            await pg.evaluate("() => { window.WORLD_API.enter(true); }")
+            await pg.wait_for_function("() => { const T = document.getElementById('title'); return !T || getComputedStyle(T).display === 'none'; }", timeout=15000)
+            await pg.wait_for_timeout(500)
+            title_after = await pg.evaluate("() => { const T = document.getElementById('title'); return T.className + '/' + getComputedStyle(T).display; }")
+            rec(title_after.endswith("/none"), "qc_title_screen_gone_before_hub", {"before": title_before, "after": title_after})
+            await pg.evaluate("""() => { document.querySelectorAll('div, section').forEach(e => {
+                var cs = getComputedStyle(e);
+                if (cs.position === 'fixed' && parseInt(cs.zIndex || '0', 10) > 80 && e.id !== 'wenh') e.style.display = 'none';
+            }); }""")
+            # capture-phase click log: a swallowed click shows defaultPrevented
+            await pg.evaluate("""() => { if (window.__cp) return; window.__cp = []; document.addEventListener('click', e => { window.__cp.push(e.defaultPrevented); }, true); }""")
+
+            async def one_tap(sel):
+                """Exactly one tap/click on a visible control; returns whether that click was swallowed."""
+                await pg.evaluate("() => { window.__cp = []; }")
+                await pg.click(sel, timeout=5000)
+                await pg.wait_for_timeout(450)
+                cp = await pg.evaluate("() => window.__cp.slice()")
+                return {"clicks": len(cp), "swallowed": any(cp)}
+
+            taps = []
 
             for who in ("ryo", "aoi"):
                 await pg.evaluate(HUBOPEN, "deck")
                 await pg.wait_for_selector("#wenh.gg291.genji-hub")
                 await pg.wait_for_timeout(300)
                 if who == "aoi":
-                    await click_until('#wenh .g291-sw button[data-ch="aoi"]', "() => window.SAVE.act === 'aoi'")
+                    t = await one_tap('#wenh .g291-sw button[data-ch="aoi"]')
+                    a1 = await pg.evaluate("() => window.SAVE.act")
+                    taps.append({"control": "fighter toggle -> Aoi", "who": who, "after": a1, **t, "ok": a1 == "aoi" and not t["swallowed"]})
                 act = await pg.evaluate("() => window.SAVE.act")
                 q = await pg.evaluate(QC_JS)
                 rec(act == who and q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_hub_deck_{who}_{tag}", {"act": act, **q.get("toggle", {})})
@@ -570,7 +586,9 @@ async def run_checks(site_dir, out_sheet):
                 rec(b.get("fits") and "GENJI KUROGANE" in b.get("text", ""), f"qc_banner_name_not_truncated_hub_{who}_{tag}", b)
                 f = q.get("footer", {})
                 rec(f.get("hintClear") and f.get("lastCardClear"), f"qc_helper_and_last_card_clear_footer_hub_deck_{who}_{tag}", f)
-                await click_until('#wenh .g291-tab[data-tab="buy"]', "() => document.querySelectorAll('#wenh .g291-bcard').length > 0")
+                t = await one_tap('#wenh .g291-tab[data-tab="buy"]')
+                tb = await pg.evaluate("() => [document.querySelector('#wenh .g291-tab.active')?.dataset.tab, document.querySelectorAll('#wenh .g291-bcard').length]")
+                taps.append({"control": "tab BUY CARDS", "who": who, "after": tb, **t, "ok": tb[0] == "buy" and tb[1] > 0 and not t["swallowed"]})
                 q = await pg.evaluate(QC_JS)
                 rec(q.get("buy") and q.get("buyOk"), f"qc_buy_thumb_badge_clear_of_role_pill_{who}_{tag}", q.get("buy"))
                 rec(q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_hub_buy_{who}_{tag}", q.get("toggle"))
@@ -580,8 +598,21 @@ async def run_checks(site_dir, out_sheet):
             await pg.wait_for_selector("#wenh.gg291.genji-hub")
             await pg.wait_for_timeout(300)
             if (await pg.evaluate("() => window.SAVE.act")) == "aoi":
-                await click_until('#wenh .g291-sw button[data-ch="aoi"]'.replace("aoi", "ryo"), "() => window.SAVE.act !== 'aoi'")
-            await click_until('#wenh .g291-tab[data-tab="break"]', "() => document.querySelectorAll('#wenh .g291-mc').length > 0")
+                t = await one_tap('#wenh .g291-sw button[data-ch="ryo"]')
+                a1 = await pg.evaluate("() => window.SAVE.act")
+                taps.append({"control": "fighter toggle -> Ryo", "after": a1, **t, "ok": a1 == "ryo" and not t["swallowed"]})
+            t = await one_tap('#wenh .g291-tab[data-tab="break"]')
+            tb = await pg.evaluate("() => [document.querySelector('#wenh .g291-tab.active')?.dataset.tab, document.querySelectorAll('#wenh .g291-mc').length]")
+            taps.append({"control": "tab BREAK DOWN", "after": tb, **t, "ok": tb[0] == "break" and tb[1] > 0 and not t["swallowed"]})
+            # back to Edit Deck tab with one tap, to cover all three tabs
+            t = await one_tap('#wenh .g291-tab[data-tab="deck"]')
+            tb = await pg.evaluate("() => document.querySelector('#wenh .g291-tab.active')?.dataset.tab")
+            taps.append({"control": "tab EDIT DECK", "after": tb, **t, "ok": tb == "deck" and not t["swallowed"]})
+            t = await one_tap('#wenh .g291-tab[data-tab="break"]')
+            tb = await pg.evaluate("() => [document.querySelector('#wenh .g291-tab.active')?.dataset.tab, document.querySelectorAll('#wenh .g291-mc').length]")
+            taps.append({"control": "tab BREAK DOWN (again)", "after": tb, **t, "ok": tb[0] == "break" and tb[1] > 0 and not t["swallowed"]})
+            rec(len(taps) >= 6 and all(x["ok"] and x["clicks"] == 1 for x in taps), f"qc_single_tap_response_toggle_and_all_three_tabs_{tag}", taps)
+            taps = []
             await pg.evaluate("""() => { document.querySelectorAll('#wenh .g291-mc.sel').forEach(e => e.click()); }""")
             await pg.evaluate("""() => { var el = document.querySelector('#wenh .g291-mc[data-id="r_onetwo"]') || document.querySelector('#wenh .g291-mc'); if (el && !el.classList.contains('sel')) el.click(); }""")
             await pg.wait_for_timeout(300)
