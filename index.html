@@ -5984,7 +5984,7 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wenh.gg291 .g291-sumcta:disabled{opacity:.42;cursor:not-allowed;}
 /* === Full-screen Break Down Confirmation Modal (v5_2 single & v5_3 multi wave) === */
 #wenh.gg291 .g291-modal{
-  position:absolute;inset:0;z-index:30;background:rgba(10,9,8,.93);
+  position:absolute;inset:0;z-index:30;background:rgba(10,9,8,.98);
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;
   padding:18px 14px 16px;overflow-y:auto;
 }
@@ -6100,6 +6100,33 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wenh.gg291 .g291-etile b{display:block;margin-top:4px;font:800 13px/1.2 'Archivo',sans-serif;color:#f3e6c6;}
 #wenh.gg291 .g291-etile b em{font-style:normal;color:#62e39c;}
 #wenh.gg291 .g291-eneed{text-align:center;margin:2px 0 0;font:700 11px/1.2 'Archivo',sans-serif;color:#f08882;}
+
+/* GG-291 QC fix pass: banner name fully visible, modal TOTAL fits inside its box, carousel label kept clear of arrows */
+#wenh.gg291 .g291-gname{white-space:nowrap;overflow:visible;text-overflow:clip;letter-spacing:.8px;}
+#wenh.gg291 .g291-fswrow{margin:6px 12px 0;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;}
+#wenh.gg291 .g291-fswrow .g291-sw button{min-height:24px;padding:3px 12px;}
+#wenh.gg291 .g291-fswrow + .g291-tabs{margin-top:6px;}
+#wenh.gg291 .g291-modal .g291-mbox{padding:5px 6px;}
+#wenh.gg291 .g291-modal .g291-mbox.tot{flex:1.6;}
+#wenh.gg291 .g291-modal .g291-mbox strong{white-space:normal;}
+#wenh.gg291 .g291-modal .g291-mbox.tot strong span{display:block;white-space:nowrap;}
+#wenh.gg291 .g291-modal .g291-mbox.tot .g291-totw{font-size:10.5px;margin-top:1px;}
+#wenh.gg291 .g291-flabel{white-space:nowrap;padding:0 4px;}
+
+/* GG-291 QC fix pass 2: Buy micro-thumb fighter badge hidden so the role pill reads fully; Break Down select circle clear of the
+   top-right move icon; one-line breakdown value; +N enhancement badge on the enlarged confirmation cards */
+#wenh.gg291 .g291-bcard .card .chb{display:none;}
+#wenh.gg291 .g291-chk{right:-19px;top:-9px;}
+#wenh.gg291 .g291-unchk{right:-18px;top:-8px;}
+#wenh.gg291 .g291-bdgrid{padding-top:14px;}
+#wenh.gg291 .g291-mcval{white-space:nowrap;}
+#wenh.gg291 .g291-enhb{
+  position:absolute;z-index:8;right:6px;top:38px;min-width:30px;padding:1px 6px;text-align:center;
+  border:2px solid #f2c14e;border-radius:3px;background:#181512;color:#ffd978;
+  font:900 15px/19px 'Archivo',system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.7);pointer-events:none;
+}
+#wenh.gg291 .g291-wcard .g291-enhb{right:5px;top:36px;min-width:26px;font-size:13px;line-height:17px;padding:1px 5px;}
+
 
 #wcards .sorts button.on { background: #E6D3AD !important; color: #181512 !important; }
 </style>
@@ -19912,6 +19939,11 @@ function g291StackKey(S, r) {
 function g291EnhPlus(r) {
   return (Array.isArray(r.enh) ? r.enh.length : 0) + E.recLevel(r);
 }
+function g291EnhBadge(host, r) {
+  var p = r ? g291EnhPlus(r) : 0;
+  if (!host || !(p > 0)) return;
+  host.appendChild(el('span', 'g291-enhb', '+' + p));
+}
 function g291CopyName(r) {
   var c = E.cards()[r.id];
   var n = c ? c.n : r.id;
@@ -19955,10 +19987,14 @@ function g291GenjiBannerHtml(S, quote) {
   return '<div class="g291-gban">' +
     '<div class="g291-gport" style="background-image:url(' + g291Port() + ')" role="img" aria-label="Genji Kurogane"></div>' +
     '<div class="g291-gmeta">' +
-      '<div class="g291-gtop"><span class="g291-gname">KUROGANE GYM \u00b7 GENJI KUROGANE</span>' + g291FighterToggleHtml(S) + '</div>' +
+      '<div class="g291-gtop"><span class="g291-gname">KUROGANE GYM \u00b7 GENJI KUROGANE</span></div>' +
       '<div class="g291-quote">' + quote + '</div>' +
     '</div>' +
   '</div>';
+}
+function g291FighterRowHtml(S) {
+  var sw = g291FighterToggleHtml(S);
+  return sw ? '<div class="g291-fswrow"><span class="g291-sublab">FIGHTER</span>' + sw + '</div>' : '';
 }
 function g291OpenInspect(shellEl, S, r) {
   var old = shellEl.querySelector('.g291-insp'); if (old) old.remove();
@@ -20262,6 +20298,7 @@ function openEvo(S, opt) {
         '<div class="g291-wallet"><span class="g291-pill single">' + gem + ' ' + ess() + '</span></div>' +
       '</div>' +
       g291GenjiBannerHtml(S, '\u201cShow me a basic move. I\u2019ll make it hit harder.\u201d') +
+      g291FighterRowHtml(S) +
       '<div class="g291-evowrap">' + bodyHtml + '</div>' +
     '</div>';
     n.querySelector('#ehBack').onclick = back;
@@ -20355,7 +20392,7 @@ function openLearn(S, opt) {
   };
   var quotes = {
     deck: '\u201cWant a different rhythm? Let\u2019s set your deck.\u201d',
-    buy: '\u201cWant a different rhythm in the ring? Pick a move and we\u2019ll lean harder into it.\u201d',
+    buy: '\u201cNeed another copy of a move? I\u2019ll add it to your collection.\u201d',
     break: '\u201cSpare copies? I\u2019ll turn them into essence.\u201d'
   };
 
@@ -20393,7 +20430,7 @@ function openLearn(S, opt) {
             '<span class="g291-mop">+</span>' +
             '<div class="g291-mbox"><small>Spent Refund (100%)</small><strong>+' + v0.spent + '</strong></div>' +
             '<span class="g291-mop">=</span>' +
-            '<div class="g291-mbox tot"><small>TOTAL</small><strong>' + gem + ' +' + v0.total + ' Spirit Essence</strong></div>' +
+            '<div class="g291-mbox tot"><small>TOTAL</small><strong><span class="g291-totn">' + gem + ' +' + v0.total + '</span><span class="g291-totw">Spirit Essence</span></strong></div>' +
           '</div></div>' +
         '</div>' +
         '<div class="g291-mbtns">' +
@@ -20401,6 +20438,7 @@ function openLearn(S, opt) {
           '<button type="button" class="g291-btn parch" id="g291BdYes">YES, BREAK DOWN</button>' +
         '</div>';
       modal.querySelector('#g291SingleCard').appendChild(UI.ST.cardEl(v0.card, 'big'));
+      g291EnhBadge(modal.querySelector('#g291SingleCard'), r0);
     } else {
       HUB.bdFocus = Math.max(0, Math.min(selRecs.length - 1, HUB.bdFocus));
       function paintWave() {
@@ -20424,7 +20462,7 @@ function openLearn(S, opt) {
               '<span class="g291-mop">+</span>' +
               '<div class="g291-mbox"><small>Spent Refund</small><strong>+' + sumSpent + '</strong></div>' +
               '<span class="g291-mop">=</span>' +
-              '<div class="g291-mbox tot"><small>TOTAL</small><strong>' + gem + ' +' + sumTot + ' Spirit Essence</strong></div>' +
+              '<div class="g291-mbox tot"><small>TOTAL</small><strong><span class="g291-totn">' + gem + ' +' + sumTot + '</span><span class="g291-totw">Spirit Essence</span></strong></div>' +
             '</div></div>' +
           '</div>' +
           '<div class="g291-mbtns">' +
@@ -20440,6 +20478,7 @@ function openLearn(S, opt) {
           wc.style.zIndex = String(20 - Math.abs(off));
           wc.style.opacity = Math.abs(off) > 2 ? '0' : String(off === 0 ? 1 : 0.88);
           wc.appendChild(UI.ST.cardEl(vals[i].card, 'big'));
+          g291EnhBadge(wc, r);
           wc.onclick = function (e) { e.stopPropagation(); if (i !== HUB.bdFocus) { if (AU) AU.play('ui_sel'); HUB.bdFocus = i; paintWave(); } };
           wave.appendChild(wc);
         });
@@ -20575,7 +20614,7 @@ function openLearn(S, opt) {
       cardBtn.appendChild(w);
       cardBtn.appendChild(el('span', 'g291-mcnm', g291CopyName(r)));
       var valHtml = v.spent > 0
-        ? ('Base +' + v.base + ' \u00b7 Spent +' + v.spent + ' \u00b7 <b>' + gem + ' +' + v.total + '</b>')
+        ? ('Base +' + v.base + ' \u00b7 Refund +' + v.spent)
         : ('<b>' + gem + ' +' + v.total + '</b>');
       cardBtn.appendChild(el('span', 'g291-mcval', valHtml));
       cardBtn.onclick = function (e) {
@@ -20615,6 +20654,7 @@ function openLearn(S, opt) {
         '</div>' +
       '</div>' +
       g291GenjiBannerHtml(S, quotes[HUB.tab] || quotes.deck) +
+      g291FighterRowHtml(S) +
       '<div class="g291-tabs" role="tablist">' +
         '<button type="button" role="tab" class="g291-tab' + (HUB.tab === 'deck' ? ' active' : '') + '" data-tab="deck">EDIT DECK</button>' +
         '<button type="button" role="tab" class="g291-tab' + (HUB.tab === 'buy' ? ' active' : '') + '" data-tab="buy">BUY CARDS</button>' +

@@ -447,6 +447,205 @@ async def run_checks(site_dir, out_sheet):
         await pg.click('#wenh .g291-tab[data-tab="buy"]')
         await check_overflow("genji_buy_375")
 
+
+        # ------------------------------------------------------------------
+        # 5. GG-291 QC fix pass checks (390x844 and 375x667): text inside its own box, banner name, footer clearance,
+        #    one active fighter toggle, Buy micro-thumb badge vs role pill, Break Down circle vs move icon,
+        #    one-line breakdown value, +1 enhancement badge on both confirmations.
+        # ------------------------------------------------------------------
+        QC_JS = r"""() => {
+            const vis = e => { if (!e) return false; const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+            const R = e => e.getBoundingClientRect();
+            const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+            const txtRect = e => { const rg = document.createRange(); rg.selectNodeContents(e); return rg.getBoundingClientRect(); };
+            const out = {};
+            // banner name
+            const bn = document.querySelector('#wenh .g291-gname');
+            if (bn) { const t = txtRect(bn), g = R(bn.closest('.g291-gban') || bn.parentElement);
+                out.banner = { text: bn.textContent.trim(), scroll: bn.scrollWidth, client: bn.clientWidth, fits: bn.scrollWidth <= bn.clientWidth + 1 && t.right <= g.right + 0.5 && t.left >= g.left - 0.5 }; }
+            // fighter toggle: exactly one visible toggle group, exactly one active button in it
+            const groups = [...document.querySelectorAll('#wenh .g291-sw')].filter(vis);
+            out.toggle = { groups: groups.length, active: groups.map(g => [...g.querySelectorAll('button.active')].filter(vis).length),
+                buttons: groups.map(g => [...g.querySelectorAll('button')].filter(vis).length) };
+            out.toggle.ok = groups.length === 1 && out.toggle.active[0] === 1 && out.toggle.buttons[0] === 2;
+            // edit deck helper + last card vs footer
+            const foot = document.querySelector('#wenh .g291-foot');
+            if (vis(foot)) {
+                const hint = document.querySelector('#wenh .g291-hint');
+                const clipRect = e => { let r = R(e); let top = r.top, bottom = r.bottom; for (let a = e.parentElement; a && a.id !== 'wenh'; a = a.parentElement) {
+                        const cs = getComputedStyle(a); if (cs.overflowY !== 'visible') { const ar = R(a); top = Math.max(top, ar.top); bottom = Math.min(bottom, ar.bottom); } }
+                    return { top, bottom }; };
+                const cards = [...document.querySelectorAll('#wenh .g291-main .card')].filter(vis).map(clipRect).filter(c => c.bottom > c.top + 0.5);
+                const fb = R(foot).top;
+                const lastCardBottom = cards.length ? Math.max(...cards.map(c => c.bottom)) : 0;
+                out.footer = { footTop: Math.round(fb), hintBottom: hint ? Math.round(R(hint).bottom) : null, cards: cards.length,
+                    hintClear: !hint || R(hint).bottom <= fb + 0.5, lastCardClear: lastCardBottom <= fb + 0.5, lastCardBottom: Math.round(lastCardBottom) };
+            }
+            // buy cards: fighter badge vs role pill text on micro thumbs
+            const thumbs = [...document.querySelectorAll('#wenh .g291-bcard .card')];
+            if (thumbs.length) {
+                out.buy = thumbs.map(c => { const b = c.querySelector('.chb'), k = c.querySelector('.kw');
+                    const kt = k ? txtRect(k) : null, cr = R(c);
+                    const badgeVis = vis(b);
+                    return { pill: k ? k.textContent.trim() : null, badgeVisible: badgeVis, badgeHitsPillText: badgeVis && kt ? hit(R(b), kt) : false,
+                        pillTextInsideCard: kt ? (kt.left >= cr.left - 1 && kt.right <= cr.right + 1) : false,
+                        pillClipped: k ? k.scrollWidth > k.clientWidth + 1 : true }; });
+                out.buyOk = out.buy.every(x => !x.badgeHitsPillText && x.pillTextInsideCard && !x.pillClipped);
+                const bf = document.querySelector('#wenh .g291-bfoot');
+                out.buyQuote = document.querySelector('#wenh .g291-quote')?.textContent?.trim();
+            }
+            // break down grid
+            const mcs = [...document.querySelectorAll('#wenh .g291-mc')];
+            if (mcs.length) {
+                out.bd = mcs.map(m => { const k = m.querySelector('.g291-chk,.g291-unchk'), mv = m.querySelector('.card .mvic'), v = m.querySelector('.g291-mcval');
+                    const kr = k ? R(k) : null; const grid = m.closest('.g291-bdgrid'); const gr = grid ? R(grid) : null;
+                    const lh = v ? parseFloat(getComputedStyle(v).lineHeight) || 12 : 12;
+                    return { id: m.dataset.id, sel: m.classList.contains('sel'), circleHitsIcon: kr && mv && vis(mv) ? hit(kr, R(mv)) : false,
+                        circleClippedTop: kr && gr ? kr.top < gr.top - 0.5 : false, circleClippedRight: kr && gr ? kr.right > gr.right + 0.5 : false,
+                        val: v ? v.textContent.replace(/\s+/g, ' ').trim() : '', oneLine: v ? (R(v).height <= lh * 1.5 && v.scrollWidth <= v.clientWidth + 1) : false }; });
+                out.bdOk = out.bd.every(x => !x.circleHitsIcon && !x.circleClippedTop && !x.circleClippedRight && x.oneLine);
+            }
+            // confirm modal
+            const modal = document.querySelector('#wenh .g291-modal');
+            if (modal) {
+                const bg = getComputedStyle(modal).backgroundColor; const m = bg.match(/rgba?\(([^)]+)\)/);
+                const alpha = m ? (m[1].split(',')[3] !== undefined ? parseFloat(m[1].split(',')[3]) : 1) : 0;
+                const focusCard = modal.querySelector('.g291-single-card') || modal.querySelector('.g291-wcard.focus');
+                const badge = focusCard ? focusCard.querySelector('.g291-enhb') : null;
+                const tots = [...modal.querySelectorAll('.g291-mbox')].map(bx => { const br = R(bx);
+                    const parts = [...bx.querySelectorAll('small, strong, strong span')].filter(vis).map(e => { const t = txtRect(e); return { t: e.textContent.trim(), inside: t.left >= br.left - 0.5 && t.right <= br.right + 0.5 && t.top >= br.top - 0.5 && t.bottom <= br.bottom + 0.5, clipped: e.scrollWidth > e.clientWidth + 1 }; });
+                    return { box: bx.className, parts, ok: parts.every(p => p.inside && !p.clipped) }; });
+                const lab = modal.querySelector('.g291-flabel');
+                let carousel = null;
+                if (lab) { const prev = modal.querySelector('#g291FanPrev'), next = modal.querySelector('#g291FanNext'), lt = txtRect(lab);
+                    carousel = { label: lab.textContent.trim(), clearOfPrev: lt.left >= R(prev).right - 0.5, clearOfNext: lt.right <= R(next).left + 0.5, clipped: lab.scrollWidth > lab.clientWidth + 1 };
+                    carousel.ok = carousel.clearOfPrev && carousel.clearOfNext && !carousel.clipped; }
+                out.modal = { mode: modal.dataset.mode, alpha, badge: badge ? { text: badge.textContent.trim(), visible: vis(badge) } : null,
+                    focusIsEnhanced: focusCard ? /One-Two/.test(focusCard.textContent || '') || !!focusCard.closest('.g291-single-card') : false,
+                    tots, totsOk: tots.every(t => t.ok), carousel };
+            }
+            return out;
+        }"""
+
+        async def qc_pass(tag):
+            HUBOPEN = """(tab) => { window.ENH.openLearn(window.SAVE, { tab: tab, save: () => {}, onSwitch: (to) => {
+                    if (typeof switchChar === 'function') { switchChar(to); return; }
+                    var S = window.SAVE; S.chars = S.chars || {};
+                    S.chars[S.act] = { cards: S.cards, deck: S.deck, own: S.own }; S.act = to;
+                    if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+                    else { S.cards = []; S.deck = []; S.own = {}; }
+                    window.STORY.ensure(S); } }); }"""
+            # reseed spares (including the enhanced One-Two +1) so the grid and confirmations have cards
+            await pg.evaluate("""() => {
+                var S = window.SAVE; S.act = 'ryo'; window.STORY.ensure(S);
+                if (window.STORY.breakableSpares(S).length < 3) {
+                    window.STORY.grant(S, 'r_jab', 1); window.STORY.grant(S, 'r_jab', 1);
+                    var g3 = window.STORY.grant(S, 'r_onetwo', 1); var r3 = window.STORY.rec(S, g3);
+                    if (r3) { r3.enh = ['u_dmg']; r3.spent = 18; }
+                    window.STORY.grant(S, 'r_hook', 1); window.STORY.syncOwn(S);
+                }
+            }""")
+            async def click_until(sel, pred, tries=4):
+                for _ in range(tries):
+                    try:
+                        await pg.click(sel, timeout=5000)
+                    except Exception:
+                        pass
+                    for _ in range(10):
+                        await pg.wait_for_timeout(150)
+                        if await pg.evaluate(pred):
+                            return True
+                return False
+
+            for who in ("ryo", "aoi"):
+                await pg.evaluate(HUBOPEN, "deck")
+                await pg.wait_for_selector("#wenh.gg291.genji-hub")
+                await pg.wait_for_timeout(300)
+                if who == "aoi":
+                    await click_until('#wenh .g291-sw button[data-ch="aoi"]', "() => window.SAVE.act === 'aoi'")
+                act = await pg.evaluate("() => window.SAVE.act")
+                q = await pg.evaluate(QC_JS)
+                rec(act == who and q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_hub_deck_{who}_{tag}", {"act": act, **q.get("toggle", {})})
+                b = q.get("banner", {})
+                rec(b.get("fits") and "GENJI KUROGANE" in b.get("text", ""), f"qc_banner_name_not_truncated_hub_{who}_{tag}", b)
+                f = q.get("footer", {})
+                rec(f.get("hintClear") and f.get("lastCardClear"), f"qc_helper_and_last_card_clear_footer_hub_deck_{who}_{tag}", f)
+                await click_until('#wenh .g291-tab[data-tab="buy"]', "() => document.querySelectorAll('#wenh .g291-bcard').length > 0")
+                q = await pg.evaluate(QC_JS)
+                rec(q.get("buy") and q.get("buyOk"), f"qc_buy_thumb_badge_clear_of_role_pill_{who}_{tag}", q.get("buy"))
+                rec(q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_hub_buy_{who}_{tag}", q.get("toggle"))
+                if who == "ryo":
+                    rec("lean harder" not in (q.get("buyQuote") or "") and "cop" in (q.get("buyQuote") or ""), f"qc_buy_quote_about_copies_{tag}", q.get("buyQuote"))
+            await pg.evaluate(HUBOPEN, "deck")
+            await pg.wait_for_selector("#wenh.gg291.genji-hub")
+            await pg.wait_for_timeout(300)
+            if (await pg.evaluate("() => window.SAVE.act")) == "aoi":
+                await click_until('#wenh .g291-sw button[data-ch="aoi"]'.replace("aoi", "ryo"), "() => window.SAVE.act !== 'aoi'")
+            await click_until('#wenh .g291-tab[data-tab="break"]', "() => document.querySelectorAll('#wenh .g291-mc').length > 0")
+            await pg.evaluate("""() => { document.querySelectorAll('#wenh .g291-mc.sel').forEach(e => e.click()); }""")
+            await pg.evaluate("""() => { var el = document.querySelector('#wenh .g291-mc[data-id="r_onetwo"]') || document.querySelector('#wenh .g291-mc'); if (el && !el.classList.contains('sel')) el.click(); }""")
+            await pg.wait_for_timeout(300)
+            q = await pg.evaluate(QC_JS)
+            rec(q.get("bd") and q.get("bdOk"), f"qc_breakdown_circle_clear_of_icon_unclipped_and_value_one_line_{tag}", q.get("bd"))
+            # single confirm
+            await pg.click('#g291BdGo'); await pg.wait_for_selector('#wenh .g291-modal[data-mode="single"]'); await pg.wait_for_timeout(300)
+            q = (await pg.evaluate(QC_JS)).get("modal", {})
+            rec(q.get("alpha", 0) >= 0.98, f"qc_confirm_backdrop_opacity_098_single_{tag}", q.get("alpha"))
+            bd = q.get("badge") or {}
+            rec(bd.get("visible") and bd.get("text") == "+1", f"qc_plus1_badge_visible_single_confirm_{tag}", bd)
+            # 3-digit TOTAL: temporarily render a 3-digit total in the TOTAL box and check it stays inside
+            await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n) { n.dataset.orig = n.innerHTML; n.innerHTML = n.innerHTML.replace(/\\+\\d+/, '+155'); } }""")
+            q3 = (await pg.evaluate(QC_JS)).get("modal", {})
+            await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n && n.dataset.orig) n.innerHTML = n.dataset.orig; }""")
+            rec(q.get("totsOk") and q3.get("totsOk") and any("+155" in p["t"] for t in q3.get("tots", []) for p in t["parts"]),
+                f"qc_confirm_total_text_inside_box_incl_3_digit_single_{tag}", {"normal": q.get("tots"), "threeDigit": q3.get("tots")})
+            await pg.click('#g291BdNo'); await pg.wait_for_timeout(200)
+            # multi confirm
+            await pg.evaluate("""() => { var u=[...document.querySelectorAll('#wenh .g291-mc:not(.sel)')]; u.slice(0,2).forEach(e=>e.click()); }""")
+            await pg.click('#g291BdGo'); await pg.wait_for_selector('#wenh .g291-modal[data-mode="multi"]'); await pg.wait_for_timeout(300)
+            seen = None
+            for _ in range(4):
+                qm = (await pg.evaluate(QC_JS)).get("modal", {})
+                if "One-Two" in ((qm.get("carousel") or {}).get("label") or ""):
+                    seen = qm; break
+                await pg.click('#g291FanNext'); await pg.wait_for_timeout(350)
+            qm = (await pg.evaluate(QC_JS)).get("modal", {})
+            if seen is None: seen = qm
+            rec(qm.get("alpha", 0) >= 0.98, f"qc_confirm_backdrop_opacity_098_multi_{tag}", qm.get("alpha"))
+            bd = seen.get("badge") or {}
+            rec(bd.get("visible") and bd.get("text") == "+1", f"qc_plus1_badge_visible_multi_confirm_focus_{tag}", {"badge": bd, "label": (seen.get("carousel") or {}).get("label")})
+            car_ok = True; cars = []
+            for _ in range(3):
+                c = ((await pg.evaluate(QC_JS)).get("modal") or {}).get("carousel") or {}
+                cars.append(c); car_ok = car_ok and c.get("ok", False)
+                await pg.click('#g291FanNext'); await pg.wait_for_timeout(350)
+            rec(car_ok, f"qc_carousel_label_clear_of_arrows_{tag}", cars)
+            await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n) { n.dataset.orig = n.innerHTML; n.innerHTML = n.innerHTML.replace(/\\+\\d+/, '+155'); } }""")
+            q3 = (await pg.evaluate(QC_JS)).get("modal", {})
+            rec(qm.get("totsOk") and q3.get("totsOk"), f"qc_confirm_total_text_inside_box_incl_3_digit_multi_{tag}", {"normal": qm.get("tots"), "threeDigit": q3.get("tots")})
+            await pg.click('#g291BdNo'); await pg.wait_for_timeout(200)
+            # evolve moves
+            await pg.evaluate("""(who) => { window.SAVE.act = who; }""", "ryo")
+            await pg.evaluate("""() => { window.ENH.openEvo(window.SAVE, { save: () => {}, onSwitch: (to) => {
+                    if (typeof switchChar === 'function') { switchChar(to); return; }
+                    var S = window.SAVE; S.chars = S.chars || {};
+                    S.chars[S.act] = { cards: S.cards, deck: S.deck, own: S.own }; S.act = to;
+                    if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+                    else { S.cards = []; S.deck = []; S.own = {}; }
+                    window.STORY.ensure(S); } }); }""")
+            await pg.wait_for_selector("#wenh.gg291.genji-evo"); await pg.wait_for_timeout(300)
+            q = await pg.evaluate(QC_JS)
+            b = q.get("banner", {})
+            rec(b.get("fits") and "GENJI KUROGANE" in b.get("text", ""), f"qc_banner_name_not_truncated_evo_{tag}", b)
+            rec(q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_evo_{tag}", q.get("toggle"))
+
+        await pg.set_viewport_size({"width": 390, "height": 844})
+        await qc_pass("390")
+        await pg.set_viewport_size({"width": 375, "height": 667})
+        await qc_pass("375")
+        await pg.set_viewport_size({"width": 390, "height": 844})
+
+
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
             {"console": console_errors[:3], "page": page_errors[:3]})
