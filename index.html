@@ -5570,6 +5570,537 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wcards .drule.cf-deck-rule { display: flex; justify-content: space-between; color: #E6D3AD; text-transform: uppercase; letter-spacing: 1.2px; font-size: 12px; }
 #wcards .drule.cf-deck-rule span { color: #b8a684; text-transform: none; letter-spacing: 0; }
 #wcards .grid.cf-deck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px 10px; }
+
+/* === GG-291: Aoi Edit Deck (MH-1), Genji Evolve Moves & 3-Tab Switch Up Your Style (v5 Break Down) === */
+#wenh.gg291{
+  --ui-active-fill:#E6D3AD;
+  --ui-active-ink:#181512;
+  --ui-surface-0:#151311;
+  --ui-surface-1:#1d1a16;
+  --ui-bronze:#8C7350;
+  --ui-inactive-text:#bfb39a;
+  --ui-text:#f0e6d2;
+  --ui-muted:#a89b82;
+  background:radial-gradient(ellipse at 50% 0%,#28231c 0%,#151311 60%,#0f0d0b 100%) !important;
+  color:var(--ui-text) !important;
+  font-family:'Archivo',system-ui,-apple-system,sans-serif !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  height:100dvh !important;max-height:100dvh !important;
+  box-sizing:border-box;
+}
+#wenh.gg291 *,#wenh.gg291 *::before,#wenh.gg291 *::after{box-sizing:border-box;}
+#wenh.gg291 .g291-shell{
+  width:100%;max-width:430px;height:100%;margin:0 auto;
+  display:flex;flex-direction:column;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#201c17 0%,#151311 100%);
+}
+/* Top bar */
+#wenh.gg291 .g291-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px 6px;flex:0 0 auto;
+}
+#wenh.gg291 .g291-back{
+  min-width:68px;height:36px;padding:0 11px;border-radius:4px;
+  border:1.5px solid var(--ui-bronze);background:var(--ui-surface-1);
+  color:var(--ui-text);font:700 13px/1 'Archivo',system-ui,sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;
+}
+#wenh.gg291 .g291-title{
+  flex:1;min-width:0;text-align:center;
+  font:700 17px/1.1 'Cinzel',Georgia,serif;letter-spacing:1.2px;
+  color:#EFE2C6;text-transform:uppercase;
+}
+#wenh.gg291 .g291-wallet{
+  display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto;
+}
+#wenh.gg291 .g291-pill{
+  min-width:68px;padding:3px 8px;border-radius:3px;text-align:right;
+  border:1px solid var(--ui-bronze);background:var(--ui-surface-0);
+  color:#EFE2C6;font:700 11.5px/1.2 'Archivo',system-ui,sans-serif;white-space:nowrap;
+}
+#wenh.gg291 .g291-pill.single{padding:7px 10px;font-size:13px;}
+/* Genji banner */
+#wenh.gg291 .g291-gban{
+  margin:2px 12px 0;padding:6px;display:flex;align-items:stretch;gap:8px;
+  border:1.5px solid var(--ui-bronze);background:var(--ui-surface-1);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);flex:0 0 auto;
+}
+#wenh.gg291 .g291-gport{
+  width:52px;min-height:52px;flex:0 0 52px;border:1px solid var(--ui-bronze);
+  background:#111 center 15%/cover no-repeat;
+}
+#wenh.gg291 .g291-gmeta{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+#wenh.gg291 .g291-gtop{display:flex;align-items:center;justify-content:space-between;gap:6px;}
+#wenh.gg291 .g291-gname{
+  font:700 9.5px/1.1 'Cinzel',Georgia,serif;letter-spacing:1.1px;color:#d6c29a;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#wenh.gg291 .g291-quote{
+  background:linear-gradient(180deg,#ede0c4,#dfd0ad);color:#181512;
+  border:1px solid #a88c55;padding:4px 7px;border-radius:2px;
+  font:italic 600 11px/1.25 'Archivo',system-ui,sans-serif;
+}
+/* Compact Ryo/Aoi fighter toggle (uses §1 Warm Parchment active highlight) */
+#wenh.gg291 .g291-sw{
+  display:inline-flex;border:1px solid var(--ui-bronze);background:var(--ui-surface-0);
+  border-radius:3px;overflow:hidden;flex:0 0 auto;
+}
+#wenh.gg291 .g291-sw button{
+  border:0;padding:3px 8px;min-height:22px;cursor:pointer;
+  background:var(--ui-surface-1);color:var(--ui-inactive-text);
+  font:700 10.5px/1 'Archivo',system-ui,sans-serif;letter-spacing:.3px;
+}
+#wenh.gg291 .g291-sw button.active{
+  background:var(--ui-active-fill);color:var(--ui-active-ink);
+  box-shadow:inset 0 0 0 1px #f3e6c6;
+}
+/* Standalone fighter bar for Aoi Edit Deck */
+#wenh.gg291 .g291-subbar{
+  margin:0 12px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;
+}
+#wenh.gg291 .g291-sublab{font:700 10px/1 'Cinzel',Georgia,serif;letter-spacing:1.1px;color:#bfb39a;text-transform:uppercase;}
+/* 3-segment tab bar (strictly §1 Warm Parchment #E6D3AD active fill on ALL tabs) */
+#wenh.gg291 .g291-tabs{
+  margin:7px 12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  background:var(--ui-surface-0);border:1.5px solid var(--ui-bronze);flex:0 0 auto;
+}
+#wenh.gg291 .g291-tab{
+  min-height:36px;padding:6px 4px;border:0;border-right:1px solid rgba(140,115,80,.45);
+  background:var(--ui-surface-1);color:var(--ui-inactive-text);cursor:pointer;
+  font:700 11.5px/1.1 'Cinzel',Georgia,serif;letter-spacing:.8px;text-transform:uppercase;
+  white-space:nowrap;
+}
+#wenh.gg291 .g291-tab:last-child{border-right:0;}
+#wenh.gg291 .g291-tab.active{
+  background:var(--ui-active-fill);color:var(--ui-active-ink);
+  box-shadow:inset 0 0 0 1px #f3e6c6;
+}
+/* Main scrollable / flex workspace */
+#wenh.gg291 .g291-main{
+  flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+}
+/* Deck meter */
+#wenh.gg291 .g291-meter{
+  margin:7px 12px 0;padding:6px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  border:1px solid var(--ui-bronze);background:var(--ui-surface-1);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);flex:0 0 auto;
+}
+#wenh.gg291 .g291-mtxt{font:700 10.5px/1.1 'Cinzel',Georgia,serif;letter-spacing:.8px;color:#d6c29a;display:flex;align-items:baseline;gap:5px;}
+#wenh.gg291 .g291-mtxt strong{font:800 18px/1 'Archivo',system-ui,sans-serif;color:#fff6e2;}
+#wenh.gg291 .g291-mtxt span{font:700 11px/1 'Archivo',system-ui,sans-serif;color:#bfb39a;}
+#wenh.gg291 .g291-valid{
+  padding:4px 8px;border-radius:3px;font:800 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.5px;white-space:nowrap;
+  border:1px solid #35a86b;background:#153624;color:#b7f5d2;
+}
+#wenh.gg291 .g291-valid.bad{border-color:#d9564f;background:#451818;color:#ffd0cd;}
+/* Filter & sort bar */
+#wenh.gg291 .g291-fbar{
+  margin:6px 12px 0;padding:4px 5px;display:flex;align-items:center;gap:3px;
+  border:1px solid var(--ui-bronze);background:var(--ui-surface-0);flex:0 0 auto;overflow:hidden;
+}
+#wenh.gg291 .g291-flab{font:700 8px/1 'Cinzel',Georgia,serif;letter-spacing:.5px;color:#a89b82;flex:0 0 auto;}
+#wenh.gg291 .g291-fpill{
+  flex:0 0 auto;padding:4px 5.5px;border-radius:12px;cursor:pointer;
+  font:800 9.5px/1 'Archivo',system-ui,sans-serif;white-space:nowrap;
+  border:1.5px solid #6b5b43;background:var(--ui-surface-1);color:var(--ui-inactive-text);
+  box-shadow:0 2px 0 rgba(0,0,0,.55);
+}
+#wenh.gg291 .g291-fpill.all.active{background:var(--ui-active-fill);color:var(--ui-active-ink);border-color:#f3e6c6;}
+#wenh.gg291 .g291-fpill.atk{background:#7d1d1d;color:#ffe6e3;border-color:#c94540;}
+#wenh.gg291 .g291-fpill.atk.active{background:#b82a2a;color:#fff;border-color:#ffd0cc;box-shadow:0 0 8px rgba(217,69,64,.55);}
+#wenh.gg291 .g291-fpill.guard{background:#23466b;color:#e3f1ff;border-color:#568ec7;}
+#wenh.gg291 .g291-fpill.guard.active{background:#2f6399;color:#fff;border-color:#c8e4ff;box-shadow:0 0 8px rgba(86,142,199,.55);}
+#wenh.gg291 .g291-fpill.charge{background:#8c620d;color:#fff5d6;border-color:#dba92a;}
+#wenh.gg291 .g291-fpill.charge.active{background:#bd8513;color:#181512;border-color:#ffe79e;box-shadow:0 0 8px rgba(219,169,42,.55);}
+#wenh.gg291 .g291-fpill.heal{background:#195c39;color:#dfffe9;border-color:#3bb874;}
+#wenh.gg291 .g291-fpill.heal.active{background:#248552;color:#fff;border-color:#b8ffd7;box-shadow:0 0 8px rgba(59,184,116,.55);}
+#wenh.gg291 .g291-sort{
+  margin-left:auto;flex:0 0 auto;padding:4px 5px;border-radius:3px;cursor:pointer;
+  border:1px solid var(--ui-bronze);background:var(--ui-surface-1);color:#e6d8bd;
+  font:700 9.5px/1 'Archivo',system-ui,sans-serif;white-space:nowrap;
+}
+/* MH-1 Two-pane Box Transfer */
+#wenh.gg291 .g291-panes{
+  margin:7px 12px 0;flex:1 1 0;min-height:0;overflow:hidden;position:relative;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;
+}
+#wenh.gg291 .g291-swap-mid{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;
+  width:24px;height:38px;border-radius:5px;border:1.5px solid #8C7350;
+  background:linear-gradient(180deg,#eadbbf,#cbb384);color:#181512;
+  display:flex;align-items:center;justify-content:center;font:900 14px/1 'Archivo',sans-serif;
+  box-shadow:0 2px 8px rgba(0,0,0,.75);pointer-events:none;
+}
+#wenh.gg291 .g291-pane{
+  display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;
+  border:1.5px solid var(--ui-bronze);background:linear-gradient(180deg,#23201b,#171512);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);overflow:hidden;
+}
+#wenh.gg291 .g291-ph{
+  flex:0 0 auto;padding:5px 6px;text-align:center;
+  background:linear-gradient(180deg,#eadbbf,#d5c199);border-bottom:1px solid #9d8252;color:#231b11;
+}
+#wenh.gg291 .g291-ph b{display:block;font:700 11.5px/1.1 'Cinzel',Georgia,serif;letter-spacing:1px;}
+#wenh.gg291 .g291-ph small{display:block;margin-top:2px;font:700 9.5px/1 'Archivo',system-ui,sans-serif;color:#544329;}
+#wenh.gg291 .g291-pgrid{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
+  gap:8px 5px;padding:7px 5px 10px;
+}
+#wenh.gg291 .g291-empty-pane{
+  grid-column:1 / -1;text-align:center;padding:24px 8px;color:var(--ui-muted);
+  font:600 11px/1.35 'Archivo',system-ui,sans-serif;
+}
+/* Stack tile inside Active Deck / Card Box */
+#wenh.gg291 .g291-stk{
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;
+}
+#wenh.gg291 .g291-cw{
+  position:relative;width:72px;height:100px;cursor:pointer;border-radius:6px;
+}
+#wenh.gg291.compact .g291-cw{width:68px;height:94px;}
+#wenh.gg291 .g291-cw[data-stack="2"]::before{
+  content:'';position:absolute;inset:0;transform:translate(3px,-3px);border-radius:6px;
+  border:1px solid rgba(230,211,173,.65);background:#25211c;z-index:0;
+}
+#wenh.gg291 .g291-cw[data-stack="3"]::before{
+  content:'';position:absolute;inset:0;transform:translate(3px,-3px);border-radius:6px;
+  border:1px solid rgba(230,211,173,.65);background:#25211c;z-index:0;
+}
+#wenh.gg291 .g291-cw[data-stack="3"]::after{
+  content:'';position:absolute;inset:0;transform:translate(6px,-6px);border-radius:6px;
+  border:1px solid rgba(230,211,173,.42);background:#1b1814;z-index:-1;
+}
+#wenh.gg291 .g291-cinner{
+  position:relative;z-index:1;width:100%;height:100%;border-radius:6px;overflow:hidden;
+  border:1.5px solid rgba(230,211,173,.35);background:#141210;
+}
+#wenh.gg291 .g291-stk.box-sel .g291-cinner{
+  border:2px solid #38d483;
+  box-shadow:0 0 10px rgba(56,212,131,.75),0 0 18px rgba(56,212,131,.3);
+}
+#wenh.gg291 .g291-cinner .card{
+  width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;
+  transform:none !important;pointer-events:none;font-size:9px !important;
+}
+#wenh.gg291 .g291-enhbadge{
+  position:absolute;top:2px;right:2px;z-index:4;padding:1px 4px;border-radius:3px;
+  background:#181512;border:1px solid #E6D3AD;color:#E6D3AD;
+  font:800 8.5px/1.1 'Archivo',sans-serif;
+}
+#wenh.gg291 .g291-cnt{
+  padding:2px 8px;border-radius:10px;border:1px solid var(--ui-bronze);
+  background:var(--ui-surface-0);color:#f3e6c6;font:800 10.5px/1.1 'Archivo',sans-serif;
+}
+#wenh.gg291 .g291-stk.box-sel .g291-cnt{border-color:#38d483;background:#103823;color:#b8ffd7;}
+#wenh.gg291 .g291-act{
+  width:100%;padding:5px 2px;border-radius:12px;cursor:pointer;
+  font:800 9.5px/1 'Archivo',system-ui,sans-serif;letter-spacing:.3px;white-space:nowrap;
+}
+#wenh.gg291 .g291-act.bench{
+  border:1px solid #d9564f;background:linear-gradient(180deg,#b5322f,#8c211f);color:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.55);
+}
+#wenh.gg291 .g291-act.add{
+  border:1px solid #48d488;background:linear-gradient(180deg,#259459,#196e40);color:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.55);
+}
+#wenh.gg291 .g291-act:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
+/* Hint + Footer */
+#wenh.gg291 .g291-hint{
+  margin:6px 12px 0;padding:5px 8px;text-align:center;flex:0 0 auto;
+  border:1px solid rgba(140,115,80,.6);background:var(--ui-surface-0);
+  font:600 10px/1.25 'Archivo',system-ui,sans-serif;color:#cbbd9f;
+}
+#wenh.gg291 .g291-hint .r{color:#f07670;font-weight:800;}
+#wenh.gg291 .g291-hint .g{color:#5ee39b;font-weight:800;}
+#wenh.gg291 .g291-foot{
+  margin:7px 12px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto;
+}
+#wenh.gg291 .g291-btn{
+  min-height:42px;border-radius:3px;cursor:pointer;
+  font:700 13px/1 'Cinzel',Georgia,serif;letter-spacing:1.1px;text-transform:uppercase;
+}
+#wenh.gg291 .g291-btn.dark{
+  border:1.5px solid var(--ui-bronze);background:#252320;color:#e5d7ba;
+}
+#wenh.gg291 .g291-btn.parch{
+  border:1.5px solid #f3e6c6;background:linear-gradient(180deg,#ecdcba,#d9c49b);color:var(--ui-active-ink);
+  box-shadow:0 2px 0 #7a623f;
+}
+#wenh.gg291 .g291-btn.crim{
+  border:1.5px solid #d9564f;background:linear-gradient(180deg,#a82c2c,#8f2323);color:#fff;
+  box-shadow:0 2px 0 #4d1212;
+}
+#wenh.gg291 .g291-btn:disabled{opacity:.42;cursor:not-allowed;}
+/* === Tab 2: BUY CARDS === */
+#wenh.gg291 .g291-buywrap{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;
+}
+#wenh.gg291 .g291-buysub{
+  text-align:center;font:600 11.5px/1.35 'Archivo',system-ui,sans-serif;color:#dfd2b8;margin:0;
+}
+#wenh.gg291 .g291-sec{
+  display:flex;align-items:center;gap:8px;margin:2px 0 0;
+  font:700 11px/1 'Cinzel',Georgia,serif;letter-spacing:1.4px;color:#d6c29a;text-transform:uppercase;
+}
+#wenh.gg291 .g291-sec::before,#wenh.gg291 .g291-sec::after{content:'';flex:1;height:1px;background:rgba(140,115,80,.45);}
+#wenh.gg291 .g291-brow{
+  display:flex;align-items:center;gap:9px;padding:8px;
+  border:1.5px solid var(--ui-bronze);background:linear-gradient(180deg,#23201b,#181613);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);
+}
+#wenh.gg291 .g291-bcard{
+  width:56px;height:78px;flex:0 0 56px;border-radius:5px;overflow:hidden;border:1px solid var(--ui-bronze);
+}
+#wenh.gg291 .g291-bcard .card{width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;pointer-events:none;}
+#wenh.gg291 .g291-binfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+#wenh.gg291 .g291-bname{font:700 13.5px/1.15 'Cinzel',Georgia,serif;color:#f3e6c6;text-transform:uppercase;}
+#wenh.gg291 .g291-rbadge{
+  align-self:flex-start;padding:2px 6px;border-radius:3px;font:800 9.5px/1.1 'Archivo',sans-serif;color:#fff;
+}
+#wenh.gg291 .g291-rbadge.atk{background:#b02828;}
+#wenh.gg291 .g291-rbadge.guard{background:#2d6196;}
+#wenh.gg291 .g291-rbadge.charge{background:#b88212;color:#181512;}
+#wenh.gg291 .g291-rbadge.heal{background:#1f7a4c;}
+#wenh.gg291 .g291-bdesc{font:500 10.5px/1.3 'Archivo',system-ui,sans-serif;color:#cdc0a5;}
+#wenh.gg291 .g291-bpips{display:flex;align-items:center;gap:4px;margin-top:2px;font:700 10.5px/1 'Archivo',sans-serif;color:#dfd2b8;}
+#wenh.gg291 .g291-pip{
+  width:9px;height:9px;transform:rotate(45deg);border:1.5px solid #6e5b3e;background:#151311;display:inline-block;
+}
+#wenh.gg291 .g291-pip.has{background:#E6D3AD;border-color:#f3e6c6;}
+#wenh.gg291 .g291-pip.next{border-color:#44cf84;background:#163826;}
+#wenh.gg291 .g291-bcta{
+  flex:0 0 86px;min-height:48px;padding:6px 4px;border-radius:3px;cursor:pointer;
+  border:1.5px solid #f3e6c6;background:linear-gradient(180deg,#ecdcba,#d9c49b);color:var(--ui-active-ink);
+  font:800 11px/1.25 'Cinzel',Georgia,serif;text-align:center;box-shadow:0 2px 0 #7a623f;
+}
+#wenh.gg291 .g291-bcta:disabled{opacity:.45;cursor:not-allowed;}
+#wenh.gg291 .g291-bmax{
+  flex:0 0 86px;min-height:48px;padding:6px 4px;border-radius:3px;text-align:center;
+  border:1px dashed var(--ui-bronze);background:var(--ui-surface-0);color:#a89b82;
+  font:700 10px/1.25 'Archivo',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+#wenh.gg291 .g291-bfoot{
+  margin-top:2px;padding:8px 10px;text-align:center;border:1px dashed rgba(140,115,80,.65);
+  background:var(--ui-surface-0);color:#cbbd9f;font:500 10.5px/1.35 'Archivo',system-ui,sans-serif;
+}
+/* === Tab 3: BREAK DOWN (v5) === */
+#wenh.gg291 .g291-safe{
+  margin:7px 12px 0;padding:5px 8px;flex:0 0 auto;text-align:center;
+  border:1px solid var(--ui-bronze);background:var(--ui-surface-1);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);
+  font:700 10.5px/1.3 'Archivo',system-ui,sans-serif;color:#e8dcc4;
+}
+#wenh.gg291 .g291-safe span{display:block;color:#bfb39a;font-weight:600;}
+#wenh.gg291 .g291-bdbox{
+  margin:7px 12px 0;flex:1;min-height:0;display:flex;flex-direction:column;
+  border:1.5px solid var(--ui-bronze);background:linear-gradient(180deg,#23211d,#181613);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);overflow:hidden;
+}
+#wenh.gg291 .g291-bdh{
+  flex:0 0 auto;min-height:28px;padding:4px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  background:linear-gradient(180deg,#e9dcbe,#d6c49e);border-bottom:1px solid #a88c55;
+  font:700 11.5px/1.1 'Cinzel',Georgia,serif;letter-spacing:1.1px;color:#2c2214;
+}
+#wenh.gg291 .g291-bdh span{font:700 10px/1 'Archivo',system-ui,sans-serif;letter-spacing:.2px;color:#5a4a2c;}
+#wenh.gg291 .g291-bdgrid{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;
+  gap:12px 6px;padding:12px 8px 14px;
+}
+#wenh.gg291 .g291-bdempty{
+  grid-column:1 / -1;text-align:center;padding:38px 16px;color:#d6c8ad;
+}
+#wenh.gg291 .g291-bdempty b{display:block;font:700 14px/1.2 'Cinzel',Georgia,serif;color:#EFE2C6;margin-bottom:6px;}
+#wenh.gg291 .g291-bdempty p{margin:0;font:500 11.5px/1.4 'Archivo',system-ui,sans-serif;color:#a89b82;}
+#wenh.gg291 .g291-mc{
+  display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  background:none;border:0;padding:0;min-width:0;text-align:center;
+}
+#wenh.gg291 .g291-mcw{
+  position:relative;width:88px;height:122px;border-radius:6px;
+}
+@media (max-width:380px){
+  #wenh.gg291 .g291-mcw{width:80px;height:112px;}
+}
+#wenh.gg291 .g291-mcin{
+  width:100%;height:100%;border-radius:6px;overflow:hidden;border:1.5px solid rgba(140,115,80,.65);background:#141210;
+}
+#wenh.gg291 .g291-mcin .card{width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;pointer-events:none;}
+#wenh.gg291 .g291-mc.sel .g291-mcw::after{
+  content:'';position:absolute;inset:-3px;border-radius:8px;border:2.5px solid #E6D3AD;
+  box-shadow:0 0 12px rgba(230,211,173,.85),0 0 22px rgba(230,211,173,.35);pointer-events:none;z-index:4;
+}
+#wenh.gg291 .g291-chk{
+  position:absolute;z-index:6;right:-7px;top:-7px;width:23px;height:23px;border-radius:50%;
+  background:#E6D3AD;color:#181512;border:2px solid #181512;
+  display:flex;align-items:center;justify-content:center;font:900 13px/1 'Archivo',sans-serif;
+  box-shadow:0 2px 5px rgba(0,0,0,.7);
+}
+#wenh.gg291 .g291-unchk{
+  position:absolute;z-index:6;right:-7px;top:-7px;width:21px;height:21px;border-radius:50%;
+  background:rgba(21,19,17,.88);border:2px solid #8C7350;
+}
+#wenh.gg291 .g291-mcnm{
+  font:800 10.5px/1.15 'Archivo',system-ui,sans-serif;color:#e8dcc4;margin-top:2px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#wenh.gg291 .g291-mc.sel .g291-mcnm{color:#E6D3AD;}
+#wenh.gg291 .g291-mcval{
+  font:700 9.5px/1.2 'Archivo',system-ui,sans-serif;color:#cdbb95;max-width:100%;
+}
+#wenh.gg291 .g291-mcval b{color:#f3e6c6;}
+/* Live bottom summary bar */
+#wenh.gg291 .g291-sum{
+  margin:7px 12px 10px;padding:8px 10px;flex:0 0 auto;
+  border:1.5px solid var(--ui-bronze);background:linear-gradient(180deg,#26231e,#191713);
+  box-shadow:inset 0 0 0 2px var(--ui-surface-0);display:flex;flex-direction:column;gap:7px;
+}
+#wenh.gg291 .g291-sumtop{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+#wenh.gg291 .g291-sumtop b{font:700 11.5px/1 'Cinzel',Georgia,serif;letter-spacing:1px;color:#EFE2C6;}
+#wenh.gg291 .g291-clr{
+  background:none;border:0;padding:2px 4px;cursor:pointer;color:#bfb39a;
+  font:700 11px/1 'Archivo',system-ui,sans-serif;text-decoration:underline;
+}
+#wenh.gg291 .g291-math{
+  display:flex;align-items:center;gap:5px;
+}
+#wenh.gg291 .g291-mbox{
+  flex:1;min-width:0;padding:5px 6px;text-align:center;
+  border:1px solid rgba(140,115,80,.7);background:var(--ui-surface-0);
+}
+#wenh.gg291 .g291-mbox.tot{flex:1.45;border:1.5px solid #E6D3AD;background:#1d1a14;}
+#wenh.gg291 .g291-mbox small{display:block;font:600 9px/1.1 'Archivo',sans-serif;color:#bfb39a;}
+#wenh.gg291 .g291-mbox strong{display:block;margin-top:2px;font:800 13px/1.1 'Archivo',sans-serif;color:#f3e6c6;white-space:nowrap;}
+#wenh.gg291 .g291-mop{font:800 13px/1 'Archivo',sans-serif;color:#a89b82;flex:0 0 auto;}
+#wenh.gg291 .g291-sumcta{
+  width:100%;min-height:42px;border-radius:3px;cursor:pointer;
+  border:1.5px solid #f3e6c6;background:linear-gradient(180deg,#ecdcba,#d9c49b);color:var(--ui-active-ink);
+  font:800 12px/1.1 'Cinzel',Georgia,serif;letter-spacing:.9px;box-shadow:0 2px 0 #7a623f;
+}
+#wenh.gg291 .g291-sumcta:disabled{opacity:.42;cursor:not-allowed;}
+/* === Full-screen Break Down Confirmation Modal (v5_2 single & v5_3 multi wave) === */
+#wenh.gg291 .g291-modal{
+  position:absolute;inset:0;z-index:30;background:rgba(10,9,8,.93);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:18px 14px 16px;overflow-y:auto;
+}
+#wenh.gg291 .g291-mpill{
+  padding:8px 20px;border-radius:999px;background:#E6D3AD;color:#181512;
+  font:800 13px/1 'Cinzel',Georgia,serif;letter-spacing:1px;text-transform:uppercase;
+  box-shadow:0 3px 12px rgba(0,0,0,.6);
+}
+#wenh.gg291 .g291-mhelp{
+  margin:6px 0 0;font:600 11px/1.2 'Archivo',system-ui,sans-serif;color:#bfb39a;text-align:center;
+}
+#wenh.gg291 .g291-single-card{
+  position:relative;width:210px;height:294px;margin:10px auto 6px;border-radius:10px;
+  box-shadow:0 0 34px rgba(230,211,173,.38),0 14px 28px rgba(0,0,0,.85);
+}
+#wenh.gg291 .g291-single-card .card{
+  width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;
+}
+/* Multi-card fanned wave stage */
+#wenh.gg291 .g291-wave{
+  position:relative;width:100%;max-width:360px;height:268px;margin:6px auto 4px;
+  display:flex;align-items:center;justify-content:center;touch-action:pan-y;overflow:visible;
+}
+#wenh.gg291 .g291-wcard{
+  position:absolute;width:166px;height:232px;border-radius:9px;cursor:pointer;
+  transition:transform .22s ease,opacity .22s ease,box-shadow .22s ease;
+  box-shadow:0 10px 24px rgba(0,0,0,.8);overflow:hidden;
+}
+#wenh.gg291 .g291-wcard.focus{
+  border:2.5px solid #E6D3AD;
+  box-shadow:0 0 28px rgba(230,211,173,.55),0 14px 30px rgba(0,0,0,.9);
+}
+#wenh.gg291 .g291-wcard .card{
+  width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;pointer-events:none;
+}
+#wenh.gg291 .g291-fnav{
+  display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:2px;
+}
+#wenh.gg291 .g291-farr{
+  width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ui-bronze);
+  background:var(--ui-surface-1);color:#EFE2C6;font:800 15px/1 'Archivo',sans-serif;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+#wenh.gg291 .g291-flabel{
+  min-width:170px;text-align:center;font:800 12.5px/1.2 'Archivo',system-ui,sans-serif;color:#f3e6c6;
+}
+#wenh.gg291 .g291-dots{display:flex;align-items:center;justify-content:center;gap:7px;margin:6px 0 4px;}
+#wenh.gg291 .g291-dot{width:7px;height:7px;border-radius:50%;background:#5c5243;border:0;padding:0;cursor:pointer;}
+#wenh.gg291 .g291-dot.active{background:#E6D3AD;box-shadow:0 0 6px rgba(230,211,173,.8);transform:scale(1.2);}
+#wenh.gg291 .g291-mhead{
+  text-align:center;font:800 19px/1.2 'Archivo',system-ui,sans-serif;color:#fff6e5;margin:6px 0 2px;
+}
+#wenh.gg291 .g291-msub{
+  text-align:center;font:600 12px/1.3 'Archivo',system-ui,sans-serif;color:#cbbd9f;margin:0 0 8px;
+}
+#wenh.gg291 .g291-mmath{width:100%;max-width:356px;margin:0 auto 10px;}
+#wenh.gg291 .g291-mbtns{
+  width:100%;max-width:360px;display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+#wenh.gg291 .g291-mbtns .g291-btn{min-height:54px;font-size:13px;}
+/* Card Inspect overlay inside MH-1 Edit Deck */
+#wenh.gg291 .g291-insp{
+  position:absolute;inset:0;z-index:25;background:rgba(10,9,8,.9);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px;gap:10px;
+}
+#wenh.gg291 .g291-insp-card{width:196px;height:274px;border-radius:9px;overflow:hidden;box-shadow:0 0 26px rgba(230,211,173,.35),0 14px 28px rgba(0,0,0,.85);}
+#wenh.gg291 .g291-insp-card .card{width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;}
+#wenh.gg291 .g291-insp-meta{text-align:center;max-width:320px;}
+#wenh.gg291 .g291-insp-meta b{display:block;font:700 16px/1.2 'Cinzel',Georgia,serif;color:#EFE2C6;}
+#wenh.gg291 .g291-insp-meta small{display:block;margin-top:3px;font:600 11.5px/1.35 'Archivo',system-ui,sans-serif;color:#cbbd9f;}
+/* === Genji Evolve Moves (v2_1) === */
+#wenh.gg291 .g291-evowrap{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding:8px 12px 14px;display:flex;flex-direction:column;gap:8px;
+}
+#wenh.gg291 .g291-echips{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+}
+#wenh.gg291 .g291-echip{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 3px 6px;border:1px solid rgba(140,115,80,.65);background:var(--ui-surface-1);
+  color:#e8dcc4;cursor:pointer;min-width:0;
+}
+#wenh.gg291 .g291-echip.active{
+  border:2px solid #E6D3AD;background:#262119;box-shadow:0 0 10px rgba(230,211,173,.4);
+}
+#wenh.gg291 .g291-echip-chk{
+  position:absolute;top:-6px;right:-5px;width:17px;height:17px;border-radius:50%;
+  background:#E6D3AD;color:#181512;border:1.5px solid #181512;
+  display:flex;align-items:center;justify-content:center;font:900 10px/1 'Archivo',sans-serif;
+}
+#wenh.gg291 .g291-echip-c{width:52px;height:72px;border-radius:4px;overflow:hidden;}
+#wenh.gg291 .g291-echip-c .card{width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;pointer-events:none;}
+#wenh.gg291 .g291-echip b{font:700 9.5px/1.15 'Archivo',sans-serif;text-align:center;color:#f3e6c6;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+#wenh.gg291 .g291-echip small{font:600 8.5px/1 'Archivo',sans-serif;color:#a89b82;}
+#wenh.gg291 .g291-eprev{
+  border:1.5px solid var(--ui-bronze);background:linear-gradient(180deg,#201d18,#151311);
+  padding:10px 8px;display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:center;gap:4px;
+}
+#wenh.gg291 .g291-ecol{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;}
+#wenh.gg291 .g291-ecol-lab{font:700 10.5px/1 'Cinzel',Georgia,serif;letter-spacing:1.1px;color:#d6c29a;}
+#wenh.gg291 .g291-ecard{width:136px;height:190px;border-radius:8px;overflow:hidden;position:relative;}
+#wenh.gg291 .g291-ecard.to{box-shadow:0 0 18px rgba(56,212,131,.45);}
+#wenh.gg291 .g291-ecard .card{width:100% !important;height:100% !important;min-width:0 !important;margin:0 !important;transform:none !important;}
+#wenh.gg291 .g291-ecol-sub{font:700 10px/1.1 'Archivo',sans-serif;color:#cbbd9f;}
+#wenh.gg291 .g291-earr{text-align:center;color:#E6D3AD;font:800 18px/1 'Archivo',sans-serif;}
+#wenh.gg291 .g291-earr small{display:block;font:700 8px/1.1 'Cinzel',Georgia,serif;letter-spacing:.7px;margin-top:3px;}
+#wenh.gg291 .g291-etiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+#wenh.gg291 .g291-etile{
+  padding:8px 10px;border:1px solid var(--ui-bronze);background:var(--ui-surface-1);
+}
+#wenh.gg291 .g291-etile small{display:block;font:700 9px/1 'Cinzel',Georgia,serif;letter-spacing:1px;color:#a89b82;}
+#wenh.gg291 .g291-etile b{display:block;margin-top:4px;font:800 13px/1.2 'Archivo',sans-serif;color:#f3e6c6;}
+#wenh.gg291 .g291-etile b em{font-style:normal;color:#62e39c;}
+#wenh.gg291 .g291-eneed{text-align:center;margin:2px 0 0;font:700 11px/1.2 'Archivo',sans-serif;color:#f08882;}
+
 #wcards .sorts button.on { background: #E6D3AD !important; color: #181512 !important; }
 </style>
 
@@ -18520,7 +19051,7 @@ var MIGRATE = { r_look: 'r_crack' };
  *   more than any stat did; with these caps an Energy upgrade is never better than a stat upgrade on the same copy. Copies
  *   from older saves with more Energy than this keep their upgrade level: the extra levels move to the card's main stat.
  * The old upgrade items are money now: yen (S.items, shown as yen), for food, drinks and potions. */
-var ESSENCE = { name: (SD.ladder && SD.ladder.name) || 'Spirit Essence', icon: '\u2726', brk: { common: 1, uncommon: 3, rare: 7, epic: 15, legendary: 35 }, /* v5.1 (Ernest): rarity-scaled breakdown. Name is Spirit Essence; the save key stays ess. */
+var ESSENCE = { name: (SD.ladder && SD.ladder.name) || 'Spirit Essence', icon: '\u2726', brk: { common: 5, uncommon: 8, rare: 12, epic: 20, legendary: 35 }, /* v5.1 (Ernest): rarity-scaled breakdown. Name is Spirit Essence; the save key stays ess. */
   stat: [3, 5, 8, 12, 17], energy: [6, 10, 15, 21, 28], /* legacy / fallback arrays (Common starts the same) */
   /* v5.1 (Ernest): rarity-scaled upgrade costs, ~3 feeder cards per Stat level and ~6 per Energy level at every tier */
   statByRar: { common: [3, 5], uncommon: [6, 10, 15], rare: [10, 16, 24, 34], epic: [21, 34, 50, 70, 95], legendary: [45, 72, 105, 145, 190] },
@@ -18719,7 +19250,62 @@ function breakInfo(S, k) { ensure(S); var r = rec(S, k); if (!r) return { err: '
   var last = S.cards.filter(function (q) { return q.id === r.id; }).length <= 1, d = inDeck(S, k), repl = null, err = null;
   if (d) err = BRK_DECK; // v4.31.1 (Ernest): a copy in the deck can never be broken down (so the deck can never drop under the minimum)
   return { ask: last || d, last: last, inDeck: d, repl: repl, val: ESSENCE.brk[C(r.id).rarity] || 1, err: err }; }
-function breakDown() { return 'Cards stay in your collection. Nothing is broken down.'; }
+function spentOnCopy(S, r) {
+  if (!r) return 0;
+  if (typeof r.spent === 'number' && r.spent > 0) return r.spent | 0;
+  var c = C(r.id), tot = 0, L = (SD && SD.ladder) || {}, ec = L.enhCost || {};
+  var enhList = Array.isArray(r.enh) ? r.enh : [];
+  if (c && enhList.length) {
+    var per = ec[c.rarity] != null ? ec[c.rarity] : 8;
+    tot += enhList.length * per;
+  }
+  if (c && r.lp) {
+    var lv = E.recLevel(r), rar = c.rarity || 'common';
+    var st = (ESSENCE.statByRar && ESSENCE.statByRar[rar]) || ESSENCE.stat;
+    for (var i = 0; i < lv; i++) tot += st[Math.min(st.length - 1, i)] || 0;
+  }
+  return tot | 0;
+}
+function breakValue(S, r) {
+  r = typeof r === 'string' ? rec(S, r) : r;
+  if (!r) return { base: 0, spent: 0, total: 0, rarity: 'common', enhCount: 0, card: null };
+  var c = C(r.id), rar = (c && c.rarity) || 'common';
+  var base = (ESSENCE.brk && ESSENCE.brk[rar]) || 5;
+  var spent = spentOnCopy(S, r);
+  var enhCount = (Array.isArray(r.enh) ? r.enh.length : 0) + E.recLevel(r);
+  return { base: base, spent: spent, total: base + spent, rarity: rar, enhCount: enhCount, card: E.fromRec(r), r: r };
+}
+function breakableSpares(S) {
+  ensure(S);
+  if ((S.deck || []).length < DMIN || (S.cards || []).length <= DMIN) return [];
+  return (S.cards || []).filter(function (r) {
+    if (!r || inDeck(S, r.k)) return false;
+    var c = C(r.id);
+    if (!c || c.t === 'sig' || c.story || c.signature) return false;
+    return true;
+  });
+}
+function breakDownKeys(S, keys) {
+  ensure(S);
+  if (!Array.isArray(keys) || !keys.length) return { ok: false, err: 'No cards selected.' };
+  var spares = breakableSpares(S), spMap = {};
+  spares.forEach(function (r) { spMap[r.k] = r; });
+  var uniq = [], seen = {};
+  keys.forEach(function (k) { if (spMap[k] && !seen[k]) { seen[k] = 1; uniq.push(spMap[k]); } });
+  if (!uniq.length) return { ok: false, err: 'Selected cards cannot be broken down.' };
+  if (S.cards.length - uniq.length < DMIN) return { ok: false, err: 'Cannot drop below ' + DMIN + ' total cards.' };
+  var base = 0, spent = 0, total = 0, dropSet = {};
+  uniq.forEach(function (r) { var v = breakValue(S, r); base += v.base; spent += v.spent; total += v.total; dropSet[r.k] = 1; });
+  S.cards = S.cards.filter(function (r) { return !dropSet[r.k]; });
+  S.ess = essN(S) + total;
+  syncOwn(S);
+  return { ok: true, count: uniq.length, base: base, spent: spent, total: total, ess: S.ess };
+}
+function breakDown(S, k) {
+  if (!S || !k) return 'Cards stay in your collection. Nothing is broken down.';
+  var res = breakDownKeys(S, [k]);
+  return res.ok ? null : (res.err || 'Cannot break down.');
+}
 /* cards that can be picked as a combo partner for copy k: other (non-signature) cards of the active character that you own */
 function partnerOpts(S, k) { var r = rec(S, k); if (!r) return []; var ids = []; S.cards.forEach(function (x) { if (x.id !== r.id && ids.indexOf(x.id) < 0) ids.push(x.id); }); return ids; }
 function deckCheck(S, deck) {
@@ -18978,7 +19564,7 @@ function detail(k, from, sig, mode) {
   btn('Close', function () { V.det = null; d.className = 'det'; });
 }
 root.STORY = { ryoBan: ryoBan, BOND: BOND, bond: bond, bondLv: bondLv, bondNext: bondNext, bondBar: bondBar, bondTot: bondTot, bondMax: bondMax, bondNeed: bondNeed, bondDmg: bondDmg, bondFall: bondFall, bondGrade: bondGrade, bondRelock: bondRelock, bondSigId: bondSigId, oldToParty: oldToParty, bondWinXP: bondWinXP, bondFromPts: bondFromPts, bondGain: bondGain, bondPick: bondPick, bondSig: bondSig, bondFight: bondFight, POTION: POTION, upc: upc, card: card, rec: rec, vk: vk, vname: vname, upLabel: upLabel, groups: groups, nextText: nextText, pathsFor: pathsFor, CF: CF, drop: drop, ensure: ensure, loadout: loadout, upgrade: upgrade, swap: swap, addCard: addCard, removeCard: removeCard,
-  deckCheck: deckCheck, ESSENCE: ESSENCE, costTbl: costTbl, upTblTxt: upTblTxt, YEN: YEN, essN: essN, upCost: upCost, energyCap: energyCap, pathCap: pathCap, pathOK: pathOK, brkVal: brkVal, breakInfo: breakInfo, breakDown: breakDown, faceCss: faceCss, FACE: FACE, upLong: upLong, enhRead: enhRead, copies: function (id) { copies(id); }, grant: grant, open: open, close: close, cost: cost, capOf: capOf, caps: caps, lvOf: lvOf, inDeck: inDeck, partnerOpts: partnerOpts, comboMax: comboMax, DMIN: DMIN, DMAX: DMAX, COP: COP, syncOwn: syncOwn, rec: rec,
+  deckCheck: deckCheck, ESSENCE: ESSENCE, costTbl: costTbl, upTblTxt: upTblTxt, YEN: YEN, essN: essN, upCost: upCost, energyCap: energyCap, pathCap: pathCap, pathOK: pathOK, brkVal: brkVal, breakInfo: breakInfo, breakDown: breakDown, spentOnCopy: spentOnCopy, breakValue: breakValue, breakableSpares: breakableSpares, breakDownKeys: breakDownKeys, faceCss: faceCss, FACE: FACE, upLong: upLong, enhRead: enhRead, copies: function (id) { copies(id); }, grant: grant, open: open, close: close, cost: cost, capOf: capOf, caps: caps, lvOf: lvOf, inDeck: inDeck, partnerOpts: partnerOpts, comboMax: comboMax, DMIN: DMIN, DMAX: DMAX, COP: COP, syncOwn: syncOwn, rec: rec,
   isOpen: function () { return $('#wcards').classList.contains('on'); }, SD: SD };
 })(this);
 
@@ -19227,7 +19813,7 @@ function openStep3() {
   document.getElementById('ehBack').onclick = function () { if (AU) AU.play('ui_back'); remember(); openStep2(); };
 }
 function doTrain(r, opt, free, price) {
-  if (!free) { if (ess() < price) return; V.S.ess = ess() - price; r.enh = (r.enh || []).concat([opt.id]); }
+  if (!free) { if (ess() < price) return; V.S.ess = ess() - price; r.spent = (r.spent | 0) + (price | 0); r.enh = (r.enh || []).concat([opt.id]); }
   else { r.freeRe = Math.max(0, (r.freeRe | 0) - 1); r.enh = (r.enh || []).concat([opt.id]); }
   save(); UI.ev('enh:train:' + r.id + ':' + opt.id + ':' + (free ? 'free' : price));
   var line = (VIG[opt.k] || ['Again. Cleaner.'])[0];
@@ -19305,58 +19891,413 @@ function evoBlock(S, r, edge, to) {
 }
 function evoBit(c) { if (c.t === 'atk') return c.hits > 1 ? (c.v + '\u00d7' + c.hits) : String(c.v + (c.fd || 0)); if (c.t === 'guard') return String(c.v || 0); if (c.t === 'heal') return String(c.v || 0); if (c.t === 'charge') return '+' + E.spiritOf(c); return E.badge(c); }
 function evoBitName(c) { return c.t === 'atk' ? 'Damage' : c.t === 'guard' ? 'Guard' : c.t === 'heal' ? 'Heal' : c.t === 'charge' ? 'Spirit' : 'Power'; }
+
+/* === GG-291: Shared helpers, MH-1 Edit Deck (Aoi & Genji Tab 1), Genji Evolve Moves (v2_1),
+ * Genji 3-Tab Switch Up Your Style Hub (Edit Deck | Buy Cards | Break Down v5) === */
+function g291Port() {
+  return 'portraits/genji_neutral.webp';
+}
+function g291RoleLabel(t) {
+  return t === 'atk' ? 'Attack' : t === 'guard' ? 'Guard' : t === 'heal' ? 'Heal' : t === 'charge' ? 'Charge' : 'Move';
+}
+function g291RoleIcon(t) {
+  return t === 'atk' ? '\u2694 ' : t === 'guard' ? '\ud83d\udee1 ' : t === 'heal' ? '\u271a ' : t === 'charge' ? '\u26a1 ' : '';
+}
+function g291StackKey(S, r) {
+  var c = E.cards()[r.id] || {};
+  var enh = Array.isArray(r.enh) ? r.enh.slice().sort().join(',') : '';
+  var lp = r.lp ? Object.keys(r.lp).sort().map(function (k) { return k + ':' + (r.lp[k] | 0); }).join(',') : '';
+  return r.id + '|' + enh + '|' + lp + '|' + (r.pt || '') + '|' + (c.rarity || '');
+}
+function g291EnhPlus(r) {
+  return (Array.isArray(r.enh) ? r.enh.length : 0) + E.recLevel(r);
+}
+function g291CopyName(r) {
+  var c = E.cards()[r.id];
+  var n = c ? c.n : r.id;
+  var p = g291EnhPlus(r);
+  return p > 0 ? (n + ' +' + p) : n;
+}
+function g291SortStacks(stacks, sortKey) {
+  var TORD = { atk: 0, guard: 1, heal: 2, charge: 3, sig: -1 };
+  var RORD = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
+  var dmgOf = function (c) { return c.t === 'atk' || c.t === 'sig' ? (c.v || 0) * (c.hits || 1) : (c.dmg || 0); };
+  return stacks.sort(function (a, b) {
+    var A = a.c, B = b.c, d = 0;
+    if (sortKey === 'type') d = (TORD[A.t] != null ? TORD[A.t] : 9) - (TORD[B.t] != null ? TORD[B.t] : 9);
+    else if (sortKey === 'rarity') d = RORD.indexOf(B.rarity) - RORD.indexOf(A.rarity);
+    else if (sortKey === 'level') d = g291EnhPlus(b.r) - g291EnhPlus(a.r);
+    else if (sortKey === 'damage') d = dmgOf(B) - dmgOf(A);
+    return d || A.n.localeCompare(B.n) || g291EnhPlus(a.r) - g291EnhPlus(b.r) || a.key.localeCompare(b.key);
+  });
+}
+function g291GroupKeys(S, keys, filterRole, sortKey) {
+  var map = {}, out = [];
+  keys.forEach(function (k) {
+    var r = ST.rec(S, k); if (!r) return;
+    var c = E.fromRec(r); if (!c) return;
+    if (filterRole && filterRole !== 'all' && c.t !== filterRole) return;
+    var sk = g291StackKey(S, r);
+    if (!map[sk]) { map[sk] = { key: sk, r: r, c: c, keys: [] }; out.push(map[sk]); }
+    map[sk].keys.push(k);
+  });
+  return g291SortStacks(out, sortKey || 'type');
+}
+function g291FighterToggleHtml(S) {
+  if (!V.onSwitch) return '';
+  var act = (S && S.act === 'aoi') ? 'aoi' : 'ryo';
+  return '<div class="g291-sw" role="group" aria-label="Fighter">' +
+    '<button type="button" data-ch="ryo" class="' + (act === 'ryo' ? 'active' : '') + '">Ryo</button>' +
+    '<button type="button" data-ch="aoi" class="' + (act === 'aoi' ? 'active' : '') + '">Aoi</button>' +
+  '</div>';
+}
+function g291GenjiBannerHtml(S, quote) {
+  return '<div class="g291-gban">' +
+    '<div class="g291-gport" style="background-image:url(' + g291Port() + ')" role="img" aria-label="Genji Kurogane"></div>' +
+    '<div class="g291-gmeta">' +
+      '<div class="g291-gtop"><span class="g291-gname">KUROGANE GYM \u00b7 GENJI KUROGANE</span>' + g291FighterToggleHtml(S) + '</div>' +
+      '<div class="g291-quote">' + quote + '</div>' +
+    '</div>' +
+  '</div>';
+}
+function g291OpenInspect(shellEl, S, r) {
+  var old = shellEl.querySelector('.g291-insp'); if (old) old.remove();
+  var c = E.fromRec(r), enhTxt = ST.enhRead ? ST.enhRead(r) : '';
+  var ov = el('div', 'g291-insp');
+  ov.innerHTML = '<div class="g291-insp-card"></div>' +
+    '<div class="g291-insp-meta"><b>' + g291CopyName(r) + '</b>' +
+      '<small>' + (RN[c.rarity] || c.rarity) + ' \u00b7 ' + g291RoleLabel(c.t) + (enhTxt ? ' \u00b7 ' + enhTxt : '') + '</small>' +
+      '<small>' + learnPlain(c) + '</small></div>' +
+    '<button type="button" class="g291-btn parch" style="min-width:160px">CLOSE</button>';
+  ov.querySelector('.g291-insp-card').appendChild(UI.ST.cardEl(c, 'big'));
+  ov.querySelector('button').onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_back'); ov.remove(); };
+  ov.onclick = function (e) { if (e.target === ov) { if (AU) AU.play('ui_back'); ov.remove(); } };
+  shellEl.appendChild(ov);
+}
+
+/* Shared MH-1 Box Transfer Edit Deck state + renderer (used by Aoi Edit Deck AND Genji Tab 1) */
+var ED = { filter: 'all', sort: 'type', draft: null, orig: null, selBoxKey: null, actFor: null };
+var ED_SORTS = ['type', 'rarity', 'name', 'level', 'damage'];
+var ED_SORT_LABELS = { type: 'Type', rarity: 'Rarity', name: 'Name', level: 'Level', damage: 'Damage' };
+function edReset(S) {
+  ST.ensure(S);
+  ED.orig = (S.deck || []).slice();
+  ED.draft = (S.deck || []).slice();
+  ED.actFor = S.act || 'ryo';
+  ED.selBoxKey = null;
+}
+function edDirty() {
+  if (!ED.draft || !ED.orig) return false;
+  if (ED.draft.length !== ED.orig.length) return true;
+  var a = ED.draft.slice().sort().join(','), b = ED.orig.slice().sort().join(',');
+  return a !== b;
+}
+function edRenderInto(mainEl, shellEl, S, opts) {
+  opts = opts || {};
+  ST.ensure(S);
+  if (!ED.draft || ED.actFor !== (S.act || 'ryo')) edReset(S);
+  var DMIN = ST.DMIN || 15, DMAX = ST.DMAX || 20, COP = ST.COP || { common: 4, uncommon: 4, rare: 4, epic: 2, legendary: 1 };
+  var inDraft = {}; ED.draft.forEach(function (k) { inDraft[k] = 1; });
+  var boxKeys = (S.cards || []).filter(function (r) { return !inDraft[r.k]; }).map(function (r) { return r.k; });
+  var validErr = ST.deckCheck ? ST.deckCheck(S, ED.draft) : (ED.draft.length < DMIN || ED.draft.length > DMAX ? 'Need 15-20 cards' : null);
+  var valid = !validErr && ED.draft.length >= DMIN && ED.draft.length <= DMAX;
+  var cnt = { atk: 0, guard: 0, charge: 0, heal: 0 };
+  ED.draft.forEach(function (k) { var c = ST.card(S, k); if (c && cnt[c.t] != null) cnt[c.t]++; });
+  var hasHeal = (S.cards || []).some(function (r) { var c = E.cards()[r.id]; return c && c.t === 'heal'; });
+
+  var deckStacks = g291GroupKeys(S, ED.draft, ED.filter, ED.sort);
+  var boxStacks = g291GroupKeys(S, boxKeys, ED.filter, ED.sort);
+  if (!ED.selBoxKey && boxStacks.length) ED.selBoxKey = boxStacks[0].key;
+  if (ED.selBoxKey && !boxStacks.some(function (x) { return x.key === ED.selBoxKey; })) {
+    ED.selBoxKey = boxStacks.length ? boxStacks[0].key : null;
+  }
+
+  var deckCopyCount = {};
+  ED.draft.forEach(function (k) { var v = ST.vk(S, k); deckCopyCount[v] = (deckCopyCount[v] || 0) + 1; });
+
+  mainEl.innerHTML =
+    '<div class="g291-meter">' +
+      '<div class="g291-mtxt">ACTIVE DECK <strong>' + ED.draft.length + '</strong><span>/ ' + DMAX + ' \u00b7 MIN ' + DMIN + '</span></div>' +
+      '<div class="g291-valid' + (valid ? '' : ' bad') + '">' + (valid ? '\u2713 ' + DMIN + '\u2013' + DMAX + ' VALID' : 'NEED ' + DMIN + '\u2013' + DMAX) + '</div>' +
+    '</div>' +
+    '<div class="g291-fbar">' +
+      '<span class="g291-flab">FILTER</span>' +
+      '<button type="button" class="g291-fpill all' + (ED.filter === 'all' ? ' active' : '') + '" data-f="all">All</button>' +
+      '<button type="button" class="g291-fpill atk' + (ED.filter === 'atk' ? ' active' : '') + '" data-f="atk">\u2694 Attack ' + cnt.atk + '</button>' +
+      '<button type="button" class="g291-fpill guard' + (ED.filter === 'guard' ? ' active' : '') + '" data-f="guard">\ud83d\udee1 Guard ' + cnt.guard + '</button>' +
+      '<button type="button" class="g291-fpill charge' + (ED.filter === 'charge' ? ' active' : '') + '" data-f="charge">\u26a1 Charge ' + cnt.charge + '</button>' +
+      (hasHeal ? '<button type="button" class="g291-fpill heal' + (ED.filter === 'heal' ? ' active' : '') + '" data-f="heal">\u271a Heal ' + cnt.heal + '</button>' : '') +
+      '<button type="button" class="g291-sort" id="g291Sort">Sort: ' + (ED_SORT_LABELS[ED.sort] || 'Type') + ' \u25be</button>' +
+    '</div>' +
+    '<div class="g291-panes">' +
+      '<div class="g291-pane" data-pane="deck">' +
+        '<div class="g291-ph"><b>ACTIVE DECK</b><small>' + ED.draft.length + ' / ' + DMAX + ' \u00b7 \u2192 bench</small></div>' +
+        '<div class="g291-pgrid" id="g291DeckGrid"></div>' +
+      '</div>' +
+      '<div class="g291-swap-mid" aria-hidden="true">\u21c4</div>' +
+      '<div class="g291-pane" data-pane="box">' +
+        '<div class="g291-ph"><b>CARD BOX</b><small>RESERVE ' + boxKeys.length + ' \u00b7 \u2190 add</small></div>' +
+        '<div class="g291-pgrid" id="g291BoxGrid"></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="g291-hint">Identical cards stack \u00b7 tap <span class="r">BENCH \u2192</span> or <span class="g">\u2190 ADD</span> to move 1 copy</div>' +
+    '<div class="g291-foot">' +
+      '<button type="button" class="g291-btn dark" id="g291Undo"' + (edDirty() ? '' : ' disabled') + '>UNDO</button>' +
+      '<button type="button" class="g291-btn parch" id="g291Save"' + (valid ? '' : ' disabled') + '>SAVE DECK</button>' +
+    '</div>';
+
+  var dGrid = mainEl.querySelector('#g291DeckGrid');
+  var bGrid = mainEl.querySelector('#g291BoxGrid');
+
+  function makeStackEl(stk, isDeck) {
+    var wrap = el('div', 'g291-stk' + (!isDeck && ED.selBoxKey === stk.key ? ' box-sel' : ''));
+    wrap.dataset.id = stk.r.id;
+    wrap.dataset.stackKey = stk.key;
+    var cw = el('div', 'g291-cw');
+    if (stk.keys.length >= 3) cw.dataset.stack = '3';
+    else if (stk.keys.length === 2) cw.dataset.stack = '2';
+    var cin = el('div', 'g291-cinner');
+    cin.appendChild(UI.ST.cardEl(stk.c, 'hand'));
+    var ep = g291EnhPlus(stk.r);
+    if (ep > 0) cin.appendChild(el('span', 'g291-enhbadge', '+' + ep));
+    cw.appendChild(cin);
+    cw.onclick = function (e) {
+      e.stopPropagation();
+      if (AU) AU.play('ui_sel');
+      if (!isDeck) ED.selBoxKey = stk.key;
+      g291OpenInspect(shellEl, S, stk.r);
+    };
+    wrap.appendChild(cw);
+    wrap.appendChild(el('span', 'g291-cnt', '\u00d7' + stk.keys.length));
+
+    var btn = el('button', 'g291-act ' + (isDeck ? 'bench' : 'add'), isDeck ? 'BENCH \u2192' : '\u2190 ADD');
+    btn.type = 'button';
+    if (isDeck) {
+      var canBench = ED.draft.length > DMIN;
+      btn.disabled = !canBench;
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        if (ED.draft.length <= DMIN) { if (UI.flash) UI.flash('Active Deck needs at least ' + DMIN + ' cards.'); return; }
+        var kMove = stk.keys[stk.keys.length - 1];
+        ED.draft = ED.draft.filter(function (x) { return x !== kMove; });
+        ED.selBoxKey = stk.key;
+        if (AU) AU.play('ui_sel');
+        UI.ev('gg291:bench:' + stk.r.id);
+        edRenderInto(mainEl, shellEl, S, opts);
+      };
+    } else {
+      var v = ST.vk(S, stk.keys[0]);
+      var lim = COP[stk.c.rarity] || 4;
+      var canAdd = ED.draft.length < DMAX && (deckCopyCount[v] || 0) < lim;
+      btn.disabled = !canAdd;
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        if (ED.draft.length >= DMAX) { if (UI.flash) UI.flash('Active Deck is full (' + DMAX + ').'); return; }
+        if ((deckCopyCount[v] || 0) >= lim) { if (UI.flash) UI.flash('Max ' + lim + ' copies of this card in deck.'); return; }
+        var kMove = stk.keys[0];
+        ED.draft = ED.draft.concat([kMove]);
+        ED.selBoxKey = stk.key;
+        if (AU) AU.play('ui_sel');
+        UI.ev('gg291:add:' + stk.r.id);
+        edRenderInto(mainEl, shellEl, S, opts);
+      };
+    }
+    wrap.appendChild(btn);
+    return wrap;
+  }
+
+  if (!deckStacks.length) dGrid.appendChild(el('div', 'g291-empty-pane', 'No matching cards in Active Deck.'));
+  else deckStacks.forEach(function (stk) { dGrid.appendChild(makeStackEl(stk, true)); });
+
+  if (!boxStacks.length) bGrid.appendChild(el('div', 'g291-empty-pane', ED.filter === 'all' ? 'Card Box is empty.' : 'No matching reserve cards.'));
+  else boxStacks.forEach(function (stk) { bGrid.appendChild(makeStackEl(stk, false)); });
+
+  mainEl.querySelectorAll('.g291-fpill').forEach(function (b) {
+    b.onclick = function (e) {
+      e.stopPropagation();
+      if (AU) AU.play('ui_sel');
+      var f = b.dataset.f;
+      ED.filter = (f === 'all' || ED.filter === f) ? 'all' : f;
+      edRenderInto(mainEl, shellEl, S, opts);
+    };
+  });
+  var sortBtn = mainEl.querySelector('#g291Sort');
+  if (sortBtn) sortBtn.onclick = function (e) {
+    e.stopPropagation();
+    if (AU) AU.play('ui_sel');
+    var idx = ED_SORTS.indexOf(ED.sort);
+    ED.sort = ED_SORTS[(idx + 1) % ED_SORTS.length];
+    edRenderInto(mainEl, shellEl, S, opts);
+  };
+  var undoBtn = mainEl.querySelector('#g291Undo');
+  if (undoBtn) undoBtn.onclick = function (e) {
+    e.stopPropagation();
+    if (AU) AU.play('ui_back');
+    ED.draft = ED.orig.slice();
+    UI.ev('gg291:undo');
+    edRenderInto(mainEl, shellEl, S, opts);
+  };
+  var saveBtn = mainEl.querySelector('#g291Save');
+  if (saveBtn) saveBtn.onclick = function (e) {
+    e.stopPropagation();
+    if (!valid) return;
+    S.deck = ED.draft.slice();
+    ED.orig = S.deck.slice();
+    ST.syncOwn(S);
+    save();
+    if (AU) AU.play('pl_heal', { gain: 0.55 });
+    if (UI.flash) UI.flash('Deck saved (' + S.deck.length + ' cards).');
+    UI.ev('gg291:save:' + S.deck.length);
+    edRenderInto(mainEl, shellEl, S, opts);
+  };
+}
+
+/* === Aoi — Edit Deck (v4_1_aoi_edit_deck_final.png): NO Break Down button === */
+function openEditDeck(S, opt) {
+  opt = opt || {}; V.S = S; evoBindOpt(S, opt);
+  ST.ensure(S);
+  edReset(S);
+  var gem = (ST.ESSENCE && ST.ESSENCE.icon) || '\u2726';
+  var back = function () {
+    if (AU) AU.play('ui_back');
+    if (V.onBack) { var go = V.onBack; V.onBack = null; close(); setTimeout(go, 0); return; }
+    close();
+  };
+  function draw() {
+    var n = host(); n.className = 'on gg291 aoi-edit';
+    n.onclick = function (e) { e.stopPropagation(); };
+    n.onpointerdown = function (e) { e.stopPropagation(); };
+    n.innerHTML = '<div class="g291-shell">' +
+      '<div class="g291-top">' +
+        '<button type="button" class="g291-back" id="ehBack">\u2039 Back</button>' +
+        '<div class="g291-title">EDIT DECK</div>' +
+        '<div class="g291-wallet"><span class="g291-pill single">' + gem + ' ' + ess() + '</span></div>' +
+      '</div>' +
+      (V.onSwitch ? '<div class="g291-subbar"><span class="g291-sublab">FIGHTER DECK</span>' + g291FighterToggleHtml(S) + '</div>' : '') +
+      '<div class="g291-main" id="g291Main"></div>' +
+    '</div>';
+    var shellEl = n.querySelector('.g291-shell');
+    n.querySelector('#ehBack').onclick = back;
+    n.querySelectorAll('.g291-sw button').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        if (!V.onSwitch || b.dataset.ch === (S.act || 'ryo')) return;
+        if (AU) AU.play('ui_sel');
+        V.onSwitch(b.dataset.ch);
+        edReset(S);
+        draw();
+      };
+    });
+    edRenderInto(n.querySelector('#g291Main'), shellEl, S, { mode: 'aoi' });
+  }
+  draw();
+  UI.ev('gg291:aoi:editdeck:open');
+}
+
+/* === Genji — Evolve Moves (v2_1_genji_evolve_moves.png) === */
 function openEvo(S, opt) {
-  opt = opt || {}; V.S = S;
-  if (opt !== V) { V.save = opt.save || V.save; V.onClose = opt.onClose || null; V.onSwitch = opt.onSwitch || null; V.fromTrain = !!opt.fromTrain; V.onBack = opt.onBack || null; }
-  function back() { if (AU) AU.play('ui_back'); if (V.onBack) { var go = V.onBack; V.onBack = null; close(); setTimeout(go, 0); return; } if (V.fromTrain) openTrain(V.S, V); else close(); }
+  opt = opt || {}; V.S = S; evoBindOpt(S, opt);
+  function back() {
+    if (AU) AU.play('ui_back');
+    if (V.onBack) { var go = V.onBack; V.onBack = null; close(); setTimeout(go, 0); return; }
+    if (V.fromTrain) openTrain(V.S, V); else close();
+  }
   var ch = (S.chapter | 0) || 1;
-  if (ch < 2) { var b0 = shell('Evolve Your Moves', ''); b0.innerHTML = '<p class="eempty">That lesson waits until Chapter 2. Genji teaches it, free. Further practice costs Spirit Essence.</p>'; document.getElementById('ehBack').onclick = back; UI.ev('enh:evo:gated:ch1'); return; }
-  if (!S.evoLesson) {
+  if (ch < 2 || !S.evoLesson) {
     var b1 = shell('Evolve Your Moves', 'Genji');
-    b1.innerHTML = '<p class="elead">\u201cI can push your basic moves into stronger ones. The lesson\u2019s on me. Further practice costs Spirit Essence.\u201d</p><button type="button" class="ego" id="ehLearn">Learn the technique</button>'; /* sun3-sota: no medallion */
+    b1.innerHTML = '<p class="elead">\u201cI can push your basic moves into stronger ones. The lesson\u2019s on me. Further practice costs Spirit Essence.\u201d</p><button type="button" class="ego" id="ehLearn">Learn the technique</button>';
     var learn = b1.querySelector('#ehLearn');
     if (learn) learn.onclick = function () { S.evoLesson = 1; save(); if (AU) AU.play('pl_heal', { gain: 0.6 }); UI.ev('enh:evo:learn'); openEvo(S, V); };
     document.getElementById('ehBack').onclick = back;
     UI.ev('enh:evo:locked:' + (S.seal | 0)); return;
   }
-  var body = evoOpenShell('Evolve Your Moves', '');
-  var edges = evoEdges(S.act || 'ryo').filter(function (e) { return e.teacher === 'genji' && e.ch === 2; });
-  var groups = [];
-  edges.forEach(function (e) { var from = E.cards()[e.from], to = E.cards()[e.to], n = owned(e.from).length; if (!from || !to || !n) return; groups.push({ e: e, from: from, to: to, n: n }); });
-  var face = evoFace();
-  if (!groups.length) {
-    body.innerHTML = evoQuoteHtml('\u201cShow me a basic move. I\u2019ll make it hit harder.\u201d') + '<p class="eempty">Nothing of yours that I can push further. Other trainers out in the world go past this gym.</p>';
-    document.getElementById('ehBack').onclick = back; UI.ev('enh:evo:open'); return;
-  }
-  if (!groups.some(function (g) { return g.e.from === M.evoFrom; })) M.evoFrom = groups[0].e.from;
-  var g = groups.filter(function (x) { return x.e.from === M.evoFrom; })[0];
-  var price = evoPrice(), pick = null, block = '';
-  owned(g.e.from).forEach(function (r) { if (pick) return; var w = evoBlock(S, r, g.e, g.to); if (!w) pick = r; else if (!block) block = w; });
-  var short = Math.max(0, price - ess());
-  var chips = evoChipsHtml(groups.map(function (x) { return { id: x.e.from, label: x.from.n + ' \u00d7' + x.n, on: x.e.from === g.e.from }; }));
-  var left = E.upgraded(g.e.from, 0), right = E.upgraded(g.e.to, 0);
-  var stat = evoBitName(left) === evoBitName(right) ? (evoBitName(left) + ' ' + evoBit(left) + ' \u2192 ' + evoBit(right)) : (evoBitName(left) + ' ' + evoBit(left) + ' \u2192 ' + evoBitName(right) + ' ' + evoBit(right));
   var gem = (ST.ESSENCE && ST.ESSENCE.icon) || '\u2726';
-  body.innerHTML = evoQuoteHtml('\u201cShow me a basic move. I\u2019ll make it hit harder.\u201d') + chips + evoSpreadHtml('Your move', 'Evolved') +
-    '<p class="ediff">' + stat + ' <span>Slots ' + slotsOf(g.from) + ' \u2192 ' + slotsOf(g.to) + '</span></p>' +
-    '<p class="eown">Copies you own: ' + g.n + '</p>' +
-    '<button type="button" class="ego" id="ehEvo"' + (pick ? '' : ' disabled') + '>Evolve \u00b7 ' + gem + ' ' + price + '</button>' +
-    (short && block === 'essence' ? '<p class="eneed">Need ' + short + ' more ' + gem + '</p>' : (block && block !== 'essence' ? '<p class="eneed">' + block + '</p>' : ''));
-  evoFillSpread(body, left, right, true);
-  evoBindChips(body, function (id) { M.evoFrom = id; openEvo(S, V); });
-  var go = body.querySelector('#ehEvo');
-  if (go && pick) go.onclick = function () {
-    if (!pick || evoBlock(S, pick, g.e, g.to)) return;
-    S.ess = ess() - price; var car = carry(g.from, g.to, pick.enh); pick.id = g.e.to; pick.enh = car.enh; pick.freeRe = (pick.freeRe | 0) + car.freeRe; ST.syncOwn(S); save();
-    UI.ev('enh:evo:' + g.e.from + ':' + g.e.to);
-    flameStop(); var panel = document.getElementById('wenh'); if (panel) panel.classList.remove('on');
-    var again = function () { openEvo(S, V); };
-    if (root.MAT && root.MAT.genji) root.MAT.genji(g.to.n, again, { mode: 'evo', card: g.e.to }); else { if (AU) AU.play('pl_heal', { gain: 0.7 }); again(); }
-  };
-  var later = evoEdges(S.act || 'ryo').filter(function (e) { return e.teacher !== 'genji'; });
-  if (later.length) body.appendChild(el('p', 'ekept', 'Not from me: ' + later.slice(0, 4).map(function (e) { return E.cards()[e.to] ? E.cards()[e.to].n : e.to; }).join(', ') + (later.length > 4 ? '\u2026' : '') + '. Other trainers can take those further.'));
-  document.getElementById('ehBack').onclick = back;
-  UI.ev('enh:evo:open:' + g.e.from);
+  function draw() {
+    var n = host(); n.className = 'on gg291 genji-evo';
+    n.onclick = function (e) { e.stopPropagation(); };
+    n.onpointerdown = function (e) { e.stopPropagation(); };
+    var edges = evoEdges(S.act || 'ryo').filter(function (e) { return e.teacher === 'genji' && e.ch === 2; });
+    var groups = [];
+    edges.forEach(function (e) { var from = E.cards()[e.from], to = E.cards()[e.to], cnt = owned(e.from).length; if (!from || !to || !cnt) return; groups.push({ e: e, from: from, to: to, n: cnt }); });
+    var bodyHtml = '';
+    if (!groups.length) {
+      bodyHtml = '<p class="g291-buysub" style="padding:28px 12px">Nothing of yours that I can push further. Other trainers out in the world go past this gym.</p>';
+    } else {
+      if (!groups.some(function (g) { return g.e.from === M.evoFrom; })) M.evoFrom = groups[0].e.from;
+      var g = groups.filter(function (x) { return x.e.from === M.evoFrom; })[0];
+      var price = evoPrice(), pick = null, block = '';
+      owned(g.e.from).forEach(function (r) { if (pick) return; var w = evoBlock(S, r, g.e, g.to); if (!w) pick = r; else if (!block) block = w; });
+      var short = Math.max(0, price - ess());
+      var left = E.upgraded(g.e.from, 0), right = E.upgraded(g.e.to, 0);
+      var statLabel = evoBitName(left).toUpperCase();
+      var statVal = evoBit(left) + ' \u2192 <em>' + evoBit(right) + (right.hits > 1 ? ' hits' : '') + '</em>';
+      bodyHtml =
+        '<div class="g291-sec">PICK A BASIC MOVE</div>' +
+        '<div class="g291-echips">' + groups.map(function (x) {
+          var on = x.e.from === g.e.from;
+          return '<button type="button" class="g291-echip' + (on ? ' active' : '') + '" data-from="' + x.e.from + '">' +
+            (on ? '<span class="g291-echip-chk">\u2713</span>' : '') +
+            '<div class="g291-echip-c" data-cid="' + x.e.from + '"></div>' +
+            '<b>' + x.from.n + '</b><small>\u00d7' + x.n + ' owned</small></button>';
+        }).join('') + '</div>' +
+        '<div class="g291-sec">EVOLUTION PREVIEW</div>' +
+        '<div class="g291-eprev">' +
+          '<div class="g291-ecol"><span class="g291-ecol-lab">YOUR MOVE</span><div class="g291-ecard" id="evoFrom"></div><span class="g291-ecol-sub">' + (RN[left.rarity] || 'Common') + ' \u00b7 ' + g291RoleLabel(left.t) + '</span></div>' +
+          '<div class="g291-earr">\u2192<small>EVOLVE</small></div>' +
+          '<div class="g291-ecol"><span class="g291-ecol-lab">EVOLVED</span><div class="g291-ecard to" id="evoTo"></div><span class="g291-ecol-sub">' + (RN[right.rarity] || 'Uncommon') + ' \u00b7 ' + g291RoleLabel(right.t) + '</span></div>' +
+        '</div>' +
+        '<div class="g291-etiles">' +
+          '<div class="g291-etile"><small>' + statLabel + '</small><b>' + statVal + '</b></div>' +
+          '<div class="g291-etile"><small>ENHANCE SLOTS</small><b>' + slotsOf(g.from) + ' \u2192 <em>' + slotsOf(g.to) + '</em></b></div>' +
+          '<div class="g291-etile"><small>RARITY</small><b>' + (RN[left.rarity] || 'Common') + ' \u2192 <em>' + (RN[right.rarity] || 'Uncommon') + '</em></b></div>' +
+          '<div class="g291-etile"><small>COPIES YOU OWN</small><b>' + g.n + ' ' + g.from.n + '</b></div>' +
+        '</div>' +
+        '<button type="button" class="g291-btn parch" id="ehEvo"' + (pick ? '' : ' disabled') + ' style="width:100%;min-height:48px">EVOLVE MOVE \u00b7 ' + gem + ' ' + price + ' ESSENCE</button>' +
+        (short && block === 'essence' ? '<p class="g291-eneed">Need ' + short + ' more ' + gem + ' Spirit Essence</p>' : (block && block !== 'essence' ? '<p class="g291-eneed">' + block + '</p>' : ''));
+    }
+    n.innerHTML = '<div class="g291-shell">' +
+      '<div class="g291-top">' +
+        '<button type="button" class="g291-back" id="ehBack">\u2039 Back</button>' +
+        '<div class="g291-title">EVOLVE MOVES</div>' +
+        '<div class="g291-wallet"><span class="g291-pill single">' + gem + ' ' + ess() + '</span></div>' +
+      '</div>' +
+      g291GenjiBannerHtml(S, '\u201cShow me a basic move. I\u2019ll make it hit harder.\u201d') +
+      '<div class="g291-evowrap">' + bodyHtml + '</div>' +
+    '</div>';
+    n.querySelector('#ehBack').onclick = back;
+    n.querySelectorAll('.g291-sw button').forEach(function (b) {
+      b.onclick = function (e) { e.stopPropagation(); if (!V.onSwitch || b.dataset.ch === (S.act || 'ryo')) return; if (AU) AU.play('ui_sel'); V.onSwitch(b.dataset.ch); draw(); };
+    });
+    if (groups.length) {
+      n.querySelectorAll('.g291-echip-c').forEach(function (box) {
+        box.appendChild(UI.ST.cardEl(E.upgraded(box.dataset.cid, 0), 'hand'));
+      });
+      var gCur = groups.filter(function (x) { return x.e.from === M.evoFrom; })[0];
+      var fromSlot = n.querySelector('#evoFrom'), toSlot = n.querySelector('#evoTo');
+      if (fromSlot) fromSlot.appendChild(UI.ST.cardEl(E.upgraded(gCur.e.from, 0), 'big'));
+      if (toSlot) toSlot.appendChild(UI.ST.cardEl(E.upgraded(gCur.e.to, 0), 'big'));
+      n.querySelectorAll('.g291-echip').forEach(function (b) {
+        b.onclick = function () { if (AU) AU.play('ui_sel'); M.evoFrom = b.dataset.from; draw(); };
+      });
+      var go = n.querySelector('#ehEvo');
+      var price2 = evoPrice(), pick2 = null;
+      owned(gCur.e.from).forEach(function (r) { if (!pick2 && !evoBlock(S, r, gCur.e, gCur.to)) pick2 = r; });
+      if (go && pick2) go.onclick = function () {
+        if (!pick2 || evoBlock(S, pick2, gCur.e, gCur.to)) return;
+        S.ess = ess() - price2;
+        pick2.spent = (pick2.spent | 0) + (price2 | 0);
+        var car = carry(gCur.from, gCur.to, pick2.enh);
+        pick2.id = gCur.e.to; pick2.enh = car.enh; pick2.freeRe = (pick2.freeRe | 0) + car.freeRe;
+        ST.syncOwn(S); save();
+        UI.ev('enh:evo:' + gCur.e.from + ':' + gCur.e.to);
+        flameStop(); var panel = document.getElementById('wenh'); if (panel) panel.classList.remove('on');
+        var again = function () { openEvo(S, V); };
+        if (root.MAT && root.MAT.genji) root.MAT.genji(gCur.to.n, again, { mode: 'evo', card: gCur.e.to }); else { if (AU) AU.play('pl_heal', { gain: 0.7 }); again(); }
+      };
+    }
+  }
+  draw();
+  UI.ev('enh:evo:open');
 }
 function evoOpenShell(title, pill) {
   var body = shell(title, '');
@@ -19375,19 +20316,6 @@ function evoChipsHtml(chips) {
     return '<button type="button" class="echip' + (x.on ? ' on' : '') + '" data-from="' + x.id + '">' + x.label + '</button>';
   }).join('') + '</div>';
 }
-function evoSpreadHtml(fromLab, toLab) {
-  return '<div class="estage"><div class="evo-from"><span class="elab">' + fromLab + '</span><div class="eslot" id="evoFrom"></div></div>' +
-    '<i class="evo-arrow" aria-hidden="true">\u2192</i>' +
-    '<div class="evo-to"><canvas class="eflame" aria-hidden="true"></canvas><span class="elab ev">' + toLab + '</span><div class="eslot" id="evoTo"></div></div></div>';
-}
-function evoFillSpread(body, left, right, flame) {
-  body.querySelector('#evoFrom').appendChild(UI.ST.cardEl(left, 'big'));
-  body.querySelector('#evoTo').appendChild(UI.ST.cardEl(right, 'big'));
-  if (flame) evoFlames(body.querySelector('.eflame'));
-}
-function evoBindChips(body, onPick) {
-  body.querySelectorAll('.echip').forEach(function (b) { b.onclick = function () { if (AU) AU.play('ui_sel'); onPick(b.dataset.from); }; });
-}
 function evoBindOpt(S, opt) {
   if (opt !== V) { V.save = opt.save || V.save; V.onClose = opt.onClose || null; V.onSwitch = opt.onSwitch || null; V.fromTrain = !!opt.fromTrain; V.onBack = opt.onBack || null; }
 }
@@ -19405,62 +20333,329 @@ function learnBuy(S, id, again) {
   if (!r || learnBlock(S, r) || !ST.grant) return false;
   S.ess = ess() - Lrn.cost; ST.grant(S, id, 1); ST.syncOwn(S); save();
   UI.ev('enh:learn:' + id + ':' + (r.own + 1)); UI.ev('world:c2:genji:learn:buy:' + id + ':' + (r.own + 1));
-  flameStop(); var panel = document.getElementById('wenh'); if (panel) panel.classList.remove('on');
-  var go = again || function () {};
-  if (root.MAT && root.MAT.genji) root.MAT.genji(r.n, go, { mode: 'learn', who: who, card: id }); else { if (AU) AU.play('pl_heal', { gain: 0.7 }); go(); }
+  if (again) again();
   return true;
 }
 function learnPlain(c) { var d = document.createElement('div'); d.innerHTML = E.cardText(c) || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+
+/* === Genji — Switch Up Your Style 3-Tab Hub (Edit Deck | Buy Cards | Break Down v5) === */
+var HUB = { tab: 'deck', bdSel: [], bdFocus: 0 };
 function openLearn(S, opt) {
   opt = opt || {}; V.S = S; evoBindOpt(S, opt);
-  var busy = false;
-  var back = function () { if (busy) return; if (AU) AU.play('ui_back'); if (V.onBack) { var go = V.onBack; V.onBack = null; close(); setTimeout(go, 0); return; } if (V.fromTrain) openTrain(V.S, V); else close(); };
-  var Lrn = learnSpec(), gem = (ST.ESSENCE && ST.ESSENCE.icon) || '\u2726';
-  var body = evoOpenShell('Switch up your style', '<span class="eseal" title="Spirit Essence">' + gem + ' ' + ess() + '</span>');
-  var panel = document.getElementById('wenh'); if (panel) panel.classList.add('learn');
-  var rows = learnRows(S);
-  if (!rows.length) {
-    body.innerHTML = evoQuoteHtml('\u201cNothing of yours I can start from.\u201d') + '<p class="eempty">Your style starts with the five basics. Come back when you have a fighter in the room.</p>';
-    document.getElementById('ehBack').onclick = back; UI.ev('enh:learn:open'); return;
-  }
-  if (!rows.some(function (r) { return r.id === M.learnId; })) M.learnId = rows[0].id;
-  var g = rows.filter(function (r) { return r.id === M.learnId; })[0];
-  var block = learnBlock(S, g), price = Lrn.cost, cap = Lrn.cap, short = Math.max(0, price - ess()), can = !block;
-  var chips = evoChipsHtml(rows.map(function (x) { return { id: x.id, label: x.n + ' \u00d7' + x.own, on: x.id === g.id }; }));
-  var slots = '', i;
-  for (i = 0; i < cap; i++) slots += '<i class="lslot' + (i < g.own ? ' has' : (i === g.own && g.own < cap ? ' next' : '')) + '" data-i="' + i + '"></i>';
-  body.innerHTML = evoQuoteHtml('\u201cWant a different rhythm in the ring? Pick a move and we\u2019ll lean harder into it.\u201d') + chips +
-    '<div class="lstage"><div class="lhero" id="lhero"><span class="lrib">+1 copy</span></div>' +
-    '<div class="lslots" id="lslots" role="img" aria-label="' + g.own + ' of ' + cap + ' copies owned">' + slots + '</div>' +
-    '<p class="lcount">' + g.own + ' / ' + cap + ' copies</p>' +
-    '<p class="lline">' + learnPlain(g.card) + '</p></div>' +
-    '<button type="button" class="ego" id="ehLearn"' + (can ? '' : ' disabled') + '>Learn \u00b7 ' + gem + ' ' + price + '</button>' +
-    (block === 'essence' ? '<p class="eneed">Need ' + short + ' more ' + gem + '</p>' : (block === 'cap' ? '<p class="eneed">The most you can carry (' + cap + ').</p>' : ''));
-  body.querySelector('#lhero').insertBefore(UI.ST.cardEl(E.upgraded(g.id, 0), 'big'), body.querySelector('.lrib'));
-  evoBindChips(body, function (id) { if (busy) return; M.learnId = id; openLearn(S, V); });
-  /* the copy slides from the big card into the glowing slot (~0.4 s, transform and opacity only), then the purchase and Genji's lesson run */
-  function slide(done) {
-    var hero = body.querySelector('#lhero .card'), slot = body.querySelector('#lslots .lslot.next'), reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!hero || !slot || reduce || !hero.animate) { done(); return; }
-    var a = hero.getBoundingClientRect(), b = slot.getBoundingClientRect(), fly = document.createElement('i');
-    fly.className = 'lslot has lfly'; fly.style.left = b.left + 'px'; fly.style.top = b.top + 'px'; fly.style.width = b.width + 'px'; fly.style.height = b.height + 'px';
-    panel.appendChild(fly);
-    var dx = (a.left + a.width / 2) - (b.left + b.width / 2), dy = (a.top + a.height / 2) - (b.top + b.height / 2), s = Math.min(a.width / b.width, 3.4) * 0.8, fin = false;
-    function end() { if (fin) return; fin = true; slot.classList.remove('next'); slot.classList.add('has'); if (fly.parentNode) fly.remove(); done(); }
-    var an = fly.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')', opacity: 0.0 }, { transform: 'translate(' + (dx * 0.55) + 'px,' + (dy * 0.55) + 'px) scale(' + (s * 0.6 + 0.4) + ')', opacity: 1, offset: 0.35 }, { transform: 'translate(0,0) scale(1)', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'forwards' });
-    an.onfinish = end; an.oncancel = end; setTimeout(end, 520);
-  }
-  var goBtn = body.querySelector('#ehLearn');
-  if (goBtn && can) goBtn.onclick = function () {
-    if (busy) return; busy = true; goBtn.disabled = true; if (AU) AU.play('ui_sel');
-    slide(function () { if (!learnBuy(S, g.id, function () { openLearn(S, V); })) { busy = false; openLearn(S, V); } });
+  ST.ensure(S);
+  HUB.tab = (opt.tab === 'buy' || opt.tab === 'break' || opt.tab === 'deck') ? opt.tab : 'deck';
+  HUB.bdSel = [];
+  HUB.bdFocus = 0;
+  edReset(S);
+  var gem = (ST.ESSENCE && ST.ESSENCE.icon) || '\u2726';
+  var back = function () {
+    if (AU) AU.play('ui_back');
+    if (V.onBack) { var go = V.onBack; V.onBack = null; close(); setTimeout(go, 0); return; }
+    if (V.fromTrain) openTrain(V.S, V); else close();
   };
-  document.getElementById('ehBack').onclick = back;
-  UI.ev('enh:learn:open:' + g.id);
-}
+  var quotes = {
+    deck: '\u201cWant a different rhythm? Let\u2019s set your deck.\u201d',
+    buy: '\u201cWant a different rhythm in the ring? Pick a move and we\u2019ll lean harder into it.\u201d',
+    break: '\u201cSpare copies? I\u2019ll turn them into essence.\u201d'
+  };
 
+  function openBreakConfirm(shellEl, selRecs) {
+    var old = shellEl.querySelector('.g291-modal'); if (old) old.remove();
+    if (!selRecs.length) return;
+    var vals = selRecs.map(function (r) { return ST.breakValue(S, r); });
+    var sumBase = 0, sumSpent = 0, sumTot = 0;
+    vals.forEach(function (v) { sumBase += v.base; sumSpent += v.spent; sumTot += v.total; });
+    var modal = el('div', 'g291-modal');
+    modal.dataset.mode = selRecs.length === 1 ? 'single' : 'multi';
+
+    function doConfirm() {
+      var res = ST.breakDownKeys(S, selRecs.map(function (r) { return r.k; }));
+      if (!res.ok) { if (UI.flash) UI.flash(res.err || 'Cannot break down.'); modal.remove(); return; }
+      save();
+      HUB.bdSel = [];
+      HUB.bdFocus = 0;
+      edReset(S);
+      if (AU) AU.play('pl_heal', { gain: 0.65 });
+      if (UI.flash) UI.flash('Broken down ' + res.count + ' card' + (res.count === 1 ? '' : 's') + ' for ' + gem + ' +' + res.total + ' Spirit Essence.');
+      UI.ev('gg291:breakdown:' + res.count + ':' + res.total);
+      draw();
+    }
+
+    if (selRecs.length === 1) {
+      var v0 = vals[0], r0 = selRecs[0];
+      modal.innerHTML =
+        '<div style="width:100%;display:flex;flex-direction:column;align-items:center">' +
+          '<div class="g291-single-card" id="g291SingleCard"></div>' +
+          '<div class="g291-mhead">Break down this card for Spirit Essence?</div>' +
+          '<p class="g291-msub">' + g291CopyName(r0) + ' (' + (RN[v0.rarity] || v0.rarity) + ') \u00b7 1 spare copy</p>' +
+          '<div class="g291-mmath"><div class="g291-math">' +
+            '<div class="g291-mbox"><small>Base</small><strong>+' + v0.base + '</strong></div>' +
+            '<span class="g291-mop">+</span>' +
+            '<div class="g291-mbox"><small>Spent Refund (100%)</small><strong>+' + v0.spent + '</strong></div>' +
+            '<span class="g291-mop">=</span>' +
+            '<div class="g291-mbox tot"><small>TOTAL</small><strong>' + gem + ' +' + v0.total + ' Spirit Essence</strong></div>' +
+          '</div></div>' +
+        '</div>' +
+        '<div class="g291-mbtns">' +
+          '<button type="button" class="g291-btn crim" id="g291BdNo">NO, CANCEL</button>' +
+          '<button type="button" class="g291-btn parch" id="g291BdYes">YES, BREAK DOWN</button>' +
+        '</div>';
+      modal.querySelector('#g291SingleCard').appendChild(UI.ST.cardEl(v0.card, 'big'));
+    } else {
+      HUB.bdFocus = Math.max(0, Math.min(selRecs.length - 1, HUB.bdFocus));
+      function paintWave() {
+        var idx = HUB.bdFocus, curV = vals[idx], curR = selRecs[idx];
+        modal.innerHTML =
+          '<div style="width:100%;display:flex;flex-direction:column;align-items:center">' +
+            '<div class="g291-mpill">' + selRecs.length + ' CARDS TO BREAK DOWN</div>' +
+            '<p class="g291-mhelp">Swipe or tap arrows to fan through cards</p>' +
+            '<div class="g291-wave" id="g291Wave"></div>' +
+            '<div class="g291-fnav">' +
+              '<button type="button" class="g291-farr" id="g291FanPrev" aria-label="Previous card">\u25c0</button>' +
+              '<div class="g291-flabel">' + g291CopyName(curR) + ' \u00b7 ' + (idx + 1) + ' / ' + selRecs.length + ' \u00b7 +' + curV.total + ' ' + gem + '</div>' +
+              '<button type="button" class="g291-farr" id="g291FanNext" aria-label="Next card">\u25b6</button>' +
+            '</div>' +
+            '<div class="g291-dots">' + selRecs.map(function (_, i) {
+              return '<button type="button" class="g291-dot' + (i === idx ? ' active' : '') + '" data-i="' + i + '" aria-label="Card ' + (i + 1) + '"></button>';
+            }).join('') + '</div>' +
+            '<div class="g291-mhead">Break down these ' + selRecs.length + ' cards for Spirit Essence?</div>' +
+            '<div class="g291-mmath"><div class="g291-math">' +
+              '<div class="g291-mbox"><small>' + selRecs.length + ' Cards \u00b7 Base</small><strong>+' + sumBase + '</strong></div>' +
+              '<span class="g291-mop">+</span>' +
+              '<div class="g291-mbox"><small>Spent Refund</small><strong>+' + sumSpent + '</strong></div>' +
+              '<span class="g291-mop">=</span>' +
+              '<div class="g291-mbox tot"><small>TOTAL</small><strong>' + gem + ' +' + sumTot + ' Spirit Essence</strong></div>' +
+            '</div></div>' +
+          '</div>' +
+          '<div class="g291-mbtns">' +
+            '<button type="button" class="g291-btn crim" id="g291BdNo">NO, CANCEL</button>' +
+            '<button type="button" class="g291-btn parch" id="g291BdYes">YES, BREAK DOWN</button>' +
+          '</div>';
+        var wave = modal.querySelector('#g291Wave');
+        selRecs.forEach(function (r, i) {
+          var off = i - idx;
+          var wc = el('div', 'g291-wcard' + (off === 0 ? ' focus' : ''));
+          var tx = off * 72, ty = Math.abs(off) * 14, rot = off * 11, sc = off === 0 ? 1.02 : Math.max(0.76, 0.9 - Math.abs(off) * 0.06);
+          wc.style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotate(' + rot + 'deg) scale(' + sc + ')';
+          wc.style.zIndex = String(20 - Math.abs(off));
+          wc.style.opacity = Math.abs(off) > 2 ? '0' : String(off === 0 ? 1 : 0.88);
+          wc.appendChild(UI.ST.cardEl(vals[i].card, 'big'));
+          wc.onclick = function (e) { e.stopPropagation(); if (i !== HUB.bdFocus) { if (AU) AU.play('ui_sel'); HUB.bdFocus = i; paintWave(); } };
+          wave.appendChild(wc);
+        });
+        var sx = 0;
+        wave.onpointerdown = function (e) { sx = e.clientX; };
+        wave.onpointerup = function (e) {
+          var dx = e.clientX - sx;
+          if (Math.abs(dx) > 36) {
+            if (AU) AU.play('ui_sel');
+            HUB.bdFocus = (HUB.bdFocus + (dx < 0 ? 1 : -1) + selRecs.length) % selRecs.length;
+            paintWave();
+          }
+        };
+        modal.querySelector('#g291FanPrev').onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_sel'); HUB.bdFocus = (HUB.bdFocus - 1 + selRecs.length) % selRecs.length; paintWave(); };
+        modal.querySelector('#g291FanNext').onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_sel'); HUB.bdFocus = (HUB.bdFocus + 1) % selRecs.length; paintWave(); };
+        modal.querySelectorAll('.g291-dot').forEach(function (d) {
+          d.onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_sel'); HUB.bdFocus = +d.dataset.i; paintWave(); };
+        });
+        modal.querySelector('#g291BdNo').onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_back'); modal.remove(); };
+        modal.querySelector('#g291BdYes').onclick = function (e) { e.stopPropagation(); doConfirm(); };
+      }
+      paintWave();
+    }
+    var noBtn = modal.querySelector('#g291BdNo');
+    var yesBtn = modal.querySelector('#g291BdYes');
+    if (noBtn) noBtn.onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_back'); modal.remove(); };
+    if (yesBtn) yesBtn.onclick = function (e) { e.stopPropagation(); doConfirm(); };
+    shellEl.appendChild(modal);
+  }
+
+  function renderBuyTab(mainEl) {
+    var Lrn = learnSpec(), rows = learnRows(S), who = S.act === 'aoi' ? 'AOI' : 'RYO';
+    var cost = Lrn.cost, cap = Lrn.cap;
+    var wrap = el('div', 'g291-buywrap');
+    wrap.innerHTML =
+      '<p class="g291-buysub">Add an extra copy of any basic move to your collection (max ' + cap + ' per move).</p>' +
+      '<div class="g291-sec">' + who + '\u2019S BASIC MOVES</div>';
+    rows.forEach(function (row) {
+      var c = E.upgraded(row.id, 0);
+      var atMax = row.own >= cap, canBuy = !atMax && ess() >= cost;
+      var pips = '';
+      for (var i = 0; i < cap; i++) pips += '<i class="g291-pip' + (i < row.own ? ' has' : (i === row.own && !atMax ? ' next' : '')) + '"></i>';
+      var rEl = el('div', 'g291-brow');
+      rEl.dataset.id = row.id;
+      var cBox = el('div', 'g291-bcard');
+      cBox.appendChild(UI.ST.cardEl(c, 'hand'));
+      rEl.appendChild(cBox);
+      var badgeTxt = g291RoleLabel(c.t) + (c.t === 'charge' ? ' +' + E.spiritOf(c) : (c.v ? ' ' + c.v : '')) + (c.pierce ? ' \u00b7 Pierce' : '');
+      var info = el('div', 'g291-binfo',
+        '<div class="g291-bname">' + row.n + '</div>' +
+        '<span class="g291-rbadge ' + c.t + '">' + badgeTxt + '</span>' +
+        '<div class="g291-bdesc">' + learnPlain(c) + '</div>' +
+        '<div class="g291-bpips"><span>Owned: ' + row.own + ' / ' + cap + '</span>' + pips + '</div>');
+      rEl.appendChild(info);
+      if (atMax) {
+        rEl.appendChild(el('div', 'g291-bmax', '<b>MAX ' + cap + '/' + cap + '</b><span>Most you can carry</span>'));
+      } else {
+        var btn = el('button', 'g291-bcta', '+1 COPY<br>' + gem + ' ' + cost);
+        btn.type = 'button';
+        btn.disabled = !canBuy;
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          if (learnBuy(S, row.id)) {
+            if (AU) AU.play('pl_heal', { gain: 0.6 });
+            if (UI.flash) UI.flash('Added 1 ' + row.n + ' to your collection.');
+            edReset(S);
+            draw();
+          }
+        };
+        rEl.appendChild(btn);
+      }
+      wrap.appendChild(rEl);
+    });
+    wrap.appendChild(el('div', 'g291-bfoot', 'Each copy costs ' + gem + ' ' + cost + ' Spirit Essence. New copies go to your collection \u2014 use Edit Deck to put them in your deck.'));
+    mainEl.innerHTML = '';
+    mainEl.appendChild(wrap);
+  }
+
+  function renderBreakTab(mainEl, shellEl) {
+    var spares = ST.breakableSpares(S);
+    var spMap = {}; spares.forEach(function (r) { spMap[r.k] = r; });
+    HUB.bdSel = HUB.bdSel.filter(function (k) { return !!spMap[k]; });
+    var selSet = {}; HUB.bdSel.forEach(function (k) { selSet[k] = 1; });
+
+    var sumBase = 0, sumSpent = 0, sumTot = 0;
+    HUB.bdSel.forEach(function (k) {
+      var v = ST.breakValue(S, spMap[k]);
+      sumBase += v.base; sumSpent += v.spent; sumTot += v.total;
+    });
+    var nSel = HUB.bdSel.length;
+
+    mainEl.innerHTML =
+      '<div class="g291-safe">Showing breakable spare Card Box cards only<span>Active deck &amp; Signatures hidden</span></div>' +
+      '<div class="g291-bdbox">' +
+        '<div class="g291-bdh"><b>CARD BOX \u00b7 SPARES</b><span>' + spares.length + ' spare card' + (spares.length === 1 ? '' : 's') + ' \u00b7 tap cards to select</span></div>' +
+        '<div class="g291-bdgrid" id="g291BdGrid"></div>' +
+      '</div>' +
+      (spares.length ? (
+        '<div class="g291-sum">' +
+          '<div class="g291-sumtop">' +
+            '<b>' + nSel + ' CARD' + (nSel === 1 ? '' : 'S') + ' SELECTED</b>' +
+            (nSel > 0 ? '<button type="button" class="g291-clr" id="g291BdClear">Clear</button>' : '') +
+          '</div>' +
+          '<div class="g291-math">' +
+            '<div class="g291-mbox"><small>Base total</small><strong>+' + sumBase + '</strong></div>' +
+            '<span class="g291-mop">+</span>' +
+            '<div class="g291-mbox"><small>Spent Refund</small><strong>+' + sumSpent + '</strong></div>' +
+            '<span class="g291-mop">=</span>' +
+            '<div class="g291-mbox tot"><small>TOTAL</small><strong>' + gem + ' +' + sumTot + ' Essence</strong></div>' +
+          '</div>' +
+          '<button type="button" class="g291-sumcta" id="g291BdGo"' + (nSel > 0 ? '' : ' disabled') + '>' +
+            gem + ' BREAK DOWN ' + (nSel > 0 ? (nSel + ' CARD' + (nSel === 1 ? '' : 'S') + ' (+' + sumTot + ' ESSENCE)') : 'CARDS') +
+          '</button>' +
+        '</div>'
+      ) : '');
+
+    var grid = mainEl.querySelector('#g291BdGrid');
+    if (!spares.length) {
+      grid.innerHTML = '<div class="g291-bdempty"><b>No spare cards to break down</b><p>Only spare Card Box copies can be broken down. Bench extra copies in Edit Deck first.</p></div>';
+      return;
+    }
+    spares.forEach(function (r) {
+      var v = ST.breakValue(S, r), isSel = !!selSet[r.k];
+      var cardBtn = el('button', 'g291-mc' + (isSel ? ' sel' : ''));
+      cardBtn.type = 'button';
+      cardBtn.dataset.k = r.k;
+      cardBtn.dataset.id = r.id;
+      var w = el('div', 'g291-mcw');
+      var cin = el('div', 'g291-mcin');
+      cin.appendChild(UI.ST.cardEl(v.card, 'hand'));
+      w.appendChild(cin);
+      w.appendChild(el('span', isSel ? 'g291-chk' : 'g291-unchk', isSel ? '\u2713' : ''));
+      cardBtn.appendChild(w);
+      cardBtn.appendChild(el('span', 'g291-mcnm', g291CopyName(r)));
+      var valHtml = v.spent > 0
+        ? ('Base +' + v.base + ' \u00b7 Spent +' + v.spent + ' \u00b7 <b>' + gem + ' +' + v.total + '</b>')
+        : ('<b>' + gem + ' +' + v.total + '</b>');
+      cardBtn.appendChild(el('span', 'g291-mcval', valHtml));
+      cardBtn.onclick = function (e) {
+        e.stopPropagation();
+        if (AU) AU.play('ui_sel');
+        var ix = HUB.bdSel.indexOf(r.k);
+        if (ix >= 0) HUB.bdSel.splice(ix, 1);
+        else HUB.bdSel.push(r.k);
+        renderBreakTab(mainEl, shellEl);
+      };
+      grid.appendChild(cardBtn);
+    });
+    var clr = mainEl.querySelector('#g291BdClear');
+    if (clr) clr.onclick = function (e) { e.stopPropagation(); if (AU) AU.play('ui_back'); HUB.bdSel = []; renderBreakTab(mainEl, shellEl); };
+    var go = mainEl.querySelector('#g291BdGo');
+    if (go) go.onclick = function (e) {
+      e.stopPropagation();
+      if (!HUB.bdSel.length) return;
+      if (AU) AU.play('ui_sel');
+      HUB.bdFocus = 0;
+      openBreakConfirm(shellEl, HUB.bdSel.map(function (k) { return spMap[k]; }).filter(Boolean));
+    };
+  }
+
+  function draw() {
+    var n = host(); n.className = 'on gg291 genji-hub compact';
+    n.onclick = function (e) { e.stopPropagation(); };
+    n.onpointerdown = function (e) { e.stopPropagation(); };
+    var yStr = '\u00a5 ' + (yen().toLocaleString ? yen().toLocaleString('en-US') : yen());
+    n.innerHTML = '<div class="g291-shell">' +
+      '<div class="g291-top">' +
+        '<button type="button" class="g291-back" id="ehBack">\u2039 Back</button>' +
+        '<div class="g291-title">SWITCH UP<br>YOUR STYLE</div>' +
+        '<div class="g291-wallet">' +
+          '<span class="g291-pill" id="g291Yen">' + yStr + '</span>' +
+          '<span class="g291-pill" id="g291Ess">' + gem + ' ' + ess() + '</span>' +
+        '</div>' +
+      '</div>' +
+      g291GenjiBannerHtml(S, quotes[HUB.tab] || quotes.deck) +
+      '<div class="g291-tabs" role="tablist">' +
+        '<button type="button" role="tab" class="g291-tab' + (HUB.tab === 'deck' ? ' active' : '') + '" data-tab="deck">EDIT DECK</button>' +
+        '<button type="button" role="tab" class="g291-tab' + (HUB.tab === 'buy' ? ' active' : '') + '" data-tab="buy">BUY CARDS</button>' +
+        '<button type="button" role="tab" class="g291-tab' + (HUB.tab === 'break' ? ' active' : '') + '" data-tab="break">BREAK DOWN</button>' +
+      '</div>' +
+      '<div class="g291-main" id="g291Main"></div>' +
+    '</div>';
+    var shellEl = n.querySelector('.g291-shell');
+    var mainEl = n.querySelector('#g291Main');
+    n.querySelector('#ehBack').onclick = back;
+    n.querySelectorAll('.g291-tab').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        if (HUB.tab === b.dataset.tab) return;
+        if (AU) AU.play('ui_sel');
+        HUB.tab = b.dataset.tab;
+        UI.ev('gg291:tab:' + HUB.tab);
+        draw();
+      };
+    });
+    n.querySelectorAll('.g291-sw button').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        if (!V.onSwitch || b.dataset.ch === (S.act || 'ryo')) return;
+        if (AU) AU.play('ui_sel');
+        V.onSwitch(b.dataset.ch);
+        HUB.bdSel = [];
+        edReset(S);
+        draw();
+      };
+    });
+    if (HUB.tab === 'deck') edRenderInto(mainEl, shellEl, S, { mode: 'genji' });
+    else if (HUB.tab === 'buy') renderBuyTab(mainEl);
+    else renderBreakTab(mainEl, shellEl);
+  }
+  draw();
+  UI.ev('enh:learn:open');
+}
 root.GENJI_LEARN = LEARN;
-root.ENH = { openTrain: openTrain, openEnhance: openEnhance, openShop: openShop, openEvo: openEvo, openLearn: openLearn, learnBuy: learnBuy, LEARN: LEARN, isOpen: function () { var n = document.getElementById('wenh'); return !!(n && n.classList.contains('on')); } };
+root.ENH = { openTrain: openTrain, openEnhance: openEnhance, openShop: openShop, openEvo: openEvo, openLearn: openLearn, openEditDeck: openEditDeck, learnBuy: learnBuy, LEARN: LEARN, isOpen: function () { var n = document.getElementById('wenh'); return !!(n && n.classList.contains('on')); } };
+
 })(this);
 
 ;
@@ -25528,7 +26723,7 @@ function matEnding(done) { var p = matPath(), k = p || 'strategic', rl = matRole
   ev('world:mat:ending:' + (p || 'neutral') + ':' + (Wn ? (Wn === rl.act ? 'win' : 'lose') : 'draw')); matRun(mSteps(S, T), done); }
 function matEnd(done) { if (!W.matSeen) { if (done) done(); return; } W.matSeen = 0; if (!(W.inside && W.inside.id === 'train')) { if (done) done(); return; } matEnding(done); }
 root.MAT = { drill: matDrill, genji: matGenjiDrill, teach: matGenjiDrill, path: matPath, reset: function () { W.matSeen = 0; } };
-function hall(tab) { ev('world:hall'); if (!STORY) return; W.dlg = true; W.path = []; STORY.open(SAVE, { canSpend: true, tab: 'deck', save: function () { save(); hud(); }, onSwitch: function () { switchChar(); }, onClose: function () { setTimeout(function () { W.dlg = false; }, 50); hud(); } }); }
+function hall(tab) { ev('world:hall'); if (!STORY) return; W.dlg = true; W.path = []; if (root.ENH && root.ENH.openEditDeck) { root.ENH.openEditDeck(SAVE, { save: function () { save(); hud(); }, onSwitch: function (to) { switchChar(to); }, onClose: function () { setTimeout(function () { W.dlg = false; }, 50); hud(); } }); return; } STORY.open(SAVE, { canSpend: true, tab: 'deck', save: function () { save(); hud(); }, onSwitch: function () { switchChar(); }, onClose: function () { setTimeout(function () { W.dlg = false; }, 50); hud(); } }); }
 /* ---------- v4.7 vending machines (one per relay corner, 2 sodas each) and the soda bag ---------- */
 function vmOf(id) { return VMS.find(function (v) { return v.id === id; }); }
 function sodaN() { var n = 0; for (var k in SAVE.soda) n += SAVE.soda[k] | 0; return n; }
@@ -35418,6 +36613,7 @@ function c2RingMenu() { var o = other(SAVE.act);
     ['Back', function () { var r = W.ryo, a = W.aoi; if (r) rdyOff(r); if (a) rdyOff(a); if (typeof g38RingBack === 'function' && g38RingBack()) return; W.g5busy = 0; W.cut = false; }, 'glater']
   ]); $('#wdlg').classList.add('scene', 'c2hq'); ptLift(); ev('world:c2:ring:menu'); }
 function c2RingDeck() { if (!STORY || !STORY.open) { c2RingMenu(); return; } W.dlg = true; W.path = [];
+  if (root.ENH && root.ENH.openEditDeck) { root.ENH.openEditDeck(SAVE, { save: function () { save(); hud(); }, onSwitch: function (to) { if (typeof switchChar === 'function') switchChar(to); }, onClose: function () { setTimeout(c2RingMenu, 50); hud(); } }); ev('world:c2:ring:deck'); return; }
   STORY.open(SAVE, { canSpend: true, tab: 'deck', save: function () { save(); hud(); }, onSwitch: function () { if (typeof switchChar === 'function') switchChar(); }, onClose: function () { setTimeout(c2RingMenu, 50); hud(); } }); ev('world:c2:ring:deck'); }
 function c2RingFight() { var r = W.ryo, a = W.aoi, o = other(SAVE.act); if (!a) return; c2SparSnap(); W.cut = true;
   scene(null, [[o, o === 'aoi' ? 'Guard up, Ryo. I won\u2019t go easy.' : 'Don\u2019t cry when I win, Aoi.', { hype: o === 'ryo' ? 1 : 0 }], ['kurogane', 'Touch gloves.{p} Clean round.{p} Go.', { mood: 'neutral' }]], function () {

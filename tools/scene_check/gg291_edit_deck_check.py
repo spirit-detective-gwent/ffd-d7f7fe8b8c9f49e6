@@ -1,0 +1,477 @@
+#!/usr/bin/env python3
+"""GG-291 Verification Suite: Aoi Edit Deck (MH-1), Genji Evolve Moves (v2_1),
+and Genji 3-Tab Switch Up Your Style Hub (Edit Deck | Buy Cards | Break Down v5).
+Generates review/gg291_edit_deck_review.png (3x3 contact sheet at 390x844).
+"""
+import argparse, asyncio, functools, http.server, io, os, socketserver, threading
+from PIL import Image, ImageDraw
+from playwright.async_api import async_playwright
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+def start_server(root_dir):
+    handler = functools.partial(QuietHandler, directory=root_dir)
+    srv = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    return srv, port
+
+
+def make_contact_sheet(panels, out_path):
+    """panels: list of (label, png_bytes). Builds crisp 3x3 labeled contact sheet."""
+    tw, th = 390, 844
+    cols = 3
+    rows = (len(panels) + cols - 1) // cols
+    pad, cap_h = 16, 36
+    W = cols * tw + (cols + 1) * pad
+    H = rows * (th + cap_h) + (rows + 1) * pad
+    sheet = Image.new("RGB", (W, H), (18, 16, 14))
+    draw = ImageDraw.Draw(sheet)
+    for idx, (label, raw) in enumerate(panels):
+        r, c = divmod(idx, cols)
+        x = pad + c * (tw + pad)
+        y = pad + r * (th + cap_h + pad)
+        draw.rectangle([x, y, x + tw, y + cap_h - 4], fill=(32, 28, 23), outline=(140, 115, 80))
+        draw.text((x + 10, y + 10), f"{idx + 1}. {label}", fill=(230, 211, 173))
+        im = Image.open(io.BytesIO(raw)).convert("RGB")
+        if im.size != (tw, th):
+            im = im.resize((tw, th), Image.LANCZOS)
+        sheet.paste(im, (x, y + cap_h))
+        draw.rectangle([x, y + cap_h, x + tw - 1, y + cap_h + th - 1], outline=(140, 115, 80))
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    sheet.save(out_path, "PNG")
+
+
+async def run_checks(site_dir, out_sheet):
+    srv, port = start_server(site_dir)
+    url = f"http://127.0.0.1:{port}/index.html"
+    results = []
+    console_errors = []
+    page_errors = []
+    panels = []
+
+    def rec(ok, name, detail=""):
+        results.append((bool(ok), name, str(detail)))
+        tag = "PASS" if ok else "FAIL"
+        print(f"  [{tag}] {name}" + (f" :: {detail}" if detail else ""))
+
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(headless=True)
+        ctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+        pg = await ctx.new_page()
+        pg.on("console", lambda m: console_errors.append(m.text) if m.type == "error" else None)
+        pg.on("pageerror", lambda e: page_errors.append(str(e)))
+
+        await pg.goto(url, wait_until="domcontentloaded")
+        await pg.wait_for_function("() => !!(window.ENH && window.STORY && window.ENGINE)", timeout=15000)
+        await pg.wait_for_timeout(1200)
+        await pg.evaluate("""() => {
+            // Wait/clear any boot loading curtain so screenshots capture the live GG-291 UI cleanly
+            document.querySelectorAll('div, section').forEach(e => {
+                var cs = getComputedStyle(e);
+                if (cs.position === 'fixed' && parseInt(cs.zIndex || '0', 10) > 80 && e.id !== 'wenh') {
+                    e.style.display = 'none';
+                }
+            });
+        }""")
+
+        # Seed a realistic Chapter 2 save with Ryo & Aoi decks + spare cards (including an enhanced spare)
+        seed = await pg.evaluate("""() => {
+            var S = window.SAVE || { chapter: 2, act: 'ryo', ess: 140, items: 4200, evoLesson: 1, chars: {}, cards: [], deck: [] };
+            S.chapter = 2; S.act = 'ryo'; S.ess = 140; S.items = 4200; S.evoLesson = 1;
+            window.STORY.ensure(S);
+            // Add spares: 2 Street Jab, 1 One-Two +1 (spent 18), 1 Wind-Up Hook, 1 Tape Up
+            var g1 = window.STORY.grant(S, 'r_jab', 1);
+            var g2 = window.STORY.grant(S, 'r_jab', 1);
+            var g3 = window.STORY.grant(S, 'r_onetwo', 1);
+            var r3 = window.STORY.rec(S, g3);
+            if (r3) { r3.enh = ['u_dmg']; r3.spent = 18; }
+            var g4 = window.STORY.grant(S, 'r_hook', 1);
+            var g5 = window.STORY.grant(S, 'r_tape', 1);
+            // Add 1 extra to Active Deck so deck starts at 16/20 (can test BENCH -> down to 15)
+            if (S.deck.length < 16 && g5) window.STORY.addCard(S, g5);
+            window.STORY.syncOwn(S);
+            window.SAVE = S;
+            try { if (typeof save === 'function') save(); } catch (e) {}
+            return { deckLen: S.deck.length, total: S.cards.length, spares: window.STORY.breakableSpares(S).length, ess: S.ess };
+        }""")
+        rec(seed["deckLen"] >= 16 and seed["spares"] >= 4, "seed_ch2_save_state", seed)
+
+        # Helper to check horizontal overflow & Warm Parchment active tab colors
+        async def check_overflow(label):
+            ov = await pg.evaluate("""() => {
+                var w = document.getElementById('wenh');
+                var sh = w && w.querySelector('.g291-shell');
+                return {
+                    docW: document.documentElement.scrollWidth,
+                    winW: window.innerWidth,
+                    shW: sh ? Math.ceil(sh.scrollWidth) : 0,
+                    shC: sh ? Math.ceil(sh.clientWidth) : 0
+                };
+            }""")
+            ok = ov["docW"] <= ov["winW"] + 1 and ov["shW"] <= ov["shC"] + 1
+            rec(ok, f"no_horizontal_overflow_{label}", ov)
+
+        # ------------------------------------------------------------------
+        # 1. Aoi — Edit Deck (MH-1, NO Break Down button)
+        # ------------------------------------------------------------------
+        await pg.evaluate("""() => {
+            window.ENH.openEditDeck(window.SAVE, {
+                save: () => { try { localStorage.setItem('gg291_test_save', JSON.stringify(window.SAVE)); } catch (e) {} },
+                onSwitch: (to) => {
+                    if (typeof switchChar === 'function') { switchChar(to); return; }
+                    var S = window.SAVE;
+                    S.chars = S.chars || {};
+                    S.chars[S.act] = { cards: S.cards, deck: S.deck, own: S.own };
+                    S.act = to;
+                    if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+                    else { S.cards = []; S.deck = []; S.own = {}; }
+                    window.STORY.ensure(S);
+                }
+            });
+        }""")
+        await pg.wait_for_selector("#wenh.gg291.aoi-edit")
+        aoi_info = await pg.evaluate("""() => {
+            var w = document.getElementById('wenh');
+            var title = w.querySelector('.g291-title')?.textContent?.trim();
+            var hasTabs = !!w.querySelector('.g291-tabs');
+            var hasBd = /BREAK DOWN/i.test(w.textContent || '');
+            var allPill = w.querySelector('.g291-fpill.all.active');
+            var cs = allPill ? getComputedStyle(allPill) : null;
+            var deckCnts = Array.from(w.querySelectorAll('[data-pane="deck"] .g291-cnt')).map(e => parseInt(e.textContent.replace(/[^0-9]/g,''), 10));
+            var boxCnts = Array.from(w.querySelectorAll('[data-pane="box"] .g291-cnt')).map(e => parseInt(e.textContent.replace(/[^0-9]/g,''), 10));
+            return {
+                title, hasTabs, hasBd,
+                allBg: cs ? cs.backgroundColor : '',
+                allFg: cs ? cs.color : '',
+                deckSum: deckCnts.reduce((a,b)=>a+b, 0),
+                boxSum: boxCnts.reduce((a,b)=>a+b, 0),
+                deckLen: window.SAVE.deck.length,
+                totalCards: window.SAVE.cards.length
+            };
+        }""")
+        rec(
+            aoi_info["title"] == "EDIT DECK" and not aoi_info["hasTabs"] and not aoi_info["hasBd"]
+            and aoi_info["allBg"] == "rgb(230, 211, 173)" and aoi_info["allFg"] == "rgb(24, 21, 18)"
+            and aoi_info["deckSum"] == aoi_info["deckLen"]
+            and aoi_info["deckSum"] + aoi_info["boxSum"] == aoi_info["totalCards"],
+            "aoi_edit_deck_layout_palette_and_stack_math",
+            aoi_info
+        )
+        await check_overflow("aoi_390")
+        foot_ok = await pg.evaluate("""() => {
+            var sv = document.getElementById("g291Save")?.getBoundingClientRect();
+            var sr = document.getElementById("g291Sort")?.getBoundingClientRect();
+            return { saveBottom: sv ? Math.round(sv.bottom) : 9999, sortRight: sr ? Math.round(sr.right) : 9999 };
+        }""")
+        rec(foot_ok["saveBottom"] <= 844 and foot_ok["sortRight"] <= 390, "aoi_footer_and_sort_unclipped_390", foot_ok)
+        panels.append(("Aoi Edit Deck (MH-1)", await pg.screenshot()))
+
+        # Test filter pill, sort cycle, card inspect, BENCH -> and <- ADD round-trip, MIN 15 guard, UNDO & SAVE
+        await pg.evaluate("() => { var b = document.querySelector('#wenh .g291-fpill.atk'); if (b) b.click(); }")
+        await pg.wait_for_timeout(80)
+        atk_only = await pg.evaluate("""() => {
+            var ids = Array.from(document.querySelectorAll('#wenh .g291-stk')).map(e => e.dataset.id);
+            var types = ids.map(id => (window.ENGINE.cards()[id] || {}).t);
+            var active = document.querySelector('#wenh .g291-fpill.atk')?.classList.contains('active');
+            return { ok: !!active && ids.length > 0 && types.every(t => t === 'atk'), active, ids, types };
+        }""")
+        rec(atk_only["ok"], "edit_deck_role_filter_attack", atk_only)
+        await pg.locator('#wenh .g291-fpill.all').click()
+        await pg.wait_for_timeout(80)
+        await pg.click('#g291Sort')
+        sort_txt = await pg.text_content('#g291Sort')
+        rec("Rarity" in (sort_txt or ""), "edit_deck_sort_cycles", sort_txt)
+
+        # Card inspect
+        await pg.click('[data-pane="deck"] .g291-cw')
+        insp_on = await pg.locator('#wenh .g291-insp').is_visible()
+        rec(insp_on, "edit_deck_card_inspect_opens")
+        await pg.click('#wenh .g291-insp button')
+
+        # BENCH -> down to 15, verify BENCH -> disabled at 15, then <- ADD back, UNDO, SAVE
+        before_n = await pg.evaluate("() => parseInt(document.querySelector('.g291-mtxt strong').textContent, 10)")
+        await pg.click('[data-pane="deck"] .g291-act.bench:not([disabled])')
+        after_bench = await pg.evaluate("""() => ({
+            n: parseInt(document.querySelector('.g291-mtxt strong').textContent, 10),
+            allBenchDisabled: Array.from(document.querySelectorAll('[data-pane="deck"] .g291-act.bench')).every(b => b.disabled),
+            undoEnabled: !document.getElementById('g291Undo').disabled
+        })""")
+        rec(after_bench["n"] == before_n - 1 and (after_bench["n"] > 15 or after_bench["allBenchDisabled"]) and after_bench["undoEnabled"],
+            "edit_deck_bench_and_min15_guard", after_bench)
+
+        await pg.click('#g291Undo')
+        after_undo = await pg.evaluate("() => parseInt(document.querySelector('.g291-mtxt strong').textContent, 10)")
+        rec(after_undo == before_n, "edit_deck_undo_restores_draft", {"before": before_n, "afterUndo": after_undo})
+
+        await pg.evaluate("""() => { var b = document.querySelector('[data-pane="box"] .g291-stk[data-id="r_hook"] .g291-act.add:not([disabled])') || document.querySelector('[data-pane="box"] .g291-act.add:not([disabled])'); if (b) b.click(); }""")
+        after_add = await pg.evaluate("() => parseInt(document.querySelector('.g291-mtxt strong').textContent, 10)")
+        rec(after_add == before_n + 1, "edit_deck_add_moves_1_copy", {"before": before_n, "afterAdd": after_add})
+        await pg.click('#g291Save')
+        saved_len = await pg.evaluate("() => window.SAVE.deck.length")
+        rec(saved_len == before_n + 1, "edit_deck_save_commits_deck", {"savedLen": saved_len})
+
+        # ------------------------------------------------------------------
+        # 2. Genji 3-Tab Switch Up Your Style Hub
+        # ------------------------------------------------------------------
+        await pg.evaluate("""() => {
+            window.ENH.openLearn(window.SAVE, {
+                tab: 'deck',
+                save: () => { try { localStorage.setItem('gg291_test_save', JSON.stringify(window.SAVE)); } catch (e) {} },
+                onSwitch: (to) => {
+                    if (typeof switchChar === 'function') { switchChar(to); return; }
+                    var S = window.SAVE;
+                    S.chars = S.chars || {};
+                    S.chars[S.act] = { cards: S.cards, deck: S.deck, own: S.own };
+                    S.act = to;
+                    if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+                    else { S.cards = []; S.deck = []; S.own = {}; }
+                    window.STORY.ensure(S);
+                }
+            });
+        }""")
+        await pg.wait_for_selector("#wenh.gg291.genji-hub")
+
+        async def check_active_tab(expected_tab):
+            info = await pg.evaluate("""() => {
+                var tabs = Array.from(document.querySelectorAll('#wenh .g291-tab'));
+                var act = tabs.filter(t => t.classList.contains('active'));
+                var cs = act[0] ? getComputedStyle(act[0]) : null;
+                return {
+                    count: tabs.length,
+                    labels: tabs.map(t => t.textContent.trim()),
+                    activeTab: act[0]?.dataset.tab || '',
+                    bg: cs ? cs.backgroundColor : '',
+                    fg: cs ? cs.color : ''
+                };
+            }""")
+            ok = (info["count"] == 3 and info["activeTab"] == expected_tab
+                  and info["bg"] == "rgb(230, 211, 173)" and info["fg"] == "rgb(24, 21, 18)")
+            rec(ok, f"genji_tab_{expected_tab}_warm_parchment_rule", info)
+
+        await check_active_tab("deck")
+        await check_overflow("genji_deck_390")
+        gfoot = await pg.evaluate("""() => {
+            var sv = document.getElementById("g291Save")?.getBoundingClientRect();
+            var sr = document.getElementById("g291Sort")?.getBoundingClientRect();
+            return { saveBottom: sv ? Math.round(sv.bottom) : 9999, sortRight: sr ? Math.round(sr.right) : 9999 };
+        }""")
+        rec(gfoot["saveBottom"] <= 844 and gfoot["sortRight"] <= 390, "genji_deck_footer_and_sort_unclipped_390", gfoot)
+        panels.append(("Genji Hub · Edit Deck (Ryo)", await pg.screenshot()))
+
+        # Switch Ryo -> Aoi inside Genji Hub
+        await pg.click('#wenh .g291-sw button[data-ch="aoi"]')
+        aoi_sw = await pg.evaluate("() => ({ act: window.SAVE.act, activeBtn: document.querySelector('#wenh .g291-sw button.active')?.dataset.ch, deckLen: window.SAVE.deck.length })")
+        rec(aoi_sw["act"] == "aoi" and aoi_sw["activeBtn"] == "aoi" and aoi_sw["deckLen"] >= 15, "genji_hub_switch_to_aoi", aoi_sw)
+        panels.append(("Genji Hub · Edit Deck (Aoi)", await pg.screenshot()))
+
+        # Switch back to Ryo
+        await pg.click('#wenh .g291-sw button[data-ch="ryo"]')
+
+        # Tab 2: BUY CARDS
+        await pg.click('#wenh .g291-tab[data-tab="buy"]')
+        await check_active_tab("buy")
+        await check_overflow("genji_buy_390")
+        buy_before = await pg.evaluate("""() => ({
+            rows: document.querySelectorAll('#wenh .g291-brow').length,
+            ess: window.SAVE.ess,
+            totalCards: window.SAVE.cards.length,
+            walletYen: document.getElementById('g291Yen')?.textContent?.trim(),
+            walletEss: document.getElementById('g291Ess')?.textContent?.trim()
+        })""")
+        panels.append(("Genji Hub · Buy Cards", await pg.screenshot()))
+
+        await pg.click('#wenh .g291-brow .g291-bcta:not([disabled])')
+        buy_after = await pg.evaluate("""() => ({
+            ess: window.SAVE.ess,
+            totalCards: window.SAVE.cards.length,
+            walletEss: document.getElementById('g291Ess')?.textContent?.trim()
+        })""")
+        rec(buy_before["rows"] == 5 and buy_after["ess"] == buy_before["ess"] - 5
+            and buy_after["totalCards"] == buy_before["totalCards"] + 1
+            and str(buy_after["ess"]) in (buy_after["walletEss"] or ""),
+            "genji_buy_cards_trainer_purchase_updates_wallet_and_collection",
+            {"before": buy_before, "after": buy_after})
+
+        # Tab 3: BREAK DOWN (v5)
+        await pg.click('#wenh .g291-tab[data-tab="break"]')
+        await check_active_tab("break")
+        await check_overflow("genji_break_390")
+        bd_init = await pg.evaluate("""() => {
+            var cards = Array.from(document.querySelectorAll('#wenh .g291-mc'));
+            var deckSet = new Set(window.SAVE.deck);
+            var anyDeck = cards.some(c => deckSet.has(c.dataset.k));
+            var anyStackPill = !!document.querySelector('#wenh .g291-bdgrid .g291-cnt');
+            return {
+                count: cards.length,
+                anyDeck,
+                anyStackPill,
+                safeTxt: document.querySelector('#wenh .g291-safe')?.textContent?.trim(),
+                ctaDisabled: document.getElementById('g291BdGo')?.disabled
+            };
+        }""")
+        rec(bd_init["count"] >= 3 and not bd_init["anyDeck"] and not bd_init["anyStackPill"] and bd_init["ctaDisabled"],
+            "breakdown_v5_unstacked_spares_only_and_guards", bd_init)
+
+        # Select 1 card (the enhanced One-Two +1 if present, else first spare) -> test Single-Card Confirmation (v5_2)
+        await pg.evaluate("""() => {
+            var el = document.querySelector('#wenh .g291-mc[data-id="r_onetwo"]') || document.querySelector('#wenh .g291-mc');
+            if (el) el.click();
+        }""")
+        single_math = await pg.evaluate("""() => ({
+            selCount: document.querySelectorAll('#wenh .g291-mc.sel').length,
+            hasCheck: !!document.querySelector('#wenh .g291-mc.sel .g291-chk'),
+            sumTxt: document.querySelector('#wenh .g291-sum')?.textContent?.replace(/\\s+/g, ' ').trim(),
+            ctaDisabled: document.getElementById('g291BdGo')?.disabled
+        })""")
+        rec(single_math["selCount"] == 1 and single_math["hasCheck"] and not single_math["ctaDisabled"] and "+26" in (single_math["sumTxt"] or ""),
+            "breakdown_v5_single_select_live_math_with_100pct_spent_refund", single_math)
+
+        # Open Single-Card Confirm (v5_2), screenshot, click NO, CANCEL and verify selection kept
+        await pg.click('#g291BdGo')
+        await pg.wait_for_selector('#wenh .g291-modal[data-mode="single"]')
+        panels.append(("Break Down · Single Confirm (v5_2)", await pg.screenshot()))
+        await pg.click('#g291BdNo')
+        kept_sel = await pg.evaluate("() => ({ modalOpen: !!document.querySelector('#wenh .g291-modal'), selCount: document.querySelectorAll('#wenh .g291-mc.sel').length })")
+        rec(not kept_sel["modalOpen"] and kept_sel["selCount"] == 1, "breakdown_v5_cancel_preserves_selection", kept_sel)
+
+        # Select 2 more spares (total 3 selected) -> screenshot Multi-Select Grid (v5_1)
+        await pg.evaluate("""() => {
+            var unsel = Array.from(document.querySelectorAll('#wenh .g291-mc:not(.sel)'));
+            for (var i = 0; i < Math.min(2, unsel.length); i++) unsel[i].click();
+        }""")
+        multi_sel = await pg.evaluate("""() => ({
+            selCount: document.querySelectorAll('#wenh .g291-mc.sel').length,
+            sumTxt: document.querySelector('#wenh .g291-sum')?.textContent?.replace(/\\s+/g, ' ').trim()
+        })""")
+        rec(multi_sel["selCount"] == 3, "breakdown_v5_multi_select_3_cards", multi_sel)
+        panels.append(("Genji Hub · Break Down Grid (v5_1)", await pg.screenshot()))
+
+        # Open Multi-Card Fanned Wave Confirm (v5_3), navigate arrow ▶, screenshot, then YES, BREAK DOWN!
+        await pg.click('#g291BdGo')
+        await pg.wait_for_selector('#wenh .g291-modal[data-mode="multi"]')
+        lbl1 = await pg.text_content('.g291-flabel')
+        await pg.click('#g291FanNext')
+        lbl2 = await pg.text_content('.g291-flabel')
+        rec(lbl1 != lbl2 and "2 / 3" in (lbl2 or ""), "breakdown_v5_multi_wave_fan_navigation", {"lbl1": lbl1, "lbl2": lbl2})
+        panels.append(("Break Down · Multi Wave Confirm (v5_3)", await pg.screenshot()))
+
+        ess_pre = await pg.evaluate("() => window.SAVE.ess")
+        cards_pre = await pg.evaluate("() => window.SAVE.cards.length")
+        await pg.click('#g291BdYes')
+        await pg.wait_for_timeout(150)
+        post_bd = await pg.evaluate("""() => ({
+            modalOpen: !!document.querySelector('#wenh .g291-modal'),
+            ess: window.SAVE.ess,
+            cards: window.SAVE.cards.length,
+            walletEss: document.getElementById('g291Ess')?.textContent?.trim(),
+            savedRaw: localStorage.getItem('gg291_test_save')
+        })""")
+        saved_obj = await pg.evaluate("() => JSON.parse(localStorage.getItem('gg291_test_save') || '{}')")
+        rec(not post_bd["modalOpen"] and post_bd["ess"] > ess_pre and post_bd["cards"] == cards_pre - 3
+            and saved_obj.get("ess") == post_bd["ess"] and len(saved_obj.get("cards", [])) == post_bd["cards"],
+            "breakdown_v5_confirm_grants_essence_and_persists",
+            {"essPre": ess_pre, "essPost": post_bd["ess"], "cardsPre": cards_pre, "cardsPost": post_bd["cards"]})
+        panels.append(("Break Down · Post-Confirm Updated", await pg.screenshot()))
+
+        # Verify Break Down Spirit Essence & card count persist across a full page reload
+        expected_ess = post_bd["ess"]
+        expected_cards = post_bd["cards"]
+        await pg.reload(wait_until="domcontentloaded")
+        await pg.wait_for_function("() => !!(window.ENH && window.STORY && window.ENGINE)", timeout=15000)
+        reloaded = await pg.evaluate("""() => {
+            document.querySelectorAll('div, section').forEach(e => {
+                var cs = getComputedStyle(e);
+                if (cs.position === 'fixed' && parseInt(cs.zIndex || '0', 10) > 80 && e.id !== 'wenh') e.style.display = 'none';
+            });
+            var S = JSON.parse(localStorage.getItem('gg291_test_save') || '{}');
+            window.SAVE = S;
+            window.ENH.openLearn(S, { tab: 'break', save: () => { localStorage.setItem('gg291_test_save', JSON.stringify(window.SAVE)); } });
+            return {
+                ess: S.ess,
+                cards: (S.cards || []).length,
+                walletEss: document.getElementById('g291Ess')?.textContent?.trim()
+            };
+        }""")
+        rec(reloaded["ess"] == expected_ess and reloaded["cards"] == expected_cards and str(expected_ess) in (reloaded["walletEss"] or ""),
+            "breakdown_v5_persists_across_full_page_reload", reloaded)
+
+        # ------------------------------------------------------------------
+        # 3. Genji — Evolve Moves (v2_1)
+        # ------------------------------------------------------------------
+        await pg.evaluate("() => { window.ENH.openEvo(window.SAVE, { save: () => {} }); }")
+        await pg.wait_for_selector("#wenh.gg291.genji-evo")
+        evo_info = await pg.evaluate("""() => ({
+            title: document.querySelector('#wenh .g291-title')?.textContent?.trim(),
+            chips: document.querySelectorAll('#wenh .g291-echip').length,
+            fromCard: !!document.querySelector('#evoFrom .card'),
+            toCard: !!document.querySelector('#evoTo .card'),
+            tiles: document.querySelectorAll('#wenh .g291-etile').length,
+            cta: document.getElementById('ehEvo')?.textContent?.trim()
+        })""")
+        rec(evo_info["title"] == "EVOLVE MOVES" and evo_info["chips"] >= 1 and evo_info["fromCard"]
+            and evo_info["toCard"] and evo_info["tiles"] == 4,
+            "genji_evolve_moves_v2_layout", evo_info)
+        await check_overflow("genji_evo_390")
+        panels.append(("Genji · Evolve Moves (v2_1)", await pg.screenshot()))
+
+        # ------------------------------------------------------------------
+        # 4. Break Down Empty State & 375x667 Overflow Check
+        # ------------------------------------------------------------------
+        await pg.set_viewport_size({"width": 375, "height": 667})
+        await pg.evaluate("""() => {
+            // Remove all remaining spares to test empty state cleanly
+            var S = window.SAVE;
+            var dSet = new Set(S.deck);
+            S.cards = S.cards.filter(r => dSet.has(r.k));
+            window.STORY.syncOwn(S);
+            window.ENH.openLearn(S, { tab: 'break', save: () => {} });
+        }""")
+        await pg.wait_for_selector("#wenh.gg291.genji-hub")
+        empty_ok = await pg.evaluate("""() => ({
+            emptyVisible: !!document.querySelector('#wenh .g291-bdempty'),
+            sumHidden: !document.querySelector('#wenh .g291-sum')
+        })""")
+        rec(empty_ok["emptyVisible"] and empty_ok["sumHidden"], "breakdown_v5_empty_state", empty_ok)
+        await check_overflow("genji_break_375")
+
+        await pg.click('#wenh .g291-tab[data-tab="deck"]')
+        await check_overflow("genji_deck_375")
+        await pg.click('#wenh .g291-tab[data-tab="buy"]')
+        await check_overflow("genji_buy_375")
+
+        # Console / page errors
+        rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
+            {"console": console_errors[:3], "page": page_errors[:3]})
+
+        await browser.close()
+
+    srv.shutdown()
+
+    if out_sheet and panels:
+        make_contact_sheet(panels, out_sheet)
+        print(f"Saved contact sheet: {out_sheet} ({len(panels)} panels)")
+
+    passed = sum(1 for ok, _, _ in results if ok)
+    failed = sum(1 for ok, _, _ in results if not ok)
+    print(f"\nGG-291 CHECK SUMMARY: {passed} PASS / {failed} FAIL (total {len(results)})")
+    return 0 if failed == 0 else 1
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site", default=ROOT)
+    ap.add_argument("--out", default=os.path.join(ROOT, "review", "gg291_edit_deck_review.png"))
+    args = ap.parse_args()
+    raise SystemExit(asyncio.run(run_checks(args.site, args.out)))
+
+
+if __name__ == "__main__":
+    main()
