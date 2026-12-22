@@ -6158,7 +6158,13 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wenh.gg291 .g291-act{position:relative;}
 #wenh.gg291 .g291-act::after{content:'';position:absolute;left:-2.5px;right:-2.5px;top:-3px;bottom:-2px;}
 /* swap divider stays in the 12px gutter between the panes */
-#wenh.gg291 .g291-swap-mid{width:12px;height:36px;font-size:11px;border-width:1px;border-radius:4px;}
+/* GG-291 step 1: gutter between the Edit Deck columns ~30px as approved v4_1 / v4_2, swap button ~30x44 inside it */
+#wenh.gg291 .g291-panes{gap:30px;}
+#wenh.gg291 .g291-swap-mid{width:30px;height:44px;font-size:17px;border-width:1.5px;border-radius:5px;}
+/* stacked edges peek to the right only, not above the card */
+#wenh.gg291 .g291-cw[data-stack]{margin-top:0;}
+#wenh.gg291 .g291-cw[data-stack="2"]::before, #wenh.gg291 .g291-cw[data-stack="3"]::before{transform:translate(3px,0);}
+#wenh.gg291 .g291-cw[data-stack="3"]::after{transform:translate(6px,0);}
 
 /* GG-291 layout pass C: Evolve Moves as approved v2_1: larger evolve arrow, chip role pill low on the art just above the card name, bottom space used for spacing */
 #wenh.gg291 .g291-earr{font-size:34px;line-height:1;}
