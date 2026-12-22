@@ -1265,7 +1265,8 @@ def main():
                    ("gg290_train_once_check.py", "train_once_ban_train_real_route"),
                    ("gg290_city_order_check.py", "city_order_after_black"),
                    ("gg290_tb_shout_check.py", "tb_shout_caption_removed"),
-                   ("gg290_boarding_check.py", "boarding_second_train_approved_design")):
+                   ("gg290_boarding_check.py", "boarding_second_train_approved_design"),
+                   ("gg290_no_school_flash_check.py", "no_school_flash_journal_continue_my_save")):
         sub = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), fn)],
                              capture_output=True, text=True)
         sub_line = next((ln for ln in sub.stdout.splitlines() if ln.startswith("SUMMARY:")), "no summary")
