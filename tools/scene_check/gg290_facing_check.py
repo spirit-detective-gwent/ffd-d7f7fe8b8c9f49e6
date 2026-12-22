@@ -89,7 +89,18 @@ def analyse(rec, mut):
     pre = seg[endi-1]; post = seg[endi] if endi < len(seg) else pre
     pos = {k: {"before_end": (pre[k]["x"], pre[k]["y"]), "after_end": (post[k]["x"], post[k]["y"]),
                "dx": round(post[k]["x"] - pre[k]["x"], 2), "dy": round(post[k]["y"] - pre[k]["y"], 2)} for k in ("ryo", "aoi")}
-    return {"first_visible": hold[0] if hold else None, "hold_frames": len(hold), "not_facing": len(bad),
+    # GGD-477 Aoi 2px: neither Ryo nor Aoi moves between the first visible frame and the arrival placement (bridge end)
+    still = None
+    if fv is not None:
+        f0 = seg[fv]; moved = []
+        for e in seg[fv:endi+1]:
+            for k in ("ryo", "aoi"):
+                if abs(e[k]["x"] - f0[k]["x"]) > 0.05 or abs(e[k]["y"] - f0[k]["y"]) > 0.05:
+                    moved.append((k, round(e["t"] - f0["t"]), (f0[k]["x"], f0[k]["y"]), (e[k]["x"], e[k]["y"])))
+        still = {"frames": endi + 1 - fv, "moved": moved[:4], "n_moved": len(moved),
+                 "first": {k: (f0[k]["x"], f0[k]["y"]) for k in ("ryo", "aoi")},
+                 "arrival": {k: (seg[endi][k]["x"], seg[endi][k]["y"]) for k in ("ryo", "aoi")}}
+    return {"still": still, "first_visible": hold[0] if hold else None, "hold_frames": len(hold), "not_facing": len(bad),
             "bad": [(e["ryo"]["dir"], e["aoi"]["dir"]) for e in bad[:3]],
             "black_on_to_off_ms": round(tOff - tOn, 1) if tOn and tOff else None,
             "bridge_life_ms": round(bend - bstart, 1) if bstart and bend else None, "pos": pos}
@@ -110,6 +121,10 @@ async def main():
                 check(a["not_facing"] == 0 and not errs, f"facing_{tag}",
                       f"first frame after black: ryo dir {fv['ryo']['dir']}/{fv['ryo']['dd']}, aoi dir {fv['aoi']['dir']}/{fv['aoi']['dd']}; frames until walk {a['hold_frames']}, not facing {a['not_facing']} {a['bad']}; "
                       f"black on->off {a['black_on_to_off_ms']} ms, bridge life {a['bridge_life_ms']} ms; pos at bridge end {json.dumps(a['pos'])}; pageerrors {len(errs)}")
+                st_ = a["still"]
+                check(bool(st_) and st_["n_moved"] == 0, f"no_move_first_visible_to_arrival_{tag}",
+                      (f"frames {st_['frames']}; first visible ryo {st_['first']['ryo']} aoi {st_['first']['aoi']} (aoi - ryo x {round(st_['first']['aoi'][0]-st_['first']['ryo'][0],2)}); "
+                       f"arrival placement ryo {st_['arrival']['ryo']} aoi {st_['arrival']['aoi']}; moved samples {st_['n_moved']} {st_['moved']}") if st_ else "no first visible frame")
         await b.close()
     json.dump(summary, open(f"{OUT}/C_summary_{os.environ.get('FACE_TAG','run')}.json", "w"), indent=1)
     print(f"{sum(res)} PASS, {len(res)-sum(res)} FAIL")
