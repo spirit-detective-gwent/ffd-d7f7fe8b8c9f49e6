@@ -36,7 +36,7 @@ def start_server():
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, httpd.server_address[1]
 
-RUN_JS = r"""(cfg) => new Promise(res => {
+RUN_JS = r"""async (cfg) => { if (cfg.art && window.FFF_DISTRICT && FFF_DISTRICT.stationPrep) { FFF_DISTRICT.stationPrep({ base: 'world/', audio: function () { return typeof sotaAC === 'function' && sotaAC(); } }); await new Promise(r => setTimeout(r, 2500)); } return new Promise(res => {
   window.__stDbg = []; window.__ban = []; window.__ph = [];
   const t0 = performance.now();
   try { SAVE.bond = SAVE.bond || {}; SAVE.bond.path = cfg.path; } catch (e) {}
@@ -53,8 +53,9 @@ RUN_JS = r"""(cfg) => new Promise(res => {
   const H = window.FFF_DISTRICT.station.play(o); window.__H = H;
   const iv = setInterval(() => { if (H.done || performance.now() - t0 > 70000) { clearInterval(iv);
     res({ done: H.done, caught: H.caught, ph: window.__ph, ban: window.__ban, dbg: window.__stDbg.filter(e => e[7] === 'platform'),
+          art: cfg.art ? (() => { const I = (window.FFF_DISTRICT && FFF_DISTRICT.img) || {}; const ok = im => im && (im.complete ? im.naturalWidth > 0 : im.width > 0); return { train: !!ok(I.train), station: !!ok(I.station) }; })() : null,
           path: (typeof SAVE !== 'undefined' && SAVE.bond) ? SAVE.bond.path : null, u: innerWidth / 390 }); } }, 100);
-})"""
+}); }"""
 
 def analyse(kind, path, vp, r):
     out = {"kind": kind, "path": path, "vp": f"{vp[0]}x{vp[1]}", "done": r["done"], "caught": r.get("caught")}
@@ -64,7 +65,8 @@ def analyse(kind, path, vp, r):
     if not per["ryo"] or not per["aoi"]:
         return out, ["no platform rider samples"]
     board = kind == "board"
-    tgt = TARGET if not board else {"ryo": (610.0, 440.0), "aoi": (668.0, 452.0)}
+    miss = kind == "miss" or (kind == "live" and r.get("caught") is False)  # 'miss' keeps the old stops of 6c875823 (the approved spot is for the parked train, 'doors')
+    tgt = TARGET if not (board or miss) else {"ryo": (610.0, 440.0), "aoi": (668.0, 452.0)}
     stop_t = {}
     info = {}
     for who, S in per.items():
@@ -81,7 +83,7 @@ def analyse(kind, path, vp, r):
         st = S[si]
         info[who] = {"stop": [round(st[2], 3), round(st[3], 3)], "row": st[5], "run": st[4], "fr": st[6], "stopT": round(st[1], 3)}
         # 1. anchors
-        tol_y = EPS if not board else 1.01
+        tol_y = EPS if not (board or miss) else 1.01
         if abs(st[2] - tx) > EPS or abs(st[3] - ty) > tol_y:
             fails.append(f"{who}: stopped at ({st[2]:.3f}, {st[3]:.3f}) not ({tx}, {ty})")
         if st[5] != 3 or st[4] != 0 or st[6] != 0:
@@ -104,7 +106,7 @@ def analyse(kind, path, vp, r):
             allow_x = abs(tx - START_X[who]) / max(1.0, y0 - ty) * SPEED * dt + 0.6
             if dx > allow_x:
                 fails.append(f"{who}: x jump {a[2]:.2f}->{b[2]:.2f} (allowed {allow_x:.2f})"); break
-            if not board:
+            if not (board or miss):
                 q = (y0 - b[3]) / (y0 - ty)
                 exp = START_X[who] + (tx - START_X[who]) * max(0.0, min(1.0, q))
                 if abs(b[2] - exp) > 0.05:
@@ -164,6 +166,8 @@ async def main():
         for pth in paths:
             for vp in vps:
                 combos.append((kind, pth, vp, None))
+    for vp in vps:
+        combos.append(("miss", "balanced", vp, "art"))
     if not quick:
         combos += [("live", "balanced", (390, 844), 200), ("live", "balanced", (390, 844), 0), ("board", "balanced", (390, 844), None)]
     results = []
@@ -178,13 +182,20 @@ async def main():
                 pg.on("pageerror", lambda e: errs.append(str(e)))
                 await pg.goto(url, wait_until="load")
                 await pg.wait_for_timeout(600)
-                r = await pg.evaluate(RUN_JS, {"kind": kind, "path": pth, "dep": dep})
+                r = await pg.evaluate(RUN_JS, {"kind": kind, "path": pth, "dep": None if dep == "art" else dep, "art": dep == "art"})
+                if dep == "art":
+                    await pg.screenshot(path=os.environ.get("BAN_ART_SHOT", "/tmp") + f"/miss_art_end_{vp[0]}x{vp[1]}.png") if os.environ.get("BAN_ART_SHOT") else None
                 out, fails = analyse(kind, pth, vp, r)
+                if dep == "art":
+                    a = r.get("art") or {}
+                    out["art"] = a
+                    if not (a.get("train") and a.get("station")):
+                        fails.append(f"art not loaded: {a}")
                 if errs:
                     fails.append(f"page errors {errs[:2]}")
                 ok = not fails
                 npass += ok; nfail += (not ok)
-                name = f"ban_platform_position_{kind}_{pth}_{vp[0]}x{vp[1]}" + (f"_dep{dep}" if dep is not None else "")
+                name = f"ban_platform_position_{kind}_{pth}_{vp[0]}x{vp[1]}" + (f"_artloaded" if dep == "art" else f"_dep{dep}" if dep is not None else "")
                 print(f"[{'PASS' if ok else 'FAIL'}] {name} -- {json.dumps(out, default=str)}" + (f" FAILS: {fails}" if fails else ""), flush=True)
                 results.append((ok, name))
                 await ctx.close()
