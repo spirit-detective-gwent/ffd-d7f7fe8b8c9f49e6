@@ -93351,7 +93351,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
       });
       setTimeout(function () {
         blk.classList.add('on');
-        el.style.background = '#050509';
+        /* GGD-477 B: the dark bridge background waits until the black is fully opaque, so the platform stays visible through the door windows while the doors close */
       }, 260);
       setTimeout(function () {
         var pb = document.getElementById('ch2PlatBoard'); if (pb) pb.remove();
@@ -93383,10 +93383,16 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     sfxRailClack(1.95);
 
     var t0 = performance.now(), last = t0, rafId = 0, doorsOpened = 0;
+    var cityShown = 0;
     function tick(now) {
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       var elap = now - t0, u = Math.min(1, elap / 2650);
-      if (g && !doorsOpened) {
+      /* GGD-477 B: from the platform, the city window is first drawn only once the brief black is fully opaque, so the doors close over the platform and no city shows early */
+      if (fromPlat && !cityShown && blk.classList.contains('on') && +getComputedStyle(blk).opacity >= 0.999) cityShown = 1;
+      if (fromPlat && cityShown && el.style.background !== 'rgb(5, 5, 9)') el.style.background = '#050509';
+      var cityHold = fromPlat && !cityShown;
+      if (g && cityHold && !doorsOpened) { g.clearRect(0, 0, cv.width, cv.height); }
+      if (g && !doorsOpened && !cityHold) {
         g.save();
         g.scale(dpr, dpr);
         var grd = g.createLinearGradient(0, 0, 0, vh);
