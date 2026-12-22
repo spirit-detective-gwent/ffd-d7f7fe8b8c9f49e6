@@ -1832,8 +1832,8 @@
   },
   "gear.seen": {
    "decision": "always_kept",
-   "reason": "Gear already-seen flags stay even when Equipment & Yen is Reset (the top-level copy SAVE.gseen is always kept).",
-   "status": "needs_ernest"
+   "reason": "Gear already-seen flags: a copy of SAVE.gseen (gearSeenPersist / gearSeenRestore), which is always kept with the Codex. Follows the rule that the Codex always stays.",
+   "status": "recorded"
   },
   "gear.seen.hachimaki": {
    "decision": "always_kept",
