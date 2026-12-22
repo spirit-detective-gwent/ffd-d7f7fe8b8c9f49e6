@@ -90933,10 +90933,12 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   /* SCENE 1 rewrite (Erik t1850u-t1853u): off the train frantic + urgent (no rage / shout opener), the hushed plaza, a citizen by a glowing gang turf marker,
    * Ryo's school swagger meets a corner heavy (one shove, the dark jolt), the hook on his shaking hand. No Tetsu walk-by, no salaryman.
    * Dialog only here; R.STG.arrive() stages it (walks, the marker, the shove) and plays it. */
-  function arrival0() { return cat([D('Kitsune-Ch\u016b\u014d. Central Station Plaza. Dusk. The train doors hiss shut behind them.')],
-    pp({ fierce: [['ryo', '{fast}Gray coat. Tall. He came out this way. Come on\u2026{/fast}'], D('Ryo turns a full circle, scanning every coat on the plaza.'), ['ryo', 'Where are you\u2026']],
-      strategic: [['ryo', '{brisk}Gates, underpass, taxi rank. He had a twelve-minute head start.{/brisk}'], D('Ryo\u2019s eyes go gate, underpass, taxi rank. Then all of it again.'), ['ryo', '{brisk}He didn\u2019t take a cab. Too easy to trace.{/brisk}']],
-      balanced: [['ryo', 'He was on that train. He has to be close.'], D('Ryo searches the faces on the plaza, fast, one after another.'), ['ryo', 'Gray coat. Tall. Come on\u2026']] }),
+  /* GGD-477 hotfix C: Ryo steps off the train straight into his rush lines (the narrator plaza box is dropped); every Ryo rush line before
+     "Ryo. Listen." is {fast} on all three paths, with his intense/focused (angry) bust. Wording unchanged. */
+  function arrival0() { return cat(
+    pp({ fierce: [['ryo', '{fast}Gray coat. Tall. He came out this way. Come on\u2026{/fast}', { mood: 'angry' }], D('Ryo turns a full circle, scanning every coat on the plaza.'), ['ryo', '{fast}Where are you\u2026{/fast}', { mood: 'angry' }]],
+      strategic: [['ryo', '{fast}Gates, underpass, taxi rank. He had a twelve-minute head start.{/fast}', { mood: 'angry' }], D('Ryo\u2019s eyes go gate, underpass, taxi rank. Then all of it again.'), ['ryo', '{fast}He didn\u2019t take a cab. Too easy to trace.{/fast}', { mood: 'angry' }]],
+      balanced: [['ryo', '{fast}He was on that train. He has to be close.{/fast}', { mood: 'angry' }], D('Ryo searches the faces on the plaza, fast, one after another.'), ['ryo', '{fast}Gray coat. Tall. Come on\u2026{/fast}', { mood: 'angry' }]] }),
     [['aoi', 'Ryo. Listen.'], ['aoi', 'It\u2019s barely evening. Where is everyone?'], D('No music from the shops. No one talking. The few people out walk with their heads down.'), ['ryo', 'Doesn\u2019t matter. Somebody saw him.'],
       D('A woman stands outside the hotel shopfront. A lantern post glows gold at the mouth of the street beside her.')],
     pp({ fierce: [['ryo', 'Hey. Tall guy, long gray coat. Did he come past here?']], strategic: [['ryo', '{brisk}Excuse me. A tall man, long gray coat, ten minutes ago. Which way did he go?{/brisk}']], balanced: [['ryo', 'Excuse me. A tall man in a long gray coat. Did he come through here?']] }),
@@ -93467,13 +93469,53 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     }, 3150);
   }
 
+  /* GGD-477 hotfix A: one crisp low boom per slam, landing with the visual impact - the moment the title reaches the
+     scale(0.95) overshoot (62% of the 170ms impact animation, ~105ms after it starts), right at the start of c2complex. */
+  var SLAM_IMPACT_AT = 0.105;
+  function sfxSlamBoom(when) {
+    var ctx = getAC(); if (!ctx) return null;
+    try {
+      var t0 = Math.max(ctx.currentTime, when || ctx.currentTime);
+      var mark = function () { st.slamBoomLog = st.slamBoomLog || []; st.slamBoomLog.push(Math.round(performance.now())); };
+      var osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(92, t0); osc.frequency.exponentialRampToValueAtTime(34, t0 + 0.32);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.55, t0 + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+      osc.connect(g); g.connect(ctx.destination); osc.addEventListener('ended', mark); osc.start(t0); osc.stop(t0 + 0.45);
+      var sub = ctx.createOscillator(), gs = ctx.createGain();
+      sub.type = 'triangle'; sub.frequency.setValueAtTime(58, t0); sub.frequency.exponentialRampToValueAtTime(30, t0 + 0.25);
+      gs.gain.setValueAtTime(0.0001, t0); gs.gain.linearRampToValueAtTime(0.22, t0 + 0.005); gs.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      sub.connect(gs); gs.connect(ctx.destination); sub.start(t0); sub.stop(t0 + 0.32);
+      var dur = 0.07, buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate), ch = buf.getChannelData(0);
+      for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ch.length * 0.18));
+      var ns = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), gn = ctx.createGain(); ns.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = 220;
+      gn.gain.setValueAtTime(0.3, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      ns.connect(lp); lp.connect(gn); gn.connect(ctx.destination); ns.start(t0); ns.stop(t0 + dur);
+      st.slamBoomCount = (st.slamBoomCount | 0) + 1;
+      return { t0: t0, ctxNow: ctx.currentTime, perfNow: performance.now() };
+    } catch (e) { return null; }
+  }
+  function fireSlamBoom(ts) {
+    var ctx = getAC();
+    var perf0 = performance.now(), animStart = null, durMs = 170;
+    try {
+      var an = ts.getAnimations ? ts.getAnimations().filter(function (x) { return x.animationName === 'c2TitleImpact'; })[0] : null;
+      if (an) { if (an.startTime != null) animStart = an.startTime; var tm = an.effect && an.effect.getComputedTiming ? an.effect.getComputedTiming() : null; if (tm && tm.duration) durMs = +tm.duration; }
+    } catch (eA) {}
+    var elapsed = animStart != null ? Math.max(0, perf0 - animStart) : 0;
+    var delay = Math.max(0, SLAM_IMPACT_AT * (durMs / 170) - elapsed / 1000);
+    var res = ctx ? sfxSlamBoom(ctx.currentTime + delay) : null;
+    st.slamBoom = { scheduled: !!res, count: st.slamBoomCount | 0, delayS: +delay.toFixed(3), animStartPerf: animStart != null ? Math.round(animStart) : null,
+      scheduledPerf: Math.round(perf0), boomPerf: res ? Math.round(res.perfNow + (res.t0 - res.ctxNow) * 1000) : null, impactAtS: SLAM_IMPACT_AT, animDurMs: durMs };
+    evi('title_slam:boom');
+  }
+
   function playTitleSlam(r, a, onDone) {
     var oldLb = document.getElementById('c2Letterbox'); if (oldLb) oldLb.remove();
     var oldTs = document.getElementById('c2TitleSlam'); if (oldTs) oldTs.remove();
     var lb = document.createElement('div'); lb.id = 'c2Letterbox';
     lb.innerHTML = '<div class="lb-bar top"></div><div class="lb-bar bot"></div>';
     var ts = document.createElement('div'); ts.id = 'c2TitleSlam';
-    ts.innerHTML = '<div class="ts-eyebrow">CHAPTER TWO</div><div class="ts-rule"></div><div class="ts-main">KITSUNE-CH\u016a\u014c</div>';
+    ts.innerHTML = '<div class="ts-eyebrow">CHAPTER TWO</div><div class="ts-rule"></div><div class="ts-main">KITSUNE-CH\u016a\u014c</div><i class="ts-flash"></i>';
     document.body.appendChild(lb);
     document.body.appendChild(ts);
     document.body.classList.add('c2-lb-hidehud'); /* GG-290 QC: no HUD peeking past the letterbox */
@@ -93488,9 +93530,16 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     requestAnimationFrame(function () {
       lb.classList.add('on');
       ts.classList.add('on');
+      ts.classList.add('slam');
+      st.slamImpactAt = Math.round(performance.now());
+      try { if (typeof wShake === 'function') wShake(); } catch (eW) {}
+      fireSlamBoom(ts);
+      try { var an0 = ts.getAnimations().filter(function (x) { return x.animationName === 'c2TitleImpact'; })[0]; if (an0) { st.slamAnim = { startTime: an0.startTime, addedPerf: performance.now(), duration: an0.effect.getComputedTiming().duration, computedDuration: getComputedStyle(ts).animationDuration }; an0.addEventListener('finish', function () { st.slamAnim.endTime = performance.now(); st.slamAnim.playStateAtFinish = an0.playState; st.slamAnim.currentTimeAtFinish = an0.currentTime; }); } } catch (eAn) {}
+      evi('title_slam:impact');
     });
 
     setTimeout(function () {
+      ts.classList.remove('slam');
       ts.classList.remove('on');
       lb.classList.remove('on');
       document.body.classList.remove('c2-lb-hidehud'); /* HUD fades back in as the bars retract */
@@ -93549,6 +93598,10 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
         titleShown: st.titleShown,
         despawnAtOpaqueBlack: st.despawnAtOpaqueBlack,
         c2Predecoded: !!(A && A.mbuf && A.mbuf.c2complex),
+        slamBoom: st.slamBoom || null,
+        slamBoomCount: st.slamBoomCount | 0,
+        slamAnim: st.slamAnim || null,
+        musicPos: (function () { try { var bp = A && A.bpos; if (!bp || !A.ctx) return null; return { name: bp.name, pos: +(A.ctx.currentTime - bp.t0 + (bp.off || 0)).toFixed(3) }; } catch (e) { return null; } })(),
         tunnelLoaded: !!(imTunnel && imTunnel.complete && imTunnel.naturalWidth === 720),
         curMusic: (A && (A.track || A.want)) || null,
         banWinCount: document.querySelectorAll('#ch2BanWin').length,
@@ -118920,8 +118973,14 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
 #c2Letterbox .lb-bar.top{top:0;transform:translateY(-100%)}
 #c2Letterbox .lb-bar.bot{bottom:0;transform:translateY(100%)}
 #c2Letterbox.on .lb-bar.top,#c2Letterbox.on .lb-bar.bot{transform:translateY(0)}
-#c2TitleSlam{position:fixed;inset:0;z-index:9510;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:scale(1.06);transition:opacity .32s ease,transform .45s cubic-bezier(.16,1,.3,1);background:radial-gradient(ellipse at 50% 50%,rgba(8,6,4,.48) 0%,rgba(5,4,3,.18) 58%,rgba(0,0,0,0) 100%)}
+#c2TitleSlam{position:fixed;inset:0;z-index:9510;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:scale(1);transition:opacity .32s ease;background:radial-gradient(ellipse at 50% 50%,rgba(8,6,4,.48) 0%,rgba(5,4,3,.18) 58%,rgba(0,0,0,0) 100%)}
 #c2TitleSlam.on{opacity:1;transform:scale(1)}
+/* GGD-477 hotfix A: sharp impact slam - scale(1.9) -> overshoot scale(0.95) -> settle scale(1.0) in 170ms, plus a ~90ms gold/white flash */
+#c2TitleSlam.slam{animation:c2TitleImpact .17s cubic-bezier(.2,.7,.3,1) both}
+@keyframes c2TitleImpact{0%{opacity:0;transform:scale(1.9)}22%{opacity:1}62%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
+#c2TitleSlam .ts-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,252,240,.95) 0%,rgba(255,226,150,.7) 32%,rgba(255,206,110,.25) 62%,rgba(255,200,100,0) 100%)}
+#c2TitleSlam.slam .ts-flash{animation:c2TitleFlash .09s ease-out both}
+@keyframes c2TitleFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
 #c2TitleSlam .ts-eyebrow{font:700 13px/1.2 Cinzel,Georgia,serif;letter-spacing:.34em;color:#E6D3AD;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,0,0,.95);margin-bottom:8px}
 #c2TitleSlam .ts-rule{width:132px;height:1.5px;background:linear-gradient(90deg,transparent,#C8A86B,transparent);margin:0 auto 10px}
 .cf-player-pose{width:88px;height:118px;flex:0 0 88px;border-radius:12px;background:linear-gradient(180deg,#1d1a16,#151311);border:1px solid rgba(140,115,80,.42);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:3px 2px 0}

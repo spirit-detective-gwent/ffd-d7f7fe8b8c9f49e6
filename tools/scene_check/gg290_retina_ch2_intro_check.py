@@ -22,7 +22,7 @@ import tempfile
 import threading
 import time
 from io import BytesIO
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from playwright.async_api import async_playwright
 
 sys.dont_write_bytecode = True
@@ -177,13 +177,18 @@ def stitch_contact_sheet(panels, out_path):
     H = pad + rows * (th + hdr + pad)
     sheet = Image.new("RGB", (W, H), (18, 16, 14))
     draw = ImageDraw.Draw(sheet)
+    cap_font = None
+    for fp in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        if os.path.isfile(fp):
+            cap_font = ImageFont.truetype(fp, 15)
+            break
     for idx, (label, img) in enumerate(panels[:9]):
         r, c = divmod(idx, cols)
         x = pad + c * (tw + pad)
         y = pad + r * (th + hdr + pad)
         draw.rectangle([x - 1, y - 1, x + tw + 1, y + hdr + th + 1], outline=(140, 115, 80), width=1)
         draw.rectangle([x, y, x + tw, y + hdr], fill=(29, 26, 22))
-        draw.text((x + 8, y + 10), f"{idx + 1}. {label}", fill=(230, 211, 173))
+        draw.text((x + 8, y + 9), f"{idx + 1}. {label}", fill=(230, 211, 173), font=cap_font)
         tile = img.convert("RGB").resize((tw, th), Image.LANCZOS)
         sheet.paste(tile, (x, y + hdr))
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -480,6 +485,23 @@ async def run_live(port):
             "live_direct_ch2_start_opens_at_station_doors",
             {"during": direct_during, "after": direct_after, "ch": direct_ch}
         )
+        # ---- GGD-477 hotfix C: plaza rush lines on Balanced / Fierce / Strategic ----
+        rush = {}
+        for pth in ("balanced", "fierce", "strategic"):
+            rush[pth] = await J(pg, "(function(){ SAVE.bond = SAVE.bond || {}; var prev = SAVE.bond.path; SAVE.bond.path = '" + pth + "'; var L = root.CH2BAN.arrival0(); SAVE.bond.path = prev;"
+                " var idx = -1; for (var i = 0; i < L.length; i++) { if (L[i][0] === 'aoi' && /^Ryo\\. Listen\\./.test(L[i][1])) { idx = i; break; } }"
+                " var pre = L.slice(0, idx < 0 ? 0 : idx); var ryo = pre.filter(function (l) { return l[0] === 'ryo'; });"
+                " var narr = pre.filter(function (l) { return !l[0]; }).map(function (l) { return String(l[1]).slice(0, 60); });"
+                " var after = idx >= 0 ? L.slice(idx) : [];"
+                " return { path: '" + pth + "', listenIdx: idx, narratorBefore: narr, plazaNarratorAnywhere: L.some(function (l) { return /train doors hiss shut behind them/.test(String(l[1])); }),"
+                "   ryoRush: ryo.map(function (l) { var t = String(l[1]); return { txt: t.replace(/\\{\\/?fast\\}/g, ''), fast: /^\\{fast\\}.*\\{\\/fast\\}$/.test(t), mood: (l[2] && l[2].mood) || null }; }),"
+                "   afterFast: after.filter(function (l) { return /\\{fast\\}/.test(String(l[1])) && l[0] === 'ryo' && /Nothing\\. He got lucky/.test(String(l[1])); }).length }; })()")
+            if isinstance(rush[pth], str):
+                rush[pth] = json.loads(rush[pth])
+        rush_ok = all(v.get("path") == p and v.get("listenIdx", -1) >= 0 and not v.get("plazaNarratorAnywhere") and len(v.get("ryoRush", [])) == 2
+                      and all(x["fast"] and x["mood"] == "angry" for x in v["ryoRush"]) for p, v in rush.items()) and len({json.dumps(v.get("ryoRush"), ensure_ascii=False) for v in rush.values()}) == 3
+        check(rush_ok, "plaza_rush_fast_intense_no_narrator_all_three_paths", rush)
+
         await ctx.close()
 
         # ---- PART B: Full Uninterrupted 1x Walkthrough MP4 ----
@@ -518,6 +540,40 @@ async def run_live(port):
             return 1;
         })()""")
         await vpg.wait_for_timeout(350)
+
+        # GGD-477 hotfix B: per-frame audio / dialogue / slam recorder (music track, dialogue line + {fast} spans + portrait, slam scale/flash)
+        await vpg.evaluate(r'''() => {
+            window.__gg477 = [];
+            window.__gg477shake = [];
+            var wEl = document.getElementById('world');
+            if (wEl) new MutationObserver(function () { if (wEl.classList.contains('wshake')) window.__gg477shake.push(Math.round(performance.now())); }).observe(wEl, { attributes: true, attributeFilter: ['class'] });
+            function music() { var A = window.AUDIO && window.AUDIO.st; if (!A) return null; var t = A.track || null; if (!t) return null;
+              var g = A.sg ? A.sg.gain.value : null; return t; }
+            (function tick() {
+              var st = window.FFF_CH2_INTRO ? window.FFF_CH2_INTRO.state() : {};
+              var A = window.AUDIO && window.AUDIO.st;
+              var d = document.getElementById('wdlg');
+              var on = !!(d && d.classList.contains('on'));
+              var tw = on ? d.querySelector('.tw') : null;
+              var pt = on ? d.querySelector('.pt2') : null;
+              var nm = on ? d.querySelector('.snm') : null;
+              var ts = document.getElementById('c2TitleSlam');
+              var rec = { t: Math.round(performance.now()), phase: st.phase, track: A ? (A.track || null) : null, want: A ? (A.want || null) : null,
+                dlg: on ? (tw ? tw.textContent : d.innerText || '').replace(/\u2060/g, '').trim().slice(0, 120) : '', who: nm ? nm.textContent.trim() : '',
+                fast: tw ? tw.querySelectorAll('[data-tw="fast"]').length : 0, brisk: tw ? tw.querySelectorAll('[data-tw="brisk"]').length : 0,
+                nar: tw ? tw.classList.contains('nar') : false,
+                pt: pt ? (pt.style.backgroundImage || getComputedStyle(pt).backgroundImage || '').replace(/^.*portraits\//, '').replace(/["')].*$/, '') : '',
+                typing: !!(tw && tw.classList.contains('typing') && !tw.classList.contains('done')) };
+              if (ts) { var cs = getComputedStyle(ts); var m = cs.transform; var sc = 1;
+                if (m && m !== 'none') { var p = m.match(/matrix\(([^)]+)\)/); if (p) sc = parseFloat(p[1].split(',')[0]); }
+                var fl = ts.querySelector('.ts-flash');
+                rec.slam = { on: ts.classList.contains('on'), slam: ts.classList.contains('slam'), scale: +sc.toFixed(3), op: +(+cs.opacity).toFixed(3), flash: fl ? +(+getComputedStyle(fl).opacity).toFixed(3) : null,
+                  anim: cs.animationName, dur: cs.animationDuration }; }
+              rec.pb = document.querySelectorAll('#ch2PlatBoard').length; rec.ban = document.querySelectorAll('#ch2BanWin').length; rec.br = document.querySelectorAll('#ch2TrainBridge').length;
+              window.__gg477.push(rec);
+              requestAnimationFrame(tick);
+            })();
+        }''')
 
         # Kick off Ban rain-window shot -> ~3s Train Bridge -> Central Station Plaza -> STG.arrive -> Title Slam -> Live Control
         await J(vpg, """(function(){
@@ -827,6 +883,120 @@ async def run_live(port):
         })""")
 
         check(silence_observed, "live_sharp_silence_on_aoi_barely_evening", f"silence_observed={silence_observed}")
+
+        # ---- GGD-477 hotfix B: audio cues + slam keyframes ----
+        rec = await vpg.evaluate("() => window.__gg477 || []")
+        shakes = await vpg.evaluate("() => window.__gg477shake || []")
+        def first(pred):
+            for q in rec:
+                if pred(q):
+                    return q
+            return None
+        ban_f = [q for q in rec if q["ban"]]
+        pb_f = [q for q in rec if q["pb"]]
+        br_f = [q for q in rec if q["br"] and q["phase"] in ("train_bridge",)]
+        # The line is typewritten, so the full text "Ryo. Listen." only appears ~850ms after the line starts. The line itself
+        # starts when Aoi's box opens in the plaza (first plaza_arrival frame with speaker Aoi); require that her typed text
+        # in that box is "Ryo. Listen." so the start frame is identified by the exact line, not by the speaker alone.
+        def _bare(s):
+            return s.strip().strip('\u201c\u201d"').strip()
+        listen = first(lambda q: q["phase"] == "plaza_arrival" and q["who"] == "Aoi")
+        listen_text_ok = False
+        if listen is not None:
+            li = rec.index(listen)
+            typed = [_bare(q["dlg"]) for q in rec[li:] if q["who"] == "Aoi" and (q["t"] - listen["t"]) < 4000]
+            nz = [x for x in typed if x]
+            listen_text_ok = "Ryo. Listen." in typed and bool(nz) and "Ryo. Listen.".startswith(nz[0])
+        slam_f = [q for q in rec if q["phase"] == "title_slam" and q.get("slam")]
+        plaza_scan = [q for q in rec if q["phase"] == "plaza_arrival" and (listen is None or q["t"] < listen["t"]) and q["ban"] == 0]
+        live_rush = [q for q in plaza_scan if q["who"] == "Ryo" and len(q["dlg"]) > 6]
+        live_rush_bad = [q for q in live_rush if not q["fast"] or "ryo_angry" not in q["pt"]]
+        live_after = [q for q in rec if listen and q["t"] >= listen["t"] and q["who"] == "Ryo" and q["fast"]]
+        live_narr = [q for q in plaza_scan if q["nar"] and "hiss shut" in q["dlg"]]
+        check(bool(live_rush) and not live_rush_bad and not live_narr,
+              "live_plaza_rush_lines_fast_and_intense_portrait_walkthrough_path",
+              {"rushFrames": len(live_rush), "badFrames": len(live_rush_bad), "example": live_rush[-1] if live_rush else None, "narratorPlazaBoxFrames": len(live_narr),
+               "fastRyoFramesAfterListen(existing later lines allowed)": len(live_after)})
+        def tracks(fr):
+            return sorted(set(str(q["track"]) for q in fr))
+        chase_ok = all(fr and all(q["track"] == "ch1_chase" for q in fr) for fr in (ban_f, pb_f, br_f, plaza_scan))
+        check(chase_ok, "audio_ch1_chase_continuous_ban_window_platform_tunnel_plaza_scan",
+              {"ban": [len(ban_f), tracks(ban_f)], "platform": [len(pb_f), tracks(pb_f)], "tunnel": [len(br_f), tracks(br_f)], "plazaScan": [len(plaza_scan), tracks(plaza_scan)]})
+        after_listen = [q for q in rec if listen and q["t"] >= listen["t"] and (not slam_f or q["t"] < slam_f[0]["t"])]
+        non_silent = [q for q in after_listen if q["track"] is not None]
+        pre_listen = [q for q in rec if listen and q["t"] < listen["t"]]
+        prev_track = pre_listen[-1]["track"] if pre_listen else None
+        beats = {}
+        for key, needle in (("shove", "One flat hand"), ("wall", "drives his fist into it"), ("hand", "looks down at his own hand"), ("genji", "Genji Kurogane")):
+            hit = [q for q in after_listen if needle in q["dlg"]]
+            beats[key] = {"frames": len(hit), "tracks": tracks(hit)}
+        check(listen is not None and listen_text_ok and prev_track == "ch1_chase" and not non_silent and all(b["frames"] > 0 and b["tracks"] == ["None"] for b in beats.values()),
+              "audio_silent_exactly_from_aoi_ryo_listen_through_shove_wall_hand_genji",
+              {"listenFound": listen is not None, "listenLineTextConfirmed": listen_text_ok, "listenStartT": listen["t"] if listen else None, "trackBeforeListen": prev_track, "framesAfterListenBeforeSlam": len(after_listen), "nonSilentFrames": len(non_silent), "beats": beats})
+        slam_tracks = tracks(slam_f)
+        before_slam = [q for q in rec if slam_f and q["t"] < slam_f[0]["t"]]
+        c2_before = [q for q in before_slam if q["track"] == "c2complex"]
+        slam_state = await vpg.evaluate("() => window.FFF_CH2_INTRO.state()")
+        check(bool(slam_f) and slam_f[0]["track"] in (None, "c2complex") and all(q["track"] == "c2complex" for q in slam_f[3:]) and not c2_before
+              and title_pre.get("c2Predecoded") is True,
+              "audio_c2complex_starts_exactly_on_playTitleSlam_predecoded",
+              {"slamFrames": len(slam_f), "slamTracks": slam_tracks, "firstSlamTrack": slam_f[0]["track"] if slam_f else None, "c2complexFramesBeforeSlam": len(c2_before), "c2Predecoded": title_pre.get("c2Predecoded")})
+
+        # slam scale keyframes + duration (measured from computed transform per animation frame)
+        scales = [(q["t"], q["slam"]["scale"], q["slam"]["flash"] or 0) for q in slam_f if q["slam"].get("slam") or q["slam"]["scale"] > 1.02]
+        anim_names = sorted(set(q["slam"]["anim"] for q in slam_f))
+        anim_durs = sorted(set(q["slam"]["dur"] for q in slam_f))
+        kf = await vpg.evaluate(r'''() => {
+            var out = {};
+            for (var i = 0; i < document.styleSheets.length; i++) { var rs; try { rs = document.styleSheets[i].cssRules; } catch (e) { continue; }
+              for (var j = 0; j < rs.length; j++) { var r = rs[j]; if (r.type === CSSRule.KEYFRAMES_RULE && (r.name === 'c2TitleImpact' || r.name === 'c2TitleFlash')) {
+                out[r.name] = [].map.call(r.cssRules, function (k) { return k.keyText + ':' + (k.style.transform || '') + ':' + k.style.opacity; }); } } }
+            return out; }''')
+        max_sc = max([s[1] for s in scales], default=0)
+        min_after_peak = 1
+        if scales:
+            pk = max(range(len(scales)), key=lambda i: scales[i][1])
+            min_after_peak = min(s[1] for s in scales[pk:])
+        moving = [s for s in scales if abs(s[1] - 1) > 0.01]
+        motion_ms = (moving[-1][0] - scales[0][0]) if moving and scales else 0
+        flash_peak = max([s[2] for s in scales], default=0)
+        flash_frames = [s for s in scales if s[2] > 0.05]
+        flash_ms = (flash_frames[-1][0] - flash_frames[0][0]) if flash_frames else 0
+        slam_start_t = slam_f[0]["t"] if slam_f else None
+        shake_near = [s for s in shakes if slam_start_t and -50 <= s - slam_start_t <= 400]
+        kf_imp = kf.get("c2TitleImpact", [])
+        kf_ok = any("scale(1.9)" in k for k in kf_imp) and any("scale(.95)" in k or "scale(0.95)" in k for k in kf_imp) and any(k.startswith("100%") and "scale(1)" in k for k in kf_imp)
+        boom = slam_state.get("slamBoom")
+        check(kf_ok and "c2TitleImpact" in anim_names and "0.17s" in anim_durs and max_sc >= 1.6 and min_after_peak <= 0.975 and 90 <= motion_ms <= 260
+              and flash_peak >= 0.5 and bool(shake_near),
+              "live_title_slam_impact_keyframes_flash_shake",
+              {"keyframes": kf_imp, "animNames": anim_names, "animDurations": anim_durs, "maxScale": max_sc, "minScaleAfterPeak": min_after_peak,
+               "motionMs": motion_ms, "flashPeak": flash_peak, "flashMs": flash_ms, "shakeNearSlam": shake_near, "boom": boom, "samples": scales[:14]})
+
+        # GGD-477: slam duration from getAnimations()/computed animation-duration and animation start/finish; boom vs visual impact; exactly one boom
+        anim = slam_state.get("slamAnim") or {}
+        anim_dur = anim.get("duration")
+        st0 = anim.get("startTime") if anim.get("startTime") is not None else anim.get("addedPerf")
+        wall = (anim["endTime"] - st0) if anim.get("endTime") is not None and st0 is not None else None
+        check(anim_dur is not None and 150 <= anim_dur <= 180 and anim.get("computedDuration") == "0.17s"
+              and anim.get("currentTimeAtFinish") == anim_dur and wall is not None and 140 <= wall <= 220,
+              "live_title_slam_impact_duration_150_180ms_from_getAnimations",
+              {"getAnimationsDurationMs": anim_dur, "computedAnimationDuration": anim.get("computedDuration"), "startTime": anim.get("startTime"), "classAddedPerf": anim.get("addedPerf"),
+               "finishTime": anim.get("endTime"), "wallMs": round(wall, 1) if wall is not None else None, "currentTimeAtFinish": anim.get("currentTimeAtFinish")})
+        # visual impact = first sampled frame where the title has come down to scale <= 0.955 (the 0.95 overshoot)
+        impact_t = None
+        if scales:
+            pk2 = max(range(len(scales)), key=lambda i: scales[i][1])
+            for s_ in scales[pk2:]:
+                if s_[1] <= 0.955:
+                    impact_t = s_[0]
+                    break
+        boom_perf = (boom or {}).get("boomPerf")
+        boom_count = slam_state.get("slamBoomCount")
+        delta = (boom_perf - impact_t) if (boom_perf is not None and impact_t is not None) else None
+        check(delta is not None and abs(delta) <= 50 and boom_count == 1 and (boom or {}).get("scheduled") is True,
+              "live_title_slam_boom_lands_with_visual_impact_within_50ms_exactly_once",
+              {"boomPerf": boom_perf, "visualImpactPerf": impact_t, "deltaMs": delta, "boomCount": boom_count, "boom": boom})
         check(len(slide_violations) == 0, "live_no_sprite_sliding_during_arrival",
               "0 slide violations" if not slide_violations else str(slide_violations[:5]))
         check(title_slam_seen, "live_title_slam_letterbox_and_kitsune_chuo_shown", f"title_slam_seen={title_slam_seen}")
