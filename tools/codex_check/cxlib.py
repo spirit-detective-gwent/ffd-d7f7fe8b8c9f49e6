@@ -4,7 +4,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WT = HERE.parent.parent
-TABS = ['people', 'enemies', 'places', 'items', 'guide']
+TABS = ['people', 'enemies', 'places', 'items', 'skills', 'tutorials']
+CH_TABS = {'enemies', 'places', 'items'}
 ARROW = r'(?:\u2192|\u203a|->|&rarr;)'
 
 # ------------------------------------------------------------------ report
@@ -190,12 +191,12 @@ def tier1(R, reg, meta, rules, src, wt):
     live = [e for e in ents if e['ch'] in (1, 2)]
     reg_ids = {e['id'] for e in ents}
     if mode == 'legacy':
-        R.add('K0', 1, 'FAIL', 'CODEX2 table + 5-tab Codex present in index.html',
+        R.add('K0', 1, 'FAIL', 'CODEX2 table + 6-tab Codex present in index.html',
               ['CODEX2 is not defined in the game (report-only baseline: rows below are measured against the old Codex: CXD, V630_FOES, v630Places, v630Cast, CX_STU, Challengers, v630Items, How to Play)'],
               'Metadata (alias / skip / room parents) read from %s.' % meta.get('src'))
     else:
         miss = [n for n, v in (('CODEX2_ALIAS', reg.get('alias')), ('CODEX2_SKIP', reg.get('skip')), ('CODEX2_LEGACY', reg.get('legacy'))) if v is None]
-        R.add('K0', 1, status(miss), 'CODEX2 table + 5-tab Codex present in index.html', ['missing ' + m for m in miss],
+        R.add('K0', 1, status(miss), 'CODEX2 table + 6-tab Codex present in index.html', ['missing ' + m for m in miss],
               'CODEX2 has %d rows (%s).' % (len(rows), mode))
 
     def target(i):
@@ -482,7 +483,7 @@ PROBE = r"""(function(){
  var vw=document.documentElement.clientWidth, o={};
  o.tab=(root.querySelector('[data-cx2-tab].on')||{}).dataset; o.tab=o.tab?o.tab.cx2Tab:'';
  o.ch=(root.querySelector('[data-cx2-ch].on')||{}).dataset; o.ch=o.ch?o.ch.cx2Ch:'';
- var rows=[].slice.call(root.querySelectorAll('[data-cx2-id]'));
+ var rows=[].slice.call(root.querySelectorAll('[data-cx2-id],[data-cx2-tut]'));
  o.rows=rows.length; o.locked=rows.filter(function(r){return r.classList.contains('locked')}).length;
  o.count=((root.querySelector('.cx2-count')||{}).textContent||'').trim();
  o.badges=[].slice.call(root.querySelectorAll('[data-cx2-tab]')).map(function(t){return t.dataset.cx2Tab+':'+((t.querySelector('.n')||{}).textContent||'')});
@@ -515,8 +516,9 @@ async def _state(p, bh, index, codex2, ui, name, quick, out):
             await pg.screenshot(path=str(Path(out) / ('legacy_%s.png' % name)))
             res['legacy'] = await bh.ev(pg, "(function(){var p=document.getElementById('wpause');if(!p)return {};var vw=document.documentElement.clientWidth;var over=[].slice.call(p.querySelectorAll('*')).filter(function(e){var r=e.getBoundingClientRect();return r.width&&r.right>vw+1}).length;var t=p.innerText;return {over:over,leak:(t.match(/undefined|NaN|\\[object/)||[''])[0],imgs:[].slice.call(p.querySelectorAll('img')).filter(function(i){return !(i.complete&&i.naturalWidth>0)}).length}})()")
             return res
-        chs = ['2'] if quick else (['1'] if name == 'ch1_mid' else ['2', '1', 'all'])
+        chs_all = ['2'] if quick else (['1'] if name == 'ch1_mid' else ['2', '1', 'all'])
         for tab in TABS:
+            chs = chs_all if tab in CH_TABS else ['all']
             for ch in chs:
                 await bh.ev(pg, "CX2.open(%s,%s)" % (json.dumps(tab), json.dumps(ch)))
                 await pg.wait_for_timeout(350)
@@ -545,7 +547,7 @@ async def _state(p, bh, index, codex2, ui, name, quick, out):
                 res['detail'].append(det)
         # locked row hint
         res['lockhint'] = await bh.ev(pg, """(function(){CX2.open('people','all');var r=document.querySelector('#wpause .cx2 [data-cx2-id].locked');if(!r)return {none:1};return {id:r.dataset.cx2Id,txt:r.textContent.trim().slice(0,120),hint:!!r.querySelector('.hint')}})()""")
-        res['counts'] = await bh.ev(pg, "(function(){var o={};['people','enemies','places','items','guide'].forEach(function(t){['1','2','all'].forEach(function(c){var R=CX2.rows(t,c);o[t+'/'+c]=[R.filter(function(r){return r.ok}).length,R.length]})});return o})()")
+        res['counts'] = await bh.ev(pg, "(function(){var o={};['people','enemies','places','items','skills','tutorials'].forEach(function(t){['1','2','all'].forEach(function(c){var R=CX2.rows(t,c);o[t+'/'+c]=[R.filter(function(r){return r.ok}).length,R.length]})});return o})()")
         if name == 'old_save':
             res['backfill'] = await bh.ev(pg, "(function(){var want=['gouki','mb_lib','library','infirmary','c2_gym','st_la','st_sh','mb2_arcade','c2_punk','tip_tags','bond','kurogane','tech_sneak'];return want.filter(function(k){return !(SAVE.cx2&&SAVE.cx2[k])})})()")
     finally:
@@ -578,7 +580,8 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
         for v in r['views']:
             tag = '%s %s' % (r['state'], v.get('want'))
             if v.get('err'): lay.append('%s: %s' % (tag, v['err'])); continue
-            if v.get('tab') + '/' + v.get('ch') != v.get('want'): lay.append('%s: opened %s/%s' % (tag, v.get('tab'), v.get('ch')))
+            want_tab, want_ch = (v.get('want') or '/').split('/', 1)
+            if v.get('tab') != want_tab or (want_tab in CH_TABS and v.get('ch') != want_ch): lay.append('%s: opened %s/%s' % (tag, v.get('tab'), v.get('ch')))
             if v.get('hscroll', 0) > 0: lay.append('%s: horizontal overflow %spx' % (tag, v['hscroll']))
             if v.get('over'): lay.append('%s: past the edge: %s' % (tag, ', '.join(v['over'][:3])))
             if v.get('small'): lay.append('%s: tap target < 44px: %s' % (tag, ', '.join(v['small'][:3])))
@@ -591,12 +594,8 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
                 if pl[2] and pl[2] > 0: lay.append('%s pill %s: overflow' % (tag, pl[0]))
                 if pl[3]: lay.append('%s pill %s: "%s"' % (tag, pl[0], pl[3]))
                 if pl[1] is not None and pl[1] > v.get('rows', 0): lay.append('%s pill %s: shows more rows than All' % (tag, pl[0]))
-            m = re.match(r'(\d+)\s*/\s*(\d+)', v.get('count') or '')
-            if not m: cnt.append('%s: header count missing ("%s")' % (tag, v.get('count')))
-            else:
-                n, tot = int(m.group(1)), int(m.group(2))
-                if n > tot: cnt.append('%s: %d / %d' % (tag, n, tot))
-                if tot != v.get('rows'): cnt.append('%s: header total %d but %d rows listed' % (tag, tot, v.get('rows')))
+            if any(not b.endswith(':') for b in (v.get('badges') or [])):
+                cnt.append('%s: red tab badge present (%s)' % (tag, ', '.join(v.get('badges') or [])))
                 if n != v.get('rows') - v.get('locked'): cnt.append('%s: header %d unlocked but %d unlocked rows listed' % (tag, n, v.get('rows') - v.get('locked')))
         for d in r.get('detail', []):
             tag = '%s %s detail %s' % (r['state'], d.get('tab'), d.get('id'))

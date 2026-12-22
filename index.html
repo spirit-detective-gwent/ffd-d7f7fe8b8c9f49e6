@@ -22681,7 +22681,7 @@ function bumpItems() { hud(); var e = $('#witems'); e.classList.remove('bump'); 
  * never the Ryo/Aoi dialogue panel. Menu > More > Settings > "Help Index tips" turns them all off (ST.set.tips, fff_set).
  * modal: inside #wdlg (class "help"), one button, then done(); passive: #whelp near the top, fades after a few seconds. */
 var HELP = {
-  howto: ['How to play', '<p><strong>Tap to walk. Double-tap to run.</strong></p><p>Win fights for yen (\u00a5). Win fights for yen and Spirit Essence. Enhance cards on the training mat with Aoi.</p><p>Everything else is in the menu (\u2630): <b>Codex \u2192 Guide</b>.</p><p>A controller or a keyboard works too: <b>Menu \u2192 Settings \u2192 Game \u2192 Controller &amp; keyboard</b>.</p>'],
+  howto: ['How to play', '<p><strong>Tap to walk. Double-tap to run.</strong></p><p>Win fights for yen (\u00a5). Win fights for yen and Spirit Essence. Enhance cards on the training mat with Aoi.</p><p>Everything else is in the menu (\u2630): <b>Codex \u2192 Tutorials</b>.</p><p>A controller or a keyboard works too: <b>Menu \u2192 Settings \u2192 Game \u2192 Controller &amp; keyboard</b>.</p>'],
   bond: ['The Bond', '<p>Ryo and Aoi share one <b>Bond</b>. Your courtyard answer locked Ryo\u2019s <b>path</b> for the whole game: it decides both specials, Ryo\u2019s and Aoi\u2019s.</p><p>Every win and every one of Aoi\u2019s calls adds <b>Bond XP</b> to the whole party. Answers that fit your path give the most. Enemies weaker than you give less.</p><p>All of it: <b>Menu (\u2630) \u2192 Player \u2192 Bond</b>. Your level and XP bar: <b>Menu \u2192 Player \u2192 Bond</b>.</p>'] };
 /* v4.37d (Ernest): every tip shows ONCE (saved in SAVE.tips), and every tip has a Codex entry to re-read it */
 Object.assign(HELP, {
@@ -25653,9 +25653,9 @@ function faceCss(ch, px) { return STORY && STORY.faceCss ? STORY.faceCss(ch, px)
 /* v4.31 one-time note for a save from before the currency change (passive Help Index tip, or a toast with tips off) */
 function curSoon() { if (((SAVE.cur | 0) >= 431 && !(SAVE.eMoved | 0)) || !SAVE.intro || !W.on || W.curT) return; W.curT = setTimeout(function () { W.curT = 0; if (W.on && !W.dlg && !W.busy && !document.querySelector('#game.on')) curNote(); }, 900); }
 /* v4.31 balance: Energy is capped per card now; copies from older saves that had more keep their level, the extra moved to the main stat */
-function eCapNote() { var n = SAVE.eMoved | 0; if (!n) return false; SAVE.eMoved = 0; save(); ev('world:ecap:note:' + n); toast('Energy upgrades now have a per-card limit: ' + n + ' extra Energy upgrade' + (n === 1 ? '' : 's') + ' became stat upgrades on the same card' + (n === 1 ? '' : 's') + '. More: Codex \u203a Guide \u203a Enhancement.'); return true; }
+function eCapNote() { var n = SAVE.eMoved | 0; if (!n) return false; SAVE.eMoved = 0; save(); ev('world:ecap:note:' + n); toast('Energy upgrades now have a per-card limit: ' + n + ' extra Energy upgrade' + (n === 1 ? '' : 's') + ' became stat upgrades on the same card' + (n === 1 ? '' : 's') + '. More: Codex \u203a Tutorials \u203a Enhancement.'); return true; }
 function curNote() { if ((SAVE.cur | 0) >= 431) return eCapNote(); SAVE.cur = 431; save(); ev('world:cur:note:' + (SAVE.items | 0)); if (SAVE.eMoved | 0) setTimeout(eCapNote, 4500);
-  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Nothing is broken down. More: Codex \u203a Guide \u203a Enhancement.</p>' }))
+  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Nothing is broken down. More: Codex \u203a Tutorials \u203a Enhancement.</p>' }))
     toast('Upgrade items are now yen (' + yenTxt(SAVE.items) + '). Cards upgrade with ' + essName() + ' from fights. Nothing is broken down.');
   return true; }
 function pause(tab) {
@@ -26034,7 +26034,7 @@ var INTRO = [
   '<b>Kitsune Ridge Academy</b><p>The school sits on an old Warden shrine. Its seal held the dark back, until last night.</p>',
   '<p>The Flame half of the broken seal chose <b>Ryo Kazan</b>, the school\u2019s most famous delinquent.</p>',
   '<p><b>Aoi Hayase</b>, Warden heir and disciplinary officer, isn\u2019t letting him out of her sight.</p><p>The dark is leaking out and taking over the school\u2019s bullies.</p>',
-  '<strong>Tap to walk. Double-tap to run.</strong><p><strong>Win fights for yen (\u00a5) and Spirit Essence. Enhance cards on the training mat with Aoi.</strong></p><p><strong>Everything else is in the menu (\u2630): Codex \u2192 Guide.</strong></p>'];
+  '<strong>Tap to walk. Double-tap to run.</strong><p><strong>Win fights for yen (\u00a5) and Spirit Essence. Enhance cards on the training mat with Aoi.</strong></p><p><strong>Everything else is in the menu (\u2630): Codex \u2192 Tutorials.</strong></p>'];
 /* v4.5 opening: words over recorded music (CC0, see CREDITS.md), then fade into the first scene. Skippable. */
 /* v4.18: no more scrolling crawl. The same v4.9 words, re-split into beats of at most two lines that surface out of the
  * dark one at a time, hold long enough to read and sink back. Key words (<b>) smoulder and flicker. A tap, click, key or
@@ -28190,7 +28190,7 @@ function dlgGuard(dt) { var d = $('#wdlg'); if (W.dlg && !(d && d.classList.cont
 CXD.tags = { k: 'Tip', n: 'Glowing Tags', a: 'Building doors outside wear a small glowing <b>Enter</b> tag; people wear one too: <b>Challenge</b> over each relay, a red <b>Fight</b> over Gouki, <b>Talk</b> over the nurse. Walk up close (the tag lights up brighter) and tap it. Things you can use (vending machines, the chalkboard, the cabinet\u2026) glow softly: tap the thing itself. Indoors, just walk through a doorway. With a keyboard, press <b>E</b> or <b>Enter</b>. Walking into a building door outside or past a fighter does nothing by itself, so you can always walk past or away; too far, and the tag tells you to move closer. A grey tag means not yet.' };
 CX_ORDER.unshift('tags');
 /* v4.13.1: the Bond system explained here (the decision screen itself shows no hints) */
-CXD.bond = { k: 'Tip', n: 'Bond', a: 'Ryo and Aoi share one <b>Bond</b>. In the courtyard, Ryo\u2019s answer to Aoi locks his path for the whole game. Your path, Specials, and perks are in <b>Codex \u2192 Guide \u2192 The Bond</b>. The perks you have already unlocked are also in <b>Menu \u2192 Player \u2192 Bond</b>.' };
+CXD.bond = { k: 'Tip', n: 'Bond', a: 'Ryo and Aoi share one <b>Bond</b>. In the courtyard, Ryo\u2019s answer to Aoi locks his path for the whole game. Your path, Specials, and perks are in <b>Codex \u2192 Tutorials \u2192 The Bond</b>. The perks you have already unlocked are also in <b>Menu \u2192 Player \u2192 Bond</b>.' };
 CX_ORDER.push('bond');
 /* ================= v4.13 MINI-DUNGEONS, GEAR, VENDING INSIDE, SAFE ROOMS =================
  * Each relay now waits in the deepest room of their own building (Persona-style, one corridor + one deep room):
@@ -111955,57 +111955,57 @@ var CODEX2 = {
   c2_slip: { tab: 'items', ch: 2, group: 'Key items', unlock: 'item', name: 'Tetsu’s Ledger', role: 'Key item', blurb: 'Punk Tetsu’s delivery slips: serials, dates, amounts, location codes, no names. Four lines match the medallions; the fifth points at the Central Tower roof.', hint: 'Take it off Punk Tetsu.' },
 
   /* =============================== GUIDE =============================== */
-  how_moving: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Tap to walk, double-tap to run.', hint: '' },
-  how_a_turn: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'How a fight turn plays out.', hint: '' },
-  how_steady: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Holding steady in a fight.', hint: '' },
-  how_spirit_special: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Build Spirit, then spend it on a Special.', hint: '' },
-  how_double_triple: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Chaining cards into doubles and triples.', hint: '' },
-  how_yen: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'What yen buys, and what it never buys.', hint: '' },
-  how_fight_grade: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'How a fight is graded.', hint: '' },
-  how_enhancement: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Making cards stronger with Spirit Essence.', hint: '' },
-  how_health: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Health in and out of fights.', hint: '' },
-  how_sodas: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Sodas and Spirit on the map.', hint: '' },
-  how_switch_menu: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Switching the lead and using the menu.', hint: '' },
-  bond: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'tip', role: 'Ryo and Aoi’s shared level', blurb: 'Ryo and Aoi share one Bond. Your courtyard answer locks the path for the whole game. Your level and XP bar: Menu → Player → Bond.', hint: 'Answer Aoi in the courtyard.' },
-  guide_relays: { tab: 'guide', ch: 1, group: 'Mechanics', unlock: 'tip', name: 'Relay buildings', role: 'How the Chapter 1 buildings work', blurb: 'Each relay waits deep inside its own building. Doors lock behind keys and switches, loops lead back to the entrance, and safe rooms hold kits and vending machines.', hint: 'Enter your first relay building.' },
-  tip_tags: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Glowing tags', role: 'Tip', blurb: 'Doors and people wear a small glowing tag: Enter, Talk, Challenge or Fight. Walk up close and tap it.', hint: 'Walk up to a glowing tag.' },
-  tip_gear: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Gear', role: 'Tip', blurb: 'Every piece of gear you find is listed under Items. Wear, swap and hide it in Menu → Player → Equipment; hidden gear still works.', hint: 'Find your first piece of gear.' },
-  tip_vend: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Vending machines', role: 'Tip', blurb: 'Campus machines sell soda and snacks. Most stock a few of each; the training room machine never runs out.', hint: 'Use a vending machine.' },
-  tip_howto: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Tap to walk, double-tap to run. Everything else is in the menu: Codex → Guide.', hint: 'Start the game.' },
-  tip_safe: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A safe room has a green plaque or a quiet first bay. Nobody follows you in, so rest, heal and plan.', hint: 'Find a safe room.' },
-  tip_libdg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The Library is a maze of rooms. Walk into a doorway to go through; some doors need keys or switches.', hint: 'Enter the Library.' },
-  tip_librest: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Library)', role: 'Tip', blurb: 'Resting in the Library rings a Bell. Too many Bells and the patrol comes early to take students.', hint: 'Rest in the Library.' },
-  tip_artdg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A Wall of Sound seals the Music Hall. Free the three studio students by tapping their mural and playing the beat back.', hint: 'Enter the Art & Music Wing.' },
-  tip_artrest: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Art & Music)', role: 'Tip', blurb: 'Resting in the wing rings a Bell. Too many Bells and the Count-off comes early.', hint: 'Rest in the Art & Music Wing.' },
-  tip_cafedg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'The Cafeteria', role: 'Tip', blurb: 'The lunch shutter is down. Carry the three crates of possessed bread to the disposal chute, without running and without getting caught.', hint: 'Enter the Cafeteria.' },
-  tip_fielddg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Bando runs the Sports Storehouse. Win the heats to reach him.', hint: 'Enter the Sports Storehouse.' },
-  tip_racerest: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Whistles', role: 'Tip', blurb: 'Resting in the Storehouse blows a Whistle. Too many and the final heat comes early.', hint: 'Rest in the Sports Storehouse.' },
-  tip_gymdg: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Gouki’s gym. Get through the Trophy Hall to the Main Court.', hint: 'Enter Gouki’s gym.' },
-  tip_freeroam: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The campus is open. Go where you like before the next step.', hint: 'Clear a relay.' },
-  tip_soda: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Sodas give a little Spirit on the map.', hint: 'Buy a soda.' },
-  tip_sodabtn: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Carry a soda and a quick-drink button shows on the map.', hint: 'Carry a soda.' },
-  tip_money: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Fights pay yen and Spirit Essence. Yen buys food and goods; Essence trains and evolves cards.', hint: 'Win a fight.' },
-  tip_heal: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'How to heal between fights: food, carried heals and your base.', hint: 'Get hurt in a fight.' },
-  tip_bike: { tab: 'guide', ch: 1, group: 'Tips', unlock: 'tip', name: 'Scooter controls', role: 'Tip', blurb: 'Push ahead to open the throttle, tilt to steer, let go to coast, pull back to brake. Tap ahead for a burst, swipe up to hop.', hint: 'Get on the scooter.' },
-  tip_c2map: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Kitsune-Chūō', role: 'Tip', blurb: 'Chapter 2. A gold ping is the main quest and cyan is a side quest. Check Menu → Map.', hint: 'Arrive in Kitsune-Chūō.' },
-  tip_c2hq: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Your Chapter 2 base', role: 'Tip', blurb: 'Genji’s gym has his quests, a slow healing patch, the ring for training with Aoi, and the bags. Real healing is at Dr. Tsukikage’s apothecary.', hint: 'Wake up at the gym.' },
-  tip_c2hide: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Hidden', role: 'Tip', blurb: 'Step into dark cover like crates, dumpsters and shadowed corners and you are Hidden: crews only spot you up close. Strike from cover for an ambush from behind.', hint: 'Step into dark cover.' },
-  tip_c2counter: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A counter blocks the first hit of a string and cuts the rest. Aoi shows you the parry.', hint: 'Meet a fast string.' },
-  tip_dpsafe: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot time clock room', role: 'Tip', blurb: 'The depot Time clock room is a safe room. Sit on the couch for a quiet breather; the food and soda machines still work.', hint: 'Find the depot Time clock room.' },
-  tip_c2call: { tab: 'guide', ch: 2, group: 'Tips', unlock: 'tip', name: 'Main story ready', role: 'Tip', blurb: 'When Genji calls, the journal marks the main trail. Track it and the map points the way.', hint: 'Finish some side jobs.' },
-  tech_sneak: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Hit them before they square up and the fight starts with more Spirit. From behind is better. Bosses give nothing extra.', hint: 'Train with Genji.' },
-  tech_assist: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Break their stance and your partner is already moving. Your partner is not furniture.', hint: 'Train with Genji.' },
-  tech_cover: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'A string loses its follow-through. The first hit is the real one.', hint: 'Train with Genji.' },
-  tech_evolve: { tab: 'guide', ch: 2, group: 'Techniques', unlock: 'learn', name: 'Evolve moves', role: 'Taught by Genji', blurb: 'Talk to Genji at the gym to evolve your basic moves when they are ready.', hint: 'Train with Genji.' },
-  gsk_alley: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Nails · core', blurb: 'Crews see less of you and notice you slower. Tap a man from behind who never saw you and the fight opens with a free turn.', hint: 'Back Nails’ crew.' },
-  gsk_cheap: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Nails · upgrade', blurb: 'Drop a man you are behind with your own back strike. Alone, he is out quietly; in a crew, the fight is one man short.', hint: 'Learn it in secret.' },
-  gsk_hanabi: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Gōda · core', blurb: 'Gōda’s opener. Aoi has her own version, Senkō Arc. Whoever leads uses theirs.', hint: 'Back Gōda’s crew.' },
-  gsk_finale: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Gōda · upgrade', blurb: 'The upgrade to Hanabi Shot.', hint: 'Back Gōda’s crew.' },
-  gsk_kamikaze: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Masa · core', blurb: 'The Riders’ line: running into a man who is chasing you knocks him down. Aoi’s version is Shippū Line.', hint: 'Back Masa’s crew.' },
-  gsk_redline: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'Rider upgrade', blurb: 'The upgrade to Kamikaze Line.', hint: 'Back Masa’s crew.' },
-  gsk_house: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Jin · core', blurb: 'Jin’s opener: the house sets the rules of the fight.', hint: 'Back Jin’s crew.' },
-  gsk_ace: { tab: 'guide', ch: 2, group: 'Gang moves', unlock: 'learn', role: 'From Jin · upgrade', blurb: 'The upgrade to House Rules.', hint: 'Back Jin’s crew.' },
-  lore_quietlamp: { tab: 'guide', ch: 1, group: 'Lore', unlock: 'tip', name: 'The Quiet Lamp', role: 'Mizuno’s committee journal', blurb: 'A petition with hundreds of signatures came back from the council unopened. Then a crack opened in the archive floor overnight.', hint: 'Search the librarian’s office.' }
+  how_moving: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Tap to walk, double-tap to run.', hint: '' },
+  how_a_turn: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'How a fight turn plays out.', hint: '' },
+  how_steady: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Holding steady in a fight.', hint: '' },
+  how_spirit_special: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Build Spirit, then spend it on a Special.', hint: '' },
+  how_double_triple: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Chaining cards into doubles and triples.', hint: '' },
+  how_yen: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'What yen buys, and what it never buys.', hint: '' },
+  how_fight_grade: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'How a fight is graded.', hint: '' },
+  how_enhancement: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Making cards stronger with Spirit Essence.', hint: '' },
+  how_health: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Health in and out of fights.', hint: '' },
+  how_sodas: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Sodas and Spirit on the map.', hint: '' },
+  how_switch_menu: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'chapter', role: 'Basics', blurb: 'Switching the lead and using the menu.', hint: '' },
+  bond: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'tip', role: 'Ryo and Aoi’s shared level', blurb: 'Ryo and Aoi share one Bond. Your courtyard answer locks the path for the whole game. Your level and XP bar: Menu → Player → Bond.', hint: 'Answer Aoi in the courtyard.' },
+  guide_relays: { tab: 'tutorials', ch: 1, group: 'Mechanics', unlock: 'tip', name: 'Relay buildings', role: 'How the Chapter 1 buildings work', blurb: 'Each relay waits deep inside its own building. Doors lock behind keys and switches, loops lead back to the entrance, and safe rooms hold kits and vending machines.', hint: 'Enter your first relay building.' },
+  tip_tags: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Glowing tags', role: 'Tip', blurb: 'Doors and people wear a small glowing tag: Enter, Talk, Challenge or Fight. Walk up close and tap it.', hint: 'Walk up to a glowing tag.' },
+  tip_gear: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Gear', role: 'Tip', blurb: 'Every piece of gear you find is listed under Items. Wear, swap and hide it in Menu → Player → Equipment; hidden gear still works.', hint: 'Find your first piece of gear.' },
+  tip_vend: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Vending machines', role: 'Tip', blurb: 'Campus machines sell soda and snacks. Most stock a few of each; the training room machine never runs out.', hint: 'Use a vending machine.' },
+  tip_howto: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Tap to walk, double-tap to run. Everything else is in the menu: Codex → Tutorials.', hint: 'Start the game.' },
+  tip_safe: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A safe room has a green plaque or a quiet first bay. Nobody follows you in, so rest, heal and plan.', hint: 'Find a safe room.' },
+  tip_libdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The Library is a maze of rooms. Walk into a doorway to go through; some doors need keys or switches.', hint: 'Enter the Library.' },
+  tip_librest: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Library)', role: 'Tip', blurb: 'Resting in the Library rings a Bell. Too many Bells and the patrol comes early to take students.', hint: 'Rest in the Library.' },
+  tip_artdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A Wall of Sound seals the Music Hall. Free the three studio students by tapping their mural and playing the beat back.', hint: 'Enter the Art & Music Wing.' },
+  tip_artrest: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Art & Music)', role: 'Tip', blurb: 'Resting in the wing rings a Bell. Too many Bells and the Count-off comes early.', hint: 'Rest in the Art & Music Wing.' },
+  tip_cafedg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'The Cafeteria', role: 'Tip', blurb: 'The lunch shutter is down. Carry the three crates of possessed bread to the disposal chute, without running and without getting caught.', hint: 'Enter the Cafeteria.' },
+  tip_fielddg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Bando runs the Sports Storehouse. Win the heats to reach him.', hint: 'Enter the Sports Storehouse.' },
+  tip_racerest: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Whistles', role: 'Tip', blurb: 'Resting in the Storehouse blows a Whistle. Too many and the final heat comes early.', hint: 'Rest in the Sports Storehouse.' },
+  tip_gymdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Gouki’s gym. Get through the Trophy Hall to the Main Court.', hint: 'Enter Gouki’s gym.' },
+  tip_freeroam: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The campus is open. Go where you like before the next step.', hint: 'Clear a relay.' },
+  tip_soda: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Sodas give a little Spirit on the map.', hint: 'Buy a soda.' },
+  tip_sodabtn: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Carry a soda and a quick-drink button shows on the map.', hint: 'Carry a soda.' },
+  tip_money: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Fights pay yen and Spirit Essence. Yen buys food and goods; Essence trains and evolves cards.', hint: 'Win a fight.' },
+  tip_heal: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'How to heal between fights: food, carried heals and your base.', hint: 'Get hurt in a fight.' },
+  tip_bike: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Scooter controls', role: 'Tip', blurb: 'Push ahead to open the throttle, tilt to steer, let go to coast, pull back to brake. Tap ahead for a burst, swipe up to hop.', hint: 'Get on the scooter.' },
+  tip_c2map: { tab: 'tutorials', ch: 2, group: 'Tips', unlock: 'tip', name: 'Kitsune-Chūō', role: 'Tip', blurb: 'Chapter 2. A gold ping is the main quest and cyan is a side quest. Check Menu → Map.', hint: 'Arrive in Kitsune-Chūō.' },
+  tip_c2hq: { tab: 'tutorials', ch: 2, group: 'Tips', unlock: 'tip', name: 'Your Chapter 2 base', role: 'Tip', blurb: 'Genji’s gym has his quests, a slow healing patch, the ring for training with Aoi, and the bags. Real healing is at Dr. Tsukikage’s apothecary.', hint: 'Wake up at the gym.' },
+  tip_c2hide: { tab: 'tutorials', ch: 2, group: 'Tips', unlock: 'tip', name: 'Hidden', role: 'Tip', blurb: 'Step into dark cover like crates, dumpsters and shadowed corners and you are Hidden: crews only spot you up close. Strike from cover for an ambush from behind.', hint: 'Step into dark cover.' },
+  tip_c2counter: { tab: 'tutorials', ch: 2, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A counter blocks the first hit of a string and cuts the rest. Aoi shows you the parry.', hint: 'Meet a fast string.' },
+  tip_dpsafe: { tab: 'tutorials', ch: 2, group: 'Tips', unlock: 'tip', name: 'Depot time clock room', role: 'Tip', blurb: 'The depot Time clock room is a safe room. Sit on the couch for a quiet breather; the food and soda machines still work.', hint: 'Find the depot Time clock room.' },
+  tip_c2call: { tab: 'tutorials', ch: 2, group: 'Tips', unlock: 'tip', name: 'Main story ready', role: 'Tip', blurb: 'When Genji calls, the journal marks the main trail. Track it and the map points the way.', hint: 'Finish some side jobs.' },
+  tech_sneak: { tab: 'skills', ch: 2, group: 'Core Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Hit them before they square up and the fight starts with more Spirit. From behind is better. Bosses give nothing extra.', hint: 'Train with Genji.' },
+  tech_assist: { tab: 'skills', ch: 2, group: 'Core Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'Break their stance and your partner is already moving. Your partner is not furniture.', hint: 'Train with Genji.' },
+  tech_cover: { tab: 'skills', ch: 2, group: 'Core Techniques', unlock: 'learn', role: 'Taught by Genji', blurb: 'A string loses its follow-through. The first hit is the real one.', hint: 'Train with Genji.' },
+  tech_evolve: { tab: 'skills', ch: 2, group: 'Core Techniques', unlock: 'learn', name: 'Evolve moves', role: 'Taught by Genji', blurb: 'Talk to Genji at the gym to evolve your basic moves when they are ready.', hint: 'Train with Genji.' },
+  gsk_alley: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Nails · core', blurb: 'Crews see less of you and notice you slower. Tap a man from behind who never saw you and the fight opens with a free turn.', hint: 'Back Nails’ crew.' },
+  gsk_cheap: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Nails · upgrade', blurb: 'Drop a man you are behind with your own back strike. Alone, he is out quietly; in a crew, the fight is one man short.', hint: 'Learn it in secret.' },
+  gsk_hanabi: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Gōda · core', blurb: 'Gōda’s opener. Aoi has her own version, Senkō Arc. Whoever leads uses theirs.', hint: 'Back Gōda’s crew.' },
+  gsk_finale: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Gōda · upgrade', blurb: 'The upgrade to Hanabi Shot.', hint: 'Back Gōda’s crew.' },
+  gsk_kamikaze: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Masa · core', blurb: 'The Riders’ line: running into a man who is chasing you knocks him down. Aoi’s version is Shippū Line.', hint: 'Back Masa’s crew.' },
+  gsk_redline: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'Rider upgrade', blurb: 'The upgrade to Kamikaze Line.', hint: 'Back Masa’s crew.' },
+  gsk_house: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Jin · core', blurb: 'Jin’s opener: the house sets the rules of the fight.', hint: 'Back Jin’s crew.' },
+  gsk_ace: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Jin · upgrade', blurb: 'The upgrade to House Rules.', hint: 'Back Jin’s crew.' },
+  lore_quietlamp: { tab: 'tutorials', ch: 1, group: 'Lore', unlock: 'tip', name: 'The Quiet Lamp', role: 'Mizuno’s committee journal', blurb: 'A petition with hundreds of signatures came back from the council unopened. Then a crack opened in the archive floor overnight.', hint: 'Search the librarian’s office.' }
 };
 
 /* Registry ids that are not their own row: they fold into the row named here (duplicates, variants, sprite twins). */
@@ -112101,40 +112101,39 @@ var CODEX2_ICONS = {
   save = guarded;
 })();
 
-/* CODEX2_UI.js  (GGD-414 Phase 1 prep; drop-in for wt/index.html, see CODEX2_SPEC.md)
- *
- * The 5-tab Codex (People / Enemies / Places / Items / Guide) with the Ch 2 / Ch 1 / All switcher, sub-filter pills,
- * detail views, Show on map, the three generic unlock hooks (fight, talk, room / street) and the idempotent
- * auto-backfill. Names, portraits, HP and cards are read live from the game's own tables; the only hand-written
- * data is CODEX2 (CODEX2_DATA.js, which must be loaded before this file).
- *
- * Paste it INSIDE the game's main closure, after the last top-level patch block and before the final "start();"
- * (it reads and reassigns the game's own bindings: W, SAVE, pause, codexPane, cxAdd, intGo, c2Go, scene, dialog ...).
- * It declares nothing at the top level; the only globals are window.CX2, window.cxSeen and window.cxBackfill.
- * tools/codex_check loads it with:  codex_check.py --codex2 CODEX2_DATA.js --ui CODEX2_UI.js
- *
- * DOM / API contract used by codex_check Tier 2:
- *   #wpause .cx2 > [data-cx2-tab].on  [data-cx2-ch].on  [data-cx2-pill]  .cx2-count  [data-cx2-id](.locked > .hint)
- *   .cx2-detail > h2, img.cx2-hero, [data-cx2-map], .cx2-back
- *   CX2.open(tab, ch)  CX2.rows(tab, ch)  CX2.unlockAll()  CX2.lastMap  SAVE.cx2 (seen ids)  SAVE.cx2New (NEW badges)
- */
+/* ===== CODEX_FOLIO_BEGIN ===== */
+/* CODEX2_UI.js — Collector's Folio 6-tab Codex (People / Enemies / Places / Items / Skills / Tutorials)
+ * + Paginated Tutorial Card Modal & Story Pop-Up Handover (GG-295).
+ * Self-contained, clearly delimited drop-in; uses Warm Parchment #E6D3AD + dark ink #181512 on
+ * dark charcoal-slate with antique bronze #8C7350 borders throughout. */
 (function () {
   'use strict';
   if (typeof CODEX2 === 'undefined') { try { console.warn('CODEX2_UI: CODEX2 table missing'); } catch (e) {} return; }
-  if (window.CX2 && window.CX2.v) return; /* idempotent */
+  if (window.CX2 && window.CX2.v >= 2) return; /* idempotent */
 
-  var ROW = CODEX2, ALIAS = (typeof CODEX2_ALIAS !== 'undefined' && CODEX2_ALIAS) || {}, SKIP = (typeof CODEX2_SKIP !== 'undefined' && CODEX2_SKIP) || {},
-      LEG = (typeof CODEX2_LEGACY !== 'undefined' && CODEX2_LEGACY) || {}, ICONS = (typeof CODEX2_ICONS !== 'undefined' && CODEX2_ICONS) || {};
-  var TABS = [['people', 'People'], ['enemies', 'Enemies'], ['places', 'Places'], ['items', 'Items'], ['guide', 'Guide']];
+  var ROW = CODEX2,
+      ALIAS = (typeof CODEX2_ALIAS !== 'undefined' && CODEX2_ALIAS) || {},
+      SKIP = (typeof CODEX2_SKIP !== 'undefined' && CODEX2_SKIP) || {},
+      LEG = (typeof CODEX2_LEGACY !== 'undefined' && CODEX2_LEGACY) || {},
+      ICONS = (typeof CODEX2_ICONS !== 'undefined' && CODEX2_ICONS) || {};
+
+  var TABS = [
+    ['people', 'People'],
+    ['enemies', 'Enemies'],
+    ['places', 'Places'],
+    ['items', 'Items'],
+    ['skills', 'Skills'],
+    ['tutorials', 'Tutorials']
+  ];
+  /* Spec 3.7: Chapter sorting ONLY on Enemies, Places, Items; never on People, Skills, Tutorials */
+  var CH_TABS = { enemies: 1, places: 1, items: 1 };
   var IDS = Object.keys(ROW);
 
-  /* ---------- sub-filter pills: a few buckets per tab over the hand-written group names ---------- */
   var PILLS = {
     people: [['Allies', /^(Party|Allies|Wardens)$/], ['Students', /^(Students|Residents|Gouki.s side)$/], ['Shops', /^(Shopkeepers|Fences)$/], ['Crews', /^(Crew people|Depot)$/], ['Games', /(challengers|players)$/]],
     enemies: [['Bosses', /(boss|Rival|Lieutenants|sub-bosses)/i], ['Crews', /(crews|specialists|delinquents|Possessed)/i], ['Tower', /(Lucky 7|Central Tower)/]],
     places: [['Campus', /^(Campus|Locked|Relay buildings)$/], ['Streets', /(streets|Kitsune-Ch)/i], ['Bases', /^(Boss bases|Syndicate ground|Central Tower)$/], ['Shops', /^Shops and stops$/]],
-    items: [['Heals', /^Heals$/], ['Food', /^Food and drink$/], ['Gear', /^(Gear|Outfits)$/], ['Other', /^(Shop goods|Crafting materials|Key items)$/]],
-    guide: [['Mechanics', /^Mechanics$/], ['Tips', /^(Tips|Lore)$/], ['Moves', /^(Techniques|Gang moves)$/]]
+    items: [['Heals', /^Heals$/], ['Food', /^Food and drink$/], ['Gear', /^(Gear|Outfits)$/], ['Other', /^(Shop goods|Crafting materials|Key items)$/]]
   };
   function pillOf(tab, group) { var P = PILLS[tab] || []; for (var i = 0; i < P.length; i++) if (P[i][1].test(group)) return P[i][0]; return ''; }
 
@@ -112145,12 +112144,25 @@ var CODEX2_ICONS = {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function strip(s) { return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''); }
-  function human(id) { return String(id).replace(/^(c2_|mb2_|mb_|st_|how_|tip_|tech_|gsk_|heal_|food_|mat_|gear_|outfit_|book_|card_)/, '').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+  function human(id) { return String(id).replace(/^(c2_|mb2_|mb_|st_|how_|tip_|tech_|gsk_|heal_|food_|mat_|gear_|outfit_|book_|card_|lore_|guide_)/, '').replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
   function svg(name, cls) { var p = ICONS[name] || ICONS.tip || ICONS.map || ''; return '<svg class="cx2-ic ' + (cls || '') + '" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   function chNow() { try { return Math.min(2, (typeof chN === 'function' ? chN() : 1) | 0 || 1); } catch (e) { return 1; } }
   function sv() { SAVE.cx2 = SAVE.cx2 || {}; SAVE.cx2New = SAVE.cx2New || {}; return SAVE.cx2; }
+  function normTab(tab) {
+    if (tab === 'guide') return 'tutorials';
+    for (var i = 0; i < TABS.length; i++) if (TABS[i][0] === tab) return tab;
+    return 'people';
+  }
+  function pushOrder(arrKey, id) {
+    try {
+      if (!SAVE || !id) return;
+      var a = SAVE[arrKey];
+      if (!Array.isArray(a)) a = SAVE[arrKey] = [];
+      if (a.indexOf(id) < 0) a.push(id);
+    } catch (e) {}
+  }
 
-  /* ---------- id resolution: any game id (npc, enemy, room, c2 key, tip, legacy cx key) -> a CODEX2 row id ---------- */
+  /* ---------- id resolution ---------- */
   var ROOMIDX = {};
   IDS.forEach(function (k) { (ROW[k].rooms || []).forEach(function (r) { if (!ROOMIDX[r]) ROOMIDX[r] = k; }); });
   function resolve(id) {
@@ -112163,62 +112175,71 @@ var CODEX2_ICONS = {
     return '';
   }
 
-  /* ---------- unlock state ---------- */
+  /* ---------- unlock state (auto-derived from live SAVE for skills, Ch2, Ch3+) ---------- */
   function flagOk(r) { try { return !!eval(r.flag); } catch (e) { return false; } }
+  function skillLiveUnlocked(id) {
+    try {
+      if (id === 'tech_sneak') return !!(SAVE.c2les && SAVE.c2les.sneak);
+      if (id === 'tech_assist') return !!(SAVE.c2les && SAVE.c2les.assist);
+      if (id === 'tech_cover') return !!(SAVE.c2les && SAVE.c2les.cover);
+      if (id === 'tech_evolve') return !!(SAVE.c2les && (SAVE.c2les.evolve || (SAVE.c2les.sneak && SAVE.c2les.assist)));
+      if (/^gsk_/.test(id)) return !!(SAVE.gsk && SAVE.gsk[id.slice(4)]);
+    } catch (e) {}
+    return false;
+  }
   function unlocked(id) {
     var r = ROW[id]; if (!r) return false;
     if (r.unlock === 'chapter') return chNow() >= (r.ch || 1);
     if (r.unlock === 'flag' && r.flag && flagOk(r)) return true;
+    if (r.tab === 'skills' && skillLiveUnlocked(id)) return true;
     return !!(SAVE.cx2 && SAVE.cx2[id]);
   }
-  /* cxSeen(id): the ONE unlock entry point. Called by the 3 generic hooks (fight, talk, room / street), by the legacy cxAdd,
-   * and by cxBackfill. Idempotent; returns true only the first time a row is seen. */
   function cxSeen(id, quiet) {
-    var r = resolve(id); if (!r) return false;
-    var s = sv(); if (s[r]) return false;
-    s[r] = 1; SAVE.cx2New[r] = 1;
-    try { save(); } catch (e) {}
-    try { ev('world:codex2:' + r); } catch (e) {}
-    if (!quiet) { try { if (typeof cxNote === 'function' && ROW[r].tab !== 'guide') cxNote([r]); } catch (e) {} }
-    return true;
+    var k = resolve(id); if (!k) return '';
+    var s = sv();
+    if (s[k]) return k;
+    s[k] = 1;
+    if (ROW[k] && ROW[k].tab === 'skills') { pushOrder('cx2SkillOrder', k); pushOrder('cx2TutOrder', k); }
+    else if (ROW[k] && ROW[k].tab === 'tutorials') { pushOrder('cx2TutOrder', k); }
+    if (!quiet) { SAVE.cx2New[k] = 1; }
+    try { if (typeof svHas === 'function' ? svHas() : true) save(); } catch (e) {}
+    try { ev('world:codex2:seen:' + k); } catch (e) {}
+    return k;
   }
-  /* cxBackfill(): derive everything the player has already earned from the old Codex and the existing save flags.
-   * Idempotent (never un-sees, never double counts). Runs on install, after a save loads, on chapter change and
-   * every time the Codex opens, so any future flag-driven unlock also works retroactively. */
   function cxBackfill() {
-    var n = 0; function mark(id) { if (cxSeen(id, true)) n++; }
+    var s = sv(), n = 0;
+    function put(id) {
+      var k = resolve(id);
+      if (k && !s[k]) { s[k] = 1; n++; }
+      if (k && ROW[k]) {
+        if (ROW[k].tab === 'skills') { pushOrder('cx2SkillOrder', k); pushOrder('cx2TutOrder', k); }
+        else if (ROW[k].tab === 'tutorials') { pushOrder('cx2TutOrder', k); }
+      }
+    }
     try {
-      sv();
-      Object.keys(SAVE.cx || {}).forEach(function (k) { if ((SAVE.cx[k] | 0) > 0) mark(k); });
-      Object.keys(SAVE.mb || {}).forEach(function (k) { if (SAVE.mb[k]) mark(k); });
-      Object.keys(SAVE.tips || {}).forEach(function (k) { if (SAVE.tips[k]) mark('tip_' + k); });
-      Object.keys(SAVE.c2les || {}).forEach(function (k) { if (SAVE.c2les[k]) mark('tech_' + k); });
-      Object.keys(SAVE.gsk || {}).forEach(function (k) { if (SAVE.gsk[k]) mark('gsk_' + k); });
-      var c2e = (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.e) || {};
-      if (chNow() >= 2 || (SAVE.dg && SAVE.dg.c2)) mark('tip_c2map');
-      if (c2e.gymIn || c2e.genji) mark('tip_c2hq');
-      if (c2e.hideTip) mark('tip_c2hide');
-      if (c2e.called) mark('tip_c2call');
-      if (c2e.dclockSeen || (SAVE.cx2 && (SAVE.cx2.c2_depot || SAVE.cx2.c2_nq_dclock))) mark('tip_dpsafe');
-      if ((SAVE.c2les && (SAVE.c2les.cover || SAVE.c2les.assist || SAVE.c2les.sneak)) || (SAVE.cx && SAVE.cx.c2counter)) mark('tip_c2counter');
-      if (c2e.genji && ((SAVE.c2les && (SAVE.c2les.assist || SAVE.c2les.sneak || SAVE.c2les.cover)) || (SAVE.evo && Object.keys(SAVE.evo).length))) mark('tech_evolve');
-      Object.keys(SAVE.craft || {}).forEach(function (k) { if (SAVE.craft[k]) mark('heal_' + k); });
-      (SAVE.heal || []).forEach(function (k) { mark('heal_' + k); });
-      Object.keys(SAVE.cxFood || {}).forEach(function (k) { if (SAVE.cxFood[k]) mark('food_' + k); });
-      Object.keys(SAVE.cxItem || {}).forEach(function (k) { if (SAVE.cxItem[k]) mark(k); });
-      Object.keys(SAVE.soda || {}).forEach(function (k) { if (SAVE.soda[k] > 0) mark('soda'); });
-      if (typeof gearS === 'function') Object.keys(gearS().own || {}).forEach(function (k) { mark('gear_' + k); });
-      if (SAVE.gouki || SAVE.ch1) { mark('gouki'); mark('gym'); }
-      if (typeof FFF_C2QUAD === 'object' && FFF_C2QUAD && FFF_C2QUAD.BOSS && typeof FFF_C2QUAD.progress === 'function') Object.keys(FFF_C2QUAD.BOSS).forEach(function (b) { try { ((FFF_C2QUAD.progress(b) || {}).won || []).forEach(function (s) { mark('st_' + s); }); } catch (e) {} });
-      var inChapter = (typeof c2On === 'function') && c2On();
-      if (inChapter && typeof c2Room === 'function') { try { var curRm = c2Room(); mark(curRm); if (curRm === 'dclock') { c2e.dclockSeen = 1; mark('tip_dpsafe'); } } catch (e) {} }
+      put('ryo'); put('aoi');
+      var cx = SAVE.cx || {}; Object.keys(cx).forEach(function (k) { if (cx[k]) put(k); });
+      var tp = SAVE.tips || {}; Object.keys(tp).forEach(function (k) { if (tp[k]) put('tip_' + k); });
+      var gr = SAVE.gear || {}; Object.keys(gr).forEach(function (k) { if (gr[k]) put('gear_' + k); });
+      var fd = SAVE.food || {}; Object.keys(fd).forEach(function (k) { if (fd[k]) put('food_' + k); });
+      var mt = SAVE.mat || {}; Object.keys(mt).forEach(function (k) { if (mt[k]) put('mat_' + k); });
+      var of = SAVE.outfits || {}; Object.keys(of).forEach(function (k) { if (of[k]) put('outfit_' + k); });
+      var hl = SAVE.heal || {}; Object.keys(hl).forEach(function (k) { if (hl[k]) put('heal_' + k); });
+      if ((SAVE.soda | 0) > 0) put('soda');
+      var ls = SAVE.c2les || {}; ['sneak', 'assist', 'cover', 'evolve'].forEach(function (k) { if (ls[k]) put('tech_' + k); });
+      var gs = SAVE.gsk || {}; Object.keys(gs).forEach(function (k) { if (gs[k]) put('gsk_' + k); });
+      var rm = (SAVE.dg && SAVE.dg.seen) || {}; Object.keys(rm).forEach(function (k) { if (rm[k]) put(k); });
+      var c2 = (SAVE.dg && SAVE.dg.c2 && SAVE.dg.c2.seen) || {}; Object.keys(c2).forEach(function (k) { if (c2[k]) put(k); });
+      if (SAVE.gouki) { put('gouki'); put('key_gouki_medallion'); }
+      if (SAVE.c2 && SAVE.c2.slip) put('c2_slip');
+      if (typeof STORY !== 'undefined' && STORY && STORY.bond && STORY.bond(SAVE).path) put('bond');
+      if (n && (typeof svHas === 'function' ? svHas() : true)) { try { save(); } catch (e) {} }
     } catch (e) { try { ev('world:codex2:backfill:err:' + (e && e.message)); } catch (e2) {} }
     return n;
   }
 
   /* ---------- live names, portraits, stats ---------- */
   function cdOf(id) { try { return (CD.chars || {})[id] || null; } catch (e) { return null; } }
-  /* menu-fixes (c): cut-out figure only (transparent), so a locked row shows a body shape, not a dark square */
   function silOf(id, row) {
     var pid = (row && row.pt) || id, u = '';
     try {
@@ -112241,6 +112262,10 @@ var CODEX2_ICONS = {
   function howById(id) { if (!HOWIDX) { HOWIDX = {}; try { HOWTO.forEach(function (t) { HOWIDX['how_' + slug(t[0])] = t; }); } catch (e) {} } return HOWIDX[id]; }
   function helpKey(k) { try { if (HELP[k]) return k; var A = typeof TIP_ALIAS === 'object' ? TIP_ALIAS : {}; return Object.keys(A).filter(function (x) { return A[x] === k && HELP[x]; })[0] || ''; } catch (e) { return ''; } }
   var HEALN = { candy: 'Candy bar', dress: 'Healing Dressing', potion: 'Kampo Potion' };
+  function streetName(k) {
+    var v = ''; try { v = (FFF_ROSTER.NAME || {})[k] || ''; if (!v) { var B = FFF_C2QUAD.BOSS; Object.keys(B).forEach(function (b) { (B[b].streets || []).forEach(function (q) { if (q.id === k && !v) v = q.name; }); }); } } catch (e) {}
+    return v;
+  }
   function nameOf(id) {
     var r = ROW[id] || {}, k, v;
     if (r.name) return r.name;
@@ -112256,82 +112281,66 @@ var CODEX2_ICONS = {
       if (id === 'soda') return 'Soda';
       if (/^how_/.test(id) && howById(id)) return strip(howById(id)[0]);
       if (/^tip_/.test(id)) { k = helpKey(id.slice(4)); if (k) return strip(HELP[k][0]); }
-      if (/^tech_/.test(id) && C2TECH[id.slice(5)]) return C2TECH[id.slice(5)].n;
-      if (/^gsk_/.test(id)) { k = id.slice(4); v = OPN_CX[k] && OPN_CX[k].n && OPN_CX[k].n[0]; if (v) return v; }
+      if (/^tech_/.test(id) && typeof C2TECH === 'object' && C2TECH[id.slice(5)]) return C2TECH[id.slice(5)].n;
+      if (/^gsk_/.test(id) && typeof OPN_CX === 'object') { k = id.slice(4); v = OPN_CX[k] && OPN_CX[k].n && OPN_CX[k].n[0]; if (v) return v; }
       if (id === 'bond') return 'The Bond';
     } catch (e) {}
     return human(id);
   }
-  function streetName(k) {
-    var v = ''; try { v = (FFF_ROSTER.NAME || {})[k] || ''; if (!v) { var B = FFF_C2QUAD.BOSS; Object.keys(B).forEach(function (b) { (B[b].streets || []).forEach(function (q) { if (q.id === k && !v) v = q.name; }); }); } } catch (e) {} return v;
-  }
-  function stripeOf(r) {
-    var s = (r.role || '') + ' ' + (r.group || '');
-    return /Punk|Nails/i.test(s) ? '#c42830' : /Hustler|G.da/i.test(s) ? '#d8a932' : /Syndicate|Jin/i.test(s) ? '#4070dc' : /Rider|Masa/i.test(s) ? '#1f7a72' : '#2fc2ae';
-  }
   function iconOf(id) {
-    var r = ROW[id] || {}; if (r.icon && ICONS[r.icon]) return r.icon;
-    var g = (r.group || '') + ' ' + id;
-    if (r.tab === 'items') return /Heals|heal_/.test(g) ? 'heal' : /Food|food_|soda/.test(g) ? 'food' : /Outfit|outfit_/.test(g) ? 'outfit' : /Gear|gear_/.test(g) ? 'gear' : /material|mat_/i.test(g) ? 'material' : /Key|key_/.test(g) ? 'key' : /book_/.test(g) ? 'book' : /card_/.test(g) ? 'card' : 'items';
-    if (r.tab === 'places') return r.unlock === 'street' ? 'street' : 'room';
-    if (r.tab === 'guide') return /^tech_|^gsk_|Techniques|Gang moves/.test(r.group + id) ? 'technique' : 'tip';
+    var r = ROW[id] || {};
+    if (r.tab === 'places') return /^st_/.test(id) ? 'street' : (r.group === 'Shops and stops' ? 'shop' : 'place');
+    if (r.tab === 'items') return /^food_|^soda$/.test(id) ? 'food' : (/^gear_|^outfit_/.test(id) ? 'gear' : (/^key_/.test(id) || id === 'c2_slip' ? 'key' : (/^mat_/.test(id) ? 'mat' : 'heal')));
+    if (r.tab === 'skills') return 'tech';
+    if (r.tab === 'tutorials') return /^tip_/.test(id) ? 'tip' : 'how';
     return r.tab || 'tip';
   }
+  var STRIPE = { people: '#8C7350', enemies: '#b8706c', places: '#7fae95', items: '#b9a36a', skills: '#a9a6c9', tutorials: '#7f9cc4' };
+  function stripeOf(r) { return STRIPE[r.tab] || '#8C7350'; }
 
-  /* ---------- rows ---------- */
+  /* ---------- rows for (tab, chapter) ---------- */
   function rowsOf(tab, ch) {
-    var cur = chNow(), want = ch === 'all' || !ch ? 0 : +ch, out = [];
-    IDS.forEach(function (id, i) {
-      var r = ROW[id]; if (r.tab !== tab) return; if ((r.ch || 1) > cur) return; if (want && (r.ch || 1) !== want) return;
-      out.push({ id: id, i: i, ok: unlocked(id), name: nameOf(id), group: r.group || '', ch: r.ch || 1, isNew: !!(SAVE.cx2New && SAVE.cx2New[id] && unlocked(id)), row: r });
+    tab = normTab(tab);
+    var cur = chNow(), out = [];
+    var useCh = CH_TABS[tab] ? String(ch || cur) : 'all';
+    IDS.forEach(function (id) {
+      var r = ROW[id]; if (r.tab !== tab) return;
+      if (r.ch > cur && useCh !== 'all') return;
+      if (useCh !== 'all' && String(r.ch) !== String(useCh)) return;
+      var ok = unlocked(id);
+      out.push({ id: id, row: r, ch: r.ch, group: r.group, ok: ok, name: ok ? nameOf(id) : '???', isNew: !!(ok && SAVE.cx2New && SAVE.cx2New[id]) });
     });
-    var gi = {}; out.forEach(function (x) { if (!(x.group in gi)) gi[x.group] = Object.keys(gi).length; });
-    out.sort(function (a, b) { return (a.ch !== b.ch && ch === 'all' ? b.ch - a.ch : 0) || (gi[a.group] - gi[b.group]) || (a.i - b.i); });
     return out;
   }
-  function newCount(tab) { var n = 0; rowsOf(tab, 'all').forEach(function (x) { if (x.isNew) n++; }); return n; }
 
-  /* ---------- where is it, and Show on map ---------- */
-  var C2KEY = {}; try { Object.keys(C2R).forEach(function (k) { C2KEY[C2R[k]] = k; }); } catch (e) {}
-  var STREETPIN = { br: 'station', mi: 'station', qy: 'depot', ap: 'depot' };
-  var BASEPIN = { arcade: 'arcade', game: 'game', sento: 'bath', depot: 'depot', roof: 'tower' };
-  var PIN_OF_KEY = { sento: 'bath', roof: 'tower', clinic: 'clinic', gym: 'gym', arcade: 'arcade', game: 'game', depot: 'depot', town: 'station' };
-  var CAMPUS = { dl_: 'library', am_: 'artwing', cf_: 'cafeteria', sf_: 'storehouse', gy_: 'gym', train: 'gym', room: 'infirmary', hall: 'main' };
-  function campusPlace(room) {
-    try {
-      if (PLACES.some(function (p) { return p.id === room; })) return room;
-      for (var p in CAMPUS) if (room.indexOf(p) === 0 || room === p) return CAMPUS[p];
-    } catch (e) {} return '';
-  }
-  function bossOfStreet(key) { try { var B = FFF_C2QUAD.BOSS, r = ''; Object.keys(B).forEach(function (b) { (B[b].streets || []).forEach(function (s) { if (s.id === key) r = B[b].base; }); }); return r; } catch (e) { return ''; } }
-  /* -> { ch: 1|2, pin: <c2 pin key>|campus place id, label } or null */
+  /* ---------- where on the map (kept intact for People / Enemies / Places) ---------- */
+  var CAMP_PIN = { c_quad: 'Court', c_main: 'Main', c_lib: 'Lib', c_art: 'Art', c_cafe: 'Cafe', c_field: 'Field', c_gym: 'Gym', c_train: 'Train', c_nurse: 'Nurse', c_store: 'Store', c_sec: 'Sec' };
+  var C2R = { gym: 'c2_gym', clinic: 'c2_clinic', bath: 'c2_bath', ramen: 'c2_ramen', arcade: 'c2_arcade', shop: 'c2_shop', bike: 'c2_bike', hotel: 'c2_hotel', club: 'c2_club', depot: 'c2_depot', tower: 'c2_tower', ckback: 'c2_club', ckoff: 'c2_club', ckhall: 'c2_club', ckbar: 'c2_club', ckdj: 'c2_club' };
+  var PIN_OF = { c2_gym: 'gym', c2_clinic: 'clinic', c2_bath: 'bath', c2_ramen: 'ramen', c2_arcade: 'arcade', c2_shop: 'shop', c2_bike: 'bike', c2_hotel: 'hotel', c2_club: 'club', c2_depot: 'depot', c2_tower: 'tower' };
   function where(id) {
-    var r = ROW[id] || {}, rooms = (r.rooms || []).slice(), pin = '', camp = '', label = '', k, base;
-    try {
-      if (/^st_/.test(id)) { k = id.slice(3); label = streetName(k) || nameOf(id); base = bossOfStreet(k); pin = base ? BASEPIN[base] : (STREETPIN[k] || 'station'); }
-      else if (r.tab === 'people' || r.tab === 'enemies') {
-        var home = (FFF_ROSTER.HOME || {})[id], st = typeof FFF_ROSTER.streetOf === 'function' ? FFF_ROSTER.streetOf(id) : '';
-        if (home) rooms.unshift(INT[home] ? home : (C2R[home] || home));
-        else if (st) { label = streetName(st); base = bossOfStreet(st); pin = base ? BASEPIN[base] : (STREETPIN[st] || 'station'); }
-        else if (/^mb2_/.test(id)) { var bb = { mb2_arcade: 'arcade', mb2_game: 'game', mb2_sento: 'sento', mb2_depot: 'depot' }[id]; if (bb) pin = BASEPIN[bb]; }
-        else if (id === 'c2_boss') pin = 'tower';
-      }
-    } catch (e) {}
-    for (var i = 0; i < rooms.length && !pin && !camp; i++) {
-      var rm = rooms[i]; k = C2KEY[rm] || (C2R[rm] ? rm : '');
-      if (k) { pin = PIN_OF_KEY[k] || (/^(clinic|gym|arcade|game|depot)$/.test(k) ? k : ''); if (!pin) { pin = 'station'; } label = label || (INT[rm] || {}).n || ''; }
-      else { camp = campusPlace(rm); if (camp) label = label || (INT[rm] || {}).n || ''; }
+    var r = ROW[id]; if (!r) return null;
+    if (r.tab === 'places') {
+      if (PIN_OF[id]) return { ch: 2, pin: PIN_OF[id], label: nameOf(id) };
+      if (/^st_/.test(id)) return { ch: 2, pin: 'st_' + id.slice(3), label: nameOf(id) };
+      if (r.rooms && r.rooms[0] && CAMP_PIN[r.rooms[0]]) return { ch: 1, camp: CAMP_PIN[r.rooms[0]], label: nameOf(id) };
+      if (CAMP_PIN[id]) return { ch: 1, camp: CAMP_PIN[id], label: nameOf(id) };
+      return null;
     }
-    if (!pin && !camp && r.tab === 'places') { if ((r.ch || 1) === 2) pin = 'station'; else camp = campusPlace(id); }
-    if (!pin && !camp) return null;
-    if (!label && r.role && r.role.indexOf('\u00b7') >= 0) label = r.role.split('\u00b7').pop().trim();
-    return { ch: pin ? 2 : 1, pin: pin, camp: camp, label: label || nameOf(id) };
+    try {
+      var HM = (typeof FFF_ROSTER === 'object' && FFF_ROSTER.HOME) || {};
+      var rm = HM[id];
+      if (rm) { var pid = resolve(rm); if (pid && ROW[pid] && ROW[pid].tab === 'places') return where(pid); }
+      var OUT = (typeof FFF_ROSTER === 'object' && FFF_ROSTER.OUT) || {};
+      var st = Object.keys(OUT).filter(function (s) { return (OUT[s] || []).some(function (p) { return resolve(p.who) === id; }); })[0];
+      if (st) return where('st_' + st);
+    } catch (e) {}
+    return null;
   }
-  var lastMap = { ok: false };
+  var lastMap = null;
   function showOnMap(id) {
     var t = where(id); lastMap = { ok: false, id: id }; CX2.lastMap = lastMap;
-    if (!t) { try { toast('No spot on the map for this one.'); } catch (e) {} return; }
-    var c2 = (typeof c2On === 'function') && c2On();
+    if (!t) return;
+    var c2 = typeof c2On === 'function' && c2On();
     if (t.ch === 2 && !c2) { try { toast('That is in Kitsune-Chūō (Chapter 2).'); } catch (e) {} return; }
     if (t.ch === 1 && c2) { try { toast('That is on the school campus (Chapter 1), not on this map.'); } catch (e) {} return; }
     S.from = id; W.cx2Back = 1; pause('map');
@@ -112346,37 +112355,597 @@ var CODEX2_ICONS = {
     try { ev('world:codex2:map:' + id); } catch (e) {}
   }
 
-  /* ---------- views ---------- */
+  /* =====================================================================
+   * REAL GAME DATA FOR SKILLS TAB (Mockup 09)
+   * Every effect line comes strictly from live C2TECH / OPN_CX data.
+   * ===================================================================== */
+  function skillMeta(id) {
+    var m = {
+      tech_assist: {
+        group: 'core', name: 'Sync Break', src: 'GENJI', img: 'portraits/genji_neutral.webp',
+        cat: 'combat', sub: 'Combat · Genji',
+        eff: 'Break stance (Ryo Guard Break on shield, Aoi Counter on fist): <em>FREE partner tag</em> before enemies act (<em>1/round</em>, <em>1/boss</em>).'
+      },
+      tech_cover: {
+        group: 'core', name: 'Cover Up', src: 'GENJI', img: 'portraits/genji_neutral.webp',
+        cat: 'combat', sub: 'Combat · Genji',
+        eff: 'First hit lands normally; each extra hit of a multi-hit attack deals <em>−1 damage</em> (min 0). Single-hit attacks unchanged.'
+      },
+      tech_sneak: {
+        group: 'core', name: 'Sneak Attack', src: 'GENJI', img: 'portraits/genji_neutral.webp',
+        cat: 'stealth', sub: 'Stealth · Genji',
+        eff: '<em>+10 Spirit</em> from front ambush · <em>+20 Spirit</em> from back ambush. No bonus on bosses.'
+      },
+      tech_evolve: {
+        group: 'core', name: 'Evolve Moves', src: 'GENJI', img: 'portraits/genji_neutral.webp',
+        cat: 'combat', sub: 'Combat · Genji',
+        eff: 'Talk to Genji at Kurogane Gym to evolve your basic moves into stronger branches when ready.'
+      },
+      gsk_alley: {
+        group: 'street', name: 'Alley Cat', src: 'NAILS', img: 'portraits/nails_calm.webp',
+        cat: 'street', sub: 'Street Skills · Nails',
+        eff: 'Walk unseen (<em>0.6×</em> sight, half notice speed). Back ambush on crews ≤3 gives a <em>free first turn</em> (<em>62% HP</em> back strike).'
+      },
+      gsk_cheap: {
+        group: 'street', name: 'Cheap Shot', src: 'NAILS', img: 'portraits/nails_calm.webp',
+        cat: 'street', sub: 'Street Skills · Nails',
+        eff: 'Back strike an unseen foe: lone foe is <em>KO’d quietly</em>; in a crew, he drops and the fight starts <em>1 man short</em>.'
+      },
+      gsk_hanabi: {
+        group: 'street', name: 'Hanabi Shot', src: 'GŌDA', img: 'portraits/goda_calm.webp',
+        cat: 'street', sub: 'Street Skills · Gōda',
+        eff: 'Hold to blast for <em>10 Spirit</em> (240 px): first wave starts at <em>80% HP</em>, no Guard this round. (Aoi: Senkō Arc)'
+      },
+      gsk_finale: {
+        group: 'street', name: 'Grand Finale', src: 'GŌDA', img: 'portraits/goda_calm.webp',
+        cat: 'street', sub: 'Street Skills · Gōda',
+        eff: 'Upgrades Hanabi Shot (<em>300 px</em>, 10 Spirit): <em>2 spark dmg/turn</em> for 3 turns to wave, lead foe <em>stunned 1 turn</em>.'
+      },
+      gsk_kamikaze: {
+        group: 'street', name: 'Kamikaze Line', src: 'MASA', img: 'portraits/masa_calm.webp',
+        cat: 'street', sub: 'Street Skills · Masa',
+        eff: 'Hold on aware foe (120–260 px, free): wave starts at <em>70% HP</em>, <em>0 Guard</em>; running into a chaser knocks him down.'
+      },
+      gsk_redline: {
+        group: 'street', name: 'Redline', src: 'TAKA', img: 'portraits/masa_calm.webp',
+        cat: 'street', sub: 'Street Skills · Taka',
+        eff: 'First 3 turns: <em>+5 Spirit</em> each. First hit breaks Guard (<em>+3 dmg</em>). After rush, lead foe loses turn 1.'
+      },
+      gsk_house: {
+        group: 'street', name: 'House Rules', src: 'JIN', img: 'portraits/jin_calm.webp',
+        cat: 'street', sub: 'Street Skills · Jin',
+        eff: 'Every fight (bosses included): pick <em>1 card</em> from your deck for your opening hand before random draw.'
+      },
+      gsk_ace: {
+        group: 'street', name: 'Ace Up the Sleeve', src: 'JIN', img: 'portraits/jin_calm.webp',
+        cat: 'street', sub: 'Street Skills · Jin',
+        eff: 'Pick <em>2 opening cards</em>; 1st pick is marked (<em>+3 damage &amp; draw 1</em> when it lands, once/turn).'
+      }
+    };
+    return m[id] || null;
+  }
+
+  function orderedIds(ids, orderKey) {
+    var ord = (SAVE && Array.isArray(SAVE[orderKey])) ? SAVE[orderKey] : [];
+    return ids.slice().sort(function (a, b) {
+      var ia = ord.indexOf(a), ib = ord.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return 0;
+    });
+  }
+
+  /* =====================================================================
+   * CATEGORY ICONS FOR TUTORIALS TAB (Mockup 10)
+   * ===================================================================== */
+  var CAT_META = {
+    combat:  { label: 'COMBAT',  cls: 'c-combat',  svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l16 16M20 4L4 20"/><path d="M3 6l3-3M18 21l3-3"/></svg>' },
+    stealth: { label: 'STEALTH', cls: 'c-stealth', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>' },
+    street:  { label: 'STREET',  cls: 'c-street',  svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>' },
+    bond:    { label: 'BOND',    cls: 'c-bond',    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>' },
+    explore: { label: 'EXPLORE', cls: 'c-explore', svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v5"/></svg>' }
+  };
+
+  function tutCategoryOf(id) {
+    var sm = skillMeta(id);
+    if (sm) return sm.cat;
+    if (id === 'bond' || id === 'perk_combo_fuel') return 'bond';
+    if (/^tip_(c2hide|safe|dpsafe|c2hq|c2map|libdg|artdg|cafedg|fielddg|gymdg|tags|vend|bike|c2call|librest|artrest|racerest)|^guide_relays$|^lore_|^how_(moving|yen|sodas|switch_menu|health)$/.test(id)) return 'explore';
+    return 'combat';
+  }
+
+  function tutSubOf(id) {
+    var sm = skillMeta(id);
+    if (sm) return sm.sub;
+    if (id === 'perk_combo_fuel') return 'Bond Perk · Bond Level 4';
+    if (id === 'bond') return 'Bond · Basics';
+    var cat = tutCategoryOf(id);
+    var catN = cat === 'explore' ? 'Exploration' : (cat === 'stealth' ? 'Stealth' : (cat === 'street' ? 'Street Skills' : (cat === 'bond' ? 'Bond' : 'Combat')));
+    return catN + ' · ' + (/^how_/.test(id) ? 'Basics' : (/^lore_/.test(id) ? 'Archive' : 'Field Guide'));
+  }
+
+  /* =====================================================================
+   * PAGINATED TUTORIAL CARDS DATA (Mockups 11 & 12)
+   * Every card uses real game numbers from C2TECH / OPN_CX / STORY / HOWTO / HELP.
+   * ===================================================================== */
+  function diagramAlleyP1() {
+    return '<svg class="bg" viewBox="0 0 264 224" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="cf-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d675" stop-opacity=".62"/><stop offset="1" stop-color="#f2d675" stop-opacity=".06"/></linearGradient></defs>' +
+      '<path d="M24 0v224M240 0v224" stroke="#3d3830" stroke-width="1"/>' +
+      '<path d="M132 76 L72 0 L192 0 Z" fill="url(#cf-cone)"/>' +
+      '<path d="M132 146 L132 104" stroke="#E6D3AD" stroke-width="2.5" stroke-dasharray="5 5"/>' +
+      '<path d="M126 110 L132 100 L138 110" fill="#E6D3AD"/></svg>' +
+      '<div class="lab" style="left:8px;top:8px">ENEMY SIGHT</div>' +
+      '<div class="tok" style="width:54px;height:54px;left:50%;margin-left:-27px;top:40px"><img src="portraits/chinpira_neutral.webp" alt=""></div>' +
+      '<div class="lab" style="right:6px;top:56px">FACES AWAY ↑</div>' +
+      '<div class="lab" style="left:8px;top:114px;text-align:center">APPROACH<br>FROM BEHIND</div>' +
+      '<div class="tok" style="width:54px;height:54px;left:50%;margin-left:-27px;top:144px"><img src="portraits/ryo_neutral.webp" alt=""></div>' +
+      '<div class="lab" style="right:16px;top:162px">RYO</div>' +
+      '<div class="by">LEARNED FROM NAILS</div>';
+  }
+  function diagramAlleyP2() {
+    return '<div class="cf-d2">' +
+      '<div class="row-foe"><div class="tok2"><img src="portraits/chinpira_neutral.webp" alt=""></div>' +
+      '<div class="finfo"><div class="ftop"><span class="fname">STREET CREW</span><span class="fbadge">FREE TURN</span></div>' +
+      '<div class="bar"><div class="bar-fill" style="width:62%"></div><div class="bar-cut" style="width:38%"></div></div>' +
+      '<div class="fsub"><span>62% HP back strike</span><em>Crews of 3 or fewer</em></div></div></div>' +
+      '<div class="pills">' +
+      '<div class="pill gold"><small>With Sneak Attack</small><b>+20 Spirit</b><span>Back ambush bonus</span></div>' +
+      '<div class="pill crimson"><small>Chains Into</small><b>Cheap Shot</b><span>Drops 1 unseen foe</span></div>' +
+      '</div>' +
+      '<div class="note-line">RUNNING BREAKS STEALTH · NO FREE TURN ON BOSSES</div></div>';
+  }
+  function diagramMetricCards(imgUrl, whoLabel, badgeTxt, rows, footNote) {
+    return '<div class="cf-d2">' +
+      '<div class="row-foe"><div class="tok2"><img src="' + esc(imgUrl) + '" alt=""></div>' +
+      '<div class="finfo"><div class="ftop"><span class="fname">' + esc(whoLabel) + '</span><span class="fbadge">' + esc(badgeTxt) + '</span></div>' +
+      '<div class="cf-dlist">' + rows.map(function (r) {
+        return '<div class="cf-dl"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>';
+      }).join('') + '</div></div></div>' +
+      (footNote ? '<div class="note-line">' + esc(footNote) + '</div>' : '') + '</div>';
+  }
+  function diagramTwoPills(imgUrl, headline, badge, p1, p2, footNote) {
+    return '<div class="cf-d2">' +
+      '<div class="row-foe"><div class="tok2"><img src="' + esc(imgUrl) + '" alt=""></div>' +
+      '<div class="finfo"><div class="ftop"><span class="fname">' + esc(headline) + '</span><span class="fbadge">' + esc(badge) + '</span></div></div></div>' +
+      '<div class="pills">' +
+      '<div class="pill gold"><small>' + esc(p1[0]) + '</small><b>' + esc(p1[1]) + '</b><span>' + esc(p1[2]) + '</span></div>' +
+      '<div class="pill crimson"><small>' + esc(p2[0]) + '</small><b>' + esc(p2[1]) + '</b><span>' + esc(p2[2]) + '</span></div>' +
+      '</div>' +
+      (footNote ? '<div class="note-line">' + esc(footNote) + '</div>' : '') + '</div>';
+  }
+
+  function buildTutorialCard(id, override) {
+    var ov = override || {};
+    var cat = tutCategoryOf(id);
+    var catLabel = (CAT_META[cat] && CAT_META[cat].label) || 'TUTORIAL';
+
+    /* Bespoke multi-page cards with real game data */
+    if (id === 'gsk_alley') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Alley Cat',
+        pages: [
+          { diag: diagramAlleyP1(), h3: 'Strike from behind, unseen', p: 'Walk, don’t run (<b>0.6× sight range</b>, half notice speed), and circle behind a crew that hasn’t spotted you. When you’re close behind them, <b>tap the enemy from behind</b> to start the ambush.' },
+          { diag: diagramAlleyP2(), h3: 'Ambush payoff & chaining', p: 'Against crews of <b>3 or fewer</b>, an unseen back ambush opens with a <b>free first turn</b> (on top of the <b>62% HP</b> back strike). Once you learn <b>Cheap Shot</b>, you can drop an unseen man before the fight even begins.' }
+        ]
+      };
+    }
+    if (id === 'tech_assist') {
+      return {
+        id: id, cat: 'combat', catLabel: 'COMBAT', title: 'Sync Break',
+        pages: [
+          { diag: diagramTwoPills('portraits/genji_neutral.webp', 'BREAK ENEMY STANCE', 'GENJI',
+              ['Ryo on Shield', 'Guard Break', 'While enemy guards'],
+              ['Aoi on Fist', 'Counter', 'Lands on Attack foe'],
+              'ENEMIES SHOW A SHIELD OR FIST OVERHEAD'),
+            h3: 'Crack their stance', p: 'Enemies telegraph <b>Shield (Guard)</b> or <b>Fist (Attack)</b> over their heads. Land <b>Ryo’s Guard Break</b> on a guarding shield, or <b>Aoi’s Counter</b> on a fist, to trigger a Break.' },
+          { diag: diagramMetricCards('portraits/aoi_neutral.webp', 'FREE PARTNER TAG', 'NO COST',
+              [['Swap button', 'Turns gold · FREE'], ['Turn order', 'Partner acts first'], ['After hit', 'Pick who stays in'], ['Limit', '1/round · 1/boss']],
+              'NO SWAP OR SPIRIT SPENT · NOT IN SPARS'),
+            h3: 'Free tag & follow-up', p: 'Your swap button turns gold and reads <b>FREE</b>: your partner tags in at no cost and acts <b>before the enemies</b>. After that free action, choose who stays in.' }
+        ]
+      };
+    }
+    if (id === 'tech_cover') {
+      return {
+        id: id, cat: 'combat', catLabel: 'COMBAT', title: 'Cover Up',
+        pages: [
+          { diag: diagramTwoPills('portraits/genji_neutral.webp', 'MULTI-HIT STRINGS', 'PASSIVE',
+              ['First Hit', 'Full Damage', 'Lands normally'],
+              ['Extra Hits', '−1 Damage', 'Each later hit (min 0)'],
+              'SINGLE-HIT ATTACKS ARE UNCHANGED'),
+            h3: 'Blunt multi-hit follow-ups', p: 'When an enemy card hits more than once, the <b>first hit</b> lands normally, and every later hit of that same card deals <b>1 less damage</b> (minimum 0).' },
+          { diag: diagramMetricCards('portraits/ryo_neutral.webp', 'ALWAYS ACTIVE', 'NO COST',
+              [['Button', 'None (automatic)'], ['Spirit cost', '0 Spirit'], ['Applies to', 'Multi-hit enemy cards']],
+              'GENJI: “THE FIRST ONE LANDS. EVERY ONE AFTER IS ONE SHORT.”'),
+            h3: 'Zero cost, always on', p: 'Cover Up works automatically in every fight with <b>no button</b> and <b>no Spirit cost</b>, taking the sting out of rapid enemy strings.' }
+        ]
+      };
+    }
+    if (id === 'tech_sneak') {
+      return {
+        id: id, cat: 'stealth', catLabel: 'STEALTH', title: 'Sneak Attack',
+        pages: [
+          { diag: diagramTwoPills('portraits/genji_neutral.webp', 'AMBUSH SPIRIT', 'GENJI',
+              ['Front Ambush', '+10 Spirit', 'Strike before square-up'],
+              ['Back Ambush', '+20 Spirit', 'Strike from behind'],
+              'NO BONUS AGAINST BOSSES OR SUB-BOSSES'),
+            h3: 'Start fights charged', p: 'Hit a street enemy before they square up to begin battle with bonus Spirit: <b>+10 Spirit</b> from a front ambush, or <b>+20 Spirit</b> from a back ambush.' },
+          { diag: diagramMetricCards('portraits/ryo_neutral.webp', 'CARRIED SPIRIT', 'PASSIVE',
+              [['Between fights', 'Leftover Spirit stays'], ['Bosses', 'No ambush bonus'], ['Pairs with', 'Alley Cat & Hanabi']],
+              'GENJI: “FRONT, TEN. BEHIND, TWENTY. BOSSES, NOTHING EXTRA.”'),
+            h3: 'Carry momentum forward', p: 'Unused Spirit still carries between fights. Pair Sneak Attack with <b>Alley Cat</b> back ambushes to open with specials ready.' }
+        ]
+      };
+    }
+    if (id === 'gsk_cheap') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Cheap Shot',
+        pages: [
+          { diag: diagramTwoPills('portraits/nails_calm.webp', 'UNSEEN BACK STRIKE', 'NAILS',
+              ['Lone Enemy', 'Quiet KO', 'No battle starts'],
+              ['In a Crew', '−1 Enemy', 'Fight starts 1 man short'],
+              'ONCE PER CREW · NEVER ON BOSSES OR LIEUTENANTS'),
+            h3: 'Drop one before the bell', p: 'Walk up behind a foe who hasn’t seen you and tap <b>Cheap Shot</b>. A lone man goes down quietly; in a crew, he’s out and the fight opens <b>one man short</b>.' },
+          { diag: diagramMetricCards('portraits/ryo_neutral.webp', 'CREW REACTION', 'UPGRADE',
+              [['Nearby crew', 'Turn (“?”), blind 2 s'], ['If he turns first', 'Normal back strike'], ['Limit', 'Once per crew']],
+              'NAILS: “FAIR’S FOR PEOPLE WITH BACKUP.”'),
+            h3: 'Slip away or press in', p: 'Crewmates turn with a half-filled “?” and stay blind for <b>2 seconds</b>. Never triggers on bosses, sub-bosses, or lieutenants.' }
+        ]
+      };
+    }
+    if (id === 'gsk_hanabi') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Hanabi Shot',
+        pages: [
+          { diag: diagramMetricCards('portraits/goda_calm.webp', 'SPIRIT OPENER', 'GŌDA',
+              [['How to use', 'Press & hold target'], ['Reach', '240 px, clear line'], ['Cost', '10 carried Spirit'], ['First wave', '80% HP, no Guard R1']],
+              'AOI USES SENKŌ ARC · SAME NUMBERS'),
+            h3: 'Throw what’s behind the fist', p: 'Press and hold an enemy (seen or unseen) within <b>240 px</b> to spend <b>10 carried Spirit</b>. The entire first wave starts at <b>80% HP</b> with <b>no Guard</b> in round 1.' },
+          { diag: diagramMetricCards('portraits/aoi_neutral.webp', 'LIMITS & COOLDOWN', '8s REST',
+              [['Cooldown', '8 s after a fight'], ['Bosses', 'Never hit'], ['Reinforcements', 'Wave 1 only']],
+              'UPGRADES INTO GRAND FINALE AFTER YOUR FIRST TITLE BOUT'),
+            h3: 'Whoever leads uses theirs', p: 'Ryo throws <b>Hanabi Shot</b>; Aoi swings <b>Senkō Arc</b>. Rests <b>8 seconds</b> after battle. Does not affect bosses, sub-bosses, or later waves.' }
+        ]
+      };
+    }
+    if (id === 'gsk_finale') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Grand Finale',
+        pages: [
+          { diag: diagramMetricCards('portraits/goda_calm.webp', 'HANABI UPGRADE', 'GŌDA',
+              [['Reach', '300 px, clear line'], ['Sparks', '2 dmg/turn · 3 turns'], ['Lead foe', 'Stunned 1 turn'], ['Cost', 'Still 10 Spirit']],
+              'BOSSES, SUB-BOSSES & LIEUTENANTS ARE NEVER HIT OR STUNNED'),
+            h3: 'Bigger spray, lasting sparks', p: 'Reaches <b>300 px</b> for the same <b>10 Spirit</b>: every man hit takes <b>2 spark damage per turn for 3 turns</b>, and the lead man is <b>stunned 1 turn</b>.' }
+        ]
+      };
+    }
+    if (id === 'gsk_kamikaze') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Kamikaze Line',
+        pages: [
+          { diag: diagramMetricCards('portraits/masa_calm.webp', 'GAP-CLOSING RUSH', 'MASA',
+              [['How to use', 'Hold an aware foe'], ['Run-up', '120–260 px open line'], ['Cost', 'Free (0 Spirit)'], ['First wave', '70% HP, 0 Guard R1']],
+              'AOI USES SHIPPŪ LINE · NEVER ON BOSSES'),
+            h3: 'Punish crews that spot you', p: 'Press and hold an enemy who has seen you (<b>120–260 px</b> run-up) for a free rush: the first wave starts at <b>70% HP</b> with <b>0 Guard</b> and no Guard in round 1.' },
+          { diag: diagramMetricCards('portraits/ryo_neutral.webp', 'CHASE BREAK', 'STREET',
+              [['While chased', 'Run straight at chaser'], ['Result', 'Knocks him down'], ['Battle', 'No fight triggered']],
+              'MASA: “MAKE SURE IT’S THE LAST THING THEY SEE.”'),
+            h3: 'Break a chase on foot', p: 'Running straight into a man who is chasing you knocks him down and ends the chase with <b>no fight</b>.' }
+        ]
+      };
+    }
+    if (id === 'gsk_redline') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Redline',
+        pages: [
+          { diag: diagramMetricCards('portraits/masa_calm.webp', 'RIDER UPGRADE', 'TAKA',
+              [['First 3 turns', '+5 Spirit each'], ['First hit', 'Breaks Guard (+3 dmg)'], ['After rush', 'Lead loses turn 1'], ['On bosses', 'Guard break only']],
+              'WORKS IN EVERY FIGHT · BOSSES ARE NEVER STUNNED'),
+            h3: 'Run hot from the first bell', p: 'Works in every fight: gain <b>+5 Spirit</b> for the first 3 turns, your first hit breaks Guard for <b>+3 damage</b>, and after a rush the lead man loses his first turn.' }
+        ]
+      };
+    }
+    if (id === 'gsk_house') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'House Rules',
+        pages: [
+          { diag: diagramMetricCards('portraits/jin_calm.webp', 'OPENING HAND', 'JIN',
+              [['Applies to', 'Every fight + bosses'], ['Pick', '1 card from deck'], ['Rest of hand', '4 random + 2 swaps'], ['Waves', 'First wave only']],
+              'JIN: “THE HOUSE DOESN’T GAMBLE.”'),
+            h3: 'Stack your opening hand', p: 'Before every fight (<b>bosses included</b>), pick <b>1 card</b> from your deck for your opening hand. Four more draw at random, then your 2 normal swaps.' }
+        ]
+      };
+    }
+    if (id === 'gsk_ace') {
+      return {
+        id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Ace Up the Sleeve',
+        pages: [
+          { diag: diagramMetricCards('portraits/jin_calm.webp', 'MARKED CARD', 'JIN',
+              [['Opening pick', '2 cards + 3 random'], ['1st pick', 'Gold corner nick'], ['When it lands', '+3 dmg & draw 1'], ['Limit', '1 extra draw/turn']],
+              'NOTHING ON MISS, DODGE OR FULL BLOCK'),
+            h3: 'Play the marked card', p: 'Pick <b>2 cards</b> for your opening hand. Your first pick is marked all fight: when it lands, it deals <b>+3 damage</b> and draws <b>1 card</b> (once per turn).' }
+        ]
+      };
+    }
+    if (id === 'perk_combo_fuel') {
+      var lv = (typeof STORY !== 'undefined' && STORY && STORY.bondLv) ? STORY.bondLv(SAVE) : 4;
+      var ks = lv >= 6 ? 15 : (lv >= 5 ? 10 : 5), bs = lv >= 6 ? 10 : 5;
+      return {
+        id: id, cat: 'bond', catLabel: 'BOND PERK', title: 'Combo Fuel',
+        pages: [
+          { diag: diagramTwoPills('portraits/ryo_neutral.webp', 'BOND LEVEL ' + lv, 'ACTIVE PERK',
+              ['Active Fighter', 'Keep +' + ks + ' Sp', 'After special hits'],
+              ['Bench Partner', 'Gain +' + bs + ' Sp', 'Partner syncs Spirit'],
+              'STILL APPLIES IF YOUR SPECIAL KOs THE FOE'),
+            h3: 'Keep Spirit flowing', p: 'After your Special hits, the active fighter keeps <b>+' + ks + ' Spirit</b> and your benched partner gains <b>+' + bs + ' Spirit</b> (scales at Bond Lv 5 and Lv 6).' }
+        ]
+      };
+    }
+
+    /* Dynamic real-data cards for HOWTO, HELP/tip_*, bond, guide_relays, lore_* */
+    var rawTitle = ov.title || nameOf(id);
+    var rawBody = ov.body || '';
+    if (!rawBody) {
+      try {
+        if (id === 'bond' && typeof HELP === 'object' && HELP.bond) rawBody = HELP.bond[1];
+        else if (/^how_/.test(id) && howById(id)) rawBody = String(howById(id)[1] || '');
+        else if (/^tip_/.test(id)) { var hk = helpKey(id.slice(4)); if (hk && HELP[hk]) rawBody = String(HELP[hk][1] || ''); }
+      } catch (e) {}
+    }
+    if (!rawBody && ROW[id] && ROW[id].blurb) rawBody = '<p>' + esc(ROW[id].blurb) + '</p>';
+    /* Split long multi-paragraph body into 1–2 crisp pages */
+    var paras = String(rawBody).match(/<p[^>]*>[\s\S]*?<\/p>/gi) || [rawBody];
+    paras = paras.map(function (x) { return strip(x); }).filter(Boolean);
+    var pageTexts = paras.length >= 3
+      ? [paras.slice(0, Math.ceil(paras.length / 2)).join(' '), paras.slice(Math.ceil(paras.length / 2)).join(' ')]
+      : [paras.join(' ') || (ROW[id] && ROW[id].blurb) || ''];
+    var roleLbl = (ROW[id] && ROW[id].role) ? String(ROW[id].role).toUpperCase() : catLabel;
+    var heroImg = cat === 'bond' ? 'portraits/aoi_neutral.webp' : 'portraits/ryo_neutral.webp';
+    return {
+      id: id, cat: cat, catLabel: catLabel, title: rawTitle,
+      pages: pageTexts.map(function (pt, idx) {
+        return {
+          diag: diagramMetricCards(heroImg, rawTitle.toUpperCase(), (idx + 1) + ' / ' + pageTexts.length,
+            [['Category', catLabel], ['Topic', roleLbl]],
+            'SAVED TO CODEX → TUTORIALS FOR REPLAY ANYTIME'),
+          h3: idx === 0 ? (ROW[id] && ROW[id].role ? ROW[id].role : rawTitle) : 'More details',
+          p: esc(pt)
+        };
+      })
+    };
+  }
+
+  /* =====================================================================
+   * PAGINATED TUTORIAL CARD MODAL & STORY POP-UP ENGINE (#cf-tut-modal)
+   * ===================================================================== */
+  var TUT = { openId: '', card: null, page: 0, done: null, prevDlg: false };
+
+  function closeTutModal() {
+    var m = document.getElementById('cf-tut-modal');
+    if (m) m.remove();
+    var cb = TUT.done;
+    var wasDlg = TUT.prevDlg;
+    TUT.openId = ''; TUT.card = null; TUT.page = 0; TUT.done = null; TUT.prevDlg = false;
+    try { if (typeof W !== 'undefined' && !wasDlg) W.dlg = false; } catch (e) {}
+    if (typeof cb === 'function') { try { cb(); } catch (e) {} }
+  }
+
+  function renderTutModal() {
+    var c = TUT.card; if (!c) return;
+    var m = document.getElementById('cf-tut-modal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'cf-tut-modal';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      document.body.appendChild(m);
+    }
+    var n = c.pages.length, p = Math.max(0, Math.min(n - 1, TUT.page));
+    TUT.page = p;
+    var pg = c.pages[p];
+    var cm = CAT_META[c.cat] || CAT_META.combat;
+    var dots = '';
+    for (var i = 0; i < n; i++) dots += '<i' + (i === p ? ' class="on"' : '') + '></i>';
+    var leftBtn = p === 0
+      ? (n > 1 ? '<button type="button" class="cf-tbtn sec" data-cftut="close">CLOSE</button>' : '')
+      : '<button type="button" class="cf-tbtn sec" data-cftut="prev">‹ BACK</button>';
+    var rightBtn = p < n - 1
+      ? '<button type="button" class="cf-tbtn pri" data-cftut="next">NEXT ›</button>'
+      : '<button type="button" class="cf-tbtn pri" data-cftut="done">' + esc(TUT.btnLabel || 'GOT IT') + '</button>';
+
+    m.innerHTML =
+      '<div class="cf-tveil" data-cftut="close"></div>' +
+      '<div class="cf-tcard"><div class="cf-tinner">' +
+        '<div class="cf-thd"><small><span class="cf-tdot ' + cm.cls + '"></span>TUTORIAL · ' + esc(c.catLabel) + '</small><span class="cf-tpg">' + (p + 1) + ' / ' + n + '</span></div>' +
+        '<div class="cf-tstage">' +
+          '<button type="button" class="cf-tnav' + (p === 0 ? ' off' : '') + '" data-cftut="prev" aria-label="Previous page">‹</button>' +
+          '<div class="cf-tdiag">' + pg.diag + '</div>' +
+          '<button type="button" class="cf-tnav' + (p >= n - 1 ? ' off' : '') + '" data-cftut="next" aria-label="Next page">›</button>' +
+        '</div>' +
+        '<h2>' + esc(c.title) + '</h2>' +
+        '<div class="cf-tfil"><hr><i></i><hr></div>' +
+        '<div class="cf-ttxt"><h3>' + esc(pg.h3) + '</h3><p>' + pg.p + '</p></div>' +
+        (n > 1 ? '<div class="cf-tdots">' + dots + '</div>' : '') +
+        '<div class="cf-tfoot"><span>✓ Saved to <b>Codex → Tutorials</b></span></div>' +
+        '<div class="cf-tbtns">' + leftBtn + rightBtn + '</div>' +
+      '</div></div>';
+
+    /* Touch swipe left/right */
+    var sx = 0, cardEl = m.querySelector('.cf-tcard');
+    if (cardEl && !cardEl._cfSw) {
+      cardEl._cfSw = 1;
+      cardEl.addEventListener('touchstart', function (ev) { if (ev.touches && ev.touches[0]) sx = ev.touches[0].clientX; }, { passive: true });
+      cardEl.addEventListener('touchend', function (ev) {
+        if (!sx || !ev.changedTouches || !ev.changedTouches[0]) return;
+        var dx = ev.changedTouches[0].clientX - sx; sx = 0;
+        if (dx < -40 && TUT.page < TUT.card.pages.length - 1) { TUT.page++; renderTutModal(); }
+        else if (dx > 40 && TUT.page > 0) { TUT.page--; renderTutModal(); }
+      }, { passive: true });
+    }
+  }
+
+  function openTutCard(id, opts) {
+    opts = opts || {};
+    var resolved = resolve(id) || id;
+    /* Auto-save to Codex -> Tutorials whenever opened or popped up */
+    if (ROW[resolved]) cxSeen(resolved, true);
+    else pushOrder('cx2TutOrder', resolved);
+    if (TUT.openId) closeTutModal();
+    TUT.openId = resolved;
+    TUT.card = buildTutorialCard(resolved, { title: opts.title, body: opts.body });
+    TUT.page = 0;
+    TUT.done = opts.done || null;
+    TUT.btnLabel = opts.btn || 'GOT IT';
+    TUT.prevDlg = (typeof W !== 'undefined' && !!W.dlg);
+    if (opts.popup && typeof W !== 'undefined') W.dlg = true;
+    renderTutModal();
+    try { ev('world:tut:open:' + resolved); } catch (e) {}
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var m = document.getElementById('cf-tut-modal');
+    if (!m) return;
+    var b = e.target && e.target.closest ? e.target.closest('[data-cftut]') : null;
+    if (!b || !m.contains(b)) return;
+    e.preventDefault(); e.stopPropagation();
+    var act = b.dataset.cftut;
+    if (act === 'prev' && TUT.card && TUT.page > 0) { TUT.page--; renderTutModal(); }
+    else if (act === 'next' && TUT.card && TUT.page < TUT.card.pages.length - 1) { TUT.page++; renderTutModal(); }
+    else if (act === 'close' || act === 'done') { closeTutModal(); }
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (!TUT.card) return;
+    if (e.key === 'ArrowRight' && TUT.page < TUT.card.pages.length - 1) { e.preventDefault(); TUT.page++; renderTutModal(); }
+    else if (e.key === 'ArrowLeft' && TUT.page > 0) { e.preventDefault(); TUT.page--; renderTutModal(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeTutModal(); }
+  }, true);
+
+  window.FFF_TUT = {
+    open: function (id, opts) { return openTutCard(id, opts); },
+    showPopup: function (id, opts) { return openTutCard(id, Object.assign({}, opts || {}, { popup: true })); },
+    close: closeTutModal,
+    isOpen: function () { return !!document.getElementById('cf-tut-modal'); },
+    card: buildTutorialCard
+  };
+
+  /* =====================================================================
+   * VIEWS: HEADER, TABS, SKILLS (09), TUTORIALS (10), OTHER TABS
+   * ===================================================================== */
   function rowHtml(x) {
-    var r = x.row, h;
+    var r = x.row;
     if (!x.ok) {
-      var sil = (r.tab === 'people' || r.tab === 'enemies') ? silOf(x.id, r) : ''; /* menu-fixes (c): a dark silhouette of the cut-out figure, never the name */
-      return '<button type="button" class="cx2-row locked" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:#3b3f63"></i><span class="th' + (sil ? ' sil' : '') + '">' + (sil ? '<img alt="" src="' + esc(sil) + '">' : svg('lock')) + '</span><span class="t"><b>???</b><span class="hint">' + svg('lock', 'sm') + esc(r.hint ? 'Unlock: ' + r.hint : 'Keep exploring.') + '</span></span></button>';
+      var sil = (r.tab === 'people' || r.tab === 'enemies') ? silOf(x.id, r) : '';
+      return '<button type="button" class="cx2-row locked" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:#5a4a33"></i><span class="th' + (sil ? ' sil' : '') + '">' + (sil ? '<img alt="" src="' + esc(sil) + '">' : svg('lock')) + '</span><span class="t"><b>???</b><span class="hint">' + svg('lock', 'sm') + esc(r.hint ? 'Unlock: ' + r.hint : 'Keep exploring.') + '</span></span></button>';
     }
     var img = (r.tab === 'people' || r.tab === 'enemies') ? portrait(x.id, r) : '';
-    h = '<button type="button" class="cx2-row" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:' + stripeOf(r) + '"></i><span class="th">' + (img ? '<img alt="" src="' + esc(img) + '">' : svg(iconOf(x.id))) + '</span>' +
-      '<span class="t"><b>' + esc(x.name) + '</b><small>' + esc(r.role || '') + '</small></span>' + (x.isNew ? '<em class="new">NEW</em>' : '') + '</button>';
+    return '<button type="button" class="cx2-row" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:' + stripeOf(r) + '"></i><span class="th">' + (img ? '<img alt="" src="' + esc(img) + '">' : svg(iconOf(x.id))) + '</span>' +
+      '<span class="t"><b>' + esc(x.name) + '</b><small>' + esc(r.role || '') + '</small></span></button>';
+  }
+
+  function skillsHtml() {
+    var all = rowsOf('skills', 'all').filter(function (x) { return x.ok; });
+    var ids = orderedIds(all.map(function (x) { return x.id; }), 'cx2SkillOrder');
+    var core = [], street = [];
+    ids.forEach(function (id) {
+      var m = skillMeta(id);
+      if (!m) return;
+      if (m.group === 'core') core.push({ id: id, m: m });
+      else street.push({ id: id, m: m });
+    });
+    var h = '<div class="cx2-intro">Every technique and street skill you learn is kept here, in the order you learned it. Each row shows what the skill does. Tap it to open its Tutorial card for how to use it.</div>';
+    if (!core.length && !street.length) {
+      h += '<div class="cx2-empty-box">No techniques or street skills learned yet. Train with Genji or back a Kitsune-Chūō crew in Chapter 2 to unlock them.</div>';
+      h += '<div class="cx2-note">New skills you learn later are added to this list automatically.</div>';
+      return h;
+    }
+    function renderGroup(title, sub, list) {
+      if (!list.length) return '';
+      var out = '<div class="cx2-sgrp"><div class="cx2-sgh"><b>' + esc(title) + '</b><hr><span>' + esc(sub) + '</span></div>';
+      list.forEach(function (it) {
+        out += '<button type="button" class="cx2-srow" data-cx2-tut="' + esc(it.id) + '">' +
+          '<img alt="' + esc(it.m.name) + '" src="' + esc(it.m.img) + '">' +
+          '<div class="st"><div class="snm"><b>' + esc(it.m.name) + '</b><span class="ssrc">' + esc(it.m.src) + '</span></div>' +
+          '<p>' + it.m.eff + '</p></div>' +
+          '<span class="sgo">Tutorial<span>›</span></span></button>';
+      });
+      return out + '</div>';
+    }
+    h += renderGroup('Core Techniques', 'Genji\u2019s gym', core);
+    h += renderGroup('Street Skills', 'Learned from the streets', street);
+    h += '<div class="cx2-note">New skills you learn later are added to this list automatically.</div>';
     return h;
   }
+
+  function unlockedTutorialIds() {
+    var set = {}, list = [];
+    function add(id) { if (!set[id]) { set[id] = 1; list.push(id); } }
+    /* 1. Learned skills always have replayable tutorial cards */
+    rowsOf('skills', 'all').forEach(function (x) { if (x.ok) add(x.id); });
+    /* 2. Combo Fuel Bond Perk when Bond Lv >= 4 */
+    try {
+      if (typeof STORY !== 'undefined' && STORY && STORY.bondLv && STORY.bondLv(SAVE) >= 4) add('perk_combo_fuel');
+    } catch (e) {}
+    /* 3. All unlocked tutorial/guide rows (how_*, tip_*, bond, guide_relays, lore_*) */
+    rowsOf('tutorials', 'all').forEach(function (x) { if (x.ok) add(x.id); });
+    return orderedIds(list, 'cx2TutOrder');
+  }
+
+  function tutorialsHtml() {
+    var ids = unlockedTutorialIds();
+    var h = '<div class="cx2-intro">Every tutorial card you have seen is saved here. Tap one to reopen it anytime.</div>';
+    h += '<div class="cx2-legend">' +
+      ['combat', 'stealth', 'street', 'bond', 'explore'].map(function (k) {
+        var cm = CAT_META[k];
+        return '<div><span class="cx2-ci ' + cm.cls + '">' + cm.svg + '</span>' + cm.label + '</div>';
+      }).join('') + '</div>';
+    h += '<div class="cx2-tlist"><div class="cx2-tlh"><b>Tutorials</b><span>In the order unlocked</span></div>';
+    if (!ids.length) {
+      h += '<div class="cx2-empty">No tutorial cards unlocked yet.</div>';
+    } else {
+      ids.forEach(function (id) {
+        var card = buildTutorialCard(id);
+        var cm = CAT_META[card.cat] || CAT_META.combat;
+        var pgTxt = '1 / ' + card.pages.length;
+        h += '<button type="button" class="cx2-trow" data-cx2-tut="' + esc(id) + '">' +
+          '<span class="cx2-ci ' + cm.cls + '">' + cm.svg + '</span>' +
+          '<span class="tt"><b>' + esc(card.title) + '</b><small>' + esc(tutSubOf(id)) + '</small></span>' +
+          '<span class="tpgc">' + pgTxt + '</span><span class="tarr">›</span></button>';
+      });
+    }
+    h += '</div><div class="cx2-note">New tutorial cards are added here as you learn.</div>';
+    return h;
+  }
+
   function listHtml() {
+    if (S.tab === 'skills') return skillsHtml();
+    if (S.tab === 'tutorials') return tutorialsHtml();
     var all = rowsOf(S.tab, S.ch), shown = S.pill ? all.filter(function (x) { return pillOf(S.tab, x.group) === S.pill; }) : all;
     var have = {}; all.forEach(function (x) { var p = pillOf(S.tab, x.group); if (p) have[p] = 1; });
     var pills = (PILLS[S.tab] || []).filter(function (p) { return have[p[0]]; });
     var h = '';
-    if (pills.length > 1) h += '<div class="cx2-pills" role="group" aria-label="Filter"><button type="button" data-cx2-pill=""' + (!S.pill ? ' class="on"' : '') + '>All</button>' + pills.map(function (p) { return '<button type="button" data-cx2-pill="' + esc(p[0]) + '"' + (S.pill === p[0] ? ' class="on"' : '') + '>' + esc(p[0]) + '</button>'; }).join('') + '</div>';
+    if (pills.length > 1) {
+      h += '<div class="cx2-pills" role="group" aria-label="Filter"><button type="button" data-cx2-pill=""' + (!S.pill ? ' class="on"' : '') + '>All</button>' +
+        pills.map(function (p) { return '<button type="button" data-cx2-pill="' + esc(p[0]) + '"' + (S.pill === p[0] ? ' class="on"' : '') + '>' + esc(p[0]) + '</button>'; }).join('') + '</div>';
+    }
     var g = '', gs = {};
-    shown.forEach(function (x) { var k = x.group + '|' + (S.ch === 'all' ? x.ch : ''); gs[k] = gs[k] || { n: 0, m: 0 }; gs[k].m++; if (x.ok) gs[k].n++; });
+    var showCh = CH_TABS[S.tab] && S.ch === 'all';
+    shown.forEach(function (x) { var k = x.group + '|' + (showCh ? x.ch : ''); gs[k] = gs[k] || { n: 0, m: 0 }; gs[k].m++; if (x.ok) gs[k].n++; });
     shown.forEach(function (x) {
-      var k = x.group + '|' + (S.ch === 'all' ? x.ch : '');
-      if (k !== g) { g = k; h += '<p class="cx2-grp">' + esc(x.group) + (S.ch === 'all' ? ' <u>Ch ' + x.ch + '</u>' : '') + '<i>' + gs[k].n + ' / ' + gs[k].m + '</i></p>'; }
+      var k = x.group + '|' + (showCh ? x.ch : '');
+      if (k !== g) { g = k; h += '<p class="cx2-grp">' + esc(x.group) + (showCh ? ' <u>Ch ' + x.ch + '</u>' : '') + '<i>' + gs[k].n + ' / ' + gs[k].m + '</i></p>'; }
       h += rowHtml(x);
     });
     if (!shown.length) h += '<p class="cx2-empty">Nothing here yet.</p>';
     return h;
   }
+
   function statChip(l, v) { return v === '' || v == null ? '' : '<div class="st"><small>' + esc(l) + '</small><b>' + esc(v) + '</b></div>'; }
   function articleHtml(id) {
-    var r = ROW[id], h = '', k, t;
+    var h = '', k, t;
     try {
       if (id === 'bond' && typeof n9BondArticle === 'function') return '<div class="cx2-art">' + n9BondArticle() + '</div>';
       if (/^how_/.test(id) && (t = howById(id))) return '<div class="cx2-art">' + String(t[1] || '') + '</div>';
@@ -112405,43 +112974,59 @@ var CODEX2_ICONS = {
       (r.people || []).forEach(function (n) { chips.push('<span class="chip plain"><span>' + esc(n) + '</span></span>'); });
       if (chips.length) h += '<p class="cx2-sub">People here</p><div class="cx2-chips">' + chips.join('') + '</div>';
     }
-    if (r.hint) h += '<div class="cx2-hintbox">' + svg('tip', 'sm') + '<span>' + 'Unlock: ' + esc(r.hint) + '</span></div>';
+    if (r.hint) h += '<div class="cx2-hintbox">' + svg('tip', 'sm') + '<span>Unlock: ' + esc(r.hint) + '</span></div>';
     return h + '</div>';
   }
-  function topHtml(cnt) {
+
+  function topHtml() {
     var cur = chNow(), chs = cur >= 2 ? [['2', 'Ch 2'], ['1', 'Ch 1'], ['all', 'All']] : [['1', 'Ch 1'], ['all', 'All']];
-    var h = '<div class="cx2-top"><div class="cx2-head"><b>Codex</b><span class="cx2-count">' + cnt[0] + ' / ' + cnt[1] + '</span></div>';
-    h += '<div class="cx2-tabs" role="tablist">' + TABS.map(function (t) { var n = newCount(t[0]); return '<button type="button" role="tab" data-cx2-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-selected="true"' : '') + '>' + svg(t[0]) + '<span>' + t[1] + '</span>' + (n ? '<i class="n">' + n + '</i>' : '') + '</button>'; }).join('') + '</div>';
-    h += '<div class="cx2-prog">' + TABS.map(function (t) { var rr = rowsOf(t[0], S.ch), k = rr.filter(function (x) { return x.ok; }).length; return '<span' + (S.tab === t[0] ? ' class="on"' : '') + '>' + t[1] + ' <b>' + k + '/' + rr.length + '</b></span>'; }).join('') + '</div>'; /* menu-fixes (c): progress per tab for this chapter filter */
-    h += '<div class="cx2-chs" role="group" aria-label="Chapter">' + chs.map(function (c) { return '<button type="button" data-cx2-ch="' + c[0] + '"' + (S.ch === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>'; }).join('') + '</div></div>';
-    return h;
+    var emb = '<svg class="cx2-emb" viewBox="0 0 44 44" fill="none" stroke="#c9b794" stroke-width="1.2" aria-hidden="true"><path d="M22 3l5 8 9-2-2 9 8 5-8 5 2 9-9-2-5 8-5-8-9 2 2-9-8-5 8-5-2-9 9 2z"/><circle cx="22" cy="22" r="6"/><path d="M22 18v8M18 22h8"/></svg>';
+    var h = '<div class="cx2-top">' +
+      '<div class="cx2-folio-hd">' + emb + '<h1>CODEX</h1><div class="cx2-fsub">THE BLADE AND THE FLAME</div><div class="cx2-fil"><hr><i></i><hr></div></div>' +
+      '<div class="cx2-tabs" role="tablist">' + TABS.map(function (t) {
+        return '<button type="button" role="tab" data-cx2-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '><span>' + t[1] + '</span></button>';
+      }).join('') + '</div>';
+    if (CH_TABS[S.tab]) {
+      h += '<div class="cx2-chs" role="group" aria-label="Chapter">' + chs.map(function (c) {
+        return '<button type="button" data-cx2-ch="' + c[0] + '"' + (S.ch === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>';
+      }).join('') + '</div>';
+    }
+    return h + '</div>';
   }
+
   function html() {
     try { cxBackfill(); } catch (e) {}
+    S.tab = normTab(S.tab);
     var cur = chNow(); if (!S.ch || (S.ch === '2' && cur < 2)) S.ch = String(cur);
-    var rs = rowsOf(S.tab, S.ch), n = rs.filter(function (x) { return x.ok; }).length;
     var body = S.sel && ROW[S.sel] && unlocked(S.sel) ? detailHtml(S.sel) : (S.sel = '', listHtml());
-    return '<div class="cx2">' + topHtml([n, rs.length]) + '<div class="cx2-body">' + body + '</div></div>';
+    return '<div class="cx2">' + topHtml() + '<div class="cx2-body">' + body + '</div></div>';
   }
+
   function render(keepScroll) {
     var pane = document.querySelector('#wpause .ppane'), y = pane ? pane.scrollTop : 0;
     pause('codex');
-    ['#wpause', '#wpause .pbox'].forEach(function (q) { var a = document.querySelector(q); if (a) a.scrollLeft = 0; });
-    var p2 = document.querySelector('#wpause .ppane'); if (p2) p2.scrollTop = keepScroll ? y : (S.sel ? 0 : (S.scroll[S.tab + S.ch + S.pill] || 0));
+    ['#wpause', '#wpause .pbox'].forEach(function (q) { var a = document.querySelector(q); if (a) { a.scrollLeft = 0; a.scrollTop = 0; } });
+    var p2 = document.querySelector('#wpause .ppane');
+    if (p2) p2.scrollTop = keepScroll ? y : (S.sel ? 0 : (S.scroll[S.tab + S.ch + S.pill] || 0));
   }
 
-  /* ---------- clicks (one delegated listener; the menu re-renders on every state change) ---------- */
+  /* ---------- delegated clicks ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var b;
     if ((b = t.closest('#wpause [data-cx2-back-map]'))) { e.preventDefault(); e.stopPropagation(); W.cx2Back = 0; render(true); return; }
     var root = t.closest('#wpause .cx2'); if (!root) return;
-    if ((b = t.closest('[data-cx2-tab]'))) { e.stopPropagation(); S.tab = b.dataset.cx2Tab; S.pill = ''; S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-tab]'))) { e.stopPropagation(); S.tab = normTab(b.dataset.cx2Tab); S.pill = ''; S.sel = ''; render(false); return; }
     if ((b = t.closest('[data-cx2-ch]'))) { e.stopPropagation(); S.ch = b.dataset.cx2Ch; S.pill = ''; S.sel = ''; render(false); return; }
     if ((b = t.closest('[data-cx2-pill]'))) { e.stopPropagation(); S.pill = b.dataset.cx2Pill || ''; render(false); return; }
     if ((b = t.closest('.cx2-back'))) { e.stopPropagation(); S.sel = ''; render(false); return; }
     if ((b = t.closest('[data-cx2-map]'))) { e.stopPropagation(); showOnMap(b.dataset.cx2Map); return; }
     if ((b = t.closest('[data-cx2-go]'))) { e.stopPropagation(); open2(b.dataset.cx2Go); return; }
+    if ((b = t.closest('[data-cx2-tut]'))) {
+      e.stopPropagation();
+      openTutCard(b.dataset.cx2Tut);
+      return;
+    }
     if ((b = t.closest('[data-cx2-id]'))) {
       e.stopPropagation(); var id = b.dataset.cx2Id;
       if (!unlocked(id)) { try { toast('Unlock: ' + (ROW[id].hint || 'keep exploring')); } catch (e2) {} return; }
@@ -112450,121 +113035,312 @@ var CODEX2_ICONS = {
       S.sel = id; render(false);
     }
   }, true);
-  function open2(id) { var r = ROW[id]; if (!r) return; S.tab = r.tab; S.ch = String(Math.min(r.ch || 1, chNow())); S.pill = ''; S.sel = id; if (SAVE.cx2New) delete SAVE.cx2New[id]; render(false); }
+
+  function open2(id) {
+    var r = ROW[id]; if (!r) return;
+    if (r.tab === 'skills' || r.tab === 'tutorials') { S.tab = r.tab; S.sel = ''; render(false); openTutCard(id); return; }
+    S.tab = r.tab; S.ch = String(Math.min(r.ch || 1, chNow())); S.pill = ''; S.sel = id;
+    if (SAVE.cx2New) delete SAVE.cx2New[id];
+    render(false);
+  }
 
   /* ---------- public API ---------- */
   var CX2 = window.CX2 = {
-    v: 1,
+    v: 2,
     html: html,
-    open: function (tab, ch) { S.tab = tab || S.tab; S.ch = ch === undefined || ch === null ? S.ch : String(ch); S.pill = ''; S.sel = ''; render(false); return 1; },
+    open: function (tab, ch) {
+      S.tab = tab ? normTab(tab) : S.tab;
+      if (ch !== undefined && ch !== null) S.ch = String(ch);
+      S.pill = ''; S.sel = '';
+      render(false);
+      return 1;
+    },
     openRow: open2,
-    rows: function (tab, ch) { return rowsOf(tab, String(ch == null ? 'all' : ch)).map(function (x) { return { id: x.id, ok: x.ok, name: x.name, group: x.group, ch: x.ch, isNew: x.isNew }; }); },
+    openTutorial: function (id, opts) { return openTutCard(id, opts); },
+    rows: function (tab, ch) {
+      return rowsOf(tab, String(ch == null ? 'all' : ch)).map(function (x) {
+        return { id: x.id, ok: x.ok, name: x.name, group: x.group, ch: x.ch, isNew: x.isNew };
+      });
+    },
     unlockAll: function () { var s = sv(); IDS.forEach(function (k) { s[k] = 1; }); try { save(); } catch (e) {} return IDS.length; },
     where: where, showOnMap: showOnMap, resolve: resolve, state: S, lastMap: lastMap
   };
   window.cxSeen = cxSeen; window.cxBackfill = cxBackfill;
 
-  /* ---------- the old Codex entry points now serve the new one ---------- */
+  /* ---------- route old Codex entry points safely ---------- */
   codexPane = function () { return html(); };
   var cxName0 = cxName;
-  cxName = function (id) { var r = resolve(id); return r ? nameOf(r) : cxName0(id); };
-  var cxAdd0 = cxAdd;
-  cxAdd = function (id, lv) { var n = false; try { n = cxAdd0(id, lv); } catch (e) {} try { cxSeen(id); } catch (e) {} return n; }; /* every old call site feeds the new Codex too */
-  if (typeof ngKeep === 'function') ngKeep(['cx2', 'cx2New']);
+  cxName = function (id) { var k = resolve(id); return k ? nameOf(k) : (cxName0 ? cxName0(id) : human(id)); };
 
-  /* ---------- the 3 generic unlock hooks (each is one wrapper, nothing per-row) ---------- */
-  /* 1. FIGHT: the enemies in a fight are seen the moment it starts, and again when it ends */
-  var fight0 = fight;
-  fight = function (grp, boss, ctx) { try { (Array.isArray(grp) ? grp : []).forEach(function (g) { cxSeen(g && g.id ? g.id : g); }); if (ctx && ctx.mini) cxSeen(ctx.mini); } catch (e) {} return fight0.apply(this, arguments); };
-  var cxFight0 = cxFight;
-  cxFight = function (win, st) { var out = cxFight0.apply(this, arguments); try { st = st || {}; (st.foes || []).concat(st.grp || [], st.mini ? [st.mini] : []).forEach(function (f) { cxSeen(f); }); } catch (e) {} return out; };
-  /* 2. TALK: a speaker line in a scene, or the portrait on a dialog box, marks that person; a resident also marks their street */
-  function talkSeen(who) {
-    if (!who || typeof who !== 'string') return;
-    if (who === '@tip') return;
-    cxSeen(who);
-    try { var st = FFF_ROSTER.streetOf(who); if (st) cxSeen('st_' + st); } catch (e) {}
+  /* ---------- story pop-up handover (NO double pop-ups!) ---------- */
+  /* 1. Genji lessons (c2TechShow) -> paginated Folio tutorial card */
+  if (typeof c2TechShow === 'function') {
+    c2TechShow = function (which, done) {
+      var tid = 'tech_' + which;
+      try { var prev = document.getElementById('techcard'); if (prev) prev.remove(); var pf = document.getElementById('techflash'); if (pf) pf.remove(); } catch (e) {}
+      cxSeen(tid, true);
+      openTutCard(tid, { popup: true, done: done });
+    };
   }
+
+  /* 2. Gang Street Skills (opnGrant) -> record order & save to Codex */
+  if (typeof opnGrant === 'function') {
+    var _opnGrant0 = opnGrant;
+    opnGrant = function (k, force) {
+      var ok = _opnGrant0.apply(this, arguments);
+      if (ok) {
+        try {
+          var tid = 'gsk_' + k;
+          cxSeen(tid, true);
+          pushOrder('cx2SkillOrder', tid);
+          pushOrder('cx2TutOrder', tid);
+        } catch (e) {}
+      }
+      return ok;
+    };
+  }
+
+  /* 3. helpTip handover: modal tips -> paginated Folio card (zero double pop-ups); non-modal -> save to Tutorials + Folio skin */
+  if (typeof helpTip === 'function') {
+    var _helpTipOrig = helpTip;
+    helpTip = function (id, o) {
+      o = o || {};
+      var tid = resolve('tip_' + id) || ('tip_' + id);
+      if (ROW[tid]) cxSeen(tid, true);
+      if (o.modal) {
+        if (!o.force && typeof tipSeen === 'function' && tipSeen(id)) {
+          if (typeof o.done === 'function') o.done();
+          return false;
+        }
+        try { if (typeof tipMark === 'function') tipMark(id); } catch (e) {}
+        if (typeof tipsOn === 'function' && !tipsOn() && !o.force) {
+          if (typeof o.done === 'function') o.done();
+          return false;
+        }
+        /* Hand over directly to the paginated Folio Tutorial Card — never open #whelp or #wdlg.help */
+        return openTutCard(tid, { popup: true, title: o.t, body: o.h, btn: o.btn || 'GOT IT', done: o.done });
+      }
+      return _helpTipOrig.apply(this, arguments);
+    };
+  }
+
+  /* ---------- discovery hooks (kept intact) ---------- */
+  var _talkSeen = function (id) { if (!id) return; cxSeen(id); };
   var scene0 = scene;
-  scene = function (id, pre) { try { talkSeen(id); (Array.isArray(pre) ? pre : []).forEach(function (l) { if (Array.isArray(l) && l[0] === '@tip') cxSeen('tip_' + l[1]); else if (Array.isArray(l)) talkSeen(l[0]); }); } catch (e) {} return scene0.apply(this, arguments); };
+  scene = function (id, pre) { try { _talkSeen(id); (Array.isArray(pre) ? pre : []).forEach(function (l) { if (Array.isArray(l) && l[0] === '@tip') cxSeen('tip_' + l[1]); else if (Array.isArray(l)) _talkSeen(l[0]); }); } catch (e) {} return scene0.apply(this, arguments); };
   var dialog0 = dialog;
-  dialog = function (html, btns, fig) { try { talkSeen(typeof fig === 'string' ? fig : (fig && fig.id)); } catch (e) {} return dialog0.apply(this, arguments); };
-  /* 3. ROOM / STREET: entering an interior, a Chapter 2 room, or a street */
+  dialog = function (html, btns, fig) { try { _talkSeen(typeof fig === 'string' ? fig : (fig && fig.id)); } catch (e) {} return dialog0.apply(this, arguments); };
   var intGo0 = intGo;
   intGo = function (id) { var r = intGo0.apply(this, arguments); try { cxSeen(id); } catch (e) {} return r; };
   var c2Go0 = c2Go;
   c2Go = function (k) { var r = c2Go0.apply(this, arguments); try { cxSeen(C2R[k] || k); } catch (e) {} return r; };
   if (typeof c2Begin === 'function') { var c2Begin0 = c2Begin; c2Begin = function () { var r = c2Begin0.apply(this, arguments); try { cxBackfill(); } catch (e) {} return r; }; }
 
-  /* ---------- style (inline, no external assets) ---------- */
+  /* ---------- Collector's Folio CSS (Warm Parchment #E6D3AD + Charcoal-Slate + Antique Bronze #8C7350) ---------- */
+  var oldCss = document.getElementById('cx2css'); if (oldCss) oldCss.remove();
   var css = document.createElement('style'); css.id = 'cx2css';
   css.textContent = [
-    '#wpause .cx2{font:600 14px/1.35 system-ui,sans-serif;color:#e9eef6;padding:0 0 12px;box-sizing:border-box;max-width:100%}',
+    /* Outer pause box & header when Codex is open: no collision, pure charcoal-slate + bronze */
+    '#wpause.ph-legacy:has(.cx2) .pbox,#wpause.ph-legacy .pbox:has(.cx2){background:linear-gradient(180deg,#181614,#0e0d0b)!important;border:1px solid #8C7350!important;box-shadow:0 10px 30px rgba(0,0,0,.8)!important;border-radius:0!important;padding:0!important}',
+    '#wpause.ph-legacy:has(.cx2) .ph{position:sticky!important;top:0!important;z-index:8!important;flex:none!important;background:linear-gradient(180deg,#1d1a16,#151311)!important;border-bottom:1px solid rgba(140,115,80,.45)!important;padding:8px 12px!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:10px!important}',
+    '#wpause.ph-legacy:has(.cx2) .ph b{display:none!important}',
+    '#wpause.ph-legacy:has(.cx2) .ph .ph-back{background:linear-gradient(180deg,#25211c,#161411)!important;border:1px solid #8C7350!important;border-radius:0!important;color:#E6D3AD!important;min-height:44px!important;height:44px!important;padding:0 14px!important;font:600 13.5px Archivo,system-ui,sans-serif!important}',
+    '#wpause.ph-legacy:has(.cx2) .ppane{padding:0 12px 18px!important;overflow-x:hidden!important}',
+
+    /* Codex core */
+    '#wpause .cx2{font:500 13px/1.35 Archivo,system-ui,sans-serif;color:#dcd6ca;padding:0 0 14px;box-sizing:border-box;max-width:100%}',
     '#wpause .cx2 *{box-sizing:border-box}',
-    '#wpause .cx2 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
-    '#wpause .cx2-top{position:sticky;top:0;z-index:3;background:#121631;padding:4px 0 6px;margin:0 0 6px}',
-    '#wpause .cx2-head{display:flex;align-items:center;justify-content:space-between;min-height:34px;padding:0 4px}',
-    '#wpause .cx2-head b{font:800 18px system-ui;letter-spacing:.3px;color:#e7d7b0}',
-    '#wpause .cx2-count{font:800 13px system-ui;color:#0b1a1a;background:#2fc2ae;border-radius:999px;padding:3px 12px}',
-    '#wpause .cx2-tabs{display:flex;gap:4px;margin:2px 0 6px}',
-    '#wpause .cx2-tabs button{position:relative;flex:1 1 0;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;background:#1d1a38;color:#a9bcd2;padding:4px 0}',
-    '#wpause .cx2-tabs button span{font:700 12px system-ui}',
-    '#wpause .cx2-tabs button.on{background:#0f4f4a;color:#7fe3d4;box-shadow:inset 0 -3px 0 #2fc2ae}',
-    '#wpause .cx2-tabs .n{position:absolute;top:3px;right:8px;min-width:18px;height:18px;border-radius:9px;background:#d33a3a;color:#fff;font:800 11px/18px system-ui;font-style:normal;text-align:center;padding:0 4px}',
-    '#wpause .cx2-ic{width:22px;height:22px;display:block;flex:none}#wpause .cx2-ic.sm{width:16px;height:16px;display:inline-block;vertical-align:-3px;margin-right:6px}',
-    '#wpause .cx2-chs{display:flex;gap:0;border:1px solid rgba(213,228,242,.28);border-radius:12px;overflow:hidden}',
-    '#wpause .cx2-chs button{flex:1 1 0;min-height:44px;background:transparent;color:#a9bcd2;font:800 14px system-ui}',
-    '#wpause .cx2-chs button.on{background:#2fc2ae;color:#07211e}',
-    '#wpause .cx2-pills{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}',
-    '#wpause .cx2-pills button{min-width:56px;min-height:44px;padding:0 14px;border-radius:22px;background:#1d1a38;color:#c4d3e5;font:700 13px system-ui;border:1px solid rgba(213,228,242,.16)}',
-    '#wpause .cx2-pills button.on{background:#e7d7b0;color:#2b2210}',
-    '#wpause .cx2-grp{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 6px;font:800 12px system-ui;letter-spacing:.6px;text-transform:uppercase;color:#e7d7b0}',
-    '#wpause .cx2-grp i{font-style:normal;color:#93a6bd}#wpause .cx2-grp u{text-decoration:none;color:#7fe3d4;margin-left:6px}',
-    '#wpause .cx2-row{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0 0 6px;padding:6px 10px 6px 14px;text-align:left;border-radius:12px;background:#1d1a38;border:1px solid rgba(213,228,242,.10)}',
-    '#wpause .cx2-row .bar{position:absolute;left:0;top:0;bottom:0;width:5px;border-radius:12px 0 0 12px}',
-    '#wpause .cx2-row .th{flex:none;width:42px;height:48px;border-radius:8px;overflow:hidden;background:#0b0c1a;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#a9bcd2}',
-    '#wpause .cx2-row .th img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}',
-    '#wpause .cx2-row .t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}',
-    '#wpause .cx2-row .t b{font:800 15px/1.2 system-ui;color:#fff;white-space:normal;overflow-wrap:anywhere}',
-    '#wpause .cx2-row .t small{font:600 12px/1.25 system-ui;color:#93a6bd}',
-    '#wpause .cx2-row .new{font:800 11px system-ui;font-style:normal;background:#1f7a72;color:#f4fffc;border-radius:999px;padding:2px 8px}',
-    '#wpause .cx2-row.locked{background:#15152c;color:#7d8aa3}#wpause .cx2-row.locked .t b{color:#7d8aa3}',
-    '#wpause .cx2-row .hint{font:600 12px/1.3 system-ui;color:#e7d7b0}',
-    '#wpause .cx2-empty{color:#93a6bd;text-align:center;padding:18px}',
-    '#wpause .cx2-detail{padding:0 2px}',
-    '#wpause .cx2-back{min-height:44px;min-width:76px;border-radius:12px;background:#1d1a38;padding:0 14px;font:800 14px system-ui;margin:0 0 8px}',
-    '#wpause .cx2-hero{display:block;width:100%;height:240px;object-fit:cover;object-position:50% 12%;border-radius:14px;background:#0b0c1a;border:1px solid rgba(255,255,255,.14)}',
-    '#wpause .cx2-hero.ic{display:flex;align-items:center;justify-content:center;height:110px}#wpause .cx2-hero.ic .cx2-ic{width:64px;height:64px}',
-    '#wpause .cx2-detail h2{margin:10px 0 0;font:900 26px/1.1 system-ui;color:#fff;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.6)}',
-    '#wpause .cx2-detail .role{margin:2px 0 8px;font:700 14px system-ui;color:#7fe3d4}',
-    '#wpause .cx2-detail .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}',
-    '#wpause .cx2-detail .tags span{font:700 12px system-ui;background:#2a2550;color:#c4d3e5;border-radius:999px;padding:3px 10px}',
-    '#wpause .cx2-detail .stats{display:flex;gap:8px;margin:0 0 8px}',
-    '#wpause .cx2-detail .st{flex:1;background:#1d1a38;border-radius:10px;padding:6px 10px}#wpause .cx2-detail .st small{display:block;font:700 11px system-ui;color:#93a6bd}#wpause .cx2-detail .st b{font:800 16px system-ui}',
-    '#wpause .cx2-detail .blurb{margin:6px 0;font:600 15px/1.45 system-ui;color:#e9eef6}',
-    '#wpause .cx2-art{margin:8px 0;padding:10px 12px;background:#1d1a38;border-radius:12px;font:600 14px/1.45 system-ui}#wpause .cx2-art p{margin:0 0 8px}',
-    '#wpause .cx2-cards{font:600 13px/1.4 system-ui;color:#c4d3e5;margin:6px 0}',
-    '#wpause .cx2-where{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;background:#1d1a38;border-radius:12px}',
-    '#wpause .cx2-where small{display:block;font:700 11px system-ui;color:#93a6bd}#wpause .cx2-where b{font:800 15px system-ui}',
-    '#wpause .cx2-where button{min-height:44px;padding:0 14px;border-radius:12px;background:#2fc2ae;color:#07211e;font:800 14px system-ui;white-space:nowrap}',
-    '#wpause .cx2-sub{margin:12px 2px 6px;font:800 12px system-ui;letter-spacing:.6px;text-transform:uppercase;color:#e7d7b0}',
+    '#wpause .cx2 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left;outline:none}',
+    '#wpause .cx2-top{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#161412 88%,rgba(22,20,18,.95))!important;padding:8px 0 8px;margin:0 0 8px;border-bottom:1px solid rgba(140,115,80,.45)!important}',
+
+    /* Centered Folio Codex Header (Mockups 09 & 10) */
+    '#wpause .cx2-folio-hd{text-align:center;padding:0 8px 2px}',
+    '#wpause .cx2-emb{width:28px;height:28px;margin:0 auto 2px;display:block}',
+    '#wpause .cx2-folio-hd h1{margin:0;font:700 22px/1 Cinzel,Georgia,serif;letter-spacing:5px;color:#E6D3AD;text-transform:uppercase}',
+    '#wpause .cx2-fsub{font:600 11px Cinzel,Georgia,serif;letter-spacing:2.4px;color:#9d927f;margin-top:3px}',
+    '#wpause .cx2-fil{display:flex;align-items:center;gap:8px;margin:5px 36px 0}',
+    '#wpause .cx2-fil hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,transparent,#8C7350,transparent)}',
+    '#wpause .cx2-fil i{display:inline-block;width:5px;height:5px;background:#8C7350;transform:rotate(45deg)}',
+
+    /* 3x2 Tab Grid — Warm Parchment #E6D3AD active, NO red badges */
+    '#wpause .cx2-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:6px!important;margin:8px 0 0!important;padding:0!important;background:transparent!important;border:0!important}',
+    '#wpause .cx2-tabs button{min-height:44px!important;height:44px!important;padding:0 4px!important;display:flex!important;align-items:center!important;justify-content:center!important;font:600 11px Cinzel,Georgia,serif!important;letter-spacing:1.1px!important;text-transform:uppercase!important;color:#b8ae9e!important;background:linear-gradient(180deg,#23201c,#151311)!important;border:1px solid rgba(140,115,80,.42)!important;border-radius:0!important;text-align:center!important}',
+    '#wpause .cx2-tabs button.on,#wpause .cx2-tabs button[aria-selected="true"]{background:#E6D3AD!important;background-image:none!important;color:#181512!important;border:1px solid #8C7350!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)!important}',
+    '#wpause .cx2-tabs button.on span{color:#181512!important;font-weight:700!important}',
+
+    /* Chapter filter (Enemies / Places / Items only) & sub-filter pills */
+    '#wpause .cx2-chs{display:flex;gap:4px;margin:7px 0 0;padding:3px;background:#110f0d!important;border:1px solid #8C7350!important;border-radius:0!important}',
+    '#wpause .cx2-chs button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;font:600 11.5px Cinzel,Georgia,serif;letter-spacing:1px;color:#b8ae9e!important;background:#151311!important;border:1px solid transparent!important;border-radius:0!important;text-transform:uppercase}',
+    '#wpause .cx2-chs button.on{background:#E6D3AD!important;color:#181512!important;border-color:#8C7350!important;font-weight:700!important}',
+    '#wpause .cx2-pills{display:flex;flex-wrap:wrap;gap:5px;margin:2px 0 8px}',
+    '#wpause .cx2-pills button{min-height:44px;min-width:44px;padding:0 12px;font:600 11.5px Archivo,system-ui,sans-serif;color:#d6cbb9!important;background:#1d1a16!important;border:1px solid rgba(140,115,80,.45)!important;border-radius:0!important}',
+    '#wpause .cx2-pills button.on{background:#E6D3AD!important;color:#181512!important;border-color:#8C7350!important;font-weight:700!important}',
+
+    /* Intro callout & footer note */
+    '#wpause .cx2-intro{margin:4px 0 10px;padding:8px 11px;border-left:2px solid #8C7350;font:500 12px/1.35 Archivo,system-ui,sans-serif;color:#c7bdb0;background:linear-gradient(90deg,rgba(230,211,173,.07),transparent)}',
+    '#wpause .cx2-note{margin:10px 0 2px;text-align:center;font:italic 500 11.5px Archivo,system-ui,sans-serif;color:#8e8474}',
+    '#wpause .cx2-empty-box{margin:8px 0;padding:14px 12px;border:1px solid rgba(140,115,80,.45);background:linear-gradient(180deg,#1d1a16,#141210);color:#c7bdb0;text-align:center;font:500 12.5px/1.4 Archivo,system-ui,sans-serif}',
+
+    /* Skills Tab (Mockup 09) */
+    '#wpause .cx2-sgrp{margin:8px 0 0}',
+    '#wpause .cx2-sgh{display:flex;align-items:center;gap:8px;padding:0 2px 6px}',
+    '#wpause .cx2-sgh b{font:700 11.5px Cinzel,Georgia,serif;letter-spacing:2px;color:#E6D3AD;text-transform:uppercase;white-space:nowrap}',
+    '#wpause .cx2-sgh hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,#8C7350,transparent)}',
+    '#wpause .cx2-sgh span{font:500 11px Archivo,system-ui,sans-serif;color:#9d927f;white-space:nowrap}',
+    '#wpause .cx2-srow{width:100%;display:flex;gap:10px;align-items:center;padding:8px 9px;margin:0 0 6px;background:linear-gradient(180deg,#1d1a16,#141210)!important;border:1px solid rgba(140,115,80,.5)!important;box-shadow:inset 0 0 0 2px #0f0d0b,inset 0 0 0 3px rgba(230,211,173,.07);border-radius:0!important}',
+    '#wpause .cx2-srow img{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 8%;border:1px solid #8C7350;flex:none;box-shadow:0 0 0 2px #0a0908}',
+    '#wpause .cx2-srow .st{flex:1;min-width:0}',
+    '#wpause .cx2-srow .snm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+    '#wpause .cx2-srow .snm b{font:700 14px Archivo,system-ui,sans-serif;color:#f4efe6}',
+    '#wpause .cx2-srow .ssrc{font:600 11px Cinzel,Georgia,serif;letter-spacing:1px;color:#E6D3AD;border:1px solid rgba(140,115,80,.6);padding:1px 5px;background:#141210}',
+    '#wpause .cx2-srow p{margin:3px 0 0;font:500 11.5px/1.3 Archivo,system-ui,sans-serif;color:#c7bdb0}',
+    '#wpause .cx2-srow p em{font-style:normal;color:#f4efe6;font-weight:700}',
+    '#wpause .cx2-srow .sgo{flex:none;display:flex;align-items:center;gap:3px;height:30px;padding:0 9px;border:1px solid #8C7350;border-radius:15px;background:#141210;font:600 11px Cinzel,Georgia,serif;letter-spacing:.7px;color:#E6D3AD;text-transform:uppercase}',
+    '#wpause .cx2-srow .sgo span{font:500 13px Archivo,system-ui,sans-serif;color:#E6D3AD}',
+
+    /* Tutorials Tab (Mockup 10) */
+    '#wpause .cx2-legend{display:flex;gap:4px;justify-content:space-between;flex-wrap:nowrap;margin:6px 0 8px}',
+    '#wpause .cx2-legend div{display:flex;align-items:center;gap:3px;font:600 11px Archivo,system-ui,sans-serif;letter-spacing:.1px;color:#b8ae9e;text-transform:uppercase;white-space:nowrap}',
+    '#wpause .cx2-legend .cx2-ci{width:15px;height:15px}',
+    '#wpause .cx2-legend .cx2-ci svg{width:9px;height:9px}',
+    '#wpause .cx2-ci,.cf-tdot{flex:none;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid;box-shadow:inset 0 0 0 2px #0b0a09,0 1px 3px rgba(0,0,0,.6)}',
+    '#wpause .cx2-ci svg{width:15px;height:15px}',
+    '.c-combat{border-color:#7f9cc4;background:radial-gradient(circle at 40% 35%,#3a5278,#1a2436);color:#cfe0f5}',
+    '.c-stealth{border-color:#b9a36a;background:radial-gradient(circle at 40% 35%,#6a5a2e,#2a2414);color:#f1e2b0}',
+    '.c-street{border-color:#b8706c;background:radial-gradient(circle at 40% 35%,#6e2f2c,#2c1413);color:#f3cfcb}',
+    '.c-explore{border-color:#7fae95;background:radial-gradient(circle at 40% 35%,#2f5a45,#13261c);color:#cfeadb}',
+    '.c-bond{border-color:#a9a6c9;background:radial-gradient(circle at 40% 35%,#46446e,#1c1b2e);color:#dcd9f3}',
+    '#wpause .cx2-tlist{margin:6px 0 0;border:1px solid #8C7350;background:linear-gradient(180deg,#1c1915,#13110f);box-shadow:inset 0 0 0 1px #0a0908,inset 0 0 0 4px #171512,inset 0 0 0 5px rgba(230,211,173,.12)}',
+    '#wpause .cx2-tlh{display:flex;justify-content:space-between;align-items:center;padding:9px 12px 6px;border-bottom:1px solid rgba(140,115,80,.3)}',
+    '#wpause .cx2-tlh b{font:700 11.5px Cinzel,Georgia,serif;letter-spacing:2px;color:#E6D3AD;text-transform:uppercase}',
+    '#wpause .cx2-tlh span{font:500 11px Archivo,system-ui,sans-serif;color:#9d927f}',
+    '#wpause .cx2-trow{width:100%;display:flex;align-items:center;gap:10px;padding:7px 11px;min-height:50px;background:transparent!important;border-bottom:1px solid rgba(140,115,80,.22)!important;border-radius:0!important}',
+    '#wpause .cx2-trow:last-child{border-bottom:0!important}',
+    '#wpause .cx2-trow .tt{flex:1;min-width:0}',
+    '#wpause .cx2-trow b{display:block;font:600 14px Archivo,system-ui,sans-serif;color:#f4efe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#wpause .cx2-trow small{display:block;font:500 11px Archivo,system-ui,sans-serif;color:#9d927f}',
+    '#wpause .cx2-trow .tpgc{flex:none;font:600 11px Cinzel,Georgia,serif;letter-spacing:.8px;color:#E6D3AD;border:1px solid rgba(140,115,80,.55);padding:2px 6px;background:#110f0d}',
+    '#wpause .cx2-trow .tarr{flex:none;color:#E6D3AD;font:500 18px Archivo,system-ui,sans-serif}',
+
+    /* Standard rows & detail view (People / Enemies / Places / Items) */
+    '#wpause .cx2-grp{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 5px;font:700 11px Cinzel,Georgia,serif;letter-spacing:1.6px;text-transform:uppercase;color:#E6D3AD}',
+    '#wpause .cx2-grp u{text-decoration:none;color:#b8ae9e;margin-left:6px;font-weight:600}',
+    '#wpause .cx2-grp i{font-style:normal;color:#9d927f;font:500 11px Archivo,system-ui,sans-serif}',
+    '#wpause .cx2-row{width:100%;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 0;margin:0 0 6px;min-height:58px;background:linear-gradient(180deg,#1d1a16,#141210)!important;border:1px solid rgba(140,115,80,.48)!important;border-radius:0!important;color:#f0e8da!important}',
+    '#wpause .cx2-row.locked{opacity:.72}',
+    '#wpause .cx2-row .bar{flex:none;width:4px;align-self:stretch}',
+    '#wpause .cx2-row .th{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#110f0d;border:1px solid rgba(140,115,80,.55);display:flex;align-items:center;justify-content:center;color:#E6D3AD}',
+    '#wpause .cx2-row .th img{width:100%;height:100%;object-fit:cover;object-position:50% 10%}',
+    '#wpause .cx2-row .th.sil{background:#110f0d!important;border-color:rgba(140,115,80,.35)}',
+    '#wpause .cx2-row .th.sil img{object-fit:contain;filter:brightness(0);opacity:.78}',
+    '#wpause .cx2-row .t{flex:1;min-width:0}',
+    '#wpause .cx2-row .t b{display:block;font:700 14px/1.2 Archivo,system-ui,sans-serif;color:#f4efe6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#wpause .cx2-row .t small,#wpause .cx2-row .t .hint{display:flex;align-items:center;gap:4px;font:500 11.5px/1.25 Archivo,system-ui,sans-serif;color:#a89e8e;margin-top:2px}',
+    '#wpause .cx2-ic{width:22px;height:22px}#wpause .cx2-ic.sm{width:14px;height:14px}',
+    '#wpause .cx2-empty{padding:18px 8px;text-align:center;color:#9d927f;font:500 13px Archivo,system-ui,sans-serif}',
+    '#wpause .cx2-detail{padding:12px;background:linear-gradient(180deg,#1d1a16,#141210)!important;border:1px solid #8C7350!important;border-radius:0!important}',
+    '#wpause .cx2-back{min-height:44px;min-width:44px;padding:0 14px;margin:0 0 10px;background:#221e19!important;border:1px solid #8C7350!important;color:#E6D3AD!important;font:600 13px Archivo,system-ui,sans-serif}',
+    '#wpause .cx2-hero{display:block;width:112px;height:112px;margin:0 auto 8px;border-radius:50%;object-fit:cover;object-position:50% 10%;border:2px solid #8C7350;background:#110f0d}',
+    '#wpause .cx2-hero.ic{display:flex;align-items:center;justify-content:center}#wpause .cx2-hero.ic svg{width:46px;height:46px}',
+    '#wpause .cx2-detail h2{margin:4px 0 2px;text-align:center;font:700 20px Cinzel,Georgia,serif;color:#E6D3AD}',
+    '#wpause .cx2-detail .role{margin:0 0 8px;text-align:center;color:#b8ae9e;font:500 12.5px Archivo,system-ui,sans-serif}',
+    '#wpause .cx2-detail .tags{display:flex;justify-content:center;gap:6px;margin:0 0 10px}',
+    '#wpause .cx2-detail .tags span{padding:2px 8px;border:1px solid rgba(140,115,80,.55);background:#12100e;color:#E6D3AD;font:600 11px Cinzel,Georgia,serif;letter-spacing:1px;text-transform:uppercase}',
+    '#wpause .cx2-detail .stats{display:flex;justify-content:center;gap:8px;margin:0 0 10px}',
+    '#wpause .cx2-detail .st{padding:5px 12px;border:1px solid rgba(140,115,80,.5);background:#12100e;text-align:center}',
+    '#wpause .cx2-detail .st small{display:block;font:600 11px Cinzel,Georgia,serif;color:#9d927f;letter-spacing:1px}',
+    '#wpause .cx2-detail .st b{font:700 15px Archivo,system-ui,sans-serif;color:#E6D3AD}',
+    '#wpause .cx2-detail .blurb,#wpause .cx2-art{font:500 13px/1.45 Archivo,system-ui,sans-serif;color:#e0d8ca;margin:6px 0}',
+    '#wpause .cx2-cards{font:500 12.5px/1.4 Archivo,system-ui,sans-serif;color:#c7bdb0;margin:8px 0}',
+    '#wpause .cx2-where{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:8px 10px;border:1px solid rgba(140,115,80,.45);background:#13110f}',
+    '#wpause .cx2-where small{display:block;font:600 11px Cinzel,Georgia,serif;color:#9d927f;letter-spacing:1px;text-transform:uppercase}',
+    '#wpause .cx2-where b{font:700 13px Archivo,system-ui,sans-serif;color:#f4efe6}',
+    '#wpause .cx2-where button{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:44px;padding:0 12px;background:#E6D3AD!important;color:#181512!important;border:1px solid #8C7350!important;font:700 11.5px Cinzel,Georgia,serif;letter-spacing:.8px}',
+    '#wpause .cx2-sub{margin:10px 2px 6px;font:700 11px Cinzel,Georgia,serif;letter-spacing:1.4px;text-transform:uppercase;color:#E6D3AD}',
     '#wpause .cx2-chips{display:flex;flex-wrap:wrap;gap:6px}',
-    '#wpause .cx2-chips .chip{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 4px;border-radius:22px;background:#1d1a38;font:700 13px system-ui}',
-    '#wpause .cx2-chips .chip.plain{padding:0 12px}#wpause .cx2-chips .chip img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 12%}',
-    '#wpause .cx2-hintbox{display:flex;gap:8px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(231,215,176,.10);border:1px dashed rgba(231,215,176,.45);font:600 13px/1.35 system-ui;color:#efe2bd}',
-    '#wpause .cx2-mapnote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:6px 8px 6px 12px;border-radius:12px;background:#0f4f4a;font:700 13px system-ui}',
-    '#wpause .cx2-mapnote button{min-height:44px;padding:0 14px;border-radius:12px;background:#e7d7b0;color:#2b2210;font:800 13px system-ui;border:0}',
-    '#wpause .c2pin.cx2ping,#wpause .mk.cx2ping{outline:3px solid #ffd45a;outline-offset:3px;border-radius:50%;animation:cx2p 1s ease-in-out infinite;z-index:9}',
-    '@keyframes cx2p{50%{outline-color:#fff;outline-offset:8px}}'
+    '#wpause .cx2-chips .chip{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 10px 0 4px;border:1px solid rgba(140,115,80,.45);background:#1a1713;color:#f0e8da;font:600 12px Archivo,system-ui,sans-serif}',
+    '#wpause .cx2-chips .chip.plain{padding:0 10px}#wpause .cx2-chips .chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 10%}',
+    '#wpause .cx2-hintbox{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:8px 10px;background:rgba(230,211,173,.07);border:1px dashed rgba(140,115,80,.55);font:500 12px/1.35 Archivo,system-ui,sans-serif;color:#E6D3AD}',
+    '#wpause .cx2-mapnote{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:6px 8px 6px 12px;background:#1d1a16;border:1px solid #8C7350;color:#f4efe6;font:600 13px Archivo,system-ui,sans-serif}',
+    '#wpause .cx2-mapnote button{min-height:38px;padding:0 12px;background:#E6D3AD;color:#181512;border:1px solid #8C7350;font:700 12px Cinzel,Georgia,serif}',
+    '#wpause .c2pin.cx2ping,#wpause .mk.cx2ping{outline:3px solid #E6D3AD;outline-offset:3px;border-radius:50%;animation:cx2p 1s ease-in-out infinite;z-index:9}',
+    '@keyframes cx2p{50%{outline-color:#fff;outline-offset:8px}}',
+
+    /* Non-modal #whelp banner reskinned to Collector's Folio charcoal-slate + bronze + Warm Parchment */
+    '#whelp{background:linear-gradient(180deg,#1d1a16,#13110f)!important;border:1px solid #8C7350!important;border-radius:0!important;color:#f0e8da!important;box-shadow:0 8px 24px rgba(0,0,0,.75)!important}',
+    '#whelp b,#whelp strong{color:#E6D3AD!important}',
+
+    /* Paginated Tutorial Card Modal (#cf-tut-modal, Mockups 11 & 12) */
+    '#cf-tut-modal{position:fixed;inset:0;z-index:320;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:Archivo,system-ui,sans-serif}',
+    '#cf-tut-modal *{box-sizing:border-box}',
+    '#cf-tut-modal .cf-tveil{position:absolute;inset:0;background:rgba(5,4,6,.82)}',
+    '#cf-tut-modal .cf-tcard{position:relative;z-index:2;width:100%;max-width:358px;padding:4px;background:linear-gradient(135deg,#8C7350,#2e261c 30%,#7a6445 58%,#221d16 82%,#8C7350);box-shadow:0 12px 34px rgba(0,0,0,.88),inset 0 0 0 1px #0a0908}',
+    '#cf-tut-modal .cf-tinner{position:relative;background:linear-gradient(180deg,#1c1a17,#100f0d);border:1px solid #0a0908;padding:12px 8px 12px}',
+    '#cf-tut-modal .cf-tinner:before{content:"";position:absolute;inset:5px;border:1px solid rgba(230,211,173,.16);pointer-events:none}',
+    '#cf-tut-modal .cf-thd{display:flex;justify-content:space-between;align-items:center;padding:0 8px}',
+    '#cf-tut-modal .cf-thd small{font:700 10px Cinzel,Georgia,serif;letter-spacing:2.2px;color:#b8ae9e;display:flex;align-items:center;gap:6px}',
+    '#cf-tut-modal .cf-tdot{width:13px;height:13px}',
+    '#cf-tut-modal .cf-tpg{font:600 10.5px Cinzel,Georgia,serif;letter-spacing:1.4px;color:#E6D3AD;border:1px solid rgba(140,115,80,.6);padding:2px 7px;background:#12100e}',
+    '#cf-tut-modal .cf-tstage{display:flex;align-items:center;gap:4px;margin-top:8px}',
+    '#cf-tut-modal .cf-tnav{flex:none;width:28px;height:60px;display:flex;align-items:center;justify-content:center;font:500 26px Archivo,system-ui,sans-serif;color:#E6D3AD;border:1px solid rgba(140,115,80,.55);background:linear-gradient(180deg,#23201c,#141210);cursor:pointer}',
+    '#cf-tut-modal .cf-tnav.off{opacity:.28;pointer-events:none}',
+    '#cf-tut-modal .cf-tdiag{flex:1;position:relative;height:224px;border:1px solid #8C7350;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#24211c,#100f0d 78%)}',
+    '#cf-tut-modal .cf-tdiag svg.bg{position:absolute;inset:0;width:100%;height:100%}',
+    '#cf-tut-modal .cf-tdiag .tok{position:absolute;border-radius:50%;overflow:hidden;border:2px solid #E6D3AD;box-shadow:0 0 0 2px #0a0908,0 3px 8px rgba(0,0,0,.7);background:#151311}',
+    '#cf-tut-modal .cf-tdiag .tok img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}',
+    '#cf-tut-modal .cf-tdiag .lab{position:absolute;z-index:2;font:700 8.5px Cinzel,Georgia,serif;letter-spacing:1.1px;color:#f4efe6;background:rgba(12,11,9,.86);border:1px solid rgba(140,115,80,.6);padding:2px 5px;white-space:nowrap}',
+    '#cf-tut-modal .cf-tdiag .by{position:absolute;left:6px;bottom:6px;font:600 8.5px Cinzel,Georgia,serif;letter-spacing:1.2px;color:#E6D3AD;background:rgba(12,11,9,.86);border:1px solid rgba(140,115,80,.6);padding:2px 6px}',
+    '#cf-tut-modal .cf-d2{display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:9px;gap:7px}',
+    '#cf-tut-modal .row-foe{display:flex;align-items:center;gap:9px;padding:7px 8px;background:rgba(14,12,10,.78);border:1px solid rgba(140,115,80,.45)}',
+    '#cf-tut-modal .tok2{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;border:1.5px solid #E6D3AD;box-shadow:0 0 0 2px #0a0908}',
+    '#cf-tut-modal .tok2 img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}',
+    '#cf-tut-modal .finfo{flex:1;min-width:0}',
+    '#cf-tut-modal .ftop{display:flex;justify-content:space-between;align-items:center;gap:4px}',
+    '#cf-tut-modal .fname{font:700 10px Cinzel,Georgia,serif;letter-spacing:1px;color:#f4efe6}',
+    '#cf-tut-modal .fbadge{font:700 8.5px Cinzel,Georgia,serif;letter-spacing:.8px;color:#E6D3AD;border:1px solid #8C7350;padding:1px 5px;background:#241d15;white-space:nowrap}',
+    '#cf-tut-modal .bar{display:flex;height:7px;margin:5px 0 4px;background:#1a1714;border:1px solid rgba(140,115,80,.45)}',
+    '#cf-tut-modal .bar-fill{background:linear-gradient(90deg,#a83c36,#d46a64)}',
+    '#cf-tut-modal .bar-cut{background:repeating-linear-gradient(-45deg,rgba(230,211,173,.18) 0 3px,transparent 3px 6px)}',
+    '#cf-tut-modal .fsub{display:flex;justify-content:space-between;font:600 9.5px Archivo,system-ui,sans-serif;color:#d6cbb9}',
+    '#cf-tut-modal .fsub em{font-style:normal;color:#E6D3AD}',
+    '#cf-tut-modal .cf-dlist{margin-top:5px;display:flex;flex-direction:column;gap:3px}',
+    '#cf-tut-modal .cf-dl{display:flex;justify-content:space-between;gap:6px;font:500 10px/1.25 Archivo,system-ui,sans-serif;color:#b8ae9e}',
+    '#cf-tut-modal .cf-dl b{color:#E6D3AD;font-weight:700;text-align:right}',
+    '#cf-tut-modal .pills{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}',
+    '#cf-tut-modal .pill{padding:6px 7px;background:rgba(14,12,10,.78);border:1px solid rgba(140,115,80,.5);display:flex;flex-direction:column;justify-content:center}',
+    '#cf-tut-modal .pill.gold{border-color:#b9a36a}',
+    '#cf-tut-modal .pill.crimson{border-color:#9e4a48}',
+    '#cf-tut-modal .pill small{font:700 8px Cinzel,Georgia,serif;letter-spacing:.9px;color:#b8ae9e;text-transform:uppercase}',
+    '#cf-tut-modal .pill b{font:700 12.5px Archivo,system-ui,sans-serif;color:#E6D3AD;margin:2px 0 1px}',
+    '#cf-tut-modal .pill.crimson b{color:#f0a8a4}',
+    '#cf-tut-modal .pill span{font:500 9.5px Archivo,system-ui,sans-serif;color:#c7bdb0}',
+    '#cf-tut-modal .note-line{text-align:center;font:700 8.5px Cinzel,Georgia,serif;letter-spacing:1.1px;color:#E6D3AD;padding:4px 6px;border:1px solid rgba(140,115,80,.4);background:rgba(14,12,10,.78)}',
+    '#cf-tut-modal h2{text-align:center;font:700 22px/1.1 Cinzel,Georgia,serif;letter-spacing:3.2px;margin:10px 0 3px;color:#E6D3AD;text-transform:uppercase}',
+    '#cf-tut-modal .cf-tfil{display:flex;align-items:center;gap:8px;margin:0 36px 8px}',
+    '#cf-tut-modal .cf-tfil hr{flex:1;border:0;height:1px;background:linear-gradient(90deg,transparent,#8C7350,transparent)}',
+    '#cf-tut-modal .cf-tfil i{display:inline-block;width:5px;height:5px;background:#8C7350;transform:rotate(45deg)}',
+    '#cf-tut-modal .cf-ttxt{padding:0 12px}',
+    '#cf-tut-modal .cf-ttxt h3{margin:0 0 4px;font:700 14px Archivo,system-ui,sans-serif;color:#f4efe6}',
+    '#cf-tut-modal .cf-ttxt p{margin:0;font:500 12.5px/1.4 Archivo,system-ui,sans-serif;color:#d6cbb9}',
+    '#cf-tut-modal .cf-ttxt p b{color:#f4efe6}',
+    '#cf-tut-modal .cf-tdots{display:flex;justify-content:center;gap:7px;margin-top:10px}',
+    '#cf-tut-modal .cf-tdots i{width:7px;height:7px;border-radius:50%;border:1px solid #8C7350;display:inline-block}',
+    '#cf-tut-modal .cf-tdots i.on{background:#E6D3AD;border-color:#E6D3AD}',
+    '#cf-tut-modal .cf-tfoot{text-align:center;margin:9px 0 10px}',
+    '#cf-tut-modal .cf-tfoot span{display:inline-block;padding:3px 11px;border-radius:14px;border:1px solid rgba(140,115,80,.5);background:#12100e;font:500 11px Archivo,system-ui,sans-serif;color:#c7bdb0}',
+    '#cf-tut-modal .cf-tfoot b{color:#E6D3AD}',
+    '#cf-tut-modal .cf-tbtns{display:flex;gap:8px;padding:0 8px}',
+    '#cf-tut-modal .cf-tbtn{flex:1;height:40px;display:flex;align-items:center;justify-content:center;font:700 12px Cinzel,Georgia,serif;letter-spacing:1.8px;text-transform:uppercase;border-radius:0;cursor:pointer}',
+    '#cf-tut-modal .cf-tbtn.sec{background:linear-gradient(180deg,#23201c,#141210);border:1px solid #8C7350;color:#E6D3AD}',
+    '#cf-tut-modal .cf-tbtn.pri{background:#E6D3AD;border:1px solid #8C7350;color:#181512;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}'
   ].join('\n');
   document.head.appendChild(css);
 
-  /* backfill now, and again once the save has loaded */
   try { cxBackfill(); } catch (e) {}
   setTimeout(function () { try { cxBackfill(); } catch (e) {} }, 2500);
   return 1;
 })();
-
+/* ===== CODEX_FOLIO_END ===== */
 /* ===== end revamped Codex ===== */
 /* GG286_BEGIN: Nails-route High Score Stop 4 soft-lock hotfix.
  * On Nails' route the duplicate outside STAFF office (ckoff) is bolted, so Stop 4 (stage 'hotel') is only ever cleared by beating
