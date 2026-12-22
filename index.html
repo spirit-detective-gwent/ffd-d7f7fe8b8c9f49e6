@@ -93372,7 +93372,11 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
         if (!doorsOpened && !cityShown) { cancelAnimationFrame(rafId); tick(performance.now()); } /* draw the city in this same task, so the station never shows through the windows */
       }, 540);
     } else {
+      /* GGD-477 journal train start: .tb-black fades in over .28 s but is lifted at 120 ms, so it never covered the screen and the city showed with the doors open before a dim, then the closed-door city. Start covered: black opaque from the first frame, no fade-in; it lifts at 120 ms as before. */
+      blk.style.transition = 'none';
       blk.classList.add('on');
+      void blk.offsetWidth;
+      blk.style.transition = '';
       st.despawnAtOpaqueBlack = 1;
       if (onMidBlack) { try { onMidBlack(); } catch (eM2) { console.error(eM2); } }
       el.classList.remove('shut');
