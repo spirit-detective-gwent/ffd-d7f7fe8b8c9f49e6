@@ -10,7 +10,7 @@
 
 ## 2. Files & Delimited Blocks Touched
 1. **`index.html`**
-   - **`fresh()` (~line 19530):** Added `ssMods: null` alongside `ssCards: null, ssCardSpots: null` so Shonen Shogun fighter mods survive `load()` and participate cleanly in NG+ carry-over/reset. Old saves without `ssMods` continue to load without errors.
+   - **`fresh()` (~line 19530):** Added `ssMods: null` alongside `ssCards: null, ssCardSpots: null` so Shōnen Showdown fighter mods survive `load()` and participate cleanly in NG+ carry-over/reset. Old saves without `ssMods` continue to load without errors.
    - **CSS (`/* === NGPLUS_FOLIO_CSS_BEGIN === */` … `/* === NGPLUS_FOLIO_CSS_END === */`, ~line 5312):** Replaces the legacy `#ngplus` recolor block with the full Collector's Folio layout (dark charcoal-slate surfaces, antique bronze `#8C7350` double-frame borders, Warm Parchment `#E6D3AD` active highlights & CTA buttons with dark ink `#181512`, `Cinzel` + `Archivo` typography, fits 390×844 with zero overflow and zero header/back collision).
    - **JS (`/* === NGPLUS_FOLIO_JS_BEGIN === */` … `/* === NGPLUS_FOLIO_JS_END === */`, ~line 41325):** Replaces the old 12-row `NG_OPTS` + `v640NgOpen` with the data-driven 9-row `NG_OPTS`, updated `ngBuild`, `v640NgMode`, and Collector's Folio `v640NgOpen` (setup + Review screen). Preserves every public hook (`NG_OPTS`, `NG_KEEP`, `NG_SETTINGS`, `NG_SKILLS`, `ngKeep`, `ngSkill`, `ngSkillReset`, `ngOpt`, `ngBuild`, `v640NgBase`, `v640NgFresh`, `v640NgSame`, `v640NgMode`, `v640NgOpen`, `v640NgStart`, `FFF_NG_OPEN`, `FFF_NG`, `V640.openNg`, `openNGPlusFromTitle`).
    - **Title Screen only:** Entry stays on Title Screen `#btnNg` only once Gouki is beaten; Pause Menu / Journal / Settings strip `data-a="ngplus"` as before.
@@ -29,7 +29,7 @@
 | 6 | **Healing ingredients** | Healing items & recipe ingredients | Keep (`keep`) · Reset (`reset`) | `keep` | `reset` | `items` | `heal`, `soda`, `sodaOn`, `sodaK`, `herbs` |
 | 7 | **Collector's Folio** | Your Shōnen Showdown collector cards | Keep (`keep`) · Reset (`reset`) | **`reset`** | **`reset`** | *(New)* | `ssCards`, `ssCardSpots` |
 | 8 | **Equipment & Yen** | Accessories & money | Keep (`keep`) · Reset (`reset`) | `keep` | `reset` | `acc` + `yen` | `gear` (`own`, `of`, `ofNew`, `ofudaHold`, `ofudaWait`, `eq`), `items` (Yen) |
-| 9 | **Shonen Shogun** | Kitsune BOY, tokens & fighter gear | Keep (`keep`) · Reset (`reset`) | **`keep`** | **`reset`** | *(New; replaces unconditional `arcTok` keep + adds `hh` & `ssMods`)* | `hh`, `arcTok`, `ssMods` |
+| 9 | **Shōnen Showdown** | Kitsune BOY, tokens & fighter gear | Keep (`keep`) · Reset (`reset`) | **`keep`** | **`reset`** | *(New; replaces unconditional `arcTok` keep + adds `hh` & `ssMods`)* | `hh`, `arcTok`, `ssMods` |
 
 - **Always kept in all 3 modes:** Codex (`cx`, `cxNew`, `cxItem`, `cxFood`, `cxSeen`, `cx2`, `cx2New`), Story Journal (`journalLog`), tutorial tips, taught recipes, bag upgrades, and settings (`NG_SETTINGS`).
 - **Classic NG+ subtitle:** `Keep power · new Folio` (does **not** say "Keep everything").

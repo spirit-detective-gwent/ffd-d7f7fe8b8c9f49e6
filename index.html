@@ -41344,7 +41344,7 @@ function ngFoeNow() { var cur = (root.FFF_UI && root.FFF_UI.ST && root.FFF_UI.ST
 ngKeep(['cx', 'cxNew', 'cxItem', 'cxFood', 'cxSeen', 'sodaSeen', 'gseen', 'tips', 'tipsV', 'icard', 'journalLog', 'craft', 'n9craft', 'phBag', 'phMig', 'bagUp', 'wins', 'losses', 'essV', 'enhIntro']);
 
 /* Approved 9-row Collector's Folio New Game+ registry (data-driven: future features add a row via ngOpt).
- * Maps all 12 legacy NG+ options plus Collector's Folio (resets in Classic & Fresh) and Shonen Shogun (keeps in Classic, resets in Fresh). */
+ * Maps all 12 legacy NG+ options plus Collector's Folio (resets in Classic & Fresh) and Shōnen Showdown (keeps in Classic, resets in Fresh). */
 ngOpt({
   k: 'diff', title: 'Difficulty', sub: '', layout: 'four',
   base: ngFoeNow, fresh: 'normal', keepV: 'normal',
@@ -41475,8 +41475,8 @@ ngOpt({
   }
 });
 ngOpt({
-  k: 'shogun', title: 'Shonen Shogun', sub: 'Kitsune BOY, tokens &amp; fighter gear',
-  base: 'keep', fresh: 'reset', keepV: 'keep', /* Classic NG+ keeps Shonen Shogun; Fresh Start resets it; Custom lets player choose */
+  k: 'shogun', title: 'Shōnen Showdown', sub: 'Kitsune BOY, tokens &amp; fighter gear',
+  base: 'keep', fresh: 'reset', keepV: 'keep', /* Classic NG+ keeps Shōnen Showdown; Fresh Start resets it; Custom lets player choose */
   ch: [['keep', 'Keep'], ['reset', 'Reset']],
   rv: { keep: 'Kept', reset: 'Reset' },
   keys: ['hh', 'arcTok', 'ssMods'],

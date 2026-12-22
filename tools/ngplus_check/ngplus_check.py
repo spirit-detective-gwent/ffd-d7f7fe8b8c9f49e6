@@ -8,7 +8,7 @@ Opens the real game at 390x844 (2x DPR), verifies:
      no horizontal overflow, no header/back collision, and Classic subtitle != "Keep everything".
   4. Real end-to-end NG+ start in all 3 modes (Classic NG+, Fresh Start, Custom) with a richly
      populated save, asserting exact before/after carry-over and reset of every field including
-     Collector's Folio (ssCards/ssCardSpots), Shonen Shogun (hh/arcTok/ssMods), Codex, and Journal.
+     Collector's Folio (ssCards/ssCardSpots), Shōnen Showdown (hh/arcTok/ssMods), Codex, and Journal.
   5. Optional --shots DIR saves full-size 390x844 2x DPR PNGs for Classic, Fresh Start, Custom, Review.
 """
 from __future__ import print_function
@@ -33,7 +33,7 @@ EXPECTED_ROWS = [
     ("items", "Healing ingredients"),
     ("folio", "Collector’s Folio"),
     ("equip", "Equipment & Yen"),
-    ("shogun", "Shonen Shogun"),
+    ("shogun", "Shōnen Showdown"),
 ]
 
 
@@ -303,7 +303,7 @@ def run_checks(root_dir, shots_dir=None):
             if shots_dir:
                 page.screenshot(path=os.path.join(shots_dir, "02_fresh_start.png"), full_page=False)
 
-            # Switch to Custom (from Classic, flip Collector's Folio -> Keep, Shonen Shogun -> Reset, Difficulty -> Hard)
+            # Switch to Custom (from Classic, flip Collector's Folio -> Keep, Shōnen Showdown -> Reset, Difficulty -> Hard)
             page.click('#ngplus button[data-pre="classic"]')
             page.click('#ngplus button[data-k="diff"][data-v="strong"]')
             page.click('#ngplus button[data-k="folio"][data-v="keep"]')
@@ -381,7 +381,7 @@ def run_checks(root_dir, shots_dir=None):
                 # Collector's Folio MUST reset in Classic
                 and len(sv_classic.get("ssCards") or {}) == 0
                 and len(sv_classic.get("ssCardSpots") or {}) == 0
-                # Shonen Shogun MUST keep in Classic
+                # Shōnen Showdown MUST keep in Classic
                 and (sv_classic.get("hh") or {}).get("own") == 1
                 and ((sv_classic.get("hh") or {}).get("qs") or {}).get("ryo") == 8
                 and ((sv_classic.get("hh") or {}).get("cheats") or {}).get("dbg") == 1
@@ -417,7 +417,7 @@ def run_checks(root_dir, shots_dir=None):
                 # Collector's Folio MUST reset
                 and len(sv_fresh.get("ssCards") or {}) == 0
                 and len(sv_fresh.get("ssCardSpots") or {}) == 0
-                # Shonen Shogun MUST reset
+                # Shōnen Showdown MUST reset
                 and sv_fresh.get("hh") is None
                 and sv_fresh.get("arcTok") is None
                 and len(((sv_fresh.get("ssMods") or {}).get("owned") or {})) == 0
@@ -428,7 +428,7 @@ def run_checks(root_dir, shots_dir=None):
                 f"ngp={sv_fresh and sv_fresh.get('ngp')} ess={sv_fresh and sv_fresh.get('ess')} folio={sv_fresh and sv_fresh.get('ssCards')} hh={sv_fresh and sv_fresh.get('hh')} arcTok={sv_fresh and sv_fresh.get('arcTok')}",
             )
 
-            # Mode C: Custom (Collector's Folio = Keep, Shonen Shogun = Reset, Difficulty = Hard)
+            # Mode C: Custom (Collector's Folio = Keep, Shōnen Showdown = Reset, Difficulty = Hard)
             def pick_custom(ep):
                 ep.click('#ngplus button[data-pre="classic"]')
                 ep.click('#ngplus button[data-k="diff"][data-v="strong"]')
@@ -444,7 +444,7 @@ def run_checks(root_dir, shots_dir=None):
                 # Collector's Folio KEPT
                 and (sv_custom.get("ssCards") or {}).get("ss_c1_01") == 1
                 and (sv_custom.get("ssCardSpots") or {}).get("spot_campus_1") == 1
-                # Shonen Shogun RESET
+                # Shōnen Showdown RESET
                 and sv_custom.get("hh") is None
                 and sv_custom.get("arcTok") is None
                 and len(((sv_custom.get("ssMods") or {}).get("owned") or {})) == 0
