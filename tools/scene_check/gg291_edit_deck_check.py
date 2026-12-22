@@ -669,6 +669,37 @@ async def run_checks(site_dir, out_sheet):
             b = q.get("banner", {})
             rec(b.get("fits") and "GENJI KUROGANE" in b.get("text", ""), f"qc_banner_name_not_truncated_evo_{tag}", b)
             rec(q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_evo_{tag}", q.get("toggle"))
+            # GG-291 QC fix pass 3: no visible fighter badge box may intersect the role pill on any
+            # Evolve Moves "Pick a basic move" thumbnail or Buy Cards thumbnail, for Ryo and for Aoi.
+            THUMB_JS = """() => { const vis = e => { if (!e) return false; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+                    return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05 && r.width > 0 && r.height > 0; };
+                const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+                const scan = (sel) => [...document.querySelectorAll(sel)].map(c => { const b = c.querySelector('.chb'), k = c.querySelector('.kw');
+                    const bv = vis(b), br = b ? b.getBoundingClientRect() : null, kr = k ? k.getBoundingClientRect() : null;
+                    return { pill: k ? k.textContent.trim() : null, badgeVisible: bv,
+                        badgeHitsPill: !!(bv && br && kr && hit(br, kr)),
+                        pillClipped: k ? (k.scrollWidth > k.clientWidth + 1) : true }; });
+                return { act: window.SAVE.act, evo: scan('#wenh .g291-echip-c .card'), buy: scan('#wenh .g291-bcard .card') }; }"""
+            for ewho in ("ryo", "aoi"):
+                if (await pg.evaluate("() => window.SAVE.act")) != ewho:
+                    await pg.click('#wenh .g291-sw button[data-ch="%s"]' % ewho); await pg.wait_for_timeout(500)
+                await pg.wait_for_selector("#wenh.gg291.genji-evo")
+                th = await pg.evaluate(THUMB_JS)
+                ok_evo = th["act"] == ewho and len(th["evo"]) > 0 and all(not x["badgeHitsPill"] and not x["pillClipped"] and x["pill"] for x in th["evo"])
+                rec(ok_evo, f"qc_evolve_thumb_badge_clear_of_role_pill_{ewho}_{tag}", th)
+                await pg.evaluate(HUBOPEN, "buy")
+                await pg.wait_for_selector("#wenh.gg291.genji-hub"); await pg.wait_for_timeout(400)
+                th = await pg.evaluate(THUMB_JS)
+                ok_buy = th["act"] == ewho and len(th["buy"]) > 0 and all(not x["badgeHitsPill"] and not x["pillClipped"] and x["pill"] for x in th["buy"])
+                rec(ok_buy, f"qc_buy_thumb_no_badge_box_intersects_role_pill_{ewho}_{tag}", th)
+                await pg.evaluate("""() => { window.ENH.openEvo(window.SAVE, { save: () => {}, onSwitch: (to) => {
+                    if (typeof switchChar === 'function') { switchChar(to); return; }
+                    var S = window.SAVE; S.chars = S.chars || {};
+                    S.chars[S.act] = { cards: S.cards, deck: S.deck, own: S.own }; S.act = to;
+                    if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+                    else { S.cards = []; S.deck = []; S.own = {}; }
+                    window.STORY.ensure(S); } }); }""")
+                await pg.wait_for_selector("#wenh.gg291.genji-evo"); await pg.wait_for_timeout(300)
 
         await pg.set_viewport_size({"width": 390, "height": 844})
         await qc_pass("390")
