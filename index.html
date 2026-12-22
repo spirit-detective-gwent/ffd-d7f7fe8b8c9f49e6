@@ -6133,6 +6133,25 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 }
 #wenh.gg291 .g291-wcard .g291-enhb{right:5px;top:36px;min-width:26px;font-size:13px;line-height:17px;padding:1px 5px;}
 
+/* GG-291 layout pass: Break Down confirmations placed and sized as in approved v5_2 / v5_3 */
+#wenh.gg291 .g291-modal[data-mode="single"]{padding-top:90px;padding-bottom:26px;}
+#wenh.gg291 .g291-modal[data-mode="single"] .g291-single-card{margin:0 auto 0;}
+#wenh.gg291 .g291-modal[data-mode="single"] .g291-mhead{margin-top:50px;}
+#wenh.gg291 .g291-modal .g291-mhead{font-size:21px;line-height:1.25;letter-spacing:.4px;color:#f3ead6;margin:32px 0 0;}
+#wenh.gg291 .g291-modal .g291-msub{font-weight:700;font-size:13px;color:#cdbb95;margin:8px 0 0;}
+#wenh.gg291 .g291-modal .g291-mmath{max-width:342px;margin:16px auto 0;}
+#wenh.gg291 .g291-modal .g291-mbox{height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px;}
+#wenh.gg291 .g291-modal .g291-mbox small{white-space:nowrap;}
+#wenh.gg291 .g291-modal .g291-mbox strong{font-size:15px;margin-top:2px;}
+#wenh.gg291 .g291-modal .g291-mbox.tot strong{font-size:13px;}
+#wenh.gg291 .g291-modal .g291-mbox.tot{flex:1.25;}
+#wenh.gg291 .g291-modal .g291-mbtns{max-width:none;gap:12px;}
+#wenh.gg291 .g291-modal .g291-mbtns .g291-btn{min-height:58px;font-size:15px;white-space:nowrap;padding-left:4px;padding-right:4px;}
+#wenh.gg291 .g291-modal[data-mode="multi"]{padding-top:64px;padding-bottom:26px;}
+#wenh.gg291 .g291-modal[data-mode="multi"] .g291-mpill{font-size:15px;letter-spacing:1.6px;}
+#wenh.gg291 .g291-modal[data-mode="multi"] .g291-mhelp{margin-top:8px;}
+#wenh.gg291 .g291-modal .g291-mhead.multi, #wenh.gg291 .g291-modal[data-mode="multi"] .g291-mhead{margin-top:18px;}
+
 
 #wcards .sorts button.on { background: #E6D3AD !important; color: #181512 !important; }
 </style>
@@ -20384,6 +20403,13 @@ function learnBuy(S, id, again) {
   if (again) again();
   return true;
 }
+/* GG-291 layout pass: Buy Cards row text as in approved v2_2 (screen-only; shared card data unchanged) */
+function g291BuyDesc(c) {
+  var M = { r_jab: 'A short jab. It does one job.', r_ouen: '+5 spirit. Next attack +1.', r_tape: 'Wrap the hands. Hold the line.',
+            a_readln: '+5 spirit. Next attack +1.' };
+  if (M[c.id]) return M[c.id];
+  return learnPlain(c).replace(/\s*This can be aimed at a partner in a later duo rule\. Here it applies to you\./, '').trim();
+}
 function learnPlain(c) { var d = document.createElement('div'); d.innerHTML = E.cardText(c) || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
 
 /* === Genji — Switch Up Your Style 3-Tab Hub (Edit Deck | Buy Cards | Break Down v5) === */
@@ -20434,7 +20460,7 @@ function openLearn(S, opt) {
       modal.innerHTML =
         '<div style="width:100%;display:flex;flex-direction:column;align-items:center">' +
           '<div class="g291-single-card" id="g291SingleCard"></div>' +
-          '<div class="g291-mhead">Break down this card for Spirit Essence?</div>' +
+          '<div class="g291-mhead">Break down this card<br>for Spirit Essence?</div>' +
           '<p class="g291-msub">' + g291CopyName(r0) + ' (' + (RN[v0.rarity] || v0.rarity) + ') \u00b7 1 spare copy</p>' +
           '<div class="g291-mmath"><div class="g291-math">' +
             '<div class="g291-mbox"><small>Base</small><strong>+' + v0.base + '</strong></div>' +
@@ -20467,7 +20493,7 @@ function openLearn(S, opt) {
             '<div class="g291-dots">' + selRecs.map(function (_, i) {
               return '<button type="button" class="g291-dot' + (i === idx ? ' active' : '') + '" data-i="' + i + '" aria-label="Card ' + (i + 1) + '"></button>';
             }).join('') + '</div>' +
-            '<div class="g291-mhead">Break down these ' + selRecs.length + ' cards for Spirit Essence?</div>' +
+            '<div class="g291-mhead">Break down these ' + selRecs.length + ' cards<br>for Spirit Essence?</div>' +
             '<div class="g291-mmath"><div class="g291-math">' +
               '<div class="g291-mbox"><small>' + selRecs.length + ' Cards \u00b7 Base</small><strong>+' + sumBase + '</strong></div>' +
               '<span class="g291-mop">+</span>' +
@@ -20525,7 +20551,7 @@ function openLearn(S, opt) {
     var cost = Lrn.cost, cap = Lrn.cap;
     var wrap = el('div', 'g291-buywrap');
     wrap.innerHTML =
-      '<p class="g291-buysub">Add an extra copy of any basic move to your collection (max ' + cap + ' per move).</p>' +
+      '<p class="g291-buysub">Add an extra copy of any basic move to your collection<br>(max ' + cap + ' per move).</p>' +
       '<div class="g291-sec">' + who + '\u2019S BASIC MOVES</div>';
     rows.forEach(function (row) {
       var c = E.upgraded(row.id, 0);
@@ -20541,7 +20567,7 @@ function openLearn(S, opt) {
       var info = el('div', 'g291-binfo',
         '<div class="g291-bname">' + row.n + '</div>' +
         '<span class="g291-rbadge ' + c.t + '">' + badgeTxt + '</span>' +
-        '<div class="g291-bdesc">' + learnPlain(c) + '</div>' +
+        '<div class="g291-bdesc">' + g291BuyDesc(c) + '</div>' +
         '<div class="g291-bpips"><span>Owned: ' + row.own + ' / ' + cap + '</span>' + pips + '</div>');
       rEl.appendChild(info);
       if (atMax) {
