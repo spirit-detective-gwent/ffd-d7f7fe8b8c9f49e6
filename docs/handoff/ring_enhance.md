@@ -44,3 +44,33 @@ Other menus, before (615ff834) vs after, 26 screenshots at both sizes: Genji Evo
 - A very long card name is shortened with "..." in the header, staying clear of the Essence box and X.
 
 Not checked: real iPhone hardware (headless Chromium only), landscape.
+
+## Full-size comparison fixes (Dec 22, second pass)
+
+All changes are still scoped to `#wenh.renh` (plus one `@font-face` that declares a new family name, `Cinzel Rx Black`, used only by `#wenh.renh .ego`). No behaviour changed.
+
+| # | Item | Before | After | Approved picture |
+|---|---|---|---|---|
+| 1 | List rows, space around the dot in "Common · ATTACK" | 0 px on both sides (Common·ATTACK), Ryo and Aoi, both sizes | 7 px on both sides | 7 px |
+| 2 | Essence number in the header | Cinzel (serif) 700 17 px | Archivo 700 14 px | Archivo 700 14 px |
+| 3 | TRAIN / ENHANCE ANOTHER width | 342 px vs 366 px panels (390); 327 px vs 351 px (375) | 366 px / 351 px, same as the panels | 366 / 351 px |
+| 3 | TRAIN / ENHANCE ANOTHER lettering | set to 900, but the game's embedded Cinzel is Bold (700) only, so it drew as Bold | Cinzel Black (900), embedded; lettering ink matches the picture | Cinzel 900 |
+| 4 | Result, Aoi's line | parchment padding 5 px 3 px, no quote marks, one line at 390 | padding 5 px 9 px, quote marks added for display only (stored line unchanged) | 5 px 9 px, quote marks |
+| 5 | Preview choice small lines | system-ui (fallback), 144.5 x 15.6 px | Archivo, 135 x 14 px | Archivo, 14 px tall |
+| 6 | Copies "6 of 6" | weight 600 | weight 900 | weight 900 |
+| 6 | Copy row height | 80.1 px (390), 74.1 px (375) | 71 px (390), 65 px (375); six rows fit at both sizes, rows stay above 44 px | 71 / 65 px |
+
+Also found and fixed in the element-by-element pass:
+- At 375 the card-name title (STREET JAB) on copies, preview and result was 17 px / 0.6 px; now 20 px / 1.2 px as in the picture.
+- Preview card at 390 was 200 x 280 px; now 196 x 274 px as in the picture.
+- "Tap a move. Pages are by rarity." line and the first result line ("Trained. ...") used a taller line height; now normal, so the result lines box is 105 px like the picture (was 116.6 px).
+- Rarity tabs: setting them to the picture's 11 px / 0.6 px with equal columns cut off UNCOMMON and LEGENDARY. Fixed by keeping the picture's 11 px / 0.6 px lettering and letting each tab be at least as wide as its label plus 6 px padding, so UNCOMMON and LEGENDARY get more room. Measured clear space from label to tab edge, Ryo and Aoi the same:
+  - 390: Common 6 / 7, Uncommon 6 / 7, Rare 8.6 / 9.6, Epic 10.6 / 11.6, Legendary 6 / 6 px.
+  - 375: Common 6 / 7, Uncommon 6 / 7, Rare 6 / 7, Epic 6 / 7, Legendary 6 / 6 px.
+  - Tab widths at 390: 75.6, 95.8, 51.6, 51.6, 89.4 px; at 375: 75.6, 95.8, 46.4, 42.4, 89.4 px (the picture's tabs are also unequal: 68.6, 82, 68.6, 68.6, 76.2 at 390).
+
+Safe areas: `#wenh` is `position:fixed; inset:0` with `padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)`, and the viewport meta has `viewport-fit=cover`. `.renh` does not change that padding, so the header starts below the notch and the bottom button ends above the home indicator. (In landscape phones, max-height 500 px, the shared `#wenh` rule sets padding-top to 6 px.)
+
+Checks after these fixes: `qc.py` 30 PASS / 0 FAIL at 390x844 and 30 PASS / 0 FAIL at 375x667; `edge.py` 18 PASS / 0 FAIL at both sizes. Genji Evolve, Edit Deck, Buy Cards and Break Down (Ryo and Aoi), and the Chapter 1 Train with Aoi hub and training Enhance screen, are pixel-identical to the base build at both sizes (0 differing pixels). The Genji talk menu behind those screens and the Chapter 1 start screen differ only in the animated gym background, HUD and selection highlight timing, not in any menu element.
+
+Still different from the pictures: today's card art instead of the new art, no drawn phone status bar, and different Essence totals in the QC shots (expected). Rarity tab widths differ from the picture because the labels were given more room, as agreed. The result quote box is 78.5 px tall vs 77.5 px in the picture (1 px). Other remaining differences are line-height or computed font-family values that do not show.
