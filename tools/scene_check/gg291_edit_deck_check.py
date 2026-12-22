@@ -199,20 +199,47 @@ async def run_checks(site_dir, out_sheet):
 
         # BENCH -> down to 15, verify BENCH -> disabled at 15, then <- ADD back, UNDO, SAVE
         before_n = await pg.evaluate("() => parseInt(document.querySelector('.g291-mtxt strong').textContent, 10)")
-        await pg.click('[data-pane="deck"] .g291-act.bench:not([disabled])')
+        await pg.click('[data-pane="deck"] .g291-act.bench:not([disabled]):not([aria-disabled="true"])')
         after_bench = await pg.evaluate("""() => ({
             n: parseInt(document.querySelector('.g291-mtxt strong').textContent, 10),
-            allBenchDisabled: Array.from(document.querySelectorAll('[data-pane="deck"] .g291-act.bench')).every(b => b.disabled),
+            allBenchDisabled: Array.from(document.querySelectorAll('[data-pane="deck"] .g291-act.bench')).every(b => b.disabled || b.getAttribute('aria-disabled') === 'true'),
             undoEnabled: !document.getElementById('g291Undo').disabled
         })""")
         rec(after_bench["n"] == before_n - 1 and (after_bench["n"] > 15 or after_bench["allBenchDisabled"]) and after_bench["undoEnabled"],
             "edit_deck_bench_and_min15_guard", after_bench)
+        # GG-291 B: at the 15-card minimum a greyed BENCH (disabled or aria-disabled) must move nothing and show the existing message
+        min15_tap = {"skipped": after_bench["n"] != 15}
+        if after_bench["n"] == 15:
+            min15_tap = await pg.evaluate("""() => {
+                var btns = Array.from(document.querySelectorAll('[data-pane="deck"] .g291-act.bench'));
+                var greyed = btns.every(b => b.disabled || b.getAttribute('aria-disabled') === 'true');
+                var n0 = parseInt(document.querySelector('.g291-mtxt strong').textContent, 10);
+                var t = document.getElementById('toast'); if (t) { t.className = ''; t.textContent = ''; }
+                btns.forEach(b => b.click());
+                return { greyed: greyed, n0: n0 };
+            }""")
+            await pg.wait_for_timeout(250)
+            vis = await pg.evaluate("""() => {
+                var t = document.getElementById('toast');
+                var n1 = parseInt(document.querySelector('.g291-mtxt strong').textContent, 10);
+                if (!t) return { n1: n1, toast: null, visible: false };
+                var r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+                var pe = cs.pointerEvents; t.style.pointerEvents = 'auto';
+                var top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                t.style.pointerEvents = pe;
+                return { n1: n1, toast: t.textContent, opacity: cs.opacity, top: top ? (top.id || top.className) : null,
+                         visible: t.classList.contains('go') && r.width > 0 && cs.visibility !== 'hidden' && +cs.opacity > 0.5 && !!top && (top === t || t.contains(top)) };
+            }""")
+            min15_tap.update(vis)
+        rec(min15_tap.get("skipped") or (min15_tap["greyed"] and min15_tap["n1"] == min15_tap["n0"]
+            and min15_tap["visible"] and "at least 15" in (min15_tap["toast"] or "")),
+            "edit_deck_min15_greyed_bench_tap_moves_nothing_and_shows_message", min15_tap)
 
         await pg.click('#g291Undo')
         after_undo = await pg.evaluate("() => parseInt(document.querySelector('.g291-mtxt strong').textContent, 10)")
         rec(after_undo == before_n, "edit_deck_undo_restores_draft", {"before": before_n, "afterUndo": after_undo})
 
-        await pg.evaluate("""() => { var b = document.querySelector('[data-pane="box"] .g291-stk[data-id="r_hook"] .g291-act.add:not([disabled])') || document.querySelector('[data-pane="box"] .g291-act.add:not([disabled])'); if (b) b.click(); }""")
+        await pg.evaluate("""() => { var b = document.querySelector('[data-pane="box"] .g291-stk[data-id="r_hook"] .g291-act.add:not([disabled]):not([aria-disabled="true"])') || document.querySelector('[data-pane="box"] .g291-act.add:not([disabled]):not([aria-disabled="true"])'); if (b) b.click(); }""")
         after_add = await pg.evaluate("() => parseInt(document.querySelector('.g291-mtxt strong').textContent, 10)")
         rec(after_add == before_n + 1, "edit_deck_add_moves_1_copy", {"before": before_n, "afterAdd": after_add})
         await pg.click('#g291Save')
@@ -816,11 +843,11 @@ async def run_checks(site_dir, out_sheet):
                         await pg.wait_for_selector("#wenh.gg291.aoi-edit"); await pg.wait_for_timeout(400)
                     s0 = await pg.evaluate(EDSTATE)
                     steps = {"open": s0}
-                    add = pg.locator('#wenh #g291BoxGrid .g291-act.add:not([disabled])')
+                    add = pg.locator('#wenh #g291BoxGrid .g291-act.add:not([disabled]):not([aria-disabled="true"])')  # GG-291 B: greyed buttons use aria-disabled
                     if await add.count():
                         await add.first.click(); await pg.wait_for_timeout(400)
                     steps["afterAdd"] = await pg.evaluate(EDSTATE)
-                    bench = pg.locator('#wenh #g291DeckGrid .g291-act.bench:not([disabled])')
+                    bench = pg.locator('#wenh #g291DeckGrid .g291-act.bench:not([disabled]):not([aria-disabled="true"])')
                     # bench a card from a different stack than the one just added when possible
                     nb = await bench.count()
                     if nb:

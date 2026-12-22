@@ -5809,7 +5809,7 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wenh.gg291 .g291-act:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
 #wenh.gg291 .g291-act[aria-disabled="true"]{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
 /* GG-291 B: the toast (z-index 60) sat under #wenh (z-index 80); lift it only while the GG-291 screen is open so its messages are visible */
-#wenh.gg291.on > #toast{z-index:90;}
+body:has(#wenh.gg291.on) > #toast{z-index:90;}
 /* Hint + Footer */
 #wenh.gg291 .g291-hint{
   margin:6px 12px 0;padding:5px 8px;text-align:center;flex:0 0 auto;
@@ -19755,19 +19755,12 @@ function enhanceable(r) { var c = E.cards()[r.id]; if (!c || !c.ladder) return f
 function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
 function host() { var n = document.getElementById('wenh'); if (!n) { n = document.createElement('div'); n.id = 'wenh'; document.body.appendChild(n); } return n; }
 /* GG-291 B: #toast lives inside #app, whose own stacking context sits under #wenh (z-index 80), so toast messages never showed on the GG-291 screens.
-   While a GG-291 screen is open the toast is moved into #wenh (and back to #app when it closes); the message text and timing are unchanged. */
+   The toast is moved once to <body> (same element, text and timing) and lifted above #wenh only while a GG-291 screen is open.
+   (Moving it into #wenh was wrong: #wenh.innerHTML is rewritten on every redraw and on close, which deleted the toast.) */
 (function () {
-  function sync() {
-    var w = document.getElementById('wenh'), t = document.getElementById('toast'), app = document.getElementById('app');
-    if (!w || !t || !app) return;
-    var on = w.classList.contains('on') && w.classList.contains('gg291');
-    if (on && t.parentNode !== w) w.appendChild(t);
-    else if (!on && t.parentNode === w) app.appendChild(t);
-  }
   function start() {
-    var w = host();
-    new MutationObserver(sync).observe(w, { attributes: true, attributeFilter: ['class'] });
-    sync();
+    var t = document.getElementById('toast');
+    if (t && t.parentNode !== document.body) document.body.appendChild(t);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
