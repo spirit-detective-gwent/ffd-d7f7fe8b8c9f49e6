@@ -1,0 +1,117 @@
+--- /workspace/pr74_l2_wt/index.html	2026-12-21 22:57:37.049331609 -0500
++++ tree/index.html	2026-12-22 01:12:14.844278522 -0500
+@@ -93104,10 +93104,10 @@
+     warmArt();
+     var old = document.getElementById('ch2PlatBoard'); if (old) old.remove();
+     var el = document.createElement('div'); el.id = 'ch2PlatBoard';
+-    el.innerHTML = '<canvas></canvas><div class="pb-shout">Ryo: “Next train — move!”</div>';
++    el.innerHTML = '<canvas></canvas><div class="pb-dlg scene pt-up"><div class="tx"><div class="sh pt-hang"><i class="pt2" style="background-image:url(portraits/ryo_angry.webp)"></i><b class="snm">Ryo</b></div><div class="tw"><p class="q">“Next train — move!”</p></div></div></div>';
+     document.body.appendChild(el);
+ 
+-    var cv = el.querySelector('canvas'), shout = el.querySelector('.pb-shout');
++    var cv = el.querySelector('canvas'), shout = el.querySelector('.pb-dlg');
+     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
+     var dpr = Math.min(window.devicePixelRatio || 1, 2);
+     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+@@ -93120,7 +93120,7 @@
+     evi('platform_board:start');
+ 
+     requestAnimationFrame(function () { el.classList.add('on'); });
+-    setTimeout(function () { shout.classList.add('on'); }, 140);
++    setTimeout(function () { shout.classList.add('on'); }, 1150);
+     setTimeout(function () { shout.classList.remove('on'); }, 1950);
+ 
+     var pDrops = [];
+@@ -93129,7 +93129,9 @@
+     }
+ 
+     var DUR = 2300, t0 = performance.now(), last = t0, rafId = 0, finished = 0;
+-    var doorX = vw * 0.54, trainTop = vh * 0.26, trainH = vh * 0.18, platY = trainTop + trainH;
++    var doorX = vw * 0.54, trainTop = vh * 0.26, platY = vh * 0.44;
++    var S = vw / 390, K = 74.84 / 104;
++    var trainH = 151.92 * K * S, trainDrawTop = platY - trainH;
+ 
+     function drawRunner(img, cols, row, fr, cx, feetY, h) {
+       if (!img || !img.complete || !img.naturalWidth) return;
+@@ -93159,10 +93161,10 @@
+       var u2 = Math.max(0, (u - 0.62) / 0.38);
+       var e1 = 1 - Math.pow(1 - u1, 1.35);
+       var e2 = u2;
+-      var rx = vw * 0.18 + (doorX - 10 - vw * 0.18) * e1 + (doorX - 6 - (doorX - 10)) * e2;
+-      var ry = vh * 0.78 + (platY + 42 - vh * 0.78) * e1 + (platY + 6 - (platY + 42)) * e2;
+-      var ax = vw * 0.10 + (doorX - 58 - vw * 0.10) * e1 + (doorX - 28 - (doorX - 58)) * e2;
+-      var ay = vh * 0.84 + (platY + 66 - vh * 0.84) * e1 + (platY + 18 - (platY + 66)) * e2;
++      var rx = vw * 0.18 + (doorX - 10 - vw * 0.18) * e1 + (doorX + 5 * S - (doorX - 10)) * e2;
++      var ry = vh * 0.78 + (platY + 42 - vh * 0.78) * e1 + (platY - 8 * S - (platY + 42)) * e2;
++      var ax = vw * 0.10 + (doorX - 58 - vw * 0.10) * e1 + (doorX - 6 * S - (doorX - 58)) * e2;
++      var ay = vh * 0.84 + (platY + 66 - vh * 0.84) * e1 + (platY - 14 * S - (platY + 66)) * e2;
+ 
+       var rRow = u < 0.56 ? 2 : 3;
+       var aRow = u < 0.60 ? 2 : 3;
+@@ -93188,7 +93190,7 @@
+         g.fillStyle = '#1b1828';
+         for (var b = 0; b < 14; b++) {
+           var bx = b * 34 - 8, bh = 38 + ((b * 43) % 58);
+-          g.fillRect(bx, trainTop - bh + 22, 30, bh);
++          g.fillRect(bx, trainTop - bh + 22, 30, bh + (trainDrawTop - trainTop));
+           g.fillStyle = 'rgba(255,214,132,0.55)';
+           for (var wy = 0; wy < 3; wy++) if ((b + wy) % 2) g.fillRect(bx + 6 + (wy * 7), trainTop - bh + 30 + wy * 9, 4, 5);
+           g.fillStyle = '#1b1828';
+@@ -93203,24 +93205,24 @@
+         g.fillText('NEXT TRAIN · KITSUNE-CHŪŌ', vw * 0.5, vh * 0.11 + 19);
+ 
+         /* Track bed */
+-        g.fillStyle = '#2b2934'; g.fillRect(0, trainTop + trainH - 18, vw, 22);
++        g.fillStyle = '#2b2934'; g.fillRect(0, platY - 18, vw, 22);
+ 
+         /* The Next Train pulled up with warm open doorway */
+         if (imTrain && imTrain.complete && imTrain.naturalWidth) {
+           var th = trainH, tw = th * (imTrain.naturalWidth / imTrain.naturalHeight);
+-          g.drawImage(imTrain, -tw * 0.18, trainTop, tw, th);
++          g.drawImage(imTrain, -tw * 0.18, trainDrawTop, tw, th);
+         } else {
+-          g.fillStyle = '#3c4258'; g.fillRect(0, trainTop, vw, trainH);
++          g.fillStyle = '#3c4258'; g.fillRect(0, trainDrawTop, vw, trainH);
+           g.fillStyle = '#22283c'; g.fillRect(0, trainTop + trainH * 0.45, vw, 14);
+         }
+ 
+         /* Open illuminated doorway on the next train */
+-        var dw = 54, dh = trainH * 0.74, dx0 = doorX - dw * 0.5, dy0 = trainTop + trainH * 0.22;
++        var dw = 40 * S, dh = 80 * S, dx0 = doorX - dw * 0.5, dy0 = platY - 6 * S - dh;
+         var glow = g.createLinearGradient(dx0, dy0, dx0, dy0 + dh);
+         glow.addColorStop(0, '#fff2c4'); glow.addColorStop(1, '#e8b86a');
+         g.fillStyle = glow; g.fillRect(dx0, dy0, dw, dh);
+-        g.fillStyle = '#5a627c'; g.fillRect(dx0 - 16, dy0, 16, dh); g.fillRect(dx0 + dw, dy0, 16, dh);
+-        g.strokeStyle = '#141722'; g.lineWidth = 2; g.strokeRect(dx0 - 16, dy0, 16, dh); g.strokeRect(dx0 + dw, dy0, 16, dh);
++        g.fillStyle = '#5a627c'; g.fillRect(dx0 - 16 * S, dy0, 16 * S, dh); g.fillRect(dx0 + dw, dy0, 16 * S, dh);
++        g.strokeStyle = '#141722'; g.lineWidth = 2; g.strokeRect(dx0 - 16 * S, dy0, 16 * S, dh); g.strokeRect(dx0 + dw, dy0, 16 * S, dh);
+ 
+         /* Rain-slick concrete platform */
+         var pGrd = g.createLinearGradient(0, platY, 0, vh);
+@@ -93241,7 +93243,7 @@
+         for (var sy = platY + 44; sy < vh; sy += 46) { g.beginPath(); g.moveTo(0, sy); g.lineTo(vw, sy); g.stroke(); }
+ 
+         /* Ryo & Aoi sprinting onto the train (depth-sorted by feet Y) */
+-        var rH = 104 - 16 * u, aH = 100 - 15 * u;
++        var rH = 74.84 * S, aH = 74.84 * S;
+         var actors = [
+           { y: ry, fn: function () { drawRunner(imRyoJog, 12, rRow, rFr, rx, ry, rH); } },
+           { y: ay, fn: function () { drawRunner(imAoiJog, 8, aRow, aFr, ax, ay, aH); } }
+@@ -118945,6 +118947,17 @@
+ #ch2PlatBoard canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+ #ch2PlatBoard .pb-shout{position:absolute;left:50%;bottom:13%;transform:translateX(-50%);z-index:5;padding:10px 18px;border-radius:10px;background:rgba(16,14,12,.92);border:1.5px solid #8C7350;color:#E6D3AD;font:800 15px/1.25 Georgia,serif;letter-spacing:.04em;white-space:nowrap;box-shadow:0 8px 28px rgba(0,0,0,.78);opacity:0;transition:opacity .22s ease}
+ #ch2PlatBoard .pb-shout.on{opacity:1}
++
++.pb-dlg{display:block!important;position:absolute!important;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);width:min(94vw,520px);box-sizing:border-box;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(28,22,58,.88),rgba(12,10,28,.88));box-shadow:0 0 0 2px rgba(255,190,80,.6),0 10px 30px rgba(0,0,0,.7);z-index:6!important;pointer-events:none;opacity:0;transition:opacity .22s ease;overflow:visible;color:#fff}
++.pb-dlg.on{opacity:1}
++.pb-dlg .sh{display:flex;align-items:flex-end;gap:10px;margin:0 0 4px}
++.pb-dlg .sh.pt-hang{position:relative}
++.pb-dlg .sh.pt-hang .pt2{position:absolute;left:0;bottom:calc(100% + 4px);width:112px;height:150px;background-size:cover;background-position:50% 18%;background-repeat:no-repeat;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55));z-index:3}
++.pb-dlg .snm{font:900 italic 18px "Arial Black",system-ui;color:#d5e4f2}
++.pb-dlg .tw{min-height:3.2em}
++.pb-dlg .tw p{margin:6px 0;font-size:15px;line-height:1.4}
++.pb-dlg .tw p.q{color:#fff;font-style:italic}
++
+ #ch2TrainBridge{position:fixed;inset:0;z-index:9650;background:#050509;overflow:hidden;pointer-events:auto;opacity:1}
+ #ch2TrainBridge canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+ #ch2TrainBridge .tb-door{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(180deg,#1a1d26 0%,#0f1118 45%,#090b10 100%);box-shadow:inset 0 0 0 2px rgba(230,211,173,.16);transition:transform .38s cubic-bezier(.22,.9,.3,1);z-index:3}
