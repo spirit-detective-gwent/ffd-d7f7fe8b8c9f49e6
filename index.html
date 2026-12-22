@@ -6118,6 +6118,10 @@ html.pagehid #title.tenter *{animation-play-state:paused}
 #wenh.gg291 .g291-bcard .card .chb{display:none;}
 /* GG-291 QC fix pass 3: Evolve Moves "Pick a basic move" thumbnail fighter badge hidden so the role pill reads fully */
 #wenh.gg291 .g291-echip-c .card .chb{display:none;}
+/* GG-291 QC fix pass 4: on the smaller large cards (multi-card Break Down fan, Evolve Moves preview) the rarity pill
+   moves down below the value gem / type icon row and the RYO/AOI badge, above the card name, so it never covers the gem */
+#wenh.gg291 .g291-wcard .card.big .rlab{top:66px;font-size:9px;padding:2px 6px;letter-spacing:.6px;}
+#wenh.gg291 .g291-ecard .card.big .rlab{top:63px;font-size:8px;padding:1px 5px;letter-spacing:.4px;}
 #wenh.gg291 .g291-chk{right:-19px;top:-9px;}
 #wenh.gg291 .g291-unchk{right:-18px;top:-8px;}
 #wenh.gg291 .g291-bdgrid{padding-top:14px;}
@@ -20014,7 +20018,7 @@ function g291OpenInspect(shellEl, S, r) {
 }
 
 /* Shared MH-1 Box Transfer Edit Deck state + renderer (used by Aoi Edit Deck AND Genji Tab 1) */
-var ED = { filter: 'all', sort: 'type', draft: null, orig: null, selBoxKey: null, actFor: null };
+var ED = { filter: 'all', sort: 'type', draft: null, orig: null, selBoxKey: null, actFor: null, hist: [] };
 var ED_SORTS = ['type', 'rarity', 'name', 'level', 'damage'];
 var ED_SORT_LABELS = { type: 'Type', rarity: 'Rarity', name: 'Name', level: 'Level', damage: 'Damage' };
 function edReset(S) {
@@ -20023,6 +20027,7 @@ function edReset(S) {
   ED.draft = (S.deck || []).slice();
   ED.actFor = S.act || 'ryo';
   ED.selBoxKey = null;
+  ED.hist = []; /* GG-291: step-by-step UNDO history; cleared whenever the screen (re)opens, saves' baseline resets, or the fighter changes */
 }
 function edDirty() {
   if (!ED.draft || !ED.orig) return false;
@@ -20080,7 +20085,7 @@ function edRenderInto(mainEl, shellEl, S, opts) {
     '</div>' +
     '<div class="g291-hint">Identical cards stack \u00b7 tap <span class="r">BENCH \u2192</span> or <span class="g">\u2190 ADD</span> to move 1 copy</div>' +
     '<div class="g291-foot">' +
-      '<button type="button" class="g291-btn dark" id="g291Undo"' + (edDirty() ? '' : ' disabled') + '>UNDO</button>' +
+      '<button type="button" class="g291-btn dark" id="g291Undo"' + ((ED.hist && ED.hist.length) ? '' : ' disabled') + '>UNDO</button>' +
       '<button type="button" class="g291-btn parch" id="g291Save"' + (valid ? '' : ' disabled') + '>SAVE DECK</button>' +
     '</div>';
 
@@ -20117,6 +20122,7 @@ function edRenderInto(mainEl, shellEl, S, opts) {
         e.stopPropagation();
         if (ED.draft.length <= DMIN) { if (UI.flash) UI.flash('Active Deck needs at least ' + DMIN + ' cards.'); return; }
         var kMove = stk.keys[stk.keys.length - 1];
+        (ED.hist = ED.hist || []).push(ED.draft.slice());
         ED.draft = ED.draft.filter(function (x) { return x !== kMove; });
         ED.selBoxKey = stk.key;
         if (AU) AU.play('ui_sel');
@@ -20133,6 +20139,7 @@ function edRenderInto(mainEl, shellEl, S, opts) {
         if (ED.draft.length >= DMAX) { if (UI.flash) UI.flash('Active Deck is full (' + DMAX + ').'); return; }
         if ((deckCopyCount[v] || 0) >= lim) { if (UI.flash) UI.flash('Max ' + lim + ' copies of this card in deck.'); return; }
         var kMove = stk.keys[0];
+        (ED.hist = ED.hist || []).push(ED.draft.slice());
         ED.draft = ED.draft.concat([kMove]);
         ED.selBoxKey = stk.key;
         if (AU) AU.play('ui_sel');
@@ -20171,7 +20178,8 @@ function edRenderInto(mainEl, shellEl, S, opts) {
   if (undoBtn) undoBtn.onclick = function (e) {
     e.stopPropagation();
     if (AU) AU.play('ui_back');
-    ED.draft = ED.orig.slice();
+    /* GG-291: one tap steps back one ADD/BENCH move; repeated taps reach the layout the screen opened with */
+    if (ED.hist && ED.hist.length) ED.draft = ED.hist.pop();
     UI.ev('gg291:undo');
     edRenderInto(mainEl, shellEl, S, opts);
   };
@@ -20181,6 +20189,7 @@ function edRenderInto(mainEl, shellEl, S, opts) {
     if (!valid) return;
     S.deck = ED.draft.slice();
     ED.orig = S.deck.slice();
+    ED.hist = [];
     ST.syncOwn(S);
     save();
     if (AU) AU.play('pl_heal', { gain: 0.55 });
@@ -113769,7 +113778,7 @@ var CODEX2_ICONS = {
       return (SAVE && (SAVE.chapter | 0) >= 2) ? 'Confront the Nails\u2019 Syndicate' : 'Survive Kitsune Ridge';
     }
     function cfChapterSub() {
-      return (SAVE && (SAVE.chapter | 0) >= 2) ? 'CH. 2 \u2014 SHINJUKU NIGHTS' : 'CH. 1 \u2014 KITSUNE RIDGE';
+      return (SAVE && (SAVE.chapter | 0) >= 2) ? 'CH. 2 \u2014 KITSUNE-CH\u016a\u014c' : 'CH. 1 \u2014 KITSUNE RIDGE';
     }
     var CF_IC = {
       player: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>',

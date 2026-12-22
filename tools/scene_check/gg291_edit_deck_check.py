@@ -1,3 +1,4 @@
+import json
 #!/usr/bin/env python3
 """GG-291 Verification Suite: Aoi Edit Deck (MH-1), Genji Evolve Moves (v2_1),
 and Genji 3-Tab Switch Up Your Style Hub (Edit Deck | Buy Cards | Break Down v5).
@@ -701,12 +702,195 @@ async def run_checks(site_dir, out_sheet):
                     window.STORY.ensure(S); } }); }""")
                 await pg.wait_for_selector("#wenh.gg291.genji-evo"); await pg.wait_for_timeout(300)
 
+
+            # ------------------------------------------------------------------
+            # GG-291 QC fix pass 4: rarity pill (.rlab) on every large card of the single confirmation, the multi-card
+            # confirmation (each fanned card while it is in front) and the Evolve Moves preview must not intersect the
+            # value gem (.pow), the type icon (.mvic), the RYO/AOI badge (.chb), the +N enhancement badge or the card name.
+            # Checked for Ryo and Aoi with the real label, with UNCOMMON and with LEGENDARY (the longest rarity name).
+            # ------------------------------------------------------------------
+            RLAB_JS = r"""(lab) => {
+                const vis = e => { if (!e) return false; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+                    return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05 && r.width > 0 && r.height > 0; };
+                const hit = (a, b) => a.left < b.right - 0.3 && b.left < a.right - 0.3 && a.top < b.bottom - 0.3 && b.top < a.bottom - 0.3;
+                const hosts = [...document.querySelectorAll('#wenh .g291-single-card, #wenh .g291-wcard.focus, #wenh .g291-ecard')];
+                return hosts.map(w => { const c = w.querySelector('.card'); const rl = c && c.querySelector('.rlab');
+                    if (!rl) return { host: w.className, missing: true, hits: ['no .rlab'] };
+                    if (lab) rl.textContent = lab;
+                    const rr = rl.getBoundingClientRect(); const hits = [];
+                    for (const [nm, e] of [['gem', c.querySelector('.pow')], ['typeIcon', c.querySelector('.mvic')], ['fighterBadge', c.querySelector('.chb')],
+                                           ['plusBadge', w.querySelector('.g291-enhb')], ['levelBadge', c.querySelector('.lvb')]]) {
+                        if (vis(e) && hit(rr, e.getBoundingClientRect())) hits.push(nm); }
+                    const nmEl = c.querySelector('.name');
+                    if (vis(nmEl)) { const rg = document.createRange(); rg.selectNodeContents(nmEl); if (hit(rr, rg.getBoundingClientRect())) hits.push('name'); }
+                    const cr = c.getBoundingClientRect();
+                    const inside = rr.left >= cr.left - 0.5 && rr.right <= cr.right + 0.5 && rr.top >= cr.top - 0.5;
+                    return { host: w.className, label: rl.textContent.trim(), visible: vis(rl), hits, inside, clipped: rl.scrollWidth > rl.clientWidth + 1,
+                        plusBadge: vis(w.querySelector('.g291-enhb')) }; }); }"""
+            RLAB_OK = lambda rows, n: len(rows) >= n and all(not r.get("missing") and r["visible"] and not r["hits"] and r["inside"] and not r["clipped"] for r in rows)
+            LABELS = [None, "UNCOMMON", "LEGENDARY"]
+
+            async def set_fighter(who):
+                if (await pg.evaluate("() => window.SAVE.act")) != who:
+                    sw = pg.locator('#wenh .g291-sw button[data-ch="%s"]' % who)
+                    if await sw.count():
+                        await sw.first.click(); await pg.wait_for_timeout(500)
+
+            for rwho in ("ryo", "aoi"):
+                # single confirmation
+                await pg.evaluate(HUBOPEN, "break")
+                await pg.wait_for_selector("#wenh.gg291.genji-hub"); await pg.wait_for_timeout(400)
+                await set_fighter(rwho)
+                await pg.evaluate(HUBOPEN, "break")
+                await pg.wait_for_selector("#wenh.gg291.genji-hub"); await pg.wait_for_timeout(400)
+                act = await pg.evaluate("() => window.SAVE.act")
+                await pg.evaluate("""() => { var S = window.SAVE; var pre = S.act === 'aoi' ? 'a_' : 'r_';
+                    if (window.STORY.breakableSpares(S).length < 3) {
+                        window.STORY.grant(S, pre + (S.act === 'aoi' ? 'kata' : 'jab'), 1); window.STORY.grant(S, pre + (S.act === 'aoi' ? 'kata' : 'jab'), 1);
+                        window.STORY.syncOwn(S); } }""")
+                await pg.evaluate(HUBOPEN, "break")
+                await pg.wait_for_selector("#wenh.gg291.genji-hub"); await pg.wait_for_timeout(400)
+                await pg.evaluate("""() => { document.querySelectorAll('#wenh .g291-mc.sel').forEach(e => e.click());
+                    var el = document.querySelector('#wenh .g291-mc[data-id$="onetwo"]') || document.querySelector('#wenh .g291-mc'); if (el) el.click(); }""")
+                await pg.wait_for_timeout(300)
+                await pg.click('#g291BdGo'); await pg.wait_for_selector('#wenh .g291-modal[data-mode="single"]'); await pg.wait_for_timeout(400)
+                rows = []
+                for lab in LABELS:
+                    rows += [dict(x, forced=lab) for x in await pg.evaluate(RLAB_JS, lab)]
+                rec(act == rwho and RLAB_OK(rows, 3), f"qc_rarity_pill_clear_single_confirm_{rwho}_{tag}", {"act": act, "cards": rows})
+                await pg.click('#g291BdNo'); await pg.wait_for_timeout(300)
+                # multi confirmation: every selected card brought to the front
+                await pg.evaluate("""() => { document.querySelectorAll('#wenh .g291-mc').forEach(e => { if (!e.classList.contains('sel')) e.click(); }); }""")
+                await pg.wait_for_timeout(300)
+                await pg.click('#g291BdGo'); await pg.wait_for_selector('#wenh .g291-modal[data-mode="multi"]'); await pg.wait_for_timeout(500)
+                nfan = await pg.evaluate("() => document.querySelectorAll('#wenh .g291-wcard').length")
+                rows = []; plus_front = 0
+                for k in range(nfan):
+                    for lab in LABELS:
+                        got = await pg.evaluate(RLAB_JS, lab)
+                        rows += [dict(x, forced=lab, front=k) for x in got]
+                        if lab is None and any(x.get("plusBadge") for x in got): plus_front += 1
+                    await pg.click('#g291FanNext'); await pg.wait_for_timeout(450)
+                rec(act == rwho and nfan >= 2 and RLAB_OK(rows, nfan * 3) and all(sum(1 for x in rows if x.get("front") == k) == 3 for k in range(nfan)),
+                    f"qc_rarity_pill_clear_multi_confirm_each_front_card_{rwho}_{tag}", {"act": act, "fanCards": nfan, "plusBadgeInFront": plus_front, "cards": rows})
+                await pg.click('#g291BdNo'); await pg.wait_for_timeout(300)
+                # Evolve Moves preview, every basic move chip
+                await pg.evaluate("""() => { window.ENH.openEvo(window.SAVE, { save: () => {}, onSwitch: (to) => {
+                    if (typeof switchChar === 'function') { switchChar(to); return; }
+                    var S = window.SAVE; S.chars = S.chars || {};
+                    S.chars[S.act] = { cards: S.cards, deck: S.deck, own: S.own }; S.act = to;
+                    if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+                    else { S.cards = []; S.deck = []; S.own = {}; }
+                    window.STORY.ensure(S); } }); }""")
+                await pg.wait_for_selector("#wenh.gg291.genji-evo"); await pg.wait_for_timeout(400)
+                await set_fighter(rwho)
+                await pg.wait_for_selector("#wenh.gg291.genji-evo"); await pg.wait_for_timeout(300)
+                act = await pg.evaluate("() => window.SAVE.act")
+                nch = await pg.evaluate("() => document.querySelectorAll('#wenh .g291-echip').length")
+                rows = []
+                for k in range(nch):
+                    await pg.locator('#wenh .g291-echip').nth(k).click(); await pg.wait_for_timeout(350)
+                    for lab in LABELS:
+                        rows += [dict(x, forced=lab, chip=k) for x in await pg.evaluate(RLAB_JS, lab)]
+                rec(act == rwho and nch >= 1 and RLAB_OK(rows, nch * 6), f"qc_rarity_pill_clear_evolve_preview_{rwho}_{tag}", {"act": act, "chips": nch, "cards": rows})
+
+            # ------------------------------------------------------------------
+            # GG-291 QC fix pass 4: step-by-step UNDO with real taps on Genji's Edit Deck tab and the standalone Edit Deck.
+            # ADD -> BENCH -> UNDO (the ADD stays, 16 cards) -> UNDO (opening layout, UNDO disabled).
+            # ------------------------------------------------------------------
+            EDSTATE = """() => ({ deck: document.querySelectorAll('#wenh #g291DeckGrid .g291-stk').length ? [...document.querySelectorAll('#wenh #g291DeckGrid .g291-stk')].map(s => s.dataset.stackKey + ':' + (s.querySelector('.g291-cnt')||{}).textContent).sort().join('|') : '',
+                count: parseInt(((document.querySelector('#wenh .g291-mtxt strong') || {}).textContent || '0'), 10),
+                undoDisabled: !!(document.querySelector('#wenh #g291Undo') || {}).disabled, act: window.SAVE.act,
+                screen: document.getElementById('wenh').className })"""
+            for dwho in ("ryo", "aoi"):
+                for dscreen in ("genji", "standalone"):
+                    if dscreen == "genji":
+                        await pg.evaluate(HUBOPEN, "deck")
+                        await pg.wait_for_selector("#wenh.gg291.genji-hub"); await pg.wait_for_timeout(400)
+                        await set_fighter(dwho)
+                        await pg.evaluate(HUBOPEN, "deck")
+                        await pg.wait_for_selector("#wenh.gg291.genji-hub"); await pg.wait_for_timeout(400)
+                    else:
+                        await pg.evaluate("""(who) => { window.SAVE.act = who; window.STORY.ensure(window.SAVE);
+                            window.ENH.openEditDeck(window.SAVE, { save: () => {} }); }""", dwho)
+                        await pg.wait_for_selector("#wenh.gg291.aoi-edit"); await pg.wait_for_timeout(400)
+                    s0 = await pg.evaluate(EDSTATE)
+                    steps = {"open": s0}
+                    add = pg.locator('#wenh #g291BoxGrid .g291-act.add:not([disabled])')
+                    if await add.count():
+                        await add.first.click(); await pg.wait_for_timeout(400)
+                    steps["afterAdd"] = await pg.evaluate(EDSTATE)
+                    bench = pg.locator('#wenh #g291DeckGrid .g291-act.bench:not([disabled])')
+                    # bench a card from a different stack than the one just added when possible
+                    nb = await bench.count()
+                    if nb:
+                        await bench.nth(nb - 1).click(); await pg.wait_for_timeout(400)
+                    steps["afterBench"] = await pg.evaluate(EDSTATE)
+                    await pg.click('#wenh #g291Undo'); await pg.wait_for_timeout(400)
+                    s3 = await pg.evaluate(EDSTATE); steps["afterUndo1"] = s3
+                    ok1 = (s0["act"] == dwho and s0["undoDisabled"] and steps["afterAdd"]["count"] == s0["count"] + 1
+                           and steps["afterBench"]["count"] == s0["count"] and s3["count"] == s0["count"] + 1
+                           and s3["deck"] == steps["afterAdd"]["deck"] and not s3["undoDisabled"])
+                    rec(ok1, f"qc_undo_one_tap_reverts_only_last_move_{dscreen}_{dwho}_{tag}", steps)
+                    await pg.click('#wenh #g291Undo'); await pg.wait_for_timeout(400)
+                    s4 = await pg.evaluate(EDSTATE); steps["afterUndo2"] = s4
+                    ok2 = s4["count"] == s0["count"] and s4["deck"] == s0["deck"] and s4["undoDisabled"]
+                    rec(ok2, f"qc_undo_second_tap_restores_opening_layout_and_disables_{dscreen}_{dwho}_{tag}", steps)
+
         await pg.set_viewport_size({"width": 390, "height": 844})
         await qc_pass("390")
         await pg.set_viewport_size({"width": 375, "height": 667})
         await qc_pass("375")
         await pg.set_viewport_size({"width": 390, "height": 844})
 
+
+
+        # ------------------------------------------------------------------
+        # Phone menu chapter label: Chapter 2 reads exactly 'CH. 2 — KITSUNE-CHŪŌ', no "Shinjuku" in the rendered menu,
+        # one line at 390 and 375; Chapter 1 keeps 'CH. 1 — KITSUNE RIDGE'.
+        # ------------------------------------------------------------------
+        PH_EV = "(c)=>{try{var r=window.__ev(c);try{return (typeof r==='string')?r:JSON.stringify(r===undefined?null:r)}catch(e){return String(r)}}catch(e){return '__err:'+String(e&&e.message||e)}}"
+        PH_JS = r"""(function(){ var e = document.querySelector('#wpause .cf-ch'); var P = document.getElementById('wpause');
+            if (!e) return { missing: true, menu: P ? P.className : null };
+            var cs = getComputedStyle(e); var rg = document.createRange(); rg.selectNodeContents(e); var t = rg.getBoundingClientRect();
+            var tops = {}; [].slice.call(rg.getClientRects()).forEach(function(x){ if (x.width > 0) tops[Math.round(x.top)] = 1; });
+            var par = e.parentElement.getBoundingClientRect(); var pr = P.getBoundingClientRect();
+            return { text: e.textContent, chapter: SAVE.chapter, menu: P.className, visible: cs.display !== 'none' && cs.visibility !== 'hidden' && t.width > 0,
+                lines: Object.keys(tops).length, scrollW: e.scrollWidth, clientW: e.clientWidth, textW: Math.round(t.width * 10) / 10,
+                fitsParent: t.right <= par.right + 0.5 && t.left >= par.left - 0.5, insideMenu: t.left >= pr.left - 0.5 && t.right <= pr.right + 0.5,
+                shinjuku: ((P.innerText || '').match(/shinjuku/gi) || []).length }; })()"""
+        pctx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+        ppg = await pctx.new_page()
+        _raw = open(os.path.join(site_dir, "index.html"), encoding="utf-8").read()
+        _needle = "var W = { guards: [], paused: false"
+        _hook = _raw.replace(_needle, "root.__ev=function(s){return eval(s)};" + _needle, 1)
+        rec(_hook != _raw, "phone_ch2_label_eval_hook_injected", _hook != _raw)
+        async def _rt(route):
+            await route.fulfill(body=_hook, content_type="text/html")
+        await ppg.route("**/index.html**", _rt)
+        await ppg.goto(url, wait_until="domcontentloaded")
+        await ppg.wait_for_function("() => !!(window.ENH && window.STORY && window.ENGINE && window.WORLD_API)", timeout=20000)
+        await ppg.wait_for_timeout(1200)
+        await ppg.evaluate("() => { window.WORLD_API.enter(true); }")
+        await ppg.wait_for_function("() => { const T = document.getElementById('title'); return !T || getComputedStyle(T).display === 'none'; }", timeout=15000)
+        await ppg.wait_for_timeout(800)
+        for (pw, ph) in ((390, 844), (375, 667)):
+            await ppg.set_viewport_size({"width": pw, "height": ph})
+            for pch, want in ((2, "CH. 2 \u2014 KITSUNE-CH\u016a\u014c"), (1, "CH. 1 \u2014 KITSUNE RIDGE")):
+                await ppg.evaluate(PH_EV, "SAVE.chapter = %d; STORY.ensure(SAVE); try{ if (document.getElementById('ssb-ov')) FFF_SS_BINDER.close(false); }catch(e){}; pause('home'); 1" % pch)
+                await ppg.wait_for_timeout(700)
+                await ppg.evaluate("() => document.fonts.ready.then(() => 1)")
+                pm = await ppg.evaluate(PH_EV, PH_JS)
+                if isinstance(pm, str):
+                    try: pm = json.loads(pm)
+                    except Exception: pm = {"raw": pm}
+                ok = (not pm.get("missing") and pm.get("text") == want and pm.get("chapter") == pch and pm.get("visible")
+                      and pm.get("lines") == 1 and pm.get("scrollW", 1e9) <= pm.get("clientW", 0) + 1
+                      and pm.get("fitsParent") and pm.get("insideMenu") and pm.get("shinjuku") == 0)
+                rec(ok, f"phone_menu_chapter_label_ch{pch}_exact_one_line_no_shinjuku_{pw}", pm)
+                await ppg.evaluate(PH_EV, "try { pause(null) } catch(e) {}; 1")
+                await ppg.wait_for_timeout(300)
+        await pctx.close()
 
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
