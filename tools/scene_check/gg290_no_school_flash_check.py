@@ -33,6 +33,9 @@ def label(f):
     if 30 <= f["hud"] <= 62 and 15 < f["full"] < 100: return "school"
     if f["hud"] < 8 and f["full"] > 110: return "station"
     if f["sat"] >= 3.0 and f["full"] < 80: return "train"
+    # NOTE: during the ride, frames of the bike ride's own "CHOOSE" prompt (Shoulder Roll / Hard Brake / Flame Wall, with the
+    # Aoi / gap / Ryo bars at the top) fall in the school/HUD range and are labelled "school". They are only counted before the
+    # ride; the rules below start at the last station frame, so this mislabel does not weaken the station-to-train rules.
     return "ride" if f["full"] >= 80 else "other"
 def judge(paths):
     F = [feats(p) for p in paths]; C = [label(f) for f in F]
@@ -55,6 +58,13 @@ def judge(paths):
     gap = list(range(b0, tr)) if (b0 is not None and tr is not None) else []
     school = [i for i in gap if C[i] == "school"]
     out.append((phases and not school, "no_school_map_or_hud_between_station_black_and_train", f"{len(school)} school/HUD frames between the black after the station and the train scene {school[:8]}; sequence: {sq}"))
+    # GGD-477 train start: after the last station frame, the next frame must be the opaque black (the bridge starts covered),
+    # so no city (or school) frame may come between the station and the first opaque black; the black must be captured.
+    b1 = next((i for i in range(s_end + 1, len(C)) if C[i] == "black"), None)
+    between = list(range(s_end + 1, b1)) if b1 is not None else list(range(s_end + 1, len(C)))
+    bad = [(i, C[i]) for i in between if C[i] != "black"]
+    out.append((b1 is not None and b1 == s_end + 1, "black_right_after_station_no_city_before_black",
+                f"last station frame {s_end}, first opaque black after it {b1}; {len(bad)} frames between {bad[:8]}"))
     # info: the earlier black before the ride (toPickup), reported only
     fb = next((i for i, c in enumerate(C) if c == "black"), None)
     pre = [i for i in range(fb or 0, ride[0] if ride else 0) if C[i] == "school"] if fb is not None else []
@@ -103,6 +113,7 @@ async def main():
         check(False, "frames_captured", "no frames captured")
     else:
         out, C, sq, pre = judge(paths)
+        print(f"info: frames after the last station frame: " + " ".join(f"{i}:{c}" for i, c in enumerate(C) if 0 <= i - max([k for k, x in enumerate(C) if x == "station"] or [10**9]) <= 16), flush=True)
         print(f"{len(paths)} frames captured; sequence: {sq}", flush=True)
         print(f"info: school/HUD frames between the first black (before the ride, the pickup fade) and the ride: {pre} (reported only)", flush=True)
         for ok, name, detail in out: check(ok, name, detail)
