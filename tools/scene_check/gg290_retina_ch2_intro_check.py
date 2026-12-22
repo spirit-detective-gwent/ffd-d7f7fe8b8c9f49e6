@@ -3,7 +3,7 @@
 1. 60 Retina 720x960 Collector's Folio cards
 2. Keyed transparent 864x1152 Ryo & Aoi poses wired into Equipment & Player dollArt
 3. Gold-standard Ch1 -> Ch2 Ban rain-window cinematic + ~3s train bridge + Central Station Plaza
-   tension arc + CHAPTER TWO / KITSUNE-CHŪŌ title slam + Direct Ch2 start
+   tension arc + CHAPTER TWO / FALL THREE, BURN FOUR title slam + Direct Ch2 start
    (enforcing exact-count ===1/===0, no_sprite_sliding, no_early_despawn_before_fade, 0 console errors)
 4. Crafting Ingredients SAVE.cfNewIng seen-state clearing
 5. Captures 390x844 contact sheet (review/retina_and_ch2_intro_review.png)
@@ -884,7 +884,7 @@ async def run_live(port):
                     title_pre = {"c2Predecoded": st_cur.get("c2Predecoded")}
                 if not title_slam_snapped:
                     await vpg.wait_for_timeout(500)
-                    await snap(vpg, "CHAPTER TWO / KITSUNE-CHŪŌ")
+                    await snap(vpg, "CHAPTER TWO / FALL THREE, BURN FOUR")
                     title_slam_snapped = True
 
             for who in ("ryo", "aoi"):
@@ -1097,7 +1097,7 @@ async def run_live(port):
               {"boomPerf": boom_perf, "visualImpactPerf": impact_t, "deltaMs": delta, "boomCount": boom_count, "boom": boom})
         check(len(slide_violations) == 0, "live_no_sprite_sliding_during_arrival",
               "0 slide violations" if not slide_violations else str(slide_violations[:5]))
-        check(title_slam_seen, "live_title_slam_letterbox_and_kitsune_chuo_shown", f"title_slam_seen={title_slam_seen}")
+        check(title_slam_seen, "live_title_slam_letterbox_and_fall_three_burn_four_shown", f"title_slam_seen={title_slam_seen}")
         pre_st = await vpg.evaluate("() => { var A = window.AUDIO && window.AUDIO.st; var b = A && A.mbuf && A.mbuf.c2complex; return { c2Predecoded: !!(b && b.duration > 150), dur: b ? +b.duration.toFixed(1) : 0, pinned: !!(A && A.c2pre), strm: !!(A && A.strm) }; }")
         check(pre_st["c2Predecoded"] and title_pre.get("c2Predecoded") is True, "live_c2complex_predecoded_before_title_slam", {"atTitleSlam": title_pre, "after": pre_st})
         check(

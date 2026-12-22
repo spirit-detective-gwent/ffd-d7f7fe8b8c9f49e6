@@ -93520,7 +93520,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
     var lb = document.createElement('div'); lb.id = 'c2Letterbox';
     lb.innerHTML = '<div class="lb-bar top"></div><div class="lb-bar bot"></div>';
     var ts = document.createElement('div'); ts.id = 'c2TitleSlam';
-    ts.innerHTML = '<div class="ts-eyebrow">CHAPTER TWO</div><div class="ts-rule"></div><div class="ts-main">KITSUNE-CH\u016a\u014c</div><i class="ts-flash"></i>';
+    ts.innerHTML = '<div class="ts-eyebrow">CHAPTER TWO</div><div class="ts-rule"></div><div class="ts-main ts-one">FALL THREE, BURN FOUR</div><div class="ts-embers" aria-hidden="true"><i class="ts-ember" style="left:30px;top:372px;width:3.0px;height:3.0px"></i><i class="ts-ember" style="left:22px;top:400px;width:2.2px;height:2.2px"></i><i class="ts-ember" style="left:360px;top:376px;width:3.0px;height:3.0px"></i><i class="ts-ember" style="left:366px;top:404px;width:2.2px;height:2.2px"></i><i class="ts-ember" style="left:60px;top:420px;width:2.4px;height:2.4px"></i><i class="ts-ember" style="left:330px;top:424px;width:2.4px;height:2.4px"></i><i class="ts-ember" style="left:150px;top:452px;width:2.0px;height:2.0px"></i><i class="ts-ember" style="left:236px;top:455px;width:2.4px;height:2.4px"></i><i class="ts-ember" style="left:92px;top:346px;width:2.0px;height:2.0px"></i><i class="ts-ember" style="left:300px;top:348px;width:2.2px;height:2.2px"></i><i class="ts-ash" style="left:44px;top:390px;width:3.0px;height:2.4px;transform:rotate(82deg)"></i><i class="ts-ash" style="left:348px;top:392px;width:3.2px;height:2.6px;transform:rotate(38deg)"></i><i class="ts-ash" style="left:112px;top:456px;width:2.6px;height:2.1px;transform:rotate(101deg)"></i><i class="ts-ash" style="left:276px;top:450px;width:2.8px;height:2.2px;transform:rotate(166deg)"></i><i class="ts-ash" style="left:70px;top:440px;width:2.2px;height:1.8px;transform:rotate(12deg)"></i><i class="ts-ash" style="left:318px;top:440px;width:2.4px;height:1.9px;transform:rotate(18deg)"></i></div><i class="ts-flash"></i>'; /* GGD-477 D: approved Ch2 title card (CHAPTER TWO / FALL THREE, BURN FOUR) */
     document.body.appendChild(lb);
     document.body.appendChild(ts);
     document.body.classList.add('c2-lb-hidehud'); /* GG-290 QC: no HUD peeking past the letterbox */
@@ -118992,6 +118992,12 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
 .cf-player-pose{width:88px;height:118px;flex:0 0 88px;border-radius:12px;background:linear-gradient(180deg,#1d1a16,#151311);border:1px solid rgba(140,115,80,.42);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:3px 2px 0}
 .cf-player-pose img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
 #c2TitleSlam .ts-main{font:800 clamp(26px,7.6vw,38px)/1.12 Cinzel,Georgia,serif;letter-spacing:.14em;color:#E6D3AD;text-transform:uppercase;text-shadow:0 3px 20px rgba(0,0,0,.96),0 0 26px rgba(200,152,72,.45)}
+#c2TitleSlam{padding-bottom:56px;box-sizing:border-box}
+#c2TitleSlam .ts-one{font-size:23px;letter-spacing:.1em;white-space:nowrap}
+@media (max-width:389px){#c2TitleSlam .ts-one{font-size:calc((100vw - 24px) / 15.35)}}
+#c2TitleSlam .ts-embers{position:absolute;inset:0;pointer-events:none}
+#c2TitleSlam .ts-ember{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,#FFF1C8 0%,#FFB24A 38%,#F0701E 70%,rgba(220,80,20,0) 100%);box-shadow:0 0 5px 1.5px rgba(255,140,50,.55);opacity:.9}
+#c2TitleSlam .ts-ash{position:absolute;display:block;border-radius:45% 55% 50% 50%;background:#B9B2A6;opacity:.42;filter:blur(.3px)}
 </style>
 
 <!-- GG290_CH2_INTRO_END -->
