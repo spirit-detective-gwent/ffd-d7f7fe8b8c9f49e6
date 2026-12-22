@@ -3,9 +3,10 @@
 The Codex (Menu → Codex) is the player's record of everyone and everything they have met. This standard is enforced by `tools/codex_check` (README there). Design: `prep/codex_design/PROPOSAL.md`; install: `prep/codex_design/CODEX2_SPEC.md`.
 
 ## 1. Layout (390×844, phone first)
-- Header: "Codex" and a completion pill `n / m` for the current tab and chapter filter.
-- **5 tabs, always present** (show 0 / n rather than hiding): **People, Enemies, Places, Items, Guide**. Icon over label, ≥48 px tall, red NEW count badge.
-- **Chapter switcher** under the tabs: **Ch 2 · Ch 1 · All**. Defaults to the current chapter. A chapter's rows stay hidden until that chapter starts (no Ch3 rows until Ch3).
+- Header: centered Collector's Folio title "CODEX" over "THE BLADE AND THE FLAME" (approved mockups 09–12, `bot1/gg289-collectors-folio-mockups`). No header completion pill.
+- **6 tabs, always present**, in a 3×2 grid: **People, Enemies, Places, Items, Skills, Tutorials**. Skills and Tutorials replace the old **Guide** tab (Skills = Core Techniques + Street Skills; Tutorials = every tutorial card seen, including the old How to Play / tip / Bond Guide pages). Label only, ≥44 px tall. Active tab = Warm Parchment `#E6D3AD` with dark ink `#181512`, antique bronze `#8C7350` borders.
+- **No red tab badges** (no NEW count badges on tabs).
+- **Chapter switcher** under the tabs **only on Enemies, Places, Items**: **Ch 2 · Ch 1 · All**. Never on People, Skills or Tutorials. Defaults to the current chapter. A chapter's rows stay hidden until that chapter starts (no Ch3 rows until Ch3).
 - **Sub-filter pills** per tab (All + a few buckets, e.g. Enemies: Bosses / Crews / Tower). Pills wrap; nothing scrolls sideways.
 - **Rows**: ≥56 px, faction stripe, face thumbnail (people/enemies) or SVG icon, name, one-line role, NEW badge. Group headers carry their own `n / m`.
 - **Locked rows**: lock icon, the name **???**, and a gold "Unlock: <hint>". Never the real name or art.
@@ -34,7 +35,7 @@ Everything except four hand-written fields comes from the game's own tables, so 
 
 ## 6. Naming rules
 - Never "emblem"; boss tokens are **medallions** (not seals). Minato is a place name only. **Arai Sota** (family name first). Title: **The Blade and the Flame**; no fox branding. Macrons everywhere (Chūō, Gōda, Kagerō, Shōtengai). Plain language (no unexplained Japanese terms). Hints never name who or what they unlock.
-- Menu paths in any game text must match the real menu: e.g. **Menu → Player → Bond**, **Menu → Player → Items**, **Menu → Player → Equipment → Outfit**, **Codex → Guide**, **Codex → Items → Gear** (K8).
+- Menu paths in any game text must match the real menu: e.g. **Menu → Player → Bond**, **Menu → Player → Items**, **Menu → Player → Equipment → Outfit**, **Codex → Tutorials**, **Codex → Items → Gear** (K8).
 
 ## 7. How to run the check
 ```
@@ -42,3 +43,17 @@ python3 tools/codex_check/codex_check.py --static     # data and rules
 python3 tools/codex_check/codex_check.py --jobs 4     # + live UI at 390×844 on 4 saves
 ```
 Run it on every update that adds a person, enemy, room, street, item, tip or menu text. Exit 1 = FAIL; fix the data (write the row), never the check.
+
+## 8. Collector's Folio Codex: Skills and Tutorials (GG-295)
+- **Skills tab**: only learned skills, in the order learned (`SAVE.cx2SkillOrder`), grouped **Core Techniques** (Genji) and **Street Skills** (Nails, Gōda, Masa, Taka, Jin). Each row shows the real effect in plain words (2–3 lines), taken from `C2TECH` / `OPN_CX`, plus a **Tutorial ›** pill that opens its tutorial card. No chapter filter, no hard X / Y cap.
+- **Tutorials tab**: every tutorial card the player has seen, in unlock order (`SAVE.cx2TutOrder`): learned skills, the Combo Fuel Bond perk, and the old Guide pages (`how_*`, `tip_*`, `bond`, `guide_relays`, `lore_*`). Category legend (Combat, Stealth, Street, Bond, Explore) and a page count per row. Tapping a row reopens the paginated card.
+- **Tutorial cards / story pop-ups**: Genji lesson cards (`c2TechShow`) and modal tips (`helpTip(..., {modal: 1})`) open the paginated Folio card, which saves itself to Codex → Tutorials. No double pop-ups.
+- **Counts**: the only counts shown are the section counts on group headers (`n / m` = unlocked / listed) on People, Enemies, Places and Items. `codex_check` K12 checks that each section count matches the rows listed under it and that no tab shows a red badge.
+
+### How a new skill or tutorial gets its Codex entry
+1. Add the skill to its game table (`C2TECH` for a Genji technique, `OPN.KEYS` + `OPN_CX` for a street skill) or the tutorial to `HOWTO` / `HELP`. `codex_check` rebuilds the registry from those tables, so a new one with no row FAILS K9.
+2. Add one `CODEX2` line: `tech_<key>` or `gsk_<key>` with `tab: 'skills'`; a How to Play page `how_<slug>` or tip `tip_<key>` with `tab: 'tutorials'`. Give `ch`, `group`, `role`, `blurb`, `hint`.
+3. For a skill, add its Skills-row text to `skillMeta()` (plain words, real numbers from `C2TECH` / `OPN_CX`) and its tutorial card pages to `buildTutorialCard()`. Without `skillMeta()` the skill has no Skills row; without card pages it falls back to the generic text card.
+4. Pick the Tutorials category in `tutCategoryOf()` if the default (Combat) is wrong.
+5. It appears automatically once learned/seen (`cxSeen`, `cxBackfill`); nothing per-row is needed for unlocking beyond the usual `unlock` field.
+6. Run the up-front menu check: say whether the change also needs a New Game+ or Codex update, and run `codex_check.py --static`, `--quick` and `codex_folio_check.py`.

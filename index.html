@@ -18719,7 +18719,7 @@ function breakInfo(S, k) { ensure(S); var r = rec(S, k); if (!r) return { err: '
   var last = S.cards.filter(function (q) { return q.id === r.id; }).length <= 1, d = inDeck(S, k), repl = null, err = null;
   if (d) err = BRK_DECK; // v4.31.1 (Ernest): a copy in the deck can never be broken down (so the deck can never drop under the minimum)
   return { ask: last || d, last: last, inDeck: d, repl: repl, val: ESSENCE.brk[C(r.id).rarity] || 1, err: err }; }
-function breakDown() { return 'Cards stay in your collection. Nothing is broken down.'; }
+function breakDown() { return 'Your cards stay in your collection unless you choose to break them down at Genji\'s gym for Spirit Essence.'; }
 /* cards that can be picked as a combo partner for copy k: other (non-signature) cards of the active character that you own */
 function partnerOpts(S, k) { var r = rec(S, k); if (!r) return []; var ids = []; S.cards.forEach(function (x) { if (x.id !== r.id && ids.indexOf(x.id) < 0) ids.push(x.id); }); return ids; }
 function deckCheck(S, deck) {
@@ -22693,7 +22693,7 @@ Object.assign(HELP, {
   freeroam: ['Free roam', '<p>The vending machines and the nurse are still open. <b>New Game Plus</b> is in the menu.</p>'],
   soda: ['Sodas', '<p>Tap \ud83e\udd64 on the map bar to drink one. Every flavour restores <b>5 Spirit</b> on the spot. \u00a53. No yen boost and nothing saved for the next fight.</p>'],
   sodabtn: ['Quick drink', '<p>The \ud83e\udd64 button on the top bar drinks one in a single tap.</p>'],
-  money: ['Yen and Essence', '<p><b>Yen</b> buys food, drinks and potions. <b>Spirit Essence</b> comes from fights and side quests. Enhance cards with Aoi on the training mat. Nothing is broken down.</p>'],
+  money: ['Yen and Essence', '<p><b>Yen</b> buys food, drinks and potions. <b>Spirit Essence</b> comes from fights and side quests. Enhance cards with Aoi on the training mat. Your cards stay in your collection unless you choose to break them down at Genji\'s gym for Spirit Essence.</p>'],
   heal: ['Healing', '<p>The nurse will bandage you for +12 HP, free, once every 90 seconds.</p>'] });
 var TIP_ALIAS = { dgsafe: 'safe' };
 function tipKey(id) { return TIP_ALIAS[id] || id; }
@@ -25655,8 +25655,8 @@ function curSoon() { if (((SAVE.cur | 0) >= 431 && !(SAVE.eMoved | 0)) || !SAVE.
 /* v4.31 balance: Energy is capped per card now; copies from older saves that had more keep their level, the extra moved to the main stat */
 function eCapNote() { var n = SAVE.eMoved | 0; if (!n) return false; SAVE.eMoved = 0; save(); ev('world:ecap:note:' + n); toast('Energy upgrades now have a per-card limit: ' + n + ' extra Energy upgrade' + (n === 1 ? '' : 's') + ' became stat upgrades on the same card' + (n === 1 ? '' : 's') + '. More: Codex \u203a Tutorials \u203a Enhancement.'); return true; }
 function curNote() { if ((SAVE.cur | 0) >= 431) return eCapNote(); SAVE.cur = 431; save(); ev('world:cur:note:' + (SAVE.items | 0)); if (SAVE.eMoved | 0) setTimeout(eCapNote, 4500);
-  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Nothing is broken down. More: Codex \u203a Tutorials \u203a Enhancement.</p>' }))
-    toast('Upgrade items are now yen (' + yenTxt(SAVE.items) + '). Cards upgrade with ' + essName() + ' from fights. Nothing is broken down.');
+  if (!helpTip('money', { t: 'Yen and ' + essName(), h: '<p>Your upgrade items are now <b>yen</b>: ' + yenTxt(SAVE.items) + ' (same number). Yen buys food, drinks and potions.</p><p>Cards train with <b>' + essName() + '</b>, which defeated enemies release. Your cards stay in your collection unless you choose to break them down at Genji\'s gym for Spirit Essence. More: Codex \u203a Tutorials \u203a Enhancement.</p>' }))
+    toast('Upgrade items are now yen (' + yenTxt(SAVE.items) + '). Cards upgrade with ' + essName() + ' from fights.');
   return true; }
 function pause(tab) {
   if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
@@ -25936,7 +25936,7 @@ var HOWTO = [
   ['Double + Triple', 'Tap a card and its matching copies light up. Add 1 more for a <b>Double</b> or 2 for a <b>Triple</b>: the attacks hit harder, the combo costs some spirit. Copies of the same move combo together even when their enhancements differ.'],
   ['Yen', 'Wins sometimes give <b>yen (\u00a5)</b> (each bully about half the time). A regular A win adds 1 yen and an S win adds 2. Bosses and sub-bosses keep their own payout. In Chapter One yen buys food and drink from the machines. It never upgrades cards. Later chapters add their own shops once you are there.'],
   ['Fight grade', 'A story win is graded <b>C, B, A or S</b>. The speed par is your deck\u2019s own average damage, never below 4. S also needs you to finish on at least 70% of the HP you started with. Each regular enemy may drop 1 Spirit Essence: C 25%, B 50%, A 75%, S always. Sub-bosses, Gouki, rematches, side quests and the opening lessons keep their set amounts. An S win also restores 6 HP, unless that fight ends the chapter.'],
-  ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Nothing is broken down: the collection is permanent. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
+  ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Your cards stay in your collection unless you choose to break them down at Genji\'s gym for Spirit Essence. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
   ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Dressings and other heals are in <b>Menu \u2192 Player \u2192 Items</b>. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
   ['Sodas', 'Every flavour is <b>\u00a53</b> and restores <b>+5 Spirit</b> on the map, the moment you drink it. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Drink one from <b>Menu \u2192 Player \u2192 Items</b> or the \ud83e\udd64 on the top bar.'],
   ['Switch + menu', 'Tap your portrait (the one with the health ring and the <b>\u21c4</b> badge) to swap Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
@@ -25954,7 +25954,7 @@ var CXD = {
   hall_mon: { k: 'Mini-boss', img: 'hall_mon_fig', a: 'Hall monitor of the Art & Music Wing. A mini-boss before the wing\'s sub-boss: 20 HP. Write-Up marks your next attack for \u22122.', b: 'A senior with a red armband and a purple glint behind his glasses. He still writes up anyone who runs.' },
   bully1: { k: 'Possessed bully', n: 'Hothead', img: 'bully1', a: 'Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The hothead build. Taunts first: your next hit does 2 less, so make it count. Not Ishida Kenta, the library student.' }, bully2: { k: 'Possessed bully', n: 'Bruiser', img: 'bully2', a: 'Shield. No opening Guard, but he plays Cover Up more often: crack it with Pierce. The bruiser build. Slow and heavy: Haymaker is one plain 4-damage swing. Big Daigo, who keeps the library periodicals, wears this same build, but he is a named student. A heavy anywhere else is a Bruiser.' }, bully3: { k: 'Possessed bully', n: 'Sukeban', img: 'bully3', a: 'Attacker. No opening Guard: she swings first and only covers up when hurt. The sukeban build. Fights for the gang: Gang Up hits for 2, +1 for every friend still standing beside her. A girl with a bat on the grounds is this build. A named student is not.' }, bully4: { k: 'Possessed bully', n: 'Shun', img: 'bully4', a: 'Attacker. No opening Guard: he swings first and only covers up when hurt. The masked build. Fast hands: Double Jab throws two 2-damage hits in a row. A mask on the grounds is this build. A named student is not.' },  shrine: { k: 'Place', n: 'The Broken Shrine', img: null, a: 'The school\u2019s shrine, in the old wing. Two halves of one seal, the Blade and the Flame, held the dark back for centuries. The stone is broken now, and the dark leaks out of it.' },
   infirmary: { k: 'Place', n: 'Nurse\u2019s Office', a: 'South, by the pool, under the glowing red cross. Talk to her when you are hurt and she bandages for about +12 HP. There is no paid full heal in that talk. Knocked out, you wake here and she patches you up to full. No fights right at the door.' },
-  hall: { k: 'Place', n: 'Training Room', a: 'Behind the Training door in the nurse\u2019s hallway. The exit to the grounds stays on the back wall. Tap the <b>mat</b>: Train with Aoi, then Enhance cards, or change the deck. Defeated enemies leave ' + essName() + ' and yen. Cards are not broken down.' },
+  hall: { k: 'Place', n: 'Training Room', a: 'Behind the Training door in the nurse\u2019s hallway. The exit to the grounds stays on the back wall. Tap the <b>mat</b>: Train with Aoi, then Enhance cards, or change the deck. Defeated enemies leave ' + essName() + ' and yen.' },
   gym: { k: 'Place', n: 'The Gym', a: 'North. Energy pours off the gym. It pulls students in. It overwhelms Ryo and Aoi if they walk it too early.' },
   vend: { k: 'Place', n: 'Vending Machines', a: 'Campus machines sell soda for \u00a53. Every flavour restores +5 Spirit on the map. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Food from a machine is eaten on the spot.' },
   oldwing: { k: 'Place', n: 'The Old Wing', a: 'Locked tight. Something cold seeps out from under the door. The shrine sits beside it.' },
@@ -27713,7 +27713,7 @@ function intAct(a) { var I = W.inside; if (!I) return; ev('world:int:act:' + I.i
 }
 /* v4.36 / v4.49 t1065u: chalkboard tips board "Survival Notes" (was Standing Orders); nurse gives quests; newest 3 unlocked tips */
 var ORDERS = [[0, 'Tap Guard just as the hit lands. A clean Guard blocks the most.'], [0, 'Hurt? Tap the nurse for a free bandage (+12 HP, every 90 seconds), or use a bandage from your bag.'],
-  [0, 'Spirit Essence from a fight trains a card on the mat. Nothing is broken down.'], [1, 'Sodas work once per fight. Drink one before a tough battle.'],
+  [0, 'Spirit Essence from a fight trains a card on the mat.'], [1, 'Sodas work once per fight. Drink one before a tough battle.'],
   [1, 'Hide in bushes and shadows, then tap Use beside a bully to ambush.'], [2, 'Save health items for long fights; heal before you drop low.'],
   [4, 'Gouki hits hard. Go in at full HP, best cards upgraded.']];
 function boardLines() { var n = MINIS.length - minisLeft(), l = ORDERS.filter(function (o) { return n >= o[0]; }).map(function (o) { return o[1]; }); return l.slice(-3); }
@@ -112303,46 +112303,63 @@ var CODEX2_ICONS = {
     tab = normTab(tab);
     var cur = chNow(), out = [];
     var useCh = CH_TABS[tab] ? String(ch || cur) : 'all';
-    IDS.forEach(function (id) {
+    IDS.forEach(function (id, i) {
       var r = ROW[id]; if (r.tab !== tab) return;
       if (r.ch > cur && useCh !== 'all') return;
       if (useCh !== 'all' && String(r.ch) !== String(useCh)) return;
       var ok = unlocked(id);
-      out.push({ id: id, row: r, ch: r.ch, group: r.group, ok: ok, name: ok ? nameOf(id) : '???', isNew: !!(ok && SAVE.cx2New && SAVE.cx2New[id]) });
+      out.push({ id: id, i: i, row: r, ch: r.ch, group: r.group, ok: ok, name: ok ? nameOf(id) : '???', isNew: !!(ok && SAVE.cx2New && SAVE.cx2New[id]) });
     });
+    /* Same order as the previous Codex: on All, the current chapter first, then groups in table order */
+    var gi = {}; out.forEach(function (x) { if (!(x.group in gi)) gi[x.group] = Object.keys(gi).length; });
+    out.sort(function (a, b) { return (a.ch !== b.ch && useCh === 'all' && CH_TABS[tab] ? b.ch - a.ch : 0) || (gi[a.group] - gi[b.group]) || (a.i - b.i); });
     return out;
   }
 
-  /* ---------- where on the map (kept intact for People / Enemies / Places) ---------- */
-  var CAMP_PIN = { c_quad: 'Court', c_main: 'Main', c_lib: 'Lib', c_art: 'Art', c_cafe: 'Cafe', c_field: 'Field', c_gym: 'Gym', c_train: 'Train', c_nurse: 'Nurse', c_store: 'Store', c_sec: 'Sec' };
-  var C2R = { gym: 'c2_gym', clinic: 'c2_clinic', bath: 'c2_bath', ramen: 'c2_ramen', arcade: 'c2_arcade', shop: 'c2_shop', bike: 'c2_bike', hotel: 'c2_hotel', club: 'c2_club', depot: 'c2_depot', tower: 'c2_tower', ckback: 'c2_club', ckoff: 'c2_club', ckhall: 'c2_club', ckbar: 'c2_club', ckdj: 'c2_club' };
-  var PIN_OF = { c2_gym: 'gym', c2_clinic: 'clinic', c2_bath: 'bath', c2_ramen: 'ramen', c2_arcade: 'arcade', c2_shop: 'shop', c2_bike: 'bike', c2_hotel: 'hotel', c2_club: 'club', c2_depot: 'depot', c2_tower: 'tower' };
-  function where(id) {
-    var r = ROW[id]; if (!r) return null;
-    if (r.tab === 'places') {
-      if (PIN_OF[id]) return { ch: 2, pin: PIN_OF[id], label: nameOf(id) };
-      if (/^st_/.test(id)) return { ch: 2, pin: 'st_' + id.slice(3), label: nameOf(id) };
-      if (r.rooms && r.rooms[0] && CAMP_PIN[r.rooms[0]]) return { ch: 1, camp: CAMP_PIN[r.rooms[0]], label: nameOf(id) };
-      if (CAMP_PIN[id]) return { ch: 1, camp: CAMP_PIN[id], label: nameOf(id) };
-      return null;
-    }
+  /* ---------- where is it, and Show on map ---------- */
+  var C2KEY = {}; try { Object.keys(C2R).forEach(function (k) { C2KEY[C2R[k]] = k; }); } catch (e) {}
+  var STREETPIN = { br: 'station', mi: 'station', qy: 'depot', ap: 'depot' };
+  var BASEPIN = { arcade: 'arcade', game: 'game', sento: 'bath', depot: 'depot', roof: 'tower' };
+  var PIN_OF_KEY = { sento: 'bath', roof: 'tower', clinic: 'clinic', gym: 'gym', arcade: 'arcade', game: 'game', depot: 'depot', town: 'station' };
+  var CAMPUS = { dl_: 'library', am_: 'artwing', cf_: 'cafeteria', sf_: 'storehouse', gy_: 'gym', train: 'gym', room: 'infirmary', hall: 'main' };
+  function campusPlace(room) {
     try {
-      var HM = (typeof FFF_ROSTER === 'object' && FFF_ROSTER.HOME) || {};
-      var rm = HM[id];
-      if (rm) { var pid = resolve(rm); if (pid && ROW[pid] && ROW[pid].tab === 'places') return where(pid); }
-      var OUT = (typeof FFF_ROSTER === 'object' && FFF_ROSTER.OUT) || {};
-      var st = Object.keys(OUT).filter(function (s) { return (OUT[s] || []).some(function (p) { return resolve(p.who) === id; }); })[0];
-      if (st) return where('st_' + st);
-    } catch (e) {}
-    return null;
+      if (PLACES.some(function (p) { return p.id === room; })) return room;
+      for (var p in CAMPUS) if (room.indexOf(p) === 0 || room === p) return CAMPUS[p];
+    } catch (e) {} return '';
   }
-  var lastMap = null;
+  function bossOfStreet(key) { try { var B = FFF_C2QUAD.BOSS, r = ''; Object.keys(B).forEach(function (b) { (B[b].streets || []).forEach(function (s) { if (s.id === key) r = B[b].base; }); }); return r; } catch (e) { return ''; } }
+  /* -> { ch: 1|2, pin: <c2 pin key>|campus place id, label } or null */
+  function where(id) {
+    var r = ROW[id] || {}, rooms = (r.rooms || []).slice(), pin = '', camp = '', label = '', k, base;
+    try {
+      if (/^st_/.test(id)) { k = id.slice(3); label = streetName(k) || nameOf(id); base = bossOfStreet(k); pin = base ? BASEPIN[base] : (STREETPIN[k] || 'station'); }
+      else if (r.tab === 'people' || r.tab === 'enemies') {
+        var home = (FFF_ROSTER.HOME || {})[id], st = typeof FFF_ROSTER.streetOf === 'function' ? FFF_ROSTER.streetOf(id) : '';
+        if (home) rooms.unshift(INT[home] ? home : (C2R[home] || home));
+        else if (st) { label = streetName(st); base = bossOfStreet(st); pin = base ? BASEPIN[base] : (STREETPIN[st] || 'station'); }
+        else if (/^mb2_/.test(id)) { var bb = { mb2_arcade: 'arcade', mb2_game: 'game', mb2_sento: 'sento', mb2_depot: 'depot' }[id]; if (bb) pin = BASEPIN[bb]; }
+        else if (id === 'c2_boss') pin = 'tower';
+      }
+    } catch (e) {}
+    for (var i = 0; i < rooms.length && !pin && !camp; i++) {
+      var rm = rooms[i]; k = C2KEY[rm] || (C2R[rm] ? rm : '');
+      if (k) { pin = PIN_OF_KEY[k] || (/^(clinic|gym|arcade|game|depot)$/.test(k) ? k : ''); if (!pin) { pin = 'station'; } label = label || (INT[rm] || {}).n || ''; }
+      else { camp = campusPlace(rm); if (camp) label = label || (INT[rm] || {}).n || ''; }
+    }
+    if (!pin && !camp && r.tab === 'places') { if ((r.ch || 1) === 2) pin = 'station'; else camp = campusPlace(id); }
+    if (!pin && !camp) return null;
+    if (!label && r.role && r.role.indexOf('\u00b7') >= 0) label = r.role.split('\u00b7').pop().trim();
+    return { ch: pin ? 2 : 1, pin: pin, camp: camp, label: label || nameOf(id) };
+  }
+  var lastMap = { ok: false };
   function showOnMap(id) {
     var t = where(id); lastMap = { ok: false, id: id }; CX2.lastMap = lastMap;
-    if (!t) return;
-    var c2 = typeof c2On === 'function' && c2On();
-    if (t.ch === 2 && !c2) { try { toast('That is in Kitsune-Chūō (Chapter 2).'); } catch (e) {} return; }
-    if (t.ch === 1 && c2) { try { toast('That is on the school campus (Chapter 1), not on this map.'); } catch (e) {} return; }
+    if (!t) { try { toast('No spot on the map for this one.'); } catch (e) {} return; }
+    var c2 = (typeof c2On === 'function') && c2On();
+    /* Other-chapter places: say so inside the Codex (the world toast is blocked in Ch1/Ch2 and sits under the pause menu) */
+    if (t.ch === 2 && !c2) { S.mapNote = { id: id, txt: 'That is in Kitsune-Chūō (Chapter 2), not on this map.' }; render(true); return; }
+    if (t.ch === 1 && c2) { S.mapNote = { id: id, txt: 'That is back on the school campus (Chapter 1), not on this map.' }; render(true); return; }
     S.from = id; W.cx2Back = 1; pause('map');
     var o = document.getElementById('wpause'), el = null;
     if (o) el = t.pin ? o.querySelector('.c2pin[data-k="' + t.pin + '"]') : o.querySelector('.mk[data-id="' + t.camp + '"]');
@@ -112364,12 +112381,12 @@ var CODEX2_ICONS = {
       tech_assist: {
         group: 'core', name: 'Sync Break', src: 'GENJI', img: 'portraits/genji_neutral.webp',
         cat: 'combat', sub: 'Combat · Genji',
-        eff: 'Break stance (Ryo Guard Break on shield, Aoi Counter on fist): <em>FREE partner tag</em> before enemies act (<em>1/round</em>, <em>1/boss</em>).'
+        eff: 'Break an enemy\u2019s stance: Ryo\u2019s Guard Break on a shield, or Aoi\u2019s Counter on a fist. Your partner tags in <em>free</em> and acts first. <em>Once per round</em>; a boss breaks <em>once per fight</em>.'
       },
       tech_cover: {
         group: 'core', name: 'Cover Up', src: 'GENJI', img: 'portraits/genji_neutral.webp',
         cat: 'combat', sub: 'Combat · Genji',
-        eff: 'First hit lands normally; each extra hit of a multi-hit attack deals <em>−1 damage</em> (min 0). Single-hit attacks unchanged.'
+        eff: 'When an enemy card hits more than once, the first hit lands normally and each later hit deals <em>1 less damage</em> (never below 0). Single-hit attacks are unchanged.'
       },
       tech_sneak: {
         group: 'core', name: 'Sneak Attack', src: 'GENJI', img: 'portraits/genji_neutral.webp',
@@ -112384,7 +112401,7 @@ var CODEX2_ICONS = {
       gsk_alley: {
         group: 'street', name: 'Alley Cat', src: 'NAILS', img: 'portraits/nails_calm.webp',
         cat: 'street', sub: 'Street Skills · Nails',
-        eff: 'Walk unseen (<em>0.6×</em> sight, half notice speed). Back ambush on crews ≤3 gives a <em>free first turn</em> (<em>62% HP</em> back strike).'
+        eff: 'Walk, don\u2019t run: enemies see you <em>40% less far</em> and notice you at <em>half speed</em>. An unseen back ambush on a crew of <em>3 or fewer</em> gives a <em>free first turn</em> (back strike leaves him at <em>62% HP</em>).'
       },
       gsk_cheap: {
         group: 'street', name: 'Cheap Shot', src: 'NAILS', img: 'portraits/nails_calm.webp',
@@ -112394,22 +112411,22 @@ var CODEX2_ICONS = {
       gsk_hanabi: {
         group: 'street', name: 'Hanabi Shot', src: 'GŌDA', img: 'portraits/goda_calm.webp',
         cat: 'street', sub: 'Street Skills · Gōda',
-        eff: 'Hold to blast for <em>10 Spirit</em> (240 px): first wave starts at <em>80% HP</em>, no Guard this round. (Aoi: Senkō Arc)'
+        eff: 'Press and hold an enemy within <em>240 px</em> to blast for <em>10 Spirit</em>: the first wave starts at <em>80% HP</em> with no Guard this round. Aoi uses Senkō Arc.'
       },
       gsk_finale: {
         group: 'street', name: 'Grand Finale', src: 'GŌDA', img: 'portraits/goda_calm.webp',
         cat: 'street', sub: 'Street Skills · Gōda',
-        eff: 'Upgrades Hanabi Shot (<em>300 px</em>, 10 Spirit): <em>2 spark dmg/turn</em> for 3 turns to wave, lead foe <em>stunned 1 turn</em>.'
+        eff: 'Upgrades Hanabi Shot: reaches <em>300 px</em> for the same 10 Spirit. Everyone hit takes <em>2 spark damage each turn</em> for 3 turns, and the lead foe is <em>stunned 1 turn</em>.'
       },
       gsk_kamikaze: {
         group: 'street', name: 'Kamikaze Line', src: 'MASA', img: 'portraits/masa_calm.webp',
         cat: 'street', sub: 'Street Skills · Masa',
-        eff: 'Hold on aware foe (120–260 px, free): wave starts at <em>70% HP</em>, <em>0 Guard</em>; running into a chaser knocks him down.'
+        eff: 'Press and hold a foe who has seen you, 120–260 px away, for a free rush: the first wave starts at <em>70% HP</em> with <em>0 Guard</em>. Running into a chaser knocks him down.'
       },
       gsk_redline: {
         group: 'street', name: 'Redline', src: 'TAKA', img: 'portraits/masa_calm.webp',
         cat: 'street', sub: 'Street Skills · Taka',
-        eff: 'First 3 turns: <em>+5 Spirit</em> each. First hit breaks Guard (<em>+3 dmg</em>). After rush, lead foe loses turn 1.'
+        eff: 'In every fight: <em>+5 Spirit</em> on each of your first 3 turns, and your first hit breaks Guard (<em>+3 damage</em>). After a rush, the lead foe loses his first turn.'
       },
       gsk_house: {
         group: 'street', name: 'House Rules', src: 'JIN', img: 'portraits/jin_calm.webp',
@@ -112419,7 +112436,7 @@ var CODEX2_ICONS = {
       gsk_ace: {
         group: 'street', name: 'Ace Up the Sleeve', src: 'JIN', img: 'portraits/jin_calm.webp',
         cat: 'street', sub: 'Street Skills · Jin',
-        eff: 'Pick <em>2 opening cards</em>; 1st pick is marked (<em>+3 damage &amp; draw 1</em> when it lands, once/turn).'
+        eff: 'Pick <em>2 cards</em> for your opening hand. Your first pick is marked: when it lands it deals <em>+3 damage</em> and you <em>draw 1</em> (once per turn).'
       }
     };
     return m[id] || null;
@@ -112481,7 +112498,7 @@ var CODEX2_ICONS = {
       '<div class="lab" style="right:6px;top:56px">FACES AWAY ↑</div>' +
       '<div class="lab" style="left:8px;top:114px;text-align:center">APPROACH<br>FROM BEHIND</div>' +
       '<div class="tok" style="width:54px;height:54px;left:50%;margin-left:-27px;top:144px"><img src="portraits/ryo_neutral.webp" alt=""></div>' +
-      '<div class="lab" style="right:16px;top:162px">RYO</div>' +
+      '<div class="lab" style="left:calc(50% + 34px);top:162px">RYO</div>' +
       '<div class="by">LEARNED FROM NAILS</div>';
   }
   function diagramAlleyP2() {
@@ -112526,7 +112543,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Alley Cat',
         pages: [
-          { diag: diagramAlleyP1(), h3: 'Strike from behind, unseen', p: 'Walk, don’t run (<b>0.6× sight range</b>, half notice speed), and circle behind a crew that hasn’t spotted you. When you’re close behind them, <b>tap the enemy from behind</b> to start the ambush.' },
+          { diag: diagramAlleyP1(), h3: 'Strike from behind, unseen', p: 'Walk, don’t run (enemies see you <b>40% less far</b> and notice you at <b>half speed</b>), and circle behind a crew that hasn’t spotted you. When you’re close behind them, <b>tap the enemy from behind</b> to start the ambush.' },
           { diag: diagramAlleyP2(), h3: 'Ambush payoff & chaining', p: 'Against crews of <b>3 or fewer</b>, an unseen back ambush opens with a <b>free first turn</b> (on top of the <b>62% HP</b> back strike). Once you learn <b>Cheap Shot</b>, you can drop an unseen man before the fight even begins.' }
         ]
       };
@@ -112541,7 +112558,7 @@ var CODEX2_ICONS = {
               'ENEMIES SHOW A SHIELD OR FIST OVERHEAD'),
             h3: 'Crack their stance', p: 'Enemies telegraph <b>Shield (Guard)</b> or <b>Fist (Attack)</b> over their heads. Land <b>Ryo’s Guard Break</b> on a guarding shield, or <b>Aoi’s Counter</b> on a fist, to trigger a Break.' },
           { diag: diagramMetricCards('portraits/aoi_neutral.webp', 'FREE PARTNER TAG', 'NO COST',
-              [['Swap button', 'Turns gold · FREE'], ['Turn order', 'Partner acts first'], ['After hit', 'Pick who stays in'], ['Limit', '1/round · 1/boss']],
+              [['Swap button', 'Turns gold · FREE'], ['Turn order', 'Partner acts first'], ['After hit', 'Pick who stays in'], ['Limit', 'Once per round · once per boss fight']],
               'NO SWAP OR SPIRIT SPENT · NOT IN SPARS'),
             h3: 'Free tag & follow-up', p: 'Your swap button turns gold and reads <b>FREE</b>: your partner tags in at no cost and acts <b>before the enemies</b>. After that free action, choose who stays in.' }
         ]
@@ -112553,9 +112570,9 @@ var CODEX2_ICONS = {
         pages: [
           { diag: diagramTwoPills('portraits/genji_neutral.webp', 'MULTI-HIT STRINGS', 'PASSIVE',
               ['First Hit', 'Full Damage', 'Lands normally'],
-              ['Extra Hits', '−1 Damage', 'Each later hit (min 0)'],
+              ['Extra Hits', '−1 Damage', 'Each later hit, never below 0'],
               'SINGLE-HIT ATTACKS ARE UNCHANGED'),
-            h3: 'Blunt multi-hit follow-ups', p: 'When an enemy card hits more than once, the <b>first hit</b> lands normally, and every later hit of that same card deals <b>1 less damage</b> (minimum 0).' },
+            h3: 'Blunt multi-hit follow-ups', p: 'When an enemy card hits more than once, the <b>first hit</b> lands normally, and every later hit of that same card deals <b>1 less damage</b> (never below 0).' },
           { diag: diagramMetricCards('portraits/ryo_neutral.webp', 'ALWAYS ACTIVE', 'NO COST',
               [['Button', 'None (automatic)'], ['Spirit cost', '0 Spirit'], ['Applies to', 'Multi-hit enemy cards']],
               'GENJI: “THE FIRST ONE LANDS. EVERY ONE AFTER IS ONE SHORT.”'),
@@ -112615,7 +112632,7 @@ var CODEX2_ICONS = {
         id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Grand Finale',
         pages: [
           { diag: diagramMetricCards('portraits/goda_calm.webp', 'HANABI UPGRADE', 'GŌDA',
-              [['Reach', '300 px, clear line'], ['Sparks', '2 dmg/turn · 3 turns'], ['Lead foe', 'Stunned 1 turn'], ['Cost', 'Still 10 Spirit']],
+              [['Reach', '300 px, clear line'], ['Sparks', '2 damage each turn · 3 turns'], ['Lead foe', 'Stunned 1 turn'], ['Cost', 'Still 10 Spirit']],
               'BOSSES, SUB-BOSSES & LIEUTENANTS ARE NEVER HIT OR STUNNED'),
             h3: 'Bigger spray, lasting sparks', p: 'Reaches <b>300 px</b> for the same <b>10 Spirit</b>: every man hit takes <b>2 spark damage per turn for 3 turns</b>, and the lead man is <b>stunned 1 turn</b>.' }
         ]
@@ -112964,7 +112981,7 @@ var CODEX2_ICONS = {
     h += articleHtml(id);
     if (r.tab === 'enemies') { try { if (c.deck && typeof cxCards === 'function') h += '<p class="cx2-cards"><b>Cards:</b> ' + esc(cxCards(id)) + '</p>'; } catch (e) {} }
     var T = null; if (r.tab === 'places' || r.tab === 'people' || r.tab === 'enemies') T = where(id);
-    if (r.tab === 'places' || T) h += '<div class="cx2-where"><div><small>Where</small><b>' + esc(T ? T.label : nameOf(id)) + '</b></div><button type="button" data-cx2-map="' + esc(id) + '">' + svg('map', 'sm') + ' Show on map</button></div>';
+    if (r.tab === 'places' || T) h += '<div class="cx2-where"><div><small>Where</small><b>' + esc(T ? T.label : nameOf(id)) + '</b></div><button type="button" data-cx2-map="' + esc(id) + '">' + svg('map', 'sm') + ' Show on map</button></div>' + (S.mapNote && S.mapNote.id === id ? '<p class="cx2-mapmsg" role="status">' + esc(S.mapNote.txt) + '</p>' : '');
     if (r.tab === 'places') {
       var here = [];
       try { var key = /^st_/.test(id) ? id.slice(3) : '', OUT = FFF_ROSTER.OUT || {};
@@ -113145,6 +113162,11 @@ var CODEX2_ICONS = {
     '#wpause.ph-legacy:has(.cx2) .ph{position:sticky!important;top:0!important;z-index:8!important;flex:none!important;background:linear-gradient(180deg,#1d1a16,#151311)!important;border-bottom:1px solid rgba(140,115,80,.45)!important;padding:8px 12px!important;min-height:48px!important;display:flex!important;align-items:center!important;gap:10px!important}',
     '#wpause.ph-legacy:has(.cx2) .ph b{display:none!important}',
     '#wpause.ph-legacy:has(.cx2) .ph .ph-back{background:linear-gradient(180deg,#25211c,#161411)!important;border:1px solid #8C7350!important;border-radius:0!important;color:#E6D3AD!important;min-height:44px!important;height:44px!important;padding:0 14px!important;font:600 13.5px Archivo,system-ui,sans-serif!important}',
+    '#wpause:has(.cx2) .ph .ph-back,#wpause:has(.cx2) .ph-back,#wpause .cx2 .cx2-back,#wpause .cx2-mapnote button{border:1px solid #8C7350!important;box-shadow:none!important;outline-color:#8C7350}',
+    /* Focus: taps/clicks never draw the yellow kfocus outline; keyboard/pad get a subtle parchment ring */
+    '#wpause:has(.cx2) button:focus,#cf-tut-modal button:focus{outline:none!important}',
+    'body.in-mouse #wpause:has(.cx2) .kfocus,body.in-mouse #cf-tut-modal .kfocus,#wpause:has(.cx2) button.kfocus:not(:focus-visible),#cf-tut-modal button.kfocus:not(:focus-visible){outline:none!important;animation:none!important}',
+    'body:not(.in-mouse) #wpause:has(.cx2) button:focus-visible,body:not(.in-mouse) #cf-tut-modal button:focus-visible,body.in-kb #wpause:has(.cx2) .kfocus,body.in-pad #wpause:has(.cx2) .kfocus,body.in-kb #cf-tut-modal .kfocus,body.in-pad #cf-tut-modal .kfocus{outline:2px solid rgba(230,211,173,.8)!important;outline-offset:2px!important;animation:none!important}',
     '#wpause.ph-legacy:has(.cx2) .ppane{padding:0 12px 18px!important;overflow-x:hidden!important}',
 
     /* Codex core */
@@ -113255,6 +113277,7 @@ var CODEX2_ICONS = {
     '#wpause .cx2-where{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;padding:8px 10px;border:1px solid rgba(140,115,80,.45);background:#13110f}',
     '#wpause .cx2-where small{display:block;font:600 11px Cinzel,Georgia,serif;color:#9d927f;letter-spacing:1px;text-transform:uppercase}',
     '#wpause .cx2-where b{font:700 13px Archivo,system-ui,sans-serif;color:#f4efe6}',
+    '#wpause .cx2-mapmsg{margin:-4px 0 10px;padding:8px 10px;border:1px solid #8C7350;border-left:3px solid #E6D3AD;background:#13110f;color:#E6D3AD;font:600 12.5px/1.35 Archivo,system-ui,sans-serif}',
     '#wpause .cx2-where button{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:44px;padding:0 12px;background:#E6D3AD!important;color:#181512!important;border:1px solid #8C7350!important;font:700 11.5px Cinzel,Georgia,serif;letter-spacing:.8px}',
     '#wpause .cx2-sub{margin:10px 2px 6px;font:700 11px Cinzel,Georgia,serif;letter-spacing:1.4px;text-transform:uppercase;color:#E6D3AD}',
     '#wpause .cx2-chips{display:flex;flex-wrap:wrap;gap:6px}',

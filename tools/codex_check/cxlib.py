@@ -486,6 +486,7 @@ PROBE = r"""(function(){
  var rows=[].slice.call(root.querySelectorAll('[data-cx2-id],[data-cx2-tut]'));
  o.rows=rows.length; o.locked=rows.filter(function(r){return r.classList.contains('locked')}).length;
  o.count=((root.querySelector('.cx2-count')||{}).textContent||'').trim();
+ o.secs=[].slice.call(root.querySelectorAll('.cx2-grp')).map(function(g){var n=g.nextElementSibling,rows=0,locked=0;while(n&&!n.classList.contains('cx2-grp')){if(n.matches('[data-cx2-id]')){rows++;if(n.classList.contains('locked'))locked++;}n=n.nextElementSibling;}return [(g.childNodes[0]&&g.childNodes[0].textContent||g.textContent||'').trim(),((g.querySelector('i')||{}).textContent||'').trim(),rows,locked];});
  o.badges=[].slice.call(root.querySelectorAll('[data-cx2-tab]')).map(function(t){return t.dataset.cx2Tab+':'+((t.querySelector('.n')||{}).textContent||'')});
  var over=[], small=[], tiny=[];
  [].slice.call(root.querySelectorAll('*')).forEach(function(el){var r=el.getBoundingClientRect(); if(!r.width||!r.height) return; var cs=getComputedStyle(el); if(cs.visibility==='hidden'||cs.display==='none') return;
@@ -594,9 +595,32 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
                 if pl[2] and pl[2] > 0: lay.append('%s pill %s: overflow' % (tag, pl[0]))
                 if pl[3]: lay.append('%s pill %s: "%s"' % (tag, pl[0], pl[3]))
                 if pl[1] is not None and pl[1] > v.get('rows', 0): lay.append('%s pill %s: shows more rows than All' % (tag, pl[0]))
-            if any(not b.endswith(':') for b in (v.get('badges') or [])):
-                cnt.append('%s: red tab badge present (%s)' % (tag, ', '.join(v.get('badges') or [])))
-                if n != v.get('rows') - v.get('locked'): cnt.append('%s: header %d unlocked but %d unlocked rows listed' % (tag, n, v.get('rows') - v.get('locked')))
+            badges = [b for b in (v.get('badges') or []) if b and not str(b).endswith(':')]
+            if badges:
+                cnt.append('%s: red tab badge present (%s)' % (tag, ', '.join(badges)))
+            # Counts the UI still shows: the old header pill (.cx2-count) and the section counts (group headers "n / m")
+            hdr = (v.get('count') or '').strip()
+            if hdr:
+                m = re.match(r'(\d+)\s*/\s*(\d+)', hdr)
+                if not m: cnt.append('%s: header count unreadable ("%s")' % (tag, hdr))
+                else:
+                    n, tot = int(m.group(1)), int(m.group(2))
+                    if tot != v.get('rows'): cnt.append('%s: header total %d but %d rows listed' % (tag, tot, v.get('rows')))
+                    if n != v.get('rows') - v.get('locked'): cnt.append('%s: header %d unlocked but %d unlocked rows listed' % (tag, n, v.get('rows') - v.get('locked')))
+            secs = v.get('secs') or []
+            if want_tab in ('people', 'enemies', 'places', 'items') and v.get('rows') and not secs:
+                cnt.append('%s: no section counts shown for %d rows' % (tag, v.get('rows')))
+            sum_rows = 0
+            for sec in secs:
+                label, txt, srows, slocked = (list(sec) + ['', '', 0, 0])[:4]
+                sum_rows += srows
+                m = re.match(r'(\d+)\s*/\s*(\d+)', txt or '')
+                if not m: cnt.append('%s: section "%s" count missing ("%s")' % (tag, label, txt)); continue
+                n, tot = int(m.group(1)), int(m.group(2))
+                if n > tot: cnt.append('%s: section "%s" %d / %d' % (tag, label, n, tot))
+                if tot != srows: cnt.append('%s: section "%s" shows total %d but %d rows listed' % (tag, label, tot, srows))
+                if n != srows - slocked: cnt.append('%s: section "%s" shows %d unlocked but %d unlocked rows listed' % (tag, label, n, srows - slocked))
+            if secs and sum_rows != v.get('rows'): cnt.append('%s: sections hold %d rows but %d rows listed' % (tag, sum_rows, v.get('rows')))
         for d in r.get('detail', []):
             tag = '%s %s detail %s' % (r['state'], d.get('tab'), d.get('id'))
             if d.get('err'): det.append('%s: %s' % (tag, d['err'])); continue
@@ -610,7 +634,7 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
         if not isinstance(lh, dict): det.append('%s: locked-row probe failed: %s' % (r['state'], str(lh)[:160])); lh = {}
         if lh.get('id') and not lh.get('hint'): det.append('%s: locked row %s has no hint' % (r['state'], lh['id']))
         if r.get('backfill'): det.append('old_save: backfill left these locked: %s' % ', '.join(r['backfill']))
-    R.add('K12', 2, status(cnt), 'Counters: header n / m = rows; tab badges add up', cnt)
+    R.add('K12', 2, status(cnt), 'Counters: section n / m = rows listed (unlocked / total); no red tab badges', cnt)
     R.add('K16', 2, status(lay), 'Layout 390×844: 5 tabs × Ch 2 / Ch 1 / All, pills, no overflow, tap ≥44 px, text ≥11 px, portraits load', lay)
     R.add('K17', 2, status(det), 'Detail view: heading, hero portrait, Show on map; locked row shows ???+hint; old-save backfill', det)
     full = [r for r in res if r.get('state') == 'ch2_full' and r.get('counts')]

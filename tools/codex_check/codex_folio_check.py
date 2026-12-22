@@ -135,11 +135,14 @@ async def run_check(shots_dir=None):
             check('Skills tab renders learned Core Techniques & Street Skills with loaded portraits',
                   len(skills_info) >= 6 and all(r['hasTutBtn'] and r['imgOk'] for r in skills_info),
                   f"count={len(skills_info)}")
-            check('Cover Up shows real effect (−1 damage, NOT invented +5 Guard)',
-                  'tech_cover' in by_id and '−1 damage' in by_id['tech_cover']['txt'] and '+5 Guard' not in by_id['tech_cover']['txt'],
+            check('Cover Up shows real effect (1 less damage, NOT invented +5 Guard)',
+                  'tech_cover' in by_id and '1 less damage' in by_id['tech_cover']['txt'] and '+5 Guard' not in by_id['tech_cover']['txt'],
                   by_id.get('tech_cover', {}).get('txt', ''))
             check('Sync Break, Sneak Attack, Alley Cat, Cheap Shot, Hanabi Shot show real game data',
-                  'FREE' in by_id.get('tech_assist', {}).get('txt', '')
+                  'tags in free' in by_id.get('tech_assist', {}).get('txt', '')
+                  and 'Once per round' in by_id.get('tech_assist', {}).get('txt', '')
+                  and '40% less far' in by_id.get('gsk_alley', {}).get('txt', '')
+                  and not any(x in r['txt'] for r in skills_info for x in ['0.6×', '≤', 'min 0', '1/round', '1/boss', 'dmg/'])
                   and '+10 Spirit' in by_id.get('tech_sneak', {}).get('txt', '')
                   and '+20 Spirit' in by_id.get('tech_sneak', {}).get('txt', '')
                   and 'free first turn' in by_id.get('gsk_alley', {}).get('txt', '')
