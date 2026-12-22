@@ -411,7 +411,11 @@ def run_live(root, extra):
             def route(rt):
                 resp = rt.fetch()
                 body = resp.text()
-                i = body.index('/* === NGPLUS_FOLIO_JS_END === */')
+                if '/* === NGPLUS_FOLIO_JS_END === */' in body:
+                    i = body.index('/* === NGPLUS_FOLIO_JS_END === */')
+                else:
+                    # builds from before the 9-row Folio menu have no marker: inject at the end of the block that defines ngBuild
+                    i = body.index('function ngBuild(')
                 j = body.index('\n})();', i)
                 body = body[:j + 1] + INJECT + body[j + 1:]
                 hdr = {k: v for k, v in resp.headers.items() if k.lower() not in ('content-encoding', 'content-length')}
