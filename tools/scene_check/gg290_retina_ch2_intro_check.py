@@ -502,6 +502,89 @@ async def run_live(port):
                       and all(x["fast"] and x["mood"] == "angry" for x in v["ryoRush"]) for p, v in rush.items()) and len({json.dumps(v.get("ryoRush"), ensure_ascii=False) for v in rush.values()}) == 3
         check(rush_ok, "plaza_rush_fast_intense_no_narrator_all_three_paths", rush)
 
+        # ---- GGD-477: Aoi stationary, facing front (dir 0) on a resting frame (2 / 6) through the plaza rush lines and "Ryo. Listen." ----
+        aoi_front = {}
+        for pth in ("balanced", "fierce", "strategic"):
+            actx = await browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, has_touch=True, is_mobile=True)
+            apg = await actx.new_page()
+            await apg.route("**/index.html**", _rt)
+            await apg.goto(url, wait_until="networkidle")
+            await apg.wait_for_timeout(400)
+            await apg.evaluate("WORLD_API.enter(true)")
+            await apg.wait_for_timeout(900)
+            await skipall(apg)
+            await J(apg, """(function(){
+                root.FFF_NO_TUT = 1; root.FFF_SKIP_C2_TRANS = 0; root.FFF_SKIP_C2_CINE = 0; W._c2SkipCine = 0;
+                SAVE.chapter = 1; SAVE.ch1 = 0; SAVE.gouki = 1; SAVE.intro = 1;
+                if (SAVE.c2 && SAVE.c2.e) SAVE.c2.e.arrive = 0;
+                SAVE.bond = SAVE.bond || {}; SAVE.bond.path = '""" + pth + """';
+                W.cut = false; W.dlg = false; W.busy = false; W.ch2IntroArc = 1;
+                return 1; })()""")
+            await apg.evaluate(r"""() => {
+                window.__aoiFront = [];
+                (function tick() {
+                  try {
+                    var a = window.__ev('W.aoi'), st = window.FFF_CH2_INTRO ? window.FFF_CH2_INTRO.state() : {};
+                    var d = document.querySelector('#wdlg.on .tw');
+                    if (a && a.el) window.__aoiFront.push({ t: Math.round(performance.now()), phase: st.phase, x: +a.x.toFixed(2), y: +a.y.toFixed(2),
+                      dir: a.dir, fr: a.fr, idle: a.idle | 0, vis: a.el.style.visibility !== 'hidden' && getComputedStyle(a.el).display !== 'none',
+                      dlg: d ? d.textContent.replace(/⁠/g, '').trim() : '' });
+                  } catch (e) {}
+                  requestAnimationFrame(tick);
+                })();
+            }""")
+            await J(apg, """(function(){
+                root.FFF_CH2_INTRO.playBanWindow(document.body, { kind: 'smirk' }, function () {
+                    root.FFF_CH2_INTRO.transitionFromCh1(typeof sotaShrineOff === 'function' ? sotaShrineOff : null);
+                });
+                return 1; })()""")
+            t_a = time.time()
+            seen_listen_done = False
+            while time.time() - t_a < 120:
+                stq = await apg.evaluate("""() => { var d = document.querySelector('#wdlg.on .tw'); return { ph: window.FFF_CH2_INTRO.state().phase,
+                    on: !!d, done: !!(d && d.classList.contains('done')), txt: d ? d.textContent.replace(/⁠/g, '') : '' }; }""")
+                if seen_listen_done and "Listen." not in stq["txt"]:
+                    break
+                if stq["on"] and stq["done"]:
+                    if "Ryo. Listen." in stq["txt"]:
+                        seen_listen_done = True
+                        await apg.wait_for_timeout(700)
+                    await apg.touchscreen.tap(195, 760)
+                    await apg.wait_for_timeout(450)
+                else:
+                    await apg.wait_for_timeout(120)
+            smp = await apg.evaluate("() => window.__aoiFront || []")
+            path_now = await J(apg, "SAVE.bond && SAVE.bond.path")
+            # window: from the first plaza frame where Aoi has stopped after walkOut, through the end of "Ryo. Listen."
+            pl = [i for i, q in enumerate(smp) if q["phase"] == "plaza_arrival"]
+            win = []
+            if pl:
+                start = None
+                for i in pl[1:]:
+                    if smp[i]["dlg"] and start is None and i > pl[0]:
+                        # first dialogue after she has stopped moving
+                        moved = any(abs(smp[k]["x"] - smp[k - 1]["x"]) > 0.3 or abs(smp[k]["y"] - smp[k - 1]["y"]) > 0.3 for k in range(max(pl[0] + 1, i - 3), i + 1))
+                        if not moved:
+                            start = i
+                            break
+                listen_idx = [i for i in pl if "Ryo. Listen." in smp[i]["dlg"]]
+                if start is not None and listen_idx:
+                    end = listen_idx[-1]
+                    win = smp[start:end + 1]
+            moving = [q for i, q in enumerate(win) if i > 0 and (abs(q["x"] - win[i - 1]["x"]) > 0.3 or abs(q["y"] - win[i - 1]["y"]) > 0.3)]
+            bad = [q for q in win if q["dir"] != 0 or q["fr"] not in (2, 6)]
+            lines = []
+            for q in win:
+                if q["dlg"] and (not lines or lines[-1] != q["dlg"][:40]):
+                    lines.append(q["dlg"][:40])
+            aoi_front[pth] = {"path": path_now, "reachedListen": seen_listen_done, "samples": len(win), "movingSamples": len(moving),
+                              "badSamples": len(bad), "dirs": sorted(set(q["dir"] for q in win)), "frames": sorted(set(q["fr"] for q in win)),
+                              "badExample": bad[0] if bad else None, "lines": lines}
+            await actx.close()
+        aoi_front_ok = all(v["path"] == p and v["reachedListen"] and v["samples"] >= 30 and v["movingSamples"] == 0 and v["badSamples"] == 0
+                           and any("Listen." in l for l in v["lines"]) for p, v in aoi_front.items())
+        check(aoi_front_ok, "live_aoi_stationary_facing_front_resting_frame_through_rush_lines_all_three_paths", aoi_front)
+
         await ctx.close()
 
         # ---- PART B: Full Uninterrupted 1x Walkthrough MP4 ----
