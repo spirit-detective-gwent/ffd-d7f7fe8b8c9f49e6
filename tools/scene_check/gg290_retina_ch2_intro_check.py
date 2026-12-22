@@ -177,18 +177,33 @@ def stitch_contact_sheet(panels, out_path):
     H = pad + rows * (th + hdr + pad)
     sheet = Image.new("RGB", (W, H), (18, 16, 14))
     draw = ImageDraw.Draw(sheet)
-    cap_font = None
+    cap_font_path = None
     for fp in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
         if os.path.isfile(fp):
-            cap_font = ImageFont.truetype(fp, 15)
+            cap_font_path = fp
             break
+
+    def fit_caption(text):
+        # GGD-477: shrink each caption's font until the measured text fits the panel width (8px left inset, 6px right margin)
+        size = 15
+        if not cap_font_path:
+            return None
+        f = ImageFont.truetype(cap_font_path, size)
+        while size > 8:
+            bb = f.getbbox(text)
+            if bb[2] - min(0, bb[0]) <= tw - 8 - 6:
+                break
+            size -= 1
+            f = ImageFont.truetype(cap_font_path, size)
+        return f
     for idx, (label, img) in enumerate(panels[:9]):
         r, c = divmod(idx, cols)
         x = pad + c * (tw + pad)
         y = pad + r * (th + hdr + pad)
         draw.rectangle([x - 1, y - 1, x + tw + 1, y + hdr + th + 1], outline=(140, 115, 80), width=1)
         draw.rectangle([x, y, x + tw, y + hdr], fill=(29, 26, 22))
-        draw.text((x + 8, y + 9), f"{idx + 1}. {label}", fill=(230, 211, 173), font=cap_font)
+        cap_text = f"{idx + 1}. {label}"
+        draw.text((x + 8, y + 9), cap_text, fill=(230, 211, 173), font=fit_caption(cap_text))
         tile = img.convert("RGB").resize((tw, th), Image.LANCZOS)
         sheet.paste(tile, (x, y + hdr))
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
