@@ -20463,7 +20463,7 @@ function learnBuy(S, id, again) {
 }
 /* GG-291 layout pass: Buy Cards row text as in approved v2_2 (screen-only; shared card data unchanged) */
 function g291BuyDesc(c) {
-  var M = { r_jab: 'A short jab. It does one job.', r_ouen: '+5 spirit. Next attack +1.', r_tape: 'Wrap the hands. Hold the line.',
+  var M = { r_crack: 'Deal 2. Ignores Guard; +1 if it<br>breaks one.', r_jab: 'A short jab. It does one job.', r_ouen: '+5 spirit. Next attack +1.', r_tape: 'Wrap the hands. Hold the line.',
             a_readln: '+5 spirit. Next attack +1.' };
   if (M[c.id]) return M[c.id];
   return learnPlain(c).replace(/\s*This can be aimed at a partner in a later duo rule\. Here it applies to you\./, '').trim();

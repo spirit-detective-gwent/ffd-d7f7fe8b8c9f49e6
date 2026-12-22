@@ -1349,6 +1349,152 @@ async def run_checks(site_dir, out_sheet):
                 await sw_walk_to_genji(wpg)
             await wctx.close()
 
+
+        # ------------------------------------------------------------------
+        # Layout checks for earlier GG-291 fixes (approved pictures), from Continue as Ryo, 390x844 and 375x667
+        # ------------------------------------------------------------------
+        LINES_JS = r"""(e) => { if (!e) return null; const out = []; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n;
+            while ((n = w.nextNode())) { for (let i = 0; i < n.length; i++) { const rg = document.createRange(); rg.setStart(n, i); rg.setEnd(n, i + 1); const r = rg.getBoundingClientRect(); if (!r.width) continue;
+                const t = Math.round(r.top); let L = out.find(o => Math.abs(o.t - t) < 4); if (!L) { L = {t: t, s: ''}; out.push(L); } L.s += n.data[i]; } }
+            return out.sort((a, b) => a.t - b.t).map(o => o.s.trim()); }"""
+        LAY_JS = r"""() => { const R = e => { if (!e) return null; const r = e.getBoundingClientRect(); return {l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height)}; };
+            const lines = LINESFN;
+            const modal = document.querySelector('#wenh .g291-modal');
+            const sub = document.querySelector('#wenh .g291-buysub');
+            const arr = document.querySelector('#wenh .g291-earr');
+            return {
+              modal: modal ? {mode: modal.dataset.mode, card: R(modal.querySelector('.g291-single-card')), head: R(modal.querySelector('.g291-mhead')), headLines: lines(modal.querySelector('.g291-mhead')),
+                               pill: R(modal.querySelector('.g291-mpill')), math: R(modal.querySelector('.g291-mmath')), btns: R(modal.querySelector('.g291-mbtns'))} : null,
+              sub: sub ? {lines: lines(sub)} : null,
+              descs: [...document.querySelectorAll('#wenh .g291-bdesc')].map(e => ({t: e.textContent.trim(), lines: lines(e)})),
+              arr: arr ? {r: R(arr), fs: parseFloat(getComputedStyle(arr).fontSize)} : null,
+              chips: [...document.querySelectorAll('#wenh .g291-echip-c')].map(c => ({card: R(c.querySelector('.card')), kw: R(c.querySelector('.kw')), name: R(c.querySelector('.name'))})),
+              cta: R(document.querySelector('#wenh #ehEvo')), tiles: [...document.querySelectorAll('#wenh .g291-etile')].map(R),
+              evoBoxes: [...document.querySelectorAll('#wenh .g291-eprev .card, #wenh .g291-earr, #wenh .g291-etile, #wenh #ehEvo, #wenh .g291-echip-c')].map(e => { const r = R(e); let clipped = false; for (let a = e.parentElement; a && a.id !== 'wenh'; a = a.parentElement) { const cs = getComputedStyle(a); if (/(hidden|clip|auto|scroll)/.test(cs.overflowX) && a.scrollWidth > a.clientWidth + 1) clipped = true; }
+                  return {cls: (e.className || e.id).toString().slice(0, 30), r: r, cutX: !r || r.l < -1 || r.r > innerWidth + 1 || e.scrollWidth > e.clientWidth + 1 || clipped}; }),
+              grids: [...document.querySelectorAll('#wenh .g291-pgrid')].map(g => ({r: R(g), stacks: [...g.querySelectorAll('.g291-stk')].map(s => R(s)), gap: parseFloat(getComputedStyle(g).rowGap) || 0})),
+              adds: [...document.querySelectorAll('#wenh #g291BoxGrid .g291-stk')].map(s => { const b = s.querySelector('.g291-act.add'); return {id: s.dataset.id, greyed: b ? (b.disabled || b.getAttribute('aria-disabled') === 'true') : null}; }),
+              deckStacks: [...document.querySelectorAll('#wenh #g291DeckGrid .g291-stk')].map(s => ({id: s.dataset.id, n: parseInt(((s.querySelector('.g291-cnt') || {}).textContent || '').replace(/\D/g, ''), 10) || 1})),
+              vh: innerHeight, vw: innerWidth, docW: document.documentElement.scrollWidth }; }""".replace("LINESFN", LINES_JS)
+        async def lay(pg):
+            return await pg.evaluate(LAY_JS)
+        def near(a, b, tol):
+            return a is not None and abs(a - b) <= tol
+        def orphan(lines):
+            return bool(lines) and len(lines) > 1 and len(lines[-1].split()) < 2
+
+        async def lay_tap(pg, sel):
+            loc = pg.locator(sel).first
+            if await loc.count():
+                bb = await loc.bounding_box()
+                if bb:
+                    await pg.touchscreen.tap(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2); await pg.wait_for_timeout(800); return True
+            return False
+
+        for lay_w, lay_h in ((390, 844), (375, 667)):
+            lt = f"{lay_w}x{lay_h}"
+            lctx = await browser.new_context(viewport={"width": lay_w, "height": lay_h}, is_mobile=True, has_touch=True, device_scale_factor=1)
+            lpg = await lctx.new_page()
+            await lpg.route("**/index.html**", _rt)
+            await lpg.goto(url, wait_until="domcontentloaded")
+            await lpg.evaluate("(st) => { localStorage.clear(); Object.entries(st).forEach(([k, v]) => localStorage.setItem(k, v)); }", json.loads(sw_state))
+            await lpg.reload(wait_until="domcontentloaded")
+            await lpg.wait_for_function("() => !!(window.WORLD_API)", timeout=30000)
+            await lpg.wait_for_timeout(2500)
+            await lpg.touchscreen.tap(lay_w // 2, 420); await lpg.wait_for_timeout(800)
+            cbb = await lpg.locator("#btnStory").bounding_box()
+            await lpg.touchscreen.tap(cbb["x"] + cbb["width"] / 2, cbb["y"] + cbb["height"] / 2); await lpg.wait_for_timeout(5000); await sw_settle(lpg)
+            await sw_genji_menu(lpg)
+
+            # Evolve Moves (approved v2_1): arrow size, chip role pill low on the art just above the name, CTA at the bottom
+            await sw_tap(lpg, {"Evolve moves"}, 2200)
+            m = await lay(lpg)
+            chips_ok = len(m["chips"]) > 0 and all(c["card"] and c["kw"] and c["name"] and c["kw"]["b"] <= c["name"]["t"] + 2
+                                                   and (c["name"]["t"] - c["kw"]["b"]) <= 6 and (c["kw"]["t"] - c["card"]["t"]) >= 0.4 * c["card"]["h"] for c in m["chips"])
+            gap_bottom = (lay_h - m["cta"]["b"]) if m["cta"] else None
+            tiles_bottom = max((t["b"] for t in m["tiles"]), default=None)
+            gap_tiles = (m["cta"]["t"] - tiles_bottom) if (m["cta"] and tiles_bottom is not None) else None
+            if lay_w == 390:
+                bottom_ok = gap_bottom is not None and 6 <= gap_bottom <= 20 and gap_tiles is not None and gap_tiles >= 40
+            else:
+                # The approved v2_1 picture is 390x844 only, so at 375x667 the bottom-gap values are not compared.
+                # Still require no overlap between the Evolve button and the stat tiles, and nothing cut off sideways.
+                eb = m.get("evoBoxes") or []
+                overlap = bool(m["cta"]) and tiles_bottom is not None and m["cta"]["t"] < tiles_bottom
+                cut = [b for b in eb if b["cutX"]]
+                bottom_ok = len(eb) > 0 and not overlap and not cut and m["docW"] <= lay_w + 1
+                m["evo375"] = {"overlapCtaTiles": overlap, "cutOff": cut, "docW": m["docW"], "boxes": len(eb)}
+            rec(m["arr"] is not None and m["arr"]["fs"] >= 32 and chips_ok and bottom_ok,
+                f"layout_evolve_arrow_chip_pill_bottom_gap_as_v2_1_{lt}",
+                {"arrowPx": m["arr"] and m["arr"]["fs"], "chips": [{"pillAboveName": c["name"]["t"] - c["kw"]["b"], "pillFromCardTop": c["kw"]["t"] - c["card"]["t"], "cardH": c["card"]["h"]} for c in m["chips"]],
+                 "ctaBottomGap": gap_bottom, "tilesToCta": gap_tiles, "at375": m.get("evo375"),
+                 "source": "approved v2_1_genji_evolve_moves.png (390x844 only; at 375x667 bottom gap not compared, only no overlap and nothing cut off)"})
+            await sw_back_to_genji(lpg)
+            await sw_tap(lpg, {"Switch up your style"}, 2200)
+
+            # Edit Deck (approved v4_2 at 390x844: 4 card rows visible in each pane)
+            await sw_tap(lpg, {"EDIT DECK"}, 1500)
+            m = await lay(lpg)
+            rows_fit = []
+            for g in m["grids"]:
+                if g["stacks"]:
+                    sh = max(s["h"] for s in g["stacks"])
+                    rows_fit.append(int((g["r"]["h"] + g["gap"]) // (sh + g["gap"])))
+            deck_counts = {d["id"]: d["n"] for d in m["deckStacks"]}
+            add_rule = []
+            for a in m["adds"]:
+                lim = 4
+                expect_grey = deck_counts.get(a["id"], 0) >= lim
+                add_rule.append({**a, "inDeck": deck_counts.get(a["id"], 0), "limit": lim, "expectGrey": expect_grey, "ok": a["greyed"] == expect_grey})
+            if lay_w == 390:
+                rec(len(rows_fit) == 2 and all(r >= 4 for r in rows_fit), "layout_edit_deck_4_card_rows_fit_390x844",
+                    {"rowsFit": rows_fit, "grids": [g["r"] for g in m["grids"]], "stackH": [max((s["h"] for s in g["stacks"]), default=None) for g in m["grids"]], "source": "approved v4_2_genji_switch_style_edit_deck.png (4 rows of stacks)"})
+            rec(len(add_rule) > 0 and all(a["ok"] for a in add_rule) and any(a["expectGrey"] for a in add_rule),
+                f"layout_edit_deck_disabled_add_follows_copy_limit_{lt}", {"adds": add_rule, "deckStacks": m["deckStacks"], "source": "deck copy limit COP (4 for common/uncommon/rare)"})
+
+            # Buy Cards (approved v2_2): subtitle balanced, no description ends with an orphaned last word
+            await sw_tap(lpg, {"BUY CARDS"}, 1500)
+            m = await lay(lpg)
+            sub_ok = m["sub"] is not None and m["sub"]["lines"] == ["Add an extra copy of any basic move to your collection", "(max 6 per move)."]
+            orph = [d for d in m["descs"] if orphan(d["lines"])]
+            rec(sub_ok and len(m["descs"]) > 0 and not orph, f"layout_buy_cards_no_orphaned_last_word_{lt}",
+                {"subtitle": m["sub"], "orphans": orph, "descs": m["descs"], "source": "approved v2_2_genji_switch_style.png"})
+
+            # Break Down confirmations (approved v5_2 / v5_3 at 390x844): vertical placement and heading break
+            await sw_tap(lpg, {"BREAK DOWN"}, 1500)
+            await lay_tap(lpg, "#wenh .g291-mc")
+            await lay_tap(lpg, "#g291BdGo")
+            try: await lpg.wait_for_selector('#wenh .g291-modal[data-mode="single"]', timeout=5000)
+            except Exception: pass
+            await lpg.wait_for_timeout(500)
+            m = await lay(lpg); md = m["modal"] or {}
+            if lay_w == 390:
+                ok = md.get("mode") == "single" and md.get("card") and near(md["card"]["t"], 90, 8) and md.get("head") and near(md["head"]["t"], 434, 12) \
+                    and md.get("btns") and near(md["btns"]["t"], 760, 8) and near(lay_h - md["btns"]["b"], 26, 6)
+            else:
+                ok = md.get("mode") == "single" and md.get("btns") and md["btns"]["b"] <= lay_h and md.get("card") and md["card"]["t"] >= 0
+            ok = ok and md.get("headLines") == ["Break down this card", "for Spirit Essence?"]
+            rec(bool(ok), f"layout_breakdown_single_confirm_placed_and_heading_break_as_v5_2_{lt}",
+                {"modal": md, "source": "approved v5_2_breakdown_confirm_single.png: card top 90, heading top ~434, buttons 760-819, heading 'Break down this card' / 'for Spirit Essence?'"})
+            await lay_tap(lpg, "#g291BdNo")
+            for _ in range(2):
+                await lay_tap(lpg, "#wenh .g291-mc:not(.sel)")
+            await lay_tap(lpg, "#g291BdGo")
+            try: await lpg.wait_for_selector('#wenh .g291-modal[data-mode="multi"]', timeout=5000)
+            except Exception: pass
+            await lpg.wait_for_timeout(500)
+            m = await lay(lpg); md = m["modal"] or {}
+            hl = md.get("headLines") or []
+            if lay_w == 390:
+                ok = md.get("mode") == "multi" and md.get("pill") and near(md["pill"]["t"], 64, 8) and md.get("head") and near(md["head"]["t"], 469, 12) \
+                    and md.get("btns") and near(md["btns"]["t"], 760, 8) and near(lay_h - md["btns"]["b"], 26, 6)
+            else:
+                ok = md.get("mode") == "multi" and md.get("btns") and md["btns"]["b"] <= lay_h
+            ok = ok and len(hl) == 2 and hl[0].startswith("Break down these") and hl[1] == "for Spirit Essence?"
+            rec(bool(ok), f"layout_breakdown_multi_confirm_placed_and_heading_break_as_v5_3_{lt}",
+                {"modal": md, "source": "approved v5_3_breakdown_confirm_multi_wave.png: title pill top 64, buttons 760-817, heading breaks before 'for Spirit Essence?'"})
+            await lctx.close()
+
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
             {"console": console_errors[:3], "page": page_errors[:3]})
