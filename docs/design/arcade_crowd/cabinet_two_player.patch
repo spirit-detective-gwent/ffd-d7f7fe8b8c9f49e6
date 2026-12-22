@@ -1,0 +1,11 @@
+--- a/index.html
++++ b/index.html
+@@ -64489,7 +64489,7 @@
+     else if (k === 'street') { /* steering wheel + shifter */
+       g.strokeStyle = '#1a1a20'; g.lineWidth = 4; g.beginPath(); g.ellipse(x + 46, y + 108, 15, 9, 0, 0, 7); g.stroke(); g.strokeStyle = '#3a3a44'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 31, y + 108); g.lineTo(x + 61, y + 108); g.moveTo(x + 46, y + 108); g.lineTo(x + 46, y + 117); g.stroke(); ell(g, x + 46, y + 108, 3.5, 2.5, trim, 1);
+       g.strokeStyle = '#2a2a30'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + 80, y + 116); g.lineTo(x + 80, y + 104); g.stroke(); ell(g, x + 80, y + 103, 4, 4, '#e8e0d0', 1.5); btn(x + 16, y + 112, '#ff5050'); }
+-    else if (k === 'fighter') { stick(x + 20, y + 112, '#e83a3a'); [[44, 106], [56, 104], [68, 106], [44, 116], [56, 114], [68, 116]].forEach(function (b, i) { btn(x + b[0], y + b[1], ['#ffd860', '#ff9a3a', '#e83a3a', '#5ad8ff', '#7aff9a', '#c8a0f0'][i]); }); btn(x + 88, y + 108, '#e8e0d0'); }
++    else if (k === 'fighter') { /* two-player Shonen Showdown deck: P1 stick left, P2 stick right (same stick() art), 3 buttons each, start in the middle */ stick(x + 14, y + 112, '#e83a3a'); stick(x + 86, y + 112, '#e83a3a'); [[27, 106], [35, 104], [43, 106]].forEach(function (b, i) { btn(x + b[0], y + b[1], ['#ffd860', '#ff9a3a', '#e83a3a'][i]); }); [[30, 116], [38, 114]].forEach(function (b, i) { btn(x + b[0], y + b[1], ['#5ad8ff', '#7aff9a'][i]); }); [[57, 106], [65, 104], [73, 106]].forEach(function (b, i) { btn(x + b[0], y + b[1], ['#ffd860', '#ff9a3a', '#e83a3a'][i]); }); [[62, 116], [70, 114]].forEach(function (b, i) { btn(x + b[0], y + b[1], ['#5ad8ff', '#c8a0f0'][i]); }); btn(x + 50, y + 117, '#e8e0d0'); }
+     else { stick(x + 26, y + 112, k === 'shooter' ? '#ff5ac8' : '#ffd860'); btn(x + 58, y + 110, '#e83a3a'); btn(x + 72, y + 108, '#5ad8ff'); btn(x + 88, y + 106, '#e8e0d0'); }
+     /* coin door */
+     box(g, x + 26, y + 136, 48, 36, '#1a1820', 2, 3); [[38], [62]].forEach(function (c) { box(g, x + c[0] - 6, y + 142, 12, 14, '#2a2830', 1.5, 2); g.fillStyle = '#ff5a3a'; g.fillRect(x + c[0] - 1, y + 145, 2, 8); glowAt(g, x + c[0], y + 149, 10, 'rgba(255,90,58,.6)'); });
