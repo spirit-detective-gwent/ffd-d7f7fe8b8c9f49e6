@@ -937,7 +937,7 @@ async def run_checks(site_dir, out_sheet):
             out.A_after = { spent: ra2.spent, enh: ra2.enh, v: STORY.breakValue(A, ra2) };
             var e0 = A.ess | 0; var res = STORY.breakDownKeys(A, [ka]);
             out.A_break = { ok: res.ok, total: res.total, gained: (A.ess | 0) - e0 };
-            // B: enhance, evolve, refund must return exactly what was really spent
+            // B: enhance, evolve, New Game+ Enhancements Fresh: the card keeps its evolved id, enhancements cleared, spent 0, Break Down pays base only
             var B = { chapter: 2, act: 'ryo' }; STORY.ensure(B); B.ess = 200;
             var kb = spareNotInDeck(B, 'r_jab'); var rb = STORY.rec(B, kb);
             var eb = B.ess | 0;
@@ -948,7 +948,9 @@ async def run_checks(site_dir, out_sheet):
             rb.id = 'r_onetwo'; rb.enh = (rb.enh || []).slice();
             out.B_evoPrice = price2; out.B_realSpend = eb - (B.ess | 0); out.B_spentField = rb.spent; out.B_enhAfterEvo = rb.enh;
             out.B_refund = ngReset(B);
-            var rb2 = STORY.rec(B, kb); out.B_after = { spent: rb2.spent, v: STORY.breakValue(B, rb2) };
+            var rb2 = STORY.rec(B, kb); out.B_after = { id: rb2.id, enh: rb2.enh || [], spent: rb2.spent, v: STORY.breakValue(B, rb2), rarity: (ENGINE.cards()[rb2.id] || {}).rarity };
+            var e1 = B.ess | 0; var resB = STORY.breakDownKeys(B, [kb]);
+            out.B_break = { ok: resB.ok, total: resB.total, gained: (B.ess | 0) - e1 };
             // C: spent survives save and reload (JSON round trip of the save)
             var C = { chapter: 2, act: 'ryo' }; STORY.ensure(C); C.ess = 200;
             var kc = spareNotInDeck(C, 'r_hook'); var rc = STORY.rec(C, kc); enhance(C, rc);
@@ -968,9 +970,12 @@ async def run_checks(site_dir, out_sheet):
             and A_break.get("ok") and A_break.get("gained") == A_v.get("base"),
             "ngplus_enh_reset_then_breakdown_pays_base_only", rf)
         B_after = rf.get("B_after") or {}
-        rec(rf.get("B_refund") == rf.get("B_realSpend") and rf.get("B_realSpend") == (rf.get("B_enhPrice") or 0) + (rf.get("B_evoPrice") or 0),
-            "ngplus_enh_reset_after_enhance_and_evolve_refunds_real_spend",
-            {k: rf.get(k) for k in ("B_enhPrice", "B_evoPrice", "B_realSpend", "B_spentField", "B_enhAfterEvo", "B_refund", "B_after")})
+        B_v = B_after.get("v") or {}
+        B_break = rf.get("B_break") or {}
+        rec(B_after.get("id") == "r_onetwo" and B_after.get("enh") == [] and B_v.get("spent") == 0
+            and B_v.get("total") == B_v.get("base") and B_break.get("ok") and B_break.get("gained") == B_v.get("base"),
+            "ngplus_enh_reset_after_enhance_and_evolve_keeps_evolved_id_clears_enh_spent0_breakdown_base_only",
+            {k: rf.get(k) for k in ("B_enhPrice", "B_evoPrice", "B_realSpend", "B_spentField", "B_enhAfterEvo", "B_refund", "B_after", "B_break")})
         C_ = rf.get("C") or {}
         rec(C_.get("before") and C_.get("after") == C_.get("before") and (C_.get("v") or {}).get("spent") == C_.get("before"),
             "card_spent_survives_save_and_reload", C_)
