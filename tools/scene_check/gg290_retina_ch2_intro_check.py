@@ -1227,6 +1227,23 @@ def main():
         if ln.startswith("[FAIL]"):
             print(ln[:600], flush=True)
     check(bp.returncode == 0, "ban_platform_position_ryo_aoi_stop_at_ban_window_doors_miss_all_paths_both_sizes", bp_line)
+    # GGD-477: focused checks (beside this file), wired in the same way as the Ban platform position check
+    for fn, nm in (("gg290_door_sound_check.py", "door_sound"),
+                   ("gg290_facing_check.py", "facing_first_visible_town_frame"),
+                   ("gg290_title_card_check.py", "title_card_chapter_two"),
+                   ("gg290_train_once_check.py", "train_once_ban_train_real_route"),
+                   ("gg290_city_order_check.py", "city_order_after_black"),
+                   ("gg290_tb_shout_check.py", "tb_shout_caption_removed"),
+                   ("gg290_boarding_check.py", "boarding_second_train_approved_design")):
+        sub = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), fn)],
+                             capture_output=True, text=True)
+        sub_line = next((ln for ln in sub.stdout.splitlines() if ln.startswith("SUMMARY:")), "no summary")
+        for ln in sub.stdout.splitlines():
+            if ln.startswith("[FAIL]"):
+                print(f"{nm}: " + ln[:600], flush=True)
+        if sub.returncode != 0 and sub_line == "no summary":
+            print(f"{nm}: " + (sub.stderr or "")[-600:], flush=True)
+        check(sub.returncode == 0, nm, sub_line)
     pas = sum(1 for ok, _, _ in results if ok)
     fai = sum(1 for ok, _, _ in results if not ok)
     print(f"SUMMARY: {pas} PASS, {fai} FAIL", flush=True)
