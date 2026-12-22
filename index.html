@@ -27363,7 +27363,7 @@ function infArrow() { // v4.2: when hurt, an arrow at the screen edge points to 
   var k = Math.min((W.vw / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (W.vh / 2 - m) / Math.abs(Math.sin(ang) || 1e-6));
   a.className = 'on'; a.style.transform = 'translate(' + (W.vw / 2 + Math.cos(ang) * k - 18).toFixed(0) + 'px,' + (W.vh / 2 + Math.sin(ang) * k - 18).toFixed(0) + 'px)'; a.firstChild.style.transform = 'rotate(' + (ang * 180 / Math.PI).toFixed(0) + 'deg)';
 }
-function leave() { W.scGen = (W.scGen | 0) + 1; if (W.inside) intExit(true); W.on = false; ST.inWorld = false; ST.backTo = null; UI.show('title'); ev('world:leave'); }
+function leave() { W.scGen = (W.scGen | 0) + 1; W.ch2IntroArc = 0; W.ch1Chase = 0; if (W.inside) intExit(true); W.on = false; ST.inWorld = false; ST.backTo = null; UI.show('title'); ev('world:leave'); }
 var INTRO = [
   '<b>Kitsune Ridge Academy</b><p>The school sits on an old Warden shrine. Its seal held the dark back, until last night.</p>',
   '<p>The Flame half of the broken seal chose <b>Ryo Kazan</b>, the school\u2019s most famous delinquent.</p>',
@@ -28039,7 +28039,7 @@ function wTrack() { var D = W.inside && INT[W.inside.id]; if (D && D.c2) return 
 var MAP_POST = 'map_post'; /* live: music/map_post.mp3 = "Undaunted" (Kevin MacLeod, CC BY 4.0), see MUS_CRED + credits */
 function mapTrack() { try { if (!W.inside && (SAVE.chapter | 0) <= 1 && typeof minisLeft === 'function' && minisLeft() === 0) return MAP_POST; } catch (e) {} return 'map'; }
 root.FFF_WTRACK = function () { return wTrack(); };
-function wMus() { var t = wTrack(); if (typeof ckSurfWall === 'function') ckSurfWall(false); if (!W.on || W.opMus || !t) return; if (AU.st.want === t && AU.st.track === t) return; if (AU.st.want === 'intro' && t === 'map') return; AU.music(t, { slow: AU.st.want && AU.st.want !== t ? 1 : 0 }); ev('world:music:' + t); }
+function wMus() { var t = wTrack(); if (typeof ckSurfWall === 'function') ckSurfWall(false); if (!W.on || W.opMus || !t) return; if (W.ch2IntroArc && t === 'c2complex') return; /* chase music: the town's song waits for the title slam while the Chapter 2 intro arc plays ch1_chase */ if (AU.st.want === t && AU.st.track === t) return; if (AU.st.want === 'intro' && t === 'map') return; AU.music(t, { slow: AU.st.want && AU.st.want !== t ? 1 : 0 }); ev('world:music:' + t); }
 var built = false;
 /* v6.5.13 (Ernest): a save written before the opening finished (SAVE.intro 0) used to Continue as free roam with no
  * crowds, no ambushes and no bosses (all of them wait for SAVE.intro). On a cold Continue (page load) such a save either
@@ -35674,7 +35674,7 @@ function c2Ask() { /* Title > Chapter Two / Journal: carry the cleared save over
   dialog('<b>Chapter Two \u2014 The Central District</b><p>Kitsune-Ch\u016b\u014d, downtown, after dark. ' + (has ? 'Your decks, Shared Double, Bond, Essence, yen, gear and sodas come with you.' : 'No cleared Chapter One here yet: start with a balanced preset (Bond Lv 4, Shared Double, \u00a530).') + '</p>',
     [['Not now', function () { if (!SAVE.intro) leave(); }]].concat(has ? [['Fresh preset', function () { c2Begin(true); }], ['Continue my save', function () { c2Begin(false); }, 'hot']] : [['Start Chapter Two', function () { c2Begin(true); }, 'hot']])); }
 /* ---------- the arrival cinematic, Central Station Plaza ---------- */
-function c2Cine() { c2MaskTetsu(); var S = c2S(); if (root.FFF_SKIP_C2_CINE || W._c2SkipCine) { W._c2SkipCine = 0; if (!S.e.arrive) { S.e.arrive = 1; save(); c2QStart(CQ.arrive); ev('world:c2:cine:skip'); } c2AbortTalk(); return; } if (S.e.arrive || c2Room() !== 'town') return; S.e.arrive = 1; save(); ev('world:c2:cine:start');
+function c2Cine() { c2MaskTetsu(); var S = c2S(); if (root.FFF_SKIP_C2_CINE || W._c2SkipCine) { W._c2SkipCine = 0; W.ch2IntroArc = 0; W.ch1Chase = 0; if (!S.e.arrive) { S.e.arrive = 1; save(); c2QStart(CQ.arrive); ev('world:c2:cine:skip'); } c2AbortTalk(); return; } if (S.e.arrive || c2Room() !== 'town') return; S.e.arrive = 1; save(); ev('world:c2:cine:start');
   var r = W.ryo, a = W.aoi; r.x = C2W.start[0]; r.y = C2W.start[1]; r.dir = 0; a.x = r.x + 62; a.y = r.y + 4; a.dir = 0; resetTrail(r.x, r.y, 0); place(r); place(a); camera(true); sLock(1, 'c2cine'); W.cut = true;
   var y0 = r.y + 6, ch = c2Npc(C2PUNK, r.x - 520, y0, 0), bo = c2Npc(C2CINE2, r.x - 590, y0 + 46, 0); ch.el.classList.add('c2cin'); bo.el.classList.add('c2cin'); ch.src2 = ch.src; W.c2n.cinCh = ch; W.c2n.cinBo = bo;
   var sp = 120 / Math.max(0.25, cinK()), fin = function () { W.cut = false; sLock(0, 'c2cine'); rdyOff(W.ryo); ev('world:c2:cine:end'); c2QStart(CQ.arrive);
@@ -40399,7 +40399,7 @@ function mbOpen(B) { if (B.out) return; B.out = 1; W.cutRun = null; mbUnzoom(B);
     F.fr.style.visibility = 'visible'; F.fr.style.pointerEvents = 'auto'; mbGo(); try { if (F.win && F.win.SFX) F.win.SFX.unlock(); } catch (e1) {}
     requestAnimationFrame(function () { F.fr.style.opacity = '1'; try { F.fr.contentWindow.focus(); } catch (e2) {} }); mbDuck(0.55); ev('world:mb:go:' + Math.round(performance.now() - F.t0)); })(); }
 /* the station (the existing scene, from the ticket machines): its clock is the time since the riders hit the doors; the chase's gap buys a little */
-function mbStation(B) { if (B.stnOn) return; B.stnOn = 1; var DZ = root.FFF_DISTRICT, k = cinK(), hold = Math.round(1300 * Math.max(k, 0.4)), F = MBF;
+function mbStation(B) { if (B.stnOn) return; B.stnOn = 1; if (root.FFF_CH2_INTRO) W.ch2IntroArc = 1; /* chase music: the Ch1 -> Ch2 intro arc starts here, so the station's platform / miss / close cuts leave ch1_chase playing until Aoi's "Ryo. Listen." (sharpSilence) */ var DZ = root.FFF_DISTRICT, k = cinK(), hold = Math.round(1300 * Math.max(k, 0.4)), F = MBF;
   var bon = Math.max(0, Math.min(1.5, (60 - (B.gap == null ? 60 : B.gap)) / 20)); B.dep = MB.dep0 + bon; ev('world:mb:station:' + B.dep.toFixed(1));
   var dropped = 0, drop = function () { if (dropped || !F || !F.fr) return; dropped = 1; F.fr.style.pointerEvents = 'none'; F.fr.style.transition = 'none'; F.fr.style.opacity = '0'; setTimeout(function () { if (MBF === F) mbDrop(); }, 520); }; /* hard cut to the station's first frame (no fade, no dark dip) */
   if (!(DZ && DZ.station && DZ.station.play)) { drop(); mbEnd(B, 'gate'); return; }
@@ -40455,7 +40455,7 @@ function mbEnd(B, grade) { if (B.end) return; if (grade === 'gate' && !B.gateOK)
   var fin = function () { save(); ev('world:ess:' + n + ':bike'); if (typeof hud === 'function') hud(); ev('world:bike:board'); W.ch2IntroArc = 1; mbClose(B); var d = B.done; if (d) d(); };
   var DZ = root.FFF_DISTRICT; if (DZ && DZ.stopSound) DZ.stopSound(); if (root.FFF_CH2_INTRO) { fin(); return; } scene(null, L, fin); }
 /* the station's last frame and the held map stay up until the stage clears under the next black (sotaShrineOff), so the plaza never flashes back */
-function mbClose(B) { if (B.closed) return; B.closed = 1; sotaChaseCut('close'); mbEngine('stop'); mbUnzoom(B); if (B.stn) { try { B.stn.stop(); } catch (x) {} B.stn = null; } var DZ = root.FFF_DISTRICT; if (DZ && DZ.stopSound) DZ.stopSound(); mbDrop();
+function mbClose(B) { if (B.closed) return; B.closed = 1; sotaChaseCut('close'); try { var Ag = root.AUDIO && root.AUDIO.st; if (W.ch2IntroArc && W.ch1Chase && Ag && Ag.ctx && Ag.track === 'ch1_chase' && typeof sotaMusLvl === 'function') { var tg = Ag.ctx.currentTime; Ag.mus.gain.cancelScheduledValues(tg); Ag.mus.gain.setTargetAtTime(sotaMusLvl(Ag), tg, 0.25); } } catch (eG) {} /* chase music: undo the station duck (0.8) so ch1_chase carries on at its normal level through the platform, train and plaza */ mbEngine('stop'); mbUnzoom(B); if (B.stn) { try { B.stn.stop(); } catch (x) {} B.stn = null; } var DZ = root.FFF_DISTRICT; if (DZ && DZ.stopSound) DZ.stopSound(); mbDrop();
   [W.ryo, W.aoi].forEach(function (s, i) { s.x = B.home[i][0]; s.y = B.home[i][1]; s.dir = B.home[i][2]; });
   var off = function () { if (B.offDone) return; B.offDone = 1; var wd = document.getElementById('world'); if (B.hold) { W.paused = B.hold.p; if (wd) wd.style.visibility = B.hold.v; B.hold = null; } if (B.el) { B.el.remove(); } bkDlgDown(B); RKS.busy = 0; ev('world:mb:off'); };
   (W.sotaOffQ = W.sotaOffQ || []).push(off); setTimeout(off, 2600);
@@ -42210,7 +42210,7 @@ c2Go = function (k, at) {
   var D = W.inside && INT[W.inside.id];
   if (D && D.c2 === 'gym' && AU && AU.music) { if (v640LessonPast()) v640MarkDescent(); var g = v640GymTrack(); AU.music(g); ev('world:music:' + g + ':gym'); return; }
   var bb = c2BossBase(); if (bb && AU && AU.music) { if (D && D.id === 'c2_nq_dclock' && typeof wTrack === 'function' && wTrack() === 'safe_room') { if (AU.st.want !== 'safe_room') AU.music('safe_room', { slow: 1 }); ev('world:music:safe_room:dclock'); return; } /* v6.7.2: Masa's Time clock safe room keeps safe_room.mp3 (the boss theme forced here overrode it) */ AU.music(bb); ev('world:music:' + bb + ':boss'); return; } /* v6.5.64: a rival boss's building plays his theme */
-  if (D && (D.mus === 'c2complex' || D.mus === 'c2night') && AU && AU.music) { var ct = v6590Sad() ? 'c2heartbreak' : 'c2complex'; AU.music(ct); ev('world:music:' + ct + ':force'); }
+  if (D && (D.mus === 'c2complex' || D.mus === 'c2night') && AU && AU.music) { var ct = v6590Sad() ? 'c2heartbreak' : 'c2complex'; if (!(W.ch2IntroArc && ct === 'c2complex')) AU.music(ct); ev('world:music:' + ct + ':force'); }
 };
 /* v6.5.64: Ch2 boss building music. A building plays its boss's theme while he is a target: not your own gang's building,
    medallion not taken yet (solo = every building). Kager\u014d's roof always plays his. Shops and own-gang/sealed buildings keep the street track. */
@@ -93401,7 +93401,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         if (e) framesR(e, r.dir | 0, [1, 0, 1, 0, 1], 160, go); else go(); });
       walk(r, r.x - 130, r.y + 40, 110, n); if (a) walk(a, r.x - 186, r.y + 48, 110, n); }
     function fist(go) { var e = r._stg || hold(r, 'ryo_clench', 1, r.dir | 0); if (!e) { go(); return; } framesR(e, r.dir | 0, [1, 2, 3], 220, go); }
-    function sharpSilence(go) { sev('arv:silence'); W.ch2IntroArc = 0; try { if (typeof sotaChaseCut === 'function') sotaChaseCut('aoi_silence'); } catch (eS1) {} try { if (typeof AU !== 'undefined' && AU.music) AU.music(null); else if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (eS2) {} try { var A = root.AUDIO && root.AUDIO.st; if (A && A.sg && A.ctx) { var t = A.ctx.currentTime; A.sg.gain.cancelScheduledValues(t); A.sg.gain.setValueAtTime(0, t); } } catch (eS3) {} ev('world:ch2intro:silence'); setTimeout(function () { try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (eP3) {} }, 120); go(); }
+    function sharpSilence(go) { sev('arv:silence'); W.ch2IntroArc = 0; W.ch1Chase = 0; try { if (typeof sotaChaseCut === 'function') sotaChaseCut('aoi_silence'); } catch (eS1) {} try { if (typeof AU !== 'undefined' && AU.music) AU.music(null); else if (root.AUDIO && root.AUDIO.music) root.AUDIO.music(null); } catch (eS2) {} try { var A = root.AUDIO && root.AUDIO.st; if (A && A.sg && A.ctx) { var t = A.ctx.currentTime; A.sg.gain.cancelScheduledValues(t); A.sg.gain.setValueAtTime(0, t); } } catch (eS3) {} ev('world:ch2intro:silence'); setTimeout(function () { try { if (root.AUDIO && root.AUDIO.preloadMusic) root.AUDIO.preloadMusic('c2complex'); } catch (eP3) {} }, 120); go(); }
     function fin() {
       var unlock = function () { sev('arv:end'); stgClear(); W.arv = null; W.arvWall = 0; if (a && a.el) a.el.style.visibility = aVis; W.cut = false; W.dlg = false; sLock(0, 'c2cine'); try { rdyOff(W.ryo); } catch (e) {} ev('world:c2:cine:end'); c2QStart(CQ.arrive);
         setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); };
@@ -94682,6 +94682,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
 
     /* Metallic train doors snap shut over the live platform boarding beat, then swap Ch1->Ch2 under 100% opaque black (no_early_despawn_before_fade) */
     var fromPlat = !!opt.fromPlatform;
+    if (!fromPlat && !W._ch2BridgeActive) { W.ch2IntroArc = 1; try { if (typeof AU !== 'undefined' && AU.music && !(W.ch1Chase && root.AUDIO && root.AUDIO.st && root.AUDIO.st.track === 'ch1_chase')) { W.ch1Chase = 1; AU.music('ch1_chase'); } } catch (eChD) {} } /* chase music: a Chapter Two start that opens on the train doors (Journal, Reset, Chapter Two card) plays ch1_chase from the doors; kept, not restarted, when the chase brought it here */
     if (fromPlat) {
       el.style.background = 'transparent';
       el.classList.remove('shut');
@@ -94916,6 +94917,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
   function transitionFromCh1(sotaShrineOffFn) {
     W.ch2IntroArc = 1;
     W._ch2BridgeActive = 1;
+    try { if (typeof AU !== 'undefined' && AU.music && !(W.ch1Chase && root.AUDIO && root.AUDIO.st && root.AUDIO.st.track === 'ch1_chase')) { W.ch1Chase = 1; AU.music('ch1_chase'); } } catch (eChT) {} /* chase music: with no chase before it (FFF_BIKE_OFF) the intro still opens on the platform with ch1_chase; a chase that brought it here keeps playing, not restarted */
     playPlatformBoard(function () {
       playTrainBridge({ direct: false, fromPlatform: true }, function () {
       SAVE.ch1 = 1; SAVE.chase = 1; delete SAVE.chk;
