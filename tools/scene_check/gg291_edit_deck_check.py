@@ -121,6 +121,19 @@ async def run_checks(site_dir, out_sheet):
             ok = ov["docW"] <= ov["winW"] + 1 and ov["shW"] <= ov["shC"] + 1
             rec(ok, f"no_horizontal_overflow_{label}", ov)
 
+        # Menu-only check page: this page's window.SAVE is its own seeded object, so the leader change moves that
+        # object's cards/deck/own between leaders the same way the old in-hub switch handler did.
+        LEADER_JS = """(to) => { var S = window.SAVE; if ((S.act || 'ryo') === to) return S.act;
+            S.chars = S.chars || {};
+            S.chars[S.act || 'ryo'] = { cards: S.cards, deck: S.deck, own: S.own };
+            S.act = to;
+            if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
+            else { S.cards = []; S.deck = []; S.own = {}; }
+            window.STORY.ensure(S); return S.act; }"""
+        await pg.evaluate("() => { window.__ggLeader = " + LEADER_JS + "; }")
+        async def set_leader(who):
+            return await pg.evaluate(LEADER_JS, who)
+
         # ------------------------------------------------------------------
         # 1. Aoi — Edit Deck (MH-1, NO Break Down button)
         # ------------------------------------------------------------------
@@ -295,14 +308,27 @@ async def run_checks(site_dir, out_sheet):
         rec(gfoot["saveBottom"] <= 844 and gfoot["sortRight"] <= 390, "genji_deck_footer_and_sort_unclipped_390", gfoot)
         panels.append(("Genji Hub · Edit Deck (Ryo)", await pg.screenshot()))
 
-        # Switch Ryo -> Aoi inside Genji Hub
-        await pg.click('#wenh .g291-sw button[data-ch="aoi"]')
-        aoi_sw = await pg.evaluate("() => ({ act: window.SAVE.act, activeBtn: document.querySelector('#wenh .g291-sw button.active')?.dataset.ch, deckLen: window.SAVE.deck.length })")
-        rec(aoi_sw["act"] == "aoi" and aoi_sw["activeBtn"] == "aoi" and aoi_sw["deckLen"] >= 15, "genji_hub_switch_to_aoi", aoi_sw)
+        # Genji hub has no switch now: change the leader on this menu-only page's save before reopening the hub
+        ryo_ids = await pg.evaluate("() => [...document.querySelectorAll('#wenh [data-id]')].map(e => e.dataset.id)")
+        await pg.evaluate("""() => { window.__ggLeader('aoi');
+            window.ENH.openLearn(window.SAVE, { tab: 'deck', save: () => { try { localStorage.setItem('gg291_test_save', JSON.stringify(window.SAVE)); } catch (e) {} }, onSwitch: (to) => { window.__ggLeader(to); } }); }""")
+        await pg.wait_for_selector("#wenh.gg291.genji-hub")
+        await pg.wait_for_timeout(400)
+        aoi_sw = await pg.evaluate("() => ({ act: window.SAVE.act, deckLen: window.SAVE.deck.length })")
+        aoi_ns = await pg.evaluate("""() => { const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+                return { sw: [...document.querySelectorAll('#wenh .g291-sw, #wenh .g291-fswrow')].filter(vis).length, fighter: [...document.querySelectorAll('#wenh .g291-sublab')].filter(vis).map(e => e.textContent.trim()),
+                    ids: [...document.querySelectorAll('#wenh [data-id]')].map(e => e.dataset.id).filter((v, i, a) => a.indexOf(v) === i) }; }""")
+        aoi_ids = aoi_ns.get("ids") or []
+        rec(aoi_sw["act"] == "aoi" and aoi_sw["deckLen"] >= 15 and aoi_ns["sw"] == 0 and not aoi_ns["fighter"]
+            and len(aoi_ids) > 0 and all(i.startswith("a_") for i in aoi_ids) and any(i.startswith("r_") for i in ryo_ids),
+            "genji_hub_aoi_leader_shows_aoi_deck_no_switch", {**aoi_sw, **aoi_ns, "ryoIdsBefore": sorted(set(ryo_ids))})
         panels.append(("Genji Hub · Edit Deck (Aoi)", await pg.screenshot()))
 
-        # Switch back to Ryo
-        await pg.click('#wenh .g291-sw button[data-ch="ryo"]')
+        # Back to Ryo on this menu-only page's save, reopen
+        await pg.evaluate("""() => { window.__ggLeader('ryo');
+            window.ENH.openLearn(window.SAVE, { tab: 'deck', save: () => { try { localStorage.setItem('gg291_test_save', JSON.stringify(window.SAVE)); } catch (e) {} }, onSwitch: (to) => { window.__ggLeader(to); } }); }""")
+        await pg.wait_for_selector("#wenh.gg291.genji-hub")
+        await pg.wait_for_timeout(300)
 
         # Tab 2: BUY CARDS
         await pg.click('#wenh .g291-tab[data-tab="buy"]')
@@ -564,9 +590,10 @@ async def run_checks(site_dir, out_sheet):
                     if (S.chars[to]) { S.cards = S.chars[to].cards; S.deck = S.chars[to].deck; S.own = S.chars[to].own; }
                     else { S.cards = []; S.deck = []; S.own = {}; }
                     window.STORY.ensure(S); } }); }"""
+            await pg.evaluate("() => { window.__ggLeader = " + LEADER_JS + "; }")
             # reseed spares (including the enhanced One-Two +1) so the grid and confirmations have cards
             await pg.evaluate("""() => {
-                var S = window.SAVE; S.act = 'ryo'; window.STORY.ensure(S);
+                window.__ggLeader('ryo'); var S = window.SAVE; window.STORY.ensure(S);
                 if (window.STORY.breakableSpares(S).length < 3) {
                     window.STORY.grant(S, 'r_jab', 1); window.STORY.grant(S, 'r_jab', 1);
                     var g3 = window.STORY.grant(S, 'r_onetwo', 1); var r3 = window.STORY.rec(S, g3);
@@ -604,13 +631,18 @@ async def run_checks(site_dir, out_sheet):
                 await pg.evaluate(HUBOPEN, "deck")
                 await pg.wait_for_selector("#wenh.gg291.genji-hub")
                 await pg.wait_for_timeout(300)
-                if who == "aoi":
-                    t = await one_tap('#wenh .g291-sw button[data-ch="aoi"]')
-                    a1 = await pg.evaluate("() => window.SAVE.act")
-                    taps.append({"control": "fighter toggle -> Aoi", "who": who, "after": a1, **t, "ok": a1 == "aoi" and not t["swallowed"]})
+                if (await pg.evaluate("() => window.SAVE.act")) != who:
+                    # leader change on this menu-only page's save (same swap as the old in-hub switch) before the hub opens (Genji hub has no switch)
+                    await set_leader(who)
+                    await pg.evaluate(HUBOPEN, "deck")
+                    await pg.wait_for_selector("#wenh.gg291.genji-hub")
+                    await pg.wait_for_timeout(300)
                 act = await pg.evaluate("() => window.SAVE.act")
                 q = await pg.evaluate(QC_JS)
-                rec(act == who and q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_hub_deck_{who}_{tag}", {"act": act, **q.get("toggle", {})})
+                ns = await pg.evaluate("""() => { const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+                return { sw: [...document.querySelectorAll('#wenh .g291-sw, #wenh .g291-fswrow')].filter(vis).length, fighter: [...document.querySelectorAll('#wenh .g291-sublab')].filter(vis).map(e => e.textContent.trim()),
+                    ids: [...document.querySelectorAll('#wenh [data-id]')].map(e => e.dataset.id).filter((v, i, a) => a.indexOf(v) === i) }; }""")
+                rec(act == who and ns["sw"] == 0 and not ns["fighter"] and len(ns["ids"]) > 0 and all(i.startswith("r_" if who == "ryo" else "a_") for i in ns["ids"]), f"qc_genji_hub_deck_no_switch_no_fighter_row_{who}_{tag}", {"act": act, **ns})
                 b = q.get("banner", {})
                 rec(b.get("fits") and "GENJI KUROGANE" in b.get("text", ""), f"qc_banner_name_not_truncated_hub_{who}_{tag}", b)
                 f = q.get("footer", {})
@@ -620,16 +652,20 @@ async def run_checks(site_dir, out_sheet):
                 taps.append({"control": "tab BUY CARDS", "who": who, "after": tb, **t, "ok": tb[0] == "buy" and tb[1] > 0 and not t["swallowed"]})
                 q = await pg.evaluate(QC_JS)
                 rec(q.get("buy") and q.get("buyOk"), f"qc_buy_thumb_badge_clear_of_role_pill_{who}_{tag}", q.get("buy"))
-                rec(q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_hub_buy_{who}_{tag}", q.get("toggle"))
+                ns = await pg.evaluate("""() => { const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+                return { sw: [...document.querySelectorAll('#wenh .g291-sw, #wenh .g291-fswrow')].filter(vis).length, fighter: [...document.querySelectorAll('#wenh .g291-sublab')].filter(vis).map(e => e.textContent.trim()),
+                    ids: [...document.querySelectorAll('#wenh [data-id]')].map(e => e.dataset.id).filter((v, i, a) => a.indexOf(v) === i) }; }""")
+                rec(ns["sw"] == 0 and not ns["fighter"] and len(ns["ids"]) > 0 and all(i.startswith("r_" if who == "ryo" else "a_") for i in ns["ids"]), f"qc_genji_hub_buy_no_switch_no_fighter_row_{who}_{tag}", ns)
                 if who == "ryo":
                     rec("lean harder" not in (q.get("buyQuote") or "") and "cop" in (q.get("buyQuote") or ""), f"qc_buy_quote_about_copies_{tag}", q.get("buyQuote"))
             await pg.evaluate(HUBOPEN, "deck")
             await pg.wait_for_selector("#wenh.gg291.genji-hub")
             await pg.wait_for_timeout(300)
             if (await pg.evaluate("() => window.SAVE.act")) == "aoi":
-                t = await one_tap('#wenh .g291-sw button[data-ch="ryo"]')
-                a1 = await pg.evaluate("() => window.SAVE.act")
-                taps.append({"control": "fighter toggle -> Ryo", "after": a1, **t, "ok": a1 == "ryo" and not t["swallowed"]})
+                await pg.evaluate("() => { window.__ggLeader('ryo'); }")
+                await pg.evaluate(HUBOPEN, "deck")
+                await pg.wait_for_selector("#wenh.gg291.genji-hub")
+                await pg.wait_for_timeout(300)
             t = await one_tap('#wenh .g291-tab[data-tab="break"]')
             tb = await pg.evaluate("() => [document.querySelector('#wenh .g291-tab.active')?.dataset.tab, document.querySelectorAll('#wenh .g291-mc').length]")
             taps.append({"control": "tab BREAK DOWN", "after": tb, **t, "ok": tb[0] == "break" and tb[1] > 0 and not t["swallowed"]})
@@ -640,7 +676,7 @@ async def run_checks(site_dir, out_sheet):
             t = await one_tap('#wenh .g291-tab[data-tab="break"]')
             tb = await pg.evaluate("() => [document.querySelector('#wenh .g291-tab.active')?.dataset.tab, document.querySelectorAll('#wenh .g291-mc').length]")
             taps.append({"control": "tab BREAK DOWN (again)", "after": tb, **t, "ok": tb[0] == "break" and tb[1] > 0 and not t["swallowed"]})
-            rec(len(taps) >= 6 and all(x["ok"] and x["clicks"] == 1 for x in taps), f"qc_single_tap_response_toggle_and_all_three_tabs_{tag}", taps)
+            rec(len(taps) >= 5 and all(x["ok"] and x["clicks"] == 1 for x in taps), f"qc_single_tap_response_all_three_tabs_both_leaders_{tag}", taps)
             taps = []
             await pg.evaluate("""() => { document.querySelectorAll('#wenh .g291-mc.sel').forEach(e => e.click()); }""")
             await pg.evaluate("""() => { var el = document.querySelector('#wenh .g291-mc[data-id="r_onetwo"]') || document.querySelector('#wenh .g291-mc'); if (el && !el.classList.contains('sel')) el.click(); }""")
@@ -697,7 +733,12 @@ async def run_checks(site_dir, out_sheet):
             q = await pg.evaluate(QC_JS)
             b = q.get("banner", {})
             rec(b.get("fits") and "GENJI KUROGANE" in b.get("text", ""), f"qc_banner_name_not_truncated_evo_{tag}", b)
-            rec(q.get("toggle", {}).get("ok"), f"qc_one_active_fighter_toggle_evo_{tag}", q.get("toggle"))
+            ns = await pg.evaluate("""() => { const vis = e => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+                return { sw: [...document.querySelectorAll('#wenh .g291-sw, #wenh .g291-fswrow')].filter(vis).length, fighter: [...document.querySelectorAll('#wenh .g291-sublab')].filter(vis).map(e => e.textContent.trim()),
+                    ids: [...document.querySelectorAll('#wenh [data-id]')].map(e => e.dataset.id).filter((v, i, a) => a.indexOf(v) === i) }; }""")
+            evo_act = await pg.evaluate("() => window.SAVE.act || 'ryo'")
+            ns["act"] = evo_act
+            rec(ns["sw"] == 0 and not ns["fighter"] and len(ns["ids"]) > 0 and all(i.startswith("r_" if evo_act == "ryo" else "a_") for i in ns["ids"]), f"qc_genji_evolve_no_switch_no_fighter_row_{tag}", ns)
             # GG-291 QC fix pass 3: no visible fighter badge box may intersect the role pill on any
             # Evolve Moves "Pick a basic move" thumbnail or Buy Cards thumbnail, for Ryo and for Aoi.
             THUMB_JS = """() => { const vis = e => { if (!e) return false; const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
@@ -711,7 +752,9 @@ async def run_checks(site_dir, out_sheet):
                 return { act: window.SAVE.act, evo: scan('#wenh .g291-echip-c .card'), buy: scan('#wenh .g291-bcard .card') }; }"""
             for ewho in ("ryo", "aoi"):
                 if (await pg.evaluate("() => window.SAVE.act")) != ewho:
-                    await pg.click('#wenh .g291-sw button[data-ch="%s"]' % ewho); await pg.wait_for_timeout(500)
+                    await set_leader(ewho)
+                    await pg.evaluate("""() => { window.ENH.openEvo(window.SAVE, { save: () => {}, onSwitch: (to) => { window.__ggLeader(to); } }); }""")
+                    await pg.wait_for_timeout(400)
                 await pg.wait_for_selector("#wenh.gg291.genji-evo")
                 th = await pg.evaluate(THUMB_JS)
                 ok_evo = th["act"] == ewho and len(th["evo"]) > 0 and all(not x["badgeHitsPill"] and not x["pillClipped"] and x["pill"] for x in th["evo"])
@@ -759,10 +802,9 @@ async def run_checks(site_dir, out_sheet):
             LABELS = [None, "UNCOMMON", "LEGENDARY"]
 
             async def set_fighter(who):
+                # Genji screens have no switch: change leader on this menu-only page's save, same swap as the old in-hub switch (callers reopen the screen after)
                 if (await pg.evaluate("() => window.SAVE.act")) != who:
-                    sw = pg.locator('#wenh .g291-sw button[data-ch="%s"]' % who)
-                    if await sw.count():
-                        await sw.first.click(); await pg.wait_for_timeout(500)
+                    await set_leader(who); await pg.wait_for_timeout(300)
 
             for rwho in ("ryo", "aoi"):
                 # single confirmation
@@ -1091,6 +1133,221 @@ async def run_checks(site_dir, out_sheet):
                 and not parts[0].get("docOverflow"),
                 f"ch2_end_banner_three_lines_fit_{lw}", {"texts": texts, "parts": parts, "opacity": bf.get("op")})
             await lctx.close()
+
+        # ------------------------------------------------------------------
+        # GG-291: character switch removed from Genji's talk-menu screens (Evolve, Edit Deck, Buy Cards, Break Down);
+        # kept, working both ways, on ring-menu Edit Deck and ring-menu Enhance. Starts from the title's Continue.
+        # ------------------------------------------------------------------
+        SW_INFO = r"""(function(){ var w = document.getElementById('wenh'); if (!w) return {noWenh: true};
+            var vis = function(e){ var r = e.getBoundingClientRect(); var cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+            var ids = []; w.querySelectorAll('[data-id]').forEach(function(e){ if (vis(e) && ids.indexOf(e.dataset.id) < 0) ids.push(e.dataset.id); });
+            w.querySelectorAll('.esw ~ * [class], .mrow, .erow').forEach(function(e){});
+            var ban = w.querySelector('.g291-gban'); var next = null;
+            if (ban) { var n = ban.nextElementSibling; while (n && (!vis(n) || n.classList.contains('g291-fswrow'))) n = n.nextElementSibling; next = n; }
+            var gap = (ban && next) ? Math.round((next.getBoundingClientRect().top - ban.getBoundingClientRect().bottom) * 10) / 10 : null;
+            var tab = w.querySelector('.g291-tab.active');
+            return { act: (typeof SAVE !== 'undefined') ? SAVE.act : null, cls: w.className, on: w.classList.contains('on'),
+                title: ((w.querySelector('.g291-title') || w.querySelector('h1, h2, .eh-title, .etitle') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
+                tab: tab ? tab.dataset.tab : null,
+                swVisible: [].slice.call(w.querySelectorAll('.g291-sw, .g291-fswrow')).filter(vis).length,
+                eswVisible: [].slice.call(w.querySelectorAll('.esw')).filter(vis).length,
+                fighterLabels: [].slice.call(w.querySelectorAll('.g291-sublab')).filter(vis).map(function(e){ return e.textContent.trim(); }),
+                ids: ids, ryo: ids.filter(function(i){ return /^r_/.test(i); }).length, aoi: ids.filter(function(i){ return /^a_/.test(i); }).length,
+                gapBelowBanner: gap, nextEl: next ? next.className : null,
+                docW: document.documentElement.scrollWidth, winW: innerWidth, shellSW: (w.querySelector('.g291-shell') || w).scrollWidth, shellCW: (w.querySelector('.g291-shell') || w).clientWidth }; })()"""
+        SW_SEED = r"""(function(){ var S=c2S(),e=S.e;SAVE.bond=SAVE.bond||{};SAVE.bond.path='balanced';SAVE.bond.lock=1;['arrive','gymIn','genji','c2sRep','roam','called','c2lMap'].forEach(function(k){e[k]=1});e.run_fac='arc';
+            ['cq2_arrive','cq2_hq','cq2_scout','cq2_n_meet','cq2_n_tin','cq2_n_look'].forEach(function(q){S.q[q]=9});S.q.cq2_locks=0;SAVE.qs=SAVE.qs||{};['cq2_arrive','cq2_hq','cq2_scout','cq2_n_meet','cq2_n_tin','cq2_n_look'].forEach(function(q){SAVE.qs[q]=9});e.n13='done';e.n13corner=1;e.tk={b0:1};SAVE.gsk=SAVE.gsk||{};SAVE.gsk.alley=1;
+            e.sealTalk=1; SAVE.evoLesson=1; SAVE.ess=140; SAVE.items=4200; e.ln = e.ln || {}; e.ln.open = 1; save(); try{c2QSync()}catch(x){}; c2Go('town','gym'); return 1; })()"""
+        SW_CARDS = r"""(function(){ var S=SAVE; STORY.grant(S,'r_jab',1); STORY.grant(S,'r_jab',1); STORY.grant(S,'r_hook',1);
+            var T=(SAVE.chars&&SAVE.chars.aoi)||null; if(T){STORY.ensure(T); STORY.grant(T,'a_kata',1); STORY.grant(T,'a_kote',1); STORY.grant(T,'a_kata',1); STORY.grant(T,'a_kote',1); STORY.syncOwn(T);} STORY.syncOwn(S); save(); return 1; })()"""
+        SW_FREE = "!(document.querySelector('#result.on')||W.scr||W.dgFight||W.dlg||W.busy||W.cut||W.fading||W.ambOn||W.opnOn||document.getElementById('g352')||document.getElementById('nqsting'))"
+        async def sw_ev(pg, code):
+            r_ = await pg.evaluate(PH_EV, code)
+            return {"true": True, "false": False}.get(r_, r_)
+        async def sw_btns(pg):
+            return await pg.evaluate("() => [...document.querySelectorAll('button, [role=button]')].filter(e=>{var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'}).map(e=>{var r=e.getBoundingClientRect();return [e.textContent.trim().replace(/\\s+/g,' '), Math.round(r.x+r.width/2), Math.round(r.y+r.height/2)]})")
+        async def sw_tap(pg, names, wait=1500, tries=10):
+            for _ in range(tries):
+                for t, x, y in await sw_btns(pg):
+                    if t in names:
+                        await pg.touchscreen.tap(x, y); await pg.wait_for_timeout(wait); return True
+                await pg.wait_for_timeout(300)
+            return False
+        async def sw_keys(pg, k, ms):
+            await pg.keyboard.down(k); await pg.wait_for_timeout(ms); await pg.keyboard.up(k); await pg.wait_for_timeout(400)
+        async def sw_settle(pg, ms=15000):
+            q = 0; t = 0
+            while t < ms:
+                if await sw_ev(pg, SW_FREE) is True:
+                    q += 1
+                    if q >= 6: return True
+                else:
+                    q = 0
+                    if await sw_ev(pg, "!!W.dlg"):
+                        if not await sw_tap(pg, {"OK", "Next \u25b8"}, 900, 1):
+                            await pg.touchscreen.tap(pg.viewport_size["width"] // 2, int(pg.viewport_size["height"] * 0.83)); await pg.wait_for_timeout(600)
+                await pg.wait_for_timeout(300); t += 300
+            return False
+        async def sw_info(pg):
+            r_ = await pg.evaluate(SW_INFO)
+            if not isinstance(r_, dict): r_ = {"raw": r_}
+            r_["act"] = await sw_ev(pg, "SAVE.act")
+            return r_
+        async def sw_walk_to_genji(pg):
+            # closed-loop walk back to the spot in front of Genji saved after the first approach (movement keys only)
+            for _ in range(40):
+                pos = json.loads(await sw_ev(pg, "JSON.stringify([W.ryo.x, W.ryo.y])"))
+                dx, dy = SW_GENJI[0] - pos[0], SW_GENJI[1] - pos[1]
+                if abs(dx) <= 12 and abs(dy) <= 12: return True
+                if abs(dx) > 12: await sw_keys(pg, "ArrowRight" if dx > 0 else "ArrowLeft", min(900, int(abs(dx) * 3)))
+                if abs(dy) > 12: await sw_keys(pg, "ArrowDown" if dy > 0 else "ArrowUp", min(900, int(abs(dy) * 3)))
+            return False
+        async def sw_genji_menu(pg):
+            await pg.keyboard.press("e"); await pg.wait_for_timeout(1500)
+            for _ in range(6):
+                if any(t == "Switch up your style" for t, _, _ in await sw_btns(pg)): return True
+                if not await sw_tap(pg, {"OK", "Next \u25b8"}, 1400, 1):
+                    await pg.touchscreen.tap(pg.viewport_size["width"] // 2, int(pg.viewport_size["height"] * 0.83)); await pg.wait_for_timeout(1400)
+            return False
+        async def sw_back_to_genji(pg):
+            try: await pg.locator("#ehBack").tap(timeout=4000); await pg.wait_for_timeout(1800)
+            except Exception: pass
+            for _ in range(5):
+                if any(t == "Switch up your style" for t, _, _ in await sw_btns(pg)): return True
+                if not await sw_tap(pg, {"OK", "Next \u25b8"}, 1400, 1): await pg.wait_for_timeout(800)
+            return False
+        async def sw_leave_genji(pg):
+            for _ in range(5):
+                if any(t == "Later" for t, _, _ in await sw_btns(pg)): break
+                if not await sw_tap(pg, {"OK", "Next \u25b8"}, 1400, 1): await pg.wait_for_timeout(800)
+            await sw_tap(pg, {"Later"}, 1800); await sw_settle(pg)
+
+        # prepare a Chapter 2 gym save once (setup only), then every pass starts from the title's Continue
+        sctx = await browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
+        spg = await sctx.new_page()
+        await spg.route("**/index.html**", _rt)
+        await spg.goto(url, wait_until="domcontentloaded")
+        await spg.wait_for_function("() => !!(window.WORLD_API)", timeout=30000)
+        await spg.wait_for_timeout(800)
+        await spg.touchscreen.tap(195, 420)
+        await spg.evaluate("WORLD_API.enter(true)"); await spg.wait_for_timeout(1500)
+        await sw_ev(spg, "W._c2SkipCine=1;1")
+        await spg.evaluate("WORLD_API.c2Begin(true)"); await spg.wait_for_timeout(2500)
+        await sw_ev(spg, "try{phClose()}catch(e){};1")
+        await sw_ev(spg, SW_SEED); await spg.wait_for_timeout(2000); await sw_settle(spg)
+        await sw_ev(spg, "(function(){c2Enter('gym');return 1})()"); await spg.wait_for_timeout(3000); await sw_settle(spg)
+        await sw_ev(spg, SW_CARDS)
+        await sw_keys(spg, "ArrowUp", 300); await sw_keys(spg, "ArrowRight", 700); await sw_keys(spg, "ArrowUp", 200)
+        global SW_GENJI
+        SW_GENJI = json.loads(await sw_ev(spg, "JSON.stringify([W.ryo.x, W.ryo.y])"))
+        await sw_ev(spg, "save();1")
+        sw_state = await spg.evaluate("() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])))")
+        await sctx.close()
+
+        for sw_w, sw_h in ((390, 844), (375, 667)):
+            tag2 = f"{sw_w}x{sw_h}"
+            wctx = await browser.new_context(viewport={"width": sw_w, "height": sw_h}, is_mobile=True, has_touch=True, device_scale_factor=1)
+            wpg = await wctx.new_page()
+            await wpg.route("**/index.html**", _rt)
+            await wpg.goto(url, wait_until="domcontentloaded")
+            await wpg.evaluate("(st) => { localStorage.clear(); Object.entries(st).forEach(([k, v]) => localStorage.setItem(k, v)); }", json.loads(sw_state))
+            await wpg.reload(wait_until="domcontentloaded")
+            await wpg.wait_for_function("() => !!(window.WORLD_API)", timeout=30000)
+            await wpg.wait_for_timeout(2500)
+            await wpg.touchscreen.tap(sw_w // 2, 420); await wpg.wait_for_timeout(800)
+            cont = wpg.locator("#btnStory")
+            cbb = await cont.bounding_box()
+            await wpg.touchscreen.tap(cbb["x"] + cbb["width"] / 2, cbb["y"] + cbb["height"] / 2); await wpg.wait_for_timeout(5000); await sw_settle(wpg)
+            cst = await sw_ev(wpg, "JSON.stringify({c2: c2On(), inside: W.inside && W.inside.id, act: SAVE.act})")
+            cst = json.loads(cst) if isinstance(cst, str) and cst.startswith("{") else {"raw": cst}
+            rec(cst.get("c2") is True and cst.get("inside") == "c2_gym", f"switch_continue_loads_chapter2_gym_save_{tag2}", cst)
+
+            for who in ("ryo", "aoi"):
+                if who == "aoi":
+                    # leader change before talking to Genji: the HUD switch button, as a player
+                    sb = wpg.locator("#wSwap"); sbb = await sb.bounding_box()
+                    await wpg.touchscreen.tap(sbb["x"] + sbb["width"] / 2, sbb["y"] + sbb["height"] / 2); await wpg.wait_for_timeout(1500)
+                    await sw_settle(wpg)
+                    # setup only: Aoi's parked card list exists after the first switch; give her spare copies for Break Down
+                    await sw_ev(wpg, "(function(){ if (SAVE.act !== 'aoi') return 0; STORY.ensure(SAVE); STORY.grant(SAVE,'a_kata',1); STORY.grant(SAVE,'a_kote',1); STORY.syncOwn(SAVE); save(); return STORY.breakableSpares(SAVE).length; })()")
+                lead = await sw_ev(wpg, "SAVE.act")
+                rec(lead == who, f"switch_leader_is_{who}_before_genji_{tag2}", {"act": lead})
+                gm = await sw_genji_menu(wpg)
+                await sw_tap(wpg, {"Evolve moves"}, 2200)
+                inf = await sw_info(wpg)
+                mine = inf.get(who, 0); other = inf.get("aoi" if who == "ryo" else "ryo", 0)
+                rec(gm and inf.get("on") and "genji-evo" in (inf.get("cls") or "") and inf.get("title") == "EVOLVE MOVES"
+                    and inf.get("swVisible") == 0 and not inf.get("fighterLabels") and inf.get("act") == who and mine > 0 and other == 0
+                    and inf.get("gapBelowBanner") is not None and inf.get("gapBelowBanner") <= 16
+                    and inf.get("docW", 9999) <= sw_w + 1 and inf.get("shellSW", 9999) <= inf.get("shellCW", 0) + 1,
+                    f"genji_evolve_no_switch_no_fighter_row_only_{who}_moves_no_gap_{tag2}", inf)
+                await sw_back_to_genji(wpg)
+                await sw_tap(wpg, {"Switch up your style"}, 2200)
+                for tab, label in (("deck", "EDIT DECK"), ("buy", "BUY CARDS"), ("break", "BREAK DOWN")):
+                    await sw_tap(wpg, {label}, 1500)
+                    inf = await sw_info(wpg)
+                    mine = inf.get(who, 0); other = inf.get("aoi" if who == "ryo" else "ryo", 0)
+                    rec(inf.get("on") and "genji-hub" in (inf.get("cls") or "") and inf.get("tab") == tab
+                        and inf.get("swVisible") == 0 and not inf.get("fighterLabels") and inf.get("act") == who and mine > 0 and other == 0
+                        and inf.get("gapBelowBanner") is not None and inf.get("gapBelowBanner") <= 16
+                        and inf.get("docW", 9999) <= sw_w + 1 and inf.get("shellSW", 9999) <= inf.get("shellCW", 0) + 1,
+                        f"genji_hub_{tab}_no_switch_no_fighter_row_only_{who}_cards_no_gap_{tag2}", inf)
+                try: await wpg.locator("#ehBack").tap(timeout=4000); await wpg.wait_for_timeout(1800)
+                except Exception: pass
+                await sw_leave_genji(wpg)
+
+                # ring menu: Edit Deck and Enhance keep the switch, both ways
+                await sw_keys(wpg, "ArrowLeft", 900); await sw_keys(wpg, "ArrowUp", 450)
+                await wpg.keyboard.press("e"); await wpg.wait_for_timeout(2000)
+                ys = [t for t, _, _ in await sw_btns(wpg) if "Yes" in t]
+                if ys: await sw_tap(wpg, {ys[0]}, 2400)
+                for _ in range(10):
+                    if any(t == "Change deck" for t, _, _ in await sw_btns(wpg)): break
+                    await wpg.touchscreen.tap(sw_w // 2, int(sw_h * 0.62)); await wpg.wait_for_timeout(1500)
+                ring_ok = await sw_tap(wpg, {"Change deck"}, 2400)
+                seq = [await sw_info(wpg)]
+                for to in (("aoi", "ryo") if who == "ryo" else ("ryo", "aoi")):
+                    loc = wpg.locator('#wenh .g291-sw button[data-ch="%s"]' % to)
+                    if await loc.count():
+                        bb2 = await loc.first.bounding_box()
+                        if bb2: await wpg.touchscreen.tap(bb2["x"] + bb2["width"] / 2, bb2["y"] + bb2["height"] / 2); await wpg.wait_for_timeout(1800)
+                    seq.append(await sw_info(wpg))
+                order = [who] + (["aoi", "ryo"] if who == "ryo" else ["ryo", "aoi"])
+                ok_seq = all(("aoi-edit" in (x.get("cls") or "")) and x.get("swVisible") >= 1 and x.get("act") == o
+                             and x.get(o, 0) > 0 and x.get("aoi" if o == "ryo" else "ryo", 0) == 0 for x, o in zip(seq, order))
+                rec(ring_ok and ok_seq, f"ring_edit_deck_switch_present_and_works_both_ways_from_{who}_{tag2}",
+                    {"order": order, "seq": [{k: x.get(k) for k in ("cls", "act", "swVisible", "ryo", "aoi", "ids")} for x in seq]})
+                try: await wpg.locator("#ehBack").tap(timeout=4000); await wpg.wait_for_timeout(2000)
+                except Exception: pass
+                for _ in range(10):
+                    if any(t == "Enhance cards" for t, _, _ in await sw_btns(wpg)): break
+                    await wpg.touchscreen.tap(sw_w // 2, int(sw_h * 0.62)); await wpg.wait_for_timeout(1500)
+                enh_ok = await sw_tap(wpg, {"Enhance cards"}, 2400)
+                ENH_IDS = r"""(function(){ var w = document.getElementById('wenh'); var t = (w ? w.innerText : ''); return JSON.stringify({act: SAVE.act, esw: [].slice.call(w.querySelectorAll('.esw button')).map(function(b){ return b.dataset.ch + (b.classList.contains('on') || b.classList.contains('active') ? '*' : ''); }),
+                    names: t.replace(/\s+/g, ' ').slice(0, 400)}); })()"""
+                eseq = []
+                e0 = await sw_info(wpg); e0["enh"] = await wpg.evaluate(ENH_IDS); eseq.append(e0)
+                for to in (("aoi", "ryo") if who == "ryo" else ("ryo", "aoi")):
+                    loc = wpg.locator('.esw button[data-ch="%s"]' % to)
+                    if not await loc.count(): loc = wpg.locator('#wenh .esw button', has_text=("Aoi" if to == "aoi" else "Ryo"))
+                    if await loc.count():
+                        bb2 = await loc.first.bounding_box()
+                        if bb2: await wpg.touchscreen.tap(bb2["x"] + bb2["width"] / 2, bb2["y"] + bb2["height"] / 2); await wpg.wait_for_timeout(1800)
+                    ex = await sw_info(wpg); ex["enh"] = await wpg.evaluate(ENH_IDS); eseq.append(ex)
+                ok_e = all(x.get("eswVisible") >= 1 and x.get("act") == o for x, o in zip(eseq, order)) and \
+                    eseq[0].get("enh") != eseq[1].get("enh") and eseq[1].get("enh") != eseq[2].get("enh") and eseq[0].get("enh") == eseq[2].get("enh")
+                rec(enh_ok and ok_e, f"ring_enhance_switch_present_and_works_both_ways_from_{who}_{tag2}",
+                    {"order": order, "seq": [{"act": x.get("act"), "esw": x.get("eswVisible"), "enh": x.get("enh")} for x in eseq]})
+                # leave the ring back to the gym floor for the next leader
+                try: await wpg.locator("#ehBack").first.tap(); await wpg.wait_for_timeout(1500)
+                except Exception: pass
+                for _ in range(6):
+                    if any(t == "Back" for t, _, _ in await sw_btns(wpg)): break
+                    await wpg.touchscreen.tap(sw_w // 2, int(sw_h * 0.62)); await wpg.wait_for_timeout(1200)
+                await sw_tap(wpg, {"Back"}, 1800); await sw_settle(wpg)
+                # walk back to Genji's spot
+                await sw_walk_to_genji(wpg)
+            await wctx.close()
 
         # Console / page errors
         rec(len(console_errors) == 0 and len(page_errors) == 0, "zero_console_and_page_errors",
