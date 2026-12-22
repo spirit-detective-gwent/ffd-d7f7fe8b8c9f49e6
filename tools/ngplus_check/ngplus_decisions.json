@@ -1526,9 +1526,9 @@
    "status": "recorded"
   },
   "char.hp": {
-   "decision": "always_kept",
-   "reason": "Old parked HP of the other fighter. Since v4.24 Ryo and Aoi share one HP pool, so nothing reads it; it stays in the save through every NG+ mode.",
-   "status": "needs_ernest"
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): the old parked HP of the other fighter is cleared in every NG+ mode; the paid hotel rest reads it (restFull), and a stale low value made a paid rest look needed at full health.",
+   "status": "recorded"
   },
   "char.lp": {
    "decision": "row",
@@ -1691,19 +1691,24 @@
    "status": "recorded"
   },
   "gear.capWait": {
-   "decision": "always_kept",
-   "reason": "\"Later\" choice on the hachimaki (headwear) gift stays even when Equipment & Yen is Reset; afterwards the headwear can still be handed over.",
-   "status": "needs_ernest"
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): Bando's cap 'Later' wait from the finished run is cleared in every NG+ mode; the cap is only offered again on the Compassionate path at Bond Level 3+ after Bando.",
+   "status": "recorded"
   },
   "gear.eq": {
-   "decision": "always_kept",
-   "reason": "The equipped-gear object itself stays in every NG+ mode, but Equipment & Yen = Reset empties the worn slots inside it (head / acc / tm), and those slot contents are not checked one by one.",
-   "status": "needs_ernest"
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipped gear follows the Equipment & Yen row: Classic keeps what is worn, Fresh Start and Equipment & Yen = Reset empty the worn slots (head / acc / tm).",
+   "status": "recorded"
   },
   "gear.hide": {
    "decision": "always_kept",
-   "reason": "Old accessory show/hide flags (kept in the save but ignored since v6.5.85) stay even when Equipment & Yen is Reset.",
-   "status": "needs_ernest"
+   "reason": "Old accessory show/hide flags (kept in the save but ignored since v6.5.85) stay even when Equipment & Yen is Reset. Left as is (Ernest, Dec 22, 2026).",
+   "status": "recorded"
   },
   "gear.hide.aoi": {
    "decision": "always_kept",
@@ -1716,29 +1721,29 @@
    "status": "recorded"
   },
   "gear.keys": {
-   "decision": "always_kept",
-   "reason": "Locker key bought at the shop stays even when Equipment & Yen is Reset.",
-   "status": "needs_ernest"
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): the Locker 47 key, earned by beating the Chapter 2 arcade boss (Nails Kuroda), is cleared in every NG+ mode so it must be earned again; it is not sold in a shop.",
+   "status": "recorded"
   },
   "gear.keys.locker": {
-   "decision": "always_kept",
-   "reason": "Equipment state (SAVE.gear): kept in every NG+ mode.",
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): the Locker 47 key (from the Chapter 2 arcade boss) is cleared with gear.keys in every NG+ mode.",
    "status": "recorded"
   },
   "gear.lampOk": {
-   "decision": "always_kept",
-   "reason": "Library lamp earned flag stays even when Equipment & Yen is Reset.",
-   "status": "needs_ernest"
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): the library lamp earned flag is cleared in every NG+ mode; the new run sets it again when Mizuno is beaten (Lampglass Earring vs Drumline Headphones).",
+   "status": "recorded"
   },
   "gear.later": {
    "decision": "always_kept",
-   "reason": "Gear set aside for old saves (pieces not in the game yet) stays even when Equipment & Yen is Reset.",
-   "status": "needs_ernest"
+   "reason": "Gear set aside for old saves (pieces not in the game yet) stays even when Equipment & Yen is Reset. Left as is (Ernest, Dec 22, 2026).",
+   "status": "recorded"
   },
   "gear.miss": {
-   "decision": "always_kept",
-   "reason": "Missed gear unlocks stay even when Equipment & Yen is Reset.",
-   "status": "needs_ernest"
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): missed gear unlock marks are cleared in every NG+ mode, so anything missed last run can be found again if it was never picked up; its normal bond path / quest / choice conditions (gearGate) still apply.",
+   "status": "recorded"
   },
   "gear.of": {
    "decision": "row",

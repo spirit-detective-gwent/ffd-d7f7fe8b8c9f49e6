@@ -159,6 +159,16 @@ def present(S, cont, f, extra, types):
     cs = containers(S, cont)
     if cont == 'card' and f in ('k', 'id'):
         return bool(cs)
+    if cont == 'gear' and f == 'eq':
+        # gear.eq is kept as an object in every mode, but Equipment & Yen = Reset empties the worn slots inside it:
+        # judge it by the worn pieces (head / acc / tm), not by the object itself.
+        for o in cs:
+            eq = o.get('eq')
+            if isinstance(eq, dict):
+                for ch in eq.values():
+                    if isinstance(ch, dict) and any(ch.get(sl) for sl in ('head', 'acc', 'tm')):
+                        return True
+        return False
     if cont == 'char' and f in ('cards', 'deck', 'own'):
         if not cs:
             return False

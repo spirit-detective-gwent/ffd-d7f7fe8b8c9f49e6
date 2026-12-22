@@ -41520,6 +41520,9 @@ function ngBuild(old, o) {
   /* Ernest (Dec 21, 2026): lifetime wins / losses: Classic NG+ and Custom keep them, Fresh Start resets them to 0. No menu row. */
   if (v640NgSame(o, v640NgFresh()) && !(typeof W !== 'undefined' && W && W.ngCustomPin)) { N.wins = 0; N.losses = 0; }
   Object.keys(N.chars || {}).forEach(function (k) { var C = N.chars[k]; if (C) { C.gouki = 0; C.sp = 0; } });
+  /* Ernest (Dec 22, 2026): anything missed last run can be found again in NG+ (its normal bond / quest / choice rules still apply), and the Locker 47 key is earned again from the Chapter 2 arcade boss. In every NG+ mode: clear the missed-unlock marks, the library lamp flag, Bando's cap "Later" wait, the Locker 47 key and the old parked fighter HP (a stale low value made the paid hotel rest look needed at full health). */
+  if (N.gear && typeof N.gear === 'object') { delete N.gear.miss; delete N.gear.lampOk; delete N.gear.capWait; delete N.gear.keys; }
+  Object.keys(N.chars || {}).forEach(function (k) { var C = N.chars[k]; if (C && typeof C === 'object') delete C.hp; });
   if (N.bond && typeof N.bond === 'object') {
     N.bond.picks = {}; delete N.bond.ask;
     if (!N.bond.path) { delete N.bond.lock; N.bond.px = N.bond.px | 0; }
