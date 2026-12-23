@@ -453,6 +453,10 @@ function pickFrameSlot(st) {
     if (st.curMove === 'spDash') return 'special_1';
     return p < 0.30 ? 'sig_1' : 'sig_2';
   }
+  if (st.aimDir && (act === 'attack' || act === 'special') && !st.superSlotOverride) {
+    if (st.aimDir < 0) { const p = Math.min(0.999, (st.atkT || 0) / Math.max(0.05, st.atkTotal || 0.3)); return p < 0.3 ? 'launcher_1' : 'launcher_2'; }
+    if (st.aimDir > 0 && !st.onGround) return 'kick_4';
+  }
   if (act === 'super') {
     const sc = typeof SUPER_CONFIG !== 'undefined' ? SUPER_CONFIG[fid] : null;
     if (st.superSlotOverride) return st.superSlotOverride;
@@ -558,6 +562,8 @@ function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
   if (act === 'dash') { aura = 0.72; }
   else if (act === 'guard') { sy = 0.90; sx = 1.06; }
   else if (act === 'hit') { lean = -0.26; }
+  if (st.diveLean && (act === 'attack' || act === 'special')) lean = 0.35;
+  if (act === 'ringout') spin = st.v7Spin || 0;
   else if (act === 'ko') { spin = -Math.PI / 2; bob = 10; }
   else if (act === 'special' || act === 'super') { aura = 1.0; }
   else if (act === 'attack' && (st.curMove === 'upA' || st.curMove === 'a3' || st.curMove === 'meleeA')) { aura = 0.6; }
@@ -837,6 +843,7 @@ function togglePower() {
 
 /* Pointer / Touch controls on the Kitsune BOY shell + LCD tap support */
 const activePtrs = new Map();
+const DECK_TOP = 592;
 function toDesign(e) {
   const r = cv.getBoundingClientRect();
   return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)];
@@ -845,10 +852,10 @@ function updateDpadFromPointers() {
   let l = false, r = false, u = false, d = false;
   activePtrs.forEach((p) => {
     if (p.zone === 'dpad') {
-      if (p.dx < -16) l = true;
-      if (p.dx > 16) r = true;
-      if (p.dy < -18) u = true;
-      if (p.dy > 20) d = true;
+      if (p.dx < -11) l = true;
+      if (p.dx > 11) r = true;
+      if (p.dy < -12) u = true;
+      if (p.dy > 16) d = true;
     }
   });
   if (l && !IN.l) onDirTap(-1);
@@ -865,7 +872,7 @@ cv.addEventListener('pointerdown', (e) => {
   if (Math.abs(x - HHC.SFX[0]) < 42 && Math.abs(y - HHC.SFX[1]) < 16) { SFX.toggle(); return; }
 
   /* Interactive taps inside the LCD for menus (Fighter Select / Pause) */
-  if (x >= SX && x <= SX + SW && y >= SY && y <= SY + SH) {
+  if (x >= SX && x <= SX + SW && y >= SY && y <= SY + SH && STATE.screen !== 'fight') {
     const lx = x - SX, ly = y - SY;
     if (STATE.screen === 'select') {
       handleSelectTap(lx, ly);
@@ -879,11 +886,12 @@ cv.addEventListener('pointerdown', (e) => {
     }
   }
 
-  if (Math.hypot(x - HHC.A[0], y - HHC.A[1]) < HHC.btnR) {
-    activePtrs.set(e.pointerId, { zone: 'a' }); IN.a = IN.pA = LATCH.a = true; return;
-  }
-  if (Math.hypot(x - HHC.B[0], y - HHC.B[1]) < HHC.btnR) {
-    activePtrs.set(e.pointerId, { zone: 'b' }); IN.b = IN.pB = LATCH.b = true; return;
+  const ZTOP = STATE.screen === 'fight' ? 40 : DECK_TOP;
+  if (y >= ZTOP && x >= W / 2 && !(Math.abs(x - HHC.ST[0]) < 32 && Math.abs(y - HHC.ST[1]) < 24) && !(Math.abs(x - HHC.SE[0]) < 32 && Math.abs(y - HHC.SE[1]) < 24)) {
+    const dA = Math.hypot(x - HHC.A[0], y - HHC.A[1]), dB = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
+    if (dA <= dB) { activePtrs.set(e.pointerId, { zone: 'a' }); IN.a = IN.pA = LATCH.a = true; }
+    else { activePtrs.set(e.pointerId, { zone: 'b' }); IN.b = IN.pB = LATCH.b = true; }
+    return;
   }
   if (Math.abs(x - HHC.ST[0]) < 32 && Math.abs(y - HHC.ST[1]) < 24) {
     activePtrs.set(e.pointerId, { zone: 'start' }); IN.pSt = true; pressStart(); return;
@@ -891,8 +899,9 @@ cv.addEventListener('pointerdown', (e) => {
   if (Math.abs(x - HHC.SE[0]) < 32 && Math.abs(y - HHC.SE[1]) < 24) {
     activePtrs.set(e.pointerId, { zone: 'select' }); IN.pSe = true; pressSelect(); return;
   }
-  if (Math.hypot(x - HHC.DP[0], y - HHC.DP[1]) < HHC.padR + 14) {
-    activePtrs.set(e.pointerId, { zone: 'dpad', dx: x - HHC.DP[0], dy: y - HHC.DP[1] });
+  if ((y >= ZTOP && x < W / 2) || Math.hypot(x - HHC.DP[0], y - HHC.DP[1]) < HHC.padR + 14) {
+    /* Left-half slide D-pad: anchored at the touch point, forgiving diagonals */
+    activePtrs.set(e.pointerId, { zone: 'dpad', ox: x, oy: y, dx: 0, dy: 0 });
     updateDpadFromPointers();
   }
 });
@@ -900,8 +909,21 @@ cv.addEventListener('pointermove', (e) => {
   const p = activePtrs.get(e.pointerId);
   if (!p || p.zone !== 'dpad') return;
   const [x, y] = toDesign(e);
-  p.dx = x - HHC.DP[0]; p.dy = y - HHC.DP[1];
+  p.dx = x - p.ox; p.dy = y - p.oy;
   updateDpadFromPointers();
+});
+cv.addEventListener('pointermove', (e) => {
+  const p = activePtrs.get(e.pointerId);
+  if (!p || (p.zone !== 'a' && p.zone !== 'b')) return;
+  const [x, y] = toDesign(e);
+  if (y < (STATE.screen === 'fight' ? 40 : DECK_TOP) || x < W / 2) return;
+  const dA = Math.hypot(x - HHC.A[0], y - HHC.A[1]), dB = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
+  const nz = dA <= dB ? 'a' : 'b';
+  if (nz !== p.zone) {
+    if (p.zone === 'a') IN.a = IN.pA = false; else IN.b = IN.pB = false;
+    p.zone = nz;
+    if (nz === 'a') IN.a = IN.pA = LATCH.a = true; else IN.b = IN.pB = LATCH.b = true;
+  }
 });
 function releasePtr(e) {
   const p = activePtrs.get(e.pointerId);
@@ -1117,6 +1139,7 @@ function drawInariArc(c, a) {
   c.save();
   c.translate(a.x, a.y);
   c.scale(a.dir, 1);
+  if (a.aimAng) c.rotate(a.aimAng);
 
   if (a.shape === 'katana_arc') {
     /* 1. LADY REIKA: Pure razor-thin curved katana crescent */
@@ -1912,6 +1935,10 @@ function triggerCamKick(dx, dy) {
   STATE.camKickY += dy;
 }
 
+function canTriggerSuperV7(f, ctrl) {
+  if (!f || !f.onGround) return false;
+  return canTriggerSuper(f, ctrl);
+}
 function canTriggerSuper(f, ctrl) {
   if (!f || !SUPER_CONFIG[f.def.id]) return false;
   if (f.specialMeter < 100 || f.hitstun > 0 || f.state === 'ko' || f.state === 'super' || STATE.superFlash) return false;
@@ -2423,6 +2450,17 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   def.hp = Math.max(0, def.hp - dmg);
   def.vx = att.facing * kbX / def.def.weight;
   def.vy = kbY / def.def.weight;
+  if (att.isP1 || true) {
+    const cm = att.curMove;
+    if (att.state === 'attack' && (cm === 'a1' || cm === 'a2' || cm === 'meleeA') && !launch) def.vx *= 0.45;
+    if (att.state === 'attack' && (cm === 'a3' || cm === 'upA')) {
+      /* keep full knockback in the Red Zone (<=30% HP) or within 140 px of either stage edge so Ring-Outs still trigger */
+      const v7Red = def.hp > 0 && def.hp <= def.maxHp * 0.30;
+      const v7Edge = def.x <= ARENA.leftWall + 140 || def.x >= ARENA.rightWall - 140;
+      if (!v7Red && !v7Edge) def.vx *= 0.35;
+      def.vy = Math.min(def.vy, -470);
+    }
+  }
   if (kbY < -80) def.onGround = false;
   def.hitstun = heavy ? 0.34 : 0.20;
   def.state = 'hit'; def.stateT = 0;
@@ -2648,6 +2686,7 @@ function updateFighter(f, foe, ctrl, dt) {
   if (f.dropTimer > 0) f.dropTimer -= dt;
   if (f.invuln > 0) f.invuln -= dt;
   if (f.comboWindow > 0) f.comboWindow -= dt;
+  if (f.v7LinkT > 0) { f.v7LinkT -= dt; if (f.v7LinkT <= 0) f.v7LinkNext = null; }
   if (f.comboTimer > 0) { f.comboTimer -= dt; if (f.comboTimer <= 0) f.comboCount = 0; }
   f.trailHp += (f.hp - f.trailHp) * Math.min(1, dt * 6);
 
@@ -2664,7 +2703,9 @@ function updateFighter(f, foe, ctrl, dt) {
   }
 
   /* KO / Hitstun states */
-  if (f.state === 'ko') {
+  if (f.state === 'ringout') {
+    /* tumbling out past the rooftop edge */
+  } else if (f.state === 'ko') {
     f.vx *= Math.pow(0.05, dt);
   } else if (f.hitstun > 0) {
     f.hitstun -= dt;
@@ -2695,8 +2736,8 @@ function updateFighter(f, foe, ctrl, dt) {
     f.vx = f.dashDir * f.def.dashSpd;
     /* Cancel dash directly into attack or special! */
     if (ctrl.aEdge) { const closeWhip = f.def.id === 'lucien' && f.onGround && !ctrl.u && !ctrl.d && Math.abs(f.x - foe.x) < 62 && Math.abs(f.y - foe.y) < 55; startAttack(f, f.onGround ? (ctrl.u ? 'upA' : (ctrl.d ? 'lowA' : (closeWhip ? 'meleeA' : 'a1'))) : 'air1'); }
-    else if (canTriggerSuper(f, ctrl)) { startSuper(f, foe); }
-    else if (ctrl.bEdge) { startSpecial(f, foe, ctrl.l || ctrl.r || !f.onGround); }
+    else if (canTriggerSuperV7(f, ctrl)) { startSuper(f, foe); }
+    else if (ctrl.bEdge) { smartB(f, foe, ctrl); }
     else if (ctrl.uEdge && f.jumpsUsed < f.maxJumps) {
       f.vy = f.def.jumpV; f.onGround = false; f.jumpsUsed++; f.state = 'jump'; SFX.jump();
     } else if (f.dashT <= 0) {
@@ -2705,7 +2746,7 @@ function updateFighter(f, foe, ctrl, dt) {
     }
   } else if (f.state === 'attack' || f.state === 'special') {
     f.atkT += dt;
-    if (ctrl.aEdge) f.bufferedAtk = true;
+    if (ctrl.aEdge) { f.bufferedAtk = true; if (f.state === 'attack') f.v7Aq = (f.v7Aq || 0) + 1; }
     if (ctrl.bEdge) f.bufferedSp = true;
 
     /* Active hitbox check */
@@ -2715,11 +2756,11 @@ function updateFighter(f, foe, ctrl, dt) {
         const hitX = f.x + f.facing * (mv.reach * 0.62);
         const hitY = f.y - f.def.h * 0.52;
         const foeY = foe.y - foe.def.h * 0.5;
-        if (!f.atkHit && Math.abs(hitX - foe.x) < mv.reach * 0.72 + foe.def.w * 0.5 && Math.abs(hitY - foeY) < 42) {
+        if (!f.atkHit && Math.abs(hitX - foe.x) < mv.reach * 0.72 + foe.def.w * 0.5 && Math.abs(hitY - foeY) < (f.aimDir ? 78 : 42)) {
           f.atkHit = true;
           applyHit(f, foe, mv.dmg, mv.kbX, mv.kbY, mv.heavy, mv.hitstop, mv.launch);
         } else if (mv.multi && f.atkHit && !f.atkHit2 && f.atkT >= mv.startup + mv.active * 0.55) {
-          if (Math.abs(hitX - foe.x) < mv.reach * 0.78 + foe.def.w * 0.5 && Math.abs(hitY - foeY) < 44) {
+          if (Math.abs(hitX - foe.x) < mv.reach * 0.78 + foe.def.w * 0.5 && Math.abs(hitY - foeY) < (f.aimDir ? 80 : 44)) {
             f.atkHit2 = true;
             applyHit(f, foe, 5, mv.kbX * 0.6, mv.kbY, false, 2, false);
           }
@@ -2734,14 +2775,15 @@ function updateFighter(f, foe, ctrl, dt) {
         f.onGround = false; f.jumpsUsed++;
         f.state = 'jump'; f.canJumpCancel = false;
         SFX.jump();
-      } else if (inCancel && canTriggerSuper(f, ctrl)) {
+      } else if (inCancel && canTriggerSuperV7(f, ctrl)) {
         startSuper(f, foe);
-      } else if (inCancel && f.bufferedSp) {
-        startSpecial(f, foe, ctrl.l || ctrl.r || !f.onGround);
-      } else if (inCancel && f.bufferedAtk) {
-        const nextMap = { a1: (ctrl.u ? 'upA' : 'a2'), a2: (ctrl.u ? 'upA' : 'a3'), air1: 'air2', air2: 'air3' };
+      } else if (inCancel && (f.bufferedAtk || f.v7Aq > 0)) {
+        f.v7Aq = Math.max(0, (f.v7Aq || 0) - 1);
+        const nextMap = { a1: 'a2', meleeA: 'a2', a2: (f.def.id === 'lucien' && !ctrl.u ? 'upA' : 'a3'), air1: 'air2', air2: 'air3' };
         const nxt = nextMap[f.curMove];
-        if (nxt) startAttack(f, nxt);
+        if (nxt) { f.v7ComboCont = true; startAttack(f, nxt); f.v7ComboCont = false; } else f.v7Aq = 0;
+      } else if (inCancel && f.bufferedSp) {
+        smartB(f, foe, ctrl);
       }
     } else if (f.state === 'special') {
       /* Body/spear-hit check for lunge/upper specials (exclude Lucien Backflip Gun-Volley whose shots hit) */
@@ -2756,6 +2798,10 @@ function updateFighter(f, foe, ctrl, dt) {
     }
 
     if (f.atkT >= f.atkTotal) {
+      if (f.state === 'attack' && f.onGround && v7ChainNext(f, f.curMove)) {
+        if (f.v7Aq > 0) { const qn = v7ChainNext(f, f.curMove); f.v7Aq--; f.v7ComboCont = true; startAttack(f, qn); f.v7ComboCont = false; }
+        else { f.v7LinkT = V7_LINK; f.v7LinkNext = v7ChainNext(f, f.curMove); }
+      } else if (f.state === 'attack') f.v7Aq = 0;
       f.state = f.onGround ? 'idle' : 'jump';
     } else if (f.onGround && f.state === 'attack') {
       f.vx *= Math.pow(0.02, dt);
@@ -2763,8 +2809,9 @@ function updateFighter(f, foe, ctrl, dt) {
   } else {
     /* Free movement: Idle / Walk / Jump / Crouch-Guard */
     if (ctrl.dash) { triggerDash(f, ctrl.dash); }
-    else if (canTriggerSuper(f, ctrl)) { startSuper(f, foe); }
-    else if (ctrl.bEdge) { startSpecial(f, foe, ctrl.l || ctrl.r || !f.onGround); }
+    else if (canTriggerSuperV7(f, ctrl)) { startSuper(f, foe); }
+    else if (ctrl.bEdge) { smartB(f, foe, ctrl); }
+    else if (ctrl.aEdge && v7ChainPress(f, foe)) { /* v7: continued A -> A -> A chain */ }
     else if (ctrl.aEdge) {
       if (f.onGround) { const closeWhip = f.def.id === 'lucien' && !ctrl.u && !ctrl.d && Math.abs(f.x - foe.x) < 62 && Math.abs(f.y - foe.y) < 55; startAttack(f, ctrl.u ? 'upA' : (ctrl.d ? 'lowA' : (closeWhip ? 'meleeA' : 'a1'))); }
       else startAttack(f, ctrl.d ? 'air3' : 'air1');
@@ -2779,7 +2826,7 @@ function updateFighter(f, foe, ctrl, dt) {
       } else {
         const mvDir = (ctrl.r ? 1 : 0) - (ctrl.l ? 1 : 0);
         if (mvDir !== 0) {
-          f.facing = mvDir;
+          faceOpponent(f, foe);
           const targetVx = mvDir * f.def.speed;
           f.vx += (targetVx - f.vx) * Math.min(1, dt * (f.onGround ? 18 : 10));
           if (f.onGround) f.state = 'walk';
@@ -2818,6 +2865,7 @@ function updateFighter(f, foe, ctrl, dt) {
   f.y += f.vy * dt;
 
   /* Stage walls (with bouncy wall-splat on heavy knockback!) */
+  if (f.state !== 'ringout') {
   if (f.x < ARENA.leftWall) {
     f.x = ARENA.leftWall;
     if (f.hitstun > 0 && f.vx < -180) { f.vx = -f.vx * 0.55; STATE.shakeT = 0.08; STATE.shakeMag = 3; }
@@ -2827,6 +2875,8 @@ function updateFighter(f, foe, ctrl, dt) {
     f.x = ARENA.rightWall;
     if (f.hitstun > 0 && f.vx > 180) { f.vx = -f.vx * 0.55; STATE.shakeT = 0.08; STATE.shakeMag = 3; }
     else f.vx = Math.min(0, f.vx);
+  }
+  v7CheckRingOut(f);
   }
 
   /* One-way jump-through wooden platforms */
@@ -2839,7 +2889,7 @@ function updateFighter(f, foe, ctrl, dt) {
     }
   }
   /* Main rooftop plank floor */
-  if (f.y >= ARENA.floorY) {
+  if (f.y >= ARENA.floorY && f.state !== 'ringout') {
     f.y = ARENA.floorY; f.vy = 0; landed = true;
   }
 
@@ -2847,11 +2897,306 @@ function updateFighter(f, foe, ctrl, dt) {
     if (!f.onGround) {
       f.onGround = true; f.jumpsUsed = 0;
       if (f.state === 'jump') f.state = 'idle';
+      faceOpponent(f, foe);
     }
   } else {
     f.onGround = false;
     if (f.state === 'idle' || f.state === 'walk' || f.state === 'guard') f.state = 'jump';
   }
+}
+
+
+/* ======================= KITSUNE BOY SANDBOX v7 SYSTEMS ======================= */
+const V7 = {
+  orb: null, orbTimer: 0, orbSpawned: false, orbHits: {},
+  ringFX: null, ringOut: null, roundT: 0
+};
+STATE.v7 = V7;
+
+function v7Foe(f) { return STATE.fighters[0] === f ? STATE.fighters[1] : STATE.fighters[0]; }
+function faceOpponent(f, foe) { if (f && foe && f.state !== 'ko') f.facing = foe.x >= f.x ? 1 : -1; }
+
+/* ---- Diagonal aim: -1 up, +1 down, 0 straight ---- */
+function computeAim(f, foe) {
+  if (!f || !foe) return 0;
+  const dy = foe.y - f.y;
+  if (dy < -28) return -1;
+  if (!f.onGround && dy > 28) return 1;
+  return 0;
+}
+const V7_DIAG = 0.66; /* ~38 degrees */
+
+function aimNewProjectiles(f, from) {
+  if (!f.aimDir) return;
+  for (let i = from; i < STATE.projectiles.length; i++) {
+    const pr = STATE.projectiles[i];
+    if (pr.owner !== f || pr.isSuper) continue;
+    const sp = Math.hypot(pr.vx, pr.vy) || 420;
+    const dir = f.facing;
+    pr.vx = dir * Math.cos(V7_DIAG) * sp;
+    pr.vy = f.aimDir * Math.sin(V7_DIAG) * sp;
+    pr.v7Aimed = true;
+  }
+}
+function aimNewArcs(f, from) {
+  if (!f.aimDir) return;
+  for (let i = from; i < STATE.arcs.length; i++) STATE.arcs[i].aimAng = f.aimDir * V7_DIAG;
+}
+
+const _startAttack7 = startAttack;
+startAttack = function (f, moveKey) {
+  const foe = v7Foe(f);
+  faceOpponent(f, foe);
+  f.aimDir = computeAim(f, foe);
+  f.diveLean = f.aimDir > 0;
+  if (f.aimDir < 0 && f.onGround && !f.v7ComboCont && ['a1', 'a2', 'meleeA', 'lowA'].includes(moveKey)) moveKey = 'upA';
+  if (f.aimDir < 0 && !f.onGround && moveKey === 'air1') moveKey = 'air2';
+  const p0 = STATE.projectiles.length, a0 = STATE.arcs.length;
+  _startAttack7(f, moveKey);
+  if (f.aimDir < 0 && !f.onGround) { f.vy = Math.min(f.vy, -260); }
+  if (f.aimDir > 0) { f.vy = Math.max(f.vy, 300); f.vx = f.facing * 150; }
+  aimNewProjectiles(f, p0); aimNewArcs(f, a0);
+  v7CheckOrbMelee(f, moveKey === 'upA' || moveKey === 'a3' || moveKey === 'air3');
+};
+
+const _startSpecial7 = startSpecial;
+startSpecial = function (f, foe, isDash) {
+  faceOpponent(f, foe);
+  f.aimDir = computeAim(f, foe);
+  f.diveLean = f.aimDir > 0;
+  const p0 = STATE.projectiles.length, a0 = STATE.arcs.length;
+  _startSpecial7(f, foe, isDash);
+  if (f.aimDir < 0 && f.curMove === 'spDash') { f.vy = Math.min(f.vy, -330); f.onGround = false; }
+  if (f.aimDir > 0 && f.curMove === 'spDash') { f.vy = Math.max(f.vy, 320); }
+  aimNewProjectiles(f, p0); aimNewArcs(f, a0);
+  v7CheckOrbMelee(f, true);
+};
+
+const _startSuper7 = startSuper;
+startSuper = function (f, foe) {
+  faceOpponent(f, foe);
+  f.aimDir = 0; f.diveLean = false;
+  return _startSuper7(f, foe);
+};
+
+/* Smart one-tap B */
+function smartB(f, foe, ctrl) {
+  if (f.specialMeter >= 100 && f.onGround) { startSuper(f, foe); return; }
+  faceOpponent(f, foe);
+  const dist = Math.abs(foe.x - f.x);
+  if (!f.onGround) { startSpecial(f, foe, true); return; }
+  if (dist > 115) {
+    const gapCloser = dist > 190 && ['genzo', 'reika', 'raven'].includes(f.def.id);
+    startSpecial(f, foe, gapCloser || !!(ctrl && (ctrl.l || ctrl.r)));
+    return;
+  }
+  /* Up close: heavy close-range smash */
+  if (f.def.id === 'lucien') { startAttack(f, 'meleeA'); return; }
+  if (f.def.id === 'magnus') { startSpecial(f, foe, false); return; }
+  startAttack(f, 'upA');
+}
+
+/* ---- Hits: meter pacing, diagonal down ground bounce, orb, ring-out eligibility ---- */
+const _applyHit7 = applyHit;
+applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+  opts = opts || {};
+  const hpBefore = def.hp;
+  const wasAir = !def.onGround;
+  const guarding = def.state === 'guard' && def.facing !== att.facing;
+  _applyHit7(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+  if (def.hp === hpBefore) return;
+  /* Versus meter pacing: ~1-2 supers per round */
+  if (STATE.cpuMode !== 'dummy' && !opts.noMeterGain && !guarding) {
+    const attGain = heavy ? 16 : 9, defGain = 6;
+    att.specialMeter = Math.max(0, att.specialMeter - attGain + (heavy ? 6 : 3.5));
+    def.specialMeter = Math.max(0, def.specialMeter - defGain + 2.5);
+  }
+  const downDiag = att.aimDir > 0 && !opts.isSuperTick && !opts.isSuperFinal && att.state !== 'super';
+  if (downDiag) {
+    if (wasAir) { def.vy = Math.max(def.vy, 520); def.onGround = false; def.v7BounceSlam = true; }
+    else def.vy = Math.min(def.vy, -120);
+    def.v7RingHeavy = true;
+  }
+  def.v7RingHeavy = def.v7RingHeavy || !!heavy || !!launch || !!opts.isSuperFinal || att.state === 'super';
+  def.v7RingDir = def.vx >= 0 ? 1 : -1;
+};
+
+/* ---- Spirit Orb ---- */
+function v7SpawnOrb() {
+  V7.orb = { t: 0, hits: 0, alive: true, x: 330, y: 180, flash: 0 };
+  V7.orbSpawned = true;
+}
+function v7OrbHit(att, heavy) {
+  const o = V7.orb;
+  if (!o || !o.alive) return;
+  o.hits += heavy ? 2 : 1;
+  o.flash = 0.12;
+  for (let k = 0; k < 6; k++) STATE.particles.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 200, vy: (Math.random() - 0.5) * 200, life: 0.2, maxLife: 0.2, size: 3, color: k % 2 ? '#FFD452' : '#ffffff' });
+  if (o.hits >= 2) {
+    o.alive = false;
+    att.specialMeter = 100;
+    STATE.popups.push({ x: o.x, y: o.y - 22, text: 'SPIRIT ORB!', col: '#FFD452', life: 1.1, vy: -40, heavy: true });
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * Math.PI * 2, sp = 120 + Math.random() * 220;
+      STATE.particles.push({ x: o.x, y: o.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.35, maxLife: 0.35, size: 3 + Math.random() * 3, color: k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#FFD452' : '#FF5533') });
+    }
+    STATE.arcs.push({ x: o.x, y: o.y, dir: 1, shape: 'repercussive_blast', r: 70, thick: 14, startA: 0, endA: Math.PI * 2, angle: 0, col1: '#FFD452', col2: '#FF5533', bright: '#ffffff', age: 0, life: 0.28, maxLife: 0.28 });
+    SFX.special();
+  }
+}
+function v7CheckOrbMelee(f, heavy) {
+  const o = V7.orb;
+  if (!o || !o.alive) return;
+  const hx = f.x + f.facing * 30, hy = f.y - f.def.h * 0.55;
+  if (Math.hypot(hx - o.x, hy - o.y) < 62 || Math.hypot(f.x - o.x, (f.y - f.def.h * 0.5) - o.y) < 58) v7OrbHit(f, heavy);
+}
+
+function v7StepWorld(dt) {
+  const p1 = STATE.fighters[0], p2 = STATE.fighters[1];
+  if (!p1 || !p2) return;
+  V7.roundT += dt;
+  /* Auto-face while idle / walking / guarding */
+  for (const f of STATE.fighters) {
+    const foe = v7Foe(f);
+    if (f.hitstun <= 0 && ['idle', 'walk', 'guard'].includes(f.state)) faceOpponent(f, foe);
+    if (f.state !== 'attack' && f.state !== 'special') { if (f.onGround) { f.aimDir = 0; f.diveLean = false; } }
+    /* Ground bounce after a diagonal-down slam */
+    if (f.v7BounceSlam && f.onGround && f.y >= ARENA.floorY - 1) {
+      f.v7BounceSlam = false;
+      f.vy = -260; f.onGround = false; f.state = 'hit'; f.hitstun = Math.max(f.hitstun, 0.42);
+      STATE.shakeT = 0.12; STATE.shakeMag = 4.5;
+      STATE.arcs.push({ x: f.x, y: ARENA.floorY - 2, dir: 1, shape: 'repercussive_blast', r: 46, thick: 9, startA: 0, endA: Math.PI * 2, angle: 0, col1: '#f4e2b8', col2: '#b89868', bright: '#ffffff', age: 0, life: 0.22, maxLife: 0.22 });
+      for (let k = 0; k < 10; k++) STATE.particles.push({ x: f.x + (Math.random() - 0.5) * 30, y: ARENA.floorY - 2, vx: (Math.random() - 0.5) * 220, vy: -40 - Math.random() * 120, life: 0.3, maxLife: 0.3, size: 3, color: k % 2 ? '#d8c49a' : '#ffffff' });
+    }
+    if (f.v7BounceSlam && f.hitstun <= 0 && f.onGround) f.v7BounceSlam = false;
+    /* Break-zone danger sparks */
+    if (f.hp > 0 && f.hp <= f.maxHp * 0.30 && f.state !== 'ringout' && Math.random() < 0.25) {
+      STATE.particles.push({ x: f.x + (Math.random() - 0.5) * 26, y: f.y - Math.random() * f.def.h, vx: (Math.random() - 0.5) * 60, vy: -30 - Math.random() * 50, life: 0.22, maxLife: 0.22, size: 2.5, color: Math.random() < 0.5 ? '#ff3a3a' : '#FFD452' });
+    }
+    /* Ring-out tumble */
+    if (f.state === 'ringout') {
+      f.v7Spin = (f.v7Spin || 0) + dt * 14;
+      f.vy = Math.min(520, f.vy + 600 * dt);
+      if (Math.random() < 0.8) STATE.particles.push({ x: f.x - f.v7RingDir * (10 + Math.random() * 30), y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 30, vx: -f.v7RingDir * 200, vy: 0, life: 0.18, maxLife: 0.18, size: 2.5, color: '#ffffff' });
+    }
+  }
+
+  /* Spirit orb spawn + drift */
+  if (!V7.orbSpawned) {
+    const wantSpawn = STATE.cpuMode === 'dummy' ? (p1.specialMeter < 100 && V7.roundT > 2.0) : (V7.roundT > 5.5);
+    if (wantSpawn) v7SpawnOrb();
+  } else if (!V7.orb && STATE.cpuMode === 'dummy') {
+    V7.orbTimer += dt;
+    if (V7.orbTimer > 4.0 && p1.specialMeter < 100) { V7.orbTimer = 0; v7SpawnOrb(); }
+  }
+  const o = V7.orb;
+  if (o && o.alive) {
+    o.t += dt;
+    o.x = 330 + Math.sin(o.t * 0.9) * 190;
+    o.y = 176 + Math.sin(o.t * 1.8) * 34;
+    if (o.flash > 0) o.flash -= dt;
+    /* projectiles hitting the orb */
+    for (let i = STATE.projectiles.length - 1; i >= 0; i--) {
+      const pr = STATE.projectiles[i];
+      if (Math.hypot(pr.x - o.x, pr.y - o.y) < (pr.r || 12) + 20) {
+        const heavy = !pr.light || pr.isSuper;
+        v7OrbHit(pr.owner, heavy);
+        if (!pr.pierce && !pr.isSuper) STATE.projectiles.splice(i, 1);
+        else pr.v7OrbCd = 0.3;
+        if (!o.alive) break;
+      }
+    }
+    /* melee active frames touching orb */
+    for (const f of STATE.fighters) {
+      if (f.state === 'attack' || (f.state === 'special' && f.curMove === 'spDash')) {
+        if (f.v7OrbTouch) continue;
+        const mv = f.def.moves[f.curMove];
+        const reach = mv ? mv.reach : 60;
+        if (Math.abs(f.x + f.facing * reach * 0.6 - o.x) < reach * 0.7 + 20 && Math.abs((f.y - f.def.h * 0.55) - o.y) < 56) {
+          f.v7OrbTouch = true;
+          v7OrbHit(f, !!(mv && (mv.heavy || mv.launch)) || f.state === 'special');
+        }
+      } else f.v7OrbTouch = false;
+    }
+  } else if (o && !o.alive) {
+    o.dead = (o.dead || 0) + dt;
+    if (o.dead > 0.4) V7.orb = null;
+  }
+  if (V7.ringFX) { V7.ringFX.t += dt; if (V7.ringFX.t > 0.6) V7.ringFX = null; }
+}
+
+/* ---- Ring out check after movement ---- */
+function v7CheckRingOut(f) {
+  if (f.state === 'ringout' || f.state === 'ko') return;
+  const outLeft = f.x <= ARENA.leftWall + 0.5;
+  const outRight = f.x >= ARENA.rightWall - 0.5;
+  if (!(outLeft || outRight)) return;
+  const red = f.hp <= f.maxHp * 0.30 && f.hp > 0;
+  const outward = outLeft ? f.vx < -60 || f.v7RingDir < 0 : f.vx > 60 || f.v7RingDir > 0;
+  if (red && f.v7RingHeavy && f.hitstun > 0 && outward) {
+    const dir = outLeft ? -1 : 1;
+    f.state = 'ringout'; f.v7RingDir = dir; f.v7Spin = 0;
+    f.vx = dir * 380; f.vy = -260; f.onGround = false; f.hitstun = 2.0;
+    f.x += dir * 6;
+    V7.ringFX = { x: outLeft ? ARENA.leftWall : ARENA.rightWall, y: Math.min(f.y - f.def.h * 0.5, ARENA.floorY - 30), t: 0, dir };
+    STATE.shakeT = 0.35; STATE.shakeMag = 12;
+    STATE.slowMo = { frames: 30, maxFrames: 30, scale: 0.3, focusX: f.x, focusY: f.y - f.def.h * 0.5, zoom: 1.0, col1: '#FF3333', col2: '#FFD452', dir };
+    SFX.ko();
+    tone7Boom();
+    const att = v7Foe(f);
+    if (STATE.cpuMode === 'dummy' && !f.isP1) {
+      STATE.bannerText = 'RING OUT!'; STATE.bannerT = 1.2;
+      V7.ringOut = { resetDummy: f, t: 1.3 };
+    } else {
+      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      STATE.bannerText = 'RING OUT!'; STATE.bannerT = 1.5;
+      if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
+        setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 1100);
+      } else {
+        STATE.round++;
+        setTimeout(() => { if (STATE.screen === 'fight') startMatch(false); }, 1700);
+      }
+    }
+  } else if (f.hitstun > 0 && Math.abs(f.vx) > 40) {
+    /* Wall bounce keeps combos alive */
+    const dir = outLeft ? 1 : -1;
+    if ((outLeft && f.vx <= 0) || (outRight && f.vx >= 0)) {
+      f.vx = dir * Math.max(170, Math.abs(f.vx) * 0.62);
+      f.v7RingHeavy = false;
+      STATE.shakeT = 0.08; STATE.shakeMag = 3.2;
+      for (let k = 0; k < 6; k++) STATE.particles.push({ x: f.x, y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 30, vx: dir * (60 + Math.random() * 140), vy: (Math.random() - 0.5) * 160, life: 0.2, maxLife: 0.2, size: 3, color: '#ffffff' });
+    }
+  }
+}
+function tone7Boom() { try { SFX.superHit(true); } catch (e) {} }
+
+const _startMatch7 = startMatch;
+startMatch = function (r) {
+  _startMatch7(r);
+  V7.orb = null; V7.orbTimer = 0; V7.orbSpawned = false; V7.roundT = 0; V7.ringFX = null; V7.ringOut = null;
+  STATE.fighters.forEach(f => { f.aimDir = 0; f.diveLean = false; f.v7BounceSlam = false; f.v7RingHeavy = false; });
+};
+
+
+/* ---- v7 A -> A -> A combo chain link ---- */
+const V7_LINK = 0.36; /* seconds after a1/a2 recovery during which the next A continues the chain */
+function v7ChainNext(f, move) {
+  if (move === 'a1' || move === 'meleeA') return 'a2';
+  if (move === 'a2') return (f.def.id === 'lucien') ? 'upA' : 'a3';
+  return null;
+}
+function v7ChainPress(f, foe) {
+  /* returns true if this A press continued the ground chain */
+  if (!f.onGround) return false;
+  if ((f.state === 'attack') && v7ChainNext(f, f.curMove)) { f.bufferedAtk = true; return true; }
+  if (f.v7LinkT > 0 && f.v7LinkNext && f.hitstun <= 0 && ['idle', 'walk', 'guard', 'jump'].includes(f.state)) {
+    const nxt = f.v7LinkNext; f.v7LinkT = 0; f.v7LinkNext = null;
+    f.v7ComboCont = true;
+    startAttack(f, nxt);
+    f.v7ComboCont = false;
+    return true;
+  }
+  return false;
 }
 
 /* ==================== UPDATE WORLD ==================== */
@@ -2914,6 +3259,7 @@ function stepFight(rawDt) {
   /* Heavy Hit-Stop: freeze both fighters while sparks, cut-lines & burst rings keep animating! */
   if (STATE.hitstop > 0) {
     STATE.hitstop -= rawDt;
+    if (p1) { if (edgePressed('a')) { if (p1.state === 'attack' || p1.v7LinkT > 0) p1.v7Aq = (p1.v7Aq || 0) + 1; else p1.v7PendA = true; } if (edgePressed('b')) p1.v7PendB = true; }
     for (let i = STATE.arcs.length - 1; i >= 0; i--) {
       STATE.arcs[i].life -= rawDt * 0.55;
       if (STATE.arcs[i].life <= 0) STATE.arcs.splice(i, 1);
@@ -2951,7 +3297,7 @@ function stepFight(rawDt) {
   const p1Ctrl = {
     l: IN.l, r: IN.r, u: IN.u, d: IN.d,
     a: IN.a, b: IN.b,
-    aEdge: edgePressed('a'), bEdge: edgePressed('b'),
+    aEdge: edgePressed('a') || !!(p1 && p1.v7PendA), bEdge: edgePressed('b') || !!(p1 && p1.v7PendB),
     uEdge: edgePressed('u'), dEdge: edgePressed('d'), dash: 0
   };
   const ai = stepCPU(p2, p1, dt);
@@ -2960,8 +3306,11 @@ function stepFight(rawDt) {
     aEdge: ai.a, bEdge: ai.b, uEdge: ai.u, dEdge: ai.d, dash: ai.dash
   };
 
+  if (p1) { p1.v7PendA = false; p1.v7PendB = false; }
   updateFighter(p1, p2, p1Ctrl, dt);
   updateFighter(p2, p1, p2Ctrl, dt);
+  v7StepWorld(dt);
+  if (V7.ringOut) { V7.ringOut.t -= dt; if (V7.ringOut.t <= 0) { const d = V7.ringOut.resetDummy; V7.ringOut = null; d.hp = d.maxHp; d.trailHp = d.maxHp; d.x = 460; d.y = ARENA.floorY; d.vx = 0; d.vy = 0; d.onGround = true; d.state = 'idle'; d.hitstun = 0; d.v7Spin = 0; STATE.slowMo = null; } }
 
   /* Soft body push-apart so fighters don't overlap identically */
   const dx = p2.x - p1.x;
@@ -3193,7 +3542,15 @@ function stepFight(rawDt) {
     STATE.camY += (sm.focusY - STATE.camY) * Math.min(1, rawDt * 10);
   } else {
     const hasSuperWave = STATE.projectiles.some(pr => pr.isSuper);
-    const wantZoom = hasSuperWave ? 1.05 : Math.max(0.76, Math.min(1.18, 1.24 - dist / 520));
+    let wantZoom = hasSuperWave ? 1.05 : Math.max(0.76, Math.min(1.18, 1.24 - dist / 520));
+    {
+      const edgeDist = Math.min(Math.min(p1.x, p2.x) - ARENA.leftWall, ARENA.rightWall - Math.max(p1.x, p2.x));
+      const highUp = Math.min(p1.y, p2.y) < 200;
+      const ringNow = p1.state === 'ringout' || p2.state === 'ringout';
+      if (ringNow) wantZoom = 0.86;
+      else if (edgeDist < 110 || highUp) wantZoom = Math.min(wantZoom, 0.90);
+      else if (dist < 150) wantZoom = Math.max(1.07, Math.min(wantZoom, 1.12));
+    }
     const zoomRate = STATE.camZoom > 1.25 ? 11 : 5;
     STATE.camZoom += (wantZoom - STATE.camZoom) * Math.min(1, rawDt * zoomRate);
     const halfW = (SW / 2) / STATE.camZoom;
@@ -3500,6 +3857,41 @@ function drawArena(c) {
     for (const f of STATE.fighters) {
       drawFighterRig(c, f.def, f, 0, null);
     }
+  }
+
+  /* v7 Floating Kitsune Spirit Orb */
+  if (STATE.v7 && STATE.v7.orb && STATE.v7.orb.alive) {
+    const o = STATE.v7.orb;
+    c.save(); c.translate(Math.round(o.x), Math.round(o.y));
+    const pulse = 1 + Math.sin(STATE.time * 8) * 0.08;
+    c.fillStyle = 'rgba(255,120,60,0.18)'; c.beginPath(); c.arc(0, 0, 26 * pulse, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#7a1408'; c.beginPath(); c.arc(0, 0, 16, 0, Math.PI * 2); c.fill();
+    c.fillStyle = o.flash > 0 ? '#ffffff' : '#FFD452'; c.beginPath(); c.arc(0, 0, 13, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#FF5533'; c.beginPath(); c.arc(2, 2, 8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#FFF5C0'; c.beginPath(); c.arc(-4, -4, 4, 0, Math.PI * 2); c.fill();
+    /* fox-ear notches */
+    c.fillStyle = '#FFD452';
+    c.beginPath(); c.moveTo(-12, -8); c.lineTo(-9, -20); c.lineTo(-3, -12); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(12, -8); c.lineTo(9, -20); c.lineTo(3, -12); c.closePath(); c.fill();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(0, 0, 19 * pulse, STATE.time * 3, STATE.time * 3 + 1.6); c.stroke();
+    if (o.hits === 1) { c.strokeStyle = '#ffffff'; c.beginPath(); c.moveTo(-3, -10); c.lineTo(2, -2); c.lineTo(-2, 3); c.lineTo(3, 11); c.stroke(); }
+    c.restore();
+  }
+  /* v7 RING OUT manga star-flash + shock rings */
+  if (STATE.v7 && STATE.v7.ringFX) {
+    const fx = STATE.v7.ringFX; const k = fx.t / 0.6;
+    c.save(); c.translate(fx.x, fx.y);
+    c.globalAlpha = Math.max(0, 1 - k);
+    for (let r = 0; r < 3; r++) {
+      c.strokeStyle = r === 1 ? '#FFD452' : '#FF3333'; c.lineWidth = 5 - r;
+      c.beginPath(); c.arc(0, 0, 14 + k * (90 + r * 30), 0, Math.PI * 2); c.stroke();
+    }
+    const R = 70 * (1 - k * 0.5);
+    c.fillStyle = '#FF3333'; drawStarburst(c, 0, 0, R, R * 0.2, 4);
+    c.fillStyle = '#FFD452'; drawStarburst(c, 0, 0, R * 0.7, R * 0.16, 4);
+    c.fillStyle = '#ffffff'; drawStarburst(c, 0, 0, R * 0.38, R * 0.1, 4);
+    c.restore();
   }
 
   /* Raven's Orbiting Spirit Ring Blades */
@@ -3980,13 +4372,15 @@ function drawHUD(c) {
   rr(c, 10, 23, 148, 13, 3, '#1a1f2c', 1.5, '#6c7a90');
   rr(c, 11, 24, Math.max(0, 146 * (p1.trailHp / p1.maxHp)), 11, 2, '#f5f0e0', 0);
   rr(c, 11, 24, Math.max(0, 146 * (p1.hp / p1.maxHp)), 11, 2, p1.def.accent, 0);
+  if (p1.hp > 0 && p1.hp <= p1.maxHp * 0.30) { rr(c, 10, 23, 148, 13, 3, '#1a1f2c', 2, Math.sin(STATE.time * 16) > 0 ? '#ff3a3a' : '#FFD452'); ptxt(c, 'BREAK!', 160, 14, 9, '#ff4a3a', 'right', '#000', 2); }
+  if (p2.hp > 0 && p2.hp <= p2.maxHp * 0.30) { rr(c, SW - 158, 23, 148, 13, 3, '#1a1f2c', 2, Math.sin(STATE.time * 16) > 0 ? '#ff3a3a' : '#FFD452'); ptxt(c, 'BREAK!', SW - 160, 14, 9, '#ff4a3a', 'left', '#000', 2); }
   /* P1 Special / Super meter with crisp zero-blur SUPER READY pulse at 100% */
   const p1SuperReady = p1.specialMeter >= 100;
   const pulseOn = Math.sin(STATE.time * 18) > 0;
   rr(c, 10, 40, 110, 8, 2, '#141822', p1SuperReady ? 1.8 : 1, p1SuperReady ? (pulseOn ? '#ffffff' : p1.def.accent) : '#4c5a70');
   rr(c, 11, 41, 108 * (p1.specialMeter / 100), 6, 1, p1SuperReady ? (pulseOn ? p1.def.accent : '#FFD452') : (p1.specialMeter >= 40 ? p1.def.accent2 : '#5c7290'), 0);
   if (p1SuperReady) {
-    ptxt(c, 'SUPER READY · ↑+B / A+B', 10, 56, 8.5, pulseOn ? '#ffffff' : '#FFD452', 'left', '#000', 2.5);
+    ptxt(c, 'SUPER READY · TAP B', 10, 56, 8.5, pulseOn ? '#ffffff' : '#FFD452', 'left', '#000', 2.5);
   }
   /* P1 Round pips */
   for (let i = 0; i < 2; i++) {
@@ -4223,6 +4617,19 @@ function renderAll() {
   rr(ctx, 294, 610, 74, 24, 12, SFX.muted ? '#b8b09c' : '#1f7a72', 1.5, '#1b2a3c');
   txt(ctx, SFX.muted ? 'SFX: OFF' : 'SFX: ON', 331, 622, 9, SFX.muted ? '#1b2a3c' : '#f4fffc', 'center', 900);
 
+  }
+
+  /* v7: handheld B button glows gold/pulses when P1 Super Meter is full */
+  if (STATE.power === 'on' && STATE.screen === 'fight' && STATE.fighters[0] && STATE.fighters[0].specialMeter >= 100) {
+    const g = 0.5 + 0.5 * Math.sin(STATE.time * 9);
+    const [bx, by] = HHC.B;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,212,82,' + (0.18 + 0.22 * g).toFixed(3) + ')'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(bx, by, 40 + g * 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = g > 0.5 ? '#FFF5C0' : '#FFD452'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(bx, by, 33.5, 0, Math.PI * 2); ctx.stroke();
+    ptxt(ctx, 'SUPER', bx, by - 44, 9, '#FFD452', 'center', '#1b2a3c', 3);
+    ctx.restore();
   }
 
   /* Draw LCD viewport at exact (14, 78, 362, 500) */
