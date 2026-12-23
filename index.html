@@ -120695,4 +120695,109 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
 
 <!-- GG290_CH2_INTRO_END -->
 
+
+<!-- GGD-492 shared scene-change fade: one reusable helper (window.FFF_SCENE_FADE). Not wired into any existing scene yet. -->
+<style id="sfadCss">
+#sfad{position:fixed;inset:0;z-index:2147482500;background:#000;opacity:0;visibility:hidden;pointer-events:none;transition-property:opacity;transition-timing-function:linear;transition-duration:0ms}
+#sfad.active{visibility:visible;pointer-events:auto}
+</style>
+<div id="sfad" aria-hidden="true"></div>
+<script>
+/* GGD-492 (approved Dec 22, 2026): shared scene-change fade.
+ * window.FFF_SCENE_FADE(opts) -> Promise<{ok, error?, queued?, log}>
+ *   opts: function prepare | { prepare, waitReady, fadeOutMs=260, fadeInMs=260, holdMs=0, label }
+ *   Phase 1 fade to black (0->1), confirmed by transitionend + 2 painted frames (double rAF, so the 100% black frame is really on screen) + computed opacity >= 1 (fallback guard only after the duration).
+ *   Phase 2 behind black: await prepare() (sync or async), then waitReady() (predicate polled per frame, or a promise), then 2 painted frames.
+ *   Phase 3 lift (1->0), confirmed the same way, then pointer-events off.
+ *   Overlapping calls are queued (run one after another). If prepare/waitReady throws, the veil still lifts and the promise resolves {ok:false,error}. */
+(function (root) {
+  if (root.FFF_SCENE_FADE) return;
+  var DEF_MS = 260, chain = Promise.resolve(), running = 0, seq = 0;
+  function veil() {
+    var f = document.getElementById('sfad');
+    if (!f) { f = document.createElement('div'); f.id = 'sfad'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); }
+    return f;
+  }
+  function raf() { return new Promise(function (res) { var d = 0, fin = function () { if (!d) { d = 1; res(); } };
+    root.requestAnimationFrame(function () { fin(); }); setTimeout(fin, 250); /* hidden tab: rAF may pause */ }); }
+  function op(f) { var v = parseFloat(getComputedStyle(f).opacity); return isFinite(v) ? v : 0; }
+  /* resolves only once the veil is really at target: transitionend for opacity, then a painted frame (two when covering: the frame after transitionend is the first one that can show 100% black, so prepare waits one more frame for it to be presented), then computed opacity re-checked */
+  function toOpacity(f, target, ms) {
+    return new Promise(function (res) {
+      var done = 0, t0 = performance.now(), reached = function () { return target >= 1 ? op(f) >= 0.999 : op(f) <= 0.001; };
+      function finish(why) { if (done) return; done = 1; f.removeEventListener('transitionend', onEnd);
+        (target >= 1 ? raf().then(raf) : raf()).then(function () { if (!reached()) { f.style.transitionDuration = '0ms'; f.style.opacity = String(target); void f.offsetWidth; why += '+snap'; }
+          res(why); }); }
+      function onEnd(e) { if (e.target === f && e.propertyName === 'opacity' && reached()) finish('transitionend'); }
+      f.addEventListener('transitionend', onEnd);
+      f.style.transitionDuration = ms + 'ms';
+      void f.offsetWidth;
+      f.style.opacity = String(target);
+      (function guard() { if (done) return; var el = performance.now() - t0;
+        if (reached() && el >= ms) return finish('guard-reached');
+        if (el > ms + 1500) return finish('guard-timeout');
+        setTimeout(guard, 16); })();
+    });
+  }
+  function frames(n) { var p = Promise.resolve(); for (var i = 0; i < n; i++) p = p.then(raf); return p; }
+  function waitReady(wr, log) {
+    if (!wr) return Promise.resolve();
+    if (typeof wr !== 'function') return Promise.resolve(wr).then(function () { log.ready = 'promise'; });
+    return new Promise(function (res, rej) {
+      var t0 = performance.now(), r;
+      try { r = wr(); } catch (e) { return rej(e); }
+      if (r && typeof r.then === 'function') { r.then(function () { log.ready = 'promise'; res(); }, rej); return; }
+      if (r) { log.ready = 'predicate'; return res(); }
+      (function poll() { var v; try { v = wr(); } catch (e) { return rej(e); }
+        if (v && typeof v.then === 'function') { v.then(function () { log.ready = 'predicate-promise'; res(); }, rej); return; }
+        if (v) { log.ready = 'predicate'; return res(); }
+        if (performance.now() - t0 > 8000) { log.ready = 'predicate-timeout'; return res(); } /* never strand the black */
+        root.requestAnimationFrame(poll); setTimeout(function () { if (!log.ready) poll(); }, 120); })();
+    });
+  }
+  async function runOne(opts) {
+    if (typeof opts === 'function') opts = { prepare: opts };
+    opts = opts || {};
+    var outMs = opts.fadeOutMs != null ? Math.max(0, +opts.fadeOutMs) : DEF_MS;
+    var inMs = opts.fadeInMs != null ? Math.max(0, +opts.fadeInMs) : DEF_MS;
+    var f = veil(), id = ++seq, log = { id: id, label: opts.label || '', queued: !!opts._queued };
+    var res = { ok: true, log: log };
+    running++;
+    try {
+      f.classList.add('active'); f.setAttribute('aria-hidden', 'false');
+      log.coveredBy = await toOpacity(f, 1, outMs);
+      log.coveredAt = performance.now(); log.coveredOpacity = op(f);
+      if (typeof opts.prepare === 'function') { log.prepareAt = performance.now(); await opts.prepare(); log.preparedAt = performance.now(); }
+      await waitReady(opts.waitReady, log);
+      await frames(2);
+      if (opts.holdMs > 0) await new Promise(function (r) { setTimeout(r, +opts.holdMs); });
+      log.liftAt = performance.now(); log.liftOpacity = op(f);
+      log.liftedBy = await toOpacity(f, 0, inMs);
+    } catch (e) {
+      res.ok = false; res.error = e;
+      log.error = String(e && e.message || e);
+    } finally {
+      try {
+        if (op(f) > 0.001) { log.liftedBy = (log.liftedBy || '') + '|finally'; await toOpacity(f, 0, inMs); }
+      } catch (e2) { f.style.transitionDuration = '0ms'; f.style.opacity = '0'; }
+      f.style.opacity = '0'; f.classList.remove('active'); f.setAttribute('aria-hidden', 'true');
+      log.endAt = performance.now(); log.endOpacity = op(f);
+      running--;
+    }
+    return res;
+  }
+  function sceneChangeFade(opts) {
+    var queued = running > 0 || pending > 0; pending++;
+    if (opts && typeof opts === 'object') opts._queued = queued;
+    var p = chain.then(function () { pending--; return runOne(opts); }, function () { pending--; return runOne(opts); });
+    chain = p.then(function () {}, function () {});
+    return p;
+  }
+  var pending = 0;
+  sceneChangeFade.busy = function () { return running > 0 || pending > 0; };
+  sceneChangeFade.opacity = function () { return op(veil()); };
+  sceneChangeFade.el = veil;
+  root.FFF_SCENE_FADE = sceneChangeFade;
+})(window);
+</script>
 </body></html>
