@@ -694,8 +694,13 @@
    "where": "runtime SAVE"
   },
   "losses": {
-   "decision": "fresh_reset",
-   "reason": "Ernest (Dec 21, 2026): lifetime losses: Classic NG+ and Custom keep them, Fresh Start resets them to 0. No menu row.",
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Ernest (Dec 21, 2026): lifetime losses follow the Bond Level row: Classic NG+ keeps them, Fresh Start resets them to 0; Custom resets them to 0 when Bond Level is reset (or when Custom uses the Fresh Start choices) and keeps them otherwise. No menu row of their own.",
    "status": "recorded",
    "where": "fresh()"
   },
@@ -1122,8 +1127,13 @@
    "where": "fresh()"
   },
   "wins": {
-   "decision": "fresh_reset",
-   "reason": "Ernest (Dec 21, 2026): lifetime wins: Classic NG+ and Custom keep them, Fresh Start resets them to 0. No menu row.",
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Ernest (Dec 21, 2026): lifetime wins follow the Bond Level row: Classic NG+ keeps them, Fresh Start resets them to 0; Custom resets them to 0 when Bond Level is reset (or when Custom uses the Fresh Start choices) and keeps them otherwise. No menu row of their own.",
    "status": "recorded",
    "where": "fresh()"
   },

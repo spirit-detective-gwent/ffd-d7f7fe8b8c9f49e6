@@ -64,6 +64,8 @@ def make_populated_save():
         "ngp": 0,
         "wins": 31,
         "losses": 4,
+        "bagUp": 2,
+        "phBag": 1,
         "hhCon": "dark",
         "chapter": 2,
         "foeStr": "normal",
@@ -458,7 +460,8 @@ def run_checks(root_dir, shots_dir=None):
                 f"foeStr={sv_custom and sv_custom.get('foeStr')} folio={sv_custom and sv_custom.get('ssCards')} hh={sv_custom and sv_custom.get('hh')} arcTok={sv_custom and sv_custom.get('arcTok')}",
             )
 
-            # 5. Ernest (Dec 21, 2026): lifetime wins / losses kept in Classic NG+ and Custom, reset to 0 in Fresh Start;
+            # 5. Ernest (Dec 21, 2026): lifetime wins / losses kept in Classic NG+, reset to 0 in Fresh Start, and in Custom reset to 0
+            #    when Bond Level is reset (or Custom uses the Fresh Start choices) and kept otherwise; bag upgrades (bagUp) always kept;
             #    Kitsune BOY screen contrast (hhCon) is a setting and is always kept, and survives a reload.
             def wl(sv):
                 return None if sv is None else (sv.get("wins"), sv.get("losses"), sv.get("hhCon"))
@@ -467,12 +470,17 @@ def run_checks(root_dir, shots_dir=None):
             check("wins_losses_reset_fresh_start", wl(sv_fresh) is not None and wl(sv_fresh)[:2] == (0, 0), f"wins,losses,hhCon={wl(sv_fresh)}")
             check("wins_losses_kept_custom", wl(sv_custom) is not None and wl(sv_custom)[:2] == (31, 4), f"wins,losses,hhCon={wl(sv_custom)}")
             check(
+                "bagup_kept_all_modes",
+                all(sv is not None and sv.get("bagUp") == 2 for sv in (sv_classic, sv_fresh, sv_custom)),
+                f"classic={sv_classic and sv_classic.get('bagUp')} fresh={sv_fresh and sv_fresh.get('bagUp')} custom={sv_custom and sv_custom.get('bagUp')}",
+            )
+            check(
                 "hhcon_kept_all_modes",
                 all(sv is not None and sv.get("hhCon") == "dark" for sv in (sv_classic, sv_fresh, sv_custom)),
                 f"classic={wl(sv_classic)} fresh={wl(sv_fresh)} custom={wl(sv_custom)}",
             )
 
-            # Custom pinned to the Fresh Start choices still counts as Custom, so wins / losses stay.
+            # Custom pinned to the Fresh Start choices resets Bond Level, so wins / losses reset to 0.
             def pick_custom_fresh(ep):
                 ep.click('#ngplus button[data-pre="custom"]')
                 for k, v in (("bond", "reset"), ("cards", "fresh"), ("upgrades", "reset"), ("skills", "reset"),
@@ -481,7 +489,19 @@ def run_checks(root_dir, shots_dir=None):
                 ep.click('#ngplus button[data-pre="custom"]')
 
             sv_cf = start_and_read_save(pick_custom_fresh)
-            check("wins_losses_kept_custom_pinned_fresh_choices", wl(sv_cf) is not None and wl(sv_cf)[:2] == (31, 4), f"wins,losses,hhCon={wl(sv_cf)}")
+            check("wins_losses_reset_custom_pinned_fresh_choices", wl(sv_cf) is not None and wl(sv_cf)[:2] == (0, 0), f"wins,losses,hhCon={wl(sv_cf)}")
+
+            # Custom with only Bond Level reset: wins / losses reset to 0; bag upgrades still kept.
+            def pick_custom_bond_reset(ep):
+                ep.click('#ngplus button[data-pre="classic"]')
+                ep.click('#ngplus button[data-k="bond"][data-v="reset"]')
+
+            sv_cb = start_and_read_save(pick_custom_bond_reset)
+            check(
+                "wins_losses_reset_custom_bond_reset",
+                sv_cb is not None and wl(sv_cb)[:2] == (0, 0) and (sv_cb.get("bond") or {}).get("px") == 0 and sv_cb.get("bagUp") == 2,
+                f"wins,losses,hhCon={wl(sv_cb)} bond={sv_cb and sv_cb.get('bond')} bagUp={sv_cb and sv_cb.get('bagUp')}",
+            )
 
             # Reload: hhCon saved in the save survives Continue / reload (it used to be dropped because fresh() did not list it).
             rctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
