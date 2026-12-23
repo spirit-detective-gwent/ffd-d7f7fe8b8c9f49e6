@@ -568,7 +568,7 @@ async def run_checks(site_dir, out_sheet):
                 const focusCard = modal.querySelector('.g291-single-card') || modal.querySelector('.g291-wcard.focus');
                 const badge = focusCard ? focusCard.querySelector('.g291-enhb') : null;
                 const tots = [...modal.querySelectorAll('.g291-mbox')].map(bx => { const br = R(bx);
-                    const parts = [...bx.querySelectorAll('small, strong, strong span')].filter(vis).map(e => { const t = txtRect(e); return { t: e.textContent.trim(), inside: t.left >= br.left - 0.5 && t.right <= br.right + 0.5 && t.top >= br.top - 0.5 && t.bottom <= br.bottom + 0.5, clipped: e.scrollWidth > e.clientWidth + 1 }; });
+                    const parts = [...bx.querySelectorAll('small, strong, strong span')].filter(vis).map(e => { const t = txtRect(e); const pad = { top: +(t.top-br.top).toFixed(1), bottom: +(br.bottom-t.bottom).toFixed(1), left: +(t.left-br.left).toFixed(1), right: +(br.right-t.right).toFixed(1) }; return { t: e.textContent.trim(), pad, inside: Math.min(pad.top, pad.bottom, pad.left, pad.right) >= 4, clipped: e.scrollWidth > e.clientWidth + 1 }; });
                     return { box: bx.className, parts, ok: parts.every(p => p.inside && !p.clipped) }; });
                 const lab = modal.querySelector('.g291-flabel');
                 let carousel = null;
@@ -865,6 +865,30 @@ async def run_checks(site_dir, out_sheet):
                 rec(act == rwho and nch >= 1 and RLAB_OK(rows, nch * 6), f"qc_rarity_pill_clear_evolve_preview_{rwho}_{tag}", {"act": act, "chips": nch, "cards": rows})
 
             # ------------------------------------------------------------------
+            # GG-291 review 7972708338: Aoi's Mirage Step (a_mirage) art framing shows her whole face on the large Evolve Moves card
+            m_data = await pg.evaluate("""() => { const D = window.CARD_DATA || {}; const all = []; (function walk(o){ if (!o || typeof o !== 'object') return; if (o.id && o.art) all.push(o); Object.values(o).forEach(walk); })(D);
+                const f = id => { const c = all.find(x => x.id === id); return c ? c.art : null; }; return { mirage: f('a_mirage'), wind: f('a_wind') }; }""")
+            await pg.evaluate(HUBOPEN, "deck")
+            await pg.wait_for_timeout(200)
+            await set_fighter("aoi")
+            await pg.evaluate("""() => { window.ENH.openEvo(window.SAVE, { save: () => {}, onSwitch: (to) => {} }); }""")
+            await pg.wait_for_selector("#wenh.gg291.genji-evo"); await pg.wait_for_timeout(400)
+            mir_live = []
+            nch_m = await pg.evaluate("() => document.querySelectorAll('#wenh .g291-echip').length")
+            for k in range(nch_m):
+                await pg.locator('#wenh .g291-echip').nth(k).click(); await pg.wait_for_timeout(350)
+                mir_live += await pg.evaluate("""() => [...document.querySelectorAll('#wenh .card[data-id="a_mirage"], #wenh .card[data-id="a_wind"]')].filter(e => { const r = e.getBoundingClientRect(); return r.width >= 100 && r.height > 0; }).map(e => { const r = e.getBoundingClientRect(); const art = e.querySelector('.art'); const cs = art ? getComputedStyle(art) : null;
+                    return { id: e.dataset.id, ak: e.dataset.ak, ax: e.dataset.ax, ay: e.dataset.ay, az: e.dataset.az, w: Math.round(r.width), h: Math.round(r.height), bgSize: cs && cs.backgroundSize, bgPos: cs && cs.backgroundPosition }; })""")
+            m_act = await pg.evaluate("() => window.SAVE.act")
+            mir_cards = [c for c in mir_live if c["id"] == "a_mirage"]
+            wind_cards = [c for c in mir_live if c["id"] == "a_wind"]
+            md = m_data.get("mirage") or []
+            data_ok = len(md) == 4 and md[0] == "aoi_wind" and float(md[2]) <= 10 and float(md[3]) <= 1.5 and md != m_data.get("wind")
+            live_ok = len(mir_cards) >= 1 and all(c["ak"] == "aoi_wind" and float(c["ay"]) <= 10 and float(c["az"]) <= 1.5 and [c["ak"], str(c["ax"]), str(c["ay"]), str(c["az"])] == [str(x) for x in md] for c in mir_cards)
+            distinct = bool(mir_cards) and len(wind_cards) >= 1 and all((c["ax"], c["ay"], c["az"]) != (mir_cards[0]["ax"], mir_cards[0]["ay"], mir_cards[0]["az"]) for c in wind_cards)
+            rec(m_act == "aoi" and data_ok and live_ok and distinct, f"qc_aoi_mirage_step_art_reframed_whole_face_distinct_from_wind_step_{tag}",
+                {"act": m_act, "data": m_data, "largeMirage": mir_cards[:3], "largeWind": wind_cards[:3], "rule": "a_mirage art aoi_wind, ay<=10 (top of head/hair in frame), zoom<=1.5, framing differs from Wind Step"})
+
             # GG-291 QC fix pass 4: step-by-step UNDO with real taps on Genji's Edit Deck tab and the standalone Edit Deck.
             # ADD -> BENCH -> UNDO (the ADD stays, 16 cards) -> UNDO (opening layout, UNDO disabled).
             # ------------------------------------------------------------------
