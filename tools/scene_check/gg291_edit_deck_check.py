@@ -582,6 +582,17 @@ async def run_checks(site_dir, out_sheet):
             return out;
         }"""
 
+        # GG-291 review 7975060377: Break Down confirmation, with a 3-digit TOTAL: math boxes keep >= 8px above NO / YES, box labels >= 9px
+        BD_GAP_JS = """() => { const m = document.querySelector('#wenh .g291-modal'); if (!m) return { ok: false, why: 'no modal' };
+            const bx = [...m.querySelectorAll('.g291-mbox')].map(e => e.getBoundingClientRect());
+            const bt = [...m.querySelectorAll('.g291-mbtns .g291-btn')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0);
+            if (!bx.length || !bt.length) return { ok: false, why: 'missing boxes or buttons' };
+            const bb = Math.max(...bx.map(r => r.bottom)), top = Math.min(...bt.map(r => r.top));
+            const labs = [...m.querySelectorAll('.g291-mbox small')].map(e => ({ t: e.textContent.trim(), fs: parseFloat(getComputedStyle(e).fontSize), ls: getComputedStyle(e).letterSpacing }));
+            const gap = +(top - bb).toFixed(1);
+            return { mode: m.dataset.mode, gap, labels: labs, tot: (m.querySelector('.g291-totn') || {}).textContent,
+                     ok: gap >= 8 && labs.length >= 3 && labs.every(l => l.fs >= 9) }; }"""
+
         async def qc_pass(tag):
             HUBOPEN = """(tab) => { window.ENH.openLearn(window.SAVE, { tab: tab, save: () => {}, onSwitch: (to) => {
                     if (typeof switchChar === 'function') { switchChar(to); return; }
@@ -695,6 +706,10 @@ async def run_checks(site_dir, out_sheet):
             await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n && n.dataset.orig) n.innerHTML = n.dataset.orig; }""")
             rec(q.get("totsOk") and q3.get("totsOk") and any("+155" in p["t"] for t in q3.get("tots", []) for p in t["parts"]),
                 f"qc_confirm_total_text_inside_box_incl_3_digit_single_{tag}", {"normal": q.get("tots"), "threeDigit": q3.get("tots")})
+            await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n) { n.dataset.orig = n.innerHTML; n.innerHTML = n.innerHTML.replace(/\\+\\d+/, '+155'); } }""")
+            g1 = await pg.evaluate(BD_GAP_JS)
+            await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n && n.dataset.orig) n.innerHTML = n.dataset.orig; }""")
+            rec(g1.get("ok") and g1.get("mode") == "single" and "+155" in (g1.get("tot") or ""), f"qc_confirm_boxes_gap8_above_buttons_and_labels_9px_3_digit_single_{tag}", g1)
             await pg.click('#g291BdNo'); await pg.wait_for_timeout(200)
             # multi confirm
             await pg.evaluate("""() => { var u=[...document.querySelectorAll('#wenh .g291-mc:not(.sel)')]; u.slice(0,2).forEach(e=>e.click()); }""")
@@ -719,6 +734,9 @@ async def run_checks(site_dir, out_sheet):
             await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n) { n.dataset.orig = n.innerHTML; n.innerHTML = n.innerHTML.replace(/\\+\\d+/, '+155'); } }""")
             q3 = (await pg.evaluate(QC_JS)).get("modal", {})
             rec(qm.get("totsOk") and q3.get("totsOk"), f"qc_confirm_total_text_inside_box_incl_3_digit_multi_{tag}", {"normal": qm.get("tots"), "threeDigit": q3.get("tots")})
+            g2 = await pg.evaluate(BD_GAP_JS)
+            rec(g2.get("ok") and g2.get("mode") == "multi" and "+155" in (g2.get("tot") or ""), f"qc_confirm_boxes_gap8_above_buttons_and_labels_9px_3_digit_multi_{tag}", g2)
+            await pg.evaluate("""() => { var n = document.querySelector('#wenh .g291-modal .g291-totn'); if (n && n.dataset.orig) n.innerHTML = n.dataset.orig; }""")
             await pg.click('#g291BdNo'); await pg.wait_for_timeout(200)
             # evolve moves
             await pg.evaluate("""(who) => { window.SAVE.act = who; }""", "ryo")
