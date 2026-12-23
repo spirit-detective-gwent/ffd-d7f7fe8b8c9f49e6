@@ -26004,17 +26004,19 @@ function charIntro(id, done, opt) {
   try { if (typeof cinBars === 'function' && /^mgs/.test(kind)) cinBars(1); } catch (eB) {}
   var closed = 0, to = [];
   function later(fn, ms) { var n = setTimeout(fn, reduce ? 0 : ms); to.push(n); return n; }
-  function finish() {
+  function finish(skipped) {
     if (closed++) return;
+    try { if (root.FFF_NGSKIP) root.FFF_NGSKIP.disarm('ov:charintro:' + id); } catch (eD) {} /* v6.7.13: the card is over (skipped or not): leave the NG+ skip stack */
     to.forEach(function (n) { clearTimeout(n); });
     document.removeEventListener('pointerdown', onSkip, true);
     ev('world:charintro:end:' + id);
-    var leave = icAnim(o, [{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 360, easing: 'ease', fill: 'forwards' });
     function gone() { try { o.remove(); } catch (eR) {} try { if (typeof cinBars === 'function' && !opt.keepBars) cinBars(0); } catch (eC) {} if (done) done(); }
+    if (skipped === true) { gone(); return; } /* v6.7.13: NG+ Skip Scene dismisses the card at once */
+    var leave = icAnim(o, [{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 1 : 360, easing: 'ease', fill: 'forwards' });
     if (leave && leave.finished && leave.finished.then) leave.finished.then(gone, gone); else later(gone, reduce ? 0 : 360);
   }
   function onSkip(e) { if (e && e.target && e.target.closest && !e.target.closest('#wintro')) return; if (e) { e.preventDefault(); e.stopPropagation(); }
-    if (root.FFF_NGSKIP && root.FFF_NGSKIP.ch1()) { if (e && e.target && e.target.closest && e.target.closest('.iskip')) return; /* v6.7.13: Ch1 name cards skip only in NG+, through the question */ var rr = root.FFF_NGSKIP.tap('charintro:' + id, finish, function () { return !closed && o.isConnected; }); if (rr !== 'old') return; }
+    if (root.FFF_NGSKIP && root.FFF_NGSKIP.ch1()) { if (e && e.target && e.target.closest && e.target.closest('.iskip')) return; /* v6.7.13: Ch1 name cards skip only in NG+, through the question */ var rr = root.FFF_NGSKIP.tap('charintro:' + id, function () { finish(true); }, function () { return !closed && o.isConnected; }); if (rr !== 'old') return; }
     finish(); }
   o.querySelector('.iskip').addEventListener('click', function (e) { e.stopPropagation(); if (root.FFF_NGSKIP && root.FFF_NGSKIP.ch1()) return; finish(); });
   document.addEventListener('pointerdown', onSkip, true);
@@ -26031,6 +26033,7 @@ function charIntro(id, done, opt) {
   later(function () { icAnim(tag, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out', fill: 'forwards' }); }, kind === 'mgsbig' ? 1500 : (slam ? 1180 : 640));
   later(function () { icAnim(bustEl, [{ opacity: 0, transform: 'scale(1.1) translateY(18px)' }, { opacity: 1, transform: 'scale(1) translateY(0)' }], { duration: slam ? 340 : 560, easing: 'cubic-bezier(.15,.9,.25,1)', fill: 'forwards' }); }, kind === 'mgsbig' ? 700 : (slam ? 400 : 80));
   later(finish, kind === 'mgsbig' ? 4200 : (slam ? 3200 : 2800));
+  try { if (id === 'ryo' && root.FFF_NGSKIP && root.FFF_NGSKIP.takeTail && root.FFF_NGSKIP.takeTail('scene:intro')) finish(true); } catch (eT) {} /* v6.7.13: NG+ Skip Scene on scene:intro also skips Ryo's name card that follows it */
 }
 
 /* v6.5.63 (GGD-22): MGS-style boss arrivals. First meeting only: a held camera reveal (wide -> slow dolly onto the boss -> a beat of
@@ -26296,7 +26299,7 @@ function bossSplash(key, done, opt) { opt = opt || {};
     try { cv = splRender(key, Wc, Hc, dpr, imgs); } catch (eR) { ev('world:splash:err:' + key + ':' + (eR && eR.message)); fail(); return; }
     var lay = cv.map(function (c) { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;will-change:transform'; o.appendChild(c); return c; });
     document.body.appendChild(o); SPL_ON = o; W.paused = true; W.path = []; if (W.ryo) W.ryo.v = 0; ev('world:splash:' + key + ':' + (S.kind || 'reveal') + ':' + (red ? 'still' : 'go'));
-    var finish = function () { if (fin++) return; tm.forEach(clearTimeout); document.removeEventListener('pointerdown', onTap, true); SPL_ON = null; W.paused = prevP; lay.forEach(function (c) { c.width = 1; c.height = 1; }); if (o.parentNode) o.remove(); ev('world:splash:end:' + key); if (done) done(); };
+    var finish = function () { if (fin++) return; try { if (root.FFF_NGSKIP) root.FFF_NGSKIP.disarm('ov:splash:' + key); } catch (eD) {} /* v6.7.13: splash over: leave the NG+ skip stack */ tm.forEach(clearTimeout); document.removeEventListener('pointerdown', onTap, true); SPL_ON = null; W.paused = prevP; lay.forEach(function (c) { c.width = 1; c.height = 1; }); if (o.parentNode) o.remove(); ev('world:splash:end:' + key); if (done) done(); };
     var t0 = performance.now(), onTap = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (performance.now() - t0 > 280) {
       if (root.FFF_NGSKIP && root.FFF_NGSKIP.ch1()) { var rr = root.FFF_NGSKIP.tap('splash:' + key, finish, function () { return !fin; }); if (rr !== 'old') return; } /* v6.7.13 */
       finish(); } };
@@ -121506,7 +121509,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       if ((i || 0) === 0 && inCh1()) {
         var tok = { gen: (W_() && W_().scGen) | 0, done: 0 }, d0 = done;
         var o = K.arm(tok, { name: 'scene:' + (id || 'talk'), chapter: 1, scene: 1, active: sceneActive(tok) });
-        done = function () { tok.done = 1; K.disarm(tok); if (FF && FF.o === o) ffEnd('done'); return d0 ? d0.apply(this, arguments) : undefined; };
+        done = function () { tok.done = 1; K.disarm(tok); if (FF && FF.o === o) { K.tail = o.name; ffEnd('done'); } return d0 ? d0.apply(this, arguments) : undefined; };
         var L = null; try { L = pathLines(pre).concat(pathLines(SCENES[id])); } catch (eL) {}
         if (L && !L.length) { tok.done = 1; K.disarm(tok); }
       }
@@ -121523,6 +121526,8 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     K.arm(o.owner, o); openPrompt(o); return 'prompt';
   };
   K.ch1 = inCh1;
+  /* v6.7.13: set when a scene ends while NG+ Skip Scene is fast-forwarding it; the name card that follows may consume it */
+  K.tail = null; K.takeTail = function (name) { var t = K.tail; K.tail = null; return t === name; };
 
   css(); syncCh(); NTO(function loop() { syncCh(); NTO(loop, 500); }, 500);
 })(window);
