@@ -62,6 +62,11 @@ def make_populated_save():
         "gouki": 1,
         "intro": 1,
         "ngp": 0,
+        "wins": 31,
+        "losses": 4,
+        "bagUp": 2,
+        "phBag": 1,
+        "hhCon": "dark",
         "chapter": 2,
         "foeStr": "normal",
         "bond": {"path": "fierce", "px": 420, "picks": {"q1": "a"}, "lock": 1},
@@ -454,6 +459,70 @@ def run_checks(root_dir, shots_dir=None):
                 and len(sv_custom.get("journalLog") or []) > 0,
                 f"foeStr={sv_custom and sv_custom.get('foeStr')} folio={sv_custom and sv_custom.get('ssCards')} hh={sv_custom and sv_custom.get('hh')} arcTok={sv_custom and sv_custom.get('arcTok')}",
             )
+
+            # 5. Ernest (Dec 21, 2026): lifetime wins / losses kept in Classic NG+, reset to 0 in Fresh Start, and in Custom reset to 0
+            #    when Bond Level is reset (or Custom uses the Fresh Start choices) and kept otherwise; bag upgrades (bagUp) always kept;
+            #    Kitsune BOY screen contrast (hhCon) is a setting and is always kept, and survives a reload.
+            def wl(sv):
+                return None if sv is None else (sv.get("wins"), sv.get("losses"), sv.get("hhCon"))
+
+            check("wins_losses_kept_classic", wl(sv_classic) is not None and wl(sv_classic)[:2] == (31, 4), f"wins,losses,hhCon={wl(sv_classic)}")
+            check("wins_losses_reset_fresh_start", wl(sv_fresh) is not None and wl(sv_fresh)[:2] == (0, 0), f"wins,losses,hhCon={wl(sv_fresh)}")
+            check("wins_losses_kept_custom", wl(sv_custom) is not None and wl(sv_custom)[:2] == (31, 4), f"wins,losses,hhCon={wl(sv_custom)}")
+            check(
+                "bagup_kept_all_modes",
+                all(sv is not None and sv.get("bagUp") == 2 for sv in (sv_classic, sv_fresh, sv_custom)),
+                f"classic={sv_classic and sv_classic.get('bagUp')} fresh={sv_fresh and sv_fresh.get('bagUp')} custom={sv_custom and sv_custom.get('bagUp')}",
+            )
+            check(
+                "hhcon_kept_all_modes",
+                all(sv is not None and sv.get("hhCon") == "dark" for sv in (sv_classic, sv_fresh, sv_custom)),
+                f"classic={wl(sv_classic)} fresh={wl(sv_fresh)} custom={wl(sv_custom)}",
+            )
+
+            # Custom pinned to the Fresh Start choices resets Bond Level, so wins / losses reset to 0.
+            def pick_custom_fresh(ep):
+                ep.click('#ngplus button[data-pre="custom"]')
+                for k, v in (("bond", "reset"), ("cards", "fresh"), ("upgrades", "reset"), ("skills", "reset"),
+                             ("items", "reset"), ("folio", "reset"), ("equip", "reset"), ("shogun", "reset")):
+                    ep.click(f'#ngplus button[data-k="{k}"][data-v="{v}"]')
+                ep.click('#ngplus button[data-pre="custom"]')
+
+            sv_cf = start_and_read_save(pick_custom_fresh)
+            check("wins_losses_reset_custom_pinned_fresh_choices", wl(sv_cf) is not None and wl(sv_cf)[:2] == (0, 0), f"wins,losses,hhCon={wl(sv_cf)}")
+
+            # Custom with only Bond Level reset: wins / losses reset to 0; bag upgrades still kept.
+            def pick_custom_bond_reset(ep):
+                ep.click('#ngplus button[data-pre="classic"]')
+                ep.click('#ngplus button[data-k="bond"][data-v="reset"]')
+
+            sv_cb = start_and_read_save(pick_custom_bond_reset)
+            check(
+                "wins_losses_reset_custom_bond_reset",
+                sv_cb is not None and wl(sv_cb)[:2] == (0, 0) and (sv_cb.get("bond") or {}).get("px") == 0 and sv_cb.get("bagUp") == 2,
+                f"wins,losses,hhCon={wl(sv_cb)} bond={sv_cb and sv_cb.get('bond')} bagUp={sv_cb and sv_cb.get('bagUp')}",
+            )
+
+            # Reload: hhCon saved in the save survives Continue / reload (it used to be dropped because fresh() did not list it).
+            rctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, is_mobile=True)
+            rp = rctx.new_page()
+            rp.on("pageerror", lambda err: page_errors.append(str(err)))
+            rp.goto(url, wait_until="domcontentloaded")
+            reload_res = {}
+            for mode, sv in (("classic", sv_classic), ("fresh", sv_fresh)):
+                seed = dict(sv or {})
+                seed["hhCon"] = "dark"
+                rp.evaluate("(sv) => { localStorage.clear(); localStorage.setItem('fff_world', JSON.stringify(sv)); localStorage.setItem('fff_set', JSON.stringify({ foeStr: 'normal' })); }", seed)
+                rp.reload(wait_until="load")
+                rp.wait_for_selector("#btnStory", state="attached", timeout=15000)
+                rp.wait_for_function("() => { const b = document.getElementById('btnStory'); return b && !b.disabled; }", timeout=15000)
+                rp.wait_for_timeout(300)
+                # the title screen does not load the save; Continue does
+                rp.evaluate("() => document.getElementById('btnStory').click()")
+                rp.wait_for_timeout(1500)
+                reload_res[mode] = rp.evaluate("() => { try { return window.FFF_SAVE ? window.FFF_SAVE().hhCon : SAVE.hhCon; } catch (e) { return 'ERR ' + e; } }")
+            rctx.close()
+            check("hhcon_survives_reload", reload_res.get("classic") == "dark" and reload_res.get("fresh") == "dark", f"after reload: {reload_res}")
 
             check("zero_page_errors", len(page_errors) == 0, f"errors={page_errors}")
             browser.close()
