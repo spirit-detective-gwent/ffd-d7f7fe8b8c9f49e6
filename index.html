@@ -40363,6 +40363,7 @@ S.play = function (o) { o = o || {}; var kind = o.kind || 'doors', IMGS = root.I
     items.sort(function (a, b) { return a.y - b.y; }).forEach(function (q) { q.f(); });
     g.setTransform(1, 0, 0, 1, 0, 0); if (!H.pbDone && (H.pbTry || 0) < 30) bakePlat();
     if (p >= 1) { if (kind === 'live') { H.caught = (o.dep != null ? o.dep : 106) >= RT_NOM; kind = H.caught ? 'doors' : 'miss'; tr.ban = H.caught ? 'smirk' : 'wave'; if (H.caught) { tr.door = 1; rum(0.03); } else { tr.v = -60; rum(0.1); if (depart(function () { melody(1.5); })) H.whis = -1; } }
+      if (kind === 'miss') { H.missNew = 1; rid[0].ty = 500.0; rid[1].ty = 512.0; rid[0].tx = 520.0; rid[1].tx = 570.0; rid[0].x0 = 610; rid[1].x0 = 668; rid[0].y0 = W - 30; rid[1].y0 = W + 4; } /* v6.7.8 missed-train Ban cinematic: on the missed route only, they run up to the open platform well back from the glass (Ryo 520, 500 / Aoi 570, 512), drifting x with the run */
       rid[0].x = 610; rid[0].y = W - 30; rid[1].x = 668; rid[1].y = W + 4; if (kind === 'doors') { rid[0].ty = 336; rid[1].ty = 343; rid[0].x0 = rid[0].x; rid[0].y0 = rid[0].y; rid[0].tx = 649; rid[1].x0 = rid[1].x; rid[1].y0 = rid[1].y; rid[1].tx = 666; } /* GGD-477 Ban platform position: the approved spot is for the parked train ('doors'): stop closer to Ban's window, shoulder to shoulder; same start points, drift targets for the run-up. 'miss' and 'board' keep the old spots (Ryo 610, 440 / Aoi 668, 452) */ phase('platform'); if (kind === 'doors') { rum(0.03); } } }
   /* --- the platform's static dressing, baked once (a 1999 Japanese commuter platform): door-position marks and queue lines, KIOSK stand, vending machines, payphone, waiting commuters (new-style NPCs), hanging LED departure boards, pillar ads, pillar clock --- */
   var PST = [ /* standing commuters: id, x, y, row, case */
@@ -40419,7 +40420,7 @@ S.play = function (o) { o = o || {}; var kind = o.kind || 'doors', IMGS = root.I
       else { var b2 = t - H.in; tr.door = Math.min(1, b2 / 0.5); if (b2 > 0.6) rid.forEach(function (r, i) { r.ty = 300; r.x += ((tr.x + (3 * TB.car + 250 + 8) * sc + i * 2) - r.x) * Math.min(1, dt * 4); }); if (b2 > 2.4) { tr.door = Math.max(0, 1 - (b2 - 2.4) / 0.5); rid.forEach(function (r) { r.gone = 1; }); } if (b2 > 3.2 && !H.dep) { H.dep = t; depart(function () { melody(2); }); thunk(); } if (H.dep) tr.v = -Math.min(260, (t - H.dep) * (t - H.dep) * 60); } }
     if (!H.wait) tr.x += tr.v * dt;
     /* the camera: holds on the riders; once the train goes, it pans left with Ban's window across both screens and holds at the left edge as the last car slides away */
-    var want = H.cam; if ((kind === 'doors' && H.dep) || kind === 'miss') want = Math.max(0, Math.min(390, tr.x + banX - 195)); H.cam += (want - H.cam) * Math.min(1, dt * 3);
+    var want = H.cam; if ((kind === 'doors' && H.dep) || kind === 'miss') want = Math.max(0, Math.min(390, tr.x + banX - 195)); if (kind === 'miss' && H.missNew) want = Math.max(215.0, want); H.cam += (want - H.cam) * Math.min(1, dt * 3);
     if (tr.x + TL < -40 && !H.end) { H.end = t; rum(0); }
     if (H.end && t - H.end > 1.4) { fin(); } }
   function fin() { if (H.done) return; H.done = true; cancelAnimationFrame(H.raf); rum(0); if (!o.keep) cv.remove(); /* o.keep: the last frame stays up under the closing lines (the caller removes it) */ if (o.onDone) o.onDone(); }
@@ -95165,7 +95166,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
           drawCover(imBase, push, trainDx, jolt, 0.48, 0.34);
         }
 
-        var rc = getReflCanvas();
+        var rc = (opt && opt.kind === 'wave') ? null : getReflCanvas(); if (opt && opt.kind === 'wave') { /* missed train: Ban alone, no Ryo/Aoi reflections */ } else
         if (rc) {
           g.save();
           g.globalAlpha = Math.max(0, 0.92 * (1 - pullU * 1.15));

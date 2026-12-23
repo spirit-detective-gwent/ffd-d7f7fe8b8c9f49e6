@@ -3,6 +3,9 @@
 
 Kitsunegaoka platform run-up: Ryo and Aoi run up to Ban's window and stop together at
 Ryo (649, 336) and Aoi (666, 343) (platform world px), row 3, run off.
+v6.7.8 missed-train Ban cinematic: 'miss' now stops at Ryo (520, 500) / Aoi (570, 512) with the same smooth
+drift, and the missed-route camera holds at 215 instead of following the train to 0.
+
 Runs the station scene FFF_DISTRICT.station.play for 'doors' (caught the train) and 'miss' (just missed it),
 on bond paths balanced / fierce / strategic, at 390x844 and 375x667, plus 'live' (the real chase entry, which
 becomes doors or miss) and 'board' (kept as before: no drift).
@@ -13,6 +16,7 @@ Asserts:
      run frames cycle while moving, x and y never change after stopping
   3. the Ban close-up callback (onBan) fires only after BOTH have stopped; in 'miss' Ban's window is in view
   4. after the close-up, while the train leaves, both are still at the same spot
+  5. v6.7.8: on 'miss' the camera never goes below 215 and ends held at 215; on 'doors' / 'board' the camera is unchanged
 Usage: python3 tools/scene_check/gg290_ban_platform_position_check.py [--quick]
 """
 import asyncio, json, os, sys, threading, http.server, socketserver
@@ -22,6 +26,8 @@ from playwright.async_api import async_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TARGET = {"ryo": (649.0, 336.0), "aoi": (666.0, 343.0)}
 START_X = {"ryo": 610.0, "aoi": 668.0}
+MISS_TARGET = {"ryo": (520.0, 500.0), "aoi": (570.0, 512.0)}  # v6.7.8 missed-train Ban cinematic
+MISS_CAM_HOLD = 215.0
 SPEED = 270.0
 EPS = 0.01
 
@@ -50,9 +56,10 @@ RUN_JS = r"""async (cfg) => { if (cfg.art && window.FFF_DISTRICT && FFF_DISTRICT
         ryo: L['r:ryo'] || null, aoi: L['r:aoi'] || null, cam: H ? H.cam : null, vw: innerWidth });
       setTimeout(cont, 900); } };
   if (cfg.kind === 'live') { o.dep = cfg.dep; o.clock = () => (performance.now() - t0) / 1000; }
-  const H = window.FFF_DISTRICT.station.play(o); window.__H = H;
+  const H = window.FFF_DISTRICT.station.play(o); window.__H = H; window.__cam = [];
+  const civ = setInterval(() => { if (H.done) { clearInterval(civ); return; } if (H.ph === 'platform') window.__cam.push([+H.t.toFixed(3), +H.cam.toFixed(3), H.ph]); }, 16);
   const iv = setInterval(() => { if (H.done || performance.now() - t0 > 70000) { clearInterval(iv);
-    res({ done: H.done, caught: H.caught, ph: window.__ph, ban: window.__ban, dbg: window.__stDbg.filter(e => e[7] === 'platform'),
+    res({ done: H.done, caught: H.caught, ph: window.__ph, ban: window.__ban, dbg: window.__stDbg.filter(e => e[7] === 'platform'), cam: window.__cam,
           art: cfg.art ? (() => { const I = (window.FFF_DISTRICT && FFF_DISTRICT.img) || {}; const ok = im => im && (im.complete ? im.naturalWidth > 0 : im.width > 0); return { train: !!ok(I.train), station: !!ok(I.station) }; })() : null,
           path: (typeof SAVE !== 'undefined' && SAVE.bond) ? SAVE.bond.path : null, u: innerWidth / 390 }); } }, 100);
 }); }"""
@@ -65,8 +72,8 @@ def analyse(kind, path, vp, r):
     if not per["ryo"] or not per["aoi"]:
         return out, ["no platform rider samples"]
     board = kind == "board"
-    miss = kind == "miss" or (kind == "live" and r.get("caught") is False)  # 'miss' keeps the old stops of 6c875823 (the approved spot is for the parked train, 'doors')
-    tgt = TARGET if not (board or miss) else {"ryo": (610.0, 440.0), "aoi": (668.0, 452.0)}
+    miss = kind == "miss" or (kind == "live" and r.get("caught") is False)  # v6.7.8: 'miss' has its own approved stops (520, 500) / (570, 512)
+    tgt = MISS_TARGET if miss else (TARGET if not board else {"ryo": (610.0, 440.0), "aoi": (668.0, 452.0)})
     stop_t = {}
     info = {}
     for who, S in per.items():
@@ -83,7 +90,7 @@ def analyse(kind, path, vp, r):
         st = S[si]
         info[who] = {"stop": [round(st[2], 3), round(st[3], 3)], "row": st[5], "run": st[4], "fr": st[6], "stopT": round(st[1], 3)}
         # 1. anchors
-        tol_y = EPS if not (board or miss) else 1.01
+        tol_y = EPS if not board else 1.01
         if abs(st[2] - tx) > EPS or abs(st[3] - ty) > tol_y:
             fails.append(f"{who}: stopped at ({st[2]:.3f}, {st[3]:.3f}) not ({tx}, {ty})")
         if st[5] != 3 or st[4] != 0 or st[6] != 0:
@@ -106,7 +113,7 @@ def analyse(kind, path, vp, r):
             allow_x = abs(tx - START_X[who]) / max(1.0, y0 - ty) * SPEED * dt + 0.6
             if dx > allow_x:
                 fails.append(f"{who}: x jump {a[2]:.2f}->{b[2]:.2f} (allowed {allow_x:.2f})"); break
-            if not (board or miss):
+            if not board:
                 q = (y0 - b[3]) / (y0 - ty)
                 exp = START_X[who] + (tx - START_X[who]) * max(0.0, min(1.0, q))
                 if abs(b[2] - exp) > 0.05:
@@ -131,6 +138,18 @@ def analyse(kind, path, vp, r):
             fails.append(f"{who}: moved after stopping, e.g. ({moved_after[0][2]:.3f}, {moved_after[0][3]:.3f}) at t={moved_after[0][1]:.2f}")
         info[who]["afterStopSamples"] = len(after)
     out["riders"] = info
+    # 5. v6.7.8 camera hold on the missed route
+    cam = r.get("cam") or []
+    if cam:
+        cmin = min(c[1] for c in cam); cend = cam[-1][1]
+        out["cam"] = {"min": cmin, "end": cend, "samples": len(cam)}
+        if miss:
+            if cmin < MISS_CAM_HOLD - 0.01:
+                fails.append(f"missed route: camera went to {cmin} below the hold {MISS_CAM_HOLD}")
+            if abs(cend - MISS_CAM_HOLD) > 0.5:
+                fails.append(f"missed route: camera ended at {cend}, not held at {MISS_CAM_HOLD}")
+    elif miss:
+        fails.append("no camera samples")
     # 3. close-up only after both stopped
     if not board:
         if not r["ban"]:
