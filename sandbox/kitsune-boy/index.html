@@ -9,7 +9,7 @@
 html,body{margin:0;padding:0;width:100%;height:100%;background:#10141c;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#eef2f7}
 #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:24px;padding:8px}
 #stage-wrap{position:relative;display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%}
-canvas#kb{display:block;touch-action:none;cursor:pointer;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+canvas#kb{display:block;touch-action:none;cursor:pointer;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
 #side-help{display:none;width:250px;background:rgba(20,26,38,.92);border:1px solid #2b384e;border-radius:14px;padding:14px 16px;font-size:12px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 #side-help h2{margin:0 0 8px;font-size:14px;letter-spacing:.04em;color:#f4c868;text-transform:uppercase}
 #side-help .sub{color:#9ab0c9;font-size:11px;margin-bottom:10px}
@@ -66,6 +66,7 @@ const ctx = cv.getContext('2d');
 const scrCv = document.createElement('canvas');
 scrCv.width = SW; scrCv.height = SH;
 const sg = scrCv.getContext('2d');
+const RS = Math.max(1, Math.min(2, window.devicePixelRatio || 1)); /* cache resolution for pre-rendered sprites */
 sg.imageSmoothingEnabled = false;
 
 const shellCv = document.createElement('canvas');
@@ -420,13 +421,12 @@ function drawFighterRig(c, def, st, ghostAlpha, ghostColor) {
   /* Signature Glow / Aura behind fighter during attacks, dashes & specials */
   if (!ghostAlpha && (aura > 0.15 || (def.id === 'shon' && st.specialMeter >= 40))) {
     const aRad = Math.max(aura, def.id === 'shon' ? 0.35 : 0);
-    const g = c.createRadialGradient(lungeX, -drawH * 0.5, 4, lungeX, -drawH * 0.5, drawH * 0.68);
-    g.addColorStop(0, def.trail);
-    g.addColorStop(1, 'rgba(0,0,0,0)');
+    /* Cached radial-glow sprite (same gradient as before, built once per fighter & radius) */
+    const R = drawH * 0.68;
+    const spr = auraSprite(def, R);
     c.save();
     c.globalAlpha = aRad * 0.65;
-    c.fillStyle = g;
-    c.beginPath(); c.arc(lungeX, -drawH * 0.5, drawH * 0.68, 0, Math.PI * 2); c.fill();
+    c.drawImage(spr, lungeX - R, -drawH * 0.5 - R, R * 2, R * 2);
     c.restore();
   }
 
@@ -442,6 +442,25 @@ function drawFighterRig(c, def, st, ghostAlpha, ghostColor) {
     c.drawImage(TINTS[def.id], Math.round(-drawW / 2), Math.round(-drawH), drawW, drawH);
   }
   c.restore();
+}
+
+const AURA_SPRITES = {};
+function auraSprite(def, R) {
+  const key = def.id + '|' + R.toFixed(2) + '|' + RS;
+  let spr = AURA_SPRITES[key];
+  if (spr) return spr;
+  spr = document.createElement('canvas');
+  const px = Math.max(2, Math.ceil(R * 2 * RS));
+  spr.width = px; spr.height = px;
+  const g2 = spr.getContext('2d');
+  g2.scale(px / (R * 2), px / (R * 2));
+  const g = g2.createRadialGradient(R, R, 4, R, R, R);
+  g.addColorStop(0, def.trail);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  g2.fillStyle = g;
+  g2.beginPath(); g2.arc(R, R, R, 0, Math.PI * 2); g2.fill();
+  AURA_SPRITES[key] = spr;
+  return spr;
 }
 
 /* ==================== GAME STATE & ENGINE ==================== */
@@ -1266,10 +1285,41 @@ function stepFight(dt) {
 }
 
 /* ==================== RENDER TWILIGHT ROOFTOP DOJO ARENA ==================== */
+let SKY_GRAD = null, SKY_CTX = null;
+function skyGradient(c) {
+  if (!SKY_GRAD || SKY_CTX !== c) {
+    SKY_GRAD = c.createLinearGradient(0, 0, 0, SH);
+    SKY_GRAD.addColorStop(0, '#091124'); SKY_GRAD.addColorStop(0.55, '#132242'); SKY_GRAD.addColorStop(1, '#1e2840');
+    SKY_CTX = c;
+  }
+  return SKY_GRAD;
+}
+const WC_X = -80, WC_Y = 86, WC_W = ARENA.w + 160, WC_H = 592 - 86;
+let WORLD_CV = null, WORLD_RS = 0;
+function worldCache() {
+  if (WORLD_CV && WORLD_RS === RS) return WORLD_CV;
+  const wc = document.createElement('canvas');
+  wc.width = Math.ceil(WC_W * RS); wc.height = Math.ceil(WC_H * RS);
+  const w = wc.getContext('2d');
+  w.scale(wc.width / WC_W, wc.height / WC_H);
+  w.imageSmoothingEnabled = false;
+  w.translate(-WC_X, -WC_Y);
+  w.drawImage(BG_IMG, 0, 86, ARENA.w, 371);
+  /* Extend dark wood floor cleanly below backdrop if camera zooms out */
+  const ext = w.createLinearGradient(0, 445, 0, 560);
+  ext.addColorStop(0, '#2a1a12'); ext.addColorStop(1, '#100c0c');
+  w.fillStyle = ext; w.fillRect(-80, 452, ARENA.w + 160, 140);
+  /* Subtle golden rim highlight on the two jump-through platforms so players read them instantly */
+  for (const pl of ARENA.platforms) {
+    w.fillStyle = 'rgba(244,200,104,0.28)';
+    w.fillRect(pl.x + 2, pl.y, pl.w - 4, 2);
+  }
+  WORLD_CV = wc; WORLD_RS = RS;
+  return wc;
+}
 function drawArena(c) {
   /* Deep twilight indigo sky */
-  const sky = c.createLinearGradient(0, 0, 0, SH);
-  sky.addColorStop(0, '#091124'); sky.addColorStop(0.55, '#132242'); sky.addColorStop(1, '#1e2840');
+  const sky = skyGradient(c);
   c.fillStyle = sky; c.fillRect(0, 0, SW, SH);
 
   /* Pixel full moon & subtle stars (parallax 0.15) */
@@ -1312,16 +1362,9 @@ function drawArena(c) {
 
   /* Hand-drawn v10/v11 Twilight Rooftop Dojo backdrop aligned to floorY=356 & platforms y=217 */
   if (BG_IMG.complete && BG_IMG.width) {
-    c.drawImage(BG_IMG, 0, 86, ARENA.w, 371);
-    /* Extend dark wood floor cleanly below backdrop if camera zooms out */
-    const ext = c.createLinearGradient(0, 445, 0, 560);
-    ext.addColorStop(0, '#2a1a12'); ext.addColorStop(1, '#100c0c');
-    c.fillStyle = ext; c.fillRect(-80, 452, ARENA.w + 160, 140);
-    /* Subtle golden rim highlight on the two jump-through platforms so players read them instantly */
-    for (const pl of ARENA.platforms) {
-      c.fillStyle = 'rgba(244,200,104,0.28)';
-      c.fillRect(pl.x + 2, pl.y, pl.w - 4, 2);
-    }
+    /* Pre-rendered once: backdrop + floor extension + platform rim highlights (1 blit per frame) */
+    const wc = worldCache();
+    c.drawImage(wc, WC_X, WC_Y, wc.width / RS, wc.height / RS);
   } else {
     c.fillStyle = '#3d261a'; c.fillRect(-60, ARENA.floorY, ARENA.w + 120, 180);
     for (const pl of ARENA.platforms) {
@@ -1527,9 +1570,17 @@ function handleSelectTap(lx, ly) {
   }
 }
 
+let SEL_GRAD = null, SEL_CTX = null;
+function selectGradient(c) {
+  if (!SEL_GRAD || SEL_CTX !== c) {
+    SEL_GRAD = c.createLinearGradient(0, 0, 0, SH);
+    SEL_GRAD.addColorStop(0, '#0d1528'); SEL_GRAD.addColorStop(1, '#1a1524');
+    SEL_CTX = c;
+  }
+  return SEL_GRAD;
+}
 function drawSelect(c) {
-  const bg = c.createLinearGradient(0, 0, 0, SH);
-  bg.addColorStop(0, '#0d1528'); bg.addColorStop(1, '#1a1524');
+  const bg = selectGradient(c);
   c.fillStyle = bg; c.fillRect(0, 0, SW, SH);
 
   ptxt(c, 'SHŌNEN SHOWDOWN', SW / 2, 20, 17, '#f4c868', 'center', '#000', 3.5);
@@ -1614,7 +1665,11 @@ function drawKO(c) {
 }
 
 /* ==================== PRESENT LIVE KITSUNE BOY SHELL ==================== */
+let SHELL_STATIC_READY = false;
+let SHELL_KEY = '';
 function renderAll() {
+  const key = [STATE.power, SFX.muted, IN.pU, IN.pD, IN.pL, IN.pR, IN.pA, IN.pB, IN.pSt, IN.pSe].join('|');
+  if (key !== SHELL_KEY) { SHELL_STATIC_READY = false; SHELL_KEY = key; }
   /* 1. Render 362x500 LCD screen */
   if (STATE.power === 'off') {
     sg.fillStyle = '#262d26'; sg.fillRect(0, 0, SW, SH);
@@ -1629,6 +1684,7 @@ function renderAll() {
   }
 
   /* 2. Composite onto exact 390x844 Kitsune BOY shell */
+  if (!SHELL_STATIC_READY) {
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(shellCv, 0, 0, W, H);
 
@@ -1638,13 +1694,17 @@ function renderAll() {
 
   /* Red Battery LED */
   ctx.save();
-  ctx.beginPath(); ctx.arc(22, 586, 4.2, 0, Math.PI * 2);
   if (STATE.power === 'on') {
+    /* soft red glow (replaces shadowBlur 8) */
+    ctx.fillStyle = 'rgba(255,58,74,0.07)'; ctx.beginPath(); ctx.arc(22, 586, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,58,74,0.12)'; ctx.beginPath(); ctx.arc(22, 586, 7.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,58,74,0.20)'; ctx.beginPath(); ctx.arc(22, 586, 6.0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,58,74,0.30)'; ctx.beginPath(); ctx.arc(22, 586, 4.9, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#ff3a4a';
-    ctx.shadowColor = '#ff3a4a'; ctx.shadowBlur = 8;
   } else {
     ctx.fillStyle = '#5a2630';
   }
+  ctx.beginPath(); ctx.arc(22, 586, 4.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -1652,9 +1712,14 @@ function renderAll() {
   rr(ctx, 294, 610, 74, 24, 12, SFX.muted ? '#b8b09c' : '#1f7a72', 1.5, '#1b2a3c');
   txt(ctx, SFX.muted ? 'SFX: OFF' : 'SFX: ON', 331, 622, 9, SFX.muted ? '#1b2a3c' : '#f4fffc', 'center', 900);
 
-  /* Draw LCD viewport at exact (14, 78, 362, 500) */
-  ctx.drawImage(scrCv, SX, SY, SW, SH);
+  }
 
+  /* Draw LCD viewport at exact (14, 78, 362, 500) */
+  ctx.imageSmoothingEnabled = false; /* nearest LCD blit: ~5-8x cheaper than bilinear upscale on iPhone, keeps pixel art crisp */
+  ctx.drawImage(scrCv, SX, SY, SW, SH);
+  ctx.imageSmoothingEnabled = true;
+
+  if (!SHELL_STATIC_READY) {
   /* Live D-pad with pressed highlights */
   const dx = HHC.DP[0], dy = HHC.DP[1];
   rr(ctx, dx - 19, dy - 56, 38, 112, 6, '#1b2a3c', 0);
@@ -1692,6 +1757,8 @@ function renderAll() {
     ctx.restore();
     txt(ctx, lbl, sx + 4, 826, 8, '#1b2a3c', 'center', 800);
   });
+  }
+  SHELL_STATIC_READY = true;
 }
 
 /* ==================== RESPONSIVE SCALING ==================== */
@@ -1707,16 +1774,15 @@ function resize() {
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
-window.addEventListener('resize', resize);
+window.addEventListener('resize', () => { SHELL_STATIC_READY = false; resize(); });
 resize();
 
 /* ==================== MAIN RAF LOOP ==================== */
+const STEP = 1 / 60;
 let lastTs = performance.now();
-function loop(ts) {
-  const dt = Math.min(0.033, Math.max(0.001, (ts - lastTs) / 1000));
-  lastTs = ts;
+let acc = 0;
+function simStep(dt) {
   STATE.time += dt;
-
   if (STATE.power === 'on') {
     if (STATE.screen === 'select') stepSelect();
     else if (STATE.screen === 'fight') stepFight(dt);
@@ -1725,11 +1791,21 @@ function loop(ts) {
       if (STATE.koTimer > 0.4 && (edgePressed('a') || edgePressed('b'))) startMatch(true);
     }
   }
-
   prevIN.l = IN.l; prevIN.r = IN.r; prevIN.u = IN.u; prevIN.d = IN.d;
   prevIN.a = IN.a; prevIN.b = IN.b;
   LATCH.l = LATCH.r = LATCH.u = LATCH.d = LATCH.a = LATCH.b = false;
-
+}
+function loop(ts) {
+  let frame = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if (!(frame > 0)) frame = 0;
+  if (frame > 0.1) frame = 0.1; /* ignore long pauses (tab switch) */
+  acc += frame;
+  let steps = 0;
+  while (acc >= STEP - 1e-6 && steps < 4) { simStep(STEP); acc -= STEP; steps++; }
+  if (steps === 4) acc = 0;
+  if (acc < 0) acc = 0;
+  /* Input edges pressed on a frame with no sim step stay latched for the next step. */
   renderAll();
   requestAnimationFrame(loop);
 }
