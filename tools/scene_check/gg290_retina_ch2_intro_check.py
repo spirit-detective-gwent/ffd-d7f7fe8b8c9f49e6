@@ -44,6 +44,30 @@ DOSSIER_2X_PATH = os.path.join(REVIEW_DIR, "dossier_card01_retina_2x.png")
 results = []
 
 
+
+def gg291_version_rule(src, base):
+    """GG-291 review 7972960729: title .vtag, #ver and window.FFF_BUILD show the same version, and it is >= origin/main (never lower)."""
+    import re as _re
+    def _b(s):
+        m = _re.search(r'window\.FFF_BUILD\s*=\s*["\']([^"\']+)', s or ''); return m.group(1) if m else None
+    def _tag(s):
+        m = _re.search(r'class="vtag"[^>]*>\s*([^<\s]+)\s*<', s or ''); return m.group(1) if m else None
+    def _ver(s):
+        m = _re.search(r"\$\('#ver'\)\.textContent\s*=\s*'([^']+)'", s or ''); return m.group(1) if m else None
+    def _digits(v):
+        return ''.join(ch for ch in (v or '') if ch.isdigit())
+    def _tup(v):
+        d = _digits(v)
+        if len(d) == 3: return tuple(int(c) for c in d)
+        if len(d) == 4: return (int(d[0]), int(d[1]), int(d[2:]))
+        return tuple(int(c) for c in d) if d else None
+    b, t, v = _b(src), _tag(src), _ver(src)
+    same = bool(b and t and v) and _digits(b) == _digits(t) == _digits(v)
+    mb = _b(base) if base else None
+    ge = True if not mb else (bool(_tup(b)) and _tup(b) >= _tup(mb))
+    return bool(same and ge), {"FFF_BUILD": b, "title_vtag": t, "ver": v, "main_FFF_BUILD": mb, "same": same, "notLowerThanMain": ge}
+
+
 def info(cond, name, detail=""):
     # reported only: this walkthrough starts at Ban's window without the chase, so it cannot judge the chase music (see gg290_chase_music_check.py)
     print(f"[INFO {'OK' if cond else 'DIFF'}] {name} -- {detail}", flush=True)
@@ -153,10 +177,16 @@ def run_static_checks():
     check("function predecodeC2()" in html and "if (name === 'c2complex') predecodeC2();" in html and "A.c2pre && A.mbuf.c2complex" in html,
           "static_c2complex_background_predecode_wired", "predecodeC2 fetch+decodeAudioData hooked into preloadMusic and pinned in musKeep")
 
+    try:
+        import subprocess as _sp
+        _base290 = _sp.run(["git", "show", "origin/main:index.html"], capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        _base290 = ""
+    _ok290, _info290 = gg291_version_rule(html, _base290)
     check(
-        'window.FFF_BUILD="v672"' in html,
-        "static_fff_build_untouched",
-        'window.FFF_BUILD="v672" untouched'
+        _ok290,
+        "static_version_same_everywhere_and_not_below_main",
+        _info290
     )
 
 

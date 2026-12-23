@@ -38,6 +38,30 @@ SHOTS = {}
 BT = chr(96)
 
 
+
+def gg291_version_rule(src, base):
+    """GG-291 review 7972960729: title .vtag, #ver and window.FFF_BUILD show the same version, and it is >= origin/main (never lower)."""
+    import re as _re
+    def _b(s):
+        m = _re.search(r'window\.FFF_BUILD\s*=\s*["\']([^"\']+)', s or ''); return m.group(1) if m else None
+    def _tag(s):
+        m = _re.search(r'class="vtag"[^>]*>\s*([^<\s]+)\s*<', s or ''); return m.group(1) if m else None
+    def _ver(s):
+        m = _re.search(r"\$\('#ver'\)\.textContent\s*=\s*'([^']+)'", s or ''); return m.group(1) if m else None
+    def _digits(v):
+        return ''.join(ch for ch in (v or '') if ch.isdigit())
+    def _tup(v):
+        d = _digits(v)
+        if len(d) == 3: return tuple(int(c) for c in d)
+        if len(d) == 4: return (int(d[0]), int(d[1]), int(d[2:]))
+        return tuple(int(c) for c in d) if d else None
+    b, t, v = _b(src), _tag(src), _ver(src)
+    same = bool(b and t and v) and _digits(b) == _digits(t) == _digits(v)
+    mb = _b(base) if base else None
+    ge = True if not mb else (bool(_tup(b)) and _tup(b) >= _tup(mb))
+    return bool(same and ge), {"FFF_BUILD": b, "title_vtag": t, "ver": v, "main_FFF_BUILD": mb, "same": same, "notLowerThanMain": ge}
+
+
 def rec(ok, name, detail=""):
     RES.append((bool(ok), name, str(detail)))
     print(("PASS " if ok else "FAIL ") + name + ("  -- " + str(detail)[:400] if detail != "" else ""), flush=True)
@@ -215,7 +239,8 @@ def static_checks(site):
         rec(not changed, "static.other_ch1_ch2_shops_untouched", changed or "Machi Motors, Dagashi Fumi, Ono Drugstore, West Street Stall, udon, Gekko, Chiyo, Depot, Ramen, Izakaya, Hase, 4 fences")
         vb = re.findall(r"window\.FFF_BUILD\s*=\s*['\"]([^'\"]+)['\"]", base)
         vs = re.findall(r"window\.FFF_BUILD\s*=\s*['\"]([^'\"]+)['\"]", src)
-        rec(bool(vb) and vb == vs, "static.version_tag_untouched", json.dumps({"origin_main": vb, "worktree": vs}))
+        _ok, _info = gg291_version_rule(src, base)
+        rec(_ok, "static.version_same_everywhere_and_not_below_main", json.dumps(_info))
 
 
 RUNTIME_SCAN = r"""(function(){ var out = [], errs = [];
