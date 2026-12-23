@@ -463,6 +463,84 @@ function pickFrameSlot(st) {
   return 'idle_1';
 }
 
+/* SON GENZŌ GOLDEN SUNBLADE: crisp pixel-art katana blazing with golden flame-ki, drawn ONLY during his Super
+   (normal sig_1/sig_2 Ki specials stay untouched). Local space: feet origin, +x = facing. */
+function drawGenzoSunblade(c, st, ghostAlpha, silMode) {
+  const phase = st.superPhase || '';
+  let ang, gx, gy, ignite = 1;
+  if (phase === 'flash') {
+    const sf = (typeof STATE !== 'undefined') ? STATE.superFlash : null;
+    const prog = sf && sf.maxFrames ? 1 - sf.frames / sf.maxFrames : 1;
+    const k = Math.min(1, prog * 1.6);
+    ang = -2.62 + k * 0.62;
+    gx = -9 + k * 7;
+    gy = -44 - k * 10;
+    ignite = Math.min(1, 0.25 + prog * 1.4);
+  } else if (phase === 'coil') {
+    ang = -1.92; gx = 0; gy = -66;
+  } else {
+    const t = Math.min(1, (st.superT || 0) / 0.20);
+    const e = 1 - Math.pow(1 - t, 3);
+    ang = -1.80 + e * 2.05;
+    gx = 2 + e * 16;
+    gy = -64 + e * 28;
+  }
+  const L = 46;
+  c.save();
+  if (ghostAlpha) c.globalAlpha = ghostAlpha;
+  c.translate(gx, gy);
+  c.rotate(ang);
+  const flick = Math.floor((typeof STATE !== 'undefined' ? STATE.time : 0) * 24) % 3;
+  if (silMode) {
+    c.fillStyle = '#ffffff';
+    c.fillRect(4, -3, L + 2, 6);
+    c.fillRect(-9, -2, 12, 4);
+    c.fillRect(2, -6, 3, 12);
+    c.restore();
+    return;
+  }
+  c.fillStyle = '#FF7700';
+  c.beginPath();
+  c.moveTo(5, -4);
+  for (let s = 0; s <= 6; s++) {
+    const x = 5 + (s / 6) * L;
+    const up = (s % 2 === (flick % 2)) ? 11 + (s === 3 ? 3 : 0) : 6;
+    c.lineTo(x, -up * ignite - 3);
+  }
+  c.lineTo(L + 10, 0);
+  for (let s = 6; s >= 0; s--) {
+    const x = 5 + (s / 6) * L;
+    const dn = (s % 2 === ((flick + 1) % 2)) ? 7 : 4;
+    c.lineTo(x, dn * ignite + 3);
+  }
+  c.closePath(); c.fill();
+  c.fillStyle = '#2a1404';
+  c.fillRect(4, -4, L + 3, 8);
+  c.beginPath(); c.moveTo(L + 6, -4); c.lineTo(L + 13, 0); c.lineTo(L + 6, 4); c.closePath(); c.fill();
+  c.fillStyle = '#FFAA11';
+  c.fillRect(5, -3, L + 1, 6);
+  c.beginPath(); c.moveTo(L + 6, -3); c.lineTo(L + 11, 0); c.lineTo(L + 6, 3); c.closePath(); c.fill();
+  c.fillStyle = '#FFF5C0';
+  c.fillRect(6, -2, L, 2);
+  c.fillStyle = '#ffffff';
+  c.fillRect(8, -1, L - 4, 1);
+  c.fillStyle = '#1a1208'; c.fillRect(1, -7, 4, 14);
+  c.fillStyle = '#E8B84A'; c.fillRect(2, -6, 2, 12);
+  c.fillStyle = '#1c1014'; c.fillRect(-10, -2, 11, 5);
+  c.fillStyle = '#C8452A';
+  for (let h = 0; h < 4; h++) c.fillRect(-9 + h * 3, -2, 1, 5);
+  c.fillStyle = '#E8B84A'; c.fillRect(-12, -3, 3, 6);
+  c.fillStyle = '#F0B888'; c.fillRect(-6, -4, 6, 8);
+  c.fillStyle = '#C98A5C'; c.fillRect(-6, 2, 6, 2);
+  if (!ghostAlpha) {
+    c.fillStyle = '#FFF5C0';
+    const fr = 4 + flick * 1.5;
+    c.fillRect(L + 11, -fr, 2, fr * 2);
+    c.fillRect(L + 12 - fr, -1, fr * 2, 2);
+  }
+  c.restore();
+}
+
 function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
   if (st && st.superHidden && !ghostAlpha) return;
   const meta = ATLAS_META[def.id];
@@ -551,6 +629,10 @@ function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
   } else {
     c.fillStyle = def.shadow1;
     c.fillRect(-12, -def.h, 24, def.h);
+  }
+
+  if (def.id === 'genzo' && act === 'super') {
+    drawGenzoSunblade(c, st, ghostAlpha, silMode);
   }
 
   if (!ghostAlpha && !silMode && act === 'guard') {
@@ -1791,14 +1873,14 @@ const SUPER_CONFIG = {
     zoom: 1.65
   },
   genzo: {
-    name: 'GOLDEN KI BEAM!',
+    name: 'GOLDEN SUNBLADE!',
     subtitle: 'MARTIAL SUPER',
     flashFrames: 40,
     coilDur: 0.167,
-    releaseDur: 1.02,
-    flashSlot: 'sig_1',
-    coilSlot: 'sig_1',
-    releaseSlot: 'sig_2',
+    releaseDur: 1.00,
+    flashSlot: 'idle_1',
+    coilSlot: 'launcher_2',
+    releaseSlot: 'atk_2',
     zoom: 1.65
   },
   raven: {
@@ -2031,12 +2113,12 @@ function fireSuperPayload(f, foe) {
     f.superStage = 1;
     fireLucienSuperRound(f, foe, 0);
   } else if (id === 'genzo') {
-    /* SON GENZŌ: GOLDEN KI BEAM — Sustained roaring Kamehameha-style multi-hit Golden Ki Beam (~48 frames)! */
-    f.vx = -f.facing * 65;
-    dropBodyAfterimage(f, 0.40);
-    SFX.superWave();
-    triggerCamKick(f.facing * 12, -2);
-    STATE.shakeT = 0.78; STATE.shakeMag = 5.5;
+    /* SON GENZŌ: GOLDEN SUNBLADE — downward-forward sword swing; the crescent wave launches after the swing (~12 frames)! */
+    f.superStage = 0;
+    f.vx = -f.facing * 30;
+    dropBodyAfterimage(f, 0.30);
+    triggerCamKick(f.facing * 4, 3);
+  } else if (id === '__genzo_unused_beam') {
     STATE.projectiles.push({
       owner: f,
       x: f.x + f.facing * 32,
@@ -2121,7 +2203,40 @@ function fireSuperPayload(f, foe) {
 
 function stepSuperRelease(f, foe, dt) {
   const id = f.def.id;
-  if (id === 'magnus') {
+  if (id === 'genzo') {
+    if (f.superStage === 0 && f.superT >= 0.20) {
+      f.superStage = 1;
+      SFX.superWave();
+      triggerCamKick(f.facing * 12, -5);
+      STATE.shakeT = 0.26; STATE.shakeMag = 6.5;
+      spawnArc(f, { reach: 90, heavy: true, arc: 'slash' }, true);
+      STATE.projectiles.push({
+        owner: f,
+        x: f.x + f.facing * 58,
+        y: ARENA.floorY - 62,
+        vx: f.facing * 275, vy: 0,
+        r: 50, halfW: 46, halfH: 70,
+        dmg: 8, finalDmg: 22,
+        hitsLeft: 4, hitCd: 0,
+        kbX: 440, kbY: -330,
+        life: 2.30,
+        col1: '#FFAA11', col2: '#FF7700',
+        kind: 'goldenSunblade',
+        isSuper: true
+      });
+      for (let k = 0; k < 22; k++) {
+        STATE.particles.push({
+          x: f.x + f.facing * (30 + Math.random() * 30),
+          y: ARENA.floorY - 8 - Math.random() * 100,
+          vx: f.facing * (120 + Math.random() * 300),
+          vy: -60 - Math.random() * 160,
+          life: 0.26 + Math.random() * 0.16, maxLife: 0.42,
+          size: 3 + Math.random() * 3.6,
+          color: k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#FFAA11' : '#FF7700')
+        });
+      }
+    }
+  } else if (id === 'magnus') {
     if (f.superStage === 1 && f.superT >= 0.28) {
       f.superStage = 2;
       f.superSlotOverride = 'launcher_2';
@@ -2917,7 +3032,37 @@ function stepFight(rawDt) {
       pr.y = ARENA.floorY - 4; pr.vy = -Math.abs(pr.vy) * 0.72; pr.bounces--;
       for (let k = 0; k < 4; k++) STATE.particles.push({ x: pr.x, y: pr.y, vx: (Math.random()-0.5)*160, vy: -40 - Math.random()*110, life: 0.14, maxLife: 0.14, size: 2.5, color: '#FF33AA' });
     }
-    if (pr.kind === 'goldenKiBeam') {
+    if (pr.kind === 'goldenSunblade') {
+      const dir = pr.vx >= 0 ? 1 : -1;
+      for (let k = 0; k < 3; k++) {
+        STATE.particles.push({
+          x: pr.x - dir * (14 + Math.random() * 60),
+          y: ARENA.floorY - 6 - Math.random() * 118,
+          vx: -dir * (70 + Math.random() * 160),
+          vy: -50 - Math.random() * 110,
+          life: 0.20 + Math.random() * 0.14, maxLife: 0.34,
+          size: 2.5 + Math.random() * 3.4,
+          color: Math.random() < 0.28 ? '#FFF5C0' : (Math.random() < 0.66 ? '#FFAA11' : '#FF7700')
+        });
+      }
+      if (pr.hitCd > 0) pr.hitCd -= dt;
+      const ovX = Math.abs(pr.x - target.x) < pr.halfW + target.def.w * 0.5;
+      const ovY = Math.abs(pr.y - (target.y - target.def.h * 0.5)) < pr.halfH;
+      if (ovX && ovY && pr.hitsLeft > 0 && pr.hitCd <= 0) {
+        const isFinal = pr.hitsLeft === 1;
+        pr.hitsLeft--;
+        if (!isFinal) {
+          pr.hitCd = 0.10;
+          applyHit(pr.owner, target, pr.dmg, 95, -45, false, 4, false, { isSuperTick: true, noMeterGain: true, kickX: dir * 7, kickY: -3 });
+        } else {
+          pr.hitCd = 99;
+          applyHit(pr.owner, target, pr.finalDmg, pr.kbX, pr.kbY, true, 12, true, { isSuperFinal: true, noMeterGain: true, kickX: dir * 20, kickY: -12 });
+        }
+      }
+    }
+    if (pr.kind === 'goldenSunblade') {
+      /* multi-hit handled above; skip the generic single-hit/removal branch */
+    } else if (pr.kind === 'goldenKiBeam') {
       const dir = pr.vx >= 0 ? 1 : -1;
       pr.x = pr.owner.x + dir * 32;
       pr.y = pr.owner.y - pr.owner.def.h * 0.56;
@@ -3270,7 +3415,17 @@ function drawArena(c) {
       c.moveTo(0, -cr - 8); c.lineTo(0, -cr * 0.4); c.moveTo(0, cr * 0.4); c.lineTo(0, cr + 8);
       c.stroke();
     } else if (supF.id === 'genzo') {
-      /* Inward-pulling DBZ golden wind-lines + pulsing white-gold Ki core between cupped palms! */
+      /* Rising golden ember sparks off the drawn, igniting Sunblade */
+      for (let e = 0; e < 3; e++) {
+        STATE.particles.push({
+          x: supF.owner.x + (Math.random() - 0.5) * 40,
+          y: supF.owner.y - supF.owner.def.h * (0.7 + Math.random() * 0.5),
+          vx: (Math.random() - 0.5) * 40, vy: -50 - Math.random() * 70,
+          life: 0.3, maxLife: 0.3, size: 2 + Math.random() * 2.5,
+          color: Math.random() < 0.4 ? '#FFF5C0' : '#FFAA11'
+        });
+      }
+      /* Inward-pulling golden wind-lines swirling around Genzō as he draws the sword */
       const px = supF.owner.x - supF.owner.facing * 6;
       const py = supF.owner.y - supF.owner.def.h * 0.50;
       c.translate(px, py);
@@ -3393,6 +3548,67 @@ function drawArena(c) {
       c.beginPath(); c.arc(-6, 0, pr.r + 6, -1.0, 1.0); c.stroke();
       c.strokeStyle = '#ffffff'; c.lineWidth = 4;
       c.beginPath(); c.arc(-6, 0, pr.r + 6, -0.85, 0.85); c.stroke();
+    } else if (pr.kind === 'goldenSunblade') {
+      /* SON GENZŌ SUPER: TOWERING GOLDEN FLAME-KI CRESCENT SLASH WAVE (Golden Sunblade!) */
+      const pulse = 1 + Math.sin(STATE.time * 40) * 0.04;
+      const floorOff = 62;
+      const topY = floorOff - 128 * pulse;
+      const botY = floorOff + 2;
+      const crescent = (lead, bulge, back) => {
+        c.beginPath();
+        c.moveTo(lead - 10, topY + 6);
+        c.quadraticCurveTo(lead + bulge, (topY + botY) * 0.5, lead - 10, botY);
+        c.quadraticCurveTo(lead - back, (topY + botY) * 0.5, lead - 10, topY + 6);
+        c.closePath();
+      };
+      /* Trailing flame-ki ribbons streaming behind */
+      c.globalAlpha = 0.8;
+      for (let rb = 0; rb < 3; rb++) {
+        const ry = topY + 26 + rb * 36;
+        const wob = Math.sin(STATE.time * 26 + rb * 2.1) * 6;
+        c.fillStyle = rb === 1 ? '#FFAA11' : '#FF7700';
+        c.beginPath();
+        c.moveTo(-18, ry - 5);
+        c.quadraticCurveTo(-60, ry - 12 + wob, -118 - rb * 14, ry + wob);
+        c.quadraticCurveTo(-60, ry + 8 + wob, -18, ry + 5);
+        c.closePath(); c.fill();
+      }
+      /* Outer dark-ink crescent silhouette */
+      c.globalAlpha = 0.9;
+      c.fillStyle = '#2a1204';
+      crescent(40, 62, 78);
+      c.fill();
+      /* Fiery orange outer crescent */
+      c.globalAlpha = 1;
+      c.fillStyle = '#FF7700';
+      crescent(36, 56, 70);
+      c.fill();
+      /* Golden flame-ki crescent body */
+      c.fillStyle = '#FFAA11';
+      crescent(34, 48, 56);
+      c.fill();
+      /* White-hot leading edge */
+      c.fillStyle = '#FFF5C0';
+      c.beginPath();
+      c.moveTo(24, topY + 10);
+      c.quadraticCurveTo(34 + 50, (topY + botY) * 0.5, 24, botY - 4);
+      c.quadraticCurveTo(20 + 40, (topY + botY) * 0.5, 24, topY + 10);
+      c.closePath(); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(25, topY + 18);
+      c.quadraticCurveTo(31 + 44, (topY + botY) * 0.5, 25, botY - 12);
+      c.quadraticCurveTo(24 + 38, (topY + botY) * 0.5, 25, topY + 18);
+      c.closePath(); c.fill();
+      /* Spinning golden ember rings orbiting the crescent */
+      for (let rg = 0; rg < 3; rg++) {
+        const a = STATE.time * 9 + rg * 2.1;
+        const ox = -6 + Math.cos(a) * 26;
+        const oy = (topY + botY) * 0.5 + Math.sin(a) * 52;
+        c.strokeStyle = rg === 0 ? '#ffffff' : '#FFF5C0';
+        c.lineWidth = 2.4;
+        c.beginPath(); c.ellipse(ox, oy, 9, 5, a * 0.5, 0, Math.PI * 2); c.stroke();
+      }
     } else if (pr.kind === 'goldenKiBeam') {
       /* SON GENZŌ SUPER: SUSTAINED ROARING GOLDEN KI BEAM (Kamehameha-style!) */
       const k = Math.min(1, pr.life / (pr.maxLife * 0.25));
