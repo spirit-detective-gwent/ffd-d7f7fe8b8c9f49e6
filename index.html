@@ -121290,7 +121290,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function on(s) { var e = $(s); return !!(e && e.classList.contains('on')); }
 
   /* ---------- audio contexts: every AudioContext is tracked so the prompt can suspend all of them ---------- */
-  var ACTX = [], AHELD = false, RESUME0 = null;
+  var ACTX = [], AHELD = false, RESUME0 = null, AWAIT = [];
   (function () {
     ['AudioContext', 'webkitAudioContext'].forEach(function (nm) {
       var C = root[nm]; if (typeof C !== 'function' || C.__ngs) return;
@@ -121301,7 +121301,13 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     try {
       var P0 = (root.AudioContext || root.webkitAudioContext).prototype;
       if (P0 && typeof P0.resume === 'function') { RESUME0 = P0.resume;
-        P0.resume = function () { if (AHELD) { try { if (ACTX.indexOf(this) < 0) ACTX.push(this); } catch (e) {} return Promise.resolve(); } return RESUME0.apply(this, arguments); }; }
+        P0.resume = function () { if (AHELD) { try { if (ACTX.indexOf(this) < 0) ACTX.push(this); } catch (e) {}
+            /* v6.7.13 fix: do NOT hand back an already-resolved promise here. ensureMusic() does resume().then(ensureMusic) while the
+             * context is not running, so a resolved promise span an endless microtask loop (millions of resume() calls) that froze the
+             * main thread on the first real tap over a scene with music (pointerdown -> unlock -> ensureMusic). The promise now waits
+             * until the prompt closes and settles with the real resume() (or at once if that context is running again). */
+            var self = this; return new Promise(function (res, rej) { AWAIT.push({ c: self, res: res, rej: rej }); }); }
+          return RESUME0.apply(this, arguments); }; }
     } catch (e3) {}
   })();
   function allCtx() { var L = ACTX.slice();
@@ -121404,6 +121410,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     root.FFF_MENU_OPEN = p.menuOpen;
     if (w) w.paused = p.paused;
     AHELD = false;
+    try { var WL = AWAIT; AWAIT = []; WL.forEach(function (d) { try { if (d.c.state === 'running' || p.au.indexOf(d.c) >= 0) { var q = RESUME0 ? RESUME0.call(d.c) : d.c.resume(); if (q && q.then) q.then(d.res, d.rej); else d.res(); } else AWAIT.push(d); } catch (eD) { try { d.rej(eD); } catch (eE) {} } }); } catch (eW) {} /* settle the resume() calls made while the prompt was up */
     p.au.forEach(function (c) { try { var r = RESUME0 ? RESUME0.call(c) : c.resume(); if (r && r.catch) r.catch(function () {}); } catch (e) {} });
     p.media.forEach(function (m) { try { var r3 = m.play(); if (r3 && r3.catch) r3.catch(function () {}); } catch (e) {} });
   }
