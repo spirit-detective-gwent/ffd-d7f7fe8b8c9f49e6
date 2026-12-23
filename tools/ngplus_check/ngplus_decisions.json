@@ -1,0 +1,2585 @@
+{
+ "_about": "New Game+ decisions for every saved key. decision: row (rows = menu row keys), always_kept, always_reset, fresh_reset (Classic keeps, Fresh Start resets, Custom keeps), counter. status: recorded (matches the approved NG+ design or plain story/run state) or needs_ernest (never decided by Ernest; the check WARNs). Add an entry in the same PR that adds a saved key. See docs/BOT_PLAYBOOK.md. nested_fields: the same decisions for progress saved inside saved objects (card copies, per-character records, SAVE.hh, SAVE.dg, SAVE.gear, SAVE.bond, ...), keyed container.field.",
+ "save_keys": {
+  "act": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ambRate": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "arcTok": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown row: Keep / Reset Kitsune BOY, tokens & fighter gear (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "artTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "audioMode": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "autoAdv": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "autoRun": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "bagUp": {
+   "decision": "always_kept",
+   "reason": "Bag upgrade / bag migration flags: always kept (approved always-kept list: bag upgrades).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "bent": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "bike": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "binds": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "bond": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond Level row: Keep current Bond Level / Reset Bond Level (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "books": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "bst": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "bx": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2acc": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2entry": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c2hp": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond Level row: Keep current Bond Level / Reset Bond Level (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2kos": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2les": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2lesReady": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c2own": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2pre": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "c2xp": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c3entry": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "c3pre": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cabR": {
+   "decision": "always_reset",
+   "reason": "Nurse cabinet restock flag starts over in NG+. Approved by Ernest (Dec 21, 2026) as it behaves today.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cafTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cards": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "carry": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cfNewIng": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "ch1": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ch1end": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ch2": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chapter": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chars": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chase": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "chk": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "craft": {
+   "decision": "always_kept",
+   "reason": "Taught recipes: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "crewDown": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "crewRep": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cur": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cx": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cx2": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cx2New": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cxFood": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cxItem": {
+   "decision": "always_kept",
+   "reason": "Codex entries: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cxNew": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Codex NEW badges: kept, except street-skill (gsk_) badges, which the Skills & Techniques row clears on Learn again.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "cxSeen": {
+   "decision": "always_kept",
+   "reason": "Codex seen flags (Soda flavours, Codex categories): always kept with the Codex.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "dbl": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "deadz": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "deck": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "dg": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "dgRf": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ds": {
+   "decision": "always_kept",
+   "reason": "Ernest (Dec 21, 2026): leftover old Detention Slip flag. Detention Slip is Ryo's Strategic signature, picked by bond path; story loadout() returns sig2: null, so it has no story effect and needs no New Game+ choice.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "eMoved": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "enhIntro": {
+   "decision": "always_kept",
+   "reason": "The card-enhancement intro stays seen, so it does not replay in NG+. Approved by Ernest (Dec 21, 2026) as it behaves today.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ess": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "evoLesson": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "fights": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "find": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "flash": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "foeStr": {
+   "decision": "row",
+   "rows": [
+    "diff"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Difficulty row: Story / Normal / Hard / Hardest (Classic keeps current difficulty, Fresh Start sets Normal).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "freeT": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "g352": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "g355": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gear": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment & Yen row: Keep / Reset accessories & money (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "genjiTeach": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkBC": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkPh": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkPhp": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkPsp": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkR2": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkRevives": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gkSaved": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkTalk": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gkTry": {
+   "decision": "always_reset",
+   "reason": "Gouki finale progress: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "glint": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gndSaved": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gndTaken": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gndWeak": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "gouki": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gseen": {
+   "decision": "always_kept",
+   "reason": "Gear seen flags (Codex gear NEW badges): always kept with the Codex.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gsk": {
+   "decision": "row",
+   "rows": [
+    "skills"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Skills & Techniques row: Keep / Learn again (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "gymTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "heal": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "herbs": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hh": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown row: Keep / Reset Kitsune BOY, tokens & fighter gear (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hhCon": {
+   "decision": "always_kept",
+   "reason": "Ernest (Dec 21, 2026): Kitsune BOY screen contrast is a setting and is always kept. Listed in fresh() so load() keeps it, and in NG_SETTINGS.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hint": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "hp": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "icard": {
+   "decision": "always_kept",
+   "reason": "Character / boss intro cards already seen stay seen, so they do not replay in NG+. Approved by Ernest (Dec 21, 2026) as it behaves today.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "int": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "intro": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress: a new run starts the story from the beginning.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "items": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment & Yen row: Keep / Reset accessories & money (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "journalLog": {
+   "decision": "always_kept",
+   "reason": "Story Journal: always kept (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "libTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "losses": {
+   "decision": "fresh_reset",
+   "reason": "Ernest (Dec 21, 2026): lifetime losses: Classic NG+ and Custom keep them, Fresh Start resets them to 0. No menu row.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "lp": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "lv": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "mb": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "mealEdge": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "musVol": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "mxBagSec": {
+   "decision": "always_reset",
+   "reason": "The last Bag section the player viewed resets in NG+. Approved by Ernest (Dec 21, 2026) as it behaves today.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "mxSeen": {
+   "decision": "always_kept",
+   "reason": "Menu NEW badges already seen stay seen in NG+. Approved by Ernest (Dec 21, 2026) as it behaves today.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "n9craft": {
+   "decision": "always_kept",
+   "reason": "Taught recipes: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ngp": {
+   "decision": "counter",
+   "reason": "NG+ run counter: goes up by 1 each New Game+ start.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "nk": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ntCrew": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "owLV": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "own": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Cards row: Keep collection / Starter deck (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "padBinds": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "padRev": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "patchMig": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "patchT": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "pcScale": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "phBag": {
+   "decision": "always_kept",
+   "reason": "Bag upgrade / bag migration flags: always kept (approved always-kept list: bag upgrades).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "phMig": {
+   "decision": "always_kept",
+   "reason": "Bag upgrade / bag migration flags: always kept (approved always-kept list: bag upgrades).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "pm": {
+   "decision": "always_reset",
+   "reason": "Total play time starts over in NG+. Approved by Ernest (Dec 21, 2026) as it behaves today.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "qOff": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qTrack": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qTrackPick": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qa": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "qs": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "raceTally": {
+   "decision": "always_reset",
+   "reason": "Dungeon / ground tallies: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "rumble": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "saved": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sc": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "seal": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sfxVol": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "shake": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "shops": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sigLv": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Card upgrades row: Keep / Reset enhancements & Spirit Essence (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sit": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "soda": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sodaK": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sodaOn": {
+   "decision": "row",
+   "rows": [
+    "items"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Healing ingredients row: Keep / Reset (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sodaSeen": {
+   "decision": "always_kept",
+   "reason": "Codex seen flags (Soda flavours, Codex categories): always kept with the Codex.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "sort": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sota": {
+   "decision": "always_reset",
+   "reason": "Side stories and the scooter chase: start over in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "sp": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "splVs": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "sq": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ssCardSpots": {
+   "decision": "row",
+   "rows": [
+    "folio"
+   ],
+   "classic": "reset",
+   "fresh": "reset",
+   "reason": "Collector's Folio row: Keep / Reset collector cards (Classic resets, Fresh resets; Custom can keep).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ssCards": {
+   "decision": "row",
+   "rows": [
+    "folio"
+   ],
+   "classic": "reset",
+   "fresh": "reset",
+   "reason": "Collector's Folio row: Keep / Reset collector cards (Classic resets, Fresh resets; Custom can keep).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "ssMods": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown row: Keep / Reset Kitsune BOY, tokens & fighter gear (Classic keeps, Fresh resets).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "stuT": {
+   "decision": "always_reset",
+   "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "supLay": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "svI": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svK": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svT": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svV": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "svW": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "svWhy": {
+   "decision": "always_reset",
+   "reason": "Save bookkeeping (save id, time, reason): written fresh on each save.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "tips": {
+   "decision": "always_kept",
+   "reason": "Tutorial tips already seen: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "tipsV": {
+   "decision": "always_kept",
+   "reason": "Tutorial tips already seen: always kept (approved always-kept list).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "txtSize": {
+   "decision": "always_kept",
+   "reason": "Settings / controls / comfort option: always kept in every NG+ mode (NG_SETTINGS).",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "vm": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "wins": {
+   "decision": "fresh_reset",
+   "reason": "Ernest (Dec 21, 2026): lifetime wins: Classic NG+ and Custom keep them, Fresh Start resets them to 0. No menu row.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "wkit": {
+   "decision": "always_reset",
+   "reason": "World pickups, searches, seats, shop stock, cabinet layout and vending stock: restock / reset in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "x": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "xp": {
+   "decision": "always_reset",
+   "reason": "Old Bond XP field, only restored from a Bond snapshot: starts clean in a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "xpMode": {
+   "decision": "always_reset",
+   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
+  "y": {
+   "decision": "always_reset",
+   "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
+   "status": "recorded",
+   "where": "fresh()"
+  }
+ },
+ "local_storage": {
+  "fff_world": {
+   "decision": "save_blob",
+   "reason": "The current autosave: NG+ backs it up, then writes the new run over it.",
+   "status": "recorded"
+  },
+  "fff_world_prev": {
+   "decision": "save_copy",
+   "reason": "Backup copy of the autosave used for recovery.",
+   "status": "recorded"
+  },
+  "fff_world_bak": {
+   "decision": "save_copy",
+   "reason": "The pre-NG+ backup of the cleared save.",
+   "status": "recorded"
+  },
+  "fff_world_bak_t": {
+   "decision": "save_copy",
+   "reason": "Time of the pre-NG+ backup.",
+   "status": "recorded"
+  },
+  "fff_world_bak_src": {
+   "decision": "save_copy",
+   "reason": "What wrote the pre-NG+ backup (ngp / bike).",
+   "status": "recorded"
+  },
+  "fff_bootload": {
+   "decision": "save_copy",
+   "reason": "Boot-load marker for save recovery.",
+   "status": "recorded"
+  },
+  "fff_auto2": {
+   "decision": "save_copy",
+   "reason": "Older rolling autosave.",
+   "status": "recorded"
+  },
+  "fff_auto3": {
+   "decision": "save_copy",
+   "reason": "Oldest rolling autosave.",
+   "status": "recorded"
+  },
+  "fff_auto_v": {
+   "decision": "save_copy",
+   "reason": "Marks that the rolling-autosave migration ran.",
+   "status": "recorded"
+  },
+  "fff_slot": {
+   "decision": "save_copy",
+   "reason": "Manual save slots: NG+ leaves the cleared save in its slot.",
+   "status": "recorded"
+  },
+  "fff_slot1": {
+   "decision": "save_copy",
+   "reason": "Manual save slot 1.",
+   "status": "recorded"
+  },
+  "fff_slot2": {
+   "decision": "save_copy",
+   "reason": "Manual save slot 2.",
+   "status": "recorded"
+  },
+  "fff_slot3": {
+   "decision": "save_copy",
+   "reason": "Manual save slot 3.",
+   "status": "recorded"
+  },
+  "fff_auto": {
+   "decision": "settings",
+   "reason": "Auto-advance dialogue toggle (mirrors SAVE.autoAdv, kept).",
+   "status": "recorded"
+  },
+  "fff_set": {
+   "decision": "settings",
+   "reason": "Settings: kept across NG+ (NG+ writes the chosen difficulty into it).",
+   "status": "recorded"
+  },
+  "fff_ping": {
+   "decision": "settings",
+   "reason": "Ping / notification setting: kept.",
+   "status": "recorded"
+  },
+  "fff_tier1": {
+   "decision": "device",
+   "reason": "Performance tier remembered for this device: kept.",
+   "status": "recorded"
+  },
+  "tbf_axk": {
+   "decision": "cache",
+   "reason": "Asset preload cache marker: not progress.",
+   "status": "recorded"
+  },
+  "fff_duo_pic": {
+   "decision": "cache",
+   "reason": "Last versus picture shown: not progress.",
+   "status": "recorded"
+  },
+  "fff_duo_line": {
+   "decision": "cache",
+   "reason": "Last versus line shown: not progress.",
+   "status": "recorded"
+  },
+  "fff_vp_pic_": {
+   "decision": "cache",
+   "reason": "Last victory picture shown per fighter: not progress.",
+   "status": "recorded"
+  },
+  "fff_vp_line_": {
+   "decision": "cache",
+   "reason": "Last victory line shown per fighter: not progress.",
+   "status": "recorded"
+  },
+  "fff_ds": {
+   "decision": "device",
+   "reason": "Ernest (Dec 21, 2026): leftover device Detention Slip unlock. Detention Slip is Ryo's Strategic signature, picked by bond path; story loadout() returns sig2: null, so it has no story effect and needs no New Game+ choice.",
+   "status": "recorded"
+  }
+ },
+ "nested_fields": {
+  "arcTok.mig": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Arcade token state (SAVE.arcTok): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "arcTok.paidCab": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Arcade token state (SAVE.arcTok): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "arcTok.spent": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Arcade token state (SAVE.arcTok): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "arcTok.tn": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Arcade token state (SAVE.arcTok): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "arcTok.tn.beaten": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Arcade token state (SAVE.arcTok): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "arcTok.tok": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Arcade token state (SAVE.arcTok): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "bike.best": {
+   "decision": "always_reset",
+   "reason": "Scooter chase state (SAVE.bike): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bike.grade": {
+   "decision": "always_reset",
+   "reason": "Scooter chase state (SAVE.bike): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bike.paid": {
+   "decision": "always_reset",
+   "reason": "Scooter chase state (SAVE.bike): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bike.runs": {
+   "decision": "always_reset",
+   "reason": "Scooter chase state (SAVE.bike): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bond.ask": {
+   "decision": "always_reset",
+   "reason": "One-time bond-path confirm prompt of the finished run: cleared in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bond.cw": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond state (SAVE.bond): follows the Bond Level row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "bond.cw2": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond state (SAVE.bond): follows the Bond Level row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "bond.lock": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond state (SAVE.bond): follows the Bond Level row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "bond.lq": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond state (SAVE.bond): follows the Bond Level row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "bond.path": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond state (SAVE.bond): follows the Bond Level row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "bond.picks": {
+   "decision": "always_reset",
+   "reason": "Bond choice answers of the finished run: cleared in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bond.picks.first": {
+   "decision": "always_reset",
+   "reason": "Bond state (SAVE.bond): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "bond.px": {
+   "decision": "row",
+   "rows": [
+    "bond"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Bond state (SAVE.bond): follows the Bond Level row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.enh": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of each card copy (SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards + Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.freeRe": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of each card copy (SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards + Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.id": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of each card copy (SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.k": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of each card copy (SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.lp": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of each card copy (SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards + Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.pt": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of each card copy (SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards + Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "card.spent": {
+   "decision": "row",
+   "rows": [
+    "cards",
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Essence spent on this card copy's enhancements, recorded for the break-down refund (PR #73 Enhance cards; SAVE.cards and the parked SAVE.chars.<who>.cards): follows the Cards + Card upgrades row (Classic keeps the enhanced copy with its spent amount, Fresh Start resets to starter cards).",
+   "status": "recorded"
+  },
+  "char.cards": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Cards row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.deck": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Cards row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.ds": {
+   "decision": "always_kept",
+   "reason": "Parked copy of the old per-save Detention Slip flag. Detention Slip is Ryo's Strategic signature, picked by bond path; story loadout() always returns sig2: null, so this flag has no story effect and needs no New Game+ choice.",
+   "status": "recorded"
+  },
+  "char.gouki": {
+   "decision": "always_reset",
+   "reason": "Parked fighter Spirit / Gouki state: ngBuild sets it to 0 in every NG+ mode.",
+   "status": "recorded"
+  },
+  "char.hp": {
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): the old parked HP of the other fighter is cleared in every NG+ mode; the paid hotel rest reads it (restFull), and a stale low value made a paid rest look needed at full health.",
+   "status": "recorded"
+  },
+  "char.lp": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.lv": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.nk": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Cards row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.own": {
+   "decision": "row",
+   "rows": [
+    "cards"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Cards row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.sigLv": {
+   "decision": "row",
+   "rows": [
+    "upgrades"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Field of the parked per-character record (SAVE.chars.<who>): follows the Card upgrades row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "char.sp": {
+   "decision": "always_reset",
+   "reason": "Parked fighter Spirit / Gouki state: ngBuild sets it to 0 in every NG+ mode.",
+   "status": "recorded"
+  },
+  "chk.a": {
+   "decision": "always_reset",
+   "reason": "Side-story checkpoint (SAVE.chk): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "chk.at": {
+   "decision": "always_reset",
+   "reason": "Side-story checkpoint (SAVE.chk): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "chk.r": {
+   "decision": "always_reset",
+   "reason": "Side-story checkpoint (SAVE.chk): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.f": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.food": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.kit": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.m4": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.seen": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.soda": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.*.v": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.dclockSeen": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.e": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.f": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.on": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.q": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.sq": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c2.vm": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c3": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.c3.sq": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "dg.dclockSeen": {
+   "decision": "always_reset",
+   "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "gear.capWait": {
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): Bando's cap 'Later' wait from the finished run is cleared in every NG+ mode; the cap is only offered again on the Compassionate path at Bond Level 3+ after Bando.",
+   "status": "recorded"
+  },
+  "gear.eq": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipped gear follows the Equipment & Yen row: Classic keeps what is worn, Fresh Start and Equipment & Yen = Reset empty the worn slots (head / acc / tm).",
+   "status": "recorded"
+  },
+  "gear.hide": {
+   "decision": "always_kept",
+   "reason": "Old accessory show/hide flags (kept in the save but ignored since v6.5.85) stay even when Equipment & Yen is Reset. Left as is (Ernest, Dec 22, 2026).",
+   "status": "recorded"
+  },
+  "gear.hide.aoi": {
+   "decision": "always_kept",
+   "reason": "Equipment state (SAVE.gear): kept in every NG+ mode.",
+   "status": "recorded"
+  },
+  "gear.hide.ryo": {
+   "decision": "always_kept",
+   "reason": "Equipment state (SAVE.gear): kept in every NG+ mode.",
+   "status": "recorded"
+  },
+  "gear.keys": {
+   "decision": "always_reset",
+   "reason": "Cleared in every NG+ mode (delete N.gear.keys). Locker 47 was removed from the game (Ernest, Dec 22, 2026), so nothing writes a locker key any more; this keeps old saves that still carry gear.keys.locker from holding it into the new run. Shop key items, if any are added, are run items too.",
+   "status": "recorded"
+  },
+  "gear.lampOk": {
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): the library lamp earned flag is cleared in every NG+ mode; the new run sets it again when Mizuno is beaten (Lampglass Earring vs Drumline Headphones).",
+   "status": "recorded"
+  },
+  "gear.later": {
+   "decision": "always_kept",
+   "reason": "Gear set aside for old saves (pieces not in the game yet) stays even when Equipment & Yen is Reset. Left as is (Ernest, Dec 22, 2026).",
+   "status": "recorded"
+  },
+  "gear.miss": {
+   "decision": "always_reset",
+   "reason": "Ernest (Dec 22, 2026): missed gear unlock marks are cleared in every NG+ mode, so anything missed last run can be found again if it was never picked up; its normal bond path / quest / choice conditions (gearGate) still apply.",
+   "status": "recorded"
+  },
+  "gear.of": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment state (SAVE.gear): follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.ofNew": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment state (SAVE.gear): follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.ofudaHold": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment state (SAVE.gear): follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.ofudaWait": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment state (SAVE.gear): follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.own": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Equipment state (SAVE.gear): follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.own.glasses": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Owned gear piece: follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.own.hachimaki": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Owned gear piece: follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.own.lampglass": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Owned gear piece: follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.own.ofuda": {
+   "decision": "row",
+   "rows": [
+    "equip"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Owned gear piece: follows the Equipment & Yen row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "gear.seen": {
+   "decision": "always_kept",
+   "reason": "Gear already-seen flags: a copy of SAVE.gseen (gearSeenPersist / gearSeenRestore), which is always kept with the Codex. Follows the rule that the Codex always stays.",
+   "status": "recorded"
+  },
+  "gear.seen.hachimaki": {
+   "decision": "always_kept",
+   "reason": "Equipment state (SAVE.gear): kept in every NG+ mode.",
+   "status": "recorded"
+  },
+  "gear.seen.ofuda": {
+   "decision": "always_kept",
+   "reason": "Equipment state (SAVE.gear): kept in every NG+ mode.",
+   "status": "recorded"
+  },
+  "gear.v": {
+   "decision": "always_kept",
+   "reason": "Equipment save-format version: stays so old-save migration does not run again.",
+   "status": "recorded"
+  },
+  "hh.ann": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.beat": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.bn": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.bp": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.c2": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.cOn": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.cheats": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.cheats.dbg": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.ci": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.cine": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.clr": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.clue": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.condNew": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.cracked": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.cs": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.fwl": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.gl": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.gl.ap": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.gl.card": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.gl.conf": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.gl.loss": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.hint": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.kbm": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.key": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.keyUsed": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.l": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.lead": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.lost": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.met": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.named": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.newF": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.own": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.pu": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.qs": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rec": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rs": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rs.ent": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rs.prin": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rs.print": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rs.staff": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rum": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rumT": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.rumor": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.seen": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.sel": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.slog": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.starUp": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.taught": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.tip": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.tm0": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.tq": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.uiv": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.allv": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.aoi": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.goda": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.jin": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.masa": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.nails": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.unl.ryo": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "hh.w": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Kitsune BOY / Shonen Showdown state (SAVE.hh): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "sota.aoiAsk": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.br": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.bread": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.dead": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.gb": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.gift": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.kbKey": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.med": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.mn": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.mn.l": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.mn.n": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.mn.w": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.s1": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.s2": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.s3": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.sn": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.spot": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "sota.stp": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
+  "ssMods.eq": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown fighter gear (SAVE.ssMods): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  },
+  "ssMods.owned": {
+   "decision": "row",
+   "rows": [
+    "shogun"
+   ],
+   "classic": "keep",
+   "fresh": "reset",
+   "reason": "Shonen Showdown fighter gear (SAVE.ssMods): follows the Shonen Showdown row (Classic keeps, Fresh Start resets).",
+   "status": "recorded"
+  }
+ }
+}
