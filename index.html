@@ -121383,11 +121383,11 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     '#ngskip .keep:after{content:\'\';position:absolute;left:12px;right:12px;bottom:9px;height:1.5px;background:#E6D3AD;box-shadow:0 1px 2px #000}' +
     '#ngskip .skip{color:#cfc8ba}' +
     /* no permanent skip text or Skip button on Chapter 1 story intros (first playthrough and NG+ alike) */
-    'html.ngs-ch1 #wintro .iskip,html.ngs-ch1 #wcrawl .skip,html.ngs-ch1 .fff-silintro button[aria-label="Skip intro"],html.ngs-ch1 #gkr2T i{display:none !important}' +
+    'html.ngs-ch1 #wintro .iskip,html.ngs-ch1 #wcrawl .skip,html.ngs-ch1 #gkr2T i,html.ngs-ch1.ngs-ngp .fff-silintro button[aria-label="Skip intro"]{display:none !important}' /* v6.7.13 fix: the silhouette intro keeps its Skip on a first playthrough (as in v6.7.12); hidden only in NG+ */ +
     'html.ngs-ff #ngsff{display:block}' +
     '#ngsff{display:none;position:fixed;inset:0;z-index:11900;background:#000;pointer-events:auto}';
   function css() { if (doc.getElementById('ngskipCss')) return; var s = doc.createElement('style'); s.id = 'ngskipCss'; s.textContent = CSS; doc.head.appendChild(s); }
-  function syncCh() { try { doc.documentElement.classList.toggle('ngs-ch1', inCh1()); } catch (e) {} }
+  function syncCh() { try { doc.documentElement.classList.toggle('ngs-ch1', inCh1()); doc.documentElement.classList.toggle('ngs-ngp', ngp()); } catch (e) {} }
 
   /* pause: timers + CSS/WAAPI animations (menu-style hold keeps no PAUSED card), world loop, audio */
   var P = null;
@@ -121480,6 +121480,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     if (doc.getElementById('ngsff')) { e.preventDefault(); e.stopPropagation(); return; }
     var sil = silWrap(t);
     if (sil) { /* silhouette intro: tap = jump to title, Skip = leave, today. Now only through the NG+ question. */
+      if (!ngp()) return; /* v6.7.13 fix: first playthrough keeps the intro's own tap / Skip behaviour */
       e.preventDefault(); e.stopPropagation();
       if (!ngp()) { evn('ignore:sil'); return; }
       openPrompt({ owner: 'sil', name: 'silintro', skip: function () { try { if (root.FFF_SIL_CTL && root.FFF_SIL_CTL.skip) root.FFF_SIL_CTL.skip(); } catch (x) {} } });
@@ -121497,7 +121498,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   doc.addEventListener('click', function (e) { /* keep the click that follows a swallowed tap from acting */
     if (K.open) { if (!(EL && EL.contains(e.target))) { e.stopPropagation(); } return; }
     if (doc.getElementById('ngsff')) { if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); } return; } /* fast-forward clicks Next itself (programmatic, untrusted); only real taps are swallowed */
-    var o = top(); if (silWrap(e.target) || (o && o.swallow && !isDlgControl(e.target))) { e.stopPropagation(); e.preventDefault(); }
+    var o = top(); if ((ngp() && silWrap(e.target)) || (o && o.swallow && !isDlgControl(e.target))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
 
   /* ---------- Chapter 1 wiring ---------- */
