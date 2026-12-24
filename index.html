@@ -10514,6 +10514,7 @@ function vsRigDraw(f, x, W, H) { var w = vsRigWho(f); if (!w) return false;
 })();
 /* @@HEROLIE_VSRIG_END */
 function drawFigs(ts) {
+  if (window.FFF_KBC && window.FFF_KBC.isOpen && window.FFF_KBC.isOpen()) { requestAnimationFrame(drawFigs); return; } /* v6.7.17: idle under the Kitsune BOY Color overlay */
   if (root.document && root.document.hidden) { FIG_LOOP = 0; root._figHid = 1; return; }
   var gEl = document.getElementById('game'), live = !!(ST.inGame || (ST.b && gEl && gEl.classList.contains('on')));
   if (!live) { FIG_LOOP = 0; if (document.querySelector('.standreg,.spreadfig')) clearCombatOverlays(); return; }
@@ -13240,7 +13241,7 @@ var SK = [];
 function skMore(k) { var e = k.el; if (!e.isConnected || !k.on()) return 0; return k.ax === 'x' ? (e.scrollLeft + e.clientWidth < e.scrollWidth - 2 ? 1 : 0) : (e.scrollTop + e.clientHeight < e.scrollHeight - 2 ? 1 : 0); }
 function skPaint(k) { var a = k.ar, m = skMore(k), r = m ? k.el.getBoundingClientRect() : null; if (!m || !r || r.width < 2 || r.height < 2) { a.classList.remove('on'); return; }
   a.classList.add('on'); if (k.ax === 'x') { a.style.left = (r.right - 18) + 'px'; a.style.top = (r.top + r.height / 2 - 11) + 'px'; } else { a.style.left = (r.left + r.width / 2 - 11) + 'px'; a.style.top = (r.bottom - 22) + 'px'; } }
-function skLoop() { if (root.document && root.document.hidden) { root._skHid = 1; return; } SK = SK.filter(function (k) { if (!k.el.isConnected && !k.keep) { k.ar.remove(); return false; } return true; }); if (!SK.length) return; SK.forEach(skPaint); requestAnimationFrame(skLoop); }
+function skLoop() { if (window.FFF_KBC && window.FFF_KBC.isOpen && window.FFF_KBC.isOpen()) { requestAnimationFrame(skLoop); return; } if (root.document && root.document.hidden) { root._skHid = 1; return; } SK = SK.filter(function (k) { if (!k.el.isConnected && !k.keep) { k.ar.remove(); return false; } return true; }); if (!SK.length) return; SK.forEach(skPaint); requestAnimationFrame(skLoop); }
 function scrollKit(el, ax, on) { if (!el || el._sk) return el && el._sk; ax = ax || 'x';
   var a = document.createElement('i'); a.className = 'skarr sk-' + ax; a.setAttribute('aria-hidden', 'true'); a.textContent = ax === 'x' ? '\u203a' : '\u2304'; document.body.appendChild(a);
   var k = el._sk = { el: el, ax: ax, ar: a, on: on || function () { return true; }, keep: 1 }; SK.push(k); if (SK.length === 1) requestAnimationFrame(skLoop);
@@ -22021,7 +22022,8 @@ function marker(x, y, run) { var m = $('#wmark'); m.style.left = x + 'px'; m.sty
 function bossHoldStill() { var S = root.FFF_SCAM && FFF_SCAM.st; if (!S || !S.boss) return false; if (W.runUp || (W.path && W.path.length) || (W.aoi && W.aoi.moving)) return false; return true; }
 var last = 0;
 function frame(ts) {
-  if (W._fts === ts) return; W._fts = ts; /* v6.5.24: a second loop started by a re-enter (title > Load) stops here, so only one runs */
+  if (W._fts === ts) return; W._fts = ts;
+  if (window.FFF_KBC && window.FFF_KBC.isOpen && window.FFF_KBC.isOpen()) { last = 0; root.requestAnimationFrame(frame); return; } /* v6.7.17: Kitsune BOY Color overlay covers the world; idle until it closes */ /* v6.5.24: a second loop started by a re-enter (title > Load) stops here, so only one runs */
   if ((root.document && root.document.hidden) || root.FFF_HELD) { W._hidR = 1; return; } /* v6.5.37: do not keep rAFing while hidden; resumeLoops restarts */
   /* v6.5.18: map loop back at the display rate */
   if (typeof ckBarEl === 'function') ckBarEl(typeof ckRoom === 'function' && !!ckRoom());
@@ -24346,7 +24348,7 @@ root.FFF_C2XP = { XP3: XP3, arc: c2ArcOf, arcLv: c2ArcLv, manLv: c2ManLv, win: x
  * Hardest = Strongest: Hard's steps plus one elite signature per lieutenant / boss fight (once, below 50% HP, telegraphed a turn ahead;
  * the UI plays it with that fighter's own signature animation). XP and Essence are the same on every tier; bosses keep their fixed level.
  * Enemy levels use the same rules as the XP (xpWin2 / xpWin), so the step matches the level the player sees. */
-root.FFF_SAVE = function () { return SAVE; }; /* GGD-362: the live save for the results screen (root.SAVE can be a stale copy) */
+root.FFF_SAVE = function () { return SAVE; }; root.FFF_SAVE_NOW = function () { save(); }; /* v6.7.17: Kitsune BOY Color persists SAVE.hh (save() is not a window global) */ /* GGD-362: the live save for the results screen (root.SAVE can be a stale copy) */
 root.FFF_DIFF = (function () {
   function tier() { var u = root.FFF_UI, k = (u && u.ST && u.ST.set && u.ST.set.foeStr) || 'normal'; return k; }
   function skip(st) { var c = (st && st.ctx) || {}; return !st || !!(st.tut || c.c2spar || c.matspar || c.tut); }
@@ -101179,7 +101181,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function hhS() { var h = SAVE.hh; if (!h || typeof h !== 'object') h = SAVE.hh = {};
     if (!h.unl || !h.unl.allv) h.unl = { ryo: 1, aoi: 1, masa: 1, nails: 1, goda: 1, jin: 1, allv: 1 }; /* v6568-hhsp: every fighter from the start; older saves (ryo + beaten owners) migrate here */ if (!h.qs) h.qs = {}; if (!h.beat) h.beat = {}; if (!h.bn) h.bn = []; if (!h.cheats) h.cheats = {}; if (!h.bp) h.bp = {}; if (!h.named) h.named = {}; if (!h.gl) h.gl = {};
     if (!h.sel || !h.unl[h.sel]) h.sel = 'ryo';
-    if (h.cheats.dbl && !h.cheats.dbg) h.cheats.dbg = 1; if (h.cOn === 'dbl' && h.cheats.dbg) h.cOn = 'dbg'; /* glitchdbg save migration: Double Shot owners get DEBUG MODE (so Glitch stops cheating), and a loaded Double Shot loads DEBUG MODE */
+    if (h.cheats.dbl && !h.cheats.dbg) h.cheats.dbg = 1; /* v6.7.17: DOUBLE SHOT is its own cartridge in Kitsune BOY Color, so a loaded Double Shot stays loaded (was rewritten to DEBUG MODE) */ /* glitchdbg save migration: Double Shot owners get DEBUG MODE (so Glitch stops cheating), and a loaded Double Shot loads DEBUG MODE */
     /* v6568-hhch2 save migration: Glitch used to open the journal lead "The Arcade Tournament" (h.lead) in Chapter One. Now he only drops a rumor (h.rumor);
      * the quest (h.tq) starts with the Regular at the Neon Game Center in the second chapter. qs (star quarters) are kept as they are. */
     /* v6568-staffroom old saves: a Sota win = the quest is done; owning the handheld (old Staff Room pickup) or an old tip = quest started with the key */

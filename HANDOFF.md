@@ -5,6 +5,10 @@
 - TRUE PAUSE clock: the Kitsune BOY loop now reads `document.timeline.currentTime`, so the handheld runs smoothly when opened from phone MENU > KITSUNE BOY (`phShell('hh')`) while the main game holds time (`FFF_HELD`), and SHUT OFF closes the overlay.
 - Clean Arcade exit: power-off or `B` on Arcade Stage Select (and `B` = Shut off on the confirm) returns cleanly to the Neon Game Center floor.
 - Bumped version in all 4 places (`.vtag`, `#ver`, title setter, `window.FFF_BUILD="v6717"`).
+- PR #86 audit fixes (v6.7.17): (1) Match results now save once per match to `SAVE.hh` (`w`/`l`, streak/`bestStr`, `fwl`, +1/4 star `qs` on a win) using the engine's `V8.resDone` guard, persisted through a new `root.FFF_SAVE_NOW` (the game's `save()` is not a window global).
+- (2) Cheats: tapping an unlocked cartridge, `A`, and the shell `A` insert/eject it; `B` ejects the loaded cartridge (or goes back to the hub when the slot is empty); locked cartridges stay locked; `SAVE.hh.cOn` persists across reload. Also removed the old save migration that rewrote a loaded DOUBLE SHOT to DEBUG MODE.
+- (3) Records: the approved `LINK-CABLE RIVALS · SCHOOL & TOWN` rows are restored with the real live rival ids (School `HH_ORDER`, Chapter 2 Town `HH_ORDER2`), WIN/NEW from `SAVE.hh.beat` and W–L from `SAVE.hh.rec`, beside the real saved `PLAYED / WINS / STREAK` scorecard.
+- (4) 4x CPU slowdown FPS: while Kitsune BOY Color is open, `#app` (the live page under the overlay) is `display:none` and restored on close. Handheld match 59.8 fps, Arcade match 59.7 fps at 4x throttle; closing returns to the Menu / Neon Game Center floor cleanly.
 
 # The Blade and the Flame — HANDOFF notes
 

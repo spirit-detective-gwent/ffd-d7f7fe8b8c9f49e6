@@ -30,6 +30,10 @@ cv.width = 390;
 cv.height = 844;
 cv.style.cssText = 'display:block;touch-action:none;cursor:pointer;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.6);';
 kbcOverlay.appendChild(cv);
+/* v6.7.17: while the overlay is open, pause CSS animations on the layers underneath (the overlay itself keeps running) */
+const kbcPauseCss = document.createElement('style');
+kbcPauseCss.textContent = 'html.kbc-open body > *:not(#kbc-overlay), html.kbc-open body > *:not(#kbc-overlay) * { animation-play-state: paused !important; } html.kbc-open #app { display: none !important; } /* v6.7.17: the live page DOM under the overlay (world sprites with CSS filters, baked canvases) cost ~15 ms/frame at 4x CPU; hidden while Kitsune BOY Color is open, restored on close */';
+(document.head || document.documentElement).appendChild(kbcPauseCss);
 if (document.body) document.body.appendChild(kbcOverlay);
 else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(kbcOverlay));
 
@@ -8000,8 +8004,8 @@ v8StepMenus = function () {
   if (s === 'cheats') {
     if (L || R) { V8.cheatCur = (V8.cheatCur ^ 1); SFX.blip(); }
     if (U || D) { V8.cheatCur = (V8.cheatCur + 2) % 4; SFX.blip(); }
-    if (A) { const id = V9_CARTS[V8.cheatCur].id; if (id !== 'lk') { V8.cheat = V8.cheat === id ? '' : id; SFX.blip(); } }
-    if (B) { if (V8.cheat) { V8.cheat = ''; SFX.blip(); } else v8Go('hub'); }
+    if (A) { const id = V9_CARTS[V8.cheatCur].id; if (id !== 'lk') { if (kbcToggleCheat(id)) SFX.blip(); else SFX.blip(); } }
+    if (B) { if (kbcActiveCheat()) { kbcEjectCheat(); SFX.blip(); } else v8Go('hub'); }
     return;
   }
   if (s === 'confirm') {
@@ -8069,7 +8073,7 @@ v8Tap = function (lx, ly) {
       if (lx >= x && lx <= x + 168 && ly >= y && ly <= y + 166) {
         V8.cheatCur = n;
         const id = V9_CARTS[n].id;
-        if (id !== 'lk') { V8.cheat = V8.cheat === id ? '' : id; SFX.blip(); }
+        if (id !== 'lk') { kbcToggleCheat(id); SFX.blip(); }
         return;
       }
     }
@@ -9310,7 +9314,10 @@ function kbcSaveHH() {
   return { unl: { ryo: 1, aoi: 1, masa: 1, nails: 1, goda: 1, jin: 1, allv: 1 }, sel: 'ryo', qs: {}, beat: {}, cheats: {}, cOn: '', fwl: {}, w: 0, l: 0, str: 0, bestStr: 0 };
 }
 function kbcPersist() {
-  try { if (typeof root.save === 'function') root.save(); } catch (e) {}
+  try {
+    if (typeof root.FFF_SAVE_NOW === 'function') { root.FFF_SAVE_NOW(); return; }
+    if (typeof root.save === 'function') root.save();
+  } catch (e) {}
 }
 function kbcStarsForLive(liveId) {
   const h = kbcSaveHH();
@@ -9401,7 +9408,7 @@ function kbcSyncFromLive() {
   const activeLiveCheat = h.cOn && h.cheats && h.cheats[h.cOn] ? h.cOn : '';
   V8.cheat = LIVE_CHEAT_TO_KBC[activeLiveCheat] || '';
   /* Update V10_RIVALS beaten state from real SAVE.hh.beat */
-  const rivalIds = ['sota', 'yuto', 'ren', 'kenji', 'hana', 'glitch', 'c2_1', 'c2_2'];
+  const rivalIds = kbcRivalRows().map(rv => rv.id);
   if (typeof V10_RIVALS !== 'undefined' && Array.isArray(V10_RIVALS)) {
     V10_RIVALS.forEach((rv, idx) => {
       const rid = rivalIds[idx];
@@ -9503,10 +9510,11 @@ startSuper = function (f, foe) {
 /* Persist real match stats to SAVE.hh on every match result */
 const _kbcOnResult0 = v8OnResult;
 v8OnResult = function () {
-  const already = STATE._v8Recorded;
+  const wasDone = !!V8.resDone;
   _kbcOnResult0();
-  if (already || !STATE._v8Recorded) return;
-  const won = v8P1Won();
+  if (wasDone || !V8.resDone) return;
+  const won = v8ResultWon();
+  if (STATE.cpuMode === 'dummy') { kbcCallOnEnd(won); return; }
   const h = kbcSaveHH();
   const lid = KBC_TO_LIVE[STATE.p1Idx] || 'ryo';
   if (!h.fwl || typeof h.fwl !== 'object') h.fwl = {};
@@ -9525,7 +9533,16 @@ v8OnResult = function () {
   V8.losses = h.l | 0;
   V8.streak = h.str | 0;
   V8.bestStreak = h.bestStr | 0;
+  /* Stars: one quarter-star (qs) per real win for P1's fighter, same rule as the sandbox starsQ (+1 per win, 36 = star 10) */
+  if (won) {
+    if (!h.qs || typeof h.qs !== 'object') h.qs = {};
+    if ((h.qs[lid] | 0) < 36) h.qs[lid] = (h.qs[lid] | 0) + 1;
+    V8.starsQ[STATE.p1Idx] = h.qs[lid] | 0;
+  }
   kbcPersist();
+  kbcCallOnEnd(won);
+};
+function kbcCallOnEnd(won) {
   if (KBC_MATCH_OPTS && typeof KBC_MATCH_OPTS.onEnd === 'function' && !KBC_MATCH_OPTS._ended) {
     KBC_MATCH_OPTS._ended = true;
     try {
@@ -9538,7 +9555,39 @@ v8OnResult = function () {
   }
 };
 
-/* Override drawRecords9 to display REAL saved player stats from SAVE.hh (zero 12/9/4 placeholders!) */
+/* Records: real saved scorecard (PLAYED / WINS / STREAK) + the approved diegetic LINK-CABLE RIVALS rows, wired to real SAVE.hh progress */
+function kbcRivalRows() {
+  const h = kbcSaveHH();
+  let order1 = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch'], order2 = ['mayu', 'gen', 'koji', 'dash', 'hayami', 'emi'];
+  let CH = null, SHORT = null, chap = 1;
+  try {
+    const F = root.FFF_HH;
+    if (F && Array.isArray(F.ORDER)) order1 = F.ORDER;
+    if (F && Array.isArray(F.ORDER2)) order2 = F.ORDER2;
+    if (F && F.CH) CH = F.CH;
+  } catch (e) {}
+  try { const sv = JSON.parse(root.localStorage.getItem('fff_world') || '{}'); chap = ((sv.chapter | 0) >= 2) ? 2 : 1; } catch (e) {}
+  try { if (chap < 2 && order2.some(id => h.beat && h.beat[id])) chap = 2; } catch (e) {} /* a beaten town rival means Chapter 2 */
+  const fallback = {
+    sota: ['Sota', 'aoi', 1], rin: ['Rin', 'masa', 1.25], kaito: ['Kaito', 'nails', 1.5], haru: ['Haru', 'goda', 1.75], yuto: ['Yuto', 'ryo', 2], glitch: ['Glitch', 'jin', 2],
+    mayu: ['Mayu', 'aoi', 2.25], gen: ['Gen', 'goda', 2.5], koji: ['Kōji', 'masa', 2.5], dash: ['Dash', 'jin', 2.75], hayami: ['Hayami', 'ryo', 3], emi: ['Emi', 'aoi', 2.75]
+  };
+  const rows = [];
+  const add = (id, area) => {
+    const C = CH && CH[id];
+    const fb = fallback[id] || [id, 'ryo', 1];
+    const f = (C && C.f) || fb[1];
+    const st = (C && C.st) || fb[2];
+    let name = fb[0];
+    if (C && C.n) name = String(C.n).split(' ').slice(-1)[0];
+    const main = LIVE_TO_KBC[f] != null ? LIVE_TO_KBC[f] : 0;
+    const rec = (h.rec && h.rec[id]) || null;
+    rows.push({ id, name: name.toUpperCase(), area, main, stars: st, beaten: !!(h.beat && h.beat[id]), rec });
+  };
+  order1.forEach(id => add(id, 'SCHOOL'));
+  if (chap >= 2) order2.forEach(id => add(id, 'TOWN'));
+  return rows;
+}
 drawRecords9 = function (c) {
   v9Bg(c);
   v10DrawTabs(c, 'records');
@@ -9548,7 +9597,7 @@ drawRecords9 = function (c) {
   const played = wins + losses;
   const streak = h.bestStr | 0;
 
-  /* Top scorecard summary */
+  /* Top scorecard summary: real saved numbers */
   rr(c, 8, 38, SW - 16, 60, 8, '#141b2c', 1.4, '#3e4a66');
   txt(c, 'SCORECARD · LINK-CABLE LOG', 18, 52, 9.5, '#e6c46e', 'left', 900);
   const cols = [['PLAYED', String(played)], ['WINS', String(wins)], ['STREAK', String(streak)]];
@@ -9558,24 +9607,45 @@ drawRecords9 = function (c) {
     txt(c, k, cx, 88, 7.8, '#8fa2c2', 'center', 800);
   });
 
-  /* Fighter W-L & Stars summary */
-  txt(c, 'FIGHTER RECORD · REAL SAVED STATS', 12, 112, 9.0, '#b8c6de', 'left', 900);
-  txt(c, 'STARS · W–L', SW - 12, 112, 7.8, '#7e90b0', 'right', 800);
+  /* Link-Cable header (approved layout) */
+  const rows = kbcRivalRows();
+  const beaten = rows.filter(r => r.beaten).length;
+  txt(c, 'LINK-CABLE RIVALS · SCHOOL & TOWN', 12, 112, 9.2, '#b8c6de', 'left', 900);
+  txt(c, 'MAIN · RANK · LOG  ' + beaten + '/' + rows.length, SW - 12, 112, 7.8, '#7e90b0', 'right', 800);
 
-  for (let i = 0; i < 6; i++) {
-    const lid = KBC_TO_LIVE[i];
-    const fwl = (h.fwl && h.fwl[lid]) || { w: 0, l: 0 };
-    const stV = kbcStarValForLive(lid);
-    const ry = 124 + i * 56;
-    rr(c, 8, ry, SW - 16, 48, 6, '#141b2c', 1.2, '#34405c');
-    v10TileBg(c, 14, ry + 7, 34, 34, false);
-    v10Bust(c, i, 16, ry + 9, 30, 30);
-    txt(c, FIGHTERS[i].short, 56, ry + 18, 10, '#f0e6cc', 'left', 900);
-    txt(c, 'HOME: ' + V10_STAGES[V10_HOME_STAGE[i]].name, 56, ry + 34, 7.5, '#8598b8', 'left', 800);
-    txt(c, v8StarTxt(stV) + '/10', 248, ry + 24, 9.5, '#e6c46e', 'center', 900);
-    rr(c, 286, ry + 13, 58, 22, 5, (fwl.w || fwl.l) ? '#1c3042' : '#182032', 1.2, (fwl.w > fwl.l) ? '#4ee09e' : '#4a5a78');
-    txt(c, fwl.w + '–' + fwl.l, 315, ry + 24.5, 9, '#f0e6cc', 'center', 900);
-  }
+  /* Approved diegetic Link-Cable rows; pitch shrinks only when Chapter 2 town rivals join (12 rows) */
+  const n = Math.max(1, rows.length);
+  const pitch = Math.min(44, Math.floor((SH - 124 - 6) / n));
+  const rh = Math.min(38, pitch - 4);
+  const k = rh / 38;
+  rows.forEach((rv, i) => {
+    const ry = 124 + i * pitch;
+    const isWin = rv.beaten;
+    rr(c, 8, ry, SW - 16, rh, 6, '#141b2c', 1.2, isWin ? '#445a4c' : '#34405c');
+
+    rr(c, 15, ry + 11 * k, 14, 16 * k, 3, '#253048', 1.2, '#8fa2c2');
+    c.fillStyle = '#e6c46e'; c.fillRect(19, ry + 15 * k, 6, 2); c.fillRect(19, ry + 20 * k, 6, 2);
+
+    if (rh >= 34) {
+      txt(c, rv.name, 38, ry + 14, 10.5, '#f0e6cc', 'left', 900);
+      txt(c, rv.area, 38, ry + 28, 7.5, '#8598b8', 'left', 800);
+    } else {
+      txt(c, rv.name, 38, ry + rh / 2, 10, '#f0e6cc', 'left', 900);
+      txt(c, rv.area, 104, ry + rh / 2 + 0.5, 7.2, '#8598b8', 'left', 800);
+    }
+
+    const bs = Math.min(30, rh - 4);
+    v10TileBg(c, 134, ry + (rh - bs) / 2, bs, bs, false);
+    v10Bust(c, rv.main, 136, ry + (rh - bs) / 2 + 2, bs - 4, bs - 4);
+    txt(c, FIGHTERS[rv.main].short.split(' ')[0], 171, ry + rh / 2 + 0.5, 8.5, '#c8d4e8', 'left', 800);
+
+    txt(c, '★' + rv.stars, 250, ry + rh / 2 + 0.5, 10, '#e6c46e', 'center', 900);
+    if (rv.rec && ((rv.rec.w | 0) + (rv.rec.l | 0)) > 0) txt(c, (rv.rec.w | 0) + '–' + (rv.rec.l | 0), 278, ry + rh / 2 + 0.5, 8, '#9fb0cc', 'center', 800);
+
+    const bh = Math.min(20, rh - 6);
+    rr(c, 294, ry + (rh - bh) / 2, 50, bh, 5, isWin ? '#1c4230' : '#1d2d4a', 1.2, isWin ? '#4ee09e' : '#52b8ff');
+    txt(c, isWin ? 'WIN' : 'NEW', 319, ry + rh / 2 + 0.5, 8.8, isWin ? '#7ef0b8' : '#8fd8ff', 'center', 900);
+  });
 };
 drawRecords8 = function (c) { drawRecords9(c); };
 
@@ -9602,6 +9672,18 @@ drawCheats9 = function (c) {
 drawCheats8 = function (c) { drawCheats9(c); };
 
 /* Hook cheat toggle persistence to SAVE.hh.cOn */
+function kbcActiveCheat() {
+  const h = kbcSaveHH();
+  return (h.cOn && h.cheats && h.cheats[h.cOn]) ? h.cOn : '';
+}
+function kbcEjectCheat() {
+  const h = kbcSaveHH();
+  if (!h.cOn) { V8.cheat = ''; return false; }
+  h.cOn = '';
+  V8.cheat = '';
+  kbcPersist();
+  return true;
+}
 function kbcToggleCheat(kbcCheatId) {
   const h = kbcSaveHH();
   const lid = KBC_CHEAT_TO_LIVE[kbcCheatId];
@@ -9660,6 +9742,7 @@ root.FFF_KBC = {
     SHELL_STATIC_READY = false;
     kbcOverlay.style.display = 'flex';
     KBC_OPEN = true;
+    try { document.documentElement.classList.add('kbc-open'); } catch (e) {}
     resize();
     lastTs = kbcNow();
     acc = 0;
@@ -9669,6 +9752,7 @@ root.FFF_KBC = {
   close: function (again) {
     if (!KBC_OPEN) return;
     KBC_OPEN = false;
+    try { document.documentElement.classList.remove('kbc-open'); } catch (e) {}
     if (KBC_RAF) { cancelAnimationFrame(KBC_RAF); KBC_RAF = 0; }
     kbcOverlay.style.display = 'none';
     const o = KBC_OPTS;
