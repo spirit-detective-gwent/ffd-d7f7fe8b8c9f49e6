@@ -2097,6 +2097,11 @@ function fireLucienSuperRound(f, foe, idx) {
   }
 }
 
+const _fireSuperPayloadKB = fireSuperPayload;
+fireSuperPayload = function (f, foe) {
+  if (f.kbAirSuper) { /* Air Super: the release is the ground-slam dive, not the ground Super payload */ f.superStage = 0; f.vx = f.facing * 60; return; }
+  return _fireSuperPayloadKB(f, foe);
+};
 function fireSuperPayload(f, foe) {
   const id = f.def.id;
   if (id === 'shon') {
@@ -2232,6 +2237,11 @@ function fireSuperPayload(f, foe) {
   }
 }
 
+const _stepSuperReleaseKB = stepSuperRelease;
+stepSuperRelease = function (f, foe, dt) {
+  if (f.kbAirSuper) return;
+  return _stepSuperReleaseKB(f, foe, dt);
+};
 function stepSuperRelease(f, foe, dt) {
   const id = f.def.id;
   if (id === 'genzo') {
@@ -2751,7 +2761,7 @@ function updateFighter(f, foe, ctrl, dt) {
   } else if (f.state === 'attack' || f.state === 'special') {
     f.atkT += dt;
     if (ctrl.aEdge) { f.bufferedAtk = true; if (f.state === 'attack') f.v7Aq = (f.v7Aq || 0) + 1; }
-    if (ctrl.bEdge) f.bufferedSp = true;
+    if (ctrl.bEdge) { if (f.kbBMove) f.bufferedSp = false; else f.bufferedSp = true; }
 
     /* Active hitbox check */
     if (f.state === 'attack') {
@@ -2787,7 +2797,8 @@ function updateFighter(f, foe, ctrl, dt) {
         const nxt = nextMap[f.curMove];
         if (nxt) { f.v7ComboCont = true; startAttack(f, nxt); f.v7ComboCont = false; } else f.v7Aq = 0;
       } else if (inCancel && f.bufferedSp) {
-        smartB(f, foe, ctrl);
+        if (f.kbBMove) f.bufferedSp = false; /* B move must finish its own recovery first */
+        else smartB(f, foe, ctrl);
       }
     } else if (f.state === 'special') {
       /* Body/spear-hit check for lunge/upper specials (exclude Lucien Backflip Gun-Volley whose shots hit) */
@@ -2801,7 +2812,9 @@ function updateFighter(f, foe, ctrl, dt) {
       }
     }
 
+    if (f.state === 'special' && f.bufferedSp) f.bufferedSp = false;
     if (f.atkT >= f.atkTotal) {
+      if (f.kbBMove) { f.kbBMove = false; f.bufferedSp = false; }
       if (f.state === 'attack' && f.onGround && v7ChainNext(f, f.curMove)) {
         if (f.v7Aq > 0) { const qn = v7ChainNext(f, f.curMove); f.v7Aq--; f.v7ComboCont = true; startAttack(f, qn); f.v7ComboCont = false; }
         else { f.v7LinkT = V7_LINK; f.v7LinkNext = v7ChainNext(f, f.curMove); }
@@ -2985,20 +2998,28 @@ startSuper = function (f, foe) {
 
 /* Smart one-tap B */
 function smartB(f, foe, ctrl) {
-  if (f.specialMeter >= 100 && f.onGround) { startSuper(f, foe); return; }
+  if (f.specialMeter >= 100) { f.bufferedSp = false; f.kbBMove = false; startSuper(f, foe); return; } /* Glowing B: ground OR mid-air Super */
+  if ((f.kbBCd || 0) > 0) { f.bufferedSp = false; return; }
+  const wasAirB = !f.onGround;
+  const st0 = f.state, mv0 = f.curMove;
   faceOpponent(f, foe);
   const dist = Math.abs(foe.x - f.x);
-  if (!f.onGround) { startSpecial(f, foe, true); return; }
-  if (dist > 115) {
+  if (!f.onGround) startSpecial(f, foe, true);
+  else if (dist > 115) {
     const gapCloser = dist > 190 && ['genzo', 'reika', 'raven'].includes(f.def.id);
     startSpecial(f, foe, gapCloser || !!(ctrl && (ctrl.l || ctrl.r)));
-    return;
   }
   /* Up close: heavy close-range smash */
-  if (f.def.id === 'lucien') { startAttack(f, 'meleeA'); return; }
-  if (f.def.id === 'magnus') { startSpecial(f, foe, false); return; }
-  startAttack(f, 'upA');
+  else if (f.def.id === 'lucien') startAttack(f, 'meleeA');
+  else if (f.def.id === 'magnus') startSpecial(f, foe, false);
+  else startAttack(f, 'upA');
+  f.bufferedSp = false;
+  if ((f.state === 'attack' || f.state === 'special') && (f.state !== st0 || f.curMove !== mv0 || f.atkT === 0)) {
+    f.kbBMove = true;
+    if (wasAirB && f.state === 'special') { f.kbAirBUntil = STATE.time + 1.3; }
+  }
 }
+
 
 /* ---- Hits: meter pacing, diagonal down ground bounce, orb, ring-out eligibility ---- */
 const _applyHit7 = applyHit;
@@ -8576,7 +8597,168 @@ drawResult8 = function (c) {
   txt(c, 'B · Done', 264, 450.5, 12, '#e8eef8', 'center', 900);
 };
 
+/* ======================= KITSUNE BOY SANDBOX: B-loop fix + Air B Meteor Smash + Air Super Ground-Slam ======================= */
+const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so mashed B cannot chain B straight into B */
+(function () {
+  const _ufKB = updateFighter;
+  updateFighter = function (f, foe, ctrl, dt) {
+    if ((f.kbBCd || 0) > 0) f.kbBCd = Math.max(0, f.kbBCd - dt);
+    const wasB = !!f.kbBMove;
+    /* Air Super: hang in mid-air through the theatrical flash + coil (no falling out of the pose) */
+    const airSup = f.state === 'super' && f.kbAirSuper && (f.superPhase === 'flash' || f.superPhase === 'coil');
+    if (airSup) { f.vy = 0; }
+    _ufKB(f, foe, ctrl, dt);
+    if (airSup && f.state === 'super') { f.vy = 0; }
+    if (wasB && !f.kbBMove && f.state !== 'attack' && f.state !== 'special') {
+      f.kbBCd = KB_B_CD; f.bufferedSp = false;
+    }
+    if (f.kbBMove && f.state !== 'attack' && f.state !== 'special') { f.kbBMove = false; f.bufferedSp = false; f.kbBCd = KB_B_CD; }
+    if ((f.kbBCd || 0) > 0 && f.state !== 'attack') f.bufferedSp = false;
+    /* Air Super release: dive down with the opponent */
+    if (f.state === 'super' && f.kbAirSuper && f.superPhase === 'release') {
+      if (!f.kbAirSuperSlammed) {
+        f.kbAirSuperSlammed = true;
+        kbAirSuperSlam(f, foe);
+      }
+      if (!f.onGround) { f.vy = Math.max(f.vy, 760); f.vx = f.facing * 60; }
+    }
+    if (f.kbAirSuper && f.state !== 'super') {
+      f.kbAirSuper = false; f.kbAirSuperSlammed = false;
+    }
+    if (f.kbAirSuperLand && f.onGround) {
+      f.kbAirSuperLand = false;
+      kbFloorBurst(f.x, ARENA.floorY, f.def.accent, f.def.accent2, true);
+    }
+  };
+
+  const _ssKB = startSuper;
+  startSuper = function (f, foe) {
+    const air = !f.onGround;
+    const r = _ssKB(f, foe);
+    f.kbAirSuper = air && f.state === 'super';
+    f.kbAirSuperSlammed = false;
+    f.kbAirSuperLand = air && f.state === 'super';
+    if (f.kbAirSuper) { f.vy = 0; f.vx *= 0.2; }
+    f.bufferedSp = false;
+    return r;
+  };
+
+  function kbFloorBurst(x, y, c1, c2, big) {
+    const R = big ? 120 : 78;
+    STATE.arcs.push({ x: x, y: y - 4, dir: 1, shape: 'repercussive_blast', r: R, thick: big ? 22 : 14, startA: 0, endA: Math.PI * 2, angle: 0, col1: c1 || '#FFD452', col2: c2 || '#ffffff', bright: '#ffffff', age: 0, life: big ? 0.42 : 0.30, maxLife: big ? 0.42 : 0.30 });
+    STATE.arcs.push({ x: x, y: y - 2, dir: 1, shape: 'repercussive_blast', r: R * 0.55, thick: big ? 14 : 9, startA: 0, endA: Math.PI * 2, angle: 0, col1: '#ffffff', col2: c1 || '#FFD452', bright: '#ffffff', age: 0, life: 0.24, maxLife: 0.24 });
+    for (let k = 0; k < (big ? 30 : 18); k++) {
+      const side = k % 2 ? 1 : -1;
+      STATE.particles.push({ x: x + (Math.random() - 0.5) * 30, y: y - 4, vx: side * (80 + Math.random() * (big ? 340 : 220)), vy: -60 - Math.random() * (big ? 320 : 200), life: 0.28 + Math.random() * 0.22, maxLife: 0.5, size: 3 + Math.random() * 3.5, color: k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? (c1 || '#FFD452') : '#d8c49a') });
+    }
+    STATE.shakeT = big ? 0.42 : 0.26; STATE.shakeMag = big ? 14 : 9;
+    triggerCamKick(0, big ? 16 : 10);
+  }
+
+  function kbAirSuperSlam(f, foe) {
+    if (!foe || foe.state === 'ko' || foe.state === 'ringout') return;
+    const red = foe.hp > 0 && foe.hp <= foe.maxHp * 0.30;
+    const reach = Math.abs(foe.x - f.x) < 230 && Math.abs(foe.y - f.y) < 260;
+    if (!reach) return;
+    if (foe.x !== f.x) f.facing = foe.x >= f.x ? 1 : -1;
+    const dmg = red ? 36 : 22;
+    applyHit(f, foe, dmg, red ? 120 : 60, 900, true, 12, false, { isSuperFinal: true, noMeterGain: true, kbSlam: true });
+    foe.vy = red ? 1180 : 980; foe.vx = f.facing * (red ? 90 : 40); foe.onGround = false;
+    foe.kbMeteor = true; foe.kbMeteorBig = true; foe.kbMeteorCol = [f.def.accent, f.def.accent2];
+    foe.hitstun = Math.max(foe.hitstun, 0.75);
+    foe.v7RingHeavy = true;
+    STATE.hitstop = Math.max(STATE.hitstop, (red ? 16 : 12) / 60);
+    STATE.popups.push({ x: foe.x, y: foe.y - foe.def.h - 14, text: red ? 'METEOR SLAM!' : 'GROUND SLAM!', col: '#FFD452', life: 1.0, vy: -40, heavy: true });
+    /* downward impact trail */
+    for (let k = 0; k < 16; k++) STATE.particles.push({ x: foe.x + (Math.random() - 0.5) * 26, y: foe.y - foe.def.h * 0.5 - Math.random() * 50, vx: (Math.random() - 0.5) * 60, vy: -160 - Math.random() * 200, life: 0.3, maxLife: 0.3, size: 3 + Math.random() * 3, color: k % 2 ? '#ffffff' : f.def.accent });
+  }
+
+  /* Air B Meteor Smash: airborne Air B hitting an opponent at <= 30% HP */
+  const _ahKB = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    opts = opts || {};
+    const hpBefore = def ? def.hp : 0;
+    const guardBefore = def ? def.state === 'guard' : false;
+    const airB = !!(att && def && att !== def && !att.onGround && att.state === 'special' && (att.kbAirBUntil || 0) >= STATE.time
+      && !opts.isSuperTick && !opts.isSuperFinal && hpBefore > 0 && hpBefore <= def.maxHp * 0.30);
+    _ahKB(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+    if (!airB || !def || guardBefore || def.state === 'guard') return;
+    if (def.state === 'ringout') return;
+    /* spike straight down into the floor */
+    def.vy = Math.max(def.vy, 1050);
+    def.vx = att.facing * 70;
+    def.onGround = false;
+    def.kbMeteor = true; def.kbMeteorBig = false; def.kbMeteorCol = [att.def.accent, att.def.accent2];
+    def.kbMeteorAtt = att;
+    def.hitstun = Math.max(def.hitstun, 0.7);
+    def.v7RingHeavy = true;
+    STATE.hitstop = Math.max(STATE.hitstop, 12 / 60);
+    STATE.hitstopDefender = def;
+    STATE.shakeT = 0.24; STATE.shakeMag = 9;
+    triggerCamKick(0, 12);
+    STATE.popups.push({ x: def.x, y: def.y - def.def.h - 14, text: 'METEOR SMASH!', col: '#FF5533', life: 1.0, vy: -40, heavy: true });
+    for (let k = 0; k < 14; k++) STATE.particles.push({ x: def.x + (Math.random() - 0.5) * 22, y: def.y - def.def.h * 0.5 - Math.random() * 46, vx: (Math.random() - 0.5) * 50, vy: -150 - Math.random() * 220, life: 0.28, maxLife: 0.28, size: 3 + Math.random() * 3, color: k % 2 ? '#ffffff' : '#FF5533' });
+    /* big finisher damage in the red zone */
+    if (def.hp > 0 && def.state !== 'ko') {
+      def.hp = Math.max(0, def.hp - 16);
+      if (def.hp <= 0) kbFinishKO(att, def);
+    }
+    if (def.y >= ARENA.floorY - 1) {
+      /* already on the floor: slam straight into it -> crater shockwave now (KO stays down; otherwise crater bounce) */
+      def.kbMeteor = false;
+      kbFloorBurst(def.x, ARENA.floorY, att.def.accent, att.def.accent2, false);
+      if (def.state !== 'ko') { def.vy = -240; def.onGround = false; def.state = 'hit'; def.hitstun = Math.max(def.hitstun, 0.5); }
+    } else {
+      def.y += 1; /* airborne: driven down, crater burst on floor impact */
+    }
+  };
+
+  function kbFinishKO(att, def) {
+    def.hp = 0;
+    def.state = 'ko';
+    STATE.impactFlash = { frames: 3, maxFrames: 3, mode: 'dark', attacker: att, defender: def, col: att.def.accent };
+    STATE.slowMo = { frames: 28, maxFrames: 28, scale: 0.25, focusX: def.x, focusY: def.y - def.def.h * 0.55, zoom: 1.45, col1: att.def.accent, col2: '#FFD452', dir: att.facing, resetDummy: (STATE.cpuMode === 'dummy' && !def.isP1) };
+    STATE.hitstop = Math.max(STATE.hitstop, 8 / 60);
+    SFX.ko();
+    if (STATE.cpuMode === 'dummy' && !def.isP1) {
+      STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
+    } else {
+      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.2;
+      if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
+        setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 800);
+      } else {
+        STATE.round++;
+        setTimeout(() => { if (STATE.screen === 'fight') startMatch(false); }, 1600);
+      }
+    }
+  }
+
+  /* Floor impact for meteor victims: crater shockwave + bounce */
+  const _v7KB = v7StepWorld;
+  v7StepWorld = function (dt) {
+    _v7KB(dt);
+    for (const f of STATE.fighters) {
+      if (!f.kbMeteor) continue;
+      if (f.y >= ARENA.floorY - 1 && f.vy >= 0) {
+        f.kbMeteor = false;
+        const col = f.kbMeteorCol || ['#FFD452', '#ffffff'];
+        kbFloorBurst(f.x, ARENA.floorY, col[0], col[1], !!f.kbMeteorBig);
+        if (f.state !== 'ko' && f.state !== 'ringout') {
+          f.vy = f.kbMeteorBig ? -300 : -240; f.onGround = false; f.state = 'hit';
+          f.hitstun = Math.max(f.hitstun, 0.5);
+        }
+      } else if (f.hitstun <= 0 && f.onGround) {
+        f.kbMeteor = false;
+      } else if (!f.onGround && Math.random() < 0.9) {
+        STATE.particles.push({ x: f.x + (Math.random() - 0.5) * 14, y: f.y - f.def.h * 0.8, vx: (Math.random() - 0.5) * 30, vy: -120 - Math.random() * 120, life: 0.2, maxLife: 0.2, size: 3, color: Math.random() < 0.5 ? '#ffffff' : '#FFD452' });
+      }
+    }
+  };
 })();
+
+})();
+
 </script>
 </body>
 </html>
