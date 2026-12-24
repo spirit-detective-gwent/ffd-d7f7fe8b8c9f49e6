@@ -121733,7 +121733,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     '#ngskip .skip{color:#cfc8ba}' +
     /* no permanent skip text or Skip button on Chapter 1 story intros (first playthrough and NG+ alike) */
     'html.ngs-ch1 #wintro .iskip,html.ngs-ch1 #wcrawl .skip,html.ngs-ch1 #gkr2T i,html.ngs-ch1.ngs-ngp .fff-silintro button[aria-label="Skip intro"]{display:none !important}' /* v6.7.13 fix: the silhouette intro keeps its Skip on a first playthrough (as in v6.7.12); hidden only in NG+ */ +
-    'html.ngs-ch2 #wintro .iskip,html.ngs-ch2 #nqxskip,html.ngs-ch2 #nalleyskip,html.ngs-ch2 #hrskip{display:none !important}' /* v6.7.15 Update 8b: no permanent Skip buttons in Ch2 */ +
+    'html.ngs-ch2.ngs-ngp #wintro .iskip,html.ngs-ch2.ngs-ngp #nqxskip,html.ngs-ch2.ngs-ngp #nalleyskip,html.ngs-ch2.ngs-ngp #hrskip{display:none !important}' /* v6.7.15 Update 8b: no permanent Skip buttons in Ch2 */ +
     'html.ngs-ff #ngsff{display:block}' +
     '#ngsff{display:none;position:fixed;inset:0;z-index:11900;background:#000;pointer-events:auto}';
   function css() { if (doc.getElementById('ngskipCss')) return; var s = doc.createElement('style'); s.id = 'ngskipCss'; s.textContent = CSS; doc.head.appendChild(s); }
@@ -121877,6 +121877,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   K.tap = function (name, skipFn, activeFn) {
     var ch = chapter();
     if (ch !== 1 && ch !== 2) return 'old';
+    if (ch === 2 && !ngp()) return 'old'; /* v6.7.15 fix: first playthrough in Ch2 keeps its own tap / Skip behaviour on name cards, boss arrivals and splashes */
     if (!ngp()) { evn('ignore:' + name); return 'ignore'; }
     var o = { owner: 'ov:' + name, name: name, chapter: ch, swallow: 1, skip: skipFn, active: activeFn };
     K.arm(o.owner, o); openPrompt(o); return 'prompt';
