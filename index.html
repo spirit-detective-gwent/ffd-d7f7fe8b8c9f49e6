@@ -26283,9 +26283,9 @@ function charIntro(id, done, opt) {
     if (leave && leave.finished && leave.finished.then) leave.finished.then(gone, gone); else later(gone, reduce ? 0 : 360);
   }
   function onSkip(e) { if (e && e.target && e.target.closest && !e.target.closest('#wintro')) return; if (e) { e.preventDefault(); e.stopPropagation(); }
-    if (root.FFF_NGSKIP && root.FFF_NGSKIP.ch12 && root.FFF_NGSKIP.ch12()) { if (e && e.target && e.target.closest && e.target.closest('.iskip')) return; /* v6.7.15: Ch1/Ch2 name cards skip only in NG+, through the question */ var rr = root.FFF_NGSKIP.tap('charintro:' + id, function () { finish(true); }, function () { return !closed && o.isConnected; }); if (rr !== 'old') return; }
+    if (root.FFF_NGSKIP && root.FFF_NGSKIP.ngp && (root.FFF_NGSKIP.ch1() || (root.FFF_NGSKIP.ch2() && root.FFF_NGSKIP.ngp()))) { if (e && e.target && e.target.closest && e.target.closest('.iskip')) return; /* v6.7.15: Ch1 / NG+ Ch2 name cards skip only through the question; a first Ch2 playthrough keeps its own tap (as in v6.7.14) */ var rr = root.FFF_NGSKIP.tap('charintro:' + id, function () { finish(true); }, function () { return !closed && o.isConnected; }); if (rr !== 'old') return; }
     finish(); }
-  o.querySelector('.iskip').addEventListener('click', function (e) { e.stopPropagation(); if (root.FFF_NGSKIP && root.FFF_NGSKIP.ch12 && root.FFF_NGSKIP.ch12()) return; finish(); });
+  o.querySelector('.iskip').addEventListener('click', function (e) { e.stopPropagation(); if (root.FFF_NGSKIP && root.FFF_NGSKIP.ngp && (root.FFF_NGSKIP.ch1() || (root.FFF_NGSKIP.ch2() && root.FFF_NGSKIP.ngp()))) return; finish(); }); /* v6.7.15 fix: hidden (and inert) only in Ch1 and NG+ Ch2; a first Ch2 playthrough's visible Skip closes the card */
   document.addEventListener('pointerdown', onSkip, true);
   var wash = o.querySelector('.wash'), nm = o.querySelector('.nm'), sub = o.querySelector('.sub'), tag = o.querySelector('.tag');
   if (reduce) { wash.style.opacity = 1; nm.style.opacity = 1; nm.style.transform = 'none'; sub.style.opacity = 1; tag.style.opacity = 1; bustEl.style.opacity = 1; bustEl.style.transform = 'none'; later(finish, 1400); return; }
@@ -121882,7 +121882,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     var o = { owner: 'ov:' + name, name: name, chapter: ch, swallow: 1, skip: skipFn, active: activeFn };
     K.arm(o.owner, o); openPrompt(o); return 'prompt';
   };
-  K.ch1 = inCh1; K.ch2 = inCh2; K.ch12 = inCh12;
+  K.ch1 = inCh1; K.ch2 = inCh2; K.ch12 = inCh12; K.ngp = ngp;
   /* v6.7.13: set when a scene ends while NG+ Skip Scene is fast-forwarding it; the name card that follows may consume it */
   K.tail = null; K.takeTail = function (name) { var t = K.tail; K.tail = null; return t === name; };
 
