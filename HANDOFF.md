@@ -241,6 +241,22 @@ Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[
 
 ## Log (newest first)
 
+### 2026-12-24 ~1:20 AM ET, Grok Bot (Gwent Game Double): v6.7.16 / v6716 Update 10 Boss HQ door locks, orange boss level notice, and skewed map tag (branch bot2/update-10-boss-doors-level-notice, NOT merged, NOT published)
+- Version raised in all four places in index.html: title `.vtag` v6.7.16, `#ver` v6.7.16, and `window.FFF_BUILD="v6716"` (Settings reads `phVerText()` from FFF_BUILD, showing Version v6.7.16 · build v6716).
+- Boss HQ locked-door unlock & entry consistency:
+  - Fixed `TOWN_DOORS.lk_tower` checking `'tower'` instead of `'roof'` in `doorLockInfo`, so Central Tower stays visually locked (steel bar, shut) until `c2LmOpen('roof')` is true.
+  - Added unified `c2BossDoorOpen(k)` combining `c2LmOpen(k)` and `c2DoorGuardOpen(k)` for `doorLockInfo`, `bdhTick`, and door entry, plus updated `guardOpen(lm)` (beaten/sealed boss HQs, finished Ch2, Nails' completed `cq2_nq_door`, and own-crew final corner) and `doorSpot` (`lm_*`, `lk_depot`, `lk_tower`) so locked doors never look ajar while a guard refuses and unlocked doors open cleanly.
+  - Added `FFF_BDOOR_ALL.syncTownDoors()` so Ch2 town boss doors update their lock/ajar visuals immediately when unlocked in town.
+- Approved DMC-style orange boss recommended-level notice (`docs/design/boss_level_notice/SPEC.md` @ `07a2aa4d`):
+  - Replaced `.bdh362` floating door card with the fixed left-edge orange slide-in notice (`left:0; top:664px; 316x94; pointer-events:none; #ff8a3d` at every level, player level in `#ffb070`, no prompt or buttons).
+  - Exact slide-in (`0.26s cubic-bezier(.2,.8,.2,1)`), `3.0s` hold, slide-out (`0.30s ease-in`), `prefers-reduced-motion: reduce` fade (`0.20s / 3.0s / 0.20s`), per-door `<240` trigger / `>320` re-arm, early slide-out on building entry, dialogue/menu/map wait-until-resume, and level snapshot on slide-in.
+  - Overlay blocking: the notice never draws over the phone menu/map (#wpause), Settings (#set/#settings), turf-capture stings (#nqsting), the item-found card (#gfind), or level-up cards (#wlvc); if it is already showing when one opens it slides out. The notice sits at z-index 40 (below #wpause at 45 and modal cards), and pause() runs FFF_BDH.tick() right after #wpause opens so the notice hides immediately.
+- Approved skewed boss map tag (`boss_map_tag_source.html` @ `07a2aa4d`):
+  - Replaced the rounded `"Next: <Boss>"` map pill on Chapter 2 boss-target pings with the skewed dark-navy + `#5fd0c2` left bar + gold outline tag and gold `"Rec. Lv X"` chip (`.bmt362`), clamped inside `.c2map`.
+  - Fix: on a pulsing (`mk.ping`) boss marker, the older `#wpause .ppane[data-t="map"] .pmap .mk.ping span` rule outranked the tag's span reset and painted the gold "Rec. Lv X" chip dark with unreadable text; the reset selector now includes `.ppane` (`#wpause .ppane .c2map .mk .bmt362 .plate span, #wpause .ppane .c2map .mk .bmt362 .rec span`) so the chip stays gold on pulsing and quiet markers.
+- New Game+: no. Codex: no menu change (no existing Codex/Help text described the old floating boss door card).
+- Checks: `node tools/cheapshot/check_scripts.js` 0 bad; live 390x844 Playwright verification across all 5 Ch2 boss doors (floating stick & Buttons mode), locked/unlocked door states, skewed map tag, version parity, 2x proof screenshots, 1x walkthrough MP4, and full `release_gate.py --allow-open-prs`.
+
 ### 2026-12-23 ~11:55 PM ET, Grok Bot (Gwent Game Double): v6.7.15 / v6715 Update 8b Chapter 2 NG+ scene skip (Option C) (branch bot2/update-8b-ch2-ngplus-skip, PR #84, NOT merged, NOT published)
 - Version raised in all four places in index.html: title `.vtag` v6.7.15, `#ver` v6.7.15, and `window.FFF_BUILD="v6715"` (Settings reads `phVerText()` from FFF_BUILD, so it shows Version v6.7.15 · build v6715).
 - NG+ Chapter 2 uses the same Option C skip question as Chapter 1 (8a): tapping a Ch2 story scene, the platform-to-city train scenes, the arrival dialogue, the title slam, name cards, boss arrivals and splashes opens "Skip this scene?" with Keep Watching / Skip Scene; Skip Scene fast-forwards the scene to its own end, so flags, callbacks and music are kept.
