@@ -3199,6 +3199,53 @@ function v7ChainPress(f, foe) {
   return false;
 }
 
+
+/* ---- v7 AUTO-BLOCK (live-game feel: idle / walking auto-guard, 0.14 s lockout after own attack) ---- */
+const V7_AB_LOCK = 0.14;
+function v7AbCanBlock(def) {
+  return !!def && def.isP1 && def.onGround && def.hitstun <= 0 && !((def.abLockT || 0) > 0)
+    && (def.state === 'idle' || def.state === 'walk' || def.state === 'guard');
+}
+const _applyHitAB = applyHit;
+applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+  if (def && att && def !== att && def.invuln <= 0 && def.state !== 'ko' && def.state !== 'ringout'
+      && def.state !== 'guard' && v7AbCanBlock(def)) {
+    /* auto-guard: snap into the guard pose facing the attacker; the normal guard path does chip / push / SFX / ring */
+    if (att.x !== def.x) def.facing = att.x > def.x ? 1 : -1;
+    def.state = 'guard';
+    def.abGuardT = heavy ? 0.24 : 0.18;
+    def.abBlocks = (def.abBlocks | 0) + 1;
+    V7.abBlocks = (V7.abBlocks | 0) + 1;
+  } else if (def && def.state === 'guard' && def.abGuardT > 0) {
+    def.abGuardT = heavy ? 0.24 : 0.18; /* blocked again during blockstun: refresh guard hold */
+  }
+  return _applyHitAB(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+};
+const _updateFighterAB = updateFighter;
+updateFighter = function (f, foe, ctrl, dt) {
+  const wasAtk = f.state === 'attack' || f.state === 'special' || f.state === 'super';
+  if (f.abLockT > 0) f.abLockT = Math.max(0, f.abLockT - dt);
+  _updateFighterAB(f, foe, ctrl, dt);
+  const isAtk = f.state === 'attack' || f.state === 'special' || f.state === 'super';
+  if (f.isP1 && wasAtk && !isAtk) f.abLockT = V7_AB_LOCK;
+  if (f.abGuardT > 0) {
+    if (isAtk || f.state === 'dash' || f.state === 'hit' || f.state === 'ko' || f.state === 'ringout' || f.state === 'super' || !f.onGround) {
+      f.abGuardT = 0; /* player acted or got launched: release the auto-guard hold */
+    } else {
+      f.abGuardT -= dt;
+      f.state = 'guard';
+      if (f.abGuardT <= 0) {
+        f.abGuardT = 0;
+        const manual = ctrl && ctrl.d && !ctrl.l && !ctrl.r;
+        if (!manual) {
+          const mvDir = ctrl ? ((ctrl.r ? 1 : 0) - (ctrl.l ? 1 : 0)) : 0;
+          f.state = mvDir !== 0 ? 'walk' : 'idle';
+        }
+      }
+    }
+  }
+};
+
 /* ==================== UPDATE WORLD ==================== */
 function stepFight(rawDt) {
   if (STATE.bannerT > 0) STATE.bannerT -= rawDt;
