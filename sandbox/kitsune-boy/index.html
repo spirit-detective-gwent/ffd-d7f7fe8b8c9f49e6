@@ -9134,7 +9134,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     const a = -ang * Math.PI / 180, dx = 93 - LU_PX, dy = 16 - LU_PY;
     return [LU_PX + dx * Math.cos(a) - dy * Math.sin(a), LU_PY + LU_ET + dx * Math.sin(a) + dy * Math.cos(a)];
   }
-  function luIsFlourish(st) { return st.def && st.def.id === 'lucien' && st.state === 'attack' && (st.curMove === 'upA' || st.curMove === 'a3'); }
+  function luIsFlourish(st) { return false; /* v14b: Erik reverted Lucien's 3rd-A / up launcher to the original kick-up animation */ }
   function luIsGroundShot(st) {
     if (!st.def || st.def.id !== 'lucien' || !st.onGround) return false;
     if (st.state === 'attack') { const mv = st.def.moves[st.curMove]; return !!(mv && mv.gunShot && st.curMove !== 'lowA'); }
@@ -9274,18 +9274,30 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
         pr.px = pr.x; pr.py = pr.y;
       } else {
         pr.vx = dir * sp; pr.vy = 0;
+        /* v14b: straight shot leaves the forward-aimed barrel tip (was at chest/waist height) */
+        const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
+        const tip = luTip(0);
+        pr.x = f.x + dir * (-LU_SRC[4] + tip[0]) * sc;
+        pr.y = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
+        pr.py = pr.y; if (pr.px !== undefined) pr.px = pr.x;
       }
     }
-    /* tilt the muzzle-rail arc along the shot */
-    if (up) {
-      for (let i = STATE.arcs.length - 1; i >= 0; i--) {
-        const a = STATE.arcs[i];
-        if (a.fid === 'lucien' && (a.shape === 'gun_muzzle' || a.shape === 'heavy_rail')) {
+    /* aimed-up shot: tilt the muzzle-rail arc along the shot (unchanged) */
+    for (let i = STATE.arcs.length - 1; i >= 0; i--) {
+      const a = STATE.arcs[i];
+      if (a.fid === 'lucien' && (a.shape === 'gun_muzzle' || a.shape === 'heavy_rail')) {
+        if (up) {
           const pr = STATE.projectiles.find(q => q.owner === f && q.kbAimAng !== undefined);
           a.aimAng = pr ? pr.kbAimAng : -40 * Math.PI / 180;
           if (pr) { a.x = pr.x; a.y = pr.y; }
-          break;
+        } else {
+          /* v14b: forward muzzle star + straight beam centred on the forward barrel tip */
+          const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
+          const tip = luTip(0);
+          a.x = f.x + dir * (-LU_SRC[4] + tip[0]) * sc - dir * 4;
+          a.y = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
         }
+        break;
       }
     }
   }
