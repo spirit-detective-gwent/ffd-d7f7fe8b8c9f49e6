@@ -1,67 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kitsune Boy Color — Shōnen Showdown DX Sandbox v12</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;padding:0;width:100%;height:100%;background:#10141c;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#eef2f7}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px 8px}
-#sandbox-bar{display:flex;align-items:center;justify-content:center;gap:3px;padding:3px 4px;background:rgba(20,24,36,.94);border:1px solid rgba(140,115,80,.55);border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:100%;flex-shrink:0;z-index:20}
-#sandbox-bar .sb-pill{appearance:none;border:1px solid transparent;background:#1b1f2e;color:#d8ccb4;font:800 9.5px/1.15 system-ui,-apple-system,sans-serif;padding:5px 7px;border-radius:999px;cursor:pointer;white-space:nowrap;letter-spacing:.01em;transition:background .12s,color .12s,border-color .12s}
-#sandbox-bar .sb-pill:hover{border-color:#8C7350;color:#fff4dc}
-#sandbox-bar .sb-pill.on{background:#E6D3AD;color:#181512;border-color:#FFD452}
-#main-row{display:flex;align-items:center;justify-content:center;gap:24px;flex:1;min-height:0;width:100%}
-#stage-wrap{position:relative;display:flex;align-items:center;justify-content:center;max-width:100%;max-height:100%}
-canvas#kb{display:block;touch-action:none;cursor:pointer;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
-#side-help{display:none;width:250px;background:rgba(20,26,38,.92);border:1px solid #2b384e;border-radius:14px;padding:14px 16px;font-size:12px;line-height:1.45;box-shadow:0 12px 30px rgba(0,0,0,.45)}
-#side-help h2{margin:0 0 8px;font-size:14px;letter-spacing:.04em;color:#f4c868;text-transform:uppercase}
-#side-help .sub{color:#9ab0c9;font-size:11px;margin-bottom:10px}
-#side-help .kv{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-#side-help .kv:last-child{border-bottom:0}
-#side-help kbd{background:#232e42;border:1px solid #3c4d69;border-radius:4px;padding:1px 5px;font:700 11px monospace;color:#fff;white-space:nowrap}
-#side-help .roster-tip{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);color:#c7d4e4;font-size:11px}
-#side-help .roster-tip b{color:#f4c868}
-@media (min-width: 780px) and (min-height: 540px){
-  #side-help{display:block}
-}
-</style>
-</head>
-<body>
-<div id="app">
-  <nav id="sandbox-bar" aria-label="Sandbox View Switcher">
-    <button type="button" class="sb-pill on" data-view="handheld" aria-pressed="true">Kitsune Boy Color</button>
-    <button type="button" class="sb-pill" data-view="arcade" aria-pressed="false">Neon Game Center Arcade</button>
-    <button type="button" class="sb-pill" data-view="aura" aria-pressed="false">Ryo Aura Preview</button>
-  </nav>
-  <div id="main-row">
-  <div id="stage-wrap">
-    <canvas id="kb" width="390" height="844"></canvas>
-  </div>
-  <aside id="side-help" aria-label="Controls">
-    <h2>Kitsune BOY Sandbox</h2>
-    <div class="sub">Shōnen Showdown · 1v1 Combat Feel Preview</div>
-    <div class="kv"><span>Move</span><kbd>← → / A D</kbd></div>
-    <div class="kv"><span>Dash</span><kbd>Double-Tap / Shift</kbd></div>
-    <div class="kv"><span>Jump / Air-Chase</span><kbd>↑ / W / Space</kbd></div>
-    <div class="kv"><span>Drop / Guard</span><kbd>↓ / S</kbd></div>
-    <div class="kv"><span>Attack (3-Hit)</span><kbd>J / Z</kbd></div>
-    <div class="kv"><span>Low Sweep / Slide</span><kbd>↓ + J / Z</kbd></div>
-    <div class="kv"><span>Launcher</span><kbd>↑ + J / Z</kbd></div>
-    <div class="kv"><span>Special / Surge</span><kbd>K / X (+ Dir)</kbd></div>
-    <div class="kv"><span>Signature Super</span><kbd>↑ + K / A + B</kbd></div>
-    <div class="kv"><span>Fighter Select</span><kbd>Tab / SELECT</kbd></div>
-    <div class="kv"><span>Pause / AI Mode</span><kbd>Enter / START</kbd></div>
-    <div class="kv"><span>SFX Toggle</span><kbd>M</kbd></div>
-    <div class="roster-tip">
-      <b>Combo Tip:</b> Tap <b>A → A → ↑+A</b> (Launcher), immediately tap <b>Jump</b> to air-chase, chain <b>A → A → B</b> (Special)!<br><br>
-      Press <b>START</b> to toggle <b>Smart AI</b> vs <b>Training Dummy</b>.
-    </div>
-  </aside>
-  </div>
-</div>
-<script>
+/*! Kitsune BOY Color / Shonen Showdown Live Engine (v6.7.17) */
+(function (root) {
+
 (function(){
 'use strict';
 
@@ -75,7 +14,29 @@ const HHC = {
   btnR: 40, padR: 72
 };
 
-const cv = document.getElementById('kb');
+
+let KBC_OPEN = false;
+let KBC_RAF = 0;
+let KBC_OPTS = null;
+let KBC_MATCH_OPTS = null;
+const kbcOverlay = document.createElement('div');
+kbcOverlay.id = 'kbc-overlay';
+kbcOverlay.setAttribute('role', 'dialog');
+kbcOverlay.setAttribute('aria-label', 'Kitsune BOY Color');
+kbcOverlay.style.cssText = 'position:fixed;inset:0;z-index:260;background:rgba(10,13,20,.94);display:none;align-items:center;justify-content:center;padding:6px 8px;touch-action:none;user-select:none;-webkit-user-select:none;';
+const cv = document.createElement('canvas');
+cv.id = 'kb';
+cv.width = 390;
+cv.height = 844;
+cv.style.cssText = 'display:block;touch-action:none;cursor:pointer;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.6);';
+kbcOverlay.appendChild(cv);
+/* v6.7.17: while the overlay is open, pause CSS animations on the layers underneath (the overlay itself keeps running) */
+const kbcPauseCss = document.createElement('style');
+kbcPauseCss.textContent = 'html.kbc-open body > *:not(#kbc-overlay), html.kbc-open body > *:not(#kbc-overlay) * { animation-play-state: paused !important; } html.kbc-open #app { display: none !important; } /* v6.7.17: the live page DOM under the overlay (world sprites with CSS filters, baked canvases) cost ~15 ms/frame at 4x CPU; hidden while Kitsune BOY Color is open, restored on close */';
+(document.head || document.documentElement).appendChild(kbcPauseCss);
+if (document.body) document.body.appendChild(kbcOverlay);
+else document.addEventListener('DOMContentLoaded', () => document.body.appendChild(kbcOverlay));
+
 const ctx = cv.getContext('2d');
 const scrCv = document.createElement('canvas');
 scrCv.width = SW; scrCv.height = SH;
@@ -126,9 +87,7 @@ function paintShellBase(p) {
   rr(p, 20, 10, 66, 18, 8, '#bdb39c', 1.5, 'rgba(27,42,60,.55)');
   p.fillStyle = 'rgba(0,0,0,.18)'; p.fillRect(26, 12, 54, 2);
   txt(p, 'SHUT OFF', 116, 19, 8.5, '#5c6b7c', 'left', 800);
-  /* Top-right badge */
-  rr(p, 246, 10, 124, 18, 9, 'rgba(27,42,60,.08)', 1, 'rgba(27,42,60,.22)');
-  txt(p, 'SANDBOX PREVIEW', 308, 19, 7.5, '#4a5a6e', 'center', 800);
+  /* Live build: clean top bezel with SHUT OFF switch only */
   /* Gray bezel */
   rr(p, 6, 44, 378, 548, [10, 10, 40, 10], '#4a5262', 2, '#1b2a3c');
   p.fillStyle = '#7a3a5a'; p.fillRect(22, 54, 96, 2);
@@ -708,7 +667,7 @@ function makeFighter(idx, isP1, x, facing) {
     def, idx, isP1,
     x, y: ARENA.floorY, vx: 0, vy: 0, facing,
     hp: KB_MAX_HP, maxHp: KB_MAX_HP, trailHp: KB_MAX_HP,
-    specialMeter: 50,
+    specialMeter: 0,
     onGround: true, dropTimer: 0,
     jumpsUsed: 0, maxJumps: 2,
     state: 'idle', stateT: 0, animT: 0,
@@ -790,7 +749,7 @@ function onDirTap(dir) {
 }
 
 /* Keyboard listeners */
-window.addEventListener('keydown', (e) => {
+window.addEventListener('keydown', (e) => { if (!KBC_OPEN) return;
   const k = e.code;
   if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','Tab'].includes(k)) e.preventDefault();
   if (e.repeat) return;
@@ -813,7 +772,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'Enter' || k === 'KeyP') { IN.pSt = true; pressStart(); }
   if (k === 'Escape') { togglePower(); }
 });
-window.addEventListener('keyup', (e) => {
+window.addEventListener('keyup', (e) => { if (!KBC_OPEN) return;
   const k = e.code;
   if (k === 'ArrowLeft' || k === 'KeyA') IN.l = IN.pL = false;
   if (k === 'ArrowRight' || k === 'KeyD') IN.r = IN.pR = false;
@@ -4764,7 +4723,7 @@ function resize() {
   const barH = bar ? bar.offsetHeight + 10 : 0;
   const vw = window.innerWidth - 16;
   const vh = Math.max(300, window.innerHeight - 14 - barH);
-  const helpW = (window.innerWidth >= 780 && window.innerHeight >= 540) ? 274 : 0;
+  const helpW = 0;
   const availW = Math.max(240, vw - helpW);
   const scale = Math.min(availW / W, vh / H);
   const cssW = Math.round(W * scale), cssH = Math.round(H * scale);
@@ -4778,7 +4737,11 @@ resize();
 
 /* ==================== MAIN RAF LOOP ==================== */
 const STEP = 1 / 60;
-let lastTs = performance.now();
+/* v6.7.17: the handheld/arcade loop runs on the real wall clock (document.timeline), because the main game freezes
+   performance.now() and the rAF timestamp while the phone MENU is open (TRUE PAUSE) — otherwise opening
+   MENU > KITSUNE BOY stalls the simulation and SHUT OFF can never close the overlay. */
+function kbcNow() { try { const t = document.timeline && document.timeline.currentTime; if (typeof t === 'number' && isFinite(t)) return t; } catch (e) {} return performance.now(); }
+let lastTs = kbcNow();
 let acc = 0;
 function simStep(dt) {
   STATE.time += dt;
@@ -4795,8 +4758,9 @@ function simStep(dt) {
   LATCH.l = LATCH.r = LATCH.u = LATCH.d = LATCH.a = LATCH.b = false;
 }
 function loop(ts) {
-  let frame = (ts - lastTs) / 1000;
-  lastTs = ts;
+  const nowK = kbcNow();
+  let frame = (nowK - lastTs) / 1000;
+  lastTs = nowK;
   if (!(frame > 0)) frame = 0;
   if (frame > 0.1) frame = 0.1; /* ignore long pauses (tab switch) */
   acc += frame;
@@ -4804,11 +4768,14 @@ function loop(ts) {
   while (acc >= STEP - 1e-6 && steps < 4) { simStep(STEP); acc -= STEP; steps++; }
   if (steps === 4) acc = 0;
   if (acc < 0) acc = 0;
+  /* v6.7.17: the Arcade cabinet has no SHUT OFF confirm. Its power switch (and any tap while it reads POWER OFF)
+     flips power outside simStep, so close the live overlay here too and return Ryo to the Neon Game Center floor. */
+  if (KBC_OPEN && STATE.power === 'off') { root.FFF_KBC.close(); return; }
   /* Input edges pressed on a frame with no sim step stay latched for the next step. */
   renderAll();
-  requestAnimationFrame(loop);
+  if (KBC_OPEN) KBC_RAF = requestAnimationFrame(loop);
+  else KBC_RAF = 0;
 }
-requestAnimationFrame(loop);
 
 /* Expose clean inspection/test handle */
 
@@ -6607,10 +6574,11 @@ function w2PaintCabinet(p) {
   /* marquee light bulbs */
   for (let x = 26; x < W - 26; x += 14) { p.fillStyle = '#fffbe6'; p.beginPath(); p.arc(x, 12.5, 1.6, 0, Math.PI * 2); p.fill(); p.beginPath(); p.arc(x, 49.5, 1.6, 0, Math.PI * 2); p.fill(); }
   w2NeonStroke(p, w2RoundPath(19, 9, W - 38, 44, 5), '#ffffff', 'rgba(255,59,212,A)', 1.6);
-  p.font = 'italic 900 25px Georgia,serif'; p.textAlign = 'center'; p.textBaseline = 'middle';
-  p.fillStyle = '#5a1030'; p.fillText('SHŌNEN SHOWDOWN', W / 2 - 14, 33);
-  p.lineWidth = 4; p.strokeStyle = '#c8183c'; p.strokeText('SHŌNEN SHOWDOWN', W / 2 - 15, 32);
-  p.fillStyle = '#2a0a40'; p.fillText('SHŌNEN SHOWDOWN', W / 2 - 15, 32);
+  /* v6.7.17: slightly smaller marquee title, shifted left, so the DX badge never touches the trailing N */
+  p.font = 'italic 900 22px Georgia,serif'; p.textAlign = 'center'; p.textBaseline = 'middle';
+  p.fillStyle = '#5a1030'; p.fillText('SHŌNEN SHOWDOWN', W / 2 - 22, 33);
+  p.lineWidth = 4; p.strokeStyle = '#c8183c'; p.strokeText('SHŌNEN SHOWDOWN', W / 2 - 23, 32);
+  p.fillStyle = '#2a0a40'; p.fillText('SHŌNEN SHOWDOWN', W / 2 - 23, 32);
   p.font = '900 20px system-ui,sans-serif';
   rr(p, W / 2 + 96, 21, 32, 22, 4, '#101018', 1.5, '#ff3bd4');
   ptxt(p, 'DX', W / 2 + 112, 32, 13, '#22E5FF', 'center', '#101018', 2);
@@ -6666,9 +6634,10 @@ function w2PaintCabinet(p) {
     p.fillStyle = '#07050f'; p.beginPath(); p.arc(x, 806, 15, 0, Math.PI * 2); p.fill();
   });
   /* coin slot badge */
-  rr(p, 286, 796, 84, 50, 5, '#1c1430', 2, '#6a5a90');
-  rr(p, 318, 803, 6, 22, 2, '#050308', 1, '#a090c0');
-  txt(p, 'CREDIT 09', 328, 838, 8.5, '#ffd452', 'center', 900);
+  /* v6.7.17: coin door + CREDIT nudged up so CREDIT stays fully inside the 390x844 frame */
+  rr(p, 286, 792, 84, 44, 5, '#1c1430', 2, '#6a5a90');
+  rr(p, 318, 798, 6, 18, 2, '#050308', 1, '#a090c0');
+  txt(p, 'CREDIT 09', 328, 827, 8.5, '#ffd452', 'center', 900);
   /* coin return + cabinet feet */
   rr(p, 22, 800, 40, 38, 4, '#0c0818', 1.5, '#4a3a70');
   p.fillStyle = '#05030c'; p.fillRect(9, 838, W - 18, 6);
@@ -8004,6 +7973,7 @@ v8StepMenus = function () {
   const L = edgePressed('l'), R = edgePressed('r'), U = edgePressed('u'), D = edgePressed('d'), A = edgePressed('a'), B = edgePressed('b');
 
   if (w2IsArcade() && (s === 'hub' || s === 'select')) {
+    if (B) { STATE.power = 'off'; STATE.screen = 'off'; SFX.blip(); return; } /* v6.7.17: B on Arcade Stage Select leaves the cabinet */
     if (L || R) { if (V10_ARC.sel < 6) V10_ARC.sel = (V10_ARC.sel ^ 1); SFX.blip(); }
     if (U) { V10_ARC.sel = V10_ARC.sel === 6 ? 4 : (V10_ARC.sel >= 2 ? V10_ARC.sel - 2 : 6); SFX.blip(); }
     if (D) { V10_ARC.sel = V10_ARC.sel === 6 ? 0 : (V10_ARC.sel <= 3 ? V10_ARC.sel + 2 : 6); SFX.blip(); }
@@ -8034,8 +8004,8 @@ v8StepMenus = function () {
   if (s === 'cheats') {
     if (L || R) { V8.cheatCur = (V8.cheatCur ^ 1); SFX.blip(); }
     if (U || D) { V8.cheatCur = (V8.cheatCur + 2) % 4; SFX.blip(); }
-    if (A) { const id = V9_CARTS[V8.cheatCur].id; if (id !== 'lk') { V8.cheat = V8.cheat === id ? '' : id; SFX.blip(); } }
-    if (B) { if (V8.cheat) { V8.cheat = ''; SFX.blip(); } else v8Go('hub'); }
+    if (A) { const id = V9_CARTS[V8.cheatCur].id; if (id !== 'lk') { if (kbcToggleCheat(id)) SFX.blip(); else SFX.blip(); } }
+    if (B) { if (kbcActiveCheat()) { kbcEjectCheat(); SFX.blip(); } else v8Go('hub'); }
     return;
   }
   if (s === 'confirm') {
@@ -8103,7 +8073,7 @@ v8Tap = function (lx, ly) {
       if (lx >= x && lx <= x + 168 && ly >= y && ly <= y + 166) {
         V8.cheatCur = n;
         const id = V9_CARTS[n].id;
-        if (id !== 'lk') { V8.cheat = V8.cheat === id ? '' : id; SFX.blip(); }
+        if (id !== 'lk') { kbcToggleCheat(id); SFX.blip(); }
         return;
       }
     }
@@ -9325,9 +9295,490 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
 
 })();
 
+
+
+/* ==================== LIVE MAIN-GAME INTEGRATION LAYER (v6.7.17) ==================== */
+const KBC_TO_LIVE = ['jin', 'goda', 'nails', 'masa', 'ryo', 'aoi'];
+const LIVE_TO_KBC = { jin: 0, goda: 1, nails: 2, masa: 3, ryo: 4, aoi: 5 };
+const KBC_CHEAT_TO_LIVE = { dbl: 'dbl', dbg: 'dbg', rew: 'rw' };
+const LIVE_CHEAT_TO_KBC = { dbl: 'dbl', dbg: 'dbg', rw: 'rew' };
+
+function kbcSaveHH() {
+  try {
+    if (root.FFF_HH && typeof root.FFF_HH.S === 'function') return root.FFF_HH.S();
+    if (root.SAVE) {
+      if (!root.SAVE.hh || typeof root.SAVE.hh !== 'object') root.SAVE.hh = {};
+      return root.SAVE.hh;
+    }
+  } catch (e) {}
+  return { unl: { ryo: 1, aoi: 1, masa: 1, nails: 1, goda: 1, jin: 1, allv: 1 }, sel: 'ryo', qs: {}, beat: {}, cheats: {}, cOn: '', fwl: {}, w: 0, l: 0, str: 0, bestStr: 0 };
+}
+function kbcPersist() {
+  try {
+    if (typeof root.FFF_SAVE_NOW === 'function') { root.FFF_SAVE_NOW(); return; }
+    if (typeof root.save === 'function') root.save();
+  } catch (e) {}
+}
+function kbcStarsForLive(liveId) {
+  const h = kbcSaveHH();
+  const q = (h.qs && h.qs[liveId]) | 0;
+  return Math.min(10, 1 + Math.floor(q / 4));
+}
+function kbcStarValForLive(liveId) {
+  const h = kbcSaveHH();
+  const q = (h.qs && h.qs[liveId]) | 0;
+  const st = Math.min(10, 1 + Math.floor(q / 4));
+  return st >= 10 ? 10 : st + (q % 4) / 4;
+}
+function kbcOwnedMods() {
+  try {
+    const sm = root.SAVE && root.SAVE.ssMods;
+    if (sm && typeof sm === 'object') return sm;
+  } catch (e) {}
+  return { own: {}, eq: {} };
+}
+function kbcEquippedModFx(liveId) {
+  const out = { atkMult: 1, hpMult: 1, spdMult: 1, spdFloor: 0, jumpMult: 1, mg: 0, sd: 0, ud: 0, rc: 0, poise: 0, chainDmg: 0, shotCadence: 0, shotDmg: 0, shotChip: 1, airRiseDmg: 0, counterSp: 0, counterCrit: 1 };
+  try {
+    const mods = root.SS_MODS || [];
+    const sm = kbcOwnedMods();
+    const eq = (sm.eq && sm.eq[liveId]) || {};
+    ['head', 'hands', 'legs'].forEach((slot) => {
+      const mid = eq[slot];
+      if (!mid) return;
+      const m = mods.find((x) => x.id === mid);
+      if (!m || !m.fx) return;
+      const fx = m.fx;
+      if (fx.atkMult) out.atkMult *= fx.atkMult;
+      if (fx.hpMult) out.hpMult *= fx.hpMult;
+      if (fx.spdMult) out.spdMult *= fx.spdMult;
+      if (fx.spdFloor) out.spdFloor = Math.max(out.spdFloor, fx.spdFloor);
+      if (fx.jumpMult) out.jumpMult *= fx.jumpMult;
+      if (fx.mg) out.mg += fx.mg;
+      if (fx.sd) out.sd += fx.sd;
+      if (fx.ud) out.ud += fx.ud;
+      if (fx.rc) out.rc += fx.rc;
+      if (fx.poise) out.poise += fx.poise;
+      if (fx.chainDmg) out.chainDmg += fx.chainDmg;
+      if (fx.shotCadence) out.shotCadence += fx.shotCadence;
+      if (fx.shotDmg) out.shotDmg += fx.shotDmg;
+      if (fx.shotChip === 0) out.shotChip = 0;
+      if (fx.airRiseDmg) out.airRiseDmg += fx.airRiseDmg;
+      if (fx.counterSp) out.counterSp += fx.counterSp;
+      if (fx.counterCrit) out.counterCrit = Math.max(out.counterCrit, fx.counterCrit);
+    });
+  } catch (e) {}
+  return out;
+}
+function kbcStarPerk(liveId, stars) {
+  try {
+    if (root.FFF_S2ARC && typeof root.FFF_S2ARC.perkOf === 'function') {
+      return root.FFF_S2ARC.perkOf(liveId, stars) || {};
+    }
+  } catch (e) {}
+  return {};
+}
+function kbcStarScale(stars) {
+  const s = Math.max(1, Math.min(10, stars | 0));
+  const lo = Math.min(4, Math.max(0, s - 1));
+  const hi = Math.max(0, s - 5);
+  return {
+    dmg: 1 + lo * 0.06 + hi * 0.03,
+    hp: 1 + lo * 0.06 + hi * 0.03,
+    spd: 1 + lo * 0.04 + hi * 0.02
+  };
+}
+
+/* Sync live SAVE.hh into V8/STATE before opening */
+function kbcSyncFromLive() {
+  const h = kbcSaveHH();
+  for (let i = 0; i < 6; i++) {
+    const lid = KBC_TO_LIVE[i];
+    V8.starsQ[i] = (h.qs && h.qs[lid]) | 0;
+  }
+  const selIdx = LIVE_TO_KBC[h.sel];
+  if (selIdx != null) {
+    STATE.p1Idx = selIdx;
+    V8.selCur = selIdx;
+  }
+  V8.wins = h.w | 0;
+  V8.losses = h.l | 0;
+  V8.streak = h.str | 0;
+  V8.bestStreak = h.bestStr | 0;
+  const activeLiveCheat = h.cOn && h.cheats && h.cheats[h.cOn] ? h.cOn : '';
+  V8.cheat = LIVE_CHEAT_TO_KBC[activeLiveCheat] || '';
+  /* Update V10_RIVALS beaten state from real SAVE.hh.beat */
+  const rivalIds = kbcRivalRows().map(rv => rv.id);
+  if (typeof V10_RIVALS !== 'undefined' && Array.isArray(V10_RIVALS)) {
+    V10_RIVALS.forEach((rv, idx) => {
+      const rid = rivalIds[idx];
+      rv.status = (h.beat && rid && h.beat[rid]) ? 'WIN' : 'NEW';
+    });
+  }
+}
+
+/* Apply Stars 1-10, FFF_S2ARC.PERKS (incl. Reika & Shon'Ryu +1 chain tap), SS_MODS (incl. airRiseDmg), and Cheats to live fighters */
+const _kbcStartMatch0 = startMatch;
+startMatch = function (resetRounds) {
+  _kbcStartMatch0(resetRounds);
+  const h = kbcSaveHH();
+  const isHH = V8.view !== 'arcade';
+  const activeCheat = isHH ? (V8.cheat || '') : '';
+  for (let side = 0; side < 2; side++) {
+    const f = STATE.fighters[side];
+    if (!f) continue;
+    const fi = side === 0 ? STATE.p1Idx : STATE.p2Idx;
+    const lid = KBC_TO_LIVE[fi];
+    const stars = side === 0
+      ? kbcStarsForLive(lid)
+      : (KBC_MATCH_OPTS && KBC_MATCH_OPTS.foeSt ? Math.max(1, Math.round(KBC_MATCH_OPTS.foeSt)) : 1);
+    const sc = kbcStarScale(stars);
+    const pk = kbcStarPerk(lid, stars);
+    const mf = side === 0 ? kbcEquippedModFx(lid) : { atkMult: 1, hpMult: 1, spdMult: 1, spdFloor: 0, jumpMult: 1, mg: 0, sd: 0, ud: 0, rc: 0, poise: 0, chainDmg: 0, shotCadence: 0, shotDmg: 0, shotChip: 1, airRiseDmg: 0, counterSp: 0, counterCrit: 1 };
+    f._kbcLive = { lid, stars, sc, pk, mf, dblUsed: false, rewUsed: false };
+    /* Scale maxHp cleanly around the 200 HP balanced baseline */
+    const hpScale = sc.hp * (1 + (pk.hp || 0)) * mf.hpMult;
+    f.maxHp = Math.round(f.maxHp * hpScale);
+    f.hp = f.maxHp;
+    /* Starting super meter: strictly 0% in normal live gameplay; 50% only if DEBUG MODE cheat is loaded on P1 in Handheld */
+    if (STATE.cpuMode !== 'dummy') {
+      f.specialMeter = (side === 0 && activeCheat === 'dbg') ? 50 : 0;
+    }
+    /* Lady Reika & Shon'Ryu +1 chain tap layered on top of 4-hit A Air-Chase baseline */
+    if ((pk.ch || 0) > 0 && (lid === 'aoi' || lid === 'jin') && f.def && f.def.moves) {
+      if (!f.def.moves.a5) {
+        const b4 = f.def.moves.a4 || f.def.moves.a3;
+        f.def.moves.a5 = Object.assign({}, b4, { dmg: Math.max(9, Math.round((b4.dmg || 12) * 0.9)), startup: 0.06, active: 0.11, rec: 0.15, heavy: true, kbChase: true });
+        f.def.moves.air5 = Object.assign({}, f.def.moves.a5);
+      }
+    }
+  }
+};
+
+/* Hook applyHit for Stars/Perks/SS_MODS (incl. airRiseDmg on Air Chase & Air B Meteor Smash) + DEBUG MODE + REWIND */
+const _kbcApplyHit0 = applyHit;
+applyHit = function (att, def, move, opts) {
+  opts = opts || {};
+  const al = att && att._kbcLive;
+  const dl = def && def._kbcLive;
+  let mv = move;
+  if (al && move && typeof move.dmg === 'number') {
+    let mult = al.sc.dmg * al.mf.atkMult;
+    const isSuper = att.state === 'super' || opts.isSuper;
+    const isSp = att.state === 'special' || opts.isSpecial;
+    const isAirChaseOrMeteor = !!(move.kbChase || move.meteor || att.curMove === 'a4' || att.curMove === 'air4' || att.curMove === 'a5' || att.curMove === 'air5');
+    if (isSuper) mult *= (1 + (al.pk.ud || 0) + (al.mf.ud || 0));
+    else if (isSp) mult *= (1 + (al.pk.sd || 0) + (al.mf.sd || 0));
+    else mult *= (1 + (al.pk.dm || 0) + (al.mf.chainDmg || 0));
+    /* Explicitly tie airRiseDmg to Air Chase & Air B Meteor Smash */
+    if (isAirChaseOrMeteor && al.mf.airRiseDmg) mult *= (1 + al.mf.airRiseDmg);
+    if (move.gunShot && al.mf.shotDmg) mult *= (1 + al.mf.shotDmg);
+    mv = Object.assign({}, move, { dmg: Math.max(1, Math.round(move.dmg * mult)) });
+  }
+  /* DEBUG MODE cheat: P1 supers ignore blocking */
+  const isHH = V8.view !== 'arcade';
+  if (isHH && V8.cheat === 'dbg' && att && att.isP1 && (att.state === 'super' || opts.isSuper)) {
+    opts = Object.assign({}, opts, { unblockable: true });
+  }
+  const prevHp = def ? def.hp : 0;
+  const res = _kbcApplyHit0(att, def, mv, opts);
+  /* REWIND cheat: one-time clutch recovery from KO on P1 */
+  if (isHH && V8.cheat === 'rew' && def && def.isP1 && dl && !dl.rewUsed && def.hp <= 0 && prevHp > 0) {
+    dl.rewUsed = true;
+    def.hp = Math.max(30, Math.round(def.maxHp * 0.35));
+    def.state = 'idle';
+    def.hitstun = 0;
+    def.invuln = 1.0;
+    STATE.popups.push({ x: def.x, y: def.y - def.def.h - 14, text: 'REWIND!', col: '#ffba52', life: 0.9, maxLife: 0.9, vy: -32 });
+    SFX.superFlash();
+  }
+  return res;
+};
+
+/* DOUBLE SHOT cheat: once per match, P1 can fire Super when specialMeter >= 30 */
+const _kbcStartSuper0 = startSuper;
+startSuper = function (f, foe) {
+  const isHH = V8.view !== 'arcade';
+  if (isHH && V8.cheat === 'dbl' && f && f.isP1 && f._kbcLive && !f._kbcLive.dblUsed && f.specialMeter >= 30 && f.specialMeter < 100) {
+    f._kbcLive.dblUsed = true;
+    f.specialMeter = 100;
+    STATE.popups.push({ x: f.x, y: f.y - f.def.h - 14, text: 'DOUBLE SHOT!', col: '#46d8c0', life: 0.85, maxLife: 0.85, vy: -30 });
+  }
+  return _kbcStartSuper0(f, foe);
+};
+
+/* Persist real match stats to SAVE.hh on every match result */
+const _kbcOnResult0 = v8OnResult;
+v8OnResult = function () {
+  const wasDone = !!V8.resDone;
+  _kbcOnResult0();
+  if (wasDone || !V8.resDone) return;
+  const won = v8ResultWon();
+  if (STATE.cpuMode === 'dummy') { kbcCallOnEnd(won); return; }
+  const h = kbcSaveHH();
+  const lid = KBC_TO_LIVE[STATE.p1Idx] || 'ryo';
+  if (!h.fwl || typeof h.fwl !== 'object') h.fwl = {};
+  if (!h.fwl[lid]) h.fwl[lid] = { w: 0, l: 0 };
+  if (won) {
+    h.w = (h.w | 0) + 1;
+    h.fwl[lid].w = (h.fwl[lid].w | 0) + 1;
+    h.str = (h.str | 0) + 1;
+    if (h.str > (h.bestStr | 0)) h.bestStr = h.str;
+  } else {
+    h.l = (h.l | 0) + 1;
+    h.fwl[lid].l = (h.fwl[lid].l | 0) + 1;
+    h.str = 0;
+  }
+  V8.wins = h.w | 0;
+  V8.losses = h.l | 0;
+  V8.streak = h.str | 0;
+  V8.bestStreak = h.bestStr | 0;
+  /* Stars: one quarter-star (qs) per real win for P1's fighter, same rule as the sandbox starsQ (+1 per win, 36 = star 10) */
+  if (won) {
+    if (!h.qs || typeof h.qs !== 'object') h.qs = {};
+    if ((h.qs[lid] | 0) < 36) h.qs[lid] = (h.qs[lid] | 0) + 1;
+    V8.starsQ[STATE.p1Idx] = h.qs[lid] | 0;
+  }
+  kbcPersist();
+  kbcCallOnEnd(won);
+};
+function kbcCallOnEnd(won) {
+  if (KBC_MATCH_OPTS && typeof KBC_MATCH_OPTS.onEnd === 'function' && !KBC_MATCH_OPTS._ended) {
+    KBC_MATCH_OPTS._ended = true;
+    try {
+      if (V8.view === 'arcade') {
+        KBC_MATCH_OPTS.onEnd({ id: 'fighter', score: won ? 25000 + (STATE.p1Wins * 5000) : 8000, won: won });
+      } else {
+        KBC_MATCH_OPTS.onEnd(won, false, false);
+      }
+    } catch (e) {}
+  }
+};
+
+/* Records: real saved scorecard (PLAYED / WINS / STREAK) + the approved diegetic LINK-CABLE RIVALS rows, wired to real SAVE.hh progress */
+function kbcRivalRows() {
+  const h = kbcSaveHH();
+  let order1 = ['sota', 'rin', 'kaito', 'haru', 'yuto', 'glitch'], order2 = ['mayu', 'gen', 'koji', 'dash', 'hayami', 'emi'];
+  let CH = null, SHORT = null, chap = 1;
+  try {
+    const F = root.FFF_HH;
+    if (F && Array.isArray(F.ORDER)) order1 = F.ORDER;
+    if (F && Array.isArray(F.ORDER2)) order2 = F.ORDER2;
+    if (F && F.CH) CH = F.CH;
+  } catch (e) {}
+  try { const sv = JSON.parse(root.localStorage.getItem('fff_world') || '{}'); chap = ((sv.chapter | 0) >= 2) ? 2 : 1; } catch (e) {}
+  try { if (chap < 2 && order2.some(id => h.beat && h.beat[id])) chap = 2; } catch (e) {} /* a beaten town rival means Chapter 2 */
+  const fallback = {
+    sota: ['Sota', 'aoi', 1], rin: ['Rin', 'masa', 1.25], kaito: ['Kaito', 'nails', 1.5], haru: ['Haru', 'goda', 1.75], yuto: ['Yuto', 'ryo', 2], glitch: ['Glitch', 'jin', 2],
+    mayu: ['Mayu', 'aoi', 2.25], gen: ['Gen', 'goda', 2.5], koji: ['Kōji', 'masa', 2.5], dash: ['Dash', 'jin', 2.75], hayami: ['Hayami', 'ryo', 3], emi: ['Emi', 'aoi', 2.75]
+  };
+  const rows = [];
+  const add = (id, area) => {
+    const C = CH && CH[id];
+    const fb = fallback[id] || [id, 'ryo', 1];
+    const f = (C && C.f) || fb[1];
+    const st = (C && C.st) || fb[2];
+    let name = fb[0];
+    if (C && C.n) name = String(C.n).split(' ').slice(-1)[0];
+    const main = LIVE_TO_KBC[f] != null ? LIVE_TO_KBC[f] : 0;
+    const rec = (h.rec && h.rec[id]) || null;
+    rows.push({ id, name: name.toUpperCase(), area, main, stars: st, beaten: !!(h.beat && h.beat[id]), rec });
+  };
+  order1.forEach(id => add(id, 'SCHOOL'));
+  if (chap >= 2) order2.forEach(id => add(id, 'TOWN'));
+  return rows;
+}
+drawRecords9 = function (c) {
+  v9Bg(c);
+  v10DrawTabs(c, 'records');
+  const h = kbcSaveHH();
+  const wins = h.w | 0;
+  const losses = h.l | 0;
+  const played = wins + losses;
+  const streak = h.bestStr | 0;
+
+  /* Top scorecard summary: real saved numbers */
+  rr(c, 8, 38, SW - 16, 60, 8, '#141b2c', 1.4, '#3e4a66');
+  txt(c, 'SCORECARD · LINK-CABLE LOG', 18, 52, 9.5, '#e6c46e', 'left', 900);
+  const cols = [['PLAYED', String(played)], ['WINS', String(wins)], ['STREAK', String(streak)]];
+  cols.forEach(([k, v], i) => {
+    const cx = 62 + i * 116;
+    txt(c, v, cx, 72, 14, '#f6eed8', 'center', 900);
+    txt(c, k, cx, 88, 7.8, '#8fa2c2', 'center', 800);
+  });
+
+  /* Link-Cable header (approved layout) */
+  const rows = kbcRivalRows();
+  const beaten = rows.filter(r => r.beaten).length;
+  txt(c, 'LINK-CABLE RIVALS · SCHOOL & TOWN', 12, 112, 9.2, '#b8c6de', 'left', 900);
+  txt(c, 'MAIN · RANK · LOG  ' + beaten + '/' + rows.length, SW - 12, 112, 7.8, '#7e90b0', 'right', 800);
+
+  /* Approved diegetic Link-Cable rows; pitch shrinks only when Chapter 2 town rivals join (12 rows) */
+  const n = Math.max(1, rows.length);
+  const pitch = Math.min(44, Math.floor((SH - 124 - 6) / n));
+  const rh = Math.min(38, pitch - 4);
+  const k = rh / 38;
+  rows.forEach((rv, i) => {
+    const ry = 124 + i * pitch;
+    const isWin = rv.beaten;
+    rr(c, 8, ry, SW - 16, rh, 6, '#141b2c', 1.2, isWin ? '#445a4c' : '#34405c');
+
+    rr(c, 15, ry + 11 * k, 14, 16 * k, 3, '#253048', 1.2, '#8fa2c2');
+    c.fillStyle = '#e6c46e'; c.fillRect(19, ry + 15 * k, 6, 2); c.fillRect(19, ry + 20 * k, 6, 2);
+
+    if (rh >= 34) {
+      txt(c, rv.name, 38, ry + 14, 10.5, '#f0e6cc', 'left', 900);
+      txt(c, rv.area, 38, ry + 28, 7.5, '#8598b8', 'left', 800);
+    } else {
+      txt(c, rv.name, 38, ry + rh / 2, 10, '#f0e6cc', 'left', 900);
+      txt(c, rv.area, 104, ry + rh / 2 + 0.5, 7.2, '#8598b8', 'left', 800);
+    }
+
+    const bs = Math.min(30, rh - 4);
+    v10TileBg(c, 134, ry + (rh - bs) / 2, bs, bs, false);
+    v10Bust(c, rv.main, 136, ry + (rh - bs) / 2 + 2, bs - 4, bs - 4);
+    txt(c, FIGHTERS[rv.main].short.split(' ')[0], 171, ry + rh / 2 + 0.5, 8.5, '#c8d4e8', 'left', 800);
+
+    txt(c, '★' + rv.stars, 250, ry + rh / 2 + 0.5, 10, '#e6c46e', 'center', 900);
+    if (rv.rec && ((rv.rec.w | 0) + (rv.rec.l | 0)) > 0) txt(c, (rv.rec.w | 0) + '–' + (rv.rec.l | 0), 278, ry + rh / 2 + 0.5, 8, '#9fb0cc', 'center', 800);
+
+    const bh = Math.min(20, rh - 6);
+    rr(c, 294, ry + (rh - bh) / 2, 50, bh, 5, isWin ? '#1c4230' : '#1d2d4a', 1.2, isWin ? '#4ee09e' : '#52b8ff');
+    txt(c, isWin ? 'WIN' : 'NEW', 319, ry + rh / 2 + 0.5, 8.8, isWin ? '#7ef0b8' : '#8fd8ff', 'center', 900);
+  });
+};
+drawRecords8 = function (c) { drawRecords9(c); };
+
+/* Override drawCheats9 to show REAL SAVE.hh.cheats ownership + SAVE.hh.cOn persistence */
+const _kbcDrawCheats9 = drawCheats9;
+drawCheats9 = function (c) {
+  const h = kbcSaveHH();
+  const activeLive = h.cOn && h.cheats && h.cheats[h.cOn] ? h.cOn : '';
+  V8.cheat = LIVE_CHEAT_TO_KBC[activeLive] || '';
+  _kbcDrawCheats9(c);
+  /* Overlay LOCKED tag for cheats not yet owned in SAVE.hh.cheats */
+  for (let n = 0; n < 3; n++) {
+    const ct = V9_CARTS[n];
+    const lid = KBC_CHEAT_TO_LIVE[ct.id];
+    const owned = !!(h.cheats && h.cheats[lid]);
+    if (!owned) {
+      const col = n % 2, row = Math.floor(n / 2);
+      const x = 10 + col * 174, y = 66 + row * 178, w = 168;
+      rr(c, x + w - 58, y + 6, 52, 16, 4, '#241826', 1, '#9c5a6e');
+      txt(c, 'LOCKED', x + w - 32, y + 14.5, 7, '#f0b8c8', 'center', 900);
+    }
+  }
+};
+drawCheats8 = function (c) { drawCheats9(c); };
+
+/* Hook cheat toggle persistence to SAVE.hh.cOn */
+function kbcActiveCheat() {
+  const h = kbcSaveHH();
+  return (h.cOn && h.cheats && h.cheats[h.cOn]) ? h.cOn : '';
+}
+function kbcEjectCheat() {
+  const h = kbcSaveHH();
+  if (!h.cOn) { V8.cheat = ''; return false; }
+  h.cOn = '';
+  V8.cheat = '';
+  kbcPersist();
+  return true;
+}
+function kbcToggleCheat(kbcCheatId) {
+  const h = kbcSaveHH();
+  const lid = KBC_CHEAT_TO_LIVE[kbcCheatId];
+  if (!lid) return false;
+  if (!(h.cheats && h.cheats[lid])) return false;
+  h.cOn = (h.cOn === lid) ? '' : lid;
+  V8.cheat = LIVE_CHEAT_TO_KBC[h.cOn] || '';
+  kbcPersist();
+  return true;
+}
+
+/* Hook SHUT OFF? confirm so powering off cleanly closes the live overlay and returns to the main game */
+const _kbcSimStep0 = simStep;
+simStep = function (dt) {
+  const wasOn = STATE.power === 'on';
+  _kbcSimStep0(dt);
+  if (wasOn && STATE.power === 'off' && KBC_OPEN) {
+    root.FFF_KBC.close();
+  }
+};
+
+/* Public API: window.FFF_KBC */
+root.FFF_KBC = {
+  open: function (opts) {
+    opts = opts || {};
+    KBC_OPTS = opts;
+    KBC_MATCH_OPTS = opts;
+    kbcSyncFromLive();
+    const isArc = opts.mode === 'arcade';
+    V8.view = isArc ? 'arcade' : 'handheld';
+    V8.display = isArc ? 'arcade' : 'handheld';
+    if (opts.me && LIVE_TO_KBC[opts.me] != null) {
+      STATE.p1Idx = LIVE_TO_KBC[opts.me];
+      V8.selCur = STATE.p1Idx;
+    }
+    if (opts.foe && LIVE_TO_KBC[opts.foe] != null) {
+      STATE.p2Idx = LIVE_TO_KBC[opts.foe];
+    } else {
+      STATE.p2Idx = (STATE.p1Idx + 1) % 6;
+    }
+    STATE.power = 'on';
+    STATE.cpuMode = 'cpu';
+    if (isArc) {
+      V8.mode = 'arcade';
+      const ss = opts.startScreen; STATE.screen = (!ss || ss === 'stagesel' || ss === 'title') ? 'hub' : ss;
+    } else {
+      V8.mode = 'free';
+      V8.stage = V10_HOME_STAGE[STATE.p1Idx];
+      if (opts.startScreen === 'fight' || opts.ch) {
+        startMatch(true);
+      } else {
+        const ss = opts.startScreen; STATE.screen = (ss === 'title' || ss === 'stagesel') ? 'hub' : (ss || 'boot');
+        if (STATE.screen === 'boot') { V8.bootT = 0; }
+      }
+    }
+    SHELL_STATIC_READY = false;
+    kbcOverlay.style.display = 'flex';
+    KBC_OPEN = true;
+    try { document.documentElement.classList.add('kbc-open'); } catch (e) {}
+    resize();
+    lastTs = kbcNow();
+    acc = 0;
+    if (!KBC_RAF) KBC_RAF = requestAnimationFrame(loop);
+    return true;
+  },
+  close: function (again) {
+    if (!KBC_OPEN) return;
+    KBC_OPEN = false;
+    try { document.documentElement.classList.remove('kbc-open'); } catch (e) {}
+    if (KBC_RAF) { cancelAnimationFrame(KBC_RAF); KBC_RAF = 0; }
+    kbcOverlay.style.display = 'none';
+    const o = KBC_OPTS;
+    KBC_OPTS = null;
+    if (o && typeof o.onClose === 'function') {
+      try { o.onClose({ id: 'fighter' }, !!again); } catch (e) {}
+    } else if (o && typeof o.onEnd === 'function' && !o._ended) {
+      o._ended = true;
+      try { o.onEnd(false, true, false); } catch (e) {}
+    }
+  },
+  isOpen: function () { return KBC_OPEN; },
+  toggleCheat: kbcToggleCheat,
+  syncFromLive: kbcSyncFromLive,
+  state: function () {
+    return { STATE, V8, V9, V10_ARC, V10_STAGES, V10_HOME_STAGE, V9_CARTS, FIGHTERS, kbcEquippedModFx, kbcStarsForLive, kbcStarPerk };
+  },
+  go: function (screen) {
+    if (screen === 'fight') startMatch(true);
+    else STATE.screen = (screen === 'title' || screen === 'stagesel') ? 'hub' : screen;
+  },
+  startMatch: function (resetRounds) { startMatch(resetRounds !== false); }
+};
+
 })();
 
 
-</script>
-</body>
-</html>
+
+})(window);

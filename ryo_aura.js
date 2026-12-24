@@ -33,7 +33,7 @@
 
   var FIGHTERS = {
     shon:   { name: "SHŌN'RYU",   color: '#FF2233', label: 'Crimson' },
-    magnus: { name: 'MAGNUS',      color: '#22E5FF', label: 'Mako Cyan' },
+    magnus: { name: 'MAGNUS',      color: '#22E5FF', label: 'Arc Cyan' },
     lucien: { name: 'LUCIEN',      color: '#FF33AA', label: 'Rose-Magenta' },
     genzo:  { name: 'SON GENZŌ',   color: '#FFAA11', label: 'Golden-Orange' },
     raven:  { name: 'RAVEN CROSS', color: '#9944FF', label: 'Deep Violet' },
