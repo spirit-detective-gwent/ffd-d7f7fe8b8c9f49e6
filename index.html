@@ -117255,6 +117255,90 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
 })();
 /* GG289_COLLECTORS_FOLIO_END */
 
+/* ===== v6.7.21 (Update 14): Chapter 2 crew-choice card, approved by Ernest Dec 21 2026
+   (docs/design/crew_choice_card on bot1/approved-skip-and-crew-card @ 92197830; Gwent Game Issue #9 comment 8047334729).
+   Restyles ONLY the first border crew-choice prompt (13s ask(): "<b>{A} vs {Z}</b>" with "Back the {crew}" buttons) into the
+   approved card: D3 band with neutral gold bars, Aoi's portrait on the right in a gold ring, STORY CHOICE badge,
+   "Which crew do you side with?", Aoi's approved line, "You'll confirm before locking in.", Walk away + one crew-coloured
+   "Side with {Boss}\u2019s {crew}" button per offered crew (no "(fight the ...)" suffix).
+   Runs after the dialog is rendered, so every button keeps its own callback (Walk away keeps the 13t jab, crew buttons still
+   open the unchanged GGD-313 confirmation card fc313Card). ask(C, only) is untouched: a one-crew offer stays one crew.
+   New Game+: no. Codex: no. ===== */
+(function (root) {
+  try {
+    if (typeof dialog !== 'function') return;
+    var CREW = {
+      Hustlers:  { f: 'bat', lab: 'Side with G\u014dda\u2019s Hustlers', col: '#e8a828', ink: '#1a1206' },
+      Punks:     { f: 'arc', lab: 'Side with Nails\u2019 Punks',        col: '#c42830', ink: '#fff4f2' },
+      Syndicate: { f: 'neo', lab: 'Side with Jin\u2019s Syndicate',     col: '#4070dc', ink: '#f2f6ff' },
+      Riders:    { f: 'dep', lab: 'Side with Masa\u2019s Riders',       col: '#1f7a72', ink: '#f4fffc' }
+    };
+    var AOI = 'portraits/aoi_neutral.webp';
+    function css() {
+      if (document.getElementById('cc721css')) return;
+      var st = document.createElement('style'); st.id = 'cc721css';
+      st.textContent =
+        '#wdlg.d3.cc721 .d3-vs{position:relative;margin:0 0 14px;padding:16px 18px 16px 20px;background:linear-gradient(90deg,rgba(28,22,58,.96) 0%,rgba(12,10,28,.92) 70%,rgba(12,10,28,.75) 100%);clip-path:polygon(0 22px,100% 0,100% calc(100% - 22px),0 100%);box-shadow:inset 0 3px 0 #e8a828,inset 4px 0 0 #e8a828;display:flex;gap:14px;align-items:flex-start;min-height:150px}' +
+        '#wdlg.d3.cc721 .d3-vs .d3-face{flex:0 0 104px;width:104px;height:138px;order:2;margin-left:auto;background-color:#181b33;clip-path:polygon(0 10px,10px 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 2px #e8a828}' +
+        '#wdlg.d3.cc721 .d3-vs .d3-copy{flex:1;min-width:0;order:1}' +
+        '#wdlg.d3.cc721 .d3-vs .d3-nm{display:block;margin:0 0 8px;font:900 italic calc(23px * var(--ts,1))/1.08 "Arial Black",system-ui,sans-serif;color:#fff;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.7)}' +
+        '#wdlg.d3.cc721 .cc721-tag{display:inline-block;margin:0 0 8px;padding:3px 8px;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#e8a828;color:#1a1206}' +
+        '#wdlg.d3.cc721 .d3-vs .d3-q{margin:0;border:0;padding:0;font:italic 500 calc(20px * var(--ts,1))/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#eeefff;text-shadow:0 1px 2px rgba(0,0,0,.75)}' +
+        '#wdlg.d3.cc721 .d2-rest{margin:0 20px 12px;color:#b9b0e0;font:600 calc(15px * var(--ts,1))/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.75)}' +
+        '#wdlg.d3.cc721 .d2-rest p{margin:6px 0 2px}' +
+        '#wdlg.d3.cc721 .d2-list{display:flex;flex-direction:column;gap:8px;padding:0 18px}' +
+        '#wdlg.d3.cc721 .d2-opt.cc721-crew .rib{background:var(--cc721c) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 14px var(--cc721c) !important}' +
+        '#wdlg.d3.cc721 .d2-opt.cc721-crew .rib i,#wdlg.d3.cc721 .d2-opt.cc721-crew .rib span{color:var(--cc721i) !important}' +
+        '#wdlg.d3.cc721 .d2-opt.cc721-crew .rib span{font-weight:700}' +
+        '@media (max-height:700px){#wdlg.d3.cc721 .d3-vs{min-height:132px;padding:14px 16px 14px 18px;margin-bottom:10px}#wdlg.d3.cc721 .d3-vs .d3-face{flex-basis:92px;width:92px;height:122px}#wdlg.d3.cc721 .d2-rest{margin-bottom:8px}}';
+      document.head.appendChild(st);
+    }
+    function crewOf(btn) {
+      var t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+      var m = /^(?:\u25b8\s*)?Back the (Hustlers|Punks|Syndicate|Riders)\b/.exec(t);
+      return m ? CREW[m[1]] : null;
+    }
+    function paint() {
+      var d = document.getElementById('wdlg');
+      if (!d || !d.classList.contains('on') || d.classList.contains('cc721') || d.classList.contains('fc313')) return false;
+      var list = d.querySelector('.d2-list'); if (!list) return false;
+      var btns = [].slice.call(list.querySelectorAll('button.d2-opt'));
+      if (btns.length < 2) return false;
+      var crews = btns.map(crewOf);
+      if (!crews.some(Boolean)) return false;
+      if (!btns.some(function (b) { return /^\s*Walk away\s*$/.test(b.textContent || ''); })) return false;
+      var who = d.querySelector('.d2-who') || d.querySelector('.d3-vs'); if (!who) return false;
+      css();
+      d.classList.remove('d2'); d.classList.add('d3', 'cc721');
+      var vs = document.createElement('div'); vs.className = 'd3-vs';
+      vs.innerHTML = '<div class="d3-face" style="background-image:url(' + AOI + ');background-repeat:no-repeat;background-size:120% auto;background-position:center 8%"></div>' +
+        '<div class="d3-copy"><b class="d3-nm">Which crew do you side with?</b>' +
+        '<p class="d3-q"><span class="cc721-tag">Story choice</span><br>Two crews are going at it right here. Pick who we jump in for \u2014 whoever we help becomes our crew.</p></div>';
+      who.parentNode.replaceChild(vs, who);
+      var body = d.querySelector('.d2-body');
+      var rest = d.querySelector('.d2-rest');
+      if (!rest) { rest = document.createElement('div'); rest.className = 'd2-rest'; body.insertBefore(rest, list); }
+      rest.innerHTML = "<p>You\'ll confirm before locking in.</p>";
+      btns.forEach(function (b, i) {
+        var K = crews[i]; if (!K) return;
+        b.classList.add('cc721-crew'); b.dataset.cc721 = K.f;
+        b.style.setProperty('--cc721c', K.col); b.style.setProperty('--cc721i', K.ink);
+        var sp = b.querySelector('.rib > span'); if (sp) sp.textContent = K.lab;
+        var ic = b.querySelector('.rib > i'); if (ic) ic.textContent = '\u25b8';
+      });
+      try { ev('world:cc721:card:' + crews.filter(Boolean).map(function (K) { return K.f; }).join('')); } catch (eE) {}
+      return true;
+    }
+    var dlg721 = dialog;
+    dialog = function () {
+      var r = dlg721.apply(this, arguments);
+      try { paint(); } catch (eP) { try { ev('world:cc721:err:' + (eP && eP.message)); } catch (e2) {} }
+      return r;
+    };
+    root.FFF_CC721 = { paint: paint, crews: CREW };
+  } catch (eAll) { try { ev('world:cc721:err:init:' + (eAll && eAll.message)); } catch (e3) {} }
+})(window);
+
 /* BATH_CAT_BEGIN */
 /* GGD-471 (Erik t2729u / t2730u): Kitsune-no-Yu Bath Hall ginger tabby on the hot-bath corner ledge.
  * Chained Echoes-style ambient animal: no chat bubble, no dialogue, ever.
@@ -117753,89 +117837,6 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
 })();
 /* BATH_CAT_END */
 
-/* ===== v6.7.21 (Update 14): Chapter 2 crew-choice card, approved by Ernest Dec 21 2026
-   (docs/design/crew_choice_card on bot1/approved-skip-and-crew-card @ 92197830; Gwent Game Issue #9 comment 8047334729).
-   Restyles ONLY the first border crew-choice prompt (13s ask(): "<b>{A} vs {Z}</b>" with "Back the {crew}" buttons) into the
-   approved card: D3 band with neutral gold bars, Aoi's portrait on the right in a gold ring, STORY CHOICE badge,
-   "Which crew do you side with?", Aoi's approved line, "You'll confirm before locking in.", Walk away + one crew-coloured
-   "Side with {Boss}\u2019s {crew}" button per offered crew (no "(fight the ...)" suffix).
-   Runs after the dialog is rendered, so every button keeps its own callback (Walk away keeps the 13t jab, crew buttons still
-   open the unchanged GGD-313 confirmation card fc313Card). ask(C, only) is untouched: a one-crew offer stays one crew.
-   New Game+: no. Codex: no. ===== */
-(function (root) {
-  try {
-    if (typeof dialog !== 'function') return;
-    var CREW = {
-      Hustlers:  { f: 'bat', lab: 'Side with G\u014dda\u2019s Hustlers', col: '#e8a828', ink: '#1a1206' },
-      Punks:     { f: 'arc', lab: 'Side with Nails\u2019 Punks',        col: '#c42830', ink: '#fff4f2' },
-      Syndicate: { f: 'neo', lab: 'Side with Jin\u2019s Syndicate',     col: '#4070dc', ink: '#f2f6ff' },
-      Riders:    { f: 'dep', lab: 'Side with Masa\u2019s Riders',       col: '#1f7a72', ink: '#f4fffc' }
-    };
-    var AOI = 'portraits/aoi_neutral.webp';
-    function css() {
-      if (document.getElementById('cc721css')) return;
-      var st = document.createElement('style'); st.id = 'cc721css';
-      st.textContent =
-        '#wdlg.d3.cc721 .d3-vs{position:relative;margin:0 0 14px;padding:16px 18px 16px 20px;background:linear-gradient(90deg,rgba(28,22,58,.96) 0%,rgba(12,10,28,.92) 70%,rgba(12,10,28,.75) 100%);clip-path:polygon(0 22px,100% 0,100% calc(100% - 22px),0 100%);box-shadow:inset 0 3px 0 #e8a828,inset 4px 0 0 #e8a828;display:flex;gap:14px;align-items:flex-start;min-height:150px}' +
-        '#wdlg.d3.cc721 .d3-vs .d3-face{flex:0 0 104px;width:104px;height:138px;order:2;margin-left:auto;background-color:#181b33;clip-path:polygon(0 10px,10px 0,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 2px #e8a828}' +
-        '#wdlg.d3.cc721 .d3-vs .d3-copy{flex:1;min-width:0;order:1}' +
-        '#wdlg.d3.cc721 .d3-vs .d3-nm{display:block;margin:0 0 8px;font:900 italic calc(23px * var(--ts,1))/1.08 "Arial Black",system-ui,sans-serif;color:#fff;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.7)}' +
-        '#wdlg.d3.cc721 .cc721-tag{display:inline-block;margin:0 0 8px;padding:3px 8px;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;background:#e8a828;color:#1a1206}' +
-        '#wdlg.d3.cc721 .d3-vs .d3-q{margin:0;border:0;padding:0;font:italic 500 calc(20px * var(--ts,1))/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;color:#eeefff;text-shadow:0 1px 2px rgba(0,0,0,.75)}' +
-        '#wdlg.d3.cc721 .d2-rest{margin:0 20px 12px;color:#b9b0e0;font:600 calc(15px * var(--ts,1))/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.75)}' +
-        '#wdlg.d3.cc721 .d2-rest p{margin:6px 0 2px}' +
-        '#wdlg.d3.cc721 .d2-list{display:flex;flex-direction:column;gap:8px;padding:0 18px}' +
-        '#wdlg.d3.cc721 .d2-opt.cc721-crew .rib{background:var(--cc721c) !important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 0 14px var(--cc721c) !important}' +
-        '#wdlg.d3.cc721 .d2-opt.cc721-crew .rib i,#wdlg.d3.cc721 .d2-opt.cc721-crew .rib span{color:var(--cc721i) !important}' +
-        '#wdlg.d3.cc721 .d2-opt.cc721-crew .rib span{font-weight:700}' +
-        '@media (max-height:700px){#wdlg.d3.cc721 .d3-vs{min-height:132px;padding:14px 16px 14px 18px;margin-bottom:10px}#wdlg.d3.cc721 .d3-vs .d3-face{flex-basis:92px;width:92px;height:122px}#wdlg.d3.cc721 .d2-rest{margin-bottom:8px}}';
-      document.head.appendChild(st);
-    }
-    function crewOf(btn) {
-      var t = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-      var m = /^(?:\u25b8\s*)?Back the (Hustlers|Punks|Syndicate|Riders)\b/.exec(t);
-      return m ? CREW[m[1]] : null;
-    }
-    function paint() {
-      var d = document.getElementById('wdlg');
-      if (!d || !d.classList.contains('on') || d.classList.contains('cc721') || d.classList.contains('fc313')) return false;
-      var list = d.querySelector('.d2-list'); if (!list) return false;
-      var btns = [].slice.call(list.querySelectorAll('button.d2-opt'));
-      if (btns.length < 2) return false;
-      var crews = btns.map(crewOf);
-      if (!crews.some(Boolean)) return false;
-      if (!btns.some(function (b) { return /^\s*Walk away\s*$/.test(b.textContent || ''); })) return false;
-      var who = d.querySelector('.d2-who') || d.querySelector('.d3-vs'); if (!who) return false;
-      css();
-      d.classList.remove('d2'); d.classList.add('d3', 'cc721');
-      var vs = document.createElement('div'); vs.className = 'd3-vs';
-      vs.innerHTML = '<div class="d3-face" style="background-image:url(' + AOI + ');background-repeat:no-repeat;background-size:120% auto;background-position:center 8%"></div>' +
-        '<div class="d3-copy"><b class="d3-nm">Which crew do you side with?</b>' +
-        '<p class="d3-q"><span class="cc721-tag">Story choice</span><br>Two crews are going at it right here. Pick who we jump in for \u2014 whoever we help becomes our crew.</p></div>';
-      who.parentNode.replaceChild(vs, who);
-      var body = d.querySelector('.d2-body');
-      var rest = d.querySelector('.d2-rest');
-      if (!rest) { rest = document.createElement('div'); rest.className = 'd2-rest'; body.insertBefore(rest, list); }
-      rest.innerHTML = "<p>You\'ll confirm before locking in.</p>";
-      btns.forEach(function (b, i) {
-        var K = crews[i]; if (!K) return;
-        b.classList.add('cc721-crew'); b.dataset.cc721 = K.f;
-        b.style.setProperty('--cc721c', K.col); b.style.setProperty('--cc721i', K.ink);
-        var sp = b.querySelector('.rib > span'); if (sp) sp.textContent = K.lab;
-        var ic = b.querySelector('.rib > i'); if (ic) ic.textContent = '\u25b8';
-      });
-      try { ev('world:cc721:card:' + crews.filter(Boolean).map(function (K) { return K.f; }).join('')); } catch (eE) {}
-      return true;
-    }
-    var dlg721 = dialog;
-    dialog = function () {
-      var r = dlg721.apply(this, arguments);
-      try { paint(); } catch (eP) { try { ev('world:cc721:err:' + (eP && eP.message)); } catch (e2) {} }
-      return r;
-    };
-    root.FFF_CC721 = { paint: paint, crews: CREW };
-  } catch (eAll) { try { ev('world:cc721:err:init:' + (eAll && eAll.message)); } catch (e3) {} }
-})(window);
 
 })(this);
 
