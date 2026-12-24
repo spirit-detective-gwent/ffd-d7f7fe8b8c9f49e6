@@ -1,3 +1,11 @@
+## v6.7.17 (build `v6717`) — Kitsune BOY Color / Shōnen Showdown Live Integration
+- Integrated the finalized Kitsune BOY Color / Shōnen Showdown engine (`kitsune_boy_color.js?v=v6717`), Ryo personal sprite/body aura helper (`ryo_aura.js?v=v6717`), and `assets/card_01_shonryu_v2.webp` into both the **Handheld** (exact gray live shell, `SHUT OFF` switch only on top, `PLAY | FIGHTERS | RECORDS | CHEATS` inside GBC screen, P1's home realm stage, static cream GBC boot screen, full-width `VS CPU · PLAY`, `CARTRIDGE CASE`) and the **Neon Game Center Arcade** (6 canon realm stages: Modern, Victorian, Steam-War, Industrial, Feudal, Year 2140 + Random Realm).
+- Preserved all live main-game systems: **0% starting super meter** in normal gameplay, 3 real cheat cartridges (`DEBUG MODE`, `DOUBLE SHOT`, `REWIND`) + empty slot, Stars 1–10 + `FFF_S2ARC.PERKS` (incl. Lady Reika & Shōn'Ryu +1 chain tap over 4-hit Air Chase), all 30 `SS_MODS` (Raven Cross's 2 old `Umbral` mod display names renamed to `Shadow Sight` and `Dark Spearhead`; `airRiseDmg` tied to Air Chase & Air B Meteor Smash), pooled-star Spirit Conditioning (`FFF_COND`) + Ryo's personal sprite/body aura progression (`unlock: [3, 6, 9]`), real `SAVE.hh` Records stats, and existing NG+ (`k: 'shogun'`) & Codex rows.
+- Arcade marquee/coin door at 390x844: fixed the gap between the `SHŌNEN SHOWDOWN` title and `DX` badge on the cabinet marquee, and aligned the coin-door `CREDIT` label vertically.
+- TRUE PAUSE clock: the Kitsune BOY loop now reads `document.timeline.currentTime`, so the handheld runs smoothly when opened from phone MENU > KITSUNE BOY (`phShell('hh')`) while the main game holds time (`FFF_HELD`), and SHUT OFF closes the overlay.
+- Clean Arcade exit: power-off or `B` on Arcade Stage Select (and `B` = Shut off on the confirm) returns cleanly to the Neon Game Center floor.
+- Bumped version in all 4 places (`.vtag`, `#ver`, title setter, `window.FFF_BUILD="v6717"`).
+
 # The Blade and the Flame — HANDOFF notes
 
 > **START HERE: `/workspace/handoff/START_HERE.md` (same file at the repo root `START_HERE.md`).** It lists what's done, where to pick up (worktree `/workspace/ch1-redraw/wt`, branch `ch1-redraw`) and every notes file with its absolute path.
