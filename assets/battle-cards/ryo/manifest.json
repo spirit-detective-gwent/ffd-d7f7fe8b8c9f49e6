@@ -1,0 +1,1328 @@
+{
+  "set": "Ryo battle card art, Shonen Manga Impact",
+  "branch": "bot1/battle-card-art",
+  "base": "origin/main 1b45621b",
+  "counts": {
+    "total": 45,
+    "by_rarity": {
+      "legendary": 5,
+      "common": 12,
+      "uncommon": 12,
+      "rare": 10,
+      "epic": 6
+    }
+  },
+  "sizes": {
+    "master": "864x1152 PNG",
+    "large": "720x1008 WebP (replaces 600x840 Tier 2)",
+    "thumb": "256x360 WebP (Tier 1)"
+  },
+  "not_passed": [],
+  "cards": [
+    {
+      "id": "r_fff",
+      "name": "Ember Breaker",
+      "rarity": "legendary",
+      "type": "sig",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/ember_breaker_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1138910,
+        "sha256": "7f88223e7065d7761aca3c37a17ba6316af2199ab92fa428cb4a8c45caa87698"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/ember_breaker_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 171078,
+        "sha256": "25645df9ad448fb3fd1d3092dfbac3656b7d6aaa7c2b4213c2402c7d907a26db"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/ember_breaker_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 19724,
+        "sha256": "9f92329a5a110d8e922c58596e18e3c5936d03198cdf63d505b5577e0e08fdcb"
+      },
+      "review": "approved sample (done earlier)"
+    },
+    {
+      "id": "r_ds",
+      "name": "Detention Slip",
+      "rarity": "legendary",
+      "type": "sig",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_ds_detention_slip_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1852043,
+        "sha256": "953cdaa1690edb8cbc26ae275a83dfa182d686dec53d2fddf7e7bb63fcf5b7a1"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_ds_detention_slip_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 314292,
+        "sha256": "5dea25a6abb62650edb6cb8c20dfd17064d01ac463386629f982f1e2117893cb"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_ds_detention_slip_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 45572,
+        "sha256": "d4145380c9178c13381e761fbac4e9154b8da4ebb3b21e9b00dce9e760e0f770"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_hfb",
+      "name": "Hundred Fist Barrage",
+      "rarity": "legendary",
+      "type": "sig",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_hfb_hundred_fist_barrage_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 2012841,
+        "sha256": "7efe45c5a712f02b28bd1439376f5a4b1626299bf88520098c375bffd3ade3e8"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_hfb_hundred_fist_barrage_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 342182,
+        "sha256": "f2a80bf09b408e7b12e748a9c7ff652ede4388322d7886301c3af1242f06a3de"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_hfb_hundred_fist_barrage_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 47878,
+        "sha256": "b1ee83d25517f1e0df5b58d43a610dac2d20ec12cebbe6946028420b45151951"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_jab",
+      "name": "Street Jab",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/street_jab_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1121720,
+        "sha256": "6b4972c010a99fb46ef0b48e377a9298be99d6e993dd0baf8f6aea56cdc6a8fd"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/street_jab_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 164862,
+        "sha256": "3632f01852579064f8235693378706757ae8d0b6d37728013045684739c155ff"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/street_jab_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 19958,
+        "sha256": "4fab14ee0de5765e747db18e2544ed6e48a03ed26f5c2b9c47b9950ab39172f5"
+      },
+      "review": "approved sample (done earlier)"
+    },
+    {
+      "id": "r_crack",
+      "name": "Knuckle Crack",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_crack_knuckle_crack_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1211920,
+        "sha256": "2d9b3c14dd1bf5d98e355437177db1a968ec09df880f486b26ee2fde8cbeaaaf"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_crack_knuckle_crack_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 175366,
+        "sha256": "9ced9240f6165824dc12a7e319bf5a73dc521d7efad76e78508606da9be67eb3"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_crack_knuckle_crack_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 27716,
+        "sha256": "1dfc66239843e000f97465946d458d3fd8066b4ef973b6cb694d049e65f6d76b"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_hook",
+      "name": "Wind-Up Hook",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_hook_wind_up_hook_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1338283,
+        "sha256": "80f6e9189905e0bd4f8602dc1bbc9b7bd30928190738e850f46a95bc27ab93d6"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_hook_wind_up_hook_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 184546,
+        "sha256": "b841708d64303cb0164fb879ed36e773043bd1ac2e48b03c66200a2a7fe2ad81"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_hook_wind_up_hook_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 28114,
+        "sha256": "3e5847bb51c9b6b7f20301156d157eca42007130f04eb8eee6299d96ef17e45e"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_ouen",
+      "name": "Kazan Ouendan",
+      "rarity": "common",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_ouen_kazan_ouendan_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1244064,
+        "sha256": "fcc3933163bc8abf40e0d443891e29cbfda5b068fc1c5c6288c86d9174b6d5e0"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_ouen_kazan_ouendan_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 179178,
+        "sha256": "c9732ed0ea78166a7cc0ef7eb56628aeca910a93b0d1c9d37bb5b697ef6b2658"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_ouen_kazan_ouendan_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 29008,
+        "sha256": "65e8b9dd99fb021dcb2f9b74aa705b2a43da57eaf9c543926ecf19a7c2bbfb96"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_tape",
+      "name": "Tape Up",
+      "rarity": "common",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_tape_tape_up_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1206420,
+        "sha256": "870f8c5a98f04157241fcbd3b1a72a34024c22ee6d8f9e77f690d75f01a9873c"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_tape_tape_up_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 167294,
+        "sha256": "2a02824efc9db9344a204abb3028346c959285efa968960c5cf14bd40ec062f2"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_tape_tape_up_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 26612,
+        "sha256": "f066c653b23150764105a4113ecf270a77ed277b9439e57740c132b6975aa1ab"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_onetwo",
+      "name": "One-Two",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/one_two_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1473770,
+        "sha256": "c1d6effb4a4a85b04f8d27da01b2868534ba25aa8a76a5e0e1c83de90db0159d"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/one_two_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 201056,
+        "sha256": "a788cb9d4eec19fb5704b7c9f7a58952c8d8c2089a0a97fa362e82538f9d568a"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/one_two_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 19026,
+        "sha256": "d02d23cf08a061894a2c26c77979450532140731dda7c59bdea5a7c873d29d59"
+      },
+      "review": "approved sample (done earlier)"
+    },
+    {
+      "id": "r_gcrack",
+      "name": "Guard Crack",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_gcrack_guard_crack_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1663803,
+        "sha256": "9ee47898b7cf689036ca8ab747cc0f365187c44d0dd773921346a97a57743c26"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_gcrack_guard_crack_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 239000,
+        "sha256": "f98230e32b43fad7b40110c833d3c6332c4352014b13e32c0da235ca905b1801"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_gcrack_guard_crack_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 37718,
+        "sha256": "fa8a051159b70876e800dc9a6c662d07853783ccf52f2ef5e5e695bf10aab2b9"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_head",
+      "name": "Kazan Headbutt",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/kazan_headbutt_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1218109,
+        "sha256": "caaa077247e97902845b006281332575ce7d999a965f08f74ff0e985d0747c9b"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/kazan_headbutt_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 173190,
+        "sha256": "6663cea2f8a5ec08a79b841aa98ccef4778b22c6a7c3bb4d2aa73afba1f1ecad"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/kazan_headbutt_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 19460,
+        "sha256": "f84e83c6180bcabf91c87928f1249b9dd437835bc7fb312e0bcd33acf92965a1"
+      },
+      "review": "approved sample (done earlier)"
+    },
+    {
+      "id": "r_shout",
+      "name": "Back-Alley Shout",
+      "rarity": "uncommon",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_shout_back_alley_shout_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1767332,
+        "sha256": "fde803a36606bdbcff66ae72b4c630e1ad8362eef22b7265d74985b05e83592e"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_shout_back_alley_shout_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 279264,
+        "sha256": "4a1c32810c880779b27d4b4cd8ef35cfc1eb24135cbcc19dcf8dd3fddc85088f"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_shout_back_alley_shout_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 39706,
+        "sha256": "4fb4e0fbcd1a024f6fb9a0e8ee907e0a8b6636a73880abee6ea8b79fa6799070"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_hold",
+      "name": "Hold the Line",
+      "rarity": "uncommon",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_hold_hold_the_line_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1530857,
+        "sha256": "6b607c3fc89552ef6f0ab36dfdce36940776edbf2113d280d2c34ca8ba8a3a3b"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_hold_hold_the_line_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 210038,
+        "sha256": "12bd1ac733d802b16e1225256ddb97a21532e17c8beb2d0dc207a619016455c8"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_hold_hold_the_line_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 31996,
+        "sha256": "cfb1bbc9328d5b5f4cd52aecc61c37e9968f32476cd87af6293bf5c823e93ac8"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_chain",
+      "name": "Chain Jabs",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/chain_jabs_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1837133,
+        "sha256": "3b4dbcf8481d46d97eac52a42530190f1e6b96bece1876169dd473a848c738c8"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/chain_jabs_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 307704,
+        "sha256": "7bf3fb383ecad9ae19f2481095fc7c3ffc95d35315782c3ae41d48fe84e74130"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/chain_jabs_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 20080,
+        "sha256": "049c1eed8a13a33d4c014601d557841b4461deac5155fe7fc74bc6b7b79276e1"
+      },
+      "review": "approved sample (done earlier)"
+    },
+    {
+      "id": "r_rib",
+      "name": "Rib-Rattle Combo",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/rib_rattle_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1821062,
+        "sha256": "fad2660ea5902d14e69a4896119dda4300daf326c4a4f6f336ad8bea11e5e221"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/rib_rattle_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 303470,
+        "sha256": "79526f8924228c2b28fb8c133876c1781941b9666d50d7123bda4dfe8be539ba"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/rib_rattle_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 20414,
+        "sha256": "362f1ec0ae1e3793e489aa9633e1cc1be21cd726a1f0c87cde38c9f595c61d9b"
+      },
+      "review": "approved sample (done earlier)"
+    },
+    {
+      "id": "r_guard",
+      "name": "Guard Breaker",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_guard_guard_breaker_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1972845,
+        "sha256": "87979c5567a19d03312716f763aff49a64e7e683a8c64e93974aa59ef3cc086f"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_guard_guard_breaker_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 328764,
+        "sha256": "0370c998456b194103cd308a5a760a42ce91ba3f67106f243d2a36c4f8b40f97"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_guard_guard_breaker_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 46830,
+        "sha256": "daa1dc0e63896a19c2694150acf39eb8cd5089ebdbbbe1a9197d687d6970aed0"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_meas",
+      "name": "Measured Crack",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_meas_measured_crack_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1463572,
+        "sha256": "7bdd5b259be60888deaec0f0ab2e9af133c3bef89ef6a353cc69f16749258899"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_meas_measured_crack_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 209282,
+        "sha256": "9356d10526c284a1dae05f39337914d3cd5f5e373c98aa0007ef01655f161955"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_meas_measured_crack_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 30862,
+        "sha256": "88bf566abb57e688b033ecca9ea7498903a2236f2d6215d5fcfb1ef8b133228a"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_bridge",
+      "name": "Bridge Smash",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_bridge_bridge_smash_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1821265,
+        "sha256": "5e804aa49b9ce29385d282aa958a7179339156a26afa968df8d587b2874adf3f"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_bridge_bridge_smash_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 284144,
+        "sha256": "99da43d52e93f2b217c31fc2facd15a73a6cd29a33102be4586170069635b2cb"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_bridge_bridge_smash_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 43734,
+        "sha256": "9e3aba22a5a8a2ce80f05b4ea108b44418e0f817dd31acd7811b09a849b00d07"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_skull",
+      "name": "Iron Skull",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_skull_iron_skull_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1744687,
+        "sha256": "d3614f92e609a566548f91894168e583db15517bc7b396d136d97bcaedfe730e"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_skull_iron_skull_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 271876,
+        "sha256": "e09dabaa4bce42b9b9944b8f6a4e5552445ef2867a05efc1df6843bcfe8e2b7f"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_skull_iron_skull_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 37176,
+        "sha256": "8af3869e60e454c17aba5132de886fac35cae3eb964e65b0238d09d17c70e7c0"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_roll",
+      "name": "Delinquent Roll Call",
+      "rarity": "rare",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_roll_delinquent_roll_call_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1688671,
+        "sha256": "1d47a7edc89e7a4d994254c76793d05dfad5aa4b325daab6cc0849eca83c2b82"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_roll_delinquent_roll_call_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 253444,
+        "sha256": "c8efe97cf315e35113608201020eab0497c8721d74805e77bb441648c3100b7b"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_roll_delinquent_roll_call_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 37598,
+        "sha256": "55a77ffe81be7d42a0fa33dd96d2941a2d57837b13c47b7dda6fdeb3aec5acde"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_firm",
+      "name": "Stand Firm",
+      "rarity": "rare",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_firm_stand_firm_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1565428,
+        "sha256": "ed961830d98c13511def2db4df487dde2dcc0781b7f86bfd9d9e62d989137dc6"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_firm_stand_firm_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 219144,
+        "sha256": "9ba31084b21a7632ad47c24c006a83ceffc07a63deb9213afecdf29372d4ba8e"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_firm_stand_firm_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 31246,
+        "sha256": "52973a0eadfebaeda331a861d682b8a7aec459184275083250671bd802d8e747"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_krush",
+      "name": "Kazan Rush",
+      "rarity": "epic",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_krush_kazan_rush_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1949481,
+        "sha256": "c86faaa6664303aa2784fd26558d2e9fc660f5f3baa5f9e0a499d72aa96e994c"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_krush_kazan_rush_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 325838,
+        "sha256": "d5fb478c4209fffd7a0391b2e2ab398f3e3dd5fd9ed6c9d516f9cb2c07a5d13b"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_krush_kazan_rush_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 45486,
+        "sha256": "5c006d4976806728629a2b0ed7114d3bf75e152186f75fe39f86e737dbf02d5b"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_wall",
+      "name": "Wall Cracker",
+      "rarity": "epic",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_wall_wall_cracker_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 2112083,
+        "sha256": "21585dc534968bbe0712f9aa30fe6d5e70ea6a68efc8819052d1163b341dd3ea"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_wall_wall_cracker_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 386052,
+        "sha256": "3ddd519d775dfaf36498b3f751ead12cf8965a9014264aba4304cfb65631c7da"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_wall_wall_cracker_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 52082,
+        "sha256": "0d8aa4ed81a2de7cc44dda50ddd5955d43bd00ca20cbf45b130f4eb719181422"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_pbh",
+      "name": "Point-Blank Haymaker",
+      "rarity": "epic",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_pbh_point_blank_haymaker_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1920298,
+        "sha256": "92147c3f6c53dc7d47de820ad20a6516832bf9aeb4f64ee8db47bd55144e399a"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_pbh_point_blank_haymaker_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 324280,
+        "sha256": "edcc31ef90eeec20b00d0901a6e8f5755634b7839e4ece392da7dfc7a716492c"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_pbh_point_blank_haymaker_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 44770,
+        "sha256": "15854a27e091c388cae3584d931776cb6f3162bfc1c549bf6f2d0db1b5e82b75"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_call",
+      "name": "Gang Leader's Call",
+      "rarity": "epic",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_call_gang_leader_s_call_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1756329,
+        "sha256": "a8818defa09786fbd7bbf0e0efb3e99881493577ae2241fd6729521cdad581ae"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_call_gang_leader_s_call_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 269642,
+        "sha256": "ab863677887685478ad02cdbf4302a15f677fe542bc4bc5e4310f4f85e78cca4"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_call_gang_leader_s_call_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 38798,
+        "sha256": "835fce0b25d27013365fe7405a0cfb6ffeb73860b8eade31eb48ffc7c36f2a36"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_fault",
+      "name": "Fault Line",
+      "rarity": "legendary",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_fault_fault_line_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1940300,
+        "sha256": "e8d6fb29c77b2fb27c74f14290c78b5ff821f786b12a50421fb1f7ad8aa7dda3"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_fault_fault_line_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 341162,
+        "sha256": "71f858105896e053d0e393e2302f0a62f02b3b566d9ef1b410798c659e670d15"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_fault_fault_line_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 50290,
+        "sha256": "b55ec29465092b1cf4f4c0c5cab97832b63acb65d0ac42d3c64f8415bf5b9b97"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_burn",
+      "name": "Burning Resolve",
+      "rarity": "legendary",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_burn_burning_resolve_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 2007239,
+        "sha256": "bde853779bbf9863939570529d28043733649a8a5b75168056127cd705311f9f"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_burn_burning_resolve_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 347806,
+        "sha256": "03650d3ccb39cf814027cc804edd08135a4ee4f75e3173055b668c3a504ef24a"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_burn_burning_resolve_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 52168,
+        "sha256": "46fa8cdf46a4c47158bf670241ec14ba682fc00095fcb599435572280a6c9174"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_crew",
+      "name": "Back-Alley Crew",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_crew_back_alley_crew_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1501555,
+        "sha256": "109602274fb3dce4ca204c25749c36dada6342ba22be61d972b41b4f30e07357"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_crew_back_alley_crew_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 207514,
+        "sha256": "f4add6843c073ab0627fb706deabdea3ec0d56ed3be8b4858c6463beef6c1e8e"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_crew_back_alley_crew_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 30584,
+        "sha256": "3c71a7ff11f523a67a57d8a792e1fef19bc4cd63c124d4be086bd92759876887"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_kick",
+      "name": "Flame Dash Kick",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_kick_flame_dash_kick_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1947841,
+        "sha256": "ef7a9f9eef8aa5bc2d3bf575235b36720eb5455ec3533eae1af1f82dcd3e1c48"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_kick_flame_dash_kick_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 322814,
+        "sha256": "cb71e5fff1c9a85dd84eb2959589835ce0bc80f27a757c609469fc18b0c33551"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_kick_flame_dash_kick_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 50306,
+        "sha256": "fac5be69651ca67b928bb8305a18a53951918145796dc73e3cb3f80ec40f3284"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_slam",
+      "name": "Locker Slam",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_slam_locker_slam_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1665850,
+        "sha256": "07ef9b392a93631c129fb6bbd0c8171e7d29e074514e56dfa07b1c3a8862a5ff"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_slam_locker_slam_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 254742,
+        "sha256": "a8cbf548c81663bc3219f2b1ffc79a1e619ef9d6847a61a6f173e6a0601a7db1"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_slam_locker_slam_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 37146,
+        "sha256": "469864b5eeda5f59aaed2b7543efd028913fedb958b6f194f2c2433cde4aad71"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_rush",
+      "name": "School-Gate Rush",
+      "rarity": "epic",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_rush_school_gate_rush_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 2001219,
+        "sha256": "7135f24548aeaf76de9461cef6c6813222e315bf352fd9df8c00244bafe9c93c"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_rush_school_gate_rush_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 353090,
+        "sha256": "12a0248491afee95aa64a949d80665d45b2dfa0cce51384b2c7eaa920459d673"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_rush_school_gate_rush_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 49180,
+        "sha256": "32d1f9eb4bc1a704b026704c85c1ed4387aae78a7167248f0bf57e7765c7c62a"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_bluff",
+      "name": "Delinquent Bluff",
+      "rarity": "uncommon",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_bluff_delinquent_bluff_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1435630,
+        "sha256": "e0d3c2983cb75139d963c703c421fd12db0b726bf70daea9a622d4c0d2949771"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_bluff_delinquent_bluff_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 201424,
+        "sha256": "2557e1476869deedbf9890bcc988d05ac97d26c1d3de593eaf52a071b8f76416"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_bluff_delinquent_bluff_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 29184,
+        "sha256": "328b044e11877ad83732fbd4e62395b600924055688f6e1834610401bc9e6f4c"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_bento",
+      "name": "Rooftop Bento",
+      "rarity": "uncommon",
+      "type": "heal",
+      "badge": "Heal emerald",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_bento_rooftop_bento_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1491432,
+        "sha256": "200a7255280faa72cde51c45697e764e20b8a37ec9bb4b8bb737a3b82e471126"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_bento_rooftop_bento_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 216856,
+        "sha256": "2355519eaf2167c6593d91805683881bbfebc417be71b8842d7ae410a51aa233"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_bento_rooftop_bento_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 31798,
+        "sha256": "c2226c3466f524cdb92e46cae6acbfed3ba368c5c562c0bd89fb7fe7096bef93"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_glare",
+      "name": "Banchō Glare",
+      "rarity": "epic",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_glare_bancho_glare_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1548452,
+        "sha256": "2dbef68e57f5577b59687a9691fdf78c122acdf9445fb4c29a363388d06c6363"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_glare_bancho_glare_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 216664,
+        "sha256": "a237194c6a943a771225e282f2d3438dd4eee59ecad1c773eb0528b25172ae2f"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_glare_bancho_glare_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 31388,
+        "sha256": "ce893e91e8b525da706890b2ce0bab81d5734a81c700dbdf100ffd952b495577"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "s_check",
+      "name": "Shoulder Check",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/s_check_shoulder_check_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1462375,
+        "sha256": "7fd02f73aea155c630ea9ae08a9d590024d6055111bc550b7c7fa5cf9f26017f"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/s_check_shoulder_check_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 222950,
+        "sha256": "8be002a644a38530148ba00f987d2f1d72bb2dc1633a6024581a0bb903e031e3"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/s_check_shoulder_check_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 38322,
+        "sha256": "c8a76b618919886dc82c47dd1fe1702ed764fe2e4d4a0cc7d319897368a95eec"
+      },
+      "review": "redone and passed"
+    },
+    {
+      "id": "s_tape",
+      "name": "First-Aid Tape",
+      "rarity": "common",
+      "type": "heal",
+      "badge": "Heal emerald",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/s_tape_first_aid_tape_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1138488,
+        "sha256": "80fb46c150ec050ccdb08461580143c0029fb630d81b344f493b0476d17073bd"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/s_tape_first_aid_tape_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 159884,
+        "sha256": "735c4859320d279ea4b5f4108fbea6cbc3373fee8e5b008313d422f65ba164eb"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/s_tape_first_aid_tape_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 24132,
+        "sha256": "ab9ba1a121e454c89c45f7e23afa87ef8b868c22c09c4f8db679449483371917"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "s_gate",
+      "name": "Gym-Door Breaker",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/s_gate_gym_door_breaker_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1921805,
+        "sha256": "c3d0c15debb9be24abc84dd98991ae0c375eda884c5bcfff5a946b17f9d4f29a"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/s_gate_gym_door_breaker_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 333680,
+        "sha256": "ceb58b58859d6b1d4e4cee93bf0eec1fc8533fb87d72d04a2f5b700f4b1cb8ac"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/s_gate_gym_door_breaker_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 45358,
+        "sha256": "e55d054793a8062991e021859a23854da6dfbe0a66c13174277a1a927304e700"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_slip",
+      "name": "Side Slip",
+      "rarity": "common",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_slip_side_slip_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1429846,
+        "sha256": "118b98f14e6a94de015a0fcf8cbbe6839350f3a50814a9ed6c891a08d44153c2"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_slip_side_slip_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 209790,
+        "sha256": "7c749dbd26aebf704b05b0aaa6520c30bc81e494da53cf5c0ca9e135ad01210c"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_slip_side_slip_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 33202,
+        "sha256": "4e76cd578b9ea6e3862e73d3e6b46a69b7f971592d5acb2ff6f90dd86a31df75"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_weave",
+      "name": "Bob and Weave",
+      "rarity": "uncommon",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_weave_bob_and_weave_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1460221,
+        "sha256": "00742f8f5d84e14684964dff91410da6eb8e0c53cf6f41a7c193a63d38095ec4"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_weave_bob_and_weave_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 224754,
+        "sha256": "a7376f1f23ddcdb738954c52a23600fbd361371ea910d5eefceb38362bd2679a"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_weave_bob_and_weave_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 40312,
+        "sha256": "f852ce3b30d29d350025701318d38d0967a48b0f2a4e2398647345b5d09a0482"
+      },
+      "review": "redone and passed"
+    },
+    {
+      "id": "r_liver",
+      "name": "Liver Hook",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_liver_liver_hook_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1264759,
+        "sha256": "97cdb1f0a7f209b2aaa99d24caa4f37aa9ca81194230585b4e48963cd93244e1"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_liver_liver_hook_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 176134,
+        "sha256": "ed73da32e7db30d69fc12f8d0647aac5a5612c4c8b668524fdad42f82d79dcf3"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_liver_liver_hook_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 26288,
+        "sha256": "950cbc6017e89ddffa3f10b3149f84a407e614a0a9555ec12c7c6deae86c127f"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_clinch",
+      "name": "Canvas Clinch",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_clinch_canvas_clinch_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1325641,
+        "sha256": "b0113293478305f8865b12c219b1302499a30ae66e92c65c3a716a10e0d56c65"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_clinch_canvas_clinch_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 192994,
+        "sha256": "bf5f6d22ea615e48cbad9b0d577208d964c0fba713e2343059c4f43268e42e6e"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_clinch_canvas_clinch_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 27074,
+        "sha256": "9400e4a5b1ea54282e569d8a27e8f0d9a13a68580c99fc702f313c12b68bc327"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_corner",
+      "name": "Corner-Post Smash",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_corner_corner_post_smash_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1370360,
+        "sha256": "73d5819cfd4fb77b98b326d38ba152c872def9874af022d74c0236f50db274fb"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_corner_corner_post_smash_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 188436,
+        "sha256": "d6c74c3bb6fd423a0379d2bdf00126f2739ed72c8d2a9db8ec473b95448cd3e7"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_corner_corner_post_smash_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 27160,
+        "sha256": "ff5239952e068d6e4b6ca456790c06c921eb33ba407507f1b3351c91ec0743b5"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_tide",
+      "name": "Riptide Uppercut",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_tide_riptide_uppercut_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1676805,
+        "sha256": "5196c52ab5e1b53cb432bf3b15523029e7edcf827fef97cdef3baef6ac1f6a01"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_tide_riptide_uppercut_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 272102,
+        "sha256": "009da2ec2d3bfab6d06e121d636beaa5a9049849e73e9d5ff1803fe9cac687f1"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_tide_riptide_uppercut_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 40190,
+        "sha256": "aca7cdceeda5d1f33d962565e02492a04a013d39e5e2714741703572eef8d619"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_rope",
+      "name": "Mooring-Rope Clinch",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_rope_mooring_rope_clinch_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1402829,
+        "sha256": "d19cafc61c1f6b8b6d6e9de30dec0c500bf9b4ccd3e5e3cb0e9797a873165b03"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_rope_mooring_rope_clinch_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 205130,
+        "sha256": "958a233c9dda630dbe372090a62920997758c4feda522e6974b25367d069c694"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_rope_mooring_rope_clinch_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 29358,
+        "sha256": "30f42e5e083b003845eb01435e80d5845595ff315ff3547c79b8062ce5dadc70"
+      },
+      "review": "passed full-size review"
+    },
+    {
+      "id": "r_bell",
+      "name": "Ship’s-Bell Hook",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "master": {
+        "file": "assets/battle-cards/ryo/masters/r_bell_ships_bell_hook_master.png",
+        "width": 864,
+        "height": 1152,
+        "bytes": 1691502,
+        "sha256": "1038e5f0eee60d49125e20b1fcca6908a38914e6b630278af3e74b7b973820a6"
+      },
+      "large": {
+        "file": "assets/battle-cards/ryo/large/r_bell_ships_bell_hook_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 250932,
+        "sha256": "9aef7cb218c4afa7060839efaa4445a09147537b901cdbdab9bb3425c5d07518"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/ryo/thumbs/r_bell_ships_bell_hook_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 35272,
+        "sha256": "e0da3ec1be547de2551624f3989072933e26d413ae09251d244363c529cec727"
+      },
+      "review": "passed full-size review"
+    }
+  ]
+}

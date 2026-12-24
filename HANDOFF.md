@@ -1,3 +1,11 @@
+## v6.7.20 (build `v6720`) — Ryo’s 45 Battle Cards + Shōnen Manga Impact Frame (Update 13)
+- Imported all 45 Ryo battle card assets from `origin/bot1/battle-card-art` (`0603cdc0`): 45 large WebPs (`720×1008`), 45 thumb WebPs (`256×360`), `assets/battle-cards/ryo/manifest.json`, and `docs/handoff/battle_card_art.md` (92 files total; 0 master PNGs).
+- Promoted the approved GG-292 Shōnen Manga Impact frame into one shared renderer (`window.FFF_CARD_ART` / `.card.smi`) used across all Ryo card views: battle hand, tap preview blow-up, played-card blow-up, opening hand pick, Genji Evolve / Edit Deck / Inspect / Buy / Break Down, Ring spar Enhance & Chapter 1 "Train with Aoi" Enhance, Menu → Player → Deck / Owned grid, and battle/world card reward spotlights.
+- Full-bleed `background-size: cover` art behind DOM/CSS/SVG frames, role-colored angled badges (`DMG` crimson / `GRD` cobalt / `CHG` amber / `HEAL` emerald / `SIG` flame), rarity-escalating borders & glow (Common / Uncommon / Rare / Epic / Legendary + gold crest SVG), `+N` tags & diamond pips, and `overflow: visible` on card frames and GG-291 / hand / Menu Deck containers so nothing clips.
+- Thumb (`256×360`) on hands/grids/rows; **thumb-first → `720×1008` large WebP swap** with `decoding="async"` on every blow-up, cache-busted with `?v=` + `window.FFF_BUILD`, keeping the legacy `art` portrait crop as automatic fallback.
+- Aoi stays on her current art; Kazan Rush (`ev: 'r_hbar'`) untouched; New Game+: No; Codex: No.
+- Bumped version to `v6.7.20` / `v6720` in all 4 places (`.vtag`, `#ver`, title setter, `window.FFF_BUILD="v6720"`).
+
 ## v6.7.19 (build `v6719`) — Ban's Central Tower Burning-Punch Ending
 - Implemented Ban's Central Tower burning-punch ending (`gwBanWin` + synced `R.towerWin`) per `docs/design/ban_ending/SPEC.md` and `docs/handoff/ban_ending_poses.md`, using the 7 redrawn transparent RGBA `.webp` pose sheets in `world/` (`ban_kneel`, `ban_rise`, `ban_swing`, `ban_slam`, `ban_floor_talk`, `ryo_slip`, `ryo_punch`) registered via `SHC` / `SHR` and played via `celLoop`.
 - Parameterized all staging, timing, fist-fire coordinates, and dark-aura rise values in `FFF_GW.BAN_END_CFG` so Ernest can easily tweak after playtesting, with every beat waiting for the previous step to render on screen (`waitPaint` + `celLoop` `done` callbacks).
