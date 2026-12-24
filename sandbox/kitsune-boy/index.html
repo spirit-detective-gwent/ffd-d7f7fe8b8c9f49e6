@@ -5316,7 +5316,20 @@ function v8ShutOff(fromPause) {
   v8Go('hub');
 }
 
-function v8ResultWon() { return /^CPU /.test(STATE.winner || '') ? false : true; }
+function v8ResultWon() {
+  /* Real matches store a STRING winner: '<NAME> WINS!' (P1) or 'CPU <NAME> WINS!' (CPU/P2).
+     Also accept legacy numeric / short codes defensively: 0, '0', 'P1', 'p1' = P1 win; 1, '1', 'P2', 'p2', 'CPU' = CPU win. */
+  const w = STATE.winner;
+  if (typeof w === 'number') return w === 0;
+  if (typeof w === 'string') {
+    const s = w.trim();
+    if (/^cpu\b/i.test(s) || /^p2$/i.test(s) || s === '1') return false;
+    if (s === '0' || /^p1$/i.test(s)) return true;
+    if (s) return true; /* '<NAME> WINS!' = P1 */
+  }
+  /* Unknown / empty: fall back to the round tally */
+  return (STATE.p1Wins | 0) >= (STATE.p2Wins | 0);
+}
 function v8OnResult() {
   if (V8.resDone) return;
   V8.resDone = true;
@@ -7770,7 +7783,7 @@ drawVS8 = function (c) {
 
 /* ---------- 7. YOU WIN! & YOU LOSE: Classic Winner-Takes-The-Screen Poses ---------- */
 drawResult8 = function (c) {
-  const won = STATE.winner === 0;
+  const won = v8ResultWon();
   const winIdx = won ? STATE.p1Idx : STATE.p2Idx;
   const winDef = FIGHTERS[winIdx];
   const winImg = V10_WIN_IMG[winDef.id];
@@ -8513,7 +8526,8 @@ function v11DrawSmoke(c, tx, ty, s, t) {
 }
 
 drawResult8 = function (c) {
-  const won = STATE.winner === 0;
+  v8OnResult(); /* record WINS / LOSSES / streak once per match (v10 input override no longer reaches the old ko handler) */
+  const won = v8ResultWon();
   const winIdx = won ? STATE.p1Idx : STATE.p2Idx;
   const winDef = FIGHTERS[winIdx];
   const winImg = V10_WIN_IMG[winDef.id];
