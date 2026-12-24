@@ -2967,7 +2967,7 @@ startAttack = function (f, moveKey) {
   faceOpponent(f, foe);
   f.aimDir = computeAim(f, foe);
   f.diveLean = f.aimDir > 0;
-  if (f.aimDir < 0 && f.onGround && !f.v7ComboCont && ['a1', 'a2', 'meleeA', 'lowA'].includes(moveKey)) moveKey = 'upA';
+  if (f.aimDir < 0 && f.onGround && !f.v7ComboCont && ['a1', 'a2', 'meleeA', 'lowA'].includes(moveKey) && !(f.def.id === 'lucien' && (moveKey === 'a1' || moveKey === 'a2'))) moveKey = 'upA'; /* v14: Lucien shoots up instead */
   if (f.aimDir < 0 && !f.onGround && moveKey === 'air1') moveKey = 'air2';
   const p0 = STATE.projectiles.length, a0 = STATE.arcs.length;
   _startAttack7(f, moveKey);
@@ -3160,7 +3160,7 @@ function v7CheckRingOut(f) {
   if (!(outLeft || outRight)) return;
   const red = f.hp <= f.maxHp * 0.30 && f.hp > 0;
   const outward = outLeft ? f.vx < -60 || f.v7RingDir < 0 : f.vx > 60 || f.v7RingDir > 0;
-  if (red && f.v7RingHeavy && f.hitstun > 0 && outward) {
+  if (false && red && f.v7RingHeavy && f.hitstun > 0 && outward) { /* v14: side ring-outs removed */
     const dir = outLeft ? -1 : 1;
     f.state = 'ringout'; f.v7RingDir = dir; f.v7Spin = 0;
     f.vx = dir * 380; f.vy = -260; f.onGround = false; f.hitstun = 2.0;
@@ -8519,28 +8519,39 @@ drawCheats8 = function (c) { drawCheats9(c); };
 /* ---------- YOU WIN! / YOU LOSE + Lucien's animated barrel smoke ---------- */
 const V11_LUCIEN_TIP = [65.5, 9.5]; /* barrel tip in the 68x176 pose sprite */
 function v11DrawSmoke(c, tx, ty, s, t) {
-  const N = 9, LIFE = 1.7;
+  /* v14: thin wispy rising pixel smoke ribbons curling up from the barrel tip (no round puffs) */
+  const px = Math.max(1, Math.round(s));
+  const RIBBONS = [
+    { ph: 0.0, dir: 1, amp: 1.0, col: '#f2f3ee', col2: '#c9ccd3' },
+    { ph: 2.3, dir: -1, amp: 0.8, col: '#d6d8dc', col2: '#a9a49c' },
+    { ph: 4.1, dir: 1, amp: 1.25, col: '#e6e2d8', col2: '#b8b3aa' }
+  ];
   c.save();
-  for (let i = 0; i < N; i++) {
-    const age = (t + i * LIFE / N) % LIFE;
-    const k = age / LIFE;
-    const rise = age * 30 * s;
-    const sway = Math.sin(age * 4.2 + i * 1.7) * (1.2 + age * 4.5) * s;
-    const x = Math.round(tx + sway + age * 3 * s);
-    const y = Math.round(ty - rise - 1 * s);
-    const r = Math.max(1, Math.round((1.1 + k * 3.4) * s));
-    const a = (1 - k) * (k < 0.12 ? k / 0.12 : 1);
-    /* soft outer puff + brighter core, crisp pixel squares (zero blur) */
-    c.globalAlpha = 0.34 * a;
-    c.fillStyle = '#c9ced8';
-    c.fillRect(x - r, y - r, r * 2, r * 2);
-    c.globalAlpha = 0.22 * a;
-    c.fillRect(x - r - Math.round(s), y - r + Math.round(s), Math.round(s), Math.max(1, r));
-    c.fillRect(x + r, y - r + Math.round(s * 0.5), Math.round(s), Math.max(1, r));
-    const rc = Math.max(1, Math.round(r * 0.55));
-    c.globalAlpha = 0.72 * a;
-    c.fillStyle = '#f1f2ea';
-    c.fillRect(x - rc, y - rc, rc * 2, rc * 2);
+  for (let r = 0; r < RIBBONS.length; r++) {
+    const rb = RIBBONS[r];
+    const N = 30;
+    for (let i = 0; i < N; i++) {
+      const k = i / (N - 1);                       /* 0 at barrel tip -> 1 at top */
+      const flow = t * 0.55 + rb.ph;
+      const rise = k * 40 * s;
+      const curl = Math.sin(k * 7.5 - flow * 2.4 + rb.ph) * (0.6 + k * 5.2) * rb.amp * s;
+      const drift = rb.dir * k * k * 5 * s + Math.sin(flow * 0.9 + rb.ph) * k * 1.5 * s;
+      const x = Math.round(tx + curl + drift);
+      const y = Math.round(ty - 1 * s - rise);
+      /* break the ribbon into wisps as it dissipates */
+      const gap = Math.sin(k * 11 + flow * 3 + rb.ph * 2);
+      if (k > 0.45 && gap < -0.55) continue;
+      let a = (1 - k) * (k < 0.06 ? 0.5 + k / 0.12 : 1);
+      a *= 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, k * 1.1 + 0.08));
+      if (a <= 0.03) continue;
+      const w = (k < 0.35 && r === 0) ? px + (s > 1.2 ? 0 : 0) : px;
+      c.globalAlpha = Math.min(0.85, a * (r === 0 ? 0.9 : 0.6));
+      c.fillStyle = k < 0.5 ? rb.col : rb.col2;
+      /* staggered 1px wisps: short vertical stroke near the barrel, single pixels higher up */
+      const hgt = k < 0.3 ? px * 2 : px;
+      c.fillRect(x, y, px, hgt);
+      if (r === 0 && k < 0.55 && (i % 3 === 0)) { c.globalAlpha *= 0.5; c.fillRect(x + (rb.dir > 0 ? px : -px), y + px, px, px); }
+    }
   }
   c.restore();
 }
@@ -8886,9 +8897,9 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     };
     SFX.kbEmpty = function () {
       if (!throttle('empty', 120)) return;
-      osc('square', 150, 95, 0.09, 0.07, 0);
-      osc('square', 110, 80, 0.07, 0.05, 0.07);
-      nz('lowpass', 500, 200, 0.06, 0.08, 0, 0.8);
+      /* v14: super soft muted tap (low-volume sine/triangle, smooth decay, no buzzer) */
+      osc('sine', 196, 170, 0.085, 0.016, 0, 0.012);
+      osc('triangle', 147, 130, 0.07, 0.007, 0.004, 0.014);
     };
     SFX.meteorBoom = function (big) {
       osc('sine', big ? 140 : 160, big ? 26 : 34, big ? 0.62 : 0.42, big ? 0.60 : 0.46, 0, 0.004);   /* bass-drop boom */
@@ -9049,9 +9060,261 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
   window.__SANDBOX.smartB = (who) => { const f = STATE.fighters[who], foe = STATE.fighters[1 - who]; smartB(f, foe, {}); };
   window.__SANDBOX.SFX = SFX;
   window.__SANDBOX.KB_SP_COST = KB_SP_COST;
+/* ======================= KITSUNE BOY SANDBOX v14 (pass #3): no side ring-outs + Lucien Gun-Kata polish ======================= */
+(function () {
+  /* ---------- 1. Side ring-outs removed: stage walls always hold (wall bounce kept) ---------- */
+  v7CheckRingOut = function (f) {
+    if (f.state === 'ko') return;
+    if (f.state === 'ringout') { /* legacy state can never be entered now; recover safely */ f.state = f.onGround ? 'idle' : 'jump'; }
+    const outLeft = f.x <= ARENA.leftWall + 0.5;
+    const outRight = f.x >= ARENA.rightWall - 0.5;
+    if (!(outLeft || outRight)) return;
+    if (f.hitstun > 0 && Math.abs(f.vx) > 40) {
+      const dir = outLeft ? 1 : -1;
+      if ((outLeft && f.vx <= 0) || (outRight && f.vx >= 0)) {
+        f.vx = dir * Math.max(170, Math.abs(f.vx) * 0.62);
+        f.v7RingHeavy = false;
+        STATE.shakeT = 0.08; STATE.shakeMag = 3.2;
+        for (let k = 0; k < 6; k++) STATE.particles.push({ x: f.x, y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 30, vx: dir * (60 + Math.random() * 140), vy: (Math.random() - 0.5) * 160, life: 0.2, maxLife: 0.2, size: 3, color: '#ffffff' });
+      }
+    }
+  };
+
+  /* ---------- 4 + 5. Lucien pose builder: rotate his own extended gun arm from the atk_2 frame ---------- */
+  const LU_SRC = [88, 146, 103, 137, 41.2, 137];
+  const LU_PX = 53.0, LU_PY = 27.0, LU_ET = 50, LU_ER = 16;
+  const LU_POSES = {};
+  let LU_SRC_DATA = null;
+  function luSrcData() {
+    if (LU_SRC_DATA) return LU_SRC_DATA;
+    const img = ATLAS_IMG.lucien;
+    if (!img || !(img.complete || img.width) || !(img.naturalWidth || img.width)) return null;
+    const cv = document.createElement('canvas'); cv.width = LU_SRC[2]; cv.height = LU_SRC[3];
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, LU_SRC[0], LU_SRC[1], LU_SRC[2], LU_SRC[3], 0, 0, LU_SRC[2], LU_SRC[3]);
+    LU_SRC_DATA = g.getImageData(0, 0, cv.width, cv.height);
+    return LU_SRC_DATA;
+  }
+  /* ang: degrees upward; flash: keep the baked muzzle flash */
+  function luPose(ang, flash) {
+    const key = ang + (flash ? 'f' : 'n');
+    if (LU_POSES[key]) return LU_POSES[key];
+    const src = luSrcData(); if (!src) return null;
+    const cw = LU_SRC[2], ch = LU_SRC[3], W = cw + LU_ER, H = ch + LU_ET;
+    const sd = src.data;
+    const mask = new Uint8Array(cw * ch);
+    for (let y = 0; y < 34; y++) for (let x = 51; x < cw; x++) {
+      if (sd[(y * cw + x) * 4 + 3] > 0) mask[y * cw + x] = 1;          /* whole gun arm incl. baked flash is lifted */
+    }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    const out = g.createImageData(W, H), od = out.data;
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      if (mask[y * cw + x]) continue;
+      const si = (y * cw + x) * 4, di = ((y + LU_ET) * W + x) * 4;
+      od[di] = sd[si]; od[di + 1] = sd[si + 1]; od[di + 2] = sd[si + 2]; od[di + 3] = sd[si + 3];
+    }
+    const a = -ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const py = LU_PY + LU_ET;
+    for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) {
+      const dx = X - LU_PX, dy = Y - py;
+      const sx = Math.round(LU_PX + dx * ca + dy * sa), sy = Math.round(py - dx * sa + dy * ca) - LU_ET;
+      if (sy < 0 || sy >= ch || sx < 0 || sx >= cw || !mask[sy * cw + sx]) continue;
+      if (!flash && sx >= 79) continue;                                 /* no muzzle flash on this frame */
+      const di = (Y * W + X) * 4; /* raised gun arm draws in front of hair / face */
+      const si = (sy * cw + sx) * 4;
+      od[di] = sd[si]; od[di + 1] = sd[si + 1]; od[di + 2] = sd[si + 2]; od[di + 3] = sd[si + 3];
+    }
+    g.putImageData(out, 0, 0);
+    LU_POSES[key] = cv;
+    return cv;
+  }
+  /* barrel tip in pose pixels for a given arm angle (tip ~(92,16) at angle 0) */
+  function luTip(ang) {
+    const a = -ang * Math.PI / 180, dx = 93 - LU_PX, dy = 16 - LU_PY;
+    return [LU_PX + dx * Math.cos(a) - dy * Math.sin(a), LU_PY + LU_ET + dx * Math.sin(a) + dy * Math.cos(a)];
+  }
+  function luIsFlourish(st) { return st.def && st.def.id === 'lucien' && st.state === 'attack' && (st.curMove === 'upA' || st.curMove === 'a3'); }
+  function luIsGroundShot(st) {
+    if (!st.def || st.def.id !== 'lucien' || !st.onGround) return false;
+    if (st.state === 'attack') { const mv = st.def.moves[st.curMove]; return !!(mv && mv.gunShot && st.curMove !== 'lowA'); }
+    if (st.state === 'special') return st.curMove === 'sp';
+    return false;
+  }
+  function luPoseTransform(c, meta) {
+    const scale = meta.scale;
+    return { scale, dx: Math.round(-LU_SRC[4] * scale), dy: Math.round(-(LU_SRC[5] + LU_ET) * scale) };
+  }
+  function luDrawPose(c, st, cv, meta) {
+    const t = luPoseTransform(c, meta);
+    const prev = c.imageSmoothingEnabled; c.imageSmoothingEnabled = false;
+    c.drawImage(cv, t.dx, t.dy, Math.round(cv.width * t.scale), Math.round(cv.height * t.scale));
+    c.imageSmoothingEnabled = prev;
+    return t;
+  }
+  function luLocal(t, px, py) { return [t.dx + px * t.scale, t.dy + py * t.scale]; }
+
+  function luDrawCrescent(c, sx, sy, r, a0, a1, prog) {
+    /* silver / crimson-gold rising crescent swept by the pistol arm */
+    c.save();
+    c.globalAlpha = Math.max(0, 0.9 * (1 - prog * 0.6));
+    const steps = 12;
+    const band = (rr, col, w) => {
+      c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'butt';
+      c.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const tt = i / steps, an = a0 + (a1 - a0) * tt;
+        const x = Math.round(sx + Math.cos(an) * rr), y = Math.round(sy + Math.sin(an) * rr);
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+    };
+    band(r + 1.5, '#3a0a22', 5);
+    band(r, '#c8324f', 3.5);
+    band(r - 1, '#f0c060', 2);
+    band(r - 2, '#f4f6fa', 1);
+    c.restore();
+  }
+  function luDrawUpFlash(c, x, y, ang) {
+    c.save(); c.translate(Math.round(x), Math.round(y)); c.rotate(-ang * Math.PI / 180);
+    c.fillStyle = '#5a1030';
+    c.fillRect(-2, -4, 12, 8); c.fillRect(2, -7, 4, 14);
+    c.fillStyle = '#ff6a4a'; c.fillRect(-1, -3, 10, 6); c.fillRect(3, -6, 2, 12);
+    c.fillStyle = '#ffd27a'; c.fillRect(0, -2, 8, 4);
+    c.fillStyle = '#ffffff'; c.fillRect(1, -1, 5, 2);
+    c.restore();
+  }
+
+  const _rigV14 = drawFighterRig;
+  drawFighterRig = function (c, def, st, ghostAlpha, ghostColor, silMode) {
+    if (!st || !def || def.id !== 'lucien' || silMode) return _rigV14(c, def, st, ghostAlpha, ghostColor, silMode);
+    const meta = ATLAS_META.lucien;
+    if (!meta) return _rigV14(c, def, st, ghostAlpha, ghostColor, silMode);
+    if (luIsFlourish(st)) {
+      const p = Math.min(0.999, (st.atkT || 0) / Math.max(0.05, st.atkTotal || 0.32));
+      let ang, flash = false, trail = 0;
+      if (p < 0.18) { ang = -8; }
+      else if (p < 0.46) { const k = (p - 0.18) / 0.28; ang = -8 + k * 86; trail = k; }
+      else if (p < 0.74) { ang = 78; flash = true; trail = 1; }
+      else { ang = 78 - ((p - 0.74) / 0.26) * 30; }
+      const cv = luPose(Math.round(ang / 4) * 4, flash);
+      if (!cv) return _rigV14(c, def, st, ghostAlpha, ghostColor, silMode);
+      c.save();
+      c.translate(Math.round(st.x), Math.round(st.y));
+      c.scale(st.facing || 1, 1);
+      if (!ghostAlpha && st.onGround) { c.fillStyle = 'rgba(0,0,0,0.45)'; c.beginPath(); c.ellipse(0, 0, Math.max(14, def.w * 0.68), 4.5, 0, 0, Math.PI * 2); c.fill(); }
+      if (ghostAlpha) c.globalAlpha = ghostAlpha;
+      const t = luDrawPose(c, st, cv, meta);
+      if (!ghostAlpha && trail > 0 && p < 0.8) {
+        const sh = luLocal(t, LU_PX, LU_PY + LU_ET);
+        const a0 = (-8 + 10) * Math.PI / 180 * -1 + 0.35;
+        const aEnd = -(Math.max(0, ang) + 14) * Math.PI / 180;
+        luDrawCrescent(c, sh[0] + 3, sh[1] + 2, 27, 0.32, Math.min(0.2, aEnd), Math.max(0, (p - 0.46) / 0.34));
+      }
+      c.restore();
+      return;
+    }
+    if (luIsGroundShot(st)) {
+      const up = !!st.kbAimUp;
+      const p = Math.min(0.999, (st.atkT || 0) / Math.max(0.05, st.atkTotal || 0.25));
+      const flash = p >= 0.12 && p <= 0.62;
+      const cv = luPose(up ? 40 : 0, flash);
+      if (!cv) return _rigV14(c, def, st, ghostAlpha, ghostColor, silMode);
+      c.save();
+      c.translate(Math.round(st.x), Math.round(st.y));
+      c.scale(st.facing || 1, 1);
+      if (!ghostAlpha && st.onGround) { c.fillStyle = 'rgba(0,0,0,0.45)'; c.beginPath(); c.ellipse(0, 0, Math.max(14, def.w * 0.68), 4.5, 0, 0, Math.PI * 2); c.fill(); }
+      if (ghostAlpha) c.globalAlpha = ghostAlpha;
+      luDrawPose(c, st, cv, meta);
+      c.restore();
+      return;
+    }
+    return _rigV14(c, def, st, ghostAlpha, ghostColor, silMode);
+  };
+
+  /* Launcher: drop the old rising-kick whip ribbon (replaced by the Gun-Kata crescent drawn with the pose) */
+  const _spawnArcV14 = spawnArc;
+  spawnArc = function (f, move, isSpecial, overrideKind) {
+    const before = STATE.arcs.length;
+    const r = _spawnArcV14(f, move, isSpecial, overrideKind);
+    if (f && f.def && f.def.id === 'lucien' && !isSpecial && f.state === 'attack' && (f.curMove === 'upA' || f.curMove === 'a3')) {
+      STATE.arcs.splice(before);
+    }
+    return r;
+  };
+
+  /* ---------- 5. Straight-line aimed shots toward the opponent's position at the moment of firing ---------- */
+  function luFoeAirborne(f, foe) { return !!foe && (!foe.onGround || foe.y < f.y - 26); }
+  function luAimShots(f, from, isShotMove) {
+    if (!f || !f.def || f.def.id !== 'lucien') return;
+    if (!isShotMove || !f.onGround) { if (f.onGround) f.kbAimUp = false; return; }
+    const foe = v7Foe(f);
+    const up = luFoeAirborne(f, foe);
+    f.kbAimUp = up;
+    const dir = f.facing || 1;
+    for (let i = from; i < STATE.projectiles.length; i++) {
+      const pr = STATE.projectiles[i];
+      if (pr.owner !== f || pr.isSuper || pr.lucienDownShot) continue;
+      if (pr.kind !== 'bullet' && pr.kind !== 'heavyBullet') continue;
+      const sp = Math.hypot(pr.vx, pr.vy) || 640;
+      if (up && foe) {
+        /* muzzle at the raised barrel tip */
+        const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
+        const tip = luTip(40);
+        pr.x = f.x + dir * (-LU_SRC[4] + tip[0]) * sc;
+        pr.y = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
+        let dx = (foe.x - pr.x) * dir;
+        let dy = (foe.y - foe.def.h * 0.52) - pr.y;
+        if (dx < 6) dx = 6;
+        let ang = Math.atan2(dy, dx);
+        ang = Math.max(-72 * Math.PI / 180, Math.min(20 * Math.PI / 180, ang));
+        pr.vx = dir * Math.cos(ang) * sp;
+        pr.vy = Math.sin(ang) * sp;
+        pr.kbAimAng = ang;
+        pr.px = pr.x; pr.py = pr.y;
+      } else {
+        pr.vx = dir * sp; pr.vy = 0;
+      }
+    }
+    /* tilt the muzzle-rail arc along the shot */
+    if (up) {
+      for (let i = STATE.arcs.length - 1; i >= 0; i--) {
+        const a = STATE.arcs[i];
+        if (a.fid === 'lucien' && (a.shape === 'gun_muzzle' || a.shape === 'heavy_rail')) {
+          const pr = STATE.projectiles.find(q => q.owner === f && q.kbAimAng !== undefined);
+          a.aimAng = pr ? pr.kbAimAng : -40 * Math.PI / 180;
+          if (pr) { a.x = pr.x; a.y = pr.y; }
+          break;
+        }
+      }
+    }
+  }
+  const _saV14 = startAttack;
+  startAttack = function (f, moveKey) {
+    const p0 = STATE.projectiles.length;
+    const r = _saV14(f, moveKey);
+    if (f && f.def && f.def.id === 'lucien') {
+      const mv = f.def.moves[f.curMove];
+      luAimShots(f, p0, !!(f.state === 'attack' && mv && mv.gunShot && f.curMove !== 'lowA'));
+    }
+    return r;
+  };
+  const _ssV14 = startSpecial;
+  startSpecial = function (f, foe, isDash) {
+    const p0 = STATE.projectiles.length;
+    const r = _ssV14(f, foe, isDash);
+    if (f && f.def && f.def.id === 'lucien' && f.state === 'special') luAimShots(f, p0, f.curMove === 'sp' && f.onGround);
+    return r;
+  };
+
+  window.__SANDBOX.v14 = { luPose, luTip, luIsFlourish, luIsGroundShot };
+})();
+
+
 })();
 
 })();
+
 
 </script>
 </body>
