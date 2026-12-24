@@ -48,11 +48,14 @@ async def join_punks(g):
     await g.wait(400)
     # click "Back the Punks" if a dialog is up
     clicked = await g.ev("""(function(){
-      var btns=[...document.querySelectorAll('#wdlg button, button')].filter(function(b){return /Back the Punks/i.test(b.textContent||'');});
+      var btns=[...document.querySelectorAll('#wdlg button, button')].filter(function(b){return /Back the Punks|Side with Nails. Punks/i.test(b.textContent||'');});
       if(!btns.length) return 'no-btn:'+([...document.querySelectorAll('#wdlg button,button')].map(function(b){return b.textContent;}).slice(0,8));
       btns[0].click(); return 'clicked';
     })()""")
     print('CLICK', clicked)
+    await g.wait(500)
+    c2 = await g.ev("""(function(){ var b=[...document.querySelectorAll('#wdlg button')].filter(function(x){return /Commit to/.test(x.textContent||'');})[0]; if(!b) return 'no-commit'; b.click(); return 'commit '+b.textContent.trim(); })()""")
+    print('COMMIT', c2)
     await g.wait(600)
     return await g.ev("({fight:!!W.dgFight,ctxs:window.__ctxs.length,last:window.__ctxs[window.__ctxs.length-1]})")
 

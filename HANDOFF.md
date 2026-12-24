@@ -1,3 +1,12 @@
+## v6.7.21 (build `v6721`) — Chapter 2 Crew-Choice Card (Update 14)
+- Replaced only the first Chapter 2 border crew-choice prompt (13s `ask()` / border prompt) with the approved card from `origin/bot1/approved-skip-and-crew-card` (`92197830`, `docs/design/crew_choice_card/SPEC.md` + `crew_choice.html`), per Gwent Game Issue #9 comment 8047334729.
+- New card: D3 band with neutral gold bars, Aoi’s portrait (`portraits/aoi_neutral.webp`) on the right in a gold ring, gold `STORY CHOICE` badge (`#e8a828` / `#1a1206`) on all four borders (X1–X4), title `Which crew do you side with?`, Aoi’s line `Two crews are going at it right here. Pick who we jump in for — whoever we help becomes our crew.`, note `You'll confirm before locking in.`
+- Buttons: `Walk away` plus crew-coloured `Side with Gōda’s Hustlers`, `Side with Nails’ Punks`, `Side with Jin’s Syndicate`, `Side with Masa’s Riders` (curly apostrophes, colours/ink from `FC313`), with no `(fight the …)` suffix.
+- Implemented as a post-render restyle (`FFF_CC721`) so every button keeps its own callback: Walk away keeps the 13t jab, and each crew button still opens the unchanged GGD-313 confirmation card (`fc313Card`). `ask(C, only)` is unchanged, so single-fighter / `g38tBack(side)` entries keep the one-crew offer in the new layout.
+- Updated three older non-gate helper scripts (`tools/corners/t12_handshake.py`, `tools/corners/shots_ba.py`, `tools/alleyjoin/run_flow.py`) to find the new `Side with …` buttons and click `Commit to …` on the confirmation card.
+- New Game+: No. Codex: No.
+- Bumped version to `v6.7.21` / `v6721` in all 4 places (`.vtag`, `#ver`, title setter, `window.FFF_BUILD="v6721"`).
+
 ## v6.7.20 (build `v6720`) — Ryo’s 45 Battle Cards + Shōnen Manga Impact Frame (Update 13)
 - Imported all 45 Ryo battle card assets from `origin/bot1/battle-card-art` (`0603cdc0`): 45 large WebPs (`720×1008`), 45 thumb WebPs (`256×360`), `assets/battle-cards/ryo/manifest.json`, and `docs/handoff/battle_card_art.md` (92 files total; 0 master PNGs).
 - Promoted the approved GG-292 Shōnen Manga Impact frame into one shared renderer (`window.FFF_CARD_ART` / `.card.smi`) used across all Ryo card views: battle hand, tap preview blow-up, played-card blow-up, opening hand pick, Genji Evolve / Edit Deck / Inspect / Buy / Break Down, Ring spar Enhance & Chapter 1 "Train with Aoi" Enhance, Menu → Player → Deck / Owned grid, and battle/world card reward spotlights.

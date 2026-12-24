@@ -63,8 +63,11 @@ async def join_other(g):
       var side = (G38T.FAC[C.A.id]==='arc') ? 'Z' : 'A'; try{ g38tBack(side); }catch(e){ return 'err '+e.message; } return 'asked '+side+' '+C.A.id+','+C.Z.id; })()""")
     print('JOIN other', r)
     await g.wait(400)
-    c = await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /^.?Back the /i.test((x.textContent||'').trim()) && !/^.?Back the Punks/.test((x.textContent||'').trim())&&x.offsetParent!==null;})[0]; if(!b) return 'nobtn:'+[...document.querySelectorAll('button')].map(function(x){return x.textContent}).join('|'); b.click(); return 'clicked '+b.textContent; })()""")
+    c = await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){var t=(x.textContent||'').trim(); return (/^.?Back the /i.test(t) && !/^.?Back the Punks/.test(t) || /Side with/.test(t) && !/Nails. Punks/.test(t)) && x.offsetParent!==null;})[0]; if(!b) return 'nobtn:'+[...document.querySelectorAll('button')].map(function(x){return x.textContent}).join('|'); b.click(); return 'clicked '+b.textContent; })()""")
     print('CLICK', c)
+    await g.wait(500)
+    c2 = await g.ev("""(function(){ var b=[...document.querySelectorAll('#wdlg button')].filter(function(x){return /Commit to/.test(x.textContent||'');})[0]; if(!b) return 'no-commit'; b.click(); return 'commit '+b.textContent.trim(); })()""")
+    print('COMMIT', c2)
     await g.wait(600)
     return await g.ev("({fight:!!W.dgFight,ctxs:window.__ctxs.length})")
 

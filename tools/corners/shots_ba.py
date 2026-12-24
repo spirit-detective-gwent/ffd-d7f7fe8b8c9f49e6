@@ -65,7 +65,9 @@ async def handshake_video():
         # join + win
         await g.ev("""(function(){ var C=W.g38c; if(!C) return 0; var side=(G38T.FAC[C.A.id]==='arc')?'A':'Z'; g38tBack(side); return 1; })()""")
         await g.wait(400)
-        await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /Back the Punks/i.test(x.textContent||'');})[0]; if(b) b.click(); return 1; })()""")
+        await g.ev("""(function(){ var b=[...document.querySelectorAll('button')].filter(function(x){return /Back the Punks|Side with Nails. Punks/i.test(x.textContent||'');})[0]; if(b) b.click(); return 1; })()""")
+        await g.wait(500)
+        await g.ev("""(function(){ var b=[...document.querySelectorAll('#wdlg button')].filter(function(x){return /Commit to/.test(x.textContent||'');})[0]; if(b) b.click(); return 1; })()""")
         await g.wait(500)
         await g.win_fight(True)
         # capture frames through cine
