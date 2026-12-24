@@ -15,7 +15,8 @@
    "Enemies",
    "Places",
    "Items",
-   "Guide"
+   "Skills",
+   "Tutorials"
   ],
   "player_subs": [
    "Bond",
@@ -36,7 +37,8 @@
    "Students",
    "Challengers",
    "Enemies",
-   "Places"
+   "Places",
+   "Guide"
   ]
  },
  "banned_codex": [

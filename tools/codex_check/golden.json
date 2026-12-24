@@ -794,7 +794,7 @@
     "outfit_suit",
     "outfit_sukajan"
    ],
-   "guide/ch1": [
+   "tutorials/ch1": [
     "bond",
     "guide_relays",
     "how_a_turn",
@@ -829,7 +829,7 @@
     "tip_tags",
     "tip_vend"
    ],
-   "guide/ch2": [
+   "skills/ch2": [
     "gsk_ace",
     "gsk_alley",
     "gsk_cheap",
@@ -841,7 +841,9 @@
     "tech_assist",
     "tech_cover",
     "tech_evolve",
-    "tech_sneak",
+    "tech_sneak"
+   ],
+   "tutorials/ch2": [
     "tip_c2call",
     "tip_c2counter",
     "tip_c2hide",

@@ -356,6 +356,17 @@ def _last_match(pattern, text):
     return found[-1] if found else None
 
 
+
+def parse_codex_folio(text, rc):
+    m = re.search(r'codex_folio_check:\s*(\d+)\s*PASS,\s*(\d+)\s*FAIL', text)
+    if m:
+        p, f = int(m.group(1)), int(m.group(2))
+        status = 'PASS' if (f == 0 and rc == 0) else 'FAIL'
+        bad = [ln for ln in text.splitlines() if ln.startswith('[FAIL]')][:8]
+        detail = f'{p} PASS, {f} FAIL' + ('\n' + '\n'.join(bad) if bad else '')
+        return status, p, 0, f, detail
+    return ('PASS' if rc == 0 else 'FAIL'), 0, 0, (0 if rc == 0 else 1), f'exit {rc}; no summary line'
+
 def parse_codex(text, rc):
     match = _last_match(r'(\d+) FAIL, (\d+) WARN, (\d+) PASS', text)
     if not match:
@@ -646,6 +657,9 @@ def run_build_checks(root, args):
         shutil.rmtree(out, ignore_errors=True)
     codex.detail = (codex.detail + '\nvia ' + py).strip()
     rows.append(codex)
+    cfc = os.path.join(root, 'tools', 'codex_check', 'codex_folio_check.py')
+    if os.path.exists(cfc):
+        rows.append(run_checker('codex_folio_check', [py, cfc], root, 180, parse_codex_folio))
     # GG-297 permanent New Game+ coverage guardrail (Ernest, Dec 21 2026): every saved progress key
     # (fresh(), runtime SAVE keys, separate localStorage keys) needs a recorded NG+ decision in
     # tools/ngplus_check/ngplus_decisions.json that matches what ngBuild really does. A new key with no
