@@ -4,7 +4,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WT = HERE.parent.parent
-TABS = ['people', 'enemies', 'places', 'items', 'guide']
+TABS = ['people', 'enemies', 'places', 'items', 'skills', 'tutorials']
+CH_TABS = {'enemies', 'places', 'items'}
 ARROW = r'(?:\u2192|\u203a|->|&rarr;)'
 
 # ------------------------------------------------------------------ report
@@ -190,12 +191,12 @@ def tier1(R, reg, meta, rules, src, wt):
     live = [e for e in ents if e['ch'] in (1, 2)]
     reg_ids = {e['id'] for e in ents}
     if mode == 'legacy':
-        R.add('K0', 1, 'FAIL', 'CODEX2 table + 5-tab Codex present in index.html',
+        R.add('K0', 1, 'FAIL', 'CODEX2 table + 6-tab Codex present in index.html',
               ['CODEX2 is not defined in the game (report-only baseline: rows below are measured against the old Codex: CXD, V630_FOES, v630Places, v630Cast, CX_STU, Challengers, v630Items, How to Play)'],
               'Metadata (alias / skip / room parents) read from %s.' % meta.get('src'))
     else:
         miss = [n for n, v in (('CODEX2_ALIAS', reg.get('alias')), ('CODEX2_SKIP', reg.get('skip')), ('CODEX2_LEGACY', reg.get('legacy'))) if v is None]
-        R.add('K0', 1, status(miss), 'CODEX2 table + 5-tab Codex present in index.html', ['missing ' + m for m in miss],
+        R.add('K0', 1, status(miss), 'CODEX2 table + 6-tab Codex present in index.html', ['missing ' + m for m in miss],
               'CODEX2 has %d rows (%s).' % (len(rows), mode))
 
     def target(i):
@@ -482,9 +483,10 @@ PROBE = r"""(function(){
  var vw=document.documentElement.clientWidth, o={};
  o.tab=(root.querySelector('[data-cx2-tab].on')||{}).dataset; o.tab=o.tab?o.tab.cx2Tab:'';
  o.ch=(root.querySelector('[data-cx2-ch].on')||{}).dataset; o.ch=o.ch?o.ch.cx2Ch:'';
- var rows=[].slice.call(root.querySelectorAll('[data-cx2-id]'));
+ var rows=[].slice.call(root.querySelectorAll('[data-cx2-id],[data-cx2-tut]'));
  o.rows=rows.length; o.locked=rows.filter(function(r){return r.classList.contains('locked')}).length;
  o.count=((root.querySelector('.cx2-count')||{}).textContent||'').trim();
+ o.secs=[].slice.call(root.querySelectorAll('.cx2-grp')).map(function(g){var n=g.nextElementSibling,rows=0,locked=0;while(n&&!n.classList.contains('cx2-grp')){if(n.matches('[data-cx2-id]')){rows++;if(n.classList.contains('locked'))locked++;}n=n.nextElementSibling;}return [(g.childNodes[0]&&g.childNodes[0].textContent||g.textContent||'').trim(),((g.querySelector('i')||{}).textContent||'').trim(),rows,locked];});
  o.badges=[].slice.call(root.querySelectorAll('[data-cx2-tab]')).map(function(t){return t.dataset.cx2Tab+':'+((t.querySelector('.n')||{}).textContent||'')});
  var over=[], small=[], tiny=[];
  [].slice.call(root.querySelectorAll('*')).forEach(function(el){var r=el.getBoundingClientRect(); if(!r.width||!r.height) return; var cs=getComputedStyle(el); if(cs.visibility==='hidden'||cs.display==='none') return;
@@ -515,8 +517,9 @@ async def _state(p, bh, index, codex2, ui, name, quick, out):
             await pg.screenshot(path=str(Path(out) / ('legacy_%s.png' % name)))
             res['legacy'] = await bh.ev(pg, "(function(){var p=document.getElementById('wpause');if(!p)return {};var vw=document.documentElement.clientWidth;var over=[].slice.call(p.querySelectorAll('*')).filter(function(e){var r=e.getBoundingClientRect();return r.width&&r.right>vw+1}).length;var t=p.innerText;return {over:over,leak:(t.match(/undefined|NaN|\\[object/)||[''])[0],imgs:[].slice.call(p.querySelectorAll('img')).filter(function(i){return !(i.complete&&i.naturalWidth>0)}).length}})()")
             return res
-        chs = ['2'] if quick else (['1'] if name == 'ch1_mid' else ['2', '1', 'all'])
+        chs_all = ['2'] if quick else (['1'] if name == 'ch1_mid' else ['2', '1', 'all'])
         for tab in TABS:
+            chs = chs_all if tab in CH_TABS else ['all']
             for ch in chs:
                 await bh.ev(pg, "CX2.open(%s,%s)" % (json.dumps(tab), json.dumps(ch)))
                 await pg.wait_for_timeout(350)
@@ -545,7 +548,7 @@ async def _state(p, bh, index, codex2, ui, name, quick, out):
                 res['detail'].append(det)
         # locked row hint
         res['lockhint'] = await bh.ev(pg, """(function(){CX2.open('people','all');var r=document.querySelector('#wpause .cx2 [data-cx2-id].locked');if(!r)return {none:1};return {id:r.dataset.cx2Id,txt:r.textContent.trim().slice(0,120),hint:!!r.querySelector('.hint')}})()""")
-        res['counts'] = await bh.ev(pg, "(function(){var o={};['people','enemies','places','items','guide'].forEach(function(t){['1','2','all'].forEach(function(c){var R=CX2.rows(t,c);o[t+'/'+c]=[R.filter(function(r){return r.ok}).length,R.length]})});return o})()")
+        res['counts'] = await bh.ev(pg, "(function(){var o={};['people','enemies','places','items','skills','tutorials'].forEach(function(t){['1','2','all'].forEach(function(c){var R=CX2.rows(t,c);o[t+'/'+c]=[R.filter(function(r){return r.ok}).length,R.length]})});return o})()")
         if name == 'old_save':
             res['backfill'] = await bh.ev(pg, "(function(){var want=['gouki','mb_lib','library','infirmary','c2_gym','st_la','st_sh','mb2_arcade','c2_punk','tip_tags','bond','kurogane','tech_sneak'];return want.filter(function(k){return !(SAVE.cx2&&SAVE.cx2[k])})})()")
     finally:
@@ -578,7 +581,8 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
         for v in r['views']:
             tag = '%s %s' % (r['state'], v.get('want'))
             if v.get('err'): lay.append('%s: %s' % (tag, v['err'])); continue
-            if v.get('tab') + '/' + v.get('ch') != v.get('want'): lay.append('%s: opened %s/%s' % (tag, v.get('tab'), v.get('ch')))
+            want_tab, want_ch = (v.get('want') or '/').split('/', 1)
+            if v.get('tab') != want_tab or (want_tab in CH_TABS and v.get('ch') != want_ch): lay.append('%s: opened %s/%s' % (tag, v.get('tab'), v.get('ch')))
             if v.get('hscroll', 0) > 0: lay.append('%s: horizontal overflow %spx' % (tag, v['hscroll']))
             if v.get('over'): lay.append('%s: past the edge: %s' % (tag, ', '.join(v['over'][:3])))
             if v.get('small'): lay.append('%s: tap target < 44px: %s' % (tag, ', '.join(v['small'][:3])))
@@ -591,13 +595,32 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
                 if pl[2] and pl[2] > 0: lay.append('%s pill %s: overflow' % (tag, pl[0]))
                 if pl[3]: lay.append('%s pill %s: "%s"' % (tag, pl[0], pl[3]))
                 if pl[1] is not None and pl[1] > v.get('rows', 0): lay.append('%s pill %s: shows more rows than All' % (tag, pl[0]))
-            m = re.match(r'(\d+)\s*/\s*(\d+)', v.get('count') or '')
-            if not m: cnt.append('%s: header count missing ("%s")' % (tag, v.get('count')))
-            else:
+            badges = [b for b in (v.get('badges') or []) if b and not str(b).endswith(':')]
+            if badges:
+                cnt.append('%s: red tab badge present (%s)' % (tag, ', '.join(badges)))
+            # Counts the UI still shows: the old header pill (.cx2-count) and the section counts (group headers "n / m")
+            hdr = (v.get('count') or '').strip()
+            if hdr:
+                m = re.match(r'(\d+)\s*/\s*(\d+)', hdr)
+                if not m: cnt.append('%s: header count unreadable ("%s")' % (tag, hdr))
+                else:
+                    n, tot = int(m.group(1)), int(m.group(2))
+                    if tot != v.get('rows'): cnt.append('%s: header total %d but %d rows listed' % (tag, tot, v.get('rows')))
+                    if n != v.get('rows') - v.get('locked'): cnt.append('%s: header %d unlocked but %d unlocked rows listed' % (tag, n, v.get('rows') - v.get('locked')))
+            secs = v.get('secs') or []
+            if want_tab in ('people', 'enemies', 'places', 'items') and v.get('rows') and not secs:
+                cnt.append('%s: no section counts shown for %d rows' % (tag, v.get('rows')))
+            sum_rows = 0
+            for sec in secs:
+                label, txt, srows, slocked = (list(sec) + ['', '', 0, 0])[:4]
+                sum_rows += srows
+                m = re.match(r'(\d+)\s*/\s*(\d+)', txt or '')
+                if not m: cnt.append('%s: section "%s" count missing ("%s")' % (tag, label, txt)); continue
                 n, tot = int(m.group(1)), int(m.group(2))
-                if n > tot: cnt.append('%s: %d / %d' % (tag, n, tot))
-                if tot != v.get('rows'): cnt.append('%s: header total %d but %d rows listed' % (tag, tot, v.get('rows')))
-                if n != v.get('rows') - v.get('locked'): cnt.append('%s: header %d unlocked but %d unlocked rows listed' % (tag, n, v.get('rows') - v.get('locked')))
+                if n > tot: cnt.append('%s: section "%s" %d / %d' % (tag, label, n, tot))
+                if tot != srows: cnt.append('%s: section "%s" shows total %d but %d rows listed' % (tag, label, tot, srows))
+                if n != srows - slocked: cnt.append('%s: section "%s" shows %d unlocked but %d unlocked rows listed' % (tag, label, n, srows - slocked))
+            if secs and sum_rows != v.get('rows'): cnt.append('%s: sections hold %d rows but %d rows listed' % (tag, sum_rows, v.get('rows')))
         for d in r.get('detail', []):
             tag = '%s %s detail %s' % (r['state'], d.get('tab'), d.get('id'))
             if d.get('err'): det.append('%s: %s' % (tag, d['err'])); continue
@@ -611,7 +634,7 @@ async def tier2(R, index, codex2, ui, out, quick, jobs, reg):
         if not isinstance(lh, dict): det.append('%s: locked-row probe failed: %s' % (r['state'], str(lh)[:160])); lh = {}
         if lh.get('id') and not lh.get('hint'): det.append('%s: locked row %s has no hint' % (r['state'], lh['id']))
         if r.get('backfill'): det.append('old_save: backfill left these locked: %s' % ', '.join(r['backfill']))
-    R.add('K12', 2, status(cnt), 'Counters: header n / m = rows; tab badges add up', cnt)
+    R.add('K12', 2, status(cnt), 'Counters: section n / m = rows listed (unlocked / total); no red tab badges', cnt)
     R.add('K16', 2, status(lay), 'Layout 390×844: 5 tabs × Ch 2 / Ch 1 / All, pills, no overflow, tap ≥44 px, text ≥11 px, portraits load', lay)
     R.add('K17', 2, status(det), 'Detail view: heading, hero portrait, Show on map; locked row shows ???+hint; old-save backfill', det)
     full = [r for r in res if r.get('state') == 'ch2_full' and r.get('counts')]

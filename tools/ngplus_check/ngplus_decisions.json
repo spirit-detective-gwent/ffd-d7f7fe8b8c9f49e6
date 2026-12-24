@@ -321,6 +321,18 @@
    "status": "recorded",
    "where": "runtime SAVE"
   },
+  "cx2SkillOrder": {
+   "decision": "always_kept",
+   "reason": "Codex Skills unlock order: always kept with Codex (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
+  "cx2TutOrder": {
+   "decision": "always_kept",
+   "reason": "Codex Tutorials unlock order: always kept with Codex (approved NG+ Folio design).",
+   "status": "recorded",
+   "where": "runtime SAVE"
+  },
   "cxFood": {
    "decision": "always_kept",
    "reason": "Codex entries: always kept (approved NG+ Folio design).",
