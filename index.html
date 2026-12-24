@@ -103856,7 +103856,7 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
       d.style.transform = 'translate3d(' + (m.s.x - w / 2).toFixed(1) + 'px,' + (m.s.y - w * 0.17 + 2).toFixed(1) + 'px,0)'; d.style.zIndex = String(Math.max(1, (parseInt(m.s.el.style.zIndex, 10) || 100) - 2)); }); }
   function hideUI() { var b = document.getElementById('op2b'); if (b) b.style.display = 'none'; rings([], ''); }
   O2.state = { lit: { ryo: 0, aoi: 0 }, n: 0, who: 'ryo' };
-  function frame() { if (O2.on) { hideUI(); return; } var b = btn(), ok = false; try { ok = opnCtxOk() && W.on && !W.chase && !W.menu && !document.querySelector('.dlg.on,#menu.on'); } catch (e) { ok = false; }
+  function frame() { if (O2.on) { hideUI(); return; } var b = btn(), ok = false; try { ok = opnCtxOk() && W.on && !W.chase && !W.menu && !document.querySelector('.dlg.on,#menu.on,#wpause.on,#cf-tut-modal,#settings.on'); /* v6.7.18: no overworld SPECIAL over menu / Codex / tutorial card */ } catch (e) { ok = false; }
     if (!ok || !opnHas('hanabi')) { hideUI(); return; } var who = opnWho(), M = men(), lit = ready(who) && M.length > 0;
     paintBtn(b, who); b.style.display = 'inline-block'; b.classList.toggle('on', !!lit); b.classList.toggle('dim', !lit);
     O2.state = { lit: { ryo: (who === 'ryo' && lit) ? 1 : 0, aoi: (who === 'aoi' && lit) ? 1 : 0 }, n: M.length, who: who };
@@ -115114,7 +115114,7 @@ var CODEX2_ICONS = {
       '<path d="M126 110 L132 100 L138 110" fill="#E6D3AD"/></svg>' +
       '<div class="lab" style="left:8px;top:8px">ENEMY SIGHT</div>' +
       '<div class="tok" style="width:54px;height:54px;left:50%;margin-left:-27px;top:40px"><img src="portraits/chinpira_neutral.webp" alt=""></div>' +
-      '<div class="lab" style="right:6px;top:56px">FACES AWAY ↑</div>' +
+      '<div class="lab" style="right:6px;top:56px;padding-right:9px">FACES AWAY ↑</div>' +
       '<div class="lab" style="left:8px;top:114px;text-align:center">APPROACH<br>FROM BEHIND</div>' +
       '<div class="tok" style="width:54px;height:54px;left:50%;margin-left:-27px;top:144px"><img src="portraits/ryo_neutral.webp" alt=""></div>' +
       '<div class="lab" style="left:calc(50% + 34px);top:162px">RYO</div>' +
@@ -115471,11 +115471,17 @@ var CODEX2_ICONS = {
     else if (act === 'close' || act === 'done') { closeTutModal(); }
   }, true);
 
-  document.addEventListener('keydown', function (e) {
-    if (!TUT.card) return;
-    if (e.key === 'ArrowRight' && TUT.page < TUT.card.pages.length - 1) { e.preventDefault(); TUT.page++; renderTutModal(); }
-    else if (e.key === 'ArrowLeft' && TUT.page > 0) { e.preventDefault(); TUT.page--; renderTutModal(); }
-    else if (e.key === 'Escape') { e.preventDefault(); closeTutModal(); }
+  /* v6.7.18 HOLD: window capture runs before the game's input layer (window capture, stopImmediatePropagation) */
+  window.addEventListener('keydown', function (e) {
+    if (!TUT.card || !document.getElementById('cf-tut-modal')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'Escape' || k === 'Esc') {
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      if (k === 'ArrowRight') { if (TUT.page < TUT.card.pages.length - 1) { TUT.page++; renderTutModal(); } }
+      else if (k === 'ArrowLeft') { if (TUT.page > 0) { TUT.page--; renderTutModal(); } }
+      else closeTutModal();
+    }
   }, true);
 
   window.FFF_TUT = {
@@ -115734,6 +115740,12 @@ var CODEX2_ICONS = {
       var tid = 'tech_' + which;
       try { var prev = document.getElementById('techcard'); if (prev) prev.remove(); var pf = document.getElementById('techflash'); if (pf) pf.remove(); } catch (e) {}
       cxSeen(tid, true);
+      try { if (typeof cxAdd === 'function') cxAdd(tid, 1); } catch (eA) {}
+      /* v6.7.18 HOLD: Tutorial Pop-Ups OFF -> save to Codex > Tutorials, no Folio card, still call done() (matches helpTip) */
+      if (typeof tipsOn === 'function' && !tipsOn()) {
+        try { if (typeof done === 'function') done(); } catch (eD) {}
+        return;
+      }
       openTutCard(tid, { popup: true, done: done });
     };
   }
@@ -116002,6 +116014,7 @@ var CODEX2_ICONS = {
   setTimeout(function () { try { cxBackfill(); } catch (e) {} }, 2500);
   return 1;
 })();
+try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss.textContent = 'body:has(#wpause.on) #op2b,body:has(#wpause.on) .op2ring,body:has(#cf-tut-modal) #op2b,body:has(#cf-tut-modal) .op2ring,body:has(#settings.on) #op2b,body:has(#settings.on) .op2ring{display:none!important}'; document.head.appendChild(spCss); } catch (eSp) {} /* v6.7.18 HOLD: the overworld SPECIAL button lives on <body> above #app, and its frame loop stops while the menu is open, so hide it with CSS while the menu / Codex / tutorial card / Settings is open */
 /* ===== CODEX_FOLIO_END ===== */
 /* ===== end revamped Codex ===== */
 /* GG286_BEGIN: Nails-route High Score Stop 4 soft-lock hotfix.
@@ -116317,9 +116330,9 @@ var CODEX2_ICONS = {
         '<div class="cf-perk-row"><div><b>SH\u014cNEN SHOWDOWN BONUS</b><small>' + phEsc(ssBonus) + '</small></div><button type="button" class="cf-mini-link" data-a="cfCodex" data-cx="shonen_showdown">\u203a CODEX</button></div></div>';
       var skills = [
         ['Sync Break', 'GENJI', 'Switch partner immediately after breaking an enemy guard.', 'tech_assist'],
-        ['Cover Up', 'GENJI', 'Mitigate +1 damage &amp; gain +5 Guard after a Double.', 'tech_cover'],
+        ['Cover Up', 'GENJI', 'Multi-hit enemy card: each hit after the first deals 1 less damage (never below 0).', 'tech_cover'],
         ['Sneak Attack', 'GENJI', '+10 Spirit from front strike \u00b7 +20 Spirit from back ambush.', 'tech_sneak'],
-        ['Alley Cat', 'NAILS', 'Ambush from behind: enemy starts battle at 65% HP.', 'gsk_alley'],
+        ['Alley Cat', 'NAILS', 'Ambush from behind: enemy starts battle at 62% HP.', 'gsk_alley'],
         ['Cheap Shot', 'NAILS', 'Follow-up after Alley Cat: strike an extra enemy at battle start.', 'gsk_cheap'],
         ['Hanabi Shot', 'G\u014cDA', 'Spirit blast for 10 Spirit: first wave starts at 80% HP, no Guard.', 'gsk_hanabi']
       ];

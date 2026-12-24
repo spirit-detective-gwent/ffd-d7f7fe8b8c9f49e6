@@ -239,7 +239,7 @@ async def run_check(shots_dir=None):
                   len(legacy_missing) == 0, f"missing={legacy_missing}")
 
             # 7. Story pop-up handover (c2TechShow & modal helpTip) — zero double pop-ups!
-            await bh.ev(pg, "(function(){var wp=document.getElementById('wpause');if(wp)wp.classList.remove('on');window.__tutDoneFired=0;c2TechShow('assist',function(){window.__tutDoneFired++;});return 1})()")
+            await bh.ev(pg, "(function(){var wp=document.getElementById('wpause');if(wp)wp.classList.remove('on');ST.set=ST.set||{};ST.set.tips=true;window.__tutDoneFired=0;c2TechShow('assist',function(){window.__tutDoneFired++;});return 1})()")
             await pg.wait_for_timeout(350)
             pop_info = await pg.evaluate("""() => {
                 const m = document.getElementById('cf-tut-modal');
@@ -353,6 +353,68 @@ async def run_check(shots_dir=None):
             check('Immediate cxAdd->cxSeen mirror & NG+ keeps cx2/cx2New/cx2SkillOrder/cx2TutOrder',
                   mirror_ng and mirror_ng['mirrored'] and len(mirror_ng['kept']) == 4,
                   str(mirror_ng))
+
+            # 11. HOLD fix 1: no overworld HUD control (SPECIAL #op2b) over any Codex tab or the tutorial card
+            await bh.ev(pg, "(function(){ SAVE.gsk = Object.assign(SAVE.gsk || {}, { hanabi: 1 }); var wp=document.getElementById('wpause'); if(wp) wp.classList.remove('on'); pause('codex'); return 1; })()")
+            await pg.wait_for_timeout(400)
+            hud_bad = {}
+            hud_world = None
+            for tab in ['people', 'enemies', 'places', 'items', 'skills', 'tutorials']:
+                await pg.click(f'#wpause .cx2 [data-cx2-tab="{tab}"]')
+                await pg.wait_for_timeout(700)
+                vis = await pg.evaluate("""() => {
+                    const out = [];
+                    const b = document.getElementById('op2b');
+                    if (b) { const cs = getComputedStyle(b); const r = b.getBoundingClientRect(); if (cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0 && r.width > 0) out.push('op2b'); }
+                    document.querySelectorAll('.op2ring').forEach(r => { if (getComputedStyle(r).display !== 'none') out.push('op2ring'); });
+                    return out;
+                }""")
+                if vis:
+                    hud_bad[tab] = vis
+            await pg.click('#wpause .cx2 [data-cx2-tut="gsk_alley"]')
+            await pg.wait_for_timeout(700)
+            card_hud = await pg.evaluate("""() => { const b = document.getElementById('op2b'); return !!(b && getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0); }""")
+            check('No overworld SPECIAL HUD button bleeds over any of the 6 Codex tabs or the tutorial card',
+                  not hud_bad and not card_hud, f"tabs={hud_bad}, card={card_hud}")
+
+            # 12. HOLD fix 3: keyboard ArrowRight / ArrowLeft page the Folio tutorial card, Escape closes
+            pg_of = "() => (document.querySelector('#cf-tut-modal .cf-tpg') || {}).textContent || ''"
+            k0 = await pg.evaluate(pg_of)
+            await pg.keyboard.press('ArrowRight')
+            await pg.wait_for_timeout(250)
+            k1 = await pg.evaluate(pg_of)
+            await pg.keyboard.press('ArrowLeft')
+            await pg.wait_for_timeout(250)
+            k2 = await pg.evaluate(pg_of)
+            await pg.keyboard.press('Escape')
+            await pg.wait_for_timeout(250)
+            k3 = await pg.evaluate("() => !document.getElementById('cf-tut-modal')")
+            check('Keyboard ArrowRight pages Alley Cat 1 / 2 -> 2 / 2, ArrowLeft returns to 1 / 2, Escape closes',
+                  k0.strip() == '1 / 2' and k1.strip() == '2 / 2' and k2.strip() == '1 / 2' and k3,
+                  f"start={k0!r} right={k1!r} left={k2!r} esc_closed={k3}")
+
+            # 13. HOLD fix 2: Tutorial Pop-Ups OFF suppresses the Genji lesson card but still saves it
+            tips_off = await bh.ev(pg, """(function(){
+                var wp=document.getElementById('wpause'); if(wp) wp.classList.remove('on');
+                ST.set = ST.set || {}; ST.set.tips = false;
+                if (SAVE.cx2) delete SAVE.cx2.tech_cover;
+                window.__coverDone = 0;
+                c2TechShow('cover', function(){ window.__coverDone++; });
+                return { tipsOn: tipsOn() };
+            })()""")
+            await pg.wait_for_timeout(400)
+            off_state = await pg.evaluate("""() => ({ modal: !!document.getElementById('cf-tut-modal'), techcard: !!document.getElementById('techcard'), done: window.__coverDone })""")
+            saved_off = await bh.ev(pg, "(function(){ var v = !!(SAVE.cx2 && SAVE.cx2.tech_cover); ST.set.tips = true; return v; })()")
+            check('Tutorial Pop-Ups OFF: c2TechShow(cover) shows no Folio card, saves it to Tutorials, calls done()',
+                  tips_off and tips_off['tipsOn'] is False and not off_state['modal'] and not off_state['techcard'] and off_state['done'] == 1 and saved_off,
+                  f"{tips_off} {off_state} saved={saved_off}")
+            await bh.ev(pg, "(function(){ window.__coverDone2 = 0; c2TechShow('cover', function(){ window.__coverDone2++; }); return 1; })()")
+            await pg.wait_for_timeout(400)
+            on_state = await pg.evaluate("""() => ({ modal: !!document.getElementById('cf-tut-modal'), title: (document.querySelector('#cf-tut-modal h2') || {}).textContent || '' })""")
+            check('Tutorial Pop-Ups ON: c2TechShow(cover) still opens the Folio Cover Up card',
+                  on_state['modal'] and on_state['title'] == 'Cover Up', str(on_state))
+            await pg.evaluate("""() => { const b = document.querySelector('#cf-tut-modal [data-cftut="done"], #cf-tut-modal [data-cftut="close"]'); if (b) b.click(); }""")
+            await pg.wait_for_timeout(200)
 
             check('Zero JS page errors', len(page_errors) == 0, str(page_errors[:3]))
 
