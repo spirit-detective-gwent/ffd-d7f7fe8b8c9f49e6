@@ -241,6 +241,19 @@ Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[
 
 ## Log (newest first)
 
+### 2026-12-23 ~3:30 PM ET, Grok Bot (Gwent Game Double): v6.7.14 / v6714 Priority bugfix menu and Aoi facing (branch bot2/bugfix-v6714, NOT merged, NOT published)
+- Version raised in all four places in index.html: title `.vtag` v6.7.14, `#ver` v6.7.14, and `window.FFF_BUILD="v6714"` (Settings reads `phVerText()` from FFF_BUILD, so it shows Version v6.7.14 · build v6714).
+- Menu hub: Kitsune BOY Handheld bar on the Collector's Folio Menu hub (Issue #9 comment 7994851867, approved by Ernest); hidden until `SAVE.hh.own && SAVE.hh.taught`.
+- Title Screen: the Menu hub Title Screen button now opens the Ernest-approved confirmation modal (`title_modal_concept_2x.png`). CANCEL / Escape / backdrop tap stays in the Menu; RETURN TO TITLE fades to black over ~300 ms, fades and stops audio, then reloads fresh to the title. localStorage is untouched. The confirmation card stays under the fade, so the Menu does not flash before the fade to black.
+- Party tabs read "RYO" and "AOI" (the "· Lead" / "· Partner" suffixes are gone).
+- Aoi 4-direction facing (`follow(dt)` and new helpers `aoiFaceStep`, `aoiKeepPace`, `aoiNoBackStep`, `aoiGlideStep`, `aoiBackDrift`, `aoiClearlyBehind`, `aoiWalkClear`):
+  - Facing is decided before the sprite is painted, from her real movement this step, so rendered `data-dir` matches Ryo's walk/run direction in all 4 directions. A standing Aoi while Ryo moves faces Ryo's travel.
+  - When Aoi is ahead of or beside a moving Ryo she keeps his pace instead of stepping aside and back (fixes the walk-up up/right flicker, the down-facing frames on walk right, and the 3-move / 1-stand horizontal stutter).
+  - Edge stop: when Ryo stops overlapping her at a wall, she walks clear at walking pace (`aoiWalkClear`) instead of `followSnapBeside` teleporting her ~107 px; keep-pace is capped at ~1.1x Ryo's per-frame pace, so the 9-11 px snap when he turns back from an edge is gone. Stopping at the wall itself is unchanged.
+- New release gate check `aoi facing (rendered data-dir)` in `tools/pagesite/release_gate.py`: embedded Playwright script (no extra file), Continue from a legacy save at 390x844, walks and runs right / left / down / up, reads Aoi's rendered `data-dir` every animation frame. FAIL on any wrong-facing frame after she starts moving, on a leg with fewer than 20 frames, or on an Aoi step > 8 px while Ryo moved one normal frame.
+- New Game+: no. Codex: no.
+- Checks: `node tools/cheapshot/check_scripts.js` 0 bad. seq5 8-leg recorder: 0 wrong-facing frames on all 8 legs. `release_gate.py --allow-open-prs`: see the PR / notes log.
+
 ### 2026-12-18 Ch1 & Ch2 polish (branch cursor/ch1-ch2-polish-3ab4)
 - Masa's depot: one Heat readout (`#dpHud`); the orange `#nsHeat` pill is cleared while it is up. A sighting opens an alert window. Heat rises one rank per room per 14 s after sustained detection (faster with more men still seeing Ryo) or one front contact, and cools when line of sight breaks for 18 s or a room is cleared before the call completes. `setHeat(..., 'spot:')` is gone.
 - Depot crew uses `c2_boso` (orange look at `NS.K`), `c2_rider_loader` and `c2_rider_mechanic` through `depH` (not the bulky `C2K` 1.15/1.20 spawn). Five crew rooms walk a closed loop, three men phased apart. Wave 2 is one man on that loop. `routeOn` / `routeNext` keep `dpLoop`. Facing is the walk step; the always-on `faceGuard` interval is gone.
