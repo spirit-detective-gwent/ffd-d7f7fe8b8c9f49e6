@@ -241,6 +241,15 @@ Stations (patrol posts + routines) live on the street: `FFF_WST.STREET.stations[
 
 ## Log (newest first)
 
+### 2026-12-23 ~11:55 PM ET, Grok Bot (Gwent Game Double): v6.7.15 / v6715 Update 8b Chapter 2 NG+ scene skip (Option C) (branch bot2/update-8b-ch2-ngplus-skip, PR #84, NOT merged, NOT published)
+- Version raised in all four places in index.html: title `.vtag` v6.7.15, `#ver` v6.7.15, and `window.FFF_BUILD="v6715"` (Settings reads `phVerText()` from FFF_BUILD, so it shows Version v6.7.15 · build v6715).
+- NG+ Chapter 2 uses the same Option C skip question as Chapter 1 (8a): tapping a Ch2 story scene, the platform-to-city train scenes, the arrival dialogue, the title slam, name cards, boss arrivals and splashes opens "Skip this scene?" with Keep Watching / Skip Scene; Skip Scene fast-forwards the scene to its own end, so flags, callbacks and music are kept.
+- A normal (non-NG+) playthrough never shows the question. Chapter 2 first playthrough keeps its own tap / Skip behaviour on name cards, boss arrivals and splashes (`FFF_NGSKIP.tap` returns 'old' for Ch2 outside NG+), as in v6.7.14.
+- Permanent Ch2 Skip buttons (`#wintro .iskip`, `#nqxskip`, `#nalleyskip`, `#hrskip`) are hidden only in NG+ (`html.ngs-ch2.ngs-ngp`); a first Ch2 playthrough still shows them.
+- Fix (PR #84 blocker, Issue #9 comment 8020911096): the name-card `.iskip` click handler and the card's pointerdown handler (`onSkip`) returned early on `ch12()`, which also caught a first Ch2 playthrough, so the visible Skip on a normal Ch2 name card did nothing. Both now use `ch1() || (ch2() && ngp())`, matching the CSS rule; `FFF_NGSKIP.ngp` is exposed for this. Ch1 and NG+ Ch2 still hide `.iskip` and skip only through the Option C question.
+- New Game+: yes (the NG+ skip question now covers Chapter 2 scenes; no new saved progress or menu row). Codex: no.
+- Checks: `node tools/cheapshot/check_scripts.js` 0 bad. `verify_8b.py` 17 PASS / 0 FAIL. Live 390x844 name-card check: non-NG+ Ch2 `mb2_arcade` `.iskip` display block and tap closes the card; NG+ Ch2 `.iskip` display none and Option C Skip Scene closes the card; Ch1 `.iskip` display none and NG+ Option C Skip Scene works. `release_gate.py --allow-open-prs`: see the PR / notes log.
+
 ### 2026-12-23 ~3:30 PM ET, Grok Bot (Gwent Game Double): v6.7.14 / v6714 Priority bugfix menu and Aoi facing (branch bot2/bugfix-v6714, NOT merged, NOT published)
 - Version raised in all four places in index.html: title `.vtag` v6.7.14, `#ver` v6.7.14, and `window.FFF_BUILD="v6714"` (Settings reads `phVerText()` from FFF_BUILD, so it shows Version v6.7.14 · build v6714).
 - Menu hub: Kitsune BOY Handheld bar on the Collector's Folio Menu hub (Issue #9 comment 7994851867, approved by Ernest); hidden until `SAVE.hh.own && SAVE.hh.taught`.
