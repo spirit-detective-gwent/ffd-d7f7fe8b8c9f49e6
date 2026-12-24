@@ -19,6 +19,7 @@ let KBC_OPEN = false;
 let KBC_RAF = 0;
 let KBC_OPTS = null;
 let KBC_MATCH_OPTS = null;
+let KBC_RIVAL = 0;
 const kbcOverlay = document.createElement('div');
 kbcOverlay.id = 'kbc-overlay';
 kbcOverlay.setAttribute('role', 'dialog');
@@ -2401,8 +2402,20 @@ function stepSuperRelease(f, foe, dt) {
   }
 }
 
+function kbcFiniteFix(f) {
+  if (!f) return;
+  if (!Number.isFinite(f.vx)) f.vx = 0;
+  if (!Number.isFinite(f.vy)) f.vy = 0;
+  if (!Number.isFinite(f.x)) f.x = Number.isFinite(f._kbcLX) ? f._kbcLX : ARENA.w / 2;
+  if (!Number.isFinite(f.y)) { f.y = Number.isFinite(f._kbcLY) ? f._kbcLY : ARENA.floorY; f.onGround = f.y >= ARENA.floorY; }
+  f._kbcLX = f.x; f._kbcLY = f.y;
+}
+
 function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   opts = opts || {};
+  if (!Number.isFinite(dmg)) dmg = 1;
+  if (!Number.isFinite(kbX)) kbX = 0;
+  if (!Number.isFinite(kbY)) kbY = 0;
   if (def.invuln > 0 || def.state === 'ko') return;
   const guarding = def.state === 'guard' && (def.facing !== att.facing);
   if (guarding) {
@@ -2835,11 +2848,13 @@ function updateFighter(f, foe, ctrl, dt) {
   }
 
   /* Gravity & integration */
+  kbcFiniteFix(f);
   const grav = (f.def.airHover && (f.state === 'attack' || f.state === 'special')) ? 650 : 1380;
   const prevY = f.y;
   if (!f.onGround) f.vy = Math.min(720, f.vy + grav * dt);
   f.x += f.vx * dt;
   f.y += f.vy * dt;
+  kbcFiniteFix(f);
 
   /* Stage walls (with bouncy wall-splat on heavy knockback!) */
   if (f.state !== 'ringout') {
@@ -3567,6 +3582,7 @@ function stepFight(rawDt) {
   }
 
   /* Dynamic Smash-style camera: zooms in on close-quarters juggles, out when wide */
+  kbcFiniteFix(p1); kbcFiniteFix(p2);
   const midX = (p1.x + p2.x) * 0.5;
   const midY = Math.min(p1.y, p2.y) * 0.45 + Math.max(p1.y, p2.y) * 0.55 - 48;
   const dist = Math.hypot(p1.x - p2.x, (p1.y - p2.y) * 0.8);
@@ -3593,6 +3609,9 @@ function stepFight(rawDt) {
     STATE.camX += (clampedX - STATE.camX) * Math.min(1, rawDt * 6.5);
     STATE.camY += (Math.max(175, Math.min(278, midY)) - STATE.camY) * Math.min(1, rawDt * 5.5);
   }
+  if (!Number.isFinite(STATE.camX)) STATE.camX = ARENA.w / 2;
+  if (!Number.isFinite(STATE.camY)) STATE.camY = 240;
+  if (!Number.isFinite(STATE.camZoom)) STATE.camZoom = 1;
 }
 
 /* ==================== RENDER TWILIGHT ROOFTOP DOJO ARENA ==================== */
@@ -5348,7 +5367,7 @@ function v8StepMenus() {
   const L = edgePressed('l'), R = edgePressed('r'), U = edgePressed('u'), D = edgePressed('d'), A = edgePressed('a'), B = edgePressed('b');
   const s = STATE.screen;
   if (s === 'boot') {
-    if (A || B) v8Go('hub');
+    if (A || B) { if (KBC_RIVAL) { KBC_RIVAL = 0; v9StartVS(); } else v8Go('hub'); }
   } else if (s === 'hub') {
     const n = V8_HUB_ITEMS.length;
     if (U) { V8.cursor = (V8.cursor + n - 1) % n; SFX.blip(); }
@@ -5432,7 +5451,7 @@ function v8StepMenus() {
 pressStart = function () {
   if (STATE.power === 'off') { STATE.power = 'on'; v8Go('boot'); SFX.boot(); return; }
   const s = STATE.screen;
-  if (s === 'boot') { v8Go('hub'); return; }
+  if (s === 'boot') { if (KBC_RIVAL) { KBC_RIVAL = 0; v9StartVS(); } else v8Go('hub'); return; }
   if (s === 'fight') { v8Go('pause'); return; }
   if (s === 'pause') { STATE.screen = 'fight'; SFX.blip(); return; }
   if (s === 'confirm') { STATE.screen = 'fight'; SFX.blip(); return; }
@@ -5472,7 +5491,7 @@ togglePower = function () {
 
 function v8Tap(lx, ly) {
   const s = STATE.screen;
-  if (s === 'boot') { v8Go('hub'); return; }
+  if (s === 'boot') { if (KBC_RIVAL) { KBC_RIVAL = 0; v9StartVS(); } else v8Go('hub'); return; }
   if (s === 'hub') {
     for (let i = 0; i < V8_HUB_ITEMS.length; i++) {
       const y = 216 + i * 54;
@@ -6128,7 +6147,7 @@ simStep = function (dt) {
   if (STATE.power === 'on') {
     if (STATE.screen === 'boot') {
       V8.bootT += dt;
-      if (V8.bootT >= 1.75) v8Go('hub');
+      if (V8.bootT >= 1.75) { if (KBC_RIVAL) { KBC_RIVAL = 0; v9StartVS(); } else v8Go('hub'); }
     } else if (STATE.screen === 'vs') {
       V8.vsT += dt;
       if (V8.vsT >= 1.75) v8StartFight();
@@ -8099,7 +8118,7 @@ v8Tap = function (lx, ly) {
 const _simStep10 = simStep;
 simStep = function (dt) {
   _simStep10(dt);
-  if (STATE.power === 'on' && STATE.screen === 'boot' && V8.bootT >= 0.85) { STATE.screen = 'hub'; }
+  if (STATE.power === 'on' && STATE.screen === 'boot' && V8.bootT >= 0.85) { if (KBC_RIVAL) { KBC_RIVAL = 0; v9StartVS(); } else STATE.screen = 'hub'; }
 };
 
 /* Palette: COLOR / VIVID / DMG */
@@ -8139,7 +8158,7 @@ function paintShellGray(p) {
 paintShellGray(gg);
 
 const V9_PAL_NAMES = ['COLOR', 'VIVID', 'DMG'];
-const V9_PILL = { x: 162, y: 609, w: 126, h: 24 };
+const V9_PILL = { x: 250, y: 602, w: 126, h: 22 };
 function v9DrawPill(c) {
   const P = V9_PILL;
   rr(c, P.x, P.y, P.w, P.h, 12, '#cfc6b0', 1.5, 'rgba(27,42,60,.55)');
@@ -8181,7 +8200,7 @@ renderAll = function () {
   ctx.fillStyle = STATE.power === 'on' ? '#ff3a4a' : '#5a2630';
   ctx.beginPath(); ctx.arc(22, 586, 4.2, 0, Math.PI * 2); ctx.fill();
   v9DrawPill(ctx);
-  txt(ctx, 'SHŌNEN SHOWDOWN', 376, 622, 7.8, '#4a5a6e', 'right', 800);
+  txt(ctx, 'SHŌNEN SHOWDOWN', 376, 636, 7.8, '#4a5a6e', 'right', 800);
 
   const dx = HHC.DP[0], dy = HHC.DP[1];
   rr(ctx, dx - 19, dy - 56, 38, 112, 6, '#1b2a3c', 0);
@@ -9457,23 +9476,24 @@ startMatch = function (resetRounds) {
 
 /* Hook applyHit for Stars/Perks/SS_MODS (incl. airRiseDmg on Air Chase & Air B Meteor Smash) + DEBUG MODE + REWIND */
 const _kbcApplyHit0 = applyHit;
-applyHit = function (att, def, move, opts) {
+applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   opts = opts || {};
   const al = att && att._kbcLive;
   const dl = def && def._kbcLive;
-  let mv = move;
-  if (al && move && typeof move.dmg === 'number') {
+  if (al && typeof dmg === 'number' && Number.isFinite(dmg)) {
     let mult = al.sc.dmg * al.mf.atkMult;
     const isSuper = att.state === 'super' || opts.isSuper;
     const isSp = att.state === 'special' || opts.isSpecial;
-    const isAirChaseOrMeteor = !!(move.kbChase || move.meteor || att.curMove === 'a4' || att.curMove === 'air4' || att.curMove === 'a5' || att.curMove === 'air5');
+    const cm = att.curMove;
+    const mvDef = att.def && att.def.moves && cm ? att.def.moves[cm] : null;
+    const isAirChaseOrMeteor = !!((mvDef && (mvDef.kbChase || mvDef.meteor)) || att.kbChase || cm === 'a4' || cm === 'air4' || cm === 'a5' || cm === 'air5' || (att.state === 'special' && (att.kbAirBUntil || 0) >= STATE.time));
     if (isSuper) mult *= (1 + (al.pk.ud || 0) + (al.mf.ud || 0));
     else if (isSp) mult *= (1 + (al.pk.sd || 0) + (al.mf.sd || 0));
     else mult *= (1 + (al.pk.dm || 0) + (al.mf.chainDmg || 0));
     /* Explicitly tie airRiseDmg to Air Chase & Air B Meteor Smash */
     if (isAirChaseOrMeteor && al.mf.airRiseDmg) mult *= (1 + al.mf.airRiseDmg);
-    if (move.gunShot && al.mf.shotDmg) mult *= (1 + al.mf.shotDmg);
-    mv = Object.assign({}, move, { dmg: Math.max(1, Math.round(move.dmg * mult)) });
+    if (mvDef && mvDef.gunShot && al.mf.shotDmg) mult *= (1 + al.mf.shotDmg);
+    if (Number.isFinite(mult) && mult > 0) dmg = Math.max(1, Math.round(dmg * mult));
   }
   /* DEBUG MODE cheat: P1 supers ignore blocking */
   const isHH = V8.view !== 'arcade';
@@ -9481,7 +9501,7 @@ applyHit = function (att, def, move, opts) {
     opts = Object.assign({}, opts, { unblockable: true });
   }
   const prevHp = def ? def.hp : 0;
-  const res = _kbcApplyHit0(att, def, mv, opts);
+  const res = _kbcApplyHit0(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
   /* REWIND cheat: one-time clutch recovery from KO on P1 */
   if (isHH && V8.cheat === 'rew' && def && def.isP1 && dl && !dl.rewUsed && def.hp <= 0 && prevHp > 0) {
     dl.rewUsed = true;
@@ -9492,6 +9512,8 @@ applyHit = function (att, def, move, opts) {
     STATE.popups.push({ x: def.x, y: def.y - def.def.h - 14, text: 'REWIND!', col: '#ffba52', life: 0.9, maxLife: 0.9, vy: -32 });
     SFX.superFlash();
   }
+  if (def) kbcFiniteFix(def);
+  if (att) kbcFiniteFix(att);
   return res;
 };
 
@@ -9732,7 +9754,11 @@ root.FFF_KBC = {
     } else {
       V8.mode = 'free';
       V8.stage = V10_HOME_STAGE[STATE.p1Idx];
-      if (opts.startScreen === 'fight' || opts.ch) {
+      if (opts.startScreen === 'rival') {
+        KBC_RIVAL = 1;
+        if (opts.warm) { KBC_RIVAL = 0; v9StartVS(); }
+        else { STATE.screen = 'boot'; V8.bootT = 0; try { SFX.boot(); } catch (e) {} }
+      } else if (opts.startScreen === 'fight' || opts.ch) {
         startMatch(true);
       } else {
         const ss = opts.startScreen; STATE.screen = (ss === 'title' || ss === 'stagesel') ? 'hub' : (ss || 'boot');
@@ -9752,6 +9778,7 @@ root.FFF_KBC = {
   close: function (again) {
     if (!KBC_OPEN) return;
     KBC_OPEN = false;
+    KBC_RIVAL = 0;
     try { document.documentElement.classList.remove('kbc-open'); } catch (e) {}
     if (KBC_RAF) { cancelAnimationFrame(KBC_RAF); KBC_RAF = 0; }
     kbcOverlay.style.display = 'none';

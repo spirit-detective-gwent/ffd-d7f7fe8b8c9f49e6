@@ -7273,7 +7273,7 @@ function _animHold(on, menu) { /* true pause: CSS animations + transitions (WAAP
   } catch (e4) {} }
 function _freezeTimers(menu) {
   menu = menu === true;
-  if (_frozen) { if (!menu && _menuHold) { _menuHold = false; _holdAudioCard(); _animHold(true, false);
+  if (_frozen) { if (!menu && _menuHold) { if (root.FFF_NGSKIP && root.FFF_NGSKIP.isOpen && root.FFF_NGSKIP.isOpen()) return; _menuHold = false; _holdAudioCard(); _animHold(true, false);
     var n2 = _pn(); /* the Menu's own live timers join the hold too */
     Object.keys(_pend).forEach(function (id) { var rec = _pend[id]; if (!rec || !rec.mn || !rec.tid) return; rec.mn = 0; if (rec.iv) { try { _cii(rec.tid); } catch (e) {} rec.tid = 0; return; } rec.left = Math.max(0, rec.ms - (n2 - rec.rt)); try { _ci(rec.tid); } catch (e2) {} rec.tid = 0; }); } return; } /* an app switch while the Menu is open upgrades to the full hold */
   _frozen = true; root.FFF_HELD = 1; _menuHold = menu; _animHold(true, menu);
@@ -13441,7 +13441,7 @@ function scrollKit(el, ax, on) { if (!el || el._sk) return el && el._sk; ax = ax
     if (ax === 'x') el.scrollLeft += n * 90; else el.scrollTop += n * 90; e.preventDefault(); e.stopImmediatePropagation(); }, true);
   return k; }
 root.FFF_SCROLL = scrollKit;
-function holdShow() { var n = document.getElementById('holdPause'); if (n) { n.classList.add('on'); return; } n = document.createElement('div'); n.id = 'holdPause'; n.className = 'on'; n.innerHTML = '<div class="hp-fr"><div class="hp-in"><b>PAUSED</b><p>The game is held. Nothing moves until you tap Resume.</p><button type="button" id="holdResume">Resume</button></div></div>'; /* ngconf: hp-fr / hp-in = the load screen family frame */ document.body.appendChild(n); n.querySelector('#holdResume').onclick = function () { if (root.FFF_THAW) root.FFF_THAW(); }; }
+function holdShow() { if (root.FFF_NGSKIP && root.FFF_NGSKIP.isOpen && root.FFF_NGSKIP.isOpen()) return; var n = document.getElementById('holdPause'); if (n) { n.classList.add('on'); return; } n = document.createElement('div'); n.id = 'holdPause'; n.className = 'on'; n.innerHTML = '<div class="hp-fr"><div class="hp-in"><b>PAUSED</b><p>The game is held. Nothing moves until you tap Resume.</p><button type="button" id="holdResume">Resume</button></div></div>'; /* ngconf: hp-fr / hp-in = the load screen family frame */ document.body.appendChild(n); n.querySelector('#holdResume').onclick = function () { if (root.FFF_THAW) root.FFF_THAW(); }; }
 function holdHide() { var n = document.getElementById('holdPause'); if (n) n.classList.remove('on'); }
 /* ===================== v6.5.41 batch 12b: House Rules "focus" pick (Ernest 09:21, Clair Obscur style) =====================
    Same mechanics as batch 9b (opnHrOk / opnHrApply): every story fight incl. bosses, wave 1 only; pick 1 deck card, 4 random,
@@ -22525,60 +22525,13 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring) { if (W.aoi) { W.aoi.v = 0; W.aoi.moving = false; try { animWalk(W.aoi, 0); } catch (eA) {} } return; } /* v6.5.63 + Release 3B: hold still through a boss arrival or Ban ambush/post-battle beat */
   var a = W.aoi, r = W.ryo, t = W.trail, need = W.hid ? 26 : 66, acc = 0, tx = a.x, ty = a.y, found = false;
   if (!a || !r) return;
-  a._fx0 = a.x; a._fy0 = a.y; /* v6.7.14: where Aoi started this follow step, so escape / yield steps face her real movement */
+  a._fx0 = a.x; a._fy0 = a.y;
   for (var i = t.length - 1; i > 0; i--) { var d = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (acc + d >= need) { var k = (need - acc) / d; tx = t[i][0] + (t[i - 1][0] - t[i][0]) * k; ty = t[i][1] + (t[i - 1][1] - t[i][1]) * k; found = true; break; } acc += d; }
   if (!found && t.length) { tx = t[0][0]; ty = t[0][1]; }
-  /* Release 3B companion safety net: never walk Aoi onto blocked tiles or across a stale trail (>160 px away) */
-  if (!okAt(a.x, a.y)) { if (aoiUnstick(a, r, dt)) return; followSnapBeside(a, r); return; } /* v6.7.14 fix2: if Aoi is ever on a blocked tile, she walks back onto the nearest valid spot at walking pace instead of teleporting beside Ryo */
-  var dToT = Math.hypot(tx - a.x, ty - a.y), dTtoR = Math.hypot(tx - r.x, ty - r.y), dAtoR = Math.hypot(r.x - a.x, r.y - a.y);
-  /* Release 3B: true 2D sprite-box clearance. Same column (|dx| < 36) needs |dy| >= 90 so Aoi's head never overlaps Ryo's legs. */
-  if (aoiBoxOverlap(a.x, a.y, r.x, r.y)) {
-    if (!r.moving) { if (aoiWalkClear(a, r, dt)) return; followSnapBeside(a, r); return; } /* v6.7.14: Ryo stopped overlapping her (e.g. at a wall): she walks clear at walking pace instead of snapping beside him */
-    /* Ryo is walking into / through Aoi: she steps aside (walkably), preferring straight away from him horizontally, and only accepts a spot fully outside his sprite box; otherwise the best partial step */
-    var awayX = (a.x - r.x) >= 0 ? 1 : -1, awayY = (a.y - r.y) >= 0 ? 1 : -1;
-    var esc = [[awayX * 16, 0], [awayX * 14, 10], [awayX * 14, -10], [awayX * 10, 14], [0, 16], [0, -16], [-awayX * 8, 16], [-awayX * 8, -16]];
-    if (Math.abs(a.x - r.x) < 8) esc = [[16, awayY * 6], [-16, awayY * 6], [0, awayY * 16], [14, 0], [-14, 0], [0, -awayY * 16]];
-    var bestE = null, bestScore = -1e9;
-    for (var ei = 0; ei < esc.length; ei++) {
-      var ex = a.x + esc[ei][0], ey = a.y + esc[ei][1];
-      if (!okAt(ex, ey)) continue;
-      if (!aoiBoxOverlap(ex, ey, r.x, r.y)) { bestE = [ex, ey]; break; }
-      var score = Math.abs(ex - r.x) * 1.0 + Math.abs(ey - r.y) * 0.5 - ei * 0.01;
-      if (score > bestScore && (Math.abs(ex - r.x) > Math.abs(a.x - r.x) + 1 || Math.abs(ey - r.y) > Math.abs(a.y - r.y) + 1)) { bestScore = score; bestE = [ex, ey]; }
-    }
-    if (bestE && aoiNoBackStep(a, r, bestE)) bestE = null;
-    if (bestE) { aoiGlideStep(a, r, bestE, dt); a.moving = true; aoiFaceStep(a, a._fx0, a._fy0, r, true); try { animWalk(a, 14); } catch (eE) {} return; }
-  } else if (r.moving && !W.hid && Math.abs(a.x - r.x) < 48 && Math.abs(a.y - r.y) < 94 && aoiKeepPace(a, r, dt)) {
-    /* v6.7.14: Aoi is ahead of / beside a moving Ryo: she walks on with him at his pace (continuous, facing his direction) */
-    a.moving = true; aoiFaceStep(a, a._fx0, a._fy0, r, true); try { animWalk(a, Math.hypot(a.x - a._fx0, a.y - a._fy0)); } catch (eK) {} return;
-  } else if (r.moving && !W.hid && Math.abs(a.x - r.x) < 48 && Math.abs(a.y - r.y) < 94 && !aoiClearlyBehind(a, r)) {
-    /* Ryo is closing on Aoi: she yields before their sprite boxes touch (walkably, away from him) */
-    var ax0 = a.x - r.x, ay0 = a.y - r.y, away = ax0 >= 0 ? 1 : -1, vaway = ay0 >= 0 ? 1 : -1;
-    var yld = [[away * 16, 0], [away * 12, 14], [away * 12, -10], [0, 16], [0, -14], [-away * 12, 16]];
-    if (Math.abs(ax0) < 8) yld = [[0, vaway * 16], [16, vaway * 10], [-16, vaway * 10], [16, 0], [-16, 0]];
-    for (var yi = 0; yi < yld.length; yi++) {
-      var yx = a.x + yld[yi][0], yy = a.y + yld[yi][1];
-      if (aoiOkAt(yx, yy) && (Math.abs(yx - r.x) >= 48 || Math.abs(yy - r.y) >= 94) && !aoiNoBackStep(a, r, [yx, yy])) { aoiGlideStep(a, r, [yx, yy], dt); a.moving = true; aoiFaceStep(a, a._fx0, a._fy0, r, true); try { animWalk(a, 14); } catch (eY) {} return; }
-    }
-    for (var yj = 0; yj < yld.length; yj++) {
-      var yx2 = a.x + yld[yj][0], yy2 = a.y + yld[yj][1];
-      if (aoiOkAt(yx2, yy2) && (Math.abs(yx2 - r.x) > Math.abs(ax0) + 2 || Math.abs(yy2 - r.y) > Math.abs(ay0) + 2) && !aoiNoBackStep(a, r, [yx2, yy2])) { aoiGlideStep(a, r, [yx2, yy2], dt); a.moving = true; aoiFaceStep(a, a._fx0, a._fy0, r, true); try { animWalk(a, 14); } catch (eY2) {} return; }
-    }
-  } else if (!r.moving && Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 100 && dToT < 40) {
-    a.v = 0; a.moving = false; animWalk(a, 0); return;
-  }
-  if (aoiBoxOverlap(tx, ty, r.x, r.y)) { /* follow target itself sits inside Ryo's sprite box: aim for a clear spot beside him instead */
-    var sideC = [[58, 4], [-58, 4], [66, 0], [-66, 0]], picked = null;
-    for (var sc_ = 0; sc_ < sideC.length; sc_++) { var qx = r.x + sideC[sc_][0], qy = r.y + sideC[sc_][1]; if (aoiOkAt(qx, qy) && followLineOk(a.x, a.y, qx, qy)) { picked = [qx, qy]; break; } }
-    if (picked) { tx = picked[0]; ty = picked[1]; }
-    else { var vy = a.y >= r.y ? 1 : -1; tx = r.x; ty = r.y + vy * 100; }
-    dToT = Math.hypot(tx - a.x, ty - a.y);
-  }
-  if (dTtoR > 160 || (dToT > 160 && dAtoR > 160)) {
-    if (dAtoR > 160 || !followLineOk(a.x, a.y, r.x, r.y)) { followSnapBeside(a, r); return; }
-    try { if (typeof c2SideTrail === 'function') c2SideTrail(); else resetTrail(r.x, r.y, r.dir); } catch (eTr) {}
-    tx = a.x; ty = a.y; dToT = 0;
-  } else if (dToT > 3 && (!aoiOkAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
+  /* If Aoi is ever on a blocked tile, walk back onto the nearest valid spot without snapping beside Ryo */
+  if (!okAt(a.x, a.y)) { if (aoiUnstick(a, r, dt)) return; a.v = 0; a.moving = false; animWalk(a, 0); return; }
+  var dToT = Math.hypot(tx - a.x, ty - a.y);
+  if (dToT > 3 && (!aoiOkAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
     var rtx = tx, rty = ty;
     if (!aoiOkAt(rtx, rty)) { rtx = r.x; rty = r.y; }
     var rt = null;
@@ -22587,8 +22540,8 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
     if (rt && rt.length) {
       var wp = null;
       for (var wi = 0; wi < rt.length; wi++) { if (Math.hypot(rt[wi][0] - a.x, rt[wi][1] - a.y) > 4) { wp = rt[wi]; break; } }
-      if (wp && okAt(wp[0], wp[1])) { tx = wp[0]; ty = wp[1]; } else if (dToT > 160) { followSnapBeside(a, r); return; }
-    } else if (dToT > 160) { followSnapBeside(a, r); return; }
+      if (wp && okAt(wp[0], wp[1])) { tx = wp[0]; ty = wp[1]; }
+    }
   }
   var dx = tx - a.x, dy = ty - a.y, dd = Math.hypot(dx, dy), want = dd < 1 ? 0 : Math.min(Math.max(SPEED * 1.25, (r.v || 0) * 1.2), dd * 5 + (r.v || 0) * 0.6);
   a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); a.run = a.v > SPEED * 1.45; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
@@ -22597,24 +22550,14 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
     var padCur = aoiOkAt(a.x, a.y);
     var stepOk = function (px, py) {
-      if (padCur ? !aoiOkAt(px, py) : !okAt(px, py)) return false;
-      if (W.hid) return true;
-      if (!aoiBoxOverlap(px, py, r.x, r.y)) return true;
-      /* never step INTO Ryo's sprite box from outside; if already inside, only move further out of it */
-      if (!aoiBoxOverlap(a.x, a.y, r.x, r.y)) return false;
-      return Math.abs(px - r.x) + Math.abs(py - r.y) * 0.4 > Math.abs(a.x - r.x) + Math.abs(a.y - r.y) * 0.4;
+      return padCur ? aoiOkAt(px, py) : okAt(px, py);
     };
-    if (r.moving && aoiBackDrift(a, r, nx, ny)) { /* v6.7.14: Ryo is walking up behind Aoi; she keeps his pace forward instead of drifting back into him or freezing (no 3-move / 1-stand stutter) */ if (aoiKeepPace(a, r, dt)) moved = true; }
-    else if (stepOk(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
+    if (stepOk(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
     else if (Math.abs(dx) > 0.5 && stepOk(nx, a.y)) { a.x = nx; moved = true; }
     else if (Math.abs(dy) > 0.5 && stepOk(a.x, ny)) { a.y = ny; moved = true; }
-    /* the axis slide can "move" her by only the tiny component toward the lane (e.g. 0.1 px back down), which set moved and
-       skipped the sidestep, so she crept back into the obstacle lane: treat progress along her travel below a quarter step as stuck */
     var progAlong = moved ? ((a.x - xBefore) * dx + (a.y - yBefore) * dy) / dd : 0;
-    if (r.moving && (!moved || progAlong < st * 0.25) && (!okAt(nx, ny) || (padCur && !aoiOkAt(nx, ny)))) { /* v6.7.14 fix2: her straight step toward the trail target runs into a street obstacle (e.g. the stall at x~1470-1540, y~958 in Kitsune-Chuo)
-         and the target is straight ahead, so neither axis slide helps: she sidesteps perpendicular, toward whichever side leads round the obstacle
-         and stays open ahead, instead of freezing until the >160 px catch-up snapped her across */
-      if (moved) { a.x = xBefore; a.y = yBefore; moved = false; } /* undo the tiny slide so the sidestep starts from where she stood */
+    if (r.moving && (!moved || progAlong < st * 0.25) && (!okAt(nx, ny) || (padCur && !aoiOkAt(nx, ny)))) {
+      if (moved) { a.x = xBefore; a.y = yBefore; moved = false; }
       if (aoiSidestepRound(a, r, dx, dy, st, stepOk)) moved = true;
     }
   } else if (!r.moving && Math.hypot(r.x - a.x, r.y - a.y) < 120) { /* idle: keep facing */ }
@@ -27293,21 +27236,21 @@ function gkStagger(done) { /* v4.71 Hold #17: Gouki staggers (hurt recoil) befor
 function gkFinaleMid() { /* first item revival after phase-1 KO */
   SAVE.gkPh = 1; SAVE.dbl = 0; SAVE.gkRevives = Math.max(1, SAVE.gkRevives | 0); gkCarryFrom(W._gkLast); save(); ev('world:gouki:phase1:done');
   gkFinaleCam(); W.gkFx = 1; W.dlg = true;
-  gkStagger(function () { W.dlg = false; scene(null, gkBcMidLines(), function () { /* GKBOND mid */ W.gkFx = 0; gkClash(function () { hud(); ev('world:gouki:loop:start:' + SAVE.gkRevives); if (AU && AU.music) AU.music('battle_gouki'); gkLoopFight(1); }); }); });
+  gkStagger(function () { W.dlg = false; W.ngsTag = 'gouki_phase'; scene(null, gkBcMidLines(), function () { /* GKBOND mid */ W.gkFx = 0; gkClash(function () { hud(); ev('world:gouki:loop:start:' + SAVE.gkRevives); if (AU && AU.music) AU.music('battle_gouki'); gkLoopFight(1); }); }); });
 }
 function gkReviveAgain(st) { /* player beat Gouki again \u2014 he reuses the item; 0% chance to end by winning solo */
   SAVE.gkRevives = (SAVE.gkRevives | 0) + 1; SAVE.gkPh = 1; SAVE.dbl = 0; gkCarryFrom(st); save();
   ev('world:gouki:revive:' + SAVE.gkRevives + ':hp:' + SAVE.gkPhp);
   gkFinaleCam(); W.gkFx = 1; W.dlg = true;
   var lines = SAVE.gkRevives <= 2 ? GK_FIN.revive2 : GK_FIN.revive3;
-  gkStagger(function () { W.dlg = false; scene(null, lines, function () { W.gkFx = 0; gkClash(function () { hud(); if (AU && AU.music) AU.music('battle_gouki'); /* same track: no restart */ gkLoopFight(1); }); }); });
+  gkStagger(function () { W.dlg = false; W.ngsTag = 'gouki_phase'; scene(null, lines, function () { W.gkFx = 0; gkClash(function () { hud(); if (AU && AU.music) AU.music('battle_gouki'); /* same track: no restart */ gkLoopFight(1); }); }); });
 }
 function gkFinaleCam() { gkStageParty(150); }
 function gkFinaleBond() { /* player hit 0 HP after >=1 revival \u2014 Gouki stands tall; Ryo and Aoi on their knees \u2192 awaken together \u2192 Double \u2192 gkFin */
   SAVE.gkPh = 1; SAVE.gkRevives = Math.max(1, SAVE.gkRevives | 0); save(); ev('world:gouki:bond:start');
   gkStageParty(165); gkStage(0); var g = gkSpr(); if (g && g.el) g.el.classList.add('gkaura'); pairKneel(1); /* across the court: room for the dual charge */
   SAVE.hp = Math.max(8, Math.floor(MAXHP * 0.28)); SAVE.gkPhp = SAVE.hp; hud();
-  scene(null, gkBcBondLines(), function () { /* GKBOND bond */
+  W.ngsTag = 'gouki_phase'; scene(null, gkBcBondLines(), function () { /* GKBOND bond */
     if (g && g.el) g.el.classList.remove('gkaura');
     SAVE.dbl = 1; SAVE.sp = SPMAX; SAVE.gkPsp = null; var o = other(SAVE.act), pc = SAVE.chars[o] || (SAVE.chars[o] = {}); pc.sp = SPMAX; save(); hud();
     ev('world:dbl:unlock:finale'); toast('Shared Double unlocked. Both at full spirit.');
@@ -27452,7 +27395,7 @@ function chapterEnd() { tell('fox'); // v4.11: now someone sends you to the shri
   scene('gouki', null, function () { /* confession lines unchanged; then flame punch cinematic */
     gkFinPunch(function () {
       fadeBlack(function () { W.gkFloor = null; gkCutOff(); if (W.inside) intExit(true); W.gymGouki = null; var sh = PLACES.filter(function (q) { return q.id === 'shrine'; })[0]; if (sh) { var dy = (sh.r || 60) + 40; W.ryo.x = sh.x; W.ryo.y = sh.y + dy; W.aoi.x = sh.x + 40; W.aoi.y = sh.y + dy + 10; W.ryo.dir = 3; resetTrail(W.ryo.x, W.ryo.y, 3); camera(true); } if (typeof sotaShrineSet === 'function') sotaShrineSet(); else syncWardens(true); ev('world:ending:shrine:' + (W.inside ? W.inside.id : 'out')); },
-        function () { SAVE.sc.ending = 1; save(); var lines = (typeof endingLines === 'function' ? endingLines() : SCENES.ending).filter(function (l) { return !(l && !l[0] && /Wardens guard the stone/.test(l[1] || '')); }); if (typeof sotaShrine === 'function') sotaShrine(function () { fadeBlack(sotaShrineOff, chapterCard); }); /* sun3-sota: Ban at the shrine */ else if (typeof n9Wardens === 'function') n9Wardens(lines, function () { fadeBlack(null, chapterCard); }); else scene(null, lines, function () { fadeBlack(null, chapterCard); }); });
+        function () { SAVE.sc.ending = 1; save(); var lines = (typeof endingLines === 'function' ? endingLines() : SCENES.ending).filter(function (l) { return !(l && !l[0] && /Wardens guard the stone/.test(l[1] || '')); }); if (typeof sotaShrine === 'function') sotaShrine(function () { fadeBlack(sotaShrineOff, chapterCard); }); /* sun3-sota: Ban at the shrine */ else if (typeof n9Wardens === 'function') n9Wardens(lines, function () { fadeBlack(null, chapterCard); }); else { W.ngsTag = 'ch1_ending'; scene(null, lines, function () { fadeBlack(null, chapterCard); }); } });
     });
   });
 }
@@ -29978,8 +29921,7 @@ var DOOR_HOLD = 130;
 function doorAoiSnap() { /* CH2-PLAYTEST-FIX #3: Aoi stands on her follow spot (the point on Ryo's trail she is walking to) before the black lifts, so she never creeps the last few px in view */
   var a = W.aoi, t = W.trail; if (!a || !a.el || !t || !t.length || W.ambOn || W.g38Ring) return; /* W.cut is up during c2Enter's own fade: she still lands on her spot */ var need = W.hid ? 26 : 66, acc = 0, tx = t[0][0], ty = t[0][1];
   for (var i = t.length - 1; i > 0; i--) { var d = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (acc + d >= need) { var k = (need - acc) / d; tx = t[i][0] + (t[i - 1][0] - t[i][0]) * k; ty = t[i][1] + (t[i - 1][1] - t[i][1]) * k; break; } acc += d; }
-  if (Math.hypot(tx - a.x, ty - a.y) > 160) { aoiRest(); return; } a.x = tx; a.y = ty; a.v = 0; aoiRest(); a.v = 0; a.moving = false;
-  try { if (!W.hid && W.ryo && typeof aoiBoxOverlap === 'function' && aoiBoxOverlap(a.x, a.y, W.ryo.x, W.ryo.y)) followSnapBeside(a, W.ryo); } catch (eOv) {} /* Release 3B: never reveal Aoi stacked on Ryo's sprite box (same-column 66 px behind overlaps by ~20 px) */ try { animWalk(a, 0); } catch (e) {} }
+  if (Math.hypot(tx - a.x, ty - a.y) > 160) { aoiRest(); return; } if (typeof okAt !== 'function' || okAt(tx, ty)) { a.x = tx; a.y = ty; } a.v = 0; aoiRest(); a.v = 0; a.moving = false; try { animWalk(a, 0); } catch (e) {} }
 function aoiRest() { /* CH2-PLAYTEST-FIX #3: run her real follow() behind the black until she is at rest, so the reveal never shows her finishing the walk */
   try { if (typeof follow !== 'function' || !W.aoi || !W.trail || !W.trail.length) return; for (var n = 0; n < 240; n++) { follow(1 / 60); if (!W.aoi.moving && n > 4) break; } W.aoi.v = 0; W.aoi.moving = false; animWalk(W.aoi, 0); } catch (e) {} }
 function doorSettle() { try { doorAoiSnap(); [W.ryo, W.aoi].forEach(function (s) { if (s && s.el) place(s, 0); }); if (typeof camera === 'function') camera(true); } catch (e) {} }
@@ -36448,7 +36390,7 @@ function c2PropTick() { c2CullProps(); var t = performance.now() / 1000; (W.c2p 
 /* ---------- getting in and around ---------- */
 function c2Regrid(id) { var D = INT[id]; if (!D.G) D.G = intGrid(D); }
 function c2Go(k, at) { var id = C2R[k], D = INT[id]; if (!D) return; c2Regrid(id); intGo(id, { at: at || D['in'] }); W.inRet = c2Ret();
-  var S = c2S(); if (k === 'town' && S.room && S.room !== 'town') c2Respawn(); S.room = k; W.cool = Math.max(W.cool, 1.2); c2Pop(); try { if (W.aoi && W.ryo && !W.g38Ring && !W.hid && typeof aoiBoxOverlap === 'function' && aoiBoxOverlap(W.aoi.x, W.aoi.y, W.ryo.x, W.ryo.y)) followSnapBeside(W.aoi, W.ryo); } catch (eOv) {} /* Release 3B: room entry never shows Aoi stacked on Ryo's sprite box */ save(); ev('world:c2:room:' + k); if (typeof helpBannerOff === 'function') helpBannerOff(''); }
+  var S = c2S(); if (k === 'town' && S.room && S.room !== 'town') c2Respawn(); S.room = k; W.cool = Math.max(W.cool, 1.2); c2Pop(); save(); ev('world:c2:room:' + k); if (typeof helpBannerOff === 'function') helpBannerOff(''); }
 function c2Pop() { var k = c2Room(); if (!k) return; var S = c2S(); W.dgF = []; W.dgRelay = null; W.c2n = {}; W.c2p = []; W.c2a = [];
   $('#world').classList.toggle('c2town', k === 'town'); $('#world').classList.add('c2');
   var _oldB = document.getElementById('c2bake'); if (_oldB) _oldB.remove(); W.c2bake = null; W.c2bakeOn = 0;
@@ -36809,7 +36751,7 @@ function c2Cine() { c2MaskTetsu(); var S = c2S(); if (root.FFF_SKIP_C2_CINE || W
   var y0 = r.y + 6, ch = c2Npc(C2PUNK, r.x - 520, y0, 0), bo = c2Npc(C2CINE2, r.x - 590, y0 + 46, 0); ch.el.classList.add('c2cin'); bo.el.classList.add('c2cin'); ch.src2 = ch.src; W.c2n.cinCh = ch; W.c2n.cinBo = bo;
   var sp = 120 / Math.max(0.25, cinK()), fin = function () { W.cut = false; sLock(0, 'c2cine'); rdyOff(W.ryo); ev('world:c2:cine:end'); c2QStart(CQ.arrive);
     setTimeout(function () { helpTip('c2map', { t: 'Kitsune-Ch\u016b\u014d', h: '<p><b>Chapter Two.</b> Gold ping = Main quest, cyan = Side. Check <b>Menu \u203a Map</b>.</p><p>Genji\u2019s gym is <b>west</b> on Gym Lane. The apothecary is <b>east</b> in Lantern Alley.</p>' }); }, 1700); };
-  scene(null, C2SC.cine0, function () { W.cut = true;
+  W.ngsTag = 'c2_cine'; scene(null, C2SC.cine0, function () { W.cut = true;
     W.c2a.push({ s: ch, tx: r.x - 58, ty: r.y + 6, sp: sp }); W.c2a.push({ s: bo, tx: r.x - 128, ty: r.y + 34, sp: sp, done: function () {
       if (root.CH2BAN && root.CH2BAN.bump && chN() === 2) root.CH2BAN.bump(r, ch); else { AU.play('fist', { gain: 0.5 }); r.x += 12; place(r); } a.dir = 1; waddle(bo, 0, 0); ev('world:c2:cine:shoulder'); waddle(ch, 0, 0);
       scene(null, C2SC.cine1, function () { W.cut = true; W.c2a.push({ s: ch, tx: r.x + 760, ty: y0 + 70, sp: sp * 1.1, done: function () { ch.el.remove(); } }); W.c2a.push({ s: bo, tx: r.x + 700, ty: y0 + 110, sp: sp * 1.1, done: function () { bo.el.remove(); } });
@@ -37272,7 +37214,7 @@ function c2LmArrive(k) { var S = c2S(), L = C2LM[k]; if (!L) return;
 function c2LmBoss(k) { var L = C2LM[k], S = c2S(), b = W.c2n && W.c2n.boss; if (!b || W.c2busy || W.busy) return; W.c2busy = 1; W.path = []; W.ryo.v = 0; stickEnd(); ev('world:c2:lm:confront:' + k);
   c2Face(W.ryo, b.x, b.y); waddle(b, 0, Math.atan2(W.ryo.y - b.y, W.ryo.x - b.x));
   var go = function () { W.c2busy = 0; c2LmFight(k); };
-  if (S.e['met_' + k]) { scene(null, [[L.boss, C2SC.again[k]]], go); return; }
+  if (S.e['met_' + k]) { W.ngsTag = 'c2_boss_intro'; scene(null, [[L.boss, C2SC.again[k]]], go); return; }
   S.e['met_' + k] = 1; save();
   bossEnt(L.boss, C2SC['lm_' + k], function () { bondAsk('c2lm_' + k, function (L2) { /* v6.5.63: first meeting = MGS arrival (camera reveal, card, directed lines) */ var p = ((STORY.bond(SAVE) || {}).picks || {})['c2lm_' + k] || (STORY.bond(SAVE) || {}).path || 'balanced'; /* v6.5.63 ch2-bond: no pick (Punk sento: c2_goda replaces it) acts out the locked path */
     c2LmAct(k, p, function () { if (L2 && L2.length) scene(null, L2, go); else go(); }); }); }); }
@@ -37294,7 +37236,7 @@ function c2LmBack(win, st) { var c = st.ctx || {}, k = c.c2lm, L = C2LM[k], b = 
     if (k !== 'roof') { try { var Sd = c2S(), fd = typeof C2S_FAC === 'object' && C2S_FAC[k], ownD = Sd.e.run_fac && fd === Sd.e.run_fac; if (!ownD && fd) Sd.e['down_' + fd] = 1; } catch (eD) {} }
     ev('world:c2:lm:beaten:' + k);
     if (k === 'roof') { setTimeout(function () { c2Final(); }, 900); return; }
-    setTimeout(function () { scene(null, typeof c2BossOut === 'function' ? c2BossOut(k) : C2SC['lm_' + k + '_out'], function () { c2LmSeal(k); }); }, 900); }
+    setTimeout(function () { W.ngsTag = 'c2_boss_outro'; scene(null, typeof c2BossOut === 'function' ? c2BossOut(k) : C2SC['lm_' + k + '_out'], function () { c2LmSeal(k); }); }, 900); }
   else if (b) { b.x = L.bat[0]; b.y = L.bat[1]; b.runK = 0; place(b, 0); waddle(b, 0, Math.PI / 2); } }
 function c2LmSeal(k) { var L = C2LM[k], S = c2S(); if (!L || S.e['seal_' + k]) return; var r = W.ryo, P = c2Ok(L.sealAt[0], L.sealAt[1], r.x, r.y); W.cut = true; sLock(1, 'c2seal');
   c2Walk(r, P[0], P[1], 150 / Math.max(0.25, cinK()), function () { c2Face(r, L.seal[0], L.seal[1]); rdyOn(r, 3);
@@ -37308,10 +37250,10 @@ function c2RoofCine() { var S = c2S(), b = W.c2n && W.c2n.boss, r = W.ryo, a = W
   W.cut = true; sLock(1, 'c2roof'); W.path = [];
   var L = C2LM.roof, go = function () { W.cut = false; sLock(0, 'c2roof'); resetTrail(r.x, r.y, r.dir); W.c2busy = 0; c2LmFight('roof'); };
   c2WalkAll([[r, L.T[0] - 30, L.T[1] + 40, 100 * kk], [a, L.T[0] + 50, L.T[1] + 56, 100 * kk]], function () { c2Face(r, b.x, b.y); c2Face(a, b.x, b.y); waddle(b, 0, Math.PI / 2);
-    if (S.e.roofMet) { scene(null, [[L.boss || 'c2_boss', C2SC.again.roof]], function () { W.cut = true; go(); }); return; }
-    S.e.roofMet = 1; save(); scene(null, typeof c2RoofLines === 'function' ? c2RoofLines() : C2SC.roof, function () { W.cut = true; go(); }); }); }
+    if (S.e.roofMet) { W.ngsTag = 'roof_intro'; scene(null, [[L.boss || 'c2_boss', C2SC.again.roof]], function () { W.cut = true; go(); }); return; }
+    S.e.roofMet = 1; save(); W.ngsTag = 'roof_intro'; scene(null, typeof c2RoofLines === 'function' ? c2RoofLines() : C2SC.roof, function () { W.cut = true; go(); }); }); }
 function c2Final() { var S = c2S(); if (S.e.ch2done) return; S.e.bossWon = 1; save(); ev('world:c2:boss:won');
-  scene(null, C2SC.roofOut, function () { S.e.ch2done = 1; SAVE.ch2 = 1; if (typeof c2RecordBossClear === 'function') c2RecordBossClear('roof', { flags: ['bossWon', 'ch2done'], save: false }); if (c2QA() === CQ.locks) { c2QStep(CQ.locks, 5); c2QDone(CQ.locks, true); } save(); hud();
+  W.ngsTag = 'ch2_ending'; scene(null, C2SC.roofOut, function () { S.e.ch2done = 1; SAVE.ch2 = 1; if (typeof c2RecordBossClear === 'function') c2RecordBossClear('roof', { flags: ['bossWon', 'ch2done'], save: false }); if (c2QA() === CQ.locks) { c2QStep(CQ.locks, 5); c2QDone(CQ.locks, true); } save(); hud();
     var se = W.c2n && W.c2n.seal; if (se) se.classList.add('broke'); AU.play('pl_heal', { gain: 0.6 });
     qBanner('CHAPTER TWO', 'Fall Three, Burn Four', 'Complete'); /* GG-291: approved end banner CHAPTER TWO / Fall Three, Burn Four / Complete */ ev('world:c2:complete'); c2SqRefresh(); }); }
 
@@ -40203,7 +40145,7 @@ function sotaShrineLines() { var lost = sotaLostIds().map(sotaFirst).concat(SAVE
     ['aoi', 'The 5:00 to Ch\u016b\u014d. Eight minutes.'], ['ryo', 'Then we ride.'],
     ['@fn', function (nx) { sotaRackHandoff(nx); }]); /* t3641u: the run to the rack, the take-out, control at ride start */
   return sotaN(L); }
-function sotaShrine(done) { ev('world:sota:shrine'); sotaShrineMusic(); W.dlg = true; scene(null, sotaShrineLines(), function () { ev('world:sota:shrine:end'); W.sotaChime = 1; /* the clean start-up chime plays once, quietly, as the Chapter 1 card comes up (sotaShrineOff, mid-fade) */ if (done) done(); }); }
+function sotaShrine(done) { ev('world:sota:shrine'); sotaShrineMusic(); W.dlg = true; W.ngsTag = 'sota_shrine'; scene(null, sotaShrineLines(), function () { ev('world:sota:shrine:end'); W.sotaChime = 1; /* the clean start-up chime plays once, quietly, as the Chapter 1 card comes up (sotaShrineOff, mid-fade) */ if (done) done(); }); }
 /* t3641u v6 (Ernest: ~2 s of dead black before the card): the ending's own close (nocityrun: now the card's slide-in, no black), recognised by its arguments (mid = sotaShrineOff, done = chapterCard, i.e. the shrine's end and the end of
  * the scooter chase that wraps it): a quick ~0.3 s fade to black, the stage clears UNDER it, the card comes up over the black and the black lifts behind it. Every other fadeBlack is the engine's. */
 (function () { if (typeof fadeBlack !== 'function' || fadeBlack._sq) return; var fb0 = fadeBlack;
@@ -93713,8 +93655,8 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   if (typeof c2GenjiFirst === 'function') { var gf0 = c2GenjiFirst;
     c2GenjiFirst = function () { if (!on()) return gf0.apply(this, arguments); var S = c2S(); evx('genji:first:' + P());
       if (R.STG && R.STG.dlgTop) R.STG.dlgTop(1); /* the whole Genji scene (talk + exit) keeps the box pinned top, above Genji and Aoi (Erik t1854u) */
-      scene(null, genjiLines(), function () { var r = W.ryo; W.cut = true; W.dlg = true; /* CH2STG v1: Ryo walks to the door on screen; the door sound + exit are in R.STG.genjiOut */
-        scene(null, R.STG.genjiOut(genjiOut()), function () { stgClear(); S.e.genji = 1; S.e.chbGenji = 1; save();
+      W.ngsTag = 'genji_first'; scene(null, genjiLines(), function () { var r = W.ryo; W.cut = true; W.dlg = true; /* CH2STG v1: Ryo walks to the door on screen; the door sound + exit are in R.STG.genjiOut */
+        W.ngsTag = 'genji_first'; scene(null, R.STG.genjiOut(genjiOut()), function () { stgClear(); S.e.genji = 1; S.e.chbGenji = 1; save();
           if (typeof c2QA === 'function' && c2QA() === CQ.arrive) c2QDone(CQ.arrive);
           fadeBlack(function () { var d = C2W.doors.gym; if (r && r.el) r.el.style.visibility = ''; c2Go('town', [d.at[0] + 70, d.at[1] + 40, 2]); try { camera(true); } catch (e) {} W.cut = true; W.dlg = true; }, function () {
             W.cut = true; W.dlg = true; scene(null, laneLines(), function () { W.cut = false; W.dlg = false; W.cool = Math.min(W.cool || 0, 1.5); /* the Ch1 postGame grace (40 s) ends here */ if (R.staleCam) R.staleCam(); c2QStart(OQ); retag(); evx('onestop'); }); }); }); }); };
@@ -93944,7 +93886,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
   function stageGym(withG) { aoiUp(); var p = typeof g38Path === 'function' ? g38Path() : P(), P0 = (typeof G38 !== 'undefined' && (G38.STAGE[p] || G38.STAGE.balanced)) || { r: [740, 700, 3] };
     try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (e) {} lieOff(); c2Go('gym', [P0.r[0], P0.r[1], P0.r[2]]); W.cool = Math.max(W.cool || 0, 1.5); try { g38Place(p, !!withG); } catch (e2) {} W.cut = true; W.dlg = true; }
   function gymWake(lines, done) { fadeBlack(function () { var pc = R._preClr; if (pc) { R._preClr = null; try { pc(); } catch (eP) {} } /* GGD-308 v3 (Erik t2236u): the street cast is cleared only once the fade is fully black */ stageGym(true); /* CH2STG: pose Ryo on the cot while the screen is still black, so no standing frame shows after the flash */ var pre = R.STG && R.STG.pre; if (pre) { R.STG.pre = null; try { pre(); } catch (e) {} } },
-      function () { var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean); scene(null, lines, function () { W.dlg = false; if (done) done(); else release(); }); }); }
+      function () { var g = typeof g38G === 'function' ? g38G() : null; W.camFocus = [W.ryo, W.aoi, g].filter(Boolean); W.ngsTag = 'ban_confront'; scene(null, lines, function () { W.dlg = false; if (done) done(); else release(); }); }); }
   function release() { banHideStreet(false); stgClear(); aoiUp(); chbStand(leadSp()); chbStand(partnerSp()); lock(0); W.chbTrack = 0; W.chbKeepEnf = 0; W.chbKeepBlk = 0; W.chbKeepBan = 0; try { if (typeof g38Release === 'function' && typeof g38Gym === 'function' && g38Gym()) g38Release(true); } catch (e) {} W.cut = false; W.dlg = false; W.camFocus = null; retag(); popHunt(); }
   R.release = release;
   function lie(on1, who) { var sp = actorSp(who || 'ryo'); if (!sp || !sp.el) return; lieOff(); if (!on1) return; var w = spWho(sp); var le = typeof lieEl === 'function' ? lieEl(w, sp.x, sp.y + 10, sp.k || 1, 0, 0) : null; if (!le) return; sp.el.style.visibility = 'hidden'; sp.el.parentNode.appendChild(le); W.chbLie = le; W.chbLieSp = sp; setTimeout(function () { if (le.lieFr) le.lieFr(1); }, 200); }
@@ -94499,7 +94441,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
         [D('Ryo flexes his hand once. It holds. Aoi steps up beside him. Not behind.'), ['aoi', 'Together.'], ['enforcer', 'Two of you. Fine.']])
       : cat([D('Ryo steps out into the night. A voice behind him, close.'), ['enforcer', 'Behind you.'], D('Ryo is already turning. Already in his stance. Ban notices.'), ['enforcer', 'You\u2019re standing different.'], ['ryo', 'Genji.'], ['enforcer', 'Still after me for the kid?'], ['ryo', 'No.'], ['ryo', 'This isn\u2019t for me. I don\u2019t even want to hit you.'], ['ryo', '{slow}It\u2019s for Sota. So you remember his name.{/slow}'], ['enforcer', '\u2026Then they\u2019ll watch you lose.']],
         pp({ fierce: [['ryo', '{quiet}No more talking.{/quiet}']], strategic: [['ryo', '{brisk}String. Then the double. I know it now.{/brisk}'], ['enforcer', 'Knowing doesn\u2019t stop it.']], balanced: [['aoi', 'Together.']] }));
-      scene(null, L, function () { lock(0); fightBan(n); }); } }
+      W.ngsTag = 'ban_confront'; scene(null, L, function () { lock(0); fightBan(n); }); } }
   R.trackScene = trackScene;
   /* Release 3B post-battle stance: Ban stands unobstructed to Ryo's left or right (walkable tile), Aoi beside Ryo on the far side,
      and Ryo + Aoi face Ban horizontally so the one-knee side rows (1 = left, 2 = right) face him. On the Easter-egg win both stay standing, facing Ban. */
@@ -94557,10 +94499,10 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     c2sBanTalk = function () { var e = E(), b = W.c2n && W.c2n.ban; if (W.c2busy || W.busy || W.dlg) return; if (b) { c2Face(W.ryo, b.x, b.y); aura(b, 1); }
       if (e.hbDone && (!e.banL2 || !e.banL3)) { var n = 3; if (!e.banL2) { e.banL2 = 1; e.banOwed = 1; save(); } evx('tower:owed:' + n); W.chbTrack = n; W.chbKeepBan = 1; lock(1); if (b) W.c2n.chbBan = b;
         var L = [['enforcer', 'You skipped a few.'], ['enforcer', 'I count anyway.'], ['ryo', 'Then count this.']];
-        scene(null, L, function () { lock(0); fightBan(n); }); return; }
+        W.ngsTag = 'ban_confront'; scene(null, L, function () { lock(0); fightBan(n); }); return; }
       ev('world:c2:ban:talk:' + (e.banMet ? 2 : 1));
       var L2 = e.banMet ? [['enforcer', 'Again.'], ['ryo', '{quiet}Together.{/quiet}']] : [D('Central Tower. Night. Ban at the door, facing them. Hands low. The dark on him is the thickest yet.'), ['enforcer', 'You came.', { cam: 'bars+push', z: 1.5, ms: 2400 }], ['ryo', 'You told me to.'], ['enforcer', 'Count\u2019s at three.'], ['ryo', 'Then I finish it.']];
-      scene(null, L2, function () { e.banMet = 1; save(); fightBan(4, { c2ban: 1 }); }); };
+      W.ngsTag = 'ban_confront'; scene(null, L2, function () { e.banMet = 1; save(); fightBan(4, { c2ban: 1 }); }); };
   }
   function towerLoss() { lock(1); kneel(1); SAVE.hp = Math.max(SAVE.hp | 0, Math.round(MAXHP * 0.6)); save(); try { hud(); } catch (e) {}
     sc([['enforcer', 'Four.'], D('He hasn\u2019t moved from the gate.'), ['aoi', 'Again. Together.']], function () { kneel(0); release(); }); }
@@ -101694,7 +101636,9 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     if (root.FFF_KBC && typeof root.FFF_KBC.open === 'function') {
       o = o || {};
       var h0 = hhS();
-      return root.FFF_KBC.open({ mode: 'handheld', startScreen: 'fight', me: o.me || h0.sel, foe: o.foe, foeSt: o.foeSt, ch: o.ch, onEnd: o.onEnd });
+      var isWarm = !!(HH_WARM && performance.now() - HH_WARM.t < 2000);
+      HH_WARM = null;
+      return root.FFF_KBC.open({ mode: 'handheld', startScreen: 'rival', warm: isWarm, me: o.me || h0.sel, foe: o.foe, foeSt: o.foeSt, ch: o.ch, onEnd: o.onEnd });
     }
     var A = HHA(); if (!A || !A.GAMES || !A.GAMES.fighter) { toast('The handheld will not turn on.'); return false; }
     var warm = HH_WARM && performance.now() - HH_WARM.t < 2000 ? HH_WARM : null; HH_WARM = null;
@@ -115967,7 +115911,7 @@ var CODEX2_ICONS = {
     var pg = c.pages[p];
     var cm = CAT_META[c.cat] || CAT_META.combat;
     var dots = '';
-    for (var i = 0; i < n; i++) dots += '<i' + (i === p ? ' class="on"' : '') + '></i>';
+    for (var i = 0; i < n; i++) dots += '<i data-cftut="page" data-page="' + i + '"' + (i === p ? ' class="on"' : '') + ' style="cursor:pointer"></i>';
     var leftBtn = p === 0
       ? (n > 1 ? '<button type="button" class="cf-tbtn sec" data-cftut="close">CLOSE</button>' : '')
       : '<button type="button" class="cf-tbtn sec" data-cftut="prev">‹ BACK</button>';
@@ -116032,9 +115976,11 @@ var CODEX2_ICONS = {
     if (!b || !m.contains(b)) return;
     e.preventDefault(); e.stopPropagation();
     var act = b.dataset.cftut;
-    if (act === 'prev' && TUT.card && TUT.page > 0) { TUT.page--; renderTutModal(); }
-    else if (act === 'next' && TUT.card && TUT.page < TUT.card.pages.length - 1) { TUT.page++; renderTutModal(); }
-    else if (act === 'close' || act === 'done') { closeTutModal(); }
+    var _tap = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('tap'); } catch (eS) {} };
+    if (act === 'prev' && TUT.card && TUT.page > 0) { _tap(); TUT.page--; renderTutModal(); }
+    else if (act === 'next' && TUT.card && TUT.page < TUT.card.pages.length - 1) { _tap(); TUT.page++; renderTutModal(); }
+    else if (act === 'page' && TUT.card) { var pi = parseInt(b.dataset.page, 10); if (!isNaN(pi) && pi >= 0 && pi < TUT.card.pages.length && pi !== TUT.page) { _tap(); TUT.page = pi; renderTutModal(); } }
+    else if (act === 'close' || act === 'done') { _tap(); closeTutModal(); }
   }, true);
 
   /* v6.7.18 HOLD: window capture runs before the game's input layer (window capture, stopImmediatePropagation) */
@@ -116240,21 +116186,22 @@ var CODEX2_ICONS = {
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var b;
-    if ((b = t.closest('#wpause [data-cx2-back-map]'))) { e.preventDefault(); e.stopPropagation(); W.cx2Back = 0; render(true); return; }
+    var _cxTap = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('tap'); } catch (eS) {} };
+    if ((b = t.closest('#wpause [data-cx2-back-map]'))) { e.preventDefault(); e.stopPropagation(); _cxTap(); W.cx2Back = 0; render(true); return; }
     var root = t.closest('#wpause .cx2'); if (!root) return;
-    if ((b = t.closest('[data-cx2-tab]'))) { e.stopPropagation(); S.tab = normTab(b.dataset.cx2Tab); S.pill = ''; S.sel = ''; render(false); return; }
-    if ((b = t.closest('[data-cx2-ch]'))) { e.stopPropagation(); S.ch = b.dataset.cx2Ch; S.pill = ''; S.sel = ''; render(false); return; }
-    if ((b = t.closest('[data-cx2-pill]'))) { e.stopPropagation(); S.pill = b.dataset.cx2Pill || ''; render(false); return; }
-    if ((b = t.closest('.cx2-back'))) { e.stopPropagation(); S.sel = ''; render(false); return; }
-    if ((b = t.closest('[data-cx2-map]'))) { e.stopPropagation(); showOnMap(b.dataset.cx2Map); return; }
-    if ((b = t.closest('[data-cx2-go]'))) { e.stopPropagation(); open2(b.dataset.cx2Go); return; }
+    if ((b = t.closest('[data-cx2-tab]'))) { e.stopPropagation(); _cxTap(); S.tab = normTab(b.dataset.cx2Tab); S.pill = ''; S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-ch]'))) { e.stopPropagation(); _cxTap(); S.ch = b.dataset.cx2Ch; S.pill = ''; S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-pill]'))) { e.stopPropagation(); _cxTap(); S.pill = b.dataset.cx2Pill || ''; render(false); return; }
+    if ((b = t.closest('.cx2-back'))) { e.stopPropagation(); _cxTap(); S.sel = ''; render(false); return; }
+    if ((b = t.closest('[data-cx2-map]'))) { e.stopPropagation(); _cxTap(); showOnMap(b.dataset.cx2Map); return; }
+    if ((b = t.closest('[data-cx2-go]'))) { e.stopPropagation(); _cxTap(); open2(b.dataset.cx2Go); return; }
     if ((b = t.closest('[data-cx2-tut]'))) {
-      e.stopPropagation();
+      e.stopPropagation(); _cxTap();
       openTutCard(b.dataset.cx2Tut);
       return;
     }
     if ((b = t.closest('[data-cx2-id]'))) {
-      e.stopPropagation(); var id = b.dataset.cx2Id;
+      e.stopPropagation(); _cxTap(); var id = b.dataset.cx2Id;
       if (!unlocked(id)) { try { toast('Unlock: ' + (ROW[id].hint || 'keep exploring')); } catch (e2) {} return; }
       var pane = document.querySelector('#wpause .ppane'); S.scroll[S.tab + S.ch + S.pill] = pane ? pane.scrollTop : 0;
       if (SAVE.cx2New) delete SAVE.cx2New[id];
@@ -117161,8 +117108,8 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
         '<div class="ctm-acts"><button type="button" class="ctm-cancel">Cancel</button><button type="button" class="ctm-go">Return to Title</button></div></div>';
       m.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
       m.addEventListener('click', function (ev) { ev.stopPropagation(); if (ev.target === m) cfTitleAskClose(); });
-      m.querySelector('.ctm-cancel').onclick = function (ev) { ev.stopPropagation(); cfTitleAskClose(); };
-      m.querySelector('.ctm-go').onclick = function (ev) { ev.stopPropagation(); cfTitleGo(); };
+      m.querySelector('.ctm-cancel').onclick = function (ev) { ev.stopPropagation(); try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('tap'); } catch (eS) {} cfTitleAskClose(); };
+      m.querySelector('.ctm-go').onclick = function (ev) { ev.stopPropagation(); try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('tap'); } catch (eS) {} cfTitleGo(); };
       document.body.appendChild(m);
       document.addEventListener('keydown', cfTitleAskKey, true);
       try { m.querySelector('.ctm-cancel').focus({ preventScroll: true }); } catch (eF) {}
@@ -117190,15 +117137,16 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
     phClicks = function (o, tab) {
       _cfClicks0.apply(this, arguments);
       if (!o) return;
+      var _cfTap = function () { try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('tap'); } catch (eS) {} };
       o.querySelectorAll('[data-a="go"][data-s="binder"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation(); e.preventDefault();
+          e.stopPropagation(); e.preventDefault(); _cfTap();
           if (root.FFF_SS_BINDER && root.FFF_SS_BINDER.open) root.FFF_SS_BINDER.open({ from: 'menu' });
         };
       });
       o.querySelectorAll('[data-a="cfCodex"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation(); e.preventDefault();
+          e.stopPropagation(); e.preventDefault(); _cfTap();
           var cid = b.dataset.cx || '';
           W.phBack = 'player';
           pause('codex');
@@ -117209,13 +117157,13 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
       });
       o.querySelectorAll('[data-a="totitle"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           cfTitleAsk(); /* v6.7.14: confirm first, then fade to black and reload fresh */
         };
       });
       o.querySelectorAll('[data-a="cfItab"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           W.cfItemTab = b.dataset.s || 'heal';
           W.cfInspect = '';
           pause('bag');
@@ -117223,21 +117171,21 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
       });
       o.querySelectorAll('[data-a="cfInspect"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           W.cfInspect = b.dataset.k || '';
           pause('bag');
         };
       });
       o.querySelectorAll('[data-a="cfCloseInspect"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           W.cfInspect = '';
           pause('bag');
         };
       });
       o.querySelectorAll('[data-a="ssave"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           var sl = parseInt(b.dataset.slot, 10);
           if (sl >= 1 && sl <= SLOTS && typeof slotWrite === 'function') {
             slotWrite(sl);
@@ -117247,14 +117195,14 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
       });
       o.querySelectorAll('[data-a="sload"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           var sl = parseInt(b.dataset.slot, 10);
           if (typeof slotLoad === 'function') slotLoad(sl);
         };
       });
       o.querySelectorAll('[data-a="sdel"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           var sl = parseInt(b.dataset.slot, 10);
           if (sl >= 1 && sl <= SLOTS) {
             try { localStorage.removeItem(slotKey(sl)); toast('Deleted slot ' + sl + '.'); } catch (eD) {}
@@ -117264,7 +117212,7 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
       });
       o.querySelectorAll('[data-a="cfLoadOlder"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation();
+          e.stopPropagation(); _cfTap();
           var n = parseInt(b.dataset.older, 10);
           if (typeof svPickAuto === 'function' && svPickAuto(n)) {
             toast('Loaded older autosave ' + n + '.');
@@ -123511,7 +123459,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function silWrap(t) { return t && t.closest ? t.closest('.fff-silintro') : null; }
   doc.addEventListener('pointerdown', function (e) {
     var t = e.target; if (!t) return;
-    if (K.open) { if (EL && EL.contains(t)) return; e.preventDefault(); e.stopPropagation(); return; }
+    if (K.open) { if (EL && EL.contains(t)) return; if (t && t.closest && t.closest('#holdPause')) return; e.preventDefault(); e.stopPropagation(); return; }
     if (doc.getElementById('ngsff')) { e.preventDefault(); e.stopPropagation(); return; }
     var sil = silWrap(t);
     if (sil) { /* silhouette intro: tap = jump to title, Skip = leave, today. Now only through the NG+ question. */
@@ -123531,7 +123479,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     openPrompt(o);
   }, true);
   doc.addEventListener('click', function (e) { /* keep the click that follows a swallowed tap from acting */
-    if (K.open) { if (!(EL && EL.contains(e.target))) { e.stopPropagation(); } return; }
+    if (K.open) { if ((EL && EL.contains(e.target)) || (e.target && e.target.closest && e.target.closest('#holdPause'))) return; e.stopPropagation(); return; }
     if (doc.getElementById('ngsff')) { if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); } return; } /* fast-forward clicks Next itself (programmatic, untrusted); only real taps are swallowed */
     var o = top(); if ((ngp() && silWrap(e.target)) || (o && o.swallow && !isDlgControl(e.target))) { e.stopPropagation(); e.preventDefault(); }
   }, true);
@@ -123541,11 +123489,19 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   try {
     var NW = root.FFF_NGS_WORLD; if (!NW) throw new Error('no world hook');
     var _scene = NW.scene, pathLines = NW.pathLines, SCENES = NW.SCENES();
+    var NGS_ALLOW = {
+      intro: 1, openCut: 1, after: 1, afterSkip: 1, gouki: 1, m1: 1, m4: 1, nurse1: 1, nurse2: 1, c2_arrive: 1,
+      ch1_ending: 1, sota_shrine: 1, gouki_phase: 1, c2_cine: 1, c2_boss_intro: 1, c2_boss_outro: 1,
+      roof_intro: 1, ch2_ending: 1, ban_confront: 1, genji_first: 1
+    };
     var ngsScene = function (id, pre, done, i) {
       var ch = chapter();
-      if ((i || 0) === 0 && (ch === 1 || ch === 2)) {
-        var w0 = W_(), tok = { gen: (w0 && w0.scGen) | 0, done: 0 }, d0 = done;
-        var snm = id || (ch === 2 && w0 && w0.arv ? 'c2_arrive' : 'talk');
+      var w0 = W_();
+      var ngsTag = w0 && w0.ngsTag ? String(w0.ngsTag) : '';
+      if (w0 && w0.ngsTag) w0.ngsTag = '';
+      var snm = id || (ch === 2 && w0 && w0.arv ? 'c2_arrive' : (ngsTag || 'talk'));
+      if ((i || 0) === 0 && (ch === 1 || ch === 2) && NGS_ALLOW[snm]) {
+        var tok = { gen: (w0 && w0.scGen) | 0, done: 0 }, d0 = done;
         var o = K.arm(tok, { name: 'scene:' + snm, chapter: ch, scene: 1, active: sceneActive(tok) });
         done = function () { tok.done = 1; K.disarm(tok); if (FF && FF.o === o) { K.tail = o.name; ffEnd('done'); } return d0 ? d0.apply(this, arguments) : undefined; };
         var L = null; try { L = pathLines(pre).concat(pathLines(SCENES[id])); } catch (eL) {}
