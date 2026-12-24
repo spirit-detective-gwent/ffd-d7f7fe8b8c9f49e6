@@ -22318,7 +22318,7 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   for (var i = t.length - 1; i > 0; i--) { var d = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (acc + d >= need) { var k = (need - acc) / d; tx = t[i][0] + (t[i - 1][0] - t[i][0]) * k; ty = t[i][1] + (t[i - 1][1] - t[i][1]) * k; found = true; break; } acc += d; }
   if (!found && t.length) { tx = t[0][0]; ty = t[0][1]; }
   /* Release 3B companion safety net: never walk Aoi onto blocked tiles or across a stale trail (>160 px away) */
-  if (!okAt(a.x, a.y)) { followSnapBeside(a, r); return; }
+  if (!okAt(a.x, a.y)) { if (aoiUnstick(a, r, dt)) return; followSnapBeside(a, r); return; } /* v6.7.14 fix2: if Aoi is ever on a blocked tile, she walks back onto the nearest valid spot at walking pace instead of teleporting beside Ryo */
   var dToT = Math.hypot(tx - a.x, ty - a.y), dTtoR = Math.hypot(tx - r.x, ty - r.y), dAtoR = Math.hypot(r.x - a.x, r.y - a.y);
   /* Release 3B: true 2D sprite-box clearance. Same column (|dx| < 36) needs |dy| >= 90 so Aoi's head never overlaps Ryo's legs. */
   if (aoiBoxOverlap(a.x, a.y, r.x, r.y)) {
@@ -22381,7 +22381,7 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   }
   var dx = tx - a.x, dy = ty - a.y, dd = Math.hypot(dx, dy), want = dd < 1 ? 0 : Math.min(Math.max(SPEED * 1.25, (r.v || 0) * 1.2), dd * 5 + (r.v || 0) * 0.6);
   a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); a.run = a.v > SPEED * 1.45; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
-  var moved = false;
+  var moved = false, xBefore = a.x, yBefore = a.y;
   if (st > 0.05) {
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
     var padCur = aoiOkAt(a.x, a.y);
@@ -22397,10 +22397,58 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
     else if (stepOk(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
     else if (Math.abs(dx) > 0.5 && stepOk(nx, a.y)) { a.x = nx; moved = true; }
     else if (Math.abs(dy) > 0.5 && stepOk(a.x, ny)) { a.y = ny; moved = true; }
+    /* the axis slide can "move" her by only the tiny component toward the lane (e.g. 0.1 px back down), which set moved and
+       skipped the sidestep, so she crept back into the obstacle lane: treat progress along her travel below a quarter step as stuck */
+    var progAlong = moved ? ((a.x - xBefore) * dx + (a.y - yBefore) * dy) / dd : 0;
+    if (r.moving && (!moved || progAlong < st * 0.25) && (!okAt(nx, ny) || (padCur && !aoiOkAt(nx, ny)))) { /* v6.7.14 fix2: her straight step toward the trail target runs into a street obstacle (e.g. the stall at x~1470-1540, y~958 in Kitsune-Chuo)
+         and the target is straight ahead, so neither axis slide helps: she sidesteps perpendicular, toward whichever side leads round the obstacle
+         and stays open ahead, instead of freezing until the >160 px catch-up snapped her across */
+      if (moved) { a.x = xBefore; a.y = yBefore; moved = false; } /* undo the tiny slide so the sidestep starts from where she stood */
+      if (aoiSidestepRound(a, r, dx, dy, st, stepOk)) moved = true;
+    }
   } else if (!r.moving && Math.hypot(r.x - a.x, r.y - a.y) < 120) { /* idle: keep facing */ }
   a.moving = moved;
   aoiFaceStep(a, a._fx0, a._fy0, r, false); /* v6.7.14: facing decided BEFORE the sprite is painted, so data-dir matches this frame */
   animWalk(a, a.moving ? st : 0);
+}
+/* v6.7.14 fix2: Aoi's step toward her trail target is blocked by an obstacle straight ahead: step perpendicular (same step length)
+   toward the side that gets round it. Keeps a chosen side for ~45 frames so she walks along the obstacle instead of dithering. */
+function aoiSidestepRound(a, r, dx, dy, st, stepOk) {
+  var dl = Math.hypot(dx, dy); if (!(dl > 0.01) || !(st > 0.05)) return false;
+  var ux = dx / dl, uy = dy / dl, px = -uy, py = ux;
+  var opts = [], side;
+  for (var sgn = -1; sgn <= 1; sgn += 2) {
+    var sx = a.x + px * sgn * st, sy = a.y + py * sgn * st;
+    if (!stepOk(sx, sy)) continue;
+    /* prefer the side where the way ahead opens up within ~3 steps, then the side closer to the target line */
+    var open = 0;
+    for (var k = 1; k <= 4; k++) { if (okAt(sx + ux * st * k * 2, sy + uy * st * k * 2)) { open = 5 - k; break; } }
+    var keep = (a._ssSide === sgn && (W.t - (a._ssT || -99)) < 0.75) ? 3 : 0;
+    opts.push({ sgn: sgn, x: sx, y: sy, score: open + keep });
+  }
+  if (!opts.length) { a._ssSide = 0; return false; }
+  opts.sort(function (p, q) { return q.score - p.score; });
+  side = opts[0];
+  a.x = side.x; a.y = side.y; a._ssSide = side.sgn; a._ssT = W.t;
+  return true;
+}
+/* v6.7.14 fix2: Aoi is standing on a blocked tile: step back at walking pace toward the nearest valid spot within ~40 px
+   (toward Ryo first), instead of being snapped beside him. Returns false only if no valid spot is near. */
+function aoiUnstick(a, r, dt) {
+  var best = null, bd = 1e9;
+  for (var rad = 4; rad <= 40 && !best; rad += 4) for (var k = 0; k < 16; k++) {
+    var ang = k * Math.PI / 8, cx = a.x + Math.cos(ang) * rad, cy = a.y + Math.sin(ang) * rad;
+    if (!okAt(cx, cy)) continue;
+    var d = rad + (r ? Math.hypot(cx - r.x, cy - r.y) * 0.01 : 0);
+    if (d < bd) { bd = d; best = [cx, cy]; }
+  }
+  if (!best) return false;
+  var dx = best[0] - a.x, dy = best[1] - a.y, dd = Math.hypot(dx, dy), cap = SPEED * (dt || 1 / 60);
+  if (dd <= cap) { a.x = best[0]; a.y = best[1]; } else { a.x += dx / dd * cap; a.y += dy / dd * cap; }
+  a.moving = true; a.v = SPEED;
+  if (a._fx0 != null && Math.hypot(a.x - a._fx0, a.y - a._fy0) >= 0.5) a.dir = faceDir(a.dir, a.x - a._fx0, a.y - a._fy0);
+  try { animWalk(a, cap); } catch (eU) {}
+  return true;
 }
 /* v6.7.14: a step-aside / yield never throws Aoi backward against Ryo's travel while she is ahead of or beside him */
 function aoiNoBackStep(a, r, to) {
@@ -22415,7 +22463,12 @@ function aoiGlideStep(a, r, to, dt) {
   var dx = to[0] - a.x, dy = to[1] - a.y, d = Math.hypot(dx, dy);
   var cap = Math.max(SPEED, (r.v || 0) * 1.35) * (dt || 1 / 60);
   if (d > cap && d > 0) { dx *= cap / d; dy *= cap / d; }
-  a.x += dx; a.y += dy;
+  /* v6.7.14 fix2: a glide never lands Aoi on a blocked tile (the straight line to a valid step-aside spot can clip a wall corner,
+     which then fired followSnapBeside across Ryo at a map edge): slide along the valid edge, else stay put */
+  var gx = a.x + dx, gy = a.y + dy;
+  if (okAt(gx, gy) || !okAt(a.x, a.y)) { a.x = gx; a.y = gy; }
+  else if (Math.abs(dx) > 0.01 && okAt(gx, a.y)) { a.x = gx; }
+  else if (Math.abs(dy) > 0.01 && okAt(a.x, gy)) { a.y = gy; }
 }
 /* v6.7.14: while Ryo moves, a short backward drift of Aoi into him (the trail pull after a step-aside / yield jump) is skipped */
 function aoiBackDrift(a, r, nx, ny) {
@@ -38516,8 +38569,7 @@ function phEquip() {
   h += '<div class="doll-tabs" role="tablist">';
   ['ryo', 'aoi'].forEach(function (k) {
     h += '<button type="button" data-a="pch" data-ch="' + k + '"' + (k === ch ? ' class="on"' : '') + '>' +
-      '<i class="ph-port" style="' + faceCss(k, 40) + '"></i><span><b>' + CNAME[k] + '</b><small>' +
-      (k === SAVE.act ? 'Lead' : 'Partner') + '</small></span></button>';
+      '<i class="ph-port" style="' + faceCss(k, 40) + '"></i><span><b>' + CNAME[k].toUpperCase() + '</b></span></button>'; /* v6.7.14 fix2: Equipment tabs read RYO / AOI only (no Lead / Partner) */
   });
   h += '</div>';
   h += '<div class="doll-stage ' + ch + '"><div class="doll-art" style="background-image:url(' + dollArt(ch) + ')"></div>';

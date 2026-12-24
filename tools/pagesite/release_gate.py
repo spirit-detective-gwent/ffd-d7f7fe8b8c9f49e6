@@ -956,7 +956,7 @@ import functools, http.server, socketserver, threading, sys, os, json
 sys.dont_write_bytecode = True
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'ngplus_check'))
-from ngplus_check import make_legacy_save
+from ngplus_check import make_legacy_save, make_populated_save
 from playwright.sync_api import sync_playwright
 VW, VH = 390, 844
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -983,7 +983,17 @@ def settle(pg, max_taps=40):
         if not (tap_text(pg, '^Next') or tap_text(pg, '^Skip') or tap_text(pg, '^(Continue|OK|Close)')): pg.touchscreen.tap(VW/2, VH*0.8)
         pg.wait_for_timeout(450)
     return st
-REC = "(function(){window.FFF_NO_SPAWN=true;window.FFF_AMB=false;window.FFF_AMBUSH=false;window.__rec=[];window.__recOn=true;function s(){if(!window.__recOn)return;var a=W.aoi,r=W.ryo;window.__rec.push([+r.x.toFixed(1),+r.y.toFixed(1),r.dir,+a.x.toFixed(2),+a.y.toFixed(2),a.dir,a.el.getAttribute('data-dir'),!!a.moving,!!r.moving]);requestAnimationFrame(s)}requestAnimationFrame(s)})()"
+JUMP_PX = 24.0  # v6.7.14 fix2: any single-frame Aoi jump above this fails (a followSnapBeside teleport is 87-290 px)
+def max_jump(rec):
+    mx = 0.0; at = None; big = []
+    for i in range(1, len(rec)):
+        pr, cu = rec[i-1], rec[i]
+        if len(cu) > 9 and len(pr) > 9 and cu[9] != pr[9]: continue  # room change
+        step = ((cu[3]-pr[3])**2 + (cu[4]-pr[4])**2) ** 0.5
+        if step > mx: mx = step; at = i
+        if step > JUMP_PX: big.append((i, round(step, 1)))
+    return mx, at, big
+REC = "(function(){window.FFF_NO_SPAWN=true;window.FFF_AMB=false;window.FFF_AMBUSH=false;window.__rec=[];window.__recOn=true;function s(){if(!window.__recOn)return;var a=W.aoi,r=W.ryo;window.__rec.push([+r.x.toFixed(1),+r.y.toFixed(1),r.dir,+a.x.toFixed(2),+a.y.toFixed(2),a.dir,a.el.getAttribute('data-dir'),!!a.moving,!!r.moving,W.inside&&W.inside.id,okAt(a.x,a.y)?1:0]);requestAnimationFrame(s)}requestAnimationFrame(s)})()"
 plan = [('walk','ArrowRight'),('walk','ArrowLeft'),('walk','ArrowDown'),('walk','ArrowUp'),('run','ArrowRight'),('run','ArrowLeft'),('run','ArrowDown'),('run','ArrowUp')]
 WANT = {'ArrowRight':'2','ArrowLeft':'1','ArrowDown':'0','ArrowUp':'3'}
 NAME = {'0':'down','1':'left','2':'right','3':'up'}
@@ -1014,10 +1024,66 @@ with sync_playwright() as p:
             step = ((cu[3]-pr[3])**2 + (cu[4]-pr[4])**2) ** 0.5
             rstep = ((cu[0]-pr[0])**2 + (cu[1]-pr[1])**2) ** 0.5
             if step > 8 and rstep < 6: jumps.append((i, round(step, 1)))  # a big Aoi step while Ryo moved one normal frame
-        ok = n >= 20 and not wrong and not jumps
+        mx, at, big = max_jump(rec)
+        ok = n >= 20 and not wrong and not jumps and not big
         if not ok: bad += 1
-        results.append('%s %s: %d frames, %d wrong-facing%s, %d snaps%s %s' % (mode, NAME[want], n, len(wrong), (' at ' + str(wrong[:10])) if wrong else '', len(jumps), (' ' + str(jumps[:5])) if jumps else '', 'OK' if ok else 'FAIL'))
+        results.append('%s %s: %d frames, %d wrong-facing%s, %d snaps%s, max Aoi step %.1f px%s %s' % (mode, NAME[want], n, len(wrong), (' at ' + str(wrong[:10])) if wrong else '', len(jumps), (' ' + str(jumps[:5])) if jumps else '', mx, (' JUMPS>24 ' + str(big[:5])) if big else '', 'OK' if ok else 'FAIL'))
     b.close()
+
+# v6.7.14 fix2: Chapter Two Kitsune-Chuo, walk / run Ryo right into the east map edge (3 runs each), plus the 8 walk/run legs,
+# and fail on any single-frame Aoi jump > 24 px (the east/west map-edge followSnapBeside teleport) 
+def settle2(pg, max_taps=60):
+    for i in range(max_taps):
+        st = ev(pg, "(function(){return {dlg:!!W.dlg, cut:!!W.cut, dlgon:document.getElementById('wdlg').classList.contains('on')}})()")
+        if not st['dlg'] and not st['cut'] and not st['dlgon']: return st
+        if not (tap_text(pg, '^Next') or tap_text(pg, '^Skip') or tap_text(pg, '^(Continue|OK|Close)')): pg.touchscreen.tap(VW/2, VH*0.8)
+        pg.wait_for_timeout(450)
+    return st
+errs2 = []
+with sync_playwright() as p:
+    b = p.chromium.launch(); c = b.new_context(viewport={'width':VW,'height':VH}, device_scale_factor=1, has_touch=True, is_mobile=True)
+    pg = c.new_page(); pg.on('pageerror', lambda e: errs2.append(str(e))); hook(pg)
+    pg.goto(url, wait_until='domcontentloaded')
+    pg.evaluate("(sv)=>{localStorage.clear(); localStorage.setItem('fff_world', JSON.stringify(sv));}", make_populated_save())
+    pg.reload(wait_until='load'); pg.wait_for_timeout(2500); pg.touchscreen.tap(VW/2, VH/2); pg.wait_for_timeout(2200)
+    pg.locator('#btnStory').tap(); pg.wait_for_timeout(4000); settle2(pg); pg.wait_for_timeout(800); settle2(pg)
+    where = ev(pg, 'W.inside && W.inside.id')
+    if where != 'c2_town':
+        bad += 1; results.append('ch2 start: expected c2_town, got %s FAIL' % where)
+    def leg(label, key, ms, run=False, pause=1200, edge=False):
+        global bad
+        settle2(pg, 20)
+        ev(pg, REC)
+        if run: pg.keyboard.down('Shift')
+        pg.keyboard.down(key); pg.wait_for_timeout(ms); pg.keyboard.up(key)
+        if run: pg.keyboard.up('Shift')
+        pg.wait_for_timeout(pause)
+        rec = ev(pg, '(window.__recOn=false, window.__rec)') or []
+        mx, at, big = max_jump(rec)
+        want = WANT[key]; wrong = 0; notok = 0; moved = 0.0
+        for i in range(1, len(rec)):
+            pr, cu = rec[i-1], rec[i]
+            if cu[9] != pr[9]: continue
+            if not cu[10]: notok += 1
+            if cu[8] and abs(cu[0]-pr[0]) + abs(cu[1]-pr[1]) > 0.3:
+                moved += abs(cu[0]-pr[0]) + abs(cu[1]-pr[1])
+                if cu[6] != want: wrong += 1
+        end = ev(pg, '[Math.round(W.ryo.x), Math.round(W.ryo.y)]')
+        ok = len(rec) > 10 and not big and notok == 0 and (moved > 20 or not edge)
+        if edge and moved <= 20: ok = False
+        if not ok: bad += 1
+        results.append('%s: %d frames, Ryo moved %.0f px, end %s, max Aoi step %.1f px, %d jumps>24%s, %d Aoi-on-blocked frames, %d wrong-facing %s' % (label, len(rec), moved, end, mx, len(big), (' ' + str(big[:5])) if big else '', notok, wrong, 'OK' if ok else 'FAIL'))
+    for mode, key in plan:
+        leg('ch2 %s %s' % (mode, NAME[WANT[key]]), key, 2000, mode == 'run')
+    for run_i in range(3):
+        if run_i > 0:
+            leg('ch2 back left %d' % run_i, 'ArrowLeft', 9000)
+        leg('ch2 EAST EDGE walk right %d' % (run_i + 1), 'ArrowRight', 12000, edge=True)
+    for run_i in range(2):
+        leg('ch2 back left (run) %d' % run_i, 'ArrowLeft', 6000, run=True)
+        leg('ch2 EAST EDGE run right %d' % (run_i + 1), 'ArrowRight', 8000, run=True, edge=True)
+    b.close()
+if errs2: bad += 1; results.append('ch2 page errors: ' + '; '.join(errs2[:3]))
 if errs: bad += 1; results.append('page errors: ' + '; '.join(errs[:3]))
 for line in results: print('  ' + line)
 print('AOI_FACE %s' % ('PASS' if bad == 0 else 'FAIL'))
@@ -1035,7 +1101,7 @@ def check_aoi_facing(root):
         with open(script, 'w', encoding='utf-8') as fh:
             fh.write(AOI_FACE_SCRIPT)
         try:
-            proc = subprocess.run([py, script, root], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=420)
+            proc = subprocess.run([py, script, root], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
         except subprocess.TimeoutExpired:
             return Row('FAIL', name, 'timed out', 0, 0, 1)
         text = decode(proc.stdout)
