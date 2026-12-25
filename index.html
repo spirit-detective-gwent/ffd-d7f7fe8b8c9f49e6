@@ -101785,7 +101785,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       var h0 = hhS();
       var isWarm = !!(HH_WARM && performance.now() - HH_WARM.t < 2000);
       HH_WARM = null;
-      return root.FFF_KBC.open({ mode: 'handheld', startScreen: 'rival', warm: isWarm, me: o.me || h0.sel, foe: o.foe, foeSt: o.foeSt, ch: o.ch, onEnd: o.onEnd });
+      return root.FFF_KBC.open({ mode: 'handheld', startScreen: 'rival', warm: isWarm, me: o.me || h0.sel, foe: o.foe, foeSt: o.foeSt, ch: o.ch, wager: o.wager, title: o.title, onResult: o.onResult, onEnd: o.onEnd });
     }
     var A = HHA(); if (!A || !A.GAMES || !A.GAMES.fighter) { toast('The handheld will not turn on.'); return false; }
     var warm = HH_WARM && performance.now() - HH_WARM.t < 2000 ? HH_WARM : null; HH_WARM = null;

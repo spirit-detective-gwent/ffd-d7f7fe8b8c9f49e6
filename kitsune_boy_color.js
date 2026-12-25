@@ -5442,10 +5442,14 @@ function v8StepMenus() {
     if (L || R || U || D) { V8.resCur = (V8.resCur + 1) % 2; SFX.blip(); }
     if (STATE.koTimer > 0.35) {
       if (A) {
+        if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
         if (V8.resCur === 0) v8LaunchVS();
         else v8Go('hub');
       }
-      if (B) v8Go('hub');
+      if (B) {
+        if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
+        v8Go('hub');
+      }
     }
   }
 }
@@ -5620,6 +5624,7 @@ function v8Tap(lx, ly) {
   }
   if (s === 'ko') {
     if (ly >= 346 && ly <= 398) {
+      if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
       if (lx < SW / 2) v8LaunchVS();
       else v8Go('hub');
     }
@@ -8062,6 +8067,10 @@ v8StepMenus = function () {
     return;
   }
   if (s === 'ko' || s === 'result') {
+    if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) {
+      if (A || B) { root.FFF_KBC.close(false); }
+      return;
+    }
     if (A) { v9StartVS(); }
     if (B) { v8Go('hub'); }
     return;
@@ -8136,6 +8145,7 @@ v8Tap = function (lx, ly) {
   }
   if (s === 'ko' || s === 'result') {
     if (ly >= 428 && ly <= 472) {
+      if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
       if (lx < SW / 2) v9StartVS(); else v8Go('hub');
     }
     return;
@@ -9559,6 +9569,14 @@ startSuper = function (f, foe) {
 };
 
 /* Persist real match stats to SAVE.hh on every match result */
+function kbcIsChallenger() {
+  return !!(KBC_MATCH_OPTS && KBC_MATCH_OPTS.ch);
+}
+const _kbcStartMatchTrack = startMatch;
+startMatch = function (r) {
+  if (KBC_MATCH_OPTS) KBC_MATCH_OPTS._played = true;
+  return _kbcStartMatchTrack(r);
+};
 const _kbcOnResult0 = v8OnResult;
 v8OnResult = function () {
   const wasDone = !!V8.resDone;
@@ -9566,6 +9584,32 @@ v8OnResult = function () {
   if (wasDone || !V8.resDone) return;
   const won = v8ResultWon();
   if (STATE.cpuMode === 'dummy') { kbcCallOnEnd(won); return; }
+  /* v6.7.22 Item 9: NPC challenger match -> run hhReward via onResult ONCE, sync live stats, defer onEnd until overlay closes on B · Done */
+  if (KBC_MATCH_OPTS && KBC_MATCH_OPTS.ch) {
+    KBC_MATCH_OPTS._won = won;
+    KBC_MATCH_OPTS._played = true;
+    if (!KBC_MATCH_OPTS._resulted) {
+      KBC_MATCH_OPTS._resulted = true;
+      if (typeof KBC_MATCH_OPTS.onResult === 'function') {
+        try { KBC_MATCH_OPTS._rewardLines = KBC_MATCH_OPTS.onResult(won); } catch (eR) {}
+      }
+      const h = kbcSaveHH();
+      const lid = KBC_TO_LIVE[STATE.p1Idx] || 'ryo';
+      if (!h.fwl || typeof h.fwl !== 'object') h.fwl = {};
+      if (!h.fwl[lid]) h.fwl[lid] = { w: 0, l: 0 };
+      if (won) {
+        h.fwl[lid].w = (h.fwl[lid].w | 0) + 1;
+        h.str = (h.str | 0) + 1;
+        if (h.str > (h.bestStr | 0)) h.bestStr = h.str;
+      } else {
+        h.fwl[lid].l = (h.fwl[lid].l | 0) + 1;
+        h.str = 0;
+      }
+      kbcPersist();
+      kbcSyncFromLive();
+    }
+    return;
+  }
   const h = kbcSaveHH();
   const lid = KBC_TO_LIVE[STATE.p1Idx] || 'ryo';
   if (!h.fwl || typeof h.fwl !== 'object') h.fwl = {};
@@ -9600,7 +9644,7 @@ function kbcCallOnEnd(won) {
       if (V8.view === 'arcade') {
         KBC_MATCH_OPTS.onEnd({ id: 'fighter', score: won ? 25000 + (STATE.p1Wins * 5000) : 8000, won: won });
       } else {
-        KBC_MATCH_OPTS.onEnd(won, false, false);
+        KBC_MATCH_OPTS.onEnd(won, false, false, true);
       }
     } catch (e) {}
   }
@@ -9813,11 +9857,16 @@ root.FFF_KBC = {
     kbcOverlay.style.display = 'none';
     const o = KBC_OPTS;
     KBC_OPTS = null;
+    KBC_MATCH_OPTS = null;
     if (o && typeof o.onClose === 'function') {
       try { o.onClose({ id: 'fighter' }, !!again); } catch (e) {}
     } else if (o && typeof o.onEnd === 'function' && !o._ended) {
       o._ended = true;
-      try { o.onEnd(false, true, false); } catch (e) {}
+      if (o._resulted) {
+        try { o.onEnd(!!o._won, false, !!again, true); } catch (e) {}
+      } else {
+        try { o.onEnd(false, true, false, !!o._played); } catch (e) {}
+      }
     }
   },
   isOpen: function () { return KBC_OPEN; },
