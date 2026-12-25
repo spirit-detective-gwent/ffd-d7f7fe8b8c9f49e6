@@ -1,2345 +1,3532 @@
 {
- "_doc": "Building registry for tools/building_check. Rooms and doors are DISCOVERED from the game data (INT / C2R / spots / tags) by walking every door; 'seed_rooms' only adds rooms that are not reachable through a plain door in the checked state. 'crew' = regex of the only enemy ids allowed inside (owning boss's crew). 'exempt' = NPC ids exempt from corruption. 'stage_floor' = declared battle-stage floor lines (screen px at 390x844) once a stage template declares them. 'stakes' = the building's stakes system (docs/BUILDING_STANDARD.md section 19, checked by stakes.py; hooks are literal substrings that must exist in index.html, inside 'block' markers if given). '_ch1_hush' = Ch1's hush buildings, declared against the existing hush code so stakes.py detects them (Ch1 is never edited; not runnable by the browser checker).",
- "goda_bathhouse": {
-  "name": "Kitsune-no-Yu Bathhouse (Gōda's base)",
-  "stage_floor": {"enemy": 221, "player": 570, "_note": "sento stages use feet 60 (7px into the shared seam). Enemy row end ~= 161 + feet at 390x844; player row is the portrait battle layout. Gate tolerance 10."},
-  "type": "base",
-  "owner": "Gōda",
-  "entry": "sento",
-  "town_spot": "lm_sento",
-  "seed_rooms": [
-   "sento",
-   "sentoU",
-   "sentoK"
-  ],
-  "crew": "^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)",
-  "boss": "mb2_sento",
-  "state_keys": [
-   "gb"
-  ],
-  "props": [
-   {"id": "gb_rest_bench", "room": "sentoU", "bbox": [1435, 1156, 270, 80], "foot": [1440, 1170, 260, 60], "is": "low wooden bench with a stack of folded towels", "reads_as": ["plank seat with seams", "four short legs and a rail", "folded white towels with blue stripe", "paper rest tag"], "key": true},
-   {"id": "boiler_valve", "room": "sento", "bbox": [468, 310, 42, 42], "foot": [468, 331, 42, 22], "is": "wall valve on the boiler plate (calm until the c2_goda moment sets its state)", "dom": true, "reads_as": ["red valve wheel with spokes", "round pressure gauge", "pipe stub"], "key": true}
-  ],
-  "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})",
-  "stakes": {
-   "system": "The Tab (regulars kept or signed over)",
-   "status": "live",
-   "block": [
-    "GB_BEGIN",
-    "GB_END"
-   ],
-   "theme": "Goda squeezes the shopkeepers: a regular walked to the counter signs their shop over for good (Mrs. Ueda, the Saito twins, Mr. Nakamura); a regular Ryo keeps backs him in the fight.  Runs on every route where the bath is a rival base (Nails, Jin, Masa, solo); only the Hustlers' own route never raids it.",
-   "note": "Extends FFF_GB (Heat / Siren / Tab); nobody is spawned: the regulars are the existing people.",
-   "triggers": [
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "seen"
-     ],
-     "what": "seen from the front by a posted Hustler (a head-on fight): Heat +1",
-     "hooks": [
-      "heat(1, 'front')"
-     ]
+  "_doc": "Building registry for tools/building_check. Rooms and doors are DISCOVERED from the game data (INT / C2R / spots / tags) by walking every door; 'seed_rooms' only adds rooms that are not reachable through a plain door in the checked state. 'crew' = regex of the only enemy ids allowed inside (owning boss's crew). 'exempt' = NPC ids exempt from corruption. 'stage_floor' = declared battle-stage floor lines (screen px at 390x844) once a stage template declares them. 'stakes' = the building's stakes system (docs/BUILDING_STANDARD.md section 19, checked by stakes.py; hooks are literal substrings that must exist in index.html, inside 'block' markers if given). '_ch1_hush' = Ch1's hush buildings, declared against the existing hush code so stakes.py detects them (Ch1 is never edited; not runnable by the browser checker).",
+  "goda_bathhouse": {
+    "name": "Kitsune-no-Yu Bathhouse (Gōda's base)",
+    "stage_floor": {
+      "enemy": 221,
+      "player": 570,
+      "_note": "sento stages use feet 60 (7px into the shared seam). Enemy row end ~= 161 + feet at 390x844; player row is the portrait battle layout. Gate tolerance 10."
     },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "siren",
-      "escort"
-     ],
-     "what": "Heat 3 rings the Siren and starts The Tab: Ryo must step in before the regular reaches the counter, or they sign",
-     "hooks": [
-      "function tabLost(",
-      "function tabStart("
-     ]
-    },
-    {
-     "role": "earn",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "step_in"
-     ],
-     "what": "a calm Tab starts on the first walk into the counter room (no Heat or failure needed): step in and win and the regular is kept",
-     "hooks": [
-      "function calmTick(",
-      "tabStart(R)"
-     ]
-    },
-    {
-     "role": "earn",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "step_in"
-     ],
-     "what": "step in and win the Tab fight: the regular is KEPT (Ryo +2 Spirit in Goda's fight, cap +6)",
-     "hooks": [
-      "function tabDone(",
-      "s.tab[R.k] = 'saved'"
-     ]
-    },
-    {
-     "role": "cool",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "any clean win in the bath lowers Heat by 1, on every path",
-     "hooks": [
-      "c2CleanWin(win, stt, c)"
-     ]
-    },
-    {
-     "role": "cool",
-     "themed": true,
-     "path_free": true,
-     "meet": [
-      "tap"
-     ],
-     "what": "the boiler valve in the steam corridor: Heat -1 and 10 s of steam that halves every cone (once per Siren)",
-     "hooks": [
-      "function valve("
-     ]
+    "type": "base",
+    "owner": "Gōda",
+    "entry": "sento",
+    "town_spot": "lm_sento",
+    "seed_rooms": [
+      "sento",
+      "sentoU",
+      "sentoK"
+    ],
+    "crew": "^(c2_hustler|c2_bath_attendant|c2_doorman|mb2_sento)",
+    "boss": "mb2_sento",
+    "state_keys": [
+      "gb"
+    ],
+    "props": [
+      {
+        "id": "gb_rest_bench",
+        "room": "sentoU",
+        "bbox": [
+          1435,
+          1156,
+          270,
+          80
+        ],
+        "foot": [
+          1440,
+          1170,
+          260,
+          60
+        ],
+        "is": "low wooden bench with a stack of folded towels",
+        "reads_as": [
+          "plank seat with seams",
+          "four short legs and a rail",
+          "folded white towels with blue stripe",
+          "paper rest tag"
+        ],
+        "key": true
+      },
+      {
+        "id": "boiler_valve",
+        "room": "sento",
+        "bbox": [
+          468,
+          310,
+          42,
+          42
+        ],
+        "foot": [
+          468,
+          331,
+          42,
+          22
+        ],
+        "is": "wall valve on the boiler plate (calm until the c2_goda moment sets its state)",
+        "dom": true,
+        "reads_as": [
+          "red valve wheel with spokes",
+          "round pressure gauge",
+          "pipe stub"
+        ],
+        "key": true
+      }
+    ],
+    "zones_js": "(function(k,x,y){try{return FFF_GB.roomOf(k,x,y)}catch(e){return null}})",
+    "stakes": {
+      "system": "The Tab (regulars kept or signed over)",
+      "status": "live",
+      "block": [
+        "GB_BEGIN",
+        "GB_END"
+      ],
+      "theme": "Goda squeezes the shopkeepers: a regular walked to the counter signs their shop over for good (Mrs. Ueda, the Saito twins, Mr. Nakamura); a regular Ryo keeps backs him in the fight.  Runs on every route where the bath is a rival base (Nails, Jin, Masa, solo); only the Hustlers' own route never raids it.",
+      "note": "Extends FFF_GB (Heat / Siren / Tab); nobody is spawned: the regulars are the existing people.",
+      "triggers": [
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "seen"
+          ],
+          "what": "seen from the front by a posted Hustler (a head-on fight): Heat +1",
+          "hooks": [
+            "heat(1, 'front')"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "siren",
+            "escort"
+          ],
+          "what": "Heat 3 rings the Siren and starts The Tab: Ryo must step in before the regular reaches the counter, or they sign",
+          "hooks": [
+            "function tabLost(",
+            "function tabStart("
+          ]
+        },
+        {
+          "role": "earn",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "step_in"
+          ],
+          "what": "a calm Tab starts on the first walk into the counter room (no Heat or failure needed): step in and win and the regular is kept",
+          "hooks": [
+            "function calmTick(",
+            "tabStart(R)"
+          ]
+        },
+        {
+          "role": "earn",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "step_in"
+          ],
+          "what": "step in and win the Tab fight: the regular is KEPT (Ryo +2 Spirit in Goda's fight, cap +6)",
+          "hooks": [
+            "function tabDone(",
+            "s.tab[R.k] = 'saved'"
+          ]
+        },
+        {
+          "role": "cool",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "any clean win in the bath lowers Heat by 1, on every path",
+          "hooks": [
+            "c2CleanWin(win, stt, c)"
+          ]
+        },
+        {
+          "role": "cool",
+          "themed": true,
+          "path_free": true,
+          "meet": [
+            "tap"
+          ],
+          "what": "the boiler valve in the steam corridor: Heat -1 and 10 s of steam that halves every cone (once per Siren)",
+          "hooks": [
+            "function valve("
+          ]
+        }
+      ],
+      "fail": {
+        "kind": [
+          "boss_hp",
+          "fight_setup",
+          "person_lost"
+        ],
+        "what": "each regular signed over: Goda +5 HP, cap 2 (+10); 2 signed = lockdown (free opening move, veterans)",
+        "hooks": [
+          "Math.min(GB_CAP, GB.lostN())",
+          "function tier()"
+        ]
+      },
+      "win": {
+        "kind": [
+          "spirit",
+          "fight_edge"
+        ],
+        "what": "each regular kept: Ryo +2 Spirit in Goda's fight (cap +6); 2 kept = reinforcements a round late; 3 kept = one free redraw",
+        "hooks": [
+          "function gbPst(",
+          "ctx.joinIn.round += 1"
+        ]
+      },
+      "cap": {
+        "max": 2,
+        "what": "Goda's feed caps at 2 signed (+10 HP); Spirit caps at +6; the fight stays winnable",
+        "hooks": [
+          "GB_CAP = 2",
+          "GB_SP_CAP = 6"
+        ]
+      },
+      "visible": {
+        "live": "SIGNED (red) / KEPT (gold #e8a828) chip under HEAT in every bath room, hidden during dialogue, bump on each change; Aoi / Ryo lines and the PA strip",
+        "live_hooks": [
+          "function stkDraw(",
+          "id = 'gbStk'"
+        ],
+        "recap": "Aoi recaps the Tab (HP, Spirit, free move, redraw) in Goda's intro, right before the boss fight",
+        "recap_hooks": [
+          "function tabRecap("
+        ]
+      },
+      "boss_payoff": {
+        "what": "GB.bossHp / startMatch +5 HP per signed (cap 2) and gbPst Spirit / redraw / late reinforcements for the Goda fight (ctx.gbBoss)",
+        "hooks": [
+          "ctx.gbBoss",
+          "GB.bossHp"
+        ]
+      },
+      "clean_win": {
+        "no_knockdown": true,
+        "knockdown": "Ryo's side at 25% HP or lower",
+        "within_rounds": 4,
+        "back_strike_counts": true,
+        "hooks": [
+          "c2CleanWin(win, stt, c)",
+          "c2CwStart()"
+        ]
+      },
+      "routes": {
+        "arc": "live",
+        "neo": "live",
+        "dep": "live",
+        "solo": "live",
+        "bat": "n/a: the Hustlers' own route (run_fac bat): the bath is Goda's own base there, it has no posted crew and is never raided, so there is no fight to stake"
+      },
+      "route_gate": {
+        "hooks": [
+          "function gbRun() { return on() && E().run_fac !== 'bat'; }",
+          "function inBath() { return gbRun()",
+          "ctx.c2lm === 'sento' && gbRun()"
+        ],
+        "forbid": [
+          "function inBath() { return nailsRun()",
+          "ctx.c2lm === 'sento' && nailsRun() && !ctx.gbBoss"
+        ]
+      }
     }
-   ],
-   "fail": {
-    "kind": [
-     "boss_hp",
-     "fight_setup",
-     "person_lost"
+  },
+  "masa_depot": {
+    "stage_floor": {
+      "enemy": 243,
+      "player": 570,
+      "_note": "hotfix t4648u/t4649u: c2_depot stage; feet rows (CSS px, 390x844) measured by stage_feet after ROOMS.depot feet: 82 put the Depot Dock Hand on the concrete floor; gate tolerance 10"
+    },
+    "name": "Subway Freight Depot (Masa's base)",
+    "type": "base",
+    "owner": "Masa",
+    "entry": "dyard",
+    "town_spot": "lk_depot",
+    "seed_rooms": [],
+    "crew": "^(c2_boso|c2_bosoD|c2_rider_loader|c2_rider_mechanic|mb2_depot)",
+    "boss": "mb2_depot",
+    "state_keys": [
+      "mdep"
     ],
-    "what": "each regular signed over: Goda +5 HP, cap 2 (+10); 2 signed = lockdown (free opening move, veterans)",
-    "hooks": [
-     "Math.min(GB_CAP, GB.lostN())",
-     "function tier()"
-    ]
-   },
-   "win": {
-    "kind": [
-     "spirit",
-     "fight_edge"
+    "setup_js": "(function(){var e=c2S().e;e.ns=e.ns||{};e.ns.cl=Object.assign(e.ns.cl||{},{key_cold:1,key_loft:1,key_lift:1,endo:1,kenta:'out',six:1,rag:1});save();return 1})()",
+    "stakes": {
+      "system": "The Lift (shipments up to the Tower)",
+      "status": "live",
+      "block": [
+        "LIFT_BEGIN",
+        "LIFT_END"
+      ],
+      "theme": "Masa runs night freight up the lift to the Tower roof ('Up. Always up.'); every load that gets through feeds him, every load Ryo stops costs him",
+      "triggers": [
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "seen"
+          ],
+          "what": "a Rider patrol in a dock room (yard, loading bay, bike bay) spots Ryo and gives chase: a shipment goes up (once per room)",
+          "hooks": [
+            "liftShip('dock'"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "lose",
+            "run"
+          ],
+          "what": "losing or running from a depot fight: a shipment goes up",
+          "hooks": [
+            "liftShip('chase'"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "run_pass",
+            "lose"
+          ],
+          "what": "Nails route: a Night Run let pass or lost: a shipment goes up",
+          "hooks": [
+            "liftShip('run'"
+          ]
+        },
+        {
+          "role": "earn",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "a depot fight won clean (no knockdown or within 4 rounds; a back strike also counts) stops a shipment",
+          "hooks": [
+            "liftClean(win, st0",
+            "function liftStop("
+          ]
+        },
+        {
+          "role": "cool",
+          "themed": true,
+          "path_free": true,
+          "meet": [
+            "tap"
+          ],
+          "what": "the yard lamp breaker (bike bay back wall): one pull stalls the lift, one shipment comes back down (or the next is held)",
+          "hooks": [
+            "function liftBreaker("
+          ]
+        }
+      ],
+      "fail": {
+        "kind": [
+          "boss_hp",
+          "fight_setup"
+        ],
+        "what": "each shipment up: Masa +5 HP (cap 2 = +10); at 2 Masa takes a free opening move",
+        "hooks": [
+          "function liftShip(",
+          "function liftBossCtx("
+        ]
+      },
+      "win": {
+        "kind": [
+          "spirit"
+        ],
+        "what": "each stopped shipment: Ryo +2 Spirit in Masa's fight (cap +6); 3 stopped = one free redraw",
+        "hooks": [
+          "function liftStop(",
+          "function liftPst("
+        ]
+      },
+      "cap": {
+        "max": 2,
+        "what": "Masa's feed caps at 2 shipments (+10 HP and the free opening); Spirit caps at +6; the fight stays winnable",
+        "hooks": [
+          "LIFT_CAP = 2",
+          "LIFT_SP_CAP = 6"
+        ]
+      },
+      "visible": {
+        "live": "LIFT (teal crates) / STOPPED (gold) chip in every depot room, bump + Aoi/Ryo line on each change",
+        "live_hooks": [
+          "function liftHud(",
+          "ev('world:lift:"
+        ],
+        "recap": "Aoi recaps the night (HP, free move, Spirit, redraw) right before Masa's shutter fight",
+        "recap_hooks": [
+          "function liftRecap("
+        ]
+      },
+      "boss_payoff": {
+        "what": "ctx.liftHp on Masa + ctx.foeOpen at 2 + liftPst Spirit/redraw for the s2_sh fight",
+        "hooks": [
+          "ctx.s2k === 's2_sh'",
+          "ctx.liftHp"
+        ]
+      },
+      "clean_win": {
+        "no_knockdown": true,
+        "knockdown": "Ryo's side at 25% HP or lower",
+        "within_rounds": 4,
+        "back_strike_counts": true,
+        "hooks": [
+          "function liftClean(",
+          "c2CleanWin(win, st0, c)"
+        ]
+      },
+      "note": "Erik (Dec 14, 2026): no manifest-step trigger. The depot's fail triggers are Rider patrol spots in the dock rooms, depot fights lost or fled, and (Nails route) Night Runs let pass or lost.",
+      "routes": {
+        "arc": "live",
+        "neo": "live",
+        "dep": "live",
+        "solo": "live",
+        "bat": "live"
+      },
+      "route_gate": {
+        "hooks": [
+          "function on() { try { return (typeof chN !== 'function' || chN() === 2) && !E().seal_depot; }"
+        ],
+        "forbid": [
+          "function on() { try { return nailsRun()"
+        ]
+      }
+    },
+    "props": [
+      {
+        "id": "dyard_truck",
+        "room": "dyard",
+        "bbox": [
+          106,
+          482,
+          308,
+          294
+        ],
+        "is": "freight truck",
+        "reads_as": [
+          "cab",
+          "cargo box",
+          "wheels"
+        ],
+        "foot": [
+          110,
+          640,
+          300,
+          130
+        ],
+        "key": true
+      },
+      {
+        "id": "dyard_desk",
+        "room": "dyard",
+        "bbox": [
+          766,
+          664,
+          228,
+          122
+        ],
+        "is": "Masa's yard desk",
+        "reads_as": [
+          "desk top",
+          "papers and thermos on top"
+        ],
+        "foot": [
+          770,
+          700,
+          220,
+          80
+        ],
+        "key": true
+      },
+      {
+        "id": "dyard_drum",
+        "room": "dyard",
+        "bbox": [
+          1106,
+          782,
+          78,
+          78
+        ],
+        "is": "burn barrel",
+        "reads_as": [
+          "ribbed steel drum",
+          "fire glow"
+        ],
+        "foot": [
+          1110,
+          820,
+          70,
+          34
+        ],
+        "key": true
+      },
+      {
+        "id": "dyard_bench",
+        "room": "dyard",
+        "bbox": [
+          896,
+          826,
+          188,
+          70
+        ],
+        "is": "low wooden rest bench by the burn barrel",
+        "reads_as": [
+          "seat planks",
+          "short legs"
+        ],
+        "foot": [
+          900,
+          850,
+          180,
+          40
+        ]
+      },
+      {
+        "id": "dyard_cone",
+        "room": "dyard",
+        "bbox": [
+          876,
+          616,
+          40,
+          46
+        ],
+        "is": "traffic cone",
+        "reads_as": [
+          "orange cone",
+          "white band"
+        ],
+        "foot": [
+          880,
+          640,
+          32,
+          16
+        ]
+      },
+      {
+        "id": "dyard_cone2",
+        "room": "dyard",
+        "bbox": [
+          1096,
+          626,
+          40,
+          46
+        ],
+        "is": "traffic cone",
+        "reads_as": [
+          "orange cone",
+          "white band"
+        ],
+        "foot": [
+          1100,
+          650,
+          32,
+          16
+        ]
+      },
+      {
+        "id": "dyard_drums",
+        "room": "dyard",
+        "bbox": [
+          106,
+          262,
+          148,
+          84
+        ],
+        "is": "row of steel oil drums",
+        "reads_as": [
+          "ribbed drums",
+          "red and blue paint"
+        ],
+        "foot": [
+          110,
+          300,
+          140,
+          40
+        ]
+      },
+      {
+        "id": "dclock_desk",
+        "room": "dclock",
+        "bbox": [
+          376,
+          401,
+          208,
+          89
+        ],
+        "is": "waist-high time-clock counter",
+        "reads_as": [
+          "desk top",
+          "papers or ledger on top"
+        ],
+        "foot": [
+          380,
+          440,
+          200,
+          44
+        ],
+        "key": true
+      },
+      {
+        "id": "dclock_cooler",
+        "room": "dclock",
+        "bbox": [
+          116,
+          212,
+          58,
+          168
+        ],
+        "is": "drinks cooler",
+        "reads_as": [
+          "glass door",
+          "bottles"
+        ],
+        "foot": [
+          120,
+          330,
+          50,
+          44
+        ],
+        "key": true
+      },
+      {
+        "id": "dclock_table",
+        "room": "dclock",
+        "bbox": [
+          136,
+          576,
+          188,
+          100
+        ],
+        "is": "kettle table",
+        "reads_as": [
+          "table top",
+          "kettle on top"
+        ],
+        "foot": [
+          140,
+          600,
+          180,
+          70
+        ],
+        "key": true
+      },
+      {
+        "id": "dclock_futon",
+        "room": "dclock",
+        "bbox": [
+          696,
+          576,
+          238,
+          130
+        ],
+        "is": "futon on the floor",
+        "reads_as": [
+          "folded mattress",
+          "blanket"
+        ],
+        "foot": [
+          700,
+          600,
+          230,
+          100
+        ]
+      },
+      {
+        "id": "dbay_crates",
+        "room": "dbay",
+        "bbox": [
+          106,
+          572,
+          338,
+          214
+        ],
+        "is": "stack of freight crates",
+        "reads_as": [
+          "planked crates",
+          "stencilled 貨物 marks",
+          "stacked squarely"
+        ],
+        "foot": [
+          110,
+          700,
+          330,
+          80
+        ],
+        "key": true
+      },
+      {
+        "id": "dbay_forklift",
+        "room": "dbay",
+        "bbox": [
+          948,
+          652,
+          208,
+          204
+        ],
+        "is": "yellow forklift",
+        "reads_as": [
+          "yellow body",
+          "mast and forks",
+          "安 safety sign"
+        ],
+        "foot": [
+          952,
+          780,
+          200,
+          70
+        ],
+        "key": true
+      },
+      {
+        "id": "dbay_jack",
+        "room": "dbay",
+        "bbox": [
+          556,
+          450,
+          148,
+          82
+        ],
+        "is": "pallet jack",
+        "reads_as": [
+          "red handle",
+          "low steel forks"
+        ],
+        "foot": [
+          560,
+          474,
+          140,
+          52
+        ],
+        "key": true
+      },
+      {
+        "id": "dbay_pallet",
+        "room": "dbay",
+        "bbox": [
+          1056,
+          372,
+          168,
+          114
+        ],
+        "is": "wooden shipping pallet",
+        "reads_as": [
+          "slatted wood boards",
+          "dark gaps between slats"
+        ],
+        "foot": [
+          1060,
+          400,
+          160,
+          80
+        ]
+      },
+      {
+        "id": "dbay_cartons",
+        "room": "dbay",
+        "bbox": [
+          116,
+          332,
+          168,
+          154
+        ],
+        "is": "stack of cardboard cartons",
+        "reads_as": [
+          "brown card boxes",
+          "taped seams"
+        ],
+        "foot": [
+          120,
+          420,
+          160,
+          60
+        ]
+      },
+      {
+        "id": "dcold_rack",
+        "room": "dcold",
+        "bbox": [
+          86,
+          174,
+          248,
+          192
+        ],
+        "is": "steel shelving rack",
+        "reads_as": [
+          "steel uprights",
+          "boxes on shelves"
+        ],
+        "foot": [
+          90,
+          300,
+          240,
+          60
+        ],
+        "key": true
+      },
+      {
+        "id": "dcold_ice",
+        "room": "dcold",
+        "bbox": [
+          596,
+          492,
+          228,
+          94
+        ],
+        "is": "stack of ice blocks",
+        "reads_as": [
+          "pale blue blocks",
+          "frost"
+        ],
+        "foot": [
+          600,
+          520,
+          220,
+          60
+        ],
+        "key": true
+      },
+      {
+        "id": "dcold_hang",
+        "room": "dcold",
+        "bbox": [
+          596,
+          92,
+          268,
+          74
+        ],
+        "is": "rail of frozen tuna on hooks",
+        "reads_as": [
+          "steel rail",
+          "frozen tuna on hooks"
+        ],
+        "floor": true
+      },
+      {
+        "id": "dbike_bike",
+        "room": "dbike",
+        "bbox": [
+          140,
+          372,
+          190,
+          88
+        ],
+        "is": "motorbike",
+        "reads_as": [
+          "two wheels",
+          "handlebars",
+          "fuel tank"
+        ],
+        "foot": [
+          144,
+          410,
+          182,
+          44
+        ],
+        "key": true
+      },
+      {
+        "id": "dbike_bike2",
+        "room": "dbike",
+        "bbox": [
+          340,
+          372,
+          190,
+          88
+        ],
+        "is": "motorbike",
+        "reads_as": [
+          "two wheels",
+          "handlebars",
+          "fuel tank"
+        ],
+        "foot": [
+          344,
+          410,
+          182,
+          44
+        ]
+      },
+      {
+        "id": "dbike_cage",
+        "room": "dbike",
+        "bbox": [
+          796,
+          294,
+          308,
+          342
+        ],
+        "is": "wire parts cage",
+        "reads_as": [
+          "wire mesh panels",
+          "steel frame"
+        ],
+        "foot": [
+          800,
+          470,
+          300,
+          160
+        ],
+        "key": true
+      },
+      {
+        "id": "dbike_workbench",
+        "room": "dbike",
+        "bbox": [
+          296,
+          662,
+          228,
+          114
+        ],
+        "is": "mechanic workbench",
+        "reads_as": [
+          "work top",
+          "tools on top"
+        ],
+        "foot": [
+          300,
+          700,
+          220,
+          70
+        ],
+        "key": true
+      },
+      {
+        "id": "dbike_tires",
+        "room": "dbike",
+        "bbox": [
+          496,
+          272,
+          68,
+          74
+        ],
+        "is": "stack of tyres",
+        "reads_as": [
+          "black rubber rings",
+          "treads"
+        ],
+        "foot": [
+          500,
+          300,
+          60,
+          40
+        ]
+      },
+      {
+        "id": "dloft_desk",
+        "room": "dloft",
+        "bbox": [
+          116,
+          377,
+          308,
+          139
+        ],
+        "is": "office desk",
+        "reads_as": [
+          "desk top",
+          "papers or lamp on top"
+        ],
+        "foot": [
+          120,
+          420,
+          300,
+          90
+        ],
+        "key": true
+      },
+      {
+        "id": "dloft_desk2",
+        "room": "dloft",
+        "bbox": [
+          556,
+          513,
+          308,
+          143
+        ],
+        "is": "office desk",
+        "reads_as": [
+          "desk top",
+          "papers or lamp on top"
+        ],
+        "foot": [
+          560,
+          560,
+          300,
+          90
+        ],
+        "key": true
+      },
+      {
+        "id": "dloft_filing",
+        "room": "dloft",
+        "bbox": [
+          896,
+          204,
+          200,
+          152
+        ],
+        "is": "filing cabinet",
+        "reads_as": [
+          "grey drawers",
+          "handles"
+        ],
+        "foot": [
+          900,
+          300,
+          192,
+          50
+        ],
+        "key": true
+      },
+      {
+        "id": "dloft_hatchF",
+        "room": "dloft",
+        "bbox": [
+          926,
+          672,
+          148,
+          104
+        ],
+        "is": "hatchF",
+        "reads_as": [
+          "hatchF",
+          "painted body"
+        ],
+        "key": true,
+        "floor": true
+      },
+      {
+        "id": "dant_pallet",
+        "room": "dant",
+        "bbox": [
+          106,
+          492,
+          208,
+          134
+        ],
+        "is": "wooden shipping pallet",
+        "reads_as": [
+          "slatted wood boards",
+          "dark gaps between slats"
+        ],
+        "foot": [
+          110,
+          520,
+          200,
+          100
+        ],
+        "key": true
+      },
+      {
+        "id": "dant_crate",
+        "room": "dant",
+        "bbox": [
+          636,
+          469,
+          138,
+          147
+        ],
+        "is": "wooden freight crate",
+        "reads_as": [
+          "planked sides",
+          "corner battens"
+        ],
+        "foot": [
+          640,
+          540,
+          130,
+          70
+        ],
+        "key": true
+      },
+      {
+        "id": "dshut_drums",
+        "room": "dshut",
+        "bbox": [
+          136,
+          662,
+          218,
+          84
+        ],
+        "is": "row of steel oil drums",
+        "reads_as": [
+          "ribbed drums",
+          "red and blue paint"
+        ],
+        "foot": [
+          140,
+          700,
+          210,
+          40
+        ],
+        "key": true
+      },
+      {
+        "id": "dshut_crates",
+        "room": "dshut",
+        "bbox": [
+          136,
+          792,
+          228,
+          204
+        ],
+        "is": "stack of freight crates",
+        "reads_as": [
+          "planked crates",
+          "stencilled 貨物 marks",
+          "stacked squarely"
+        ],
+        "foot": [
+          140,
+          920,
+          220,
+          70
+        ]
+      },
+      {
+        "id": "dshut_crates2",
+        "room": "dshut",
+        "bbox": [
+          1236,
+          572,
+          228,
+          204
+        ],
+        "is": "stack of freight crates",
+        "reads_as": [
+          "planked crates",
+          "stencilled 貨物 marks",
+          "stacked squarely"
+        ],
+        "foot": [
+          1240,
+          700,
+          220,
+          70
+        ]
+      },
+      {
+        "id": "dshut_pallet",
+        "room": "dshut",
+        "bbox": [
+          1236,
+          892,
+          228,
+          134
+        ],
+        "is": "wooden shipping pallet",
+        "reads_as": [
+          "slatted wood boards",
+          "dark gaps between slats"
+        ],
+        "foot": [
+          1240,
+          920,
+          220,
+          100
+        ]
+      },
+      {
+        "id": "dshut_forklift",
+        "room": "dshut",
+        "bbox": [
+          1128,
+          362,
+          208,
+          204
+        ],
+        "is": "yellow forklift",
+        "reads_as": [
+          "yellow body",
+          "mast and forks",
+          "安 safety sign"
+        ],
+        "foot": [
+          1132,
+          490,
+          200,
+          70
+        ],
+        "key": true
+      }
     ],
-    "what": "each regular kept: Ryo +2 Spirit in Goda's fight (cap +6); 2 kept = reinforcements a round late; 3 kept = one free redraw",
-    "hooks": [
-     "function gbPst(",
-     "ctx.joinIn.round += 1"
+    "props_block": [
+      "MDEP_BEGIN",
+      "MDEP_END"
     ]
-   },
-   "cap": {
-    "max": 2,
-    "what": "Goda's feed caps at 2 signed (+10 HP); Spirit caps at +6; the fight stays winnable",
-    "hooks": [
-     "GB_CAP = 2",
-     "GB_SP_CAP = 6"
-    ]
-   },
-   "visible": {
-    "live": "SIGNED (red) / KEPT (gold #e8a828) chip under HEAT in every bath room, hidden during dialogue, bump on each change; Aoi / Ryo lines and the PA strip",
-    "live_hooks": [
-     "function stkDraw(",
-     "id = 'gbStk'"
+  },
+  "casino_back": {
+    "stage_floor": {
+      "enemy": 221,
+      "player": 570,
+      "_note": "ROOMS.club has no own feet, so GROUND.club 60. Enemy row end ~= 221 at 390x844."
+    },
+    "name": "Club Kitsune back rooms (casino)",
+    "type": "base",
+    "owner": "Jin (Suits) / Tetsu",
+    "entry": "cadoor",
+    "outside_rooms": [
+      "club"
     ],
-    "recap": "Aoi recaps the Tab (HP, Spirit, free move, redraw) in Goda's intro, right before the boss fight",
-    "recap_hooks": [
-     "function tabRecap("
-    ]
-   },
-   "boss_payoff": {
-    "what": "GB.bossHp / startMatch +5 HP per signed (cap 2) and gbPst Spirit / redraw / late reinforcements for the Goda fight (ctx.gbBoss)",
-    "hooks": [
-     "ctx.gbBoss",
-     "GB.bossHp"
-    ]
-   },
-   "clean_win": {
-    "no_knockdown": true,
-    "knockdown": "Ryo's side at 25% HP or lower",
-    "within_rounds": 4,
-    "back_strike_counts": true,
-    "hooks": [
-     "c2CleanWin(win, stt, c)",
-     "c2CwStart()"
-    ]
-   },
-   "routes": {
-    "arc": "live",
-    "neo": "live",
-    "dep": "live",
-    "solo": "live",
-    "bat": "n/a: the Hustlers' own route (run_fac bat): the bath is Goda's own base there, it has no posted crew and is never raided, so there is no fight to stake"
-   },
-   "route_gate": {
-    "hooks": [
-     "function gbRun() { return on() && E().run_fac !== 'bat'; }",
-     "function inBath() { return gbRun()",
-     "ctx.c2lm === 'sento' && gbRun()"
+    "town_marker_ids": [
+      "bouncer",
+      "ckdoor"
     ],
-    "forbid": [
-     "function inBath() { return nailsRun()",
-     "ctx.c2lm === 'sento' && nailsRun() && !ctx.gbBoss"
+    "town_door_id": "club_street_door",
+    "town_door_rect": [
+      3000,
+      1498,
+      3140,
+      1590
+    ],
+    "seed_rooms": [
+      "cadoor",
+      "ckback",
+      "ckoff",
+      "cacage",
+      "cacam"
+    ],
+    "crew": "^(c2_suit|c2_card_sharp|ck_dealer|ck_tetsu)",
+    "boss": "ck_tetsu",
+    "state_keys": [
+      "ca"
+    ],
+    "stakes": {
+      "system": "The House (ALARM vs EDGE)",
+      "status": "live",
+      "block": [
+        "HOUSE_BEGIN",
+        "HOUSE_END"
+      ],
+      "theme": "Punk Tetsu is the middle man and every crew's book is his: every alarm brings the house to his door early, every back room taken quietly takes a card off his table. Back rooms only (the lounge, the office, the new cash cage and camera room); the club floor and its gambling are untouched.",
+      "note": "New FFF_HOUSE block runs on every route (the casino back rooms and their fights are generic). Rooms rooms: cacage and cacam are kit rooms (P6.roomDef) off the lounge's south wall. The Nails-only FFF_CA service corridor and its s.alert stay as they were.",
+      "routes": {
+        "arc": "live",
+        "neo": "live",
+        "dep": "live",
+        "solo": "live",
+        "bat": "live"
+      },
+      "route_gate": {
+        "hooks": [
+          "function houseRun() { return on(); }"
+        ],
+        "forbid": [
+          "function houseRun() { return nailsRun()"
+        ]
+      },
+      "triggers": [
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "seen"
+          ],
+          "what": "a posted Suit in the cage or camera room sees Ryo head-on, or a back-room group is lost: ALARM +1",
+          "hooks": [
+            "al(1, 'front')",
+            "al(1, 'lost')"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "clean_win"
+          ],
+          "what": "a back-room group won messily (a knockdown and slow): ALARM +1",
+          "hooks": [
+            "al(1, 'messy')"
+          ]
+        },
+        {
+          "role": "earn",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "a back-room group or posted Suit taken with a clean win (no knockdown OR within 4 rounds; a back strike counts): EDGE +1, once each",
+          "hooks": [
+            "ed(k)",
+            "c2CleanWin(win, stt, c)"
+          ]
+        },
+        {
+          "role": "cool",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "any clean win lowers ALARM by 1",
+          "hooks": [
+            "al(-1, 'clean')"
+          ]
+        },
+        {
+          "role": "cool",
+          "themed": true,
+          "path_free": true,
+          "meet": [
+            "tap"
+          ],
+          "what": "the camera-room tape loop: ALARM -1, once per rise (the HALL QUIET cassette)",
+          "hooks": [
+            "al(-1, 'tape')",
+            "if (a === 'hs_tape')"
+          ]
+        }
+      ],
+      "fail": {
+        "kind": [
+          "boss_hp",
+          "fight_setup"
+        ],
+        "what": "each ALARM: Tetsu +5 HP (cap 2 = +10); ALARM 1 = every ck2-ck5 group gets a Suit more (never past 3), 2 = the Dealer joins on round 2, 3 = Tetsu opens with a free move",
+        "hooks": [
+          "HOUSE_HP * Math.min(HOUSE_CAP, s.al)",
+          "ctx.foeOpen = 1",
+          "grp.concat(['c2_suit'])"
+        ]
+      },
+      "win": {
+        "kind": [
+          "spirit",
+          "fight_edge"
+        ],
+        "what": "each EDGE: Ryo +2 Spirit in Tetsu's fight (cap +6); EDGE 3 = the Dealer never joins",
+        "hooks": [
+          "function housePst(",
+          "ctx.joinIn = null"
+        ]
+      },
+      "cap": {
+        "max": 2,
+        "what": "Tetsu's HP feed caps at 2 alarms (+10), ALARM and EDGE cap at 3, Spirit at +6; recoverable by clean wins and the tape loop",
+        "hooks": [
+          "HOUSE_CAP = 2",
+          "HOUSE_SP_CAP = 6"
+        ]
+      },
+      "visible": {
+        "live": "ALARM (red pips) / EDGE (Club Kitsune magenta) chip under the top-right buttons in every back room, hidden during dialogue, bumps on change, Aoi / Ryo comment on each step",
+        "live_hooks": [
+          "function chipDraw(",
+          "CHIP.id = 'hsStk'"
+        ],
+        "recap": "Aoi recaps the counts (HP, round-two Dealer, free move, Spirit, sleeping Dealer) with her portrait before Tetsu's fight",
+        "recap_hooks": [
+          "function recap(",
+          "ckPunkIn = function"
+        ]
+      },
+      "boss_payoff": {
+        "what": "Tetsu's HP (ctx.houseHp via startMatch), the Dealer's round, the free opening move and Ryo's Spirit (housePst) in the ck6 / office fight",
+        "hooks": [
+          "ctx.houseBoss = 1",
+          "b.grp[0].max += c.houseHp"
+        ]
+      },
+      "clean_win": {
+        "no_knockdown": true,
+        "knockdown": "Ryo's side at 25% HP or lower",
+        "within_rounds": 4,
+        "back_strike_counts": true,
+        "hooks": [
+          "c2CleanWin(win, stt, c)",
+          "c2CwStart()"
+        ]
+      }
+    },
+    "props": [
+      {
+        "id": "staff_rota",
+        "room": "cadoor",
+        "bbox": [
+          150,
+          130,
+          130,
+          80
+        ],
+        "is": "staff rota board",
+        "reads_as": [
+          "dark frame",
+          "paper sheet",
+          "STAFF ROTA header",
+          "ruled lines of names"
+        ],
+        "key": true,
+        "wall": true
+      },
+      {
+        "id": "breaker_panel",
+        "room": "cadoor",
+        "bbox": [
+          640,
+          120,
+          150,
+          100
+        ],
+        "is": "breaker panel",
+        "reads_as": [
+          "grey steel box",
+          "dark inner window",
+          "PANEL label"
+        ],
+        "key": true,
+        "wall": true
+      },
+      {
+        "id": "staff_bench",
+        "room": "cadoor",
+        "bbox": [
+          580,
+          906,
+          160,
+          78
+        ],
+        "foot": [
+          580,
+          940,
+          160,
+          45
+        ],
+        "is": "staff rest bench with a drinks crate behind it",
+        "reads_as": [
+          "plank seat with a light front edge",
+          "two short legs",
+          "brown drinks crate behind"
+        ],
+        "key": true
+      },
+      {
+        "id": "teller_window",
+        "room": "cacage",
+        "bbox": [
+          180,
+          62,
+          450,
+          174
+        ],
+        "is": "barred teller window with a TELLER sign",
+        "reads_as": [
+          "steel bars over dark glass",
+          "brass cash tray",
+          "TELLER · CAGE plate"
+        ],
+        "key": true,
+        "wall": true
+      },
+      {
+        "id": "counter",
+        "room": "cacage",
+        "bbox": [
+          190,
+          290,
+          430,
+          60
+        ],
+        "is": "wooden teller counter",
+        "reads_as": [
+          "varnished top with a front lip",
+          "dark side panel"
+        ],
+        "key": true,
+        "abuts": [
+          "safe"
+        ]
+      },
+      {
+        "id": "counting_machine",
+        "room": "cacage",
+        "bbox": [
+          468,
+          276,
+          80,
+          28
+        ],
+        "is": "bill counting machine",
+        "reads_as": [
+          "green LCD count window",
+          "dark casing",
+          "output slot"
+        ],
+        "sits_on": [
+          "counter"
+        ]
+      },
+      {
+        "id": "safe",
+        "room": "cacage",
+        "bbox": [
+          110,
+          300,
+          130,
+          140
+        ],
+        "is": "steel safe",
+        "reads_as": [
+          "combination dial with tick marks",
+          "brass handle",
+          "riveted door frame"
+        ],
+        "key": true,
+        "abuts": [
+          "counter"
+        ]
+      },
+      {
+        "id": "lockers",
+        "room": "cacage",
+        "bbox": [
+          650,
+          252,
+          150,
+          108
+        ],
+        "is": "three metal lockers",
+        "reads_as": [
+          "louvre vents",
+          "handles",
+          "numbers 11-13"
+        ],
+        "key": true,
+        "foot": [
+          650,
+          252,
+          150,
+          108
+        ]
+      },
+      {
+        "id": "rug",
+        "room": "cacage",
+        "bbox": [
+          290,
+          470,
+          320,
+          220
+        ],
+        "is": "patterned rug",
+        "reads_as": [
+          "border band",
+          "woven pattern"
+        ],
+        "floor": true,
+        "walkable": true
+      },
+      {
+        "id": "count_table",
+        "room": "cacage",
+        "bbox": [
+          340,
+          520,
+          220,
+          80
+        ],
+        "is": "counting table",
+        "reads_as": [
+          "wooden top",
+          "apron edge"
+        ],
+        "key": true
+      },
+      {
+        "id": "table_machine",
+        "room": "cacage",
+        "bbox": [
+          506,
+          530,
+          30,
+          24
+        ],
+        "is": "little hand counter",
+        "reads_as": [
+          "dark body",
+          "red button"
+        ],
+        "sits_on": [
+          "count_table"
+        ],
+        "abuts": [
+          "table_tower_0"
+        ]
+      },
+      {
+        "id": "crate_a",
+        "room": "cacage",
+        "bbox": [
+          650,
+          726,
+          74,
+          54
+        ],
+        "is": "wooden crate",
+        "reads_as": [
+          "plank slats",
+          "cross brace"
+        ]
+      },
+      {
+        "id": "crate_b",
+        "room": "cacage",
+        "bbox": [
+          724,
+          738,
+          64,
+          42
+        ],
+        "is": "wooden crate",
+        "reads_as": [
+          "plank slats",
+          "cross brace"
+        ]
+      },
+      {
+        "id": "crate_c",
+        "room": "cacage",
+        "bbox": [
+          650,
+          672,
+          74,
+          54
+        ],
+        "is": "FLOAT crate on a crate",
+        "reads_as": [
+          "plank slats",
+          "FLOAT label"
+        ],
+        "sits_on": [
+          "crate_a"
+        ]
+      },
+      {
+        "id": "mop_bucket",
+        "room": "cacage",
+        "bbox": [
+          130,
+          646,
+          78,
+          64
+        ],
+        "is": "yellow mop bucket",
+        "reads_as": [
+          "tapered yellow body",
+          "blue water",
+          "wringer handle"
+        ]
+      },
+      {
+        "id": "cash_cart",
+        "room": "cacage",
+        "bbox": [
+          690,
+          470,
+          100,
+          66
+        ],
+        "is": "steel cash cart",
+        "reads_as": [
+          "rail top",
+          "wheels",
+          "cash well"
+        ],
+        "foot": [
+          690,
+          470,
+          100,
+          86
+        ]
+      },
+      {
+        "id": "monitor_rack",
+        "room": "cacam",
+        "bbox": [
+          206,
+          94,
+          488,
+          150
+        ],
+        "is": "steel monitor rack",
+        "reads_as": [
+          "shelf rails",
+          "upright posts"
+        ],
+        "key": true,
+        "wall": true
+      },
+      {
+        "id": "monitors",
+        "room": "cacam",
+        "items": [
+          [
+            214,
+            100
+          ],
+          [
+            334,
+            100
+          ],
+          [
+            454,
+            100
+          ],
+          [
+            574,
+            100
+          ],
+          [
+            214,
+            170
+          ],
+          [
+            334,
+            170
+          ],
+          [
+            454,
+            170
+          ],
+          [
+            574,
+            170
+          ]
+        ],
+        "size": [
+          108,
+          62
+        ],
+        "is": "CRT security monitor",
+        "reads_as": [
+          "bezel and glass",
+          "scanlines",
+          "CAM label"
+        ],
+        "key": true,
+        "sits_on": [
+          "monitor_rack"
+        ],
+        "wall": true
+      },
+      {
+        "id": "control_desk",
+        "room": "cacam",
+        "bbox": [
+          190,
+          300,
+          520,
+          66
+        ],
+        "is": "control desk",
+        "reads_as": [
+          "switch panel",
+          "indicator lights",
+          "tape mug"
+        ],
+        "key": true,
+        "abuts": [
+          "server_rack",
+          "chair"
+        ]
+      },
+      {
+        "id": "chair",
+        "room": "cacam",
+        "bbox": [
+          328,
+          362,
+          44,
+          62
+        ],
+        "is": "office swivel chair",
+        "reads_as": [
+          "seat and back",
+          "five-star base"
+        ],
+        "abuts": [
+          "control_desk"
+        ],
+        "foot": [
+          326,
+          392,
+          48,
+          32
+        ]
+      },
+      {
+        "id": "server_rack",
+        "room": "cacam",
+        "bbox": [
+          110,
+          300,
+          90,
+          170
+        ],
+        "is": "recorder rack",
+        "reads_as": [
+          "rack units with slots",
+          "status LEDs"
+        ],
+        "abuts": [
+          "control_desk"
+        ]
+      },
+      {
+        "id": "tape_deck",
+        "room": "cacam",
+        "bbox": [
+          700,
+          380,
+          90,
+          150
+        ],
+        "is": "reel-to-reel tape deck",
+        "reads_as": [
+          "two reels",
+          "REC lamp",
+          "button row"
+        ],
+        "key": true
+      },
+      {
+        "id": "tape_shelves",
+        "room": "cacam",
+        "bbox": [
+          720,
+          250,
+          90,
+          122
+        ],
+        "is": "shelves of tape cassettes",
+        "reads_as": [
+          "coloured spines",
+          "shelf lines"
+        ]
+      },
+      {
+        "id": "tape_stack",
+        "room": "cacam",
+        "items": [
+          [
+            706,
+            568
+          ],
+          [
+            706,
+            554
+          ],
+          [
+            706,
+            540
+          ]
+        ],
+        "size": [
+          50,
+          14
+        ],
+        "is": "stacked tape cases",
+        "reads_as": [
+          "case spines",
+          "yellow label strip"
+        ],
+        "group": "tape_stack"
+      },
+      {
+        "id": "cartons",
+        "room": "cacam",
+        "items": [
+          [
+            130,
+            700
+          ],
+          [
+            130,
+            650
+          ]
+        ],
+        "size": [
+          100,
+          50
+        ],
+        "is": "cardboard cartons, squared",
+        "reads_as": [
+          "brown board with tape seam",
+          "TAPES label"
+        ],
+        "group": "cartons",
+        "sits_on": [
+          "cartons_0"
+        ]
+      },
+      {
+        "id": "crt_cart",
+        "room": "cacam",
+        "bbox": [
+          646,
+          724,
+          98,
+          36
+        ],
+        "is": "steel cart",
+        "reads_as": [
+          "rail top",
+          "wheels"
+        ]
+      },
+      {
+        "id": "crt_on_cart",
+        "room": "cacam",
+        "bbox": [
+          660,
+          700,
+          70,
+          28
+        ],
+        "is": "old CRT on a cart",
+        "reads_as": [
+          "glass",
+          "bezel",
+          "teal glow"
+        ],
+        "sits_on": [
+          "crt_cart"
+        ]
+      },
+      {
+        "id": "waste_bin",
+        "room": "cacam",
+        "bbox": [
+          120,
+          520,
+          56,
+          84
+        ],
+        "is": "waste bin with a red rag",
+        "reads_as": [
+          "round rim",
+          "red cloth"
+        ]
+      },
+      {
+        "id": "counter_towers",
+        "room": "cacage",
+        "items": [
+          [
+            248,
+            262
+          ],
+          [
+            392,
+            262
+          ]
+        ],
+        "size": [
+          66,
+          42
+        ],
+        "is": "banded stack of 10,000-yen notes",
+        "reads_as": [
+          "front face of tight note edges",
+          "white paper band",
+          "top note with a portrait oval and 10000"
+        ],
+        "cash": true,
+        "group": "counter_towers",
+        "key": true,
+        "sits_on": [
+          "counter"
+        ]
+      },
+      {
+        "id": "counter_single",
+        "room": "cacage",
+        "items": [
+          [
+            320,
+            275
+          ]
+        ],
+        "size": [
+          66,
+          29
+        ],
+        "is": "banded stack of 10,000-yen notes",
+        "reads_as": [
+          "front face of tight note edges",
+          "white paper band",
+          "top note with a portrait oval and 10000"
+        ],
+        "cash": true,
+        "group": "counter_single",
+        "sits_on": [
+          "counter"
+        ]
+      },
+      {
+        "id": "table_single",
+        "room": "cacage",
+        "items": [
+          [
+            352,
+            525
+          ]
+        ],
+        "size": [
+          66,
+          29
+        ],
+        "is": "banded stack of 10,000-yen notes",
+        "reads_as": [
+          "front face of tight note edges",
+          "white paper band",
+          "top note with a portrait oval and 10000"
+        ],
+        "cash": true,
+        "group": "table_single",
+        "sits_on": [
+          "count_table"
+        ]
+      },
+      {
+        "id": "table_tower",
+        "room": "cacage",
+        "items": [
+          [
+            428,
+            512
+          ]
+        ],
+        "size": [
+          66,
+          42
+        ],
+        "is": "banded stack of 10,000-yen notes",
+        "reads_as": [
+          "front face of tight note edges",
+          "white paper band",
+          "top note with a portrait oval and 10000"
+        ],
+        "cash": true,
+        "group": "table_tower",
+        "key": true,
+        "sits_on": [
+          "count_table"
+        ]
+      },
+      {
+        "id": "cart_cash",
+        "room": "cacage",
+        "items": [
+          [
+            707,
+            478
+          ]
+        ],
+        "size": [
+          66,
+          42
+        ],
+        "is": "banded stack of 10,000-yen notes",
+        "reads_as": [
+          "front face of tight note edges",
+          "white paper band",
+          "top note with a portrait oval and 10000"
+        ],
+        "cash": true,
+        "group": "cart_cash",
+        "key": true,
+        "sits_on": [
+          "cash_cart"
+        ]
+      },
+      {
+        "id": "office_burn_bin",
+        "room": "ckback",
+        "bbox": [
+          507,
+          140,
+          26,
+          44
+        ],
+        "foot": [
+          508,
+          172,
+          24,
+          12
+        ],
+        "is": "metal burn bin (cold until the c2_ledger moment lights it)",
+        "dom": true,
+        "reads_as": [
+          "dented steel drum",
+          "dark rim",
+          "soot streaks"
+        ],
+        "key": true
+      },
+      {
+        "id": "office_desk_lamp",
+        "room": "ckback",
+        "bbox": [
+          362,
+          118,
+          23,
+          32
+        ],
+        "is": "desk lamp on the desk",
+        "dom": true,
+        "reads_as": [
+          "shade",
+          "thin neck",
+          "round base",
+          "warm light pool"
+        ],
+        "wall": true
+      },
+      {
+        "id": "office_burn_bin",
+        "room": "ckoff",
+        "bbox": [
+          687,
+          278,
+          26,
+          44
+        ],
+        "foot": [
+          688,
+          310,
+          24,
+          12
+        ],
+        "is": "metal burn bin (cold until the c2_ledger moment lights it)",
+        "dom": true,
+        "reads_as": [
+          "dented steel drum",
+          "dark rim",
+          "soot streaks"
+        ],
+        "key": true
+      },
+      {
+        "id": "office_desk_lamp",
+        "room": "ckoff",
+        "bbox": [
+          440,
+          304,
+          23,
+          32
+        ],
+        "is": "desk lamp on the desk",
+        "dom": true,
+        "reads_as": [
+          "shade",
+          "thin neck",
+          "round base",
+          "warm light pool"
+        ],
+        "wall": true
+      }
+    ],
+    "props_block": [
+      "HOUSE_BEGIN",
+      "HOUSE_END"
     ]
-   }
+  },
+  "gc_back": {
+    "stage_floor": {
+      "enemy": 221,
+      "player": 570,
+      "_note": "ROOMS.gamecenter and the Jin j6 rooms use feet 60. Enemy row end ~= 221 at 390x844."
+    },
+    "name": "Neon Game Center back rooms",
+    "type": "base",
+    "owner": "Jin",
+    "entry": "gcback",
+    "seed_rooms": [
+      "gcback",
+      "gccard",
+      "gccam"
+    ],
+    "crew": "^(c2_suit|j6_)",
+    "boss": "",
+    "state_keys": [],
+    "stakes": {
+      "system": "Heat / The House Takes It + Clean wins (extended)",
+      "status": "live",
+      "block": [
+        "JB_BEGIN",
+        "JB_END"
+      ],
+      "theme": "Jin's floor feeds on other players' losing streaks: a regular wiped off his boards feeds Jin; every clean win on his floor takes a little back; the camera-room breaker loops the feed and cools the Heat",
+      "routes": {
+        "arc": "live",
+        "dep": "live",
+        "bat": "live",
+        "solo": "live",
+        "neo": "n/a: Jin's own route (run_fac neo): the Game Center is his own base there, it has no posted crew and is never raided, so there is nothing to stake"
+      },
+      "route_gate": {
+        "hooks": [
+          "function jbRun() { try { var e = E(); return on() && e.run_fac !== 'neo' && !e.seal_game; }",
+          "function active() { return jbRun()"
+        ],
+        "forbid": [
+          "function active() { return nailsRun()",
+          "P6.OPEN.gccard = function () { return nailsRun(); }"
+        ]
+      },
+      "triggers": [
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "seen"
+          ],
+          "what": "held in a sweeping wall camera for 0.6 s: Heat +1; Heat 3 rings the cashier's alarm",
+          "hooks": [
+            "heat(1, 'cam:' + i)"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "seen",
+            "front"
+          ],
+          "what": "a posted Suit spots Ryo or starts a front fight: Heat +1",
+          "hooks": [
+            "heat(1, 'spot:' + f.key)"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "escort",
+            "win"
+          ],
+          "what": "The House Takes It: get between the two Suits or let them pass; a regular let through is wiped",
+          "hooks": [
+            "function houseTakes()",
+            "data-a=\"between\"",
+            "s.took = (s.took | 0) + 1"
+          ]
+        },
+        {
+          "role": "earn",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "a floor or back-room fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a clean win",
+          "hooks": [
+            "JB.clean(w, st0, c)",
+            "function cleanUp("
+          ]
+        },
+        {
+          "role": "cool",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "any fight won from behind, however Ryo got there, cools Heat by 1",
+          "hooks": [
+            "heat(-1, 'back')"
+          ]
+        },
+        {
+          "role": "cool",
+          "themed": true,
+          "path_free": true,
+          "meet": [
+            "tap"
+          ],
+          "what": "the breaker box in the camera room: one pull loops the camera feed for 20 s (cameras blind) and cools Heat by 1, once per visit",
+          "hooks": [
+            "function jbLoop("
+          ]
+        }
+      ],
+      "fail": {
+        "kind": [
+          "person_lost",
+          "boss_hp",
+          "fight_setup"
+        ],
+        "what": "each regular wiped: Jin +5 HP (cap 2 = +10); one wiped or one alarm = Alerted (a Floor Suit joins round 2); two = Lockdown (two House Suits join round 2, Jin opens)",
+        "hooks": [
+          "s.took = (s.took | 0) + 1",
+          "function tier()",
+          "function jbBossFight("
+        ]
+      },
+      "win": {
+        "kind": [
+          "spirit"
+        ],
+        "what": "each clean win: Ryo +2 Spirit in Jin's fight (cap +6); 3 clean wins = one free redraw",
+        "hooks": [
+          "function cleanUp(",
+          "function jbPst("
+        ]
+      },
+      "cap": {
+        "max": 2,
+        "what": "Jin's HP feed caps at 2 wiped regulars (+10 HP); Heat caps at 3; clean wins cap at 3 (Spirit +6); the fight stays winnable",
+        "hooks": [
+          "JB_HP_CAP = 2",
+          "JB_SP_CAP = 6"
+        ]
+      },
+      "visible": {
+        "live": "HEAT chip (with CAMS / LOOPED) plus the WIPED (red) / CLEAN WINS (gold) chip under it, hidden during dialogue and on the Map; bump and an Aoi or Ryo line on each change",
+        "live_hooks": [
+          "function heatDraw()",
+          "function chipDraw("
+        ],
+        "recap": "Aoi recaps who was wiped, the clean wins and the reinforcements once per state, right before Jin's fight",
+        "recap_hooks": [
+          "function jbRecap("
+        ]
+      },
+      "boss_payoff": {
+        "what": "ctx.jbBoss tier + Math.min(JB_HP_CAP, took) HP on Jin (the Nails-route prize-room fight and the Neon Game Center fight on every other route) + jbPst Spirit/redraw",
+        "hooks": [
+          "ctx.jbBoss = t",
+          "Math.min(JB_HP_CAP, st().took | 0)",
+          "function jbPst("
+        ]
+      },
+      "clean_win": {
+        "no_knockdown": true,
+        "knockdown": "Ryo's side at 25% HP or lower",
+        "within_rounds": 4,
+        "back_strike_counts": true,
+        "hooks": [
+          "JB.clean = function",
+          "c2CleanWin(win, st0, c)"
+        ]
+      },
+      "note": "Erik (Dec 14, 2026): the existing Heat, Siren and House Takes It stay; this extends them. The gate is jbRun(), not nailsRun(): the Nails run keeps its quest gate (streetsDone + met), every other hostile route is live from the first visit. Plain words only (STORY_BIBLE, Plain language)."
+    },
+    "props": [
+      {
+        "id": "felt_table",
+        "room": "gccard",
+        "bbox": [
+          360,
+          420,
+          280,
+          200
+        ],
+        "is": "green felt card table",
+        "reads_as": [
+          "green felt with a rounded inner rim",
+          "wooden edge",
+          "cards and chip stacks on top"
+        ],
+        "key": true,
+        "foot": [
+          360,
+          420,
+          280,
+          200
+        ]
+      },
+      {
+        "id": "iou_desk",
+        "room": "gccard",
+        "bbox": [
+          120,
+          300,
+          140,
+          80
+        ],
+        "is": "debt book desk",
+        "reads_as": [
+          "brown desk",
+          "open book with ruled lines",
+          "IOU sign"
+        ],
+        "key": true,
+        "foot": [
+          120,
+          300,
+          140,
+          80
+        ]
+      },
+      {
+        "id": "house_rules_plaque",
+        "room": "gccard",
+        "bbox": [
+          700,
+          140,
+          130,
+          70
+        ],
+        "is": "HOUSE RULES plaque",
+        "reads_as": [
+          "cream plaque in a dark frame",
+          "HOUSE RULES heading",
+          "lines of small print"
+        ],
+        "wall": true
+      },
+      {
+        "id": "operator_desk",
+        "room": "gccam",
+        "bbox": [
+          200,
+          262,
+          400,
+          96
+        ],
+        "is": "camera operator's desk",
+        "reads_as": [
+          "wooden desk",
+          "keyboard and control buttons",
+          "dark console panel"
+        ],
+        "key": true,
+        "foot": [
+          200,
+          262,
+          400,
+          96
+        ]
+      },
+      {
+        "id": "tape_shelf",
+        "room": "gccam",
+        "bbox": [
+          620,
+          262,
+          80,
+          150
+        ],
+        "is": "shelf of labelled tapes",
+        "reads_as": [
+          "brown shelving in rows",
+          "tape boxes in a row on each shelf"
+        ],
+        "foot": [
+          620,
+          262,
+          80,
+          150
+        ]
+      },
+      {
+        "id": "breaker_box",
+        "room": "gccam",
+        "bbox": [
+          110,
+          280,
+          50,
+          70
+        ],
+        "is": "breaker box",
+        "reads_as": [
+          "grey metal box",
+          "yellow lightning bolt",
+          "wall panel shape"
+        ],
+        "key": true,
+        "foot": [
+          110,
+          280,
+          50,
+          70
+        ]
+      },
+      {
+        "id": "monitor_wall",
+        "room": "gccam",
+        "bbox": [
+          170,
+          40,
+          448,
+          176
+        ],
+        "is": "wall of camera monitors",
+        "reads_as": [
+          "two rows of dark screens",
+          "FLOOR / CASH / CARDS / PRIZE labels",
+          "blue scan-line glow"
+        ],
+        "key": true,
+        "wall": true
+      },
+      {
+        "id": "rest_bench",
+        "room": "gc",
+        "bbox": [
+          780,
+          300,
+          136,
+          90
+        ],
+        "is": "blue vinyl waiting bench on steel legs (the Game Center's Rest spot, GCB, c2Heal)",
+        "reads_as": [
+          "blue padded seat and backrest",
+          "steel legs and foot bar",
+          "pink REST sticker"
+        ],
+        "key": true,
+        "foot": [
+          788,
+          350,
+          128,
+          34
+        ]
+      }
+    ],
+    "props_block": [
+      "JB_BEGIN",
+      "JB_END"
+    ]
+  },
+  "kissa_gekko": {
+    "name": "Kissa Gekko (coffee house)",
+    "type": "shop",
+    "owner": "",
+    "entry": "gekko",
+    "town_spot": "",
+    "seed_rooms": [
+      "gekko"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": []
+  },
+  "_ch1_hush": {
+    "_doc": "Ch1 hush buildings, detected from the existing hush code (index.html ~L27400-30870). Never edit Ch1 for this.",
+    "lib": {
+      "name": "Library (Mizuno)",
+      "type": "base",
+      "stage_floor": {
+        "enemy": 135,
+        "player": 570,
+        "_note": "lib_hall floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."
+      },
+      "boss": "mb_lib",
+      "stakes": {
+        "system": "hush (LIB_HUSH / HUSH_BOSS)",
+        "status": "live",
+        "detected_by": "hush code",
+        "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+        "triggers": [
+          {
+            "what": "seen / running / fights in the open: noise +1 (Cards)",
+            "hooks": [
+              "ev('world:lib:noise:'"
+            ]
+          },
+          {
+            "what": "rest bells and hauls when noise caps",
+            "hooks": [
+              "LIB_HUSH.bellsMax"
+            ]
+          }
+        ],
+        "fail": {
+          "kind": [
+            "person_lost",
+            "boss_hp",
+            "fight_setup"
+          ],
+          "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+          "hooks": [
+            "if (key === 'lib')",
+            "hushBossFeed('lib')"
+          ]
+        },
+        "win": {
+          "kind": [
+            "spirit"
+          ],
+          "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+          "hooks": [
+            "function libMzPst(",
+            "LIB_HUSH.ryoPerSaved"
+          ]
+        },
+        "cap": {
+          "max": 3,
+          "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+          "hooks": [
+            "LIB_HUSH.cap",
+            "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+          ]
+        },
+        "visible": {
+          "live": "hush HUD + noise events",
+          "live_hooks": [
+            "function libHushHud()"
+          ],
+          "recap": "tally board / free-opening banner",
+          "recap_hooks": [
+            "function libTallyHtml()",
+            "They take the opening"
+          ]
+        },
+        "boss_payoff": {
+          "what": "toughHp + foeOpen for mb_lib",
+          "hooks": [
+            "ctx.mini === 'mb_lib'"
+          ]
+        }
+      }
+    },
+    "art": {
+      "name": "Art Wing (Mai)",
+      "type": "base",
+      "stage_floor": {
+        "enemy": 140,
+        "player": 570,
+        "_note": "art_studio floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."
+      },
+      "boss": "mb_art",
+      "stakes": {
+        "system": "hush (LIB_HUSH / HUSH_BOSS)",
+        "status": "live",
+        "detected_by": "hush code",
+        "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+        "triggers": [
+          {
+            "what": "seen / running / fights in the open: noise +1 (Cards)",
+            "hooks": [
+              "ev('world:art:noise:'"
+            ]
+          },
+          {
+            "what": "rest bells and hauls when noise caps",
+            "hooks": [
+              "LIB_HUSH.bellsMax"
+            ]
+          }
+        ],
+        "fail": {
+          "kind": [
+            "person_lost",
+            "boss_hp",
+            "fight_setup"
+          ],
+          "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+          "hooks": [
+            "if (key === 'art')",
+            "hushBossFeed('art')"
+          ]
+        },
+        "win": {
+          "kind": [
+            "spirit"
+          ],
+          "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+          "hooks": [
+            "function artMaiPst(",
+            "LIB_HUSH.ryoPerSaved"
+          ]
+        },
+        "cap": {
+          "max": 3,
+          "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+          "hooks": [
+            "LIB_HUSH.cap",
+            "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+          ]
+        },
+        "visible": {
+          "live": "hush HUD + noise events",
+          "live_hooks": [
+            "function artHushHud()"
+          ],
+          "recap": "tally board / free-opening banner",
+          "recap_hooks": [
+            "function artTallyHtml()",
+            "They take the opening"
+          ]
+        },
+        "boss_payoff": {
+          "what": "toughHp + foeOpen for mb_art",
+          "hooks": [
+            "ctx.mini === 'mb_art'"
+          ]
+        }
+      }
+    },
+    "cafe": {
+      "name": "Cafeteria (Kurata)",
+      "type": "base",
+      "stage_floor": {
+        "enemy": 150,
+        "player": 570,
+        "_note": "cafe floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."
+      },
+      "boss": "mb_cafe",
+      "stakes": {
+        "system": "hush (LIB_HUSH / HUSH_BOSS)",
+        "status": "live",
+        "detected_by": "hush code",
+        "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+        "triggers": [
+          {
+            "what": "seen / running / fights in the open: noise +1 (Cards)",
+            "hooks": [
+              "ev('world:cafe:noise:'"
+            ]
+          },
+          {
+            "what": "rest bells and hauls when noise caps",
+            "hooks": [
+              "LIB_HUSH.bellsMax"
+            ]
+          }
+        ],
+        "fail": {
+          "kind": [
+            "person_lost",
+            "boss_hp",
+            "fight_setup"
+          ],
+          "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+          "hooks": [
+            "if (key === 'cafe')",
+            "hushBossFeed('cafe')"
+          ]
+        },
+        "win": {
+          "kind": [
+            "spirit"
+          ],
+          "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+          "hooks": [
+            "function cafKurPst(",
+            "LIB_HUSH.ryoPerSaved"
+          ]
+        },
+        "cap": {
+          "max": 3,
+          "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+          "hooks": [
+            "LIB_HUSH.cap",
+            "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+          ]
+        },
+        "visible": {
+          "live": "hush HUD + noise events",
+          "live_hooks": [
+            "function cafHushHud()"
+          ],
+          "recap": "tally board / free-opening banner",
+          "recap_hooks": [
+            "function cafTallyHtml()",
+            "They take the opening"
+          ]
+        },
+        "boss_payoff": {
+          "what": "toughHp + foeOpen for mb_cafe",
+          "hooks": [
+            "ctx.mini === 'mb_cafe'"
+          ]
+        }
+      }
+    },
+    "race": {
+      "name": "Field / race (Bando)",
+      "type": "base",
+      "stage_floor": {
+        "enemy": 150,
+        "player": 570,
+        "_note": "store_bay floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."
+      },
+      "boss": "mb_field",
+      "stakes": {
+        "system": "hush (LIB_HUSH / HUSH_BOSS)",
+        "status": "live",
+        "detected_by": "hush code",
+        "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+        "triggers": [
+          {
+            "what": "seen / running / fights in the open: noise +1 (Cards)",
+            "hooks": [
+              "ev('world:race:noise:'"
+            ]
+          },
+          {
+            "what": "rest bells and hauls when noise caps",
+            "hooks": [
+              "LIB_HUSH.bellsMax"
+            ]
+          }
+        ],
+        "fail": {
+          "kind": [
+            "person_lost",
+            "boss_hp",
+            "fight_setup"
+          ],
+          "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+          "hooks": [
+            "key === 'race'",
+            "hushBossFeed('race')"
+          ]
+        },
+        "win": {
+          "kind": [
+            "spirit"
+          ],
+          "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
+          "hooks": [
+            "function raceBandoPst(",
+            "LIB_HUSH.ryoPerSaved"
+          ]
+        },
+        "cap": {
+          "max": 3,
+          "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+          "hooks": [
+            "LIB_HUSH.cap",
+            "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+          ]
+        },
+        "visible": {
+          "live": "hush HUD + noise events",
+          "live_hooks": [
+            "function raceHud()"
+          ],
+          "recap": "tally board / free-opening banner",
+          "recap_hooks": [
+            "function raceTallyHtml()",
+            "They take the opening"
+          ]
+        },
+        "boss_payoff": {
+          "what": "toughHp + foeOpen for mb_field",
+          "hooks": [
+            "ctx.mini === 'mb_field'"
+          ]
+        }
+      }
+    },
+    "gym": {
+      "name": "Gym (Gouki, sums every building)",
+      "type": "base",
+      "stage_floor": {
+        "enemy": 165,
+        "player": 570,
+        "_note": "gym_side floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."
+      },
+      "boss": "gouki",
+      "stakes": {
+        "system": "hush (LIB_HUSH / HUSH_BOSS)",
+        "status": "live",
+        "detected_by": "hush code",
+        "theme": "Ch1 school: students lost or saved, themed per sub-boss",
+        "triggers": [
+          {
+            "what": "seen / running / fights in the open: noise +1 (Cards)",
+            "hooks": [
+              "ev('world:gym:noise:'"
+            ]
+          },
+          {
+            "what": "rest bells and hauls when noise caps",
+            "hooks": [
+              "LIB_HUSH.bellsMax"
+            ]
+          }
+        ],
+        "fail": {
+          "kind": [
+            "person_lost",
+            "boss_hp",
+            "fight_setup"
+          ],
+          "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
+          "hooks": [
+            "if (key === 'gym')",
+            "var F = hushBossFeed()"
+          ]
+        },
+        "win": {
+          "kind": [
+            "ally"
+          ],
+          "what": "students saved (SAVE.gkSaved) step in to assist Ryo in Gouki's fight (gkBcAssist); Gouki also gets the sum of every building's losses",
+          "hooks": [
+            "function gkBcAssist()",
+            "SAVE.gkSaved = saved.slice()"
+          ]
+        },
+        "cap": {
+          "max": 3,
+          "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
+          "hooks": [
+            "LIB_HUSH.cap",
+            "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
+          ]
+        },
+        "visible": {
+          "live": "hush HUD + noise events",
+          "live_hooks": [
+            "function gkHud()"
+          ],
+          "recap": "tally board / free-opening banner",
+          "recap_hooks": [
+            "function gkPostTally()",
+            "They take the opening"
+          ]
+        },
+        "boss_payoff": {
+          "what": "toughHp + foeOpen for gouki",
+          "hooks": [
+            "foes[0] === 'gouki' && ctx.gkPhase"
+          ]
+        }
+      }
+    }
+  },
+  "nails_arcade": {
+    "stage_floor": {
+      "enemy": 221,
+      "player": 570,
+      "_note": "ROOMS.arcade has no own feet, so GROUND.arcade 60. Enemy row end ~= 221 at 390x844."
+    },
+    "name": "Ginko Shōtengai Arcade (Nails' base)",
+    "type": "base",
+    "owner": "Nails",
+    "entry": "arcade",
+    "town_spot": "lm_arcade",
+    "staging": [
+      {
+        "scene": "sabuScene (n13: Nails teaches Alley Cat, Sabu + lookout)",
+        "room": "arcade",
+        "marks": [
+          [
+            640,
+            300
+          ],
+          [
+            640,
+            530
+          ],
+          [
+            612,
+            820
+          ],
+          [
+            668,
+            836
+          ]
+        ],
+        "lanes": [
+          [
+            560,
+            276,
+            720,
+            860
+          ]
+        ],
+        "r": 34,
+        "allow": [
+          "booth_counter"
+        ],
+        "note": "CH2-PLAYTEST-FIX #2: no prop or idle enemy may stand on a scene actor mark or walk lane (staging.py)"
+      }
+    ],
+    "seed_rooms": [],
+    "crew": "^(c2_punk|c2_hustler|c2_toll_lookout|mb2_arcade)",
+    "boss": "mb2_arcade",
+    "state_keys": [
+      "nat"
+    ],
+    "stakes": {
+      "system": "The Toll (Nails' arcade booth)",
+      "status": "live",
+      "block": [
+        "NA_BEGIN",
+        "NA_END"
+      ],
+      "theme": "Nails runs the arcade like a ticket booth: every spotted slip or lost fight is written up as a TOLL he collects at the boss door; every clean win earns Ryo a CLEAN WIN that counts against him; a ¥100 drop in the toll box clears one TOLL",
+      "routes": {
+        "arc": "n/a: Nails is Ryo's patron on the Arcade route and nothing raids his arcade there, so no toll is charged",
+        "neo": "live",
+        "dep": "live",
+        "bat": "live",
+        "solo": "live"
+      },
+      "route_gate": {
+        "hooks": [
+          "function on() { try { var e = E(); return (typeof chN !== 'function' || chN() === 2) && !e.seal_arcade && e.run_fac !== 'arc'; }"
+        ],
+        "forbid": [
+          "function on() { try { return nailsRun()"
+        ]
+      },
+      "triggers": [
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "seen"
+          ],
+          "what": "a Booth Punk spots Ryo on the arcade floor: a toll is written up (once per punk)",
+          "hooks": [
+            "tollUp('spot'"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "front"
+          ],
+          "what": "a front-facing approach into a Booth Punk's sight line gets written up (once per punk)",
+          "hooks": [
+            "tollUp('front'"
+          ]
+        },
+        {
+          "role": "fail",
+          "path_free": true,
+          "meet": [
+            "lose",
+            "run"
+          ],
+          "what": "losing or running from an arcade fight: a toll is written up",
+          "hooks": [
+            "tollUp('lose'"
+          ]
+        },
+        {
+          "role": "earn",
+          "path_free": true,
+          "meet": [
+            "clean_win",
+            "back_strike"
+          ],
+          "what": "an arcade fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a CLEAN WIN and wipes a toll",
+          "hooks": [
+            "T.clean(w, st0, c)",
+            "function cleanUp("
+          ]
+        },
+        {
+          "role": "cool",
+          "themed": true,
+          "path_free": true,
+          "meet": [
+            "tap"
+          ],
+          "what": "the red toll box by the booth: tap it and drop in ¥100 to clear one TOLL (no cash, no pass)",
+          "hooks": [
+            "function payBox("
+          ]
+        }
+      ],
+      "fail": {
+        "kind": [
+          "boss_hp",
+          "fight_setup"
+        ],
+        "what": "each toll: Nails +5 HP (cap 2 = +10), a Booth Punk joins his fight from round 3 (round 2 at 2 tolls, two punks at 3), and at 3 tolls Nails takes a free opening move",
+        "hooks": [
+          "function tollUp(",
+          "function naBossCtx("
+        ]
+      },
+      "win": {
+        "kind": [
+          "spirit"
+        ],
+        "what": "each clean win: Ryo +2 Spirit in Nails' fight (cap +6); 3 clean wins = one free redraw",
+        "hooks": [
+          "function cleanUp(",
+          "function naPst("
+        ]
+      },
+      "cap": {
+        "max": 2,
+        "what": "Nails' HP feed caps at 2 tolls (+10 HP); the toll counter stops at 3; Spirit caps at +6; the fight stays winnable",
+        "hooks": [
+          "NA_HP_CAP = 2",
+          "NA_SP_CAP = 6"
+        ]
+      },
+      "visible": {
+        "live": "TOLL (red coins) / CLEAN WINS (gold diamonds) chip in the arcade, hidden during dialogue and on the Map; bump + Aoi/Ryo line on each change",
+        "live_hooks": [
+          "function hudN(",
+          "ev('world:toll:"
+        ],
+        "recap": "Aoi recaps the tolls and clean wins once per path right before Nails",
+        "recap_hooks": [
+          "function naRecap("
+        ]
+      },
+      "boss_payoff": {
+        "what": "ctx.naHp + the Booth Punk joinIn + ctx.foeOpen on Nails (mb2_arcade) and naPst Spirit/redraw",
+        "hooks": [
+          "ctx.naHp",
+          "ctx.mini === 'mb2_arcade'"
+        ]
+      },
+      "clean_win": {
+        "no_knockdown": true,
+        "knockdown": "Ryo's side at 25% HP or lower",
+        "within_rounds": 4,
+        "back_strike_counts": true,
+        "hooks": [
+          "T.clean = function",
+          "c2CleanWin(win, st0, c)"
+        ]
+      },
+      "note": "Erik (Dec 14, 2026): stakes never depend on a bond path or stealth. The Toll Lookout (a patrolling enemy type) is NOT wired: it needs a full enemy registry entry, sprites, clips and portraits."
+    },
+    "props": [
+      {
+        "id": "toll_box",
+        "only_states": [
+          "fresh",
+          "before_boss"
+        ],
+        "room": "arcade",
+        "bbox": [
+          828,
+          206,
+          68,
+          106
+        ],
+        "is": "red lacquer toll box on a post",
+        "reads_as": [
+          "red lacquer box with a 通行料 ¥100 plate",
+          "coin slot on top",
+          "brass padlock"
+        ],
+        "key": true,
+        "foot": [
+          836,
+          272,
+          56,
+          42
+        ]
+      },
+      {
+        "id": "booth_counter",
+        "room": "arcade",
+        "bbox": [
+          536,
+          154,
+          208,
+          102
+        ],
+        "is": "steel booth counter (the toll booth under the TOLL sign)",
+        "reads_as": [
+          "steel counter with a lip and front panel",
+          "register and ticket tray on top",
+          "green desk lamp"
+        ],
+        "key": true,
+        "foot": [
+          536,
+          180,
+          208,
+          74
+        ]
+      },
+      {
+        "id": "gashapon",
+        "room": "arcade",
+        "bbox": [
+          746,
+          198,
+          56,
+          80
+        ],
+        "is": "gashapon capsule machine",
+        "reads_as": [
+          "glass globe full of coloured capsules",
+          "blue base with a coin slot and dial"
+        ],
+        "key": true,
+        "foot": [
+          746,
+          200,
+          56,
+          76
+        ]
+      },
+      {
+        "id": "hiscore_board",
+        "room": "arcade",
+        "bbox": [
+          436,
+          196,
+          96,
+          140
+        ],
+        "is": "old cabinet high-score board on two legs (the Hall's second Look, AHELD)",
+        "reads_as": [
+          "pink HI-SCORE header",
+          "dark screen with five score rows, every top row NLS",
+          "a punched dent in row two"
+        ],
+        "key": true,
+        "foot": [
+          442,
+          300,
+          84,
+          36
+        ]
+      },
+      {
+        "id": "rest_bench",
+        "room": "arcade",
+        "bbox": [
+          820,
+          380,
+          136,
+          90
+        ],
+        "moved": "CH2-PLAYTEST-FIX #2: out of the Alley Cat teaching scene staging, right of Nails' booth",
+        "is": "red vinyl waiting bench on steel legs (the Hall's Rest spot, AHELD, c2Heal)",
+        "reads_as": [
+          "red padded seat and backrest",
+          "steel legs and foot bar",
+          "yellow GAME sticker"
+        ],
+        "key": true,
+        "foot": [
+          826,
+          410,
+          140,
+          56
+        ]
+      }
+    ]
+  },
+  "izakaya_tanuki": {
+    "name": "Izakaya Tanuki (bar)",
+    "type": "shop",
+    "owner": "",
+    "entry": "izak",
+    "town_spot": "",
+    "seed_rooms": [
+      "izak"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": [],
+    "props": [
+      {
+        "id": "izak_counter",
+        "room": "izak",
+        "bbox": [
+          190,
+          250,
+          900,
+          112
+        ],
+        "foot": [
+          190,
+          250,
+          900,
+          112
+        ],
+        "is": "robata counter with the grill pit",
+        "reads_as": [
+          "wood counter top",
+          "grill pit with skewers"
+        ],
+        "key": true
+      },
+      {
+        "id": "izak_stool_300",
+        "room": "izak",
+        "bbox": [
+          280,
+          386,
+          40,
+          40
+        ],
+        "foot": [
+          282,
+          400,
+          36,
+          20
+        ],
+        "is": "round bar stool at the robata counter",
+        "reads_as": [
+          "round dark seat top",
+          "single post leg"
+        ],
+        "key": false
+      },
+      {
+        "id": "izak_stool_420",
+        "room": "izak",
+        "bbox": [
+          400,
+          386,
+          40,
+          40
+        ],
+        "foot": [
+          402,
+          400,
+          36,
+          20
+        ],
+        "is": "round bar stool at the robata counter",
+        "reads_as": [
+          "round dark seat top",
+          "single post leg"
+        ],
+        "key": false
+      },
+      {
+        "id": "izak_stool_540",
+        "room": "izak",
+        "bbox": [
+          520,
+          386,
+          40,
+          40
+        ],
+        "foot": [
+          522,
+          400,
+          36,
+          20
+        ],
+        "is": "round bar stool at the robata counter",
+        "reads_as": [
+          "round dark seat top",
+          "single post leg"
+        ],
+        "key": false
+      },
+      {
+        "id": "izak_stool_740",
+        "room": "izak",
+        "bbox": [
+          720,
+          386,
+          40,
+          40
+        ],
+        "foot": [
+          722,
+          400,
+          36,
+          20
+        ],
+        "is": "round bar stool at the robata counter",
+        "reads_as": [
+          "round dark seat top",
+          "single post leg"
+        ],
+        "key": false
+      },
+      {
+        "id": "izak_stool_860",
+        "room": "izak",
+        "bbox": [
+          840,
+          386,
+          40,
+          40
+        ],
+        "foot": [
+          842,
+          400,
+          36,
+          20
+        ],
+        "is": "round bar stool at the robata counter",
+        "reads_as": [
+          "round dark seat top",
+          "single post leg"
+        ],
+        "key": true
+      },
+      {
+        "id": "izak_stool_980",
+        "room": "izak",
+        "bbox": [
+          960,
+          386,
+          40,
+          40
+        ],
+        "foot": [
+          962,
+          400,
+          36,
+          20
+        ],
+        "is": "round bar stool at the robata counter",
+        "reads_as": [
+          "round dark seat top",
+          "single post leg"
+        ],
+        "key": false
+      }
+    ]
+  },
+  "chiyo_wagashi": {
+    "name": "Chiyo Wagashi (sweet shop)",
+    "type": "shop",
+    "owner": "",
+    "entry": "waga",
+    "town_spot": "",
+    "seed_rooms": [
+      "waga"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": [],
+    "props": [
+      {
+        "id": "gen_stool",
+        "room": "waga",
+        "bbox": [
+          1048,
+          676,
+          54,
+          52
+        ],
+        "foot": [
+          1050,
+          696,
+          50,
+          30
+        ],
+        "is": "small round wooden stool",
+        "reads_as": [
+          "round seat top with wood-grain rings",
+          "three splayed legs",
+          "cross rung"
+        ],
+        "key": true
+      }
+    ]
+  },
+  "coin_laundry": {
+    "name": "Coin Laundry (Gym Lane, Rei)",
+    "type": "shop",
+    "owner": "",
+    "entry": "laundry",
+    "town_spot": "ln_e_door",
+    "seed_rooms": [
+      "laundry"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": [],
+    "props": [
+      {
+        "id": "ln_counter",
+        "room": "laundry",
+        "bbox": [
+          804,
+          300,
+          272,
+          108
+        ],
+        "foot": [
+          804,
+          332,
+          272,
+          76
+        ],
+        "is": "reception counter (受付 COUNTER) with the coin changer, four basket spots and the lost-and-found tray",
+        "reads_as": [
+          "wood counter top with baskets",
+          "front panel with the COUNTER sign",
+          "coin changer on the left end"
+        ],
+        "key": true
+      }
+    ]
+  },
+  "minato_hase": {
+    "name": "Minato-sō Lobby & Hase Repair",
+    "type": "shop",
+    "owner": "",
+    "entry": "mshop",
+    "town_spot": "s2_e_mshop",
+    "seed_rooms": [
+      "mshop",
+      "mina"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": []
+  },
+  "kitsune_udon": {
+    "name": "Kitsune Udon",
+    "type": "shop",
+    "owner": "",
+    "entry": "udon",
+    "town_spot": "nq_e_udon",
+    "seed_rooms": [
+      "udon"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": []
+  },
+  "ramen_kitsuneya": {
+    "name": "Ramen Kitsuneya",
+    "type": "shop",
+    "owner": "",
+    "entry": "ramen",
+    "town_spot": "j6_e_ramen",
+    "seed_rooms": [
+      "ramen"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": []
+  },
+  "quay_garage": {
+    "name": "Quay Garage Dispatch",
+    "type": "shop",
+    "owner": "",
+    "entry": "gar",
+    "town_spot": "s2_e_gar",
+    "seed_rooms": [
+      "gar"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": []
+  },
+  "club_kitsune": {
+    "name": "Club Kitsune (Floor & Back Office)",
+    "type": "shop",
+    "owner": "",
+    "entry": "club",
+    "town_spot": "j6_e_ckoff",
+    "seed_rooms": [
+      "club",
+      "ckback",
+      "ckoff"
+    ],
+    "crew": "^$",
+    "boss": "",
+    "state_keys": []
   }
- },
- "masa_depot": {
-  "stage_floor": {"enemy": 243, "player": 570, "_note": "hotfix t4648u/t4649u: c2_depot stage; feet rows (CSS px, 390x844) measured by stage_feet after ROOMS.depot feet: 82 put the Depot Dock Hand on the concrete floor; gate tolerance 10"},
-  "name": "Subway Freight Depot (Masa's base)",
-  "type": "base",
-  "owner": "Masa",
-  "entry": "dyard",
-  "town_spot": "lk_depot",
-  "seed_rooms": [],
-  "crew": "^(c2_boso|c2_bosoD|c2_rider_loader|c2_rider_mechanic|mb2_depot)",
-  "boss": "mb2_depot",
-  "state_keys": [
-   "mdep"
-  ],
-  "setup_js": "(function(){var e=c2S().e;e.ns=e.ns||{};e.ns.cl=Object.assign(e.ns.cl||{},{key_cold:1,key_loft:1,key_lift:1,endo:1,kenta:'out',six:1,rag:1});save();return 1})()",
-  "stakes": {
-   "system": "The Lift (shipments up to the Tower)",
-   "status": "live",
-   "block": [
-    "LIFT_BEGIN",
-    "LIFT_END"
-   ],
-   "theme": "Masa runs night freight up the lift to the Tower roof ('Up. Always up.'); every load that gets through feeds him, every load Ryo stops costs him",
-   "triggers": [
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "seen"
-     ],
-     "what": "a Rider patrol in a dock room (yard, loading bay, bike bay) spots Ryo and gives chase: a shipment goes up (once per room)",
-     "hooks": [
-      "liftShip('dock'"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "lose",
-      "run"
-     ],
-     "what": "losing or running from a depot fight: a shipment goes up",
-     "hooks": [
-      "liftShip('chase'"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "run_pass",
-      "lose"
-     ],
-     "what": "Nails route: a Night Run let pass or lost: a shipment goes up",
-     "hooks": [
-      "liftShip('run'"
-     ]
-    },
-    {
-     "role": "earn",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "a depot fight won clean (no knockdown or within 4 rounds; a back strike also counts) stops a shipment",
-     "hooks": [
-      "liftClean(win, st0",
-      "function liftStop("
-     ]
-    },
-    {
-     "role": "cool",
-     "themed": true,
-     "path_free": true,
-     "meet": [
-      "tap"
-     ],
-     "what": "the yard lamp breaker (bike bay back wall): one pull stalls the lift, one shipment comes back down (or the next is held)",
-     "hooks": [
-      "function liftBreaker("
-     ]
-    }
-   ],
-   "fail": {
-    "kind": [
-     "boss_hp",
-     "fight_setup"
-    ],
-    "what": "each shipment up: Masa +5 HP (cap 2 = +10); at 2 Masa takes a free opening move",
-    "hooks": [
-     "function liftShip(",
-     "function liftBossCtx("
-    ]
-   },
-   "win": {
-    "kind": [
-     "spirit"
-    ],
-    "what": "each stopped shipment: Ryo +2 Spirit in Masa's fight (cap +6); 3 stopped = one free redraw",
-    "hooks": [
-     "function liftStop(",
-     "function liftPst("
-    ]
-   },
-   "cap": {
-    "max": 2,
-    "what": "Masa's feed caps at 2 shipments (+10 HP and the free opening); Spirit caps at +6; the fight stays winnable",
-    "hooks": [
-     "LIFT_CAP = 2",
-     "LIFT_SP_CAP = 6"
-    ]
-   },
-   "visible": {
-    "live": "LIFT (teal crates) / STOPPED (gold) chip in every depot room, bump + Aoi/Ryo line on each change",
-    "live_hooks": [
-     "function liftHud(",
-     "ev('world:lift:"
-    ],
-    "recap": "Aoi recaps the night (HP, free move, Spirit, redraw) right before Masa's shutter fight",
-    "recap_hooks": [
-     "function liftRecap("
-    ]
-   },
-   "boss_payoff": {
-    "what": "ctx.liftHp on Masa + ctx.foeOpen at 2 + liftPst Spirit/redraw for the s2_sh fight",
-    "hooks": [
-     "ctx.s2k === 's2_sh'",
-     "ctx.liftHp"
-    ]
-   },
-   "clean_win": {
-    "no_knockdown": true,
-    "knockdown": "Ryo's side at 25% HP or lower",
-    "within_rounds": 4,
-    "back_strike_counts": true,
-    "hooks": [
-     "function liftClean(",
-     "c2CleanWin(win, st0, c)"
-    ]
-   },
-   "note": "Erik (Dec 14, 2026): no manifest-step trigger. The depot's fail triggers are Rider patrol spots in the dock rooms, depot fights lost or fled, and (Nails route) Night Runs let pass or lost.",
-   "routes": {
-    "arc": "live",
-    "neo": "live",
-    "dep": "live",
-    "solo": "live",
-    "bat": "live"
-   },
-   "route_gate": {
-    "hooks": [
-     "function on() { try { return (typeof chN !== 'function' || chN() === 2) && !E().seal_depot; }"
-    ],
-    "forbid": [
-     "function on() { try { return nailsRun()"
-    ]
-   }
-  },
-  "props": [
-   {"id": "dyard_truck", "room": "dyard", "bbox": [106, 482, 308, 294], "is": "freight truck", "reads_as": ["cab", "cargo box", "wheels"], "foot": [110, 640, 300, 130], "key": true},
-   {"id": "dyard_desk", "room": "dyard", "bbox": [766, 664, 228, 122], "is": "Masa's yard desk", "reads_as": ["desk top", "papers and thermos on top"], "foot": [770, 700, 220, 80], "key": true},
-   {"id": "dyard_drum", "room": "dyard", "bbox": [1106, 782, 78, 78], "is": "burn barrel", "reads_as": ["ribbed steel drum", "fire glow"], "foot": [1110, 820, 70, 34], "key": true},
-   {"id": "dyard_bench", "room": "dyard", "bbox": [896, 826, 188, 70], "is": "low wooden rest bench by the burn barrel", "reads_as": ["seat planks", "short legs"], "foot": [900, 850, 180, 40]},
-   {"id": "dyard_cone", "room": "dyard", "bbox": [876, 616, 40, 46], "is": "traffic cone", "reads_as": ["orange cone", "white band"], "foot": [880, 640, 32, 16]},
-   {"id": "dyard_cone2", "room": "dyard", "bbox": [1096, 626, 40, 46], "is": "traffic cone", "reads_as": ["orange cone", "white band"], "foot": [1100, 650, 32, 16]},
-   {"id": "dyard_drums", "room": "dyard", "bbox": [106, 262, 148, 84], "is": "row of steel oil drums", "reads_as": ["ribbed drums", "red and blue paint"], "foot": [110, 300, 140, 40]},
-   {"id": "dclock_desk", "room": "dclock", "bbox": [376, 401, 208, 89], "is": "waist-high time-clock counter", "reads_as": ["desk top", "papers or ledger on top"], "foot": [380, 440, 200, 44], "key": true},
-   {"id": "dclock_cooler", "room": "dclock", "bbox": [116, 212, 58, 168], "is": "drinks cooler", "reads_as": ["glass door", "bottles"], "foot": [120, 330, 50, 44], "key": true},
-   {"id": "dclock_table", "room": "dclock", "bbox": [136, 576, 188, 100], "is": "kettle table", "reads_as": ["table top", "kettle on top"], "foot": [140, 600, 180, 70], "key": true},
-   {"id": "dclock_futon", "room": "dclock", "bbox": [696, 576, 238, 130], "is": "futon on the floor", "reads_as": ["folded mattress", "blanket"], "foot": [700, 600, 230, 100]},
-   {"id": "dbay_crates", "room": "dbay", "bbox": [106, 572, 338, 214], "is": "stack of freight crates", "reads_as": ["planked crates", "stencilled 貨物 marks", "stacked squarely"], "foot": [110, 700, 330, 80], "key": true},
-   {"id": "dbay_forklift", "room": "dbay", "bbox": [948, 652, 208, 204], "is": "yellow forklift", "reads_as": ["yellow body", "mast and forks", "安 safety sign"], "foot": [952, 780, 200, 70], "key": true},
-   {"id": "dbay_jack", "room": "dbay", "bbox": [556, 450, 148, 82], "is": "pallet jack", "reads_as": ["red handle", "low steel forks"], "foot": [560, 474, 140, 52], "key": true},
-   {"id": "dbay_pallet", "room": "dbay", "bbox": [1056, 372, 168, 114], "is": "wooden shipping pallet", "reads_as": ["slatted wood boards", "dark gaps between slats"], "foot": [1060, 400, 160, 80]},
-   {"id": "dbay_cartons", "room": "dbay", "bbox": [116, 332, 168, 154], "is": "stack of cardboard cartons", "reads_as": ["brown card boxes", "taped seams"], "foot": [120, 420, 160, 60]},
-   {"id": "dcold_rack", "room": "dcold", "bbox": [86, 174, 248, 192], "is": "steel shelving rack", "reads_as": ["steel uprights", "boxes on shelves"], "foot": [90, 300, 240, 60], "key": true},
-   {"id": "dcold_ice", "room": "dcold", "bbox": [596, 492, 228, 94], "is": "stack of ice blocks", "reads_as": ["pale blue blocks", "frost"], "foot": [600, 520, 220, 60], "key": true},
-   {"id": "dcold_hang", "room": "dcold", "bbox": [596, 92, 268, 74], "is": "rail of frozen tuna on hooks", "reads_as": ["steel rail", "frozen tuna on hooks"], "floor": true},
-   {"id": "dbike_bike", "room": "dbike", "bbox": [140, 372, 190, 88], "is": "motorbike", "reads_as": ["two wheels", "handlebars", "fuel tank"], "foot": [144, 410, 182, 44], "key": true},
-   {"id": "dbike_bike2", "room": "dbike", "bbox": [340, 372, 190, 88], "is": "motorbike", "reads_as": ["two wheels", "handlebars", "fuel tank"], "foot": [344, 410, 182, 44]},
-   {"id": "dbike_cage", "room": "dbike", "bbox": [796, 294, 308, 342], "is": "wire parts cage", "reads_as": ["wire mesh panels", "steel frame"], "foot": [800, 470, 300, 160], "key": true},
-   {"id": "dbike_workbench", "room": "dbike", "bbox": [296, 662, 228, 114], "is": "mechanic workbench", "reads_as": ["work top", "tools on top"], "foot": [300, 700, 220, 70], "key": true},
-   {"id": "dbike_tires", "room": "dbike", "bbox": [496, 272, 68, 74], "is": "stack of tyres", "reads_as": ["black rubber rings", "treads"], "foot": [500, 300, 60, 40]},
-   {"id": "dloft_desk", "room": "dloft", "bbox": [116, 377, 308, 139], "is": "office desk", "reads_as": ["desk top", "papers or lamp on top"], "foot": [120, 420, 300, 90], "key": true},
-   {"id": "dloft_desk2", "room": "dloft", "bbox": [556, 513, 308, 143], "is": "office desk", "reads_as": ["desk top", "papers or lamp on top"], "foot": [560, 560, 300, 90], "key": true},
-   {"id": "dloft_filing", "room": "dloft", "bbox": [896, 204, 200, 152], "is": "filing cabinet", "reads_as": ["grey drawers", "handles"], "foot": [900, 300, 192, 50], "key": true},
-   {"id": "dloft_hatchF", "room": "dloft", "bbox": [926, 672, 148, 104], "is": "hatchF", "reads_as": ["hatchF", "painted body"], "key": true, "floor": true},
-   {"id": "dant_pallet", "room": "dant", "bbox": [106, 492, 208, 134], "is": "wooden shipping pallet", "reads_as": ["slatted wood boards", "dark gaps between slats"], "foot": [110, 520, 200, 100], "key": true},
-   {"id": "dant_crate", "room": "dant", "bbox": [636, 469, 138, 147], "is": "wooden freight crate", "reads_as": ["planked sides", "corner battens"], "foot": [640, 540, 130, 70], "key": true},
-   {"id": "dshut_drums", "room": "dshut", "bbox": [136, 662, 218, 84], "is": "row of steel oil drums", "reads_as": ["ribbed drums", "red and blue paint"], "foot": [140, 700, 210, 40], "key": true},
-   {"id": "dshut_crates", "room": "dshut", "bbox": [136, 792, 228, 204], "is": "stack of freight crates", "reads_as": ["planked crates", "stencilled 貨物 marks", "stacked squarely"], "foot": [140, 920, 220, 70]},
-   {"id": "dshut_crates2", "room": "dshut", "bbox": [1236, 572, 228, 204], "is": "stack of freight crates", "reads_as": ["planked crates", "stencilled 貨物 marks", "stacked squarely"], "foot": [1240, 700, 220, 70]},
-   {"id": "dshut_pallet", "room": "dshut", "bbox": [1236, 892, 228, 134], "is": "wooden shipping pallet", "reads_as": ["slatted wood boards", "dark gaps between slats"], "foot": [1240, 920, 220, 100]},
-   {"id": "dshut_forklift", "room": "dshut", "bbox": [1128, 362, 208, 204], "is": "yellow forklift", "reads_as": ["yellow body", "mast and forks", "安 safety sign"], "foot": [1132, 490, 200, 70], "key": true}
-  ],
-  "props_block": [
-   "MDEP_BEGIN",
-   "MDEP_END"
-  ]
- },
- "casino_back": {
-  "stage_floor": {"enemy": 221, "player": 570, "_note": "ROOMS.club has no own feet, so GROUND.club 60. Enemy row end ~= 221 at 390x844."},
-  "name": "Club Kitsune back rooms (casino)",
-  "type": "base",
-  "owner": "Jin (Suits) / Tetsu",
-  "entry": "cadoor",
-  "outside_rooms": ["club"],
-  "town_marker_ids": [
-   "bouncer",
-   "ckdoor"
-  ],
-  "town_door_id": "club_street_door",
-  "town_door_rect": [
-   3000,
-   1498,
-   3140,
-   1590
-  ],
-  "seed_rooms": [
-   "cadoor",
-   "ckback",
-   "ckoff",
-   "cacage",
-   "cacam"
-  ],
-  "crew": "^(c2_suit|c2_card_sharp|ck_dealer|ck_tetsu)",
-  "boss": "ck_tetsu",
-  "state_keys": [
-   "ca"
-  ],
-  "stakes": {
-   "system": "The House (ALARM vs EDGE)",
-   "status": "live",
-   "block": [
-    "HOUSE_BEGIN",
-    "HOUSE_END"
-   ],
-   "theme": "Punk Tetsu is the middle man and every crew's book is his: every alarm brings the house to his door early, every back room taken quietly takes a card off his table. Back rooms only (the lounge, the office, the new cash cage and camera room); the club floor and its gambling are untouched.",
-   "note": "New FFF_HOUSE block runs on every route (the casino back rooms and their fights are generic). Rooms rooms: cacage and cacam are kit rooms (P6.roomDef) off the lounge's south wall. The Nails-only FFF_CA service corridor and its s.alert stay as they were.",
-   "routes": {
-    "arc": "live",
-    "neo": "live",
-    "dep": "live",
-    "solo": "live",
-    "bat": "live"
-   },
-   "route_gate": {
-    "hooks": [
-     "function houseRun() { return on(); }"
-    ],
-    "forbid": [
-     "function houseRun() { return nailsRun()"
-    ]
-   },
-   "triggers": [
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "seen"
-     ],
-     "what": "a posted Suit in the cage or camera room sees Ryo head-on, or a back-room group is lost: ALARM +1",
-     "hooks": [
-      "al(1, 'front')",
-      "al(1, 'lost')"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "clean_win"
-     ],
-     "what": "a back-room group won messily (a knockdown and slow): ALARM +1",
-     "hooks": [
-      "al(1, 'messy')"
-     ]
-    },
-    {
-     "role": "earn",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "a back-room group or posted Suit taken with a clean win (no knockdown OR within 4 rounds; a back strike counts): EDGE +1, once each",
-     "hooks": [
-      "ed(k)",
-      "c2CleanWin(win, stt, c)"
-     ]
-    },
-    {
-     "role": "cool",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "any clean win lowers ALARM by 1",
-     "hooks": [
-      "al(-1, 'clean')"
-     ]
-    },
-    {
-     "role": "cool",
-     "themed": true,
-     "path_free": true,
-     "meet": [
-      "tap"
-     ],
-     "what": "the camera-room tape loop: ALARM -1, once per rise (the HALL QUIET cassette)",
-     "hooks": [
-      "al(-1, 'tape')",
-      "if (a === 'hs_tape')"
-     ]
-    }
-   ],
-   "fail": {
-    "kind": [
-     "boss_hp",
-     "fight_setup"
-    ],
-    "what": "each ALARM: Tetsu +5 HP (cap 2 = +10); ALARM 1 = every ck2-ck5 group gets a Suit more (never past 3), 2 = the Dealer joins on round 2, 3 = Tetsu opens with a free move",
-    "hooks": [
-     "HOUSE_HP * Math.min(HOUSE_CAP, s.al)",
-     "ctx.foeOpen = 1",
-     "grp.concat(['c2_suit'])"
-    ]
-   },
-   "win": {
-    "kind": [
-     "spirit",
-     "fight_edge"
-    ],
-    "what": "each EDGE: Ryo +2 Spirit in Tetsu's fight (cap +6); EDGE 3 = the Dealer never joins",
-    "hooks": [
-     "function housePst(",
-     "ctx.joinIn = null"
-    ]
-   },
-   "cap": {
-    "max": 2,
-    "what": "Tetsu's HP feed caps at 2 alarms (+10), ALARM and EDGE cap at 3, Spirit at +6; recoverable by clean wins and the tape loop",
-    "hooks": [
-     "HOUSE_CAP = 2",
-     "HOUSE_SP_CAP = 6"
-    ]
-   },
-   "visible": {
-    "live": "ALARM (red pips) / EDGE (Club Kitsune magenta) chip under the top-right buttons in every back room, hidden during dialogue, bumps on change, Aoi / Ryo comment on each step",
-    "live_hooks": [
-     "function chipDraw(",
-     "CHIP.id = 'hsStk'"
-    ],
-    "recap": "Aoi recaps the counts (HP, round-two Dealer, free move, Spirit, sleeping Dealer) with her portrait before Tetsu's fight",
-    "recap_hooks": [
-     "function recap(",
-     "ckPunkIn = function"
-    ]
-   },
-   "boss_payoff": {
-    "what": "Tetsu's HP (ctx.houseHp via startMatch), the Dealer's round, the free opening move and Ryo's Spirit (housePst) in the ck6 / office fight",
-    "hooks": [
-     "ctx.houseBoss = 1",
-     "b.grp[0].max += c.houseHp"
-    ]
-   },
-   "clean_win": {
-    "no_knockdown": true,
-    "knockdown": "Ryo's side at 25% HP or lower",
-    "within_rounds": 4,
-    "back_strike_counts": true,
-    "hooks": [
-     "c2CleanWin(win, stt, c)",
-     "c2CwStart()"
-    ]
-   }
-  },
-  "props": [
-  {
-   "id": "staff_rota",
-   "room": "cadoor",
-   "bbox": [
-    150,
-    130,
-    130,
-    80
-   ],
-   "is": "staff rota board",
-   "reads_as": [
-    "dark frame",
-    "paper sheet",
-    "STAFF ROTA header",
-    "ruled lines of names"
-   ],
-   "key": true,
-   "wall": true
-  },
-  {
-   "id": "breaker_panel",
-   "room": "cadoor",
-   "bbox": [
-    640,
-    120,
-    150,
-    100
-   ],
-   "is": "breaker panel",
-   "reads_as": [
-    "grey steel box",
-    "dark inner window",
-    "PANEL label"
-   ],
-   "key": true,
-   "wall": true
-  },
-  {
-   "id": "staff_bench",
-   "room": "cadoor",
-   "bbox": [
-    580,
-    906,
-    160,
-    78
-   ],
-   "foot": [
-    580,
-    940,
-    160,
-    45
-   ],
-   "is": "staff rest bench with a drinks crate behind it",
-   "reads_as": [
-    "plank seat with a light front edge",
-    "two short legs",
-    "brown drinks crate behind"
-   ],
-   "key": true
-  },
-   {
-    "id": "teller_window",
-    "room": "cacage",
-    "bbox": [
-     180,
-     62,
-     450,
-     174
-    ],
-    "is": "barred teller window with a TELLER sign",
-    "reads_as": [
-     "steel bars over dark glass",
-     "brass cash tray",
-     "TELLER · CAGE plate"
-    ],
-    "key": true,
-    "wall": true
-   },
-   {
-    "id": "counter",
-    "room": "cacage",
-    "bbox": [
-     190,
-     290,
-     430,
-     60
-    ],
-    "is": "wooden teller counter",
-    "reads_as": [
-     "varnished top with a front lip",
-     "dark side panel"
-    ],
-    "key": true,
-    "abuts": [
-     "safe"
-    ]
-   },
-   {
-    "id": "counting_machine",
-    "room": "cacage",
-    "bbox": [
-     468,
-     276,
-     80,
-     28
-    ],
-    "is": "bill counting machine",
-    "reads_as": [
-     "green LCD count window",
-     "dark casing",
-     "output slot"
-    ],
-    "sits_on": [
-     "counter"
-    ]
-   },
-   {
-    "id": "safe",
-    "room": "cacage",
-    "bbox": [
-     110,
-     300,
-     130,
-     140
-    ],
-    "is": "steel safe",
-    "reads_as": [
-     "combination dial with tick marks",
-     "brass handle",
-     "riveted door frame"
-    ],
-    "key": true,
-    "abuts": [
-     "counter"
-    ]
-   },
-   {
-    "id": "lockers",
-    "room": "cacage",
-    "bbox": [
-     650,
-     252,
-     150,
-     108
-    ],
-    "is": "three metal lockers",
-    "reads_as": [
-     "louvre vents",
-     "handles",
-     "numbers 11-13"
-    ],
-    "key": true,
-    "foot": [
-     650,
-     252,
-     150,
-     108
-    ]
-   },
-   {
-    "id": "rug",
-    "room": "cacage",
-    "bbox": [
-     290,
-     470,
-     320,
-     220
-    ],
-    "is": "patterned rug",
-    "reads_as": [
-     "border band",
-     "woven pattern"
-    ],
-    "floor": true,
-    "walkable": true
-   },
-   {
-    "id": "count_table",
-    "room": "cacage",
-    "bbox": [
-     340,
-     520,
-     220,
-     80
-    ],
-    "is": "counting table",
-    "reads_as": [
-     "wooden top",
-     "apron edge"
-    ],
-    "key": true
-   },
-   {
-    "id": "table_machine",
-    "room": "cacage",
-    "bbox": [
-     506,
-     530,
-     30,
-     24
-    ],
-    "is": "little hand counter",
-    "reads_as": [
-     "dark body",
-     "red button"
-    ],
-    "sits_on": [
-     "count_table"
-    ],
-    "abuts": [
-     "table_tower_0"
-    ]
-   },
-   {
-    "id": "crate_a",
-    "room": "cacage",
-    "bbox": [
-     650,
-     726,
-     74,
-     54
-    ],
-    "is": "wooden crate",
-    "reads_as": [
-     "plank slats",
-     "cross brace"
-    ]
-   },
-   {
-    "id": "crate_b",
-    "room": "cacage",
-    "bbox": [
-     724,
-     738,
-     64,
-     42
-    ],
-    "is": "wooden crate",
-    "reads_as": [
-     "plank slats",
-     "cross brace"
-    ]
-   },
-   {
-    "id": "crate_c",
-    "room": "cacage",
-    "bbox": [
-     650,
-     672,
-     74,
-     54
-    ],
-    "is": "FLOAT crate on a crate",
-    "reads_as": [
-     "plank slats",
-     "FLOAT label"
-    ],
-    "sits_on": [
-     "crate_a"
-    ]
-   },
-   {
-    "id": "mop_bucket",
-    "room": "cacage",
-    "bbox": [
-     130,
-     646,
-     78,
-     64
-    ],
-    "is": "yellow mop bucket",
-    "reads_as": [
-     "tapered yellow body",
-     "blue water",
-     "wringer handle"
-    ]
-   },
-   {
-    "id": "cash_cart",
-    "room": "cacage",
-    "bbox": [
-     690,
-     470,
-     100,
-     66
-    ],
-    "is": "steel cash cart",
-    "reads_as": [
-     "rail top",
-     "wheels",
-     "cash well"
-    ],
-    "foot": [
-     690,
-     470,
-     100,
-     86
-    ]
-   },
-   {
-    "id": "monitor_rack",
-    "room": "cacam",
-    "bbox": [
-     206,
-     94,
-     488,
-     150
-    ],
-    "is": "steel monitor rack",
-    "reads_as": [
-     "shelf rails",
-     "upright posts"
-    ],
-    "key": true,
-    "wall": true
-   },
-   {
-    "id": "monitors",
-    "room": "cacam",
-    "items": [
-     [
-      214,
-      100
-     ],
-     [
-      334,
-      100
-     ],
-     [
-      454,
-      100
-     ],
-     [
-      574,
-      100
-     ],
-     [
-      214,
-      170
-     ],
-     [
-      334,
-      170
-     ],
-     [
-      454,
-      170
-     ],
-     [
-      574,
-      170
-     ]
-    ],
-    "size": [
-     108,
-     62
-    ],
-    "is": "CRT security monitor",
-    "reads_as": [
-     "bezel and glass",
-     "scanlines",
-     "CAM label"
-    ],
-    "key": true,
-    "sits_on": [
-     "monitor_rack"
-    ],
-    "wall": true
-   },
-   {
-    "id": "control_desk",
-    "room": "cacam",
-    "bbox": [
-     190,
-     300,
-     520,
-     66
-    ],
-    "is": "control desk",
-    "reads_as": [
-     "switch panel",
-     "indicator lights",
-     "tape mug"
-    ],
-    "key": true,
-    "abuts": [
-     "server_rack",
-     "chair"
-    ]
-   },
-   {
-    "id": "chair",
-    "room": "cacam",
-    "bbox": [
-     328,
-     362,
-     44,
-     62
-    ],
-    "is": "office swivel chair",
-    "reads_as": [
-     "seat and back",
-     "five-star base"
-    ],
-    "abuts": [
-     "control_desk"
-    ],
-    "foot": [
-     326,
-     392,
-     48,
-     32
-    ]
-   },
-   {
-    "id": "server_rack",
-    "room": "cacam",
-    "bbox": [
-     110,
-     300,
-     90,
-     170
-    ],
-    "is": "recorder rack",
-    "reads_as": [
-     "rack units with slots",
-     "status LEDs"
-    ],
-    "abuts": [
-     "control_desk"
-    ]
-   },
-   {
-    "id": "tape_deck",
-    "room": "cacam",
-    "bbox": [
-     700,
-     380,
-     90,
-     150
-    ],
-    "is": "reel-to-reel tape deck",
-    "reads_as": [
-     "two reels",
-     "REC lamp",
-     "button row"
-    ],
-    "key": true
-   },
-   {
-    "id": "tape_shelves",
-    "room": "cacam",
-    "bbox": [
-     720,
-     250,
-     90,
-     122
-    ],
-    "is": "shelves of tape cassettes",
-    "reads_as": [
-     "coloured spines",
-     "shelf lines"
-    ]
-   },
-   {
-    "id": "tape_stack",
-    "room": "cacam",
-    "items": [
-     [
-      706,
-      568
-     ],
-     [
-      706,
-      554
-     ],
-     [
-      706,
-      540
-     ]
-    ],
-    "size": [
-     50,
-     14
-    ],
-    "is": "stacked tape cases",
-    "reads_as": [
-     "case spines",
-     "yellow label strip"
-    ],
-    "group": "tape_stack"
-   },
-   {
-    "id": "cartons",
-    "room": "cacam",
-    "items": [
-     [
-      130,
-      700
-     ],
-     [
-      130,
-      650
-     ]
-    ],
-    "size": [
-     100,
-     50
-    ],
-    "is": "cardboard cartons, squared",
-    "reads_as": [
-     "brown board with tape seam",
-     "TAPES label"
-    ],
-    "group": "cartons",
-    "sits_on": [
-     "cartons_0"
-    ]
-   },
-   {
-    "id": "crt_cart",
-    "room": "cacam",
-    "bbox": [
-     646,
-     724,
-     98,
-     36
-    ],
-    "is": "steel cart",
-    "reads_as": [
-     "rail top",
-     "wheels"
-    ]
-   },
-   {
-    "id": "crt_on_cart",
-    "room": "cacam",
-    "bbox": [
-     660,
-     700,
-     70,
-     28
-    ],
-    "is": "old CRT on a cart",
-    "reads_as": [
-     "glass",
-     "bezel",
-     "teal glow"
-    ],
-    "sits_on": [
-     "crt_cart"
-    ]
-   },
-   {
-    "id": "waste_bin",
-    "room": "cacam",
-    "bbox": [
-     120,
-     520,
-     56,
-     84
-    ],
-    "is": "waste bin with a red rag",
-    "reads_as": [
-     "round rim",
-     "red cloth"
-    ]
-   },
-   {
-    "id": "counter_towers",
-    "room": "cacage",
-    "items": [
-     [
-      248,
-      262
-     ],
-     [
-      392,
-      262
-     ]
-    ],
-    "size": [
-     66,
-     42
-    ],
-    "is": "banded stack of 10,000-yen notes",
-    "reads_as": [
-     "front face of tight note edges",
-     "white paper band",
-     "top note with a portrait oval and 10000"
-    ],
-    "cash": true,
-    "group": "counter_towers",
-    "key": true,
-    "sits_on": [
-     "counter"
-    ]
-   },
-   {
-    "id": "counter_single",
-    "room": "cacage",
-    "items": [
-     [
-      320,
-      275
-     ]
-    ],
-    "size": [
-     66,
-     29
-    ],
-    "is": "banded stack of 10,000-yen notes",
-    "reads_as": [
-     "front face of tight note edges",
-     "white paper band",
-     "top note with a portrait oval and 10000"
-    ],
-    "cash": true,
-    "group": "counter_single",
-    "sits_on": [
-     "counter"
-    ]
-   },
-   {
-    "id": "table_single",
-    "room": "cacage",
-    "items": [
-     [
-      352,
-      525
-     ]
-    ],
-    "size": [
-     66,
-     29
-    ],
-    "is": "banded stack of 10,000-yen notes",
-    "reads_as": [
-     "front face of tight note edges",
-     "white paper band",
-     "top note with a portrait oval and 10000"
-    ],
-    "cash": true,
-    "group": "table_single",
-    "sits_on": [
-     "count_table"
-    ]
-   },
-   {
-    "id": "table_tower",
-    "room": "cacage",
-    "items": [
-     [
-      428,
-      512
-     ]
-    ],
-    "size": [
-     66,
-     42
-    ],
-    "is": "banded stack of 10,000-yen notes",
-    "reads_as": [
-     "front face of tight note edges",
-     "white paper band",
-     "top note with a portrait oval and 10000"
-    ],
-    "cash": true,
-    "group": "table_tower",
-    "key": true,
-    "sits_on": [
-     "count_table"
-    ]
-   },
-   {
-    "id": "cart_cash",
-    "room": "cacage",
-    "items": [
-     [
-      707,
-      478
-     ]
-    ],
-    "size": [
-     66,
-     42
-    ],
-    "is": "banded stack of 10,000-yen notes",
-    "reads_as": [
-     "front face of tight note edges",
-     "white paper band",
-     "top note with a portrait oval and 10000"
-    ],
-    "cash": true,
-    "group": "cart_cash",
-    "key": true,
-    "sits_on": [
-     "cash_cart"
-    ]
-   },
-  {"id": "office_burn_bin", "room": "ckback", "bbox": [507, 140, 26, 44], "foot": [508, 172, 24, 12], "is": "metal burn bin (cold until the c2_ledger moment lights it)", "dom": true, "reads_as": ["dented steel drum", "dark rim", "soot streaks"], "key": true},
-  {"id": "office_desk_lamp", "room": "ckback", "bbox": [362, 118, 23, 32], "is": "desk lamp on the desk", "dom": true, "reads_as": ["shade", "thin neck", "round base", "warm light pool"], "wall": true},
-  {"id": "office_burn_bin", "room": "ckoff", "bbox": [687, 278, 26, 44], "foot": [688, 310, 24, 12], "is": "metal burn bin (cold until the c2_ledger moment lights it)", "dom": true, "reads_as": ["dented steel drum", "dark rim", "soot streaks"], "key": true},
-  {"id": "office_desk_lamp", "room": "ckoff", "bbox": [440, 304, 23, 32], "is": "desk lamp on the desk", "dom": true, "reads_as": ["shade", "thin neck", "round base", "warm light pool"], "wall": true}
-  ],
-  "props_block": [
-   "HOUSE_BEGIN",
-   "HOUSE_END"
-  ]
- },
- "gc_back": {
-  "stage_floor": {"enemy": 221, "player": 570, "_note": "ROOMS.gamecenter and the Jin j6 rooms use feet 60. Enemy row end ~= 221 at 390x844."},
-  "name": "Neon Game Center back rooms",
-  "type": "base",
-  "owner": "Jin",
-  "entry": "gcback",
-  "seed_rooms": [
-   "gcback",
-   "gccard",
-   "gccam"
-  ],
-  "crew": "^(c2_suit|j6_)",
-  "boss": "",
-  "state_keys": [],
-  "stakes": {
-   "system": "Heat / The House Takes It + Clean wins (extended)",
-   "status": "live",
-   "block": [
-    "JB_BEGIN",
-    "JB_END"
-   ],
-   "theme": "Jin's floor feeds on other players' losing streaks: a regular wiped off his boards feeds Jin; every clean win on his floor takes a little back; the camera-room breaker loops the feed and cools the Heat",
-   "routes": {
-    "arc": "live",
-    "dep": "live",
-    "bat": "live",
-    "solo": "live",
-    "neo": "n/a: Jin's own route (run_fac neo): the Game Center is his own base there, it has no posted crew and is never raided, so there is nothing to stake"
-   },
-   "route_gate": {
-    "hooks": [
-     "function jbRun() { try { var e = E(); return on() && e.run_fac !== 'neo' && !e.seal_game; }",
-     "function active() { return jbRun()"
-    ],
-    "forbid": [
-     "function active() { return nailsRun()",
-     "P6.OPEN.gccard = function () { return nailsRun(); }"
-    ]
-   },
-   "triggers": [
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "seen"
-     ],
-     "what": "held in a sweeping wall camera for 0.6 s: Heat +1; Heat 3 rings the cashier's alarm",
-     "hooks": [
-      "heat(1, 'cam:' + i)"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "seen",
-      "front"
-     ],
-     "what": "a posted Suit spots Ryo or starts a front fight: Heat +1",
-     "hooks": [
-      "heat(1, 'spot:' + f.key)"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "escort",
-      "win"
-     ],
-     "what": "The House Takes It: get between the two Suits or let them pass; a regular let through is wiped",
-     "hooks": [
-      "function houseTakes()",
-      "data-a=\"between\"",
-      "s.took = (s.took | 0) + 1"
-     ]
-    },
-    {
-     "role": "earn",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "a floor or back-room fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a clean win",
-     "hooks": [
-      "JB.clean(w, st0, c)",
-      "function cleanUp("
-     ]
-    },
-    {
-     "role": "cool",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "any fight won from behind, however Ryo got there, cools Heat by 1",
-     "hooks": [
-      "heat(-1, 'back')"
-     ]
-    },
-    {
-     "role": "cool",
-     "themed": true,
-     "path_free": true,
-     "meet": [
-      "tap"
-     ],
-     "what": "the breaker box in the camera room: one pull loops the camera feed for 20 s (cameras blind) and cools Heat by 1, once per visit",
-     "hooks": [
-      "function jbLoop("
-     ]
-    }
-   ],
-   "fail": {
-    "kind": [
-     "person_lost",
-     "boss_hp",
-     "fight_setup"
-    ],
-    "what": "each regular wiped: Jin +5 HP (cap 2 = +10); one wiped or one alarm = Alerted (a Floor Suit joins round 2); two = Lockdown (two House Suits join round 2, Jin opens)",
-    "hooks": [
-     "s.took = (s.took | 0) + 1",
-     "function tier()",
-     "function jbBossFight("
-    ]
-   },
-   "win": {
-    "kind": [
-     "spirit"
-    ],
-    "what": "each clean win: Ryo +2 Spirit in Jin's fight (cap +6); 3 clean wins = one free redraw",
-    "hooks": [
-     "function cleanUp(",
-     "function jbPst("
-    ]
-   },
-   "cap": {
-    "max": 2,
-    "what": "Jin's HP feed caps at 2 wiped regulars (+10 HP); Heat caps at 3; clean wins cap at 3 (Spirit +6); the fight stays winnable",
-    "hooks": [
-     "JB_HP_CAP = 2",
-     "JB_SP_CAP = 6"
-    ]
-   },
-   "visible": {
-    "live": "HEAT chip (with CAMS / LOOPED) plus the WIPED (red) / CLEAN WINS (gold) chip under it, hidden during dialogue and on the Map; bump and an Aoi or Ryo line on each change",
-    "live_hooks": [
-     "function heatDraw()",
-     "function chipDraw("
-    ],
-    "recap": "Aoi recaps who was wiped, the clean wins and the reinforcements once per state, right before Jin's fight",
-    "recap_hooks": [
-     "function jbRecap("
-    ]
-   },
-   "boss_payoff": {
-    "what": "ctx.jbBoss tier + Math.min(JB_HP_CAP, took) HP on Jin (the Nails-route prize-room fight and the Neon Game Center fight on every other route) + jbPst Spirit/redraw",
-    "hooks": [
-     "ctx.jbBoss = t",
-     "Math.min(JB_HP_CAP, st().took | 0)",
-     "function jbPst("
-    ]
-   },
-   "clean_win": {
-    "no_knockdown": true,
-    "knockdown": "Ryo's side at 25% HP or lower",
-    "within_rounds": 4,
-    "back_strike_counts": true,
-    "hooks": [
-     "JB.clean = function",
-     "c2CleanWin(win, st0, c)"
-    ]
-   },
-   "note": "Erik (Dec 14, 2026): the existing Heat, Siren and House Takes It stay; this extends them. The gate is jbRun(), not nailsRun(): the Nails run keeps its quest gate (streetsDone + met), every other hostile route is live from the first visit. Plain words only (STORY_BIBLE, Plain language)."
-  },
-  "props": [
-   {
-    "id": "felt_table",
-    "room": "gccard",
-    "bbox": [
-     360,
-     420,
-     280,
-     200
-    ],
-    "is": "green felt card table",
-    "reads_as": [
-     "green felt with a rounded inner rim",
-     "wooden edge",
-     "cards and chip stacks on top"
-    ],
-    "key": true,
-    "foot": [
-     360,
-     420,
-     280,
-     200
-    ]
-   },
-   {
-    "id": "iou_desk",
-    "room": "gccard",
-    "bbox": [
-     120,
-     300,
-     140,
-     80
-    ],
-    "is": "debt book desk",
-    "reads_as": [
-     "brown desk",
-     "open book with ruled lines",
-     "IOU sign"
-    ],
-    "key": true,
-    "foot": [
-     120,
-     300,
-     140,
-     80
-    ]
-   },
-   {
-    "id": "house_rules_plaque",
-    "room": "gccard",
-    "bbox": [
-     700,
-     140,
-     130,
-     70
-    ],
-    "is": "HOUSE RULES plaque",
-    "reads_as": [
-     "cream plaque in a dark frame",
-     "HOUSE RULES heading",
-     "lines of small print"
-    ],
-    "wall": true
-   },
-   {
-    "id": "operator_desk",
-    "room": "gccam",
-    "bbox": [
-     200,
-     262,
-     400,
-     96
-    ],
-    "is": "camera operator's desk",
-    "reads_as": [
-     "wooden desk",
-     "keyboard and control buttons",
-     "dark console panel"
-    ],
-    "key": true,
-    "foot": [
-     200,
-     262,
-     400,
-     96
-    ]
-   },
-   {
-    "id": "tape_shelf",
-    "room": "gccam",
-    "bbox": [
-     620,
-     262,
-     80,
-     150
-    ],
-    "is": "shelf of labelled tapes",
-    "reads_as": [
-     "brown shelving in rows",
-     "tape boxes in a row on each shelf"
-    ],
-    "foot": [
-     620,
-     262,
-     80,
-     150
-    ]
-   },
-   {
-    "id": "breaker_box",
-    "room": "gccam",
-    "bbox": [
-     110,
-     280,
-     50,
-     70
-    ],
-    "is": "breaker box",
-    "reads_as": [
-     "grey metal box",
-     "yellow lightning bolt",
-     "wall panel shape"
-    ],
-    "key": true,
-    "foot": [
-     110,
-     280,
-     50,
-     70
-    ]
-   },
-   {
-    "id": "monitor_wall",
-    "room": "gccam",
-    "bbox": [
-     170,
-     40,
-     448,
-     176
-    ],
-    "is": "wall of camera monitors",
-    "reads_as": [
-     "two rows of dark screens",
-     "FLOOR / CASH / CARDS / PRIZE labels",
-     "blue scan-line glow"
-    ],
-    "key": true,
-    "wall": true
-   },
-   {
-    "id": "rest_bench",
-    "room": "gc",
-    "bbox": [
-     780,
-     300,
-     136,
-     90
-    ],
-    "is": "blue vinyl waiting bench on steel legs (the Game Center's Rest spot, GCB, c2Heal)",
-    "reads_as": [
-     "blue padded seat and backrest",
-     "steel legs and foot bar",
-     "pink REST sticker"
-    ],
-    "key": true,
-    "foot": [
-     788,
-     350,
-     128,
-     34
-    ]
-   }
-  ],
-  "props_block": [
-   "JB_BEGIN",
-   "JB_END"
-  ]
- },
- "kissa_gekko": {
-  "name": "Kissa Gekko (coffee house)",
-  "type": "shop",
-  "owner": "",
-  "entry": "gekko",
-  "town_spot": "",
-  "seed_rooms": [
-   "gekko"
-  ],
-  "crew": "^$",
-  "boss": "",
-  "state_keys": []
- },
- "_ch1_hush": {
-  "_doc": "Ch1 hush buildings, detected from the existing hush code (index.html ~L27400-30870). Never edit Ch1 for this.",
-  "lib": {
-   "name": "Library (Mizuno)",
-   "type": "base",
-   "stage_floor": {"enemy": 135, "player": 570, "_note": "lib_hall floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
-   "boss": "mb_lib",
-   "stakes": {
-    "system": "hush (LIB_HUSH / HUSH_BOSS)",
-    "status": "live",
-    "detected_by": "hush code",
-    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
-    "triggers": [
-     {
-      "what": "seen / running / fights in the open: noise +1 (Cards)",
-      "hooks": [
-       "ev('world:lib:noise:'"
-      ]
-     },
-     {
-      "what": "rest bells and hauls when noise caps",
-      "hooks": [
-       "LIB_HUSH.bellsMax"
-      ]
-     }
-    ],
-    "fail": {
-     "kind": [
-      "person_lost",
-      "boss_hp",
-      "fight_setup"
-     ],
-     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
-     "hooks": [
-      "if (key === 'lib')",
-      "hushBossFeed('lib')"
-     ]
-    },
-    "win": {
-     "kind": [
-      "spirit"
-     ],
-     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
-     "hooks": [
-      "function libMzPst(",
-      "LIB_HUSH.ryoPerSaved"
-     ]
-    },
-    "cap": {
-     "max": 3,
-     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
-     "hooks": [
-      "LIB_HUSH.cap",
-      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
-     ]
-    },
-    "visible": {
-     "live": "hush HUD + noise events",
-     "live_hooks": [
-      "function libHushHud()"
-     ],
-     "recap": "tally board / free-opening banner",
-     "recap_hooks": [
-      "function libTallyHtml()",
-      "They take the opening"
-     ]
-    },
-    "boss_payoff": {
-     "what": "toughHp + foeOpen for mb_lib",
-     "hooks": [
-      "ctx.mini === 'mb_lib'"
-     ]
-    }
-   }
-  },
-  "art": {
-   "name": "Art Wing (Mai)",
-   "type": "base",
-   "stage_floor": {"enemy": 140, "player": 570, "_note": "art_studio floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
-   "boss": "mb_art",
-   "stakes": {
-    "system": "hush (LIB_HUSH / HUSH_BOSS)",
-    "status": "live",
-    "detected_by": "hush code",
-    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
-    "triggers": [
-     {
-      "what": "seen / running / fights in the open: noise +1 (Cards)",
-      "hooks": [
-       "ev('world:art:noise:'"
-      ]
-     },
-     {
-      "what": "rest bells and hauls when noise caps",
-      "hooks": [
-       "LIB_HUSH.bellsMax"
-      ]
-     }
-    ],
-    "fail": {
-     "kind": [
-      "person_lost",
-      "boss_hp",
-      "fight_setup"
-     ],
-     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
-     "hooks": [
-      "if (key === 'art')",
-      "hushBossFeed('art')"
-     ]
-    },
-    "win": {
-     "kind": [
-      "spirit"
-     ],
-     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
-     "hooks": [
-      "function artMaiPst(",
-      "LIB_HUSH.ryoPerSaved"
-     ]
-    },
-    "cap": {
-     "max": 3,
-     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
-     "hooks": [
-      "LIB_HUSH.cap",
-      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
-     ]
-    },
-    "visible": {
-     "live": "hush HUD + noise events",
-     "live_hooks": [
-      "function artHushHud()"
-     ],
-     "recap": "tally board / free-opening banner",
-     "recap_hooks": [
-      "function artTallyHtml()",
-      "They take the opening"
-     ]
-    },
-    "boss_payoff": {
-     "what": "toughHp + foeOpen for mb_art",
-     "hooks": [
-      "ctx.mini === 'mb_art'"
-     ]
-    }
-   }
-  },
-  "cafe": {
-   "name": "Cafeteria (Kurata)",
-   "type": "base",
-   "stage_floor": {"enemy": 150, "player": 570, "_note": "cafe floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
-   "boss": "mb_cafe",
-   "stakes": {
-    "system": "hush (LIB_HUSH / HUSH_BOSS)",
-    "status": "live",
-    "detected_by": "hush code",
-    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
-    "triggers": [
-     {
-      "what": "seen / running / fights in the open: noise +1 (Cards)",
-      "hooks": [
-       "ev('world:cafe:noise:'"
-      ]
-     },
-     {
-      "what": "rest bells and hauls when noise caps",
-      "hooks": [
-       "LIB_HUSH.bellsMax"
-      ]
-     }
-    ],
-    "fail": {
-     "kind": [
-      "person_lost",
-      "boss_hp",
-      "fight_setup"
-     ],
-     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
-     "hooks": [
-      "if (key === 'cafe')",
-      "hushBossFeed('cafe')"
-     ]
-    },
-    "win": {
-     "kind": [
-      "spirit"
-     ],
-     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
-     "hooks": [
-      "function cafKurPst(",
-      "LIB_HUSH.ryoPerSaved"
-     ]
-    },
-    "cap": {
-     "max": 3,
-     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
-     "hooks": [
-      "LIB_HUSH.cap",
-      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
-     ]
-    },
-    "visible": {
-     "live": "hush HUD + noise events",
-     "live_hooks": [
-      "function cafHushHud()"
-     ],
-     "recap": "tally board / free-opening banner",
-     "recap_hooks": [
-      "function cafTallyHtml()",
-      "They take the opening"
-     ]
-    },
-    "boss_payoff": {
-     "what": "toughHp + foeOpen for mb_cafe",
-     "hooks": [
-      "ctx.mini === 'mb_cafe'"
-     ]
-    }
-   }
-  },
-  "race": {
-   "name": "Field / race (Bando)",
-   "type": "base",
-   "stage_floor": {"enemy": 150, "player": 570, "_note": "store_bay floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
-   "boss": "mb_field",
-   "stakes": {
-    "system": "hush (LIB_HUSH / HUSH_BOSS)",
-    "status": "live",
-    "detected_by": "hush code",
-    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
-    "triggers": [
-     {
-      "what": "seen / running / fights in the open: noise +1 (Cards)",
-      "hooks": [
-       "ev('world:race:noise:'"
-      ]
-     },
-     {
-      "what": "rest bells and hauls when noise caps",
-      "hooks": [
-       "LIB_HUSH.bellsMax"
-      ]
-     }
-    ],
-    "fail": {
-     "kind": [
-      "person_lost",
-      "boss_hp",
-      "fight_setup"
-     ],
-     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
-     "hooks": [
-      "key === 'race'",
-      "hushBossFeed('race')"
-     ]
-    },
-    "win": {
-     "kind": [
-      "spirit"
-     ],
-     "what": "students saved: Ryo +2 Spirit each in the boss fight (capped)",
-     "hooks": [
-      "function raceBandoPst(",
-      "LIB_HUSH.ryoPerSaved"
-     ]
-    },
-    "cap": {
-     "max": 3,
-     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
-     "hooks": [
-      "LIB_HUSH.cap",
-      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
-     ]
-    },
-    "visible": {
-     "live": "hush HUD + noise events",
-     "live_hooks": [
-      "function raceHud()"
-     ],
-     "recap": "tally board / free-opening banner",
-     "recap_hooks": [
-      "function raceTallyHtml()",
-      "They take the opening"
-     ]
-    },
-    "boss_payoff": {
-     "what": "toughHp + foeOpen for mb_field",
-     "hooks": [
-      "ctx.mini === 'mb_field'"
-     ]
-    }
-   }
-  },
-  "gym": {
-   "name": "Gym (Gouki, sums every building)",
-   "type": "base",
-   "stage_floor": {"enemy": 165, "player": 570, "_note": "gym_side floor line from tools/ground/test_ground.py. Player row is the shared portrait layout."},
-   "boss": "gouki",
-   "stakes": {
-    "system": "hush (LIB_HUSH / HUSH_BOSS)",
-    "status": "live",
-    "detected_by": "hush code",
-    "theme": "Ch1 school: students lost or saved, themed per sub-boss",
-    "triggers": [
-     {
-      "what": "seen / running / fights in the open: noise +1 (Cards)",
-      "hooks": [
-       "ev('world:gym:noise:'"
-      ]
-     },
-     {
-      "what": "rest bells and hauls when noise caps",
-      "hooks": [
-       "LIB_HUSH.bellsMax"
-      ]
-     }
-    ],
-    "fail": {
-     "kind": [
-      "person_lost",
-      "boss_hp",
-      "fight_setup"
-     ],
-     "what": "students lost for good, +5 HP each to the boss, 2+ lost = free opening move",
-     "hooks": [
-      "if (key === 'gym')",
-      "var F = hushBossFeed()"
-     ]
-    },
-    "win": {
-     "kind": [
-      "ally"
-     ],
-     "what": "students saved (SAVE.gkSaved) step in to assist Ryo in Gouki's fight (gkBcAssist); Gouki also gets the sum of every building's losses",
-     "hooks": [
-      "function gkBcAssist()",
-      "SAVE.gkSaved = saved.slice()"
-     ]
-    },
-    "cap": {
-     "max": 3,
-     "what": "LIB_HUSH.cap 3 noise; HUSH_BOSS freeAt 2",
-     "hooks": [
-      "LIB_HUSH.cap",
-      "HUSH_BOSS = { hpPerLost: 5, freeAt: 2 }"
-     ]
-    },
-    "visible": {
-     "live": "hush HUD + noise events",
-     "live_hooks": [
-      "function gkHud()"
-     ],
-     "recap": "tally board / free-opening banner",
-     "recap_hooks": [
-      "function gkPostTally()",
-      "They take the opening"
-     ]
-    },
-    "boss_payoff": {
-     "what": "toughHp + foeOpen for gouki",
-     "hooks": [
-      "foes[0] === 'gouki' && ctx.gkPhase"
-     ]
-    }
-   }
-  }
- },
- "nails_arcade": {
-  "stage_floor": {"enemy": 221, "player": 570, "_note": "ROOMS.arcade has no own feet, so GROUND.arcade 60. Enemy row end ~= 221 at 390x844."},
-  "name": "Ginko Shōtengai Arcade (Nails' base)",
-  "type": "base",
-  "owner": "Nails",
-  "entry": "arcade",
-  "town_spot": "lm_arcade",
-  "staging": [
-   {
-    "scene": "sabuScene (n13: Nails teaches Alley Cat, Sabu + lookout)",
-    "room": "arcade",
-    "marks": [[640, 300], [640, 530], [612, 820], [668, 836]],
-    "lanes": [[560, 276, 720, 860]],
-    "r": 34,
-    "allow": ["booth_counter"],
-    "note": "CH2-PLAYTEST-FIX #2: no prop or idle enemy may stand on a scene actor mark or walk lane (staging.py)"
-   }
-  ],
-  "seed_rooms": [],
-  "crew": "^(c2_punk|c2_hustler|c2_toll_lookout|mb2_arcade)",
-  "boss": "mb2_arcade",
-  "state_keys": [
-   "nat"
-  ],
-  "stakes": {
-   "system": "The Toll (Nails' arcade booth)",
-   "status": "live",
-   "block": [
-    "NA_BEGIN",
-    "NA_END"
-   ],
-   "theme": "Nails runs the arcade like a ticket booth: every spotted slip or lost fight is written up as a TOLL he collects at the boss door; every clean win earns Ryo a CLEAN WIN that counts against him; a ¥100 drop in the toll box clears one TOLL",
-   "routes": {
-    "arc": "n/a: Nails is Ryo's patron on the Arcade route and nothing raids his arcade there, so no toll is charged",
-    "neo": "live",
-    "dep": "live",
-    "bat": "live",
-    "solo": "live"
-   },
-   "route_gate": {
-    "hooks": [
-     "function on() { try { var e = E(); return (typeof chN !== 'function' || chN() === 2) && !e.seal_arcade && e.run_fac !== 'arc'; }"
-    ],
-    "forbid": [
-     "function on() { try { return nailsRun()"
-    ]
-   },
-   "triggers": [
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "seen"
-     ],
-     "what": "a Booth Punk spots Ryo on the arcade floor: a toll is written up (once per punk)",
-     "hooks": [
-      "tollUp('spot'"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "front"
-     ],
-     "what": "a front-facing approach into a Booth Punk's sight line gets written up (once per punk)",
-     "hooks": [
-      "tollUp('front'"
-     ]
-    },
-    {
-     "role": "fail",
-     "path_free": true,
-     "meet": [
-      "lose",
-      "run"
-     ],
-     "what": "losing or running from an arcade fight: a toll is written up",
-     "hooks": [
-      "tollUp('lose'"
-     ]
-    },
-    {
-     "role": "earn",
-     "path_free": true,
-     "meet": [
-      "clean_win",
-      "back_strike"
-     ],
-     "what": "an arcade fight won clean (no knockdown or within 4 rounds; a back strike also counts) earns a CLEAN WIN and wipes a toll",
-     "hooks": [
-      "T.clean(w, st0, c)",
-      "function cleanUp("
-     ]
-    },
-    {
-     "role": "cool",
-     "themed": true,
-     "path_free": true,
-     "meet": [
-      "tap"
-     ],
-     "what": "the red toll box by the booth: tap it and drop in ¥100 to clear one TOLL (no cash, no pass)",
-     "hooks": [
-      "function payBox("
-     ]
-    }
-   ],
-   "fail": {
-    "kind": [
-     "boss_hp",
-     "fight_setup"
-    ],
-    "what": "each toll: Nails +5 HP (cap 2 = +10), a Booth Punk joins his fight from round 3 (round 2 at 2 tolls, two punks at 3), and at 3 tolls Nails takes a free opening move",
-    "hooks": [
-     "function tollUp(",
-     "function naBossCtx("
-    ]
-   },
-   "win": {
-    "kind": [
-     "spirit"
-    ],
-    "what": "each clean win: Ryo +2 Spirit in Nails' fight (cap +6); 3 clean wins = one free redraw",
-    "hooks": [
-     "function cleanUp(",
-     "function naPst("
-    ]
-   },
-   "cap": {
-    "max": 2,
-    "what": "Nails' HP feed caps at 2 tolls (+10 HP); the toll counter stops at 3; Spirit caps at +6; the fight stays winnable",
-    "hooks": [
-     "NA_HP_CAP = 2",
-     "NA_SP_CAP = 6"
-    ]
-   },
-   "visible": {
-    "live": "TOLL (red coins) / CLEAN WINS (gold diamonds) chip in the arcade, hidden during dialogue and on the Map; bump + Aoi/Ryo line on each change",
-    "live_hooks": [
-     "function hudN(",
-     "ev('world:toll:"
-    ],
-    "recap": "Aoi recaps the tolls and clean wins once per path right before Nails",
-    "recap_hooks": [
-     "function naRecap("
-    ]
-   },
-   "boss_payoff": {
-    "what": "ctx.naHp + the Booth Punk joinIn + ctx.foeOpen on Nails (mb2_arcade) and naPst Spirit/redraw",
-    "hooks": [
-     "ctx.naHp",
-     "ctx.mini === 'mb2_arcade'"
-    ]
-   },
-   "clean_win": {
-    "no_knockdown": true,
-    "knockdown": "Ryo's side at 25% HP or lower",
-    "within_rounds": 4,
-    "back_strike_counts": true,
-    "hooks": [
-     "T.clean = function",
-     "c2CleanWin(win, st0, c)"
-    ]
-   },
-   "note": "Erik (Dec 14, 2026): stakes never depend on a bond path or stealth. The Toll Lookout (a patrolling enemy type) is NOT wired: it needs a full enemy registry entry, sprites, clips and portraits."
-  },
-  "props": [
-   {
-    "id": "toll_box",
-    "only_states": ["fresh", "before_boss"],
-    "room": "arcade",
-    "bbox": [
-     828,
-     206,
-     68,
-     106
-    ],
-    "is": "red lacquer toll box on a post",
-    "reads_as": [
-     "red lacquer box with a 通行料 ¥100 plate",
-     "coin slot on top",
-     "brass padlock"
-    ],
-    "key": true,
-    "foot": [
-     836,
-     272,
-     56,
-     42
-    ]
-   },
-   {
-    "id": "booth_counter",
-    "room": "arcade",
-    "bbox": [
-     536,
-     154,
-     208,
-     102
-    ],
-    "is": "steel booth counter (the toll booth under the TOLL sign)",
-    "reads_as": [
-     "steel counter with a lip and front panel",
-     "register and ticket tray on top",
-     "green desk lamp"
-    ],
-    "key": true,
-    "foot": [
-     536,
-     180,
-     208,
-     74
-    ]
-   },
-   {
-    "id": "gashapon",
-    "room": "arcade",
-    "bbox": [
-     746,
-     198,
-     56,
-     80
-    ],
-    "is": "gashapon capsule machine",
-    "reads_as": [
-     "glass globe full of coloured capsules",
-     "blue base with a coin slot and dial"
-    ],
-    "key": true,
-    "foot": [
-     746,
-     200,
-     56,
-     76
-    ]
-   },
-   {
-    "id": "hiscore_board",
-    "room": "arcade",
-    "bbox": [
-     436,
-     196,
-     96,
-     140
-    ],
-    "is": "old cabinet high-score board on two legs (the Hall's second Look, AHELD)",
-    "reads_as": [
-     "pink HI-SCORE header",
-     "dark screen with five score rows, every top row NLS",
-     "a punched dent in row two"
-    ],
-    "key": true,
-    "foot": [
-     442,
-     300,
-     84,
-     36
-    ]
-   },
-   {
-    "id": "rest_bench",
-    "room": "arcade",
-    "bbox": [
-     820,
-     380,
-     136,
-     90
-    ],
-    "moved": "CH2-PLAYTEST-FIX #2: out of the Alley Cat teaching scene staging, right of Nails' booth",
-    "is": "red vinyl waiting bench on steel legs (the Hall's Rest spot, AHELD, c2Heal)",
-    "reads_as": [
-     "red padded seat and backrest",
-     "steel legs and foot bar",
-     "yellow GAME sticker"
-    ],
-    "key": true,
-    "foot": [
-     826,
-     410,
-     140,
-     56
-    ]
-   }
-  ]
- },
- "izakaya_tanuki": {"name": "Izakaya Tanuki (bar)", "type": "shop", "owner": "", "entry": "izak", "town_spot": "", "seed_rooms": ["izak"], "crew": "^$", "boss": "", "state_keys": [], "props": [{"id": "izak_counter", "room": "izak", "bbox": [190, 250, 900, 112], "foot": [190, 250, 900, 112], "is": "robata counter with the grill pit", "reads_as": ["wood counter top", "grill pit with skewers"], "key": true}, {"id": "izak_stool_300", "room": "izak", "bbox": [280, 386, 40, 40], "foot": [282, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_420", "room": "izak", "bbox": [400, 386, 40, 40], "foot": [402, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_540", "room": "izak", "bbox": [520, 386, 40, 40], "foot": [522, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_740", "room": "izak", "bbox": [720, 386, 40, 40], "foot": [722, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}, {"id": "izak_stool_860", "room": "izak", "bbox": [840, 386, 40, 40], "foot": [842, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": true}, {"id": "izak_stool_980", "room": "izak", "bbox": [960, 386, 40, 40], "foot": [962, 400, 36, 20], "is": "round bar stool at the robata counter", "reads_as": ["round dark seat top", "single post leg"], "key": false}]},
- "chiyo_wagashi": {
-  "name": "Chiyo Wagashi (sweet shop)", "type": "shop", "owner": "", "entry": "waga", "town_spot": "", "seed_rooms": ["waga"], "crew": "^$", "boss": "", "state_keys": [],
-  "props": [
-   {"id": "gen_stool", "room": "waga", "bbox": [1048, 676, 54, 52], "foot": [1050, 696, 50, 30], "is": "small round wooden stool", "reads_as": ["round seat top with wood-grain rings", "three splayed legs", "cross rung"], "key": true}
-  ]
- },
- "coin_laundry": {
-  "name": "Coin Laundry (Gym Lane, Rei)",
-  "type": "shop",
-  "owner": "",
-  "entry": "laundry",
-  "town_spot": "ln_e_door",
-  "seed_rooms": [
-   "laundry"
-  ],
-  "crew": "^$",
-  "boss": "",
-  "state_keys": [],
-  "props": [
-   {
-    "id": "ln_counter",
-    "room": "laundry",
-    "bbox": [
-     804,
-     300,
-     272,
-     108
-    ],
-    "foot": [
-     804,
-     332,
-     272,
-     76
-    ],
-    "is": "reception counter (受付 COUNTER) with the coin changer, four basket spots and the lost-and-found tray",
-    "reads_as": [
-     "wood counter top with baskets",
-     "front panel with the COUNTER sign",
-     "coin changer on the left end"
-    ],
-    "key": true
-   }
-  ]
- }
 }

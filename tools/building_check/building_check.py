@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from bclib import *
 import bcjs as X
 
-DOOR_ID = re.compile(r'^(exit|s2_d_|nq_w_|lm_|j6_e_|.*_door$|.*door.*|.*_exit$|.*back_exit|.*stairs.*|.*_up$|.*_down$)', re.I)
+DOOR_ID = re.compile(r'^(exit|s2_d_|nq_w_|lm_|j6_e_|.*_door$|.*door.*|.*_exit$|.*back_exit|.*stair.*|.*_up$|.*_down$)', re.I)
 DOOR_LAB = re.compile(r'(door|exit|back$|upstairs|downstairs|stairs|staff only|leave|corridor|gate|shutter|\u30b7\u30e3\u30c3\u30bf\u30fc)', re.I)
 DOOR_SND = re.compile(r'(door|slide|shut|gate|creak|stair|latch|curtain|noren|bell|enter|exit|step_in|fusuma|lock)', re.I)
 STEP_SND = re.compile(r'(step|foot|walk)', re.I)
@@ -1069,6 +1069,11 @@ async def main():
                     await RV.check(pg, J, lambda name, status, info, room='': rep.add('raid', name, status, info, room))
                     ran.append("Masa depot raid visual rules: all 8 depot rooms and the combat rooms after a cleared wave, 3 samples each: zero orphan Talk bubbles, zero enemies on furniture, zero enemies whose drawn facing points into a wall, crew is the orange Rider or a Rider Loader / Mechanic, Masa drawn with the official mb2_depotK sheet")
                 except Exception as e: rep.add('raid', 'raid_visual_check_crashed', 'FAIL', repr(e)[:200])
+            try:  # v6.7.23 interior polish & door/furniture prevention checks (room_polish.py)
+                import room_polish as RP
+                await RP.check(pg, J, a.site, lambda name, status, info, room='': rep.add('room_polish', name, status, info, room))
+                ran.append('room polish & door/furniture guardrails (v6.7.23): interior_door_fade, door_spawn_beside_arrival_door, connecting_door_side_matches_exterior, door_on_wall_and_standard_size, no_painted_box_behind_framed_door, furniture_solid, counter_talk_reachable, plant_gap, duplicate_door (room_polish.py)')
+            except Exception as e: rep.add('room_polish', 'room_polish_check_crashed', 'FAIL', repr(e)[:200])
             rep.add('brand', 'no_fox_fire_branding', 'PASS' if not fx else 'FAIL', fx[:5])
             ran.append('branding scan of room names, labels, lines and Map text')
             new_err = [e for e in errs if 'favicon' not in e]
