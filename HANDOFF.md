@@ -1,3 +1,14 @@
+## v6.7.22 (build `v6722`) — Combined six-item update + PR #91 Pass-1 fixes
+- Combined update: Kitsune BOY arcade touch-anywhere, overworld SPECIAL button hidden while menus/Codex are open, Codex red-dot breadcrumb trail (Item 8), unified Folio/Codex/Tutorial sounds (Item 7), plus the other queued v6.7.22 items, `#ngskip` centering, and the 4-place version bump.
+- Item 9: Kitsune BOY NPC challenger matches run `hhReward` through `onResult` once and return to the overworld with post-match dialogue on `B · Done`.
+- Item 10: iOS app-switch / backgrounding audio & music recovery (tracked AudioContexts + stream + next-gesture wake).
+- Pass-1 fixes (Gwent Game review of PR #91):
+  - Item 2: Codex Skills `gsk_hanabi` effect line and the Hanabi Shot tutorial card (diagram `How to use` + page 1 text) now say to tap the bottom-right `SPECIAL` button when lit, matching `OPN_CX.hanabi`. Masa’s Kamikaze Line press-and-hold wording is unchanged.
+  - Item 9: challenger LOSS no longer hangs at 1 HP. Guard chip damage floored HP at 1, and P1 auto-block turns idle hits into chip, so an idle player could never be KO’d. Chip damage can now KO, and round wins are capped at 2 so a best-of-3 never climbs to 3. LOSS calls `onResult(false)` once, records `rec.<id>.l`, and `B · Done` closes the handheld back to the overworld with the post-loss dialogue.
+  - Menu home header yen: `phHome()` read the nonexistent `SAVE.yen` and showed `¥0`; it now shows the real `SAVE.items` balance, matching the HUD.
+  - Menu → Player SKILLS: the list was hardcoded and showed Gōda’s Hanabi Shot on every run. It now lists only learned skills (Genji lessons from `SAVE.c2les`, Nails and Gōda crew skills from `SAVE.gsk`), with an empty note when none are learned.
+- New Game+: No. Codex: No new entries (Hanabi Shot wording only).
+
 ## v6.7.21 (build `v6721`) — Chapter 2 Crew-Choice Card (Update 14)
 - Replaced only the first Chapter 2 border crew-choice prompt (13s `ask()` / border prompt) with the approved card from `origin/bot1/approved-skip-and-crew-card` (`92197830`, `docs/design/crew_choice_card/SPEC.md` + `crew_choice.html`), per Gwent Game Issue #9 comment 8047334729.
 - New card: D3 band with neutral gold bars, Aoi’s portrait (`portraits/aoi_neutral.webp`) on the right in a gold ring, gold `STORY CHOICE` badge (`#e8a828` / `#1a1206`) on all four borders (X1–X4), title `Which crew do you side with?`, Aoi’s line `Two crews are going at it right here. Pick who we jump in for — whoever we help becomes our crew.`, note `You'll confirm before locking in.`

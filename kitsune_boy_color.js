@@ -126,9 +126,13 @@ const SFX = (() => {
     if (muted) return null;
     if (!ac) {
       const C = window.AudioContext || window.webkitAudioContext;
-      if (C) ac = new C();
+      if (C) {
+        ac = new C();
+        window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || [];
+        if (window.FFF_AUDIO_CTXS.indexOf(ac) < 0) window.FFF_AUDIO_CTXS.push(ac);
+      }
     }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac && (ac.state === 'suspended' || ac.state === 'interrupted')) ac.resume().catch(() => {});
     return ac;
   }
   function tone(freq, endFreq, dur, type, vol, delay) {
@@ -865,8 +869,9 @@ cv.addEventListener('pointerdown', (e) => {
     activePtrs.set(e.pointerId, { zone: 'select' }); IN.pSe = true; pressSelect(); return;
   }
   if ((y >= ZTOP && x < W / 2) || Math.hypot(x - HHC.DP[0], y - HHC.DP[1]) < HHC.padR + 14) {
-    /* Left-half slide D-pad: anchored at the touch point, forgiving diagonals */
-    activePtrs.set(e.pointerId, { zone: 'dpad', ox: x, oy: y, dx: 0, dy: 0 });
+    /* Left-half touch-anywhere slide pad / arcade floating stick: anchored at the touch point, forgiving diagonals */
+    const isArcFloat = (typeof w2IsArcade === 'function' && w2IsArcade() && STATE.screen === 'fight' && Math.hypot(x - HHC.DP[0], y - HHC.DP[1]) > HHC.padR + 10);
+    activePtrs.set(e.pointerId, { zone: 'dpad', ox: x, oy: y, dx: 0, dy: 0, floating: isArcFloat });
     updateDpadFromPointers();
   }
 });
@@ -902,6 +907,7 @@ function releasePtr(e) {
 }
 cv.addEventListener('pointerup', releasePtr);
 cv.addEventListener('pointercancel', releasePtr);
+cv.addEventListener('lostpointercapture', releasePtr);
 
 /* ==================== 6 BESPOKE PER-CHARACTER INARI VFX & GUN-KATA COMBAT ==================== */
 function dropBodyAfterimage(f, life) {
@@ -2420,10 +2426,27 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   const guarding = def.state === 'guard' && (def.facing !== att.facing);
   if (guarding) {
     const chip = Math.max(1, Math.round(dmg * 0.22));
-    def.hp = Math.max(1, def.hp - chip);
+    /* v6.7.22 Pass-1: chip damage used to floor at 1 HP, so an idle / auto-guarding P1 could never be KO'd and a challenger LOSS hung at 1 HP. Chip can now finish the round. */
+    def.hp = Math.max(0, def.hp - chip);
     def.vx = att.facing * kbX * 0.45;
     SFX.guard();
     STATE.popups.push({ x: def.x, y: def.y - def.def.h - 6, text: String(chip), col: '#90c8ff', life: 0.55, vy: -55, heavy: false });
+    if (def.hp <= 0 && STATE.screen === 'fight') {
+      def.state = 'ko';
+      SFX.ko();
+      if (STATE.cpuMode === 'dummy' && !def.isP1) {
+        STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
+      } else {
+        if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1);
+        STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.2;
+        if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
+          setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 800);
+        } else {
+          STATE.round++;
+          setTimeout(() => { if (STATE.screen === 'fight') startMatch(false); }, 1600);
+        }
+      }
+    }
     for (let i = 0; i < 6; i++) {
       STATE.particles.push({
         x: def.x - def.facing * 10, y: def.y - def.def.h * 0.55,
@@ -2593,7 +2616,7 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
       STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
     } else {
       def.state = 'ko';
-      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1); /* v6.7.22 Pass-1: best-of-3 never climbs past 2 */
       if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
         STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.1;
         setTimeout(() => {
@@ -3149,7 +3172,7 @@ function v7CheckRingOut(f) {
       STATE.bannerText = 'RING OUT!'; STATE.bannerT = 1.2;
       V7.ringOut = { resetDummy: f, t: 1.3 };
     } else {
-      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1); /* v6.7.22 Pass-1: best-of-3 never climbs past 2 */
       STATE.bannerText = 'RING OUT!'; STATE.bannerT = 1.5;
       if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
         setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 1100);
@@ -5440,10 +5463,14 @@ function v8StepMenus() {
     if (L || R || U || D) { V8.resCur = (V8.resCur + 1) % 2; SFX.blip(); }
     if (STATE.koTimer > 0.35) {
       if (A) {
+        if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
         if (V8.resCur === 0) v8LaunchVS();
         else v8Go('hub');
       }
-      if (B) v8Go('hub');
+      if (B) {
+        if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
+        v8Go('hub');
+      }
     }
   }
 }
@@ -5618,6 +5645,7 @@ function v8Tap(lx, ly) {
   }
   if (s === 'ko') {
     if (ly >= 346 && ly <= 398) {
+      if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
       if (lx < SW / 2) v8LaunchVS();
       else v8Go('hub');
     }
@@ -6969,6 +6997,33 @@ renderAll = function () {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(scrCv, SX, SY, SW, SH);
     ctx.imageSmoothingEnabled = true;
+    /* v6.7.22 Item 1: floating touch-anywhere arcade stick overlay (fighter combat only) */
+    let hasFloat = false;
+    if (STATE.power === 'on' && STATE.screen === 'fight') {
+      activePtrs.forEach((p) => {
+        if (p.zone === 'dpad' && p.floating) {
+          hasFloat = true;
+          const R = 36, maxD = 26;
+          const dist = Math.hypot(p.dx, p.dy);
+          const sc = dist > maxD ? maxD / dist : 1;
+          const kx = p.ox + p.dx * sc, ky = p.oy + p.dy * sc;
+          ctx.save();
+          ctx.fillStyle = 'rgba(18, 12, 34, 0.34)';
+          ctx.strokeStyle = 'rgba(120, 232, 255, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.ox, p.oy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 86, 120, 0.72)';
+          ctx.strokeStyle = 'rgba(255, 240, 245, 0.85)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(kx, ky, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+    if (hasFloat || V8._arcFloatWas) {
+      W2_CAB_KEY = '';
+      V8._arcFloatWas = hasFloat;
+    }
   }
 };
 
@@ -8033,6 +8088,10 @@ v8StepMenus = function () {
     return;
   }
   if (s === 'ko' || s === 'result') {
+    if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) {
+      if (A || B) { root.FFF_KBC.close(false); }
+      return;
+    }
     if (A) { v9StartVS(); }
     if (B) { v8Go('hub'); }
     return;
@@ -8107,6 +8166,7 @@ v8Tap = function (lx, ly) {
   }
   if (s === 'ko' || s === 'result') {
     if (ly >= 428 && ly <= 472) {
+      if (typeof kbcIsChallenger === 'function' && kbcIsChallenger()) { root.FFF_KBC.close(false); return; }
       if (lx < SW / 2) v9StartVS(); else v8Go('hub');
     }
     return;
@@ -8723,7 +8783,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     if (STATE.cpuMode === 'dummy' && !def.isP1) {
       STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
     } else {
-      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1); /* v6.7.22 Pass-1: best-of-3 never climbs past 2 */
       STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.2;
       if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
         setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 800);
@@ -8780,8 +8840,8 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     let AC = null, NB = null;
     function ac() {
       try {
-        if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
-        if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+        if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) { AC = new C(); window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || []; if (window.FFF_AUDIO_CTXS.indexOf(AC) < 0) window.FFF_AUDIO_CTXS.push(AC); } }
+        if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) AC.resume().catch(() => {});
         if (AC && SFX.muted) return null;
         return AC;
       } catch (e) { return null; }
@@ -9530,6 +9590,14 @@ startSuper = function (f, foe) {
 };
 
 /* Persist real match stats to SAVE.hh on every match result */
+function kbcIsChallenger() {
+  return !!(KBC_MATCH_OPTS && KBC_MATCH_OPTS.ch);
+}
+const _kbcStartMatchTrack = startMatch;
+startMatch = function (r) {
+  if (KBC_MATCH_OPTS) KBC_MATCH_OPTS._played = true;
+  return _kbcStartMatchTrack(r);
+};
 const _kbcOnResult0 = v8OnResult;
 v8OnResult = function () {
   const wasDone = !!V8.resDone;
@@ -9537,6 +9605,32 @@ v8OnResult = function () {
   if (wasDone || !V8.resDone) return;
   const won = v8ResultWon();
   if (STATE.cpuMode === 'dummy') { kbcCallOnEnd(won); return; }
+  /* v6.7.22 Item 9: NPC challenger match -> run hhReward via onResult ONCE, sync live stats, defer onEnd until overlay closes on B · Done */
+  if (KBC_MATCH_OPTS && KBC_MATCH_OPTS.ch) {
+    KBC_MATCH_OPTS._won = won;
+    KBC_MATCH_OPTS._played = true;
+    if (!KBC_MATCH_OPTS._resulted) {
+      KBC_MATCH_OPTS._resulted = true;
+      if (typeof KBC_MATCH_OPTS.onResult === 'function') {
+        try { KBC_MATCH_OPTS._rewardLines = KBC_MATCH_OPTS.onResult(won); } catch (eR) {}
+      }
+      const h = kbcSaveHH();
+      const lid = KBC_TO_LIVE[STATE.p1Idx] || 'ryo';
+      if (!h.fwl || typeof h.fwl !== 'object') h.fwl = {};
+      if (!h.fwl[lid]) h.fwl[lid] = { w: 0, l: 0 };
+      if (won) {
+        h.fwl[lid].w = (h.fwl[lid].w | 0) + 1;
+        h.str = (h.str | 0) + 1;
+        if (h.str > (h.bestStr | 0)) h.bestStr = h.str;
+      } else {
+        h.fwl[lid].l = (h.fwl[lid].l | 0) + 1;
+        h.str = 0;
+      }
+      kbcPersist();
+      kbcSyncFromLive();
+    }
+    return;
+  }
   const h = kbcSaveHH();
   const lid = KBC_TO_LIVE[STATE.p1Idx] || 'ryo';
   if (!h.fwl || typeof h.fwl !== 'object') h.fwl = {};
@@ -9571,7 +9665,7 @@ function kbcCallOnEnd(won) {
       if (V8.view === 'arcade') {
         KBC_MATCH_OPTS.onEnd({ id: 'fighter', score: won ? 25000 + (STATE.p1Wins * 5000) : 8000, won: won });
       } else {
-        KBC_MATCH_OPTS.onEnd(won, false, false);
+        KBC_MATCH_OPTS.onEnd(won, false, false, true);
       }
     } catch (e) {}
   }
@@ -9784,11 +9878,16 @@ root.FFF_KBC = {
     kbcOverlay.style.display = 'none';
     const o = KBC_OPTS;
     KBC_OPTS = null;
+    KBC_MATCH_OPTS = null;
     if (o && typeof o.onClose === 'function') {
       try { o.onClose({ id: 'fighter' }, !!again); } catch (e) {}
     } else if (o && typeof o.onEnd === 'function' && !o._ended) {
       o._ended = true;
-      try { o.onEnd(false, true, false); } catch (e) {}
+      if (o._resulted) {
+        try { o.onEnd(!!o._won, false, !!again, true); } catch (e) {}
+      } else {
+        try { o.onEnd(false, true, false, !!o._played); } catch (e) {}
+      }
     }
   },
   isOpen: function () { return KBC_OPEN; },
