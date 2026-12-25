@@ -865,8 +865,9 @@ cv.addEventListener('pointerdown', (e) => {
     activePtrs.set(e.pointerId, { zone: 'select' }); IN.pSe = true; pressSelect(); return;
   }
   if ((y >= ZTOP && x < W / 2) || Math.hypot(x - HHC.DP[0], y - HHC.DP[1]) < HHC.padR + 14) {
-    /* Left-half slide D-pad: anchored at the touch point, forgiving diagonals */
-    activePtrs.set(e.pointerId, { zone: 'dpad', ox: x, oy: y, dx: 0, dy: 0 });
+    /* Left-half touch-anywhere slide pad / arcade floating stick: anchored at the touch point, forgiving diagonals */
+    const isArcFloat = (typeof w2IsArcade === 'function' && w2IsArcade() && STATE.screen === 'fight' && Math.hypot(x - HHC.DP[0], y - HHC.DP[1]) > HHC.padR + 10);
+    activePtrs.set(e.pointerId, { zone: 'dpad', ox: x, oy: y, dx: 0, dy: 0, floating: isArcFloat });
     updateDpadFromPointers();
   }
 });
@@ -902,6 +903,7 @@ function releasePtr(e) {
 }
 cv.addEventListener('pointerup', releasePtr);
 cv.addEventListener('pointercancel', releasePtr);
+cv.addEventListener('lostpointercapture', releasePtr);
 
 /* ==================== 6 BESPOKE PER-CHARACTER INARI VFX & GUN-KATA COMBAT ==================== */
 function dropBodyAfterimage(f, life) {
@@ -6969,6 +6971,33 @@ renderAll = function () {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(scrCv, SX, SY, SW, SH);
     ctx.imageSmoothingEnabled = true;
+    /* v6.7.22 Item 1: floating touch-anywhere arcade stick overlay (fighter combat only) */
+    let hasFloat = false;
+    if (STATE.power === 'on' && STATE.screen === 'fight') {
+      activePtrs.forEach((p) => {
+        if (p.zone === 'dpad' && p.floating) {
+          hasFloat = true;
+          const R = 36, maxD = 26;
+          const dist = Math.hypot(p.dx, p.dy);
+          const sc = dist > maxD ? maxD / dist : 1;
+          const kx = p.ox + p.dx * sc, ky = p.oy + p.dy * sc;
+          ctx.save();
+          ctx.fillStyle = 'rgba(18, 12, 34, 0.34)';
+          ctx.strokeStyle = 'rgba(120, 232, 255, 0.65)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.ox, p.oy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255, 86, 120, 0.72)';
+          ctx.strokeStyle = 'rgba(255, 240, 245, 0.85)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(kx, ky, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      });
+    }
+    if (hasFloat || V8._arcFloatWas) {
+      W2_CAB_KEY = '';
+      V8._arcFloatWas = hasFloat;
+    }
   }
 };
 
