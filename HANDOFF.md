@@ -6,7 +6,7 @@
   - Item 2: Codex Skills `gsk_hanabi` effect line and the Hanabi Shot tutorial card (diagram `How to use` + page 1 text) now say to tap the bottom-right `SPECIAL` button when lit, matching `OPN_CX.hanabi`. Masa’s Kamikaze Line press-and-hold wording is unchanged.
   - Item 9: challenger LOSS no longer hangs at 1 HP. Guard chip damage floored HP at 1, and P1 auto-block turns idle hits into chip, so an idle player could never be KO’d. Chip damage can now KO, and round wins are capped at 2 so a best-of-3 never climbs to 3. LOSS calls `onResult(false)` once, records `rec.<id>.l`, and `B · Done` closes the handheld back to the overworld with the post-loss dialogue.
   - Menu home header yen: `phHome()` read the nonexistent `SAVE.yen` and showed `¥0`; it now shows the real `SAVE.items` balance, matching the HUD.
-  - Menu → Player SKILLS: the list was hardcoded and showed Gōda’s Hanabi Shot on every run. It now lists only learned skills (Genji lessons from `SAVE.c2les`, crew skills from `SAVE.gsk`, including Grand Finale, Kamikaze Line, Redline, House Rules, and Ace Up the Sleeve), with an empty note when none are learned.
+  - Menu → Player SKILLS: the list was hardcoded and showed Gōda’s Hanabi Shot on every run. It now lists only learned skills (Genji lessons from `SAVE.c2les`, Nails and Gōda crew skills from `SAVE.gsk`), with an empty note when none are learned.
 - New Game+: No. Codex: No new entries (Hanabi Shot wording only).
 
 ## v6.7.21 (build `v6721`) — Chapter 2 Crew-Choice Card (Update 14)
