@@ -29910,7 +29910,7 @@ var INT = {
   hall: { id: 'hall', n: 'School Hallway', w: 2030, h: 720, src: 'world/int_hall.webp', cell: 15,
     open: [[40, 232, 1992, 662]], block: [[0, 0, 104, 300], [0, 0, 70, 380]],
     in: [150, 400, 2], back: [1909, 262, 0],
-    spots: [{ id: 'ndoor', r: [1852, 56, 2010, 226], at: [1909, 246], face: 3 }, { id: 'exit', r: [0, 40, 112, 470], at: [74, 400], face: 1 },
+    spots: [{ id: 'ndoor', r: [1852, 56, 2010, 226], at: [1909, 258], face: 3 }, { id: 'exit', r: [0, 210, 82, 412], at: [118, 390], face: 1 },
       { id: 'fountain', r: [1508, 150, 1552, 224], at: [1530, 246], face: 3 }, { id: 'ext', r: [1556, 150, 1596, 224], at: [1576, 246], face: 3 },
       { id: 'notice', r: [1494, 74, 1602, 150], at: [1548, 246], face: 3 },
       { id: 'd1', r: [404, 70, 492, 214], at: [448, 246], face: 3 }, { id: 'd2', r: [654, 70, 742, 214], at: [698, 246], face: 3 },
@@ -29945,7 +29945,7 @@ var INT = {
     in: rk([436, 1040]).concat([0]), back: rk([436, 1040]).concat([0]),
     spots: [{ id: 'door', r: rk([324, 990, 549, 1152]), at: rk([436, 1062]), face: 3 },
       { id: 'mat', r: rk([200, 340, 660, 800]), at: rk([430, 820]), face: 3 },
-      { id: 'odoor', r: rk([570, 0, 694, 160]), at: rk([632, 176]), face: 3 }] } /* back-wall exit stays at the top, right of the window */
+      { id: 'odoor', r: rk([570, 0, 694, 152]), at: rk([632, 206]), face: 3 }] } /* back-wall exit stays at the top, right of the window */
 };
 var HALL_TXT = { d1: 'Class 1-A. Locked. The chairs are stacked on the desks, except one, turned to face the window.',
   d2: 'Class 1-B. Locked. Half the desks have been dragged toward the north windows. Toward the gym.',
@@ -30377,7 +30377,21 @@ function reachSide(r, x, y) { if (!r) return null; var m = 22, pts = [], xs = [r
   xs.forEach(function (px) { pts.push([px, r[1] - m], [px, r[3] + m]); }); ys.forEach(function (py) { pts.push([r[0] - m, py], [r[2] + m, py]); });
   pts.forEach(function (p) { if (!okAt(p[0], p[1])) return; var d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = p; } }); return best; }
 function doorSpot(sp) { return !!(sp && TRANS[sp.id]); }
-function doorLip(sp, x, y) { if (!sp) return false; var r = sp.r; if (!r) return Math.hypot(x - sp.at[0], y - sp.at[1]) < 16; return x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]; }
+function doorLip(sp, x, y) {
+  if (!sp) return false;
+  var r = sp.r;
+  if (!r) return Math.hypot(x - sp.at[0], y - sp.at[1]) < 16;
+  var D = W.inside && INT[W.inside.id], o0 = D && D.open && D.open[0];
+  /* v6.7.24: tight threshold proximity — trim oversized floor overhang so doors only trigger right at the sill */
+  var x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3];
+  if (o0) {
+    if (y0 < o0[1] && y1 > o0[1] + 22) y1 = o0[1] + 22;
+    if (y1 > o0[3] && y0 < o0[3] - 28) y0 = o0[3] - 28;
+    if (x0 < o0[0] && x1 > o0[0] + 28) x1 = o0[0] + 28;
+    if (x1 > o0[2] && x0 < o0[2] - 28) x0 = o0[2] - 28;
+  }
+  return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+}
 function doorNear() { if (!W.inside) return null; var D = INT[W.inside.id]; if (!D || !D.spots) return null; var ryo = W.ryo, best = null, bd = 1e9;
   D.spots.forEach(function (sp) { if (!doorSpot(sp) || !sp.r) return; var d = rectDist(sp.r, ryo.x, ryo.y); if (d === 0 && d < bd) { bd = d; best = sp; } }); return best; }
 function propCloser(sp) { var t = tagNear(); if (!t || !t.act || doorSpot({ id: t.act.int })) return false; var dd = rectDist(sp.r, W.ryo.x, W.ryo.y), td = Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay); return td + 8 < dd || td < 72; }
@@ -115253,8 +115267,13 @@ root.c2TerrOwner = c2TerrOwner;
     '.wprop.bdoor.k-fire u::before,.wprop.bdoor.k-steel2 u::before{display:block;left:10%;right:10%;top:47%;height:6px;border:2px solid #1c1622;border-radius:3px;background:linear-gradient(180deg,#f1f4f7,#9aa3ad)}' +
     '.wprop.bdoor.k-cold u{background:linear-gradient(90deg,#9fb2bf,#e2ecf2 20%,#f1f6f9 50%,#d7e3ea 80%,#9fb2bf)}.wprop.bdoor.k-cold u::before{top:40%;height:4px;border:0;background:#7a8a96}' +
     '.wprop.bdoor.k-wicket u{background:repeating-linear-gradient(180deg,#7b8088 0 8px,#6a6f77 8px 9px)}.wprop.bdoor.k-wicket u::before{display:none}' +
-    '.wprop.bdoor.ajar u.a{transform:perspective(300px) rotateY(-46deg)}.wprop.bdoor.ajar u.b{transform:perspective(300px) rotateY(46deg)}' +
-    '.wprop.bdoor.swing u.a{transform:perspective(300px) rotateY(-80deg)}.wprop.bdoor.swing u.b{transform:perspective(300px) rotateY(80deg)}.wprop.bdoor.swing s::after,.wprop.bdoor.ajar s::after{opacity:1}' +
+    '.wprop.bdoor.ajar u.a{transform:perspective(300px) rotateY(42deg) scaleX(.86)}.wprop.bdoor.ajar u.b{transform:perspective(300px) rotateY(-42deg) scaleX(.86)}' +
+    /* v6.7.24: hinged doors swing AWAY into the dark doorway recess; hikido doors slide sideways inside their wall track (zero floor overlap) */
+    '.wprop.bdoor u{transition:transform .24s cubic-bezier(.25,.8,.25,1)}' +
+    '.wprop.bdoor.swing u.a{transform:perspective(280px) rotateY(76deg) scaleX(.70)}.wprop.bdoor.swing u.b{transform:perspective(280px) rotateY(-76deg) scaleX(.70)}' +
+    '.wprop.bdoor.hikido{overflow:hidden}.wprop.bdoor.hikido u::after{width:5px;height:18px;border-radius:2px;top:46%;background:#3a281a;box-shadow:inset 0 0 0 1px #1c1622}' +
+    '.wprop.bdoor.hikido.swing u.a{transform:translateX(-86%)}.wprop.bdoor.hikido.two.swing u.a{transform:translateX(-90%)}.wprop.bdoor.hikido.two.swing u.b{transform:translateX(90%)}' +
+    '.wprop.bdoor.swing s::after,.wprop.bdoor.ajar s::after{opacity:1}' +
     /* locks */
     '.wprop.bdoor b{position:absolute;z-index:3;will-change:transform}' +
     '.wprop.bdoor b.bar{left:-15px;right:-15px;top:46%;height:16px;border-radius:4px;background:repeating-linear-gradient(135deg,#f2c230 0 4px,#1c1622 4px 8px) left/11px 100% no-repeat,repeating-linear-gradient(135deg,#f2c230 0 4px,#1c1622 4px 8px) right/11px 100% no-repeat,linear-gradient(180deg,#f4f7fa 0,#c3cad2 22%,#8a939d 62%,#4d545d 100%);box-shadow:inset 0 0 0 2px #15131b,0 4px 5px rgba(0,0,0,.5)}' +
@@ -115293,7 +115312,7 @@ root.c2TerrOwner = c2TerrOwner;
     var k = room(); if (!inDep(k)) return; css(); var h = host(); if (!h) return;
     try { if (BAN_RK !== k) { BAN_RK = k; var wb = document.getElementById('dpWaveBan'); if (wb) wb.remove(); } } catch (eB) {} /* t4582u: a Wave 2 banner never follows Ryo into the next room */
     (P5.DOORS[k] || []).forEach(function (d) { var b = boxOf(k, d); if (!b) return; var e = document.createElement('i'), two = d[5] === 'steel2', co = !!(root.FFF_NS && FFF_NS.isCrewOnlyDoor && FFF_NS.isCrewOnlyDoor(d[0], k)), lk = co ? 'crewonly' : lockOn(k, d[0]), shut = co || locked(k, d[0]) || !!lk;
-      e.className = 'wprop bdoor k-' + d[5] + (two ? ' two' : '') + (d[1] === 'E' ? ' sE' : d[1] === 'W' ? ' sW' : '') + (co ? ' crewonly' : '') + (shut ? '' : ' ajar'); e.dataset.door = d[0]; if (co) e.dataset.crewonly = '1';
+      e.className = 'wprop bdoor k-' + d[5] + (two ? ' two' : '') + (d[1] === 'E' ? ' sE' : d[1] === 'W' ? ' sW' : '') + (co ? ' crewonly' : ''); e.dataset.door = d[0]; if (co) e.dataset.crewonly = '1';
       e.style.left = Math.round(b[0]) + 'px'; e.style.top = Math.round(b[1]) + 'px'; e.style.width = b[2] + 'px'; e.style.height = b[3] + 'px'; e.style.zIndex = 40;
       e.innerHTML = '<s></s><u class="a"></u>' + (two ? '<u class="b"></u>' : '') + (co ? '<b class="crewonly"><i class="co-chain"></i><i class="co-pad"></i><em class="co-sign">CREW ONLY</em></b>' : (lk ? '<b class="' + lk + '"></b>' : ''));
       h.appendChild(e); EL[d[0]] = e; });
@@ -115641,6 +115660,8 @@ root.c2TerrOwner = c2TerrOwner;
     c2_clinic: 1, c2_nq_udon: 1, c2_nq_waga: 1, c2_j6_ramen: 1, c2_j6_izak: 1, c2_nq_boat: 1,
     c2_sento: 1, c2_nq_sentoU: 1, c2_nq_sentoK: 1
   };
+  /* v6.7.24: Japanese interiors + Ch1 school rooms use sideways sliding (hikido) doors; standard rooms swing away into the recess */
+  var SLIDE_ROOMS = Object.assign({ hall: 1, room: 1, train: 1, c1a: 1, c1b: 1, cmus: 1 }, SHOJI_ROOMS);
   var ARCADE_ROOMS = { c2_game: 1, c2_j6_gc: 1, c2_j6_gcback: 1, c2_j6_gccard: 1, c2_j6_gccam: 1 };
   var STEEL_ROOMS = {
     cf_cooler: 1, cf_dock: 1, dh_field: 1, dr_field: 1,
@@ -115828,34 +115849,26 @@ root.c2TerrOwner = c2TerrOwner;
       if (D.id === 'c2_j6_kara' && /^j6_kara_b[234]$/.test(sp.id)) {
         return [Math.round(ncx - 62), 56, 124, 158, 12];
       }
-      /* Train odoor: clamp strictly inside north wall y=4..99 (never hangs onto floor) */
+      /* Train odoor (v6.7.24): compact hikido door strictly inside north wall strip (y=6..94, flush on baseboard o0[1]=96) */
       if (D.id === 'train' && sp.id === 'odoor') {
-        var tnh = Math.min(148, Math.max(88, Math.round(r[3] - 4)));
-        return [Math.round(ncx - 44), Math.max(4, Math.round(r[3] - tnh)), 88, tnh, 12];
+        return [Math.round(ncx - 38), 6, 76, 88, 12];
       }
       /* Bathhouse staff door: cover painted frame + Staff only cleanly flush on wall foot */
       if (D.id === 'c2_sento' && sp.id === 'nq_w_staff') {
         return [Math.round(ncx - 78), 205, 156, 150, 12];
       }
-      /* Wide double doors (am_hall gN, gy_concourse gN, dl_gallery gN) span full painted opening up to 204px */
-      var nw = Math.min(204, Math.max(84, Math.round(rw)));
-      var nh, nt;
-      if (rh >= 105) {
-        nh = Math.min(164, Math.max(118, Math.round(rh)));
-        nt = Math.max(4, Math.round(r[3] - nh));
-      } else if (rh >= 80) {
-        nh = Math.min(154, Math.max(116, Math.round(r[3] - 4)));
-        nt = Math.max(4, Math.round(r[3] - nh));
-      } else {
-        nh = Math.min(140, Math.max(100, Math.round(r[3] - 4)));
-        nt = Math.max(4, Math.round(r[3] - nh));
-      }
+      /* v6.7.24: universal baseboard clamp — bottom sill never hangs below o0[1] onto the wooden floor */
+      var wallBot = o0 ? Math.min(Math.round(r[3]), Math.round(o0[1])) : Math.round(r[3]);
+      var nw = Math.min(176, Math.max(78, Math.round(rw)));
+      var maxH = Math.max(82, wallBot - 4);
+      var nh = Math.min(144, maxH, Math.max(92, Math.round(rh)));
+      var nt = Math.max(4, wallBot - nh);
       return [Math.round(ncx - nw / 2), nt, nw, nh, 12];
     }
     if (side === 'W') {
       /* v6.7.23: School Hallway west exit - the old pale-blue glass exit painted in world/int_hall.webp spans
        * world x 18..101, y 60..468; size the sideways wooden .bdoor to cover it fully (incl. the 9deg skew) so no pale-blue panel shows. */
-      if (D.id === 'hall' && sp.id === 'exit') return [2, 118, 64, 262, 14];
+      if (D.id === 'hall' && sp.id === 'exit') return [2, 210, 62, 184, 14]; /* v6.7.24: proportional left-wall exit door */
       /* Flush on the room's actual west wall (o0[0]) covering the full painted door height */
       var wallL = o0 ? Math.round(o0[0]) : Math.round(r[2]);
       var bwW = Math.max(56, Math.min(76, Math.round(wallL - Math.max(2, r[0])) + 6));
@@ -115968,10 +115981,11 @@ root.c2TerrOwner = c2TerrOwner;
       var shut = !!lk;
       var isSide = (side === 'E' || side === 'W');
       var useTwo = two && !isSide;
+      var isSlide = !!(!isTown && SLIDE_ROOMS[I.id] && !isSide);
       var cls = 'wprop bdoor t-' + th + (th === 'arcade' ? ' t-steel' : '') +
+        (isSlide ? ' hikido' : '') +
         (useTwo ? ' two' : '') +
-        (side === 'E' ? ' sE' : side === 'W' ? ' sW' : '') +
-        (shut ? '' : ' ajar');
+        (side === 'E' ? ' sE' : side === 'W' ? ' sW' : ''); /* v6.7.24: closed by default, opens on interact */
       e.className = cls;
       e.dataset.bdoor = sp.id;
       e.dataset.theme = th;
@@ -116019,13 +116033,28 @@ root.c2TerrOwner = c2TerrOwner;
   if (typeof useDoor === 'function') {
     var ud0 = useDoor;
     useDoor = function (sp) {
+      var self = this, args = arguments;
       try {
-        if (sp && EL[sp.id] && W.inside && INT[W.inside.id]) {
-          if (doorLockInfo(INT[W.inside.id], sp)) pop(sp.id);
-          else swing(sp.id);
+        if (sp && EL[sp.id] && !EL[sp.id].classList.contains('bsill') && W.inside && INT[W.inside.id]) {
+          if (doorLockInfo(INT[W.inside.id], sp)) {
+            pop(sp.id);
+            return ud0.apply(self, args);
+          }
+          if (!W._doorAnim) {
+            W._doorAnim = sp.id;
+            W.doorHold = sp.id;
+            try { stickEnd(); W.stv = null; W.path = []; if (W.ryo) W.ryo.v = 0; } catch (eS) {}
+            swing(sp.id);
+            snd('door', 0.45);
+            setTimeout(function () {
+              W._doorAnim = null;
+              ud0.apply(self, args);
+            }, 240);
+            return true;
+          }
         }
       } catch (e) {}
-      return ud0.apply(this, arguments);
+      return ud0.apply(self, args);
     };
   }
   if (typeof ch1Act === 'function') {
@@ -116056,7 +116085,7 @@ root.c2TerrOwner = c2TerrOwner;
           if (!b) { b = document.createElement('b'); b.className = lk; e.appendChild(b); }
           else if (!b.classList.contains(lk)) b.className = lk;
         } else {
-          e.classList.add('ajar');
+          e.classList.remove('ajar');
           if (b) b.remove();
         }
       });
