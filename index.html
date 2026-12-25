@@ -115753,7 +115753,7 @@ var CODEX2_ICONS = {
       gsk_hanabi: {
         group: 'street', name: 'Hanabi Shot', src: 'GŌDA', img: 'portraits/goda_calm.webp',
         cat: 'street', sub: 'Street Skills · Gōda',
-        eff: 'Press and hold an enemy within <em>240 px</em> to blast for <em>10 Spirit</em>: the first wave starts at <em>80% HP</em> with no Guard this round. Aoi uses Senkō Arc.'
+        eff: 'Tap the bottom-right <em>SPECIAL</em> button when lit, with an enemy within <em>240 px</em>, to blast for <em>10 Spirit</em>: the first wave starts at <em>80% HP</em> with no Guard this round. Aoi uses Senkō Arc.'
       },
       gsk_finale: {
         group: 'street', name: 'Grand Finale', src: 'GŌDA', img: 'portraits/goda_calm.webp',
@@ -115959,9 +115959,9 @@ var CODEX2_ICONS = {
         id: id, cat: 'street', catLabel: 'STREET SKILLS', title: 'Hanabi Shot',
         pages: [
           { diag: diagramMetricCards('portraits/goda_calm.webp', 'SPIRIT OPENER', 'GŌDA',
-              [['How to use', 'Press & hold target'], ['Reach', '240 px, clear line'], ['Cost', '10 carried Spirit'], ['First wave', '80% HP, no Guard R1']],
+              [['How to use', 'Tap SPECIAL when lit'], ['Reach', '240 px, clear line'], ['Cost', '10 carried Spirit'], ['First wave', '80% HP, no Guard R1']],
               'AOI USES SENKŌ ARC · SAME NUMBERS'),
-            h3: 'Throw what’s behind the fist', p: 'Press and hold an enemy (seen or unseen) within <b>240 px</b> to spend <b>10 carried Spirit</b>. The entire first wave starts at <b>80% HP</b> with <b>no Guard</b> in round 1.' },
+            h3: 'Throw what’s behind the fist', p: 'Tap the bottom-right <b>SPECIAL</b> button when lit, with an enemy (seen or unseen) within <b>240 px</b>, to spend <b>10 carried Spirit</b>. The entire first wave starts at <b>80% HP</b> with <b>no Guard</b> in round 1.' },
           { diag: diagramMetricCards('portraits/aoi_neutral.webp', 'LIMITS & COOLDOWN', '8s REST',
               [['Cooldown', '8 s after a fight'], ['Bosses', 'Never hit'], ['Reinforcements', 'Wave 1 only']],
               'UPGRADES INTO GRAND FINALE AFTER YOUR FIRST TITLE BOUT'),
@@ -116991,13 +116991,14 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
     };
     phHome = function () {
       var lv = (typeof STORY !== 'undefined' && STORY && STORY.bondBar) ? (STORY.bondBar(SAVE).lv || playerLv()) : playerLv();
-      var yen = (SAVE && (SAVE.yen | 0)) || 0;
+      /* v6.7.22 Pass-1: SAVE.yen does not exist (showed ¥0). The world balance is the number SAVE.items; the global yen() reads the deck screen's V.S, which can be unset here, so prefer SAVE.items and only fall back to yen(). */
+      var curYen = (SAVE && typeof SAVE.items === 'number') ? (SAVE.items | 0) : ((SAVE && SAVE.items && typeof SAVE.items === 'object' && SAVE.items.yen) ? (SAVE.items.yen | 0) : ((typeof yen === 'function' ? yen() : 0) | 0));
       var ping = (typeof hasNewGear === 'function' && hasNewGear());
       var faceStyle = typeof faceCss === 'function' ? faceCss('ryo', 64) : '';
       var h = '<div class="cf-panel cf-hero-bar">' +
         '<i class="cf-ava" style="' + faceStyle + '"></i>' +
         '<div class="cf-meta"><div class="cf-name">RYO</div>' +
-        '<div class="cf-sub"><span>Bond Level <b>' + lv + '</b></span><span class="cf-yen">\u00a5' + yen.toLocaleString() + '</span></div>' +
+        '<div class="cf-sub"><span>Bond Level <b>' + lv + '</b></span><span class="cf-yen">\u00a5' + curYen.toLocaleString() + '</span></div>' +
         '<div class="cf-ch">' + cfChapterSub() + '</div></div></div>';
       h += '<div class="cf-story-strip"><div><span class="cf-st-lbl">CURRENT STORY</span><span class="cf-st-txt">' + phEsc(cfStoryHeadline()) + '</span></div>' +
         '<button type="button" class="cf-pill-cta" data-a="go" data-s="journal">\u203a JOURNAL</button></div>';
@@ -117068,12 +117069,27 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
         ['Sneak Attack', 'GENJI', '+10 Spirit from front strike \u00b7 +20 Spirit from back ambush.', 'tech_sneak'],
         ['Alley Cat', 'NAILS', 'Ambush from behind: enemy starts battle at 62% HP.', 'gsk_alley'],
         ['Cheap Shot', 'NAILS', 'Follow-up after Alley Cat: strike an extra enemy at battle start.', 'gsk_cheap'],
-        ['Hanabi Shot', 'G\u014cDA', 'Spirit blast for 10 Spirit: first wave starts at 80% HP, no Guard.', 'gsk_hanabi']
-      ];
+        ['Hanabi Shot', 'G\u014cDA', 'Spirit blast for 10 Spirit: first wave starts at 80% HP, no Guard.', 'gsk_hanabi'],
+        ['Grand Finale', 'G\u014cDA', 'Upgrades Hanabi Shot: 300 px reach, lasting sparks, lead foe stunned.', 'gsk_finale'],
+        ['Kamikaze Line', 'MASA', 'Free rush on a foe who has seen you: first wave starts at 70% HP, 0 Guard.', 'gsk_kamikaze'],
+        ['Redline', 'TAKA', 'Upgrades Kamikaze Line: +5 Spirit on each of your first 3 turns.', 'gsk_redline'],
+        ['House Rules', 'JIN', 'Pick 1 card from your deck for your opening hand.', 'gsk_house'],
+        ['Ace Up the Sleeve', 'JIN', 'Pick 2 cards for your opening hand; first pick deals +3 and draws 1.', 'gsk_ace']
+      ].filter(function (sk) { /* v6.7.22 Pass-1: only skills actually learned */
+        var id = sk[3];
+        try {
+          if (id === 'tech_sneak') return !!(SAVE && SAVE.c2les && SAVE.c2les.sneak);
+          if (id === 'tech_assist') return !!(SAVE && SAVE.c2les && SAVE.c2les.assist);
+          if (id === 'tech_cover') return !!(SAVE && SAVE.c2les && SAVE.c2les.cover);
+          if (/^gsk_/.test(id)) return !!(SAVE && SAVE.gsk && SAVE.gsk[id.slice(4)]);
+        } catch (eSk) {}
+        return false;
+      });
       h += '<div class="cf-panel cf-perk-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:700 11px Cinzel,serif;letter-spacing:1.6px;color:#E6D3AD">SKILLS</b><small style="color:#b0a594;font-size:10.5px">Tap for Tutorial</small></div><div class="cf-skill-list">';
       skills.forEach(function (sk) {
         h += '<button type="button" class="cf-skill-row" data-a="cfCodex" data-cx="' + sk[3] + '"><div><b>' + sk[0] + '</b><small>' + sk[2] + '</small></div><span class="cf-src-tag">' + sk[1] + '</span></button>';
       });
+      if (!skills.length) h += '<div class="cf-skill-row"><div><small>No skills learned yet.</small></div></div>';
       h += '</div></div>';
       return h;
     };

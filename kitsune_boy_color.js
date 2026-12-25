@@ -2426,10 +2426,27 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   const guarding = def.state === 'guard' && (def.facing !== att.facing);
   if (guarding) {
     const chip = Math.max(1, Math.round(dmg * 0.22));
-    def.hp = Math.max(1, def.hp - chip);
+    /* v6.7.22 Pass-1: chip damage used to floor at 1 HP, so an idle / auto-guarding P1 could never be KO'd and a challenger LOSS hung at 1 HP. Chip can now finish the round. */
+    def.hp = Math.max(0, def.hp - chip);
     def.vx = att.facing * kbX * 0.45;
     SFX.guard();
     STATE.popups.push({ x: def.x, y: def.y - def.def.h - 6, text: String(chip), col: '#90c8ff', life: 0.55, vy: -55, heavy: false });
+    if (def.hp <= 0 && STATE.screen === 'fight') {
+      def.state = 'ko';
+      SFX.ko();
+      if (STATE.cpuMode === 'dummy' && !def.isP1) {
+        STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
+      } else {
+        if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1);
+        STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.2;
+        if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
+          setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 800);
+        } else {
+          STATE.round++;
+          setTimeout(() => { if (STATE.screen === 'fight') startMatch(false); }, 1600);
+        }
+      }
+    }
     for (let i = 0; i < 6; i++) {
       STATE.particles.push({
         x: def.x - def.facing * 10, y: def.y - def.def.h * 0.55,
@@ -2599,7 +2616,7 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
       STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
     } else {
       def.state = 'ko';
-      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1); /* v6.7.22 Pass-1: best-of-3 never climbs past 2 */
       if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
         STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.1;
         setTimeout(() => {
@@ -3155,7 +3172,7 @@ function v7CheckRingOut(f) {
       STATE.bannerText = 'RING OUT!'; STATE.bannerT = 1.2;
       V7.ringOut = { resetDummy: f, t: 1.3 };
     } else {
-      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1); /* v6.7.22 Pass-1: best-of-3 never climbs past 2 */
       STATE.bannerText = 'RING OUT!'; STATE.bannerT = 1.5;
       if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
         setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 1100);
@@ -8766,7 +8783,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     if (STATE.cpuMode === 'dummy' && !def.isP1) {
       STATE.bannerText = 'K.O. FINISH!'; STATE.bannerT = 0.85;
     } else {
-      if (att.isP1) STATE.p1Wins++; else STATE.p2Wins++;
+      if (att.isP1) STATE.p1Wins = Math.min(2, (STATE.p1Wins | 0) + 1); else STATE.p2Wins = Math.min(2, (STATE.p2Wins | 0) + 1); /* v6.7.22 Pass-1: best-of-3 never climbs past 2 */
       STATE.bannerText = 'K.O.!'; STATE.bannerT = 1.2;
       if (STATE.p1Wins >= 2 || STATE.p2Wins >= 2) {
         setTimeout(() => { if (STATE.screen === 'fight') { STATE.screen = 'ko'; STATE.winner = att.isP1 ? (att.def.name + ' WINS!') : ('CPU ' + att.def.name + ' WINS!'); STATE.koTimer = 0; } }, 800);
