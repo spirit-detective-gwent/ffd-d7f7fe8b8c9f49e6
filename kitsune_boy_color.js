@@ -126,9 +126,13 @@ const SFX = (() => {
     if (muted) return null;
     if (!ac) {
       const C = window.AudioContext || window.webkitAudioContext;
-      if (C) ac = new C();
+      if (C) {
+        ac = new C();
+        window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || [];
+        if (window.FFF_AUDIO_CTXS.indexOf(ac) < 0) window.FFF_AUDIO_CTXS.push(ac);
+      }
     }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac && (ac.state === 'suspended' || ac.state === 'interrupted')) ac.resume().catch(() => {});
     return ac;
   }
   function tone(freq, endFreq, dur, type, vol, delay) {
@@ -8819,8 +8823,8 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     let AC = null, NB = null;
     function ac() {
       try {
-        if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); }
-        if (AC && AC.state === 'suspended') AC.resume().catch(() => {});
+        if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) { AC = new C(); window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || []; if (window.FFF_AUDIO_CTXS.indexOf(AC) < 0) window.FFF_AUDIO_CTXS.push(AC); } }
+        if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) AC.resume().catch(() => {});
         if (AC && SFX.muted) return null;
         return AC;
       } catch (e) { return null; }

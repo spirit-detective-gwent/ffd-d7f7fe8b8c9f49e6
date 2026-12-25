@@ -8357,12 +8357,77 @@ function init() {
   // v4.30 iOS: play through the ringer / silent switch (iOS 17+), and wake the context again after a lock, call or Siri
   try { if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'playback'; } catch (e) {}
   /* A hidden page suspends the whole context (music included) and resumes it on return. A lock or a call still waits for a tap. */
+  /* v6.7.22 Item 10: iOS app-switch / backgrounding audio & music recovery (tracks all AudioContexts + <audio> stream + next-gesture retry) */
+  var CTXS = root.FFF_AUDIO_CTXS = root.FFF_AUDIO_CTXS || [];
+  if (CTXS.indexOf(c) < 0) CTXS.push(c);
+  function resumeAllCtxs() {
+    var list = root.FFF_AUDIO_CTXS || [];
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (!x || x.state === 'closed') continue;
+      if (x.state === 'suspended' || x.state === 'interrupted') {
+        try { var p = x.resume(); if (p && p.catch) p.catch(function () { A._needGesture = 1; }); } catch (eR) { A._needGesture = 1; }
+      }
+    }
+  }
+  function resumeStreamIfWanted() {
+    try {
+      if (!A.musicOn || !A.sfxOn || !A.want) return;
+      var S2 = A.src;
+      if (A.strm && S2 && S2.cur && S2.cur.el && !S2.dead && S2.cur.el.paused) {
+        var sp = S2.cur.el.play();
+        if (sp && sp.catch) sp.catch(function () { A._needGesture = 1; });
+      }
+    } catch (eSt) {}
+  }
+  function iosRecover(why) {
+    if (root.document && root.document.hidden) return;
+    A._pageHid = 0;
+    if (root.FFF_HELD) return;
+    A._needGesture = 1;
+    resumeAllCtxs();
+    resumeStreamIfWanted();
+    if (A._held) { holdIn(why || 'vis'); }
+    else if (A.ctx && A.ctx.state === 'running' && A.musicOn && A.sfxOn && A.want) { ensureMusic(1); }
+    if (A.ctx && A.ctx.state === 'running') {
+      var S2 = A.src;
+      if (!(A.strm && S2 && S2.cur && S2.cur.el && !S2.dead && S2.cur.el.paused && A.musicOn && A.sfxOn && A.want)) A._needGesture = 0;
+    }
+  }
+  root.FFF_AUDIO_RECOVER = iosRecover;
   if (root.document) root.document.addEventListener('visibilitychange', function () {
     if (root.document.hidden || root.FFF_HELD) { A._pageHid = 1; holdOut('hide'); return; }
+    iosRecover('vis');
   });
-  root.addEventListener('fff-resume', function () { A._pageHid = 0; if (!root.FFF_HELD && A._held) holdIn('fff'); });
-  c.onstatechange = function () { if (A._waking || A._pageHid) return; if (c.state === 'interrupted' || c.state === 'suspended') noteBreak(); };
-  if (root.addEventListener) root.addEventListener('pageshow', noteBreak);
+  root.addEventListener('fff-resume', function () { A._pageHid = 0; if (!root.FFF_HELD && A._held) holdIn('fff'); else iosRecover('fff'); });
+  c.onstatechange = function () {
+    if (A._waking) return;
+    if (c.state === 'interrupted' || c.state === 'suspended') {
+      noteBreak();
+      if (!root.document || !root.document.hidden) { A._needGesture = 1; }
+    } else if (c.state === 'running' && !A._pageHid && !root.FFF_HELD) {
+      resumeStreamIfWanted();
+      if (A._held) holdIn('state');
+    }
+  };
+  if (root.addEventListener) {
+    root.addEventListener('pageshow', function () { noteBreak(); iosRecover('pageshow'); });
+    root.addEventListener('focus', function () { iosRecover('focus'); });
+    var onGestureWake = function () {
+      if (root.FFF_HELD) return;
+      var anyNotRunning = (A.ctx && A.ctx.state !== 'running') || (root.FFF_AUDIO_CTXS || []).some(function (x) { return x && x.state !== 'closed' && x.state !== 'running'; });
+      var stPaused = !!(A.strm && A.src && A.src.cur && A.src.cur.el && !A.src.dead && A.src.cur.el.paused && A.musicOn && A.sfxOn && A.want);
+      if (!A._needGesture && !anyNotRunning && !stPaused && !A._held) return;
+      resumeAllCtxs();
+      resumeStreamIfWanted();
+      if (A._held) holdIn('gesture');
+      else wake();
+      if (A.ctx && A.ctx.state === 'running' && !stPaused) A._needGesture = 0;
+    };
+    ['touchstart', 'pointerdown', 'click', 'keydown'].forEach(function (evName) {
+      root.addEventListener(evName, onGestureWake, { capture: true, passive: true });
+    });
+  }
   /* v6.5.8: after the unlock tap, decode every SFX once and keep it. v6.5.7 only warmed seven, so the first punch and every finisher cue found an empty buffer and went silent. */
   var sndAll = (root.ASSETS && root.ASSETS.snd) || {}, first = ['tap', 'select', 'blip', 'swirl', 'hit', 'whoosh', 'tick'];
   var q = first.filter(function (k) { return sndAll[k]; }), qi = 0; /* CRASHFIX v2: only the core clicks decode at unlock (all 192 clips were ~40 MB decoded); every other clip decodes on first use (play/whenSnd/ensure/has) and idle ones are freed again (sfxTrim) */
