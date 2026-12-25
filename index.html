@@ -1679,7 +1679,6 @@ body.sigtop .float,body.sigtop .sparks{z-index:53}
 #wpause .pduo.one{grid-template-columns:minmax(0,340px);justify-content:center}#wpause .pduo.one .pport i{height:min(38vh,280px)}
 /* v4.23 ambushes (v4.24: the enemy level markers are gone) */
 .wsp .wamb{position:absolute;left:-25%;bottom:0;width:200%;height:125%;background-repeat:no-repeat;background-size:500% 200%;pointer-events:none;z-index:1}
-.wsp .wamb.wambv{left:-50%;bottom:-37.5%;width:200%;height:175%;background-size:500% 400%} /* v6.0.2 <who>_ambv: 384x448 cells, the 192x256 walk box at (96, 96) */
 .wsp.ambing>.wgear,.wsp.ambing>.wpose{display:none}
 .wsp.ambhit{filter:brightness(1.8) saturate(.4)}
 .wsp.ambko{filter:brightness(2) saturate(.2)}
@@ -10797,7 +10796,7 @@ function vsRigWho(f) { if (!f || root.FFF_VSRIG_OFF) return ''; if (f === ST.fig
 function vsRigOf(w) { try { var C = root.FFF_CBSETS; return (C && C.setOf && C.setOf(w)) || ''; } catch (e) { return ''; } }
 function vsRigIm(w, job) { var o = vsRigOf(w), n = o ? 'of_' + w + '_' + o + '_' + job : w + '_' + job, u = 'world/' + n + '.webp?v=' + VSRIG.tok, i = VSRIG.im[u];
   if (!i) { i = VSRIG.im[u] = new Image(); i.decoding = 'async'; i.src = u; } return i.complete && i.naturalWidth ? i : null; }
-function vsRigWarm(w) { vsRigIm(w, 'rdy'); vsRigIm(w, 'ambv'); }
+function vsRigWarm(w) { vsRigIm(w, 'rdy'); }
 function vsRigDraw(f, x, W, H) { var w = vsRigWho(f); if (!w) return false;
   if (f.spread) { f.spread.remove(); f.spread = null; try { pinTurn(false); } catch (e0) {} } hideLightblade(f); f.anim = null; f.hold = f.hold || null;
   var fe = f.c.closest('.fighter'); if (fe && fe.dataset.down === '1') { f.poseT = 0; f.hit = 0; f._ph = 0; return true; } /* the lying pose owns the body */
@@ -10806,9 +10805,8 @@ function vsRigDraw(f, x, W, H) { var w = vsRigWho(f); if (!w) return false;
   f._ph = f.hit; if (f.poseT > 0 && !f.hurtLock) f.poseT -= dt;
   var shake = f.hit > 0 ? (Math.random() - 0.5) * 6 * f.hit : 0; f.hit = hitDecay(f, dt);
   var a = f.vsAtk, fr = null; if (a && now - a.t0 > a.dur) { f.vsAtk = a = null; }
-  if (a) { var p = (now - a.t0) / a.dur, chg = VSRIG.CH.test(a.id || '') || a.t === 'charge' || a.t === 'buff' || a.t === 'heal',
-      seq = chg ? [0, 1, 2, 2, 2, 2, 1, 0] : [0, 1, 1, 2, 2, 2, 3, 4]; fr = { job: 'ambv', col: seq[Math.min(seq.length - 1, Math.floor(p * seq.length))], row: chg ? 1 : 0, cw: 384, ch: 448, cx: 192, gy: 340, ks: 0.923 }; }
-  else if (f.hold) fr = { job: 'ambv', col: 2, row: 0, cw: 384, ch: 448, cx: 192, gy: 340, ks: 0.923 };
+  if (a) { var p = (now - a.t0) / a.dur; fr = { job: 'rdy', col: Math.min(3, Math.floor(p * 4)), row: 0, cw: 208, ch: 272, cx: 104, gy: 259, ks: 1, tilt: -0.06 * Math.sin(p * Math.PI) }; }
+  else if (f.hold) fr = { job: 'rdy', col: 2, row: 0, cw: 208, ch: 272, cx: 104, gy: 259, ks: 1, tilt: -0.05 };
   else if (f.poseT > 0) fr = { job: 'rdy', col: 2, row: 0, cw: 208, ch: 272, cx: 104, gy: 259, ks: 1, tilt: 0.12 };
   else fr = { job: 'rdy', col: Math.floor(now / VSRIG.ms) % 4, row: 0, cw: 208, ch: 272, cx: 104, gy: 259, ks: 1 };
   var im = vsRigIm(w, fr.job); if (!im && fr.job !== 'rdy') { im = vsRigIm(w, 'rdy'); fr = { job: 'rdy', col: 0, row: 0, cw: 208, ch: 272, cx: 104, gy: 259, ks: 1 }; } if (!im) return true;
@@ -14619,6 +14617,20 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     hits: [hit(335, 'head', 0, { stop: 65 }), hit(790, 'head', 0, { stop: 80 }), hit(1375, 'head', 2, { stop: 140 })],
     glow: [[0, 0]],
     lines: [[0, 0], [335, 0.8, 'x'], [500, 0], [790, 0.9, 'x'], [960, 0], [1280, 0.5], [1375, 1, 'x'], [1680, 0, 'o']] }; };
+  /* ---------------- Aoi (iai: right hand draws from the left hip) ---------------- */
+  var AYAW = 0.27, EA = Object.assign({}, E0, { x: 0.41, z: 1.5 });
+  var A_CROUCH = { rx: 0, rz: 0, cr: 0.2, yh: 0.5, yc: 0.62, ln: 0.32, rl: 0, hy: -0.5, hp: 0.12, fl: [-0.18, 0.8, 0.2], fr: [-0.06, 0.88, 0.36], pl: [-0.6, -0.5, -0.4], pr: [0.6, -0.4, -0.4],
+    ftl: [-0.2, 0, 0.42], ftr: [0.24, 0, -0.32], kl: [-0.3, 0, 1], kr: [0.3, 0, 1], bd: [0.3, 0.3, 1] };
+  var A_SLASH = pose(A_CROUCH, { rz: 0.55, cr: 0.16, yh: -0.3, yc: -0.45, ln: 0.25, hy: 0.0, fr: [0.12, 1.22, 1.05], pr: [0.4, -0.8, -0.2], fl: [-0.32, 1.0, 0.05], bd: [0.3, 0.04, 1], ftl: [-0.18, 0, 1.0], ftr: [0.22, 0, 0.12] });
+  var A_FOLLOW = pose(A_SLASH, { rz: 0.6, yc: -1.0, fr: [0.62, 1.2, 0.7], bd: [1, -0.12, -0.3] });
+  var A_BACK_LOAD = pose(A_SLASH, { yc: -0.9, fr: [0.5, 1.55, 0.6], bd: [0.3, 0.9, -0.4] });
+  var A_BACK = pose(A_SLASH, { rz: 0.7, yc: 0.4, yh: 0.2, fr: [-0.38, 0.95, 0.95], pr: [-0.2, -0.9, -0.3], bd: [-0.8, -0.5, 0.3], ftl: [-0.2, 0, 1.15], ftr: [0.2, 0, 0.3] });
+  var A_RISE_LOAD = pose(A_BACK, { cr: 0.3, fr: [-0.28, 0.72, 0.62], bd: [-0.6, -0.6, 0.5] });
+  var A_RISE = pose(A_BACK, { cr: 0.0, yc: -0.5, yh: -0.2, hp: -0.25, fr: [0.28, 1.7, 0.95], pr: [0.5, -0.8, 0], bd: [0.35, 0.9, 0.3] });
+  var CAR0 = C([-0.95, 1.1, -1.05], [0.3, 1.25, 1.5], 0.74, -0.02), CAR1 = C([-0.92, 1.08, -0.92], [0.3, 1.25, 1.5], 0.78, -0.03), CARH = C([-0.85, 1.12, -0.72], [0.34, 1.3, 1.5], 0.84, -0.05);
+  var CAL = C([0.75, 1.12, -0.85], [0.3, 1.3, 1.5], 0.78, 0.04), CALOW = C([-0.95, 0.68, -0.9], [0.32, 1.2, 1.5], 0.74, -0.06), CALUP = C([-0.92, 0.64, -0.8], [0.34, 2.0, 1.5], 0.76, -0.1);
+  var CREV = C([0.75, 1.2, 4.7], [0.45, 1.1, 2.0], 0.82, 0), CREV2 = C([0.75, 1.17, 4.45], [0.45, 1.06, 2.0], 0.86, 0);
+  var AE = function (o) { return Object.assign({}, EA, o); };
   function enHitA(tr, t, big, o) { o = o || {}; tr.push([t, o.pre || EA, 'cut']); tr.push([t + 50, AE(Object.assign({ white: 1, snap: 0.6, back: 0.05, hurt: big ? 1 : 0, snapDir: o.dir || 1 }, o.at || {})), 'x']); tr.push([t + 100, AE(Object.assign({ red: 0.5, snap: 0.5, back: 0.1, hurt: 1, snapDir: o.dir || 1 }, o.at2 || {})), 'o']); return tr; }
   SH.aSingle = function () { return { who: 'aoi', dur: 900, label: 'single',
     pose: [[0, A_CROUCH], [380, pose(A_CROUCH, { cr: 0.23 }), 'l'], [440, A_SLASH, 'x'], [520, A_SLASH], [820, A_FOLLOW, 'o']],
@@ -24076,22 +24088,17 @@ function ambStrike(q, via, sd) { if (W.forced) W.forced = null; if (W.inside && 
   try { if (root.INPUT && root.INPUT.rumble) root.INPUT.rumble(side === 'back' || fx.ko ? 'ambBack' : 'ambSide'); } catch (e) {} /* v5.3.1 */
   W.ambOn = { q: q, side: side, fx: fx, via: via }; W.ambT = null; q.ambd = 1; W.busy = true; W.path = []; W.arrive = null; r.v = 0; W.run = false; stickEnd();
   ev('world:amb2:strike:' + who + ':' + side + ':' + via + ':' + q.id + ':lv' + lv + ':p' + pl + ':' + (fx.ko ? 'ko' : 'hp' + fx.k));
-  var vdir = ambVdir(r, s, who), flip = vdir ? false : s.x < r.x; /* v6.0.2 (Ernest t1256u / t1257u): struck from above (down) or below (up) when he is clearly straight below / above */
-  var gap = SNK.gap[who + '_' + side] || 40, tx = s.x + (flip ? gap : -gap), ty = s.y + 2; /* v4.28: a hair in front of him (drawn over him), so the fist / blade shows on his face, not behind his head */ // step in so the blow connects (v4.28: level with him, +-2 px, so the fist meets his face)
-  if (vdir) { var vx = s.x - (vdir === 'up' ? SNK.vxo : 0), vy = vdir === 'down' ? s.y - SNK.vgap.down : s.y + SNK.vgap.up; if (okAt(vx, vy)) { tx = vx; ty = vy; } else { vdir = null; flip = s.x < r.x; tx = s.x + (flip ? gap : -gap); } } /* the vertical stand-off blocked (a wall): the side strike instead */
-  r.dir = vdir ? (vdir === 'down' ? 0 : 3) : (flip ? 1 : 2); W.ambOn.vdir = vdir; ev('world:amb2:dir:' + (vdir || (flip ? 'left' : 'right'))); if (vdir === 'down') document.querySelectorAll('.wbub2').forEach(function (b) { if (Math.abs(parseFloat(b.style.left) - s.x) < 40) b.remove(); }); /* his "!" would sit right on the blow from above */
+  var flip = s.x < r.x; /* v6.7.28: side-only left/right ambushes (vertical front/back ambv deleted) */
+  var gap = SNK.gap[who + '_' + side] || 40, tx = s.x + (flip ? gap : -gap), ty = s.y + 2;
+  r.dir = flip ? 1 : 2; ev('world:amb2:dir:' + (flip ? 'left' : 'right'));
   if (okAt(tx, ty)) { r.x = tx; r.y = ty; } /* v4.28: always at the aimed stand-off (closer would put the fist through his head) */ place(r, 0);
   ambAnim(r, who, side, flip, function impact() { // the blow lands
     try { var ak = who === 'aoi' ? (side === 'back' ? 'ambAoiBack' : 'ambAoiFront') : ((side === 'back' || fx.ko) ? 'ambRyoBack' : 'ambRyoFront'); if (root.INPUT && root.INPUT.rumble) root.INPUT.rumble(ak); } catch (eH) {}
     AU.play(who === 'aoi' ? (side === 'front' ? 'slash' : 'hit_b') : (fx.ko || side === 'back' ? 'hit' : 'fist'), { gain: 0.9 }); ev('world:amb2:impact');
     var hk = 1, h = null; if (!fx.ko) { h = ambHold(r.amb, who, side); hk = h.hurtK; ev('world:amb2:hold:' + h.ms); }
-    s.el.classList.add(fx.ko ? 'ambko' : 'ambhit'); if (side === 'front' && who === 'aoi') ambSlashFx(s, flip, vdir); var hpl = function () { hurtPlay(s, q.id, vdir ? ambVHurt(vdir, side) : side === 'front' ? (flip ? 2 : 1) : (flip ? 1 : 2), hk); }, sg = fx.ko || W.ambOn.stung ? null : (via === 'csc' && root.FFF_TD3 && FFF_TD3.csSting ? FFF_TD3.csSting(s) : ambSting(via === 'sneak' ? 'alley' : side, s, r)); /* v6.5.60: the surprise sting on the ambush hit that starts a fight */
+    s.el.classList.add(fx.ko ? 'ambko' : 'ambhit'); if (side === 'front' && who === 'aoi') ambSlashFx(s, flip); var hpl = function () { hurtPlay(s, q.id, side === 'front' ? (flip ? 2 : 1) : (flip ? 1 : 2), hk); }, sg = fx.ko || W.ambOn.stung ? null : (via === 'csc' && root.FFF_TD3 && FFF_TD3.csSting ? FFF_TD3.csSting(s) : ambSting(via === 'sneak' ? 'alley' : side, s, r)); /* v6.5.60: the surprise sting on the ambush hit that starts a fight */
     if (sg) { W.ambOn.stung = 1; if (r.amb && r.amb.hit != null && via !== 'sneak') { r.amb.hitHold = sg.fz; if (h && h.ms) r.amb.k2 *= Math.max(0.4, (sg.T - sg.fz) / h.ms); } if (sg.fz && via !== 'sneak') setTimeout(hpl, sg.fz); else hpl(); } else hpl(); /* v4.28: from behind he is hit facing away, side on, where the smash / pommel is aimed; v6.0.2 vertical: turned up / down toward the striker (front) or away (back) */
-  }, function done() { if (q && q.hcRoom && typeof c2Room === 'function' && c2Room() && q.hcRoom !== c2Room()) { /* GGD-388: the posted man's room is not Ryo's room any more: no fight, no knock-out, here */ W.ambOn = null; W.busy = false; q.ambd = 0; q.skSpot = 0; q.skGoT = 0; try { if (typeof ambStingEnd === 'function') ambStingEnd(); } catch (eC) {} ev('world:hpc:cancel:amb:' + q.key + ':' + q.hcRoom + '>' + c2Room()); return; } var go = function () { if (fx.ko) { if (typeof ambStingRelease === 'function') ambStingRelease(1800, function () { ambKO(q); }); else { ambStingEnd(); ambKO(q); } } else { ev('world:amb2:now'); ambFight(q); } }, rem = W.ambSg ? W.ambSg.end - performance.now() : 0; if (rem > 30) setTimeout(go, Math.min(rem, 700)); else go(); /* v6.5.61: hold the sting zoom into the fight (no pull-back); a KO eases out slowly */ }, vdir); }
-/* v6.0.2: the strike direction: 'down' (he is below the striker), 'up' (above) or null (the side strike, as before) */
-function ambVdir() { return null; } /* v6.7.28: vertical up/down ambushes deleted; side-only left/right ambushes consistent with Alley Cat */
-/* his hurt facing (rows 0 down / 3 up): front = turned toward the striker, back = facing away */
-function ambVHurt(vdir, side) { return vdir === 'down' ? (side === 'front' ? 3 : 0) : (side === 'front' ? 0 : 3); } /* v4.30 (Ernest): no knockout = the card battle starts once the strike has played out (the blow's last frames + his flinch, <= 0.5 s after the hit; v4.29 cut it on the hit sound); no follow-through step */
+  }, function done() { if (q && q.hcRoom && typeof c2Room === 'function' && c2Room() && q.hcRoom !== c2Room()) { /* GGD-388: the posted man's room is not Ryo's room any more: no fight, no knock-out, here */ W.ambOn = null; W.busy = false; q.ambd = 0; q.skSpot = 0; q.skGoT = 0; try { if (typeof ambStingEnd === 'function') ambStingEnd(); } catch (eC) {} ev('world:hpc:cancel:amb:' + q.key + ':' + q.hcRoom + '>' + c2Room()); return; } var go = function () { if (fx.ko) { if (typeof ambStingRelease === 'function') ambStingRelease(1800, function () { ambKO(q); }); else { ambStingEnd(); ambKO(q); } } else { ev('world:amb2:now'); ambFight(q); } }, rem = W.ambSg ? W.ambSg.end - performance.now() : 0; if (rem > 30) setTimeout(go, Math.min(rem, 700)); else go(); /* v6.5.61: hold the sting zoom into the fight (no pull-back); a KO eases out slowly */ }); } /* v4.30 (Ernest): no knockout = the card battle starts once the strike has played out (the blow's last frames + his flinch, <= 0.5 s after the hit; v4.29 cut it on the hit sound); no follow-through step */
 /* v4.30: the hold between the hit and the card battle: the strike frames left after the hit (Ryo 520 / 540 ms, Aoi 520 / 560 ms) and his
  * 4-frame flinch (HURT_MS, 590 ms) are played out in AMB_HOLD ms (0.5 s max, per Ernest), sped up a little (x0.85-0.96) only where they would run longer */
 var AMB_HOLD = 500;
@@ -24273,22 +24280,18 @@ function ambFight(q) { var r = W.ryo, A = W.ambOn, amb = { k: A.fx.k, side: A.si
  * hit = the frame the blow lands on. Without the sheet: the walk frame lunges (a stand-in). */
 var AMBA = { ryo: { front: { ms: [110, 100, 90, 260, 260], hit: 3 }, back: { ms: [150, 150, 90, 280, 260], hit: 3 } },
   aoi: { front: { ms: [120, 90, 90, 260, 260], hit: 3 }, back: { ms: [150, 120, 90, 280, 280], hit: 3 } } }, AMB_COLS = 5;
-function ambAnim(s, who, side, flip, impact, done, vdir) { if ((side === 'front' || side === 'back') && root.FFF_AMB2 && W.ambOn && W.ambOn.side === side && W.ambOn.q && W.ambOn.q.s && s === W.ryo && root.FFF_AMB2.play(s, W.ambOn.q, who, side, flip, impact, done, vdir)) return; /* @@AMB2 hook (Erik t3885u-t3891u): the new regular front / back ambushes for Ryo and Aoi (Alley Cat already took the unlocked back tap in ambStrike) */ var A = (AMBA[who] || AMBA.ryo)[side], V = vdir && IMG[who + '_ambv'] ? who + '_ambv' : null, sh = V || who + '_amb', K = root.FFF_AMB_K != null ? root.FFF_AMB_K : 1;
-  var a = s.amb = { row: V ? (vdir === 'down' ? 0 : 2) + (side === 'front' ? 0 : 1) : side === 'front' ? 0 : 1, fr: 0, flip: V ? false : flip, n: A.ms.length, sh: IMG[sh] ? sh : null, vert: !!V, vdir: V ? vdir : null, hit: A.hit }; s.el.classList.add('ambing'); s.el.dataset.amb = who + ':' + side; if (V) s.el.dataset.ambv = vdir; /* v6.0.2: <who>_ambv rows 0 down_front / 1 down_back / 2 up_front / 3 up_back */
-  if (a.sh) { var c = a.el = document.createElement('i'); c.className = V ? 'wamb wambv' : 'wamb'; c.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.appendChild(c); a.bi = s.el.style.backgroundImage; s.el.style.backgroundImage = 'none'; }
+function ambAnim(s, who, side, flip, impact, done) { if ((side === 'front' || side === 'back') && root.FFF_AMB2 && W.ambOn && W.ambOn.side === side && W.ambOn.q && W.ambOn.q.s && s === W.ryo && root.FFF_AMB2.play(s, W.ambOn.q, who, side, flip, impact, done)) return; /* @@AMB2 hook (Erik t3885u-t3891u): the new regular front / back ambushes for Ryo and Aoi (Alley Cat already took the unlocked back tap in ambStrike) */ var A = (AMBA[who] || AMBA.ryo)[side], sh = who + '_amb', K = root.FFF_AMB_K != null ? root.FFF_AMB_K : 1;
+  var a = s.amb = { row: side === 'front' ? 0 : 1, fr: 0, flip: flip, n: A.ms.length, sh: IMG[sh] ? sh : null, hit: A.hit }; s.el.classList.add('ambing'); s.el.dataset.amb = who + ':' + side;
+  if (a.sh) { var c = a.el = document.createElement('i'); c.className = 'wamb'; c.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.appendChild(c); a.bi = s.el.style.backgroundImage; s.el.style.backgroundImage = 'none'; }
   (function step() { if (s.amb !== a) return; place(s, 0); if (a.fr === A.hit) impact(); else if (a.fr === A.hit - 1 && AU) AU.play(who === 'aoi' ? (side === 'front' ? 'whoosh_b' : 'whoosh_c') : 'whoosh', { gain: side === 'back' && who === 'aoi' ? 0.4 : 0.65 }); /* v4.23: the swing whoosh one frame before the hit */ s.el.dataset.afr = a.row + ':' + a.fr;
-    setTimeout(function () { a.fr++; if (a.fr < a.n) { step(); return; } s.amb = null; if (!a.nostep) ambStep(s, who, side, flip, a.vdir); s.el.classList.remove('ambing'); delete s.el.dataset.amb; delete s.el.dataset.ambv; if (a.el) { a.el.remove(); s.el.style.backgroundImage = a.bi; } s.sheet = null; place(s, 0); ev('world:amb2:animend'); done(); }, Math.round(A.ms[a.fr] * K * (a.fr >= A.hit && a.k2 ? a.k2 : 1) + (a.fr === A.hit && a.hitHold ? a.hitHold : 0))); })(); } /* v4.65: optional hitHold ms on impact frame */
+    setTimeout(function () { a.fr++; if (a.fr < a.n) { step(); return; } s.amb = null; if (!a.nostep) ambStep(s, who, side, flip); s.el.classList.remove('ambing'); delete s.el.dataset.amb; if (a.el) { a.el.remove(); s.el.style.backgroundImage = a.bi; } s.sheet = null; place(s, 0); ev('world:amb2:animend'); done(); }, Math.round(A.ms[a.fr] * K * (a.fr >= A.hit && a.k2 ? a.k2 : 1) + (a.fr === A.hit && a.hitHold ? a.hitHold : 0))); })(); } /* v4.65: optional hitHold ms on impact frame */
 var AMB_LUNGE = [-4, -8, 6, 16, 8];
 /* v4.28: the cel strikes travel forward inside the sheet (last frame: AMB_DX frame px); keep that ground instead of snapping back, but stay >= 24 px from the foe */
 var AMB_DX = { ryo: { front: 66, back: 38 }, aoi: { front: 80, back: 30 } };
-/* v6.0.2: the vertical strikes' last-frame travel (frame px, tools/v426/ambv.js dy; + = down the screen); keep >= AMB_VMIN world px from him */
-var AMB_DY = { ryo: { down_front: 44, down_back: 40, up_front: -34, up_back: -32 }, aoi: { down_front: 50, down_back: 40, up_front: -38, up_back: -31 } }, AMB_VMIN = { down: 24, up: 14 };
-function ambStep(s, who, side, flip, vdir) { var A = W.ambOn, q = A && A.q && A.q.s;
-  if (vdir) { var dv = ((AMB_DY[who] || {})[vdir + '_' + side] || 0) * SPH / 256, y0 = s.y, ny = y0 + dv; if (!dv) return; if (q && (vdir === 'down' ? ny > q.y - AMB_VMIN.down : ny < q.y + AMB_VMIN.up)) ny = q.y + (vdir === 'down' ? -AMB_VMIN.down : AMB_VMIN.up);
-    if ((vdir === 'down' ? ny > y0 : ny < y0) && okAt(s.x, ny)) { s.y = ny; ev('world:amb2:step:' + Math.round(Math.abs(ny - y0))); } return; }
+function ambStep(s, who, side, flip) { var A = W.ambOn, q = A && A.q && A.q.s;
   var d = ((AMB_DX[who] || {})[side] || 0) * SPH / 256, x0 = s.x, nx = x0 + (flip ? -d : d); if (!d) return;
   if (q && (flip ? nx < q.x + 24 : nx > q.x - 24)) nx = q.x + (flip ? 24 : -24); if ((flip ? nx < x0 : nx > x0) && okAt(nx, s.y)) { s.x = nx; ev('world:amb2:step:' + Math.round(Math.abs(nx - x0))); } }
-function ambPaint(s) { var a = s.amb; if (a.el && a.vert) { a.el.style.backgroundPosition = (a.fr * 100 / (AMB_COLS - 1)) + '% ' + (a.row * 100 / 3) + '%'; a.el.style.transform = ''; /* v6.0.2: from the hit the dive from above lands ON him: drawn over him */ var Q = W.ambOn && W.ambOn.q && W.ambOn.q.s; if (a.vdir === 'down' && Q && a.fr >= a.hit) s.el.style.zIndex = 100 + Math.round(Q.y) + 2; return ''; }
+function ambPaint(s) { var a = s.amb;
   if (a.el) { a.el.style.backgroundPosition = (a.fr * 100 / (AMB_COLS - 1)) + '% ' + (a.row * 100) + '%'; a.el.style.transform = a.flip ? 'scaleX(-1)' : ''; return ''; }
   return ' translateX(' + ((a.flip ? -1 : 1) * (AMB_LUNGE[a.fr] || 0)) + 'px)'; }
 /* Aoi's draw-and-cut from the front: a short bright arc over the enemy (drawn on a canvas, gone in 0.3 s) */
@@ -37532,10 +37535,7 @@ function shopBuy(id, iid) { var P = SHOPS[id], it = P && P.items.find(function (
   c2Shop(id); return true; }
 
 /* ---------- the Outfit slot (Player > Gear): the v426 wardrobe sheets swap Ryo's / Aoi's walker sheets; portraits never change ---------- */
-['ryo', 'aoi'].forEach(function (w) { IMG[w + '_ambv'] = wUrl(w + '_ambv'); }); /* v6.0.2 the vertical ambush strikes (tools/v426/ambv.js), loaded from world/ */
-function ambvPre(w) { [w || 'ryo'].concat(w ? [] : ['aoi']).forEach(function (k) { var u = IMG[k + '_ambv']; if (u && !ambvPre[u]) { ambvPre[u] = 1; var im = new Image(); im.src = u; } }); } /* warm the cache so the first strike never flickers */
-setTimeout(function () { try { ambvPre(); } catch (e) {} }, 2500);
-var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'carry', 'hcarry'], OF_BASE = {};
+var OF_KEYS = ['hoodie', 'rider', 'suit', 'sukajan'], OF_SH = ['walk', 'jog', 'rdy', 'kn', 'amb', 'carry', 'hcarry'], OF_BASE = {};
 ['ryo', 'aoi'].forEach(function (w) { ['carry', 'hcarry'].forEach(function (s) { IMG[w + '_' + s] = wUrl(w + '_' + s); SHC[w + '_' + s] = 8; }); });
 OF_KEYS.forEach(function (k) { ['ryo', 'aoi'].forEach(function (w) { OF_SH.forEach(function (s) { var key = 'of_' + w + '_' + k + '_' + s; IMG[key] = wUrl(key); if (SHC[w + '_' + s]) SHC[key] = SHC[w + '_' + s]; }); }); });
 function ofOpen() { return c2On() || !!(SAVE.dg && SAVE.dg.c2) || OF_KEYS.some(ofOwned); }
@@ -49289,7 +49289,7 @@ function opnTD(q) { var r = W.ryo, who = opnWho(), x0 = r.x, y0 = r.y; opnSnkEnd
   var mates = opnMates(q).length, cheap = opnHas('cheap') && (!(W.opnCheapUsed && W.opnCheapUsed[opnCrewKey(q)]) || !mates); if (cheap) W.opnCheapQ = q;
   W.opnTD = { q: q, x0: x0, y0: y0, who: who, cheap: cheap ? 1 : 0 };
   ev('world:opn:td:' + who + ':' + q.id + ':' + (q.crew || q.grp || '') + ':mates' + mates + (cheap ? ':cheap' : ''));
-  var fv = root.FFF_AMBV; if (!IMG[who + '_ambv']) root.FFF_AMBV = false; else { root.FFF_AMBV = true; try { ambvPre(who); } catch (eV) {} } /* v6.5.65 (Erik t497u): from above / below = the front / back Alley Cat */ try { ambStrike(q, 'sneak', 'back'); } finally { root.FFF_AMBV = fv; W.opnTD = null; W.opnCheapQ = null; } }
+  try { ambStrike(q, 'sneak', 'back'); } finally { W.opnTD = null; W.opnCheapQ = null; } }
 var opnAmbAnim0 = ambAnim;
 ambAnim = function (s, who, side, flip, impact, done, vdir) { var T = W.opnTD; if (!T || s !== W.ryo || !T.q || !T.q.s) return opnAmbAnim0.apply(this, arguments); W.opnTD = null; opnTDPlay(s, T, who, flip, impact, done, vdir); };
 /* ---------- v6.5.41 (Ernest 10:25/10:26) foe reaction poses for the takedown, cut from each regular foe's OWN hurt (or walk) frame ----------
@@ -56783,7 +56783,7 @@ var GINKO = (function () {
   var warmed = 0; function warm() { if (warmed) return; warmed = 1; var L = []; YV.concat(['n13flipR']).forEach(function (id) { L.push(id + '_map', id + '_walk'); }); var i = 0;
     (function next() { if (i >= L.length) { ev('world:yk:warm'); return; } var u = wUrl(L[i++]), nx = function () { (root.requestIdleCallback || setTimeout)(next, root.requestIdleCallback ? { timeout: 2000 } : 120); }; /* p6s mem: HTTP-cache prefetch only (the throwaway Image() decoded every sheet, ~7 MB each, and kept none of it) */ try { fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.arrayBuffer(); }).then(nx, nx); } catch (e) { nx(); } })(); }
   setTimeout(function () { try { if (typeof c2On === 'function' && c2On()) (root.requestIdleCallback || setTimeout)(warm, root.requestIdleCallback ? { timeout: 4000 } : 600); } catch (e) {} }, 3500);
-  var CB = {}; var ofa0 = ofApply; ofApply = function (ch) { var r = ofa0.apply(this, arguments); try { ['ryo', 'aoi'].forEach(function (w) { var k = ofEq(w), ck = w + '_cact'; if (!(ck in CB)) CB[ck] = IMG[ck]; IMG[ck] = k && OFY[k] ? IMG['of_' + w + '_' + k + '_cact'] : CB[ck]; /* the item-use clips (eat / drink / bandage / vending / pick-up) too */ if (k && OFY[k]) ['amb', 'ambv', 'jog', 'rdy', 'kn'].forEach(function (s) { var im = new Image(); im.src = IMG['of_' + w + '_' + k + '_' + s]; }); }); } catch (e) {} return r; };
+  var CB = {}; var ofa0 = ofApply; ofApply = function (ch) { var r = ofa0.apply(this, arguments); try { ['ryo', 'aoi'].forEach(function (w) { var k = ofEq(w), ck = w + '_cact'; if (!(ck in CB)) CB[ck] = IMG[ck]; IMG[ck] = k && OFY[k] ? IMG['of_' + w + '_' + k + '_cact'] : CB[ck]; /* the item-use clips (eat / drink / bandage / vending / pick-up) too */ if (k && OFY[k]) ['amb', 'jog', 'rdy', 'kn'].forEach(function (s) { var im = new Image(); im.src = IMG['of_' + w + '_' + k + '_' + s]; }); }); } catch (e) {} return r; };
   root.FFF_YK = { ids: YV, price: YK_PRICE, warm: warm, dev: { spawn: function (id, x, y, fa) { var s = c2Npc(id, x, y, fa == null ? Math.PI / 2 : fa); s.el.classList.add('ykprev'); return s; },
     give: function (k) { var g = gearS(); g.of = g.of || {}; g.of[k || 'yankii'] = 1; save(); }, wear: function (k) { ofWear('ryo', k); ofWear('aoi', k); }, stall: function () { var e = c2S().e; e.vend_x2st = 1; save(); },
     amb: function (who, side, vdir, foe) { var sp = who === 'aoi' ? W.aoi : W.ryo; ambAnim(sp, who, side, false, function () { try { if (foe) ambSting(side === 'back' ? 'back' : 'front', foe, sp); } catch (e) {} }, function () {}, vdir); },
@@ -56853,7 +56853,7 @@ var GINKO = (function () {
   var NEW = { kitsune: ['Syndicate Runner', 'Crimson satin bomber, black collar band and ribbed hem, a gold fox mask on the back. Jin\u2019s floor runners wear it.'],
     yuhappi: ['Yu Happi', 'Indigo happi with a white collar band and the white \u6e6f crest on the back. G\u014dda\u2019s bath-house colours.'],
     nightrun: ['Night Run Tokk\u014dfuku', 'Long charcoal tokk\u014dfuku with orange \u591c\u8d70 down the back, orange lining, an orange hachimaki. Masa\u2019s riders.'] };
-  var STRIP = ['walk', 'jog', 'rdy', 'kn', 'amb', 'ambv', 'gym'], FULL = ['cact', 'pat', 'sparkn', 'gpick', 'gplant', 'ppick', 'cin', 'walk_cap', 'jog_cap', 'rdy_cap'];
+  var STRIP = ['walk', 'jog', 'rdy', 'kn', 'amb', 'gym'], FULL = ['cact', 'pat', 'sparkn', 'gpick', 'gplant', 'ppick', 'cin', 'walk_cap', 'jog_cap', 'rdy_cap'];
   var HAS = { yankiis: 1, sukajan: 1, peacoat: 1, oilskin: 1, mariner: 1 }; Object.keys(SETS).forEach(function (g) { SETS[g].forEach(function (k) { HAS[k] = 1; }); });
   function owns(w, s) { return !(s === 'cin' && w === 'aoi'); }
   Object.keys(NEW).forEach(function (k) { if (OF_KEYS.indexOf(k) < 0) OF_KEYS.push(k); OF_N[k] = NEW[k][0]; OF_D[k] = NEW[k][1];
@@ -104920,7 +104920,7 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
   /* ra2 (Dec 7): the action clips of the uniform and every outfit (ambush side / vertical, gym, item use, clinic, herb pick / plant / plant-pick,
    * medallion flame charge), the seated stills (+ caps, annex), the clinic stand with the wrapped arm and the lying-down pair, all on the same rig;
    * the worn-gear overlays moved onto the new heads / hips (tools/ryoaoi/govfix.py), SIT_ART points + LAMP_EAR follow. */
-  var CL = ['amb', 'ambv', 'gym', 'cact', 'pat', 'gpick', 'gplant', 'ppick', 'cin'], ST = ['sit', 'sit_cap', 'midsit', 'midsit_cap', 'lie'], T2 = 'ra3';
+  var CL = ['amb', 'gym', 'cact', 'pat', 'gpick', 'gplant', 'ppick', 'cin'], ST = ['sit', 'sit_cap', 'midsit', 'midsit_cap', 'lie'], T2 = 'ra3';
   function u2(k) { return 'world/' + k + '.webp?v=' + (/^(of_)?ryo_(\w+_)?(cact|pat|gpick|gplant|ppick|cin|gym)$/.test(k) || /^gov_\w+_ryo_(walk|jog|rdy)$/.test(k) ? RB : SK1.test(k) ? 'sk1' : T2); } /* v6.5.84 release-b: Ryo's rebaked clips (nurse-fix standing clips, mat-spar gym) and his moved walk / jog / ready gear overlays use RB */ /* ns2: Ryo's standing action clips rebaked on the longer legs + plain jacket (nurse-fix) */
   WHO.forEach(function (w) { CL.forEach(function (s) { if (w === 'aoi' && s === 'cin') return; var key = w + '_' + s; IMG[key] = u2(key);
       if (typeof OF_BASE !== 'undefined' && (key in OF_BASE)) OF_BASE[key] = IMG[key]; if (UB && (key in UB)) UB[key] = IMG[key];
@@ -110371,7 +110371,7 @@ function foc(O, L) { var wd = document.getElementById('world'), inside = !!(wd &
   function goPick(P) { var q = P.q, s = q && q.s; if (!q || !regular(q)) { ev('world:csc:pick:lost'); camBack({ cam: P.cam || { commitStyles: function () {}, cancel: function () {} } }); return; }
     if (P.lk) { s.x = P.lk[0]; s.y = P.lk[1]; q.fa = P.lk[2]; s.flip = P.lk[3]; try { place(s, 0); } catch (e) {} } /* the side read at the pick is the side that plays (mates who saw man 1 drop turn to look) */
     var r = W.ryo; CSC.hand = P.cam || null; if (W.ambOn && W.ambOn.q === P.q1) W.ambOn = null; W.busy = false; CSC.dx = Math.abs(r.x - s.x); CSC.dy = r.y - s.y; ev('world:csc:go:' + q.id + ':' + P.side + ':' + P.via + ':d' + Math.round(Math.hypot(r.x - s.x, r.y - s.y)));
-    var t0 = root.FFF_AC_TAP, v0 = root.FFF_AMBV; root.FFF_AC_TAP = false; root.FFF_AMBV = false; try { ambStrike(q, 'csc', P.side); } catch (e) { ev('world:csc:err:' + (e && e.message)); W.busy = false; W.ambOn = null; } finally { root.FFF_AC_TAP = t0; root.FFF_AMBV = v0; } }
+    var t0 = root.FFF_AC_TAP; root.FFF_AC_TAP = false; try { ambStrike(q, 'csc', P.side); } catch (e) { ev('world:csc:err:' + (e && e.message)); W.busy = false; W.ambOn = null; } finally { root.FFF_AC_TAP = t0; } }
   CSC.open = function (q1) { if (CSC.on || !live() || !W.ryo) return false; var r = W.ryo, L = near(r.x, r.y, q1, CSC.R).slice(0, 3); if (!L.length) { ev('world:csc:none'); return false; }
     var wd = document.getElementById('world'), wv = document.getElementById('wv'), O = CSC.on = { q1: q1, T: [], t0: performance.now(), fx: null };
     W.busy = true; W.path = []; W.arrive = null; W.ambT = null; r.v = 0; W.run = false; try { stickEnd(); } catch (e) {} W.cscTS = CSC.TS;
@@ -110388,7 +110388,7 @@ function foc(O, L) { var wd = document.getElementById('world'), inside = !!(wd &
   function go(q, via) { var O = CSC.on; if (!O || !regular(q)) { close('bad'); return; } var r = W.ryo, s = q.s, side = ambSide(q);
     CSC.phase(); close('tap:' + via, true); CSC.hand = O.cam || null; /* @@CSC4: the framed camera is handed to the takedown (FFF_TD3 play pushes in from it); the old 2.3 s scale animation is gone */ /* GGD-333: the camera holds a medium close-up on the pair through the follow-up (same origin as the Alley Cat push-in, finite, eases back to 1x; never a lingering scale) */ if (W.ambOn && W.ambOn.q === O.q1) W.ambOn = null; W.busy = false;
     CSC.dx = Math.abs(r.x - s.x); CSC.dy = r.y - s.y; ev('world:csc:go:' + q.id + ':' + side + ':' + via + ':d' + Math.round(Math.hypot(r.x - s.x, r.y - s.y)));
-    var t0 = root.FFF_AC_TAP, v0 = root.FFF_AMBV; root.FFF_AC_TAP = false; root.FFF_AMBV = false; try { ambStrike(q, 'csc', side); } catch (e) { ev('world:csc:err:' + (e && e.message)); W.busy = false; W.ambOn = null; } finally { root.FFF_AC_TAP = t0; root.FFF_AMBV = v0; } }
+    var t0 = root.FFF_AC_TAP; root.FFF_AC_TAP = false; try { ambStrike(q, 'csc', side); } catch (e) { ev('world:csc:err:' + (e && e.message)); W.busy = false; W.ambOn = null; } finally { root.FFF_AC_TAP = t0; } }
   CSC.close = close; CSC.go = function (id) { var O = CSC.on; if (!O) return false; var T = O.T.filter(function (t) { return t.q.id === id; })[0] || O.T[0]; go(T.q, 'api'); return true; };
   CSC.targets = function () { var O = CSC.on; return O ? O.T.map(function (T) { var b = T.q.s.el.getBoundingClientRect(); return { id: T.q.id, x: Math.round(b.left + b.width / 2), y: Math.round(b.top + b.height * 0.55), side: ambSide(T.q) }; }) : []; };
   /* the hook: Alley Cat's knockout normally eases its camera out over 1.8 s before ambKO; an armed combo drops man 1 at once (rewards as usual), a short 0.45 s ease, and opens the window */
