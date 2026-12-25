@@ -1,0 +1,837 @@
+{
+  "set": "Aoi battle card art, Shonen Manga Impact",
+  "branch": "bot2/aoi-battle-card-art",
+  "base": "origin/main a5968abb",
+  "counts": {
+    "total": 37,
+    "by_rarity": {
+      "legendary": 6,
+      "common": 8,
+      "uncommon": 9,
+      "rare": 10,
+      "epic": 4
+    }
+  },
+  "sizes": {
+    "master": "864x1152 PNG",
+    "large": "720x1008 WebP (replaces 600x840 Tier 2)",
+    "thumb": "256x360 WebP (Tier 1)"
+  },
+  "not_passed": [],
+  "cards": [
+    {
+      "id": "a_hpc",
+      "name": "Hundred Petal Cut",
+      "rarity": "legendary",
+      "type": "sig",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_hpc_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 317894,
+        "sha256": "48e98afdc22e13e753f3c6915cc7d9560d93f969485bcf37c50e2d7ba6a14ef2"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_hpc_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 46070,
+        "sha256": "32487dfb7a77480747ecb4385963c47342ea50f158c5e40c7f366aa9cac424d3"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_fsc",
+      "name": "Five-Step Cut",
+      "rarity": "legendary",
+      "type": "sig",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_fsc_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 290666,
+        "sha256": "9281e92542e30a68f6551e5aeecdf485664c798e58d27bc6556ce8f5c9158a11"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_fsc_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 41626,
+        "sha256": "425fba54fb00a500ae8c4a1e8dbd2b923e7fe6dba536685503beec9e934c3b35"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_rfg",
+      "name": "Wildfire Rush",
+      "rarity": "legendary",
+      "type": "sig",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_rfg_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 316706,
+        "sha256": "44e199341c8f5a1ef76eb3199b60556934b1e4214f17dcb242b5f9efcc3c597d"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_rfg_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 45238,
+        "sha256": "f28699683c4add8e773fa54b9dc0b535c3ec88a05c2a1183b27ea0259b882eda"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_kata",
+      "name": "Kata Drill",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_kata_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 185660,
+        "sha256": "803c145fd69aecdcaddcdb9efaaf2c0aae04841ac7dc6ae161f00d8326dbd015"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_kata_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 26614,
+        "sha256": "ac97669aa8374e9fb8d0837158e40050374a6dbbc1084130fc8992819170987d"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_kote",
+      "name": "Kote Return",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_kote_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 180424,
+        "sha256": "efeaaccfe633486e318cc6e20c088459ba44985ca57877a7acb130c9a392ba71"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_kote_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 24446,
+        "sha256": "9e4f436d3eaf4e43b4b195ac412ec609bd3e24c206f953c9206b0397e91c8406"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_wind",
+      "name": "Wind Step",
+      "rarity": "common",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_wind_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 153668,
+        "sha256": "fa19d675797133025cd8dee504cd4cb5beea804bd31ceb5f360455a0cf0830cd"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_wind_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 21646,
+        "sha256": "1fa4d09a23add0628d347fce911620273f13f01d71fb149502c82ea946a90fa9"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_readln",
+      "name": "Read the Line",
+      "rarity": "common",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_readln_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 163838,
+        "sha256": "e6cbc5eba3b2b631f5a3b1272ecbed22db1ee46967cbf3a506e559dfcdc64314"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_readln_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 22194,
+        "sha256": "76826725b6a8d65a7fe43c3a51d40feb30597be3edd38502b4d4bf612758f801"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_step",
+      "name": "Step-In Cut",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_step_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 218456,
+        "sha256": "13f1ff6e59572ce80226d3630512d508cb21827e42c9e313fe309f763b7bfc69"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_step_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 29602,
+        "sha256": "c0fedcc5f7901a35373c4c99fa5db8aa1ec375bb2ddfcbdbdd0860246d20d19c"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_clean",
+      "name": "Clean Slash",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_clean_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 182070,
+        "sha256": "c8b43f00da299141d498d1fc3adfbb0216c48a6a2946b7cfe12d9f310c8bc868"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_clean_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 27954,
+        "sha256": "3a87ba6257f8a3a4bf8c4cc07526f93298ccce8b5a1231f5c5fbc7f587079ea9"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_riposte",
+      "name": "Club Riposte",
+      "rarity": "uncommon",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_riposte_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 170878,
+        "sha256": "11c193371cf36e8d1ed98b2f18315155061fe5d1ac6780d0179bb8f8a0738690"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_riposte_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 25310,
+        "sha256": "fbd09534bd62c2460f5712e9f4fd5a740c2a5239d4449512e4c90bbeaf073a93"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_mirage",
+      "name": "Mirage Step",
+      "rarity": "uncommon",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_mirage_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 187164,
+        "sha256": "5971c3b78b14e8d8c56402760369b200cee410dde15654082e9cca1c539582df"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_mirage_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 27368,
+        "sha256": "46c430442e813c64761ec3fd0b6c795104e739bc2b9665c87908e67b542b33b2"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_grid",
+      "name": "Blueprint Grid",
+      "rarity": "uncommon",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_grid_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 185722,
+        "sha256": "5a6bbd848a3889877de6386de46c6e3b4498693aa05b88b786f1707359207aa1"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_grid_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 28076,
+        "sha256": "d23831fbb652ec62b9cf0654f1bd9c6daed7f0c6b314e42e0e93c3b6d7cc5fdb"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_lantern",
+      "name": "Lantern-Step Cut",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_lantern_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 173540,
+        "sha256": "58cbfcfb29a5f09baf0e5a323644fcdfcf249386e2758cda726cab9e590f58d5"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_lantern_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 25152,
+        "sha256": "9276c031cba477401ca1e80ff3655b5597442293b446e8f6d9ff76eaafbe50b5"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_punish",
+      "name": "Punishing Draw",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_punish_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 233136,
+        "sha256": "5be6b4e09d5fa52fe8a4381f4946a200548ccad9155a86fb0751f520893c0362"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_punish_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 32860,
+        "sha256": "d550a155f2d2d7253dbb9f8e2b4342b4b3f9520d14861765a095a75844039975"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_moon",
+      "name": "Moonwake Draw",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_moon_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 208830,
+        "sha256": "c42a66cdb68a6974ec06ea3153533a2c539e1de37bd71ad857dc39b494d50012"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_moon_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 32238,
+        "sha256": "ef0072f7bcbff48892c2fa4a598ce97c3bda147792ff33ee4ccbe3e983f53267"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_counter",
+      "name": "Parry Counter",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_counter_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 249922,
+        "sha256": "636d7a62e02a4ec879f4a01045a80dc96adccc5a93ce86d88f408f511f95a9ba"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_counter_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 35468,
+        "sha256": "398b6cbf7926043769b49bc7623a33816678affbc72a0406a62b38d5b2a7d1d7"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_tsuba",
+      "name": "Tsuba Lock",
+      "rarity": "rare",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_tsuba_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 236932,
+        "sha256": "db79731b6eb73f15c1f7810b21aa34a95ac2ee4ccf037b4508cc46ef1d208a51"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_tsuba_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 33352,
+        "sha256": "8373928813e173b923e2a2ba7c395b05935d59e2bc5ee9eae2846d3a77ad2042"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_after",
+      "name": "Afterimage Step",
+      "rarity": "rare",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_after_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 236080,
+        "sha256": "daf483fc9664b8b7d21d897f6d0999ff2503c42f300eb0f8c31573c8c8279b43"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_after_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 33220,
+        "sha256": "9303282be18249cbd8b7175597f380dfe8f992e6d508df7e3f8d242507c6cb17"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_windr",
+      "name": "Wind Reading",
+      "rarity": "rare",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_windr_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 239534,
+        "sha256": "690a7d221a42a951b86e104aa8f288f83ca0a3678902a8a26a6c8bd1dade9397"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_windr_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 34054,
+        "sha256": "333cfd8029311ded5048112ffb8e3451507dcc4ea27c82759826bb74dfb5e062"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_capt",
+      "name": "Captain's Call",
+      "rarity": "rare",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_capt_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 238250,
+        "sha256": "21c506708ad53af94aaf1d897a0182b17282c0ea7e415b2f3c47d56fbcaae9f6"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_capt_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 34160,
+        "sha256": "436fe2e530f7b7f0c6212053d8dd443b50c0073ae8fbfd630c92f3ba3831190f"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_ebbt",
+      "name": "Ebb-Tide Cut",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_ebbt_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 257674,
+        "sha256": "67fad2766ae9c5252465d30645671469e229683ee2ab154ad800eb81e77fa424"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_ebbt_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 37612,
+        "sha256": "66aa6856656602f57d465681b13b41b2829303adb3d19c98223810e9f5e52345"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_mirpun",
+      "name": "Mirage Punish",
+      "rarity": "epic",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_mirpun_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 273198,
+        "sha256": "6f3c44f2bc2c0c098ed7ef15668a650777fc5ae541f882fe0ade52369e29c7c8"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_mirpun_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 38714,
+        "sha256": "51d8228508ba869a51f99fa656237c03874765466f5b7f33d9a56a07e97642da"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_kamae",
+      "name": "Upper Guard Kamae",
+      "rarity": "epic",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_kamae_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 282096,
+        "sha256": "8eaa5194133cd2e2dbbee26a760b29e766094ed33210845267050a6b3cd07f47"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_kamae_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 39416,
+        "sha256": "7e5cef28a083c03e36d5fa4e6dd6cfc721b7eab0760f2eba57c5cb5c81b9b2b3"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_read",
+      "name": "Perfect Read",
+      "rarity": "epic",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_read_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 255736,
+        "sha256": "6236e1658583ae81044cfdc24e43f7b735413598f09161532cd4491cf435049c"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_read_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 34616,
+        "sha256": "5baa5f52c919cb83a3623864e58b652d0722d16b20d8fa3721be90de4d088b31"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_iai",
+      "name": "Moonwake Iai",
+      "rarity": "epic",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_iai_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 250858,
+        "sha256": "156f619ba51db7d97eb4a444c692ee2075a0a6275c61c647c771d3c0c55e552d"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_iai_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 36058,
+        "sha256": "11b9247b7a8840fcb4db2d1eb691e2c599bb555e0458160899ac8c10a82da6fa"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_empty",
+      "name": "Empty-Lantern Step",
+      "rarity": "legendary",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_empty_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 266448,
+        "sha256": "f52d8a90345a46b05bbff448a4dabbe5ddb97de64bcf26ee3ef7632c9de9c5e6"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_empty_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 37330,
+        "sha256": "72f5d277fea20bf4ad50b50b97f7eb4e5d2aa80e0b48f1fd543ea426f8b01aa3"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_still",
+      "name": "Still-Water Kamae",
+      "rarity": "legendary",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_still_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 278270,
+        "sha256": "1fe03192549d8182e67f32b6864464c07b8862c81bfede4506e423c80aa2c0d6"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_still_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 40542,
+        "sha256": "6057635e0f5710a2933dc3c371b23cc4412edc760130dab311ea91f20f2d5c4b"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_grand",
+      "name": "Grand Blueprint",
+      "rarity": "legendary",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_grand_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 333376,
+        "sha256": "2ece8b604162614ae9c2e1cb3d60bacf8c79992c3485c1a7adee8979aac01dd4"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_grand_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 43314,
+        "sha256": "49011e024761597e9ff5a760eb7c3c5b04d5f3a8bdee553a083711303bc15541"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_slash",
+      "name": "Slash",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_slash_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 177276,
+        "sha256": "c04fe0646f15c794edc848031de739a6f374022de00764056844bceece44ae14"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_slash_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 23922,
+        "sha256": "4d7ceb262523b341569b7fb0c63dae868ca741de4952c83e53367cf421857bb2"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_rising",
+      "name": "Rising Strike",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_rising_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 236178,
+        "sha256": "332cddfc7e8fc05ec948e7facdfbcdfe78869caa040d46c4b4876bd26f6e9a58"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_rising_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 34044,
+        "sha256": "5c52076e71c134cd3696b2808bc1e8c55676cd1f0d635b97caaea577095a58ad"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_flurry",
+      "name": "Blueprint Flurry",
+      "rarity": "rare",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_flurry_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 282526,
+        "sha256": "df1c77231a38cba829ca5d1824e62d7db7c230a873e7f86f64245362b6190ab8"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_flurry_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 40870,
+        "sha256": "0b19618f8f289d82ebe6918f515b93ec1c4db5cbbbf3306a0a29e639ec24dfae"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_breath",
+      "name": "Focused Breath",
+      "rarity": "uncommon",
+      "type": "heal",
+      "badge": "Heal emerald",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_breath_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 166200,
+        "sha256": "2e9160467ae42a6c05559814ae2c4e27cfbb673ddcc9ec8bac514e4d834035e7"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_breath_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 24768,
+        "sha256": "9ad7d147dcf269eeb63f835a6bdef6546060fcdaac630ce93d3afdb30326bce8"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_feint",
+      "name": "Feint Opening",
+      "rarity": "uncommon",
+      "type": "charge",
+      "badge": "Charge/Buff amber",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_feint_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 170180,
+        "sha256": "410e764e8c9dc4d527dfe9d56eae5b430016a5f6ca818a5aa69f6bde96863da3"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_feint_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 24830,
+        "sha256": "659dc61a6c11ff6184ffef800a7b7711fbc95315a10d4820a241e4b735309873"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_alley",
+      "name": "Alleyway Riposte",
+      "rarity": "uncommon",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_alley_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 168492,
+        "sha256": "0ba77ad4ad492c759bba621af867096d4e7a6006a7556be24f1f57526aede266"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_alley_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 23606,
+        "sha256": "1fbc35f6fa4f88923361265309a6dd728264ac13a4696b15f36801e852f0db83"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_spray",
+      "name": "Salt-Spray Cut",
+      "rarity": "common",
+      "type": "atk",
+      "badge": "Damage crimson",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_spray_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 165212,
+        "sha256": "af7bdedffea07e3ec97255012e91873f3804af59d83445ab4613af9b9d596e99"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_spray_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 23242,
+        "sha256": "fe47293ef4c0de617d340cb77c227bcb34c91affad15eec2e09f7a9795050a62"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_moor",
+      "name": "Mooring Parry",
+      "rarity": "common",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_moor_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 173564,
+        "sha256": "033d8f9b3fcdfc896bdd41e23a7e89a3f1c055a26925e0dc6e84ed7c78759d57"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_moor_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 23990,
+        "sha256": "5ee3f5b69c5df0ff884a7545517863b4d97b4bd56a0026af82af67b8d12fc9ca"
+      },
+      "review": "approved by Ernest (full-size review)"
+    },
+    {
+      "id": "a_ebb",
+      "name": "Ebb-Tide Riposte",
+      "rarity": "uncommon",
+      "type": "guard",
+      "badge": "Guard cobalt",
+      "large": {
+        "file": "assets/battle-cards/aoi/large/a_ebb_720x1008.webp",
+        "width": 720,
+        "height": 1008,
+        "bytes": 172966,
+        "sha256": "dfce29f9987b1324a6b12a2bed4ba8b3a363c6478e84ff19d32eac919e83b38c"
+      },
+      "thumb": {
+        "file": "assets/battle-cards/aoi/thumbs/a_ebb_256x360.webp",
+        "width": 256,
+        "height": 360,
+        "bytes": 25260,
+        "sha256": "7ed319af34a9fe64b82f3bc2663d6733e6125d131d0061f3858c281afd77cfd2"
+      },
+      "review": "approved by Ernest (full-size review)"
+    }
+  ]
+}
