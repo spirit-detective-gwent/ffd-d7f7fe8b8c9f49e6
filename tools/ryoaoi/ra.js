@@ -896,10 +896,39 @@
   var RFIT = [[0.465, -0.525, -0.574, 1.016, 0.072, 1.602, 0.764, 0.724, -0.781, -0.032, 2.27, 0.492, 0.919, -69.15, -0.034], [0.518, -0.311, -0.091, 1.645, -0.268, 1.856, 0.702, 1.081, -0.787, 1.131, 1.669, -0.8, 0.919, -44.05, -0.049], [0.466, -0.208, 0.566, 1.351, -0.117, 2.045, 0.192, 0.802, -0.8, 1.33, 2.299, 0.9, 0.919, -45.255, 0.165], [0.392, -0.189, 0.859, 1.481, -0.648, 1.502, -0.095, 0.898, 0.601, 1.272, 2.069, -0.186, 9.191, -33.735, 0.049], [0.37, -0.305, 0.866, 1.593, -1.556, 1.008, -0.495, 1.062, 0.692, 1.123, 1.251, -0.8, 17.463, -23.8, 0.158], [0.262, -0.22, 0.836, 2.575, -1.136, 1.49, -0.545, 1.643, 0.898, 0.83, 0.925, -0.8, 5.515, -33.775, 0.043], [0.465, -0.525, 0.072, 1.602, -0.574, 1.016, -0.032, 2.27, 0.492, 0.764, 0.724, -0.781, 0.0, -69.15, 0.034], [0.518, -0.311, -0.268, 1.856, -0.091, 1.645, 1.131, 1.669, -0.8, 0.702, 1.081, -0.787, 0.0, -44.05, 0.049], [0.466, -0.208, -0.117, 2.045, 0.566, 1.351, 1.33, 2.299, 0.9, 0.192, 0.802, -0.8, 0.0, -45.255, -0.165], [0.392, -0.189, -0.648, 1.502, 0.859, 1.481, 1.272, 2.069, -0.186, -0.095, 0.898, 0.601, 7.353, -33.735, -0.049], [0.37, -0.305, -1.556, 1.008, 0.866, 1.593, 1.123, 1.251, -0.8, -0.495, 1.062, 0.692, 19.301, -23.8, -0.158], [0.262, -0.22, -1.136, 1.49, 0.836, 2.575, 0.83, 0.925, -0.8, -0.545, 1.643, 0.898, 6.434, -33.775, -0.043]];
   /* v3d (Erik t3932u): RFIT2 = Ryo's SIDE run re-fitted to the previous model's (8a761a3a) jog sheet: silhouette IoU + shoe-position landmarks per frame (6-frame half cycle, mirrored legs / arms for the second half) */
   var RFIT2 = [[0.3, -0.525, -0.289, 1.276, -0.493, 1.302, 0.414, 0.774, -0.215, -0.337, 1.935, 0.5, 0, -42.9, 0.0], [0.3, -0.35, -0.551, 1.495, -0.418, 1.291, 0.152, 0.736, 0.183, 0.161, 2.254, 0.5, 0, -42.9, 0.0], [0.3, -0.35, -0.014, 1.501, 0.373, 1.305, -0.113, 0.602, -0.8, 0.565, 2.169, 0.9, 3.719, -42.9, 0.0], [0.292, -0.35, 0.709, 1.551, -1.198, 0.382, -0.285, 0.673, 0.601, 0.837, 1.984, 0.415, 11.991, -42.9, 0.0], [0.3, -0.35, 0.566, 1.558, -1.191, 0.453, -0.41, 1.067, 0.5, 0.823, 1.466, 0.36, 17.463, -42.9, 0.0], [0.262, -0.35, 0.456, 2.575, -0.846, 0.03, -0.445, 1.388, 0.898, 0.475, 0.79, -0.5, 0, -42.9, 0.0], [0.3, -0.525, -0.493, 1.302, -0.289, 1.276, -0.337, 1.935, 0.5, 0.414, 0.774, -0.215, 0, -42.9, 0.0], [0.3, -0.35, -0.418, 1.291, -0.551, 1.495, 0.161, 2.254, 0.5, 0.152, 0.736, 0.183, 0, -42.9, 0.0], [0.3, -0.35, 0.373, 1.305, -0.014, 1.501, 0.565, 2.169, 0.9, -0.113, 0.602, -0.8, 3.719, -42.9, 0.0], [0.292, -0.35, -1.198, 0.382, 0.709, 1.551, 0.837, 1.984, 0.415, -0.285, 0.673, 0.601, 11.991, -42.9, 0.0], [0.3, -0.35, -1.191, 0.453, 0.566, 1.558, 0.823, 1.466, 0.36, -0.41, 1.067, 0.5, 17.463, -42.9, 0.0], [0.262, -0.35, -0.846, 0.03, 0.456, 2.575, 0.475, 0.79, -0.5, -0.445, 1.388, 0.898, 0, -42.9, 0.0]];
+  /* GG-328 preview: Kyo Kusanagi-style delinquent sprint (prototype only, copy of the rig) */
+  function kyoTweak(P, q, i, row, p) {
+    var side = row === 1 || row === 2, back = row === 3;
+    var L0 = q[0], L1 = side ? 0.62 : back ? 0.56 : 0.50; /* ~35 deg side, ~32 back, ~29 front */
+    P.lean = L1; P.nodN = q[1] - (L1 - L0) - (side ? 0.04 : 0.0); /* keep the head level / facing forward */
+    var TS = side ? 1.34 : 1.22; /* wider driving stride */
+    ['L', 'R'].forEach(function (sd) { var g = P.leg[sd]; g.t = g.t * TS;
+      if (g.t > 0.35) g.k = Math.min(2.7, g.k + (side ? 0.22 : 0.30)); /* stronger forward knee drive */
+      if (g.t < -0.15) g.k = Math.min(2.75, g.k + (back ? 0.55 : side ? 0.30 : 0.25)); /* higher heel kick-up behind */
+    });
+    ['L', 'R'].forEach(function (sd) { var A = P.arm[sd];
+      if (side) {
+        if (A.a < -0.6) { A.a = A.a - 0.30; A.b = 1.75; }          /* rear arm: elbow driven high and back, forearm folded */
+        else if (A.a > 0.3) { A.a = Math.min(1.05, A.a + 0.22); A.b = 1.45; } /* front fist pumped up at the chest */
+        else { A.b = Math.max(A.b, 1.55); }
+        A.s = 0.16;
+      } else {
+        A.s = back ? 0.46 : 0.42;            /* elbows pumped out wide to the sides */
+        A.s2 = -0.10;
+        if (A.a < -0.6) { A.a = A.a - 0.15; A.b = Math.max(A.b, 1.6); }
+        else { A.b = Math.max(A.b, 1.5); }
+      }
+    });
+    var bob = Math.cos(2 * p);
+    if (side) P.coat = { dz: q[13] * TAILK * 1.22, dx: 7 * Math.sin(p), fl: 22 + 8 * bob, ph: p * 2, hy: TAILHY + 6 };
+    else if (back) P.coat = { dz: q[13] * TAILK * 0.9, dx: 6 * Math.sin(p), fl: 24 + 9 * bob, ph: p * 2, hy: TAILHY + 9 + 3 * bob };
+    else P.coat = { dz: q[13] * TAILK * 1.05, dx: 7 * Math.sin(p), fl: 24 + 9 * bob, ph: p * 2, hy: TAILHY + 7 + 3 * bob };
+    if (!side) P.px = (P.px || 0) + 1.2 * Math.sin(p);
+  }
   function ryoRun(i, n, row) { var q = (root.RA_SIDE ? RFIT2 : RFIT)[i % 12], P = base(), p = i / n * PI * 2;
     P.lean = q[0]; P.nodN = q[1]; P.arm.L = { a: q[2], b: q[3], s: 0.1, s2: -0.18 }; P.arm.R = { a: q[4], b: q[5], s: 0.1, s2: -0.18 }; P.fist = { L: 1, R: 1 };
     P.leg.L = { t: q[6], k: q[7], s: 0.07, f: q[8] }; P.leg.R = { t: q[9], k: q[10], s: 0.07, f: q[11] }; P.air = q[12]; P.tilt = q[14]; P.turn = 0.04 * Math.sin(p);
-    P.coat = { dz: q[13] * TAILK, dx: 5 * Math.sin(p), fl: 16 + 4 * Math.cos(2 * p), ph: p * 2, hy: TAILHY }; return P; }
+    P.coat = { dz: q[13] * TAILK, dx: 5 * Math.sin(p), fl: 16 + 4 * Math.cos(2 * p), ph: p * 2, hy: TAILHY }; if (root.KYO_RUN !== false) kyoTweak(P, q, i, row, p); return P; }
   /* AOI's run, the swordsman's run: leaning well forward, the left hand clamped on the saya at her hip, the right hand on the hilt, katana sheathed
    * (ready to draw the moment she stops); the arms never move, the legs drive; saya trailing level behind, ponytail and skirt streaming back */
   var AQ = { D: 0.37, t0: 0.66, t1: -0.74, k0: 0.2, kc: 0.2, k1: 0.55, kh: 1.95, kp: 1.4, tb: 0.85, sp: 0.04 };

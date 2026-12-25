@@ -101,97 +101,169 @@ async def main():
             }""")
             rec("world_menu_settings_bgm_continuity", bool(w_res and w_res.get("sameSrc")), str(w_res))
 
-            # 3. Overworld AudioContext recovery after simulated visibilitychange hide -> return -> next tap
-            #    (Use pg.wait_for_timeout while hidden because _freezeTimers intentionally freezes window.setTimeout!)
-            ow_b = await pg.evaluate(r"""async () => {
-              var A = window.AUDIO && window.AUDIO.st;
-              if (!A || !A.ctx) return { ok: false, err: 'no ctx' };
-              if (A.ctx.state !== 'running') { try { await A.ctx.resume(); } catch(e){} }
-              var stateBefore = A.ctx.state;
-              Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
-              document.dispatchEvent(new Event('visibilitychange'));
-              return { stateBefore };
-            }""")
-            await pg.wait_for_timeout(340)
-            ow_h = await pg.evaluate(r"""() => {
-              var A = window.AUDIO && window.AUDIO.st;
-              var stateHidden = A && A.ctx ? A.ctx.state : null;
-              Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
-              document.dispatchEvent(new Event('visibilitychange'));
-              return { stateHidden };
-            }""")
-            await pg.wait_for_timeout(120)
-            ow_vis = await pg.evaluate(r"""() => {
-              var A = window.AUDIO && window.AUDIO.st;
-              return { stateVisibleBeforeTap: A && A.ctx ? A.ctx.state : null };
-            }""")
-            ow_sus = {**ow_b, **ow_h, **ow_vis}
-            # Perform a real user tap gesture (pointerdown/touchstart/click)
-            await pg.touchscreen.tap(195, 420)
-            await pg.wait_for_timeout(250)
-            ow_after = await pg.evaluate(r"""() => {
-              var A = window.AUDIO && window.AUDIO.st;
-              var stateAfterTap = A && A.ctx ? A.ctx.state : null;
-              var resumeBtn = document.getElementById('holdResume');
-              if (resumeBtn) resumeBtn.click();
-              return { stateAfterTap };
-            }""")
-            await pg.wait_for_timeout(200)
-            ow_after2 = await pg.evaluate(r"""() => {
-              var A = window.AUDIO && window.AUDIO.st;
-              return { stateAfterResume: A && A.ctx ? A.ctx.state : null, held: !!window.FFF_HELD };
-            }""")
-            ow_after.update(ow_after2)
-            ow_ok = bool(
-                ow_sus.get("stateBefore") == "running"
-                and ow_sus.get("stateHidden") == "suspended"
-                and ow_after.get("stateAfterTap") == "running"
-                and ow_after.get("stateAfterResume") == "running"
-                and ow_after.get("held") is False
-            )
-            rec("overworld_visibility_audio_recovery", ow_ok, str({**ow_sus, **ow_after}))
-
-            # 4. Kitsune BOY dual-AudioContext iOS interruption + re-entry + 2x HP & Enemy SS_MODS
-            kbc_res = await pg.evaluate(r"""async () => {
-              window.FFF_KBC.open({
-                mode: 'handheld', ch: 'rin', me: 'ryo', foe: 'aoi', foeSt: 2, startScreen: 'fight'
+            # 3. Strict iOS gesture-gated Overworld AudioContext recovery (2 consecutive leave -> return -> tap cycles)
+            #    Simulates iOS Safari blocking AudioContext.resume() and HTMLMediaElement.play() outside a real user gesture.
+            await pg.evaluate(r"""() => {
+              if (window.__IOS_SIM_INSTALLED) return;
+              window.__IOS_SIM_INSTALLED = true;
+              window.__IOS_IN_GESTURE = false;
+              var setG = () => {
+                window.__IOS_IN_GESTURE = true;
+                clearTimeout(window.__IOS_G_TM);
+                window.__IOS_G_TM = (window.FFF_NATIVE_TO || setTimeout)(() => { window.__IOS_IN_GESTURE = false; }, 120);
+              };
+              ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'].forEach(ev => {
+                window.addEventListener(ev, setG, { capture: true, passive: true });
               });
-              await new Promise(r => setTimeout(r, 250));
-              var st1 = window.FFF_KBC.audioState();
-              var ks = window.FFF_KBC.state();
-              var p1 = ks.STATE.fighters[0], p2 = ks.STATE.fighters[1];
-              var hpOk = !!(p1 && p1.maxHp >= 350 && p2 && p2.maxHp >= 350);
-              var enemyMods = (p2 && p2._kbcLive && p2._kbcLive.enemyMods) || [];
-              /* Simulate iOS interruption (suspend both contexts) */
-              if (st1.baseCtx && st1.baseCtx.suspend) await st1.baseCtx.suspend();
-              if (st1.v14Ctx && st1.v14Ctx.suspend) await st1.v14Ctx.suspend();
-              var stSus = window.FFF_KBC.audioState();
-              /* Close and re-enter + recover */
-              window.FFF_KBC.close(false);
-              window.FFF_KBC.open({
-                mode: 'handheld', ch: 'rin', me: 'ryo', foe: 'aoi', foeSt: 2, startScreen: 'fight'
-              });
-              window.FFF_KBC.recoverAudio();
-              await new Promise(r => setTimeout(r, 200));
-              var stRec = window.FFF_KBC.audioState();
-              window.FFF_KBC.close(false);
-              return {
-                hpOk, p1Hp: p1 && p1.maxHp, p2Hp: p2 && p2.maxHp, enemyMods,
-                susBase: stSus.base, susV14: stSus.v14,
-                recBase: stRec.base, recV14: stRec.v14, recMuted: stRec.muted,
-                closedClean: !window.FFF_KBC.isOpen()
+              var origResume = AudioContext.prototype.resume;
+              AudioContext.prototype.resume = function() {
+                if (!window.__IOS_IN_GESTURE && this.state !== 'running') {
+                  return Promise.reject(new Error('iOS simulated non-gesture resume blocked'));
+                }
+                return origResume.apply(this, arguments);
+              };
+              var origPlay = HTMLMediaElement.prototype.play;
+              HTMLMediaElement.prototype.play = function() {
+                if (!window.__IOS_IN_GESTURE && this.paused) {
+                  return Promise.reject(new Error('iOS simulated non-gesture play blocked'));
+                }
+                return origPlay.apply(this, arguments);
               };
             }""")
+
+            ow_cycles = []
+            for cyc in range(2):
+                ow_b = await pg.evaluate(r"""() => {
+                  var A = window.AUDIO && window.AUDIO.st;
+                  if (!A || !A.ctx) return { ok: false, err: 'no ctx' };
+                  var stateBefore = A.ctx.state;
+                  Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+                  document.dispatchEvent(new Event('visibilitychange'));
+                  return { stateBefore };
+                }""")
+                await pg.wait_for_timeout(340)
+                ow_h = await pg.evaluate(r"""() => {
+                  var A = window.AUDIO && window.AUDIO.st;
+                  var stateHidden = A && A.ctx ? A.ctx.state : null;
+                  Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+                  document.dispatchEvent(new Event('visibilitychange'));
+                  return { stateHidden };
+                }""")
+                await pg.wait_for_timeout(200)
+                ow_vis = await pg.evaluate(r"""() => {
+                  var A = window.AUDIO && window.AUDIO.st;
+                  return {
+                    stateVisibleBeforeTap: A && A.ctx ? A.ctx.state : null,
+                    needGestureBeforeTap: !!(A && A._needGesture)
+                  };
+                }""")
+                # Real user tap gesture (fires touchstart + touchend + pointerdown + click)
+                await pg.touchscreen.tap(195, 420)
+                await pg.wait_for_timeout(650)
+                ow_after = await pg.evaluate(r"""async () => {
+                  var A = window.AUDIO && window.AUDIO.st;
+                  var resumeBtn = document.getElementById('holdResume');
+                  if (resumeBtn && window.FFF_HELD) resumeBtn.click();
+                  await new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, 500));
+                  var t1 = A && A.ctx ? A.ctx.currentTime : 0;
+                  var el = (A && A.strm && A.src && A.src.cur && !A.src.dead) ? A.src.cur.el : null;
+                  var elT1 = el ? el.currentTime : null;
+                  await new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, 160));
+                  var t2 = A && A.ctx ? A.ctx.currentTime : 0;
+                  var elT2 = el ? el.currentTime : null;
+                  var bgmAlive = el ? (!el.paused && elT2 >= elT1) : !!(A && A.src && !A.src.dead);
+                  return {
+                    stateAfterTap: A && A.ctx ? A.ctx.state : null,
+                    clockDelta: +(t2 - t1).toFixed(3),
+                    outGain: A && A.out ? +A.out.gain.value.toFixed(3) : 1,
+                    bgmAlive: bgmAlive,
+                    bgmPaused: el ? el.paused : false,
+                    aHeld: !!(A && A._held),
+                    fffHeld: !!window.FFF_HELD
+                  };
+                }""")
+                cyc_ok = bool(
+                    ow_b.get("stateBefore") == "running"
+                    and ow_h.get("stateHidden") == "suspended"
+                    and ow_after.get("stateAfterTap") == "running"
+                    and ow_after.get("clockDelta", 0) > 0.05
+                    and ow_after.get("outGain", 0) >= 0.85
+                    and ow_after.get("bgmAlive") is True
+                    and ow_after.get("aHeld") is False
+                    and ow_after.get("fffHeld") is False
+                )
+                ow_cycles.append({"cycle": cyc + 1, "ok": cyc_ok, **ow_b, **ow_h, **ow_vis, **ow_after})
+            rec("overworld_visibility_audio_recovery", all(c["ok"] for c in ow_cycles), str(ow_cycles))
+
+            # 4. Kitsune BOY dual-AudioContext strict iOS interruption (2 consecutive leave -> return -> tap cycles) + 2x HP & Enemy SS_MODS
+            kbc_init = await pg.evaluate(r"""async () => {
+              window.FFF_KBC.open({
+                mode: 'handheld', ch: 'rin', me: 'ryo', foe: 'aoi', foeSt: 2, startScreen: 'fight'
+              });
+              await new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, 250));
+              var ks = window.FFF_KBC.state();
+              var p1 = ks.STATE.fighters[0], p2 = ks.STATE.fighters[1];
+              return {
+                hpOk: !!(p1 && p1.maxHp >= 350 && p2 && p2.maxHp >= 350),
+                p1Hp: p1 && p1.maxHp, p2Hp: p2 && p2.maxHp,
+                enemyMods: (p2 && p2._kbcLive && p2._kbcLive.enemyMods) || []
+              };
+            }""")
+            kbc_cycles = []
+            for cyc in range(2):
+                await pg.evaluate(r"""async () => {
+                  var st = window.FFF_KBC.audioState();
+                  if (st.baseCtx && st.baseCtx.suspend) await st.baseCtx.suspend();
+                  if (st.v14Ctx && st.v14Ctx.suspend) await st.v14Ctx.suspend();
+                  Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+                  document.dispatchEvent(new Event('visibilitychange'));
+                }""")
+                await pg.wait_for_timeout(320)
+                await pg.evaluate(r"""() => {
+                  Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+                  document.dispatchEvent(new Event('visibilitychange'));
+                }""")
+                await pg.wait_for_timeout(150)
+                # Real tap + Resume card tap recovers both KBC AudioContexts + host AudioContext
+                await pg.touchscreen.tap(195, 420)
+                await pg.wait_for_timeout(200)
+                kc = await pg.evaluate(r"""async () => {
+                  var resumeBtn = document.getElementById('holdResume');
+                  if (resumeBtn && window.FFF_HELD) resumeBtn.click();
+                  await new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, 550));
+                  var st = window.FFF_KBC.audioState();
+                  var A = window.AUDIO && window.AUDIO.st;
+                  var b1 = st.baseCtx ? st.baseCtx.currentTime : 0;
+                  var v1 = st.v14Ctx ? st.v14Ctx.currentTime : 0;
+                  await new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, 160));
+                  var b2 = st.baseCtx ? st.baseCtx.currentTime : 0;
+                  var v2 = st.v14Ctx ? st.v14Ctx.currentTime : 0;
+                  return {
+                    base: st.base, v14: st.v14, muted: st.muted,
+                    baseDelta: +(b2 - b1).toFixed(3),
+                    v14Delta: +(v2 - v1).toFixed(3),
+                    hostState: A && A.ctx ? A.ctx.state : null,
+                    hostGain: A && A.out ? +A.out.gain.value.toFixed(3) : 1
+                  };
+                }""")
+                kc_ok = bool(
+                    kc.get("base") == "running"
+                    and kc.get("v14") == "running"
+                    and kc.get("muted") is False
+                    and kc.get("baseDelta", 0) > 0.05
+                    and kc.get("v14Delta", 0) > 0.05
+                    and kc.get("hostState") == "running"
+                    and kc.get("hostGain", 0) >= 0.85
+                )
+                kbc_cycles.append({"cycle": cyc + 1, "ok": kc_ok, **kc})
+            closed_clean = await pg.evaluate(r"""() => { window.FFF_KBC.close(false); return !window.FFF_KBC.isOpen(); }""")
             kbc_ok = bool(
-                kbc_res
-                and kbc_res.get("hpOk")
-                and len(kbc_res.get("enemyMods") or []) >= 1
-                and kbc_res.get("recBase") == "running"
-                and kbc_res.get("recV14") == "running"
-                and kbc_res.get("recMuted") is False
-                and kbc_res.get("closedClean")
+                kbc_init.get("hpOk")
+                and len(kbc_init.get("enemyMods") or []) >= 1
+                and all(c["ok"] for c in kbc_cycles)
+                and closed_clean
             )
-            rec("kbc_dual_ctx_recovery_and_host_seam", kbc_ok, str(kbc_res))
+            rec("kbc_dual_ctx_recovery_and_host_seam", kbc_ok, str({"init": kbc_init, "cycles": kbc_cycles, "closedClean": closed_clean}))
 
             # 5. Real overworld NPC challenger launch -> first win (star + record + return dialogue)
             #    -> rematch win with bet (yen + purse + dialogue) -> rematch loss with bet (yen loss + purse + dialogue)

@@ -73,6 +73,22 @@ def main():
     if not any("kitsune_boy_color.js" in x for x in fails):
         passes.append("kitsune_boy_color.js stepCPU implements all 5 AI habits")
 
+    # Permanent v6.7.27 sprite-atlas & removed-move checks (Erik Dec 25, 2026)
+    hardcoded_src = re.findall(r"\b(?:const|let|var)\s+[A-Z0-9_]+_SRC\s*=\s*\[\s*\d+", kbc)
+    if hardcoded_src:
+        fails.append(f"kitsune_boy_color.js contains hardcoded sprite-atlas pixel rectangle(s): {hardcoded_src}")
+    elif "ATLAS_META.lucien.cells.atk_2" not in kbc:
+        fails.append("kitsune_boy_color.js luSrcCell does not read live from ATLAS_META.lucien.cells.atk_2")
+    else:
+        passes.append("kitsune_boy_color.js has 0 hardcoded *_SRC sprite-atlas rectangles (reads live from ATLAS_META)")
+
+    removed_moves = ("drawGenzoSunblade", "goldenSunblade")
+    found_removed = [mv for mv in removed_moves if mv in kbc]
+    if found_removed:
+        fails.append(f"kitsune_boy_color.js still references removed move(s): {found_removed}")
+    else:
+        passes.append("kitsune_boy_color.js has 0 references to removed moves (drawGenzoSunblade, goldenSunblade)")
+
     for p in passes:
         print("PASS:", p)
     for fl in fails:
