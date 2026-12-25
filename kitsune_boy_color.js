@@ -484,84 +484,6 @@ function pickFrameSlot(st) {
   return 'idle_1';
 }
 
-/* SON GENZŌ GOLDEN SUNBLADE: crisp pixel-art katana blazing with golden flame-ki, drawn ONLY during his Super
-   (normal sig_1/sig_2 Ki specials stay untouched). Local space: feet origin, +x = facing. */
-function drawGenzoSunblade(c, st, ghostAlpha, silMode) {
-  const phase = st.superPhase || '';
-  let ang, gx, gy, ignite = 1;
-  if (phase === 'flash') {
-    const sf = (typeof STATE !== 'undefined') ? STATE.superFlash : null;
-    const prog = sf && sf.maxFrames ? 1 - sf.frames / sf.maxFrames : 1;
-    const k = Math.min(1, prog * 1.6);
-    ang = -2.62 + k * 0.62;
-    gx = -9 + k * 7;
-    gy = -44 - k * 10;
-    ignite = Math.min(1, 0.25 + prog * 1.4);
-  } else if (phase === 'coil') {
-    ang = -1.92; gx = 0; gy = -66;
-  } else {
-    const t = Math.min(1, (st.superT || 0) / 0.20);
-    const e = 1 - Math.pow(1 - t, 3);
-    ang = -1.80 + e * 2.05;
-    gx = 2 + e * 16;
-    gy = -64 + e * 28;
-  }
-  const L = 46;
-  c.save();
-  if (ghostAlpha) c.globalAlpha = ghostAlpha;
-  c.translate(gx, gy);
-  c.rotate(ang);
-  const flick = Math.floor((typeof STATE !== 'undefined' ? STATE.time : 0) * 24) % 3;
-  if (silMode) {
-    c.fillStyle = '#ffffff';
-    c.fillRect(4, -3, L + 2, 6);
-    c.fillRect(-9, -2, 12, 4);
-    c.fillRect(2, -6, 3, 12);
-    c.restore();
-    return;
-  }
-  c.fillStyle = '#FF7700';
-  c.beginPath();
-  c.moveTo(5, -4);
-  for (let s = 0; s <= 6; s++) {
-    const x = 5 + (s / 6) * L;
-    const up = (s % 2 === (flick % 2)) ? 11 + (s === 3 ? 3 : 0) : 6;
-    c.lineTo(x, -up * ignite - 3);
-  }
-  c.lineTo(L + 10, 0);
-  for (let s = 6; s >= 0; s--) {
-    const x = 5 + (s / 6) * L;
-    const dn = (s % 2 === ((flick + 1) % 2)) ? 7 : 4;
-    c.lineTo(x, dn * ignite + 3);
-  }
-  c.closePath(); c.fill();
-  c.fillStyle = '#2a1404';
-  c.fillRect(4, -4, L + 3, 8);
-  c.beginPath(); c.moveTo(L + 6, -4); c.lineTo(L + 13, 0); c.lineTo(L + 6, 4); c.closePath(); c.fill();
-  c.fillStyle = '#FFAA11';
-  c.fillRect(5, -3, L + 1, 6);
-  c.beginPath(); c.moveTo(L + 6, -3); c.lineTo(L + 11, 0); c.lineTo(L + 6, 3); c.closePath(); c.fill();
-  c.fillStyle = '#FFF5C0';
-  c.fillRect(6, -2, L, 2);
-  c.fillStyle = '#ffffff';
-  c.fillRect(8, -1, L - 4, 1);
-  c.fillStyle = '#1a1208'; c.fillRect(1, -7, 4, 14);
-  c.fillStyle = '#E8B84A'; c.fillRect(2, -6, 2, 12);
-  c.fillStyle = '#1c1014'; c.fillRect(-10, -2, 11, 5);
-  c.fillStyle = '#C8452A';
-  for (let h = 0; h < 4; h++) c.fillRect(-9 + h * 3, -2, 1, 5);
-  c.fillStyle = '#E8B84A'; c.fillRect(-12, -3, 3, 6);
-  c.fillStyle = '#F0B888'; c.fillRect(-6, -4, 6, 8);
-  c.fillStyle = '#C98A5C'; c.fillRect(-6, 2, 6, 2);
-  if (!ghostAlpha) {
-    c.fillStyle = '#FFF5C0';
-    const fr = 4 + flick * 1.5;
-    c.fillRect(L + 11, -fr, 2, fr * 2);
-    c.fillRect(L + 12 - fr, -1, fr * 2, 2);
-  }
-  c.restore();
-}
-
 function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
   if (st && st.superHidden && !ghostAlpha) return;
   const meta = ATLAS_META[def.id];
@@ -661,9 +583,6 @@ function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
     c.fillRect(-12, -def.h, 24, def.h);
   }
 
-  if (def.id === 'genzo' && act === 'super') {
-    drawGenzoSunblade(c, st, ghostAlpha, silMode);
-  }
 
   if (!ghostAlpha && !silMode && act === 'guard') {
     const gRatio = Math.max(0.08, Math.min(1, (st.guardHp != null ? st.guardHp : 100) / 100));
@@ -1802,29 +1721,32 @@ function drawInariArc(c, a) {
 function fireLucienShot(f, kind) {
   const dir = f.facing;
   if (kind === 'low') {
+    const x0 = f.x + dir * 28, y0 = f.y - 19;
     STATE.projectiles.push({
-      owner: f, x: f.x + dir * 28, y: f.y - 19,
-      vx: dir * 650, vy: 0, r: 8, dmg: 8,
-      kbX: 115, kbY: -115, life: 0.65, col1: '#FF33AA', col2: '#FFCCE8',
+      owner: f, x: x0, y: y0, px: x0, py: y0,
+      vx: dir * 650, vy: 0, r: 10, dmg: 8,
+      kbX: 115, kbY: -115, life: 1.15, col1: '#FF33AA', col2: '#FFCCE8',
       kind: 'bullet', light: true
     });
   } else if (kind === 'air' || kind === 'airHeavy') {
     const heavy = kind === 'airHeavy';
+    const x0 = f.x + dir * 24, y0 = f.y - f.def.h * 0.52;
     STATE.projectiles.push({
-      owner: f, x: f.x + dir * 24, y: f.y - f.def.h * 0.52,
-      vx: dir * (heavy ? 540 : 520), vy: heavy ? 340 : 285, r: heavy ? 10 : 8,
+      owner: f, x: x0, y: y0, px: x0, py: y0,
+      vx: dir * (heavy ? 540 : 520), vy: heavy ? 340 : 285, r: heavy ? 11 : 10,
       dmg: heavy ? 11 : 7, kbX: heavy ? 155 : 90, kbY: heavy ? 185 : -145,
-      life: 0.65, col1: '#FF33AA', col2: '#FFCCE8',
+      life: 1.15, col1: '#FF33AA', col2: '#FFCCE8',
       kind: 'bullet', light: !heavy, bounces: 1
     });
   } else {
     const isThird = kind === 'light3';
+    const x0 = f.x + dir * 30, y0 = f.y - f.def.h * 0.54;
     STATE.projectiles.push({
-      owner: f, x: f.x + dir * 30, y: f.y - f.def.h * 0.60,
-      vx: dir * (isThird ? 680 : 640), vy: 0, r: isThird ? 9 : 7,
+      owner: f, x: x0, y: y0, px: x0, py: y0,
+      vx: dir * (isThird ? 680 : 640), vy: 0, r: isThird ? 11 : 10,
       dmg: isThird ? 10 : (kind === 'light2' ? 8 : 7),
       kbX: isThird ? 150 : 95, kbY: isThird ? -155 : -90,
-      life: 0.62, col1: '#FF33AA', col2: '#FFCCE8',
+      life: 1.15, col1: '#FF33AA', col2: '#FFCCE8',
       kind: 'bullet', light: !isThird
     });
   }
@@ -1966,30 +1888,13 @@ function startSpecial(f, foe, isDash) {
     f.atkTotal = 0.44;
     f._luFan = { left: 6, cd: 0.02, dmgMul };
   } else if (id === 'genzo') {
-    /* v6.7.26: restored Bot 2's original two-hand CUPPED-HAND GOLDEN KI WAVE (pre-v6.7.24, a34323b9),
-       now aimed straight / up-diagonal / down-diagonal toward the opponent (VFX + hitbox follow the shot) */
-    f.vx = -f.facing * 70;
+    /* v6.7.27: Son Genzō two-hand cupped-hand GOLDEN KAMEHAMEHA beam (sig_1 charge -> sig_2 thrust),
+       aimed straight, up-diagonal, or down-diagonal toward the opponent from ground, platforms, or mid-air */
+    f.vx = -f.facing * 50;
     if (!f.onGround) f.vy = Math.min(f.vy, -65);
+    f.atkTotal = 0.56;
+    f._genzoBeamCharge = { t: 0, dur: 0.16, fired: false, dmgMul };
     spawnArc(f, { reach: 54, heavy: true, arc: 'special' }, true);
-    {
-      const gx = f.x + f.facing * 28, gy = f.y - f.def.h * 0.52;
-      let gang = 0, gaim = 'straight';
-      if (foe) {
-        const dy = (foe.y - foe.def.h * 0.52) - gy;
-        if (Math.abs(dy) > 26) {
-          const dx = Math.max(24, Math.abs(foe.x - gx));
-          gang = Math.max(-48 * Math.PI / 180, Math.min(48 * Math.PI / 180, Math.atan2(dy, dx)));
-          gaim = dy < 0 ? 'up' : 'down';
-        }
-      }
-      const gsp = 500;
-      STATE.projectiles.push({
-        owner: f, x: gx, y: gy,
-        vx: f.facing * Math.cos(gang) * gsp, vy: Math.sin(gang) * gsp,
-        r: 21, dmg: Math.round(15 * dmgMul),
-        kbX: 250, kbY: -195, life: 0.85, col1: '#FFAA11', col2: '#FFF088', kind: 'wave', genzoAim: gaim
-      });
-    }
   } else if (id === 'raven') {
     /* veil SHADOW ORB (homing) + 2 SPIRIT RING BLADES */
     spawnArc(f, { reach: 52, heavy: true, arc: 'special' }, true);
@@ -2051,14 +1956,14 @@ const SUPER_CONFIG = {
     zoom: 1.65
   },
   genzo: {
-    name: 'THOUSAND DRAGON FISTS!',
-    subtitle: 'MARTIAL SUPER',
+    name: 'GOLDEN KAMEHAMEHA!',
+    subtitle: 'KI BEAM SUPER',
     flashFrames: 40,
     coilDur: 0.167,
     releaseDur: 1.00,
-    flashSlot: 'idle_1',
-    coilSlot: 'launcher_2',
-    releaseSlot: 'atk_2',
+    flashSlot: 'sig_1',
+    coilSlot: 'sig_1',
+    releaseSlot: 'sig_2',
     zoom: 1.65
   },
   raven: {
@@ -2300,17 +2205,29 @@ function fireSuperPayload(f, foe) {
     f.superStage = 1;
     fireLucienSuperRound(f, foe, 0);
   } else if (id === 'genzo') {
-    /* SON GENZŌ: GOLDEN SUNBLADE — downward-forward sword swing; the crescent wave launches after the swing (~12 frames)! */
-    f.superStage = 0;
+    /* v6.7.27 SON GENZŌ SUPER: TWO-HAND CUPPED GOLDEN KAMEHAMEHA BEAM (aimed straight / up-diag / down-diag) */
+    f.superStage = 1;
     f.vx = -f.facing * 30;
     dropBodyAfterimage(f, 0.30);
-    triggerCamKick(f.facing * 4, 3);
-  } else if (id === '__genzo_unused_beam') {
+    SFX.superWave();
+    triggerCamKick(f.facing * 10, -4);
+    STATE.shakeT = 0.24; STATE.shakeMag = 6.0;
+    const gx = f.x + f.facing * 32, gy = f.y - f.def.h * 0.56;
+    let gang = 0, gaim = 'straight';
+    if (foe) {
+      const dy = (foe.y - foe.def.h * 0.52) - gy;
+      if (Math.abs(dy) > 22) {
+        const dx = Math.max(24, Math.abs(foe.x - gx));
+        gang = Math.max(-48 * Math.PI / 180, Math.min(48 * Math.PI / 180, Math.atan2(dy, dx)));
+        gaim = dy < 0 ? 'up' : 'down';
+      }
+    }
+    const bvx = f.facing * Math.cos(gang), bvy = Math.sin(gang);
     STATE.projectiles.push({
       owner: f,
-      x: f.x + f.facing * 32,
-      y: f.y - f.def.h * 0.56,
-      vx: f.facing * 0.01, vy: 0,
+      x: gx, y: gy,
+      vx: bvx, vy: bvy,
+      ang: gang, dir: f.facing, genzoAim: gaim,
       r: 34, beamLen: 640,
       dmg: 5, finalDmg: 22,
       hitsLeft: 6, hitCd: 0,
@@ -2321,11 +2238,12 @@ function fireSuperPayload(f, foe) {
       isSuper: true
     });
     for (let k = 0; k < 22; k++) {
+      const sp = 180 + Math.random() * 380;
       STATE.particles.push({
-        x: f.x + f.facing * (28 + Math.random() * 44),
-        y: f.y - f.def.h * 0.56 + (Math.random() - 0.5) * 44,
-        vx: f.facing * (180 + Math.random() * 380),
-        vy: (Math.random() - 0.5) * 140,
+        x: gx + bvx * (10 + Math.random() * 44),
+        y: gy + bvy * (10 + Math.random() * 44) + (Math.random() - 0.5) * 34,
+        vx: bvx * sp + (Math.random() - 0.5) * 70,
+        vy: bvy * sp + (Math.random() - 0.5) * 90,
         life: 0.24 + Math.random() * 0.16, maxLife: 0.40,
         size: 3 + Math.random() * 3.5,
         color: k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#FFAA11' : '#FFF088')
@@ -2395,40 +2313,7 @@ stepSuperRelease = function (f, foe, dt) {
 };
 function stepSuperRelease(f, foe, dt) {
   const id = f.def.id;
-  if (id === 'genzo') {
-    if (f.superStage === 0 && f.superT >= 0.20) {
-      f.superStage = 1;
-      SFX.superWave();
-      triggerCamKick(f.facing * 12, -5);
-      STATE.shakeT = 0.26; STATE.shakeMag = 6.5;
-      spawnArc(f, { reach: 90, heavy: true, arc: 'slash' }, true);
-      STATE.projectiles.push({
-        owner: f,
-        x: f.x + f.facing * 58,
-        y: ARENA.floorY - 62,
-        vx: f.facing * 275, vy: 0,
-        r: 50, halfW: 46, halfH: 70,
-        dmg: 8, finalDmg: 22,
-        hitsLeft: 4, hitCd: 0,
-        kbX: 440, kbY: -330,
-        life: 2.30,
-        col1: '#FFAA11', col2: '#FF7700',
-        kind: 'goldenSunblade',
-        isSuper: true
-      });
-      for (let k = 0; k < 22; k++) {
-        STATE.particles.push({
-          x: f.x + f.facing * (30 + Math.random() * 30),
-          y: ARENA.floorY - 8 - Math.random() * 100,
-          vx: f.facing * (120 + Math.random() * 300),
-          vy: -60 - Math.random() * 160,
-          life: 0.26 + Math.random() * 0.16, maxLife: 0.42,
-          size: 3 + Math.random() * 3.6,
-          color: k % 3 === 0 ? '#ffffff' : (k % 3 === 1 ? '#FFAA11' : '#FF7700')
-        });
-      }
-    }
-  } else if (id === 'magnus') {
+  if (id === 'magnus') {
     if (f.superStage === 1 && f.superT >= 0.28) {
       f.superStage = 2;
       f.superSlotOverride = 'launcher_2';
@@ -3636,22 +3521,23 @@ function stepFight(rawDt) {
     if (ff._genzoBeamCharge && !ff._genzoBeamCharge.fired) {
       ff._genzoBeamCharge.t += rawDt;
       const ox = ff.x + ff.facing * 24, oy = ff.y - ff.def.h * 0.52;
-      if (Math.random() < 0.7) {
+      if (Math.random() < 0.75) {
         const a = Math.random() * Math.PI * 2;
-        STATE.particles.push({ x: ox + Math.cos(a) * 18, y: oy + Math.sin(a) * 18, vx: -Math.cos(a) * 85, vy: -Math.sin(a) * 85, r: 3.5, col: '#FFF088', life: 0.16, maxLife: 0.16 });
+        STATE.particles.push({ x: ox + Math.cos(a) * 18, y: oy + Math.sin(a) * 18, vx: -Math.cos(a) * 85, vy: -Math.sin(a) * 85, size: 3.5, color: '#FFF088', life: 0.16, maxLife: 0.16 });
       }
       if (ff._genzoBeamCharge.t >= ff._genzoBeamCharge.dur) {
         ff._genzoBeamCharge.fired = true;
         const dm = ff._genzoBeamCharge.dmgMul || 1;
-        let ang = 0;
+        let ang = 0, gaim = 'straight';
         if (foe) {
           const tx = foe.x, ty = foe.y - foe.def.h * 0.52;
           const dy = ty - oy;
-          if (Math.abs(dy) <= 28) { ang = 0; }
+          if (Math.abs(dy) <= 22) { ang = 0; gaim = 'straight'; }
           else {
-            const dx = Math.max(12, Math.abs(tx - ox));
-            const maxA = 42 * Math.PI / 180;
+            const dx = Math.max(16, Math.abs(tx - ox));
+            const maxA = 48 * Math.PI / 180;
             ang = Math.max(-maxA, Math.min(maxA, Math.atan2(dy, dx)));
+            gaim = dy < 0 ? 'up' : 'down';
           }
         }
         ff._genzoBeamLastAng = ang;
@@ -3659,9 +3545,9 @@ function stepFight(rawDt) {
         STATE.projectiles.push({
           owner: ff, x: ox, y: oy,
           vx: ff.facing * Math.cos(ang), vy: Math.sin(ang),
-          ang, dir: ff.facing, len: 380, r: 20,
+          ang, dir: ff.facing, genzoAim: gaim, len: 440, r: 22,
           dmg: Math.round(18 * dm), kbX: 280, kbY: -200,
-          life: 0.34, maxLife: 0.34, col1: '#FFAA11', col2: '#FFF088',
+          life: 0.36, maxLife: 0.36, col1: '#FFAA11', col2: '#FFF088',
           kind: 'genzoBeam', hitDone: false
         });
       }
@@ -3761,7 +3647,8 @@ function stepFight(rawDt) {
         });
       }
     }
-    pr.x += pr.vx * dt; pr.y += pr.vy * dt;
+    pr.px = pr.x; pr.py = pr.y;
+    if (pr.kind !== 'genzoBeam' && pr.kind !== 'goldenKiBeam') { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
     if (pr.bounces && (pr.x < ARENA.leftWall || pr.x > ARENA.rightWall)) {
       pr.vx = -pr.vx; pr.bounces--;
       for (let k = 0; k < 4; k++) STATE.particles.push({ x: pr.x, y: pr.y, vx: (Math.random()-0.5)*160, vy: (Math.random()-0.5)*160, life: 0.14, maxLife: 0.14, size: 2.5, color: '#FF33AA' });
@@ -3770,54 +3657,32 @@ function stepFight(rawDt) {
       pr.y = ARENA.floorY - 4; pr.vy = -Math.abs(pr.vy) * 0.72; pr.bounces--;
       for (let k = 0; k < 4; k++) STATE.particles.push({ x: pr.x, y: pr.y, vx: (Math.random()-0.5)*160, vy: -40 - Math.random()*110, life: 0.14, maxLife: 0.14, size: 2.5, color: '#FF33AA' });
     }
-    if (pr.kind === 'goldenSunblade') {
-      const dir = pr.vx >= 0 ? 1 : -1;
-      for (let k = 0; k < 3; k++) {
-        STATE.particles.push({
-          x: pr.x - dir * (14 + Math.random() * 60),
-          y: ARENA.floorY - 6 - Math.random() * 118,
-          vx: -dir * (70 + Math.random() * 160),
-          vy: -50 - Math.random() * 110,
-          life: 0.20 + Math.random() * 0.14, maxLife: 0.34,
-          size: 2.5 + Math.random() * 3.4,
-          color: Math.random() < 0.28 ? '#FFF5C0' : (Math.random() < 0.66 ? '#FFAA11' : '#FF7700')
-        });
-      }
-      if (pr.hitCd > 0) pr.hitCd -= dt;
-      const ovX = Math.abs(pr.x - target.x) < pr.halfW + target.def.w * 0.5;
-      const ovY = Math.abs(pr.y - (target.y - target.def.h * 0.5)) < pr.halfH;
-      if (ovX && ovY && pr.hitsLeft > 0 && pr.hitCd <= 0) {
-        const isFinal = pr.hitsLeft === 1;
-        pr.hitsLeft--;
-        if (!isFinal) {
-          pr.hitCd = 0.10;
-          applyHit(pr.owner, target, pr.dmg, 95, -45, false, 4, false, { isSuperTick: true, noMeterGain: true, kickX: dir * 7, kickY: -3 });
-        } else {
-          pr.hitCd = 99;
-          applyHit(pr.owner, target, pr.finalDmg, pr.kbX, pr.kbY, true, 12, true, { isSuperFinal: true, noMeterGain: true, kickX: dir * 20, kickY: -12 });
-        }
-      }
-    }
-    if (pr.kind === 'goldenSunblade') {
-      /* multi-hit handled above; skip the generic single-hit/removal branch */
-    } else if (pr.kind === 'goldenKiBeam') {
-      const dir = pr.vx >= 0 ? 1 : -1;
+    if (pr.kind === 'goldenKiBeam') {
+      const dir = pr.dir || (pr.vx >= 0 ? 1 : -1);
+      const bLen = pr.beamLen || 640;
+      const mag = Math.hypot(pr.vx, pr.vy) || 1;
+      const ux = pr.vx / mag, uy = pr.vy / mag;
       pr.x = pr.owner.x + dir * 32;
       pr.y = pr.owner.y - pr.owner.def.h * 0.56;
       if (pr.hitCd > 0) pr.hitCd -= dt;
       for (let k = 0; k < 2; k++) {
+        const dAlong = 20 + Math.random() * 340;
+        const sp = 220 + Math.random() * 300;
         STATE.particles.push({
-          x: pr.x + dir * (20 + Math.random() * 340),
-          y: pr.y + (Math.random() - 0.5) * 46,
-          vx: dir * (220 + Math.random() * 300),
-          vy: (Math.random() - 0.5) * 110,
+          x: pr.x + ux * dAlong + (Math.random() - 0.5) * 28,
+          y: pr.y + uy * dAlong + (Math.random() - 0.5) * 28,
+          vx: ux * sp, vy: uy * sp + (Math.random() - 0.5) * 80,
           life: 0.16, maxLife: 0.16, size: 2.5 + Math.random() * 3,
           color: Math.random() < 0.35 ? '#ffffff' : (Math.random() < 0.7 ? '#FFAA11' : '#FFF088')
         });
       }
-      const inFront = dir > 0 ? (target.x >= pr.x - 10) : (target.x <= pr.x + 10);
-      const ovY = Math.abs(pr.y - (target.y - target.def.h * 0.52)) < 58;
-      if (inFront && ovY && pr.hitsLeft > 0 && pr.hitCd <= 0) {
+      const bx1 = pr.x, by1 = pr.y;
+      const bx2 = bx1 + ux * bLen, by2 = by1 + uy * bLen;
+      const tx = target.x, ty = target.y - target.def.h * 0.52;
+      const tProj = Math.max(0, Math.min(1, ((tx - bx1) * (bx2 - bx1) + (ty - by1) * (by2 - by1)) / (bLen * bLen)));
+      const cx = bx1 + (bx2 - bx1) * tProj, cy = by1 + (by2 - by1) * tProj;
+      const hitBeam = Math.hypot(tx - cx, ty - cy) < 54;
+      if (hitBeam && pr.hitsLeft > 0 && pr.hitCd <= 0) {
         const isFinal = pr.hitsLeft === 1;
         pr.hitsLeft--;
         if (!isFinal) {
@@ -3829,13 +3694,16 @@ function stepFight(rawDt) {
         }
       }
     } else if (pr.kind === 'genzoBeam') {
-      /* v6.7.24: locked straight chest-aimed golden beam, no mid-beam bending */
+      /* v6.7.27: locked straight / up-diagonal / down-diagonal golden Kamehameha beam */
+      const bLen = pr.len || 440;
+      const mag = Math.hypot(pr.vx, pr.vy) || 1;
+      const ux = pr.vx / mag, uy = pr.vy / mag;
       const bx1 = pr.x, by1 = pr.y;
-      const bx2 = pr.x + pr.vx * pr.len, by2 = pr.y + pr.vy * pr.len;
+      const bx2 = bx1 + ux * bLen, by2 = by1 + uy * bLen;
       const tx = target.x, ty = target.y - target.def.h * 0.52;
-      const tProj = Math.max(0, Math.min(1, ((tx - bx1) * (bx2 - bx1) + (ty - by1) * (by2 - by1)) / (pr.len * pr.len)));
+      const tProj = Math.max(0, Math.min(1, ((tx - bx1) * (bx2 - bx1) + (ty - by1) * (by2 - by1)) / (bLen * bLen)));
       const cx = bx1 + (bx2 - bx1) * tProj, cy = by1 + (by2 - by1) * tProj;
-      if (!pr.hitDone && Math.hypot(tx - cx, ty - cy) < 28) {
+      if (!pr.hitDone && Math.hypot(tx - cx, ty - cy) < 34) {
         pr.hitDone = true;
         applyHit(pr.owner, target, pr.dmg, pr.kbX, pr.kbY, true, 6, false);
       }
@@ -3888,9 +3756,23 @@ function stepFight(rawDt) {
         }
       }
     } else {
-      const hitDist = pr.kind === 'crimsonWave'
-        ? (Math.abs(pr.x - target.x) < 34 + target.def.w * 0.5 && Math.abs(pr.y - (target.y - target.def.h * 0.52)) < 48)
-        : (Math.hypot(pr.x - target.x, pr.y - (target.y - target.def.h * 0.52)) < pr.r + target.def.w * 0.55);
+      let hitDist = false;
+      if (pr.kind === 'crimsonWave') {
+        hitDist = (Math.abs(pr.x - target.x) < 34 + target.def.w * 0.5 && Math.abs(pr.y - (target.y - target.def.h * 0.52)) < 48);
+      } else if (pr.kind === 'bullet' || pr.kind === 'lucienSprayShot') {
+        const R = pr.r + target.def.w * 0.55;
+        const top = target.y - target.def.h * 0.96, bot = target.y;
+        const x1 = pr.px !== undefined ? pr.px : pr.x, y1 = pr.py !== undefined ? pr.py : pr.y;
+        const x2 = pr.x, y2 = pr.y;
+        for (let step = 0; step <= 4; step++) {
+          const tt = step / 4;
+          const sx = x1 + (x2 - x1) * tt, sy = y1 + (y2 - y1) * tt;
+          const by = Math.max(top, Math.min(bot, sy));
+          if (Math.hypot(sx - target.x, sy - by) < R) { hitDist = true; break; }
+        }
+      } else {
+        hitDist = (Math.hypot(pr.x - target.x, pr.y - (target.y - target.def.h * 0.52)) < pr.r + target.def.w * 0.55);
+      }
       if (hitDist && !pr.hitDone) {
         const isHeavy = !pr.light;
         applyHit(pr.owner, target, pr.dmg, pr.kbX, pr.kbY, isHeavy, pr.kind === 'heavyBullet' || pr.kind === 'crimsonWave' ? 6 : (isHeavy ? 4 : 2), pr.kind === 'homing');
@@ -4181,7 +4063,7 @@ function drawArena(c) {
       c.moveTo(0, -cr - 8); c.lineTo(0, -cr * 0.4); c.moveTo(0, cr * 0.4); c.lineTo(0, cr + 8);
       c.stroke();
     } else if (supF.id === 'genzo') {
-      /* Rising golden ember sparks off the drawn, igniting Sunblade */
+      /* Rising golden Ki sparks gathering around Genzō's cupped hands */
       for (let e = 0; e < 3; e++) {
         STATE.particles.push({
           x: supF.owner.x + (Math.random() - 0.5) * 40,
@@ -4191,7 +4073,7 @@ function drawArena(c) {
           color: Math.random() < 0.4 ? '#FFF5C0' : '#FFAA11'
         });
       }
-      /* Inward-pulling golden wind-lines swirling around Genzō as he draws the sword */
+      /* Inward-pulling golden Ki wind-lines swirling into Genzō's cupped-hand Kamehameha */
       const px = supF.owner.x - supF.owner.facing * 6;
       const py = supF.owner.y - supF.owner.def.h * 0.50;
       c.translate(px, py);
@@ -4350,69 +4232,12 @@ function drawArena(c) {
       c.beginPath(); c.arc(-6, 0, pr.r + 6, -1.0, 1.0); c.stroke();
       c.strokeStyle = '#ffffff'; c.lineWidth = 4;
       c.beginPath(); c.arc(-6, 0, pr.r + 6, -0.85, 0.85); c.stroke();
-    } else if (pr.kind === 'goldenSunblade') {
-      /* SON GENZŌ SUPER: TOWERING GOLDEN FLAME-KI CRESCENT SLASH WAVE (Golden Sunblade!) */
-      const pulse = 1 + Math.sin(STATE.time * 40) * 0.04;
-      const floorOff = 62;
-      const topY = floorOff - 128 * pulse;
-      const botY = floorOff + 2;
-      const crescent = (lead, bulge, back) => {
-        c.beginPath();
-        c.moveTo(lead - 10, topY + 6);
-        c.quadraticCurveTo(lead + bulge, (topY + botY) * 0.5, lead - 10, botY);
-        c.quadraticCurveTo(lead - back, (topY + botY) * 0.5, lead - 10, topY + 6);
-        c.closePath();
-      };
-      /* Trailing flame-ki ribbons streaming behind */
-      c.globalAlpha = 0.8;
-      for (let rb = 0; rb < 3; rb++) {
-        const ry = topY + 26 + rb * 36;
-        const wob = Math.sin(STATE.time * 26 + rb * 2.1) * 6;
-        c.fillStyle = rb === 1 ? '#FFAA11' : '#FF7700';
-        c.beginPath();
-        c.moveTo(-18, ry - 5);
-        c.quadraticCurveTo(-60, ry - 12 + wob, -118 - rb * 14, ry + wob);
-        c.quadraticCurveTo(-60, ry + 8 + wob, -18, ry + 5);
-        c.closePath(); c.fill();
-      }
-      /* Outer dark-ink crescent silhouette */
-      c.globalAlpha = 0.9;
-      c.fillStyle = '#2a1204';
-      crescent(40, 62, 78);
-      c.fill();
-      /* Fiery orange outer crescent */
-      c.globalAlpha = 1;
-      c.fillStyle = '#FF7700';
-      crescent(36, 56, 70);
-      c.fill();
-      /* Golden flame-ki crescent body */
-      c.fillStyle = '#FFAA11';
-      crescent(34, 48, 56);
-      c.fill();
-      /* White-hot leading edge */
-      c.fillStyle = '#FFF5C0';
-      c.beginPath();
-      c.moveTo(24, topY + 10);
-      c.quadraticCurveTo(34 + 50, (topY + botY) * 0.5, 24, botY - 4);
-      c.quadraticCurveTo(20 + 40, (topY + botY) * 0.5, 24, topY + 10);
-      c.closePath(); c.fill();
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.moveTo(25, topY + 18);
-      c.quadraticCurveTo(31 + 44, (topY + botY) * 0.5, 25, botY - 12);
-      c.quadraticCurveTo(24 + 38, (topY + botY) * 0.5, 25, topY + 18);
-      c.closePath(); c.fill();
-      /* Spinning golden ember rings orbiting the crescent */
-      for (let rg = 0; rg < 3; rg++) {
-        const a = STATE.time * 9 + rg * 2.1;
-        const ox = -6 + Math.cos(a) * 26;
-        const oy = (topY + botY) * 0.5 + Math.sin(a) * 52;
-        c.strokeStyle = rg === 0 ? '#ffffff' : '#FFF5C0';
-        c.lineWidth = 2.4;
-        c.beginPath(); c.ellipse(ox, oy, 9, 5, a * 0.5, 0, Math.PI * 2); c.stroke();
-      }
     } else if (pr.kind === 'goldenKiBeam') {
-      /* SON GENZŌ SUPER: SUSTAINED ROARING GOLDEN KI BEAM (roaring energy beam!) */
+      /* SON GENZŌ SUPER: SUSTAINED ROARING GOLDEN KAMEHAMEHA BEAM (aimed straight / up-diag / down-diag) */
+      c.restore();
+      c.save();
+      c.translate(pr.x, pr.y);
+      c.rotate(Math.atan2(pr.vy, pr.vx));
       const k = Math.min(1, pr.life / (pr.maxLife * 0.25));
       const pulse = 1 + Math.sin(STATE.time * 60) * 0.08;
       const H = 36 * pulse * k;
@@ -4461,10 +4286,13 @@ function drawArena(c) {
       c.beginPath(); c.arc(4, 0, bw * 0.85, 0, Math.PI * 2); c.fillStyle = '#FFF088'; c.fill();
       c.beginPath(); c.arc(4, 0, bw * 0.45, 0, Math.PI * 2); c.fillStyle = '#FFFFFF'; c.fill();
     } else if (pr.kind === 'lucienSprayShot') {
-      c.fillStyle = '#FF33AA';
-      c.fillRect(-10, -3, 18, 6);
-      c.fillStyle = '#FFFFFF';
-      c.fillRect(-6, -1.5, 12, 3);
+      /* v6.7.27: crisp compact pistol round (no laser bar) */
+      const ang = Math.atan2(pr.vy, Math.abs(pr.vx) || 1);
+      c.rotate(ang);
+      c.fillStyle = 'rgba(255,51,170,0.32)'; c.fillRect(-11, -1.5, 7, 3);
+      c.fillStyle = '#240518'; c.fillRect(-5, -2.5, 12, 5);
+      c.fillStyle = '#FF33AA'; c.fillRect(-4, -1.8, 10, 3.6);
+      c.fillStyle = '#FFFFFF'; c.fillRect(0, -1, 5, 2);
     } else if (pr.kind === 'lucienRailBeam') {
       /* LUCIEN SUPER: FINAL HEAVY PIERCING RAIL BEAM SPANNING THE ENTIRE STAGE! */
       const k = Math.max(0, pr.life / pr.maxLife);
@@ -4697,12 +4525,13 @@ function drawArena(c) {
       c.closePath(); c.fill();
       c.fillStyle = '#182238'; c.fillRect(-1.5, -1.5, 3, 3);
     } else if (pr.kind === 'bullet') {
-      /* LUCIEN LIGHT PISTOL TRACER BULLET */
-      const ang = Math.atan2(pr.vy, Math.abs(pr.vx));
+      /* v6.7.27: crisp compact pistol round (replaces 40px laser streak) */
+      const ang = Math.atan2(pr.vy, Math.abs(pr.vx) || 1);
       c.rotate(ang);
-      c.fillStyle = '#1c0414'; c.fillRect(-30, -4, 40, 8);
-      c.fillStyle = pr.col1; c.fillRect(-26, -3, 36, 6);
-      c.fillStyle = '#ffffff'; c.fillRect(-10, -1.5, 22, 3);
+      c.fillStyle = 'rgba(255,51,170,0.30)'; c.fillRect(-12, -1.5, 8, 3);
+      c.fillStyle = '#240518'; c.fillRect(-5, -2.6, 12, 5.2);
+      c.fillStyle = pr.col1; c.fillRect(-4, -1.8, 10, 3.6);
+      c.fillStyle = '#ffffff'; c.fillRect(0, -1.0, 5.5, 2.0);
     } else {
       c.fillStyle = pr.col1; c.beginPath(); c.arc(0, 0, pr.r, 0, Math.PI * 2); c.fill();
       c.fillStyle = pr.col2; c.beginPath(); c.arc(0, 0, pr.r * 0.58, 0, Math.PI * 2); c.fill();
@@ -9505,18 +9334,21 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     }
   };
 
-  /* ---------- 4 + 5. Lucien pose builder: rotate his own extended gun arm from the atk_2 frame ---------- */
-  const LU_SRC = [88, 146, 103, 137, 41.2, 137];
-  const LU_PX = 53.0, LU_PY = 27.0, LU_ET = 50, LU_ER = 16;
+  /* ---------- 4 + 5. Lucien pose builder: rotate his own extended gun arm from live ATLAS_META.lucien.cells.atk_2 ---------- */
+  function luSrcCell() {
+    return ATLAS_META && ATLAS_META.lucien && ATLAS_META.lucien.cells && ATLAS_META.lucien.cells.atk_2;
+  }
+  const LU_PX = 56.0, LU_PY = 26.0, LU_ET = 50, LU_ER = 16;
   const LU_POSES = {};
   let LU_SRC_DATA = null;
   function luSrcData() {
     if (LU_SRC_DATA) return LU_SRC_DATA;
+    const cell = luSrcCell();
     const img = ATLAS_IMG.lucien;
-    if (!img || !(img.complete || img.width) || !(img.naturalWidth || img.width)) return null;
-    const cv = document.createElement('canvas'); cv.width = LU_SRC[2]; cv.height = LU_SRC[3];
+    if (!cell || !img || !(img.complete || img.width) || !(img.naturalWidth || img.width)) return null;
+    const cv = document.createElement('canvas'); cv.width = cell[2]; cv.height = cell[3];
     const g = cv.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, LU_SRC[0], LU_SRC[1], LU_SRC[2], LU_SRC[3], 0, 0, LU_SRC[2], LU_SRC[3]);
+    g.drawImage(img, cell[0], cell[1], cell[2], cell[3], 0, 0, cell[2], cell[3]);
     LU_SRC_DATA = g.getImageData(0, 0, cv.width, cv.height);
     return LU_SRC_DATA;
   }
@@ -9524,11 +9356,12 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
   function luPose(ang, flash) {
     const key = ang + (flash ? 'f' : 'n');
     if (LU_POSES[key]) return LU_POSES[key];
-    const src = luSrcData(); if (!src) return null;
-    const cw = LU_SRC[2], ch = LU_SRC[3], W = cw + LU_ER, H = ch + LU_ET;
+    const cell = luSrcCell();
+    const src = luSrcData(); if (!src || !cell) return null;
+    const cw = cell[2], ch = cell[3], W = cw + LU_ER, H = ch + LU_ET;
     const sd = src.data;
     const mask = new Uint8Array(cw * ch);
-    for (let y = 0; y < 34; y++) for (let x = 51; x < cw; x++) {
+    for (let y = 0; y < 32; y++) for (let x = 56; x < cw; x++) {
       if (sd[(y * cw + x) * 4 + 3] > 0) mask[y * cw + x] = 1;          /* whole gun arm incl. baked flash is lifted */
     }
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -9545,7 +9378,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
       const dx = X - LU_PX, dy = Y - py;
       const sx = Math.round(LU_PX + dx * ca + dy * sa), sy = Math.round(py - dx * sa + dy * ca) - LU_ET;
       if (sy < 0 || sy >= ch || sx < 0 || sx >= cw || !mask[sy * cw + sx]) continue;
-      if (!flash && sx >= 79) continue;                                 /* no muzzle flash on this frame */
+      if (!flash && sx >= 99) continue;                                 /* no muzzle flash on this frame */
       const di = (Y * W + X) * 4; /* raised gun arm draws in front of hair / face */
       const si = (sy * cw + sx) * 4;
       od[di] = sd[si]; od[di + 1] = sd[si + 1]; od[di + 2] = sd[si + 2]; od[di + 3] = sd[si + 3];
@@ -9554,9 +9387,9 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     LU_POSES[key] = cv;
     return cv;
   }
-  /* barrel tip in pose pixels for a given arm angle (tip ~(92,16) at angle 0) */
+  /* barrel tip in pose pixels for a given arm angle (tip ~(99,16) at angle 0) */
   function luTip(ang) {
-    const a = -ang * Math.PI / 180, dx = 93 - LU_PX, dy = 16 - LU_PY;
+    const a = -ang * Math.PI / 180, dx = 99 - LU_PX, dy = 16 - LU_PY;
     return [LU_PX + dx * Math.cos(a) - dy * Math.sin(a), LU_PY + LU_ET + dx * Math.sin(a) + dy * Math.cos(a)];
   }
   function luIsFlourish(st) { return false; /* v14b: Erik reverted Lucien's 3rd-A / up launcher to the original kick-up animation */ }
@@ -9567,8 +9400,10 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     return false;
   }
   function luPoseTransform(c, meta) {
+    const cell = luSrcCell();
     const scale = meta.scale;
-    return { scale, dx: Math.round(-LU_SRC[4] * scale), dy: Math.round(-(LU_SRC[5] + LU_ET) * scale) };
+    const ax = cell ? cell[4] : 74, ay = cell ? cell[5] : 142;
+    return { scale, dx: Math.round(-ax * scale), dy: Math.round(-(ay + LU_ET) * scale) };
   }
   function luDrawPose(c, st, cv, meta) {
     const t = luPoseTransform(c, meta);
@@ -9689,26 +9524,33 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
       if (pr.owner !== f || pr.isSuper || pr.lucienDownShot) continue;
       if (pr.kind !== 'bullet' && pr.kind !== 'heavyBullet' && pr.kind !== 'lucienSprayShot') continue;
       const sp = Math.hypot(pr.vx, pr.vy) || 640;
+      const cell = luSrcCell();
+      const ax = cell ? cell[4] : 74, ay = cell ? cell[5] : 142;
       const tip = luTip(0);
-      let mx = f.x + dir * (-LU_SRC[4] + tip[0]) * sc;
-      let my = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
+      let mx = f.x + dir * (-ax + tip[0]) * sc;
+      let my = f.y + (-(ay + LU_ET) + tip[1]) * sc;
       if (!f.onGround) { mx = f.x + dir * 24; my = f.y - f.def.h * 0.52; }
       ang = 0; aim = 'straight';
       if (foe) {
         const fy = foe.y - foe.def.h * 0.52;
         const dy = fy - my;
         let dx = (foe.x - mx) * dir;
-        if (Math.abs(dy) > 22 && dx > -10) {
+        if (dx > -10) {
           dx = Math.max(28, dx);
-          ang = Math.atan2(dy, dx);
-          ang = Math.max(-62 * Math.PI / 180, Math.min(62 * Math.PI / 180, ang));
-          aim = dy < 0 ? 'up' : 'down';
+          if (Math.abs(dy) > 22) {
+            ang = Math.max(-62 * Math.PI / 180, Math.min(62 * Math.PI / 180, Math.atan2(dy, dx)));
+            aim = dy < 0 ? 'up' : 'down';
+          } else {
+            /* Level duel: gentle aim directly at opponent chest so far-range shots never sail over hitbox */
+            ang = Math.max(-14 * Math.PI / 180, Math.min(14 * Math.PI / 180, Math.atan2(dy, dx)));
+            aim = 'straight';
+          }
         }
       }
       if (aim === 'up' && f.onGround) {
         const t2 = luTip(40);
-        mx = f.x + dir * (-LU_SRC[4] + t2[0]) * sc;
-        my = f.y + (-(LU_SRC[5] + LU_ET) + t2[1]) * sc;
+        mx = f.x + dir * (-ax + t2[0]) * sc;
+        my = f.y + (-(ay + LU_ET) + t2[1]) * sc;
         const fy = foe.y - foe.def.h * 0.52;
         let dx = Math.max(28, (foe.x - mx) * dir);
         ang = Math.atan2(fy - my, dx);
@@ -9717,6 +9559,8 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
       pr.x = mx; pr.y = my;
       pr.vx = dir * Math.cos(ang) * sp;
       pr.vy = Math.sin(ang) * sp;
+      pr.r = Math.max(pr.r || 9, 10);
+      pr.life = Math.max(pr.life || 0, 1.15);
       pr.kbAimAng = ang;
       pr.luAim = aim;
       pr.px = pr.x; pr.py = pr.y;
@@ -10898,7 +10742,7 @@ root.FFF_KBC = {
   recoverAudio: function () { return SFX.recover(); },
   audioState: function () { return SFX.audioState(); }
 };
-['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evName) {
+['pointerdown', 'touchstart', 'touchend', 'click', 'keydown'].forEach(function (evName) {
   kbcOverlay.addEventListener(evName, function () {
     if (!KBC_OPEN) return;
     try { SFX.recover(); } catch (e) {}
