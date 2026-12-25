@@ -116163,7 +116163,8 @@ var CODEX2_ICONS = {
       return '<button type="button" class="cx2-row locked" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:#5a4a33"></i><span class="th' + (sil ? ' sil' : '') + '">' + (sil ? '<img alt="" src="' + esc(sil) + '">' : svg('lock')) + '</span><span class="t"><b>???</b><span class="hint">' + svg('lock', 'sm') + esc(r.hint ? 'Unlock: ' + r.hint : 'Keep exploring.') + '</span></span></button>';
     }
     var img = (r.tab === 'people' || r.tab === 'enemies') ? portrait(x.id, r) : '';
-    return '<button type="button" class="cx2-row" data-cx2-id="' + esc(x.id) + '"><i class="bar" style="background:' + stripeOf(r) + '"></i><span class="th">' + (img ? '<img alt="" src="' + esc(img) + '">' : svg(iconOf(x.id))) + '</span>' +
+    var dot = x.isNew ? '<i class="cx2-dot cx2-dot-row" aria-label="New"></i>' : '';
+    return '<button type="button" class="cx2-row" data-cx2-id="' + esc(x.id) + '">' + dot + '<i class="bar" style="background:' + stripeOf(r) + '"></i><span class="th">' + (img ? '<img alt="" src="' + esc(img) + '">' : svg(iconOf(x.id))) + '</span>' +
       '<span class="t"><b>' + esc(x.name) + '</b><small>' + esc(r.role || '') + '</small></span></button>';
   }
 
@@ -116187,7 +116188,8 @@ var CODEX2_ICONS = {
       if (!list.length) return '';
       var out = '<div class="cx2-sgrp"><div class="cx2-sgh"><b>' + esc(title) + '</b><hr><span>' + esc(sub) + '</span></div>';
       list.forEach(function (it) {
-        out += '<button type="button" class="cx2-srow" data-cx2-tut="' + esc(it.id) + '">' +
+        var sdot = (SAVE.cx2New && SAVE.cx2New[it.id]) ? '<i class="cx2-dot cx2-dot-row" aria-label="New"></i>' : '';
+        out += '<button type="button" class="cx2-srow" data-cx2-tut="' + esc(it.id) + '">' + sdot +
           '<img alt="' + esc(it.m.name) + '" src="' + esc(it.m.img) + '">' +
           '<div class="st"><div class="snm"><b>' + esc(it.m.name) + '</b><span class="ssrc">' + esc(it.m.src) + '</span></div>' +
           '<p>' + it.m.eff + '</p></div>' +
@@ -116231,7 +116233,8 @@ var CODEX2_ICONS = {
         var card = buildTutorialCard(id);
         var cm = CAT_META[card.cat] || CAT_META.combat;
         var pgTxt = '1 / ' + card.pages.length;
-        h += '<button type="button" class="cx2-trow" data-cx2-tut="' + esc(id) + '">' +
+        var tdot = (SAVE.cx2New && SAVE.cx2New[id]) ? '<i class="cx2-dot cx2-dot-row" aria-label="New"></i>' : '';
+        h += '<button type="button" class="cx2-trow" data-cx2-tut="' + esc(id) + '">' + tdot +
           '<span class="cx2-ci ' + cm.cls + '">' + cm.svg + '</span>' +
           '<span class="tt"><b>' + esc(card.title) + '</b><small>' + esc(tutSubOf(id)) + '</small></span>' +
           '<span class="tpgc">' + pgTxt + '</span><span class="tarr">›</span></button>';
@@ -116250,7 +116253,7 @@ var CODEX2_ICONS = {
     var h = '';
     if (pills.length > 1) {
       h += '<div class="cx2-pills" role="group" aria-label="Filter"><button type="button" data-cx2-pill=""' + (!S.pill ? ' class="on"' : '') + '>All</button>' +
-        pills.map(function (p) { return '<button type="button" data-cx2-pill="' + esc(p[0]) + '"' + (S.pill === p[0] ? ' class="on"' : '') + '>' + esc(p[0]) + '</button>'; }).join('') + '</div>';
+        pills.map(function (p) { var pNew = all.some(function (x) { return x.isNew && pillOf(S.tab, x.group) === p[0]; }); return '<button type="button" data-cx2-pill="' + esc(p[0]) + '"' + (S.pill === p[0] ? ' class="on"' : '') + '>' + esc(p[0]) + (pNew ? '<i class="cx2-dot cx2-dot-pill" aria-label="New"></i>' : '') + '</button>'; }).join('') + '</div>';
     }
     var g = '', gs = {};
     var showCh = CH_TABS[S.tab] && S.ch === 'all';
@@ -116305,11 +116308,13 @@ var CODEX2_ICONS = {
     var h = '<div class="cx2-top">' +
       '<div class="cx2-folio-hd">' + emb + '<h1>CODEX</h1><div class="cx2-fsub">THE BLADE AND THE FLAME</div><div class="cx2-fil"><hr><i></i><hr></div></div>' +
       '<div class="cx2-tabs" role="tablist">' + TABS.map(function (t) {
-        return '<button type="button" role="tab" data-cx2-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '><span>' + t[1] + '</span></button>';
+        var tNew = rowsOf(t[0], 'all').some(function (x) { return x.isNew; });
+        return '<button type="button" role="tab" data-cx2-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-selected="true"' : ' aria-selected="false"') + '><span>' + t[1] + '</span>' + (tNew ? '<i class="cx2-dot cx2-dot-tab" aria-label="New"></i>' : '') + '</button>';
       }).join('') + '</div>';
     if (CH_TABS[S.tab]) {
       h += '<div class="cx2-chs" role="group" aria-label="Chapter">' + chs.map(function (c) {
-        return '<button type="button" data-cx2-ch="' + c[0] + '"' + (S.ch === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>';
+        var cNew = c[0] !== 'all' && rowsOf(S.tab, c[0]).some(function (x) { return x.isNew; });
+        return '<button type="button" data-cx2-ch="' + c[0] + '"' + (S.ch === c[0] ? ' class="on"' : '') + '>' + c[1] + (cNew ? '<i class="cx2-dot cx2-dot-pill" aria-label="New"></i>' : '') + '</button>';
       }).join('') + '</div>';
     }
     return h + '</div>';
@@ -116346,22 +116351,23 @@ var CODEX2_ICONS = {
     if ((b = t.closest('[data-cx2-map]'))) { e.stopPropagation(); _cxTap(); showOnMap(b.dataset.cx2Map); return; }
     if ((b = t.closest('[data-cx2-go]'))) { e.stopPropagation(); _cxTap(); open2(b.dataset.cx2Go); return; }
     if ((b = t.closest('[data-cx2-tut]'))) {
-      e.stopPropagation(); _cxTap();
-      openTutCard(b.dataset.cx2Tut);
+      e.stopPropagation(); _cxTap(); var tid = b.dataset.cx2Tut, tr = resolve(tid) || tid;
+      if (SAVE.cx2New && (SAVE.cx2New[tid] || SAVE.cx2New[tr])) { delete SAVE.cx2New[tid]; delete SAVE.cx2New[tr]; try { save(); } catch (eSv) {} render(true); }
+      openTutCard(tid);
       return;
     }
     if ((b = t.closest('[data-cx2-id]'))) {
       e.stopPropagation(); _cxTap(); var id = b.dataset.cx2Id;
       if (!unlocked(id)) { try { toast('Unlock: ' + (ROW[id].hint || 'keep exploring')); } catch (e2) {} return; }
       var pane = document.querySelector('#wpause .ppane'); S.scroll[S.tab + S.ch + S.pill] = pane ? pane.scrollTop : 0;
-      if (SAVE.cx2New) delete SAVE.cx2New[id];
+      if (SAVE.cx2New && SAVE.cx2New[id]) { delete SAVE.cx2New[id]; try { save(); } catch (eSv) {} }
       S.sel = id; render(false);
     }
   }, true);
 
   function open2(id) {
     var r = ROW[id]; if (!r) return;
-    if (r.tab === 'skills' || r.tab === 'tutorials') { S.tab = r.tab; S.sel = ''; render(false); openTutCard(id); return; }
+    if (r.tab === 'skills' || r.tab === 'tutorials') { if (SAVE.cx2New && SAVE.cx2New[id]) { delete SAVE.cx2New[id]; try { save(); } catch (eSv) {} } S.tab = r.tab; S.sel = ''; render(false); openTutCard(id); return; }
     S.tab = r.tab; S.ch = String(Math.min(r.ch || 1, chNow())); S.pill = ''; S.sel = id;
     if (SAVE.cx2New) delete SAVE.cx2New[id];
     render(false);
@@ -116677,7 +116683,7 @@ var CODEX2_ICONS = {
   setTimeout(function () { try { cxBackfill(); } catch (e) {} }, 2500);
   return 1;
 })();
-try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss.textContent = 'body:has(#wpause.on) #op2b,body:has(#wpause.on) .op2ring,body:has(#cf-tut-modal) #op2b,body:has(#cf-tut-modal) .op2ring,body:has(#settings.on) #op2b,body:has(#settings.on) .op2ring{display:none!important}'; document.head.appendChild(spCss); } catch (eSp) {} /* v6.7.18 HOLD: the overworld SPECIAL button lives on <body> above #app, and its frame loop stops while the menu is open, so hide it with CSS while the menu / Codex / tutorial card / Settings is open */
+try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss.textContent = 'body:has(#wpause.on) #op2b,body:has(#wpause.on) .op2ring,body:has(#cf-tut-modal) #op2b,body:has(#cf-tut-modal) .op2ring,body:has(#settings.on) #op2b,body:has(#settings.on) .op2ring{display:none!important}#wpause .cx2-tabs button,#wpause .cx2-chs button,#wpause .cx2-pills button,#wpause .cx2-row,#wpause .cx2-srow,#wpause .cx2-trow{position:relative}#wpause .cx2-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 1.5px #151311,0 0 6px rgba(255,90,90,.65);pointer-events:none;z-index:2}#wpause .cx2-dot-tab{top:4px;right:4px}#wpause .cx2-dot-pill{top:3px;right:3px;width:6px;height:6px}#wpause .cx2-dot-row{top:7px;right:7px;width:8px;height:8px}'; document.head.appendChild(spCss); } catch (eSp) {} /* v6.7.18 HOLD: the overworld SPECIAL button lives on <body> above #app, and its frame loop stops while the menu is open, so hide it with CSS while the menu / Codex / tutorial card / Settings is open */
 /* ===== CODEX_FOLIO_END ===== */
 /* ===== end revamped Codex ===== */
 /* GG286_BEGIN: Nails-route High Score Stop 4 soft-lock hotfix.
