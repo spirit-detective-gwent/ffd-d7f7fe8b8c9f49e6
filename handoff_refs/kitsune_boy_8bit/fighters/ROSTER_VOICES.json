@@ -1,0 +1,229 @@
+{
+  "game": "Kitsune BOY: Shōnen Showdown",
+  "roster_source": "/workspace/pub/index.html live handheld cast CH (ids ryo, aoi, goda, nails, masa, jin), select order CH_ORDER ['ryo','aoi','goda','nails','masa','jin']",
+  "crusher": "build_8bit.py gbc(): handheld EQ (HP 260 Hz, +4 dB 1.4-2.8 kHz, LP 4.8 kHz) -> 11,025 Hz -> 160 levels (140 for KO) -> zero-order-hold back to 48 kHz; peak -2 dBFS",
+  "fighters": [
+    {
+      "order": 1,
+      "id": "magnus",
+      "live_slot_id": "goda",
+      "name": "MAGNUS STEELBORNE",
+      "gender": "male",
+      "archetype": "The Synthetic Vanguard · Steam-War Realm · Heavy, hard to stagger",
+      "voice_name": "Ryo Kazan",
+      "voice_id": "VDtsmNwLR7j0Xm8Wlk1b",
+      "source": "reused approved kb_f1_* (Ryo battle-pack grunts), 0 new credits",
+      "files": {
+        "light": "kb_magnus_light_8bit.wav",
+        "heavy": "kb_magnus_heavy_8bit.wav",
+        "hurt": "kb_magnus_hurt_8bit.wav",
+        "ko": "kb_magnus_ko_8bit.wav"
+      }
+    },
+    {
+      "order": 2,
+      "id": "lucien",
+      "live_slot_id": "nails",
+      "name": "LUCIEN DE VALMONT",
+      "gender": "male",
+      "archetype": "The Velvet Marksman · Industrial Realm · Projectile duelist",
+      "voice_name": "Lord Alistair – British Aristocrat",
+      "voice_id": "erjfZbWOeOlXoejyglLN",
+      "source": "new TTS eleven_v4, voice_lucien_raw.mp3, 62 credits",
+      "slices_s": {
+        "light": [
+          0.08,
+          0.5
+        ],
+        "heavy": [
+          0.85,
+          1.36
+        ],
+        "hurt": [
+          1.62,
+          1.96
+        ],
+        "ko": [
+          2.97,
+          3.78
+        ]
+      },
+      "unused_extra_segments_s": [
+        [
+          2.27,
+          2.73
+        ]
+      ],
+      "files": {
+        "light": "kb_lucien_light_8bit.wav",
+        "heavy": "kb_lucien_heavy_8bit.wav",
+        "hurt": "kb_lucien_hurt_8bit.wav",
+        "ko": "kb_lucien_ko_8bit.wav"
+      }
+    },
+    {
+      "order": 3,
+      "id": "genzo",
+      "live_slot_id": "masa",
+      "name": "SON GENZŌ",
+      "gender": "male",
+      "archetype": "The Wandering Dragon · Feudal Realm · Aggressive martial artist",
+      "voice_name": "Harry - Fierce Warrior",
+      "voice_id": "SOYHLrjzK2X1ezoPC6cr",
+      "source": "new TTS eleven_v4, voice_genzo_raw.mp3, 61 credits",
+      "slices_s": {
+        "light": [
+          0.05,
+          0.5
+        ],
+        "heavy": [
+          0.82,
+          1.74
+        ],
+        "hurt": [
+          1.92,
+          2.33
+        ],
+        "ko": [
+          3.74,
+          4.75
+        ]
+      },
+      "unused_extra_segments_s": [
+        [
+          2.65,
+          3.45
+        ]
+      ],
+      "files": {
+        "light": "kb_genzo_light_8bit.wav",
+        "heavy": "kb_genzo_heavy_8bit.wav",
+        "hurt": "kb_genzo_hurt_8bit.wav",
+        "ko": "kb_genzo_ko_8bit.wav"
+      }
+    },
+    {
+      "order": 4,
+      "id": "shon",
+      "live_slot_id": "jin",
+      "name": "SHŌN’RYU",
+      "gender": "male",
+      "archetype": "The Dragon Emperor · Year 2140 Realm · Dragon powerhouse villain",
+      "voice_name": "Joe - Deep Voice Evil Villain Final Boss",
+      "voice_id": "RsWhJadjwfxA0DsrtYJe",
+      "source": "new TTS eleven_v4, voice_shon_raw.mp3, 66 credits",
+      "slices_s": {
+        "light": [
+          0.05,
+          0.76
+        ],
+        "heavy": [
+          1,
+          2.24
+        ],
+        "hurt": [
+          2.5,
+          3.12
+        ],
+        "ko": [
+          3.35,
+          4.65
+        ]
+      },
+      "files": {
+        "light": "kb_shon_light_8bit.wav",
+        "heavy": "kb_shon_heavy_8bit.wav",
+        "hurt": "kb_shon_hurt_8bit.wav",
+        "ko": "kb_shon_ko_8bit.wav"
+      }
+    },
+    {
+      "order": 5,
+      "id": "raven",
+      "live_slot_id": "ryo",
+      "name": "RAVEN CROSS",
+      "gender": "female",
+      "archetype": "The Shadow Disciple · Modern Realm · Technical counterfighter, spear",
+      "voice_name": "Aoi (Blade and Flame)",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "source": "reused approved kb_f2_* (Aoi battle-pack grunts), 0 new credits",
+      "files": {
+        "light": "kb_raven_light_8bit.wav",
+        "heavy": "kb_raven_heavy_8bit.wav",
+        "hurt": "kb_raven_hurt_8bit.wav",
+        "ko": "kb_raven_ko_8bit.wav"
+      }
+    },
+    {
+      "order": 6,
+      "id": "reika",
+      "live_slot_id": "aoi",
+      "name": "LADY REIKA",
+      "gender": "female",
+      "archetype": "The Crimson Shadow · Victorian Realm · Fast-combo kunoichi",
+      "voice_name": "Juliet – Dark Villain Character",
+      "voice_id": "Zcmn5ok6KSaf2Tikziif",
+      "source": "new TTS eleven_v4, voice_reika_raw.mp3, 58 credits",
+      "slices_s": {
+        "light": [
+          0.1,
+          0.56
+        ],
+        "heavy": [
+          0.82,
+          1.44
+        ],
+        "hurt": [
+          1.72,
+          2.14
+        ],
+        "ko": [
+          3.87,
+          4.57
+        ]
+      },
+      "unused_extra_segments_s": [
+        [
+          2.42,
+          2.65
+        ],
+        [
+          3,
+          3.55
+        ]
+      ],
+      "files": {
+        "light": "kb_reika_light_8bit.wav",
+        "heavy": "kb_reika_heavy_8bit.wav",
+        "hurt": "kb_reika_hurt_8bit.wav",
+        "ko": "kb_reika_ko_8bit.wav"
+      }
+    }
+  ],
+  "block_options": [
+    {
+      "id": "v2a",
+      "label": "BLOCK v2A — FOREARM GUARD",
+      "raw": "layer_block_v2a_forearm.mp3",
+      "file": "kb_block_v2a_8bit.wav",
+      "credits": 1
+    },
+    {
+      "id": "v2b",
+      "label": "BLOCK v2B — BOXING GUARD",
+      "raw": "layer_block_v2b_boxing.mp3",
+      "file": "kb_block_v2b_8bit.wav",
+      "credits": 1
+    },
+    {
+      "id": "v2c",
+      "label": "BLOCK v2C — ARCADE GUARD THUD",
+      "raw": "layer_block_v2c_arcade.mp3",
+      "file": "kb_block_v2c_8bit.wav",
+      "credits": 1
+    }
+  ],
+  "block_loudness": "All three RMS-matched to -31.66 dBFS; peaks -6.58 / -7.19 / -2.97 dBFS (v2c is the most peaky, so it set the ceiling).",
+  "credits_total": 250,
+  "comparison": "/workspace/elevenlabs_proto/kitsune_boy_8bit/kitsune_boy_roster_and_blocks_cmp.mp4"
+}
