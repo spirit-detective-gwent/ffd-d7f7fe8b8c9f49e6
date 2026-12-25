@@ -138,8 +138,8 @@ function ev() {}
     }
     function planStep(i) {
       var m = mechOf(i), n = (m === 'fold' || m === 'dbl' || m === 'sort2') ? 2 : 1, T = [];
-      for (var k = 0; k < n; k++) { var c = pickC(i, k); T.push({ c: c, pw: pwOf(i, k), gw: gwOf(i), r: null, at: null }); HIST.push({ step: i, k: k, c: +c.toFixed(4), what: m }); }
-      S.tg = T; S.ti = 0; S.mech = m; S.subs = []; S.holding = false; S.pourT = 0; S.gapT = 0; S.beat2 = false; S.dir = 1; S.locked = null;
+      for (var k = 0; k < n; k++) { var c = pickC(i, k); T.push({ c: c, base: c, pw: pwOf(i, k), gw: gwOf(i), r: null, at: null }); HIST.push({ step: i, k: k, c: +c.toFixed(4), what: m }); }
+      S.tg = T; S.ti = 0; S.mech = m; S.subs = []; S.holding = false; S.pourT = 0; S.gapT = 0; S.beat2 = false; S.dir = 1; S.locked = null; S.steam = ''; S.steamT = 0; S.surge = 0; S.surged = false; S.flip = false; S.flipDir = 1; S.kick = 0; S.scald = false; S.driftT = 0;
     }
     function curT() { return S.tg && S.tg[S.ti]; }
     function rateC(n, t) { var d = Math.abs(n - t.c); return d <= t.pw ? 'perfect' : d <= t.pw + t.gw ? 'good' : 'miss'; }
@@ -174,7 +174,15 @@ function ev() {}
     var zL = el('div', 'position:absolute;top:0;height:50px;background:repeating-linear-gradient(135deg,#ffd23f 0 10px,#f0b820 10px 20px)', bar); zL.id = 'lnGoodL';
     var zR = el('div', 'position:absolute;top:0;height:50px;background:repeating-linear-gradient(135deg,#ffd23f 0 10px,#f0b820 10px 20px)', bar); zR.id = 'lnGoodR';
     var zP = el('div', 'position:absolute;top:0;height:50px;background:linear-gradient(#7dffb0,#1fd36a);box-shadow:0 0 14px 3px #6dffaa,inset 0 0 0 2px #e6fff0', bar); zP.id = 'lnPerfect';
-    var needle = el('div', 'position:absolute;left:0;top:599px;width:12px;height:68px;border-radius:6px;background:#fff;border:3px solid #2a211c;box-sizing:border-box;box-shadow:0 0 10px 2px rgba(255,255,255,.85);will-change:transform', barBox); needle.id = 'lnNeedle';
+    /* U15b: red-hot steam over the timing bar (Dry) */
+    var steamTint = el('div', 'position:absolute;left:0;top:0;width:350px;height:50px;display:none;pointer-events:none;z-index:2;background:linear-gradient(rgba(255,60,40,.62),rgba(200,20,20,.72))', bar); steamTint.id = 'lnSteamTint';
+    var steamCloud = el('div', 'position:absolute;left:8px;top:596px;width:374px;height:86px;display:none;pointer-events:none;z-index:2;overflow:visible', barBox); steamCloud.id = 'lnSteam';
+    var puffCss = ['left:6px;top:22px;width:120px;height:52px', 'left:96px;top:6px;width:150px;height:66px', 'left:214px;top:18px;width:140px;height:58px', 'left:40px;top:40px;width:110px;height:40px', 'left:250px;top:44px;width:100px;height:38px'];
+    puffCss.forEach(function (c) { el('div', 'position:absolute;' + c + ';border-radius:50%;background:radial-gradient(ellipse at 50% 45%,rgba(255,120,90,.95),rgba(230,40,30,.82) 55%,rgba(160,10,10,.35) 78%,rgba(160,10,10,0));', steamCloud); });
+    var steamLab = el('div', 'position:absolute;left:0;top:-64px;width:374px;height:22px;text-align:center;font:900 15px/22px ' + FONT + ';color:#fff;text-shadow:0 2px 0 #5a0000,0 0 6px #000;letter-spacing:.5px', steamCloud, ''); steamLab.id = 'lnSteamLab';
+    /* U15b: drum-surge badge above the bar (Wash) */
+    var surgeEl = el('div', 'position:absolute;left:115px;top:528px;width:160px;height:24px;border-radius:12px;display:none;pointer-events:none;z-index:3;text-align:center;font:900 14px/20px ' + FONT + ';color:#fff;background:linear-gradient(#19c3d6,#0a7f90);border:2px solid #2a211c;box-sizing:border-box;text-shadow:0 1px 0 rgba(0,0,0,.5)', barBox, ''); surgeEl.id = 'lnSurge';
+    var needle = el('div', 'position:absolute;left:0;top:599px;width:12px;height:68px;border-radius:6px;background:#fff;border:3px solid #2a211c;box-sizing:border-box;box-shadow:0 0 10px 2px rgba(255,255,255,.85);will-change:transform', barBox); needle.id = 'lnNeedle'; needle.style.zIndex = '4';
     /* ---- the one big button ---- */
     var go = el('button', 'position:absolute;left:20px;top:690px;width:350px;height:100px;border-radius:22px;border:5px solid #2a211c;color:#fff;z-index:4;font:900 34px/1 ' + FONT + ';letter-spacing:1px;text-shadow:0 3px 0 rgba(0,0,0,.45);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none', stage, 'POUR SOAP'); go.id = 'lnGo'; go.type = 'button';
     var hint = el('div', 'position:absolute;left:20px;top:800px;width:200px;text-align:left;font:700 12px/16px ' + FONT + ';color:rgba(255,255,255,.55);z-index:3;pointer-events:none', stage, 'Space also works'); hint.id = 'lnHint';
@@ -186,8 +194,19 @@ function ev() {}
     function setStepUI() {
       var i = S.step, s = STEPS[i], ld = s.load, pl = i % STEPS_PER_LOAD; S.load = ld;
       stepEl.textContent = 'Load ' + (ld + 1) + '/2 \u00b7 ' + (pl + 1) + '/5 \u00b7 ' + s.name; stepEl.style.fontSize = '19px'; go.textContent = s.btn;
+      instEl.textContent = s.kind === 'dry' ? 'Tap in green \u2014 wait out red steam!' : s.kind === 'wash' ? (ld ? 'Two taps \u2014 tempo flips on beat 2!' : 'Watch the surge \u2014 tap in green!') : s.kind === 'sort' ? 'Catch the drifting zone!' : INSTR;
       go.style.background = 'linear-gradient(' + s.col + ',' + s.dk + ')';
-      var t = curT() || { c: 0.5, pw: s.ph, gw: GOOD_W };
+      paintZones();
+      chips.forEach(function (c, k) {
+        var r = S.rat[ld * STEPS_PER_LOAD + k];
+        c.textContent = r ? RLAB[r].replace('!', '') : (k + 1) + '\u00b7' + SHORT[k];
+        c.style.background = r ? RCOL[r] : (k === pl ? '#fdf8ea' : 'rgba(253,248,234,.18)'); c.style.color = r ? '#2a211c' : (k === pl ? '#2a211c' : '#fdf8ea');
+      });
+      setNeedle(S.n); setBtn(S.ph === 'run');
+      paintMarks();
+    }
+    function paintZones() {
+      var s = STEPS[S.step], t = curT() || { c: 0.5, pw: s.ph, gw: GOOD_W };
       var gw = t.gw * BARW, pw = t.pw * 2 * BARW, c0 = t.c * BARW;
       if (S.mech === 'soap') { /* pour meter: fill grows from the left; GOOD either side of the fill line */
         zL.style.left = '0px'; zL.style.width = Math.max(0, c0 - pw / 2 - gw) + 'px'; zL.style.background = '#3b2230';
@@ -197,13 +216,18 @@ function ev() {}
       zL.style.left = (c0 - pw / 2 - gw) + 'px'; zL.style.width = gw + 'px';
       zR.style.left = (c0 + pw / 2) + 'px'; zR.style.width = gw + 'px';
       labL.style.left = (20 + c0 - pw / 2 - gw / 2) + 'px'; labR.style.left = (20 + c0 + pw / 2 + gw / 2) + 'px'; labP.style.left = (20 + c0) + 'px';
-      chips.forEach(function (c, k) {
-        var r = S.rat[ld * STEPS_PER_LOAD + k];
-        c.textContent = r ? RLAB[r].replace('!', '') : (k + 1) + '\u00b7' + SHORT[k];
-        c.style.background = r ? RCOL[r] : (k === pl ? '#fdf8ea' : 'rgba(253,248,234,.18)'); c.style.color = r ? '#2a211c' : (k === pl ? '#2a211c' : '#fdf8ea');
-      });
-      setNeedle(S.n); setBtn(S.ph === 'run');
-      paintMarks();
+    }
+    /* U15c Sort: Drifting Basket Target. The zone glides smoothly around its planned centre; grading uses its live centre. */
+    var DRIFT_AMP = 0.12, DRIFT_PERIOD = [2.6, 2.2];
+    function driftSort(d2) {
+      if (STEPS[S.step].kind !== 'sort') return;
+      var t = curT(); if (!t) return;
+      if (t.base == null) t.base = t.c;
+      S.driftT = (S.driftT || 0) + d2;
+      var hw = t.pw + t.gw, room = Math.min(t.base - hw - 0.02, 1 - hw - 0.02 - t.base), amp = Math.max(0.03, Math.min(DRIFT_AMP, room));
+      var per = DRIFT_PERIOD[STEPS[S.step].load ? 1 : 0];
+      t.c = t.base + amp * Math.sin(S.driftT * Math.PI * 2 / per + S.ti * 1.3);
+      S.driftC = t.c;
     }
     function setNeedle(n) { needle.style.transform = 'translateX(' + (20 + n * BARW - 6) + 'px)'; if (S.mech === 'soap') { fillEl.style.width = (n * BARW) + 'px'; } }
     var fillEl = el('div', 'position:absolute;left:0;top:0;height:50px;background:linear-gradient(rgba(124,192,255,.55),rgba(47,134,224,.55));display:none;pointer-events:none', bar);
@@ -305,7 +329,8 @@ function ev() {}
     /* ---- the step result: animations + sound (by step kind: sort / soap / wash / dry / fold) ---- */
     function fxStart(i, r) {
       var ok = r !== 'miss', kd = STEPS[i].kind, pay = r === 'perfect' ? BASE_STEP + PERF_BONUS : r === 'good' ? BASE_STEP : 0;
-      pushFl(RLAB[r], RCOL[r], 195, 262, 60); if (ok) pushFl('+\u00a5' + pay, '#ffe08a', 195, 322, 30);
+      var scalded = STEPS[i].kind === 'dry' && r === 'miss' && S.scald;
+      pushFl(scalded ? 'SCALDED!' : RLAB[r], scalded ? '#ff5a3c' : RCOL[r], 195, 262, 60); if (ok) pushFl('+\u00a5' + pay, '#ffe08a', 195, 322, 30);
       tones(TONE[r]);
       var k;
       if (kd === 'sort') {
@@ -323,6 +348,7 @@ function ev() {}
       } else if (kd === 'dry') {
         snd('whoosh', { gain: 0.5 });
         if (ok) { S.steamCol = 'rgba(255,236,200,1)'; for (k = 0; k < 6; k++) sparkP(DC[0] + (Math.random() - 0.5) * 150, DC[1] - 60 + Math.random() * 120, 12 + Math.random() * 8, '#fff2c0', 0.1 + k * 0.08); }
+        else if (scalded) { S.steamCol = 'rgba(255,90,60,1)'; textP('TOO HOT!', 195, 200, '#ffb0a0', 30); for (k = 0; k < 10; k++) steamP(DC[0] + (Math.random() - 0.5) * 170, DC[1] + (Math.random() - 0.5) * 90, 'rgba(255,80,55,1)', 22 + Math.random() * 16); tones([[2600, 'sawtooth', 0.05, 0.22, 0], [1800, 'sawtooth', 0.05, 0.3, 0.05], [3200, 'square', 0.03, 0.18, 0.02]]); }
         else { S.steamCol = 'rgba(190,186,196,1)'; textP('TOO DAMP!', 195, 200, '#ffd0b0', 28); }
         S.steamOn = 1.2;
       } else {
@@ -342,6 +368,9 @@ function ev() {}
     function press() {
       if (S.over || S.ph !== 'run') return false;
       if (S.mech === 'soap') return false; /* soap is hold-and-release */
+      if (STEPS[S.step].kind === 'dry' && S.steam === 'hot') { /* tapped into red-hot steam: scalded = miss */
+        var ts = curT(); ts.r = 'miss'; ts.at = S.n; S.subs.push('miss'); S.scald = true; logTap('miss', true); return judge('miss');
+      }
       var t = curT(), r = rateC(S.n, t); t.r = r; t.at = S.n; S.subs.push(r);
       if (S.ti < S.tg.length - 1 && r !== 'miss') { /* first of two: keep going for the second beat */
         S.ti++; S.gapT = (S.mech === 'dbl') ? DBL_GAP : TWOTAP_GAP; if (S.mech === 'dbl') S.beat2 = true;
@@ -435,6 +464,42 @@ function ev() {}
     function quitTap() { if (S.ph === 'card' || S.over) return; if (quitB.dataset.armed === '1') { quitArm(false); quit(); } else quitArm(true); }
     function quit() { if (S.ph === 'card') close(); else finish(); }
 
+    /* ===== U15b Dry steam burst + Wash surge tuning ===== */
+    var SURGE_AT = 0.62, SURGE_LEN = 0.55, SURGE_MULT = 1.9, FLIP_MULT = 1.32;
+    /* one telegraphed burst per dry step: clear -> warning -> red steam -> generous clear until the timeout */
+    function steamPlan(i) { return STEPS[i].load ? { warn: 1.05, hot: 1.37, end: 2.15 } : { warn: 1.40, hot: 1.78, end: 2.68 }; }
+    function hiss(soft) { if (soft) tones([[3400, 'sawtooth', 0.025, 0.12, 0], [2800, 'sawtooth', 0.02, 0.12, 0.14]]); else tones([[3000, 'sawtooth', 0.045, 0.5, 0], [2200, 'sawtooth', 0.035, 0.55, 0.04]]); }
+    function tickSteam(i, d2) {
+      var P0 = steamPlan(i), ph = S.rt < P0.warn ? 'cool' : S.rt < P0.hot ? 'warn' : S.rt < P0.end ? 'hot' : 'cool';
+      if (ph !== S.steam) {
+        if (ph === 'warn') hiss(true);
+        if (ph === 'hot') hiss(false);
+        S.steam = ph; S.steamT = 0;
+      }
+      S.steamT += d2;
+      paintSteam();
+    }
+    function paintSteam() {
+      var on = S.ph === 'run' && STEPS[S.step].kind === 'dry', st = on ? S.steam : '';
+      if (st === 'hot') {
+        steamTint.style.display = 'block'; steamTint.style.opacity = '1';
+        steamCloud.style.display = 'block'; steamCloud.style.opacity = String(0.86 + 0.1 * Math.sin(S.clock * 18));
+        steamLab.textContent = 'RED STEAM \u2014 DON\u2019T TAP!'; steamLab.style.color = '#fff';
+        bar.style.boxShadow = '0 0 0 4px #ff3b2a, 0 0 18px 6px rgba(255,60,40,.8)';
+      } else if (st === 'warn') {
+        var fl = (Math.floor(S.steamT * 12) % 2) === 0;
+        steamTint.style.display = 'block'; steamTint.style.opacity = fl ? '0.38' : '0.12';
+        steamCloud.style.display = 'block'; steamCloud.style.opacity = fl ? '0.45' : '0.18';
+        steamLab.textContent = 'STEAM COMING\u2026'; steamLab.style.color = '#ffd9a0';
+        bar.style.boxShadow = fl ? '0 0 0 4px #ff7a3a, 0 0 14px 4px rgba(255,120,50,.7)' : '0 0 0 4px #2a211c';
+      } else {
+        steamTint.style.display = 'none'; steamCloud.style.display = 'none'; bar.style.boxShadow = '0 0 0 4px #2a211c';
+      }
+      var wash = S.ph === 'run' && STEPS[S.step].kind === 'wash';
+      if (wash && S.surge > 0) { surgeEl.style.display = 'block'; surgeEl.textContent = 'DRUM SURGE!'; surgeEl.style.background = 'linear-gradient(#19c3d6,#0a7f90)'; }
+      else if (wash && S.flip) { surgeEl.style.display = 'block'; surgeEl.textContent = 'TEMPO FLIP!'; surgeEl.style.background = 'linear-gradient(#f0a030,#b86a10)'; }
+      else surgeEl.style.display = 'none';
+    }
     /* ---- per-frame ---- */
     function update(dt) {
       S.clock += dt;
@@ -449,17 +514,49 @@ function ev() {}
         else {
           var v = spd(i); if (STEPS[i].kind === 'dry' && STEPS[i].load === 1) v *= 1 + 0.10 * Math.min(1, S.rt / 3); /* Colors dry: gentle speed ramp */
           if (S.beat2) v *= 1.15;
+          /* U15b Wash Load 1: mid-sweep drum surge (brief speed-up) */
+          if (STEPS[i].kind === 'wash' && STEPS[i].load === 0) {
+            if (!S.surged && S.rt >= SURGE_AT) { S.surged = true; S.surge = SURGE_LEN; tones([[160, 'sawtooth', 0.06, 0.18, 0], [420, 'triangle', 0.07, 0.22, 0.03], [900, 'triangle', 0.05, 0.16, 0.08]]); }
+            if (S.surge > 0) { S.surge = Math.max(0, S.surge - d2); v *= SURGE_MULT; }
+          }
+          /* U15b Wash Load 2: tempo flip on beat 2 (reverse direction + faster) once the gap ends */
+          if (S.mech === 'dbl' && S.beat2 && !(S.gapT > 0) && !S.flip) {
+            S.flip = true; var m0 = S.nt % 2; S.flipDir = (m0 < 1 ? 1 : -1) * -1; S.kick = 0.5;
+            tones([[120, 'square', 0.12, 0.12, 0], [520, 'triangle', 0.08, 0.14, 0.02]]);
+          }
+          if (S.kick > 0) S.kick = Math.max(0, S.kick - dt);
+          if (S.flip) v *= FLIP_MULT;
           S.nt += d2 * v / STEPS[i].T;
           if (S.mech === 'sort2' && S.ti === 1) { S.n += S.dir * d2 * v * 1.25 / STEPS[i].T; if (S.n >= 1) { S.n = 1; S.dir = -1; } if (S.n <= 0) { S.n = 0; S.dir = 1; } }
+          else if (S.flip) { S.n += S.flipDir * d2 * v / STEPS[i].T; if (S.n >= 1) { S.n = 1 - (S.n - 1); S.flipDir = -1; } if (S.n <= 0) { S.n = -S.n; S.flipDir = 1; } S.n = Math.max(0, Math.min(1, S.n)); }
           else S.n = tri(S.nt);
         }
+        if (STEPS[i].kind === 'dry') tickSteam(i, d2);
+        if (STEPS[i].kind === 'sort') driftSort(d2);
+        if (STEPS[i].kind === 'wash') paintSteam();
+        if (STEPS[i].kind === 'dry' && S.steam === 'hot') { S.ventT = (S.ventT || 0) + d2; while (S.ventT > 0.07) { S.ventT -= 0.07; steamP(DC[0] + (Math.random() - 0.5) * 120, DY - 4, 'rgba(255,80,55,1)', 16 + Math.random() * 12); } }
         if (S.rt >= RUN_TIMEOUT + (S.mech === 'soap' || S.tg.length > 1 ? 2.0 : 0)) judge('miss');
       }
-      else if (S.ph === 'fx') { S.pt += dt; fxEmit(dt); if (S.pt >= FX_T) nextStep(); }
+      else if (S.ph === 'fx') { S.pt += dt; fxEmit(dt); if (S.ph === 'fx') paintSteam(); if (S.pt >= FX_T) nextStep(); }
+      else if (S.ph === 'intro') paintSteam();
       var r = S.rat[i], ok = r && r !== 'miss';
       S.ang += dt * (kd === 'wash' ? (S.ph === 'fx' ? (ok ? 17 : 4) : 3) : kd === 'dry' ? (S.ph === 'fx' ? (ok ? 13 : 2) : 3.5) : 1);
       if (S.stack) S.stack.t += dt; if (S.pile) S.pile.t += dt;
       if (S.puddle > 0 && S.puddle < 1 && S.gush <= 0) S.puddle = Math.min(1, S.puddle + dt * 0.5);
+    }
+    function drawDrySteam() {
+      var hot = S.steam === 'hot', fl = hot ? 1 : ((Math.floor(S.steamT * 12) % 2) === 0 ? 0.75 : 0.3);
+      g.save(); g.beginPath(); g.arc(DC[0], DC[1], DC[2] - 2, 0, 7); g.clip();
+      g.globalAlpha = hot ? 0.55 : 0.22 * fl; g.fillStyle = hot ? '#e0281c' : '#ff6a3a'; g.fillRect(DC[0] - DC[2], DC[1] - DC[2], DC[2] * 2, DC[2] * 2);
+      for (var k = 0; k < (hot ? 9 : 4); k++) {
+        var a = k * 2.1 + S.clock * (hot ? 1.6 : 3.2), rr = DC[2] * (0.15 + (k % 3) * 0.22);
+        var x = DC[0] + Math.cos(a) * rr, y = DC[1] + Math.sin(a * 0.8) * rr * 0.8;
+        g.globalAlpha = (hot ? 0.8 : 0.45) * fl; g.beginPath(); g.arc(x, y, (hot ? 26 : 16) + (k % 3) * 6, 0, 7);
+        g.fillStyle = hot ? (k % 2 ? '#ff6a55' : '#ffd0c4') : '#ffb090'; g.fill();
+      }
+      g.restore();
+      g.save(); g.globalAlpha = hot ? 0.9 : 0.6 * fl; g.lineWidth = hot ? 8 : 5; g.strokeStyle = hot ? '#ff2a1a' : '#ff8a4a';
+      g.beginPath(); g.arc(DC[0], DC[1], DC[2] + 8, 0, 7); g.stroke(); g.restore();
     }
     function draw(dt) {
       g.setTransform(CK, 0, 0, CKY, 0, 0); g.clearRect(0, 0, 390, 844); g.drawImage(plate, 0, 0, 390, 844);
@@ -477,10 +574,18 @@ function ev() {}
         if (kd === 'soap' && (S.gush > 0 || r === 'miss')) { var gk = Math.min(1, fxT * 3); [[-70, 0, 26], [-36, -10, 32], [0, -14, 36], [38, -8, 30], [72, 0, 26], [-92, 36, 20], [94, 44, 22], [-96, 90, 18], [98, 100, 20]].forEach(function (b, q) { foamBlob(WC[0] + b[0], WY + 6 + b[1] + (q > 4 ? (q - 4) * 14 * gk : 0), b[2] * gk); }); }
       } else {
         g.save(); g.translate(DX, DY); g.scale(MS, MS); dryer(g, 0, 0, 92, 148, kd === 'dry'); g.restore();
-        if (kd === 'dry') { drum(DC, false, S.ang, 0, true); if (ok) { g.globalAlpha = 0.25 + 0.15 * Math.sin(S.clock * 12); glow(g, DC[0], DC[1], 130, 'rgba(255,200,120,.9)'); g.globalAlpha = 1; } }
+        if (kd === 'dry') { drum(DC, false, S.ang, 0, true); if (ok) { g.globalAlpha = 0.25 + 0.15 * Math.sin(S.clock * 12); glow(g, DC[0], DC[1], 130, 'rgba(255,200,120,.9)'); g.globalAlpha = 1; }
+          if (S.ph === 'run' && (S.steam === 'warn' || S.steam === 'hot')) drawDrySteam(); }
         else drum(DC, false, 0, 0, false);
       }
       g.restore();
+      if (kd === 'wash' && S.ph === 'run' && (S.surge > 0 || S.kick > 0)) {
+        var pk2 = S.surge > 0 ? Math.min(1, S.surge / 0.12) : S.kick / 0.5;
+        g.save(); g.globalAlpha = 0.55 + 0.35 * Math.abs(Math.sin(S.clock * 22)); g.lineWidth = 7; g.strokeStyle = S.surge > 0 ? '#7ff4ff' : '#ffd27a';
+        g.beginPath(); g.arc(WC[0], WC[1], WC[2] + 12 + (1 - pk2) * 10, 0, 7); g.stroke();
+        g.lineWidth = 3; for (var sl = 0; sl < 5; sl++) { var sa = S.ang * 2.2 + sl * 1.256; g.beginPath(); g.arc(WC[0], WC[1], WC[2] - 14, sa, sa + 0.7); g.stroke(); }
+        g.restore();
+      }
       /* soap bottle (soap step): hovers while you wait, tips and pours on the press */
       if (kd === 'soap') {
         var tip = S.holding ? 1 : S.pour > 0 ? Math.min(1, S.pour / 0.2) : 0, back = S.pour > 1.0 ? Math.min(1, (S.pour - 1.0) / 0.25) : 0, an = -0.35 - (2.0 * tip) * (1 - back) + Math.sin(S.clock * 3) * (S.pour > 0 ? 0 : 0.05);
@@ -507,6 +612,7 @@ function ev() {}
         g.font = '900 60px ' + FONT; g.lineWidth = 9; g.strokeText(LOADS[S.load].name.toUpperCase(), 195, 416); g.fillStyle = S.load ? '#ff9ad0' : '#bfe6ff'; g.fillText(LOADS[S.load].name.toUpperCase(), 195, 416);
         g.restore();
       }
+      if (STEPS[i].kind === 'sort') paintZones();
       setNeedle(S.n);
     }
 
