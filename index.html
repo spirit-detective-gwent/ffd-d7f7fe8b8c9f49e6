@@ -36647,7 +36647,7 @@ var C2PLACE = [
   [/east canal bridge|night freight/i, ['msbridge'], 'East Canal Bridge', 'Kitsune-Ch\u016b\u014d \u00b7 the East Canal Bridge'],
   [/Minato/, ['msminato', 'mina', 'nq_mina'], 'Minato-s\u014d', 'Kitsune-Ch\u016b\u014d \u00b7 Minato-s\u014d Street'],
   [/Depot Approach/i, ['msapproach'], 'Depot approach', 'Kitsune-Ch\u016b\u014d \u00b7 the depot approach by the freight depot'],
-  [/Funayado|boat house|flower boat/i, ['boat', 'nq_boat'], 'Funayado', 'Kitsune-Ch\u016b\u014d \u00b7 Funayado, the boat house on the south quay'],
+  [/Funayado|boat house/i, ['boat', 'nq_boat'], 'Funayado', 'Kitsune-Ch\u016b\u014d \u00b7 Funayado, the boat house on the south quay'],
   [/South Quay/i, ['msquay'], 'South Quay', 'Kitsune-Ch\u016b\u014d \u00b7 the South Quay'],
   [/garage|dispatcher/i, ['gar', 'nq_gar'], 'Quay garage', 'Kitsune-Ch\u016b\u014d \u00b7 the quay garage'],
   [/depot yard|yard door|lift shutter|Freight Depot|freight yards/i, ['dyard', 'depot'], 'Depot yard', 'Kitsune-Ch\u016b\u014d \u00b7 the Subway Freight Depot yard'],
@@ -37214,7 +37214,7 @@ C2_PLAN_N.exit = 'Exit';
 /* CH2-PLAYTEST-FIX #11 (Erik's Ch2 playtest: Flip walked straight through the moored flower boat): scripted walkers path around solids.
  * c2Route = 8-way A* over the walk grid (okAt) on the current map, plus the solid props NPCs may never cross (the flower boat: its floor cells are open
  * for Ryo's herb pick only), string-pulled; c2Walk and the W.c2a mover in c2Frame both follow it when the straight line is blocked. */
-var C2_NPC_SOLID = [['flower_boat', 4312, 3442, 4800, 3582]];
+var C2_NPC_SOLID = []; /* v6.7.24: canal flower boat removed */
 function c2SolidAt(x, y) { try { if (c2Room() !== 'town') return null; } catch (e) { return null; } for (var i = 0; i < C2_NPC_SOLID.length; i++) { var q = C2_NPC_SOLID[i]; if (x > q[1] - 12 && x < q[3] + 12 && y > q[2] - 12 && y < q[4] + 12) return q[0]; } return null; }
 function c2WalkOk(x, y, lead) { if (typeof okAt === 'function' && !okAt(x, y)) return false; return lead ? true : !c2SolidAt(x, y); }
 function c2LineOk(x0, y0, x1, y1, lead) { var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 8)); for (var i = 1; i <= n; i++) { var t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (!c2WalkOk(x, y, lead) || !c2WalkOk(x - 8, y, lead) || !c2WalkOk(x + 8, y, lead)) return false; } return true; }
@@ -37282,7 +37282,7 @@ function c2LmArrive(k) { var S = c2S(), L = C2LM[k]; if (!L) return;
   else if (autoBoss) c2Now(startBoss); }
 
 /* ---------- the turf sub-boss: confront, Aoi's call (acted), the run-up clash, the medallion ---------- */
-function c2LmBoss(k) { var L = C2LM[k], S = c2S(), b = W.c2n && W.c2n.boss; if (!b || W.c2busy || W.busy) return; W.c2busy = 1; W.path = []; W.ryo.v = 0; stickEnd(); ev('world:c2:lm:confront:' + k);
+function c2LmBoss(k) { var L = C2LM[k], S = c2S(), b = W.c2n && W.c2n.boss; if (!b || (b.el && b.el.style.visibility === 'hidden') || W.c2busy || W.busy) return; W.c2busy = 1; W.path = []; W.ryo.v = 0; stickEnd(); ev('world:c2:lm:confront:' + k);
   c2Face(W.ryo, b.x, b.y); waddle(b, 0, Math.atan2(W.ryo.y - b.y, W.ryo.x - b.x));
   var go = function () { W.c2busy = 0; c2LmFight(k); };
   if (S.e['met_' + k]) { W.ngsTag = 'c2_boss_intro'; scene(null, [[L.boss, C2SC.again[k]]], go); return; }
@@ -37630,7 +37630,7 @@ function c2ActC(k, a) {
   if (a === 'lk_tower') { if (c2LmOpen('roof')) { if (c2S().e.bossWon) { W.doorHold = a; if (typeof sayKey === 'function') sayKey('c2', 'roof_quiet'); else toast('The rooftop shrine is quiet now. The elevator stays on the ground floor.'); return true; } if (typeof bdhLeave === 'function') bdhLeave(); c2Enter('roof'); return true; }
     AU.play('tick'); if (typeof comment === 'function') comment(c2Seals() ? sayFill(SAY.c2.tower_dark, { n: c2Seals() }) : SAY.c2.tower_four); else toast('Central Tower: the night elevator is dark. ' + (c2Seals() ? c2Seals() + ' of 4 medallions broken.' : 'Four medallion-holders still stand.')); return true; }
   return false; }
-function c2FrameC(dt, k) { if (C2LM[k]) { c2Tense(dt); var b = W.c2n && W.c2n.boss; if (b && !W.c2busy && !b.runK && W.ryo) { b.ft = (b.ft || 0) + dt; if (b.ft > 0.4) { b.ft = 0; if (!b.n13still) waddle(b, 0, Math.atan2(W.ryo.y - b.y, W.ryo.x - b.x)); /* v6.5.64: Nails's lesson scene keeps him facing straight (n13still) */ }
+function c2FrameC(dt, k) { if (C2LM[k]) { c2Tense(dt); var b = W.c2n && W.c2n.boss; if (b && !(b.el && b.el.style.visibility === 'hidden') && !W.c2busy && !b.runK && W.ryo) { b.ft = (b.ft || 0) + dt; if (b.ft > 0.4) { b.ft = 0; if (!b.n13still) waddle(b, 0, Math.atan2(W.ryo.y - b.y, W.ryo.x - b.x)); /* v6.5.64: Nails's lesson scene keeps him facing straight (n13still) */ }
     var reach = k === 'roof' ? 150 : 140, d = Math.hypot(b.x - W.ryo.x, b.y - W.ryo.y);
     if (b.confHit) { if (d > reach + 80) b.confHit = 0; }
     else if (d <= reach && !W.dlg && !W.busy && !W.cut && !W.fading && (W.cool || 0) <= 0 && tagsLive() && (k !== 'roof' || c2S().e.roofMet)) { b.confHit = 1; if (k === 'roof') c2RoofCine(); else c2LmBoss(k); } } } }
@@ -51298,7 +51298,7 @@ IMG.aoi_lie = 'world/aoi_lie.webp?v=as1';
     ['club_door', 2930, 1500, 3210, 1720], /* c2x: the bouncer's door only; the club windows host scenes */
     ['pink_bed', 0, 3180, 1222, 3550],
     ['quay_ginger', 0, 3640, 5040, 3760],
-    ['flower_boat', 4312, 3442, 4800, 3582],
+    /* v6.7.24: canal flower_boat removed */
     ['tower', 2300, 3680, 3700, 4032]
   ];
   var EX_CIRC = [
@@ -56380,7 +56380,7 @@ var GINKO = (function () {
 
     /* ---------- 4. the far end: Nails' toll booth + the barred gate ---------- */
     (function () {
-      var bx0 = 3180, bw = 220;
+      var bx0 = 3096, bw = 220; /* v6.7.24: shifted left beside potted plant & red lantern pole, covering 通行料 banner */
       /* east wall + the far gate (shutter down, chained) */
       g.fillStyle = '#4a3d37'; g.fillRect(EAST, 0, GW_ - EAST, GH_); line(EAST, 40, EAST, 960, INK, 4);
       var eg = g.createLinearGradient(EAST + 8, 0, GW_ - 10, 0); eg.addColorStop(0, '#8d96a1'); eg.addColorStop(1, '#5e6670'); g.fillStyle = eg; g.fillRect(EAST + 10, 230, 60, 470);
@@ -56412,8 +56412,23 @@ var GINKO = (function () {
       box(bx0 + 20, 206, 34, 12, '#b9c0c8', 2, 2); box(bx0 + 166, 204, 30, 14, '#7d2f2a', 2, 2);
       /* booth lamp */
       line(bx0 + bw - 20, 96, bw + bx0 - 20, 110, INK, 2); g.beginPath(); g.arc(bx0 + bw - 20, 114, 8, 0, Math.PI); g.fillStyle = '#ffd88a'; g.fill(); g.stroke();
-      /* gacha machine he leans on */
-      gacha(3412, 252, '#c0392b', '#4cc3e8');
+      /* v6.7.24: painted, labeled walkable Back Room doorway on newly opened upper wall (clear of booth & boom gate) */
+      (function () {
+        var dx = 3356, dy = 66, dw = 80, dh = 110;
+        box(dx - 6, dy - 6, dw + 12, dh + 6, '#3a2b24', 3);
+        rect(dx, dy, dw, dh, '#5a3d2b', INK, 2.5);
+        rect(dx + 8, dy + 10, dw - 16, 40, '#4a3122', INK2, 1.5);
+        rect(dx + 8, dy + 56, dw - 16, 42, '#4a3122', INK2, 1.5);
+        g.beginPath(); g.arc(dx + dw - 14, dy + 58, 4.5, 0, 7); g.fillStyle = '#e5c158'; g.fill(); g.strokeStyle = INK; g.lineWidth = 1.5; g.stroke();
+        /* warm light slit under door */
+        rect(dx + 4, dy + dh - 4, dw - 8, 4, '#ffcf7a');
+        glow(dx + dw / 2, dy + dh + 6, 46, 'rgba(255,205,120,A)', 0.34);
+        /* clear label plaque above doorway */
+        box(dx - 10, dy - 28, dw + 20, 20, '#221c22', 2, 2);
+        txt('BACK ROOM', dx + dw / 2, dy - 18, 10, '#f2dfa6');
+      })();
+      /* v6.7.24: red gacha moved across walkway along lower wall facing north */
+      gachaNorth(3380, 684, '#c0392b', '#4cc3e8');
       /* striped boom gate across the far end */
       line(3486, 300, 3486, 720, INK, 13); for (var b2 = 300; b2 < 720; b2 += 30) line(3486, b2, 3486, b2 + 15, '#e74c3c', 8); for (var b3 = 315; b3 < 720; b3 += 30) line(3486, b3, 3486, b3 + 15, '#f2efe6', 8);
       box(3470, 280, 32, 36, '#c9a24a', 4); box(3470, 714, 32, 20, '#3b3e46', 3);
@@ -56427,6 +56442,17 @@ var GINKO = (function () {
       g.beginPath(); g.arc(x + 14, y + 12, 4, 0, 7); g.fillStyle = 'rgba(255,255,255,.7)'; g.fill();
       box(x + 14, y + 44, 20, 12, '#efe6d0', 2, 2); g.beginPath(); g.arc(x + 24, y + 50, 4, 0, 7); g.fillStyle = '#7d828c'; g.fill();
       rect(x + 12, y + 62, 24, 8, '#2a211c'); }
+    function gachaNorth(x, y, body, dome) {
+      shadow(x - 6, y + 54, 60, 22, 0.35);
+      box(x, y + 26, 48, 46, body, 5);
+      rect(x + 4, y + 30, 40, 8, 'rgba(0,0,0,.22)');
+      /* north-facing back/top dome facing up into the walkway */
+      g.beginPath(); g.arc(x + 24, y + 24, 21, Math.PI, 0); g.lineTo(x + 45, y + 30); g.lineTo(x + 3, y + 30); g.closePath();
+      g.fillStyle = dome; g.fill(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+      ['#f2c94c', '#e85a7a', '#7cd17c', '#f2f2f2', '#4c9be8'].forEach(function (c, i) { g.beginPath(); g.arc(x + 12 + i * 6, y + 20 + (i % 2) * 5, 5, 0, 7); g.fillStyle = c; g.fill(); g.lineWidth = 1.5; g.strokeStyle = INK2; g.stroke(); });
+      rect(x + 10, y + 32, 28, 7, '#2a211c'); /* north-facing chute lip */
+      box(x + 16, y + 44, 16, 10, '#efe6d0', 2, 2);
+    }
 
     /* ---------- 5. hall + street props ---------- */
     /* Nails' desk in front of the office: steel desk, ledger, cash box, lamp */
@@ -56522,12 +56548,12 @@ var GINKO = (function () {
     /* the street: crates, tarp cart, sandwich boards, plants, bikes */
     [1898, 180, 2020, 288], [2556, 600, 2734, 690], [1468, 196, 1512, 240], [2198, 196, 2242, 240], [2878, 196, 2922, 240], [1230, 186, 1266, 226], [3054, 186, 3090, 226],
     [1600, 715, 1695, 765], [2370, 715, 2465, 765],
-    /* the far end: toll booth, its gacha, the boom gate */
-    [3170, 175, 3406, 314], [3408, 278, 3464, 334], [3466, 280, 3505, 770]];
+    /* the far end (v6.7.24): shifted toll booth, south-wall north-facing gacha, boom gate */
+    [3092, 175, 3322, 314], [3376, 684, 3432, 756], [3466, 280, 3505, 770]];
   for (var px = 1204; px <= 1210 + 12 * 156; px += 312) { BLK.push([px - 16, 175, px + 16, 196]); BLK.push([px - 14, 752, px + 14, 770]); }
   BLK.push([1176, 175, 1206, 196]);
   L.block = BLK; L.hide = [[1040, 290, 1180, 335], [190, 300, 330, 356], [1890, 290, 2010, 330], [2570, 560, 2710, 598]];
-  L.bat = [3372, 372]; L.T = [3330, 520]; L.S = [3150, 560]; L.seal = [3290, 170]; L.sealAt = [3290, 345];
+  L.bat = [3288, 372]; L.T = [3260, 520]; L.S = [3150, 560]; L.seal = [3206, 170]; L.sealAt = [3206, 345];
   var GPOS = [[2000, 470, 170], [2720, 470, 150]];
   L.guards = (L.guards || []).map(function (g, i) { var p = GPOS[i] || GPOS[0]; return [g[0], p[0], p[1], p[2]]; });
   L.note = 'The covered Ginko shopping street. Every stall is shuttered; the toll booth is at the far end.';
@@ -64932,7 +64958,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       g.beginPath(); g.moveTo(x - 10, yy); g.quadraticCurveTo(x + w * 0.5 + sh, yy + 4, x + w + 10, yy - 2); g.stroke();
     }
     var bw = w * 1.55, bh = h * 0.55;
-    flowerBoat(g, x + w / 2 - bw / 2 + sh, y + h * 0.2, bw, bh);
+    /* v6.7.24: canal flower boat removed */
     /* lamp streaks, fixed in the scene so they travel with the boat house on the far bank */
     g.fillStyle = 'rgba(255,190,100,.15)';
     g.fillRect(x + w * 0.45 + sh, y + h * 0.55, 8, h * 0.22);
@@ -65059,8 +65085,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       var yy = 250 + i * 18;
       g.beginPath(); g.moveTo(0, yy); g.quadraticCurveTo(180, yy + 4, W0, yy - 2); g.stroke();
     }
-    /* east end of the flower boat, snug under the quay lip (hull continues west) */
-    flowerBoat(g, -40, 226, 330, 175);
+    /* v6.7.24: canal flower boat removed */
     /* gangplank from the boardwalk down onto the cargo */
     R(g, 8, 208, 70, 14, '#6a4a36', INK, 2);
     R(g, 16, 220, 66, 70, '#5a3e2e', INK, 2);
@@ -65407,12 +65432,7 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
       var yy = 216 + i * 14;
       g.beginPath(); g.moveTo(0, yy); g.quadraticCurveTo(200, yy + 5, 400, yy); g.quadraticCurveTo(560, yy - 4, 720, yy + 3); g.stroke();
     }
-    /* flower boat sitting in the water, not on the lip */
-    flowerBoat(g, 70, 200, 580, 120);
-    /* gangplank from the boardwalk down onto the boat */
-    H.poly(x, [[430, 186], [470, 186], [500, 230], [450, 230]], '#6a4a36', H.INK, 2);
-    g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.5;
-    for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(438 + i * 8, 190 + i * 8); g.lineTo(462 + i * 8, 190 + i * 8); g.stroke(); }
+    /* v6.7.24: canal flower boat & gangplank removed */
     /* window and moon streaks on the water, under the hull */
     H.streak(x, 325, 250, 18, 70, '255,190,100', 0.22);
     H.streak(x, 391, 250, 16, 64, '255,190,100', 0.18);
@@ -65426,18 +65446,8 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     }
     piling(24, 220, H0 - 8); piling(686, 224, H0 - 8);
     ellipse(g, 29, 260, 14, 8, '#1a1220', INK, 2);
-    /* ---- south quay lip + flower bed ---- */
-    R(g, 0, H0 - 26, WD, 16, '#4a1820', 0);
-    var cols = ['#8a3030', '#6a2020', '#a04040', '#c8c8c0', '#704040', '#b05050', '#c06060'];
-    for (i = 0; i < 140; i++) {
-      g.fillStyle = cols[i % cols.length];
-      g.fillRect((i * 17) % WD, H0 - 26 + (i * 7 % 14), 3, 3);
-    }
-    for (i = 0; i < 24; i++) {
-      g.fillStyle = '#d8d8d0';
-      g.fillRect(140 + (i * 11 % 80), H0 - 22 + (i * 5 % 10), 3, 3);
-      g.fillRect(500 + (i * 13 % 80), H0 - 22 + (i * 7 % 10), 3, 3);
-    }
+    /* ---- south quay lip (v6.7.24: pier flower bed removed) ---- */
+    R(g, 0, H0 - 26, WD, 16, '#343844', 0);
     R(g, 0, H0 - 10, WD, 10, '#4a4a58', H.INK, 2);
     g.strokeStyle = 'rgba(20,16,20,.35)'; g.lineWidth = 2;
     for (i = 0; i < 12; i++) { g.beginPath(); g.moveTo(i * 64, H0 - 10); g.lineTo(i * 64, H0); g.stroke(); }
@@ -66128,22 +66138,9 @@ function skyline(x, c, seedN, top) { var r = seed(seedN || 5), X = 0; while (X <
     g.fillStyle = '#1a2434'; g.fillRect(0, 130, WD, 120);
     g.strokeStyle = 'rgba(120,180,220,.22)'; g.lineWidth = 1.6;
     for (i = 0; i < 5; i++) { g.beginPath(); g.moveTo(0, 150 + i * 16); g.lineTo(WD, 148 + i * 16); g.stroke(); }
-    /* flower boat, right */
-    g.beginPath();
-    g.ellipse(620, 200, 160, 48, 0, 0, Math.PI * 2);
-    g.fillStyle = '#e8e0d4'; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
-    g.beginPath(); g.ellipse(620, 188, 148, 28, 0, 0, Math.PI * 2);
-    g.fillStyle = '#c45a3a'; g.fill();
-    g.fillStyle = '#2a3a20'; g.fillRect(500, 176, 230, 28);
-    g.fillStyle = '#c45a62';
-    for (i = 0; i < 40; i++) g.fillRect(508 + (i * 37) % 220, 180 + (i * 11) % 20, 4, 4);
-    /* south lip + flowers under H0 */
+    /* v6.7.24: canal flower boat & south pier flowers removed; clean stone quay lip */
     R(g, 0, 250, WD, 20, '#3a3e4c', INK, 2);
-    g.fillStyle = '#5a3040'; g.fillRect(0, 270, WD, 60);
-    g.fillStyle = '#c45a62';
-    for (i = 0; i < 90; i++) g.fillRect((i * 53) % WD, 278 + (i * 17) % 40, 4, 4);
-    g.fillStyle = '#e8e0d4';
-    for (i = 0; i < 8; i++) g.beginPath(); g.ellipse(80 + i * 90, 300, 18, 8, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#383c48'; g.fillRect(0, 270, WD, 60);
     /* depot wall as the back of the fight floor */
     corrug(g, 0, H0 - 8, WD, 16, '#4a5068', '#3e445a', 16);
     /* wet flower / concrete floor */
@@ -70151,7 +70148,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
   function setStg(v) { NS().boat = v; sv(); ev('world:s2p3:st:' + v); }
   var QID = 'cq2_s2_boat';
   var Q = { id: QID, n: 'Above the Boat', giver: 'the last runner, or Flip',
-    quote: 'Masa still has lookouts in the boat house above the flower boat. Clear them.',
+    quote: 'Masa still has lookouts in the boat house on the canal pier. Clear them.',
     loc: 'Kitsune-Ch\u016b\u014d \u00b7 Funayado, south quay' };
   if (typeof C2Q !== 'undefined') C2Q[QID] = { n: Q.n, steps: [Q.quote] };
   if (typeof C2QLOC !== 'undefined') C2QLOC[QID] = ['town', Q.loc];
@@ -83386,10 +83383,10 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
       hook: [['n13flip', 'Hear those engines? Masa\u2019s had every bike in that garage running all night. Shutters down. Nobody riding.'],
         ['n13flip', 'Word on the quay is he\u2019s not fixing bikes in there. He\u2019s keeping the engines warm for a buyer. Fella in a long coat. Don\u2019t ask me how I know.'],
         ['n13flip', 'Front shutters are for show. Hit the yard door, keep it quick\u2014and when Nails asks who opened it up for you, I\u2019m flexible on the details.']],
-      keys: [['n13flip', '{quiet}(the padlock hits the ground){/quiet} There. Lock\u2019s off, and it\u2019s staying off. Masa\u2019s yard is yours to walk into.'],
-        ['n13flip', 'Now the layout, room by room, because there are four keys between this gate and Masa. The Loading Bay crew carries the Cold-Store Key\u2014the cold store is padlocked.'],
-        ['n13flip', 'The Cold Store crew carries the Loft Key for the chained Dispatch loft. The Bike Bay crew has the Lift Key for the lift gate in the anteroom.'],
-        ['n13flip', 'And Hiro, the mechanic, is tied up by the Parts cage. Cut him loose and he\u2019ll get you the last of it. Four keys, rookies\u2014then Masa, at the lift shutter.']],
+      keys: [['n13flip', '{quiet}(the padlock hits the ground){/quiet} Look at that\u2014popped clean, and I didn\u2019t even scuff a cufflink. Masa\u2019s yard is wide open, rookies. You two go in and handle the dirty work.'],
+        ['n13flip', 'Four keys between this gate and Masa, so pay attention while I do the thinking for you. The Loading Bay crew carries the Cold-Store Key\u2014the cold store\u2019s padlocked.'],
+        ['n13flip', 'The Cold Store crew holds the Loft Key for the chained Dispatch loft, and the Bike Bay crew has the Lift Key for the lift gate in the anteroom.'],
+        ['n13flip', 'And Hiro the mechanic\u2019s tied up by the Parts cage\u2014cut him loose and he\u2019ll hand over the last piece. Clean the place up, take Masa at the lift shutter, and I\u2019ll swing back once the dust settles.']],
       after: [['aoi', '{quiet}A buyer in a long coat. He said that like he\u2019s met him.{/quiet}'], ['ryo', 'Then we ask Masa first. The yard door.']] },
     goda: { lt: 'n13flip', art: 'goda', banner: ['NEXT TARGET', 'Storm G\u014dda\u2019s Bathhouse', 'Lantern Alley \u00b7 the bath door is open'],
       intro: [['n13flip', '{quiet}(brushing off his jacket){/quiet} Easy, easy\u2014save some for the rest of us. Bath Row\u2019s red, Kaneda\u2019s napping on the step, and you\u2019re welcome. I told you which door to lean on.'],
@@ -94606,7 +94603,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     'Break the first Rider push': 'Break the first Rider push at the west end of Wagashi row',
     'Break the first Hustler push': 'Break the first Hustler push on the west side street',
     'The Riders still run freight over the east canal bridge at night. Cut the runs.': 'Cut the Riders\u2019 night freight runs on the east canal bridge',
-    'Masa still has lookouts in the boat house above the flower boat. Clear them.': 'Clear Masa\u2019s lookouts out of the boat house above the flower boat',
+    'Masa still has lookouts in the boat house on the canal pier. Clear them.': 'Clear Masa\u2019s lookouts out of the boat house on the canal pier',
     'Masa\u2019s dispatcher still holds the depot door. Take the garage.': 'Take the garage from Masa\u2019s dispatcher at the depot door',
     'The depot door is open. Masa is in the yard. The medallion is on the lift shutter.': 'Beat Masa in the depot yard and take the medallion off the lift shutter',
     'Eat at Ramen Kitsuneya. Tetsuo hears everything on the strip.': 'Eat at Ramen Kitsuneya and hear what Tetsuo knows about the strip',
@@ -111318,7 +111315,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
    * A new small room behind the toll booth ('nback', door at the booth's right end), open once the depot debrief is done.
    * Canvas2D painted once per state (no loop). The box: black lacquer on a red stand, two padlocks and a chain,
    * one slot per boss medallion in FFF_TKQ.ORDER (Masa, Goda, Jin, and a fourth with no name plate). E().nsShrine[k]=1 fills a slot. */
-  var BOX = [1305, 500], BOXS = 0.34, BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3482, 320], SLOTS = ['depot', 'sento', 'game', 'arcade'],
+  var BOX = [1305, 500], BOXS = 0.34, BRW = 1600, BRH = 1125, BACK_ID = 'c2_ns_nback', BACK_DOOR = [3396, 224], SLOTS = ['depot', 'sento', 'game', 'arcade'],
       SLOTN = { depot: 'MASA', sento: 'G\u014cDA', game: 'JIN', arcade: '' };
   function shrineState() { var e = E(), m = e.nsShrine || {}; return SLOTS.map(function (k) { return m[k] ? 1 : 0; }); }
   NS.shrine = shrineState;
@@ -111400,7 +111397,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
     if (BCV.parentNode !== m) { BCV.id = 'nsBackRoom'; BCV.className = 'nqprop'; BCV.style.cssText = 'position:absolute;left:0;top:0;width:' + BRW + 'px;height:' + BRH + 'px;z-index:1;pointer-events:none'; m.insertBefore(BCV, m.firstChild); } }
   NS.shrineSync = function () { BSIG = ''; backPaint(); backDoorSync(); };
   function backDoorSync() { var D = INT.c2_arcade; if (!D || !D.spots) return; var has = D.spots.some(function (q) { return q.id === 'ns_back_door'; }), want = backOpen();
-    if (want && !has) D.spots.push({ id: 'ns_back_door', r: [BACK_DOOR[0] - 70, 180, BACK_DOOR[0] + 70, 290], at: [BACK_DOOR[0], BACK_DOOR[1]], face: 3, lab: 'Back room' });
+    if (want && !has) D.spots.push({ id: 'ns_back_door', r: [BACK_DOOR[0] - 54, 175, BACK_DOOR[0] + 54, 255], at: [BACK_DOOR[0], BACK_DOOR[1]], face: 3, lab: 'Back room' });
     else if (!want && has) D.spots = D.spots.filter(function (q) { return q.id !== 'ns_back_door'; }); else return; try { if (room() === 'arcade' && typeof tagsBuild === 'function') tagsBuild(); } catch (e) {} }
   /* the close-up: the box and its medallions at ~5x on a dark card, held while the lines play (one canvas, removed after) */
   function closeCss() { if (document.getElementById('nsCloseCss')) return; var st = document.createElement('style'); st.id = 'nsCloseCss'; st.textContent = '#nsClose{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 90px);z-index:420;display:flex;justify-content:center;pointer-events:none;animation:nsClIn .25s ease-out}#nsClose canvas{width:360px;height:260px;border:3px solid #0d0b0e;border-radius:14px;background:#14101a;box-shadow:0 8px 24px rgba(0,0,0,.65)}@keyframes nsClIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}'; document.head.appendChild(st); }
