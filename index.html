@@ -8387,8 +8387,12 @@ function init() {
     A._needGesture = 1;
     resumeAllCtxs();
     resumeStreamIfWanted();
+    var curS = A.src;
+    var strmPlaying = !!(A.strm && curS && curS.cur && curS.cur.el && !curS.dead && !curS.cur.el.paused);
+    var bufPlaying = !!(!A.strm && curS && !curS.dead);
+    var alreadyPlaying = !!(A.track === A.want && (strmPlaying || bufPlaying) && !A.susStart);
     if (A._held) { holdIn(why || 'vis'); }
-    else if (A.ctx && A.ctx.state === 'running' && A.musicOn && A.sfxOn && A.want) { ensureMusic(1); }
+    else if (A.ctx && A.ctx.state === 'running' && A.musicOn && A.sfxOn && A.want && !alreadyPlaying) { ensureMusic(1); }
     if (A.ctx && A.ctx.state === 'running') {
       var S2 = A.src;
       if (!(A.strm && S2 && S2.cur && S2.cur.el && !S2.dead && S2.cur.el.paused && A.musicOn && A.sfxOn && A.want)) A._needGesture = 0;
@@ -10995,7 +10999,8 @@ function show(id) { // v4.3: story fights (and their result screen) play over th
   Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) { s.classList.toggle('on', s.id === id || (behind && s.id === 'world')); });
   var w = $('#world'); if (w) w.classList.toggle('behind', behind);
   if (id === 'title' && prevId && prevId !== 'title' && !{ settings: 1, how: 1, credits: 1 }[prevId]) { try { buildTitle(); } catch (eB) {} } /* ngconf: back from the world / a fight in the same page: the menu reflects the save made since (Continue on, its order) */
-  if (id === 'title') { titleEmbers(); titleBed(); try { FFF_TITLE.arm(prevId); } catch (e) {} } else { titleBedStop(true); TB.buf.sirens = null; } /* sun3-memsafe: the 88 MB title bed is not kept once the title is left (re-decoded from the HTTP cache when the title comes back) */
+  var _titleSub = !!(({ settings: 1, how: 1, credits: 1 })[id] && !ST.inWorld && !ST.inGame);
+  if (id === 'title') { titleEmbers(); titleBed(); try { FFF_TITLE.arm(prevId); } catch (e) {} } else if (!_titleSub) { titleBedStop(true); TB.buf.sirens = null; } /* sun3-memsafe: the 88 MB title bed is not kept once the title is left (re-decoded from the HTTP cache when the title comes back) */
 }
 var emberTick = 0, TB = { src: [], buf: {}, on: false };
 function titleOn() { var t = document.getElementById('title'); return !!(t && t.classList.contains('on') && !ST.inWorld && !ST.inGame); }
@@ -43807,20 +43812,22 @@ function v640NgOpen(review) {
   box.onclick = function (evn) {
     var b = evn.target.closest('button'); if (!b) return;
     if (b.dataset.pre) {
+      try { AU.play('ui_sel'); } catch (e) {}
       if (b.dataset.pre === 'fresh') { W.ngCustomPin = false; W.ngOpt = v640NgFresh(); }
       else if (b.dataset.pre === 'classic') { W.ngCustomPin = false; W.ngOpt = v640NgBase(); }
       else { W.ngCustomPin = true; if (!W.ngOpt) W.ngOpt = v640NgBase(); }
       v640NgOpen(false); return;
     }
     if (b.dataset.k) {
+      try { AU.play('ui_sel'); } catch (e) {}
       W.ngOpt[b.dataset.k] = b.dataset.v;
       if (!v640NgSame(W.ngOpt, v640NgBase()) && !v640NgSame(W.ngOpt, v640NgFresh())) W.ngCustomPin = false;
       v640NgOpen(false); return;
     }
-    if (b.dataset.a === 'review') { v640NgOpen(true); return; }
-    if (b.dataset.a === 'edit') { v640NgOpen(false); return; }
-    if (b.dataset.a === 'back') { box.className = ''; return; }
-    if (b.dataset.a === 'start') { box.className = ''; v640NgStart(W.ngOpt); }
+    if (b.dataset.a === 'review') { try { AU.play('ui_sel'); } catch (e) {} v640NgOpen(true); return; }
+    if (b.dataset.a === 'edit') { try { AU.play(b.classList.contains('ngf-back') ? 'ui_back' : 'ui_sel'); } catch (e) {} v640NgOpen(false); return; }
+    if (b.dataset.a === 'back') { try { AU.play('ui_back'); } catch (e) {} box.className = ''; return; }
+    if (b.dataset.a === 'start') { try { AU.play('ui_sel'); } catch (e) {} box.className = ''; v640NgStart(W.ngOpt); }
   };
   ev('world:ngplus:open:' + (review ? 'review' : mode));
 }

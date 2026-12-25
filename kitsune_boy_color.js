@@ -121,9 +121,8 @@ paintShellBase(shg);
 
 /* ==================== RETRO WEB AUDIO SFX ENGINE ==================== */
 const SFX = (() => {
-  let ac = null, muted = false;
-  function init() {
-    if (muted) return null;
+  let ac = null, muted = false, _v14Recover = null, _v14GetCtx = null;
+  function ensureBase() {
     if (!ac) {
       const C = window.AudioContext || window.webkitAudioContext;
       if (C) {
@@ -132,8 +131,14 @@ const SFX = (() => {
         if (window.FFF_AUDIO_CTXS.indexOf(ac) < 0) window.FFF_AUDIO_CTXS.push(ac);
       }
     }
-    if (ac && (ac.state === 'suspended' || ac.state === 'interrupted')) ac.resume().catch(() => {});
+    if (ac && (ac.state === 'suspended' || ac.state === 'interrupted')) {
+      try { ac.resume().catch(() => {}); } catch (e) {}
+    }
     return ac;
+  }
+  function init() {
+    if (muted) return null;
+    return ensureBase();
   }
   function tone(freq, endFreq, dur, type, vol, delay) {
     const c = init(); if (!c) return;
@@ -161,7 +166,19 @@ const SFX = (() => {
   }
   return {
     get muted() { return muted; },
-    toggle() { muted = !muted; if (!muted) this.blip(); return muted; },
+    setMuted(v) { muted = !!v; return muted; },
+    _regV14(recFn, getFn) { _v14Recover = recFn; _v14GetCtx = getFn; },
+    recover() {
+      const c1 = ensureBase();
+      let c2 = null;
+      if (_v14Recover) { try { c2 = _v14Recover(); } catch (e) {} }
+      return { base: c1 ? c1.state : 'none', v14: c2 ? c2.state : (_v14GetCtx && _v14GetCtx() ? _v14GetCtx().state : 'none'), muted };
+    },
+    audioState() {
+      const c2 = _v14GetCtx ? _v14GetCtx() : null;
+      return { base: ac ? ac.state : 'none', v14: c2 ? c2.state : 'none', muted, baseCtx: ac, v14Ctx: c2 };
+    },
+    toggle() { muted = !muted; if (!muted) { this.recover(); this.blip(); } return muted; },
     blip() { tone(660, 880, 0.06, 'square', 0.07); },
     boot() { tone(523, 523, 0.09, 'square', 0.08, 0); tone(1046, 1046, 0.22, 'square', 0.08, 0.09); },
     dash() { noise(0.09, 0.09, 1400); tone(320, 680, 0.08, 'triangle', 0.07); },
@@ -8838,13 +8855,18 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
   /* ---------- 5. Punchier retro-arcade SFX (pure WebAudio) ---------- */
   (function () {
     let AC = null, NB = null;
-    function ac() {
+    function ensureV14() {
       try {
         if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) { AC = new C(); window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || []; if (window.FFF_AUDIO_CTXS.indexOf(AC) < 0) window.FFF_AUDIO_CTXS.push(AC); } }
-        if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) AC.resume().catch(() => {});
-        if (AC && SFX.muted) return null;
+        if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) { try { AC.resume().catch(() => {}); } catch (e) {} }
         return AC;
       } catch (e) { return null; }
+    }
+    SFX._regV14(ensureV14, function () { return AC; });
+    function ac() {
+      const c = ensureV14();
+      if (c && SFX.muted) return null;
+      return c;
     }
     function nbuf(c) {
       if (NB && NB.sampleRate === c.sampleRate) return NB;
@@ -9828,6 +9850,12 @@ root.FFF_KBC = {
     KBC_OPTS = opts;
     KBC_MATCH_OPTS = opts;
     kbcSyncFromLive();
+    /* v6.7.24: never stay silently stuck muted across sessions; recover both AudioContexts on open/re-entry */
+    try {
+      const hostMuted = !!(window.AUDIO && window.AUDIO.st && window.AUDIO.st.sfxOn === false);
+      SFX.setMuted(hostMuted);
+      SFX.recover();
+    } catch (e) {}
     const isArc = opts.mode === 'arcade';
     V8.view = isArc ? 'arcade' : 'handheld';
     V8.display = isArc ? 'arcade' : 'handheld';
@@ -9900,8 +9928,16 @@ root.FFF_KBC = {
     if (screen === 'fight') startMatch(true);
     else STATE.screen = (screen === 'title' || screen === 'stagesel') ? 'hub' : screen;
   },
-  startMatch: function (resetRounds) { startMatch(resetRounds !== false); }
+  startMatch: function (resetRounds) { startMatch(resetRounds !== false); },
+  recoverAudio: function () { return SFX.recover(); },
+  audioState: function () { return SFX.audioState(); }
 };
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(function (evName) {
+  kbcOverlay.addEventListener(evName, function () {
+    if (!KBC_OPEN) return;
+    try { SFX.recover(); } catch (e) {}
+  }, { capture: true, passive: true });
+});
 
 })();
 
