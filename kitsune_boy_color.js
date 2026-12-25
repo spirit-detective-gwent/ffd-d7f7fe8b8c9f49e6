@@ -295,7 +295,7 @@ const FIGHTERS = [
     accent: '#FFAA11', accent2: '#FFF088', shadow1: '#FFAA11', shadow2: '#CC5500',
     speed: 285, dashSpd: 645, dashDur: 0.16, jumpV: -565, weight: 0.96,
     wallKick: false, airHover: false, vanishDash: true,
-    specialName: 'CUPPED DRAGON BEAM',
+    specialName: 'GOLDEN KI WAVE / METEOR',
     moves: {
       a1:   { dmg: 8,  kbX: 85,  kbY: -65,  startup: 0.05, active: 0.09, rec: 0.11, reach: 44, arc: 'ring',   heavy: false, hitstop: 3 },
       a2:   { dmg: 10, kbX: 110, kbY: -95,  startup: 0.05, active: 0.10, rec: 0.12, reach: 46, arc: 'kick',   heavy: false, multi: true, hitstop: 3 },
@@ -773,19 +773,37 @@ const KB_MAX_HP = 400; /* v6.7.24: 2x base HP (was 200) */
 function spawnLucienMuzzleSpray(f, angRad) {
   if (!f || !STATE.particles) return;
   const dir = f.facing || 1;
-  const ox = f.x + dir * 24, oy = f.y - f.def.h * 0.58;
+  const ox = f.x + dir * 30, oy = f.y - f.def.h * 0.58;
   const cA = Math.cos(angRad || 0), sA = Math.sin(angRad || 0);
-  /* Short directional pink bullet-spray muzzle stream (stops ~55-85px from barrel, never a laser beam!) */
-  for (let i = 0; i < 8; i++) {
-    const spread = (Math.random() - 0.5) * 0.24;
-    const spd = 210 + Math.random() * 170;
-    const life = 0.14 + Math.random() * 0.08;
-    const a = (angRad || 0) + spread;
+  const bx = ox + dir * cA * 10, by = oy + sA * 10;
+  /* v6.7.26 (Erik t3094u): fine magenta-crimson gunpowder / bullet-residue motes + tiny glowing ember specks (1.5-2.5px) */
+  const MOTES = ['#c21875', '#a3125f', '#ff3ea5', '#8e1a52', '#ff7ad9'];
+  for (let i = 0; i < 16; i++) {
+    const spread = (Math.random() - 0.5) * 1.1;
+    const a2 = (angRad || 0) + spread;
+    const spd = 40 + Math.random() * 120;
+    const life = 0.28 + Math.random() * 0.30;
     STATE.particles.push({
-      x: ox + dir * cA * (4 + i * 3), y: oy + sA * (4 + i * 3),
-      vx: dir * Math.cos(a) * spd, vy: Math.sin(a) * spd,
-      r: i < 2 ? 4.5 : 2.8, col: i % 2 === 0 ? '#FF33AA' : '#FFCCE8',
-      life, maxLife: life
+      x: bx + (Math.random() - 0.5) * 4, y: by + (Math.random() - 0.5) * 4,
+      vx: dir * Math.cos(a2) * spd * 0.8 - dir * 10, vy: Math.sin(a2) * spd * 0.5 - 18 - Math.random() * 30,
+      size: 1.5 + Math.random() * 1.0,
+      color: MOTES[i % MOTES.length],
+      life, maxLife: life, luMote: true, ember: i % 3 === 0
+    });
+  }
+  /* soft translucent lavender-magenta / charcoal gunsmoke curling from the barrel back up around Lucien's torso & shoulders */
+  const SMOKE = ['rgba(150,120,160,1)', 'rgba(92,78,96,1)', 'rgba(176,112,160,1)', 'rgba(64,56,68,1)', 'rgba(196,140,186,1)'];
+  for (let i = 0; i < 7; i++) {
+    const life = 0.55 + Math.random() * 0.35;
+    STATE.particles.push({
+      x: bx - dir * (2 + i * 3) + (Math.random() - 0.5) * 4,
+      y: by - 2 - i * 2,
+      vx: -dir * (14 + Math.random() * 22) + (Math.random() - 0.5) * 10,
+      vy: -34 - Math.random() * 30,
+      size: 5 + Math.random() * 3,
+      grow: 9 + Math.random() * 5,
+      color: SMOKE[i % SMOKE.length],
+      life, maxLife: life, luSmoke: true, drift: Math.random() * Math.PI * 2
     });
   }
 }
@@ -1865,7 +1883,7 @@ function startAttack(f, moveKey) {
 }
 
 function startSpecial(f, foe, isDash) {
-  const useDash = Boolean(isDash) || (!f.onGround && f.def.id !== 'lucien');
+  const useDash = Boolean(isDash) || (!f.onGround && f.def.id !== 'lucien' && f.def.id !== 'genzo');
   f.state = 'special';
   f.curMove = useDash ? 'spDash' : 'sp';
   f.atkT = 0;
@@ -1948,10 +1966,30 @@ function startSpecial(f, foe, isDash) {
     f.atkTotal = 0.44;
     f._luFan = { left: 6, cd: 0.02, dmgMul };
   } else if (id === 'genzo') {
-    /* v6.7.24: CUPPED DOUBLE-HAND CHEST-AIMED NEUTRAL SPECIAL BEAM (~0.20s telegraph, 0deg within 28px, else clamped +-42deg) */
-    f.vx = -f.facing * 45;
-    f.atkTotal = 0.56;
-    f._genzoBeamCharge = { t: 0, dur: 0.20, fired: false, dmgMul };
+    /* v6.7.26: restored Bot 2's original two-hand CUPPED-HAND GOLDEN KI WAVE (pre-v6.7.24, a34323b9),
+       now aimed straight / up-diagonal / down-diagonal toward the opponent (VFX + hitbox follow the shot) */
+    f.vx = -f.facing * 70;
+    if (!f.onGround) f.vy = Math.min(f.vy, -65);
+    spawnArc(f, { reach: 54, heavy: true, arc: 'special' }, true);
+    {
+      const gx = f.x + f.facing * 28, gy = f.y - f.def.h * 0.52;
+      let gang = 0, gaim = 'straight';
+      if (foe) {
+        const dy = (foe.y - foe.def.h * 0.52) - gy;
+        if (Math.abs(dy) > 26) {
+          const dx = Math.max(24, Math.abs(foe.x - gx));
+          gang = Math.max(-48 * Math.PI / 180, Math.min(48 * Math.PI / 180, Math.atan2(dy, dx)));
+          gaim = dy < 0 ? 'up' : 'down';
+        }
+      }
+      const gsp = 500;
+      STATE.projectiles.push({
+        owner: f, x: gx, y: gy,
+        vx: f.facing * Math.cos(gang) * gsp, vy: Math.sin(gang) * gsp,
+        r: 21, dmg: Math.round(15 * dmgMul),
+        kbX: 250, kbY: -195, life: 0.85, col1: '#FFAA11', col2: '#FFF088', kind: 'wave', genzoAim: gaim
+      });
+    }
   } else if (id === 'raven') {
     /* veil SHADOW ORB (homing) + 2 SPIRIT RING BLADES */
     spawnArc(f, { reach: 52, heavy: true, arc: 'special' }, true);
@@ -3084,7 +3122,7 @@ function aimNewProjectiles(f, from) {
   if (!f.aimDir) return;
   for (let i = from; i < STATE.projectiles.length; i++) {
     const pr = STATE.projectiles[i];
-    if (pr.owner !== f || pr.isSuper) continue;
+    if (pr.owner !== f || pr.isSuper || pr.genzoAim) continue;
     const sp = Math.hypot(pr.vx, pr.vy) || 420;
     const dir = f.facing;
     pr.vx = dir * Math.cos(V7_DIAG) * sp;
@@ -3141,7 +3179,7 @@ function smartB(f, foe, ctrl) {
   const st0 = f.state, mv0 = f.curMove;
   faceOpponent(f, foe);
   const dist = Math.abs(foe.x - f.x);
-  if (!f.onGround) startSpecial(f, foe, true);
+  if (!f.onGround) startSpecial(f, foe, f.def.id !== 'genzo');
   else if (dist > 115) {
     const gapCloser = dist > 190 && ['reika', 'raven'].includes(f.def.id);
     startSpecial(f, foe, gapCloser || !!(ctrl && (ctrl.l || ctrl.r)));
@@ -3572,14 +3610,25 @@ function stepFight(rawDt) {
         ff._luFan.left--;
         ff._luFan.cd = 0.055;
         const idx = 5 - ff._luFan.left;
-        const spread = (idx - 2.5) * 0.065;
+        const foeF = STATE.fighters[0] === ff ? STATE.fighters[1] : STATE.fighters[0];
+        let baseAng = 0, fanAim = 'straight';
+        const sx = ff.x + ff.facing * 28, sy = ff.y - ff.def.h * 0.58 + (idx % 2 === 0 ? -3 : 3);
+        if (foeF) {
+          const dy = (foeF.y - foeF.def.h * 0.52) - sy;
+          const dx = Math.max(28, (foeF.x - sx) * (ff.facing || 1));
+          if (Math.abs(dy) > 22) {
+            baseAng = Math.max(-55 * Math.PI / 180, Math.min(55 * Math.PI / 180, Math.atan2(dy, dx)));
+            fanAim = dy < 0 ? 'up' : 'down';
+          }
+        }
+        const spread = baseAng + (idx - 2.5) * 0.05;
         spawnLucienMuzzleSpray(ff, spread);
         STATE.projectiles.push({
-          owner: ff, x: ff.x + ff.facing * 28, y: ff.y - ff.def.h * 0.58 + (idx % 2 === 0 ? -3 : 3),
+          owner: ff, x: sx, y: sy,
           vx: ff.facing * Math.cos(spread) * 660, vy: Math.sin(spread) * 660,
           r: 8, dmg: Math.round(5 * ff._luFan.dmgMul),
           kbX: 85, kbY: -70, life: 0.65, col1: '#FF33AA', col2: '#FFFFFF',
-          kind: 'lucienSprayShot', light: true, bounces: 0
+          kind: 'lucienSprayShot', light: true, bounces: 0, luAim: fanAim
         });
       }
       if (ff._luFan.left <= 0) ff._luFan = null;
@@ -3874,6 +3923,8 @@ function stepFight(rawDt) {
   for (let i = STATE.particles.length - 1; i >= 0; i--) {
     const pt = STATE.particles[i];
     pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+    if (pt.luSmoke) { pt.drift = (pt.drift || 0) + dt * 7; pt.x += Math.sin(pt.drift) * 14 * dt; pt.vy *= Math.pow(0.35, dt); }
+    if (pt.luMote) { pt.vy += 26 * dt; pt.vx *= Math.pow(0.25, dt); }
     if (pt.life <= 0) STATE.particles.splice(i, 1);
   }
   for (let i = STATE.popups.length - 1; i >= 0; i--) {
@@ -4293,6 +4344,7 @@ function drawArena(c) {
     c.save(); c.translate(pr.x, pr.y);
     const dir = pr.vx >= 0 ? 1 : -1;
     c.scale(dir, 1);
+    if (pr.kind === 'wave' && pr.vy) c.rotate(Math.atan2(pr.vy, Math.abs(pr.vx) || 1)); /* v6.7.26: diagonal Genzo ki wave */
     if (pr.kind === 'crescent' || pr.kind === 'wave') {
       c.strokeStyle = pr.col1; c.lineWidth = 10; c.lineCap = 'round';
       c.beginPath(); c.arc(-6, 0, pr.r + 6, -1.0, 1.0); c.stroke();
@@ -4672,6 +4724,19 @@ function drawArena(c) {
       c.fillStyle = '#ffffff';
       c.fillRect(-pt.size * 0.75, -2.5, pt.size * 1.5, 5);
       c.fillRect(-2.5, -pt.size * 0.75, 5, pt.size * 1.5);
+    } else if (pt.luSmoke) {
+      const kk = 1 - k;
+      const rr = (pt.size + (pt.grow || 0) * kk);
+      c.globalAlpha = 0.42 * Math.sin(Math.min(1, k) * Math.PI) + 0.04;
+      c.fillStyle = pt.color;
+      c.beginPath(); c.arc(pt.x, pt.y, rr, 0, Math.PI * 2); c.fill();
+      c.globalAlpha *= 0.55;
+      c.beginPath(); c.arc(pt.x - rr * 0.2, pt.y - rr * 0.2, rr * 0.6, 0, Math.PI * 2); c.fill();
+    } else if (pt.luMote) {
+      c.fillStyle = pt.color;
+      const sz = Math.max(1.2, pt.size);
+      c.beginPath(); c.arc(pt.x, pt.y, sz * 0.5, 0, Math.PI * 2); c.fill();
+      if (pt.ember) { c.globalAlpha = k * 0.55; c.fillStyle = '#ffd1f2'; c.beginPath(); c.arc(pt.x, pt.y, sz * 0.95, 0, Math.PI * 2); c.fill(); }
     } else {
       c.fillStyle = pt.color;
       c.fillRect(Math.round(pt.x), Math.round(pt.y), Math.round(pt.size), Math.round(pt.size));
@@ -9600,6 +9665,13 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     if (f && f.def && f.def.id === 'lucien' && !isSpecial && f.state === 'attack' && (f.curMove === 'upA' || f.curMove === 'a3')) {
       STATE.arcs.splice(before);
     }
+    /* v6.7.26 (Erik): clean bullet hit - no muzzle rail / arc drawn on Lucien's pistol shots */
+    if (f && f.def && f.def.id === 'lucien') {
+      for (let i = STATE.arcs.length - 1; i >= before; i--) {
+        const a = STATE.arcs[i];
+        if (a && (a.shape === 'gun_muzzle' || a.shape === 'heavy_rail') && !a.isSuper) STATE.arcs.splice(i, 1);
+      }
+    }
     return r;
   };
 
@@ -9607,59 +9679,50 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
   function luFoeAirborne(f, foe) { return !!foe && (!foe.onGround || foe.y < f.y - 26); }
   function luAimShots(f, from, isShotMove) {
     if (!f || !f.def || f.def.id !== 'lucien') return;
-    if (!isShotMove || !f.onGround) { if (f.onGround) f.kbAimUp = false; return; }
+    if (!isShotMove) { if (f.onGround) f.kbAimUp = false; return; }
     const foe = v7Foe(f);
-    const up = luFoeAirborne(f, foe);
-    f.kbAimUp = up;
     const dir = f.facing || 1;
+    const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
+    let aim = 'straight', ang = 0;
     for (let i = from; i < STATE.projectiles.length; i++) {
       const pr = STATE.projectiles[i];
       if (pr.owner !== f || pr.isSuper || pr.lucienDownShot) continue;
-      if (pr.kind !== 'bullet' && pr.kind !== 'heavyBullet') continue;
+      if (pr.kind !== 'bullet' && pr.kind !== 'heavyBullet' && pr.kind !== 'lucienSprayShot') continue;
       const sp = Math.hypot(pr.vx, pr.vy) || 640;
-      if (up && foe) {
-        /* muzzle at the raised barrel tip */
-        const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
-        const tip = luTip(40);
-        pr.x = f.x + dir * (-LU_SRC[4] + tip[0]) * sc;
-        pr.y = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
-        let dx = (foe.x - pr.x) * dir;
-        let dy = (foe.y - foe.def.h * 0.52) - pr.y;
-        if (dx < 6) dx = 6;
-        let ang = Math.atan2(dy, dx);
-        ang = Math.max(-72 * Math.PI / 180, Math.min(20 * Math.PI / 180, ang));
-        pr.vx = dir * Math.cos(ang) * sp;
-        pr.vy = Math.sin(ang) * sp;
-        pr.kbAimAng = ang;
-        pr.px = pr.x; pr.py = pr.y;
-      } else {
-        pr.vx = dir * sp; pr.vy = 0;
-        /* v14b: straight shot leaves the forward-aimed barrel tip (was at chest/waist height) */
-        const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
-        const tip = luTip(0);
-        pr.x = f.x + dir * (-LU_SRC[4] + tip[0]) * sc;
-        pr.y = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
-        pr.py = pr.y; if (pr.px !== undefined) pr.px = pr.x;
-      }
-    }
-    /* aimed-up shot: tilt the muzzle-rail arc along the shot (unchanged) */
-    for (let i = STATE.arcs.length - 1; i >= 0; i--) {
-      const a = STATE.arcs[i];
-      if (a.fid === 'lucien' && (a.shape === 'gun_muzzle' || a.shape === 'heavy_rail')) {
-        if (up) {
-          const pr = STATE.projectiles.find(q => q.owner === f && q.kbAimAng !== undefined);
-          a.aimAng = pr ? pr.kbAimAng : -40 * Math.PI / 180;
-          if (pr) { a.x = pr.x; a.y = pr.y; }
-        } else {
-          /* v14b: forward muzzle star + straight beam centred on the forward barrel tip */
-          const meta = ATLAS_META.lucien, sc = meta ? meta.scale : 0.5;
-          const tip = luTip(0);
-          a.x = f.x + dir * (-LU_SRC[4] + tip[0]) * sc - dir * 4;
-          a.y = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
+      const tip = luTip(0);
+      let mx = f.x + dir * (-LU_SRC[4] + tip[0]) * sc;
+      let my = f.y + (-(LU_SRC[5] + LU_ET) + tip[1]) * sc;
+      if (!f.onGround) { mx = f.x + dir * 24; my = f.y - f.def.h * 0.52; }
+      ang = 0; aim = 'straight';
+      if (foe) {
+        const fy = foe.y - foe.def.h * 0.52;
+        const dy = fy - my;
+        let dx = (foe.x - mx) * dir;
+        if (Math.abs(dy) > 22 && dx > -10) {
+          dx = Math.max(28, dx);
+          ang = Math.atan2(dy, dx);
+          ang = Math.max(-62 * Math.PI / 180, Math.min(62 * Math.PI / 180, ang));
+          aim = dy < 0 ? 'up' : 'down';
         }
-        break;
       }
+      if (aim === 'up' && f.onGround) {
+        const t2 = luTip(40);
+        mx = f.x + dir * (-LU_SRC[4] + t2[0]) * sc;
+        my = f.y + (-(LU_SRC[5] + LU_ET) + t2[1]) * sc;
+        const fy = foe.y - foe.def.h * 0.52;
+        let dx = Math.max(28, (foe.x - mx) * dir);
+        ang = Math.atan2(fy - my, dx);
+        ang = Math.max(-62 * Math.PI / 180, Math.min(-6 * Math.PI / 180, ang));
+      }
+      pr.x = mx; pr.y = my;
+      pr.vx = dir * Math.cos(ang) * sp;
+      pr.vy = Math.sin(ang) * sp;
+      pr.kbAimAng = ang;
+      pr.luAim = aim;
+      pr.px = pr.x; pr.py = pr.y;
     }
+    f.kbAimUp = aim === 'up';
+    f.luAimDir = aim;
   }
   const _saV14 = startAttack;
   startAttack = function (f, moveKey) {
@@ -10800,6 +10863,8 @@ root.FFF_KBC = {
   },
   close: function (again) {
     if (!KBC_OPEN) return;
+    /* v6.7.26: remember the fighter the player picked on the handheld, so story / NPC challenger battles use it as P1 */
+    try { if (V8.view !== 'arcade' && V8.mode !== 'arcade') { const hs = kbcSaveHH(); const lid = KBC_TO_LIVE[STATE.p1Idx]; if (lid && hs.sel !== lid) { hs.sel = lid; kbcPersist(); } } } catch (eSel) {}
     KBC_OPEN = false;
     KBC_RIVAL = 0;
     try { document.documentElement.classList.remove('kbc-open'); } catch (e) {}
