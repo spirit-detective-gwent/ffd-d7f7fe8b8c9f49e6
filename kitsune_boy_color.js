@@ -293,7 +293,7 @@ const FIGHTERS = [
     accent: '#FFAA11', accent2: '#FFF088', shadow1: '#FFAA11', shadow2: '#CC5500',
     speed: 285, dashSpd: 645, dashDur: 0.16, jumpV: -565, weight: 0.96,
     wallKick: false, airHover: false, vanishDash: true,
-    specialName: 'GOLDEN KI WAVE / METEOR',
+    specialName: 'CUPPED DRAGON BEAM',
     moves: {
       a1:   { dmg: 8,  kbX: 85,  kbY: -65,  startup: 0.05, active: 0.09, rec: 0.11, reach: 44, arc: 'ring',   heavy: false, hitstop: 3 },
       a2:   { dmg: 10, kbX: 110, kbY: -95,  startup: 0.05, active: 0.10, rec: 0.12, reach: 46, arc: 'kick',   heavy: false, multi: true, hitstop: 3 },
@@ -729,10 +729,10 @@ function triggerFinalSlowMoKO(att, def) {
   def._koTilt = -0.22;
   def.onGround = false;
   /* Raise launch position well above floorY so legs/feet NEVER clip into the floor! */
-  def.y = Math.min(def.y, ARENA.floorY - 26);
-  def.vx = (att.facing || 1) * 245;
-  def.vy = -265;
-  STATE.koSlowMo = { t: 0, dur: 1.80, scale: 0.22, att, def, bounced: false, landed: false, ghostT: 0 };
+  def.y = Math.max(ARENA.floorY - 120, Math.min(def.y, ARENA.floorY - 26));
+  def.vx = (att.facing || 1) * 195;
+  def.vy = def.y < ARENA.floorY - 55 ? -95 : -165;
+  STATE.koSlowMo = { t: 0, dur: 1.80, scale: 0.45, att, def, bounced: false, landed: false, ghostT: 0 };
 }
 function makeFighter(idx, isP1, x, facing) {
   const def = FIGHTERS[idx];
@@ -3074,7 +3074,7 @@ function smartB(f, foe, ctrl) {
   const dist = Math.abs(foe.x - f.x);
   if (!f.onGround) startSpecial(f, foe, true);
   else if (dist > 115) {
-    const gapCloser = dist > 190 && ['genzo', 'reika', 'raven'].includes(f.def.id);
+    const gapCloser = dist > 190 && ['reika', 'raven'].includes(f.def.id);
     startSpecial(f, foe, gapCloser || !!(ctrl && (ctrl.l || ctrl.r)));
   }
   /* Up close: heavy close-range smash */
@@ -3435,8 +3435,9 @@ function stepFight(rawDt) {
         STATE.particles.push({ x: def.x, y: def.y - 26, vx: -def.vx * 0.06, vy: -8, r: 10, col: def.def.shadow1 || '#ff66aa', life: 0.28, maxLife: 0.28 });
       }
       /* Keep feet/legs strictly above floorY during tumble! */
+      const koGrav = 1380;
       def.x = Math.max(ARENA.leftWall + 14, Math.min(ARENA.rightWall - 14, def.x + def.vx * subDt));
-      def.vy += 980 * subDt;
+      def.vy += koGrav * subDt;
       def.y += def.vy * subDt;
       def._koTilt = Math.max(-0.42, Math.min(0.42, (def.vy / 650) * 0.35));
       if (def.y >= ARENA.floorY) {
@@ -3445,7 +3446,7 @@ function stepFight(rawDt) {
         def._koTilt = 0;
         if (!ks.bounced) {
           ks.bounced = true;
-          def.vy = -125;
+          def.vy = -112;
           def.vx *= 0.40;
           def.onGround = false;
           for (let di = 0; di < 6; di++) {
@@ -3454,8 +3455,9 @@ function stepFight(rawDt) {
         }
       }
     } else if (def && !ks.landed) {
+      const koGrav = 1380;
       def.x = Math.max(ARENA.leftWall + 14, Math.min(ARENA.rightWall - 14, def.x + def.vx * subDt));
-      def.vy += 980 * subDt;
+      def.vy += koGrav * subDt;
       def.y += def.vy * subDt;
       if (def.y >= ARENA.floorY) {
         def.y = ARENA.floorY; def.vx = 0; def.vy = 0; def.onGround = true; ks.landed = true;

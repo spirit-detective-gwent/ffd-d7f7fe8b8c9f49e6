@@ -8383,9 +8383,10 @@ function init() {
   function iosRecover(why) {
     if (root.document && root.document.hidden) return;
     A._pageHid = 0;
-    if (root.FFF_HELD) return;
+    nci(A._houtT); A._houtT = 0;
     A._needGesture = 1;
     resumeAllCtxs();
+    if (root.FFF_HELD) return;
     resumeStreamIfWanted();
     var curS = A.src;
     var strmPlaying = !!(A.strm && curS && curS.cur && curS.cur.el && !curS.dead && !curS.cur.el.paused);
@@ -8418,11 +8419,13 @@ function init() {
     root.addEventListener('pageshow', function () { noteBreak(); iosRecover('pageshow'); });
     root.addEventListener('focus', function () { iosRecover('focus'); });
     var onGestureWake = function () {
-      if (root.FFF_HELD) return;
+      if (root.document && root.document.hidden) return;
+      nci(A._houtT); A._houtT = 0;
       var anyNotRunning = (A.ctx && A.ctx.state !== 'running') || (root.FFF_AUDIO_CTXS || []).some(function (x) { return x && x.state !== 'closed' && x.state !== 'running'; });
+      if (anyNotRunning) resumeAllCtxs();
+      if (root.FFF_HELD) return;
       var stPaused = !!(A.strm && A.src && A.src.cur && A.src.cur.el && !A.src.dead && A.src.cur.el.paused && A.musicOn && A.sfxOn && A.want);
       if (!A._needGesture && !anyNotRunning && !stPaused && !A._held) return;
-      resumeAllCtxs();
       resumeStreamIfWanted();
       if (A._held) holdIn('gesture');
       else wake();
