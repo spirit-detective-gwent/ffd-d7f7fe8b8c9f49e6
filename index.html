@@ -116124,11 +116124,12 @@ var CODEX2_ICONS = {
     if (!b || !m.contains(b)) return;
     e.preventDefault(); e.stopPropagation();
     var act = b.dataset.cftut;
-    var _tap = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('tap'); } catch (eS) {} };
+    var _tap = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('ui_sel'); } catch (eS) {} };
+    var _back = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('ui_back'); } catch (eS) {} };
     if (act === 'prev' && TUT.card && TUT.page > 0) { _tap(); TUT.page--; renderTutModal(); }
     else if (act === 'next' && TUT.card && TUT.page < TUT.card.pages.length - 1) { _tap(); TUT.page++; renderTutModal(); }
     else if (act === 'page' && TUT.card) { var pi = parseInt(b.dataset.page, 10); if (!isNaN(pi) && pi >= 0 && pi < TUT.card.pages.length && pi !== TUT.page) { _tap(); TUT.page = pi; renderTutModal(); } }
-    else if (act === 'close' || act === 'done') { _tap(); closeTutModal(); }
+    else if (act === 'close' || act === 'done') { _back(); closeTutModal(); }
   }, true);
 
   /* v6.7.18 HOLD: window capture runs before the game's input layer (window capture, stopImmediatePropagation) */
@@ -116334,13 +116335,14 @@ var CODEX2_ICONS = {
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target : null; if (!t) return;
     var b;
-    var _cxTap = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('tap'); } catch (eS) {} };
-    if ((b = t.closest('#wpause [data-cx2-back-map]'))) { e.preventDefault(); e.stopPropagation(); _cxTap(); W.cx2Back = 0; render(true); return; }
+    var _cxTap = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('ui_sel'); } catch (eS) {} };
+    var _cxBack = function () { try { if (window.AUDIO && window.AUDIO.play) window.AUDIO.play('ui_back'); } catch (eS) {} };
+    if ((b = t.closest('#wpause [data-cx2-back-map]'))) { e.preventDefault(); e.stopPropagation(); _cxBack(); W.cx2Back = 0; render(true); return; }
     var root = t.closest('#wpause .cx2'); if (!root) return;
     if ((b = t.closest('[data-cx2-tab]'))) { e.stopPropagation(); _cxTap(); S.tab = normTab(b.dataset.cx2Tab); S.pill = ''; S.sel = ''; render(false); return; }
     if ((b = t.closest('[data-cx2-ch]'))) { e.stopPropagation(); _cxTap(); S.ch = b.dataset.cx2Ch; S.pill = ''; S.sel = ''; render(false); return; }
     if ((b = t.closest('[data-cx2-pill]'))) { e.stopPropagation(); _cxTap(); S.pill = b.dataset.cx2Pill || ''; render(false); return; }
-    if ((b = t.closest('.cx2-back'))) { e.stopPropagation(); _cxTap(); S.sel = ''; render(false); return; }
+    if ((b = t.closest('.cx2-back'))) { e.stopPropagation(); _cxBack(); S.sel = ''; render(false); return; }
     if ((b = t.closest('[data-cx2-map]'))) { e.stopPropagation(); _cxTap(); showOnMap(b.dataset.cx2Map); return; }
     if ((b = t.closest('[data-cx2-go]'))) { e.stopPropagation(); _cxTap(); open2(b.dataset.cx2Go); return; }
     if ((b = t.closest('[data-cx2-tut]'))) {
@@ -117256,8 +117258,8 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
         '<div class="ctm-acts"><button type="button" class="ctm-cancel">Cancel</button><button type="button" class="ctm-go">Return to Title</button></div></div>';
       m.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
       m.addEventListener('click', function (ev) { ev.stopPropagation(); if (ev.target === m) cfTitleAskClose(); });
-      m.querySelector('.ctm-cancel').onclick = function (ev) { ev.stopPropagation(); try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('tap'); } catch (eS) {} cfTitleAskClose(); };
-      m.querySelector('.ctm-go').onclick = function (ev) { ev.stopPropagation(); try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('tap'); } catch (eS) {} cfTitleGo(); };
+      m.querySelector('.ctm-cancel').onclick = function (ev) { ev.stopPropagation(); try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('ui_back'); } catch (eS) {} cfTitleAskClose(); };
+      m.querySelector('.ctm-go').onclick = function (ev) { ev.stopPropagation(); try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('ui_sel'); } catch (eS) {} cfTitleGo(); };
       document.body.appendChild(m);
       document.addEventListener('keydown', cfTitleAskKey, true);
       try { m.querySelector('.ctm-cancel').focus({ preventScroll: true }); } catch (eF) {}
@@ -117285,7 +117287,8 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
     phClicks = function (o, tab) {
       _cfClicks0.apply(this, arguments);
       if (!o) return;
-      var _cfTap = function () { try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('tap'); } catch (eS) {} };
+      var _cfTap = function () { try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('ui_sel'); } catch (eS) {} };
+      var _cfBack = function () { try { if (root.AUDIO && root.AUDIO.play) root.AUDIO.play('ui_back'); } catch (eS) {} };
       o.querySelectorAll('[data-a="go"][data-s="binder"]').forEach(function (b) {
         b.onclick = function (e) {
           e.stopPropagation(); e.preventDefault(); _cfTap();
@@ -117326,7 +117329,7 @@ try { var spCss = document.createElement('style'); spCss.id = 'cx2SpHide'; spCss
       });
       o.querySelectorAll('[data-a="cfCloseInspect"]').forEach(function (b) {
         b.onclick = function (e) {
-          e.stopPropagation(); _cfTap();
+          e.stopPropagation(); _cfBack();
           W.cfInspect = '';
           pause('bag');
         };
