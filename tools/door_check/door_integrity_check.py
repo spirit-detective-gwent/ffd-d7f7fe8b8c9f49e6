@@ -186,6 +186,93 @@ async def interior_checks(pg, ev, errs_before):
                     res['edge'].append('room %s sprite bottom %.1f reaches the south doorway edge' % (who, box[3]))
     return res
 
+# ---- v6.7.32 (GGD-526, Erik): activation spans must match the doors actually drawn ----
+DOOR_TRIGGER_JS = r"""(function(){
+  var checked = 0, issues = [], rooms = 0, town = 0;
+  var ids = Object.keys(INT).sort();
+  ids.forEach(function(id){
+    var D = INT[id];
+    if (!D || !D.spots || D.c3 || id.indexOf('c3_') === 0) return;
+    try { intGo(id); }
+    catch (e) { issues.push(id + ': could not enter room: ' + String(e)); return; }
+    var els = Array.prototype.slice.call(document.querySelectorAll('#wimap .wprop.bdoor'));
+    if (id === 'c2_town') { town += els.length; return; } /* exterior street facades, not interior N/E/W doors */
+    rooms++;
+    if (!W.inside || W.inside.id !== id) {
+      issues.push(id + ': entered ' + (W.inside && W.inside.id));
+      return;
+    }
+    els.forEach(function(el){
+      var side = el.classList.contains('sE') ? 'E' : el.classList.contains('sW') ? 'W' : 'N';
+      var did = el.dataset.bdoor || el.dataset.door || '';
+      var name = id + '.' + did + ' (' + side + ')';
+      var sp = D.spots.find(function(s){ return s.id === did; });
+      checked++;
+      if (!sp || !sp.r) { issues.push(name + ': rendered door has no interaction rectangle'); return; }
+      var b = [parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0,
+               parseFloat(el.style.width) || 0, parseFloat(el.style.height) || 0];
+      var north = side === 'N';
+      var lo = north ? b[0] : b[1], hi = lo + (north ? b[2] : b[3]);
+      var t = typeof doorTrigRect === 'function' ? doorTrigRect(sp) : null;
+      if (!t || t.some(function(v){ return !isFinite(v); }) || t[0] >= t[2] || t[1] >= t[3]) {
+        issues.push(name + ': invalid trigger rectangle ' + JSON.stringify(t)); return;
+      }
+      var tl = north ? t[0] : t[1], th = north ? t[2] : t[3];
+      var bad = [];
+      if (Math.abs(tl - lo) > 0.5 || Math.abs(th - hi) > 0.5)
+        bad.push('trigger span [' + tl + ',' + th + '] != visual span [' + lo + ',' + hi + ']');
+
+      function pt(along, across) { return north ? [along, across] : [across, along]; }
+      function hit(along, across) { var p = pt(along, across); return !!doorLip(sp, p[0], p[1]); }
+      var c0 = north ? t[1] : t[0], c1 = north ? t[3] : t[2];
+      var center = (lo + hi) / 2;
+      var sill = side === 'E' ? c0 + Math.min(4, (c1-c0)/2) :
+                 side === 'W' ? c1 - Math.min(4, (c1-c0)/2) :
+                 c1 - Math.min(4, (c1-c0)/2);
+      var cp = pt(center, sill);
+      if (!hit(center, sill)) bad.push('visual center sill ' + JSON.stringify(cp) + ' does not trigger');
+
+      var minA = Math.min(0, lo - 2, sp.r[north ? 0 : 1] - 2, tl - 2);
+      var maxA = Math.max(north ? (D.w || 0) : (D.h || 0), hi + 2, sp.r[north ? 2 : 3] + 2, th + 2);
+      var samples = [minA, maxA, lo - 1, lo, lo + 1, center, hi - 1, hi, hi + 1];
+      for (var a = Math.ceil(minA); a <= maxA; a += 4) samples.push(a);
+      var lines = [c0, (c0+c1)/2, c1, sill];
+      var outside = [], missing = [];
+      lines.forEach(function(line){
+        samples.forEach(function(a){
+          var h = hit(a, line);
+          if ((a < lo - 0.5 || a > hi + 0.5) && h) outside.push(a);
+          if (a >= lo && a <= hi && !h) missing.push(a);
+        });
+      });
+      if (outside.length) bad.push('trigger overhangs visual door at ' + Math.min.apply(null,outside) + '..' + Math.max.apply(null,outside));
+      if (missing.length) bad.push('trigger misses part of visual door at ' + Math.min.apply(null,missing) + '..' + Math.max.apply(null,missing));
+
+      var ox = W.ryo.x, oy = W.ryo.y;
+      try {
+        if (doorSpot(sp)) {
+          W.ryo.x = cp[0]; W.ryo.y = cp[1];
+          var near = doorNear();
+          if (near !== sp) bad.push('doorNear at visual center sill is ' + (near ? near.id : 'null'));
+        }
+        [lo - 1, hi + 1].forEach(function(a){
+          var p = pt(a, sill);
+          W.ryo.x = p[0]; W.ryo.y = p[1];
+          if (doorNear() === sp) bad.push('doorNear selects door outside visual span at ' + a);
+          if (intSpotAt(p[0], p[1]) === sp) bad.push('tap selects door outside visual span at ' + a);
+        });
+        if (sp._bdoorVis) {
+          var tapped = intSpotAt(cp[0], cp[1]);
+          if (tapped !== sp) bad.push('tap at visual center sill selects ' + (tapped ? tapped.id : 'null'));
+        }
+      } finally { W.ryo.x = ox; W.ryo.y = oy; }
+      if (bad.length) issues.push(name + ': ' + bad.join('; '));
+    });
+  });
+  return {checked:checked, issues:issues, rooms:rooms, town:town};
+})()"""
+
+
 async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     port = serve(ROOT)
     save = json.load(open(os.path.join(ROOT, 'tools', 'testenv', 'hhtools', 'save_c1.json')))
@@ -498,6 +585,13 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
             sheet.save(contact_sheet)
             sheet_count = len(crops)
 
+        trigger_audit = await ev(pg, DOOR_TRIGGER_JS)
+        if isinstance(trigger_audit, str):
+            trigger_audit = json.loads(trigger_audit)
+        trigger_issues = trigger_audit['issues']
+        if not trigger_audit['checked']:
+            trigger_issues.append('no rendered North, East, or West doors were checked')
+
         interior = await interior_checks(pg, ev, errs)
 
         await b.close()
@@ -526,7 +620,9 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     for x in interior['overlap']: print("  INTERIOR_OVERLAP:", x)
     for x in interior['edge']: print("  EDGE_CLIP:", x)
     for x in sync_issues: print("  SPRITE_SYNC:", x)
-    issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues)
+    print(f"  door_triggers_checked={trigger_audit['checked']} door_trigger_rooms={trigger_audit['rooms']} door_trigger_issues={len(trigger_issues)} town_facades_skipped={trigger_audit['town']}")
+    for x in trigger_issues: print("  DOOR_TRIGGER:", x)
+    issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues) + len(trigger_issues)
     print(f"DOOR INTEGRITY CHECK: issues={issues}")
 
     ok = (issues == 0)

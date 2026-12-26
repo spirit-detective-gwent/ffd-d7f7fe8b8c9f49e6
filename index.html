@@ -30271,7 +30271,7 @@ function npcTapAt(x, y) { var best = null, bd = 1e9; try { tagDefs().forEach(fun
 function npcAt(s) { var n = W.intNurse; if (s && s.id === 'nurse' && n) return nurseSides(n)[0]; return s; } /* v4.37c (Ernest): walk to where the nurse stands now, not her old spot */
 function intSpotAt(x, y) { if (!W.inside) return null; var D = INT[W.inside.id], best = null, ba = 1e9;
   if (W.intNurse && !W.intNurse.homing) { var n = W.intNurse; if (Math.abs(x - n.x) < 30 && y > n.y - 100 && y < n.y + 12 && nurseTapWins(x, y)) return D.spots.find(function (s) { return s.id === 'nurse'; }); }
-  D.spots.forEach(function (s) { if (s.id === 'nurse' && W.intNurse) return; var r = s.r, a = (r[2] - r[0]) * (r[3] - r[1]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3] && a < ba) { ba = a; best = s; } }); return best; } // the smallest box under the tap wins
+  D.spots.forEach(function (s) { if (s.id === 'nurse' && W.intNurse) return; var r = s.r; if (s._bdoorVis) r = doorTrigRect(s) || r; var a = (r[2] - r[0]) * (r[3] - r[1]); if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3] && a < ba) { ba = a; best = s; } }); return best; } // the smallest box under the tap wins
 /* v4.39 (Ernest): tiny Ryo/Aoi bond moments on objects in places you already know (once each, 1-3 bond XP, like the Wing's sketch wall) */
 var BX = { 'hall:fountain': [2, [
     ['ryo', 'Drink something. Then we move.', { mood: 'neutral' }],
@@ -30527,12 +30527,14 @@ function reachSide(r, x, y) { if (!r) return null; var m = 22, pts = [], xs = [r
   xs.forEach(function (px) { pts.push([px, r[1] - m], [px, r[3] + m]); }); ys.forEach(function (py) { pts.push([r[0] - m, py], [r[2] + m, py]); });
   pts.forEach(function (p) { if (!okAt(p[0], p[1])) return; var d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = p; } }); return best; }
 function doorSpot(sp) { return !!(sp && TRANS[sp.id]); }
-function doorLip(sp, x, y) {
-  if (!sp) return false;
-  var r = sp.r;
-  if (!r) return Math.hypot(x - sp.at[0], y - sp.at[1]) < 16;
-  var D = W.inside && INT[W.inside.id], o0 = D && D.open && D.open[0];
-  /* v6.7.24: tight threshold proximity — trim oversized floor overhang so doors only trigger right at the sill */
+/* v6.7.32 (Erik): the activation rectangle of a rendered N/E/W door follows the door that is actually drawn.
+ * Along the wall, the span is the rendered door box (FFF_BDOOR_ALL stores it on the spot as _bdoorVis),
+ * so blank wall above, below, or beside a standardized door never activates it. Across the wall, the
+ * existing tight sill lip on the room side is kept, so touching the door itself still walks through.
+ * South flat thresholds, and doors with no rendered overlay, keep the previous rectangle. */
+function doorTrigRect(sp) {
+  if (!sp || !sp.r) return null;
+  var r = sp.r, D = W.inside && INT[W.inside.id], o0 = D && D.open && D.open[0];
   var x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3];
   if (o0) {
     if (y0 < o0[1] && y1 > o0[1] + 22) y1 = o0[1] + 22;
@@ -30540,10 +30542,31 @@ function doorLip(sp, x, y) {
     if (x0 < o0[0] && x1 > o0[0] + 28) x1 = o0[0] + 28;
     if (x1 > o0[2] && x0 < o0[2] - 28) x0 = o0[2] - 28;
   }
-  return x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  var v = sp._bdoorVis;
+  if (v && v.box && D && v.room === D.id) {
+    if (v.side === 'E' || v.side === 'W') {
+      y0 = v.box[1]; y1 = v.box[1] + v.box[3];
+      /* the north-wall floor trim above can clip a side door whose old rect starts high on the wall;
+         keep the room-side sill from the door's own rectangle so the drawn door stays reachable */
+      x0 = r[0]; x1 = r[2];
+      if (o0) {
+        if (x0 < o0[0] && x1 > o0[0] + 28) x1 = o0[0] + 28;
+        if (x1 > o0[2] && x0 < o0[2] - 28) x0 = o0[2] - 28;
+      }
+    } else if (v.side === 'N') {
+      x0 = v.box[0]; x1 = v.box[0] + v.box[2];
+    }
+  }
+  return [x0, y0, x1, y1];
+}
+function doorLip(sp, x, y) {
+  if (!sp) return false;
+  if (!sp.r) return Math.hypot(x - sp.at[0], y - sp.at[1]) < 16;
+  var t = doorTrigRect(sp);
+  return x >= t[0] && x <= t[2] && y >= t[1] && y <= t[3];
 }
 function doorNear() { if (!W.inside) return null; var D = INT[W.inside.id]; if (!D || !D.spots) return null; var ryo = W.ryo, best = null, bd = 1e9;
-  D.spots.forEach(function (sp) { if (!doorSpot(sp) || !sp.r) return; var d = rectDist(sp.r, ryo.x, ryo.y); if (d === 0 && d < bd) { bd = d; best = sp; } }); return best; }
+  D.spots.forEach(function (sp) { if (!doorSpot(sp) || !sp.r) return; var d = rectDist(doorTrigRect(sp) || sp.r, ryo.x, ryo.y); if (d === 0 && d < bd) { bd = d; best = sp; } }); return best; }
 function propCloser(sp) { var t = tagNear(); if (!t || !t.act || doorSpot({ id: t.act.int })) return false; var dd = rectDist(sp.r, W.ryo.x, W.ryo.y), td = Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay); return td + 8 < dd || td < 72; }
 /* a Chapter 1 door that stays shut until its hurdles, crates, murals, keys or seals are done. null = an ordinary doorway. */
 function ch1Gate(sp) { var I = W.inside; if (!I || !sp) return null; var D = INT[I.id], id = sp.id, dd;
@@ -116323,6 +116346,7 @@ root.c2TerrOwner = c2TerrOwner;
     var built = 0;
     var ewPatchQueue = [];
 
+    D.spots.forEach(function (sp) { if (sp) sp._bdoorVis = null; }); /* v6.7.32: activation follows the door drawn this visit */
     D.spots.forEach(function (sp) {
       if (!sp || !sp.r || EL[sp.id]) return;
       if (SKIP_BDOOR_IDS[sp.id]) return; /* v6.7.23: canvas-painted connecting doors, no .bdoor overlay */
@@ -116451,6 +116475,7 @@ root.c2TerrOwner = c2TerrOwner;
       e.style.zIndex = b[4];
       e.innerHTML = '<s></s><u class="a"></u>' + (useTwo ? '<u class="b"></u>' : '') + (lk ? '<b class="' + lk + '"></b>' : '');
       h.appendChild(e); EL[sp.id] = e; built++;
+      if (side === 'N' || side === 'E' || side === 'W') sp._bdoorVis = { room: I.id, side: side, box: [b[0], b[1], b[2], b[3]] };
       if (ewUniform && (ewOrig[2] > 42 || ewOrig[3] > 138)) {
         ewPatchQueue.push({ id: sp.id, side: side, box: ewOrig, door: b.slice() });
       }
