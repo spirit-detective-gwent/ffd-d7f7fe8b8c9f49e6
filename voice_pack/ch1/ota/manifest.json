@@ -1,0 +1,346 @@
+{
+  "character": "Ota",
+  "voice_id": "tWwxWixXYM7GgtjwpsHg",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {/slow}, {quiet}, {/quiet}, {fast}, {/fast}, {shout}, {/shout}) were stripped before TTS. {p} became a spoken pause (...). Manifest keys keep the exact index.html text, tags included.",
+  "counts": {
+    "lines": 7,
+    "mood_barks": 5,
+    "wav": 12,
+    "mp3": 12
+  },
+  "credits_spent": 229.5,
+  "lines": [
+    {
+      "id": "ota_line_01",
+      "kind": "line",
+      "source": "QTALK.q_mb_lib",
+      "source_kind": "dlg",
+      "text": "{quiet}I think I’m getting better… I can feel my fingers again.{/quiet}",
+      "tts_text": "I think I'm getting better. I can feel my fingers again.",
+      "wav": "ota_line_01.wav",
+      "mp3": "ota_line_01.mp3",
+      "credits": 84,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.591,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.7,
+        "clipped_samples": 0,
+        "bytes": 344752
+      },
+      "mp3_bytes": 21980,
+      "note": "First take inserted extra words ('almost still'); replaced with a clean retake that uses a period instead of the ellipsis. Spoken words match the script."
+    },
+    {
+      "id": "ota_line_02",
+      "kind": "line",
+      "source": "QTALK.q_mb_art",
+      "source_kind": "dlg",
+      "text": "{slow}I heard the drum stop. I think I’m getting better…{/slow}",
+      "tts_text": "I heard the drum stop. I think I’m getting better…",
+      "wav": "ota_line_02.wav",
+      "mp3": "ota_line_02.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.062,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -21.91,
+        "clipped_samples": 0,
+        "bytes": 390042
+      },
+      "mp3_bytes": 24860
+    },
+    {
+      "id": "ota_line_03",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "source_kind": "dlg",
+      "text": "{fast}I don’t wanna go! Please! Let go of me!{/fast}",
+      "tts_text": "I don’t wanna go! Please! Let go of me!",
+      "wav": "ota_line_03.wav",
+      "mp3": "ota_line_03.mp3",
+      "credits": 19.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.076,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.92,
+        "clipped_samples": 0,
+        "bytes": 295328
+      },
+      "mp3_bytes": 18956
+    },
+    {
+      "id": "ota_line_04",
+      "kind": "line",
+      "source": "BOND_TXT.first.fierce",
+      "source_kind": "dlg",
+      "text": "…Kazan? I’m… I’m okay. I think I’m okay.",
+      "tts_text": "…Kazan? I’m… I’m okay. I think I’m okay.",
+      "wav": "ota_line_04.wav",
+      "mp3": "ota_line_04.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.693,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.6,
+        "clipped_samples": 0,
+        "bytes": 450562
+      },
+      "mp3_bytes": 28604
+    },
+    {
+      "id": "ota_line_05",
+      "kind": "line",
+      "source": "OTA_NPC.lines",
+      "source_kind": "dlg",
+      "text": "I… I’m okay. Thanks. For carrying me.",
+      "tts_text": "I… I’m okay. Thanks. For carrying me.",
+      "wav": "ota_line_05.wav",
+      "mp3": "ota_line_05.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.486,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.2,
+        "clipped_samples": 0,
+        "bytes": 334706
+      },
+      "mp3_bytes": 21404
+    },
+    {
+      "id": "ota_line_06",
+      "kind": "line",
+      "source": "OTA_NPC.lines",
+      "source_kind": "dlg",
+      "text": "Don’t go near Gouki. Not after what I saw.",
+      "tts_text": "Don’t go near Gouki. Not after what I saw.",
+      "wav": "ota_line_06.wav",
+      "mp3": "ota_line_06.mp3",
+      "credits": 21,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.564,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -22.14,
+        "clipped_samples": 0,
+        "bytes": 342200
+      },
+      "mp3_bytes": 21836
+    },
+    {
+      "id": "ota_line_07",
+      "kind": "line",
+      "source": "OTA_NPC.lines",
+      "source_kind": "dlg",
+      "text": "I’ll stay here. Just… give me a minute.",
+      "tts_text": "I’ll stay here. Just… give me a minute.",
+      "wav": "ota_line_07.wav",
+      "mp3": "ota_line_07.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.063,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.68,
+        "clipped_samples": 0,
+        "bytes": 390138
+      },
+      "mp3_bytes": 24860
+    },
+    {
+      "id": "ota_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "H-hey...",
+      "tts_text": "H-hey...",
+      "wav": "ota_bark_01.wav",
+      "mp3": "ota_bark_01.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.848,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.04,
+        "clipped_samples": 0,
+        "bytes": 81422
+      },
+      "mp3_bytes": 5564
+    },
+    {
+      "id": "ota_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Wait...",
+      "tts_text": "Wait...",
+      "wav": "ota_bark_02.wav",
+      "mp3": "ota_bark_02.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.17,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "ota_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "I-it hurts...",
+      "tts_text": "I-it hurts...",
+      "wav": "ota_bark_03.wav",
+      "mp3": "ota_bark_03.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.191,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.42,
+        "clipped_samples": 0,
+        "bytes": 114362
+      },
+      "mp3_bytes": 7580
+    },
+    {
+      "id": "ota_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Please...",
+      "tts_text": "Please...",
+      "wav": "ota_bark_04.wav",
+      "mp3": "ota_bark_04.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.707,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.11,
+        "clipped_samples": 0,
+        "bytes": 67926
+      },
+      "mp3_bytes": 4700
+    },
+    {
+      "id": "ota_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "N-no...",
+      "tts_text": "N-no...",
+      "wav": "ota_bark_05.wav",
+      "mp3": "ota_bark_05.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.05,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.99,
+        "clipped_samples": 0,
+        "bytes": 100874
+      },
+      "mp3_bytes": 6716
+    }
+  ],
+  "by_text": {
+    "{quiet}I think I’m getting better… I can feel my fingers again.{/quiet}": {
+      "wav": "ota_line_01.wav",
+      "mp3": "ota_line_01.mp3",
+      "kind": "line",
+      "id": "ota_line_01"
+    },
+    "{slow}I heard the drum stop. I think I’m getting better…{/slow}": {
+      "wav": "ota_line_02.wav",
+      "mp3": "ota_line_02.mp3",
+      "kind": "line",
+      "id": "ota_line_02"
+    },
+    "{fast}I don’t wanna go! Please! Let go of me!{/fast}": {
+      "wav": "ota_line_03.wav",
+      "mp3": "ota_line_03.mp3",
+      "kind": "line",
+      "id": "ota_line_03"
+    },
+    "…Kazan? I’m… I’m okay. I think I’m okay.": {
+      "wav": "ota_line_04.wav",
+      "mp3": "ota_line_04.mp3",
+      "kind": "line",
+      "id": "ota_line_04"
+    },
+    "I… I’m okay. Thanks. For carrying me.": {
+      "wav": "ota_line_05.wav",
+      "mp3": "ota_line_05.mp3",
+      "kind": "line",
+      "id": "ota_line_05"
+    },
+    "Don’t go near Gouki. Not after what I saw.": {
+      "wav": "ota_line_06.wav",
+      "mp3": "ota_line_06.mp3",
+      "kind": "line",
+      "id": "ota_line_06"
+    },
+    "I’ll stay here. Just… give me a minute.": {
+      "wav": "ota_line_07.wav",
+      "mp3": "ota_line_07.mp3",
+      "kind": "line",
+      "id": "ota_line_07"
+    },
+    "H-hey...": {
+      "wav": "ota_bark_01.wav",
+      "mp3": "ota_bark_01.mp3",
+      "kind": "bark",
+      "id": "ota_bark_01"
+    },
+    "Wait...": {
+      "wav": "ota_bark_02.wav",
+      "mp3": "ota_bark_02.mp3",
+      "kind": "bark",
+      "id": "ota_bark_02"
+    },
+    "I-it hurts...": {
+      "wav": "ota_bark_03.wav",
+      "mp3": "ota_bark_03.mp3",
+      "kind": "bark",
+      "id": "ota_bark_03"
+    },
+    "Please...": {
+      "wav": "ota_bark_04.wav",
+      "mp3": "ota_bark_04.mp3",
+      "kind": "bark",
+      "id": "ota_bark_04"
+    },
+    "N-no...": {
+      "wav": "ota_bark_05.wav",
+      "mp3": "ota_bark_05.mp3",
+      "kind": "bark",
+      "id": "ota_bark_05"
+    }
+  }
+}

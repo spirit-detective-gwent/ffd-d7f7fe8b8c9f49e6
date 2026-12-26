@@ -1,0 +1,1125 @@
+{
+  "character": "Kurata Tetsu",
+  "voice_id": "5W6KEBQ6y58xP0bOvTBe",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 20,
+    "mood_barks": 7,
+    "wav": 27,
+    "mp3": 27,
+    "missing": 0
+  },
+  "credits_spent": 966,
+  "credits_estimated_portion": 0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "kurata_line_01",
+      "kind": "line",
+      "source": "T",
+      "source_kind": "dlg",
+      "text": "The van went out short tonight. {slow}…How?{/slow}",
+      "tts_text": "The van went out short tonight. …How?",
+      "wav": "kurata_line_01.wav",
+      "mp3": "kurata_line_01.mp3",
+      "credits": 40,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.695,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.75,
+        "clipped_samples": 0,
+        "bytes": 354720
+      },
+      "mp3_bytes": 22556,
+      "category": "story",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] The van went out short tonight. …How?",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 2.12,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_02",
+      "kind": "line",
+      "source": "CAF_SC.boss",
+      "source_kind": "dlg",
+      "text": "You threw out Gouki’s bread.{p} {slow}Three whole crates.{/slow}",
+      "tts_text": "You threw out Gouki’s bread. ... Three whole crates.",
+      "wav": "kurata_line_02.wav",
+      "mp3": "kurata_line_02.mp3",
+      "credits": 47,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.787,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.93,
+        "clipped_samples": 0,
+        "bytes": 363570
+      },
+      "mp3_bytes": 23132,
+      "category": "story",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] You threw out Gouki’s bread. ... Three whole crates.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 2.16,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_03",
+      "kind": "line",
+      "source": "CAF_SC.boss",
+      "source_kind": "dlg",
+      "text": "{slow}That bread kept them sitting.{/slow} Now I’ll keep them myself.",
+      "tts_text": "That bread kept them sitting. Now I’ll keep them myself.",
+      "wav": "kurata_line_03.wav",
+      "mp3": "kurata_line_03.mp3",
+      "credits": 49,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.234,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.9,
+        "clipped_samples": 0,
+        "bytes": 406492
+      },
+      "mp3_bytes": 25868,
+      "category": "story",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] That bread kept them sitting. Now I’ll keep them myself.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 2.2,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_04",
+      "kind": "line",
+      "source": "CAF_SC.boss",
+      "source_kind": "dlg",
+      "text": "{slow}Sit down. There’s seconds.{/slow}",
+      "tts_text": "Sit down. There’s seconds.",
+      "wav": "kurata_line_04.wav",
+      "mp3": "kurata_line_04.mp3",
+      "credits": 34,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.171,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.54,
+        "clipped_samples": 0,
+        "bytes": 208460
+      },
+      "mp3_bytes": 13484,
+      "category": "story",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Sit down. There’s seconds.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.08,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_05",
+      "kind": "line",
+      "source": "CAF_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}He brought the crates himself. Twelve-thirty. Said I’d never be hungry again.{/slow}",
+      "tts_text": "He brought the crates himself. Twelve-thirty. Said I’d never be hungry again.",
+      "wav": "kurata_line_05.wav",
+      "mp3": "kurata_line_05.mp3",
+      "credits": 60,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.369,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.03,
+        "clipped_samples": 0,
+        "bytes": 515472
+      },
+      "mp3_bytes": 32636,
+      "category": "story",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] He brought the crates himself. Twelve-thirty. Said I’d never be hungry again.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.78,
+          "where": "gap"
+        },
+        {
+          "at": 3.02,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_06",
+      "kind": "line",
+      "source": "CAF_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}He’s hungry too.{/slow} {quiet}Somebody feeds him, and it’s never enough.{/quiet}",
+      "tts_text": "He’s hungry too. Somebody feeds him, and it’s never enough.",
+      "wav": "kurata_line_06.wav",
+      "mp3": "kurata_line_06.mp3",
+      "credits": 50,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.808,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.63,
+        "clipped_samples": 0,
+        "bytes": 461622
+      },
+      "mp3_bytes": 29324,
+      "category": "story",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] He’s hungry too. Somebody feeds him, and it’s never enough.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.52,
+          "where": "gap"
+        },
+        {
+          "at": 2.94,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_07",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Lunch… is over…",
+      "tts_text": "Lunch… is over…",
+      "wav": "kurata_line_07.wav",
+      "mp3": "kurata_line_07.mp3",
+      "credits": 29,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.402,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.81,
+        "clipped_samples": 0,
+        "bytes": 230628
+      },
+      "mp3_bytes": 14924,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Lunch… is over…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.16,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_08",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Not the bread… please…",
+      "tts_text": "Not the bread… please…",
+      "wav": "kurata_line_08.wav",
+      "mp3": "kurata_line_08.mp3",
+      "credits": 32,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.977,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.89,
+        "clipped_samples": 0,
+        "bytes": 285796
+      },
+      "mp3_bytes": 18380,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Not the bread… please…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.68,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_09",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "You fight… like leftover soup…",
+      "tts_text": "You fight… like leftover soup…",
+      "wav": "kurata_line_09.wav",
+      "mp3": "kurata_line_09.mp3",
+      "credits": 36,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.974,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.22,
+        "clipped_samples": 0,
+        "bytes": 285538
+      },
+      "mp3_bytes": 18236,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] You fight… like leftover soup…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.1,
+          "where": "gap"
+        },
+        {
+          "at": 1.26,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_10",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Kitchen’s… still watching…",
+      "tts_text": "Kitchen’s… still watching…",
+      "wav": "kurata_line_10.wav",
+      "mp3": "kurata_line_10.mp3",
+      "credits": 34,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.553,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.68,
+        "clipped_samples": 0,
+        "bytes": 341128
+      },
+      "mp3_bytes": 21836,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Kitchen’s… still watching…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 2.58,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_11",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Nothing left… to eat…",
+      "tts_text": "Nothing left… to eat…",
+      "wav": "kurata_line_11.wav",
+      "mp3": "kurata_line_11.mp3",
+      "credits": 32,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.338,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.32,
+        "clipped_samples": 0,
+        "bytes": 320536
+      },
+      "mp3_bytes": 20540,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Nothing left… to eat…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.58,
+          "where": "gap"
+        },
+        {
+          "at": 1.76,
+          "where": "gap"
+        },
+        {
+          "at": 2.62,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_12",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "I was… still hungry…",
+      "tts_text": "I was… still hungry…",
+      "wav": "kurata_line_12.wav",
+      "mp3": "kurata_line_12.mp3",
+      "credits": 31,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.622,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.18,
+        "clipped_samples": 0,
+        "bytes": 251770
+      },
+      "mp3_bytes": 16220,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] I was… still hungry…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.28,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_13",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Don’t… take the kitchen…",
+      "tts_text": "Don’t… take the kitchen…",
+      "wav": "kurata_line_13.wav",
+      "mp3": "kurata_line_13.mp3",
+      "credits": 33,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.897,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.23,
+        "clipped_samples": 0,
+        "bytes": 278196
+      },
+      "mp3_bytes": 17804,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Don’t… take the kitchen…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.92,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_14",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Come back… at lunch…",
+      "tts_text": "Come back… at lunch…",
+      "wav": "kurata_line_14.wav",
+      "mp3": "kurata_line_14.mp3",
+      "credits": 31,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.388,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.45,
+        "clipped_samples": 0,
+        "bytes": 229262
+      },
+      "mp3_bytes": 14780,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Come back… at lunch…",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.1,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_15",
+      "kind": "line",
+      "source": "MKO boss defeat",
+      "source_kind": "battle",
+      "text": "…Gouki said we’d always eat together. Then he stopped coming to the table.",
+      "tts_text": "…Gouki said we’d always eat together. Then he stopped coming to the table.",
+      "wav": "kurata_line_15.wav",
+      "mp3": "kurata_line_15.mp3",
+      "credits": 58,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.3,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.72,
+        "clipped_samples": 0,
+        "bytes": 508848
+      },
+      "mp3_bytes": 32204,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] …Gouki said we’d always eat together. Then he stopped coming to the table.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 2.9,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_16",
+      "kind": "line",
+      "source": "MKO boss defeat",
+      "source_kind": "battle",
+      "text": "…Hayase. He used to sit across from me. Tell me he didn’t forget.",
+      "tts_text": "…Hayase. He used to sit across from me. Tell me he didn’t forget.",
+      "wav": "kurata_line_16.wav",
+      "mp3": "kurata_line_16.mp3",
+      "credits": 54,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.834,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.53,
+        "clipped_samples": 0,
+        "bytes": 464068
+      },
+      "mp3_bytes": 29468,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] …Hayase. He used to sit across from me. Tell me he didn’t forget.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.28,
+          "where": "gap"
+        },
+        {
+          "at": 3.04,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_17",
+      "kind": "line",
+      "source": "MTALK mini intro reply",
+      "source_kind": "battle",
+      "text": "Gouki said hold the line. I hold it.",
+      "tts_text": "Gouki said hold the line. I hold it.",
+      "wav": "kurata_line_17.wav",
+      "mp3": "kurata_line_17.mp3",
+      "credits": 39,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.324,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.95,
+        "clipped_samples": 0,
+        "bytes": 319118
+      },
+      "mp3_bytes": 20396,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Gouki said hold the line. I hold it.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 2.14,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_18",
+      "kind": "line",
+      "source": "MTALK mini intro reply",
+      "source_kind": "battle",
+      "text": "Then you go through me.",
+      "tts_text": "Then you go through me.",
+      "wav": "kurata_line_18.wav",
+      "mp3": "kurata_line_18.mp3",
+      "credits": 32,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.255,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.15,
+        "clipped_samples": 0,
+        "bytes": 216534
+      },
+      "mp3_bytes": 13916,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Then you go through me.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.52,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_19",
+      "kind": "line",
+      "source": "KO_TAUNT loss screen",
+      "source_kind": "battle",
+      "text": "Wait your turn.",
+      "tts_text": "Wait your turn.",
+      "wav": "kurata_line_19.wav",
+      "mp3": "kurata_line_19.mp3",
+      "credits": 29,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.944,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.42,
+        "clipped_samples": 0,
+        "bytes": 186712
+      },
+      "mp3_bytes": 12188,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Wait your turn.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.16,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_line_20",
+      "kind": "line",
+      "source": "DFT_REPEAT loss",
+      "source_kind": "battle",
+      "text": "Back again? Still sold out. Forever.",
+      "tts_text": "Back again? Still sold out. Forever.",
+      "wav": "kurata_line_20.wav",
+      "mp3": "kurata_line_20.mp3",
+      "credits": 39,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.01,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.3,
+        "clipped_samples": 0,
+        "bytes": 384990
+      },
+      "mp3_bytes": 24572,
+      "category": "battle",
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Back again? Still sold out. Forever.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.32,
+          "where": "gap"
+        },
+        {
+          "at": 2.66,
+          "where": "gap"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Seconds.",
+      "tts_text": "Seconds.",
+      "wav": "kurata_bark_01.wav",
+      "mp3": "kurata_bark_01.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.392,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.38,
+        "clipped_samples": 0,
+        "bytes": 133682
+      },
+      "mp3_bytes": 8876,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Seconds.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.86,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Sit down.",
+      "tts_text": "Sit down.",
+      "wav": "kurata_bark_02.wav",
+      "mp3": "kurata_bark_02.mp3",
+      "credits": 26,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.645,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.53,
+        "clipped_samples": 0,
+        "bytes": 157922
+      },
+      "mp3_bytes": 10316,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Sit down.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.9,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Eat.",
+      "tts_text": "Eat.",
+      "wav": "kurata_bark_03.wav",
+      "mp3": "kurata_bark_03.mp3",
+      "credits": 23,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.427,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.41,
+        "clipped_samples": 0,
+        "bytes": 137004
+      },
+      "mp3_bytes": 9020,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Eat.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.84,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Nobody leaves.",
+      "tts_text": "Nobody leaves.",
+      "wav": "kurata_bark_04.wav",
+      "mp3": "kurata_bark_04.mp3",
+      "credits": 28,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.58,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.48,
+        "clipped_samples": 0,
+        "bytes": 151724
+      },
+      "mp3_bytes": 9884,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Nobody leaves.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 1.24,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Tray's full.",
+      "tts_text": "Tray's full.",
+      "wav": "kurata_bark_05.wav",
+      "mp3": "kurata_bark_05.mp3",
+      "credits": 27,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.236,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.62,
+        "clipped_samples": 0,
+        "bytes": 118710
+      },
+      "mp3_bytes": 7868,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Tray's full.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.8,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Stay.",
+      "tts_text": "Stay.",
+      "wav": "kurata_bark_06.wav",
+      "mp3": "kurata_bark_06.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.332,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.84,
+        "clipped_samples": 0,
+        "bytes": 127922
+      },
+      "mp3_bytes": 8444,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Stay.",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.7,
+          "where": "quietest-mid"
+        }
+      ]
+    },
+    {
+      "id": "kurata_bark_07",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Hungry?",
+      "tts_text": "Hungry?",
+      "wav": "kurata_bark_07.wav",
+      "mp3": "kurata_bark_07.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.35,
+        "clipped_samples": 0,
+        "bytes": 111388
+      },
+      "mp3_bytes": 7436,
+      "tts_prompt": "[mouth full of food, muffled and stuffed] Hungry?",
+      "processing": "Approved mouth-full treatment: stuffed-mouth direction tag, cheeks-full EQ (+2.4 dB around 480 Hz, -5.5 dB around 3.5 kHz, gentle cut above 6 kHz), light chewing lead-in and in pauses.",
+      "chew_placements": [
+        {
+          "at": 0.02,
+          "where": "lead-in"
+        },
+        {
+          "at": 0.72,
+          "where": "quietest-mid"
+        }
+      ]
+    }
+  ],
+  "by_text": {
+    "The van went out short tonight. {slow}…How?{/slow}": {
+      "wav": "kurata_line_01.wav",
+      "mp3": "kurata_line_01.mp3",
+      "kind": "line",
+      "id": "kurata_line_01"
+    },
+    "You threw out Gouki’s bread.{p} {slow}Three whole crates.{/slow}": {
+      "wav": "kurata_line_02.wav",
+      "mp3": "kurata_line_02.mp3",
+      "kind": "line",
+      "id": "kurata_line_02"
+    },
+    "{slow}That bread kept them sitting.{/slow} Now I’ll keep them myself.": {
+      "wav": "kurata_line_03.wav",
+      "mp3": "kurata_line_03.mp3",
+      "kind": "line",
+      "id": "kurata_line_03"
+    },
+    "{slow}Sit down. There’s seconds.{/slow}": {
+      "wav": "kurata_line_04.wav",
+      "mp3": "kurata_line_04.mp3",
+      "kind": "line",
+      "id": "kurata_line_04"
+    },
+    "{slow}He brought the crates himself. Twelve-thirty. Said I’d never be hungry again.{/slow}": {
+      "wav": "kurata_line_05.wav",
+      "mp3": "kurata_line_05.mp3",
+      "kind": "line",
+      "id": "kurata_line_05"
+    },
+    "{slow}He’s hungry too.{/slow} {quiet}Somebody feeds him, and it’s never enough.{/quiet}": {
+      "wav": "kurata_line_06.wav",
+      "mp3": "kurata_line_06.mp3",
+      "kind": "line",
+      "id": "kurata_line_06"
+    },
+    "Lunch… is over…": {
+      "wav": "kurata_line_07.wav",
+      "mp3": "kurata_line_07.mp3",
+      "kind": "line",
+      "id": "kurata_line_07"
+    },
+    "Not the bread… please…": {
+      "wav": "kurata_line_08.wav",
+      "mp3": "kurata_line_08.mp3",
+      "kind": "line",
+      "id": "kurata_line_08"
+    },
+    "You fight… like leftover soup…": {
+      "wav": "kurata_line_09.wav",
+      "mp3": "kurata_line_09.mp3",
+      "kind": "line",
+      "id": "kurata_line_09"
+    },
+    "Kitchen’s… still watching…": {
+      "wav": "kurata_line_10.wav",
+      "mp3": "kurata_line_10.mp3",
+      "kind": "line",
+      "id": "kurata_line_10"
+    },
+    "Nothing left… to eat…": {
+      "wav": "kurata_line_11.wav",
+      "mp3": "kurata_line_11.mp3",
+      "kind": "line",
+      "id": "kurata_line_11"
+    },
+    "I was… still hungry…": {
+      "wav": "kurata_line_12.wav",
+      "mp3": "kurata_line_12.mp3",
+      "kind": "line",
+      "id": "kurata_line_12"
+    },
+    "Don’t… take the kitchen…": {
+      "wav": "kurata_line_13.wav",
+      "mp3": "kurata_line_13.mp3",
+      "kind": "line",
+      "id": "kurata_line_13"
+    },
+    "Come back… at lunch…": {
+      "wav": "kurata_line_14.wav",
+      "mp3": "kurata_line_14.mp3",
+      "kind": "line",
+      "id": "kurata_line_14"
+    },
+    "…Gouki said we’d always eat together. Then he stopped coming to the table.": {
+      "wav": "kurata_line_15.wav",
+      "mp3": "kurata_line_15.mp3",
+      "kind": "line",
+      "id": "kurata_line_15"
+    },
+    "…Hayase. He used to sit across from me. Tell me he didn’t forget.": {
+      "wav": "kurata_line_16.wav",
+      "mp3": "kurata_line_16.mp3",
+      "kind": "line",
+      "id": "kurata_line_16"
+    },
+    "Gouki said hold the line. I hold it.": {
+      "wav": "kurata_line_17.wav",
+      "mp3": "kurata_line_17.mp3",
+      "kind": "line",
+      "id": "kurata_line_17"
+    },
+    "Then you go through me.": {
+      "wav": "kurata_line_18.wav",
+      "mp3": "kurata_line_18.mp3",
+      "kind": "line",
+      "id": "kurata_line_18"
+    },
+    "Wait your turn.": {
+      "wav": "kurata_line_19.wav",
+      "mp3": "kurata_line_19.mp3",
+      "kind": "line",
+      "id": "kurata_line_19"
+    },
+    "Back again? Still sold out. Forever.": {
+      "wav": "kurata_line_20.wav",
+      "mp3": "kurata_line_20.mp3",
+      "kind": "line",
+      "id": "kurata_line_20"
+    },
+    "Seconds.": {
+      "wav": "kurata_bark_01.wav",
+      "mp3": "kurata_bark_01.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_01"
+    },
+    "Sit down.": {
+      "wav": "kurata_bark_02.wav",
+      "mp3": "kurata_bark_02.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_02"
+    },
+    "Eat.": {
+      "wav": "kurata_bark_03.wav",
+      "mp3": "kurata_bark_03.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_03"
+    },
+    "Nobody leaves.": {
+      "wav": "kurata_bark_04.wav",
+      "mp3": "kurata_bark_04.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_04"
+    },
+    "Tray's full.": {
+      "wav": "kurata_bark_05.wav",
+      "mp3": "kurata_bark_05.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_05"
+    },
+    "Stay.": {
+      "wav": "kurata_bark_06.wav",
+      "mp3": "kurata_bark_06.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_06"
+    },
+    "Hungry?": {
+      "wav": "kurata_bark_07.wav",
+      "mp3": "kurata_bark_07.mp3",
+      "kind": "bark",
+      "id": "kurata_bark_07"
+    }
+  }
+}

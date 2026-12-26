@@ -1,0 +1,329 @@
+{
+  "character": "Hall Monitor Saeki",
+  "voice_id": "RQrjGqU9X657yGdAoykA",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 8,
+    "mood_barks": 3,
+    "wav": 11,
+    "mp3": 11,
+    "missing": 0
+  },
+  "credits_spent": 92,
+  "credits_estimated_portion": 0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "saeki_line_01",
+      "kind": "line",
+      "source": "bubble",
+      "source_kind": "bubble",
+      "text": "Quiet, first-year.",
+      "tts_text": "Quiet, first-year.",
+      "wav": "saeki_line_01.wav",
+      "mp3": "saeki_line_01.mp3",
+      "credits": 9,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.36,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.93,
+        "clipped_samples": 0,
+        "bytes": 130604
+      },
+      "mp3_bytes": 8588,
+      "category": "story"
+    },
+    {
+      "id": "saeki_line_02",
+      "kind": "line",
+      "source": "bubble",
+      "source_kind": "bubble",
+      "text": "Tch. Who’s there?",
+      "tts_text": "Tch. Who’s there?",
+      "wav": "saeki_line_02.wav",
+      "mp3": "saeki_line_02.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.462,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.2,
+        "clipped_samples": 0,
+        "bytes": 140428
+      },
+      "mp3_bytes": 9164,
+      "category": "story"
+    },
+    {
+      "id": "saeki_line_03",
+      "kind": "line",
+      "source": "bubble",
+      "source_kind": "bubble",
+      "text": "You want trouble?",
+      "tts_text": "You want trouble?",
+      "wav": "saeki_line_03.wav",
+      "mp3": "saeki_line_03.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.241,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.64,
+        "clipped_samples": 0,
+        "bytes": 119134
+      },
+      "mp3_bytes": 7868,
+      "category": "story"
+    },
+    {
+      "id": "saeki_line_04",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "You’re both… written up…",
+      "tts_text": "You’re both… written up…",
+      "wav": "saeki_line_04.wav",
+      "mp3": "saeki_line_04.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.76,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.13,
+        "clipped_samples": 0,
+        "bytes": 169004
+      },
+      "mp3_bytes": 11036,
+      "category": "battle"
+    },
+    {
+      "id": "saeki_line_05",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "No running… no… fighting…",
+      "tts_text": "No running… no… fighting…",
+      "wav": "saeki_line_05.wav",
+      "mp3": "saeki_line_05.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.17,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "category": "battle"
+    },
+    {
+      "id": "saeki_line_06",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "I’ll tell… the office…",
+      "tts_text": "I’ll tell… the office…",
+      "wav": "saeki_line_06.wav",
+      "mp3": "saeki_line_06.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.3,
+        "clipped_samples": 0,
+        "bytes": 207404
+      },
+      "mp3_bytes": 13340,
+      "category": "battle"
+    },
+    {
+      "id": "saeki_line_07",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Hall’s… still mine…",
+      "tts_text": "Hall’s… still mine…",
+      "wav": "saeki_line_07.wav",
+      "mp3": "saeki_line_07.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.23,
+        "clipped_samples": 0,
+        "bytes": 207404
+      },
+      "mp3_bytes": 13340,
+      "category": "battle"
+    },
+    {
+      "id": "saeki_line_08",
+      "kind": "line",
+      "source": "KO_TAUNT loss screen",
+      "source_kind": "battle",
+      "text": "No running in the halls.",
+      "tts_text": "No running in the halls.",
+      "wav": "saeki_line_08.wav",
+      "mp3": "saeki_line_08.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.82,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.3,
+        "clipped_samples": 0,
+        "bytes": 174726
+      },
+      "mp3_bytes": 11324,
+      "category": "battle"
+    },
+    {
+      "id": "saeki_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Halt.",
+      "tts_text": "Halt.",
+      "wav": "saeki_bark_01.wav",
+      "mp3": "saeki_bark_01.mp3",
+      "credits": 2,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.46,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "saeki_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Rules.",
+      "tts_text": "Rules.",
+      "wav": "saeki_bark_02.wav",
+      "mp3": "saeki_bark_02.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.612,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.87,
+        "clipped_samples": 0,
+        "bytes": 58800
+      },
+      "mp3_bytes": 4124
+    },
+    {
+      "id": "saeki_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Written up.",
+      "tts_text": "Written up.",
+      "wav": "saeki_bark_03.wav",
+      "mp3": "saeki_bark_03.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.918,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.08,
+        "clipped_samples": 0,
+        "bytes": 88126
+      },
+      "mp3_bytes": 5996
+    }
+  ],
+  "by_text": {
+    "Quiet, first-year.": {
+      "wav": "saeki_line_01.wav",
+      "mp3": "saeki_line_01.mp3",
+      "kind": "line",
+      "id": "saeki_line_01"
+    },
+    "Tch. Who’s there?": {
+      "wav": "saeki_line_02.wav",
+      "mp3": "saeki_line_02.mp3",
+      "kind": "line",
+      "id": "saeki_line_02"
+    },
+    "You want trouble?": {
+      "wav": "saeki_line_03.wav",
+      "mp3": "saeki_line_03.mp3",
+      "kind": "line",
+      "id": "saeki_line_03"
+    },
+    "You’re both… written up…": {
+      "wav": "saeki_line_04.wav",
+      "mp3": "saeki_line_04.mp3",
+      "kind": "line",
+      "id": "saeki_line_04"
+    },
+    "No running… no… fighting…": {
+      "wav": "saeki_line_05.wav",
+      "mp3": "saeki_line_05.mp3",
+      "kind": "line",
+      "id": "saeki_line_05"
+    },
+    "I’ll tell… the office…": {
+      "wav": "saeki_line_06.wav",
+      "mp3": "saeki_line_06.mp3",
+      "kind": "line",
+      "id": "saeki_line_06"
+    },
+    "Hall’s… still mine…": {
+      "wav": "saeki_line_07.wav",
+      "mp3": "saeki_line_07.mp3",
+      "kind": "line",
+      "id": "saeki_line_07"
+    },
+    "No running in the halls.": {
+      "wav": "saeki_line_08.wav",
+      "mp3": "saeki_line_08.mp3",
+      "kind": "line",
+      "id": "saeki_line_08"
+    },
+    "Halt.": {
+      "wav": "saeki_bark_01.wav",
+      "mp3": "saeki_bark_01.mp3",
+      "kind": "bark",
+      "id": "saeki_bark_01"
+    },
+    "Rules.": {
+      "wav": "saeki_bark_02.wav",
+      "mp3": "saeki_bark_02.mp3",
+      "kind": "bark",
+      "id": "saeki_bark_02"
+    },
+    "Written up.": {
+      "wav": "saeki_bark_03.wav",
+      "mp3": "saeki_bark_03.mp3",
+      "kind": "bark",
+      "id": "saeki_bark_03"
+    }
+  }
+}
