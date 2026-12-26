@@ -30136,9 +30136,9 @@ function c2FoeGuard(f, okIn) { var s = f.s; if (!s || !s.el) return; var scripte
   else if (okAt(s.x, s.y)) f._okc = 0;
   if (scripted) { f._lx = null; return; } f._lx = s.x; f._ly = s.y; }
 function intSprite(img, h, cls) { var k = h / SPH, s = sprite(img, false, k); s.el.style.backgroundPosition = '50% 100%'; if (cls) s.el.classList.add(cls); s.el._s = s; W.ints.push(s); return s; }
-function intFade(mid, done) { var ms = root.FFF_HALL_MS != null ? Math.min(260, root.FFF_HALL_MS) : 260, f = $('#wifade');
+function intFade(mid, done, onReveal) { var ms = root.FFF_HALL_MS != null ? Math.min(260, root.FFF_HALL_MS) : 260, f = $('#wifade');
   if (!f) { f = document.createElement('div'); f.id = 'wifade'; $('#world').appendChild(f); } f.style.transitionDuration = ms + 'ms'; W.fading = true; ev('world:int:fade');
-  requestAnimationFrame(function () { f.classList.add('on'); }); setTimeout(function () { if (mid) mid(); doorHold(function () { f.classList.remove('on'); setTimeout(function () { W.fading = false; if (done) done(); }, ms + 30); }); }, ms + 30); }
+  requestAnimationFrame(function () { f.classList.add('on'); }); setTimeout(function () { if (mid) mid(); doorHold(function () { f.classList.remove('on'); if (onReveal) onReveal(); setTimeout(function () { W.fading = false; if (done) done(); }, ms + 30); }); }, ms + 30); }
 /* CH2-PLAYTEST-FIX #3 (Ernest t4478u, Chained Echoes standard): every door, enter AND exit. The black stays fully up after the room switch until the new
  * room has really been drawn with Ryo, Aoi and every NPC already at their final spots: two painted frames + DOOR_HOLD ms (the world loop runs under the
  * black, so followers / spawns / the camera settle there), then the leads and camera are re-placed once more and only then the black lifts.
@@ -40081,9 +40081,9 @@ function sotaScared(done) { var o = sotaS(); o.s2 = 1; save(); ev('world:sota:sc
     sotaKeysL(sotaN(SOTA_X.scared1)), [['@fn', function (nx) { sotaVia(W.ryo, sotaLane(W.ryo, 352).concat([[SOTA_PNO.bx + 50, SOTA_PNO.fy + 4]]), 140, function () { W.ryo.dir = 1; animWalk(W.ryo, 0); sotaRyoKneelSide(); setTimeout(nx, 200); }); sotaVia(W.aoi, sotaLane(W.aoi, 374).concat([[SOTA_PNO.bx + 122, SOTA_PNO.fy + 44]]), 120, function () { W.aoi.dir = 1; animWalk(W.aoi, 0); }); }]],
     sotaKeysL(sotaN(SOTA_X.scared2)), sotaN(root.FFF_HH && root.FFF_HH.kbGive ? root.FFF_HH.kbGive() : []), [['@fn', function (nx) { try { if (root.FFF_HH && root.FFF_HH.kbPop) root.FFF_HH.kbPop(); } catch (eQ) {} ev('world:sota:scared:quest'); setTimeout(nx, 700); }]],
     sotaN(SOTA_X.scared3), [['@fn', function (nx) { var dn = 0, go = function () { if (dn++) return; nx(); }; ev('world:sota:scared:walkout'); sotaTuneLoop(0); ev('world:sota:keys:off:stand:' + (W.sotaTL ? 'timer' : '-') + ':' + (W.sotaKey ? 'osc' : '-')); sotaPianoStand(kid); sotaRyoRise(kid, I); if (kid && kid.el && typeof actTo === 'function') { kid.dir = 0; actTo(kid, I.in[0], I.in[1], 120, function () { if (kid.el) kid.el.style.visibility = 'hidden'; go(); }); setTimeout(go, 3200); } else go(); }],
-      ['@fn', function (nx) { intFade(function () { if (typeof v640MapStand === 'function') v640MapStand(W.ryo, 0); if (kid && kid.el) kid.el.remove(); sotaPianoOff(); sotaTuneLoop(0); var b = INT.cmus.back; intGo('hall', { at: [b[0], b[1], 0] }); ev('world:sota:scared:back'); }, nx); }]]);
+      ['@fn', function (nx) { var nxd = 0, rel = function () { if (nxd++) return; nx(); }; intFade(function () { if (typeof v640MapStand === 'function') v640MapStand(W.ryo, 0); if (kid && kid.el) kid.el.remove(); sotaPianoOff(); sotaTuneLoop(0); var b = INT.cmus.back; intGo('hall', { at: [b[0], b[1], 0] }); ev('world:sota:scared:back'); }, rel, rel); }]]);
   L = [].concat.apply([], L.map(function (x) { return Array.isArray(x[0]) ? x : [x]; }));
-  scene(null, L, function () { sotaTuneLoop(0); sotaPianoOff(); W.cut = false; W.dlg = false; tagsRebuild(); ev('world:sota:scared:end'); if (done) done(); }); }
+  scene(null, L, function () { sotaTuneLoop(0); sotaPianoOff(); W.cut = false; W.dlg = false; try { W.tagSig = ''; if (typeof tagsBuild === 'function') tagsBuild(); } catch (eT) {} ev('world:sota:scared:end'); if (done) done(); }); }
 
 /* ---------- sounds: one-shot WebAudio cues on the sfx bus (no files, no loops) ---------- */
 function sotaAC() { var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || !A.sfxOn) return null; return { A: A, c: A.ctx, o: A.fx || A.master, v: A.sfxVol == null ? 1 : A.sfxVol }; }
@@ -42656,12 +42656,15 @@ var tutFight0 = tutFight;
 
 /* ---------- 5. training-room gate at the music-room door ---------- */
 function v630TrainGate() {
-  if (!W.inside || W.inside.id !== 'hall' || !nurseDone() || W.dlg || W.busy || W.cut) return;
+  if (!W.inside || W.inside.id !== 'hall' || !nurseDone() || W.dlg || W.busy || W.cut || W.fading || W.scr || W.paused || W.pan || W.runUp) return;
+  if (SAVE.ngp || (typeof beaten === 'function' && beaten('mb_lib'))) return;
   SAVE.sc = SAVE.sc || {};
   if (SAVE.sc.trainVisit || SAVE.sc.trainGate) return;
   var sp = INT.hall.spots.filter(function (s) { return s.id === 'd3'; })[0]; if (!sp) return;
+  var b = INT.cmus && INT.cmus.back;
+  if (W.doorHold === 'd3' || (b && Math.hypot(W.ryo.x - b[0], W.ryo.y - b[1]) < 48)) return;
   var cx = (sp.r[0] + sp.r[2]) / 2;
-  if (Math.abs(W.ryo.x - cx) > 48 || W.ryo.y < sp.r[3] + 28) return;
+  if (Math.abs(W.ryo.x - cx) > 48 || W.ryo.y < sp.r[3] + 64) return;
   SAVE.sc.trainGate = 1; save();
   W.path = []; W.ryo.v = 0; W.dlg = true;
   ev('world:train:gate');
@@ -42670,8 +42673,6 @@ function v630TrainGate() {
     ['ryo', 'Lead the way.']
   ], function () {
     W.dlg = false;
-    var td = INT.hall.spots.filter(function (s) { return s.id === 'tdoor'; })[0];
-    if (td) walkTo(td.at[0], td.at[1], true, true);
   });
 }
 var intDoorsFrame0 = intDoorsFrame;
@@ -92416,7 +92417,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     '.fftm .pr{background:radial-gradient(ellipse at 50% 50%,rgba(var(--d),.62) 0,rgba(var(--d),.3) 42%,rgba(var(--d),0) 74%);-webkit-clip-path:inset(0 0 0 50%);clip-path:inset(0 0 0 50%)}' +
     '.fftm .ha{left:-6px;width:110px;top:-8px;height:110px;background:radial-gradient(circle at 50% 50%,rgba(var(--c),.62) 0,rgba(var(--c),.28) 34%,rgba(var(--c),0) 68%);animation:fftmH 2.3s ease-in-out infinite}' +
     '.fftm .hr{background:radial-gradient(circle at 50% 50%,rgba(var(--d),.62) 0,rgba(var(--d),.28) 34%,rgba(var(--d),0) 68%);-webkit-clip-path:inset(0 0 0 50%);clip-path:inset(0 0 0 50%)}' +
-    '.fftm.taken .ha,.fftm.taken .pl{animation-duration:7s;opacity:.55}.fftm.taken canvas{filter:brightness(.86) saturate(.9)}' +
+    '.fftm.taken{pointer-events:none;cursor:default}.fftm.taken .ha,.fftm.taken .pl{animation-duration:7s;opacity:.55}.fftm.taken canvas{filter:brightness(.86) saturate(.9)}' +
     '.fftm.flash{animation:fftmF 1.1s ease-out 1}' +
     '@keyframes fftmH{0%,100%{opacity:.62;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}@keyframes fftmP{0%,100%{opacity:.6}50%{opacity:1}}@keyframes fftmF{0%{filter:brightness(2.2) saturate(1.4)}100%{filter:none}}';
   function css() { if (document.getElementById('fftmCss')) return; var s = document.createElement('style'); s.id = 'fftmCss'; s.textContent = CSS; document.head.appendChild(s); }
@@ -92475,7 +92476,11 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       if (was) { m.el.classList.remove('flash'); void m.el.offsetWidth; m.el.classList.add('flash'); evt('flip:' + d.key + ':' + d.st); } } }
   function make(d) { css(); var e = document.createElement('div'); e.className = 'fftm'; e.dataset.turf = d.key; e.dataset.kind = d.kind; e.innerHTML = '<i class="pl"></i><i class="pl pr"></i><i class="ha"></i><i class="ha hr"></i><canvas></canvas>';
     e.style.left = Math.round(d.at[0]) + 'px'; e.style.top = Math.round(d.at[1]) + 'px'; e.style.zIndex = 100 + Math.round(d.at[1]);
-    e.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); }); e.addEventListener('click', function (ev) { ev.stopPropagation(); use(d.key); });
+    var pd = null;
+    e.addEventListener('pointerdown', function (ev) { pd = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false }; });
+    e.addEventListener('pointermove', function (ev) { if (pd && ev.pointerId === pd.id && Math.hypot(ev.clientX - pd.x, ev.clientY - pd.y) > 10) pd.moved = true; });
+    e.addEventListener('pointerup', function (ev) { if (pd && ev.pointerId === pd.id && Math.hypot(ev.clientX - pd.x, ev.clientY - pd.y) > 10) pd.moved = true; });
+    e.addEventListener('click', function (ev) { var dragged = pd && pd.moved; pd = null; if (dragged || (W.stk && W.stk.on)) return; ev.stopPropagation(); use(d.key); });
     layer.appendChild(e); W.ints.push({ el: e }); var m = { el: e, cv: e.querySelector('canvas'), d: d, s: '' }; paint(m, d); evt('made:' + d.key); return m; }
   function clearAll() { Object.keys(MK).forEach(function (k) { try { MK[k].el.remove(); } catch (e) {} delete MK[k]; }); }
   function sync() { if (!on() || room() !== 'town' || !W.ryo) { clearAll(); return; }
