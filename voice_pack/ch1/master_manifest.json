@@ -1,0 +1,295 @@
+{
+  "title": "The Blade and the Flame — Chapter 1 voice manifest",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "skipped": [
+    "Shrine Wardens (Sora, Kenji, Yuki) — no longer in Chapter 1"
+  ],
+  "phase1": {
+    "ota": {
+      "character": "Ota",
+      "voice_id": "tWwxWixXYM7GgtjwpsHg",
+      "manifest": "ota/manifest.json",
+      "counts": {
+        "lines": 7,
+        "mood_barks": 5,
+        "wav": 12,
+        "mp3": 12
+      },
+      "credits_spent": 229.5,
+      "library_saved": false,
+      "lines_recorded": true
+    },
+    "mizuno": {
+      "character": "Mizuno Sho",
+      "voice_id": "BYzTEILvCsISDSYNoDAk",
+      "manifest": "mizuno/manifest.json",
+      "counts": {
+        "lines": 24,
+        "mood_barks": 6,
+        "wav": 30,
+        "mp3": 30
+      },
+      "credits_spent": 549,
+      "library_saved": false,
+      "lines_recorded": true
+    },
+    "bando": {
+      "character": "Bandō Rikiya",
+      "voice_id": "TpU0TS6n7g4nGnPu4GbF",
+      "manifest": "bando/manifest.json",
+      "counts": {
+        "lines": 24,
+        "mood_barks": 6,
+        "wav": 30,
+        "mp3": 30
+      },
+      "credits_spent": 419,
+      "library_saved": false,
+      "lines_recorded": true
+    }
+  },
+  "phase2": {
+    "narrator": {
+      "character": "Opening Narrator (Female B)",
+      "voice_id": "06HRvguJM3LoPkwdzLcH",
+      "manifest": "narrator/manifest.json",
+      "counts": {
+        "lines": 59,
+        "mood_barks": 0,
+        "wav": 59,
+        "mp3": 59,
+        "missing": 0
+      },
+      "credits_spent": 1299,
+      "status": "complete"
+    },
+    "ryo": {
+      "character": "Ryo Kazan",
+      "voice_id": "VDtsmNwLR7j0Xm8Wlk1b",
+      "manifest": "ryo/manifest.json",
+      "counts": {
+        "lines": 374,
+        "mood_barks": 19,
+        "wav": 393,
+        "mp3": 393,
+        "missing": 0
+      },
+      "credits_spent": 7307,
+      "status": "complete"
+    },
+    "aoi": {
+      "character": "Aoi",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "manifest": "aoi/manifest.json",
+      "counts": {
+        "lines": 359,
+        "mood_barks": 0,
+        "wav": 359,
+        "mp3": 359,
+        "missing": 83
+      },
+      "credits_spent": 9046.5,
+      "status": "partial",
+      "missing_ids": [
+        "aoi_line_360",
+        "aoi_line_361",
+        "aoi_line_362",
+        "aoi_line_363",
+        "aoi_line_364",
+        "aoi_line_365",
+        "aoi_line_366",
+        "aoi_line_367",
+        "aoi_line_368",
+        "aoi_line_369",
+        "aoi_line_370",
+        "aoi_line_371",
+        "aoi_line_372",
+        "aoi_line_373",
+        "aoi_line_374",
+        "aoi_line_375",
+        "aoi_line_376",
+        "aoi_line_377",
+        "aoi_line_378",
+        "aoi_line_379",
+        "aoi_line_380",
+        "aoi_line_381",
+        "aoi_line_382",
+        "aoi_line_383",
+        "aoi_line_384",
+        "aoi_line_385",
+        "aoi_line_386",
+        "aoi_line_387",
+        "aoi_line_388",
+        "aoi_line_389",
+        "aoi_line_390",
+        "aoi_line_391",
+        "aoi_line_392",
+        "aoi_line_393",
+        "aoi_line_394",
+        "aoi_line_395",
+        "aoi_line_396",
+        "aoi_line_397",
+        "aoi_line_398",
+        "aoi_line_399",
+        "aoi_line_400",
+        "aoi_line_401",
+        "aoi_line_402",
+        "aoi_line_403",
+        "aoi_line_404",
+        "aoi_line_405",
+        "aoi_line_406",
+        "aoi_line_407",
+        "aoi_line_408",
+        "aoi_line_409",
+        "aoi_line_410",
+        "aoi_line_411",
+        "aoi_line_412",
+        "aoi_line_413",
+        "aoi_line_414",
+        "aoi_line_415",
+        "aoi_line_416",
+        "aoi_line_417",
+        "aoi_line_418",
+        "aoi_line_419",
+        "aoi_line_420",
+        "aoi_line_421",
+        "aoi_line_422",
+        "aoi_line_423",
+        "aoi_bark_01",
+        "aoi_bark_02",
+        "aoi_bark_03",
+        "aoi_bark_04",
+        "aoi_bark_05",
+        "aoi_bark_06",
+        "aoi_bark_07",
+        "aoi_bark_08",
+        "aoi_bark_09",
+        "aoi_bark_10",
+        "aoi_bark_11",
+        "aoi_bark_12",
+        "aoi_bark_13",
+        "aoi_bark_14",
+        "aoi_bark_15",
+        "aoi_bark_16",
+        "aoi_bark_17",
+        "aoi_bark_18",
+        "aoi_bark_19"
+      ]
+    },
+    "goki": {
+      "character": "Gōki Daimon",
+      "voice_id": "q2T0duo05T7XAEcp1rZ4",
+      "manifest": "goki/manifest.json",
+      "counts": {
+        "lines": 65,
+        "mood_barks": 7,
+        "wav": 72,
+        "mp3": 72,
+        "missing": 0
+      },
+      "credits_spent": 1369.0,
+      "status": "complete"
+    },
+    "ban": {
+      "character": "Ban Shigure",
+      "voice_id": "sX3FND37aXGFE9nvhMM5",
+      "manifest": "ban/manifest.json",
+      "counts": {
+        "lines": 3,
+        "mood_barks": 7,
+        "wav": 10,
+        "mp3": 10,
+        "missing": 0
+      },
+      "credits_spent": 82,
+      "status": "complete"
+    },
+    "shiraishi": {
+      "character": "Shiraishi-sensei",
+      "voice_id": "9rHnEWEaCRgHKhvDbmIE",
+      "manifest": "shiraishi/manifest.json",
+      "counts": {
+        "lines": 42,
+        "mood_barks": 7,
+        "wav": 49,
+        "mp3": 49,
+        "missing": 0
+      },
+      "credits_spent": 1152.5,
+      "status": "complete"
+    },
+    "sota": {
+      "character": "Arai Sota",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "manifest": "sota/manifest.json",
+      "counts": {
+        "lines": 8,
+        "mood_barks": 7,
+        "wav": 15,
+        "mp3": 15,
+        "missing": 0
+      },
+      "credits_spent": 216,
+      "status": "complete"
+    },
+    "mai": {
+      "character": "Kurosawa Mai",
+      "voice_id": "VI8pbWreP8kE5YJz7UVt",
+      "manifest": "mai/manifest.json",
+      "counts": {
+        "lines": 18,
+        "mood_barks": 7,
+        "wav": 25,
+        "mp3": 25,
+        "missing": 0
+      },
+      "credits_spent": 343,
+      "status": "complete"
+    },
+    "kurata": {
+      "character": "Kurata Tetsu",
+      "voice_id": "5W6KEBQ6y58xP0bOvTBe",
+      "manifest": "kurata/manifest.json",
+      "counts": {
+        "lines": 20,
+        "mood_barks": 7,
+        "wav": 27,
+        "mp3": 27,
+        "missing": 0
+      },
+      "credits_spent": 966,
+      "status": "complete"
+    },
+    "saeki": {
+      "character": "Hall Monitor Saeki",
+      "voice_id": "RQrjGqU9X657yGdAoykA",
+      "manifest": "saeki/manifest.json",
+      "counts": {
+        "lines": 8,
+        "mood_barks": 3,
+        "wav": 11,
+        "mp3": 11,
+        "missing": 0
+      },
+      "credits_spent": 92,
+      "status": "complete"
+    }
+  },
+  "totals": {
+    "wav": 1092,
+    "mp3": 1092,
+    "phase2_generated_clips": 1020,
+    "phase2_missing_clips": 83
+  },
+  "handoff_ready": false,
+  "notes": [
+    "Phase 1 (Ota, Mizuno Sho, Bandō Rikiya) was not regenerated.",
+    "Mood barks are written for Chapter 1's dark, deadly-serious tone. No cheerful welcome barks.",
+    "Aoi lines that contain runtime {name} are spoken without the placeholder student name so one clip fits every rescued student. The manifest text keeps {name}.",
+    "Shared {LEAD}/{PARTNER} and partner wake-up lines are recorded for both Ryo and Aoi."
+  ]
+}

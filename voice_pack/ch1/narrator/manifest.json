@@ -1,0 +1,1677 @@
+{
+  "character": "Opening Narrator (Female B)",
+  "voice_id": "06HRvguJM3LoPkwdzLcH",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 59,
+    "mood_barks": 0,
+    "wav": 59,
+    "mp3": 59,
+    "missing": 0
+  },
+  "credits_spent": 1299,
+  "credits_estimated_portion": 0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "narrator_line_01",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Before the first cities, there was the dark.",
+      "tts_text": "Before the first cities, there was the dark.",
+      "wav": "narrator_line_01.wav",
+      "mp3": "narrator_line_01.mp3",
+      "credits": 22,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.18,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 18668,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_02",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "It had no face. It only wanted in.",
+      "tts_text": "It had no face. It only wanted in.",
+      "wav": "narrator_line_02.wav",
+      "mp3": "narrator_line_02.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.652,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.23,
+        "clipped_samples": 0,
+        "bytes": 350682
+      },
+      "mp3_bytes": 22412,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_03",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "And there were those who stood against it.",
+      "tts_text": "And there were those who stood against it.",
+      "wav": "narrator_line_03.wav",
+      "mp3": "narrator_line_03.mp3",
+      "credits": 21,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.039,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.2,
+        "clipped_samples": 0,
+        "bytes": 195758
+      },
+      "mp3_bytes": 12620,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_04",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "The Wardens.",
+      "tts_text": "The Wardens.",
+      "wav": "narrator_line_04.wav",
+      "mp3": "narrator_line_04.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -11.91,
+        "clipped_samples": 0,
+        "bytes": 92204
+      },
+      "mp3_bytes": 6140,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_05",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "In the north, they held the passes.",
+      "tts_text": "In the north, they held the passes.",
+      "wav": "narrator_line_05.wav",
+      "mp3": "narrator_line_05.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.91,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_06",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "In the south, they held the sands.",
+      "tts_text": "In the south, they held the sands.",
+      "wav": "narrator_line_06.wav",
+      "mp3": "narrator_line_06.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.09,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_07",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "By the sea, they held the shore.",
+      "tts_text": "By the sea, they held the shore.",
+      "wav": "narrator_line_07.wav",
+      "mp3": "narrator_line_07.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.79,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_08",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "But the dark always returned.",
+      "tts_text": "But the dark always returned.",
+      "wav": "narrator_line_08.wav",
+      "mp3": "narrator_line_08.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.972,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.29,
+        "clipped_samples": 0,
+        "bytes": 189342
+      },
+      "mp3_bytes": 12332,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_09",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "So they gave it something it could not break.",
+      "tts_text": "So they gave it something it could not break.",
+      "wav": "narrator_line_09.wav",
+      "mp3": "narrator_line_09.mp3",
+      "credits": 22,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.2,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 18668,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_10",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "A piece of their own spirit, poured into stone.",
+      "tts_text": "A piece of their own spirit, poured into stone.",
+      "wav": "narrator_line_10.wav",
+      "mp3": "narrator_line_10.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.255,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.91,
+        "clipped_samples": 0,
+        "bytes": 312550
+      },
+      "mp3_bytes": 19964,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_11",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Shrine by shrine. Seal by seal.",
+      "tts_text": "Shrine by shrine. Seal by seal.",
+      "wav": "narrator_line_11.wav",
+      "mp3": "narrator_line_11.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.05,
+        "clipped_samples": 0,
+        "bytes": 314924
+      },
+      "mp3_bytes": 20108,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_12",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "But not every seal held.",
+      "tts_text": "But not every seal held.",
+      "wav": "narrator_line_12.wav",
+      "mp3": "narrator_line_12.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.041,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.06,
+        "clipped_samples": 0,
+        "bytes": 195952
+      },
+      "mp3_bytes": 12764,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_13",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Here, the dark ran deepest.",
+      "tts_text": "Here, the dark ran deepest.",
+      "wav": "narrator_line_13.wav",
+      "mp3": "narrator_line_13.mp3",
+      "credits": 14,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.91,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_14",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "And the Wardens began to fall.",
+      "tts_text": "And the Wardens began to fall.",
+      "wav": "narrator_line_14.wav",
+      "mp3": "narrator_line_14.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.72,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 13916,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_15",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Then the fire came.",
+      "tts_text": "Then the fire came.",
+      "wav": "narrator_line_15.wav",
+      "mp3": "narrator_line_15.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.0,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.21,
+        "clipped_samples": 0,
+        "bytes": 192044
+      },
+      "mp3_bytes": 12476,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_16",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "A wanderer. No name. No home.",
+      "tts_text": "A wanderer. No name. No home.",
+      "wav": "narrator_line_16.wav",
+      "mp3": "narrator_line_16.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.84,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 18668,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_17",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Only a spirit that burned.",
+      "tts_text": "Only a spirit that burned.",
+      "wav": "narrator_line_17.wav",
+      "mp3": "narrator_line_17.mp3",
+      "credits": 13,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.08,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.32,
+        "clipped_samples": 0,
+        "bytes": 199724
+      },
+      "mp3_bytes": 12908,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_18",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "For one night, the ridge was saved.",
+      "tts_text": "For one night, the ridge was saved.",
+      "wav": "narrator_line_18.wav",
+      "mp3": "narrator_line_18.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.02,
+        "clipped_samples": 0,
+        "bytes": 299564
+      },
+      "mp3_bytes": 19100,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_19",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "But that was only the beginning.",
+      "tts_text": "But that was only the beginning.",
+      "wav": "narrator_line_19.wav",
+      "mp3": "narrator_line_19.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.054,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.43,
+        "clipped_samples": 0,
+        "bytes": 197186
+      },
+      "mp3_bytes": 12764,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_20",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "The true dark was already at the door.",
+      "tts_text": "The true dark was already at the door.",
+      "wav": "narrator_line_20.wav",
+      "mp3": "narrator_line_20.mp3",
+      "credits": 19,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.85,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_21",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Their spirits were not enough.",
+      "tts_text": "Their spirits were not enough.",
+      "wav": "narrator_line_21.wav",
+      "mp3": "narrator_line_21.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.67,
+        "clipped_samples": 0,
+        "bytes": 207404
+      },
+      "mp3_bytes": 13340,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_22",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "So he gave it everything.",
+      "tts_text": "So he gave it everything.",
+      "wav": "narrator_line_22.wav",
+      "mp3": "narrator_line_22.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.86,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_23",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "His body. His fiery spirit.",
+      "tts_text": "His body. His fiery spirit.",
+      "wav": "narrator_line_23.wav",
+      "mp3": "narrator_line_23.mp3",
+      "credits": 14,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.64,
+        "clipped_samples": 0,
+        "bytes": 299564
+      },
+      "mp3_bytes": 19100,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_24",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Sealed in the stone, holding back the dark.",
+      "tts_text": "Sealed in the stone, holding back the dark.",
+      "wav": "narrator_line_24.wav",
+      "mp3": "narrator_line_24.mp3",
+      "credits": 21,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.69,
+        "clipped_samples": 0,
+        "bytes": 299564
+      },
+      "mp3_bytes": 19100,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_25",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Centuries passed.",
+      "tts_text": "Centuries passed.",
+      "wav": "narrator_line_25.wav",
+      "mp3": "narrator_line_25.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.52,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.38,
+        "clipped_samples": 0,
+        "bytes": 145964
+      },
+      "mp3_bytes": 9596,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_26",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "The world forgot the Wardens, and what they gave.",
+      "tts_text": "The world forgot the Wardens, and what they gave.",
+      "wav": "narrator_line_26.wav",
+      "mp3": "narrator_line_26.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.239,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.65,
+        "clipped_samples": 0,
+        "bytes": 310978
+      },
+      "mp3_bytes": 19820,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_27",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "And it forgot the dark.",
+      "tts_text": "And it forgot the dark.",
+      "wav": "narrator_line_27.wav",
+      "mp3": "narrator_line_27.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.332,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.73,
+        "clipped_samples": 0,
+        "bytes": 223944
+      },
+      "mp3_bytes": 14492,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_28",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "A school was built on the ridge.",
+      "tts_text": "A school was built on the ridge.",
+      "wav": "narrator_line_28.wav",
+      "mp3": "narrator_line_28.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.991,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.69,
+        "clipped_samples": 0,
+        "bytes": 191156
+      },
+      "mp3_bytes": 12332,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_29",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Kitsune Ridge Academy.",
+      "tts_text": "Kitsune Ridge Academy.",
+      "wav": "narrator_line_29.wav",
+      "mp3": "narrator_line_29.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.55,
+        "clipped_samples": 0,
+        "bytes": 176684
+      },
+      "mp3_bytes": 11468,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_30",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Nobody remembered what slept beneath it.",
+      "tts_text": "Nobody remembered what slept beneath it.",
+      "wav": "narrator_line_30.wav",
+      "mp3": "narrator_line_30.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.86,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_31",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Until someone did.",
+      "tts_text": "Until someone did.",
+      "wav": "narrator_line_31.wav",
+      "mp3": "narrator_line_31.mp3",
+      "credits": 9,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.671,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.91,
+        "clipped_samples": 0,
+        "bytes": 160494
+      },
+      "mp3_bytes": 10460,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_32",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "And the seal broke.",
+      "tts_text": "And the seal broke.",
+      "wav": "narrator_line_32.wav",
+      "mp3": "narrator_line_32.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.67,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.86,
+        "clipped_samples": 0,
+        "bytes": 160366
+      },
+      "mp3_bytes": 10460,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_33",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "The dark came pouring back in.",
+      "tts_text": "The dark came pouring back in.",
+      "wav": "narrator_line_33.wav",
+      "mp3": "narrator_line_33.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.15,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.51,
+        "clipped_samples": 0,
+        "bytes": 206428
+      },
+      "mp3_bytes": 13340,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_34",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "Into the halls. Into the students.",
+      "tts_text": "Into the halls. Into the students.",
+      "wav": "narrator_line_34.wav",
+      "mp3": "narrator_line_34.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.49,
+        "clipped_samples": 0,
+        "bytes": 238124
+      },
+      "mp3_bytes": 15356,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_35",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "But it wasn't alone.",
+      "tts_text": "But it wasn't alone.",
+      "wav": "narrator_line_35.wav",
+      "mp3": "narrator_line_35.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.45,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.46,
+        "clipped_samples": 0,
+        "bytes": 139260
+      },
+      "mp3_bytes": 9164,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_36",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "The flame was free.",
+      "tts_text": "The flame was free.",
+      "wav": "narrator_line_36.wav",
+      "mp3": "narrator_line_36.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.894,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.6,
+        "clipped_samples": 0,
+        "bytes": 181850
+      },
+      "mp3_bytes": 11756,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_37",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "It didn't look for the strongest.",
+      "tts_text": "It didn't look for the strongest.",
+      "wav": "narrator_line_37.wav",
+      "mp3": "narrator_line_37.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.058,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.19,
+        "clipped_samples": 0,
+        "bytes": 197616
+      },
+      "mp3_bytes": 12764,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_38",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "It didn't look for the kindest.",
+      "tts_text": "It didn't look for the kindest.",
+      "wav": "narrator_line_38.wav",
+      "mp3": "narrator_line_38.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.77,
+        "clipped_samples": 0,
+        "bytes": 176684
+      },
+      "mp3_bytes": 11468,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_39",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "It looked for a spirit that burned like its own.",
+      "tts_text": "It looked for a spirit that burned like its own.",
+      "wav": "narrator_line_39.wav",
+      "mp3": "narrator_line_39.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.96,
+        "clipped_samples": 0,
+        "bytes": 284204
+      },
+      "mp3_bytes": 18236,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_40",
+      "kind": "line",
+      "source": "silintro/intro.js SHOTS",
+      "source_kind": "narration",
+      "text": "And it found the worst student Kitsune Ridge ever had.",
+      "tts_text": "And it found the worst student Kitsune Ridge ever had.",
+      "wav": "narrator_line_40.wav",
+      "mp3": "narrator_line_40.mp3",
+      "credits": 27,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.81,
+        "clipped_samples": 0,
+        "bytes": 407084
+      },
+      "mp3_bytes": 25868,
+      "section": "silhouette_intro"
+    },
+    {
+      "id": "narrator_line_41",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "Something is wrong at Kitsune Ridge.",
+      "tts_text": "Something is wrong at Kitsune Ridge.",
+      "wav": "narrator_line_41.wav",
+      "mp3": "narrator_line_41.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.39,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_42",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "Good students turn violent. Their eyes go purple.",
+      "tts_text": "Good students turn violent. Their eyes go purple.",
+      "wav": "narrator_line_42.wav",
+      "mp3": "narrator_line_42.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.491,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.63,
+        "clipped_samples": 0,
+        "bytes": 335148
+      },
+      "mp3_bytes": 21404,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_43",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "And the angrier they get, the more at home they seem.",
+      "tts_text": "And the angrier they get, the more at home they seem.",
+      "wav": "narrator_line_43.wav",
+      "mp3": "narrator_line_43.mp3",
+      "credits": 26,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.479,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.95,
+        "clipped_samples": 0,
+        "bytes": 334002
+      },
+      "mp3_bytes": 21260,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_44",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "Under the old wing, a seal holds the dark back.",
+      "tts_text": "Under the old wing, a seal holds the dark back.",
+      "wav": "narrator_line_44.wav",
+      "mp3": "narrator_line_44.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.6,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.97,
+        "clipped_samples": 0,
+        "bytes": 345644
+      },
+      "mp3_bytes": 21980,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_45",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "It was built to keep something out.",
+      "tts_text": "It was built to keep something out.",
+      "wav": "narrator_line_45.wav",
+      "mp3": "narrator_line_45.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.93,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 13916,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_46",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "Last night, the stone was broken.",
+      "tts_text": "Last night, the stone was broken.",
+      "wav": "narrator_line_46.wav",
+      "mp3": "narrator_line_46.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.851,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.42,
+        "clipped_samples": 0,
+        "bytes": 273736
+      },
+      "mp3_bytes": 17516,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_47",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "The Blade waits. The Flame is awake.",
+      "tts_text": "The Blade waits. The Flame is awake.",
+      "wav": "narrator_line_47.wav",
+      "mp3": "narrator_line_47.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.44,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.77,
+        "clipped_samples": 0,
+        "bytes": 330284
+      },
+      "mp3_bytes": 21116,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_48",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "And it’s looking for the worst student",
+      "tts_text": "And it’s looking for the worst student",
+      "wav": "narrator_line_48.wav",
+      "mp3": "narrator_line_48.mp3",
+      "credits": 19,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.51,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_49",
+      "kind": "line",
+      "source": "CRAWL (fallback opening crawl)",
+      "source_kind": "narration",
+      "text": "Kitsune Ridge ever had.",
+      "tts_text": "Kitsune Ridge ever had.",
+      "wav": "narrator_line_49.wav",
+      "mp3": "narrator_line_49.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.615,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.65,
+        "clipped_samples": 0,
+        "bytes": 251124
+      },
+      "mp3_bytes": 16076,
+      "section": "crawl_fallback"
+    },
+    {
+      "id": "narrator_line_50",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "source_kind": "narration",
+      "text": "<strong>Outside the gym, after school</strong><p>Cold rain. Three boys drag a first-year across the plaza toward the gym doors, his heels scraping the wet stone. A fourth strolls alongside like he owns the place.</p>",
+      "tts_text": "Outside the gym, after school. Cold rain. Three boys drag a first-year across the plaza toward the gym doors, his heels scraping the wet stone. A fourth strolls alongside like he owns the place.",
+      "wav": "narrator_line_50.wav",
+      "mp3": "narrator_line_50.mp3",
+      "credits": 97,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 14.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.2,
+        "clipped_samples": 0,
+        "bytes": 1367084
+      },
+      "mp3_bytes": 85916,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_51",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The blond one peels off from the group and steps up, cracking his knuckles.</p>",
+      "tts_text": "The blond one peels off from the group and steps up, cracking his knuckles.",
+      "wav": "narrator_line_51.wav",
+      "mp3": "narrator_line_51.mp3",
+      "credits": 38,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.548,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.92,
+        "clipped_samples": 0,
+        "bytes": 436650
+      },
+      "mp3_bytes": 27740,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_52",
+      "kind": "line",
+      "source": "SCENES.openCut",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The gym doors bang open. Six students pour out and run at him. Gray faces. Empty eyes. Not one of them makes a sound.</p>",
+      "tts_text": "The gym doors bang open. Six students pour out and run at him. Gray faces. Empty eyes. Not one of them makes a sound.",
+      "wav": "narrator_line_52.wav",
+      "mp3": "narrator_line_52.mp3",
+      "credits": 59,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 10.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.23,
+        "clipped_samples": 0,
+        "bytes": 1029164
+      },
+      "mp3_bytes": 64748,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_53",
+      "kind": "line",
+      "source": "SCENES.openCut",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ota sags in Tanaka’s grip. His face is going gray too.</p>",
+      "tts_text": "Ota sags in Tanaka’s grip. His face is going gray too.",
+      "wav": "narrator_line_53.wav",
+      "mp3": "narrator_line_53.mp3",
+      "credits": 27,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.0,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.2,
+        "clipped_samples": 0,
+        "bytes": 384044
+      },
+      "mp3_bytes": 24428,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_54",
+      "kind": "line",
+      "source": "SCENES.openCut",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Tanaka, Mori and Kimura let Ota drop. Their eyes have gone gray.</p>",
+      "tts_text": "Tanaka, Mori and Kimura let Ota drop. Their eyes have gone gray.",
+      "wav": "narrator_line_54.wav",
+      "mp3": "narrator_line_54.mp3",
+      "credits": 32,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.271,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.32,
+        "clipped_samples": 0,
+        "bytes": 506082
+      },
+      "mp3_bytes": 32060,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_55",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Tanaka, Mori and Kimura fold onto the wet pavement. Purple smoke peels off them and thins away in the rain.</p>",
+      "tts_text": "Tanaka, Mori and Kimura fold onto the wet pavement. Purple smoke peels off them and thins away in the rain.",
+      "wav": "narrator_line_55.wav",
+      "mp3": "narrator_line_55.mp3",
+      "credits": 54,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 7.59,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.0,
+        "clipped_samples": 0,
+        "bytes": 728730
+      },
+      "mp3_bytes": 46028,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_56",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ota sits slumped on the wet pavement by the doors. Half his color is back. The other half isn’t.</p>",
+      "tts_text": "Ota sits slumped on the wet pavement by the doors. Half his color is back. The other half isn’t.",
+      "wav": "narrator_line_56.wav",
+      "mp3": "narrator_line_56.mp3",
+      "credits": 48,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.841,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.05,
+        "clipped_samples": 0,
+        "bytes": 656750
+      },
+      "mp3_bytes": 41564,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_57",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Aoi hauls Ota up off the pavement and half carries him back to Ryo.</p>",
+      "tts_text": "Aoi hauls Ota up off the pavement and half carries him back to Ryo.",
+      "wav": "narrator_line_57.wav",
+      "mp3": "narrator_line_57.mp3",
+      "credits": 34,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.636,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.42,
+        "clipped_samples": 0,
+        "bytes": 445078
+      },
+      "mp3_bytes": 28316,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_58",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren’t there.</p>",
+      "tts_text": "The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren’t there.",
+      "wav": "narrator_line_58.wav",
+      "mp3": "narrator_line_58.mp3",
+      "credits": 59,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 8.21,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.95,
+        "clipped_samples": 0,
+        "bytes": 788228
+      },
+      "mp3_bytes": 49772,
+      "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_59",
+      "kind": "line",
+      "source": "SCENES.afterSkip",
+      "source_kind": "narration",
+      "text": "<strong>Outside the gym, after school</strong><p>The doors bang open. Too many of them, and more behind.</p>",
+      "tts_text": "Outside the gym, after school. The doors bang open. Too many of them, and more behind.",
+      "wav": "narrator_line_59.wav",
+      "mp3": "narrator_line_59.mp3",
+      "credits": 43,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 7.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.41,
+        "clipped_samples": 0,
+        "bytes": 683564
+      },
+      "mp3_bytes": 43148,
+      "section": "opening_scene"
+    }
+  ],
+  "by_text": {
+    "Before the first cities, there was the dark.": {
+      "wav": "narrator_line_01.wav",
+      "mp3": "narrator_line_01.mp3",
+      "kind": "line",
+      "id": "narrator_line_01"
+    },
+    "It had no face. It only wanted in.": {
+      "wav": "narrator_line_02.wav",
+      "mp3": "narrator_line_02.mp3",
+      "kind": "line",
+      "id": "narrator_line_02"
+    },
+    "And there were those who stood against it.": {
+      "wav": "narrator_line_03.wav",
+      "mp3": "narrator_line_03.mp3",
+      "kind": "line",
+      "id": "narrator_line_03"
+    },
+    "The Wardens.": {
+      "wav": "narrator_line_04.wav",
+      "mp3": "narrator_line_04.mp3",
+      "kind": "line",
+      "id": "narrator_line_04"
+    },
+    "In the north, they held the passes.": {
+      "wav": "narrator_line_05.wav",
+      "mp3": "narrator_line_05.mp3",
+      "kind": "line",
+      "id": "narrator_line_05"
+    },
+    "In the south, they held the sands.": {
+      "wav": "narrator_line_06.wav",
+      "mp3": "narrator_line_06.mp3",
+      "kind": "line",
+      "id": "narrator_line_06"
+    },
+    "By the sea, they held the shore.": {
+      "wav": "narrator_line_07.wav",
+      "mp3": "narrator_line_07.mp3",
+      "kind": "line",
+      "id": "narrator_line_07"
+    },
+    "But the dark always returned.": {
+      "wav": "narrator_line_08.wav",
+      "mp3": "narrator_line_08.mp3",
+      "kind": "line",
+      "id": "narrator_line_08"
+    },
+    "So they gave it something it could not break.": {
+      "wav": "narrator_line_09.wav",
+      "mp3": "narrator_line_09.mp3",
+      "kind": "line",
+      "id": "narrator_line_09"
+    },
+    "A piece of their own spirit, poured into stone.": {
+      "wav": "narrator_line_10.wav",
+      "mp3": "narrator_line_10.mp3",
+      "kind": "line",
+      "id": "narrator_line_10"
+    },
+    "Shrine by shrine. Seal by seal.": {
+      "wav": "narrator_line_11.wav",
+      "mp3": "narrator_line_11.mp3",
+      "kind": "line",
+      "id": "narrator_line_11"
+    },
+    "But not every seal held.": {
+      "wav": "narrator_line_12.wav",
+      "mp3": "narrator_line_12.mp3",
+      "kind": "line",
+      "id": "narrator_line_12"
+    },
+    "Here, the dark ran deepest.": {
+      "wav": "narrator_line_13.wav",
+      "mp3": "narrator_line_13.mp3",
+      "kind": "line",
+      "id": "narrator_line_13"
+    },
+    "And the Wardens began to fall.": {
+      "wav": "narrator_line_14.wav",
+      "mp3": "narrator_line_14.mp3",
+      "kind": "line",
+      "id": "narrator_line_14"
+    },
+    "Then the fire came.": {
+      "wav": "narrator_line_15.wav",
+      "mp3": "narrator_line_15.mp3",
+      "kind": "line",
+      "id": "narrator_line_15"
+    },
+    "A wanderer. No name. No home.": {
+      "wav": "narrator_line_16.wav",
+      "mp3": "narrator_line_16.mp3",
+      "kind": "line",
+      "id": "narrator_line_16"
+    },
+    "Only a spirit that burned.": {
+      "wav": "narrator_line_17.wav",
+      "mp3": "narrator_line_17.mp3",
+      "kind": "line",
+      "id": "narrator_line_17"
+    },
+    "For one night, the ridge was saved.": {
+      "wav": "narrator_line_18.wav",
+      "mp3": "narrator_line_18.mp3",
+      "kind": "line",
+      "id": "narrator_line_18"
+    },
+    "But that was only the beginning.": {
+      "wav": "narrator_line_19.wav",
+      "mp3": "narrator_line_19.mp3",
+      "kind": "line",
+      "id": "narrator_line_19"
+    },
+    "The true dark was already at the door.": {
+      "wav": "narrator_line_20.wav",
+      "mp3": "narrator_line_20.mp3",
+      "kind": "line",
+      "id": "narrator_line_20"
+    },
+    "Their spirits were not enough.": {
+      "wav": "narrator_line_21.wav",
+      "mp3": "narrator_line_21.mp3",
+      "kind": "line",
+      "id": "narrator_line_21"
+    },
+    "So he gave it everything.": {
+      "wav": "narrator_line_22.wav",
+      "mp3": "narrator_line_22.mp3",
+      "kind": "line",
+      "id": "narrator_line_22"
+    },
+    "His body. His fiery spirit.": {
+      "wav": "narrator_line_23.wav",
+      "mp3": "narrator_line_23.mp3",
+      "kind": "line",
+      "id": "narrator_line_23"
+    },
+    "Sealed in the stone, holding back the dark.": {
+      "wav": "narrator_line_24.wav",
+      "mp3": "narrator_line_24.mp3",
+      "kind": "line",
+      "id": "narrator_line_24"
+    },
+    "Centuries passed.": {
+      "wav": "narrator_line_25.wav",
+      "mp3": "narrator_line_25.mp3",
+      "kind": "line",
+      "id": "narrator_line_25"
+    },
+    "The world forgot the Wardens, and what they gave.": {
+      "wav": "narrator_line_26.wav",
+      "mp3": "narrator_line_26.mp3",
+      "kind": "line",
+      "id": "narrator_line_26"
+    },
+    "And it forgot the dark.": {
+      "wav": "narrator_line_27.wav",
+      "mp3": "narrator_line_27.mp3",
+      "kind": "line",
+      "id": "narrator_line_27"
+    },
+    "A school was built on the ridge.": {
+      "wav": "narrator_line_28.wav",
+      "mp3": "narrator_line_28.mp3",
+      "kind": "line",
+      "id": "narrator_line_28"
+    },
+    "Kitsune Ridge Academy.": {
+      "wav": "narrator_line_29.wav",
+      "mp3": "narrator_line_29.mp3",
+      "kind": "line",
+      "id": "narrator_line_29"
+    },
+    "Nobody remembered what slept beneath it.": {
+      "wav": "narrator_line_30.wav",
+      "mp3": "narrator_line_30.mp3",
+      "kind": "line",
+      "id": "narrator_line_30"
+    },
+    "Until someone did.": {
+      "wav": "narrator_line_31.wav",
+      "mp3": "narrator_line_31.mp3",
+      "kind": "line",
+      "id": "narrator_line_31"
+    },
+    "And the seal broke.": {
+      "wav": "narrator_line_32.wav",
+      "mp3": "narrator_line_32.mp3",
+      "kind": "line",
+      "id": "narrator_line_32"
+    },
+    "The dark came pouring back in.": {
+      "wav": "narrator_line_33.wav",
+      "mp3": "narrator_line_33.mp3",
+      "kind": "line",
+      "id": "narrator_line_33"
+    },
+    "Into the halls. Into the students.": {
+      "wav": "narrator_line_34.wav",
+      "mp3": "narrator_line_34.mp3",
+      "kind": "line",
+      "id": "narrator_line_34"
+    },
+    "But it wasn't alone.": {
+      "wav": "narrator_line_35.wav",
+      "mp3": "narrator_line_35.mp3",
+      "kind": "line",
+      "id": "narrator_line_35"
+    },
+    "The flame was free.": {
+      "wav": "narrator_line_36.wav",
+      "mp3": "narrator_line_36.mp3",
+      "kind": "line",
+      "id": "narrator_line_36"
+    },
+    "It didn't look for the strongest.": {
+      "wav": "narrator_line_37.wav",
+      "mp3": "narrator_line_37.mp3",
+      "kind": "line",
+      "id": "narrator_line_37"
+    },
+    "It didn't look for the kindest.": {
+      "wav": "narrator_line_38.wav",
+      "mp3": "narrator_line_38.mp3",
+      "kind": "line",
+      "id": "narrator_line_38"
+    },
+    "It looked for a spirit that burned like its own.": {
+      "wav": "narrator_line_39.wav",
+      "mp3": "narrator_line_39.mp3",
+      "kind": "line",
+      "id": "narrator_line_39"
+    },
+    "And it found the worst student Kitsune Ridge ever had.": {
+      "wav": "narrator_line_40.wav",
+      "mp3": "narrator_line_40.mp3",
+      "kind": "line",
+      "id": "narrator_line_40"
+    },
+    "Something is wrong at Kitsune Ridge.": {
+      "wav": "narrator_line_41.wav",
+      "mp3": "narrator_line_41.mp3",
+      "kind": "line",
+      "id": "narrator_line_41"
+    },
+    "Good students turn violent. Their eyes go purple.": {
+      "wav": "narrator_line_42.wav",
+      "mp3": "narrator_line_42.mp3",
+      "kind": "line",
+      "id": "narrator_line_42"
+    },
+    "And the angrier they get, the more at home they seem.": {
+      "wav": "narrator_line_43.wav",
+      "mp3": "narrator_line_43.mp3",
+      "kind": "line",
+      "id": "narrator_line_43"
+    },
+    "Under the old wing, a seal holds the dark back.": {
+      "wav": "narrator_line_44.wav",
+      "mp3": "narrator_line_44.mp3",
+      "kind": "line",
+      "id": "narrator_line_44"
+    },
+    "It was built to keep something out.": {
+      "wav": "narrator_line_45.wav",
+      "mp3": "narrator_line_45.mp3",
+      "kind": "line",
+      "id": "narrator_line_45"
+    },
+    "Last night, the stone was broken.": {
+      "wav": "narrator_line_46.wav",
+      "mp3": "narrator_line_46.mp3",
+      "kind": "line",
+      "id": "narrator_line_46"
+    },
+    "The Blade waits. The Flame is awake.": {
+      "wav": "narrator_line_47.wav",
+      "mp3": "narrator_line_47.mp3",
+      "kind": "line",
+      "id": "narrator_line_47"
+    },
+    "And it’s looking for the worst student": {
+      "wav": "narrator_line_48.wav",
+      "mp3": "narrator_line_48.mp3",
+      "kind": "line",
+      "id": "narrator_line_48"
+    },
+    "Kitsune Ridge ever had.": {
+      "wav": "narrator_line_49.wav",
+      "mp3": "narrator_line_49.mp3",
+      "kind": "line",
+      "id": "narrator_line_49"
+    },
+    "<strong>Outside the gym, after school</strong><p>Cold rain. Three boys drag a first-year across the plaza toward the gym doors, his heels scraping the wet stone. A fourth strolls alongside like he owns the place.</p>": {
+      "wav": "narrator_line_50.wav",
+      "mp3": "narrator_line_50.mp3",
+      "kind": "line",
+      "id": "narrator_line_50"
+    },
+    "<p class=\"dim\">The blond one peels off from the group and steps up, cracking his knuckles.</p>": {
+      "wav": "narrator_line_51.wav",
+      "mp3": "narrator_line_51.mp3",
+      "kind": "line",
+      "id": "narrator_line_51"
+    },
+    "<p class=\"dim\">The gym doors bang open. Six students pour out and run at him. Gray faces. Empty eyes. Not one of them makes a sound.</p>": {
+      "wav": "narrator_line_52.wav",
+      "mp3": "narrator_line_52.mp3",
+      "kind": "line",
+      "id": "narrator_line_52"
+    },
+    "<p class=\"dim\">Ota sags in Tanaka’s grip. His face is going gray too.</p>": {
+      "wav": "narrator_line_53.wav",
+      "mp3": "narrator_line_53.mp3",
+      "kind": "line",
+      "id": "narrator_line_53"
+    },
+    "<p class=\"dim\">Tanaka, Mori and Kimura let Ota drop. Their eyes have gone gray.</p>": {
+      "wav": "narrator_line_54.wav",
+      "mp3": "narrator_line_54.mp3",
+      "kind": "line",
+      "id": "narrator_line_54"
+    },
+    "<p class=\"dim\">Tanaka, Mori and Kimura fold onto the wet pavement. Purple smoke peels off them and thins away in the rain.</p>": {
+      "wav": "narrator_line_55.wav",
+      "mp3": "narrator_line_55.mp3",
+      "kind": "line",
+      "id": "narrator_line_55"
+    },
+    "<p class=\"dim\">Ota sits slumped on the wet pavement by the doors. Half his color is back. The other half isn’t.</p>": {
+      "wav": "narrator_line_56.wav",
+      "mp3": "narrator_line_56.mp3",
+      "kind": "line",
+      "id": "narrator_line_56"
+    },
+    "<p class=\"dim\">Aoi hauls Ota up off the pavement and half carries him back to Ryo.</p>": {
+      "wav": "narrator_line_57.wav",
+      "mp3": "narrator_line_57.mp3",
+      "kind": "line",
+      "id": "narrator_line_57"
+    },
+    "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren’t there.</p>": {
+      "wav": "narrator_line_58.wav",
+      "mp3": "narrator_line_58.mp3",
+      "kind": "line",
+      "id": "narrator_line_58"
+    },
+    "<strong>Outside the gym, after school</strong><p>The doors bang open. Too many of them, and more behind.</p>": {
+      "wav": "narrator_line_59.wav",
+      "mp3": "narrator_line_59.mp3",
+      "kind": "line",
+      "id": "narrator_line_59"
+    }
+  },
+  "scope": "Full opening intro narration: 40 silhouette-intro narrator lines (default opening), 9 fallback crawl lines, and 10 opening gym-scene narration lines (SCENES.intro, openCut, after, afterSkip). Later chapter narration is not included."
+}
