@@ -26294,7 +26294,7 @@ function close() {
   try { document.body.classList.remove('fff-dlg-on'); } catch (eC) {}
   if (typeof syncSceneBusy === 'function') syncSceneBusy();
   if (typeof refreshAllQMarks === 'function') refreshAllQMarks();
-  setTimeout(function () { if (!$('#wdlg').classList.contains('on')) { W.dlg = false; if (typeof syncSceneBusy === 'function') syncSceneBusy(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); } }, 50);
+  setTimeout(function () { if (!$('#wdlg').classList.contains('on') && !document.getElementById('cf-tut-modal')) { W.dlg = false; if (typeof syncSceneBusy === 'function') syncSceneBusy(); if (typeof refreshAllQMarks === 'function') refreshAllQMarks(); } }, 50); /* v6.7.32: a tutorial card keeps W.dlg */
 }
  // v4.3: a chained dialog (scenes) keeps the map locked
 function joinWarn() { /* v6.5.37: early-challenge retired; relays no longer join Gouki. Kept as a stub so gymDialog still concatenates it. */ if (minisLeft()) return ''; return '<p class="dim">All four corners are quiet: you face Gouki alone.</p>'; }
@@ -28540,7 +28540,7 @@ var HOWTO = [
   ['Yen', 'Wins sometimes give <b>yen (\u00a5)</b> (each bully about half the time). A regular A win adds 1 yen and an S win adds 2. Bosses and sub-bosses keep their own payout. In Chapter One yen buys food and drink from the machines. It never upgrades cards. Later chapters add their own shops once you are there.'],
   ['Fight grade', 'A story win is graded <b>C, B, A or S</b>. The speed par is your deck\u2019s own average damage, never below 4. S also needs you to finish on at least 70% of the HP you started with. Each regular enemy may drop 1 Spirit Essence: C 25%, B 50%, A 75%, S always. Sub-bosses, Gouki, rematches, side quests and the opening lessons keep their set amounts. An S win also restores 6 HP, unless that fight ends the chapter.'],
   ['Enhancement', 'Cards train with <b>Spirit Essence</b>. Defeated enemies release it, along with yen. Your cards stay in your collection unless you choose to break them down at Genji\u2019s gym for Spirit Essence. On the training mat, choose Train with Aoi, then Enhance cards. Common copies have 1 slot. Other tiers have 2. Each of a card\'s choices can be taken once. Slots carry through evolution. Evolution itself is not taught in Chapter 1. In Chapter 2, enhancing stays on the training mat. Genji\u2019s Evolve copies opens Evolve Your Moves. Genji teaches that technique once, free. Further practice costs Spirit Essence. Other trainers go further. Signature moves are not evolved.'],
-  ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Dressings and other heals are in <b>Menu \u2192 Player \u2192 Items</b>. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
+  ['Health', 'HP carries over between fights. The nurse bandages for about +12 HP when you are hurt. Tap the <b>Dressing slot</b> on the overworld top bar to use a dressing. Lose a fight and you wake at the nurse\u2019s office in Chapter 1 (she patches you up to full) or at Genji\u2019s gym in Chapter 2 (you wake on low HP). A loss costs the fight\u2019s rewards, up to ' + Math.round(LOSS_COIN_PCT * 100) + '% of your yen (never more than \u00a5' + LOSS_COIN_CAP + ') and any raw gauze and tape. Cards, upgrades and crafted kits are never lost.'],
   ['Sodas', 'Every flavour is <b>\u00a53</b> and restores <b>+5 Spirit</b> on the map, the moment you drink it. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Drink one from <b>Menu \u2192 Player \u2192 Items</b> or the \ud83e\udd64 on the top bar.'],
   ['Portrait & Menu', 'Tap your portrait (the one with the health ring and the <b>\u21c4</b> badge) to swap Ryo and Aoi in one tap. The menu (\u2630) has Map, Journal, Player (Status, Deck, Equipment, Items), Codex, Saves and Settings.']];
 var CXD = {
@@ -30800,7 +30800,7 @@ function intRestore() { var s = SAVE.int; if ((SAVE.chapter === 2 || SAVE.chapte
   if (!okAt(W.ryo.x, W.ryo.y)) { var p = D['in']; if (p) { W.ryo.x = p[0]; W.ryo.y = p[1]; resetTrail(p[0], p[1], s.d | 0); camera(true); place(W.ryo); } }
   ev('world:int:restore:' + s.id); return true; }
 /* v4.13: a lock without a dialog (the map would ignore every touch) clears itself */
-function dlgGuard(dt) { var d = $('#wdlg'); if (W.dlg && !(d && d.classList.contains('on')) && !document.querySelector('#wspot.on,#wlvc.on,#hsst,#hsmg,#hsbw') && !W.busy && !W.fading && !W.cut && !W.pan && !W.path.length && !document.querySelector('#game.on')) { W.dlgT = (W.dlgT || 0) + dt; if (W.dlgT > 3) { W.dlg = false; W.dlgT = 0; ev('world:dlg:unstick'); } } else W.dlgT = 0; }
+function dlgGuard(dt) { var d = $('#wdlg'); if (W.dlg && !(d && d.classList.contains('on')) && !document.querySelector('#wspot.on,#wlvc.on,#hsst,#hsmg,#hsbw,#cf-tut-modal') && !W.busy && !W.fading && !W.cut && !W.pan && !W.path.length && !document.querySelector('#game.on')) { W.dlgT = (W.dlgT || 0) + dt; if (W.dlgT > 3) { W.dlg = false; W.dlgT = 0; ev('world:dlg:unstick'); } } else W.dlgT = 0; }
 CX_ORDER.unshift('tags');
 /* v4.13.1: the Bond system explained here (the decision screen itself shows no hints) */
 CXD.bond = { k: 'Tip', n: 'Bond', a: 'Ryo and Aoi share one <b>Bond</b>. In the courtyard, Ryo\u2019s answer to Aoi locks his path for the whole game. Your path, Specials, and perks are in <b>Codex \u2192 Tutorials \u2192 The Bond</b>. The perks you have already unlocked are also in <b>Menu \u2192 Player \u2192 Bond</b>.' };
@@ -80829,7 +80829,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   HP.repair = repair;
   /* ---------------- 4) never stuck ---------------- */
   var LK = ['busy', 'cut', 'dlg', 'scr', 'forced', 'runUp', 'ambOn', 'opnOn', 'dgFight'];
-  var SCN = '#wdlg.on,#game.on,#result.on,#wpause.on,#wrest.on,#wban.on,#wspot.on,#wlvc.on,#eatg.on,.eatg.on,#title.on';
+  var SCN = '#wdlg.on,#game.on,#result.on,#wpause.on,#wrest.on,#wban.on,#wspot.on,#wlvc.on,#eatg.on,.eatg.on,#title.on,#cf-tut-modal';
   function owned() { var st = document.getElementById('nqsting');
     if (st) { st.hpT = st.hpT || now(); if (now() - st.hpT < 12000) return 'sting'; }
     if (document.querySelector(SCN)) return 'dom'; if (W.fading || W.pan || W.paused) return 'w';
@@ -117998,8 +117998,8 @@ var CODEX2_ICONS = {
       '<text x="290" y="72" text-anchor="end" fill="#c7bdb0" font-size="7.5" font-family="Archivo,sans-serif">PERSISTS</text>' +
       svgBox(20, 96, 134, 82, '#4c7a52', '#161a16') +
       '<text x="87" y="114" text-anchor="middle" fill="#8fd694" font-size="8" font-weight="700" font-family="Cinzel,Georgia,serif">HOW TO HEAL</text>' +
-      '<text x="87" y="132" text-anchor="middle" fill="#E6D3AD" font-size="7.5" font-family="Archivo,sans-serif">Menu → Player → Items</text>' +
-      '<text x="87" y="148" text-anchor="middle" fill="#c7bdb0" font-size="7.5" font-family="Archivo,sans-serif">Nurse / Patch: +25% HP</text>' +
+      '<text x="87" y="132" text-anchor="middle" fill="#E6D3AD" font-size="7.5" font-family="Archivo,sans-serif">Dressing slot on top bar</text>' +
+      '<text x="87" y="148" text-anchor="middle" fill="#c7bdb0" font-size="7.5" font-family="Archivo,sans-serif">Nurse bandage: +25% HP</text>' +
       '<text x="87" y="164" text-anchor="middle" fill="#b9aa96" font-size="7" font-family="Archivo,sans-serif">Food, kits &amp; safe rooms</text>' +
       svgBox(166, 96, 134, 82, '#7a3f3a', '#1b1514') +
       '<text x="233" y="114" text-anchor="middle" fill="#e86c60" font-size="8" font-weight="700" font-family="Cinzel,Georgia,serif">IF YOU LOSE</text>' +
@@ -118309,18 +118309,30 @@ var CODEX2_ICONS = {
 
   function diagramNurseHeal() {
     return svgFrame(
-      svgHead('FREE BANDAGE', 'NURSE’S OFFICE') +
-      svgBox(26, 56, 124, 116, '#4c7a52', '#161b16') +
-      '<rect x="81" y="76" width="14" height="38" rx="2" fill="#8fd694"/>' +
-      '<rect x="69" y="88" width="38" height="14" rx="2" fill="#8fd694"/>' +
-      '<text x="88" y="138" text-anchor="middle" fill="#8fd694" font-size="11" font-weight="700" font-family="Cinzel,Georgia,serif">+25% HP</text>' +
-      '<text x="88" y="154" text-anchor="middle" fill="#c7bdb0" font-size="7.5" font-family="Archivo,sans-serif">About +12 HP · Free</text>' +
-      svgBox(170, 56, 124, 116, '#8C7350', '#181512') +
-      '<circle cx="232" cy="96" r="22" fill="#221d17" stroke="#f2d675" stroke-width="1.8"/>' +
-      '<text x="232" y="100" text-anchor="middle" fill="#f2d675" font-size="10.5" font-weight="700" font-family="Archivo,sans-serif">90s</text>' +
-      '<text x="232" y="138" text-anchor="middle" fill="#E6D3AD" font-size="8" font-weight="700" font-family="Cinzel,Georgia,serif">COOLDOWN</text>' +
-      '<text x="232" y="154" text-anchor="middle" fill="#c7bdb0" font-size="7.5" font-family="Archivo,sans-serif">Once every 90 seconds</text>' +
-      svgFoot('Carry food or dressings in Menu → Player → Items for extra heals')
+      svgHead('HEALING', 'NURSE SHIRAISHI  ·  OVERWORLD TOP BAR') +
+      svgBox(16, 50, 136, 128, '#4c7a52', '#161b16') +
+      '<text x="84" y="64" text-anchor="middle" fill="#8fd694" font-size="8" font-weight="700" font-family="Cinzel,Georgia,serif">NURSE’S OFFICE</text>' +
+      '<circle cx="61" cy="86" r="8" fill="#e9dcc4" stroke="#8C7350" stroke-width="1.2"/><path d="M48 111c0-10 5-15 13-15s13 5 13 15z" fill="#f4f1ea" stroke="#8C7350" stroke-width="1.2"/><path d="M55 79l1-7h10l1 7z" fill="#ffffff" stroke="#8C7350" stroke-width="1"/><path d="M61 73.5v4M59 75.5h4" fill="none" stroke="#c8453f" stroke-width="1.5"/><path d="M59 102h4v3h3v4h-3v2h-4v-2h-3v-4h3z" fill="#8fd694"/>' +
+      '<path d="M99 73h12v12h12v12h-12v12H99V97H87V85h12z" fill="#8fd694" stroke="#8fd694" stroke-width="1" stroke-linejoin="round"/>' +
+      '<g transform="translate(35,120) scale(1.15)"><rect x="0" y="0" width="28" height="20" rx="6" fill="#f4f1ea" stroke="#3a3026" stroke-width="1.2"/><path d="M5 2v16M23 2v16" fill="none" stroke="#cfc5b2" stroke-width="1"/><rect x="10" y="2" width="8" height="16" rx="1.5" fill="#7ecfc6" stroke="#2f5f5a" stroke-width="1"/></g>' +
+      '<text x="105" y="136" text-anchor="middle" fill="#8fd694" font-size="12" font-weight="700" font-family="Cinzel,Georgia,serif">+25% HP</text>' +
+      '<path d="M26 145h116" fill="none" stroke="#344b35" stroke-width="0.8"/>' +
+      '<text x="84" y="157" text-anchor="middle" fill="#E6D3AD" font-size="8.5" font-weight="400" font-family="Archivo,sans-serif">Free bandage when hurt</text>' +
+      '<text x="84" y="171" text-anchor="middle" fill="#c7bdb0" font-size="8" font-weight="400" font-family="Archivo,sans-serif">Once every 90 seconds</text>' +
+      svgBox(158, 50, 146, 128, '#8C7350', '#181512') +
+      '<text x="231" y="64" text-anchor="middle" fill="#E6D3AD" font-size="8" font-weight="700" font-family="Cinzel,Georgia,serif">OVERWORLD TOP BAR</text>' +
+      '<rect x="163" y="72" width="136" height="51" rx="5" fill="#12100e" stroke="#5b4936" stroke-width="1"/>' +
+      '<rect x="167" y="76" width="80" height="30" rx="5" fill="#1c3348" stroke="#f2d675" stroke-width="1.6"/>' +
+      '<g transform="translate(172,83) scale(0.8)"><rect x="0" y="0" width="28" height="20" rx="6" fill="#f4f1ea" stroke="#3a3026" stroke-width="1.2"/><path d="M5 2v16M23 2v16" fill="none" stroke="#cfc5b2" stroke-width="1"/><rect x="10" y="2" width="8" height="16" rx="1.5" fill="#7ecfc6" stroke="#2f5f5a" stroke-width="1"/></g>' +
+      '<text x="220" y="95" text-anchor="middle" fill="#f4f7fb" font-size="12" font-weight="700" font-family="Archivo,sans-serif">2<tspan font-size="9" fill="#c9d3dc">/5</tspan></text>' +
+      '<rect x="252" y="76" width="43" height="30" rx="5" fill="#1b1a2b" stroke="#5b7180" stroke-width="1"/><path d="M264 83l2-5h5" fill="none" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M258 85h15l-2 17h-11z" fill="#8fd3e8" stroke="#d8f4fa" stroke-width="1" stroke-linejoin="round"/><path d="M257 84h17" fill="none" stroke="#f4f1ea" stroke-width="2" stroke-linecap="round"/><path d="M259.5 91h12" fill="none" stroke="#3d8299" stroke-width="2"/>' +
+      '<text x="285" y="95" text-anchor="middle" fill="#f4f7fb" font-size="12" font-weight="700" font-family="Archivo,sans-serif">2</text>' +
+      '<text x="207" y="118" text-anchor="middle" fill="#f2d675" font-size="7.5" font-weight="700" font-family="Archivo,sans-serif">Dressing</text>' +
+      '<text x="273.5" y="118" text-anchor="middle" fill="#c7bdb0" font-size="7.5" font-weight="400" font-family="Archivo,sans-serif">Drink</text>' +
+      '<text x="231" y="137" text-anchor="middle" fill="#f2d675" font-size="9" font-weight="700" font-family="Archivo,sans-serif">Tap dressing slot</text>' +
+      '<text x="231" y="154" text-anchor="middle" fill="#8fd694" font-size="9.5" font-weight="700" font-family="Archivo,sans-serif">+20% HP · Fine +30%</text>' +
+      '<text x="231" y="171" text-anchor="middle" fill="#E6D3AD" font-size="8" font-weight="400" font-family="Archivo,sans-serif">Timing ring: +5% max HP</text>' +
+      svgFoot('Tap the Dressing slot on the overworld bar to heal between fights')
     );
   }
 
@@ -118558,7 +118570,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Health',
         pages: [{ diag: diagramHealth(), h3: 'HP carries between fights',
-          p: 'HP carries over between fights; use healing items in <b>Menu → Player → Items</b> or get bandaged when hurt. Losing a fight wakes you at your base and costs the fight’s rewards, up to 5% of your yen (max ¥50), and raw gauze or tape—cards, upgrades, and crafted kits are never lost.' }]
+          p: 'HP carries over between fights; tap the <b>Dressing slot</b> on the overworld top bar to use a dressing, or get bandaged by the nurse when hurt. Losing a fight wakes you at your base and costs the fight’s rewards, up to 5% of your yen (max ¥50), and raw gauze or tape—cards, upgrades, and crafted kits are never lost.' }]
       };
     }
     if (id === 'how_sodas') {
@@ -118656,7 +118668,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Healing',
         pages: [{ diag: diagramNurseHeal(), h3: 'Free bandage every 90s',
-          p: 'The nurse bandages you for <b>+25% HP</b> (about +12 HP) for free once every <b>90 seconds</b>. Between visits, heal with food or dressings from <b>Menu → Player → Items</b>.' }]
+          p: 'Talk to Nurse Shiraishi when you are hurt for a free bandage (<b>+25% HP</b>), once every <b>90 seconds</b>. Between fights, tap the <b>Dressing slot (2/5)</b> on the overworld top bar to use a dressing for <b>+20% HP</b> (a Fine Dressing heals <b>+30%</b>). Tap when the timing ring meets the wrap for an extra <b>+5% max HP</b>.' }]
       };
     }
     if (id === 'tip_bike') {
@@ -118961,16 +118973,17 @@ var CODEX2_ICONS = {
   /* =====================================================================
    * PAGINATED TUTORIAL CARD MODAL & STORY POP-UP ENGINE (#cf-tut-modal)
    * ===================================================================== */
-  var TUT = { openId: '', card: null, page: 0, done: null, prevDlg: false };
+  var TUT = { openId: '', card: null, page: 0, done: null, prevDlg: false, popup: false, opts: null };
 
   function closeTutModal() {
     var m = document.getElementById('cf-tut-modal');
     if (m) m.remove();
     var cb = TUT.done;
     var wasDlg = TUT.prevDlg;
-    TUT.openId = ''; TUT.card = null; TUT.page = 0; TUT.done = null; TUT.prevDlg = false;
+    TUT.openId = ''; TUT.card = null; TUT.page = 0; TUT.done = null; TUT.prevDlg = false; TUT.popup = false; TUT.opts = null;
     try { if (typeof W !== 'undefined' && !wasDlg) W.dlg = false; } catch (e) {}
     if (typeof cb === 'function') { try { cb(); } catch (e) {} }
+    if (TUTQ.length) tutQPoll();
   }
 
   function renderTutModal() {
@@ -119028,15 +119041,82 @@ var CODEX2_ICONS = {
     }
   }
 
-  function openTutCard(id, opts) {
+  /* v6.7.32 (Erik): tutorial / help pop-ups wait for on-screen dialogue, narration and comments.
+   * A pop-up (opts.popup) is held while #wdlg / #wcomment / #dlg is showing, a story overlay is up, W.libPend is set,
+   * W.cut is set, or W.dlg is true with no tutorial card open; then a 300 ms quiet period. A held card never sets W.dlg
+   * and opens by itself once clear. If text opens over a showing pop-up, the card steps aside (no done callback) and
+   * goes back to the front of the queue, reopening on the same page. Codex-opened cards (no popup) open at once. */
+  var TUTQ = [], TUTQS = { poll: 0, quietAt: 0, held: false };
+  var TUTQ_QUIET = 300;
+  function tutQOn(sel) { try { var e = document.querySelector(sel); return !!e; } catch (e) { return false; } }
+  function tutQText() { return tutQOn('#wdlg.on') || tutQOn('#wcomment.on') || tutQOn('#dlg.on'); }
+  function tutQStory() {
+    if (tutQOn('#wcrawl.on,#wchT,#c2slide,#wifade.on')) return true;
+    try { var c = document.getElementById('c2trans'); if (c && !c.classList.contains('out')) return true; } catch (e) {}
+    return false;
+  }
+  function tutQBusy() {
+    if (tutQText() || tutQStory()) return true;
+    try {
+      if (typeof W !== 'undefined' && W) {
+        if (W.libPend || W.cut) return true;
+        if (W.dlg && !document.getElementById('cf-tut-modal')) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function tutQPoll() { if (!TUTQS.poll) TUTQS.poll = setInterval(tutQTick, 60); }
+  function tutQStop() { if (TUTQS.poll) { clearInterval(TUTQS.poll); TUTQS.poll = 0; } }
+  function tutQYield() {
+    var m = document.getElementById('cf-tut-modal');
+    if (!m || !TUT.popup || !TUT.card) return;
+    var id = TUT.openId, opts = Object.assign({}, TUT.opts || {}, { popup: true, _page: TUT.page });
+    m.remove(); /* step aside without firing done */
+    TUT.openId = ''; TUT.card = null; TUT.page = 0; TUT.done = null; TUT.prevDlg = false; TUT.popup = false; TUT.opts = null;
+    TUTQ.unshift({ id: id, opts: opts });
+    TUTQS.held = true; TUTQS.quietAt = 0;
+    try { ev('world:tut:yield:' + id); } catch (e) {}
+    tutQPoll();
+  }
+  function tutQTick() {
+    try {
+      var m = document.getElementById('cf-tut-modal');
+      if (m && TUT.popup && (tutQText() || tutQStory())) tutQYield();
+      m = document.getElementById('cf-tut-modal');
+      if (!TUTQ.length) { if (!(m && TUT.popup)) tutQStop(); return; }
+      if (m) return;
+      if (tutQBusy()) { TUTQS.held = true; TUTQS.quietAt = 0; return; }
+      var now = performance.now();
+      if (TUTQS.held) {
+        if (!TUTQS.quietAt) { TUTQS.quietAt = now; return; }
+        if (now - TUTQS.quietAt < TUTQ_QUIET) return;
+      }
+      TUTQS.held = false; TUTQS.quietAt = 0;
+      var it = TUTQ.shift();
+      openTutCard(it.id, it.opts, true);
+    } catch (eT) { try { ev('world:tut:queue:err:' + (eT && eT.message)); } catch (e2) {} }
+  }
+
+  function openTutCard(id, opts, fromQueue) {
     opts = opts || {};
     /* Erik (Dec 25): Relay buildings + Glowing tags cards are deleted; old soda tip cards fold into the single Sodas card */
     if (id === 'tip_soda' || id === 'tip_sodabtn' || id === 'soda' || id === 'sodabtn') id = 'how_sodas';
     if (id === 'guide_relays' || id === 'tip_tags' || id === 'dungeon' || id === 'tags') { if (typeof opts.done === 'function') { try { opts.done(); } catch (eG) {} } return false; }
     var resolved = resolve(id) || id;
+    if (opts.popup && !fromQueue && (TUTQ.length || tutQBusy() || (TUTQS.held && TUTQS.quietAt && performance.now() - TUTQS.quietAt < TUTQ_QUIET))) {
+      TUTQ.push({ id: resolved, opts: opts });
+      if (tutQBusy()) { TUTQS.held = true; TUTQS.quietAt = 0; }
+      tutQPoll();
+      try { ev('world:tut:hold:' + resolved); } catch (eH) {}
+      return true;
+    }
     /* Auto-save to Codex -> Tutorials whenever opened or popped up */
     if (ROW[resolved]) cxSeen(resolved, true);
     else pushOrder('cx2TutOrder', resolved);
+    if (opts.popup && !fromQueue && TUT.openId && document.getElementById('cf-tut-modal')) {
+      /* another card is showing: line up behind it instead of replacing it */
+      TUTQ.push({ id: resolved, opts: opts }); tutQPoll(); return true;
+    }
     if (TUT.openId) closeTutModal();
     TUT.openId = resolved;
     TUT.card = buildTutorialCard(resolved, { title: opts.title, body: opts.body });
@@ -119044,8 +119124,12 @@ var CODEX2_ICONS = {
     TUT.done = opts.done || null;
     TUT.btnLabel = opts.btn || 'GOT IT';
     TUT.prevDlg = (typeof W !== 'undefined' && !!W.dlg);
+    TUT.popup = !!opts.popup;
+    TUT.opts = opts;
     if (opts.popup && typeof W !== 'undefined') W.dlg = true;
+    if (opts._page) TUT.page = opts._page | 0;
     renderTutModal();
+    if (opts.popup) tutQPoll();
     try { ev('world:tut:open:' + resolved); } catch (e) {}
     return true;
   }
