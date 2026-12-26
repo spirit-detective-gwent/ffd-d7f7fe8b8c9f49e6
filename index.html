@@ -30065,7 +30065,7 @@ var INT = {
   hall: { id: 'hall', n: 'School Hallway', w: 2030, h: 720, src: 'world/int_hall.webp', cell: 15,
     open: [[40, 232, 1992, 662]], block: [[0, 0, 104, 300], [0, 0, 70, 380]],
     in: [214, 400, 2], back: [1909, 262, 0], /* GGD-520: was [150, 400, 2]; Aoi lands 54 px behind Ryo (x=96), under the west-exit wall patch (.hallwexit right edge x=104) and got clipped. At x=214 she lands at x=160, fully on the hallway floor */
-    spots: [{ id: 'ndoor', r: [1852, 56, 2010, 226], at: [1909, 258], face: 3 }, { id: 'exit', r: [0, 210, 82, 412], at: [118, 390], face: 1 },
+    spots: [{ id: 'ndoor', r: [1852, 56, 2010, 226], at: [1909, 258], face: 3 }, { id: 'exit', r: [0, 340, 82, 420], at: [118, 400], face: 1 },
       { id: 'fountain', r: [1508, 150, 1552, 224], at: [1530, 246], face: 3 }, { id: 'ext', r: [1556, 150, 1596, 224], at: [1576, 246], face: 3 },
       { id: 'notice', r: [1494, 74, 1602, 150], at: [1548, 246], face: 3 },
       { id: 'd1', r: [404, 70, 492, 214], at: [448, 246], face: 3 }, { id: 'd2', r: [654, 70, 742, 214], at: [698, 246], face: 3 },
@@ -30867,7 +30867,7 @@ function dgRoom(k, C) { return { id: 'dr_' + k, n: C.n + (k === 'gym' ? '' : ' \
   open: [dk([40, 120, 728, 940]), dk([330, 920, 440, 995])], block: C.blocks.map(dk), 'in': dk([384, 900]).concat([3]), back: dk([384, 900]).concat([3]),
   relay: C.relay ? dk(C.relay) : null, spots: [{ id: 'door', r: dk([290, 880, 480, 1000]), at: dk([384, 905]), face: 0 }, { id: 'search', r: dk(C.search[0]), at: dk(C.search[1]), face: C.search[1][2] }] }; }
 function dgHall(k, C) { var H = INT.hall; return { id: 'dh_' + k, n: C.n, w: H.w, h: H.h, src: 'world/dh_' + k + '.webp', cell: H.cell, dg: k, open: H.open, block: H.block, 'in': H['in'], back: H.back,
-  spots: [{ id: 'deep', r: H.spots[0].r, at: H.spots[0].at, face: 3 }, { id: 'exit', r: [0, 40, 112, 470], at: [74, 400], face: 1 },
+  spots: [{ id: 'deep', r: H.spots[0].r, at: H.spots[0].at, face: 3 }, { id: 'exit', r: [0, 340, 112, 420], at: [74, 400], face: 1 },
     { id: 'vsoda', r: [306, 110, 356, 232], at: [331, 250], face: 3 }, { id: 'vfood', r: [372, 110, 422, 232], at: [397, 250], face: 3 }].concat(
     ['d1', 'd2', 'd3', 'd4', 'd5'].map(function (d, i) { return { id: d, r: H.spots[5 + i].r, at: H.spots[5 + i].at, face: 3 }; })) }; }
 Object.keys(DGS).forEach(function (k) { if (k === 'lib') return; /* v4.17: the library is the 13-room dungeon (src/libdg.js) */ INT['dh_' + k] = dgHall(k, DGS[k]); INT['dr_' + k] = dgRoom(k, DGS[k]); });
@@ -116085,7 +116085,7 @@ root.c2TerrOwner = c2TerrOwner;
     }
     if (side === 'W') {
       /* v6.7.23: School Hallway west exit - proportional left-wall exit door */
-      if ((D.id === 'hall' || D.id === 'dh_art') && sp.id === 'exit') return [2, 210, 62, 184, 14];
+      if (/^(hall|dh_art|dh_cafe|dh_field)$/.test(D.id) && sp.id === 'exit') return [2, 270, 38, 130, 14]; /* Dec 26: sill at floor level y=400 */
       /* v6.7.30: Library west side-door alignments (zero doubled doors) */
       if (D.id === 'dl_hall' && sp.id === 'gW') return [10, 344, 104, 178, 14];
       if (D.id === 'dl_ante' && sp.id === 'gW') return [124, 384, 44, 148, 14];
@@ -116526,6 +116526,8 @@ root.c2TerrOwner = c2TerrOwner;
       var tx = side === 'W' ? Math.min(x0, Math.round(sp.r[0] + 10)) : Math.max(x0, Math.round(sp.r[2] - 10));
       if (side === 'W') tx = Math.max(tx, x0 - 26); else tx = Math.min(tx, x0 + 26);
       var ty = y0 + (Math.round((sp.r[1] + sp.r[3]) / 2) - y0) * 0.25;
+      /* These west exits meet the floor at y=400: step straight through at the same depth. */
+      if (W.inside && /^(hall|dh_art|dh_cafe|dh_field)$/.test(W.inside.id) && sp.id === 'exit') ty = y0;
       var t0 = performance.now();
       r.face = side === 'W' ? 1 : 2;
       (function tick() {

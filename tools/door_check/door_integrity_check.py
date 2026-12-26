@@ -270,6 +270,146 @@ DOOR_TRIGGER_JS = r"""(function(){
 })()"""
 
 
+WEST_FLOOR_ROOMS = ('hall', 'dh_art', 'dh_cafe', 'dh_field')
+
+FLOOR_OVERLAY_JS = r"""(function(){
+  function visible(e){
+    var r=e.getBoundingClientRect();
+    if(r.width<=0 || r.height<=0) return false;
+    for(var n=e;n && n.nodeType===1;n=n.parentElement){
+      var cs=getComputedStyle(n);
+      if(cs.display==='none' || cs.visibility==='hidden' || cs.visibility==='collapse' || +cs.opacity===0) return false;
+    }
+    return true;
+  }
+  var I=W.inside; if(!I) return null;
+  var D=INT[I.id];
+  var doors=Array.prototype.map.call(document.querySelectorAll('#wimap .wprop.bdoor'),function(e){
+    var side=e.classList.contains('sE')?'E':e.classList.contains('sW')?'W':'N';
+    if(side==='N') return null;
+    var did=e.dataset.bdoor||'';
+    var sp=(D.spots||[]).find(function(s){return s.id===did;});
+    var x=parseFloat(e.style.left)||0, y=parseFloat(e.style.top)||0;
+    var w=parseFloat(e.style.width)||0, h=parseFloat(e.style.height)||0;
+    var bottom=y+h, at=sp&&sp.at?sp.at:null;
+    var floor=false;
+    if(at){
+      for(var dy=-12;dy<=12 && !floor;dy+=4){
+        for(var dx=-40;dx<=40 && !floor;dx+=5){
+          if(walkableAt(at[0]+dx,bottom+dy)) floor=true;
+        }
+      }
+    }
+    return {id:did,side:side,box:[x,y,w,h],bottom:bottom,at:at,floor:floor};
+  }).filter(Boolean);
+
+  var west=null;
+  if(['hall','dh_art','dh_cafe','dh_field'].indexOf(I.id)>=0){
+    var sp=(D.spots||[]).find(function(s){return s.id==='exit';});
+    var samples=[];
+    [390,400,410,420].forEach(function(y){
+      var trigger=false, blocked=[];
+      for(var x=40;x<=68;x+=2){
+        if(sp && walkableAt(x,y) && doorLip(sp,x,y)) trigger=true;
+      }
+      samples.push({y:y,trigger:trigger});
+    });
+    var points=[['Ryo', [W.ryo.x,W.ryo.y]],['Aoi',W.aoi?[W.aoi.x,W.aoi.y]:null],['exit.at',sp&&sp.at]];
+    var bad=[];
+    points.forEach(function(p){
+      if(!p[1]){bad.push(p[0]+' missing');return;}
+      var x=p[1][0],y=p[1][1];
+      if(!walkableAt(x,y) || (D.block||[]).some(function(b){return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];}))
+        bad.push(p[0]+' blocked at '+[x,y]);
+    });
+    [['Ryo',W.ryo],['Aoi',W.aoi]].forEach(function(p){
+      var a=p[1]; if(!a||!a.el){bad.push(p[0]+' sprite missing');return;}
+      var m=/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(a.el.style.transform||'');
+      if(!m){bad.push(p[0]+' sprite position unreadable');return;}
+      var x=+m[1],y=+m[2],w=parseFloat(a.el.style.width)||0,h=parseFloat(a.el.style.height)||0;
+      if(x<0 || x+w>D.w || y<0 || y+h>D.h+8) bad.push(p[0]+' sprite clips room edge');
+      doors.forEach(function(d){
+        if(d.id!=='exit')return;
+        var b=d.box;
+        if(x<b[0]+b[2] && b[0]<x+w && y<b[1]+b[3] && b[1]<y+h) bad.push(p[0]+' entry sprite overlaps west exit');
+      });
+      if(I.id==='hall' && x<72) bad.push(p[0]+' entry sprite overlaps west wall');
+    });
+    west={samples:samples,bad:bad};
+  }
+  return {
+    room:I.id,
+    ewpatch:Array.prototype.filter.call(document.querySelectorAll('.ewpatch'),visible).length,
+    hallwexit:document.querySelectorAll('.hallwexit').length,
+    doors:doors,west:west,
+    unique:!!(D.c2 && /^(c2_arcade|c2_j6_|c2_sento|c2_nq_sento|c2_depot|c2_nq_depot|c2_club|c2_ck|c2_gw_)/.test(I.id))
+  };
+})()"""
+
+async def floor_overlay_checks(pg, ev):
+    """Dec 26, 2026: backgrounds must be repainted offline; side doors must reach the floor."""
+    res = {'rooms': 0, 'doors': 0, 'ewpatch': 0, 'hallwexit': 0,
+           'overlay': [], 'floor': [], 'west': []}
+    ids = await ev(pg, """Object.keys(INT).sort().filter(function(id){
+      var D=INT[id]; return D && D.spots && !D.c3 && id.indexOf('c3_')!==0;
+    })""")
+    if isinstance(ids, str):
+        ids = json.loads(ids)
+    seen = set()
+    for rid in ids:
+        await ev(pg, "intGo(%s)" % json.dumps(rid))
+        # Give delayed overlay creation a chance to appear.
+        await pg.wait_for_timeout(450 if rid in WEST_FLOOR_ROOMS else 60)
+        info = await ev(pg, FLOOR_OVERLAY_JS)
+        if isinstance(info, str):
+            info = json.loads(info)
+        if not info or info['room'] != rid:
+            res['floor'].append('%s: could not inspect room' % rid)
+            continue
+        seen.add(rid)
+        res['rooms'] += 1
+        res['ewpatch'] += info['ewpatch']
+        res['hallwexit'] += info['hallwexit']
+        if info['ewpatch'] or info['hallwexit']:
+            res['overlay'].append('%s: visible .ewpatch=%d, .hallwexit=%d; repaint the background .webp instead' %
+                                  (rid, info['ewpatch'], info['hallwexit']))
+        for d in info['doors']:
+            res['doors'] += 1
+            name = '%s.%s (%s)' % (rid, d['id'], d['side'])
+            bottom, at = d['bottom'], d['at']
+            if not at:
+                res['floor'].append('%s: missing approach position at' % name)
+                continue
+            strict = rid in WEST_FLOOR_ROOMS and d['id'] == 'exit'
+            above = at[1] - bottom
+            if not d['floor']:
+                res['floor'].append('%s: door bottom %.1f has no walkable floor beside it' % (name, bottom))
+            if strict:
+                if abs(above) > 10:
+                    res['floor'].append('%s: door bottom %.1f is not aligned with approach y=%.1f' % (name, bottom, at[1]))
+                if abs(d['box'][0] - 2) > 0.5 or d['box'][2:] != [38, 130]:
+                    res['west'].append('%s: expected wall-flush 38x130 door at x=2, got %s' % (name, d['box']))
+            elif above > 30 and not info['unique']:
+                res['floor'].append('%s: door bottom %.1f floats %.1fpx above approach y=%.1f' % (name, bottom, above, at[1]))
+            elif bottom - at[1] > 100 and not info['unique']:
+                res['floor'].append('%s: door bottom %.1f extends too far below approach y=%.1f' % (name, bottom, at[1]))
+        if rid in WEST_FLOOR_ROOMS:
+            if not any(d['id'] == 'exit' and d['side'] == 'W' for d in info['doors']):
+                res['west'].append('%s.exit: west door missing' % rid)
+            west = info['west']
+            if not west:
+                res['west'].append('%s.exit: approach data missing' % rid)
+            else:
+                for sample in west['samples']:
+                    if not sample['trigger']:
+                        res['west'].append('%s.exit: no walkable trigger at y=%s' % (rid, sample['y']))
+                for bad in west['bad']:
+                    res['west'].append('%s: %s' % (rid, bad))
+    for rid in WEST_FLOOR_ROOMS:
+        if rid not in seen:
+            res['west'].append('%s: required room not checked' % rid)
+    return res
+
 async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     port = serve(ROOT)
     save = json.load(open(os.path.join(ROOT, 'tools', 'testenv', 'hhtools', 'save_c1.json')))
@@ -590,6 +730,7 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
             trigger_issues.append('no rendered North, East, or West doors were checked')
 
         interior = await interior_checks(pg, ev, errs)
+        floor_overlay = await floor_overlay_checks(pg, ev)
 
         await b.close()
 
@@ -619,7 +760,13 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     for x in sync_issues: print("  SPRITE_SYNC:", x)
     print(f"  door_triggers_checked={trigger_audit['checked']} door_trigger_rooms={trigger_audit['rooms']} door_trigger_issues={len(trigger_issues)} town_facades_skipped={trigger_audit['town']}")
     for x in trigger_issues: print("  DOOR_TRIGGER:", x)
+    print(f"  floor_overlay_rooms={floor_overlay['rooms']} side_doors_floor_checked={floor_overlay['doors']}")
+    print(f"  visible_ewpatch={floor_overlay['ewpatch']} hallwexit={floor_overlay['hallwexit']} side_door_floor={len(floor_overlay['floor'])} west_exit_access={len(floor_overlay['west'])}")
+    for key, label in [('overlay', 'RUNTIME_OVERLAY'), ('floor', 'SIDE_DOOR_FLOOR'), ('west', 'WEST_EXIT_ACCESS')]:
+        for x in floor_overlay[key]:
+            print(f"  {label}: {x}")
     issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues) + len(trigger_issues)
+    issues += len(floor_overlay['overlay']) + len(floor_overlay['floor']) + len(floor_overlay['west'])
     print(f"DOOR INTEGRITY CHECK: issues={issues}")
 
     ok = (issues == 0)
