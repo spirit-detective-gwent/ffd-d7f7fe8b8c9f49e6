@@ -1,0 +1,438 @@
+{
+  "character": "Arai Sota",
+  "voice_id": "w3mBHLyYangSOFW2UxS1",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 8,
+    "mood_barks": 7,
+    "wav": 15,
+    "mp3": 15,
+    "missing": 0
+  },
+  "credits_spent": 216,
+  "credits_estimated_portion": 0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "sota_line_01",
+      "kind": "line",
+      "source": "LIB_SC.unp_s_boy",
+      "source_kind": "dlg",
+      "text": "I signed the petition. They said I talked too loud in the halls. I don’t remember sitting down. …How long was I here?",
+      "tts_text": "I signed the petition. They said I talked too loud in the halls. I don’t remember sitting down. …How long was I here?",
+      "wav": "sota_line_01.wav",
+      "mp3": "sota_line_01.mp3",
+      "credits": 59,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 8.716,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.19,
+        "clipped_samples": 0,
+        "bytes": 836762
+      },
+      "mp3_bytes": 52796,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_02",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "Kazan. Can I see it? Gouki’s medallion?",
+      "tts_text": "Kazan. Can I see it? Gouki’s medallion?",
+      "wav": "sota_line_02.wav",
+      "mp3": "sota_line_02.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.68,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.68,
+        "clipped_samples": 0,
+        "bytes": 353324
+      },
+      "mp3_bytes": 22556,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_03",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "Heavy. Looks like a Kitsune BOY cartridge if you squint.",
+      "tts_text": "Heavy. Looks like a Kitsune BOY cartridge if you squint.",
+      "wav": "sota_line_03.wav",
+      "mp3": "sota_line_03.mp3",
+      "credits": 28,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.52,
+        "clipped_samples": 0,
+        "bytes": 468524
+      },
+      "mp3_bytes": 29756,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_04",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "If I plug it in, do I get Gouki’s moveset?",
+      "tts_text": "If I plug it in, do I get Gouki’s moveset?",
+      "wav": "sota_line_04.wav",
+      "mp3": "sota_line_04.mp3",
+      "credits": 21,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.55,
+        "clipped_samples": 0,
+        "bytes": 299564
+      },
+      "mp3_bytes": 19100,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_05",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "Rematch tomorrow, Ryo.",
+      "tts_text": "Rematch tomorrow, Ryo.",
+      "wav": "sota_line_05.wav",
+      "mp3": "sota_line_05.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.455,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.8,
+        "clipped_samples": 0,
+        "bytes": 139708
+      },
+      "mp3_bytes": 9164,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_06",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "Deal.",
+      "tts_text": "Deal.",
+      "wav": "sota_line_06.wav",
+      "mp3": "sota_line_06.mp3",
+      "credits": 2,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.548,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.72,
+        "clipped_samples": 0,
+        "bytes": 52666
+      },
+      "mp3_bytes": 3692,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_07",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "When I tell my brother about you two, he won’t believe it.",
+      "tts_text": "When I tell my brother about you two, he won’t believe it.",
+      "wav": "sota_line_07.wav",
+      "mp3": "sota_line_07.mp3",
+      "credits": 29,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.2,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.78,
+        "clipped_samples": 0,
+        "bytes": 307244
+      },
+      "mp3_bytes": 19676,
+      "category": "story"
+    },
+    {
+      "id": "sota_line_08",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "Huh? Who are y—",
+      "tts_text": "Huh? Who are y—",
+      "wav": "sota_line_08.wav",
+      "mp3": "sota_line_08.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.49,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.36,
+        "clipped_samples": 0,
+        "bytes": 143098
+      },
+      "mp3_bytes": 9452,
+      "category": "story"
+    },
+    {
+      "id": "sota_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Don't—",
+      "tts_text": "Don't—",
+      "wav": "sota_bark_01.wav",
+      "mp3": "sota_bark_01.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.525,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.22,
+        "clipped_samples": 0,
+        "bytes": 50450
+      },
+      "mp3_bytes": 3548
+    },
+    {
+      "id": "sota_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "It's humming.",
+      "tts_text": "It's humming.",
+      "wav": "sota_bark_02.wav",
+      "mp3": "sota_bark_02.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.288,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.05,
+        "clipped_samples": 0,
+        "bytes": 123654
+      },
+      "mp3_bytes": 8156
+    },
+    {
+      "id": "sota_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Stay quiet.",
+      "tts_text": "Stay quiet.",
+      "wav": "sota_bark_03.wav",
+      "mp3": "sota_bark_03.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.979,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.48,
+        "clipped_samples": 0,
+        "bytes": 94064
+      },
+      "mp3_bytes": 6284
+    },
+    {
+      "id": "sota_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Who's there?",
+      "tts_text": "Who's there?",
+      "wav": "sota_bark_04.wav",
+      "mp3": "sota_bark_04.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.67,
+        "clipped_samples": 0,
+        "bytes": 99884
+      },
+      "mp3_bytes": 6716
+    },
+    {
+      "id": "sota_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Not again.",
+      "tts_text": "Not again.",
+      "wav": "sota_bark_05.wav",
+      "mp3": "sota_bark_05.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.939,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.52,
+        "clipped_samples": 0,
+        "bytes": 90140
+      },
+      "mp3_bytes": 6140
+    },
+    {
+      "id": "sota_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Please...",
+      "tts_text": "Please...",
+      "wav": "sota_bark_06.wav",
+      "mp3": "sota_bark_06.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.588,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.88,
+        "clipped_samples": 0,
+        "bytes": 56520
+      },
+      "mp3_bytes": 3980
+    },
+    {
+      "id": "sota_bark_07",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Did you hear that?",
+      "tts_text": "Did you hear that?",
+      "wav": "sota_bark_07.wav",
+      "mp3": "sota_bark_07.mp3",
+      "credits": 9,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.63,
+        "clipped_samples": 0,
+        "bytes": 69164
+      },
+      "mp3_bytes": 4700
+    }
+  ],
+  "by_text": {
+    "I signed the petition. They said I talked too loud in the halls. I don’t remember sitting down. …How long was I here?": {
+      "wav": "sota_line_01.wav",
+      "mp3": "sota_line_01.mp3",
+      "kind": "line",
+      "id": "sota_line_01"
+    },
+    "Kazan. Can I see it? Gouki’s medallion?": {
+      "wav": "sota_line_02.wav",
+      "mp3": "sota_line_02.mp3",
+      "kind": "line",
+      "id": "sota_line_02"
+    },
+    "Heavy. Looks like a Kitsune BOY cartridge if you squint.": {
+      "wav": "sota_line_03.wav",
+      "mp3": "sota_line_03.mp3",
+      "kind": "line",
+      "id": "sota_line_03"
+    },
+    "If I plug it in, do I get Gouki’s moveset?": {
+      "wav": "sota_line_04.wav",
+      "mp3": "sota_line_04.mp3",
+      "kind": "line",
+      "id": "sota_line_04"
+    },
+    "Rematch tomorrow, Ryo.": {
+      "wav": "sota_line_05.wav",
+      "mp3": "sota_line_05.mp3",
+      "kind": "line",
+      "id": "sota_line_05"
+    },
+    "Deal.": {
+      "wav": "sota_line_06.wav",
+      "mp3": "sota_line_06.mp3",
+      "kind": "line",
+      "id": "sota_line_06"
+    },
+    "When I tell my brother about you two, he won’t believe it.": {
+      "wav": "sota_line_07.wav",
+      "mp3": "sota_line_07.mp3",
+      "kind": "line",
+      "id": "sota_line_07"
+    },
+    "Huh? Who are y—": {
+      "wav": "sota_line_08.wav",
+      "mp3": "sota_line_08.mp3",
+      "kind": "line",
+      "id": "sota_line_08"
+    },
+    "Don't—": {
+      "wav": "sota_bark_01.wav",
+      "mp3": "sota_bark_01.mp3",
+      "kind": "bark",
+      "id": "sota_bark_01"
+    },
+    "It's humming.": {
+      "wav": "sota_bark_02.wav",
+      "mp3": "sota_bark_02.mp3",
+      "kind": "bark",
+      "id": "sota_bark_02"
+    },
+    "Stay quiet.": {
+      "wav": "sota_bark_03.wav",
+      "mp3": "sota_bark_03.mp3",
+      "kind": "bark",
+      "id": "sota_bark_03"
+    },
+    "Who's there?": {
+      "wav": "sota_bark_04.wav",
+      "mp3": "sota_bark_04.mp3",
+      "kind": "bark",
+      "id": "sota_bark_04"
+    },
+    "Not again.": {
+      "wav": "sota_bark_05.wav",
+      "mp3": "sota_bark_05.mp3",
+      "kind": "bark",
+      "id": "sota_bark_05"
+    },
+    "Please...": {
+      "wav": "sota_bark_06.wav",
+      "mp3": "sota_bark_06.mp3",
+      "kind": "bark",
+      "id": "sota_bark_06"
+    },
+    "Did you hear that?": {
+      "wav": "sota_bark_07.wav",
+      "mp3": "sota_bark_07.mp3",
+      "kind": "bark",
+      "id": "sota_bark_07"
+    }
+  },
+  "scope": "Chapter 1 story lines only. Optional handheld/tipster exploration thread is not fully voiced; mood barks cover optional talks."
+}

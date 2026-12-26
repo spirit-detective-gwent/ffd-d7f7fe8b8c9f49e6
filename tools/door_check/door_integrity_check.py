@@ -168,12 +168,9 @@ async def interior_checks(pg, ev, errs_before):
                 res['edge'].append('%s %s sprite missing or hidden at entry' % (rid, who))
                 continue
             if rid == 'hall':
-                if not info['hx'] or not info['hxShown']:
-                    res['edge'].append('hall: west-exit mask .hallwexit not shown')
-                    continue
-                mask_right = info['hx'][2]
+                mask_right = info['hx'][2] if (info['hx'] and info['hxShown']) else 72.0
                 if box[0] < mask_right + 1:
-                    res['edge'].append('hall %s sprite left %.1f clips west-exit mask (right edge %.1f)' % (who, box[0], mask_right))
+                    res['edge'].append('hall %s sprite left %.1f clips west-exit wall/mask (right edge %.1f)' % (who, box[0], mask_right))
                 wd = [d for d in info['doors'] if d['id'] == 'exit']
                 for d in wd:
                     if _rect_overlap(box, d['box']):
@@ -184,6 +181,233 @@ async def interior_checks(pg, ev, errs_before):
                         res['edge'].append('room %s sprite %s overlaps doorway %s %s' % (who, [round(v, 1) for v in box], d['id'], d['box']))
                 if box[3] > 700:
                     res['edge'].append('room %s sprite bottom %.1f reaches the south doorway edge' % (who, box[3]))
+    return res
+
+# ---- v6.7.32 (GGD-526, Erik): activation spans must match the doors actually drawn ----
+DOOR_TRIGGER_JS = r"""(function(){
+  var checked = 0, issues = [], rooms = 0, town = 0;
+  var ids = Object.keys(INT).sort();
+  ids.forEach(function(id){
+    var D = INT[id];
+    if (!D || !D.spots || D.c3 || id.indexOf('c3_') === 0) return;
+    try { intGo(id); }
+    catch (e) { issues.push(id + ': could not enter room: ' + String(e)); return; }
+    var els = Array.prototype.slice.call(document.querySelectorAll('#wimap .wprop.bdoor'));
+    if (id === 'c2_town') { town += els.length; return; } /* exterior street facades, not interior N/E/W doors */
+    rooms++;
+    if (!W.inside || W.inside.id !== id) {
+      issues.push(id + ': entered ' + (W.inside && W.inside.id));
+      return;
+    }
+    els.forEach(function(el){
+      var side = el.classList.contains('sE') ? 'E' : el.classList.contains('sW') ? 'W' : 'N';
+      var did = el.dataset.bdoor || el.dataset.door || '';
+      var name = id + '.' + did + ' (' + side + ')';
+      var sp = D.spots.find(function(s){ return s.id === did; });
+      checked++;
+      if (!sp || !sp.r) { issues.push(name + ': rendered door has no interaction rectangle'); return; }
+      var b = [parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0,
+               parseFloat(el.style.width) || 0, parseFloat(el.style.height) || 0];
+      var north = side === 'N';
+      var lo = north ? b[0] : b[1], hi = lo + (north ? b[2] : b[3]);
+      var t = typeof doorTrigRect === 'function' ? doorTrigRect(sp) : null;
+      if (!t || t.some(function(v){ return !isFinite(v); }) || t[0] >= t[2] || t[1] >= t[3]) {
+        issues.push(name + ': invalid trigger rectangle ' + JSON.stringify(t)); return;
+      }
+      var tl = north ? t[0] : t[1], th = north ? t[2] : t[3];
+      var bad = [];
+      if (Math.abs(tl - lo) > 0.5 || Math.abs(th - hi) > 0.5)
+        bad.push('trigger span [' + tl + ',' + th + '] != visual span [' + lo + ',' + hi + ']');
+
+      function pt(along, across) { return north ? [along, across] : [across, along]; }
+      function hit(along, across) { var p = pt(along, across); return !!doorLip(sp, p[0], p[1]); }
+      var c0 = north ? t[1] : t[0], c1 = north ? t[3] : t[2];
+      var center = (lo + hi) / 2;
+      var sill = side === 'E' ? c0 + Math.min(4, (c1-c0)/2) :
+                 side === 'W' ? c1 - Math.min(4, (c1-c0)/2) :
+                 c1 - Math.min(4, (c1-c0)/2);
+      var cp = pt(center, sill);
+      if (!hit(center, sill)) bad.push('visual center sill ' + JSON.stringify(cp) + ' does not trigger');
+
+      var minA = Math.min(0, lo - 2, sp.r[north ? 0 : 1] - 2, tl - 2);
+      var maxA = Math.max(north ? (D.w || 0) : (D.h || 0), hi + 2, sp.r[north ? 2 : 3] + 2, th + 2);
+      var samples = [minA, maxA, lo - 1, lo, lo + 1, center, hi - 1, hi, hi + 1];
+      for (var a = Math.ceil(minA); a <= maxA; a += 4) samples.push(a);
+      var lines = [c0, (c0+c1)/2, c1, sill];
+      var outside = [], missing = [];
+      lines.forEach(function(line){
+        samples.forEach(function(a){
+          var h = hit(a, line);
+          if ((a < lo - 0.5 || a > hi + 0.5) && h) outside.push(a);
+          if (a >= lo && a <= hi && !h) missing.push(a);
+        });
+      });
+      if (outside.length) bad.push('trigger overhangs visual door at ' + Math.min.apply(null,outside) + '..' + Math.max.apply(null,outside));
+      if (missing.length) bad.push('trigger misses part of visual door at ' + Math.min.apply(null,missing) + '..' + Math.max.apply(null,missing));
+
+      var ox = W.ryo.x, oy = W.ryo.y;
+      try {
+        if (doorSpot(sp)) {
+          W.ryo.x = cp[0]; W.ryo.y = cp[1];
+          var near = doorNear();
+          if (near !== sp) bad.push('doorNear at visual center sill is ' + (near ? near.id : 'null'));
+        }
+        [lo - 1, hi + 1].forEach(function(a){
+          var p = pt(a, sill);
+          W.ryo.x = p[0]; W.ryo.y = p[1];
+          if (doorNear() === sp) bad.push('doorNear selects door outside visual span at ' + a);
+          if (intSpotAt(p[0], p[1]) === sp) bad.push('tap selects door outside visual span at ' + a);
+        });
+        if (sp._bdoorVis) {
+          var tapped = intSpotAt(cp[0], cp[1]);
+          if (tapped !== sp) bad.push('tap at visual center sill selects ' + (tapped ? tapped.id : 'null'));
+        }
+      } finally { W.ryo.x = ox; W.ryo.y = oy; }
+      if (bad.length) issues.push(name + ': ' + bad.join('; '));
+    });
+  });
+  return {checked:checked, issues:issues, rooms:rooms, town:town};
+})()"""
+
+
+WEST_FLOOR_ROOMS = ('hall', 'dh_art', 'dh_cafe', 'dh_field')
+
+FLOOR_OVERLAY_JS = r"""(function(){
+  function visible(e){
+    var r=e.getBoundingClientRect();
+    if(r.width<=0 || r.height<=0) return false;
+    for(var n=e;n && n.nodeType===1;n=n.parentElement){
+      var cs=getComputedStyle(n);
+      if(cs.display==='none' || cs.visibility==='hidden' || cs.visibility==='collapse' || +cs.opacity===0) return false;
+    }
+    return true;
+  }
+  var I=W.inside; if(!I) return null;
+  var D=INT[I.id];
+  var doors=Array.prototype.map.call(document.querySelectorAll('#wimap .wprop.bdoor'),function(e){
+    var side=e.classList.contains('sE')?'E':e.classList.contains('sW')?'W':'N';
+    if(side==='N') return null;
+    var did=e.dataset.bdoor||'';
+    var sp=(D.spots||[]).find(function(s){return s.id===did;});
+    var x=parseFloat(e.style.left)||0, y=parseFloat(e.style.top)||0;
+    var w=parseFloat(e.style.width)||0, h=parseFloat(e.style.height)||0;
+    var bottom=y+h, at=sp&&sp.at?sp.at:null;
+    var floor=false;
+    if(at){
+      for(var dy=-12;dy<=12 && !floor;dy+=4){
+        for(var dx=-40;dx<=40 && !floor;dx+=5){
+          if(walkableAt(at[0]+dx,bottom+dy)) floor=true;
+        }
+      }
+    }
+    return {id:did,side:side,box:[x,y,w,h],bottom:bottom,at:at,floor:floor};
+  }).filter(Boolean);
+
+  var west=null;
+  if(['hall','dh_art','dh_cafe','dh_field'].indexOf(I.id)>=0){
+    var sp=(D.spots||[]).find(function(s){return s.id==='exit';});
+    var samples=[];
+    [390,395,400].forEach(function(y){
+      var trigger=false, blocked=[];
+      for(var x=40;x<=68;x+=2){
+        if(sp && walkableAt(x,y) && doorLip(sp,x,y)) trigger=true;
+      }
+      samples.push({y:y,trigger:trigger});
+    });
+    var points=[['Ryo', [W.ryo.x,W.ryo.y]],['Aoi',W.aoi?[W.aoi.x,W.aoi.y]:null],['exit.at',sp&&sp.at]];
+    var bad=[];
+    points.forEach(function(p){
+      if(!p[1]){bad.push(p[0]+' missing');return;}
+      var x=p[1][0],y=p[1][1];
+      if(!walkableAt(x,y) || (D.block||[]).some(function(b){return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];}))
+        bad.push(p[0]+' blocked at '+[x,y]);
+    });
+    [['Ryo',W.ryo],['Aoi',W.aoi]].forEach(function(p){
+      var a=p[1]; if(!a||!a.el){bad.push(p[0]+' sprite missing');return;}
+      var m=/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(a.el.style.transform||'');
+      if(!m){bad.push(p[0]+' sprite position unreadable');return;}
+      var x=+m[1],y=+m[2],w=parseFloat(a.el.style.width)||0,h=parseFloat(a.el.style.height)||0;
+      if(x<0 || x+w>D.w || y<0 || y+h>D.h+8) bad.push(p[0]+' sprite clips room edge');
+      doors.forEach(function(d){
+        if(d.id!=='exit')return;
+        var b=d.box;
+        if(x<b[0]+b[2] && b[0]<x+w && y<b[1]+b[3] && b[1]<y+h) bad.push(p[0]+' entry sprite overlaps west exit');
+      });
+      if(I.id==='hall' && x<72) bad.push(p[0]+' entry sprite overlaps west wall');
+    });
+    west={samples:samples,bad:bad};
+  }
+  return {
+    room:I.id,
+    ewpatch:Array.prototype.filter.call(document.querySelectorAll('.ewpatch'),visible).length,
+    hallwexit:document.querySelectorAll('.hallwexit').length,
+    doors:doors,west:west,
+    unique:!!(D.c2 && /^(c2_arcade|c2_j6_|c2_sento|c2_nq_sento|c2_depot|c2_nq_depot|c2_club|c2_ck|c2_gw_)/.test(I.id))
+  };
+})()"""
+
+async def floor_overlay_checks(pg, ev):
+    """Dec 26, 2026: backgrounds must be repainted offline; side doors must reach the floor."""
+    res = {'rooms': 0, 'doors': 0, 'ewpatch': 0, 'hallwexit': 0,
+           'overlay': [], 'floor': [], 'west': []}
+    ids = await ev(pg, """Object.keys(INT).sort().filter(function(id){
+      var D=INT[id]; return D && D.spots && !D.c3 && id.indexOf('c3_')!==0;
+    })""")
+    if isinstance(ids, str):
+        ids = json.loads(ids)
+    seen = set()
+    for rid in ids:
+        await ev(pg, "intGo(%s)" % json.dumps(rid))
+        # Give delayed overlay creation a chance to appear.
+        await pg.wait_for_timeout(450 if rid in WEST_FLOOR_ROOMS else 60)
+        info = await ev(pg, FLOOR_OVERLAY_JS)
+        if isinstance(info, str):
+            info = json.loads(info)
+        if not info or info['room'] != rid:
+            res['floor'].append('%s: could not inspect room' % rid)
+            continue
+        seen.add(rid)
+        res['rooms'] += 1
+        res['ewpatch'] += info['ewpatch']
+        res['hallwexit'] += info['hallwexit']
+        if info['ewpatch'] or info['hallwexit']:
+            res['overlay'].append('%s: visible .ewpatch=%d, .hallwexit=%d; repaint the background .webp instead' %
+                                  (rid, info['ewpatch'], info['hallwexit']))
+        for d in info['doors']:
+            res['doors'] += 1
+            name = '%s.%s (%s)' % (rid, d['id'], d['side'])
+            bottom, at = d['bottom'], d['at']
+            if not at:
+                res['floor'].append('%s: missing approach position at' % name)
+                continue
+            strict = rid in WEST_FLOOR_ROOMS and d['id'] == 'exit'
+            above = at[1] - bottom
+            if not d['floor']:
+                res['floor'].append('%s: door bottom %.1f has no walkable floor beside it' % (name, bottom))
+            if strict:
+                if abs(above) > 10:
+                    res['floor'].append('%s: door bottom %.1f is not aligned with approach y=%.1f' % (name, bottom, at[1]))
+                if abs(d['box'][0] - 2) > 0.5 or d['box'][2:] != [38, 130]:
+                    res['west'].append('%s: expected wall-flush 38x130 door at x=2, got %s' % (name, d['box']))
+            elif above > 30 and not info['unique']:
+                res['floor'].append('%s: door bottom %.1f floats %.1fpx above approach y=%.1f' % (name, bottom, above, at[1]))
+            elif bottom - at[1] > 100 and not info['unique']:
+                res['floor'].append('%s: door bottom %.1f extends too far below approach y=%.1f' % (name, bottom, at[1]))
+        if rid in WEST_FLOOR_ROOMS:
+            if not any(d['id'] == 'exit' and d['side'] == 'W' for d in info['doors']):
+                res['west'].append('%s.exit: west door missing' % rid)
+            west = info['west']
+            if not west:
+                res['west'].append('%s.exit: approach data missing' % rid)
+            else:
+                for sample in west['samples']:
+                    if not sample['trigger']:
+                        res['west'].append('%s.exit: no walkable trigger at y=%s' % (rid, sample['y']))
+                for bad in west['bad']:
+                    res['west'].append('%s: %s' % (rid, bad))
+    for rid in WEST_FLOOR_ROOMS:
+        if rid not in seen:
+            res['west'].append('%s: required room not checked' % rid)
     return res
 
 async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
@@ -498,7 +722,15 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
             sheet.save(contact_sheet)
             sheet_count = len(crops)
 
+        trigger_audit = await ev(pg, DOOR_TRIGGER_JS)
+        if isinstance(trigger_audit, str):
+            trigger_audit = json.loads(trigger_audit)
+        trigger_issues = trigger_audit['issues']
+        if not trigger_audit['checked']:
+            trigger_issues.append('no rendered North, East, or West doors were checked')
+
         interior = await interior_checks(pg, ev, errs)
+        floor_overlay = await floor_overlay_checks(pg, ev)
 
         await b.close()
 
@@ -526,7 +758,15 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     for x in interior['overlap']: print("  INTERIOR_OVERLAP:", x)
     for x in interior['edge']: print("  EDGE_CLIP:", x)
     for x in sync_issues: print("  SPRITE_SYNC:", x)
-    issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues)
+    print(f"  door_triggers_checked={trigger_audit['checked']} door_trigger_rooms={trigger_audit['rooms']} door_trigger_issues={len(trigger_issues)} town_facades_skipped={trigger_audit['town']}")
+    for x in trigger_issues: print("  DOOR_TRIGGER:", x)
+    print(f"  floor_overlay_rooms={floor_overlay['rooms']} side_doors_floor_checked={floor_overlay['doors']}")
+    print(f"  visible_ewpatch={floor_overlay['ewpatch']} hallwexit={floor_overlay['hallwexit']} side_door_floor={len(floor_overlay['floor'])} west_exit_access={len(floor_overlay['west'])}")
+    for key, label in [('overlay', 'RUNTIME_OVERLAY'), ('floor', 'SIDE_DOOR_FLOOR'), ('west', 'WEST_EXIT_ACCESS')]:
+        for x in floor_overlay[key]:
+            print(f"  {label}: {x}")
+    issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues) + len(trigger_issues)
+    issues += len(floor_overlay['overlay']) + len(floor_overlay['floor']) + len(floor_overlay['west'])
     print(f"DOOR INTEGRITY CHECK: issues={issues}")
 
     ok = (issues == 0)

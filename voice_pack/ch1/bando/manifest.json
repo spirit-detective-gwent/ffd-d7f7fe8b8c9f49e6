@@ -1,0 +1,831 @@
+{
+  "character": "Bandō Rikiya",
+  "voice_id": "TpU0TS6n7g4nGnPu4GbF",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {/slow}, {quiet}, {/quiet}, {fast}, {/fast}, {shout}, {/shout}) were stripped before TTS. {p} became a spoken pause (...). Manifest keys keep the exact index.html text, tags included.",
+  "counts": {
+    "lines": 24,
+    "mood_barks": 6,
+    "wav": 30,
+    "mp3": 30
+  },
+  "credits_spent": 419,
+  "lines": [
+    {
+      "id": "bando_line_01",
+      "kind": "line",
+      "source": "fn:talk",
+      "source_kind": "dlg",
+      "text": "{slow}Who put a third hurdle on Gouki’s track?{/slow}",
+      "tts_text": "Who put a third hurdle on Gouki’s track?",
+      "wav": "bando_line_01.wav",
+      "mp3": "bando_line_01.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.371,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.39,
+        "clipped_samples": 0,
+        "bytes": 227626
+      },
+      "mp3_bytes": 14636
+    },
+    {
+      "id": "bando_line_02",
+      "kind": "line",
+      "source": "fn:raceCountLine",
+      "source_kind": "dlg",
+      "text": "Nobody off the rail tonight. {slow}He’ll take it out of me.{/slow}",
+      "tts_text": "Nobody off the rail tonight. He’ll take it out of me.",
+      "wav": "bando_line_02.wav",
+      "mp3": "bando_line_02.mp3",
+      "credits": 26,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.704,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.4,
+        "clipped_samples": 0,
+        "bytes": 259668
+      },
+      "mp3_bytes": 16652
+    },
+    {
+      "id": "bando_line_03",
+      "kind": "line",
+      "source": "RACE_HS.fee1",
+      "source_kind": "dlg",
+      "text": "{fast}Lane fee. Gouki’s toll. It’s not coming out of me.{/fast}",
+      "tts_text": "Lane fee. Gouki’s toll. It’s not coming out of me.",
+      "wav": "bando_line_03.wav",
+      "mp3": "bando_line_03.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.88,
+        "clipped_samples": 0,
+        "bytes": 453164
+      },
+      "mp3_bytes": 28748
+    },
+    {
+      "id": "bando_line_04",
+      "kind": "line",
+      "source": "RACE_HS.fee2",
+      "source_kind": "dlg",
+      "text": "{fast}You pinched my lap. He wants his toll. Somebody pays!{/fast}",
+      "tts_text": "You pinched my lap. He wants his toll. Somebody pays!",
+      "wav": "bando_line_04.wav",
+      "mp3": "bando_line_04.mp3",
+      "credits": 26,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.83,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.09,
+        "clipped_samples": 0,
+        "bytes": 367696
+      },
+      "mp3_bytes": 23420
+    },
+    {
+      "id": "bando_line_05",
+      "kind": "line",
+      "source": "RACE_HS.kneel",
+      "source_kind": "dlg",
+      "text": "{slow}Every lap I run, he keeps one of them.{/slow}",
+      "tts_text": "Every lap I run, he keeps one of them.",
+      "wav": "bando_line_05.wav",
+      "mp3": "bando_line_05.mp3",
+      "credits": 19,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.08,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.88,
+        "clipped_samples": 0,
+        "bytes": 199724
+      },
+      "mp3_bytes": 12908
+    },
+    {
+      "id": "bando_line_06",
+      "kind": "line",
+      "source": "RACE_HS.kneel",
+      "source_kind": "dlg",
+      "text": "{slow}He said if I stop, he takes me instead.{/slow}",
+      "tts_text": "He said if I stop, he takes me instead.",
+      "wav": "bando_line_06.wav",
+      "mp3": "bando_line_06.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.2,
+        "clipped_samples": 0,
+        "bytes": 284204
+      },
+      "mp3_bytes": 18236
+    },
+    {
+      "id": "bando_line_07",
+      "kind": "line",
+      "source": "FLD_SC.kick",
+      "source_kind": "dlg",
+      "text": "{fast}Off Gouki’s track.{/fast}",
+      "tts_text": "Off Gouki’s track.",
+      "wav": "bando_line_07.wav",
+      "mp3": "bando_line_07.mp3",
+      "credits": 9,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.51,
+        "clipped_samples": 0,
+        "bytes": 122924
+      },
+      "mp3_bytes": 8156
+    },
+    {
+      "id": "bando_line_08",
+      "kind": "line",
+      "source": "FLD_SC.boss",
+      "source_kind": "dlg",
+      "text": "{fast}Gouki says nobody passes.{/fast} So you {shout}don’t{/shout}.",
+      "tts_text": "Gouki says nobody passes. So you don’t.",
+      "wav": "bando_line_08.wav",
+      "mp3": "bando_line_08.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.22,
+        "clipped_samples": 0,
+        "bytes": 314924
+      },
+      "mp3_bytes": 20108
+    },
+    {
+      "id": "bando_line_09",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}He said… I’d never get tired.{/slow}",
+      "tts_text": "He said… I’d never get tired.",
+      "wav": "bando_line_09.wav",
+      "mp3": "bando_line_09.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.11,
+        "clipped_samples": 0,
+        "bytes": 314924
+      },
+      "mp3_bytes": 20108
+    },
+    {
+      "id": "bando_line_10",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "{quiet}Better them than me.{/quiet}",
+      "tts_text": "Better them than me.",
+      "wav": "bando_line_10.wav",
+      "mp3": "bando_line_10.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.028,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.9,
+        "clipped_samples": 0,
+        "bytes": 98774
+      },
+      "mp3_bytes": 6572
+    },
+    {
+      "id": "bando_line_11",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Lane… closed…",
+      "tts_text": "Lane… closed…",
+      "wav": "bando_line_11.wav",
+      "mp3": "bando_line_11.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.0,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.6,
+        "clipped_samples": 0,
+        "bytes": 192044
+      },
+      "mp3_bytes": 12476
+    },
+    {
+      "id": "bando_line_12",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Nobody… outruns me… usually…",
+      "tts_text": "Nobody… outruns me… usually…",
+      "wav": "bando_line_12.wav",
+      "mp3": "bando_line_12.mp3",
+      "credits": 14,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.267,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.74,
+        "clipped_samples": 0,
+        "bytes": 313640
+      },
+      "mp3_bytes": 20108
+    },
+    {
+      "id": "bando_line_13",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "The track… went soft…",
+      "tts_text": "The track… went soft…",
+      "wav": "bando_line_13.wav",
+      "mp3": "bando_line_13.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.11,
+        "clipped_samples": 0,
+        "bytes": 188234
+      },
+      "mp3_bytes": 12188
+    },
+    {
+      "id": "bando_line_14",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Next lap… I take you…",
+      "tts_text": "Next lap… I take you…",
+      "wav": "bando_line_14.wav",
+      "mp3": "bando_line_14.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.228,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.06,
+        "clipped_samples": 0,
+        "bytes": 213922
+      },
+      "mp3_bytes": 13772
+    },
+    {
+      "id": "bando_line_15",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Can’t… run… anymore…",
+      "tts_text": "Can’t… run… anymore…",
+      "wav": "bando_line_15.wav",
+      "mp3": "bando_line_15.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.55,
+        "clipped_samples": 0,
+        "bytes": 284204
+      },
+      "mp3_bytes": 18236
+    },
+    {
+      "id": "bando_line_16",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Legs… just quit…",
+      "tts_text": "Legs… just quit…",
+      "wav": "bando_line_16.wav",
+      "mp3": "bando_line_16.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.6,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.85,
+        "clipped_samples": 0,
+        "bytes": 153644
+      },
+      "mp3_bytes": 10028
+    },
+    {
+      "id": "bando_line_17",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "You’ll… never hold this lane…",
+      "tts_text": "You’ll… never hold this lane…",
+      "wav": "bando_line_17.wav",
+      "mp3": "bando_line_17.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.76,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.9,
+        "clipped_samples": 0,
+        "bytes": 169004
+      },
+      "mp3_bytes": 11036
+    },
+    {
+      "id": "bando_line_18",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "I set… the pace…",
+      "tts_text": "I set… the pace…",
+      "wav": "bando_line_18.wav",
+      "mp3": "bando_line_18.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.08,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.78,
+        "clipped_samples": 0,
+        "bytes": 199724
+      },
+      "mp3_bytes": 12908
+    },
+    {
+      "id": "bando_line_19",
+      "kind": "line",
+      "source": "MKO boss defeat",
+      "source_kind": "battle",
+      "text": "Huff… you kept coming. If I stop, he comes for me next. He said so.",
+      "tts_text": "Huff… you kept coming. If I stop, he comes for me next. He said so.",
+      "wav": "bando_line_19.wav",
+      "mp3": "bando_line_19.mp3",
+      "credits": 34,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.68,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.0,
+        "clipped_samples": 0,
+        "bytes": 545324
+      },
+      "mp3_bytes": 34508
+    },
+    {
+      "id": "bando_line_20",
+      "kind": "line",
+      "source": "MKO boss defeat",
+      "source_kind": "battle",
+      "text": "Huff… caught. If I stop running, Gouki finds me. He said so.",
+      "tts_text": "Huff… caught. If I stop running, Gouki finds me. He said so.",
+      "wav": "bando_line_20.wav",
+      "mp3": "bando_line_20.mp3",
+      "credits": 30,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.23,
+        "clipped_samples": 0,
+        "bytes": 468524
+      },
+      "mp3_bytes": 29756
+    },
+    {
+      "id": "bando_line_21",
+      "kind": "line",
+      "source": "MTALK mini intro reply",
+      "source_kind": "battle",
+      "text": "Gouki’s orders. I don’t move.",
+      "tts_text": "Gouki’s orders. I don’t move.",
+      "wav": "bando_line_21.wav",
+      "mp3": "bando_line_21.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.8,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.74,
+        "clipped_samples": 0,
+        "bytes": 268844
+      },
+      "mp3_bytes": 17228
+    },
+    {
+      "id": "bando_line_22",
+      "kind": "line",
+      "source": "MTALK mini intro reply",
+      "source_kind": "battle",
+      "text": "Gouki said no one passes. Not even you.",
+      "tts_text": "Gouki said no one passes. Not even you.",
+      "wav": "bando_line_22.wav",
+      "mp3": "bando_line_22.mp3",
+      "credits": 20,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.8,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.99,
+        "clipped_samples": 0,
+        "bytes": 268844
+      },
+      "mp3_bytes": 17228
+    },
+    {
+      "id": "bando_line_23",
+      "kind": "line",
+      "source": "KO_TAUNT loss screen",
+      "source_kind": "battle",
+      "text": "Lane fee is due.",
+      "tts_text": "Lane fee is due.",
+      "wav": "bando_line_23.wav",
+      "mp3": "bando_line_23.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.45,
+        "clipped_samples": 0,
+        "bytes": 107564
+      },
+      "mp3_bytes": 7148
+    },
+    {
+      "id": "bando_line_24",
+      "kind": "line",
+      "source": "DFT_REPEAT loss",
+      "source_kind": "battle",
+      "text": "Nobody outruns Bando Rikiya.",
+      "tts_text": "Nobody outruns Bando Rikiya.",
+      "wav": "bando_line_24.wav",
+      "mp3": "bando_line_24.mp3",
+      "credits": 14,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.08,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.97,
+        "clipped_samples": 0,
+        "bytes": 199724
+      },
+      "mp3_bytes": 12908
+    },
+    {
+      "id": "bando_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "What a drag.",
+      "tts_text": "What a drag.",
+      "wav": "bando_bark_01.wav",
+      "mp3": "bando_bark_01.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.2,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.12,
+        "clipped_samples": 0,
+        "bytes": 115244
+      },
+      "mp3_bytes": 7580
+    },
+    {
+      "id": "bando_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Hmph.",
+      "tts_text": "Hmph.",
+      "wav": "bando_bark_02.wav",
+      "mp3": "bando_bark_02.mp3",
+      "credits": 2,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.793,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.41,
+        "clipped_samples": 0,
+        "bytes": 76140
+      },
+      "mp3_bytes": 5276
+    },
+    {
+      "id": "bando_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Too slow.",
+      "tts_text": "Too slow.",
+      "wav": "bando_bark_03.wav",
+      "mp3": "bando_bark_03.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.74,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.26,
+        "clipped_samples": 0,
+        "bytes": 71084
+      },
+      "mp3_bytes": 4844
+    },
+    {
+      "id": "bando_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Lane fee.",
+      "tts_text": "Lane fee.",
+      "wav": "bando_bark_04.wav",
+      "mp3": "bando_bark_04.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.864,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.61,
+        "clipped_samples": 0,
+        "bytes": 83024
+      },
+      "mp3_bytes": 5708
+    },
+    {
+      "id": "bando_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Seriously?",
+      "tts_text": "Seriously?",
+      "wav": "bando_bark_05.wav",
+      "mp3": "bando_bark_05.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.15,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "bando_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Alright.",
+      "tts_text": "Alright.",
+      "wav": "bando_bark_06.wav",
+      "mp3": "bando_bark_06.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.615,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.52,
+        "clipped_samples": 0,
+        "bytes": 59060
+      },
+      "mp3_bytes": 4124
+    }
+  ],
+  "by_text": {
+    "{slow}Who put a third hurdle on Gouki’s track?{/slow}": {
+      "wav": "bando_line_01.wav",
+      "mp3": "bando_line_01.mp3",
+      "kind": "line",
+      "id": "bando_line_01"
+    },
+    "Nobody off the rail tonight. {slow}He’ll take it out of me.{/slow}": {
+      "wav": "bando_line_02.wav",
+      "mp3": "bando_line_02.mp3",
+      "kind": "line",
+      "id": "bando_line_02"
+    },
+    "{fast}Lane fee. Gouki’s toll. It’s not coming out of me.{/fast}": {
+      "wav": "bando_line_03.wav",
+      "mp3": "bando_line_03.mp3",
+      "kind": "line",
+      "id": "bando_line_03"
+    },
+    "{fast}You pinched my lap. He wants his toll. Somebody pays!{/fast}": {
+      "wav": "bando_line_04.wav",
+      "mp3": "bando_line_04.mp3",
+      "kind": "line",
+      "id": "bando_line_04"
+    },
+    "{slow}Every lap I run, he keeps one of them.{/slow}": {
+      "wav": "bando_line_05.wav",
+      "mp3": "bando_line_05.mp3",
+      "kind": "line",
+      "id": "bando_line_05"
+    },
+    "{slow}He said if I stop, he takes me instead.{/slow}": {
+      "wav": "bando_line_06.wav",
+      "mp3": "bando_line_06.mp3",
+      "kind": "line",
+      "id": "bando_line_06"
+    },
+    "{fast}Off Gouki’s track.{/fast}": {
+      "wav": "bando_line_07.wav",
+      "mp3": "bando_line_07.mp3",
+      "kind": "line",
+      "id": "bando_line_07"
+    },
+    "{fast}Gouki says nobody passes.{/fast} So you {shout}don’t{/shout}.": {
+      "wav": "bando_line_08.wav",
+      "mp3": "bando_line_08.mp3",
+      "kind": "line",
+      "id": "bando_line_08"
+    },
+    "{slow}He said… I’d never get tired.{/slow}": {
+      "wav": "bando_line_09.wav",
+      "mp3": "bando_line_09.mp3",
+      "kind": "line",
+      "id": "bando_line_09"
+    },
+    "{quiet}Better them than me.{/quiet}": {
+      "wav": "bando_line_10.wav",
+      "mp3": "bando_line_10.mp3",
+      "kind": "line",
+      "id": "bando_line_10"
+    },
+    "Lane… closed…": {
+      "wav": "bando_line_11.wav",
+      "mp3": "bando_line_11.mp3",
+      "kind": "line",
+      "id": "bando_line_11"
+    },
+    "Nobody… outruns me… usually…": {
+      "wav": "bando_line_12.wav",
+      "mp3": "bando_line_12.mp3",
+      "kind": "line",
+      "id": "bando_line_12"
+    },
+    "The track… went soft…": {
+      "wav": "bando_line_13.wav",
+      "mp3": "bando_line_13.mp3",
+      "kind": "line",
+      "id": "bando_line_13"
+    },
+    "Next lap… I take you…": {
+      "wav": "bando_line_14.wav",
+      "mp3": "bando_line_14.mp3",
+      "kind": "line",
+      "id": "bando_line_14"
+    },
+    "Can’t… run… anymore…": {
+      "wav": "bando_line_15.wav",
+      "mp3": "bando_line_15.mp3",
+      "kind": "line",
+      "id": "bando_line_15"
+    },
+    "Legs… just quit…": {
+      "wav": "bando_line_16.wav",
+      "mp3": "bando_line_16.mp3",
+      "kind": "line",
+      "id": "bando_line_16"
+    },
+    "You’ll… never hold this lane…": {
+      "wav": "bando_line_17.wav",
+      "mp3": "bando_line_17.mp3",
+      "kind": "line",
+      "id": "bando_line_17"
+    },
+    "I set… the pace…": {
+      "wav": "bando_line_18.wav",
+      "mp3": "bando_line_18.mp3",
+      "kind": "line",
+      "id": "bando_line_18"
+    },
+    "Huff… you kept coming. If I stop, he comes for me next. He said so.": {
+      "wav": "bando_line_19.wav",
+      "mp3": "bando_line_19.mp3",
+      "kind": "line",
+      "id": "bando_line_19"
+    },
+    "Huff… caught. If I stop running, Gouki finds me. He said so.": {
+      "wav": "bando_line_20.wav",
+      "mp3": "bando_line_20.mp3",
+      "kind": "line",
+      "id": "bando_line_20"
+    },
+    "Gouki’s orders. I don’t move.": {
+      "wav": "bando_line_21.wav",
+      "mp3": "bando_line_21.mp3",
+      "kind": "line",
+      "id": "bando_line_21"
+    },
+    "Gouki said no one passes. Not even you.": {
+      "wav": "bando_line_22.wav",
+      "mp3": "bando_line_22.mp3",
+      "kind": "line",
+      "id": "bando_line_22"
+    },
+    "Lane fee is due.": {
+      "wav": "bando_line_23.wav",
+      "mp3": "bando_line_23.mp3",
+      "kind": "line",
+      "id": "bando_line_23"
+    },
+    "Nobody outruns Bando Rikiya.": {
+      "wav": "bando_line_24.wav",
+      "mp3": "bando_line_24.mp3",
+      "kind": "line",
+      "id": "bando_line_24"
+    },
+    "What a drag.": {
+      "wav": "bando_bark_01.wav",
+      "mp3": "bando_bark_01.mp3",
+      "kind": "bark",
+      "id": "bando_bark_01"
+    },
+    "Hmph.": {
+      "wav": "bando_bark_02.wav",
+      "mp3": "bando_bark_02.mp3",
+      "kind": "bark",
+      "id": "bando_bark_02"
+    },
+    "Too slow.": {
+      "wav": "bando_bark_03.wav",
+      "mp3": "bando_bark_03.mp3",
+      "kind": "bark",
+      "id": "bando_bark_03"
+    },
+    "Lane fee.": {
+      "wav": "bando_bark_04.wav",
+      "mp3": "bando_bark_04.mp3",
+      "kind": "bark",
+      "id": "bando_bark_04"
+    },
+    "Seriously?": {
+      "wav": "bando_bark_05.wav",
+      "mp3": "bando_bark_05.mp3",
+      "kind": "bark",
+      "id": "bando_bark_05"
+    },
+    "Alright.": {
+      "wav": "bando_bark_06.wav",
+      "mp3": "bando_bark_06.mp3",
+      "kind": "bark",
+      "id": "bando_bark_06"
+    }
+  }
+}
