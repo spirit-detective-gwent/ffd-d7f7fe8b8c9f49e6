@@ -1,0 +1,68 @@
+Aoi blunt back-of-katana SFX prototype — v5C Cinematic Anime Impact layering recipe
+Direction: Ernest t5683u. Aoi strikes with the blunt back of her katana (no slice).
+
+New ElevenLabs SFX v3 layers (eleven_text_to_sound_v3, loop off, prompt_influence 0.45, 1 generation each):
+- layer_aoi_bamboo_swoosh.mp3  0.5 s  1 credit
+- layer_aoi_pop_impact.mp3     0.6 s  1 credit
+- layer_aoi_steel_thwack.mp3   0.6 s  1 credit
+Total this pass: 3 credits
+
+Source prep (48 kHz stereo):
+- Bamboo swoosh: leading dead air trimmed (67.6 ms), high-passed above 320 Hz so it stays light and airy
+  (energy below 320 Hz ~0.3%), tail trimmed to 150 ms.
+- Pop impact: the generated layer came back as a noise swell (bright body ~95-195 ms), not a single snap.
+  That bright body was isolated, given a sharp ~2 ms attack and a short decay (48 ms from 14 ms in),
+  high-passed at 180 Hz, and given a little presence above 2.2 kHz so it reads as one crisp anime pop.
+  This envelope is not a delay.
+- Steel thwack: attack is at the start. Held through the first thwack and brief ring, then decayed from 62 ms
+  so the later bright burst near 100-116 ms does not read as a second hit.
+- Clean sub: /workspace/elevenlabs_proto/layered_punch/sub_only_48k.wav (<105 Hz).
+
+Shared recipe:
+- pre-hit bamboo swoosh, peak aligned ~110 ms before impact on Light and ~125 ms before impact on Heavy
+- impact layers aligned on their peaks
+- clean sub body
+- smooth wide stereo room bloom: exponentially decaying stereo noise IR, band-limited 200 Hz-3.2 kHz
+- zero discrete delay taps
+- loudness matched, peak -1.8 dBFS
+
+Outputs (48 kHz stereo):
+- aoi_light_a_pop.wav        Aoi Light A — Bamboo Swoosh + Crisp Pop
+    bamboo swoosh + bright pop + sub 0.55 + 260 ms bloom
+- aoi_light_b_steel_pop.wav  Aoi Light B — Bamboo Swoosh + Blunt Steel Pop
+    bamboo swoosh + pop (0.8) + steel thwack (0.75) + sub 0.60 + 280 ms bloom
+- aoi_heavy_a_deep_pop.wav   Aoi Heavy A — Strong Swoosh + Deep Anime Pop
+    fuller layered bamboo swoosh (main + 0.93x copy, peaks together) + 0.86x pop with gentle tanh warmth
+    + strong sub + 0.78x pitched sub + 340 ms bloom
+- aoi_heavy_b_steel_slam.wav Aoi Heavy B — Strong Swoosh + Heavy Blunt Steel Slam
+    fuller layered bamboo swoosh + pop (0.85) + 0.88x steel thwack
+    + strong sub + 0.75x pitched sub + 360 ms bloom
+
+Heavy sub gains were raised (about 1.05 + pitched sub 0.66-0.70) so the heavy pair is clearly deeper
+than the light pair after loudness matching: 20-110 Hz share ~27% on Light vs ~41-46% on Heavy.
+
+Comparison: aoi_sword_sfx_cmp.mp4, 720x480 H.264 + AAC, each sound twice.
+Comparison audio was lowered 1 dB so AAC decode stays under about -1.9 dBFS.
+
+=== Aoi Sword SFX v4 (Dec 25 2026, Ernest t5687u: heavy thud, then a big balloon/tire POP as the LAST sound) ===
+New SFX v3 layers (eleven_text_to_sound_v3, 0.6 s, loop off, prompt_influence 0.45): layer_tire_blowout.mp3 (1 credit), layer_giant_balloon_pop.mp3 (1 credit). Total 2 credits.
+Neither layer had leading silence (balloon burst starts at sample 0, peak 5.2 ms; tire swell starts at 0, crack peak 25.9 ms). Full pop + natural room tail kept.
+Order: approved clean wind whoosh (pre_wind_whoosh_v4_48k.wav, >380 Hz, 15 ms fade-in, peak 115 ms before thud)
+  -> heavy blunt thud at t=0, tapered by ~+35 ms
+  -> POP onset at +35 ms, 2-3.5 dB above the thud body peak, brightest and final event, smooth room bloom.
+v4A aoi_v4a_thud_balloon.wav: low-mid blunt thud (jaw-smack body 70-900 Hz) + short clean sub -> giant balloon pop (brightened, attack lifted)
+v4B aoi_v4b_thud_tire.wav: same blunt thud + sub -> tire blowout pop (crack aligned to +35 ms)
+v4C aoi_v4c_steel_tire_balloon.wav: blunt steel thwack (0.86x) + sub -> tire + balloon stacked mega-pop
+Loudness matched with gentle tanh warmth (no peak limiting), RMS -19.4 dB, peak -1.5 dBFS.
+Comparison: aoi_sword_sfx_v4_cmp.mp4 (720x480 H.264 + AAC, -1 dB headroom, each sound twice).
+
+=== Aoi Sword SFX v5 (Dec 25 2026, Ernest t5688u: loved v4A, but the whoosh faded before the pop) ===
+0 ElevenLabs credits: pure DSP on the approved v4A layers (pre_wind_whoosh_v4_48k >380 Hz, low-mid blunt thud, clean sub, layer_giant_balloon_pop, steel thwack).
+Wind whoosh cut at its natural body peak and re-enveloped into a rising crescendo (~120-130 ms) that crests at its end;
+the wind body just after the source peak is carried past the crest, held flat at crest loudness, straight into the balloon pop onset (7 ms fade under the pop).
+Thud peak sits ~7-14 ms after the whoosh crest, under the transition. Pop pulled onto the crest: v5A 45 ms, v5B 20 ms, v5C/v5D 40 ms crest->pop peak.
+v5A aoi_v5a_light_tight.wav: rising whoosh -> tight thud + giant balloon pop
+v5B aoi_v5b_light_instant.wav: rising whoosh -> instant thud + giant balloon pop
+v5C aoi_v5c_heavy_deep_pop.wav: heavier blunt thud + 0.90x balloon pop + 0.78x layered sub + 350 ms room bloom
+v5D aoi_v5d_heavy_boss_pop.wav: 0.55x blunt steel thwack + sub + 0.85x balloon pop + deepest sub + 370 ms room bloom
+Loudness matched RMS -19.4 dB, peak -1.5 dBFS, pop is the loudest peak. Comparison aoi_sword_sfx_v5_cmp.mp4, each sound twice.
