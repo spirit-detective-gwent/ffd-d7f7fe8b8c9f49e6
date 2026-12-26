@@ -4677,7 +4677,7 @@ function drawHUD(c) {
 
   /* Bottom micro-hint strip inside LCD */
   c.fillStyle = 'rgba(10,14,24,0.68)'; c.fillRect(0, SH - 22, SW, 22);
-  txt(c, (typeof V8 !== 'undefined' ? V8_STAGES[V8.stage].name + '  ·  ' : '') + 'START / SELECT: PAUSE·MENU  ·  2×DIR: DASH', SW / 2, SH - 11, 8.5, '#d8d0e4', 'center', 700);
+  txt(c, (typeof V8 !== 'undefined' ? V8_STAGES[V8.stage].name + '  ·  ' : '') + 'START / SELECT: PAUSE·MENU  ·  B: SPECIAL / TRAIT', SW / 2, SH - 11, 8.5, '#d8d0e4', 'center', 700);
 }
 
 /* ==================== FIGHTER SELECT & PAUSE SCREENS ==================== */
