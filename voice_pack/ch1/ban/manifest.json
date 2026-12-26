@@ -1,0 +1,297 @@
+{
+  "character": "Ban Shigure",
+  "voice_id": "sX3FND37aXGFE9nvhMM5",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 3,
+    "mood_barks": 7,
+    "wav": 10,
+    "mp3": 10,
+    "missing": 0
+  },
+  "credits_spent": 82,
+  "credits_estimated_portion": 0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "ban_line_01",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "I’ll be taking that back.",
+      "tts_text": "I’ll be taking that back.",
+      "wav": "ban_line_01.wav",
+      "mp3": "ban_line_01.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.32,
+        "clipped_samples": 0,
+        "bytes": 122924
+      },
+      "mp3_bytes": 8156,
+      "category": "story"
+    },
+    {
+      "id": "ban_line_02",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "The 5:00 to Chūō. Catch it if you want to die too.",
+      "tts_text": "The 5:00 to Chūō. Catch it if you want to die too.",
+      "wav": "ban_line_02.wav",
+      "mp3": "ban_line_02.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.44,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.08,
+        "clipped_samples": 0,
+        "bytes": 330284
+      },
+      "mp3_bytes": 21116,
+      "category": "story"
+    },
+    {
+      "id": "ban_line_03",
+      "kind": "line",
+      "source": "chase/game.js:342",
+      "source_kind": "chase",
+      "text": "Later, kids. Try and keep up!",
+      "tts_text": "Later, kids. Try and keep up!",
+      "wav": "ban_line_03.wav",
+      "mp3": "ban_line_03.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.9,
+        "clipped_samples": 0,
+        "bytes": 176684
+      },
+      "mp3_bytes": 11468,
+      "category": "story"
+    },
+    {
+      "id": "ban_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Later.",
+      "tts_text": "Later.",
+      "wav": "ban_bark_01.wav",
+      "mp3": "ban_bark_01.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.83,
+        "clipped_samples": 0,
+        "bytes": 46124
+      },
+      "mp3_bytes": 3260
+    },
+    {
+      "id": "ban_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Keep up.",
+      "tts_text": "Keep up.",
+      "wav": "ban_bark_02.wav",
+      "mp3": "ban_bark_02.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.61,
+        "clipped_samples": 0,
+        "bytes": 69164
+      },
+      "mp3_bytes": 4700
+    },
+    {
+      "id": "ban_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Too slow.",
+      "tts_text": "Too slow.",
+      "wav": "ban_bark_03.wav",
+      "mp3": "ban_bark_03.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.22,
+        "clipped_samples": 0,
+        "bytes": 69164
+      },
+      "mp3_bytes": 4700
+    },
+    {
+      "id": "ban_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Don't follow.",
+      "tts_text": "Don't follow.",
+      "wav": "ban_bark_04.wav",
+      "mp3": "ban_bark_04.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.856,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.16,
+        "clipped_samples": 0,
+        "bytes": 82232
+      },
+      "mp3_bytes": 5564
+    },
+    {
+      "id": "ban_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Run, then.",
+      "tts_text": "Run, then.",
+      "wav": "ban_bark_05.wav",
+      "mp3": "ban_bark_05.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.81,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.18,
+        "clipped_samples": 0,
+        "bytes": 77758
+      },
+      "mp3_bytes": 5276
+    },
+    {
+      "id": "ban_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Still here?",
+      "tts_text": "Still here?",
+      "wav": "ban_bark_06.wav",
+      "mp3": "ban_bark_06.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.28,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "ban_bark_07",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Quiet.",
+      "tts_text": "Quiet.",
+      "wav": "ban_bark_07.wav",
+      "mp3": "ban_bark_07.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.36,
+        "clipped_samples": 0,
+        "bytes": 69164
+      },
+      "mp3_bytes": 4700
+    }
+  ],
+  "by_text": {
+    "I’ll be taking that back.": {
+      "wav": "ban_line_01.wav",
+      "mp3": "ban_line_01.mp3",
+      "kind": "line",
+      "id": "ban_line_01"
+    },
+    "The 5:00 to Chūō. Catch it if you want to die too.": {
+      "wav": "ban_line_02.wav",
+      "mp3": "ban_line_02.mp3",
+      "kind": "line",
+      "id": "ban_line_02"
+    },
+    "Later, kids. Try and keep up!": {
+      "wav": "ban_line_03.wav",
+      "mp3": "ban_line_03.mp3",
+      "kind": "line",
+      "id": "ban_line_03"
+    },
+    "Later.": {
+      "wav": "ban_bark_01.wav",
+      "mp3": "ban_bark_01.mp3",
+      "kind": "bark",
+      "id": "ban_bark_01"
+    },
+    "Keep up.": {
+      "wav": "ban_bark_02.wav",
+      "mp3": "ban_bark_02.mp3",
+      "kind": "bark",
+      "id": "ban_bark_02"
+    },
+    "Too slow.": {
+      "wav": "ban_bark_03.wav",
+      "mp3": "ban_bark_03.mp3",
+      "kind": "bark",
+      "id": "ban_bark_03"
+    },
+    "Don't follow.": {
+      "wav": "ban_bark_04.wav",
+      "mp3": "ban_bark_04.mp3",
+      "kind": "bark",
+      "id": "ban_bark_04"
+    },
+    "Run, then.": {
+      "wav": "ban_bark_05.wav",
+      "mp3": "ban_bark_05.mp3",
+      "kind": "bark",
+      "id": "ban_bark_05"
+    },
+    "Still here?": {
+      "wav": "ban_bark_06.wav",
+      "mp3": "ban_bark_06.mp3",
+      "kind": "bark",
+      "id": "ban_bark_06"
+    },
+    "Quiet.": {
+      "wav": "ban_bark_07.wav",
+      "mp3": "ban_bark_07.mp3",
+      "kind": "bark",
+      "id": "ban_bark_07"
+    }
+  }
+}

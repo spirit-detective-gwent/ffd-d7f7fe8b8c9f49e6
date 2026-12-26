@@ -1496,6 +1496,7 @@ Player.prototype.draw = function (t) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(P.overlay, 0, 0);
   // captions (cached per line)
   P.caps.forEach(cp => { if (t < cp.t0 - .05 || t > cp.t1 + .05) { if (cp.img && (t > cp.t1 + 2 || t < cp.t0 - 6)) cp.img = null; return; } const fa = Math.min(clamp((t - cp.t0) / .28, 0, 1), clamp((cp.t1 - t) / .32, 0, 1)); if (fa <= 0) return;
+    if (P.running && P._lastVoiceCap !== cp) { P._lastVoiceCap = cp; try { if (root.CH1_VOICE && cp.lines) root.CH1_VOICE.playLine('narrator', cp.lines.join(' '), { source: 'silintro/intro.js SHOTS' }); } catch (eV) {} }
     if (!cp.img) cp.img = makeCaption(cp, d); c.globalAlpha = ease(fa); c.drawImage(cp.img, 0, CAP_TOP * d + (1 - ease(fa)) * 3 * d); c.globalAlpha = 1; });
   if (P.quality > 0 && P.lv < 2) { c.save(); const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
 };
@@ -1512,8 +1513,8 @@ Player.prototype.play = function (onEnd) {
   const start = () => { if (!P.running) return; if (P.layers.ready(P.need(0)) && P.layers.ready(specsOf(1))) { if (P.audio) P.audio.begin(P.t || 0); P.raf = requestAnimationFrame(tick); } else setTimeout(start, 30); };
   P.ctx.fillStyle = '#000'; P.ctx.fillRect(0, 0, P.canvas.width, P.canvas.height); start();
 };
-Player.prototype.seek = function (t) { this.t = clamp(t, 0, this.total); this.prefetch(this.t); if (this.audio) this.audio.seek(this.t); };
-Player.prototype.stop = function () { this.running = false; cancelAnimationFrame(this.raf); if (this.audio) this.audio.stop(0.2); };
+Player.prototype.seek = function (t) { this.t = clamp(t, 0, this.total); this._lastVoiceCap = null; try { if (root.CH1_VOICE) root.CH1_VOICE.stop('silintro:seek'); } catch (eV) {} this.prefetch(this.t); if (this.audio) this.audio.seek(this.t); };
+Player.prototype.stop = function () { this.running = false; this._lastVoiceCap = null; try { if (root.CH1_VOICE) root.CH1_VOICE.stop('silintro:stop'); } catch (eV) {} cancelAnimationFrame(this.raf); if (this.audio) this.audio.stop(0.2); };
 Player.prototype.destroy = function () { this.stop(); this.layers.destroy(); var au = this.audio; this.audio = null; /* CRASHFIX v1: free the intro's decoded music + sfx (~78 MB) once it fades */ if (au && IntroAudio._warm === au) { IntroAudio._warm = null; setTimeout(function () { au.buf = {}; au.raw = {}; }, 700); } };
 // deterministic still (used for review video / contact sheet)
 Player.prototype.renderAt = function (t) { const P = this; P.prefetch(t); P.layers.want(P.need(t));

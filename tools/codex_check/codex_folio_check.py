@@ -239,7 +239,7 @@ async def run_check(shots_dir=None):
                   len(legacy_missing) == 0, f"missing={legacy_missing}")
 
             # 7. Story pop-up handover (c2TechShow & modal helpTip) — zero double pop-ups!
-            await bh.ev(pg, "(function(){var wp=document.getElementById('wpause');if(wp)wp.classList.remove('on');ST.set=ST.set||{};ST.set.tips=true;window.__tutDoneFired=0;c2TechShow('assist',function(){window.__tutDoneFired++;});return 1})()")
+            await bh.ev(pg, "(function(){var wp=document.getElementById('wpause');if(wp)wp.classList.remove('on');W.paused=false;W.dlg=false;ST.set=ST.set||{};ST.set.tips=true;window.__tutDoneFired=0;c2TechShow('assist',function(){window.__tutDoneFired++;});return 1})()")
             await pg.wait_for_timeout(350)
             pop_info = await pg.evaluate("""() => {
                 const m = document.getElementById('cf-tut-modal');
@@ -395,7 +395,7 @@ async def run_check(shots_dir=None):
 
             # 13. HOLD fix 2: Tutorial Pop-Ups OFF suppresses the Genji lesson card but still saves it
             tips_off = await bh.ev(pg, """(function(){
-                var wp=document.getElementById('wpause'); if(wp) wp.classList.remove('on');
+                var wp=document.getElementById('wpause'); if(wp) wp.classList.remove('on'); W.paused=false; W.dlg=false;
                 ST.set = ST.set || {}; ST.set.tips = false;
                 if (SAVE.cx2) delete SAVE.cx2.tech_cover;
                 window.__coverDone = 0;
