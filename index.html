@@ -13785,8 +13785,11 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   function lb(on) { var t = $('#smLbT'), b = $('#smLbB'); if (!t) { t = mk('div', 'smlb top'); t.id = 'smLbT'; b = mk('div', 'smlb bot'); b.id = 'smLbB'; document.body.appendChild(t); document.body.appendChild(b); }
     void t.offsetWidth; t.classList.toggle('on', !!on); b.classList.toggle('on', !!on); }
   function cap(id, who, line, col, top) { var c = document.getElementById(id); if (c) c.remove(); c = mk('div', 'smcap ' + (top ? 'top' : 'bot')); c.id = id;
-    c.setAttribute('role', 'status'); c.setAttribute('aria-label', who + ': ' + line); c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>'; document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
-    try { if (root.CH1_VOICE) root.CH1_VOICE.playLine(id === 'smCapE' ? ST.foe : ST.me, line, { source: 'LW battle last words' }); } catch (eV) {}
+    c.setAttribute('role', 'status'); c.setAttribute('aria-label', who + ': ' + line); c.innerHTML = '<b style="color:' + col + '">' + who + '</b><p><span></span></p>';
+    var bv2Ko = false; try { bv2Ko = id === 'smCapE' && !!(root.FFF_BATTLE_VOICE && root.FFF_BATTLE_VOICE.ownsKoCaption && root.FFF_BATTLE_VOICE.ownsKoCaption(ST.foe)); } catch (eB) { bv2Ko = false; }
+    if (bv2Ko) c.setAttribute('data-bv2-ko', '1'); /* v6.7.33: v2 defeat exchange voices this sub-boss / Goki KO caption; ch1_voice.js skips it */
+    document.body.appendChild(c); requestAnimationFrame(function () { c.classList.add('on'); });
+    try { if (!bv2Ko && root.CH1_VOICE) root.CH1_VOICE.playLine(id === 'smCapE' ? ST.foe : ST.me, line, { source: 'LW battle last words' }); } catch (eV) {}
     var sp = c.querySelector('span'), W8 = root.WORLD_API || {}, tw = null; return { el: c, type: function (done) { sp.textContent = line; if (W8.typewrite) tw = W8.typewrite(sp, done); else { done && done(); } return tw; }, set: function () { sp.textContent = line; } }; }
   function capsOff() { try { if (root.CH1_VOICE) root.CH1_VOICE.stop('sm:capsOff'); } catch (eV) {} ['smCapE', 'smCapP'].forEach(function (id) { var c = document.getElementById(id); if (c) { c.classList.remove('on'); setTimeout(function () { c.remove(); }, 400); } }); }
   /* while the result overlay is up the frozen shot sits under it: hold the looping UI glows there (sig pulse, map glow\u2026) so nothing repaints
@@ -127124,17 +127127,38 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     try { var sv = root.WORLD_API && root.WORLD_API.SAVE && root.WORLD_API.SAVE(); if (sv && (sv.act === 'ryo' || sv.act === 'aoi')) return sv.act; } catch (e) {}
     return hero() || 'ryo';
   }
+  /* v6.7.33 NO-GO fix: same rank endMatch puts on the victory screen.
+   * endMatch: if ST.story.grade is already set it keeps it; otherwise gr = E.grade(ST.gs, b.s[0].hp),
+   * then a valid FFF_GRADE override replaces gr.k. The engine is exposed as root.ENGINE (not FFF_ENGINE),
+   * and ST.story.grade is only written in endMatch, after sm:cap:enemy, so compute it live here. */
   function currentRank() {
     try {
       var st = S();
-      if (root.FFF_GRADE && /^[CBAS]$/.test(root.FFF_GRADE)) return root.FFF_GRADE;
-      if (st && st.story && st.story.grade && st.story.grade.k) return st.story.grade.k;
-      if (root.FFF_ENGINE && root.FFF_ENGINE.grade && st && st.gs && st.b && st.b.s && st.b.s[0]) {
-        var gr = root.FFF_ENGINE.grade(st.gs, st.b.s[0].hp);
-        if (gr && gr.k) return gr.k;
+      if (st && st.story && st.story.grade && st.story.grade.k && /^[CBAS]$/.test(st.story.grade.k)) return st.story.grade.k;
+      var eng = root.ENGINE;
+      if (eng && typeof eng.grade === 'function' && st && st.gs && st.b && st.b.s && st.b.s[0]) {
+        var gr = eng.grade(st.gs, st.b.s[0].hp);
+        if (root.FFF_GRADE && eng.GRADE && eng.GRADE.ranks) {
+          var fr = eng.GRADE.ranks.find(function (q) { return q.k === root.FFF_GRADE; });
+          if (fr && fr.k) return fr.k;
+        }
+        if (gr && gr.k && /^[CBAS]$/.test(gr.k)) return gr.k;
       }
+      if (root.FFF_GRADE && /^[CBAS]$/.test(root.FFF_GRADE)) return root.FFF_GRADE;
     } catch (e) {}
     return 'B';
+  }
+  /* v6.7.33 NO-GO fix: true when the v2 defeat exchange will voice this sub-boss / Goki KO caption,
+   * so the Chapter 1 story lane (ch1_voice.js) must not also speak the same last words (and duck battle BGM). */
+  function ownsKoCaption(enemyId) {
+    try {
+      var e = normEnemy(enemyId);
+      if (!e || !(SUBBOSS_DEFEAT[e] || e === 'gouki')) return false;
+      if (muted() || !hero()) return false;
+      var st = S(), b = st && st.b;
+      if (b && b.winner != null && b.winner !== 0) return false;
+      return true;
+    } catch (e2) { return false; }
   }
   /* Play a single non-LINE clip (callout/exchange/banter) on the battle bus, zero BGM ducking */
   function playRaw(k, meta, onDone) {
@@ -127540,7 +127564,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     say: say, stop: stop, preload: preload, loadClip: loadClip,
     playSequence: playSequence, playEnemyGrunt: playEnemyGrunt,
     triggerRegularTrash: triggerRegularTrash, triggerSubbossBossBanter: triggerSubbossBossBanter,
-    triggerDefeatExchange: triggerDefeatExchange, playTrashTalk: playTrashTalk, playDuo: playDuo,
+    triggerDefeatExchange: triggerDefeatExchange, ownsKoCaption: ownsKoCaption, currentRank: currentRank, playTrashTalk: playTrashTalk, playDuo: playDuo,
     resetExchangeCooldown: function () { V.exLastAt = -1e9; return true; },
     force: function (on) { V.force = on !== false; return V.force; },
     setVolume: function (v) { V.vol = Math.max(0, Math.min(1, +v || 0)); if (V.vol <= 0) stop('voice-vol-0'); return V.vol; },
