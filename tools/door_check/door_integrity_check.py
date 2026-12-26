@@ -4,7 +4,7 @@ Asserts 0 orphan/stray doors, 0 doubled/overlapping door layers,
 key-locked padlock persistence + fall-off, story-locked noent natural disappear,
 and preserved unique sub-boss doors.
 """
-import sys, os, json, asyncio, argparse
+import sys, os, re, json, asyncio, argparse
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'testenv', 'hhtools'))
@@ -20,6 +20,171 @@ THREE_BLDG_ROOMS = [
     'dl_foyer', 'dl_hall', 'dl_peri', 'dl_av', 'dl_stacks', 'dl_carrels',
     'dl_office', 'dl_copy', 'dl_gallery', 'dl_ante', 'dl_archive', 'dl_safeA', 'dl_safeB',
 ]
+
+
+# ---- v6.7.31 (GGD-523, Erik Dec 26 2026): interior & cutscene regression checks, in this single building check ----
+def _assets_img_map(root):
+    s = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+    i = s.index('window.ASSETS=')
+    j = s.index('"img":{', i)
+    d = 0
+    for k in range(j + 6, len(s)):
+        if s[k] == '{':
+            d += 1
+        elif s[k] == '}':
+            d -= 1
+            if d == 0:
+                break
+    return json.loads(s[j + 6:k + 1])
+
+def sprite_sync_check(root):
+    """Every world/*_lie.webp that has a hashed assets/img copy (ASSETS.img[<key>]) must be byte-identical to it."""
+    img = _assets_img_map(root)
+    checked, issues, skipped = 0, [], []
+    wdir = os.path.join(root, 'world')
+    for f in sorted(os.listdir(wdir)):
+        if not f.endswith('_lie.webp'):
+            continue
+        key = f[:-5]
+        v = img.get(key)
+        if not v or not v.split('?')[0].startswith('assets/img/'):
+            skipped.append(key)
+            continue
+        p = os.path.join(root, v.split('?')[0])
+        if not os.path.isfile(p):
+            issues.append('%s: mapped %s missing' % (key, v))
+            continue
+        checked += 1
+        if open(os.path.join(wdir, f), 'rb').read() != open(p, 'rb').read():
+            issues.append('%s: world/%s differs from %s' % (key, f, v.split('?')[0]))
+    return checked, issues, skipped
+
+def cutscene_targets(root):
+    s = open(os.path.join(root, 'index.html'), encoding='utf-8').read()
+    i = s.index('function opnOtaBed(')
+    seg = s[i:i + 4000]
+    out = {}
+    for name in ('liftTo', 'aTo'):
+        m = re.search(r'\b' + name + r'\s*=\s*\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\]', seg)
+        if m:
+            out[name] = [float(m.group(1)), float(m.group(2))]
+    return out
+
+def _rect_overlap(a, b, eps=0.5):
+    return a[0] < b[2] - eps and b[0] < a[2] - eps and a[1] < b[3] - eps and b[1] < a[3] - eps
+
+def _point_in(p, b):
+    return b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3]
+
+INTERIOR_JS = r"""JSON.stringify((function(){
+  var D = INT[W.inside.id];
+  function tb(el){ if(!el) return null; var m=/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform||''); if(!m) return null;
+    var w=parseFloat(el.style.width)||el.offsetWidth, h=parseFloat(el.style.height)||el.offsetHeight; var x=+m[1], y=+m[2];
+    return [x, y, x+w, y+h]; }
+  var lies = Array.prototype.map.call(document.querySelectorAll('#wimap .wlie, #wimap .idown'), function(e){ return {id:e.dataset.lie||'', box:tb(e), left:e.style.left, top:e.style.top}; });
+  lies.forEach(function(l, i){ if(!l.box && l.left){ var x=parseFloat(l.left), y=parseFloat(l.top); l.box=[x, y, x + (parseFloat(l.width)||0), y]; } });
+  return { id: D.id, blocks: (D.block||[]).map(function(b){ return [b[0], b[1], b[2], b[3]]; }),
+    in: D['in'], nurse: D.nurse, nurseFirst: D.nurseFirst, bullies: D.bullies || [], down: D.down || [],
+    ryo: [W.ryo.x, W.ryo.y], aoi: W.aoi ? [W.aoi.x, W.aoi.y] : null, ryoBox: tb(W.ryo && W.ryo.el), aoiBox: tb(W.aoi && W.aoi.el),
+    intNurse: W.intNurse ? [W.intNurse.x, W.intNurse.y] : null, nurseBox: tb(W.intNurse && W.intNurse.el),
+    lies: lies, postAt: D.postAt };
+})())"""
+
+EDGE_JS = r"""JSON.stringify((function(){
+  var wm = document.getElementById('wimap');
+  function tb(el){ if(!el) return null; var m=/translate3d\(\s*(-?[\d.]+)px,\s*(-?[\d.]+)px/.exec(el.style.transform||''); if(!m) return null;
+    var w=parseFloat(el.style.width)||el.offsetWidth, h=parseFloat(el.style.height)||el.offsetHeight; var x=+m[1], y=+m[2];
+    return [x, y, x+w, y+h]; }
+  var hx = wm.querySelector('.hallwexit');
+  var hxBox = null, hxShown = false;
+  if (hx) { hxBox = [parseFloat(hx.style.left)||0, parseFloat(hx.style.top)||0, (parseFloat(hx.style.left)||0)+(parseFloat(hx.style.width)||0), (parseFloat(hx.style.top)||0)+(parseFloat(hx.style.height)||0)]; hxShown = getComputedStyle(hx).display !== 'none'; }
+  var doors = Array.prototype.map.call(wm.querySelectorAll('.wprop.bdoor, .wprop.bsill'), function(e){ var l=parseFloat(e.style.left)||0, t=parseFloat(e.style.top)||0; return {id:e.dataset.bdoor||e.dataset.door||'', cls:e.className, box:[l, t, l+(parseFloat(e.style.width)||0), t+(parseFloat(e.style.height)||0)]}; });
+  function vis(s){ if(!s||!s.el) return false; var cs=getComputedStyle(s.el); return cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; }
+  return { id: W.inside && W.inside.id, in: INT[W.inside.id]['in'], ryo: [W.ryo.x, W.ryo.y], aoi: W.aoi ? [W.aoi.x, W.aoi.y] : null,
+    ryoBox: tb(W.ryo && W.ryo.el), aoiBox: tb(W.aoi && W.aoi.el), ryoVis: vis(W.ryo), aoiVis: vis(W.aoi), hx: hxBox, hxShown: hxShown, doors: doors };
+})())"""
+
+async def interior_checks(pg, ev, errs_before):
+    res = {'overlap_checked': 0, 'overlap': [], 'edge_checked': 0, 'edge': []}
+    # (a) furniture overlap: Nurse's Office entry, post-fight (downed bullies), first visit (bullies + nurse)
+    targets = cutscene_targets(ROOT)
+    if set(targets) != {'liftTo', 'aTo'}:
+        res['overlap'].append('opnOtaBed liftTo/aTo not found in index.html: %r' % (targets,))
+    states = [("intGo('room')", 'entry'), ("roomIn({post:1})", 'post'), ("roomIn({})", 'visit')]
+    for call, label in states:
+        await ev(pg, call)
+        await pg.wait_for_timeout(1100)
+        info = await ev(pg, INTERIOR_JS)
+        if isinstance(info, str):
+            info = json.loads(info)
+        blocks = info['blocks']
+        pts = []
+        if label == 'entry':
+            pts.append(('room.in', info['in'][:2]))
+            pts.append(('Ryo@entry', info['ryo']))
+            if info['aoi']:
+                pts.append(('Aoi@entry', info['aoi']))
+            for nm, p in targets.items():
+                pts.append(('opnOtaBed.' + nm, p))
+        if info.get('intNurse'):
+            pts.append(('nurse(live)', info['intNurse']))
+        if label == 'visit':
+            pts.append(('nurse', info['nurse']))
+            pts.append(('nurseFirst', info['nurseFirst']))
+            for b in info['bullies']:
+                pts.append(('bully:' + b[0], b[1]))
+        for nm, p in pts:
+            res['overlap_checked'] += 1
+            hit = [b for b in blocks if _point_in(p, b)]
+            if hit:
+                res['overlap'].append('%s %s %s overlaps block %s' % (label, nm, [round(v, 1) for v in p], hit))
+        if label == 'post':
+            if len(info['lies']) < len(info['down']):
+                res['overlap'].append('post: expected %d downed sprites, found %d' % (len(info['down']), len(info['lies'])))
+            for idx, dn in enumerate(info['down']):
+                res['overlap_checked'] += 1
+                hit = [b for b in blocks if _point_in(dn[1], b)]
+                if hit:
+                    res['overlap'].append('post %s anchor %s overlaps block %s' % (dn[0], dn[1], hit))
+            for l in info['lies']:
+                if not l['box']:
+                    res['overlap'].append('post: downed sprite box unreadable %r' % (l,))
+                    continue
+                res['overlap_checked'] += 1
+                hit = [b for b in blocks if _rect_overlap(l['box'], b)]
+                if hit:
+                    res['overlap'].append('post downed %s footprint %s overlaps block %s' % (l['id'], [round(v, 1) for v in l['box']], hit))
+    # (b) doorway / exit edge clipping, live
+    for rid in ('hall', 'room'):
+        await ev(pg, "intGo(%s)" % json.dumps(rid))
+        await pg.wait_for_timeout(1000)
+        info = await ev(pg, EDGE_JS)
+        if isinstance(info, str):
+            info = json.loads(info)
+        for who in ('ryo', 'aoi'):
+            box = info[who + 'Box']
+            res['edge_checked'] += 1
+            if not box or not info[who + 'Vis']:
+                res['edge'].append('%s %s sprite missing or hidden at entry' % (rid, who))
+                continue
+            if rid == 'hall':
+                if not info['hx'] or not info['hxShown']:
+                    res['edge'].append('hall: west-exit mask .hallwexit not shown')
+                    continue
+                mask_right = info['hx'][2]
+                if box[0] < mask_right + 1:
+                    res['edge'].append('hall %s sprite left %.1f clips west-exit mask (right edge %.1f)' % (who, box[0], mask_right))
+                wd = [d for d in info['doors'] if d['id'] == 'exit']
+                for d in wd:
+                    if _rect_overlap(box, d['box']):
+                        res['edge'].append('hall %s sprite %s overlaps west exit door %s' % (who, [round(v, 1) for v in box], d['box']))
+            else:
+                for d in info['doors']:
+                    if _rect_overlap(box, d['box']):
+                        res['edge'].append('room %s sprite %s overlaps doorway %s %s' % (who, [round(v, 1) for v in box], d['id'], d['box']))
+                if box[3] > 700:
+                    res['edge'].append('room %s sprite bottom %.1f reaches the south doorway edge' % (who, box[3]))
+    return res
 
 async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     port = serve(ROOT)
@@ -333,7 +498,11 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
             sheet.save(contact_sheet)
             sheet_count = len(crops)
 
+        interior = await interior_checks(pg, ev, errs)
+
         await b.close()
+
+    sync_checked, sync_issues, sync_skipped = sprite_sync_check(ROOT)
 
     print(f"DOOR INTEGRITY CHECK ({'ALL' if all_rooms else '3-BLDG'})")
     print(f"  rooms_checked={rooms_checked} doors_checked={doors_checked}")
@@ -351,7 +520,16 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
     for x in painted_flags: print("  PAINTED:", x)
     for x in errs: print("  PAGEERR:", x)
 
-    ok = (len(stray) == 0 and len(doubled) == 0 and len(lock_failures) == 0 and len(wall_gaps) == 0 and len(painted_flags) == 0 and len(errs) == 0)
+    print(f"  interior_overlap_checked={interior['overlap_checked']} interior_overlaps={len(interior['overlap'])}")
+    print(f"  edge_clip_checked={interior['edge_checked']} edge_clips={len(interior['edge'])}")
+    print(f"  lie_sprite_sync_checked={sync_checked} lie_sprite_sync_issues={len(sync_issues)} lie_sprite_no_hashed_copy={len(sync_skipped)}")
+    for x in interior['overlap']: print("  INTERIOR_OVERLAP:", x)
+    for x in interior['edge']: print("  EDGE_CLIP:", x)
+    for x in sync_issues: print("  SPRITE_SYNC:", x)
+    issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues)
+    print(f"DOOR INTEGRITY CHECK: issues={issues}")
+
+    ok = (issues == 0)
     sys.exit(0 if ok else 1)
 
 if __name__ == '__main__':

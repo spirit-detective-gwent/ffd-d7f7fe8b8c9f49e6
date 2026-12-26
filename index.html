@@ -126777,22 +126777,37 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     }
   };
 })(window);
-/* BATTLE-VOICE:BEGIN (v6.7.29: Ernest-approved Ryo + Aoi card-battle voice packs; enemies untouched) */
+/* BATTLE-VOICE:BEGIN (v6.7.29: Ernest-approved Ryo + Aoi card-battle voice packs; enemies untouched)
+ * v6.7.31 (GGD-523): Standing Audio Mixing Spec + Final FFVII Remake battle-voice spec.
+ * Separate buses (FFF_AUDIO_BUSES), zero battle-BGM ducking on card-battle voices, chance gates, cooldowns,
+ * 8000 ms global spoken-line spacing, special only on signature cards, ryo_ember_breaker disabled. */
 (function (root) {
   'use strict';
+  /* ---- Standing Audio Mixing Spec buses (scaled by the player's Sound volume at play time) ---- */
+  var BUSES = root.FFF_AUDIO_BUSES = {
+    battle_kiai: 0.45, battle_hurt: 0.45, battle_callout: 0.58, battle_duck: 1,
+    story: 0.90, story_duck: 0.70, story_duck_sec: 0.12,
+    overworld_bark: 0.75, overworld_bark_duck: 0.90,
+    kbc_announcer: 1.0, kbc_fighter: 0.95, kbc_duck: 1
+  };
   var DIR = 'voice_pack/battle/';
   var FILES = {
     ryo: ['ryo_battle_start_1', 'ryo_battle_start_2', 'ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3', 'ryo_ember_breaker', 'ryo_taunt_eat_this', 'ryo_hurt_cheap_shot', 'ryo_victory_stay_down'],
     aoi: ['aoi_battle_start_1', 'aoi_battle_start_2', 'aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3', 'aoi_special_strike', 'aoi_counter_open', 'aoi_hurt', 'aoi_victory']
   };
+  /* all 6 categories are rotating no-repeat array pools */
   var LINE = {
-    ryo: { start: ['ryo_battle_start_1', 'ryo_battle_start_2'], kiai: ['ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3'], special: 'ryo_ember_breaker', taunt: 'ryo_taunt_eat_this', hurt: 'ryo_hurt_cheap_shot', victory: 'ryo_victory_stay_down' },
-    aoi: { start: ['aoi_battle_start_1', 'aoi_battle_start_2'], kiai: ['aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3'], special: 'aoi_special_strike', taunt: 'aoi_counter_open', hurt: 'aoi_hurt', victory: 'aoi_victory' }
+    ryo: { start: ['ryo_battle_start_1', 'ryo_battle_start_2'], kiai: ['ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3'], special: ['ryo_ember_breaker'], taunt: ['ryo_taunt_eat_this'], hurt: ['ryo_hurt_cheap_shot'], victory: ['ryo_victory_stay_down'] },
+    aoi: { start: ['aoi_battle_start_1', 'aoi_battle_start_2'], kiai: ['aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3'], special: ['aoi_special_strike'], taunt: ['aoi_counter_open'], hurt: ['aoi_hurt'], victory: ['aoi_victory'] }
   };
-  /* anti-annoyance cooldowns (ms) per bark kind */
-  var CD = { kiai: 650, special: 2600, taunt: 3200, hurt: 6000 };
+  /* unwired until Ernest records new signature takes */
+  var DISABLED = { ryo_ember_breaker: 1 };
+  var CHANCE = { start: 0.35, kiai: 0.35, special: 1.0, taunt: 0.30, hurt: 0.30, victory: 0.40 };
+  var CD = { kiai: 2500, special: 25000, taunt: 25000, hurt: 25000 };
+  var SPOKEN = { start: 1, taunt: 1, hurt: 1, special: 1 };
+  var GLOBAL_GAP = 8000;
   var PRI = { kiai: 1, hurt: 2, special: 3, taunt: 3, start: 4, victory: 5 };
-  var V = { buf: {}, loading: {}, failed: {}, cur: null, log: [], last: {}, kiaiIdx: { ryo: 0, aoi: 0 }, startIdx: { ryo: 0, aoi: 0 }, match: null, loads: 0, stops: 0, plays: 0, blocked: 0, vol: 1, enabled: true };
+  var V = { buf: {}, loading: {}, failed: {}, cur: null, log: [], last: {}, rot: {}, rotLast: {}, match: null, startRolled: null, spokenAt: -1e9, loads: 0, stops: 0, plays: 0, blocked: 0, vol: 1, enabled: true, force: false, ducks: 0, buses: {} };
   function now() { return Date.now(); }
   function A() { return root.AUDIO && root.AUDIO.st; }
   function ctx() { var a = A(); return a && a.ctx; }
@@ -126807,75 +126822,82 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       .then(function (b) { V.buf[k] = b; delete V.loading[k]; V.loads++; }, function () { V.failed[k] = 1; delete V.loading[k]; });
   }
   function preload() { Object.keys(FILES).forEach(function (w) { FILES[w].forEach(function (k) { load(w, k); }); }); }
-  function voiceVol() {
-    var v = V.vol;
-    try { var s = root.FFF_UI && null; } catch (e) {}
-    return v;
-  }
+  function sfxVol() { var a = A(); return a && a.sfxVol != null ? a.sfxVol : 1; }
   function muted() { var a = A(); return !a || !a.ctx || !a.sfxOn || (a.sfxVol != null && a.sfxVol <= 0) || !V.enabled || V.vol <= 0; }
+  /* separate bus nodes: battle voices, story/narrator, overworld barks */
+  function bus(name) {
+    var a = A(); if (!a || !a.ctx) return null;
+    var b = V.buses[name];
+    if (b && b.ctx === a.ctx) return b.node;
+    try {
+      var g = a.ctx.createGain(); g.gain.value = 1;
+      g.connect(a.vox || a.master || a.ctx.destination);
+      V.buses[name] = { ctx: a.ctx, node: g };
+      return g;
+    } catch (e) { return a.vox || a.master || a.ctx.destination; }
+  }
+  function pool(who, kind) { var L = LINE[who] && LINE[who][kind]; if (!L) return []; return Array.isArray(L) ? L.filter(function (k) { return !DISABLED[k]; }) : (DISABLED[L] ? [] : [L]); }
+  function pick(who, kind) {
+    var P = pool(who, kind); if (!P.length) return null;
+    var key = who + ':' + kind, i = V.rot[key] || 0, k = P[i % P.length];
+    if (P.length > 1 && V.rotLast[key] === k) { i++; k = P[i % P.length]; }
+    return k;
+  }
+  function commitPick(who, kind) { var key = who + ':' + kind; V.rot[key] = (V.rot[key] || 0) + 1; }
   function stop(why, keepVictory) {
     var c = V.cur; if (!c) return false;
     if (keepVictory && c.kind === 'victory') return false;
     V.cur = null; V.stops++;
     try { var t = c.ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + 0.03); c.s.stop(t + 0.035); } catch (e) { try { c.s.stop(); } catch (e2) {} }
-    try { if (c.duckT) clearTimeout(c.duckT); if (root.AUDIO && root.AUDIO.duckK) root.AUDIO.duckK(1, 0.25); } catch (e3) {}
     log({ ev: 'stop', k: c.k, why: why || '' });
     return true;
   }
   function say(who, kind, key, opt) {
     opt = opt || {};
-    if (!LINE[who]) return false;
-    var L = LINE[who], k = key;
-    if (!k) {
-      if (kind === 'start') { k = L.start[V.startIdx[who] % 2]; }
-      else if (kind === 'kiai') { k = L.kiai[V.kiaiIdx[who] % 3]; }
-      else k = L[kind];
-    }
-    if (!k) return false;
+    if (!LINE[who] || !LINE[who][kind]) return false;
+    var force = !!(opt.force || V.force);
+    var k = key || pick(who, kind);
+    if (!k || DISABLED[k]) { log({ ev: 'disabled', k: k || null, kind: kind, who: who }); return false; }
     if (muted()) { V.blocked++; log({ ev: 'muted', k: k, kind: kind }); return false; }
     var t = now();
-    if (CD[kind] && V.last[who + ':' + kind] && t - V.last[who + ':' + kind] < CD[kind]) { log({ ev: 'cooldown', k: k, kind: kind }); return false; }
+    if (!force) {
+      if (kind === 'start') {
+        if (V.startRolled === V.match && V.match) { log({ ev: 'start-once', k: k }); return false; }
+      }
+      if (CD[kind] && V.last[who + ':' + kind] && t - V.last[who + ':' + kind] < CD[kind]) { log({ ev: 'cooldown', k: k, kind: kind }); return false; }
+      if (SPOKEN[kind] && t - V.spokenAt < GLOBAL_GAP) { log({ ev: 'spacing', k: k, kind: kind }); return false; }
+      var ch = CHANCE[kind] == null ? 1 : CHANCE[kind];
+      if (kind === 'start') V.startRolled = V.match;
+      if (Math.random() >= ch) { log({ ev: 'chance', k: k, kind: kind, p: ch }); return false; }
+    }
     var c = ctx();
     if (!V.buf[k]) { load(who, k); log({ ev: 'notready', k: k }); return false; }
+    /* single-speaker cutoff: a new line from the same speaker cleanly cuts off their previous clip */
     if (V.cur) {
-      if (kind !== 'victory' && PRI[V.cur.kind] > PRI[kind] && !V.cur.ended) { log({ ev: 'skip-busy', k: k, cur: V.cur.k }); return false; }
+      if (!force && kind !== 'victory' && V.cur.who !== who && PRI[V.cur.kind] > PRI[kind] && !V.cur.ended) { log({ ev: 'skip-busy', k: k, cur: V.cur.k }); return false; }
       stop('replace');
     }
-    if (kind === 'start') V.startIdx[who]++;
-    if (kind === 'kiai') V.kiaiIdx[who]++;
+    if (!key) commitPick(who, kind);
     if (CD[kind]) V.last[who + ':' + kind] = t;
+    if (SPOKEN[kind]) V.spokenAt = t;
     var a = A(), s = c.createBufferSource(), g = c.createGain();
     s.buffer = V.buf[k];
-    var peak = (kind === 'kiai' ? 0.85 : 1.0) * (a.sfxVol == null ? 1 : a.sfxVol) * V.vol;
+    var lvl = kind === 'kiai' ? BUSES.battle_kiai : kind === 'hurt' ? BUSES.battle_hurt : BUSES.battle_callout;
+    var peak = lvl * sfxVol() * V.vol;
     g.gain.value = peak;
-    s.connect(g); g.connect(a.vox || a.master || c.destination);
-    var rec = { s: s, g: g, ctx: c, k: k, kind: kind, who: who, ended: false };
+    s.connect(g); g.connect(bus('battle') || a.vox || a.master || c.destination);
+    var rec = { s: s, g: g, ctx: c, k: k, kind: kind, who: who, ended: false, gain: peak };
     V.cur = rec; V.plays++;
-    s.onended = function () { rec.ended = true; if (V.cur === rec) { V.cur = null; try { if (rec.duckT) clearTimeout(rec.duckT); if (root.AUDIO && root.AUDIO.duckK) root.AUDIO.duckK(1, 0.3); } catch (e) {} } try { s.disconnect(); g.disconnect(); } catch (e2) {} log({ ev: 'ended', k: k }); };
+    s.onended = function () { rec.ended = true; if (V.cur === rec) V.cur = null; try { s.disconnect(); g.disconnect(); } catch (e2) {} log({ ev: 'ended', k: k }); };
     var d = opt.delay || 0;
     s.start(c.currentTime + d);
-    if (kind !== 'kiai') { try { if (root.AUDIO && root.AUDIO.duckK) { root.AUDIO.duckK(0.62, 0.08, Math.round((s.buffer.duration + d) * 1000) + 400); } } catch (e4) {} }
-    log({ ev: 'play', k: k, kind: kind, who: who });
+    /* Standing Audio Mixing Spec: ZERO battle-BGM ducking on card-battle voices */
+    log({ ev: 'play', k: k, kind: kind, who: who, gain: +peak.toFixed(3), force: force });
     return true;
   }
   function S() { try { return root.FFF_UI && root.FFF_UI.ST; } catch (e) { return null; } }
   function me() { var st = S(); return st ? st.me : null; }
   function hero() { var m = me(); return m === 'ryo' || m === 'aoi' ? m : null; }
-  function heavyOf(who, card) {
-    if (!card || card.t !== 'atk') return (card && (card.v || 0) >= 5);
-    var id = card.id || '', cl = card.clip || '';
-    if (who === 'ryo') {
-      if (cl === 'ryo_haymaker' || cl === 'ryo_flamekick' || cl === 'ryo_headbutt' ||
-          /^(r_hook|r_gcrack|r_crack|r_guard|r_bridge|r_wall|r_pbh|r_fault|r_slam|r_corner|r_tide|s_gate|r_burn|r_kick|r_head|r_skull)$/.test(id) ||
-          (card.v || 0) >= 5) return true;
-      return false;
-    }
-    if (who === 'aoi') {
-      if (cl === 'aoi_rising' || /^(a_iai|a_rising|a_moon|a_clean|a_alley|a_punish|a_ebbt|a_slash|a_still)$/.test(id) || (card.v || 0) >= 5) return true;
-      return false;
-    }
-    return (card.v || 0) >= 5;
-  }
   function onPlay(cards) {
     var who = hero(); if (!who || !cards.length) return;
     var atk = cards.filter(function (c) { return c && (c.t === 'atk' || c.t === 'sig'); });
@@ -126883,39 +126905,22 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     var kind = null;
     atk.forEach(function (c) {
       var kd;
-      if (c.t === 'sig') kd = 'special';
+      if (c.t === 'sig') kd = 'special'; /* special is strictly signature cards */
       else if (who === 'ryo' && (c.clip === 'ryo_headbutt' || c.mv === 'head')) kd = 'taunt';
       else if (who === 'aoi' && (c.ctr || c.clip === 'aoi_counter')) kd = 'taunt';
-      else if (who === 'ryo' && (c.brk | 0) >= 4) kd = 'taunt';
-      else if (heavyOf(who, c)) kd = 'special';
-      else kd = 'kiai';
+      else kd = 'kiai'; /* non-signature heavies and guard-breaks grunt (kiai) */
       if (!kind || PRI[kd] > PRI[kind]) kind = kd;
     });
     if (kind) say(who, kind);
   }
   function cardById(id) { try { var C = root.CARD_DATA && root.CARD_DATA.cards; if (!C) return null; if (Array.isArray(C)) { for (var i = 0; i < C.length; i++) { if (C[i] && C[i].id === id) return Object.assign({}, C[i], { id: id }); } return null; } return C[id] ? Object.assign({}, C[id], { id: id }) : null; } catch (e) { return null; } }
-  function onImpact(fx) {
-    var who = hero(); if (!who || !fx || !fx.ev) return;
-    var hurt = false, brk = false, ctr = false, ko = false;
-    fx.ev.forEach(function (e) {
-      if (!e) return;
-      if (e.t === 'hit' && e.side === 0 && e.n > 0) hurt = true;
-      if (e.t === 'counter' && e.side === 0 && e.n > 0) { hurt = true; }
-      if (e.t === 'counter' && e.side === 1 && e.n > 0) ctr = true;
-      if (e.t === 'break' && e.side === 1) brk = true;
-    });
-    try { var b = S() && S().b; if (b && b.over && b.winner === 0) ko = true; } catch (e2) {}
-    if (ko) return; /* victory line takes over at the KO */
-    if (ctr || (brk && fx.si === 0)) { say(who, 'taunt'); return; }
-    if (hurt && fx.si === 1) say(who, 'hurt');
-  }
   /* ---- hooks: the battle code lives in its own closure, so listen to its event log (ST.events) ---- */
   var pendKO = false;
   function onEvent(s) {
     s = String(s);
     var st = S(), w = hero(), m;
     if (s.indexOf('match:start:') === 0) {
-      V.match = st && st.b; V.last = {}; pendKO = false; preload();
+      V.match = st && st.b; V.last = {}; V.startRolled = null; pendKO = false; preload();
       if (w) setTimeout(function () { try { var b = S() && S().b; if (b && b === V.match && !b.over) say(w, 'start'); } catch (e) {} }, 420);
       return;
     }
@@ -126924,7 +126929,6 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     if ((m = /^hit:(\d):(\d+(?:\.\d+)?)/.exec(s))) {
       var side = +m[1], dmg = +m[2];
       try { var b2 = st && st.b; if (b2 && b2.over) return; } catch (e) {}
-      /* the turn flag has already flipped back to 0 by the time the enemy's hit lands, so key off the damaged side and real damage (a blocked hit logs hit:0:0) */
       if (side === 0 && dmg > 0) say(w, 'hurt');
       return;
     }
@@ -126954,7 +126958,6 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   setInterval(hookEvents, 500);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wrap);
   root.addEventListener('load', wrap);
-  /* Skip / fast-forward tap on the board, menu open, quit, back buttons, result leave */
   document.addEventListener('pointerdown', function (e) {
     try {
       var t = e.target; if (!t || !t.closest) return;
@@ -126964,17 +126967,63 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop('hidden'); });
   root.addEventListener('pagehide', function () { stop('pagehide'); });
+
+  /* ---- Story / narrator bus and overworld bark bus ---- */
+  function makeLane(name, levelKey, duckK0, duckSec, cooldownMs) {
+    var L = { cur: null, last: -1e9, plays: 0, stops: 0, duckCalls: 0 };
+    function unduck() { try { if (duckK0 < 1 && root.AUDIO && root.AUDIO.duckK) root.AUDIO.duckK(1, 0.25); } catch (e) {} }
+    function stopLane(why) {
+      var c = L.cur; if (!c) return false;
+      L.cur = null; L.stops++;
+      try { c.s.onended = null; c.s.stop(0); } catch (e) {}
+      try { c.s.disconnect(); c.g.disconnect(); } catch (e2) {}
+      unduck();
+      c.why = why || '';
+      return true;
+    }
+    function play(buffer, opt) {
+      opt = opt || {};
+      var a = A(); if (!a || !a.ctx || !buffer) return false;
+      if (!a.sfxOn || (a.sfxVol != null && a.sfxVol <= 0)) return false;
+      var t = now();
+      if (cooldownMs && !opt.force && t - L.last < cooldownMs) return false;
+      stopLane('replace');
+      var s = a.ctx.createBufferSource(), g = a.ctx.createGain();
+      s.buffer = buffer;
+      g.gain.value = BUSES[levelKey] * sfxVol();
+      s.connect(g); g.connect(bus(name) || a.vox || a.master || a.ctx.destination);
+      var rec = { s: s, g: g, at: t };
+      L.cur = rec; L.plays++; L.last = t;
+      s.onended = function () { if (L.cur === rec) { L.cur = null; unduck(); } try { s.disconnect(); g.disconnect(); } catch (e) {} };
+      s.start(0);
+      if (duckK0 < 1) { try { if (root.AUDIO && root.AUDIO.duckK) { root.AUDIO.duckK(duckK0, duckSec); L.duckCalls++; } } catch (e3) {} }
+      return true;
+    }
+    return { play: play, stop: stopLane, state: function () { return { playing: !!L.cur, plays: L.plays, stops: L.stops, duckCalls: L.duckCalls, level: BUSES[levelKey] }; }, lane: L };
+  }
+  var STORY = makeLane('story', 'story', BUSES.story_duck, BUSES.story_duck_sec, 0);
+  var BARK = makeLane('bark', 'overworld_bark', BUSES.overworld_bark_duck, 0.2, 2200);
+  /* instant clean cutoff on fast-scroll, tap-through, skip or advance */
+  function cutLanes(why) { STORY.stop(why); BARK.stop(why); }
+  document.addEventListener('pointerdown', function () { if (STORY.lane.cur && now() - STORY.lane.cur.at > 90) STORY.stop('tap'); if (BARK.lane.cur && now() - BARK.lane.cur.at > 90) BARK.stop('tap'); }, true);
+  document.addEventListener('wheel', function () { cutLanes('scroll'); }, true);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) cutLanes('hidden'); });
+  root.FFF_STORY_VOICE = { play: STORY.play, stop: STORY.stop, state: STORY.state, bus: 'story' };
+  root.FFF_BARK_VOICE = { play: BARK.play, stop: BARK.stop, state: BARK.state, bus: 'overworld_bark' };
+
   root.FFF_BATTLE_VOICE = {
     say: say, stop: stop, preload: preload,
+    force: function (on) { V.force = on !== false; return V.force; },
     setVolume: function (v) { V.vol = Math.max(0, Math.min(1, +v || 0)); if (V.vol <= 0) stop('voice-vol-0'); return V.vol; },
     setEnabled: function (on) { V.enabled = !!on; if (!on) stop('voice-off'); return V.enabled; },
     state: function () {
       var a = A();
-      return { playing: V.cur ? V.cur.k : null, kind: V.cur ? V.cur.kind : null, loaded: Object.keys(V.buf).length, failed: Object.keys(V.failed), plays: V.plays, stops: V.stops, blocked: V.blocked, vol: V.vol, enabled: V.enabled, sfxOn: a ? !!a.sfxOn : null, log: V.log.slice(-60) };
+      return { playing: V.cur ? V.cur.k : null, kind: V.cur ? V.cur.kind : null, gain: V.cur ? V.cur.gain : null, loaded: Object.keys(V.buf).length, failed: Object.keys(V.failed), plays: V.plays, stops: V.stops, blocked: V.blocked, vol: V.vol, enabled: V.enabled, force: V.force, sfxOn: a ? !!a.sfxOn : null, log: V.log.slice(-60) };
     },
-    files: FILES, cooldowns: CD
+    files: FILES, pools: LINE, cooldowns: CD, chances: CHANCE, spacing: GLOBAL_GAP, disabled: DISABLED, buses: BUSES
   };
 })(window);
+/* BATTLE-VOICE:END */
 </script>
 <script src="ryo_aura.js?v=v6722"></script>
 <script src="kitsune_boy_color.js?v=v6730"></script>

@@ -402,6 +402,33 @@ def parse_slot_check(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+
+def parse_audio_regression(text, rc):
+    match = _last_match(r'audio_regression: (\d+) PASS, (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, fail = int(match.group(1)), int(match.group(2))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, 0, fail, match.group(0)
+
+
+def parse_mix_spec(text, rc):
+    match = _last_match(r'MIX SPEC CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
+def parse_door_integrity(text, rc):
+    match = _last_match(r'DOOR INTEGRITY CHECK: issues=(\d+)', text)
+    if not match:
+        return None
+    fail = int(match.group(1))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    return status, 0 if fail else 1, 0, fail, match.group(0)
+
 def parse_takeover(text, rc):
     match = _last_match(r'TAKEOVER_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -742,6 +769,25 @@ def run_build_checks(root, args):
     tkc = os.path.join(root, 'tools', 'takeover_check', 'takeover_check.py')
     if os.path.exists(tkc):
         rows.append(run_checker('takeover_check', [sys.executable, tkc, '--root', root], root, 720, parse_takeover))
+
+    # v6.7.31 (GGD-523): Standing Audio Mixing Spec + Final battle-voice spec, permanent Audio Regression Gate,
+    # and the single building/door integrity check extended with interior furniture overlap, doorway edge
+    # clipping and world/ vs assets/img lie-sprite sync (Erik, Dec 26 2026).
+    arc = os.path.join(root, 'tools', 'audio_check', 'audio_regression.py')
+    if os.path.exists(arc):
+        rows.append(run_checker('audio_regression', [py, arc], root, 900, parse_audio_regression))
+    else:
+        rows.append(Row('FAIL', 'audio_regression', 'tools/audio_check/audio_regression.py missing', 0, 0, 1))
+    msc = os.path.join(root, 'tools', 'audio_check', 'mix_spec_check.py')
+    if os.path.exists(msc):
+        rows.append(run_checker('mix_spec_check', [py, msc, '--site', root], root, 900, parse_mix_spec))
+    else:
+        rows.append(Row('FAIL', 'mix_spec_check', 'tools/audio_check/mix_spec_check.py missing', 0, 0, 1))
+    dic = os.path.join(root, 'tools', 'door_check', 'door_integrity_check.py')
+    if os.path.exists(dic):
+        rows.append(run_checker('door_integrity_check', [py, dic], root, 900, parse_door_integrity))
+    else:
+        rows.append(Row('FAIL', 'door_integrity_check', 'tools/door_check/door_integrity_check.py missing', 0, 0, 1))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
