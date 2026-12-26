@@ -307,7 +307,7 @@ FLOOR_OVERLAY_JS = r"""(function(){
   if(['hall','dh_art','dh_cafe','dh_field'].indexOf(I.id)>=0){
     var sp=(D.spots||[]).find(function(s){return s.id==='exit';});
     var samples=[];
-    [390,400,410,420].forEach(function(y){
+    [390,395,400].forEach(function(y){
       var trigger=false, blocked=[];
       for(var x=40;x<=68;x+=2){
         if(sp && walkableAt(x,y) && doorLip(sp,x,y)) trigger=true;
