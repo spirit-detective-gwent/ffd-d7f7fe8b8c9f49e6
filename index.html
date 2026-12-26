@@ -126896,10 +126896,13 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     }
   };
 })(window);
-/* BATTLE-VOICE:BEGIN (v6.7.29: Ernest-approved Ryo + Aoi card-battle voice packs; enemies untouched)
- * v6.7.31 (GGD-523): Standing Audio Mixing Spec + Final FFVII Remake battle-voice spec.
- * Separate buses (FFF_AUDIO_BUSES), zero battle-BGM ducking on card-battle voices, chance gates, cooldowns,
- * 8000 ms global spoken-line spacing, special only on signature cards, ryo_ember_breaker disabled. */
+/* BATTLE-VOICE:BEGIN (v6.7.33: Battle Voice Pack v2 — 354 clips, Ernest-approved)
+ * Standing Audio Mixing Spec + Final FFVII Remake battle-voice spec + Battle Voice Pack v2:
+ * Separate buses (FFF_AUDIO_BUSES), zero battle-BGM ducking on card-battle voices, 10-clip rotating
+ * Ryo/Aoi pools, pre-impact signature callouts (strictly c.t === 'sig'), legacy ryo_ember_breaker
+ * and aoi_special_strike disabled, 8000 ms global spoken-line spacing, 20%/120s paired regular enemy
+ * trash-talk & KO exchanges (never one half alone), 100% sub-boss & boss defeat exchanges, enemy grunts,
+ * VLINE card trash-talk, and VDUO/GK_CAP double-move clips. */
 (function (root) {
   'use strict';
   /* ---- Standing Audio Mixing Spec buses (scaled by the player's Sound volume at play time) ---- */
@@ -126909,38 +126912,114 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     overworld_bark: 0.75, overworld_bark_duck: 0.90,
     kbc_announcer: 1.0, kbc_fighter: 0.95, kbc_duck: 1
   };
-  var DIR = 'voice_pack/battle/';
-  var FILES = {
-    ryo: ['ryo_battle_start_1', 'ryo_battle_start_2', 'ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3', 'ryo_ember_breaker', 'ryo_taunt_eat_this', 'ryo_hurt_cheap_shot', 'ryo_victory_stay_down'],
-    aoi: ['aoi_battle_start_1', 'aoi_battle_start_2', 'aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3', 'aoi_special_strike', 'aoi_counter_open', 'aoi_hurt', 'aoi_victory']
-  };
-  /* all 6 categories are rotating no-repeat array pools */
+  var DIR = 'voice_pack/battle_v2/';
+  var VER = '?v=v6733';
+  /* All 354 v2 clips: id -> relative mp3 path under voice_pack/battle_v2/ */
+  var CLIPS = {"ryo_sig_ember_breaker":"signature/ryo/ryo_sig_ember_breaker.mp3","ryo_sig_detention_slip":"signature/ryo/ryo_sig_detention_slip.mp3","ryo_sig_hundred_fist_barrage":"signature/ryo/ryo_sig_hundred_fist_barrage.mp3","aoi_sig_hundred_petal_cut":"signature/aoi/aoi_sig_hundred_petal_cut.mp3","aoi_sig_five_step_cut":"signature/aoi/aoi_sig_five_step_cut.mp3","aoi_sig_wildfire_rush":"signature/aoi/aoi_sig_wildfire_rush.mp3","ryo_battle_start_1":"battle/ryo/ryo_battle_start_1.mp3","ryo_battle_start_2":"battle/ryo/ryo_battle_start_2.mp3","ryo_start_03":"battle/ryo/ryo_start_03.mp3","ryo_start_04":"battle/ryo/ryo_start_04.mp3","ryo_start_05":"battle/ryo/ryo_start_05.mp3","ryo_start_06":"battle/ryo/ryo_start_06.mp3","ryo_start_07":"battle/ryo/ryo_start_07.mp3","ryo_start_08":"battle/ryo/ryo_start_08.mp3","ryo_start_09":"battle/ryo/ryo_start_09.mp3","ryo_start_10":"battle/ryo/ryo_start_10.mp3","ryo_taunt_eat_this":"battle/ryo/ryo_taunt_eat_this.mp3","ryo_taunt_02":"battle/ryo/ryo_taunt_02.mp3","ryo_taunt_03":"battle/ryo/ryo_taunt_03.mp3","ryo_taunt_04":"battle/ryo/ryo_taunt_04.mp3","ryo_taunt_05":"battle/ryo/ryo_taunt_05.mp3","ryo_taunt_06":"battle/ryo/ryo_taunt_06.mp3","ryo_taunt_07":"battle/ryo/ryo_taunt_07.mp3","ryo_taunt_08":"battle/ryo/ryo_taunt_08.mp3","ryo_taunt_09":"battle/ryo/ryo_taunt_09.mp3","ryo_taunt_10":"battle/ryo/ryo_taunt_10.mp3","ryo_hurt_cheap_shot":"battle/ryo/ryo_hurt_cheap_shot.mp3","ryo_hurt_02":"battle/ryo/ryo_hurt_02.mp3","ryo_hurt_03":"battle/ryo/ryo_hurt_03.mp3","ryo_hurt_04":"battle/ryo/ryo_hurt_04.mp3","ryo_hurt_05":"battle/ryo/ryo_hurt_05.mp3","ryo_hurt_06":"battle/ryo/ryo_hurt_06.mp3","ryo_hurt_07":"battle/ryo/ryo_hurt_07.mp3","ryo_hurt_08":"battle/ryo/ryo_hurt_08.mp3","ryo_hurt_09":"battle/ryo/ryo_hurt_09.mp3","ryo_hurt_10":"battle/ryo/ryo_hurt_10.mp3","ryo_victory_stay_down":"battle/ryo/ryo_victory_stay_down.mp3","ryo_victory_02":"battle/ryo/ryo_victory_02.mp3","ryo_victory_03":"battle/ryo/ryo_victory_03.mp3","ryo_victory_04":"battle/ryo/ryo_victory_04.mp3","ryo_victory_05":"battle/ryo/ryo_victory_05.mp3","ryo_victory_06":"battle/ryo/ryo_victory_06.mp3","ryo_victory_07":"battle/ryo/ryo_victory_07.mp3","ryo_victory_08":"battle/ryo/ryo_victory_08.mp3","ryo_victory_09":"battle/ryo/ryo_victory_09.mp3","ryo_victory_10":"battle/ryo/ryo_victory_10.mp3","ryo_kiai_1":"battle/ryo/ryo_kiai_1.mp3","ryo_kiai_2":"battle/ryo/ryo_kiai_2.mp3","ryo_kiai_3":"battle/ryo/ryo_kiai_3.mp3","ryo_kiai_04":"battle/ryo/ryo_kiai_04.mp3","ryo_kiai_05":"battle/ryo/ryo_kiai_05.mp3","ryo_kiai_06":"battle/ryo/ryo_kiai_06.mp3","ryo_kiai_07":"battle/ryo/ryo_kiai_07.mp3","ryo_kiai_08":"battle/ryo/ryo_kiai_08.mp3","ryo_kiai_09":"battle/ryo/ryo_kiai_09.mp3","ryo_kiai_10":"battle/ryo/ryo_kiai_10.mp3","aoi_battle_start_1":"battle/aoi/aoi_battle_start_1.mp3","aoi_battle_start_2":"battle/aoi/aoi_battle_start_2.mp3","aoi_start_03":"battle/aoi/aoi_start_03.mp3","aoi_start_04":"battle/aoi/aoi_start_04.mp3","aoi_start_05":"battle/aoi/aoi_start_05.mp3","aoi_start_06":"battle/aoi/aoi_start_06.mp3","aoi_start_07":"battle/aoi/aoi_start_07.mp3","aoi_start_08":"battle/aoi/aoi_start_08.mp3","aoi_start_09":"battle/aoi/aoi_start_09.mp3","aoi_start_10":"battle/aoi/aoi_start_10.mp3","aoi_counter_open":"battle/aoi/aoi_counter_open.mp3","aoi_taunt_02":"battle/aoi/aoi_taunt_02.mp3","aoi_taunt_03":"battle/aoi/aoi_taunt_03.mp3","aoi_taunt_04":"battle/aoi/aoi_taunt_04.mp3","aoi_taunt_05":"battle/aoi/aoi_taunt_05.mp3","aoi_taunt_06":"battle/aoi/aoi_taunt_06.mp3","aoi_taunt_07":"battle/aoi/aoi_taunt_07.mp3","aoi_taunt_08":"battle/aoi/aoi_taunt_08.mp3","aoi_taunt_09":"battle/aoi/aoi_taunt_09.mp3","aoi_taunt_10":"battle/aoi/aoi_taunt_10.mp3","aoi_hurt":"battle/aoi/aoi_hurt.mp3","aoi_hurt_02":"battle/aoi/aoi_hurt_02.mp3","aoi_hurt_03":"battle/aoi/aoi_hurt_03.mp3","aoi_hurt_04":"battle/aoi/aoi_hurt_04.mp3","aoi_hurt_05":"battle/aoi/aoi_hurt_05.mp3","aoi_hurt_06":"battle/aoi/aoi_hurt_06.mp3","aoi_hurt_07":"battle/aoi/aoi_hurt_07.mp3","aoi_hurt_08":"battle/aoi/aoi_hurt_08.mp3","aoi_hurt_09":"battle/aoi/aoi_hurt_09.mp3","aoi_hurt_10":"battle/aoi/aoi_hurt_10.mp3","aoi_victory":"battle/aoi/aoi_victory.mp3","aoi_victory_02":"battle/aoi/aoi_victory_02.mp3","aoi_victory_03":"battle/aoi/aoi_victory_03.mp3","aoi_victory_04":"battle/aoi/aoi_victory_04.mp3","aoi_victory_05":"battle/aoi/aoi_victory_05.mp3","aoi_victory_06":"battle/aoi/aoi_victory_06.mp3","aoi_victory_07":"battle/aoi/aoi_victory_07.mp3","aoi_victory_08":"battle/aoi/aoi_victory_08.mp3","aoi_victory_09":"battle/aoi/aoi_victory_09.mp3","aoi_victory_10":"battle/aoi/aoi_victory_10.mp3","aoi_kiai_1":"battle/aoi/aoi_kiai_1.mp3","aoi_kiai_2":"battle/aoi/aoi_kiai_2.mp3","aoi_kiai_3":"battle/aoi/aoi_kiai_3.mp3","aoi_kiai_04":"battle/aoi/aoi_kiai_04.mp3","aoi_kiai_05":"battle/aoi/aoi_kiai_05.mp3","aoi_kiai_06":"battle/aoi/aoi_kiai_06.mp3","aoi_kiai_07":"battle/aoi/aoi_kiai_07.mp3","aoi_kiai_08":"battle/aoi/aoi_kiai_08.mp3","aoi_kiai_09":"battle/aoi/aoi_kiai_09.mp3","aoi_kiai_10":"battle/aoi/aoi_kiai_10.mp3","ryo_ember_breaker":"battle/ryo/ryo_ember_breaker.mp3","aoi_special_strike":"battle/aoi/aoi_special_strike.mp3","ryo_trash_hi_01":"trash/ryo/ryo_trash_hi_01.mp3","ryo_trash_hi_02":"trash/ryo/ryo_trash_hi_02.mp3","ryo_trash_hi_03":"trash/ryo/ryo_trash_hi_03.mp3","ryo_trash_hi_04":"trash/ryo/ryo_trash_hi_04.mp3","ryo_trash_hi_05":"trash/ryo/ryo_trash_hi_05.mp3","ryo_trash_hi_06":"trash/ryo/ryo_trash_hi_06.mp3","ryo_trash_lo_01":"trash/ryo/ryo_trash_lo_01.mp3","ryo_trash_lo_02":"trash/ryo/ryo_trash_lo_02.mp3","ryo_trash_lo_03":"trash/ryo/ryo_trash_lo_03.mp3","ryo_trash_lo_04":"trash/ryo/ryo_trash_lo_04.mp3","ryo_trash_lo_05":"trash/ryo/ryo_trash_lo_05.mp3","ryo_trash_lo_06":"trash/ryo/ryo_trash_lo_06.mp3","aoi_trash_hi_01":"trash/aoi/aoi_trash_hi_01.mp3","aoi_trash_hi_02":"trash/aoi/aoi_trash_hi_02.mp3","aoi_trash_hi_03":"trash/aoi/aoi_trash_hi_03.mp3","aoi_trash_hi_04":"trash/aoi/aoi_trash_hi_04.mp3","aoi_trash_hi_05":"trash/aoi/aoi_trash_hi_05.mp3","aoi_trash_hi_06":"trash/aoi/aoi_trash_hi_06.mp3","aoi_trash_lo_01":"trash/aoi/aoi_trash_lo_01.mp3","aoi_trash_lo_02":"trash/aoi/aoi_trash_lo_02.mp3","aoi_trash_lo_03":"trash/aoi/aoi_trash_lo_03.mp3","aoi_trash_lo_04":"trash/aoi/aoi_trash_lo_04.mp3","aoi_trash_lo_05":"trash/aoi/aoi_trash_lo_05.mp3","aoi_trash_lo_06":"trash/aoi/aoi_trash_lo_06.mp3","duo_trash_01_ryo":"duo/ryo/duo_trash_01_ryo.mp3","duo_trash_01_aoi":"duo/aoi/duo_trash_01_aoi.mp3","duo_trash_02_ryo":"duo/ryo/duo_trash_02_ryo.mp3","duo_trash_02_aoi":"duo/aoi/duo_trash_02_aoi.mp3","duo_trash_03_ryo":"duo/ryo/duo_trash_03_ryo.mp3","duo_trash_03_aoi":"duo/aoi/duo_trash_03_aoi.mp3","duo_gouki_fierce_ryo":"duo/ryo/duo_gouki_fierce_ryo.mp3","duo_gouki_strategic_ryo":"duo/ryo/duo_gouki_strategic_ryo.mp3","duo_gouki_balanced_ryo":"duo/ryo/duo_gouki_balanced_ryo.mp3","bully1_defeat_01":"enemy/defeat/bully1_defeat_01.mp3","bully1_defeat_02":"enemy/defeat/bully1_defeat_02.mp3","bully1_defeat_03":"enemy/defeat/bully1_defeat_03.mp3","bully1_defeat_04":"enemy/defeat/bully1_defeat_04.mp3","bully2_defeat_01":"enemy/defeat/bully2_defeat_01.mp3","bully2_defeat_02":"enemy/defeat/bully2_defeat_02.mp3","bully2_defeat_03":"enemy/defeat/bully2_defeat_03.mp3","bully2_defeat_04":"enemy/defeat/bully2_defeat_04.mp3","bully3_defeat_01":"enemy/defeat/bully3_defeat_01.mp3","bully3_defeat_02":"enemy/defeat/bully3_defeat_02.mp3","bully3_defeat_03":"enemy/defeat/bully3_defeat_03.mp3","bully3_defeat_04":"enemy/defeat/bully3_defeat_04.mp3","bully4_defeat_01":"enemy/defeat/bully4_defeat_01.mp3","bully4_defeat_02":"enemy/defeat/bully4_defeat_02.mp3","bully4_defeat_03":"enemy/defeat/bully4_defeat_03.mp3","bully4_defeat_04":"enemy/defeat/bully4_defeat_04.mp3","tut1_defeat_01":"enemy/defeat/tut1_defeat_01.mp3","tut1_defeat_02":"enemy/defeat/tut1_defeat_02.mp3","tut1_defeat_03":"enemy/defeat/tut1_defeat_03.mp3","tut1_defeat_04":"enemy/defeat/tut1_defeat_04.mp3","tut2_defeat_01":"enemy/defeat/tut2_defeat_01.mp3","tut2_defeat_02":"enemy/defeat/tut2_defeat_02.mp3","tut2_defeat_03":"enemy/defeat/tut2_defeat_03.mp3","tut2_defeat_04":"enemy/defeat/tut2_defeat_04.mp3","tut3_defeat_01":"enemy/defeat/tut3_defeat_01.mp3","tut3_defeat_02":"enemy/defeat/tut3_defeat_02.mp3","tut3_defeat_03":"enemy/defeat/tut3_defeat_03.mp3","tut3_defeat_04":"enemy/defeat/tut3_defeat_04.mp3","hollow_defeat_01":"enemy/defeat/hollow_defeat_01.mp3","hollow_defeat_02":"enemy/defeat/hollow_defeat_02.mp3","hollow_defeat_03":"enemy/defeat/hollow_defeat_03.mp3","hollow_defeat_04":"enemy/defeat/hollow_defeat_04.mp3","drum_defeat_01":"enemy/defeat/drum_defeat_01.mp3","drum_defeat_02":"enemy/defeat/drum_defeat_02.mp3","drum_defeat_03":"enemy/defeat/drum_defeat_03.mp3","drum_defeat_04":"enemy/defeat/drum_defeat_04.mp3","paint_defeat_01":"enemy/defeat/paint_defeat_01.mp3","paint_defeat_02":"enemy/defeat/paint_defeat_02.mp3","paint_defeat_03":"enemy/defeat/paint_defeat_03.mp3","paint_defeat_04":"enemy/defeat/paint_defeat_04.mp3","hall_mon_defeat_01":"enemy/defeat/hall_mon_defeat_01.mp3","hall_mon_defeat_02":"enemy/defeat/hall_mon_defeat_02.mp3","hall_mon_defeat_03":"enemy/defeat/hall_mon_defeat_03.mp3","hall_mon_defeat_04":"enemy/defeat/hall_mon_defeat_04.mp3","ryo_reply_threat_C":"enemy/hero_reply/ryo_reply_threat_C.mp3","ryo_reply_threat_B":"enemy/hero_reply/ryo_reply_threat_B.mp3","ryo_reply_threat_A":"enemy/hero_reply/ryo_reply_threat_A.mp3","ryo_reply_threat_S":"enemy/hero_reply/ryo_reply_threat_S.mp3","ryo_reply_excuse_C":"enemy/hero_reply/ryo_reply_excuse_C.mp3","ryo_reply_excuse_B":"enemy/hero_reply/ryo_reply_excuse_B.mp3","ryo_reply_excuse_A":"enemy/hero_reply/ryo_reply_excuse_A.mp3","ryo_reply_excuse_S":"enemy/hero_reply/ryo_reply_excuse_S.mp3","ryo_reply_plea_C":"enemy/hero_reply/ryo_reply_plea_C.mp3","ryo_reply_plea_B":"enemy/hero_reply/ryo_reply_plea_B.mp3","ryo_reply_plea_A":"enemy/hero_reply/ryo_reply_plea_A.mp3","ryo_reply_plea_S":"enemy/hero_reply/ryo_reply_plea_S.mp3","ryo_reply_insult_C":"enemy/hero_reply/ryo_reply_insult_C.mp3","ryo_reply_insult_B":"enemy/hero_reply/ryo_reply_insult_B.mp3","ryo_reply_insult_A":"enemy/hero_reply/ryo_reply_insult_A.mp3","ryo_reply_insult_S":"enemy/hero_reply/ryo_reply_insult_S.mp3","ryo_reply_callout_C":"enemy/hero_reply/ryo_reply_callout_C.mp3","ryo_reply_callout_B":"enemy/hero_reply/ryo_reply_callout_B.mp3","ryo_reply_callout_A":"enemy/hero_reply/ryo_reply_callout_A.mp3","ryo_reply_callout_S":"enemy/hero_reply/ryo_reply_callout_S.mp3","ryo_reply_daze_C":"enemy/hero_reply/ryo_reply_daze_C.mp3","ryo_reply_daze_B":"enemy/hero_reply/ryo_reply_daze_B.mp3","ryo_reply_daze_A":"enemy/hero_reply/ryo_reply_daze_A.mp3","ryo_reply_daze_S":"enemy/hero_reply/ryo_reply_daze_S.mp3","ryo_reply_pride_C":"enemy/hero_reply/ryo_reply_pride_C.mp3","ryo_reply_pride_B":"enemy/hero_reply/ryo_reply_pride_B.mp3","ryo_reply_pride_A":"enemy/hero_reply/ryo_reply_pride_A.mp3","ryo_reply_pride_S":"enemy/hero_reply/ryo_reply_pride_S.mp3","ryo_reply_surrender_C":"enemy/hero_reply/ryo_reply_surrender_C.mp3","ryo_reply_surrender_B":"enemy/hero_reply/ryo_reply_surrender_B.mp3","ryo_reply_surrender_A":"enemy/hero_reply/ryo_reply_surrender_A.mp3","ryo_reply_surrender_S":"enemy/hero_reply/ryo_reply_surrender_S.mp3","aoi_reply_threat_C":"enemy/hero_reply/aoi_reply_threat_C.mp3","aoi_reply_threat_B":"enemy/hero_reply/aoi_reply_threat_B.mp3","aoi_reply_threat_A":"enemy/hero_reply/aoi_reply_threat_A.mp3","aoi_reply_threat_S":"enemy/hero_reply/aoi_reply_threat_S.mp3","aoi_reply_excuse_C":"enemy/hero_reply/aoi_reply_excuse_C.mp3","aoi_reply_excuse_B":"enemy/hero_reply/aoi_reply_excuse_B.mp3","aoi_reply_excuse_A":"enemy/hero_reply/aoi_reply_excuse_A.mp3","aoi_reply_excuse_S":"enemy/hero_reply/aoi_reply_excuse_S.mp3","aoi_reply_plea_C":"enemy/hero_reply/aoi_reply_plea_C.mp3","aoi_reply_plea_B":"enemy/hero_reply/aoi_reply_plea_B.mp3","aoi_reply_plea_A":"enemy/hero_reply/aoi_reply_plea_A.mp3","aoi_reply_plea_S":"enemy/hero_reply/aoi_reply_plea_S.mp3","aoi_reply_insult_C":"enemy/hero_reply/aoi_reply_insult_C.mp3","aoi_reply_insult_B":"enemy/hero_reply/aoi_reply_insult_B.mp3","aoi_reply_insult_A":"enemy/hero_reply/aoi_reply_insult_A.mp3","aoi_reply_insult_S":"enemy/hero_reply/aoi_reply_insult_S.mp3","aoi_reply_callout_C":"enemy/hero_reply/aoi_reply_callout_C.mp3","aoi_reply_callout_B":"enemy/hero_reply/aoi_reply_callout_B.mp3","aoi_reply_callout_A":"enemy/hero_reply/aoi_reply_callout_A.mp3","aoi_reply_callout_S":"enemy/hero_reply/aoi_reply_callout_S.mp3","aoi_reply_daze_C":"enemy/hero_reply/aoi_reply_daze_C.mp3","aoi_reply_daze_B":"enemy/hero_reply/aoi_reply_daze_B.mp3","aoi_reply_daze_A":"enemy/hero_reply/aoi_reply_daze_A.mp3","aoi_reply_daze_S":"enemy/hero_reply/aoi_reply_daze_S.mp3","aoi_reply_pride_C":"enemy/hero_reply/aoi_reply_pride_C.mp3","aoi_reply_pride_B":"enemy/hero_reply/aoi_reply_pride_B.mp3","aoi_reply_pride_A":"enemy/hero_reply/aoi_reply_pride_A.mp3","aoi_reply_pride_S":"enemy/hero_reply/aoi_reply_pride_S.mp3","aoi_reply_surrender_C":"enemy/hero_reply/aoi_reply_surrender_C.mp3","aoi_reply_surrender_B":"enemy/hero_reply/aoi_reply_surrender_B.mp3","aoi_reply_surrender_A":"enemy/hero_reply/aoi_reply_surrender_A.mp3","aoi_reply_surrender_S":"enemy/hero_reply/aoi_reply_surrender_S.mp3","mb_field_defeat_vs_ryo":"subboss/defeat/mb_field_defeat_vs_ryo.mp3","mb_field_defeat_vs_aoi":"subboss/defeat/mb_field_defeat_vs_aoi.mp3","mb_field_reply_ryo_C":"subboss/hero_reply/mb_field_reply_ryo_C.mp3","mb_field_reply_ryo_B":"subboss/hero_reply/mb_field_reply_ryo_B.mp3","mb_field_reply_ryo_A":"subboss/hero_reply/mb_field_reply_ryo_A.mp3","mb_field_reply_ryo_S":"subboss/hero_reply/mb_field_reply_ryo_S.mp3","mb_field_reply_aoi_C":"subboss/hero_reply/mb_field_reply_aoi_C.mp3","mb_field_reply_aoi_B":"subboss/hero_reply/mb_field_reply_aoi_B.mp3","mb_field_reply_aoi_A":"subboss/hero_reply/mb_field_reply_aoi_A.mp3","mb_field_reply_aoi_S":"subboss/hero_reply/mb_field_reply_aoi_S.mp3","mb_cafe_defeat_vs_ryo":"subboss/defeat/mb_cafe_defeat_vs_ryo.mp3","mb_cafe_defeat_vs_aoi":"subboss/defeat/mb_cafe_defeat_vs_aoi.mp3","mb_cafe_reply_ryo_C":"subboss/hero_reply/mb_cafe_reply_ryo_C.mp3","mb_cafe_reply_ryo_B":"subboss/hero_reply/mb_cafe_reply_ryo_B.mp3","mb_cafe_reply_ryo_A":"subboss/hero_reply/mb_cafe_reply_ryo_A.mp3","mb_cafe_reply_ryo_S":"subboss/hero_reply/mb_cafe_reply_ryo_S.mp3","mb_cafe_reply_aoi_C":"subboss/hero_reply/mb_cafe_reply_aoi_C.mp3","mb_cafe_reply_aoi_B":"subboss/hero_reply/mb_cafe_reply_aoi_B.mp3","mb_cafe_reply_aoi_A":"subboss/hero_reply/mb_cafe_reply_aoi_A.mp3","mb_cafe_reply_aoi_S":"subboss/hero_reply/mb_cafe_reply_aoi_S.mp3","mb_art_defeat_vs_ryo":"subboss/defeat/mb_art_defeat_vs_ryo.mp3","mb_art_defeat_vs_aoi":"subboss/defeat/mb_art_defeat_vs_aoi.mp3","mb_art_reply_ryo_C":"subboss/hero_reply/mb_art_reply_ryo_C.mp3","mb_art_reply_ryo_B":"subboss/hero_reply/mb_art_reply_ryo_B.mp3","mb_art_reply_ryo_A":"subboss/hero_reply/mb_art_reply_ryo_A.mp3","mb_art_reply_ryo_S":"subboss/hero_reply/mb_art_reply_ryo_S.mp3","mb_art_reply_aoi_C":"subboss/hero_reply/mb_art_reply_aoi_C.mp3","mb_art_reply_aoi_B":"subboss/hero_reply/mb_art_reply_aoi_B.mp3","mb_art_reply_aoi_A":"subboss/hero_reply/mb_art_reply_aoi_A.mp3","mb_art_reply_aoi_S":"subboss/hero_reply/mb_art_reply_aoi_S.mp3","mb_lib_defeat_vs_ryo":"subboss/defeat/mb_lib_defeat_vs_ryo.mp3","mb_lib_defeat_vs_aoi":"subboss/defeat/mb_lib_defeat_vs_aoi.mp3","mb_lib_reply_ryo_C":"subboss/hero_reply/mb_lib_reply_ryo_C.mp3","mb_lib_reply_ryo_B":"subboss/hero_reply/mb_lib_reply_ryo_B.mp3","mb_lib_reply_ryo_A":"subboss/hero_reply/mb_lib_reply_ryo_A.mp3","mb_lib_reply_ryo_S":"subboss/hero_reply/mb_lib_reply_ryo_S.mp3","mb_lib_reply_aoi_C":"subboss/hero_reply/mb_lib_reply_aoi_C.mp3","mb_lib_reply_aoi_B":"subboss/hero_reply/mb_lib_reply_aoi_B.mp3","mb_lib_reply_aoi_A":"subboss/hero_reply/mb_lib_reply_aoi_A.mp3","mb_lib_reply_aoi_S":"subboss/hero_reply/mb_lib_reply_aoi_S.mp3","gouki_defeat_01":"boss/defeat/gouki_defeat_01.mp3","gouki_defeat_02":"boss/defeat/gouki_defeat_02.mp3","gouki_defeat_03":"boss/defeat/gouki_defeat_03.mp3","gouki_defeat_04":"boss/defeat/gouki_defeat_04.mp3","hall_mon_grunt_attack_01":"enemy/grunts/hall_mon_grunt_attack_01.mp3","hall_mon_grunt_attack_02":"enemy/grunts/hall_mon_grunt_attack_02.mp3","hall_mon_grunt_attack_03":"enemy/grunts/hall_mon_grunt_attack_03.mp3","hall_mon_grunt_hurt_01":"enemy/grunts/hall_mon_grunt_hurt_01.mp3","hall_mon_grunt_hurt_02":"enemy/grunts/hall_mon_grunt_hurt_02.mp3","hall_mon_grunt_hurt_03":"enemy/grunts/hall_mon_grunt_hurt_03.mp3","gouki_grunt_attack_01":"enemy/grunts/gouki_grunt_attack_01.mp3","gouki_grunt_attack_02":"enemy/grunts/gouki_grunt_attack_02.mp3","gouki_grunt_attack_03":"enemy/grunts/gouki_grunt_attack_03.mp3","gouki_grunt_hurt_01":"enemy/grunts/gouki_grunt_hurt_01.mp3","gouki_grunt_hurt_02":"enemy/grunts/gouki_grunt_hurt_02.mp3","gouki_grunt_hurt_03":"enemy/grunts/gouki_grunt_hurt_03.mp3","mb_cafe_grunt_attack_01":"enemy/grunts/mb_cafe_grunt_attack_01.mp3","mb_cafe_grunt_attack_02":"enemy/grunts/mb_cafe_grunt_attack_02.mp3","mb_cafe_grunt_hurt_01":"enemy/grunts/mb_cafe_grunt_hurt_01.mp3","mb_cafe_grunt_hurt_02":"enemy/grunts/mb_cafe_grunt_hurt_02.mp3","mb_art_grunt_attack_01":"enemy/grunts/mb_art_grunt_attack_01.mp3","mb_art_grunt_attack_02":"enemy/grunts/mb_art_grunt_attack_02.mp3","mb_art_grunt_hurt_01":"enemy/grunts/mb_art_grunt_hurt_01.mp3","mb_art_grunt_hurt_02":"enemy/grunts/mb_art_grunt_hurt_02.mp3","mb_field_grunt_attack_01":"enemy/grunts/mb_field_grunt_attack_01.mp3","mb_field_grunt_attack_02":"enemy/grunts/mb_field_grunt_attack_02.mp3","mb_field_grunt_hurt_01":"enemy/grunts/mb_field_grunt_hurt_01.mp3","mb_field_grunt_hurt_02":"enemy/grunts/mb_field_grunt_hurt_02.mp3","mb_lib_grunt_attack_01":"enemy/grunts/mb_lib_grunt_attack_01.mp3","mb_lib_grunt_attack_02":"enemy/grunts/mb_lib_grunt_attack_02.mp3","mb_lib_grunt_hurt_01":"enemy/grunts/mb_lib_grunt_hurt_01.mp3","mb_lib_grunt_hurt_02":"enemy/grunts/mb_lib_grunt_hurt_02.mp3","bully1_trash_01":"enemy/trash_talk/bully1_trash_01.mp3","bully1_trash_02":"enemy/trash_talk/bully1_trash_02.mp3","bully2_trash_01":"enemy/trash_talk/bully2_trash_01.mp3","bully2_trash_02":"enemy/trash_talk/bully2_trash_02.mp3","bully3_trash_01":"enemy/trash_talk/bully3_trash_01.mp3","bully3_trash_02":"enemy/trash_talk/bully3_trash_02.mp3","bully4_trash_01":"enemy/trash_talk/bully4_trash_01.mp3","bully4_trash_02":"enemy/trash_talk/bully4_trash_02.mp3","tut1_trash_01":"enemy/trash_talk/tut1_trash_01.mp3","tut1_trash_02":"enemy/trash_talk/tut1_trash_02.mp3","tut2_trash_01":"enemy/trash_talk/tut2_trash_01.mp3","tut2_trash_02":"enemy/trash_talk/tut2_trash_02.mp3","tut3_trash_01":"enemy/trash_talk/tut3_trash_01.mp3","tut3_trash_02":"enemy/trash_talk/tut3_trash_02.mp3","hollow_trash_01":"enemy/trash_talk/hollow_trash_01.mp3","hollow_trash_02":"enemy/trash_talk/hollow_trash_02.mp3","drum_trash_01":"enemy/trash_talk/drum_trash_01.mp3","drum_trash_02":"enemy/trash_talk/drum_trash_02.mp3","paint_trash_01":"enemy/trash_talk/paint_trash_01.mp3","paint_trash_02":"enemy/trash_talk/paint_trash_02.mp3","hall_mon_trash_01":"enemy/trash_talk/hall_mon_trash_01.mp3","hall_mon_trash_02":"enemy/trash_talk/hall_mon_trash_02.mp3","mb_field_trash_01":"subboss_boss/trash_talk/mb_field_trash_01.mp3","mb_field_trash_02":"subboss_boss/trash_talk/mb_field_trash_02.mp3","mb_cafe_trash_01":"subboss_boss/trash_talk/mb_cafe_trash_01.mp3","mb_cafe_trash_02":"subboss_boss/trash_talk/mb_cafe_trash_02.mp3","mb_art_trash_01":"subboss_boss/trash_talk/mb_art_trash_01.mp3","mb_art_trash_02":"subboss_boss/trash_talk/mb_art_trash_02.mp3","mb_lib_trash_01":"subboss_boss/trash_talk/mb_lib_trash_01.mp3","mb_lib_trash_02":"subboss_boss/trash_talk/mb_lib_trash_02.mp3","gouki_trash_01":"subboss_boss/trash_talk/gouki_trash_01.mp3","gouki_trash_02":"subboss_boss/trash_talk/gouki_trash_02.mp3","gouki_trash_03":"subboss_boss/trash_talk/gouki_trash_03.mp3"};
+  /* All 6 hero categories are rotating no-repeat array pools (built from manifest category/id_note) */
   var LINE = {
-    ryo: { start: ['ryo_battle_start_1', 'ryo_battle_start_2'], kiai: ['ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3'], special: ['ryo_ember_breaker'], taunt: ['ryo_taunt_eat_this'], hurt: ['ryo_hurt_cheap_shot'], victory: ['ryo_victory_stay_down'] },
-    aoi: { start: ['aoi_battle_start_1', 'aoi_battle_start_2'], kiai: ['aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3'], special: ['aoi_special_strike'], taunt: ['aoi_counter_open'], hurt: ['aoi_hurt'], victory: ['aoi_victory'] }
+    ryo: {
+      start: ["ryo_battle_start_1","ryo_battle_start_2","ryo_start_03","ryo_start_04","ryo_start_05","ryo_start_06","ryo_start_07","ryo_start_08","ryo_start_09","ryo_start_10"],
+      kiai: ["ryo_kiai_1","ryo_kiai_2","ryo_kiai_3","ryo_kiai_04","ryo_kiai_05","ryo_kiai_06","ryo_kiai_07","ryo_kiai_08","ryo_kiai_09","ryo_kiai_10"],
+      special: ["ryo_sig_ember_breaker","ryo_sig_detention_slip","ryo_sig_hundred_fist_barrage"],
+      taunt: ["ryo_taunt_eat_this","ryo_taunt_02","ryo_taunt_03","ryo_taunt_04","ryo_taunt_05","ryo_taunt_06","ryo_taunt_07","ryo_taunt_08","ryo_taunt_09","ryo_taunt_10"],
+      hurt: ["ryo_hurt_cheap_shot","ryo_hurt_02","ryo_hurt_03","ryo_hurt_04","ryo_hurt_05","ryo_hurt_06","ryo_hurt_07","ryo_hurt_08","ryo_hurt_09","ryo_hurt_10"],
+      victory: ["ryo_victory_stay_down","ryo_victory_02","ryo_victory_03","ryo_victory_04","ryo_victory_05","ryo_victory_06","ryo_victory_07","ryo_victory_08","ryo_victory_09","ryo_victory_10"]
+    },
+    aoi: {
+      start: ["aoi_battle_start_1","aoi_battle_start_2","aoi_start_03","aoi_start_04","aoi_start_05","aoi_start_06","aoi_start_07","aoi_start_08","aoi_start_09","aoi_start_10"],
+      kiai: ["aoi_kiai_1","aoi_kiai_2","aoi_kiai_3","aoi_kiai_04","aoi_kiai_05","aoi_kiai_06","aoi_kiai_07","aoi_kiai_08","aoi_kiai_09","aoi_kiai_10"],
+      special: ["aoi_sig_hundred_petal_cut","aoi_sig_five_step_cut","aoi_sig_wildfire_rush"],
+      taunt: ["aoi_counter_open","aoi_taunt_02","aoi_taunt_03","aoi_taunt_04","aoi_taunt_05","aoi_taunt_06","aoi_taunt_07","aoi_taunt_08","aoi_taunt_09","aoi_taunt_10"],
+      hurt: ["aoi_hurt","aoi_hurt_02","aoi_hurt_03","aoi_hurt_04","aoi_hurt_05","aoi_hurt_06","aoi_hurt_07","aoi_hurt_08","aoi_hurt_09","aoi_hurt_10"],
+      victory: ["aoi_victory","aoi_victory_02","aoi_victory_03","aoi_victory_04","aoi_victory_05","aoi_victory_06","aoi_victory_07","aoi_victory_08","aoi_victory_09","aoi_victory_10"]
+    }
   };
-  /* unwired until Ernest records new signature takes */
-  var DISABLED = { ryo_ember_breaker: 1 };
+  var FILES = {
+    ryo: [].concat(LINE.ryo.start, LINE.ryo.kiai, LINE.ryo.special, LINE.ryo.taunt, LINE.ryo.hurt, LINE.ryo.victory),
+    aoi: [].concat(LINE.aoi.start, LINE.aoi.kiai, LINE.aoi.special, LINE.aoi.taunt, LINE.aoi.hurt, LINE.aoi.victory)
+  };
+  /* Signature card -> pre-impact callout timing (scaled by 1/battleSpd; Detention Slip plays while arming) */
+  var SIG_MAP = {
+    r_fff: { who: 'ryo', clip: 'ryo_sig_ember_breaker', delay: 2450 },
+    r_ds:  { who: 'ryo', clip: 'ryo_sig_detention_slip', delay: 0, arm: 1 },
+    r_hfb: { who: 'ryo', clip: 'ryo_sig_hundred_fist_barrage', delay: 150 },
+    a_hpc: { who: 'aoi', clip: 'aoi_sig_hundred_petal_cut', delay: 150 },
+    a_fsc: { who: 'aoi', clip: 'aoi_sig_five_step_cut', delay: 150 },
+    a_rfg: { who: 'aoi', clip: 'aoi_sig_wildfire_rush', delay: 400 }
+  };
+  var TRASH = {"ryo":{"hi":["ryo_trash_hi_01","ryo_trash_hi_02","ryo_trash_hi_03","ryo_trash_hi_04","ryo_trash_hi_05","ryo_trash_hi_06"],"lo":["ryo_trash_lo_01","ryo_trash_lo_02","ryo_trash_lo_03","ryo_trash_lo_04","ryo_trash_lo_05","ryo_trash_lo_06"]},"aoi":{"hi":["aoi_trash_hi_01","aoi_trash_hi_02","aoi_trash_hi_03","aoi_trash_hi_04","aoi_trash_hi_05","aoi_trash_hi_06"],"lo":["aoi_trash_lo_01","aoi_trash_lo_02","aoi_trash_lo_03","aoi_trash_lo_04","aoi_trash_lo_05","aoi_trash_lo_06"]}};
+  var DUO = {"pairs":[["duo_trash_01_ryo","duo_trash_01_aoi"],["duo_trash_02_ryo","duo_trash_02_aoi"],["duo_trash_03_ryo","duo_trash_03_aoi"]],"gouki":{"fierce":"duo_gouki_fierce_ryo","strategic":"duo_gouki_strategic_ryo","balanced":"duo_gouki_balanced_ryo"}};
+  var ENEMY_TRASH = {"bully1":["bully1_trash_01","bully1_trash_02"],"bully2":["bully2_trash_01","bully2_trash_02"],"bully3":["bully3_trash_01","bully3_trash_02"],"bully4":["bully4_trash_01","bully4_trash_02"],"tut1":["tut1_trash_01","tut1_trash_02"],"tut2":["tut2_trash_01","tut2_trash_02"],"tut3":["tut3_trash_01","tut3_trash_02"],"hollow":["hollow_trash_01","hollow_trash_02"],"drum":["drum_trash_01","drum_trash_02"],"paint":["paint_trash_01","paint_trash_02"],"hall_mon":["hall_mon_trash_01","hall_mon_trash_02"]};
+  var ENEMY_DEFEAT = {"bully1":[["bully1_defeat_01","daze"],["bully1_defeat_02","daze"],["bully1_defeat_03","plea"],["bully1_defeat_04","callout"]],"bully2":[["bully2_defeat_01","pride"],["bully2_defeat_02","excuse"],["bully2_defeat_03","pride"],["bully2_defeat_04","callout"]],"bully3":[["bully3_defeat_01","insult"],["bully3_defeat_02","daze"],["bully3_defeat_03","plea"],["bully3_defeat_04","threat"]],"bully4":[["bully4_defeat_01","pride"],["bully4_defeat_02","daze"],["bully4_defeat_03","pride"],["bully4_defeat_04","excuse"]],"tut1":[["tut1_defeat_01","daze"],["tut1_defeat_02","daze"],["tut1_defeat_03","plea"],["tut1_defeat_04","excuse"]],"tut2":[["tut2_defeat_01","daze"],["tut2_defeat_02","daze"],["tut2_defeat_03","plea"],["tut2_defeat_04","pride"]],"tut3":[["tut3_defeat_01","daze"],["tut3_defeat_02","daze"],["tut3_defeat_03","surrender"],["tut3_defeat_04","callout"]],"hollow":[["hollow_defeat_01","daze"],["hollow_defeat_02","daze"],["hollow_defeat_03","plea"],["hollow_defeat_04","excuse"]],"drum":[["drum_defeat_01","daze"],["drum_defeat_02","daze"],["drum_defeat_03","daze"],["drum_defeat_04","pride"]],"paint":[["paint_defeat_01","daze"],["paint_defeat_02","insult"],["paint_defeat_03","daze"],["paint_defeat_04","surrender"]],"hall_mon":[["hall_mon_defeat_01","threat"],["hall_mon_defeat_02","threat"],["hall_mon_defeat_03","callout"],["hall_mon_defeat_04","pride"]]};
+  var HERO_REPLY = {"ryo":{"threat":{"C":"ryo_reply_threat_C","B":"ryo_reply_threat_B","A":"ryo_reply_threat_A","S":"ryo_reply_threat_S"},"excuse":{"C":"ryo_reply_excuse_C","B":"ryo_reply_excuse_B","A":"ryo_reply_excuse_A","S":"ryo_reply_excuse_S"},"plea":{"C":"ryo_reply_plea_C","B":"ryo_reply_plea_B","A":"ryo_reply_plea_A","S":"ryo_reply_plea_S"},"insult":{"C":"ryo_reply_insult_C","B":"ryo_reply_insult_B","A":"ryo_reply_insult_A","S":"ryo_reply_insult_S"},"callout":{"C":"ryo_reply_callout_C","B":"ryo_reply_callout_B","A":"ryo_reply_callout_A","S":"ryo_reply_callout_S"},"daze":{"C":"ryo_reply_daze_C","B":"ryo_reply_daze_B","A":"ryo_reply_daze_A","S":"ryo_reply_daze_S"},"pride":{"C":"ryo_reply_pride_C","B":"ryo_reply_pride_B","A":"ryo_reply_pride_A","S":"ryo_reply_pride_S"},"surrender":{"C":"ryo_reply_surrender_C","B":"ryo_reply_surrender_B","A":"ryo_reply_surrender_A","S":"ryo_reply_surrender_S"}},"aoi":{"threat":{"C":"aoi_reply_threat_C","B":"aoi_reply_threat_B","A":"aoi_reply_threat_A","S":"aoi_reply_threat_S"},"excuse":{"C":"aoi_reply_excuse_C","B":"aoi_reply_excuse_B","A":"aoi_reply_excuse_A","S":"aoi_reply_excuse_S"},"plea":{"C":"aoi_reply_plea_C","B":"aoi_reply_plea_B","A":"aoi_reply_plea_A","S":"aoi_reply_plea_S"},"insult":{"C":"aoi_reply_insult_C","B":"aoi_reply_insult_B","A":"aoi_reply_insult_A","S":"aoi_reply_insult_S"},"callout":{"C":"aoi_reply_callout_C","B":"aoi_reply_callout_B","A":"aoi_reply_callout_A","S":"aoi_reply_callout_S"},"daze":{"C":"aoi_reply_daze_C","B":"aoi_reply_daze_B","A":"aoi_reply_daze_A","S":"aoi_reply_daze_S"},"pride":{"C":"aoi_reply_pride_C","B":"aoi_reply_pride_B","A":"aoi_reply_pride_A","S":"aoi_reply_pride_S"},"surrender":{"C":"aoi_reply_surrender_C","B":"aoi_reply_surrender_B","A":"aoi_reply_surrender_A","S":"aoi_reply_surrender_S"}}};
+  var SUBBOSS_TRASH = {"mb_field":["mb_field_trash_01","mb_field_trash_02"],"mb_cafe":["mb_cafe_trash_01","mb_cafe_trash_02"],"mb_art":["mb_art_trash_01","mb_art_trash_02"],"mb_lib":["mb_lib_trash_01","mb_lib_trash_02"],"gouki":["gouki_trash_01","gouki_trash_02","gouki_trash_03"]};
+  var SUBBOSS_DEFEAT = {"mb_field":{"ryo":"mb_field_defeat_vs_ryo","aoi":"mb_field_defeat_vs_aoi"},"mb_cafe":{"ryo":"mb_cafe_defeat_vs_ryo","aoi":"mb_cafe_defeat_vs_aoi"},"mb_art":{"ryo":"mb_art_defeat_vs_ryo","aoi":"mb_art_defeat_vs_aoi"},"mb_lib":{"ryo":"mb_lib_defeat_vs_ryo","aoi":"mb_lib_defeat_vs_aoi"}};
+  var SUBBOSS_REPLY = {"mb_field":{"ryo":{"C":"mb_field_reply_ryo_C","B":"mb_field_reply_ryo_B","A":"mb_field_reply_ryo_A","S":"mb_field_reply_ryo_S"},"aoi":{"C":"mb_field_reply_aoi_C","B":"mb_field_reply_aoi_B","A":"mb_field_reply_aoi_A","S":"mb_field_reply_aoi_S"}},"mb_cafe":{"ryo":{"C":"mb_cafe_reply_ryo_C","B":"mb_cafe_reply_ryo_B","A":"mb_cafe_reply_ryo_A","S":"mb_cafe_reply_ryo_S"},"aoi":{"C":"mb_cafe_reply_aoi_C","B":"mb_cafe_reply_aoi_B","A":"mb_cafe_reply_aoi_A","S":"mb_cafe_reply_aoi_S"}},"mb_art":{"ryo":{"C":"mb_art_reply_ryo_C","B":"mb_art_reply_ryo_B","A":"mb_art_reply_ryo_A","S":"mb_art_reply_ryo_S"},"aoi":{"C":"mb_art_reply_aoi_C","B":"mb_art_reply_aoi_B","A":"mb_art_reply_aoi_A","S":"mb_art_reply_aoi_S"}},"mb_lib":{"ryo":{"C":"mb_lib_reply_ryo_C","B":"mb_lib_reply_ryo_B","A":"mb_lib_reply_ryo_A","S":"mb_lib_reply_ryo_S"},"aoi":{"C":"mb_lib_reply_aoi_C","B":"mb_lib_reply_aoi_B","A":"mb_lib_reply_aoi_A","S":"mb_lib_reply_aoi_S"}}};
+  var BOSS_DEFEAT = [["gouki_defeat_01","surrender"],["gouki_defeat_02","threat"],["gouki_defeat_03","pride"],["gouki_defeat_04","callout"]];
+  var ENEMY_GRUNT = {"hall_mon":{"attack":["hall_mon_grunt_attack_01","hall_mon_grunt_attack_02","hall_mon_grunt_attack_03"],"hurt":["hall_mon_grunt_hurt_01","hall_mon_grunt_hurt_02","hall_mon_grunt_hurt_03"]},"gouki":{"attack":["gouki_grunt_attack_01","gouki_grunt_attack_02","gouki_grunt_attack_03"],"hurt":["gouki_grunt_hurt_01","gouki_grunt_hurt_02","gouki_grunt_hurt_03"]},"mb_cafe":{"attack":["mb_cafe_grunt_attack_01","mb_cafe_grunt_attack_02"],"hurt":["mb_cafe_grunt_hurt_01","mb_cafe_grunt_hurt_02"]},"mb_art":{"attack":["mb_art_grunt_attack_01","mb_art_grunt_attack_02"],"hurt":["mb_art_grunt_hurt_01","mb_art_grunt_hurt_02"]},"mb_field":{"attack":["mb_field_grunt_attack_01","mb_field_grunt_attack_02"],"hurt":["mb_field_grunt_hurt_01","mb_field_grunt_hurt_02"]},"mb_lib":{"attack":["mb_lib_grunt_attack_01","mb_lib_grunt_attack_02"],"hurt":["mb_lib_grunt_hurt_01","mb_lib_grunt_hurt_02"]}};
+  /* Legacy reference clips stay disabled */
+  var DISABLED = { ryo_ember_breaker: 1, aoi_special_strike: 1 };
   var CHANCE = { start: 0.35, kiai: 0.35, special: 1.0, taunt: 0.30, hurt: 0.30, victory: 0.40 };
   var CD = { kiai: 2500, special: 25000, taunt: 25000, hurt: 25000 };
   var SPOKEN = { start: 1, taunt: 1, hurt: 1, special: 1 };
   var GLOBAL_GAP = 8000;
-  var PRI = { kiai: 1, hurt: 2, special: 3, taunt: 3, start: 4, victory: 5 };
-  var V = { buf: {}, loading: {}, failed: {}, cur: null, log: [], last: {}, rot: {}, rotLast: {}, match: null, startRolled: null, spokenAt: -1e9, loads: 0, stops: 0, plays: 0, blocked: 0, vol: 1, enabled: true, force: false, ducks: 0, buses: {} };
+  var EXCHANGE_CHANCE = 0.20;
+  var EXCHANGE_CD = 120000; /* 2-minute cross-battle cooldown for regular enemy trash-talk / KO exchanges */
+  var BANTER_CD = 25000;
+  var PRI = { kiai: 1, hurt: 2, special: 3, taunt: 3, start: 4, victory: 5, exchange: 6 };
+  var V = {
+    buf: {}, loading: {}, failed: {}, cbs: {},
+    cur: null, eCur: null, log: [], last: {}, rot: {}, rotLast: {},
+    match: null, startRolled: null, spokenAt: -1e9,
+    exLastAt: -1e9, banterAt: -1e9, regTrashMatch: null, koExMatch: null,
+    sigTimer: null, sigTok: 0, seqTimer: null, seqTok: 0, seqActive: false,
+    loads: 0, stops: 0, plays: 0, blocked: 0, vol: 1, enabled: true, force: false, ducks: 0, buses: {}
+  };
   function now() { return Date.now(); }
   function A() { return root.AUDIO && root.AUDIO.st; }
   function ctx() { var a = A(); return a && a.ctx; }
-  function log(o) { o.t = Math.round(performance.now()); V.log.push(o); if (V.log.length > 200) V.log.splice(0, 100); }
-  function url(who, k) { return DIR + who + '/' + k + '.wav?v=v6729'; }
-  function load(who, k) {
-    if (V.buf[k] || V.loading[k] || V.failed[k]) return;
-    var c = ctx(); if (!c || !root.fetch) return;
+  function log(o) { o.t = Math.round(performance.now()); V.log.push(o); if (V.log.length > 260) V.log.splice(0, 120); }
+  function clipUrl(k) { var p = CLIPS[k]; return p ? (DIR + p + VER) : null; }
+  function loadClip(k, cb) {
+    if (!k || !CLIPS[k]) { if (cb) cb(false); return; }
+    if (V.buf[k]) { if (cb) cb(true); return; }
+    if (V.failed[k]) { if (cb) cb(false); return; }
+    if (cb) { (V.cbs[k] = V.cbs[k] || []).push(cb); }
+    if (V.loading[k]) return;
+    var c = ctx(), u = clipUrl(k);
+    if (!c || !root.fetch || !u) {
+      var list0 = V.cbs[k]; delete V.cbs[k];
+      if (list0) list0.forEach(function (fn) { try { fn(false); } catch (e) {} });
+      return;
+    }
     V.loading[k] = 1;
-    root.fetch(url(who, k), { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    function finish(ok) {
+      delete V.loading[k];
+      var list = V.cbs[k]; delete V.cbs[k];
+      if (list) list.forEach(function (fn) { try { fn(ok); } catch (e) {} });
+    }
+    root.fetch(u, { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
       .then(function (ab) { return new Promise(function (res, rej) { var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); })
-      .then(function (b) { V.buf[k] = b; delete V.loading[k]; V.loads++; }, function () { V.failed[k] = 1; delete V.loading[k]; });
+      .then(function (b) { V.buf[k] = b; V.loads++; finish(true); }, function () { V.failed[k] = 1; finish(false); });
   }
-  function preload() { Object.keys(FILES).forEach(function (w) { FILES[w].forEach(function (k) { load(w, k); }); }); }
+  function preloadForEnemy(eid) {
+    var e = normEnemy(eid); if (!e) return;
+    if (ENEMY_GRUNT[e]) { ENEMY_GRUNT[e].attack.forEach(function (k) { loadClip(k); }); ENEMY_GRUNT[e].hurt.forEach(function (k) { loadClip(k); }); }
+    if (ENEMY_TRASH[e]) ENEMY_TRASH[e].forEach(function (k) { loadClip(k); });
+    if (ENEMY_DEFEAT[e]) ENEMY_DEFEAT[e].forEach(function (p) { loadClip(p[0]); });
+    if (SUBBOSS_TRASH[e]) SUBBOSS_TRASH[e].forEach(function (k) { loadClip(k); });
+    if (SUBBOSS_DEFEAT[e]) Object.keys(SUBBOSS_DEFEAT[e]).forEach(function (w) { loadClip(SUBBOSS_DEFEAT[e][w]); });
+    if (SUBBOSS_REPLY[e]) Object.keys(SUBBOSS_REPLY[e]).forEach(function (w) { Object.keys(SUBBOSS_REPLY[e][w]).forEach(function (rk) { loadClip(SUBBOSS_REPLY[e][w][rk]); }); });
+    if (e === 'gouki') BOSS_DEFEAT.forEach(function (p) { loadClip(p[0]); });
+  }
+  function preload(whoOnly) {
+    var ws = whoOnly && FILES[whoOnly] ? [whoOnly] : Object.keys(FILES);
+    ws.forEach(function (w) { FILES[w].forEach(function (k) { loadClip(k); }); });
+    var st = S();
+    if (st && st.foe) preloadForEnemy(st.foe);
+  }
   function sfxVol() { var a = A(); return a && a.sfxVol != null ? a.sfxVol : 1; }
   function muted() { var a = A(); return !a || !a.ctx || !a.sfxOn || (a.sfxVol != null && a.sfxVol <= 0) || !V.enabled || V.vol <= 0; }
   /* separate bus nodes: battle voices, story/narrator, overworld barks */
@@ -126956,16 +127035,27 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     } catch (e) { return a.vox || a.master || a.ctx.destination; }
   }
   function pool(who, kind) { var L = LINE[who] && LINE[who][kind]; if (!L) return []; return Array.isArray(L) ? L.filter(function (k) { return !DISABLED[k]; }) : (DISABLED[L] ? [] : [L]); }
+  function pickFrom(list, rotKey) {
+    if (!list || !list.length) return null;
+    var i = V.rot[rotKey] || 0, k = list[i % list.length];
+    if (list.length > 1 && V.rotLast[rotKey] === k) { i++; k = list[i % list.length]; }
+    V.rot[rotKey] = i + 1;
+    V.rotLast[rotKey] = k;
+    return k;
+  }
   function pick(who, kind) {
     var P = pool(who, kind); if (!P.length) return null;
     var key = who + ':' + kind, i = V.rot[key] || 0, k = P[i % P.length];
     if (P.length > 1 && V.rotLast[key] === k) { i++; k = P[i % P.length]; }
     return k;
   }
-  function commitPick(who, kind) { var key = who + ':' + kind; V.rot[key] = (V.rot[key] || 0) + 1; }
+  function commitPick(who, kind, k) { var key = who + ':' + kind; V.rot[key] = (V.rot[key] || 0) + 1; if (k) V.rotLast[key] = k; }
+  function clearSigTimer() { if (V.sigTimer) { clearTimeout(V.sigTimer); V.sigTimer = null; } V.sigTok++; }
+  function clearSeqTimer() { if (V.seqTimer) { clearTimeout(V.seqTimer); V.seqTimer = null; } V.seqTok++; V.seqActive = false; }
   function stop(why, keepVictory) {
+    if (!keepVictory) { clearSigTimer(); clearSeqTimer(); }
     var c = V.cur; if (!c) return false;
-    if (keepVictory && c.kind === 'victory') return false;
+    if (keepVictory && (c.kind === 'victory' || c.kind === 'exchange')) return false;
     V.cur = null; V.stops++;
     try { var t = c.ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0, t + 0.03); c.s.stop(t + 0.035); } catch (e) { try { c.s.stop(); } catch (e2) {} }
     log({ ev: 'stop', k: c.k, why: why || '' });
@@ -126976,7 +127066,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     if (!LINE[who] || !LINE[who][kind]) return false;
     var force = !!(opt.force || V.force);
     var k = key || pick(who, kind);
-    if (!k || DISABLED[k]) { log({ ev: 'disabled', k: k || null, kind: kind, who: who }); return false; }
+    if (!k || DISABLED[k] || !CLIPS[k]) { log({ ev: 'disabled', k: k || null, kind: kind, who: who }); return false; }
     if (muted()) { V.blocked++; log({ ev: 'muted', k: k, kind: kind }); return false; }
     var t = now();
     if (!force) {
@@ -126990,13 +127080,19 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       if (Math.random() >= ch) { log({ ev: 'chance', k: k, kind: kind, p: ch }); return false; }
     }
     var c = ctx();
-    if (!V.buf[k]) { load(who, k); log({ ev: 'notready', k: k }); return false; }
-    /* single-speaker cutoff: a new line from the same speaker cleanly cuts off their previous clip */
+    if (!V.buf[k]) {
+      loadClip(k, (opt.awaitLoad || force || kind === 'special') ? function (ok) {
+        if (ok && (!opt.match || opt.match === V.match)) say(who, kind, k, Object.assign({}, opt, { awaitLoad: false, force: true }));
+      } : null);
+      log({ ev: 'notready', k: k, kind: kind });
+      return false;
+    }
+    /* single-speaker cutoff: a new line cleanly cuts off the previous clip */
     if (V.cur) {
       if (!force && kind !== 'victory' && V.cur.who !== who && PRI[V.cur.kind] > PRI[kind] && !V.cur.ended) { log({ ev: 'skip-busy', k: k, cur: V.cur.k }); return false; }
       stop('replace');
     }
-    if (!key) commitPick(who, kind);
+    if (!key) commitPick(who, kind, k);
     if (CD[kind]) V.last[who + ':' + kind] = t;
     if (SPOKEN[kind]) V.spokenAt = t;
     var a = A(), s = c.createBufferSource(), g = c.createGain();
@@ -127017,44 +127113,353 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function S() { try { return root.FFF_UI && root.FFF_UI.ST; } catch (e) { return null; } }
   function me() { var st = S(); return st ? st.me : null; }
   function hero() { var m = me(); return m === 'ryo' || m === 'aoi' ? m : null; }
+  function battleSpd() { var st = S(); return ((st && st.speed) || 1) * ((st && st.set && st.set.fast) ? 2 : 1); }
+  function normEnemy(id) {
+    if (!id) return null;
+    var s = String(id).replace(/g$/, '');
+    if (ENEMY_DEFEAT[s] || SUBBOSS_DEFEAT[s] || s === 'gouki' || ENEMY_GRUNT[s] || ENEMY_TRASH[s] || SUBBOSS_TRASH[s]) return s;
+    return null;
+  }
+  function storyLead() {
+    try { var sv = root.WORLD_API && root.WORLD_API.SAVE && root.WORLD_API.SAVE(); if (sv && (sv.act === 'ryo' || sv.act === 'aoi')) return sv.act; } catch (e) {}
+    return hero() || 'ryo';
+  }
+  function currentRank() {
+    try {
+      var st = S();
+      if (root.FFF_GRADE && /^[CBAS]$/.test(root.FFF_GRADE)) return root.FFF_GRADE;
+      if (st && st.story && st.story.grade && st.story.grade.k) return st.story.grade.k;
+      if (root.FFF_ENGINE && root.FFF_ENGINE.grade && st && st.gs && st.b && st.b.s && st.b.s[0]) {
+        var gr = root.FFF_ENGINE.grade(st.gs, st.b.s[0].hp);
+        if (gr && gr.k) return gr.k;
+      }
+    } catch (e) {}
+    return 'B';
+  }
+  /* Play a single non-LINE clip (callout/exchange/banter) on the battle bus, zero BGM ducking */
+  function playRaw(k, meta, onDone) {
+    if (!k || DISABLED[k] || !CLIPS[k] || muted()) { if (onDone) onDone(false); return false; }
+    var c = ctx(); if (!c || !V.buf[k]) { if (onDone) onDone(false); return false; }
+    var kind = (meta && meta.kind) || 'exchange';
+    var who = (meta && meta.who) || 'enemy';
+    if (V.cur) {
+      var prev = V.cur; V.cur = null; V.stops++;
+      try { var t0 = prev.ctx.currentTime; prev.g.gain.cancelScheduledValues(t0); prev.g.gain.setValueAtTime(prev.g.gain.value, t0); prev.g.gain.linearRampToValueAtTime(0, t0 + 0.03); prev.s.stop(t0 + 0.035); } catch (e) { try { prev.s.stop(); } catch (e2) {} }
+      log({ ev: 'stop', k: prev.k, why: 'replace' });
+    }
+    var a = A(), s = c.createBufferSource(), g = c.createGain();
+    s.buffer = V.buf[k];
+    var lvl = kind === 'kiai' ? BUSES.battle_kiai : kind === 'hurt' ? BUSES.battle_hurt : BUSES.battle_callout;
+    var peak = lvl * sfxVol() * V.vol;
+    g.gain.value = peak;
+    s.connect(g); g.connect(bus('battle') || a.vox || a.master || c.destination);
+    var rec = { s: s, g: g, ctx: c, k: k, kind: kind, who: who, ended: false, gain: peak };
+    V.cur = rec; V.plays++;
+    if (meta && meta.spoken) V.spokenAt = now();
+    s.onended = function () {
+      rec.ended = true; if (V.cur === rec) V.cur = null;
+      try { s.disconnect(); g.disconnect(); } catch (e2) {}
+      log({ ev: 'ended', k: k });
+      if (onDone) onDone(true);
+    };
+    s.start(c.currentTime);
+    log({ ev: 'play', k: k, kind: kind, who: who, gain: +peak.toFixed(3), seq: !!(meta && meta.seq), part: (meta && meta.part) || 0, exchange: (meta && meta.exchange) || '' });
+    return true;
+  }
+  /* Two-part paired sequence: loads BOTH clips before playing; never plays one half alone */
+  function playSequence(clip1, clip2, opt) {
+    opt = opt || {};
+    if (!clip1 || !clip2 || DISABLED[clip1] || DISABLED[clip2] || !CLIPS[clip1] || !CLIPS[clip2]) {
+      log({ ev: 'seq-invalid', c1: clip1 || null, c2: clip2 || null });
+      return false;
+    }
+    if (muted()) { V.blocked++; log({ ev: 'muted', k: clip1, kind: 'exchange' }); return false; }
+    clearSeqTimer();
+    var tok = ++V.seqTok;
+    V.seqActive = true;
+    var loaded = 0, okAll = true;
+    function onBothReady() {
+      if (tok !== V.seqTok) return;
+      if (!okAll || !V.buf[clip1] || !V.buf[clip2]) {
+        V.seqActive = false;
+        log({ ev: 'seq-abort-missing', c1: clip1, c2: clip2 });
+        return;
+      }
+      var exTag = opt.exchange || 'pair';
+      var started = playRaw(clip1, { kind: 'exchange', who: opt.who1 || 'enemy', seq: true, part: 1, exchange: exTag, spoken: !!opt.spoken }, function (ok1) {
+        if (tok !== V.seqTok || !ok1) { if (tok === V.seqTok) V.seqActive = false; return; }
+        V.seqTimer = setTimeout(function () {
+          V.seqTimer = null;
+          if (tok !== V.seqTok) return;
+          playRaw(clip2, { kind: 'exchange', who: opt.who2 || hero() || 'ryo', seq: true, part: 2, exchange: exTag, spoken: !!opt.spoken }, function () {
+            if (tok === V.seqTok) V.seqActive = false;
+          });
+        }, opt.gapMs != null ? opt.gapMs : 160);
+      });
+      if (!started) V.seqActive = false;
+    }
+    [clip1, clip2].forEach(function (cid) {
+      loadClip(cid, function (ok) {
+        if (!ok) okAll = false;
+        loaded++;
+        if (loaded === 2) onBothReady();
+      });
+    });
+    return true;
+  }
+  /* Enemy grunts: non-verbal effort sounds on battle bus (0.45), rotating without repeat, never blocking spoken lines */
+  function playEnemyGrunt(enemyId, gKind, opt) {
+    opt = opt || {};
+    var e = normEnemy(enemyId), poolObj = e && ENEMY_GRUNT[e];
+    if (!poolObj) return false;
+    var list = gKind === 'hurt' ? poolObj.hurt : poolObj.attack;
+    if (!list || !list.length || muted()) return false;
+    var k = pickFrom(list, 'egrunt:' + e + ':' + gKind);
+    if (!k) return false;
+    if (!V.buf[k]) { loadClip(k); log({ ev: 'notready', k: k, kind: 'enemy_grunt' }); return false; }
+    var c = ctx(), a = A(); if (!c || !a) return false;
+    if (V.eCur) {
+      var prev = V.eCur; V.eCur = null;
+      try { prev.s.stop(0); prev.s.disconnect(); prev.g.disconnect(); } catch (e0) {}
+    }
+    var s = c.createBufferSource(), g = c.createGain();
+    s.buffer = V.buf[k];
+    var lvl = gKind === 'hurt' ? BUSES.battle_hurt : BUSES.battle_kiai;
+    var peak = lvl * sfxVol() * V.vol;
+    g.gain.value = peak;
+    s.connect(g); g.connect(bus('battle') || a.vox || a.master || c.destination);
+    var rec = { s: s, g: g, ctx: c, k: k, kind: 'enemy_grunt', who: e };
+    V.eCur = rec; V.plays++;
+    s.onended = function () { if (V.eCur === rec) V.eCur = null; try { s.disconnect(); g.disconnect(); } catch (e2) {} };
+    s.start(c.currentTime);
+    log({ ev: 'play', k: k, kind: 'enemy_grunt_' + gKind, who: e, gain: +peak.toFixed(3) });
+    return true;
+  }
+  /* Regular enemy battle trash-talk (20% chance, 120s cross-battle cooldown; enemy line -> hero reply) */
+  function triggerRegularTrash(enemyId, heroId, opt) {
+    opt = opt || {};
+    var e = normEnemy(enemyId), h = (heroId === 'aoi' || heroId === 'ryo') ? heroId : hero();
+    if (!e || !h || !ENEMY_TRASH[e] || !ENEMY_TRASH[e].length) return false;
+    var force = !!(opt.force || V.force);
+    var t = now();
+    if (!force) {
+      if (t - V.exLastAt < EXCHANGE_CD) { log({ ev: 'ex-cooldown', enemy: e, rem: EXCHANGE_CD - (t - V.exLastAt) }); return false; }
+      if (t - V.spokenAt < GLOBAL_GAP) { log({ ev: 'spacing', kind: 'regular_trash', enemy: e }); return false; }
+      if (Math.random() >= EXCHANGE_CHANCE) { log({ ev: 'ex-chance', enemy: e, p: EXCHANGE_CHANCE }); return false; }
+    }
+    var c1 = pickFrom(ENEMY_TRASH[e], 'etrash:' + e);
+    var c2 = pickFrom(pool(h, 'taunt'), 'ereply_taunt:' + h);
+    if (!c1 || !c2) return false;
+    V.exLastAt = t;
+    V.regTrashMatch = V.match;
+    return playSequence(c1, c2, { who1: e, who2: h, exchange: 'regular_trash', spoken: true, gapMs: opt.gapMs });
+  }
+  /* Sub-boss / boss mid-battle banter (not part of defeat exchange) */
+  function triggerSubbossBossBanter(enemyId, opt) {
+    opt = opt || {};
+    var e = normEnemy(enemyId);
+    if (!e || !SUBBOSS_TRASH[e] || !SUBBOSS_TRASH[e].length) return false;
+    var force = !!(opt.force || V.force);
+    var t = now();
+    if (!force) {
+      if (t - V.banterAt < BANTER_CD) return false;
+      if (t - V.spokenAt < GLOBAL_GAP) return false;
+    }
+    var k = pickFrom(SUBBOSS_TRASH[e], 'sbtrash:' + e);
+    if (!k) return false;
+    V.banterAt = t;
+    if (!V.buf[k]) {
+      loadClip(k, function (ok) { if (ok && V.match) playRaw(k, { kind: 'banter', who: e, spoken: true }); });
+      return true;
+    }
+    return playRaw(k, { kind: 'banter', who: e, spoken: true });
+  }
+  /* Defeat exchanges: Sub-boss & Boss ALWAYS 100%; Regular enemy 20% + 120s cross-battle cooldown */
+  function triggerDefeatExchange(enemyId, heroId, rank, opt) {
+    opt = opt || {};
+    var e = normEnemy(enemyId), h = (heroId === 'aoi' || heroId === 'ryo') ? heroId : hero();
+    var rk = (rank === 'S' || rank === 'A' || rank === 'B' || rank === 'C') ? rank : currentRank();
+    if (!e || !h) return false;
+    var force = !!(opt.force || V.force);
+    var c1 = null, c2 = null, exType = null;
+    if (SUBBOSS_DEFEAT[e]) {
+      var lead = opt.lead || storyLead();
+      c1 = SUBBOSS_DEFEAT[e][lead] || SUBBOSS_DEFEAT[e][h];
+      c2 = SUBBOSS_REPLY[e] && SUBBOSS_REPLY[e][h] && (SUBBOSS_REPLY[e][h][rk] || SUBBOSS_REPLY[e][h].B);
+      exType = 'subboss_defeat';
+    } else if (e === 'gouki') {
+      var bi = opt.lineIdx != null ? (opt.lineIdx | 0) : 0;
+      var brow = BOSS_DEFEAT[bi] || BOSS_DEFEAT[0];
+      c1 = brow && brow[0];
+      var bkind = opt.kind || (brow && brow[1]) || 'surrender';
+      c2 = HERO_REPLY[h] && HERO_REPLY[h][bkind] && (HERO_REPLY[h][bkind][rk] || HERO_REPLY[h][bkind].B);
+      exType = 'boss_defeat';
+    } else if (ENEMY_DEFEAT[e]) {
+      var t = now();
+      if (!force) {
+        if (t - V.exLastAt < EXCHANGE_CD) { log({ ev: 'ex-cooldown', enemy: e, kind: 'regular_defeat', rem: EXCHANGE_CD - (t - V.exLastAt) }); return false; }
+        if (Math.random() >= EXCHANGE_CHANCE) { log({ ev: 'ex-chance', enemy: e, kind: 'regular_defeat', p: EXCHANGE_CHANCE }); return false; }
+      }
+      var ri = opt.lineIdx != null ? (opt.lineIdx | 0) : 0;
+      var rrow = ENEMY_DEFEAT[e][ri] || ENEMY_DEFEAT[e][0];
+      c1 = rrow && rrow[0];
+      var rkind = opt.kind || (rrow && rrow[1]) || 'daze';
+      c2 = HERO_REPLY[h] && HERO_REPLY[h][rkind] && (HERO_REPLY[h][rkind][rk] || HERO_REPLY[h][rkind].B);
+      exType = 'regular_defeat';
+      V.exLastAt = t;
+    } else {
+      return false;
+    }
+    if (!c1 || !c2) return false;
+    V.koExMatch = V.match;
+    return playSequence(c1, c2, { who1: e, who2: h, exchange: exType, spoken: false, gapMs: opt.gapMs != null ? opt.gapMs : 180 });
+  }
+  function playTrashTalk(who, band, idx, opt) {
+    opt = opt || {};
+    var k = TRASH[who] && TRASH[who][band] && TRASH[who][band][idx];
+    if (!k) return false;
+    if (!V.buf[k]) { loadClip(k, function (ok) { if (ok) playRaw(k, { kind: 'victory', who: who }); }); return true; }
+    return playRaw(k, { kind: 'victory', who: who });
+  }
+  function playDuo(idxOrPath, opt) {
+    opt = opt || {};
+    if (typeof idxOrPath === 'string' && DUO.gouki[idxOrPath]) {
+      var gk = DUO.gouki[idxOrPath];
+      if (!V.buf[gk]) { loadClip(gk, function (ok) { if (ok) playRaw(gk, { kind: 'victory', who: 'ryo' }); }); return true; }
+      return playRaw(gk, { kind: 'victory', who: 'ryo' });
+    }
+    var pair = DUO.pairs[idxOrPath | 0];
+    if (!pair) return false;
+    return playSequence(pair[0], pair[1], { who1: 'ryo', who2: 'aoi', exchange: 'duo_trash', spoken: false, gapMs: 140 });
+  }
+  function scheduleSig(who, sigCard) {
+    var sm = sigCard && SIG_MAP[sigCard.id];
+    var clipId = sm ? sm.clip : null;
+    var rawDelay = sm ? (sm.delay || 0) : 0;
+    var ms = Math.round(rawDelay / battleSpd());
+    clearSigTimer();
+    var mRef = V.match, tok = ++V.sigTok;
+    if (ms <= 0) {
+      say(who, 'special', clipId, { awaitLoad: true, match: mRef });
+      return;
+    }
+    loadClip(clipId);
+    log({ ev: 'sig-sched', k: clipId, delayMs: ms, card: sigCard.id });
+    V.sigTimer = setTimeout(function () {
+      V.sigTimer = null;
+      if (tok !== V.sigTok || (mRef && V.match !== mRef)) return;
+      say(who, 'special', clipId, { awaitLoad: true, match: mRef });
+    }, ms);
+  }
   function onPlay(cards) {
     var who = hero(); if (!who || !cards.length) return;
     var atk = cards.filter(function (c) { return c && (c.t === 'atk' || c.t === 'sig'); });
     if (!atk.length) return;
-    var kind = null;
+    var kind = null, sigCard = null;
     atk.forEach(function (c) {
       var kd;
       if (c.t === 'sig') kd = 'special'; /* special is strictly signature cards */
+      if (c.t === 'sig') sigCard = c;
       else if (who === 'ryo' && (c.clip === 'ryo_headbutt' || c.mv === 'head')) kd = 'taunt';
       else if (who === 'aoi' && (c.ctr || c.clip === 'aoi_counter')) kd = 'taunt';
       else kd = 'kiai'; /* non-signature heavies and guard-breaks grunt (kiai) */
       if (!kind || PRI[kd] > PRI[kind]) kind = kd;
     });
+    if (kind === 'special' && sigCard) { scheduleSig(who, sigCard); return; }
     if (kind) say(who, kind);
   }
   function cardById(id) { try { var C = root.CARD_DATA && root.CARD_DATA.cards; if (!C) return null; if (Array.isArray(C)) { for (var i = 0; i < C.length; i++) { if (C[i] && C[i].id === id) return Object.assign({}, C[i], { id: id }); } return null; } return C[id] ? Object.assign({}, C[id], { id: id }) : null; } catch (e) { return null; } }
   /* ---- hooks: the battle code lives in its own closure, so listen to its event log (ST.events) ---- */
-  var pendKO = false;
   function onEvent(s) {
     s = String(s);
     var st = S(), w = hero(), m;
     if (s.indexOf('match:start:') === 0) {
-      V.match = st && st.b; V.last = {}; V.startRolled = null; pendKO = false; preload();
+      clearSigTimer(); clearSeqTimer();
+      V.match = st && st.b; V.last = {}; V.startRolled = null; V.banterAt = -1e9;
+      V.regTrashMatch = null; V.koExMatch = null;
+      preload(w);
       if (w) setTimeout(function () { try { var b = S() && S().b; if (b && b === V.match && !b.over) say(w, 'start'); } catch (e) {} }, 420);
       return;
     }
     if (!w) return;
     if ((m = /^play:0:(.+)$/.exec(s))) { var c = cardById(m[1]); if (c) onPlay([c]); return; }
-    if ((m = /^hit:(\d):(\d+(?:\.\d+)?)/.exec(s))) {
+    if ((m = /^play:1:(.+)$/.exec(s))) {
+      var ec = cardById(m[1]), foe = st && st.foe;
+      if (ec && (ec.t === 'atk' || ec.t === 'sig')) playEnemyGrunt(foe, 'attack');
+      var ne = normEnemy(foe);
+      if (ne && ENEMY_TRASH[ne] && V.regTrashMatch !== V.match) triggerRegularTrash(ne, w);
+      else if (ne && SUBBOSS_TRASH[ne]) triggerSubbossBossBanter(ne);
+      return;
+    }
+    if ((m = /^hit:(d):(d+(?:.d+)?)/.exec(s))) {
       var side = +m[1], dmg = +m[2];
       try { var b2 = st && st.b; if (b2 && b2.over) return; } catch (e) {}
       if (side === 0 && dmg > 0) say(w, 'hurt');
+      else if (side === 1 && dmg > 0) playEnemyGrunt(st && st.foe, 'hurt');
       return;
     }
-    if (s === 'ko') { var b3 = st && st.b; if (b3 && b3.winner === 0) { stop('ko'); say(w, 'victory'); } else stop('ko-lose'); return; }
+    if ((m = /^sm:cap:enemy:(.+)$/.exec(s))) {
+      var kid = m[1], ko = root.FFF_SM && root.FFF_SM.lastKo;
+      var eid = normEnemy((ko && ko.id) || kid);
+      if (eid) {
+        var idx = 0;
+        if (ko && ko.text && root.FFF_SM && root.FFF_SM.LW && root.FFF_SM.LW[eid]) {
+          var found = root.FFF_SM.LW[eid].indexOf(ko.text);
+          if (found >= 0) idx = found;
+        }
+        var fired = triggerDefeatExchange(eid, w, currentRank(), { lineIdx: idx, kind: ko && ko.kind, lead: storyLead() });
+        if (!fired && ENEMY_DEFEAT[eid]) {
+          /* Regular enemy 20% roll missed or on 120s cooldown: allow normal hero victory line */
+          say(w, 'victory');
+        }
+      }
+      return;
+    }
+    if ((m = /^vc:pose:duo:(fierce|strategic|balanced)$/.exec(s))) {
+      if (V.koExMatch !== V.match) playDuo(m[1]);
+      return;
+    }
+    if (s === 'vc:start') {
+      if (V.koExMatch === V.match) return;
+      try {
+        var qEl = document.querySelector('#vPose .q');
+        var qTxt = qEl ? (qEl.textContent || '') : '';
+        if (qEl && qEl.classList.contains('duoq')) {
+          var duos = ['Two of us?', 'Same time next week?', 'You’re next.'];
+          for (var di = 0; di < duos.length; di++) { if (qTxt.indexOf(duos[di]) >= 0) { playDuo(di); return; } }
+        }
+        var gkCap = root.GK_CAP || {};
+        for (var gp in gkCap) { if (gkCap[gp] && qTxt.indexOf(gkCap[gp]) >= 0) { playDuo(gp); return; } }
+        var bands = ['hi', 'lo'];
+        for (var bi = 0; bi < bands.length; bi++) {
+          var bd = bands[bi], lines = root.VLINE && root.VLINE[w] && root.VLINE[w][bd];
+          if (lines) {
+            for (var li = 0; li < lines.length; li++) {
+              if (qTxt.indexOf(lines[li]) >= 0) { playTrashTalk(w, bd, li); return; }
+            }
+          }
+        }
+      } catch (eVc) {}
+      return;
+    }
+    if (s === 'ko') {
+      var b3 = st && st.b;
+      if (b3 && b3.winner === 0) {
+        stop('ko');
+        var foeId = normEnemy(st && st.foe);
+        var isStoryVc = !!(st && st.story && root.FFF_NO_VC == null);
+        /* Story fights with KO defeat exchanges let sm:cap:enemy:* handle the exchange (or fallback victory) */
+        if (!(isStoryVc && foeId && (SUBBOSS_DEFEAT[foeId] || foeId === 'gouki' || ENEMY_DEFEAT[foeId]))) {
+          say(w, 'victory');
+        }
+      } else {
+        stop('ko-lose');
+      }
+      return;
+    }
     if (s.indexOf('match:end') === 0) { stop('match-end', true); V.match = null; return; }
     if (s === 'story:back' || s === 'story:quit' || s === 'vc:leave') { stop('back'); V.match = null; return; }
-    if (s === 'ff' || s === 'input:attack:ff' || s === 'fin:skip') { if (V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'start') stop('skip'); return; }
+    if (s === 'ff' || s === 'input:attack:ff' || s === 'fin:skip') { if (V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'start' && V.cur.kind !== 'exchange') stop('skip'); return; }
   }
   function hookEvents() {
     var st = S(); if (!st || !st.events || st.events.__bv) return;
@@ -127081,7 +127486,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     try {
       var t = e.target; if (!t || !t.closest) return;
       if (t.closest('#gMenu') || t.closest('#quit') || t.closest('.back') || t.closest('#rMap')) { stop('menu'); return; }
-      if (t.closest('#game') && S() && S().anim && V.cur && V.cur.kind !== 'victory') stop('skip');
+      if (t.closest('#game') && S() && S().anim && V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'exchange') stop('skip');
     } catch (e2) {}
   }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop('hidden'); });
@@ -127131,15 +127536,32 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   root.FFF_BARK_VOICE = { play: BARK.play, stop: BARK.stop, state: BARK.state, bus: 'overworld_bark' };
 
   root.FFF_BATTLE_VOICE = {
-    say: say, stop: stop, preload: preload,
+    version: 'v2',
+    say: say, stop: stop, preload: preload, loadClip: loadClip,
+    playSequence: playSequence, playEnemyGrunt: playEnemyGrunt,
+    triggerRegularTrash: triggerRegularTrash, triggerSubbossBossBanter: triggerSubbossBossBanter,
+    triggerDefeatExchange: triggerDefeatExchange, playTrashTalk: playTrashTalk, playDuo: playDuo,
+    resetExchangeCooldown: function () { V.exLastAt = -1e9; return true; },
     force: function (on) { V.force = on !== false; return V.force; },
     setVolume: function (v) { V.vol = Math.max(0, Math.min(1, +v || 0)); if (V.vol <= 0) stop('voice-vol-0'); return V.vol; },
     setEnabled: function (on) { V.enabled = !!on; if (!on) stop('voice-off'); return V.enabled; },
     state: function () {
       var a = A();
-      return { playing: V.cur ? V.cur.k : null, kind: V.cur ? V.cur.kind : null, gain: V.cur ? V.cur.gain : null, loaded: Object.keys(V.buf).length, failed: Object.keys(V.failed), plays: V.plays, stops: V.stops, blocked: V.blocked, vol: V.vol, enabled: V.enabled, force: V.force, sfxOn: a ? !!a.sfxOn : null, log: V.log.slice(-60) };
+      return {
+        version: 'v2', clipCount: Object.keys(CLIPS).length,
+        playing: V.cur ? V.cur.k : null, kind: V.cur ? V.cur.kind : null, gain: V.cur ? V.cur.gain : null,
+        seqActive: V.seqActive, exLastAt: V.exLastAt,
+        loaded: Object.keys(V.buf).length, failed: Object.keys(V.failed),
+        plays: V.plays, stops: V.stops, blocked: V.blocked, vol: V.vol, enabled: V.enabled, force: V.force,
+        sfxOn: a ? !!a.sfxOn : null, log: V.log.slice(-80)
+      };
     },
-    files: FILES, pools: LINE, cooldowns: CD, chances: CHANCE, spacing: GLOBAL_GAP, disabled: DISABLED, buses: BUSES
+    clips: CLIPS, files: FILES, pools: LINE, sigMap: SIG_MAP,
+    trash: TRASH, duo: DUO, enemyTrash: ENEMY_TRASH, enemyDefeat: ENEMY_DEFEAT,
+    heroReply: HERO_REPLY, subbossTrash: SUBBOSS_TRASH, subbossDefeat: SUBBOSS_DEFEAT,
+    subbossReply: SUBBOSS_REPLY, bossDefeat: BOSS_DEFEAT, enemyGrunt: ENEMY_GRUNT,
+    exchanges: { chance: EXCHANGE_CHANCE, cooldown: EXCHANGE_CD, subbossBossChance: 1.0 },
+    cooldowns: CD, chances: CHANCE, spacing: GLOBAL_GAP, disabled: DISABLED, buses: BUSES
   };
 })(window);
 /* BATTLE-VOICE:END */

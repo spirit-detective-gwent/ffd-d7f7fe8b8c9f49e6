@@ -118,6 +118,22 @@ def static_checks():
     missing = [str(p) for w in ('ryo', 'aoi') for p in [ROOT / 'voice_pack' / 'battle' / w] if not p.is_dir()]
     n = len(list((ROOT / 'voice_pack' / 'battle').glob('*/*.wav')))
     rec('battle_voice_files_present_18', n == 18 and not missing, n)
+    # Battle Voice Pack v2 checks (354 MP3s, 0 WAVs, 10-clip hero pools, 3-clip sig pools, exchanges)
+    v2_dir = ROOT / 'voice_pack' / 'battle_v2'
+    v2_mp3 = len(list(v2_dir.rglob('*.mp3'))) if v2_dir.is_dir() else 0
+    v2_wav = len(list(v2_dir.rglob('*.wav'))) if v2_dir.is_dir() else 0
+    rec('battle_v2_mp3_354_zero_wav', v2_mp3 == 354 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})
+    v2_pool_lens = {}
+    v2_pools_ok = True
+    for who in ('ryo', 'aoi'):
+        for cat in ('start', 'kiai', 'special', 'taunt', 'hurt', 'victory'):
+            arr = json.loads(pool_detail[who + '.' + cat]) if pool_detail.get(who + '.' + cat) else []
+            v2_pool_lens[who + '.' + cat] = len(arr)
+            want_n = 3 if cat == 'special' else 10
+            v2_pools_ok = v2_pools_ok and len(arr) == want_n
+    rec('battle_v2_hero_pool_sizes_10_and_3', v2_pools_ok, v2_pool_lens)
+    rec('battle_v2_legacy_specials_disabled', 'ryo_ember_breaker: 1' in dis and 'aoi_special_strike: 1' in dis, dis)
+    rec('battle_v2_exchange_rules_20pct_120s_and_100pct_boss', 'var EXCHANGE_CHANCE = 0.20;' in BV and 'var EXCHANGE_CD = 120000;' in BV and 'subbossBossChance: 1.0' in BV)
 
 def freeport():
     k = socket.socket(); k.bind(('127.0.0.1', 0)); p = k.getsockname()[1]; k.close(); return p
@@ -173,8 +189,8 @@ DUCK_HOOK = """(function(){var AU=window.AUDIO; if(!AU||AU.__mixhook) return 1; 
   return 1})()"""
 
 KINDS = {
-    'ryo': {'start': 'ryo_battle_start', 'kiai': 'ryo_kiai', 'taunt': 'ryo_taunt', 'hurt': 'ryo_hurt', 'victory': 'ryo_victory'},
-    'aoi': {'start': 'aoi_battle_start', 'kiai': 'aoi_kiai', 'special': 'aoi_special', 'taunt': 'aoi_counter', 'hurt': 'aoi_hurt', 'victory': 'aoi_victory'},
+    'ryo': {'start': 'ryo_battle_start', 'kiai': 'ryo_kiai', 'special': 'ryo_sig_', 'taunt': 'ryo_taunt', 'hurt': 'ryo_hurt', 'victory': 'ryo_victory'},
+    'aoi': {'start': 'aoi_battle_start', 'kiai': 'aoi_kiai', 'special': 'aoi_sig_', 'taunt': 'aoi_counter', 'hurt': 'aoi_hurt', 'victory': 'aoi_victory'},
 }
 
 async def live_checks():
@@ -206,13 +222,13 @@ async def live_checks():
                 rec(hero + ':live_combat_reaches_play', ok)
                 await pg.evaluate(DUCK_HOOK)
                 await pg.evaluate("()=>{window.__ducks=[]; FFF_BATTLE_VOICE.force(true); FFF_BATTLE_VOICE.preload();}")
-                for _ in range(40):
+                for _ in range(80):
                     st = await pg.evaluate("()=>FFF_BATTLE_VOICE.state()")
-                    if st['loaded'] >= 18:
+                    if st['loaded'] >= 106:
                         break
                     await pg.wait_for_timeout(250)
                 st = await pg.evaluate("()=>FFF_BATTLE_VOICE.state()")
-                rec(hero + ':battle_clips_loaded_18', st['loaded'] == 18 and not st['failed'], {'loaded': st['loaded'], 'failed': st['failed']})
+                rec(hero + ':battle_v2_core_clips_loaded', st['loaded'] >= 106 and not st['failed'], {'loaded': st['loaded'], 'failed': st['failed']})
                 played = {}
                 for kind, prefix in KINDS[hero].items():
                     await pg.evaluate("()=>FFF_BATTLE_VOICE.stop('test')")
@@ -227,9 +243,10 @@ async def live_checks():
                 rec(hero + ':forced_clips_play_for_each_category', good, played)
                 if hero == 'ryo':
                     await pg.evaluate("()=>FFF_BATTLE_VOICE.stop('test')")
-                    r = await pg.evaluate("()=>FFF_BATTLE_VOICE.say('ryo', 'special', null, {force:true})")
+                    r = await pg.evaluate("()=>FFF_BATTLE_VOICE.say('ryo', 'special', 'ryo_ember_breaker', {force:true})")
+                    r2 = await pg.evaluate("()=>FFF_BATTLE_VOICE.say('aoi', 'special', 'aoi_special_strike', {force:true})")
                     st = await pg.evaluate("()=>FFF_BATTLE_VOICE.state()")
-                    rec('ryo:ember_breaker_special_stays_disabled_even_forced', r is False and st['playing'] != 'ryo_ember_breaker', {'ret': r, 'playing': st['playing']})
+                    rec('ryo:legacy_ember_breaker_stays_disabled_even_forced', r is False and r2 is False and st['playing'] not in ('ryo_ember_breaker', 'aoi_special_strike'), {'ret_ryo': r, 'ret_aoi': r2, 'playing': st['playing']})
                 exp = {'kiai': 0.45, 'hurt': 0.45}
                 g_ok = all(abs((v['gain'] or 0) - exp.get(k, 0.58)) < 1e-6 for k, v in played.items() if v['gain'] is not None) and all(v['gain'] is not None for v in played.values())
                 rec(hero + ':live_playback_gains_match_bus', g_ok, {k: v['gain'] for k, v in played.items()})
