@@ -127150,14 +127150,35 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   }
   /* v6.7.33 NO-GO fix: true when the v2 defeat exchange will voice this sub-boss / Goki KO caption,
    * so the Chapter 1 story lane (ch1_voice.js) must not also speak the same last words (and duck battle BGM). */
+  function gkFinNow() {
+    try { var st = S(), sy = st && st.story; return !!(sy && sy.boss && sy.ctx && sy.ctx.gkFin); } catch (e) { return false; }
+  }
+  /* v6.7.33 re-audit fix: regular enemies roll their 20% / 120 s defeat exchange ONCE per KO caption, here (cap() asks
+   * before the story lane speaks), and sm:cap:enemy reuses that same decision, so the story clip is skipped only
+   * when the v2 exchange really fires. */
+  function planRegularKo(e) {
+    var st = S(), b = st && st.b;
+    if (V.koPlan && V.koPlan.b === b && V.koPlan.e === e) return V.koPlan.fire;
+    var fire = true, t = now();
+    if (!V.force) {
+      if (t - V.exLastAt < EXCHANGE_CD) { fire = false; log({ ev: 'ex-cooldown', enemy: e, kind: 'regular_defeat', rem: EXCHANGE_CD - (t - V.exLastAt), planned: 1 }); }
+      else if (Math.random() >= EXCHANGE_CHANCE) { fire = false; log({ ev: 'ex-chance', enemy: e, kind: 'regular_defeat', p: EXCHANGE_CHANCE, planned: 1 }); }
+    }
+    V.koPlan = { b: b, e: e, fire: fire };
+    return fire;
+  }
+  /* true when the v2 defeat exchange will voice this enemy KO caption, so the Chapter 1 story lane
+   * (ch1_voice.js) must not also speak the same last words (and duck battle BGM). */
   function ownsKoCaption(enemyId) {
     try {
       var e = normEnemy(enemyId);
-      if (!e || !(SUBBOSS_DEFEAT[e] || e === 'gouki')) return false;
+      if (!e) return false;
       if (muted() || !hero()) return false;
       var st = S(), b = st && st.b;
       if (b && b.winner != null && b.winner !== 0) return false;
-      return true;
+      if (SUBBOSS_DEFEAT[e] || e === 'gouki') return true;
+      if (ENEMY_DEFEAT[e]) return planRegularKo(e);
+      return false;
     } catch (e2) { return false; }
   }
   /* Play a single non-LINE clip (callout/exchange/banter) on the battle bus, zero BGM ducking */
@@ -127318,9 +127339,22 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       var bkind = opt.kind || (brow && brow[1]) || 'surrender';
       c2 = HERO_REPLY[h] && HERO_REPLY[h][bkind] && (HERO_REPLY[h][bkind][rk] || HERO_REPLY[h][bkind].B);
       exType = 'boss_defeat';
+      if (c1 && gkFinNow() && !muted()) {
+        /* v6.7.33 re-audit fix: the Goki finale victory pose always shows the GK_CAP duo line (duo_gouki_*),
+         * which replaces the hero reply. Play only Goki's defeat line so the reply can never cut the duo line off. */
+        V.koExMatch = V.match;
+        log({ ev: 'gk-fin-reply-skipped', reply: c2 || null });
+        if (V.buf[c1]) return playRaw(c1, { kind: 'exchange', who: e, exchange: exType, part: 1 });
+        loadClip(c1, function (ok) { if (ok) playRaw(c1, { kind: 'exchange', who: e, exchange: exType, part: 1 }); });
+        return true;
+      }
     } else if (ENEMY_DEFEAT[e]) {
       var t = now();
-      if (!force) {
+      var planned = V.koPlan && V.koPlan.e === e && V.koPlan.b === (S() && S().b) ? V.koPlan : null;
+      if (planned) {
+        V.koPlan = null;
+        if (!planned.fire && !opt.force) return false;
+      } else if (!force) {
         if (t - V.exLastAt < EXCHANGE_CD) { log({ ev: 'ex-cooldown', enemy: e, kind: 'regular_defeat', rem: EXCHANGE_CD - (t - V.exLastAt) }); return false; }
         if (Math.random() >= EXCHANGE_CHANCE) { log({ ev: 'ex-chance', enemy: e, kind: 'regular_defeat', p: EXCHANGE_CHANCE }); return false; }
       }
@@ -127400,7 +127434,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     if (s.indexOf('match:start:') === 0) {
       clearSigTimer(); clearSeqTimer();
       V.match = st && st.b; V.last = {}; V.startRolled = null; V.banterAt = -1e9;
-      V.regTrashMatch = null; V.koExMatch = null;
+      V.regTrashMatch = null; V.koExMatch = null; V.koPlan = null; V.poseVoiced = null;
       preload(w);
       if (w) setTimeout(function () { try { var b = S() && S().b; if (b && b === V.match && !b.over) say(w, 'start'); } catch (e) {} }, 420);
       return;
@@ -127440,27 +127474,38 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       return;
     }
     if ((m = /^vc:pose:duo:(fierce|strategic|balanced)$/.exec(s))) {
-      if (V.koExMatch !== V.match) playDuo(m[1]);
+      /* Goki finale: the GK_CAP duo line always plays on the victory pose (the boss hero reply is skipped for gkFin) */
+      if (V.poseVoiced !== V.match || !V.poseVoiced) { V.poseVoiced = V.match || true; playDuo(m[1]); }
       return;
     }
-    if (s === 'vc:start') {
-      if (V.koExMatch === V.match) return;
+    if (/^vc:pose:(?!loaded:|fallback|out)/.test(s)) {
+      /* v6.7.33 re-audit fix: vc:start fires BEFORE victory() writes #vPose, so match on vc:pose:* (emitted after the
+       * pose text is in the DOM). VLINE / VDUO are closure variables: read them through root.FFF_VP.lines / .duo.
+       * nobr inserts U+2060 word joiners before punctuation and qh() wraps lines in curly quotes: normalize first. */
+      if (V.poseVoiced && V.poseVoiced === (V.match || true)) return;
       try {
         var qEl = document.querySelector('#vPose .q');
-        var qTxt = qEl ? (qEl.textContent || '') : '';
-        if (qEl && qEl.classList.contains('duoq')) {
-          var duos = ['Two of us?', 'Same time next week?', 'You’re next.'];
-          for (var di = 0; di < duos.length; di++) { if (qTxt.indexOf(duos[di]) >= 0) { playDuo(di); return; } }
+        if (!qEl) return;
+        var norm = function (x) { return String(x || '').replace(/\u2060/g, '').replace(/[\u201c\u201d"]/g, '').replace(/\s+/g, ' ').trim(); };
+        var qTxt = norm(qEl.textContent);
+        if (!qTxt) return;
+        var vpApi = root.FFF_VP || {};
+        if (qEl.classList.contains('duoq')) {
+          var vduo = [['Two of us?', 'It never is.'], ['Same time next week?', 'Only if they get better.'], ['You\u2019re next.', 'He means it.']];
+          for (var di = 0; di < 3; di++) {
+            var d0 = norm(vduo[di][0]), d1 = norm(vduo[di][1]);
+            if (qTxt.indexOf(d0) >= 0 && (!d1 || qTxt.indexOf(d1) >= 0)) { V.poseVoiced = V.match || true; playDuo(di); return; }
+          }
+          return;
         }
         var gkCap = root.GK_CAP || {};
-        for (var gp in gkCap) { if (gkCap[gp] && qTxt.indexOf(gkCap[gp]) >= 0) { playDuo(gp); return; } }
+        for (var gp in gkCap) { if (gkCap[gp] && qTxt.indexOf(norm(gkCap[gp])) >= 0) { return; } } /* GK duo is voiced by vc:pose:duo:* */
         var bands = ['hi', 'lo'];
         for (var bi = 0; bi < bands.length; bi++) {
-          var bd = bands[bi], lines = root.VLINE && root.VLINE[w] && root.VLINE[w][bd];
-          if (lines) {
-            for (var li = 0; li < lines.length; li++) {
-              if (qTxt.indexOf(lines[li]) >= 0) { playTrashTalk(w, bd, li); return; }
-            }
+          var bd = bands[bi];
+          var lines = (typeof vpApi.lines === 'function') ? vpApi.lines(w, bd) : ((root.VLINE && root.VLINE[w] && root.VLINE[w][bd]) || []);
+          for (var li = 0; li < lines.length; li++) {
+            if (lines[li] && qTxt === norm(lines[li])) { V.poseVoiced = V.match || true; playTrashTalk(w, bd, li); return; }
           }
         }
       } catch (eVc) {}
