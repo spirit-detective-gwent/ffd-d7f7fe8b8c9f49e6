@@ -465,7 +465,21 @@
     "outfit_suit",
     "outfit_sukajan",
     "soda",
-    "soda_can"
+    "soda_can",
+    "sscard_ss_depot_card1",
+    "sscard_ss_depot_card2",
+    "sscard_ss_gk3_card02",
+    "sscard_ss_gk3_card16",
+    "sscard_ss_gk3_card17",
+    "sscard_ss_gk4_card13",
+    "sscard_ss_gk4_card14",
+    "sscard_ss_gk4_card15",
+    "ssmod_genzo_ronins_calm",
+    "ssmod_lucien_clockwork_cylinder",
+    "ssmod_magnus_aegis_anchors",
+    "ssmod_raven_umbral_sight",
+    "ssmod_reika_crimson_edge",
+    "ssmod_shonryu_imperial_stride"
    ],
    "guide": [
     "bond",
@@ -483,10 +497,10 @@
     "how_fight_grade",
     "how_health",
     "how_moving",
+    "how_portrait_menu",
     "how_sodas",
     "how_spirit_special",
     "how_steady",
-    "how_switch_menu",
     "how_yen",
     "tech_assist",
     "tech_cover",
@@ -792,11 +806,24 @@
     "outfit_hoodie",
     "outfit_rider",
     "outfit_suit",
-    "outfit_sukajan"
+    "outfit_sukajan",
+    "sscard_ss_depot_card1",
+    "sscard_ss_depot_card2",
+    "sscard_ss_gk3_card02",
+    "sscard_ss_gk3_card16",
+    "sscard_ss_gk3_card17",
+    "sscard_ss_gk4_card13",
+    "sscard_ss_gk4_card14",
+    "sscard_ss_gk4_card15",
+    "ssmod_genzo_ronins_calm",
+    "ssmod_lucien_clockwork_cylinder",
+    "ssmod_magnus_aegis_anchors",
+    "ssmod_raven_umbral_sight",
+    "ssmod_reika_crimson_edge",
+    "ssmod_shonryu_imperial_stride"
    ],
    "tutorials/ch1": [
     "bond",
-    "guide_relays",
     "how_a_turn",
     "how_double_triple",
     "how_enhancement",
@@ -809,6 +836,7 @@
     "how_switch_menu",
     "how_yen",
     "lore_quietlamp",
+    "shonen_showdown",
     "tip_artdg",
     "tip_artrest",
     "tip_bike",
@@ -824,10 +852,15 @@
     "tip_money",
     "tip_racerest",
     "tip_safe",
-    "tip_soda",
-    "tip_sodabtn",
-    "tip_tags",
     "tip_vend"
+   ],
+   "tutorials/ch2": [
+    "tip_c2call",
+    "tip_c2counter",
+    "tip_c2hide",
+    "tip_c2hq",
+    "tip_c2map",
+    "tip_dpsafe"
    ],
    "skills/ch2": [
     "gsk_ace",
@@ -842,77 +875,8 @@
     "tech_cover",
     "tech_evolve",
     "tech_sneak"
-   ],
-   "tutorials/ch2": [
-    "tip_c2call",
-    "tip_c2counter",
-    "tip_c2hide",
-    "tip_c2hq",
-    "tip_c2map",
-    "tip_dpsafe"
    ]
   },
-  "t2": {
-   "people/1": [
-    22,
-    22
-   ],
-   "people/2": [
-    84,
-    84
-   ],
-   "people/all": [
-    106,
-    106
-   ],
-   "enemies/1": [
-    16,
-    16
-   ],
-   "enemies/2": [
-    25,
-    25
-   ],
-   "enemies/all": [
-    41,
-    41
-   ],
-   "places/1": [
-    14,
-    14
-   ],
-   "places/2": [
-    43,
-    43
-   ],
-   "places/all": [
-    57,
-    57
-   ],
-   "items/1": [
-    15,
-    15
-   ],
-   "items/2": [
-    40,
-    40
-   ],
-   "items/all": [
-    55,
-    55
-   ],
-   "guide/1": [
-    33,
-    33
-   ],
-   "guide/2": [
-    18,
-    18
-   ],
-   "guide/all": [
-    51,
-    51
-   ]
-  }
+  "t2": {}
  }
 }

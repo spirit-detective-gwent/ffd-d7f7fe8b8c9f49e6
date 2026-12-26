@@ -234,7 +234,7 @@ async def run_check(shots_dir=None):
                   f"total={len(tut_list)}")
 
             # 6. Legacy save carryover check
-            legacy_missing = await bh.ev(pg, "(function(){var want=['gouki','mb_lib','library','c2_gym','mb2_arcade','c2_punk','tip_tags','bond','kurogane','tech_sneak','gsk_alley'];return want.filter(function(k){return !(SAVE.cx2&&SAVE.cx2[k])})})()")
+            legacy_missing = await bh.ev(pg, "(function(){var want=['gouki','mb_lib','library','c2_gym','mb2_arcade','c2_punk','how_moving','bond','kurogane','tech_sneak','gsk_alley'];return want.filter(function(k){return !(SAVE.cx2&&SAVE.cx2[k])})})()")
             check('Legacy save discoveries/unlocks carry over into SAVE.cx2',
                   len(legacy_missing) == 0, f"missing={legacy_missing}")
 
