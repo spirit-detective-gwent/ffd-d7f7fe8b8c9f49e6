@@ -1496,7 +1496,7 @@ Player.prototype.draw = function (t) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(P.overlay, 0, 0);
   // captions (cached per line)
   P.caps.forEach(cp => { if (t < cp.t0 - .05 || t > cp.t1 + .05) { if (cp.img && (t > cp.t1 + 2 || t < cp.t0 - 6)) cp.img = null; return; } const fa = Math.min(clamp((t - cp.t0) / .28, 0, 1), clamp((cp.t1 - t) / .32, 0, 1)); if (fa <= 0) return;
-    if (P.running && P._lastVoiceCap !== cp) { P._lastVoiceCap = cp; try { if (root.CH1_VOICE && cp.lines) root.CH1_VOICE.playLine('narrator', cp.lines.join(' '), { source: 'silintro/intro.js SHOTS' }); } catch (eV) {} }
+    if (P.running && P._lastVoiceCap !== cp) { P._lastVoiceCap = cp; try { var vTxt = cp.lines ? cp.lines.join(' ') : (cp.text || ''); if (root.CH1_VOICE && vTxt) root.CH1_VOICE.playLine('narrator', vTxt, { source: 'silintro/intro.js SHOTS' }); /* v6.7.32: live captions are TL.caps {text}, not SHOTS {lines} */ } catch (eV) {} }
     if (!cp.img) cp.img = makeCaption(cp, d); c.globalAlpha = ease(fa); c.drawImage(cp.img, 0, CAP_TOP * d + (1 - ease(fa)) * 3 * d); c.globalAlpha = 1; });
   if (P.quality > 0 && P.lv < 2) { c.save(); const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
 };
