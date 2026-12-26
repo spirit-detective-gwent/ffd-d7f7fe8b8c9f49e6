@@ -10749,7 +10749,201 @@ root.FFF_KBC = {
   }, { capture: true, passive: true });
 });
 
+
+/* ==================== v6.7.29: SHONEN SHOWDOWN 8-BIT GBC AUDIO PACK (Ernest-approved) ==================== */
+(function () {
+  const DIR = 'voice_pack/kitsune_boy_8bit/';
+  /* fighters/ROSTER_VOICES.json: audio id -> live handheld slot id */
+  const SLOT_VOICE = { goda: 'magnus', nails: 'lucien', masa: 'genzo', jin: 'shon', ryo: 'raven', aoi: 'reika' };
+  const FILES = {};
+  ['kb_round_one', 'kb_fight', 'kb_ko'].forEach(k => { FILES[k] = DIR + 'announcer/' + k + '.wav?v=v6729'; });
+  Object.keys(SLOT_VOICE).forEach(slot => { const v = SLOT_VOICE[slot]; ['light', 'heavy', 'hurt', 'ko'].forEach(c => { FILES[slot + '_' + c] = DIR + 'fighters/kb_' + v + '_' + c + '_8bit.wav?v=v6729'; }); });
+  ['kb_punch_8bit', 'kb_kick_8bit', 'kb_ko_hit_8bit', 'kb_block_v2c_8bit'].forEach(k => { FILES[k] = DIR + 'sfx/' + k + '.wav?v=v6729'; });
+  /* block v2c sits ~10.6 dB RMS under punch/kick: level it up, with a gentle peak ceiling so the -3 dBFS peak never clips */
+  const GAIN = { kb_block_v2c_8bit: 3.0, voice: 0.95, announcer: 1.0, sfx: 1.0 };
+  const BLOCK_CEILING = 0.89;
+  const bufs = {}, pending = {}, failed = {};
+  const live = []; /* { src, g, key, chan } */
+  const log = [];
+  const lastAt = {};
+  let seq = 0;
+  function note(o) { o.t = Math.round(performance.now()); log.push(o); if (log.length > 300) log.splice(0, 150); }
+  function ctx() {
+    try { const st = SFX.audioState(); return st && st.baseCtx ? st.baseCtx : null; } catch (e) { return null; }
+  }
+  function ensureCtx() {
+    let c = ctx();
+    if (!c) { try { SFX.recover(); } catch (e) {} c = ctx(); }
+    if (!c) { try { SFX.blip && null; } catch (e) {} }
+    return c;
+  }
+  function hostMuted() { try { return !!(window.AUDIO && window.AUDIO.st && window.AUDIO.st.sfxOn === false); } catch (e) { return false; } }
+  function decode(c, ab) { return new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
+  function loadAll() {
+    const c = ensureCtx(); if (!c) return;
+    Object.keys(FILES).forEach(k => {
+      if (bufs[k] || pending[k] || failed[k]) return;
+      pending[k] = 1;
+      fetch(FILES[k], { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+        .then(ab => decode(c, ab)).then(b => { bufs[k] = b; delete pending[k]; flushAnnounce(); }, () => { failed[k] = 1; delete pending[k]; });
+    });
+  }
+  function stopChan(chan, why, fade) {
+    for (let i = live.length - 1; i >= 0; i--) {
+      const L = live[i]; if (chan && L.chan !== chan) continue;
+      live.splice(i, 1);
+      try { const t = L.c.currentTime; L.g.gain.cancelScheduledValues(t); L.g.gain.setValueAtTime(L.g.gain.value, t); L.g.gain.linearRampToValueAtTime(0, t + (fade || 0.025)); L.src.stop(t + (fade || 0.025) + 0.005); } catch (e) { try { L.src.stop(); } catch (e2) {} }
+      note({ ev: 'stop', key: L.key, why: why || '' });
+    }
+  }
+  function play(key, chan, opt) {
+    opt = opt || {};
+    if (SFX.muted || hostMuted()) { note({ ev: 'muted', key }); return false; }
+    const c = ensureCtx(); if (!c) return false;
+    if (c.state !== 'running') { try { c.resume().catch(() => {}); } catch (e) {} }
+    const b = bufs[key];
+    if (!b) { loadAll(); note({ ev: 'notready', key }); return false; }
+    if (chan === 'voice' || chan === 'announcer') stopChan(chan, 'replace');
+    const src = c.createBufferSource(), g = c.createGain();
+    src.buffer = b;
+    let gain = opt.gain != null ? opt.gain : 1;
+    g.gain.value = gain;
+    src.connect(g);
+    if (key === 'kb_block_v2c_8bit') {
+      const ws = c.createWaveShaper();
+      const n = 1024, curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = BLOCK_CEILING * Math.tanh(x / BLOCK_CEILING) / Math.tanh(1 / BLOCK_CEILING) * (Math.abs(x) < BLOCK_CEILING ? 1 : 1); }
+      /* soft ceiling: linear below ~0.6, smoothly limited to BLOCK_CEILING */
+      for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, ax = Math.abs(x); curve[i] = ax <= 0.6 ? x : Math.sign(x) * (0.6 + (BLOCK_CEILING - 0.6) * Math.tanh((ax - 0.6) / (BLOCK_CEILING - 0.6))); }
+      ws.curve = curve;
+      g.connect(ws); ws.connect(c.destination);
+    } else g.connect(c.destination);
+    const L = { src, g, key, chan, c, id: ++seq };
+    live.push(L);
+    src.onended = () => { const i = live.indexOf(L); if (i >= 0) live.splice(i, 1); try { src.disconnect(); g.disconnect(); } catch (e) {} };
+    src.start(c.currentTime + (opt.delay || 0));
+    note({ ev: 'play', key, chan, delay: opt.delay || 0 });
+    return true;
+  }
+  function slotOf(f) {
+    try { const i = FIGHTERS.indexOf(f.def); return i >= 0 ? KBC_TO_LIVE[i] : null; } catch (e) { return null; }
+  }
+  function voice(f, cue, cd) {
+    const slot = slotOf(f); if (!slot || !SLOT_VOICE[slot]) return false;
+    const key = slot + '_' + cue, now = performance.now(), lk = slot + ':' + cue + ':' + (f.isP1 ? 1 : 0);
+    if (cd && lastAt[lk] && now - lastAt[lk] < cd) { note({ ev: 'cooldown', key }); return false; }
+    lastAt[lk] = now;
+    return play(key, cue === 'ko' ? 'kovoice' : 'voice', { gain: GAIN.voice });
+  }
+  function isKick(att) {
+    try { const mv = att && att.def && att.def.moves ? att.def.moves[att.curMove] : null; return !!(mv && mv.arc === 'kick'); } catch (e) { return false; }
+  }
+  let pendingAnnounce = null, announceSeq = 0;
+  function flushAnnounce() {
+    if (!pendingAnnounce) return;
+    if (!bufs.kb_round_one || !bufs.kb_fight) return;
+    const pa = pendingAnnounce; pendingAnnounce = null;
+    if (STATE.screen !== 'fight' || performance.now() - pa.at > 2500) { note({ ev: 'announce-late', round: pa.round }); return; }
+    announceRoundNow();
+  }
+  function announceRound() {
+    pendingAnnounce = { round: STATE.round | 0, at: performance.now(), seq: ++announceSeq };
+    announceRoundNow();
+  }
+  function announceRoundNow() {
+    if (!bufs.kb_fight || ((STATE.round | 0) <= 1 && !bufs.kb_round_one)) { loadAll(); return; }
+    pendingAnnounce = null;
+    stopChan('announcer', 'round'); stopChan('announcer2', 'round');
+    if ((STATE.round | 0) <= 1) {
+      play('kb_round_one', 'announcer', { gain: GAIN.announcer });
+      const d = bufs.kb_round_one ? bufs.kb_round_one.duration + 0.12 : 1.45;
+      play('kb_fight', 'announcer2', { gain: GAIN.announcer, delay: d });
+    } else play('kb_fight', 'announcer', { gain: GAIN.announcer });
+  }
+  function onKO(def) {
+    play('kb_ko_hit_8bit', 'sfx');
+    if (def) voice(def, 'ko', 0);
+    stopChan('announcer', 'ko'); stopChan('announcer2', 'ko');
+    play('kb_ko', 'announcer', { gain: GAIN.announcer, delay: 0.25 });
+  }
+
+  /* round start: announcer */
+  const _sm8b = startMatch;
+  startMatch = function (resetRounds) {
+    const r = _sm8b.apply(this, arguments);
+    try { if (resetRounds) { stopChan(null, 'new-match'); } loadAll(); announceRound(); } catch (e) {}
+    return r;
+  };
+  /* attack start: attacker's own voice (light / heavy) */
+  const _sa8b = startAttack;
+  startAttack = function (f, moveKey) {
+    const before = f ? f.state : null;
+    const r = _sa8b.apply(this, arguments);
+    try {
+      /* Inner wrappers may rewrite the requested move (aim-up turns a1 into upA), so judge the move that actually started. */
+      if (f && f.state === 'attack' && before !== 'attack') {
+        const mv = f.def.moves[f.curMove] || f.def.moves[moveKey];
+        voice(f, mv && (mv.heavy || mv.launch || mv.meteor) ? 'heavy' : 'light', 260);
+      }
+    } catch (e) {}
+    return r;
+  };
+  const _sp8b = startSpecial;
+  startSpecial = function (f) {
+    const r = _sp8b.apply(this, arguments);
+    try { if (f && f.state === 'special') voice(f, 'heavy', 260); } catch (e) {}
+    return r;
+  };
+  const _su8b = startSuper;
+  startSuper = function (f) {
+    const r = _su8b.apply(this, arguments);
+    try { if (f) voice(f, 'heavy', 260); } catch (e) {}
+    return r;
+  };
+  /* landed hits: 8-bit punch / kick / block, hurt + KO voices, KO announcer */
+  const _ah8b = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    let guard0 = false, hp0 = 0, ok = false;
+    try { ok = !!(att && def && att !== def && def.invuln <= 0 && def.state !== 'ko'); guard0 = !!(def && def.state === 'guard' && att && def.facing !== att.facing); hp0 = def ? def.hp : 0; } catch (e) {}
+    const r = _ah8b.apply(this, arguments);
+    try {
+      if (ok && def.hp < hp0) {
+        if (guard0) play('kb_block_v2c_8bit', 'sfx', { gain: GAIN.kb_block_v2c_8bit });
+        else play(isKick(att) ? 'kb_kick_8bit' : 'kb_punch_8bit', 'sfx');
+        if (def.state === 'ko' || def.hp <= 0) onKO(def);
+        else if (!guard0) voice(def, 'hurt', 380);
+      }
+    } catch (e) {}
+    return r;
+  };
+  /* leaving the handheld: nothing keeps playing */
+  if (window.FFF_KBC && typeof window.FFF_KBC.close === 'function') {
+    const _cl8b = window.FFF_KBC.close;
+    window.FFF_KBC.close = function () { try { stopChan(null, 'close'); } catch (e) {} return _cl8b.apply(this, arguments); };
+  }
+  const _tg8b = SFX.toggle;
+  SFX.toggle = function () { const m = _tg8b.apply(this, arguments); if (SFX.muted) stopChan(null, 'mute'); return m; };
+  const _sm8bMute = SFX.setMuted;
+  SFX.setMuted = function (v) { const m = _sm8bMute.apply(this, arguments); if (SFX.muted || v) stopChan(null, 'mute'); return m; };
+  if (window.AUDIO && typeof window.AUDIO.setSfx === 'function' && !window.AUDIO.setSfx.__kb8) {
+    const _hs8 = window.AUDIO.setSfx;
+    window.AUDIO.setSfx = function (on) {
+      const r = _hs8.apply(this, arguments);
+      try { if (!on || hostMuted()) stopChan(null, 'mute'); } catch (e) {}
+      return r;
+    };
+    window.AUDIO.setSfx.__kb8 = 1;
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopChan(null, 'hidden'); });
+
+  window.FFF_KB8 = {
+    load: loadAll, play, stop: (why) => stopChan(null, why || 'api'),
+    files: FILES, slotVoice: SLOT_VOICE, blockGain: GAIN.kb_block_v2c_8bit,
+    state: () => ({ loaded: Object.keys(bufs).length, total: Object.keys(FILES).length, failed: Object.keys(failed), live: live.map(L => L.key), log: log.slice(-80) })
+  };
 })();
+})();
+
 
 
 
