@@ -1888,3 +1888,9 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Son Genzō aimed two-hand Kamehameha:** Removed Golden Sunblade sword completely; both normal `B` and grounded Super fire aimed golden two-hand Kamehameha beams.
 - **Lucien ground-shot & far-range `A` fix:** Replaced stale hardcoded `LU_SRC` with live `luSrcCell()` (`ATLAS_META.lucien.cells.atk_2`), fixed far-range `A` to fire compact dark-outlined magenta pistol rounds with gunpowder residue & rising gunsmoke (straight/up-diag/down-diag), kept Super `lucienRailBeam` intact, and added automated `*_SRC`/sword-remnant checks to `tools/kbc_check/challenger_ai_check.py` (17/17 PASS).
 - **Kyo-style 12-frame 4-direction Ryo run:** Ported approved `KYO_RUN` pose curves into `tools/ryoaoi/ra.js`, rebaked `world/ryo_jog.webp`, `world/ryo_jog_cap.webp`, and 26 `world/of_ryo_*_jog*.webp` outfit sheets (2496x1088, 0 clipping), bumped `?v=v6727`.
+
+### v6.7.28 (Dec 25, 2026 — PR #97)
+- **Ryo & Aoi walk/run upgrades:** Ryo 2-frame run launch before the 12-frame Kyo run; Aoi finalized side head, 12-frame 2B-style side walk, and 14-frame Hibiki katana run; rebaked walk/run sheets. Alley Cat sneak/crawl sheets deleted (56 `world/*snk*.webp`).
+- **KO Finisher Option 1, collar-grab headbutt, ambush cleanup:** KO-only finisher spring-back; collar-grab headbutt close-ups; front/back ambush sheets removed (28 `world/*ambv*.webp`); duplicate standing Ryo/Aoi at side-ambush battle start fixed. Ernest reviewed the Ember Breaker and KO Finisher Option 1 clips and approved shipping PR #97 as-is.
+- **Ryo punch SFX and Aoi sword SFX:** Ryo jab `ryo_jab_v5c` and heavy `ryo_heavy_b`; Aoi light `aoi_light_v5b` and heavy `aoi_heavy_v5d`. Recipes kept in `tools/sfx_recipe/`.
+- **Release:** squash-merged as `51064a4c` from head `91adb5a23c`. `verify_live.sh` printed `LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.28`.
