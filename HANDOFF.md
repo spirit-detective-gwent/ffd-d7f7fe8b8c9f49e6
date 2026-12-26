@@ -1894,3 +1894,9 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **KO Finisher Option 1, collar-grab headbutt, ambush cleanup:** KO-only finisher spring-back; collar-grab headbutt close-ups; front/back ambush sheets removed (28 `world/*ambv*.webp`); duplicate standing Ryo/Aoi at side-ambush battle start fixed. Ernest reviewed the Ember Breaker and KO Finisher Option 1 clips and approved shipping PR #97 as-is.
 - **Ryo punch SFX and Aoi sword SFX:** Ryo jab `ryo_jab_v5c` and heavy `ryo_heavy_b`; Aoi light `aoi_light_v5b` and heavy `aoi_heavy_v5d`. Recipes kept in `tools/sfx_recipe/`.
 - **Release:** squash-merged as `51064a4c` from head `91adb5a23c`. `verify_live.sh` printed `LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.28`.
+
+### v6.7.29 (Dec 25, 2026 — PR #98)
+- **Ryo & Aoi card-battle voices:** 9 Ryo + 9 Aoi battle voice WAVs (`voice_pack/battle/`) with anti-annoyance triggers/cooldowns, Voice Volume/Mute, and clean cutoff on Skip/tap-through; enemy SFX untouched.
+- **Combat SFX:** `v6.7.28` Ryo punch and Aoi sword SFX overrides removed; Aoi's original pre-`v6.7.28` sword sounds restored. Ernest-approved Ryo punches: single `ryo_single_v2`, double `ryo_double_v2`, triple original `combo3_ryo`. Headbutts: single `hb_single_v4`, double `hb_double_v1`, triple `hb_triple_v1`. Ernest asked for the power-close-up headbutt fix (Iron Skull / repeat Kazan Headbutt now play `hb_single_v4` instead of `hit`), added as `b44c900b`.
+- **Kitsune BOY 8-bit audio:** announcer (3), fighter voices (24, mapped by `live_slot_id`), and combat SFX (4) in `voice_pack/kitsune_boy_8bit/`; chiptune UI and boot chime kept. Recipes archived in `tools/sfx_recipe/`.
+- **Release:** squash-merged as `a6a3eb7c` from head `b44c900b`. `release.sh` exited 0 and printed `LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.29`.
