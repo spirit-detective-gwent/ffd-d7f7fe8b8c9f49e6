@@ -458,6 +458,7 @@
           for (var i = 0; i < added.length; i++) {
             var n = added[i];
             if (n.nodeType !== 1 || !n.classList || !n.classList.contains('smcap')) continue;
+            if (n.id === 'smCapE' && n.getAttribute('data-bv2-ko') === '1') continue; /* v6.7.33: sub-boss / Goki KO caption voiced by the v2 battle defeat exchange */
             var b = n.querySelector('b');
             var al = n.getAttribute('aria-label') || '';
             var ci = al.indexOf(': ');
