@@ -8,15 +8,15 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 359,
-    "mood_barks": 0,
-    "wav": 359,
-    "mp3": 359,
-    "missing": 83
+    "lines": 423,
+    "mood_barks": 19,
+    "wav": 442,
+    "mp3": 442,
+    "missing": 0
   },
-  "credits_spent": 9046.5,
+  "credits_spent": 10505.5,
   "credits_estimated_portion": 0,
-  "status": "partial",
+  "status": "complete",
   "lines": [
     {
       "id": "aoi_line_01",
@@ -7923,6 +7923,1819 @@
       },
       "mp3_bytes": 21548,
       "category": "story"
+    },
+    {
+      "id": "aoi_line_360",
+      "kind": "line",
+      "source": "FLD_SC.notes",
+      "source_kind": "dlg",
+      "text": "{slow}Days.{/slow}{p} He has been running for Gouki for days.",
+      "tts_text": "Days. ... He has been running for Gouki for days.",
+      "wav": "aoi_line_360.wav",
+      "mp3": "aoi_line_360.mp3",
+      "credits": 24.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.749,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.09,
+        "clipped_samples": 0,
+        "bytes": 359946
+      },
+      "mp3_bytes": 22988,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_361",
+      "kind": "line",
+      "source": "FLD_SC.notes",
+      "source_kind": "dlg",
+      "text": "{quiet}Gouki writes the orders. Bando signs them.{/quiet}",
+      "tts_text": "Gouki writes the orders. Bando signs them.",
+      "wav": "aoi_line_361.wav",
+      "mp3": "aoi_line_361.mp3",
+      "credits": 21.000000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.86,
+        "clipped_samples": 0,
+        "bytes": 284204
+      },
+      "mp3_bytes": 18236,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_362",
+      "kind": "line",
+      "source": "FLD_SC.surprise",
+      "source_kind": "dlg",
+      "text": "Bando. Do not chase him.",
+      "tts_text": "Bando. Do not chase him.",
+      "wav": "aoi_line_362.wav",
+      "mp3": "aoi_line_362.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.19,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.39,
+        "clipped_samples": 0,
+        "bytes": 210248
+      },
+      "mp3_bytes": 13628,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_363",
+      "kind": "line",
+      "source": "FLD_SC.surprise",
+      "source_kind": "dlg",
+      "text": "{quiet}Look at the crack. It brightens every time he passes.{/quiet}",
+      "tts_text": "Look at the crack. It brightens every time he passes.",
+      "wav": "aoi_line_363.wav",
+      "mp3": "aoi_line_363.mp3",
+      "credits": 26.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -21.35,
+        "clipped_samples": 0,
+        "bytes": 368684
+      },
+      "mp3_bytes": 23420,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_364",
+      "kind": "line",
+      "source": "FLD_SC.surprise",
+      "source_kind": "dlg",
+      "text": "These aren’t leaks, Kazan. {slow}Gouki cut a crack into this track.{/slow}",
+      "tts_text": "These aren’t leaks, Kazan. Gouki cut a crack into this track.",
+      "wav": "aoi_line_364.wav",
+      "mp3": "aoi_line_364.mp3",
+      "credits": 30.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.131,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.85,
+        "clipped_samples": 0,
+        "bytes": 396578
+      },
+      "mp3_bytes": 25292,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_365",
+      "kind": "line",
+      "source": "FLD_SC.leap",
+      "source_kind": "dlg",
+      "text": "One is not enough. Keep setting them.",
+      "tts_text": "One is not enough. Keep setting them.",
+      "wav": "aoi_line_365.wav",
+      "mp3": "aoi_line_365.mp3",
+      "credits": 18.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.454,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.0,
+        "clipped_samples": 0,
+        "bytes": 235622
+      },
+      "mp3_bytes": 15212,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_366",
+      "kind": "line",
+      "source": "FLD_SC.bond",
+      "source_kind": "dlg",
+      "text": "He’s about to go in. What do you do?",
+      "tts_text": "He’s about to go in. What do you do?",
+      "wav": "aoi_line_366.wav",
+      "mp3": "aoi_line_366.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.5,
+        "clipped_samples": 0,
+        "bytes": 253484
+      },
+      "mp3_bytes": 16220,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_367",
+      "kind": "line",
+      "source": "FLD_SC.boss",
+      "source_kind": "dlg",
+      "text": "He finally stopped. Now make it count.",
+      "tts_text": "He finally stopped. Now make it count.",
+      "wav": "aoi_line_367.wav",
+      "mp3": "aoi_line_367.mp3",
+      "credits": 19,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.917,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.78,
+        "clipped_samples": 0,
+        "bytes": 280062
+      },
+      "mp3_bytes": 17948,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_368",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "Every lap, another kid. And you kept running.",
+      "tts_text": "Every lap, another kid. And you kept running.",
+      "wav": "aoi_line_368.wav",
+      "mp3": "aoi_line_368.mp3",
+      "credits": 22.499999999999996,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.2,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.39,
+        "clipped_samples": 0,
+        "bytes": 307244
+      },
+      "mp3_bytes": 19676,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_369",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "{quiet}He means us.{/quiet}",
+      "tts_text": "He means us.",
+      "wav": "aoi_line_369.wav",
+      "mp3": "aoi_line_369.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.08,
+        "clipped_samples": 0,
+        "bytes": 122924
+      },
+      "mp3_bytes": 8156,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_370",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "{quiet}That was his last corner. He knows.{/quiet}",
+      "tts_text": "That was his last corner. He knows.",
+      "wav": "aoi_line_370.wav",
+      "mp3": "aoi_line_370.mp3",
+      "credits": 17.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.135,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.29,
+        "clipped_samples": 0,
+        "bytes": 205026
+      },
+      "mp3_bytes": 13196,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_371",
+      "kind": "line",
+      "source": "gk_stands.balanced",
+      "source_kind": "dlg",
+      "text": "Ryo, wait—",
+      "tts_text": "Ryo, wait—",
+      "wav": "aoi_line_371.wav",
+      "mp3": "aoi_line_371.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.28,
+        "clipped_samples": 0,
+        "bytes": 107564
+      },
+      "mp3_bytes": 7148,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_372",
+      "kind": "line",
+      "source": "gk_stands.fierce",
+      "source_kind": "dlg",
+      "text": "He’s open. {fast}Now!{/fast}",
+      "tts_text": "He’s open. Now!",
+      "wav": "aoi_line_372.wav",
+      "mp3": "aoi_line_372.mp3",
+      "credits": 7.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.516,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.49,
+        "clipped_samples": 0,
+        "bytes": 145576
+      },
+      "mp3_bytes": 9596,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_373",
+      "kind": "line",
+      "source": "gk_stands.strategic",
+      "source_kind": "dlg",
+      "text": "It’s the medallion. It’s pulling them through it. I’ve got the pattern—",
+      "tts_text": "It’s the medallion. It’s pulling them through it. I’ve got the pattern—",
+      "wav": "aoi_line_373.wav",
+      "mp3": "aoi_line_373.mp3",
+      "credits": 35.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.721,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.6,
+        "clipped_samples": 0,
+        "bytes": 357292
+      },
+      "mp3_bytes": 22844,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_374",
+      "kind": "line",
+      "source": "fn:gkBcOutcome",
+      "source_kind": "dlg",
+      "text": "They’re gone, Ryo. Don’t let him have you too.",
+      "tts_text": "They’re gone, Ryo. Don’t let him have you too.",
+      "wav": "aoi_line_374.wav",
+      "mp3": "aoi_line_374.mp3",
+      "credits": 23,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.808,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.65,
+        "clipped_samples": 0,
+        "bytes": 269568
+      },
+      "mp3_bytes": 17228,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_375",
+      "kind": "line",
+      "source": "fn:gkBcOutcome",
+      "source_kind": "dlg",
+      "text": "Tanaka, Mori, Kimura. Behind us. Now.",
+      "tts_text": "Tanaka, Mori, Kimura. Behind us. Now.",
+      "wav": "aoi_line_375.wav",
+      "mp3": "aoi_line_375.mp3",
+      "credits": 18.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.673,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.91,
+        "clipped_samples": 0,
+        "bytes": 352678
+      },
+      "mp3_bytes": 22556,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_376",
+      "kind": "line",
+      "source": "fn:gkBcShrineX",
+      "source_kind": "dlg",
+      "text": "Ryo—",
+      "tts_text": "Ryo—",
+      "wav": "aoi_line_376.wav",
+      "mp3": "aoi_line_376.mp3",
+      "credits": 2,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.663,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.91,
+        "clipped_samples": 0,
+        "bytes": 63714
+      },
+      "mp3_bytes": 4412,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_377",
+      "kind": "line",
+      "source": "GYM_SC.arrive",
+      "source_kind": "dlg",
+      "text": "He closed this place himself.{p} Not the dark.{p} {slow}Him.{/slow}",
+      "tts_text": "He closed this place himself. ... Not the dark. ... Him.",
+      "wav": "aoi_line_377.wav",
+      "mp3": "aoi_line_377.mp3",
+      "credits": 28.000000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.076,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.39,
+        "clipped_samples": 0,
+        "bytes": 487374
+      },
+      "mp3_bytes": 30908,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_378",
+      "kind": "line",
+      "source": "GYM_SC.board",
+      "source_kind": "dlg",
+      "text": "Student council enforcer. He likes signing things.",
+      "tts_text": "Student council enforcer. He likes signing things.",
+      "wav": "aoi_line_378.wav",
+      "mp3": "aoi_line_378.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.218,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.9,
+        "clipped_samples": 0,
+        "bytes": 309000
+      },
+      "mp3_bytes": 19820,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_379",
+      "kind": "line",
+      "source": "GYM_SC.in_concourse",
+      "source_kind": "dlg",
+      "text": "{slow}That’s where it comes from.{/slow} Every time he gets up.",
+      "tts_text": "That’s where it comes from. Every time he gets up.",
+      "wav": "aoi_line_379.wav",
+      "mp3": "aoi_line_379.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.8,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -21.99,
+        "clipped_samples": 0,
+        "bytes": 268844
+      },
+      "mp3_bytes": 17228,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_380",
+      "kind": "line",
+      "source": "GYM_SC.annex",
+      "source_kind": "dlg",
+      "text": "Bring his trophies here. He left a trail on purpose.",
+      "tts_text": "Bring his trophies here. He left a trail on purpose.",
+      "wav": "aoi_line_380.wav",
+      "mp3": "aoi_line_380.mp3",
+      "credits": 26,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.835,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.6,
+        "clipped_samples": 0,
+        "bytes": 368228
+      },
+      "mp3_bytes": 23420,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_381",
+      "kind": "line",
+      "source": "GYM_SC.in_side",
+      "source_kind": "dlg",
+      "text": "He practiced alone. He liked it that way.",
+      "tts_text": "He practiced alone. He liked it that way.",
+      "wav": "aoi_line_381.wav",
+      "mp3": "aoi_line_381.mp3",
+      "credits": 20.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.68,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.32,
+        "clipped_samples": 0,
+        "bytes": 257354
+      },
+      "mp3_bytes": 16508,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_382",
+      "kind": "line",
+      "source": "GYM_SC.file",
+      "source_kind": "dlg",
+      "text": "{slow}He was never taken.{/slow}{p} He asked for this.",
+      "tts_text": "He was never taken. ... He asked for this.",
+      "wav": "aoi_line_382.wav",
+      "mp3": "aoi_line_382.mp3",
+      "credits": 21.000000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.36,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -21.17,
+        "clipped_samples": 0,
+        "bytes": 322604
+      },
+      "mp3_bytes": 20540,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_383",
+      "kind": "line",
+      "source": "GYM_SC.in_arena",
+      "source_kind": "dlg",
+      "text": "He fed it.{p} On purpose.{p} From the first day.",
+      "tts_text": "He fed it. ... On purpose. ... From the first day.",
+      "wav": "aoi_line_383.wav",
+      "mp3": "aoi_line_383.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -23.02,
+        "clipped_samples": 0,
+        "bytes": 414764
+      },
+      "mp3_bytes": 26300,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_384",
+      "kind": "line",
+      "source": "GYM_SC.seal1",
+      "source_kind": "dlg",
+      "text": "Place them in the Annex. He left three.",
+      "tts_text": "Place them in the Annex. He left three.",
+      "wav": "aoi_line_384.wav",
+      "mp3": "aoi_line_384.mp3",
+      "credits": 19.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.785,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.92,
+        "clipped_samples": 0,
+        "bytes": 267404
+      },
+      "mp3_bytes": 17228,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_385",
+      "kind": "line",
+      "source": "GYM_SC.seals3",
+      "source_kind": "dlg",
+      "text": "Then the arena gate. Then we see what he hid.",
+      "tts_text": "Then the arena gate. Then we see what he hid.",
+      "wav": "aoi_line_385.wav",
+      "mp3": "aoi_line_385.mp3",
+      "credits": 22.499999999999996,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.33,
+        "clipped_samples": 0,
+        "bytes": 314924
+      },
+      "mp3_bytes": 20108,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_386",
+      "kind": "line",
+      "source": "GYM_SC.press3",
+      "source_kind": "dlg",
+      "text": "Trophy Hall to the Main Court. He wanted someone to find this.",
+      "tts_text": "Trophy Hall to the Main Court. He wanted someone to find this.",
+      "wav": "aoi_line_386.wav",
+      "mp3": "aoi_line_386.mp3",
+      "credits": 31,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.06,
+        "clipped_samples": 0,
+        "bytes": 430124
+      },
+      "mp3_bytes": 27308,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_387",
+      "kind": "line",
+      "source": "GYM_SC.letter",
+      "source_kind": "dlg",
+      "text": "He’s proud of it. On the Main Court.",
+      "tts_text": "He’s proud of it. On the Main Court.",
+      "wav": "aoi_line_387.wav",
+      "mp3": "aoi_line_387.mp3",
+      "credits": 18,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.27,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_388",
+      "kind": "line",
+      "source": "tail.fierce",
+      "source_kind": "dlg",
+      "text": "My family holds the broken seal. The Flame went to you. That still doesn’t make you right.",
+      "tts_text": "My family holds the broken seal. The Flame went to you. That still doesn’t make you right.",
+      "wav": "aoi_line_388.wav",
+      "mp3": "aoi_line_388.mp3",
+      "credits": 44.99999999999999,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.846,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.3,
+        "clipped_samples": 0,
+        "bytes": 561272
+      },
+      "mp3_bytes": 35516,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_389",
+      "kind": "line",
+      "source": "tail.fierce",
+      "source_kind": "dlg",
+      "text": "{fast}Genji first. I’m not wasting a lead because we’re angry.{/fast}",
+      "tts_text": "Genji first. I’m not wasting a lead because we’re angry.",
+      "wav": "aoi_line_389.wav",
+      "mp3": "aoi_line_389.mp3",
+      "credits": 28.000000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.271,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.35,
+        "clipped_samples": 0,
+        "bytes": 314030
+      },
+      "mp3_bytes": 20108,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_390",
+      "kind": "line",
+      "source": "tail.fierce",
+      "source_kind": "dlg",
+      "text": "I set the pace. For once, don’t turn that into a fight.",
+      "tts_text": "I set the pace. For once, don’t turn that into a fight.",
+      "wav": "aoi_line_390.wav",
+      "mp3": "aoi_line_390.mp3",
+      "credits": 27.500000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.312,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.03,
+        "clipped_samples": 0,
+        "bytes": 413970
+      },
+      "mp3_bytes": 26300,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_391",
+      "kind": "line",
+      "source": "tail.strategic",
+      "source_kind": "dlg",
+      "text": "My family holds the broken seal. Genji watches the district for us.",
+      "tts_text": "My family holds the broken seal. Genji watches the district for us.",
+      "wav": "aoi_line_391.wav",
+      "mp3": "aoi_line_391.mp3",
+      "credits": 33.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.67,
+        "clipped_samples": 0,
+        "bytes": 445504
+      },
+      "mp3_bytes": 28316,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_392",
+      "kind": "line",
+      "source": "tail.strategic",
+      "source_kind": "dlg",
+      "text": "Two stones broken.{p=500} {slow}He’s a day ahead.{/slow} Genji’s gym first.",
+      "tts_text": "Two stones broken. ... He’s a day ahead. Genji’s gym first.",
+      "wav": "aoi_line_392.wav",
+      "mp3": "aoi_line_392.mp3",
+      "credits": 29.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.276,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.78,
+        "clipped_samples": 0,
+        "bytes": 506576
+      },
+      "mp3_bytes": 32060,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_393",
+      "kind": "line",
+      "source": "tail.strategic",
+      "source_kind": "dlg",
+      "text": "{brisk}Genji reads this city. I’ll set the pace.{/brisk}",
+      "tts_text": "Genji reads this city. I’ll set the pace.",
+      "wav": "aoi_line_393.wav",
+      "mp3": "aoi_line_393.mp3",
+      "credits": 20.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.842,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.05,
+        "clipped_samples": 0,
+        "bytes": 272838
+      },
+      "mp3_bytes": 17516,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_394",
+      "kind": "line",
+      "source": "tail.balanced",
+      "source_kind": "dlg",
+      "text": "My family holds the broken seal. Genji Kurogane will take us in.",
+      "tts_text": "My family holds the broken seal. Genji Kurogane will take us in.",
+      "wav": "aoi_line_394.wav",
+      "mp3": "aoi_line_394.mp3",
+      "credits": 32,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.05,
+        "clipped_samples": 0,
+        "bytes": 476204
+      },
+      "mp3_bytes": 30188,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_395",
+      "kind": "line",
+      "source": "tail.balanced",
+      "source_kind": "dlg",
+      "text": "{slow}The gray man’s word broke two stones.{/slow}{p=500} More people ahead. Genji first.",
+      "tts_text": "The gray man’s word broke two stones. ... More people ahead. Genji first.",
+      "wav": "aoi_line_395.wav",
+      "mp3": "aoi_line_395.mp3",
+      "credits": 36.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.533,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -23.19,
+        "clipped_samples": 0,
+        "bytes": 531188
+      },
+      "mp3_bytes": 33644,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_396",
+      "kind": "line",
+      "source": "tail.balanced",
+      "source_kind": "dlg",
+      "text": "I’ll set the pace. Tell me when you need to slow down.",
+      "tts_text": "I’ll set the pace. Tell me when you need to slow down.",
+      "wav": "aoi_line_396.wav",
+      "mp3": "aoi_line_396.mp3",
+      "credits": 27,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.953,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.02,
+        "clipped_samples": 0,
+        "bytes": 283484
+      },
+      "mp3_bytes": 18236,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_397",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "We say their names. Every day, if we have to.",
+      "tts_text": "We say their names. Every day, if we have to.",
+      "wav": "aoi_line_397.wav",
+      "mp3": "aoi_line_397.mp3",
+      "credits": 22.499999999999996,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.07,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.78,
+        "clipped_samples": 0,
+        "bytes": 294720
+      },
+      "mp3_bytes": 18812,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_398",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "My family will know what it’s made of.",
+      "tts_text": "My family will know what it’s made of.",
+      "wav": "aoi_line_398.wav",
+      "mp3": "aoi_line_398.mp3",
+      "credits": 19,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.46,
+        "clipped_samples": 0,
+        "bytes": 238124
+      },
+      "mp3_bytes": 15356,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_399",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "{quiet}Quiet, for tonight.{/quiet}",
+      "tts_text": "Quiet, for tonight.",
+      "wav": "aoi_line_399.wav",
+      "mp3": "aoi_line_399.mp3",
+      "credits": 9.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.56,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.9,
+        "clipped_samples": 0,
+        "bytes": 149842
+      },
+      "mp3_bytes": 9884,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_400",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "Sota. Sota!",
+      "tts_text": "Sota. Sota!",
+      "wav": "aoi_line_400.wav",
+      "mp3": "aoi_line_400.mp3",
+      "credits": 5.499999999999999,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.598,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.58,
+        "clipped_samples": 0,
+        "bytes": 153470
+      },
+      "mp3_bytes": 10028,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_401",
+      "kind": "line",
+      "source": "fn:sotaShrineLines",
+      "source_kind": "dlg",
+      "text": "The 5:00 to Chūō. Eight minutes.",
+      "tts_text": "The 5:00 to Chūō. Eight minutes.",
+      "wav": "aoi_line_401.wav",
+      "mp3": "aoi_line_401.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.849,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.12,
+        "clipped_samples": 0,
+        "bytes": 273522
+      },
+      "mp3_bytes": 17516,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_402",
+      "kind": "line",
+      "source": "RK_BANTER",
+      "source_kind": "dlg",
+      "text": "Two scooters. Keys still in them.",
+      "tts_text": "Two scooters. Keys still in them.",
+      "wav": "aoi_line_402.wav",
+      "mp3": "aoi_line_402.mp3",
+      "credits": 16.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.43,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_403",
+      "kind": "line",
+      "source": "RK_BANTER",
+      "source_kind": "dlg",
+      "text": "Chained together, though.",
+      "tts_text": "Chained together, though.",
+      "wav": "aoi_line_403.wav",
+      "mp3": "aoi_line_403.mp3",
+      "credits": 12.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.2,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.21,
+        "clipped_samples": 0,
+        "bytes": 115244
+      },
+      "mp3_bytes": 7580,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_404",
+      "kind": "line",
+      "source": "fn:bikeChase",
+      "source_kind": "dlg",
+      "text": "The station’s past the Front Gate. Eight minutes.",
+      "tts_text": "The station’s past the Front Gate. Eight minutes.",
+      "wav": "aoi_line_404.wav",
+      "mp3": "aoi_line_404.mp3",
+      "credits": 24.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.873,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.88,
+        "clipped_samples": 0,
+        "bytes": 275890
+      },
+      "mp3_bytes": 17660,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_405",
+      "kind": "line",
+      "source": "lines",
+      "source_kind": "dlg",
+      "text": "They’re walking them to him. In the open.",
+      "tts_text": "They’re walking them to him. In the open.",
+      "wav": "aoi_line_405.wav",
+      "mp3": "aoi_line_405.mp3",
+      "credits": 20.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.255,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.55,
+        "clipped_samples": 0,
+        "bytes": 312546
+      },
+      "mp3_bytes": 19964,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_406",
+      "kind": "line",
+      "source": "T.fierce",
+      "source_kind": "dlg",
+      "text": "That’s every room, Kazan. Nobody in any of them.",
+      "tts_text": "That’s every room, Kazan. Nobody in any of them.",
+      "wav": "aoi_line_406.wav",
+      "mp3": "aoi_line_406.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.677,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.52,
+        "clipped_samples": 0,
+        "bytes": 353064
+      },
+      "mp3_bytes": 22556,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_407",
+      "kind": "line",
+      "source": "T.fierce",
+      "source_kind": "dlg",
+      "text": "He was too scared to go in alone. So he made sure somebody would.",
+      "tts_text": "He was too scared to go in alone. So he made sure somebody would.",
+      "wav": "aoi_line_407.wav",
+      "mp3": "aoi_line_407.mp3",
+      "credits": 32.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.12,
+        "clipped_samples": 0,
+        "bytes": 422444
+      },
+      "mp3_bytes": 26876,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_408",
+      "kind": "line",
+      "source": "T.strategic",
+      "source_kind": "dlg",
+      "text": "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.",
+      "tts_text": "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.",
+      "wav": "aoi_line_408.wav",
+      "mp3": "aoi_line_408.mp3",
+      "credits": 36,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.192,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.78,
+        "clipped_samples": 0,
+        "bytes": 594496
+      },
+      "mp3_bytes": 37676,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_409",
+      "kind": "line",
+      "source": "T.balanced",
+      "source_kind": "dlg",
+      "text": "Every room. Nobody here but the ones who came after us.",
+      "tts_text": "Every room. Nobody here but the ones who came after us.",
+      "wav": "aoi_line_409.wav",
+      "mp3": "aoi_line_409.mp3",
+      "credits": 27.500000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.0,
+        "clipped_samples": 0,
+        "bytes": 368684
+      },
+      "mp3_bytes": 23420,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_410",
+      "kind": "line",
+      "source": "platform",
+      "source_kind": "dlg",
+      "text": "Seconds. We missed him by seconds.",
+      "tts_text": "Seconds. We missed him by seconds.",
+      "wav": "aoi_line_410.wav",
+      "mp3": "aoi_line_410.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.56,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.12,
+        "clipped_samples": 0,
+        "bytes": 245804
+      },
+      "mp3_bytes": 15788,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_411",
+      "kind": "line",
+      "source": "platform",
+      "source_kind": "dlg",
+      "text": "He thinks he lost us.",
+      "tts_text": "He thinks he lost us.",
+      "wav": "aoi_line_411.wav",
+      "mp3": "aoi_line_411.mp3",
+      "credits": 10.500000000000002,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.802,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.36,
+        "clipped_samples": 0,
+        "bytes": 173082
+      },
+      "mp3_bytes": 11324,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_412",
+      "kind": "line",
+      "source": "platform",
+      "source_kind": "dlg",
+      "text": "He thinks that was the last one.",
+      "tts_text": "He thinks that was the last one.",
+      "wav": "aoi_line_412.wav",
+      "mp3": "aoi_line_412.mp3",
+      "credits": 16,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.44,
+        "clipped_samples": 0,
+        "bytes": 176684
+      },
+      "mp3_bytes": 11468,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_413",
+      "kind": "line",
+      "source": "chase/game",
+      "source_kind": "chase",
+      "text": "Aoi - scooters, NOW!",
+      "tts_text": "Aoi - scooters, NOW!",
+      "wav": "aoi_line_413.wav",
+      "mp3": "aoi_line_413.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.393,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.78,
+        "clipped_samples": 0,
+        "bytes": 229738
+      },
+      "mp3_bytes": 14780,
+      "category": "story"
+    },
+    {
+      "id": "aoi_line_414",
+      "kind": "line",
+      "source": "MTALK mini intro",
+      "source_kind": "battle",
+      "text": "Bando-senpai. Step aside. Now.",
+      "tts_text": "Bando-senpai. Step aside. Now.",
+      "wav": "aoi_line_414.wav",
+      "mp3": "aoi_line_414.mp3",
+      "credits": 15,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.236,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.28,
+        "clipped_samples": 0,
+        "bytes": 310700
+      },
+      "mp3_bytes": 19820,
+      "category": "battle"
+    },
+    {
+      "id": "aoi_line_415",
+      "kind": "line",
+      "source": "MTALK mini intro",
+      "source_kind": "battle",
+      "text": "Kurata-kun. Step aside.",
+      "tts_text": "Kurata-kun. Step aside.",
+      "wav": "aoi_line_415.wav",
+      "mp3": "aoi_line_415.mp3",
+      "credits": 11.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.964,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.52,
+        "clipped_samples": 0,
+        "bytes": 188572
+      },
+      "mp3_bytes": 12188,
+      "category": "battle"
+    },
+    {
+      "id": "aoi_line_416",
+      "kind": "line",
+      "source": "MTALK mini intro",
+      "source_kind": "battle",
+      "text": "Kurosawa-san. Put the sticks down.",
+      "tts_text": "Kurosawa-san. Put the sticks down.",
+      "wav": "aoi_line_416.wav",
+      "mp3": "aoi_line_416.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.563,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.25,
+        "clipped_samples": 0,
+        "bytes": 246092
+      },
+      "mp3_bytes": 15788,
+      "category": "battle"
+    },
+    {
+      "id": "aoi_line_417",
+      "kind": "line",
+      "source": "MTALK mini intro",
+      "source_kind": "battle",
+      "text": "Mizuno-kun. The library isn’t yours to close.",
+      "tts_text": "Mizuno-kun. The library isn’t yours to close.",
+      "wav": "aoi_line_417.wav",
+      "mp3": "aoi_line_417.mp3",
+      "credits": 22.499999999999996,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.76,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.86,
+        "clipped_samples": 0,
+        "bytes": 361004
+      },
+      "mp3_bytes": 22988,
+      "category": "battle"
+    },
+    {
+      "id": "aoi_line_418",
+      "kind": "line",
+      "source": "NURSE_TXT.wake0",
+      "source_kind": "dlg",
+      "text": "{ME}. Hey. Wake up. I got you to the nurse’s office… but we’re not alone.",
+      "tts_text": "Ryo. Hey. Wake up. I got you to the nurse’s office… but we’re not alone.",
+      "wav": "aoi_line_418.wav",
+      "mp3": "aoi_line_418.mp3",
+      "credits": 36,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.36,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.39,
+        "clipped_samples": 0,
+        "bytes": 514604
+      },
+      "mp3_bytes": 32636,
+      "category": "story",
+      "note": "Spoken by the partner ({P}) or lead; recorded for aoi addressing Ryo where {ME} appears."
+    },
+    {
+      "id": "aoi_line_419",
+      "kind": "line",
+      "source": "NURSE_TXT.wake",
+      "source_kind": "dlg",
+      "text": "You went down hard. I carried you in.",
+      "tts_text": "You went down hard. I carried you in.",
+      "wav": "aoi_line_419.wav",
+      "mp3": "aoi_line_419.mp3",
+      "credits": 18.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.14,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "category": "story",
+      "note": "Spoken by the partner ({P}) or lead; recorded for aoi addressing Ryo where {ME} appears."
+    },
+    {
+      "id": "aoi_line_420",
+      "kind": "line",
+      "source": "dg_gouki.fierce.balanced",
+      "source_kind": "dlg",
+      "text": "Gouki! Come out and face us.",
+      "tts_text": "Gouki! Come out and face us.",
+      "wav": "aoi_line_420.wav",
+      "mp3": "aoi_line_420.mp3",
+      "credits": 14.000000000000002,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.27,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "category": "story",
+      "note": "Spoken by the partner ({P}) or lead; recorded for aoi addressing Ryo where {ME} appears."
+    },
+    {
+      "id": "aoi_line_421",
+      "kind": "line",
+      "source": "dg_gouki.fierce.balanced",
+      "source_kind": "dlg",
+      "text": "He heard you. Now watch the doors.",
+      "tts_text": "He heard you. Now watch the doors.",
+      "wav": "aoi_line_421.wav",
+      "mp3": "aoi_line_421.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.465,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.69,
+        "clipped_samples": 0,
+        "bytes": 236670
+      },
+      "mp3_bytes": 15212,
+      "category": "story",
+      "note": "Shared {PARTNER} line, recorded for both Ryo and Aoi."
+    },
+    {
+      "id": "aoi_line_422",
+      "kind": "line",
+      "source": "dg_gouki.balanced.balanced",
+      "source_kind": "dlg",
+      "text": "Good. Now everyone heard we gave him the chance.",
+      "tts_text": "Good. Now everyone heard we gave him the chance.",
+      "wav": "aoi_line_422.wav",
+      "mp3": "aoi_line_422.mp3",
+      "credits": 24,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.744,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.73,
+        "clipped_samples": 0,
+        "bytes": 263452
+      },
+      "mp3_bytes": 16940,
+      "category": "story",
+      "note": "Shared {PARTNER} line, recorded for both Ryo and Aoi."
+    },
+    {
+      "id": "aoi_line_423",
+      "kind": "line",
+      "source": "dg_gouki.strategic.balanced",
+      "source_kind": "dlg",
+      "text": "Let him answer. Watch what moves at the doors.",
+      "tts_text": "Let him answer. Watch what moves at the doors.",
+      "wav": "aoi_line_423.wav",
+      "mp3": "aoi_line_423.mp3",
+      "credits": 23,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.835,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.15,
+        "clipped_samples": 0,
+        "bytes": 272184
+      },
+      "mp3_bytes": 17516,
+      "category": "story",
+      "note": "Shared {PARTNER} line, recorded for both Ryo and Aoi."
+    },
+    {
+      "id": "aoi_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Stay close.",
+      "tts_text": "Stay close.",
+      "wav": "aoi_bark_01.wav",
+      "mp3": "aoi_bark_01.mp3",
+      "credits": 5.499999999999999,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.179,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.16,
+        "clipped_samples": 0,
+        "bytes": 113276
+      },
+      "mp3_bytes": 7580
+    },
+    {
+      "id": "aoi_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Keep your guard up.",
+      "tts_text": "Keep your guard up.",
+      "wav": "aoi_bark_02.wav",
+      "mp3": "aoi_bark_02.mp3",
+      "credits": 9.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.191,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.1,
+        "clipped_samples": 0,
+        "bytes": 114406
+      },
+      "mp3_bytes": 7580
+    },
+    {
+      "id": "aoi_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Focus.",
+      "tts_text": "Focus.",
+      "wav": "aoi_bark_03.wav",
+      "mp3": "aoi_bark_03.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.35,
+        "clipped_samples": 0,
+        "bytes": 92204
+      },
+      "mp3_bytes": 6140
+    },
+    {
+      "id": "aoi_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Move.",
+      "tts_text": "Move.",
+      "wav": "aoi_bark_04.wav",
+      "mp3": "aoi_bark_04.mp3",
+      "credits": 2.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.2,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "aoi_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Eyes open.",
+      "tts_text": "Eyes open.",
+      "wav": "aoi_bark_05.wav",
+      "mp3": "aoi_bark_05.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.34,
+        "clipped_samples": 0,
+        "bytes": 99884
+      },
+      "mp3_bytes": 6716
+    },
+    {
+      "id": "aoi_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Hold.",
+      "tts_text": "Hold.",
+      "wav": "aoi_bark_06.wav",
+      "mp3": "aoi_bark_06.mp3",
+      "credits": 2.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.835,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.52,
+        "clipped_samples": 0,
+        "bytes": 80246
+      },
+      "mp3_bytes": 5420
+    },
+    {
+      "id": "aoi_bark_07",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Not yet.",
+      "tts_text": "Not yet.",
+      "wav": "aoi_bark_07.wav",
+      "mp3": "aoi_bark_07.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.5,
+        "clipped_samples": 0,
+        "bytes": 84524
+      },
+      "mp3_bytes": 5708
+    },
+    {
+      "id": "aoi_bark_08",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Steady.",
+      "tts_text": "Steady.",
+      "wav": "aoi_bark_08.wav",
+      "mp3": "aoi_bark_08.mp3",
+      "credits": 3.5000000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.22,
+        "clipped_samples": 0,
+        "bytes": 84524
+      },
+      "mp3_bytes": 5708
+    },
+    {
+      "id": "aoi_bark_09",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Behind you.",
+      "tts_text": "Behind you.",
+      "wav": "aoi_bark_09.wav",
+      "mp3": "aoi_bark_09.mp3",
+      "credits": 5.499999999999999,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.086,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.59,
+        "clipped_samples": 0,
+        "bytes": 104268
+      },
+      "mp3_bytes": 7004
+    },
+    {
+      "id": "aoi_bark_10",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Don't freeze.",
+      "tts_text": "Don't freeze.",
+      "wav": "aoi_bark_10.wav",
+      "mp3": "aoi_bark_10.mp3",
+      "credits": 6.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.92,
+        "clipped_samples": 0,
+        "bytes": 99884
+      },
+      "mp3_bytes": 6716
+    },
+    {
+      "id": "aoi_bark_11",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Quietly.",
+      "tts_text": "Quietly.",
+      "wav": "aoi_bark_11.wav",
+      "mp3": "aoi_bark_11.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.02,
+        "clipped_samples": 0,
+        "bytes": 92204
+      },
+      "mp3_bytes": 6140
+    },
+    {
+      "id": "aoi_bark_12",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "On me.",
+      "tts_text": "On me.",
+      "wav": "aoi_bark_12.wav",
+      "mp3": "aoi_bark_12.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.92,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.79,
+        "clipped_samples": 0,
+        "bytes": 88376
+      },
+      "mp3_bytes": 5996
+    },
+    {
+      "id": "aoi_bark_13",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Keep moving.",
+      "tts_text": "Keep moving.",
+      "wav": "aoi_bark_13.wav",
+      "mp3": "aoi_bark_13.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.995,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.81,
+        "clipped_samples": 0,
+        "bytes": 95548
+      },
+      "mp3_bytes": 6428
+    },
+    {
+      "id": "aoi_bark_14",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Listen.",
+      "tts_text": "Listen.",
+      "wav": "aoi_bark_14.wav",
+      "mp3": "aoi_bark_14.mp3",
+      "credits": 3.5000000000000004,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.44,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "aoi_bark_15",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Careful.",
+      "tts_text": "Careful.",
+      "wav": "aoi_bark_15.wav",
+      "mp3": "aoi_bark_15.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.11,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "aoi_bark_16",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Stand ready.",
+      "tts_text": "Stand ready.",
+      "wav": "aoi_bark_16.wav",
+      "mp3": "aoi_bark_16.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.023,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.1,
+        "clipped_samples": 0,
+        "bytes": 98276
+      },
+      "mp3_bytes": 6572
+    },
+    {
+      "id": "aoi_bark_17",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "This way.",
+      "tts_text": "This way.",
+      "wav": "aoi_bark_17.wav",
+      "mp3": "aoi_bark_17.mp3",
+      "credits": 4.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.71,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "aoi_bark_18",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Don't look away.",
+      "tts_text": "Don't look away.",
+      "wav": "aoi_bark_18.wav",
+      "mp3": "aoi_bark_18.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.079,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.78,
+        "clipped_samples": 0,
+        "bytes": 103590
+      },
+      "mp3_bytes": 6860
+    },
+    {
+      "id": "aoi_bark_19",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Stay sharp.",
+      "tts_text": "Stay sharp.",
+      "wav": "aoi_bark_19.wav",
+      "mp3": "aoi_bark_19.mp3",
+      "credits": 5.499999999999999,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.15,
+        "clipped_samples": 0,
+        "bytes": 84524
+      },
+      "mp3_bytes": 5708
     }
   ],
   "by_text": {
@@ -10079,590 +11892,504 @@
       "mp3": "aoi_line_359.mp3",
       "kind": "line",
       "id": "aoi_line_359"
+    },
+    "{slow}Days.{/slow}{p} He has been running for Gouki for days.": {
+      "wav": "aoi_line_360.wav",
+      "mp3": "aoi_line_360.mp3",
+      "kind": "line",
+      "id": "aoi_line_360"
+    },
+    "{quiet}Gouki writes the orders. Bando signs them.{/quiet}": {
+      "wav": "aoi_line_361.wav",
+      "mp3": "aoi_line_361.mp3",
+      "kind": "line",
+      "id": "aoi_line_361"
+    },
+    "Bando. Do not chase him.": {
+      "wav": "aoi_line_362.wav",
+      "mp3": "aoi_line_362.mp3",
+      "kind": "line",
+      "id": "aoi_line_362"
+    },
+    "{quiet}Look at the crack. It brightens every time he passes.{/quiet}": {
+      "wav": "aoi_line_363.wav",
+      "mp3": "aoi_line_363.mp3",
+      "kind": "line",
+      "id": "aoi_line_363"
+    },
+    "These aren’t leaks, Kazan. {slow}Gouki cut a crack into this track.{/slow}": {
+      "wav": "aoi_line_364.wav",
+      "mp3": "aoi_line_364.mp3",
+      "kind": "line",
+      "id": "aoi_line_364"
+    },
+    "One is not enough. Keep setting them.": {
+      "wav": "aoi_line_365.wav",
+      "mp3": "aoi_line_365.mp3",
+      "kind": "line",
+      "id": "aoi_line_365"
+    },
+    "He’s about to go in. What do you do?": {
+      "wav": "aoi_line_366.wav",
+      "mp3": "aoi_line_366.mp3",
+      "kind": "line",
+      "id": "aoi_line_366"
+    },
+    "He finally stopped. Now make it count.": {
+      "wav": "aoi_line_367.wav",
+      "mp3": "aoi_line_367.mp3",
+      "kind": "line",
+      "id": "aoi_line_367"
+    },
+    "Every lap, another kid. And you kept running.": {
+      "wav": "aoi_line_368.wav",
+      "mp3": "aoi_line_368.mp3",
+      "kind": "line",
+      "id": "aoi_line_368"
+    },
+    "{quiet}He means us.{/quiet}": {
+      "wav": "aoi_line_369.wav",
+      "mp3": "aoi_line_369.mp3",
+      "kind": "line",
+      "id": "aoi_line_369"
+    },
+    "{quiet}That was his last corner. He knows.{/quiet}": {
+      "wav": "aoi_line_370.wav",
+      "mp3": "aoi_line_370.mp3",
+      "kind": "line",
+      "id": "aoi_line_370"
+    },
+    "Ryo, wait—": {
+      "wav": "aoi_line_371.wav",
+      "mp3": "aoi_line_371.mp3",
+      "kind": "line",
+      "id": "aoi_line_371"
+    },
+    "He’s open. {fast}Now!{/fast}": {
+      "wav": "aoi_line_372.wav",
+      "mp3": "aoi_line_372.mp3",
+      "kind": "line",
+      "id": "aoi_line_372"
+    },
+    "It’s the medallion. It’s pulling them through it. I’ve got the pattern—": {
+      "wav": "aoi_line_373.wav",
+      "mp3": "aoi_line_373.mp3",
+      "kind": "line",
+      "id": "aoi_line_373"
+    },
+    "They’re gone, Ryo. Don’t let him have you too.": {
+      "wav": "aoi_line_374.wav",
+      "mp3": "aoi_line_374.mp3",
+      "kind": "line",
+      "id": "aoi_line_374"
+    },
+    "Tanaka, Mori, Kimura. Behind us. Now.": {
+      "wav": "aoi_line_375.wav",
+      "mp3": "aoi_line_375.mp3",
+      "kind": "line",
+      "id": "aoi_line_375"
+    },
+    "Ryo—": {
+      "wav": "aoi_line_376.wav",
+      "mp3": "aoi_line_376.mp3",
+      "kind": "line",
+      "id": "aoi_line_376"
+    },
+    "He closed this place himself.{p} Not the dark.{p} {slow}Him.{/slow}": {
+      "wav": "aoi_line_377.wav",
+      "mp3": "aoi_line_377.mp3",
+      "kind": "line",
+      "id": "aoi_line_377"
+    },
+    "Student council enforcer. He likes signing things.": {
+      "wav": "aoi_line_378.wav",
+      "mp3": "aoi_line_378.mp3",
+      "kind": "line",
+      "id": "aoi_line_378"
+    },
+    "{slow}That’s where it comes from.{/slow} Every time he gets up.": {
+      "wav": "aoi_line_379.wav",
+      "mp3": "aoi_line_379.mp3",
+      "kind": "line",
+      "id": "aoi_line_379"
+    },
+    "Bring his trophies here. He left a trail on purpose.": {
+      "wav": "aoi_line_380.wav",
+      "mp3": "aoi_line_380.mp3",
+      "kind": "line",
+      "id": "aoi_line_380"
+    },
+    "He practiced alone. He liked it that way.": {
+      "wav": "aoi_line_381.wav",
+      "mp3": "aoi_line_381.mp3",
+      "kind": "line",
+      "id": "aoi_line_381"
+    },
+    "{slow}He was never taken.{/slow}{p} He asked for this.": {
+      "wav": "aoi_line_382.wav",
+      "mp3": "aoi_line_382.mp3",
+      "kind": "line",
+      "id": "aoi_line_382"
+    },
+    "He fed it.{p} On purpose.{p} From the first day.": {
+      "wav": "aoi_line_383.wav",
+      "mp3": "aoi_line_383.mp3",
+      "kind": "line",
+      "id": "aoi_line_383"
+    },
+    "Place them in the Annex. He left three.": {
+      "wav": "aoi_line_384.wav",
+      "mp3": "aoi_line_384.mp3",
+      "kind": "line",
+      "id": "aoi_line_384"
+    },
+    "Then the arena gate. Then we see what he hid.": {
+      "wav": "aoi_line_385.wav",
+      "mp3": "aoi_line_385.mp3",
+      "kind": "line",
+      "id": "aoi_line_385"
+    },
+    "Trophy Hall to the Main Court. He wanted someone to find this.": {
+      "wav": "aoi_line_386.wav",
+      "mp3": "aoi_line_386.mp3",
+      "kind": "line",
+      "id": "aoi_line_386"
+    },
+    "He’s proud of it. On the Main Court.": {
+      "wav": "aoi_line_387.wav",
+      "mp3": "aoi_line_387.mp3",
+      "kind": "line",
+      "id": "aoi_line_387"
+    },
+    "My family holds the broken seal. The Flame went to you. That still doesn’t make you right.": {
+      "wav": "aoi_line_388.wav",
+      "mp3": "aoi_line_388.mp3",
+      "kind": "line",
+      "id": "aoi_line_388"
+    },
+    "{fast}Genji first. I’m not wasting a lead because we’re angry.{/fast}": {
+      "wav": "aoi_line_389.wav",
+      "mp3": "aoi_line_389.mp3",
+      "kind": "line",
+      "id": "aoi_line_389"
+    },
+    "I set the pace. For once, don’t turn that into a fight.": {
+      "wav": "aoi_line_390.wav",
+      "mp3": "aoi_line_390.mp3",
+      "kind": "line",
+      "id": "aoi_line_390"
+    },
+    "My family holds the broken seal. Genji watches the district for us.": {
+      "wav": "aoi_line_391.wav",
+      "mp3": "aoi_line_391.mp3",
+      "kind": "line",
+      "id": "aoi_line_391"
+    },
+    "Two stones broken.{p=500} {slow}He’s a day ahead.{/slow} Genji’s gym first.": {
+      "wav": "aoi_line_392.wav",
+      "mp3": "aoi_line_392.mp3",
+      "kind": "line",
+      "id": "aoi_line_392"
+    },
+    "{brisk}Genji reads this city. I’ll set the pace.{/brisk}": {
+      "wav": "aoi_line_393.wav",
+      "mp3": "aoi_line_393.mp3",
+      "kind": "line",
+      "id": "aoi_line_393"
+    },
+    "My family holds the broken seal. Genji Kurogane will take us in.": {
+      "wav": "aoi_line_394.wav",
+      "mp3": "aoi_line_394.mp3",
+      "kind": "line",
+      "id": "aoi_line_394"
+    },
+    "{slow}The gray man’s word broke two stones.{/slow}{p=500} More people ahead. Genji first.": {
+      "wav": "aoi_line_395.wav",
+      "mp3": "aoi_line_395.mp3",
+      "kind": "line",
+      "id": "aoi_line_395"
+    },
+    "I’ll set the pace. Tell me when you need to slow down.": {
+      "wav": "aoi_line_396.wav",
+      "mp3": "aoi_line_396.mp3",
+      "kind": "line",
+      "id": "aoi_line_396"
+    },
+    "We say their names. Every day, if we have to.": {
+      "wav": "aoi_line_397.wav",
+      "mp3": "aoi_line_397.mp3",
+      "kind": "line",
+      "id": "aoi_line_397"
+    },
+    "My family will know what it’s made of.": {
+      "wav": "aoi_line_398.wav",
+      "mp3": "aoi_line_398.mp3",
+      "kind": "line",
+      "id": "aoi_line_398"
+    },
+    "{quiet}Quiet, for tonight.{/quiet}": {
+      "wav": "aoi_line_399.wav",
+      "mp3": "aoi_line_399.mp3",
+      "kind": "line",
+      "id": "aoi_line_399"
+    },
+    "Sota. Sota!": {
+      "wav": "aoi_line_400.wav",
+      "mp3": "aoi_line_400.mp3",
+      "kind": "line",
+      "id": "aoi_line_400"
+    },
+    "The 5:00 to Chūō. Eight minutes.": {
+      "wav": "aoi_line_401.wav",
+      "mp3": "aoi_line_401.mp3",
+      "kind": "line",
+      "id": "aoi_line_401"
+    },
+    "Two scooters. Keys still in them.": {
+      "wav": "aoi_line_402.wav",
+      "mp3": "aoi_line_402.mp3",
+      "kind": "line",
+      "id": "aoi_line_402"
+    },
+    "Chained together, though.": {
+      "wav": "aoi_line_403.wav",
+      "mp3": "aoi_line_403.mp3",
+      "kind": "line",
+      "id": "aoi_line_403"
+    },
+    "The station’s past the Front Gate. Eight minutes.": {
+      "wav": "aoi_line_404.wav",
+      "mp3": "aoi_line_404.mp3",
+      "kind": "line",
+      "id": "aoi_line_404"
+    },
+    "They’re walking them to him. In the open.": {
+      "wav": "aoi_line_405.wav",
+      "mp3": "aoi_line_405.mp3",
+      "kind": "line",
+      "id": "aoi_line_405"
+    },
+    "That’s every room, Kazan. Nobody in any of them.": {
+      "wav": "aoi_line_406.wav",
+      "mp3": "aoi_line_406.mp3",
+      "kind": "line",
+      "id": "aoi_line_406"
+    },
+    "He was too scared to go in alone. So he made sure somebody would.": {
+      "wav": "aoi_line_407.wav",
+      "mp3": "aoi_line_407.mp3",
+      "kind": "line",
+      "id": "aoi_line_407"
+    },
+    "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.": {
+      "wav": "aoi_line_408.wav",
+      "mp3": "aoi_line_408.mp3",
+      "kind": "line",
+      "id": "aoi_line_408"
+    },
+    "Every room. Nobody here but the ones who came after us.": {
+      "wav": "aoi_line_409.wav",
+      "mp3": "aoi_line_409.mp3",
+      "kind": "line",
+      "id": "aoi_line_409"
+    },
+    "Seconds. We missed him by seconds.": {
+      "wav": "aoi_line_410.wav",
+      "mp3": "aoi_line_410.mp3",
+      "kind": "line",
+      "id": "aoi_line_410"
+    },
+    "He thinks he lost us.": {
+      "wav": "aoi_line_411.wav",
+      "mp3": "aoi_line_411.mp3",
+      "kind": "line",
+      "id": "aoi_line_411"
+    },
+    "He thinks that was the last one.": {
+      "wav": "aoi_line_412.wav",
+      "mp3": "aoi_line_412.mp3",
+      "kind": "line",
+      "id": "aoi_line_412"
+    },
+    "Aoi - scooters, NOW!": {
+      "wav": "aoi_line_413.wav",
+      "mp3": "aoi_line_413.mp3",
+      "kind": "line",
+      "id": "aoi_line_413"
+    },
+    "Bando-senpai. Step aside. Now.": {
+      "wav": "aoi_line_414.wav",
+      "mp3": "aoi_line_414.mp3",
+      "kind": "line",
+      "id": "aoi_line_414"
+    },
+    "Kurata-kun. Step aside.": {
+      "wav": "aoi_line_415.wav",
+      "mp3": "aoi_line_415.mp3",
+      "kind": "line",
+      "id": "aoi_line_415"
+    },
+    "Kurosawa-san. Put the sticks down.": {
+      "wav": "aoi_line_416.wav",
+      "mp3": "aoi_line_416.mp3",
+      "kind": "line",
+      "id": "aoi_line_416"
+    },
+    "Mizuno-kun. The library isn’t yours to close.": {
+      "wav": "aoi_line_417.wav",
+      "mp3": "aoi_line_417.mp3",
+      "kind": "line",
+      "id": "aoi_line_417"
+    },
+    "{ME}. Hey. Wake up. I got you to the nurse’s office… but we’re not alone.": {
+      "wav": "aoi_line_418.wav",
+      "mp3": "aoi_line_418.mp3",
+      "kind": "line",
+      "id": "aoi_line_418"
+    },
+    "You went down hard. I carried you in.": {
+      "wav": "aoi_line_419.wav",
+      "mp3": "aoi_line_419.mp3",
+      "kind": "line",
+      "id": "aoi_line_419"
+    },
+    "Gouki! Come out and face us.": {
+      "wav": "aoi_line_420.wav",
+      "mp3": "aoi_line_420.mp3",
+      "kind": "line",
+      "id": "aoi_line_420"
+    },
+    "He heard you. Now watch the doors.": {
+      "wav": "aoi_line_421.wav",
+      "mp3": "aoi_line_421.mp3",
+      "kind": "line",
+      "id": "aoi_line_421"
+    },
+    "Good. Now everyone heard we gave him the chance.": {
+      "wav": "aoi_line_422.wav",
+      "mp3": "aoi_line_422.mp3",
+      "kind": "line",
+      "id": "aoi_line_422"
+    },
+    "Let him answer. Watch what moves at the doors.": {
+      "wav": "aoi_line_423.wav",
+      "mp3": "aoi_line_423.mp3",
+      "kind": "line",
+      "id": "aoi_line_423"
+    },
+    "Stay close.": {
+      "wav": "aoi_bark_01.wav",
+      "mp3": "aoi_bark_01.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_01"
+    },
+    "Keep your guard up.": {
+      "wav": "aoi_bark_02.wav",
+      "mp3": "aoi_bark_02.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_02"
+    },
+    "Focus.": {
+      "wav": "aoi_bark_03.wav",
+      "mp3": "aoi_bark_03.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_03"
+    },
+    "Move.": {
+      "wav": "aoi_bark_04.wav",
+      "mp3": "aoi_bark_04.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_04"
+    },
+    "Eyes open.": {
+      "wav": "aoi_bark_05.wav",
+      "mp3": "aoi_bark_05.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_05"
+    },
+    "Hold.": {
+      "wav": "aoi_bark_06.wav",
+      "mp3": "aoi_bark_06.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_06"
+    },
+    "Not yet.": {
+      "wav": "aoi_bark_07.wav",
+      "mp3": "aoi_bark_07.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_07"
+    },
+    "Steady.": {
+      "wav": "aoi_bark_08.wav",
+      "mp3": "aoi_bark_08.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_08"
+    },
+    "Behind you.": {
+      "wav": "aoi_bark_09.wav",
+      "mp3": "aoi_bark_09.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_09"
+    },
+    "Don't freeze.": {
+      "wav": "aoi_bark_10.wav",
+      "mp3": "aoi_bark_10.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_10"
+    },
+    "Quietly.": {
+      "wav": "aoi_bark_11.wav",
+      "mp3": "aoi_bark_11.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_11"
+    },
+    "On me.": {
+      "wav": "aoi_bark_12.wav",
+      "mp3": "aoi_bark_12.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_12"
+    },
+    "Keep moving.": {
+      "wav": "aoi_bark_13.wav",
+      "mp3": "aoi_bark_13.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_13"
+    },
+    "Listen.": {
+      "wav": "aoi_bark_14.wav",
+      "mp3": "aoi_bark_14.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_14"
+    },
+    "Careful.": {
+      "wav": "aoi_bark_15.wav",
+      "mp3": "aoi_bark_15.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_15"
+    },
+    "Stand ready.": {
+      "wav": "aoi_bark_16.wav",
+      "mp3": "aoi_bark_16.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_16"
+    },
+    "This way.": {
+      "wav": "aoi_bark_17.wav",
+      "mp3": "aoi_bark_17.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_17"
+    },
+    "Don't look away.": {
+      "wav": "aoi_bark_18.wav",
+      "mp3": "aoi_bark_18.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_18"
+    },
+    "Stay sharp.": {
+      "wav": "aoi_bark_19.wav",
+      "mp3": "aoi_bark_19.mp3",
+      "kind": "bark",
+      "id": "aoi_bark_19"
     }
-  },
-  "missing": [
-    {
-      "id": "aoi_line_360",
-      "kind": "line",
-      "text": "{slow}Days.{/slow}{p} He has been running for Gouki for days.",
-      "tts_text": "Days. ... He has been running for Gouki for days.",
-      "source": "FLD_SC.notes"
-    },
-    {
-      "id": "aoi_line_361",
-      "kind": "line",
-      "text": "{quiet}Gouki writes the orders. Bando signs them.{/quiet}",
-      "tts_text": "Gouki writes the orders. Bando signs them.",
-      "source": "FLD_SC.notes"
-    },
-    {
-      "id": "aoi_line_362",
-      "kind": "line",
-      "text": "Bando. Do not chase him.",
-      "tts_text": "Bando. Do not chase him.",
-      "source": "FLD_SC.surprise"
-    },
-    {
-      "id": "aoi_line_363",
-      "kind": "line",
-      "text": "{quiet}Look at the crack. It brightens every time he passes.{/quiet}",
-      "tts_text": "Look at the crack. It brightens every time he passes.",
-      "source": "FLD_SC.surprise"
-    },
-    {
-      "id": "aoi_line_364",
-      "kind": "line",
-      "text": "These aren’t leaks, Kazan. {slow}Gouki cut a crack into this track.{/slow}",
-      "tts_text": "These aren’t leaks, Kazan. Gouki cut a crack into this track.",
-      "source": "FLD_SC.surprise"
-    },
-    {
-      "id": "aoi_line_365",
-      "kind": "line",
-      "text": "One is not enough. Keep setting them.",
-      "tts_text": "One is not enough. Keep setting them.",
-      "source": "FLD_SC.leap"
-    },
-    {
-      "id": "aoi_line_366",
-      "kind": "line",
-      "text": "He’s about to go in. What do you do?",
-      "tts_text": "He’s about to go in. What do you do?",
-      "source": "FLD_SC.bond"
-    },
-    {
-      "id": "aoi_line_367",
-      "kind": "line",
-      "text": "He finally stopped. Now make it count.",
-      "tts_text": "He finally stopped. Now make it count.",
-      "source": "FLD_SC.boss"
-    },
-    {
-      "id": "aoi_line_368",
-      "kind": "line",
-      "text": "Every lap, another kid. And you kept running.",
-      "tts_text": "Every lap, another kid. And you kept running.",
-      "source": "FLD_SC.post"
-    },
-    {
-      "id": "aoi_line_369",
-      "kind": "line",
-      "text": "{quiet}He means us.{/quiet}",
-      "tts_text": "He means us.",
-      "source": "FLD_SC.post"
-    },
-    {
-      "id": "aoi_line_370",
-      "kind": "line",
-      "text": "{quiet}That was his last corner. He knows.{/quiet}",
-      "tts_text": "That was his last corner. He knows.",
-      "source": "FLD_SC.post"
-    },
-    {
-      "id": "aoi_line_371",
-      "kind": "line",
-      "text": "Ryo, wait—",
-      "tts_text": "Ryo, wait—",
-      "source": "gk_stands.balanced"
-    },
-    {
-      "id": "aoi_line_372",
-      "kind": "line",
-      "text": "He’s open. {fast}Now!{/fast}",
-      "tts_text": "He’s open. Now!",
-      "source": "gk_stands.fierce"
-    },
-    {
-      "id": "aoi_line_373",
-      "kind": "line",
-      "text": "It’s the medallion. It’s pulling them through it. I’ve got the pattern—",
-      "tts_text": "It’s the medallion. It’s pulling them through it. I’ve got the pattern—",
-      "source": "gk_stands.strategic"
-    },
-    {
-      "id": "aoi_line_374",
-      "kind": "line",
-      "text": "They’re gone, Ryo. Don’t let him have you too.",
-      "tts_text": "They’re gone, Ryo. Don’t let him have you too.",
-      "source": "fn:gkBcOutcome"
-    },
-    {
-      "id": "aoi_line_375",
-      "kind": "line",
-      "text": "Tanaka, Mori, Kimura. Behind us. Now.",
-      "tts_text": "Tanaka, Mori, Kimura. Behind us. Now.",
-      "source": "fn:gkBcOutcome"
-    },
-    {
-      "id": "aoi_line_376",
-      "kind": "line",
-      "text": "Ryo—",
-      "tts_text": "Ryo—",
-      "source": "fn:gkBcShrineX"
-    },
-    {
-      "id": "aoi_line_377",
-      "kind": "line",
-      "text": "He closed this place himself.{p} Not the dark.{p} {slow}Him.{/slow}",
-      "tts_text": "He closed this place himself. ... Not the dark. ... Him.",
-      "source": "GYM_SC.arrive"
-    },
-    {
-      "id": "aoi_line_378",
-      "kind": "line",
-      "text": "Student council enforcer. He likes signing things.",
-      "tts_text": "Student council enforcer. He likes signing things.",
-      "source": "GYM_SC.board"
-    },
-    {
-      "id": "aoi_line_379",
-      "kind": "line",
-      "text": "{slow}That’s where it comes from.{/slow} Every time he gets up.",
-      "tts_text": "That’s where it comes from. Every time he gets up.",
-      "source": "GYM_SC.in_concourse"
-    },
-    {
-      "id": "aoi_line_380",
-      "kind": "line",
-      "text": "Bring his trophies here. He left a trail on purpose.",
-      "tts_text": "Bring his trophies here. He left a trail on purpose.",
-      "source": "GYM_SC.annex"
-    },
-    {
-      "id": "aoi_line_381",
-      "kind": "line",
-      "text": "He practiced alone. He liked it that way.",
-      "tts_text": "He practiced alone. He liked it that way.",
-      "source": "GYM_SC.in_side"
-    },
-    {
-      "id": "aoi_line_382",
-      "kind": "line",
-      "text": "{slow}He was never taken.{/slow}{p} He asked for this.",
-      "tts_text": "He was never taken. ... He asked for this.",
-      "source": "GYM_SC.file"
-    },
-    {
-      "id": "aoi_line_383",
-      "kind": "line",
-      "text": "He fed it.{p} On purpose.{p} From the first day.",
-      "tts_text": "He fed it. ... On purpose. ... From the first day.",
-      "source": "GYM_SC.in_arena"
-    },
-    {
-      "id": "aoi_line_384",
-      "kind": "line",
-      "text": "Place them in the Annex. He left three.",
-      "tts_text": "Place them in the Annex. He left three.",
-      "source": "GYM_SC.seal1"
-    },
-    {
-      "id": "aoi_line_385",
-      "kind": "line",
-      "text": "Then the arena gate. Then we see what he hid.",
-      "tts_text": "Then the arena gate. Then we see what he hid.",
-      "source": "GYM_SC.seals3"
-    },
-    {
-      "id": "aoi_line_386",
-      "kind": "line",
-      "text": "Trophy Hall to the Main Court. He wanted someone to find this.",
-      "tts_text": "Trophy Hall to the Main Court. He wanted someone to find this.",
-      "source": "GYM_SC.press3"
-    },
-    {
-      "id": "aoi_line_387",
-      "kind": "line",
-      "text": "He’s proud of it. On the Main Court.",
-      "tts_text": "He’s proud of it. On the Main Court.",
-      "source": "GYM_SC.letter"
-    },
-    {
-      "id": "aoi_line_388",
-      "kind": "line",
-      "text": "My family holds the broken seal. The Flame went to you. That still doesn’t make you right.",
-      "tts_text": "My family holds the broken seal. The Flame went to you. That still doesn’t make you right.",
-      "source": "tail.fierce"
-    },
-    {
-      "id": "aoi_line_389",
-      "kind": "line",
-      "text": "{fast}Genji first. I’m not wasting a lead because we’re angry.{/fast}",
-      "tts_text": "Genji first. I’m not wasting a lead because we’re angry.",
-      "source": "tail.fierce"
-    },
-    {
-      "id": "aoi_line_390",
-      "kind": "line",
-      "text": "I set the pace. For once, don’t turn that into a fight.",
-      "tts_text": "I set the pace. For once, don’t turn that into a fight.",
-      "source": "tail.fierce"
-    },
-    {
-      "id": "aoi_line_391",
-      "kind": "line",
-      "text": "My family holds the broken seal. Genji watches the district for us.",
-      "tts_text": "My family holds the broken seal. Genji watches the district for us.",
-      "source": "tail.strategic"
-    },
-    {
-      "id": "aoi_line_392",
-      "kind": "line",
-      "text": "Two stones broken.{p=500} {slow}He’s a day ahead.{/slow} Genji’s gym first.",
-      "tts_text": "Two stones broken. ... He’s a day ahead. Genji’s gym first.",
-      "source": "tail.strategic"
-    },
-    {
-      "id": "aoi_line_393",
-      "kind": "line",
-      "text": "{brisk}Genji reads this city. I’ll set the pace.{/brisk}",
-      "tts_text": "Genji reads this city. I’ll set the pace.",
-      "source": "tail.strategic"
-    },
-    {
-      "id": "aoi_line_394",
-      "kind": "line",
-      "text": "My family holds the broken seal. Genji Kurogane will take us in.",
-      "tts_text": "My family holds the broken seal. Genji Kurogane will take us in.",
-      "source": "tail.balanced"
-    },
-    {
-      "id": "aoi_line_395",
-      "kind": "line",
-      "text": "{slow}The gray man’s word broke two stones.{/slow}{p=500} More people ahead. Genji first.",
-      "tts_text": "The gray man’s word broke two stones. ... More people ahead. Genji first.",
-      "source": "tail.balanced"
-    },
-    {
-      "id": "aoi_line_396",
-      "kind": "line",
-      "text": "I’ll set the pace. Tell me when you need to slow down.",
-      "tts_text": "I’ll set the pace. Tell me when you need to slow down.",
-      "source": "tail.balanced"
-    },
-    {
-      "id": "aoi_line_397",
-      "kind": "line",
-      "text": "We say their names. Every day, if we have to.",
-      "tts_text": "We say their names. Every day, if we have to.",
-      "source": "fn:sotaShrineLines"
-    },
-    {
-      "id": "aoi_line_398",
-      "kind": "line",
-      "text": "My family will know what it’s made of.",
-      "tts_text": "My family will know what it’s made of.",
-      "source": "fn:sotaShrineLines"
-    },
-    {
-      "id": "aoi_line_399",
-      "kind": "line",
-      "text": "{quiet}Quiet, for tonight.{/quiet}",
-      "tts_text": "Quiet, for tonight.",
-      "source": "fn:sotaShrineLines"
-    },
-    {
-      "id": "aoi_line_400",
-      "kind": "line",
-      "text": "Sota. Sota!",
-      "tts_text": "Sota. Sota!",
-      "source": "fn:sotaShrineLines"
-    },
-    {
-      "id": "aoi_line_401",
-      "kind": "line",
-      "text": "The 5:00 to Chūō. Eight minutes.",
-      "tts_text": "The 5:00 to Chūō. Eight minutes.",
-      "source": "fn:sotaShrineLines"
-    },
-    {
-      "id": "aoi_line_402",
-      "kind": "line",
-      "text": "Two scooters. Keys still in them.",
-      "tts_text": "Two scooters. Keys still in them.",
-      "source": "RK_BANTER"
-    },
-    {
-      "id": "aoi_line_403",
-      "kind": "line",
-      "text": "Chained together, though.",
-      "tts_text": "Chained together, though.",
-      "source": "RK_BANTER"
-    },
-    {
-      "id": "aoi_line_404",
-      "kind": "line",
-      "text": "The station’s past the Front Gate. Eight minutes.",
-      "tts_text": "The station’s past the Front Gate. Eight minutes.",
-      "source": "fn:bikeChase"
-    },
-    {
-      "id": "aoi_line_405",
-      "kind": "line",
-      "text": "They’re walking them to him. In the open.",
-      "tts_text": "They’re walking them to him. In the open.",
-      "source": "lines"
-    },
-    {
-      "id": "aoi_line_406",
-      "kind": "line",
-      "text": "That’s every room, Kazan. Nobody in any of them.",
-      "tts_text": "That’s every room, Kazan. Nobody in any of them.",
-      "source": "T.fierce"
-    },
-    {
-      "id": "aoi_line_407",
-      "kind": "line",
-      "text": "He was too scared to go in alone. So he made sure somebody would.",
-      "tts_text": "He was too scared to go in alone. So he made sure somebody would.",
-      "source": "T.fierce"
-    },
-    {
-      "id": "aoi_line_408",
-      "kind": "line",
-      "text": "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.",
-      "tts_text": "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.",
-      "source": "T.strategic"
-    },
-    {
-      "id": "aoi_line_409",
-      "kind": "line",
-      "text": "Every room. Nobody here but the ones who came after us.",
-      "tts_text": "Every room. Nobody here but the ones who came after us.",
-      "source": "T.balanced"
-    },
-    {
-      "id": "aoi_line_410",
-      "kind": "line",
-      "text": "Seconds. We missed him by seconds.",
-      "tts_text": "Seconds. We missed him by seconds.",
-      "source": "platform"
-    },
-    {
-      "id": "aoi_line_411",
-      "kind": "line",
-      "text": "He thinks he lost us.",
-      "tts_text": "He thinks he lost us.",
-      "source": "platform"
-    },
-    {
-      "id": "aoi_line_412",
-      "kind": "line",
-      "text": "He thinks that was the last one.",
-      "tts_text": "He thinks that was the last one.",
-      "source": "platform"
-    },
-    {
-      "id": "aoi_line_413",
-      "kind": "line",
-      "text": "Aoi - scooters, NOW!",
-      "tts_text": "Aoi - scooters, NOW!",
-      "source": "chase/game"
-    },
-    {
-      "id": "aoi_line_414",
-      "kind": "line",
-      "text": "Bando-senpai. Step aside. Now.",
-      "tts_text": "Bando-senpai. Step aside. Now.",
-      "source": "MTALK mini intro"
-    },
-    {
-      "id": "aoi_line_415",
-      "kind": "line",
-      "text": "Kurata-kun. Step aside.",
-      "tts_text": "Kurata-kun. Step aside.",
-      "source": "MTALK mini intro"
-    },
-    {
-      "id": "aoi_line_416",
-      "kind": "line",
-      "text": "Kurosawa-san. Put the sticks down.",
-      "tts_text": "Kurosawa-san. Put the sticks down.",
-      "source": "MTALK mini intro"
-    },
-    {
-      "id": "aoi_line_417",
-      "kind": "line",
-      "text": "Mizuno-kun. The library isn’t yours to close.",
-      "tts_text": "Mizuno-kun. The library isn’t yours to close.",
-      "source": "MTALK mini intro"
-    },
-    {
-      "id": "aoi_line_418",
-      "kind": "line",
-      "text": "{ME}. Hey. Wake up. I got you to the nurse’s office… but we’re not alone.",
-      "tts_text": "Ryo. Hey. Wake up. I got you to the nurse’s office… but we’re not alone.",
-      "source": "NURSE_TXT.wake0"
-    },
-    {
-      "id": "aoi_line_419",
-      "kind": "line",
-      "text": "You went down hard. I carried you in.",
-      "tts_text": "You went down hard. I carried you in.",
-      "source": "NURSE_TXT.wake"
-    },
-    {
-      "id": "aoi_line_420",
-      "kind": "line",
-      "text": "Gouki! Come out and face us.",
-      "tts_text": "Gouki! Come out and face us.",
-      "source": "dg_gouki.fierce.balanced"
-    },
-    {
-      "id": "aoi_line_421",
-      "kind": "line",
-      "text": "He heard you. Now watch the doors.",
-      "tts_text": "He heard you. Now watch the doors.",
-      "source": "dg_gouki.fierce.balanced"
-    },
-    {
-      "id": "aoi_line_422",
-      "kind": "line",
-      "text": "Good. Now everyone heard we gave him the chance.",
-      "tts_text": "Good. Now everyone heard we gave him the chance.",
-      "source": "dg_gouki.balanced.balanced"
-    },
-    {
-      "id": "aoi_line_423",
-      "kind": "line",
-      "text": "Let him answer. Watch what moves at the doors.",
-      "tts_text": "Let him answer. Watch what moves at the doors.",
-      "source": "dg_gouki.strategic.balanced"
-    },
-    {
-      "id": "aoi_bark_01",
-      "kind": "bark",
-      "text": "Stay close.",
-      "tts_text": "Stay close.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_02",
-      "kind": "bark",
-      "text": "Keep your guard up.",
-      "tts_text": "Keep your guard up.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_03",
-      "kind": "bark",
-      "text": "Focus.",
-      "tts_text": "Focus.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_04",
-      "kind": "bark",
-      "text": "Move.",
-      "tts_text": "Move.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_05",
-      "kind": "bark",
-      "text": "Eyes open.",
-      "tts_text": "Eyes open.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_06",
-      "kind": "bark",
-      "text": "Hold.",
-      "tts_text": "Hold.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_07",
-      "kind": "bark",
-      "text": "Not yet.",
-      "tts_text": "Not yet.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_08",
-      "kind": "bark",
-      "text": "Steady.",
-      "tts_text": "Steady.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_09",
-      "kind": "bark",
-      "text": "Behind you.",
-      "tts_text": "Behind you.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_10",
-      "kind": "bark",
-      "text": "Don't freeze.",
-      "tts_text": "Don't freeze.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_11",
-      "kind": "bark",
-      "text": "Quietly.",
-      "tts_text": "Quietly.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_12",
-      "kind": "bark",
-      "text": "On me.",
-      "tts_text": "On me.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_13",
-      "kind": "bark",
-      "text": "Keep moving.",
-      "tts_text": "Keep moving.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_14",
-      "kind": "bark",
-      "text": "Listen.",
-      "tts_text": "Listen.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_15",
-      "kind": "bark",
-      "text": "Careful.",
-      "tts_text": "Careful.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_16",
-      "kind": "bark",
-      "text": "Stand ready.",
-      "tts_text": "Stand ready.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_17",
-      "kind": "bark",
-      "text": "This way.",
-      "tts_text": "This way.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_18",
-      "kind": "bark",
-      "text": "Don't look away.",
-      "tts_text": "Don't look away.",
-      "source": "mood_bark"
-    },
-    {
-      "id": "aoi_bark_19",
-      "kind": "bark",
-      "text": "Stay sharp.",
-      "tts_text": "Stay sharp.",
-      "source": "mood_bark"
-    }
-  ],
-  "missing_reason": "ElevenLabs daily generation limit reached again (429 daily_generation_limit_reached) after 59 of the 142 remaining Aoi clips were generated on Dec 26 00:06 UTC. The rest were not generated."
+  }
 }
