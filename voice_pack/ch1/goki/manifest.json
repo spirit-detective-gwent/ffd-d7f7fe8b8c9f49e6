@@ -1,0 +1,2105 @@
+{
+  "character": "Gōki Daimon",
+  "voice_id": "q2T0duo05T7XAEcp1rZ4",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 65,
+    "mood_barks": 7,
+    "wav": 72,
+    "mp3": 72,
+    "missing": 0
+  },
+  "credits_spent": 1369.0,
+  "credits_estimated_portion": 1369.0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "goki_line_01",
+      "kind": "line",
+      "source": "QTALK.q_mb_art",
+      "source_kind": "dlg",
+      "text": "Relax, Sensei.{p} {slow}I’m just collecting.{/slow}",
+      "tts_text": "Relax, Sensei. ... I’m just collecting.",
+      "wav": "goki_line_01.wav",
+      "mp3": "goki_line_01.mp3",
+      "credits": 19.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.36,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.77,
+        "clipped_samples": 0,
+        "bytes": 322604
+      },
+      "mp3_bytes": 20540,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_02",
+      "kind": "line",
+      "source": "QTALK.q_mb_art",
+      "source_kind": "dlg",
+      "text": "I know. Everybody ends up here. Saves me the walk.",
+      "tts_text": "I know. Everybody ends up here. Saves me the walk.",
+      "wav": "goki_line_02.wav",
+      "mp3": "goki_line_02.mp3",
+      "credits": 25.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.44,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.3,
+        "clipped_samples": 0,
+        "bytes": 330284
+      },
+      "mp3_bytes": 21116,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_03",
+      "kind": "line",
+      "source": "QTALK.q_mb_art",
+      "source_kind": "dlg",
+      "text": "Keep knocking over my corners, Kazan. I’ll just come get it myself.",
+      "tts_text": "Keep knocking over my corners, Kazan. I’ll just come get it myself.",
+      "wav": "goki_line_03.wav",
+      "mp3": "goki_line_03.mp3",
+      "credits": 33.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.901,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.32,
+        "clipped_samples": 0,
+        "bytes": 470524
+      },
+      "mp3_bytes": 29900,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_04",
+      "kind": "line",
+      "source": "QTALK.q_mb_art",
+      "source_kind": "dlg",
+      "text": "{slow}Don’t get up.{/slow}{p=500} I’ll be back for you.",
+      "tts_text": "Don’t get up. ... I’ll be back for you.",
+      "wav": "goki_line_04.wav",
+      "mp3": "goki_line_04.mp3",
+      "credits": 19.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.32,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_05",
+      "kind": "line",
+      "source": "lines",
+      "source_kind": "dlg",
+      "text": "Come earn it inside. I’m not your errand.",
+      "tts_text": "Come earn it inside. I’m not your errand.",
+      "wav": "goki_line_05.wav",
+      "mp3": "goki_line_05.mp3",
+      "credits": 20.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.562,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.17,
+        "clipped_samples": 0,
+        "bytes": 341962
+      },
+      "mp3_bytes": 21836,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_06",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "dlg",
+      "text": "{slow}Keep them coming.{/slow}",
+      "tts_text": "Keep them coming.",
+      "wav": "goki_line_06.wav",
+      "mp3": "goki_line_06.mp3",
+      "credits": 8.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.78,
+        "clipped_samples": 0,
+        "bytes": 92204
+      },
+      "mp3_bytes": 6140,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_07",
+      "kind": "line",
+      "source": "GK_FIN.mid.fierce",
+      "source_kind": "dlg",
+      "text": "You hit hard.{p} {slow}Not hard enough.{/slow}",
+      "tts_text": "You hit hard. ... Not hard enough.",
+      "wav": "goki_line_07.wav",
+      "mp3": "goki_line_07.mp3",
+      "credits": 17.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.56,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.84,
+        "clipped_samples": 0,
+        "bytes": 245804
+      },
+      "mp3_bytes": 15788,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_08",
+      "kind": "line",
+      "source": "GK_FIN.mid.fierce",
+      "source_kind": "dlg",
+      "text": "{slow}You want to know why I keep getting up?{/slow}{p=500} {slow}Them.{/slow}",
+      "tts_text": "You want to know why I keep getting up? ... Them.",
+      "wav": "goki_line_08.wav",
+      "mp3": "goki_line_08.mp3",
+      "credits": 24.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.8,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.16,
+        "clipped_samples": 0,
+        "bytes": 268844
+      },
+      "mp3_bytes": 17228,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_09",
+      "kind": "line",
+      "source": "GK_FIN.mid.fierce",
+      "source_kind": "dlg",
+      "text": "He gave me this.{p} {slow}I asked for it.{/slow}",
+      "tts_text": "He gave me this. ... I asked for it.",
+      "wav": "goki_line_09.wav",
+      "mp3": "goki_line_09.mp3",
+      "credits": 18.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.26,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_10",
+      "kind": "line",
+      "source": "GK_FIN.mid.fierce",
+      "source_kind": "dlg",
+      "text": "{shout}Again.{/shout}{p} Alone, you break.",
+      "tts_text": "Again. ... Alone, you break.",
+      "wav": "goki_line_10.wav",
+      "mp3": "goki_line_10.mp3",
+      "credits": 14.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.84,
+        "clipped_samples": 0,
+        "bytes": 261164
+      },
+      "mp3_bytes": 16796,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_11",
+      "kind": "line",
+      "source": "GK_FIN.revive2.fierce",
+      "source_kind": "dlg",
+      "text": "{slow}Still standing. Still mine.{/slow}",
+      "tts_text": "Still standing. Still mine.",
+      "wav": "goki_line_11.wav",
+      "mp3": "goki_line_11.mp3",
+      "credits": 13.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.08,
+        "clipped_samples": 0,
+        "bytes": 238124
+      },
+      "mp3_bytes": 15356,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_12",
+      "kind": "line",
+      "source": "GK_FIN.revive2.fierce",
+      "source_kind": "dlg",
+      "text": "Solo strikes never outlast this.",
+      "tts_text": "Solo strikes never outlast this.",
+      "wav": "goki_line_12.wav",
+      "mp3": "goki_line_12.mp3",
+      "credits": 16.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.91,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 18668,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_13",
+      "kind": "line",
+      "source": "GK_FIN.revive3.fierce",
+      "source_kind": "dlg",
+      "text": "{slow}How many of them do you think I’ve got?{/slow}",
+      "tts_text": "How many of them do you think I’ve got?",
+      "wav": "goki_line_13.wav",
+      "mp3": "goki_line_13.mp3",
+      "credits": 19.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.969,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.63,
+        "clipped_samples": 0,
+        "bytes": 189090
+      },
+      "mp3_bytes": 12332,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_14",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "{slow}With this.{/slow}",
+      "tts_text": "With this.",
+      "wav": "goki_line_14.wav",
+      "mp3": "goki_line_14.mp3",
+      "credits": 5.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.61,
+        "clipped_samples": 0,
+        "bytes": 99884
+      },
+      "mp3_bytes": 6716,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_15",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "A man in a gray coat.",
+      "tts_text": "A man in a gray coat.",
+      "wav": "goki_line_15.wav",
+      "mp3": "goki_line_15.mp3",
+      "credits": 10.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.653,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.17,
+        "clipped_samples": 0,
+        "bytes": 158722
+      },
+      "mp3_bytes": 10316,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_16",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "He put it in my hand and told me where your stone was. {slow}Where it would crack.{/slow}",
+      "tts_text": "He put it in my hand and told me where your stone was. Where it would crack.",
+      "wav": "goki_line_16.wav",
+      "mp3": "goki_line_16.mp3",
+      "credits": 38.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.029,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.41,
+        "clipped_samples": 0,
+        "bytes": 482842
+      },
+      "mp3_bytes": 30620,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_17",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "He said I’d never run dry. Never go down again.{p} It just had to come from somewhere.",
+      "tts_text": "He said I’d never run dry. Never go down again. ... It just had to come from somewhere.",
+      "wav": "goki_line_17.wav",
+      "mp3": "goki_line_17.mp3",
+      "credits": 43.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.08,
+        "clipped_samples": 0,
+        "bytes": 614444
+      },
+      "mp3_bytes": 38828,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_18",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "All I had to do was take their lives.{p=600} The bleachers. Tanaka. Mori. Kimura.",
+      "tts_text": "All I had to do was take their lives. ... The bleachers. Tanaka. Mori. Kimura.",
+      "wav": "goki_line_18.wav",
+      "mp3": "goki_line_18.mp3",
+      "credits": 39.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 7.663,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.21,
+        "clipped_samples": 0,
+        "bytes": 735688
+      },
+      "mp3_bytes": 46460,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_19",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "He asked if I could live with that.{p=600} {slow}I said yes before he finished asking.{/slow}",
+      "tts_text": "He asked if I could live with that. ... I said yes before he finished asking.",
+      "wav": "goki_line_19.wav",
+      "mp3": "goki_line_19.mp3",
+      "credits": 38.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.52,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.96,
+        "clipped_samples": 0,
+        "bytes": 529964
+      },
+      "mp3_bytes": 33500,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_20",
+      "kind": "line",
+      "source": "core",
+      "source_kind": "dlg",
+      "text": "{slow}I’d say it again.{/slow}",
+      "tts_text": "I’d say it again.",
+      "wav": "goki_line_20.wav",
+      "mp3": "goki_line_20.mp3",
+      "credits": 8.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.28,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.32,
+        "clipped_samples": 0,
+        "bytes": 122924
+      },
+      "mp3_bytes": 8156,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_21",
+      "kind": "line",
+      "source": "P.fierce",
+      "source_kind": "dlg",
+      "text": "I said them. {slow}That’s all they were for.{/slow}",
+      "tts_text": "I said them. That’s all they were for.",
+      "wav": "goki_line_21.wav",
+      "mp3": "goki_line_21.mp3",
+      "credits": 19.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.97,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_22",
+      "kind": "line",
+      "source": "P.fierce",
+      "source_kind": "dlg",
+      "text": "Do it. I’m not running.",
+      "tts_text": "Do it. I’m not running.",
+      "wav": "goki_line_22.wav",
+      "mp3": "goki_line_22.mp3",
+      "credits": 11.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.496,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.73,
+        "clipped_samples": 0,
+        "bytes": 143662
+      },
+      "mp3_bytes": 9452,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_23",
+      "kind": "line",
+      "source": "P.balanced",
+      "source_kind": "dlg",
+      "text": "That’s what made it easy.",
+      "tts_text": "That’s what made it easy.",
+      "wav": "goki_line_23.wav",
+      "mp3": "goki_line_23.mp3",
+      "credits": 12.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.503,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.91,
+        "clipped_samples": 0,
+        "bytes": 144356
+      },
+      "mp3_bytes": 9452,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_24",
+      "kind": "line",
+      "source": "P.strategic",
+      "source_kind": "dlg",
+      "text": "Nobody did.",
+      "tts_text": "Nobody did.",
+      "wav": "goki_line_24.wav",
+      "mp3": "goki_line_24.mp3",
+      "credits": 5.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.994,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.51,
+        "clipped_samples": 0,
+        "bytes": 95502
+      },
+      "mp3_bytes": 6428,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_25",
+      "kind": "line",
+      "source": "LIB_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}One shelf down.{/slow} Nine in my bleachers.",
+      "tts_text": "One shelf down. Nine in my bleachers.",
+      "wav": "goki_line_25.wav",
+      "mp3": "goki_line_25.mp3",
+      "credits": 18.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.61,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 18668,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_26",
+      "kind": "line",
+      "source": "LIB_SC.post",
+      "source_kind": "dlg",
+      "text": "And miss the view? {slow}They sit so still for me, Kazan.{/slow}",
+      "tts_text": "And miss the view? They sit so still for me, Kazan.",
+      "wav": "goki_line_26.wav",
+      "mp3": "goki_line_26.mp3",
+      "credits": 25.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.977,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.8,
+        "clipped_samples": 0,
+        "bytes": 381830
+      },
+      "mp3_bytes": 24284,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_27",
+      "kind": "line",
+      "source": "LIB_SC.post",
+      "source_kind": "dlg",
+      "text": "{shout}Then hurry.{/shout} {slow}I get hungry when I wait.{/slow}",
+      "tts_text": "Then hurry. I get hungry when I wait.",
+      "wav": "goki_line_27.wav",
+      "mp3": "goki_line_27.mp3",
+      "credits": 18.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.46,
+        "clipped_samples": 0,
+        "bytes": 276524
+      },
+      "mp3_bytes": 17660,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_28",
+      "kind": "line",
+      "source": "ART_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}Mai always did lose the beat.{/slow} Eleven.",
+      "tts_text": "Mai always did lose the beat. Eleven.",
+      "wav": "goki_line_28.wav",
+      "mp3": "goki_line_28.mp3",
+      "credits": 18.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.77,
+        "clipped_samples": 0,
+        "bytes": 476204
+      },
+      "mp3_bytes": 30188,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_29",
+      "kind": "line",
+      "source": "ART_SC.post",
+      "source_kind": "dlg",
+      "text": "She kept time. {slow}Now she’s out of it.{/slow}",
+      "tts_text": "She kept time. Now she’s out of it.",
+      "wav": "goki_line_29.wav",
+      "mp3": "goki_line_29.mp3",
+      "credits": 17.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.26,
+        "clipped_samples": 0,
+        "bytes": 261164
+      },
+      "mp3_bytes": 16796,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_30",
+      "kind": "line",
+      "source": "ART_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}Points win games, Hayase.{/slow} {shout}And I don’t lose.{/shout}",
+      "tts_text": "Points win games, Hayase. And I don’t lose.",
+      "wav": "goki_line_30.wav",
+      "mp3": "goki_line_30.mp3",
+      "credits": 21.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.63,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.31,
+        "clipped_samples": 0,
+        "bytes": 444524
+      },
+      "mp3_bytes": 28172,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_31",
+      "kind": "line",
+      "source": "CAF_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}Kurata. I’ll eat without you.{/slow} Thirteen.",
+      "tts_text": "Kurata. I’ll eat without you. Thirteen.",
+      "wav": "goki_line_31.wav",
+      "mp3": "goki_line_31.mp3",
+      "credits": 19.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.711,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.85,
+        "clipped_samples": 0,
+        "bytes": 452256
+      },
+      "mp3_bytes": 28748,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_32",
+      "kind": "line",
+      "source": "CAF_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}And now he’s empty.{/slow} Empty things get thrown out.",
+      "tts_text": "And now he’s empty. Empty things get thrown out.",
+      "wav": "goki_line_32.wav",
+      "mp3": "goki_line_32.mp3",
+      "credits": 24.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.97,
+        "clipped_samples": 0,
+        "bytes": 414764
+      },
+      "mp3_bytes": 26300,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_33",
+      "kind": "line",
+      "source": "CAF_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}Come hungry, Kazan.{/slow} {shout}I always am.{/shout}",
+      "tts_text": "Come hungry, Kazan. I always am.",
+      "wav": "goki_line_33.wav",
+      "mp3": "goki_line_33.mp3",
+      "credits": 16.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.113,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.3,
+        "clipped_samples": 0,
+        "bytes": 298860
+      },
+      "mp3_bytes": 19100,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_34",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}Come on, then.{/slow} I saved you seats.",
+      "tts_text": "Come on, then. I saved you seats.",
+      "wav": "goki_line_34.wav",
+      "mp3": "goki_line_34.mp3",
+      "credits": 16.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.912,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.18,
+        "clipped_samples": 0,
+        "bytes": 183634
+      },
+      "mp3_bytes": 11900,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_35",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "Corners were for counting. {slow}Every seat’s full now, except two.{/slow}",
+      "tts_text": "Corners were for counting. Every seat’s full now, except two.",
+      "wav": "goki_line_35.wav",
+      "mp3": "goki_line_35.mp3",
+      "credits": 30.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.389,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.37,
+        "clipped_samples": 0,
+        "bytes": 421346
+      },
+      "mp3_bytes": 26732,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_36",
+      "kind": "line",
+      "source": "FLD_SC.post",
+      "source_kind": "dlg",
+      "text": "{shout}Front row.{/shout} {slow}Don’t keep me waiting.{/slow}",
+      "tts_text": "Front row. Don’t keep me waiting.",
+      "wav": "goki_line_36.wav",
+      "mp3": "goki_line_36.mp3",
+      "credits": 16.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.56,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.86,
+        "clipped_samples": 0,
+        "bytes": 245804
+      },
+      "mp3_bytes": 15788,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_37",
+      "kind": "line",
+      "source": "gk_stands.balanced",
+      "source_kind": "dlg",
+      "text": "{slow}Go on. Run.{/slow}",
+      "tts_text": "Go on. Run.",
+      "wav": "goki_line_37.wav",
+      "mp3": "goki_line_37.mp3",
+      "credits": 5.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.416,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.46,
+        "clipped_samples": 0,
+        "bytes": 135934
+      },
+      "mp3_bytes": 8876,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_38",
+      "kind": "line",
+      "source": "gk_stands.fierce",
+      "source_kind": "dlg",
+      "text": "Bold. {slow}Hit me. They still go.{/slow}",
+      "tts_text": "Bold. Hit me. They still go.",
+      "wav": "goki_line_38.wav",
+      "mp3": "goki_line_38.mp3",
+      "credits": 14.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.631,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.58,
+        "clipped_samples": 0,
+        "bytes": 252580
+      },
+      "mp3_bytes": 16220,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_39",
+      "kind": "line",
+      "source": "gk_stands.strategic",
+      "source_kind": "dlg",
+      "text": "{slow}Read it all you like.{/slow}",
+      "tts_text": "Read it all you like.",
+      "wav": "goki_line_39.wav",
+      "mp3": "goki_line_39.mp3",
+      "credits": 10.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.571,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.97,
+        "clipped_samples": 0,
+        "bytes": 150822
+      },
+      "mp3_bytes": 9884,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_40",
+      "kind": "line",
+      "source": "fn:gkBcOutcome",
+      "source_kind": "dlg",
+      "text": "You pulled them out once, Ryo. {slow}I only needed the once.{/slow}",
+      "tts_text": "You pulled them out once, Ryo. I only needed the once.",
+      "wav": "goki_line_40.wav",
+      "mp3": "goki_line_40.mp3",
+      "credits": 27.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.92,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.48,
+        "clipped_samples": 0,
+        "bytes": 376364
+      },
+      "mp3_bytes": 23996,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_41",
+      "kind": "line",
+      "source": "fn:gkBcOutcome",
+      "source_kind": "dlg",
+      "text": "You’d rather lose to me than lose them. {slow}Fine. Then lose.{/slow}",
+      "tts_text": "You’d rather lose to me than lose them. Fine. Then lose.",
+      "wav": "goki_line_41.wav",
+      "mp3": "goki_line_41.mp3",
+      "credits": 28.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.936,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.25,
+        "clipped_samples": 0,
+        "bytes": 473864
+      },
+      "mp3_bytes": 30044,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_42",
+      "kind": "line",
+      "source": "fn:gkBcOutcome",
+      "source_kind": "dlg",
+      "text": "Keep the scraps. {slow}I’ve had my fill.{/slow}",
+      "tts_text": "Keep the scraps. I’ve had my fill.",
+      "wav": "goki_line_42.wav",
+      "mp3": "goki_line_42.mp3",
+      "credits": 17.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.536,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.96,
+        "clipped_samples": 0,
+        "bytes": 243546
+      },
+      "mp3_bytes": 15644,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_43",
+      "kind": "line",
+      "source": "Q",
+      "source_kind": "dlg",
+      "text": "The rest were rows. {slow}These three I kept for last.{/slow}",
+      "tts_text": "The rest were rows. These three I kept for last.",
+      "wav": "goki_line_43.wav",
+      "mp3": "goki_line_43.mp3",
+      "credits": 24.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.08,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.27,
+        "clipped_samples": 0,
+        "bytes": 391724
+      },
+      "mp3_bytes": 24860,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_44",
+      "kind": "line",
+      "source": "Q",
+      "source_kind": "dlg",
+      "text": "You pulled them out of my hands once, Ryo. {slow}Watch me take them back.{/slow}",
+      "tts_text": "You pulled them out of my hands once, Ryo. Watch me take them back.",
+      "wav": "goki_line_44.wav",
+      "mp3": "goki_line_44.mp3",
+      "credits": 33.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.01,
+        "clipped_samples": 0,
+        "bytes": 422444
+      },
+      "mp3_bytes": 26876,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_45",
+      "kind": "line",
+      "source": "GK_RM",
+      "source_kind": "dlg",
+      "text": "Back already?{p} {slow}The bleachers have room for one more.{/slow}",
+      "tts_text": "Back already? ... The bleachers have room for one more.",
+      "wav": "goki_line_45.wav",
+      "mp3": "goki_line_45.mp3",
+      "credits": 27.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.44,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.03,
+        "clipped_samples": 0,
+        "bytes": 330284
+      },
+      "mp3_bytes": 21116,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_46",
+      "kind": "line",
+      "source": "GK_RM",
+      "source_kind": "dlg",
+      "text": "You crawled back. Good.{p} {slow}I hate leaving a meal half-finished.{/slow}",
+      "tts_text": "You crawled back. Good. ... I hate leaving a meal half-finished.",
+      "wav": "goki_line_46.wav",
+      "mp3": "goki_line_46.mp3",
+      "credits": 32.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.175,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.38,
+        "clipped_samples": 0,
+        "bytes": 496850
+      },
+      "mp3_bytes": 31484,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_47",
+      "kind": "line",
+      "source": "GK_RM",
+      "source_kind": "dlg",
+      "text": "Again?{p} {slow}Every time you fall, my court gets a little hungrier.{/slow}",
+      "tts_text": "Again? ... Every time you fall, my court gets a little hungrier.",
+      "wav": "goki_line_47.wav",
+      "mp3": "goki_line_47.mp3",
+      "credits": 32.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.76,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.64,
+        "clipped_samples": 0,
+        "bytes": 553004
+      },
+      "mp3_bytes": 34940,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_48",
+      "kind": "line",
+      "source": "GK_E4_BANDO.A",
+      "source_kind": "dlg",
+      "text": "Bando never asked for anything. I took more anyway. {slow}He was too scared to say no.{/slow}",
+      "tts_text": "Bando never asked for anything. I took more anyway. He was too scared to say no.",
+      "wav": "goki_line_48.wav",
+      "mp3": "goki_line_48.mp3",
+      "credits": 40.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.52,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.89,
+        "clipped_samples": 0,
+        "bytes": 529964
+      },
+      "mp3_bytes": 33500,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_49",
+      "kind": "line",
+      "source": "GK_E4_BANDO.A",
+      "source_kind": "dlg",
+      "text": "Him? He was never anyone. {slow}A pawn.{/slow}",
+      "tts_text": "Him? He was never anyone. A pawn.",
+      "wav": "goki_line_49.wav",
+      "mp3": "goki_line_49.mp3",
+      "credits": 16.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.351,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.22,
+        "clipped_samples": 0,
+        "bytes": 321764
+      },
+      "mp3_bytes": 20540,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_50",
+      "kind": "line",
+      "source": "GK_E4_BANDO.A",
+      "source_kind": "dlg",
+      "text": "His life was just fuel, {slow}and I was hungry.{/slow}",
+      "tts_text": "His life was just fuel, and I was hungry.",
+      "wav": "goki_line_50.wav",
+      "mp3": "goki_line_50.mp3",
+      "credits": 20.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.537,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.95,
+        "clipped_samples": 0,
+        "bytes": 435600
+      },
+      "mp3_bytes": 27740,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_51",
+      "kind": "line",
+      "source": "GK_E4_BANDO.B",
+      "source_kind": "dlg",
+      "text": "Bando wanted to be safe. I wanted more. {slow}He was too scared to say no.{/slow}",
+      "tts_text": "Bando wanted to be safe. I wanted more. He was too scared to say no.",
+      "wav": "goki_line_51.wav",
+      "mp3": "goki_line_51.mp3",
+      "credits": 34.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.01,
+        "clipped_samples": 0,
+        "bytes": 591404
+      },
+      "mp3_bytes": 37388,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_52",
+      "kind": "line",
+      "source": "GK_E4_BANDO.B",
+      "source_kind": "dlg",
+      "text": "This one? He wanted to be strong.",
+      "tts_text": "This one? He wanted to be strong.",
+      "wav": "goki_line_52.wav",
+      "mp3": "goki_line_52.mp3",
+      "credits": 16.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.33,
+        "clipped_samples": 0,
+        "bytes": 207404
+      },
+      "mp3_bytes": 13340,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_53",
+      "kind": "line",
+      "source": "GK_E4_BANDO.C",
+      "source_kind": "dlg",
+      "text": "Bando wanted it never to be him. So I raised the toll.",
+      "tts_text": "Bando wanted it never to be him. So I raised the toll.",
+      "wav": "goki_line_53.wav",
+      "mp3": "goki_line_53.mp3",
+      "credits": 27.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.81,
+        "clipped_samples": 0,
+        "bytes": 445484
+      },
+      "mp3_bytes": 28316,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_54",
+      "kind": "line",
+      "source": "GK_E4_BANDO.C",
+      "source_kind": "dlg",
+      "text": "{slow}He was too scared to say no.{/slow}",
+      "tts_text": "He was too scared to say no.",
+      "wav": "goki_line_54.wav",
+      "mp3": "goki_line_54.mp3",
+      "credits": 14.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.16,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.02,
+        "clipped_samples": 0,
+        "bytes": 207404
+      },
+      "mp3_bytes": 13340,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_55",
+      "kind": "line",
+      "source": "GK_E4_BANDO.C",
+      "source_kind": "dlg",
+      "text": "He wanted to be strong.",
+      "tts_text": "He wanted to be strong.",
+      "wav": "goki_line_55.wav",
+      "mp3": "goki_line_55.mp3",
+      "credits": 11.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.132,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.11,
+        "clipped_samples": 0,
+        "bytes": 204762
+      },
+      "mp3_bytes": 13196,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_56",
+      "kind": "line",
+      "source": "GYM_SC.letter",
+      "source_kind": "dlg",
+      "text": "I said yes.{p} {slow}I meant yes.{/slow}",
+      "tts_text": "I said yes. ... I meant yes.",
+      "wav": "goki_line_56.wav",
+      "mp3": "goki_line_56.mp3",
+      "credits": 14.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.4,
+        "clipped_samples": 0,
+        "bytes": 261164
+      },
+      "mp3_bytes": 16796,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_57",
+      "kind": "line",
+      "source": "GYM_SC.boss",
+      "source_kind": "dlg",
+      "text": "You walked my halls. Good.{p} {slow}Now earn the rest.{/slow}",
+      "tts_text": "You walked my halls. Good. ... Now earn the rest.",
+      "wav": "goki_line_57.wav",
+      "mp3": "goki_line_57.mp3",
+      "credits": 24.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.48,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.94,
+        "clipped_samples": 0,
+        "bytes": 430124
+      },
+      "mp3_bytes": 27308,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "story"
+    },
+    {
+      "id": "goki_line_58",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "The doors… are yours… Kazan…",
+      "tts_text": "The doors… are yours… Kazan…",
+      "wav": "goki_line_58.wav",
+      "mp3": "goki_line_58.mp3",
+      "credits": 14.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.48,
+        "clipped_samples": 0,
+        "bytes": 368684
+      },
+      "mp3_bytes": 23420,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_59",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Not… one step… further…",
+      "tts_text": "Not… one step… further…",
+      "wav": "goki_line_59.wav",
+      "mp3": "goki_line_59.mp3",
+      "credits": 11.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.44,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.8,
+        "clipped_samples": 0,
+        "bytes": 330284
+      },
+      "mp3_bytes": 21116,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_60",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "This gym… does not… fall…",
+      "tts_text": "This gym… does not… fall…",
+      "wav": "goki_line_60.wav",
+      "mp3": "goki_line_60.mp3",
+      "credits": 12.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.118,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.45,
+        "clipped_samples": 0,
+        "bytes": 299410
+      },
+      "mp3_bytes": 19100,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_61",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "The others… will finish you…",
+      "tts_text": "The others… will finish you…",
+      "wav": "goki_line_61.wav",
+      "mp3": "goki_line_61.mp3",
+      "credits": 14.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.72,
+        "clipped_samples": 0,
+        "bytes": 299564
+      },
+      "mp3_bytes": 19100,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_62",
+      "kind": "line",
+      "source": "KO_TAUNT loss screen",
+      "source_kind": "battle",
+      "text": "The gym doors stay shut.",
+      "tts_text": "The gym doors stay shut.",
+      "wav": "goki_line_62.wav",
+      "mp3": "goki_line_62.mp3",
+      "credits": 12.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.136,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.15,
+        "clipped_samples": 0,
+        "bytes": 205066
+      },
+      "mp3_bytes": 13196,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_63",
+      "kind": "line",
+      "source": "DFT_REPEAT loss",
+      "source_kind": "battle",
+      "text": "Come back when you’re worth my time.",
+      "tts_text": "Come back when you’re worth my time.",
+      "wav": "goki_line_63.wav",
+      "mp3": "goki_line_63.mp3",
+      "credits": 18.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.14,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 13916,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_64",
+      "kind": "line",
+      "source": "GK_POST kneeling",
+      "source_kind": "battle",
+      "text": "I’d do it again. Every one of them.",
+      "tts_text": "I’d do it again. Every one of them.",
+      "wav": "goki_line_64.wav",
+      "mp3": "goki_line_64.mp3",
+      "credits": 17.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.718,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.18,
+        "clipped_samples": 0,
+        "bytes": 260974
+      },
+      "mp3_bytes": 16796,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_line_65",
+      "kind": "line",
+      "source": "GK_POST kneeling",
+      "source_kind": "battle",
+      "text": "The ones I only borrowed are waking up. Weaker. {slow}Not my problem.{/slow}",
+      "tts_text": "The ones I only borrowed are waking up. Weaker. Not my problem.",
+      "wav": "goki_line_65.wav",
+      "mp3": "goki_line_65.mp3",
+      "credits": 31.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.423,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.76,
+        "clipped_samples": 0,
+        "bytes": 520672
+      },
+      "mp3_bytes": 32924,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
+      "category": "battle"
+    },
+    {
+      "id": "goki_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Collecting.",
+      "tts_text": "Collecting.",
+      "wav": "goki_bark_01.wav",
+      "mp3": "goki_bark_01.mp3",
+      "credits": 5.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.017,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.13,
+        "clipped_samples": 0,
+        "bytes": 97684
+      },
+      "mp3_bytes": 6572,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Kneel.",
+      "tts_text": "Kneel.",
+      "wav": "goki_bark_02.wav",
+      "mp3": "goki_bark_02.mp3",
+      "credits": 3.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.02,
+        "clipped_samples": 0,
+        "bytes": 69164
+      },
+      "mp3_bytes": 4700,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Mine.",
+      "tts_text": "Mine.",
+      "wav": "goki_bark_03.wav",
+      "mp3": "goki_bark_03.mp3",
+      "credits": 2.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.56,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.61,
+        "clipped_samples": 0,
+        "bytes": 53804
+      },
+      "mp3_bytes": 3836,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Still standing?",
+      "tts_text": "Still standing?",
+      "wav": "goki_bark_04.wav",
+      "mp3": "goki_bark_04.mp3",
+      "credits": 7.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.12,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.16,
+        "clipped_samples": 0,
+        "bytes": 107564
+      },
+      "mp3_bytes": 7148,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Come closer.",
+      "tts_text": "Come closer.",
+      "wav": "goki_bark_05.wav",
+      "mp3": "goki_bark_05.mp3",
+      "credits": 6.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.2,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.87,
+        "clipped_samples": 0,
+        "bytes": 115244
+      },
+      "mp3_bytes": 7580,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Everyone ends up here.",
+      "tts_text": "Everyone ends up here.",
+      "wav": "goki_bark_06.wav",
+      "mp3": "goki_bark_06.mp3",
+      "credits": 11.0,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.76,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.85,
+        "clipped_samples": 0,
+        "bytes": 169004
+      },
+      "mp3_bytes": 11036,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_bark_07",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Don't make me walk.",
+      "tts_text": "Don't make me walk.",
+      "wav": "goki_bark_07.wav",
+      "mp3": "goki_bark_07.mp3",
+      "credits": 9.5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.899,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.43,
+        "clipped_samples": 0,
+        "bytes": 182300
+      },
+      "mp3_bytes": 11900,
+      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    }
+  ],
+  "by_text": {
+    "Relax, Sensei.{p} {slow}I’m just collecting.{/slow}": {
+      "wav": "goki_line_01.wav",
+      "mp3": "goki_line_01.mp3",
+      "kind": "line",
+      "id": "goki_line_01"
+    },
+    "I know. Everybody ends up here. Saves me the walk.": {
+      "wav": "goki_line_02.wav",
+      "mp3": "goki_line_02.mp3",
+      "kind": "line",
+      "id": "goki_line_02"
+    },
+    "Keep knocking over my corners, Kazan. I’ll just come get it myself.": {
+      "wav": "goki_line_03.wav",
+      "mp3": "goki_line_03.mp3",
+      "kind": "line",
+      "id": "goki_line_03"
+    },
+    "{slow}Don’t get up.{/slow}{p=500} I’ll be back for you.": {
+      "wav": "goki_line_04.wav",
+      "mp3": "goki_line_04.mp3",
+      "kind": "line",
+      "id": "goki_line_04"
+    },
+    "Come earn it inside. I’m not your errand.": {
+      "wav": "goki_line_05.wav",
+      "mp3": "goki_line_05.mp3",
+      "kind": "line",
+      "id": "goki_line_05"
+    },
+    "{slow}Keep them coming.{/slow}": {
+      "wav": "goki_line_06.wav",
+      "mp3": "goki_line_06.mp3",
+      "kind": "line",
+      "id": "goki_line_06"
+    },
+    "You hit hard.{p} {slow}Not hard enough.{/slow}": {
+      "wav": "goki_line_07.wav",
+      "mp3": "goki_line_07.mp3",
+      "kind": "line",
+      "id": "goki_line_07"
+    },
+    "{slow}You want to know why I keep getting up?{/slow}{p=500} {slow}Them.{/slow}": {
+      "wav": "goki_line_08.wav",
+      "mp3": "goki_line_08.mp3",
+      "kind": "line",
+      "id": "goki_line_08"
+    },
+    "He gave me this.{p} {slow}I asked for it.{/slow}": {
+      "wav": "goki_line_09.wav",
+      "mp3": "goki_line_09.mp3",
+      "kind": "line",
+      "id": "goki_line_09"
+    },
+    "{shout}Again.{/shout}{p} Alone, you break.": {
+      "wav": "goki_line_10.wav",
+      "mp3": "goki_line_10.mp3",
+      "kind": "line",
+      "id": "goki_line_10"
+    },
+    "{slow}Still standing. Still mine.{/slow}": {
+      "wav": "goki_line_11.wav",
+      "mp3": "goki_line_11.mp3",
+      "kind": "line",
+      "id": "goki_line_11"
+    },
+    "Solo strikes never outlast this.": {
+      "wav": "goki_line_12.wav",
+      "mp3": "goki_line_12.mp3",
+      "kind": "line",
+      "id": "goki_line_12"
+    },
+    "{slow}How many of them do you think I’ve got?{/slow}": {
+      "wav": "goki_line_13.wav",
+      "mp3": "goki_line_13.mp3",
+      "kind": "line",
+      "id": "goki_line_13"
+    },
+    "{slow}With this.{/slow}": {
+      "wav": "goki_line_14.wav",
+      "mp3": "goki_line_14.mp3",
+      "kind": "line",
+      "id": "goki_line_14"
+    },
+    "A man in a gray coat.": {
+      "wav": "goki_line_15.wav",
+      "mp3": "goki_line_15.mp3",
+      "kind": "line",
+      "id": "goki_line_15"
+    },
+    "He put it in my hand and told me where your stone was. {slow}Where it would crack.{/slow}": {
+      "wav": "goki_line_16.wav",
+      "mp3": "goki_line_16.mp3",
+      "kind": "line",
+      "id": "goki_line_16"
+    },
+    "He said I’d never run dry. Never go down again.{p} It just had to come from somewhere.": {
+      "wav": "goki_line_17.wav",
+      "mp3": "goki_line_17.mp3",
+      "kind": "line",
+      "id": "goki_line_17"
+    },
+    "All I had to do was take their lives.{p=600} The bleachers. Tanaka. Mori. Kimura.": {
+      "wav": "goki_line_18.wav",
+      "mp3": "goki_line_18.mp3",
+      "kind": "line",
+      "id": "goki_line_18"
+    },
+    "He asked if I could live with that.{p=600} {slow}I said yes before he finished asking.{/slow}": {
+      "wav": "goki_line_19.wav",
+      "mp3": "goki_line_19.mp3",
+      "kind": "line",
+      "id": "goki_line_19"
+    },
+    "{slow}I’d say it again.{/slow}": {
+      "wav": "goki_line_20.wav",
+      "mp3": "goki_line_20.mp3",
+      "kind": "line",
+      "id": "goki_line_20"
+    },
+    "I said them. {slow}That’s all they were for.{/slow}": {
+      "wav": "goki_line_21.wav",
+      "mp3": "goki_line_21.mp3",
+      "kind": "line",
+      "id": "goki_line_21"
+    },
+    "Do it. I’m not running.": {
+      "wav": "goki_line_22.wav",
+      "mp3": "goki_line_22.mp3",
+      "kind": "line",
+      "id": "goki_line_22"
+    },
+    "That’s what made it easy.": {
+      "wav": "goki_line_23.wav",
+      "mp3": "goki_line_23.mp3",
+      "kind": "line",
+      "id": "goki_line_23"
+    },
+    "Nobody did.": {
+      "wav": "goki_line_24.wav",
+      "mp3": "goki_line_24.mp3",
+      "kind": "line",
+      "id": "goki_line_24"
+    },
+    "{slow}One shelf down.{/slow} Nine in my bleachers.": {
+      "wav": "goki_line_25.wav",
+      "mp3": "goki_line_25.mp3",
+      "kind": "line",
+      "id": "goki_line_25"
+    },
+    "And miss the view? {slow}They sit so still for me, Kazan.{/slow}": {
+      "wav": "goki_line_26.wav",
+      "mp3": "goki_line_26.mp3",
+      "kind": "line",
+      "id": "goki_line_26"
+    },
+    "{shout}Then hurry.{/shout} {slow}I get hungry when I wait.{/slow}": {
+      "wav": "goki_line_27.wav",
+      "mp3": "goki_line_27.mp3",
+      "kind": "line",
+      "id": "goki_line_27"
+    },
+    "{slow}Mai always did lose the beat.{/slow} Eleven.": {
+      "wav": "goki_line_28.wav",
+      "mp3": "goki_line_28.mp3",
+      "kind": "line",
+      "id": "goki_line_28"
+    },
+    "She kept time. {slow}Now she’s out of it.{/slow}": {
+      "wav": "goki_line_29.wav",
+      "mp3": "goki_line_29.mp3",
+      "kind": "line",
+      "id": "goki_line_29"
+    },
+    "{slow}Points win games, Hayase.{/slow} {shout}And I don’t lose.{/shout}": {
+      "wav": "goki_line_30.wav",
+      "mp3": "goki_line_30.mp3",
+      "kind": "line",
+      "id": "goki_line_30"
+    },
+    "{slow}Kurata. I’ll eat without you.{/slow} Thirteen.": {
+      "wav": "goki_line_31.wav",
+      "mp3": "goki_line_31.mp3",
+      "kind": "line",
+      "id": "goki_line_31"
+    },
+    "{slow}And now he’s empty.{/slow} Empty things get thrown out.": {
+      "wav": "goki_line_32.wav",
+      "mp3": "goki_line_32.mp3",
+      "kind": "line",
+      "id": "goki_line_32"
+    },
+    "{slow}Come hungry, Kazan.{/slow} {shout}I always am.{/shout}": {
+      "wav": "goki_line_33.wav",
+      "mp3": "goki_line_33.mp3",
+      "kind": "line",
+      "id": "goki_line_33"
+    },
+    "{slow}Come on, then.{/slow} I saved you seats.": {
+      "wav": "goki_line_34.wav",
+      "mp3": "goki_line_34.mp3",
+      "kind": "line",
+      "id": "goki_line_34"
+    },
+    "Corners were for counting. {slow}Every seat’s full now, except two.{/slow}": {
+      "wav": "goki_line_35.wav",
+      "mp3": "goki_line_35.mp3",
+      "kind": "line",
+      "id": "goki_line_35"
+    },
+    "{shout}Front row.{/shout} {slow}Don’t keep me waiting.{/slow}": {
+      "wav": "goki_line_36.wav",
+      "mp3": "goki_line_36.mp3",
+      "kind": "line",
+      "id": "goki_line_36"
+    },
+    "{slow}Go on. Run.{/slow}": {
+      "wav": "goki_line_37.wav",
+      "mp3": "goki_line_37.mp3",
+      "kind": "line",
+      "id": "goki_line_37"
+    },
+    "Bold. {slow}Hit me. They still go.{/slow}": {
+      "wav": "goki_line_38.wav",
+      "mp3": "goki_line_38.mp3",
+      "kind": "line",
+      "id": "goki_line_38"
+    },
+    "{slow}Read it all you like.{/slow}": {
+      "wav": "goki_line_39.wav",
+      "mp3": "goki_line_39.mp3",
+      "kind": "line",
+      "id": "goki_line_39"
+    },
+    "You pulled them out once, Ryo. {slow}I only needed the once.{/slow}": {
+      "wav": "goki_line_40.wav",
+      "mp3": "goki_line_40.mp3",
+      "kind": "line",
+      "id": "goki_line_40"
+    },
+    "You’d rather lose to me than lose them. {slow}Fine. Then lose.{/slow}": {
+      "wav": "goki_line_41.wav",
+      "mp3": "goki_line_41.mp3",
+      "kind": "line",
+      "id": "goki_line_41"
+    },
+    "Keep the scraps. {slow}I’ve had my fill.{/slow}": {
+      "wav": "goki_line_42.wav",
+      "mp3": "goki_line_42.mp3",
+      "kind": "line",
+      "id": "goki_line_42"
+    },
+    "The rest were rows. {slow}These three I kept for last.{/slow}": {
+      "wav": "goki_line_43.wav",
+      "mp3": "goki_line_43.mp3",
+      "kind": "line",
+      "id": "goki_line_43"
+    },
+    "You pulled them out of my hands once, Ryo. {slow}Watch me take them back.{/slow}": {
+      "wav": "goki_line_44.wav",
+      "mp3": "goki_line_44.mp3",
+      "kind": "line",
+      "id": "goki_line_44"
+    },
+    "Back already?{p} {slow}The bleachers have room for one more.{/slow}": {
+      "wav": "goki_line_45.wav",
+      "mp3": "goki_line_45.mp3",
+      "kind": "line",
+      "id": "goki_line_45"
+    },
+    "You crawled back. Good.{p} {slow}I hate leaving a meal half-finished.{/slow}": {
+      "wav": "goki_line_46.wav",
+      "mp3": "goki_line_46.mp3",
+      "kind": "line",
+      "id": "goki_line_46"
+    },
+    "Again?{p} {slow}Every time you fall, my court gets a little hungrier.{/slow}": {
+      "wav": "goki_line_47.wav",
+      "mp3": "goki_line_47.mp3",
+      "kind": "line",
+      "id": "goki_line_47"
+    },
+    "Bando never asked for anything. I took more anyway. {slow}He was too scared to say no.{/slow}": {
+      "wav": "goki_line_48.wav",
+      "mp3": "goki_line_48.mp3",
+      "kind": "line",
+      "id": "goki_line_48"
+    },
+    "Him? He was never anyone. {slow}A pawn.{/slow}": {
+      "wav": "goki_line_49.wav",
+      "mp3": "goki_line_49.mp3",
+      "kind": "line",
+      "id": "goki_line_49"
+    },
+    "His life was just fuel, {slow}and I was hungry.{/slow}": {
+      "wav": "goki_line_50.wav",
+      "mp3": "goki_line_50.mp3",
+      "kind": "line",
+      "id": "goki_line_50"
+    },
+    "Bando wanted to be safe. I wanted more. {slow}He was too scared to say no.{/slow}": {
+      "wav": "goki_line_51.wav",
+      "mp3": "goki_line_51.mp3",
+      "kind": "line",
+      "id": "goki_line_51"
+    },
+    "This one? He wanted to be strong.": {
+      "wav": "goki_line_52.wav",
+      "mp3": "goki_line_52.mp3",
+      "kind": "line",
+      "id": "goki_line_52"
+    },
+    "Bando wanted it never to be him. So I raised the toll.": {
+      "wav": "goki_line_53.wav",
+      "mp3": "goki_line_53.mp3",
+      "kind": "line",
+      "id": "goki_line_53"
+    },
+    "{slow}He was too scared to say no.{/slow}": {
+      "wav": "goki_line_54.wav",
+      "mp3": "goki_line_54.mp3",
+      "kind": "line",
+      "id": "goki_line_54"
+    },
+    "He wanted to be strong.": {
+      "wav": "goki_line_55.wav",
+      "mp3": "goki_line_55.mp3",
+      "kind": "line",
+      "id": "goki_line_55"
+    },
+    "I said yes.{p} {slow}I meant yes.{/slow}": {
+      "wav": "goki_line_56.wav",
+      "mp3": "goki_line_56.mp3",
+      "kind": "line",
+      "id": "goki_line_56"
+    },
+    "You walked my halls. Good.{p} {slow}Now earn the rest.{/slow}": {
+      "wav": "goki_line_57.wav",
+      "mp3": "goki_line_57.mp3",
+      "kind": "line",
+      "id": "goki_line_57"
+    },
+    "The doors… are yours… Kazan…": {
+      "wav": "goki_line_58.wav",
+      "mp3": "goki_line_58.mp3",
+      "kind": "line",
+      "id": "goki_line_58"
+    },
+    "Not… one step… further…": {
+      "wav": "goki_line_59.wav",
+      "mp3": "goki_line_59.mp3",
+      "kind": "line",
+      "id": "goki_line_59"
+    },
+    "This gym… does not… fall…": {
+      "wav": "goki_line_60.wav",
+      "mp3": "goki_line_60.mp3",
+      "kind": "line",
+      "id": "goki_line_60"
+    },
+    "The others… will finish you…": {
+      "wav": "goki_line_61.wav",
+      "mp3": "goki_line_61.mp3",
+      "kind": "line",
+      "id": "goki_line_61"
+    },
+    "The gym doors stay shut.": {
+      "wav": "goki_line_62.wav",
+      "mp3": "goki_line_62.mp3",
+      "kind": "line",
+      "id": "goki_line_62"
+    },
+    "Come back when you’re worth my time.": {
+      "wav": "goki_line_63.wav",
+      "mp3": "goki_line_63.mp3",
+      "kind": "line",
+      "id": "goki_line_63"
+    },
+    "I’d do it again. Every one of them.": {
+      "wav": "goki_line_64.wav",
+      "mp3": "goki_line_64.mp3",
+      "kind": "line",
+      "id": "goki_line_64"
+    },
+    "The ones I only borrowed are waking up. Weaker. {slow}Not my problem.{/slow}": {
+      "wav": "goki_line_65.wav",
+      "mp3": "goki_line_65.mp3",
+      "kind": "line",
+      "id": "goki_line_65"
+    },
+    "Collecting.": {
+      "wav": "goki_bark_01.wav",
+      "mp3": "goki_bark_01.mp3",
+      "kind": "bark",
+      "id": "goki_bark_01"
+    },
+    "Kneel.": {
+      "wav": "goki_bark_02.wav",
+      "mp3": "goki_bark_02.mp3",
+      "kind": "bark",
+      "id": "goki_bark_02"
+    },
+    "Mine.": {
+      "wav": "goki_bark_03.wav",
+      "mp3": "goki_bark_03.mp3",
+      "kind": "bark",
+      "id": "goki_bark_03"
+    },
+    "Still standing?": {
+      "wav": "goki_bark_04.wav",
+      "mp3": "goki_bark_04.mp3",
+      "kind": "bark",
+      "id": "goki_bark_04"
+    },
+    "Come closer.": {
+      "wav": "goki_bark_05.wav",
+      "mp3": "goki_bark_05.mp3",
+      "kind": "bark",
+      "id": "goki_bark_05"
+    },
+    "Everyone ends up here.": {
+      "wav": "goki_bark_06.wav",
+      "mp3": "goki_bark_06.mp3",
+      "kind": "bark",
+      "id": "goki_bark_06"
+    },
+    "Don't make me walk.": {
+      "wav": "goki_bark_07.wav",
+      "mp3": "goki_bark_07.mp3",
+      "kind": "bark",
+      "id": "goki_bark_07"
+    }
+  }
+}

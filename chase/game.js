@@ -340,6 +340,7 @@ function update(dt){S.t+=dt;S.ts+=(S.tsT-S.ts)*Math.min(1,dt*10);const w=dt*S.ts
  // intro cinematic
  if(S.phase==='intro'){const t=S.t;
   if(t<1.3)S.dlg=['BAN','Later, kids. Try and keep up!','#c49aff'];else if(t<3.2)S.dlg=['RYO',EMB?'Keep up? Watch us.':'Aoi - scooters, NOW!','#ff9a6e'];else S.dlg=null;
+  const _vk=S.dlg?(S.dlg[0]+'|'+S.dlg[1]):'';if(_vk!==S._lastVoice){S._lastVoice=_vk;try{const _cv=(window.parent&&window.parent.CH1_VOICE)||window.CH1_VOICE;if(_cv){if(S.dlg)_cv.playLine(S.dlg[0].toLowerCase(),S.dlg[1],{source:'chase/game.js:342'});else _cv.stop('chase:intro:end');}}catch(_e){}}
   if(t>0.7&&t<=1.3&&Math.random()<0.5)S.parts.push({x:cxAt(S.bd)-5+Math.random()*3,d:S.bd,vx:(Math.random()-0.5)*14,vd:-14,life:0.5,col:'#a89eae'});
   if(t>1.3){S.bv=S.bd<340?Math.min(280,S.bv+520*dt):Math.max(V*0.12,S.bv-600*dt);S.bd+=S.bv*dt;if(Math.random()<0.6)S.parts.push({x:cxAt(S.bd)-6+Math.random()*4,d:S.bd,vx:(Math.random()-0.5)*20,vd:-20,life:0.6,col:'#9a90a0'})}
   if(t>1.9&&S.hop.ryo<0){S.hop.ryo=t;dust(S.rx.ryo,0)}if(t>2.25&&S.hop.aoi<0){S.hop.aoi=t;dust(S.rx.aoi,0)}

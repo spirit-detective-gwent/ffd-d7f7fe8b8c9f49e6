@@ -1,0 +1,717 @@
+{
+  "character": "Kurosawa Mai",
+  "voice_id": "VI8pbWreP8kE5YJz7UVt",
+  "model_id": "eleven_v3",
+  "format": {
+    "wav": "48 kHz mono PCM 16-bit, peak normalized to -1 dBFS",
+    "mp3": "48 kbps, 48 kHz mono"
+  },
+  "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
+  "counts": {
+    "lines": 18,
+    "mood_barks": 7,
+    "wav": 25,
+    "mp3": 25,
+    "missing": 0
+  },
+  "credits_spent": 343,
+  "credits_estimated_portion": 0,
+  "status": "complete",
+  "lines": [
+    {
+      "id": "mai_line_01",
+      "kind": "line",
+      "source": "T",
+      "source_kind": "dlg",
+      "text": "Nobody left my beat tonight. {slow}…How?{/slow}",
+      "tts_text": "Nobody left my beat tonight. …How?",
+      "wav": "mai_line_01.wav",
+      "mp3": "mai_line_01.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.68,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.85,
+        "clipped_samples": 0,
+        "bytes": 353324
+      },
+      "mp3_bytes": 22556,
+      "category": "story"
+    },
+    {
+      "id": "mai_line_02",
+      "kind": "line",
+      "source": "ART_HS.e4",
+      "source_kind": "dlg",
+      "text": "Shh. He said he’d come and listen.",
+      "tts_text": "Shh. He said he’d come and listen.",
+      "wav": "mai_line_02.wav",
+      "mp3": "mai_line_02.mp3",
+      "credits": 17,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.71,
+        "clipped_samples": 0,
+        "bytes": 222764
+      },
+      "mp3_bytes": 14348,
+      "category": "story"
+    },
+    {
+      "id": "mai_line_03",
+      "kind": "line",
+      "source": "ART_SC.boss",
+      "source_kind": "dlg",
+      "text": "You broke my section.{p} {slow}Three players, gone off tempo.{/slow}",
+      "tts_text": "You broke my section. ... Three players, gone off tempo.",
+      "wav": "mai_line_03.wav",
+      "mp3": "mai_line_03.mp3",
+      "credits": 28,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.32,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.4,
+        "clipped_samples": 0,
+        "bytes": 414764
+      },
+      "mp3_bytes": 26300,
+      "category": "story"
+    },
+    {
+      "id": "mai_line_04",
+      "kind": "line",
+      "source": "ART_SC.boss",
+      "source_kind": "dlg",
+      "text": "No. They’re his. Everyone is.{p} {slow}I just keep time.{/slow}",
+      "tts_text": "No. They’re his. Everyone is. ... I just keep time.",
+      "wav": "mai_line_04.wav",
+      "mp3": "mai_line_04.mp3",
+      "credits": 26,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.36,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -21.6,
+        "clipped_samples": 0,
+        "bytes": 514604
+      },
+      "mp3_bytes": 32636,
+      "category": "story"
+    },
+    {
+      "id": "mai_line_05",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Fine… off tempo…",
+      "tts_text": "Fine… off tempo…",
+      "wav": "mai_line_05.wav",
+      "mp3": "mai_line_05.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.84,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.03,
+        "clipped_samples": 0,
+        "bytes": 176684
+      },
+      "mp3_bytes": 11468,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_06",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "The drums… in my head…",
+      "tts_text": "The drums… in my head…",
+      "wav": "mai_line_06.wav",
+      "mp3": "mai_line_06.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.217,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -13.82,
+        "clipped_samples": 0,
+        "bytes": 212830
+      },
+      "mp3_bytes": 13772,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_07",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Stage is… yours…",
+      "tts_text": "Stage is… yours…",
+      "wav": "mai_line_07.wav",
+      "mp3": "mai_line_07.mp3",
+      "credits": 8,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.38,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 13916,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_08",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "You have… no rhythm…",
+      "tts_text": "You have… no rhythm…",
+      "wav": "mai_line_08.wav",
+      "mp3": "mai_line_08.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.4,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.01,
+        "clipped_samples": 0,
+        "bytes": 230444
+      },
+      "mp3_bytes": 14780,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_09",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "The drums… stopped…",
+      "tts_text": "The drums… stopped…",
+      "wav": "mai_line_09.wav",
+      "mp3": "mai_line_09.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.516,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -20.63,
+        "clipped_samples": 0,
+        "bytes": 241582
+      },
+      "mp3_bytes": 15500,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_10",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "I can… hear myself…",
+      "tts_text": "I can… hear myself…",
+      "wav": "mai_line_10.wav",
+      "mp3": "mai_line_10.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.8,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 13916,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_11",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Wing’s… yours… I’m done…",
+      "tts_text": "Wing’s… yours… I’m done…",
+      "wav": "mai_line_11.wav",
+      "mp3": "mai_line_11.mp3",
+      "credits": 12,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.96,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.65,
+        "clipped_samples": 0,
+        "bytes": 284204
+      },
+      "mp3_bytes": 18236,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_12",
+      "kind": "line",
+      "source": "LW battle last words",
+      "source_kind": "battle",
+      "text": "Off beat… all of you…",
+      "tts_text": "Off beat… all of you…",
+      "wav": "mai_line_12.wav",
+      "mp3": "mai_line_12.mp3",
+      "credits": 11,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.6,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.28,
+        "clipped_samples": 0,
+        "bytes": 153644
+      },
+      "mp3_bytes": 10028,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_13",
+      "kind": "line",
+      "source": "MKO boss defeat",
+      "source_kind": "battle",
+      "text": "The beat won’t stop. He promised the school would hear me. It hears me now.",
+      "tts_text": "The beat won’t stop. He promised the school would hear me. It hears me now.",
+      "wav": "mai_line_13.wav",
+      "mp3": "mai_line_13.mp3",
+      "credits": 38,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.868,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.9,
+        "clipped_samples": 0,
+        "bytes": 467376
+      },
+      "mp3_bytes": 29612,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_14",
+      "kind": "line",
+      "source": "MKO boss defeat",
+      "source_kind": "battle",
+      "text": "…Hayase. Gouki gave me a reason. Take it from me and I have nothing.",
+      "tts_text": "…Hayase. Gouki gave me a reason. Take it from me and I have nothing.",
+      "wav": "mai_line_14.wav",
+      "mp3": "mai_line_14.mp3",
+      "credits": 34,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.519,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.57,
+        "clipped_samples": 0,
+        "bytes": 529916
+      },
+      "mp3_bytes": 33500,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_15",
+      "kind": "line",
+      "source": "MTALK mini intro",
+      "source_kind": "battle",
+      "text": "Gouki wants this wing closed. Turn around, Hayase.",
+      "tts_text": "Gouki wants this wing closed. Turn around, Hayase.",
+      "wav": "mai_line_15.wav",
+      "mp3": "mai_line_15.mp3",
+      "credits": 25,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.52,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.85,
+        "clipped_samples": 0,
+        "bytes": 337964
+      },
+      "mp3_bytes": 21548,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_16",
+      "kind": "line",
+      "source": "MTALK mini intro reply",
+      "source_kind": "battle",
+      "text": "No. The wing stays closed.",
+      "tts_text": "No. The wing stays closed.",
+      "wav": "mai_line_16.wav",
+      "mp3": "mai_line_16.mp3",
+      "credits": 13,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.91,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 13916,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_17",
+      "kind": "line",
+      "source": "MTALK mini intro reply",
+      "source_kind": "battle",
+      "text": "Gouki gave me a reason. You won’t take it.",
+      "tts_text": "Gouki gave me a reason. You won’t take it.",
+      "wav": "mai_line_17.wav",
+      "mp3": "mai_line_17.mp3",
+      "credits": 21,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.59,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 18668,
+      "category": "battle"
+    },
+    {
+      "id": "mai_line_18",
+      "kind": "line",
+      "source": "KO_TAUNT loss screen",
+      "source_kind": "battle",
+      "text": "Off the beat. Again.",
+      "tts_text": "Off the beat. Again.",
+      "wav": "mai_line_18.wav",
+      "mp3": "mai_line_18.mp3",
+      "credits": 10,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.44,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.21,
+        "clipped_samples": 0,
+        "bytes": 138284
+      },
+      "mp3_bytes": 9020,
+      "category": "battle"
+    },
+    {
+      "id": "mai_bark_01",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Off beat.",
+      "tts_text": "Off beat.",
+      "wav": "mai_bark_01.wav",
+      "mp3": "mai_bark_01.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -12.88,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    },
+    {
+      "id": "mai_bark_02",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Keep time.",
+      "tts_text": "Keep time.",
+      "wav": "mai_bark_02.wav",
+      "mp3": "mai_bark_02.mp3",
+      "credits": 5,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.5,
+        "clipped_samples": 0,
+        "bytes": 84524
+      },
+      "mp3_bytes": 5708
+    },
+    {
+      "id": "mai_bark_03",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "On my count.",
+      "tts_text": "On my count.",
+      "wav": "mai_bark_03.wav",
+      "mp3": "mai_bark_03.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.04,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.21,
+        "clipped_samples": 0,
+        "bytes": 99884
+      },
+      "mp3_bytes": 6716
+    },
+    {
+      "id": "mai_bark_04",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Stay in line.",
+      "tts_text": "Stay in line.",
+      "wav": "mai_bark_04.wav",
+      "mp3": "mai_bark_04.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.105,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.81,
+        "clipped_samples": 0,
+        "bytes": 106108
+      },
+      "mp3_bytes": 7148
+    },
+    {
+      "id": "mai_bark_05",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Don't stray.",
+      "tts_text": "Don't stray.",
+      "wav": "mai_bark_05.wav",
+      "mp3": "mai_bark_05.mp3",
+      "credits": 6,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.996,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.97,
+        "clipped_samples": 0,
+        "bytes": 95704
+      },
+      "mp3_bytes": 6428
+    },
+    {
+      "id": "mai_bark_06",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Quiet.",
+      "tts_text": "Quiet.",
+      "wav": "mai_bark_06.wav",
+      "mp3": "mai_bark_06.mp3",
+      "credits": 3,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.72,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.43,
+        "clipped_samples": 0,
+        "bytes": 69164
+      },
+      "mp3_bytes": 4700
+    },
+    {
+      "id": "mai_bark_07",
+      "kind": "bark",
+      "source": "mood_bark",
+      "source_kind": "mood_bark",
+      "text": "Enough.",
+      "tts_text": "Enough.",
+      "wav": "mai_bark_07.wav",
+      "mp3": "mai_bark_07.mp3",
+      "credits": 4,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 0.64,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -14.08,
+        "clipped_samples": 0,
+        "bytes": 61484
+      },
+      "mp3_bytes": 4268
+    }
+  ],
+  "by_text": {
+    "Nobody left my beat tonight. {slow}…How?{/slow}": {
+      "wav": "mai_line_01.wav",
+      "mp3": "mai_line_01.mp3",
+      "kind": "line",
+      "id": "mai_line_01"
+    },
+    "Shh. He said he’d come and listen.": {
+      "wav": "mai_line_02.wav",
+      "mp3": "mai_line_02.mp3",
+      "kind": "line",
+      "id": "mai_line_02"
+    },
+    "You broke my section.{p} {slow}Three players, gone off tempo.{/slow}": {
+      "wav": "mai_line_03.wav",
+      "mp3": "mai_line_03.mp3",
+      "kind": "line",
+      "id": "mai_line_03"
+    },
+    "No. They’re his. Everyone is.{p} {slow}I just keep time.{/slow}": {
+      "wav": "mai_line_04.wav",
+      "mp3": "mai_line_04.mp3",
+      "kind": "line",
+      "id": "mai_line_04"
+    },
+    "Fine… off tempo…": {
+      "wav": "mai_line_05.wav",
+      "mp3": "mai_line_05.mp3",
+      "kind": "line",
+      "id": "mai_line_05"
+    },
+    "The drums… in my head…": {
+      "wav": "mai_line_06.wav",
+      "mp3": "mai_line_06.mp3",
+      "kind": "line",
+      "id": "mai_line_06"
+    },
+    "Stage is… yours…": {
+      "wav": "mai_line_07.wav",
+      "mp3": "mai_line_07.mp3",
+      "kind": "line",
+      "id": "mai_line_07"
+    },
+    "You have… no rhythm…": {
+      "wav": "mai_line_08.wav",
+      "mp3": "mai_line_08.mp3",
+      "kind": "line",
+      "id": "mai_line_08"
+    },
+    "The drums… stopped…": {
+      "wav": "mai_line_09.wav",
+      "mp3": "mai_line_09.mp3",
+      "kind": "line",
+      "id": "mai_line_09"
+    },
+    "I can… hear myself…": {
+      "wav": "mai_line_10.wav",
+      "mp3": "mai_line_10.mp3",
+      "kind": "line",
+      "id": "mai_line_10"
+    },
+    "Wing’s… yours… I’m done…": {
+      "wav": "mai_line_11.wav",
+      "mp3": "mai_line_11.mp3",
+      "kind": "line",
+      "id": "mai_line_11"
+    },
+    "Off beat… all of you…": {
+      "wav": "mai_line_12.wav",
+      "mp3": "mai_line_12.mp3",
+      "kind": "line",
+      "id": "mai_line_12"
+    },
+    "The beat won’t stop. He promised the school would hear me. It hears me now.": {
+      "wav": "mai_line_13.wav",
+      "mp3": "mai_line_13.mp3",
+      "kind": "line",
+      "id": "mai_line_13"
+    },
+    "…Hayase. Gouki gave me a reason. Take it from me and I have nothing.": {
+      "wav": "mai_line_14.wav",
+      "mp3": "mai_line_14.mp3",
+      "kind": "line",
+      "id": "mai_line_14"
+    },
+    "Gouki wants this wing closed. Turn around, Hayase.": {
+      "wav": "mai_line_15.wav",
+      "mp3": "mai_line_15.mp3",
+      "kind": "line",
+      "id": "mai_line_15"
+    },
+    "No. The wing stays closed.": {
+      "wav": "mai_line_16.wav",
+      "mp3": "mai_line_16.mp3",
+      "kind": "line",
+      "id": "mai_line_16"
+    },
+    "Gouki gave me a reason. You won’t take it.": {
+      "wav": "mai_line_17.wav",
+      "mp3": "mai_line_17.mp3",
+      "kind": "line",
+      "id": "mai_line_17"
+    },
+    "Off the beat. Again.": {
+      "wav": "mai_line_18.wav",
+      "mp3": "mai_line_18.mp3",
+      "kind": "line",
+      "id": "mai_line_18"
+    },
+    "Off beat.": {
+      "wav": "mai_bark_01.wav",
+      "mp3": "mai_bark_01.mp3",
+      "kind": "bark",
+      "id": "mai_bark_01"
+    },
+    "Keep time.": {
+      "wav": "mai_bark_02.wav",
+      "mp3": "mai_bark_02.mp3",
+      "kind": "bark",
+      "id": "mai_bark_02"
+    },
+    "On my count.": {
+      "wav": "mai_bark_03.wav",
+      "mp3": "mai_bark_03.mp3",
+      "kind": "bark",
+      "id": "mai_bark_03"
+    },
+    "Stay in line.": {
+      "wav": "mai_bark_04.wav",
+      "mp3": "mai_bark_04.mp3",
+      "kind": "bark",
+      "id": "mai_bark_04"
+    },
+    "Don't stray.": {
+      "wav": "mai_bark_05.wav",
+      "mp3": "mai_bark_05.mp3",
+      "kind": "bark",
+      "id": "mai_bark_05"
+    },
+    "Quiet.": {
+      "wav": "mai_bark_06.wav",
+      "mp3": "mai_bark_06.mp3",
+      "kind": "bark",
+      "id": "mai_bark_06"
+    },
+    "Enough.": {
+      "wav": "mai_bark_07.wav",
+      "mp3": "mai_bark_07.mp3",
+      "kind": "bark",
+      "id": "mai_bark_07"
+    }
+  }
+}
