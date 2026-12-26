@@ -295,7 +295,7 @@ const FIGHTERS = [
     accent: '#FFAA11', accent2: '#FFF088', shadow1: '#FFAA11', shadow2: '#CC5500',
     speed: 285, dashSpd: 645, dashDur: 0.16, jumpV: -565, weight: 0.96,
     wallKick: false, airHover: false, vanishDash: true,
-    specialName: 'GOLDEN KI WAVE / METEOR',
+    specialName: 'FLYING STRIKE / METEOR',
     moves: {
       a1:   { dmg: 8,  kbX: 85,  kbY: -65,  startup: 0.05, active: 0.09, rec: 0.11, reach: 44, arc: 'ring',   heavy: false, hitstop: 3 },
       a2:   { dmg: 10, kbX: 110, kbY: -95,  startup: 0.05, active: 0.10, rec: 0.12, reach: 46, arc: 'kick',   heavy: false, multi: true, hitstop: 3 },
@@ -814,17 +814,7 @@ function triggerDash(f, dir) {
 }
 
 function onDirTap(dir) {
-  if (STATE.screen !== 'fight') return;
-  const p1 = STATE.fighters[0];
-  if (!p1) return;
-  const now = STATE.time;
-  if (p1.lastTapDir === dir && (now - p1.lastTapTime) < 0.24) {
-    triggerDash(p1, dir);
-    p1.lastTapDir = 0;
-  } else {
-    p1.lastTapDir = dir;
-    p1.lastTapTime = now;
-  }
+  /* v6.7.31: double-tap dash removed for phone-first play; fighter mobility traits live on B */
 }
 
 /* Keyboard listeners */
@@ -984,15 +974,32 @@ cv.addEventListener('pointercancel', releasePtr);
 cv.addEventListener('lostpointercapture', releasePtr);
 
 /* ==================== 6 BESPOKE PER-CHARACTER INARI VFX & GUN-KATA COMBAT ==================== */
-function dropBodyAfterimage(f, life) {
+function dropBodyAfterimage(f, life, opts) {
+  const o = opts || {};
   f.afterimages.push({
-    x: f.x, y: f.y, facing: f.facing, state: f.state, animT: f.animT,
+    x: o.x !== undefined ? o.x : f.x,
+    y: o.y !== undefined ? o.y : f.y,
+    facing: o.facing !== undefined ? o.facing : f.facing,
+    state: f.state, animT: f.animT,
     atkT: f.atkT, atkTotal: f.atkTotal, curMove: f.curMove,
-    frameSlot: pickFrameSlot(f),
+    frameSlot: o.frameSlot || pickFrameSlot(f),
     vx: f.vx, vy: f.vy, onGround: f.onGround, jumpsUsed: f.jumpsUsed,
-    life: life || 0.22, maxLife: life || 0.22
+    alpha: o.alpha !== undefined ? o.alpha : 0.72,
+    life: life || 0.24, maxLife: life || 0.24
   });
-  if (f.afterimages.length > 9) f.afterimages.shift();
+  if (f.afterimages.length > 12) f.afterimages.shift();
+}
+
+function dropPortAfterimages(f, x0, y0, x1, y1, count, life) {
+  const n = Math.max(2, count || 4);
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    dropBodyAfterimage(f, (life || 0.34) * (0.68 + 0.32 * t), {
+      x: x0 + (x1 - x0) * t,
+      y: y0 + (y1 - y0) * t,
+      alpha: 0.50 + 0.34 * t
+    });
+  }
 }
 
 function pickVfxShape(fid, kind, isSpecial) {
@@ -1805,7 +1812,7 @@ function startAttack(f, moveKey) {
 }
 
 function startSpecial(f, foe, isDash) {
-  const useDash = Boolean(isDash) || (!f.onGround && f.def.id !== 'lucien' && f.def.id !== 'genzo');
+  const useDash = Boolean(isDash) || (!f.onGround && f.def.id !== 'lucien');
   f.state = 'special';
   f.curMove = useDash ? 'spDash' : 'sp';
   f.atkT = 0;
@@ -1849,7 +1856,16 @@ function startSpecial(f, foe, isDash) {
     } else if (id === 'shon') {
       f.vx = f.facing * 520; f.vy = f.onGround ? -50 : 60; f.atkTotal = 0.30;
     } else if (id === 'genzo') {
-      f.vx = f.facing * 620; f.vy = f.onGround ? -70 : 40; f.atkTotal = 0.28;
+      if (!f.onGround) {
+        /* v6.7.31: Air B = Meteor Strike drop! */
+        f.vx = f.facing * 240; f.vy = 620; f.atkTotal = 0.34;
+        f.genzoMeteor = true;
+        dropBodyAfterimage(f, 0.32);
+      } else {
+        /* v6.7.31: Ground/Far B = Flying Strike! */
+        f.vx = f.facing * 580; f.vy = -65; f.atkTotal = 0.28;
+        f.genzoMeteor = false;
+      }
     } else if (id === 'magnus') {
       /* RISING steam RUSH-UPPER: explosive UPWARD lunge! */
       f.vx = f.facing * 360; f.vy = -380; f.onGround = false; f.atkTotal = 0.36;
@@ -1866,8 +1882,8 @@ function startSpecial(f, foe, isDash) {
     f.vx = f.facing * 105;
     spawnArc(f, { reach: 58, heavy: true, arc: 'special' }, true);
     STATE.projectiles.push({
-      owner: f, x: f.x + f.facing * 42, y: f.y - f.def.h * 0.50,
-      vx: f.facing * 435, vy: 0, r: 38, dmg: Math.round(17 * dmgMul),
+      owner: f, x: f.x + f.facing * 26, y: f.y - f.def.h * 0.50,
+      vx: f.facing * 435, vy: 0, r: 42, dmg: Math.round(17 * dmgMul),
       kbX: 310, kbY: -215, life: 0.92, col1: '#FF2233', col2: '#FFD452',
       kind: 'crimsonWave', pierce: true, hitDone: false
     });
@@ -1888,13 +1904,14 @@ function startSpecial(f, foe, isDash) {
     f.atkTotal = 0.44;
     f._luFan = { left: 6, cd: 0.02, dmgMul };
   } else if (id === 'genzo') {
-    /* v6.7.27: Son Genzō two-hand cupped-hand GOLDEN KAMEHAMEHA beam (sig_1 charge -> sig_2 thrust),
-       aimed straight, up-diagonal, or down-diagonal toward the opponent from ground, platforms, or mid-air */
-    f.vx = -f.facing * 50;
-    if (!f.onGround) f.vy = Math.min(f.vy, -65);
-    f.atkTotal = 0.56;
-    f._genzoBeamCharge = { t: 0, dur: 0.16, fired: false, dmgMul };
-    spawnArc(f, { reach: 54, heavy: true, arc: 'special' }, true);
+    /* v6.7.31: redundant golden ki beam on B removed (kept on full-meter Super); fallback to Flying Strike / Meteor Strike */
+    f.curMove = 'spDash';
+    spawnArc(f, { reach: 58, heavy: true, arc: 'special' }, true);
+    if (!f.onGround) {
+      f.vx = f.facing * 240; f.vy = 620; f.atkTotal = 0.34; f.genzoMeteor = true;
+    } else {
+      f.vx = f.facing * 580; f.vy = -65; f.atkTotal = 0.28; f.genzoMeteor = false;
+    }
   } else if (id === 'raven') {
     /* veil SHADOW ORB (homing) + 2 SPIRIT RING BLADES */
     spawnArc(f, { reach: 52, heavy: true, arc: 'special' }, true);
@@ -2556,9 +2573,9 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   const isSuperTick = !!opts.isSuperTick;
   const hsFrames = isSuperFinal
     ? 12
-    : (isSuperTick ? 4 : (isMagnusHit ? Math.min(7, Math.max(4, (hitstopFrames || 4) + 1)) : Math.min(6, Math.max(2, hitstopFrames || 3))));
+    : (isSuperTick ? 4 : (isMagnusHit ? Math.min(9, Math.max(5, (hitstopFrames || 4) + 2)) : Math.min(8, Math.max(3, (hitstopFrames || 3) + (heavy ? 2 : 1)))));
   STATE.hitstop = Math.max(STATE.hitstop, hsFrames / 60);
-  if (hsFrames >= 4) STATE.hitstopDefender = def;
+  if (hsFrames >= 3) STATE.hitstopDefender = def;
 
   if (isSuperFinal) {
     STATE.shakeT = 0.32; STATE.shakeMag = 11.5;
@@ -2616,31 +2633,38 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
     life: 0.72, vy: -70, heavy
   });
 
-  /* Directional pixel sparks + crisp star-burst */
+  /* Directional pixel sparks + crisp 8-point starburst hit-sparks */
   STATE.particles.push({
     x: hitX, y: hitY,
-    vx: 0, vy: 0, life: 0.10, maxLife: 0.10,
-    size: heavy ? 24 : 15, color: '#ffffff', star: true, col2: att.def.shadow1
+    vx: 0, vy: 0, life: heavy ? 0.15 : 0.11, maxLife: heavy ? 0.15 : 0.11,
+    size: heavy ? 32 : 20, color: '#ffffff', star: true, col2: att.def.accent, ring: true
   });
-  for (let i = 0; i < (heavy ? 14 : 8); i++) {
-    const spread = (Math.random() - 0.5) * 1.4;
+  if (heavy || launch || isSuperFinal) {
+    STATE.particles.push({
+      x: hitX + att.facing * 6, y: hitY - 4,
+      vx: att.facing * 35, vy: -20, life: 0.12, maxLife: 0.12,
+      size: 18, color: '#ffffff', star: true, col2: att.def.accent2
+    });
+  }
+  for (let i = 0; i < (heavy ? 18 : 10); i++) {
+    const spread = (Math.random() - 0.5) * 1.6;
     const baseA = att.facing > 0 ? 0 : Math.PI;
     const a = baseA + spread;
-    const sp = 130 + Math.random() * 280;
+    const sp = 150 + Math.random() * 310;
     STATE.particles.push({
       x: hitX, y: hitY,
-      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (launch ? 90 : 0),
-      life: 0.18 + Math.random() * 0.14, maxLife: 0.32,
-      size: 2.5 + Math.random() * 3.5, color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? att.def.shadow1 : att.def.shadow2)
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (launch ? 95 : 0),
+      life: 0.18 + Math.random() * 0.15, maxLife: 0.33,
+      size: 2.5 + Math.random() * 3.8, color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? att.def.accent : att.def.accent2)
     });
   }
 
-  /* 3-frame INARI Silhouette Flash on Super final detonation OR KO finisher! */
+  /* Crisp 4-frame INARI K.O. / Super-Finisher Flash! */
   const isKO = def.hp <= 0;
   if (isSuperFinal || isKO) {
     STATE.impactFlash = {
-      frames: 3, maxFrames: 3,
-      mode: 'dark',
+      frames: isKO ? 4 : 3, maxFrames: isKO ? 4 : 3,
+      mode: 'dark', isKO: isKO,
       attacker: att, defender: def,
       col: att.def.accent,
       hitX, hitY
@@ -3518,40 +3542,7 @@ function stepFight(rawDt) {
       }
       if (ff._luFan.left <= 0) ff._luFan = null;
     }
-    if (ff._genzoBeamCharge && !ff._genzoBeamCharge.fired) {
-      ff._genzoBeamCharge.t += rawDt;
-      const ox = ff.x + ff.facing * 24, oy = ff.y - ff.def.h * 0.52;
-      if (Math.random() < 0.75) {
-        const a = Math.random() * Math.PI * 2;
-        STATE.particles.push({ x: ox + Math.cos(a) * 18, y: oy + Math.sin(a) * 18, vx: -Math.cos(a) * 85, vy: -Math.sin(a) * 85, size: 3.5, color: '#FFF088', life: 0.16, maxLife: 0.16 });
-      }
-      if (ff._genzoBeamCharge.t >= ff._genzoBeamCharge.dur) {
-        ff._genzoBeamCharge.fired = true;
-        const dm = ff._genzoBeamCharge.dmgMul || 1;
-        let ang = 0, gaim = 'straight';
-        if (foe) {
-          const tx = foe.x, ty = foe.y - foe.def.h * 0.52;
-          const dy = ty - oy;
-          if (Math.abs(dy) <= 22) { ang = 0; gaim = 'straight'; }
-          else {
-            const dx = Math.max(16, Math.abs(tx - ox));
-            const maxA = 48 * Math.PI / 180;
-            ang = Math.max(-maxA, Math.min(maxA, Math.atan2(dy, dx)));
-            gaim = dy < 0 ? 'up' : 'down';
-          }
-        }
-        ff._genzoBeamLastAng = ang;
-        SFX.special();
-        STATE.projectiles.push({
-          owner: ff, x: ox, y: oy,
-          vx: ff.facing * Math.cos(ang), vy: Math.sin(ang),
-          ang, dir: ff.facing, genzoAim: gaim, len: 440, r: 22,
-          dmg: Math.round(18 * dm), kbX: 280, kbY: -200,
-          life: 0.36, maxLife: 0.36, col1: '#FFAA11', col2: '#FFF088',
-          kind: 'genzoBeam', hitDone: false
-        });
-      }
-    }
+    /* v6.7.31: redundant Genzō B-beam removed (Golden Kamehameha lives on full-meter Super) */
   }
   /* KO 0.25x Slow-Motion Zoom! */
   if (STATE.slowMo && STATE.slowMo.frames > 0) {
@@ -3648,7 +3639,7 @@ function stepFight(rawDt) {
       }
     }
     pr.px = pr.x; pr.py = pr.y;
-    if (pr.kind !== 'genzoBeam' && pr.kind !== 'goldenKiBeam') { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
+    if (pr.kind !== 'goldenKiBeam') { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
     if (pr.bounces && (pr.x < ARENA.leftWall || pr.x > ARENA.rightWall)) {
       pr.vx = -pr.vx; pr.bounces--;
       for (let k = 0; k < 4; k++) STATE.particles.push({ x: pr.x, y: pr.y, vx: (Math.random()-0.5)*160, vy: (Math.random()-0.5)*160, life: 0.14, maxLife: 0.14, size: 2.5, color: '#FF33AA' });
@@ -3692,20 +3683,6 @@ function stepFight(rawDt) {
           pr.hitCd = 99;
           applyHit(pr.owner, target, pr.finalDmg, pr.kbX, pr.kbY, true, 12, true, { isSuperFinal: true, noMeterGain: true, kickX: dir * 22, kickY: -4 });
         }
-      }
-    } else if (pr.kind === 'genzoBeam') {
-      /* v6.7.27: locked straight / up-diagonal / down-diagonal golden Kamehameha beam */
-      const bLen = pr.len || 440;
-      const mag = Math.hypot(pr.vx, pr.vy) || 1;
-      const ux = pr.vx / mag, uy = pr.vy / mag;
-      const bx1 = pr.x, by1 = pr.y;
-      const bx2 = bx1 + ux * bLen, by2 = by1 + uy * bLen;
-      const tx = target.x, ty = target.y - target.def.h * 0.52;
-      const tProj = Math.max(0, Math.min(1, ((tx - bx1) * (bx2 - bx1) + (ty - by1) * (by2 - by1)) / (bLen * bLen)));
-      const cx = bx1 + (bx2 - bx1) * tProj, cy = by1 + (by2 - by1) * tProj;
-      if (!pr.hitDone && Math.hypot(tx - cx, ty - cy) < 34) {
-        pr.hitDone = true;
-        applyHit(pr.owner, target, pr.dmg, pr.kbX, pr.kbY, true, 6, false);
       }
     } else if (pr.kind === 'lucienRailBeam') {
       const dir = pr.vx >= 0 ? 1 : -1;
@@ -3942,7 +3919,7 @@ function drawArena(c) {
   /* Colored Dash / Special Afterimages */
   for (const f of STATE.fighters) {
     for (const g of f.afterimages) {
-      drawFighterRig(c, f.def, g, (g.life / g.maxLife) * 0.62, f.def.shadow1);
+      drawFighterRig(c, f.def, g, (g.life / g.maxLife) * (g.alpha || 0.72), f.def.accent);
     }
   }
 
@@ -3951,30 +3928,40 @@ function drawArena(c) {
   const supF = STATE.superFlash && STATE.superFlash.frames > 0 ? STATE.superFlash : null;
 
   if (impF) {
+    const isFirstKO = !!(impF.isKO && impF.frames === impF.maxFrames);
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = impF.frames === 2 ? '#06040A' : '#14030A';
+    c.fillStyle = isFirstKO ? '#FFF6E0' : (impF.frames === 2 ? '#06040A' : '#14030A');
     c.fillRect(0, 0, c.canvas.width, c.canvas.height);
     c.restore();
 
-    /* Radial anime speed-lines centered on impact point */
+    /* Radial anime speed-lines + crisp K.O. starburst centered on impact point */
     c.save();
     c.translate(impF.hitX, impF.hitY);
-    for (let k = 0; k < 22; k++) {
-      const ang = (k / 22) * Math.PI * 2 + impF.frames * 0.17;
-      c.strokeStyle = k % 3 === 0 ? '#ffffff' : impF.col;
-      c.lineWidth = k % 4 === 0 ? 4 : 2;
+    for (let k = 0; k < 28; k++) {
+      const ang = (k / 28) * Math.PI * 2 + impF.frames * 0.17;
+      c.strokeStyle = isFirstKO ? (k % 2 === 0 ? impF.col : '#14030A') : (k % 3 === 0 ? '#ffffff' : impF.col);
+      c.lineWidth = k % 4 === 0 ? 4.5 : 2.2;
       c.beginPath();
-      c.moveTo(Math.cos(ang) * 34, Math.sin(ang) * 34);
-      c.lineTo(Math.cos(ang) * 420, Math.sin(ang) * 420);
+      c.moveTo(Math.cos(ang) * 28, Math.sin(ang) * 28);
+      c.lineTo(Math.cos(ang) * 440, Math.sin(ang) * 440);
       c.stroke();
     }
+    /* Crisp K.O. expanding shock ring + 8-point starburst core */
+    const koProg = 1 - (impF.frames / (impF.maxFrames || 3));
+    c.strokeStyle = isFirstKO ? impF.col : '#ffffff';
+    c.lineWidth = 5;
+    c.beginPath(); c.arc(0, 0, 32 + koProg * 78, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = impF.col;
+    drawStarburst(c, 0, 0, 48 + koProg * 24, 12, 8);
+    c.fillStyle = '#ffffff';
+    drawStarburst(c, 0, 0, 28 + koProg * 12, 7, 8);
     /* Blazing diagonal anime impact slash */
     c.rotate(-0.42 * (impF.attacker ? impF.attacker.facing : 1));
     c.fillStyle = impF.col;
-    c.beginPath(); c.moveTo(-260, 0); c.lineTo(0, -18); c.lineTo(260, 0); c.lineTo(0, 18); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-280, 0); c.lineTo(0, -20); c.lineTo(280, 0); c.lineTo(0, 20); c.closePath(); c.fill();
     c.fillStyle = '#ffffff';
-    c.beginPath(); c.moveTo(-230, 0); c.lineTo(0, -7); c.lineTo(230, 0); c.lineTo(0, 7); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-245, 0); c.lineTo(0, -8); c.lineTo(245, 0); c.lineTo(0, 8); c.closePath(); c.fill();
     c.restore();
 
     /* Render pre-tinted high-contrast silhouettes! */
@@ -4267,24 +4254,6 @@ function drawArena(c) {
         c.lineWidth = 3.2;
         c.beginPath(); c.ellipse(rx, 0, 8, ry, 0, 0, Math.PI * 2); c.stroke();
       }
-    } else if (pr.kind === 'genzoBeam') {
-      c.restore();
-      c.save();
-      c.translate(pr.x, pr.y);
-      c.rotate(Math.atan2(pr.vy, pr.vx));
-      const p = Math.max(0, pr.life / (pr.maxLife || 0.34));
-      const bw = 18 * (0.45 + 0.55 * p);
-      const len = pr.len || 360;
-      c.fillStyle = '#5a2600';
-      c.fillRect(0, -bw * 0.72, len, bw * 1.44);
-      c.fillStyle = '#FFAA11';
-      c.fillRect(0, -bw * 0.55, len, bw * 1.10);
-      c.fillStyle = '#FFF088';
-      c.fillRect(0, -bw * 0.30, len, bw * 0.60);
-      c.fillStyle = '#FFFFFF';
-      c.fillRect(0, -bw * 0.13, len, bw * 0.26);
-      c.beginPath(); c.arc(4, 0, bw * 0.85, 0, Math.PI * 2); c.fillStyle = '#FFF088'; c.fill();
-      c.beginPath(); c.arc(4, 0, bw * 0.45, 0, Math.PI * 2); c.fillStyle = '#FFFFFF'; c.fill();
     } else if (pr.kind === 'lucienSprayShot') {
       /* v6.7.27: crisp compact pistol round (no laser bar) */
       const ang = Math.atan2(pr.vy, Math.abs(pr.vx) || 1);
@@ -4546,13 +4515,18 @@ function drawArena(c) {
     c.save(); c.globalAlpha = k;
     if (pt.star) {
       c.translate(pt.x, pt.y);
-      c.fillStyle = pt.col2;
-      c.fillRect(-pt.size, -3, pt.size * 2, 6);
-      c.fillRect(-3, -pt.size, 6, pt.size * 2);
-      c.rotate(Math.PI / 4);
+      const expand = 0.78 + (1 - k) * 0.45;
+      const R = pt.size * expand;
+      if (pt.ring) {
+        c.strokeStyle = pt.col2 || '#FFD452';
+        c.lineWidth = Math.max(1.5, 3.2 * k);
+        c.beginPath(); c.arc(0, 0, R * 0.92, 0, Math.PI * 2); c.stroke();
+      }
+      c.fillStyle = pt.col2 || '#FFD452';
+      drawStarburst(c, 0, 0, R, R * 0.24, 8);
+      c.rotate(Math.PI / 8);
       c.fillStyle = '#ffffff';
-      c.fillRect(-pt.size * 0.75, -2.5, pt.size * 1.5, 5);
-      c.fillRect(-2.5, -pt.size * 0.75, 5, pt.size * 1.5);
+      drawStarburst(c, 0, 0, R * 0.68, R * 0.14, 8);
     } else if (pt.luSmoke) {
       const kk = 1 - k;
       const rr = (pt.size + (pt.grow || 0) * kk);
@@ -6179,7 +6153,7 @@ function drawConfirm8(c) {
 const V8_GUIDE = [
   ['◀ ▶', 'Drag left / right to walk'],
   ['▲', 'Swipe up to jump (2× Air-Chase)'],
-  ['2× ◀▶', 'Double-tap to Dash'],
+  ['B (FAR/CLOSE)', 'Fighter B-Trait & Special'],
   ['A', 'Attack (tap for 3-hit combo)'],
   ['B', 'Special (glows = One-Tap SUPER)'],
   ['START', 'Pause (Resume / Shut off)'],
@@ -8133,9 +8107,9 @@ drawControls8 = function (c) {
   rr(c, 12, 18, SW - 24, SH - 36, 10, '#131a2c', 2.2, '#e6c46e');
   txt(c, 'CONTROLS', SW / 2, 48, 16, '#e6c46e', 'center', 900);
   const rows = [
-    ['D-PAD', 'Move · Double-Tap Dash · Up Jump'],
+    ['D-PAD', 'Move · Up Jump · Down Guard'],
     ['A', '3-Hit Attack Combo · Up+A Launcher'],
-    ['B', 'Special Move · Air Special'],
+    ['B', 'Fighter Trait · Close/Far/Air B'],
     ['FULL BAR + B', 'Unleash Fighter SUPER!'],
     ['AUTO-BLOCK', 'Stand still or hold back to guard'],
     ['START / SEL', 'Pause Match · Open Menu'],
@@ -8976,7 +8950,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
   function kbFinishKO(att, def) {
     def.hp = 0;
     def.state = 'ko';
-    STATE.impactFlash = { frames: 3, maxFrames: 3, mode: 'dark', attacker: att, defender: def, col: att.def.accent };
+    STATE.impactFlash = { frames: 4, maxFrames: 4, mode: 'dark', isKO: true, attacker: att, defender: def, col: att.def.accent, hitX: def.x, hitY: def.y - def.def.h * 0.55 };
     STATE.slowMo = { frames: 28, maxFrames: 28, scale: 0.25, focusX: def.x, focusY: def.y - def.def.h * 0.55, zoom: 1.45, col1: att.def.accent, col2: '#FFD452', dir: att.facing, resetDummy: (STATE.cpuMode === 'dummy' && !def.isP1) };
     STATE.hitstop = Math.max(STATE.hitstop, 8 / 60);
     SFX.ko();
@@ -10649,6 +10623,341 @@ simStep = function (dt) {
     PARRY_COST, PARRY_WINDOW, PARRY_MASH_LOCK, PARRY_CD, TECH_WINDOW, AI_HABITS,
     isThreatIncoming, triggerPerfectParry, triggerFloorTechRoll, pickFrameSlot
   };
+})();
+
+
+/* ======================= v6.7.31: 6-FIGHTER B-BUTTON TRAITS & KINETIC IMPACT JUICE ======================= */
+(function () {
+  const KB_TRAIT_COST = 15;
+  const KB_FULL_B_COST = 40;
+  const FAR_DIST = 115;
+
+  function clampArenaX(x) {
+    return Math.max(ARENA.leftWall + 18, Math.min(ARENA.rightWall - 18, x));
+  }
+
+  function flashLowMeter(f) {
+    f.bufferedSp = false;
+    f.kbMeterFlash = 0.45;
+    if (f.isP1 || STATE.cpuMode !== 'dummy') { try { SFX.kbEmpty(); } catch (e) {} }
+  }
+
+  /* Override v6.7.25 startSpecial hook so Magnus regular B grants full Super-Armor (plows lights, tanks/counters heavies & specials) */
+  const _sspV31 = startSpecial;
+  startSpecial = function (f, foe, isDash) {
+    const r = _sspV31(f, foe, isDash);
+    if (f && f.state === 'special' && f.def.id === 'magnus') {
+      f.superArmor = 3;
+      f.superArmorMode = 'full';
+    }
+    return r;
+  };
+
+  /* Override applyHit for Magnus full Super-Armor on regular B:
+     - Light attacks: plows right through with reduced chip and zero flinch
+     - Heavy attacks & specials (non-Super): tanks & counters through with 50% reduced damage and zero flinch */
+  const _ahV31 = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    opts = opts || {};
+    if (att && def && att !== def && def.invuln <= 0 && def.state !== 'ko' && def.state !== 'guardBreak' &&
+        def.def.id === 'magnus' && def.superArmor > 0 && def.superArmorMode === 'full' &&
+        !opts.isSuperTick && !opts.isSuperFinal && !opts.isParryCounter) {
+      const isHeavyOrSp = !!(heavy || launch || att.state === 'special');
+      const reduced = Math.max(1, Math.round(dmg * (isHeavyOrSp ? 0.50 : 0.35)));
+      def.hp = Math.max(0, def.hp - reduced);
+      if (isHeavyOrSp) def.superArmor = Math.max(0, def.superArmor - 1);
+      STATE.hitstop = Math.max(STATE.hitstop || 0, (isHeavyOrSp ? 5 : 3) / 60);
+      STATE.hitstopDefender = def;
+      STATE.popups.push({
+        x: def.x, y: def.y - def.def.h - 12,
+        text: isHeavyOrSp ? ('SUPER ARMOR -' + reduced) : ('ARMOR -' + reduced),
+        col: isHeavyOrSp ? '#ffffff' : '#88f4ff',
+        life: 0.62, vy: -48, heavy: isHeavyOrSp
+      });
+      try { SFX.guard(); } catch (e) {}
+      if (isHeavyOrSp) {
+        STATE.arcs.push({
+          x: def.x, y: def.y - def.def.h * 0.52, dir: def.facing,
+          shape: 'repercussive_blast', r: 58, thick: 12,
+          startA: 0, endA: Math.PI * 2, angle: 0,
+          col1: '#22E5FF', col2: '#0099CC', bright: '#ffffff',
+          age: 0, life: 0.20, maxLife: 0.20
+        });
+      }
+      for (let i = 0; i < (isHeavyOrSp ? 12 : 8); i++) {
+        STATE.particles.push({
+          x: def.x, y: def.y - def.def.h * 0.5,
+          vx: (Math.random() - 0.5) * 230, vy: (Math.random() - 0.5) * 200,
+          life: 0.24, maxLife: 0.24, size: isHeavyOrSp ? 4 : 3.2, color: i % 2 ? '#ffffff' : '#22E5FF'
+        });
+      }
+      if (def.hp <= 0) {
+        def.superArmor = 0; def.superArmorMode = '';
+        return _ahV31(att, def, 1, kbX, kbY, true, 8, false, { noMeterGain: true });
+      }
+      return;
+    }
+    return _ahV31(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+  };
+
+  /* Clear Magnus superArmorMode & handle Genzō Air B Meteor Strike floor burst */
+  const _ufV31 = updateFighter;
+  updateFighter = function (f, foe, ctrl, dt) {
+    if (f.superArmorMode && f.state !== 'special' && f.state !== 'attack') {
+      f.superArmorMode = '';
+      f.superArmor = 0;
+    }
+    const wasGenzoMeteor = !!(f.genzoMeteor && !f.onGround);
+    _ufV31(f, foe, ctrl, dt);
+    if (wasGenzoMeteor && f.onGround) {
+      f.genzoMeteor = false;
+      STATE.arcs.push({
+        x: f.x, y: ARENA.floorY - 4, dir: 1, shape: 'repercussive_blast',
+        r: 72, thick: 14, startA: 0, endA: Math.PI * 2, angle: 0,
+        col1: '#FFAA11', col2: '#FFF088', bright: '#ffffff',
+        age: 0, life: 0.26, maxLife: 0.26
+      });
+      STATE.shakeT = Math.max(STATE.shakeT || 0, 0.16);
+      STATE.shakeMag = Math.max(STATE.shakeMag || 0, 6);
+      try { if (SFX.meteorBoom) SFX.meteorBoom(false); } catch (e) {}
+    } else if (f.genzoMeteor && f.state !== 'special') {
+      f.genzoMeteor = false;
+    }
+  };
+
+  /* Locked 6-Fighter B-Button Trait Routing (preserves v6.7.25 Perfect Parry & Full-Meter Super) */
+  const _sbV31 = smartB;
+  smartB = function (f, foe, ctrl) {
+    if (!f || !foe || f.state === 'ko' || f.state === 'guardBreak' || f.state === 'parry' || f.state === 'roll') return;
+    /* Full-meter Super always wins when meter >= 100 */
+    if (f.specialMeter >= 100) {
+      f.bufferedSp = false; f.kbBMove = false;
+      startSuper(f, foe);
+      return;
+    }
+    /* Let v6.7.25 Perfect Parry intercept incoming threats first */
+    const v25 = window.__SANDBOX && window.__SANDBOX.v25;
+    if (v25 && v25.isThreatIncoming(f, foe) && (f.parryMashLockT || 0) <= 0 && (f.parryCdT || 0) <= 0) {
+      return _sbV31(f, foe, ctrl);
+    }
+    if ((f.kbBCd || 0) > 0) { f.bufferedSp = false; return; }
+    /* Anti-mash parry lockout on non-parry B press */
+    f.parryMashLockT = (v25 && v25.PARRY_MASH_LOCK) || 0.45;
+
+    faceOpponent(f, foe);
+    const id = f.def.id;
+    const dist = Math.abs(foe.x - f.x);
+    const onG = !!f.onGround;
+
+    /* 1. SHON'RYU: Far B = low-cost Crimson Flash-Step forward (~0.4s invuln) -> combos cleanly into Close B Crimson Surge (full B cost) */
+    if (id === 'shon') {
+      if (!onG) {
+        if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+        startSpecial(f, foe, true);
+        f.kbBMove = true; f.kbAirBUntil = STATE.time + 1.3;
+        return;
+      }
+      if (dist > FAR_DIST) {
+        if (f.specialMeter < KB_TRAIT_COST) { flashLowMeter(f); return; }
+        f.specialMeter = Math.max(0, f.specialMeter - KB_TRAIT_COST);
+        const x0 = f.x;
+        const maxStep = 230;
+        const wantX = foe.x - f.facing * 46;
+        const step = Math.max(-maxStep, Math.min(maxStep, wantX - x0));
+        const destX = clampArenaX(x0 + step);
+        dropPortAfterimages(f, x0, f.y, destX, f.y, 5, 0.36);
+        f.x = destX;
+        f.state = 'dash';
+        f.dashT = 0.12;
+        f.dashCd = 0.12;
+        f.dashDir = f.facing;
+        f.vx = f.facing * 180;
+        f.animT = 0;
+        f.invuln = Math.max(f.invuln || 0, 0.40);
+        f.flashStepActive = true;
+        f.bufferedSp = false;
+        f.kbBMove = false;
+        f.kbBCd = 0.03;
+        try { SFX.dash(); } catch (e) {}
+        STATE.popups.push({ x: f.x, y: f.y - f.def.h - 10, text: 'FLASH-STEP!', col: '#ff5566', life: 0.55, vy: -48, heavy: false });
+        for (let i = 0; i < 12; i++) {
+          STATE.particles.push({
+            x: f.x + (Math.random() - 0.5) * 18, y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 28,
+            vx: -f.facing * (90 + Math.random() * 190), vy: (Math.random() - 0.5) * 90,
+            life: 0.24, maxLife: 0.24, size: 3.5 + Math.random() * 2.5, color: i % 2 ? '#FF2233' : '#FFD452'
+          });
+        }
+        return;
+      }
+      /* Close B: Crimson Surge (full B spirit cost) */
+      if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+      startSpecial(f, foe, false);
+      f.kbBMove = true;
+      STATE.popups.push({ x: f.x, y: f.y - f.def.h - 12, text: 'CRIMSON SURGE!', col: '#ff3344', life: 0.58, vy: -50, heavy: true });
+      return;
+    }
+
+    /* 2. MAGNUS: No fast port on B; regular B with full Super-Armor */
+    if (id === 'magnus') {
+      if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+      startSpecial(f, foe, !onG);
+      f.kbBMove = true;
+      if (!onG) f.kbAirBUntil = STATE.time + 1.3;
+      return;
+    }
+
+    /* 3. LUCIEN: Close B = low-cost afterimage backdash; Far B = 6-shot Heavy Gun Blast */
+    if (id === 'lucien') {
+      if (!onG) {
+        if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+        startSpecial(f, foe, true);
+        f.kbBMove = true; f.kbAirBUntil = STATE.time + 1.3;
+        return;
+      }
+      if (dist <= FAR_DIST) {
+        if (f.specialMeter < KB_TRAIT_COST) { flashLowMeter(f); return; }
+        f.specialMeter = Math.max(0, f.specialMeter - KB_TRAIT_COST);
+        const x0 = f.x;
+        const destX = clampArenaX(f.x - f.facing * 118);
+        dropPortAfterimages(f, x0, f.y, destX, f.y - 10, 4, 0.34);
+        f.x = x0 + (destX - x0) * 0.45;
+        f.state = 'dash';
+        f.dashT = 0.16;
+        f.dashCd = 0.18;
+        f.dashDir = -f.facing;
+        f.vx = -f.facing * 420;
+        f.vy = -125;
+        f.onGround = false;
+        f.animT = 0;
+        f.invuln = Math.max(f.invuln || 0, 0.16);
+        f.bufferedSp = false;
+        f.kbBMove = false;
+        f.kbBCd = 0.05;
+        try { SFX.dash(); } catch (e) {}
+        STATE.popups.push({ x: f.x, y: f.y - f.def.h - 10, text: 'BACKDASH!', col: '#ff88cc', life: 0.55, vy: -48, heavy: false });
+        for (let i = 0; i < 10; i++) {
+          STATE.particles.push({
+            x: x0 + (Math.random() - 0.5) * 16, y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 24,
+            vx: f.facing * (70 + Math.random() * 140), vy: (Math.random() - 0.5) * 80,
+            life: 0.24, maxLife: 0.24, size: 3.5 + Math.random() * 2.5, color: i % 2 ? '#FF33AA' : '#FFCCE8'
+          });
+        }
+        return;
+      }
+      /* Far B: 6-shot Heavy Gun Blast */
+      if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+      startSpecial(f, foe, false);
+      f.kbBMove = true;
+      return;
+    }
+
+    /* 4. SON GENZO: Ground/Far B ports forward into Flying Strike (hittable!); Air B drops Meteor Strike */
+    if (id === 'genzo') {
+      if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+      f.invuln = 0; /* explicitly hittable if porting into an A combo */
+      if (!onG) {
+        startSpecial(f, foe, true);
+        f.kbBMove = true; f.kbAirBUntil = STATE.time + 1.3;
+        STATE.popups.push({ x: f.x, y: f.y - f.def.h - 10, text: 'METEOR STRIKE!', col: '#FFAA11', life: 0.58, vy: -48, heavy: true });
+        return;
+      }
+      if (dist > 78) {
+        const x0 = f.x;
+        const destX = clampArenaX(foe.x - f.facing * 58);
+        dropPortAfterimages(f, x0, f.y, destX, f.y - 8, 4, 0.34);
+        for (let i = 0; i < 10; i++) {
+          STATE.particles.push({
+            x: (i < 5 ? x0 : destX) + (Math.random() - 0.5) * 16,
+            y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 26,
+            vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 140,
+            life: 0.22, maxLife: 0.22, size: 3.5, color: i % 2 ? '#FFAA11' : '#FFF088'
+          });
+        }
+        f.x = destX;
+      }
+      startSpecial(f, foe, true);
+      f.kbBMove = true;
+      STATE.popups.push({ x: f.x, y: f.y - f.def.h - 10, text: 'FLYING STRIKE!', col: '#FFD452', life: 0.55, vy: -48, heavy: true });
+      return;
+    }
+
+    /* 5. RAVEN CROSS: Far B = Shadow Cross-Up behind opponent into strike at full B spirit cost (hittable!) */
+    if (id === 'raven') {
+      if (!onG) {
+        if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+        startSpecial(f, foe, true);
+        f.kbBMove = true; f.kbAirBUntil = STATE.time + 1.3;
+        return;
+      }
+      if (dist > FAR_DIST) {
+        if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+        f.invuln = 0; /* explicitly hittable if porting into a combo */
+        const x0 = f.x;
+        const side = foe.x >= f.x ? 1 : -1;
+        const destX = clampArenaX(foe.x + side * 52);
+        dropPortAfterimages(f, x0, f.y, destX, f.y - 6, 4, 0.36);
+        for (let i = 0; i < 12; i++) {
+          STATE.particles.push({
+            x: (i < 6 ? x0 : destX) + (Math.random() - 0.5) * 18,
+            y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 28,
+            vx: (Math.random() - 0.5) * 170, vy: -30 - Math.random() * 110,
+            life: 0.26, maxLife: 0.26, size: 3.5, color: i % 2 ? '#9944FF' : '#E4B8FF'
+          });
+        }
+        f.x = destX;
+        f.facing = foe.x >= f.x ? 1 : -1;
+        startSpecial(f, foe, true);
+        f.vx = f.facing * 420;
+        f.kbBMove = true;
+        STATE.popups.push({ x: f.x, y: f.y - f.def.h - 10, text: 'SHADOW CROSS-UP!', col: '#d49bff', life: 0.58, vy: -50, heavy: true });
+        return;
+      }
+      /* Close B: spear uppercut launcher */
+      startAttack(f, 'upA');
+      f.kbBMove = true;
+      return;
+    }
+
+    /* 6. LADY REIKA: Far B ports closer into B attack (hittable!) */
+    if (id === 'reika') {
+      if (!onG) {
+        if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+        startSpecial(f, foe, true);
+        f.kbBMove = true; f.kbAirBUntil = STATE.time + 1.3;
+        return;
+      }
+      if (dist > FAR_DIST) {
+        if (f.specialMeter < KB_FULL_B_COST) { flashLowMeter(f); return; }
+        f.invuln = 0; /* explicitly hittable if porting into a combo */
+        const x0 = f.x;
+        const destX = clampArenaX(foe.x - f.facing * 56);
+        dropPortAfterimages(f, x0, f.y, destX, f.y - 6, 4, 0.34);
+        for (let i = 0; i < 10; i++) {
+          STATE.particles.push({
+            x: (i < 5 ? x0 : destX) + (Math.random() - 0.5) * 16,
+            y: f.y - f.def.h * 0.5 + (Math.random() - 0.5) * 26,
+            vx: (Math.random() - 0.5) * 170, vy: -25 - Math.random() * 100,
+            life: 0.24, maxLife: 0.24, size: 3.5, color: i % 2 ? '#4477FF' : '#B8D4FF'
+          });
+        }
+        f.x = destX;
+        startSpecial(f, foe, true);
+        f.vx = f.facing * 480;
+        f.kbBMove = true;
+        STATE.popups.push({ x: f.x, y: f.y - f.def.h - 10, text: 'KUNOICHI PORT!', col: '#88bbff', life: 0.55, vy: -48, heavy: true });
+        return;
+      }
+      /* Close B: crescent launcher */
+      startAttack(f, 'upA');
+      f.kbBMove = true;
+      return;
+    }
+
+    return _sbV31(f, foe, ctrl);
+  };
+
+  /* Expose v6.7.31 constants & helpers for Playwright verification */
+  window.__SANDBOX.v31 = { KB_TRAIT_COST, KB_FULL_B_COST, FAR_DIST, dropPortAfterimages };
 })();
 
 /* Public API: window.FFF_KBC */

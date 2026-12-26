@@ -82,12 +82,12 @@ def main():
     else:
         passes.append("kitsune_boy_color.js has 0 hardcoded *_SRC sprite-atlas rectangles (reads live from ATLAS_META)")
 
-    removed_moves = ("drawGenzoSunblade", "goldenSunblade")
+    removed_moves = ("drawGenzoSunblade", "goldenSunblade", "genzoBeam", "_genzoBeamCharge")
     found_removed = [mv for mv in removed_moves if mv in kbc]
     if found_removed:
         fails.append(f"kitsune_boy_color.js still references removed move(s): {found_removed}")
     else:
-        passes.append("kitsune_boy_color.js has 0 references to removed moves (drawGenzoSunblade, goldenSunblade)")
+        passes.append("kitsune_boy_color.js has 0 references to removed moves (drawGenzoSunblade, goldenSunblade, genzoBeam, _genzoBeamCharge)")
 
     for p in passes:
         print("PASS:", p)
