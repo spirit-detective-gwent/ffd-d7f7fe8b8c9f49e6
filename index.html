@@ -116132,6 +116132,8 @@ root.c2TerrOwner = c2TerrOwner;
      Horizontal wall bands and baseboards stay aligned, so the patch does not read as a flat rectangle. */
   function paintEwPatches(h, roomId, jobs) {
     clearEwPatches(h);
+    /* All resized-door room backgrounds are cleanly repainted offline in world/*.webp; no runtime .ewpatch overlays needed. */
+    return;
     var bg = '';
     var bgEl = document.getElementById('wimap') || h;
     try { bg = getComputedStyle(bgEl).backgroundImage || ''; } catch (e) { return; }
@@ -116292,18 +116294,11 @@ root.c2TerrOwner = c2TerrOwner;
    * door's perspective outline (art px TL 36,118 / TR 203,150 / BR 203,903 / BL 36,938; world = art / 2), so no
    * rectangular step shows at its slanted top or bottom. Runs before every early return in build(). */
   function syncHallWestExit() {
+    /* world/int_hall.webp west exit is cleanly repainted offline; remove any stale .hallwexit overlay. */
     try {
       var wm = document.getElementById('wimap'); if (!wm) return;
-      var I = W.inside;
-      var hon = !!(I && (I.id === 'hall' || I.id === 'dh_art') && INT[I.id] && /int_hall\.webp/.test(INT[I.id].src || '') && !INT[I.id].tiles);
       var hp = wm.querySelector('.hallwexit');
-      if (hon && !hp) {
-        hp = document.createElement('i'); hp.className = 'hallwexit';
-        hp.style.cssText = 'position:absolute;left:14px;top:53px;width:92px;height:422px;background:#605a53;pointer-events:none;z-index:0;' +
-          'clip-path:polygon(2px 2px,90px 18px,90px 404px,2px 420px);-webkit-clip-path:polygon(2px 2px,90px 18px,90px 404px,2px 420px)';
-        wm.insertBefore(hp, wm.firstChild);
-      }
-      if (hp) hp.style.display = hon ? 'block' : 'none';
+      if (hp) hp.remove();
     } catch (eHW) {}
   }
   /* v6.7.23: leaving an interior for the overworld (intExit) never calls build(), so hide the patch there too. */

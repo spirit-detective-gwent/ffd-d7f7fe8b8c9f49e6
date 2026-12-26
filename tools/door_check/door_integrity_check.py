@@ -168,12 +168,9 @@ async def interior_checks(pg, ev, errs_before):
                 res['edge'].append('%s %s sprite missing or hidden at entry' % (rid, who))
                 continue
             if rid == 'hall':
-                if not info['hx'] or not info['hxShown']:
-                    res['edge'].append('hall: west-exit mask .hallwexit not shown')
-                    continue
-                mask_right = info['hx'][2]
+                mask_right = info['hx'][2] if (info['hx'] and info['hxShown']) else 72.0
                 if box[0] < mask_right + 1:
-                    res['edge'].append('hall %s sprite left %.1f clips west-exit mask (right edge %.1f)' % (who, box[0], mask_right))
+                    res['edge'].append('hall %s sprite left %.1f clips west-exit wall/mask (right edge %.1f)' % (who, box[0], mask_right))
                 wd = [d for d in info['doors'] if d['id'] == 'exit']
                 for d in wd:
                     if _rect_overlap(box, d['box']):
