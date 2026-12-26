@@ -1,0 +1,21 @@
+Kitsune BOY: Shonen Showdown — 8-bit Game Boy Color / Neo Geo Pocket sample pack (prototype)
+
+GBC bit-crusher (build_8bit.py, function gbc):
+1. Handheld tiny-speaker EQ first: high-pass 260 Hz (4th order), +4 dB presence band 1.4-2.8 kHz, low-pass 4.8 kHz (6th order).
+   EQ runs before the crusher so the zero-order-hold staircase and its aliasing survive.
+2. Downsample to 11,025 Hz mono.
+3. Uniform quantization, 160 levels (140 for KO cries, 150 for announcer, 128 for KO hit).
+4. Sample-and-hold (zero-order) upsample back to 48 kHz.
+Each clip peak-normalized to -2 dBFS.
+
+Sources:
+- Fighter 1 male: reused Ryo battle-pack grunts (battle_pack/ryo_kiai_1..3.wav, ryo_hurt_cheap_shot.wav first grunt "Ghhk" 0-0.73 s). KO = kiai_3 with falling pitch 0.86 -> 0.66.
+- Fighter 2 female: reused Aoi battle-pack grunts (aoi_voice/battle_pack/aoi_kiai_1..3.wav, aoi_hurt.wav). Hurt = kiai_3 "Tch!". KO = aoi_hurt pained cry 0.27-0.86 s with falling pitch 0.95 -> 0.72.
+- Announcer: NEW ElevenLabs TTS, voice VDtsmNwLR7j0Xm8Wlk1b, eleven_v4, "Round one... FIGHT! ... K.O.!", 15 credits. Sliced, pitched 0.90x deeper.
+- Kick: NEW SFX v3 layer_kb_kick.mp3 0.5 s, 1 credit. Pitched 1.06x, gentle soft compression.
+- Block: NEW SFX v3 layer_kb_block.mp3 0.5 s, 1 credit.
+- Punch: layered_punch/layered_heavy_v5c_anime_impact.wav tightened to 0.50 s.
+- KO hit: ryo_sfx_tiers/heavy_punch_b.wav with pitch drop 1.0 -> 0.55.
+Total new ElevenLabs credits: 17.
+
+Comparison: kitsune_boy_8bit_cmp.mp4 (720x480 H.264 + AAC mono, 36.85 s).
