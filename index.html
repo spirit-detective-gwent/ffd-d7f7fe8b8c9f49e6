@@ -46931,6 +46931,58 @@ function playHinaTakenCutscene(done, opt) {
     g.restore();
   }
 
+  /* Beat 2 masks (720x1280 image space). Foreground = Mizuno Sho + pen + clipboard, kept steady.
+     Doorway = the left doorway struggle region, minus the foreground. */
+  var b2FgPoly = [
+    [372, 0], [372, 690], [362, 730], [344, 762], [330, 800], [324, 840],
+    [312, 872], [292, 902], [276, 922], [272, 934], [280, 948], [312, 962],
+    [360, 974], [420, 984], [480, 984], [530, 972], [575, 962], [612, 958],
+    [612, 1280]
+  ];
+  function b2ForegroundPath(g, iw, ih) {
+    g.moveTo(b2FgPoly[0][0], b2FgPoly[0][1]);
+    for (var i = 1; i < b2FgPoly.length; i++) g.lineTo(b2FgPoly[i][0], b2FgPoly[i][1]);
+    g.lineTo(iw, ih);
+    g.lineTo(iw, 0);
+    g.closePath();
+  }
+  function b2DoorwayPath(g) {
+    /* Old doorway rect (78,128)-(382,1088), with its right side pulled back along the
+       foreground contour (8px gap) so the shaking layer never lands on Mizuno/clipboard. */
+    g.moveTo(78, 128);
+    g.lineTo(364, 128);
+    g.lineTo(364, 690);
+    g.lineTo(354, 730);
+    g.lineTo(336, 762);
+    g.lineTo(322, 800);
+    g.lineTo(316, 840);
+    g.lineTo(304, 872);
+    g.lineTo(284, 902);
+    g.lineTo(268, 922);
+    g.lineTo(264, 936);
+    g.lineTo(274, 954);
+    g.lineTo(308, 970);
+    g.lineTo(358, 982);
+    g.lineTo(382, 988);
+    g.lineTo(382, 1088);
+    g.lineTo(78, 1088);
+    g.closePath();
+  }
+  var b2DoorSrc = null, b2DoorSrcImg = null;
+  function beat2DoorwaySource(im, iw, ih) {
+    if (b2DoorSrc && b2DoorSrcImg === im) return b2DoorSrc;
+    var c = document.createElement('canvas');
+    c.width = iw; c.height = ih;
+    var q = c.getContext('2d');
+    q.drawImage(im, 0, 0, iw, ih);
+    q.globalCompositeOperation = 'destination-out';
+    q.beginPath();
+    b2ForegroundPath(q, iw, ih);
+    q.fill();
+    b2DoorSrc = c; b2DoorSrcImg = im;
+    return c;
+  }
+
   function drawBeat2Mizuno(g, im, vw, vh, elap, u) {
     var iw = im.naturalWidth || 720, ih = im.naturalHeight || 1280;
     /* Mizuno foreground stays chillingly rock-steady (tiny slow push-in only, zero shake) */
@@ -46947,17 +46999,21 @@ function playHinaTakenCutscene(done, opt) {
     var jrot = jolt * Math.sin(elap * 0.05) * 0.032;
 
     g.save();
+    /* Doorway struggle clip: left doorway only. Its right edge stays clear of Mizuno's coat,
+       hands, pen and the whole clipboard (clipboard left tip is at ~284,928). */
     g.beginPath();
-    g.rect(78, 128, 304, 960);
+    b2DoorwayPath(g);
     g.clip();
 
-    /* Draw thrashing doorway figure group with struggle jolts */
+    /* Draw thrashing doorway figure group with struggle jolts.
+       Source has Mizuno + clipboard punched out, so a jolt can never drag a piece of
+       the clipboard or his coat into the shaking doorway. */
     g.save();
     g.translate(230 + jx, 580 + jy);
     g.rotate(jrot);
     g.scale(1.04 + jolt * 0.025, 1.04 + jolt * 0.025);
     g.translate(-230, -580);
-    g.drawImage(im, 0, 0, iw, ih);
+    g.drawImage(beat2DoorwaySource(im, iw, ih), 0, 0, iw, ih);
     g.restore();
 
     /* Roaring purple smog swirling inside the doorway behind Hina */
@@ -47008,6 +47064,16 @@ function playHinaTakenCutscene(done, opt) {
       g.restore();
     }
     g.restore(); /* end doorway clip */
+
+    /* 1b. Re-stamp the steady foreground: Mizuno's whole body, hands, pen and the entire
+       clipboard come straight from the un-jolted base draw, so they stay rock-steady
+       (only the shared slow push-in moves them, exactly like the rest of Mizuno). */
+    g.save();
+    g.beginPath();
+    b2ForegroundPath(g, iw, ih);
+    g.clip();
+    g.drawImage(im, 0, 0, iw, ih);
+    g.restore();
 
     /* 2. FOREGROUND CLIPBOARD: Clean paper patch + progressive real-time ink signature + moving painted pen hand */
     /* Cover the pre-painted red zig-zag line cleanly with shaded paper so signature draws live from blank */
