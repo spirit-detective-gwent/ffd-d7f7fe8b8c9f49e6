@@ -88,7 +88,7 @@ async def main():
               var A = AU.st;
               if (A && A.ctx && A.ctx.state !== 'running') { try { await A.ctx.resume(); } catch(e){} }
               if (typeof AU.music === 'function') { try { AU.music('ch1_act1:explore'); } catch(e){} }
-              await new Promise(r => setTimeout(r, 600));
+              for (var _i = 0; _i < 40 && A.track !== 'ch1_act1:explore'; _i++) await new Promise(r => setTimeout(r, 100));
               var srcBefore = A.lay || A.src;
               var trackBefore = A.track;
               /* Simulate Pause Menu close & Settings close dispatching fff-resume */
