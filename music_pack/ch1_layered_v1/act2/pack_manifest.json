@@ -1,0 +1,133 @@
+{
+  "title": "Chapter 1 Act 1 steady full-energy 3-layer loop",
+  "source": "One ElevenLabs eleven_music_v2_5 instrumental generation, 120 s, generation iz87TUu9s7wCpxD87Sq0, 900 credits. Split locally with htdemucs_6s.",
+  "master": "/workspace/music_refs/act1_2m/ch1_act1_2m_master.mp3",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bpm": 152,
+  "beat_s": 0.39473684210526316,
+  "bar_s": 1.5789473684210527,
+  "bars": 68,
+  "bars_multiple": 4,
+  "loop_samples": 4734948,
+  "loop_duration_s": 107.36843537414966,
+  "source_loop_start_s": 1.5954421768707483,
+  "source_loop_end_s": 108.9638775510204,
+  "source_start_sample": 70359,
+  "source_end_sample": 4805307,
+  "downbeat_origin_s": 0.0165,
+  "start_bar_index": 1,
+  "end_bar_index": 69,
+  "why_this_window": "68 bars (multiple of 4) = 107.37 s, inside the ~95-115 s target. Starts on a downbeat one bar in and ends at 108.96 s, before the generated outro fade that begins around 113.7 s. The 2-beat crossfade tail stays in full-energy audio.",
+  "seam_crossfade": {
+    "method": "circular tail-to-head equal-power overlap-add, identical sample indices on every stem before mixing",
+    "tail": "2 beats (0.7895 s, 34816 samples) immediately after loop end, crossfaded into the opening at loop start",
+    "equal_power": "tail * cos + head * sin, tail full at sample 0 so sample N-1 flows into the audio that originally followed loop end"
+  },
+  "energy_match_across_loop_seam": {
+    "window": "last 4 bars before t_end vs first 4 bars after t_start, measured on the source stem sum before the loop crossfade",
+    "battle_first4_db": -13.36,
+    "battle_last4_db": -13.33,
+    "battle_delta_db": 0.03,
+    "drum_bass_first4_db": -16.56,
+    "drum_bass_last4_db": -15.86,
+    "drum_bass_delta_db": 0.7,
+    "limit_db": 1.5,
+    "pass": true,
+    "looped_battle_layer_4bar_delta_db": 0.05
+  },
+  "layers": {
+    "ch1_act1_safe_quiet": {
+      "role": "Safe Room / Nurse's Office",
+      "contents": "piano + other (pad/strings) only; drums, bass, and guitar removed; 2nd-order low-pass at 4000 Hz. Piano stem from this generation is nearly silent, so this layer is carried by the pad/strings stem.",
+      "peak_dbfs": -5.49,
+      "rms_db": -21.72,
+      "rms_vs_battle_db": -7
+    },
+    "ch1_act1_explore_danger": {
+      "role": "Overworld and four bases exploration",
+      "contents": "piano + other + guitar x1.7, drums and bass removed, 2nd-order low-pass at 6200 Hz",
+      "peak_dbfs": -3.44,
+      "rms_db": -18.22,
+      "rms_vs_battle_db": -3.5
+    },
+    "ch1_act1_battle_hero": {
+      "role": "Battle",
+      "contents": "full stem sum, peak normalized to -1.0 dBFS",
+      "peak_dbfs": -1,
+      "rms_db": -14.72,
+      "rms_vs_battle_db": 0,
+      "clipped_samples": 0
+    }
+  },
+  "files": {
+    "wav": "PCM 24-bit. Sample-exact loop. All three layers are 4734948 samples.",
+    "mp3": "160 kbps CBR, plain loop file. ffmpeg decode length matches WAV (4734948).",
+    "ogg": "Vorbis, plain loop file. ffmpeg decode length matches WAV (4734948).",
+    "runon_mp3": "160 kbps CBR. 3.000 s circular preroll (copy of loop end) + loop + 3.000 s run-on (copy of loop start). Decoded length 4999548.",
+    "runon_ogg": "Vorbis run-on, same layout. Decoded length 4999548."
+  },
+  "engine_note": {
+    "layered_playback": "Play all three layers as decoded buffers started on the same audio clock, and change only gain. Do not restart or swap elements at doors or battles.",
+    "wav_loop": {
+      "loop": true,
+      "loopStart": 0,
+      "loopEnd": 107.36843537414966,
+      "loopEnd_samples": 4734948
+    },
+    "recommended_mp3": {
+      "files": [
+        "ch1_act1_safe_quiet_runon.mp3",
+        "ch1_act1_explore_danger_runon.mp3",
+        "ch1_act1_battle_hero_runon.mp3"
+      ],
+      "loopStart": 3,
+      "loopEnd": 110.36843537414966,
+      "loop_duration_s": 107.36843537414966,
+      "preroll_s": 3,
+      "runon_s": 3
+    }
+  },
+  "seam_verification_wav": {
+    "ch1_act1_safe_quiet": {
+      "boundary_jump": 0.02476,
+      "step_percentile": 75.33,
+      "p99_step": 0.05162,
+      "rms_250ms_delta_db": 0.27,
+      "rms_2s_delta_db": 0.91,
+      "clipped_samples": 0
+    },
+    "ch1_act1_explore_danger": {
+      "boundary_jump": 0.04344,
+      "step_percentile": 83.14,
+      "p99_step": 0.07975,
+      "rms_250ms_delta_db": 0.25,
+      "rms_2s_delta_db": 0.39,
+      "clipped_samples": 0
+    },
+    "ch1_act1_battle_hero": {
+      "boundary_jump": 0.06502,
+      "step_percentile": 84.24,
+      "p99_step": 0.14467,
+      "rms_250ms_delta_db": -0.46,
+      "rms_2s_delta_db": -0.03,
+      "clipped_samples": 0
+    }
+  },
+  "preview": {
+    "path": "/workspace/music_refs/act1_2m/ch1_act1_2m_preview.mp4",
+    "duration_s": 60,
+    "video": "1280x720 H.264 yuv420p, faststart",
+    "audio": "AAC stereo 192 kbps",
+    "seam_at_s": 45,
+    "playback_offset_into_loop_s": 62.36843537414966,
+    "seconds_before_loop_end_at_preview_start": 45,
+    "timeline": "0:00-0:10 Safe Room, 0:10-0:12 fade, 0:12-0:24 Explore, 0:24-0:26 fade, 0:26-1:00 Battle, loop seam at 0:45 while Battle is at 100%",
+    "aac_seam_4bar_delta_db": -0.06,
+    "aac_peak_dbfs": -2.53,
+    "aac_clipped_samples": 0
+  },
+  "elevenlabs_credits_used": 900,
+  "elevenlabs_generations": 1,
+  "generation_id": "iz87TUu9s7wCpxD87Sq0"
+}

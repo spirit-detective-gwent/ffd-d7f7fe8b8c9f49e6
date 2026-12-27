@@ -14,8 +14,8 @@
     "mp3": 72,
     "missing": 0
   },
-  "credits_spent": 1369.0,
-  "credits_estimated_portion": 1369.0,
+  "credits_spent": 1369,
+  "credits_estimated_portion": 1369,
   "status": "complete",
   "lines": [
     {
@@ -32,7 +32,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.36,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.77,
         "clipped_samples": 0,
         "bytes": 322604
@@ -50,12 +50,12 @@
       "tts_text": "I know. Everybody ends up here. Saves me the walk.",
       "wav": "goki_line_02.wav",
       "mp3": "goki_line_02.mp3",
-      "credits": 25.0,
+      "credits": 25,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.44,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.3,
         "clipped_samples": 0,
         "bytes": 330284
@@ -78,7 +78,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.901,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.32,
         "clipped_samples": 0,
         "bytes": 470524
@@ -101,7 +101,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.32,
         "clipped_samples": 0,
         "bytes": 222764
@@ -124,7 +124,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.562,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.17,
         "clipped_samples": 0,
         "bytes": 341962
@@ -147,7 +147,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 0.96,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.78,
         "clipped_samples": 0,
         "bytes": 92204
@@ -165,12 +165,12 @@
       "tts_text": "You hit hard. ... Not hard enough.",
       "wav": "goki_line_07.wav",
       "mp3": "goki_line_07.mp3",
-      "credits": 17.0,
+      "credits": 17,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.56,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.84,
         "clipped_samples": 0,
         "bytes": 245804
@@ -193,7 +193,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.8,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.16,
         "clipped_samples": 0,
         "bytes": 268844
@@ -211,12 +211,12 @@
       "tts_text": "He gave me this. ... I asked for it.",
       "wav": "goki_line_09.wav",
       "mp3": "goki_line_09.mp3",
-      "credits": 18.0,
+      "credits": 18,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.4,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.26,
         "clipped_samples": 0,
         "bytes": 230444
@@ -234,12 +234,12 @@
       "tts_text": "Again. ... Alone, you break.",
       "wav": "goki_line_10.wav",
       "mp3": "goki_line_10.mp3",
-      "credits": 14.0,
+      "credits": 14,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.72,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.84,
         "clipped_samples": 0,
         "bytes": 261164
@@ -262,7 +262,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.48,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.08,
         "clipped_samples": 0,
         "bytes": 238124
@@ -280,12 +280,12 @@
       "tts_text": "Solo strikes never outlast this.",
       "wav": "goki_line_12.wav",
       "mp3": "goki_line_12.mp3",
-      "credits": 16.0,
+      "credits": 16,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.04,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.91,
         "clipped_samples": 0,
         "bytes": 291884
@@ -308,7 +308,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.969,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.63,
         "clipped_samples": 0,
         "bytes": 189090
@@ -326,12 +326,12 @@
       "tts_text": "With this.",
       "wav": "goki_line_14.wav",
       "mp3": "goki_line_14.mp3",
-      "credits": 5.0,
+      "credits": 5,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.04,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.61,
         "clipped_samples": 0,
         "bytes": 99884
@@ -354,7 +354,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.653,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -12.17,
         "clipped_samples": 0,
         "bytes": 158722
@@ -372,12 +372,12 @@
       "tts_text": "He put it in my hand and told me where your stone was. Where it would crack.",
       "wav": "goki_line_16.wav",
       "mp3": "goki_line_16.mp3",
-      "credits": 38.0,
+      "credits": 38,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 5.029,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.41,
         "clipped_samples": 0,
         "bytes": 482842
@@ -400,7 +400,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 6.4,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.08,
         "clipped_samples": 0,
         "bytes": 614444
@@ -418,12 +418,12 @@
       "tts_text": "All I had to do was take their lives. ... The bleachers. Tanaka. Mori. Kimura.",
       "wav": "goki_line_18.wav",
       "mp3": "goki_line_18.mp3",
-      "credits": 39.0,
+      "credits": 39,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 7.663,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -17.21,
         "clipped_samples": 0,
         "bytes": 735688
@@ -446,7 +446,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 5.52,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.96,
         "clipped_samples": 0,
         "bytes": 529964
@@ -469,7 +469,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.28,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.32,
         "clipped_samples": 0,
         "bytes": 122924
@@ -487,12 +487,12 @@
       "tts_text": "I said them. That’s all they were for.",
       "wav": "goki_line_21.wav",
       "mp3": "goki_line_21.mp3",
-      "credits": 19.0,
+      "credits": 19,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.4,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.97,
         "clipped_samples": 0,
         "bytes": 230444
@@ -515,7 +515,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.496,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.73,
         "clipped_samples": 0,
         "bytes": 143662
@@ -538,7 +538,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.503,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.91,
         "clipped_samples": 0,
         "bytes": 144356
@@ -561,7 +561,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 0.994,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.51,
         "clipped_samples": 0,
         "bytes": 95502
@@ -584,7 +584,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.04,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.61,
         "clipped_samples": 0,
         "bytes": 291884
@@ -607,7 +607,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.977,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.8,
         "clipped_samples": 0,
         "bytes": 381830
@@ -630,7 +630,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.88,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.46,
         "clipped_samples": 0,
         "bytes": 276524
@@ -653,7 +653,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.96,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.77,
         "clipped_samples": 0,
         "bytes": 476204
@@ -676,7 +676,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.72,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.26,
         "clipped_samples": 0,
         "bytes": 261164
@@ -699,7 +699,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.63,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.31,
         "clipped_samples": 0,
         "bytes": 444524
@@ -722,7 +722,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.711,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.85,
         "clipped_samples": 0,
         "bytes": 452256
@@ -740,12 +740,12 @@
       "tts_text": "And now he’s empty. Empty things get thrown out.",
       "wav": "goki_line_32.wav",
       "mp3": "goki_line_32.mp3",
-      "credits": 24.0,
+      "credits": 24,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.32,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.97,
         "clipped_samples": 0,
         "bytes": 414764
@@ -763,12 +763,12 @@
       "tts_text": "Come hungry, Kazan. I always am.",
       "wav": "goki_line_33.wav",
       "mp3": "goki_line_33.mp3",
-      "credits": 16.0,
+      "credits": 16,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.113,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.3,
         "clipped_samples": 0,
         "bytes": 298860
@@ -791,7 +791,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.912,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.18,
         "clipped_samples": 0,
         "bytes": 183634
@@ -814,7 +814,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.389,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.37,
         "clipped_samples": 0,
         "bytes": 421346
@@ -837,7 +837,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.56,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.86,
         "clipped_samples": 0,
         "bytes": 245804
@@ -860,7 +860,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.416,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.46,
         "clipped_samples": 0,
         "bytes": 135934
@@ -878,12 +878,12 @@
       "tts_text": "Bold. Hit me. They still go.",
       "wav": "goki_line_38.wav",
       "mp3": "goki_line_38.mp3",
-      "credits": 14.0,
+      "credits": 14,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.631,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.58,
         "clipped_samples": 0,
         "bytes": 252580
@@ -906,7 +906,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.571,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -12.97,
         "clipped_samples": 0,
         "bytes": 150822
@@ -924,12 +924,12 @@
       "tts_text": "You pulled them out once, Ryo. I only needed the once.",
       "wav": "goki_line_40.wav",
       "mp3": "goki_line_40.mp3",
-      "credits": 27.0,
+      "credits": 27,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.92,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.48,
         "clipped_samples": 0,
         "bytes": 376364
@@ -947,12 +947,12 @@
       "tts_text": "You’d rather lose to me than lose them. Fine. Then lose.",
       "wav": "goki_line_41.wav",
       "mp3": "goki_line_41.mp3",
-      "credits": 28.0,
+      "credits": 28,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.936,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.25,
         "clipped_samples": 0,
         "bytes": 473864
@@ -970,12 +970,12 @@
       "tts_text": "Keep the scraps. I’ve had my fill.",
       "wav": "goki_line_42.wav",
       "mp3": "goki_line_42.mp3",
-      "credits": 17.0,
+      "credits": 17,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.536,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.96,
         "clipped_samples": 0,
         "bytes": 243546
@@ -993,12 +993,12 @@
       "tts_text": "The rest were rows. These three I kept for last.",
       "wav": "goki_line_43.wav",
       "mp3": "goki_line_43.mp3",
-      "credits": 24.0,
+      "credits": 24,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.08,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.27,
         "clipped_samples": 0,
         "bytes": 391724
@@ -1021,7 +1021,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.4,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.01,
         "clipped_samples": 0,
         "bytes": 422444
@@ -1044,7 +1044,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.44,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.03,
         "clipped_samples": 0,
         "bytes": 330284
@@ -1062,12 +1062,12 @@
       "tts_text": "You crawled back. Good. ... I hate leaving a meal half-finished.",
       "wav": "goki_line_46.wav",
       "mp3": "goki_line_46.mp3",
-      "credits": 32.0,
+      "credits": 32,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 5.175,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.38,
         "clipped_samples": 0,
         "bytes": 496850
@@ -1085,12 +1085,12 @@
       "tts_text": "Again? ... Every time you fall, my court gets a little hungrier.",
       "wav": "goki_line_47.wav",
       "mp3": "goki_line_47.mp3",
-      "credits": 32.0,
+      "credits": 32,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 5.76,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.64,
         "clipped_samples": 0,
         "bytes": 553004
@@ -1108,12 +1108,12 @@
       "tts_text": "Bando never asked for anything. I took more anyway. He was too scared to say no.",
       "wav": "goki_line_48.wav",
       "mp3": "goki_line_48.mp3",
-      "credits": 40.0,
+      "credits": 40,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 5.52,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.89,
         "clipped_samples": 0,
         "bytes": 529964
@@ -1136,7 +1136,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.351,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.22,
         "clipped_samples": 0,
         "bytes": 321764
@@ -1159,7 +1159,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.537,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.95,
         "clipped_samples": 0,
         "bytes": 435600
@@ -1177,12 +1177,12 @@
       "tts_text": "Bando wanted to be safe. I wanted more. He was too scared to say no.",
       "wav": "goki_line_51.wav",
       "mp3": "goki_line_51.mp3",
-      "credits": 34.0,
+      "credits": 34,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 6.16,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.01,
         "clipped_samples": 0,
         "bytes": 591404
@@ -1205,7 +1205,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.16,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.33,
         "clipped_samples": 0,
         "bytes": 207404
@@ -1223,12 +1223,12 @@
       "tts_text": "Bando wanted it never to be him. So I raised the toll.",
       "wav": "goki_line_53.wav",
       "mp3": "goki_line_53.mp3",
-      "credits": 27.0,
+      "credits": 27,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.64,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.81,
         "clipped_samples": 0,
         "bytes": 445484
@@ -1246,12 +1246,12 @@
       "tts_text": "He was too scared to say no.",
       "wav": "goki_line_54.wav",
       "mp3": "goki_line_54.mp3",
-      "credits": 14.0,
+      "credits": 14,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.16,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.02,
         "clipped_samples": 0,
         "bytes": 207404
@@ -1274,7 +1274,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.132,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.11,
         "clipped_samples": 0,
         "bytes": 204762
@@ -1292,12 +1292,12 @@
       "tts_text": "I said yes. ... I meant yes.",
       "wav": "goki_line_56.wav",
       "mp3": "goki_line_56.mp3",
-      "credits": 14.0,
+      "credits": 14,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.72,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.4,
         "clipped_samples": 0,
         "bytes": 261164
@@ -1320,7 +1320,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.48,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.94,
         "clipped_samples": 0,
         "bytes": 430124
@@ -1338,12 +1338,12 @@
       "tts_text": "The doors… are yours… Kazan…",
       "wav": "goki_line_58.wav",
       "mp3": "goki_line_58.mp3",
-      "credits": 14.0,
+      "credits": 14,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.84,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -17.48,
         "clipped_samples": 0,
         "bytes": 368684
@@ -1366,7 +1366,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.44,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.8,
         "clipped_samples": 0,
         "bytes": 330284
@@ -1389,7 +1389,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.118,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.45,
         "clipped_samples": 0,
         "bytes": 299410
@@ -1407,12 +1407,12 @@
       "tts_text": "The others… will finish you…",
       "wav": "goki_line_61.wav",
       "mp3": "goki_line_61.mp3",
-      "credits": 14.0,
+      "credits": 14,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.12,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.72,
         "clipped_samples": 0,
         "bytes": 299564
@@ -1430,12 +1430,12 @@
       "tts_text": "The gym doors stay shut.",
       "wav": "goki_line_62.wav",
       "mp3": "goki_line_62.mp3",
-      "credits": 12.0,
+      "credits": 12,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.136,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.15,
         "clipped_samples": 0,
         "bytes": 205066
@@ -1453,12 +1453,12 @@
       "tts_text": "Come back when you’re worth my time.",
       "wav": "goki_line_63.wav",
       "mp3": "goki_line_63.mp3",
-      "credits": 18.0,
+      "credits": 18,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.24,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.14,
         "clipped_samples": 0,
         "bytes": 215084
@@ -1481,35 +1481,12 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.718,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.18,
         "clipped_samples": 0,
         "bytes": 260974
       },
       "mp3_bytes": 16796,
-      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
-      "category": "battle"
-    },
-    {
-      "id": "goki_line_65",
-      "kind": "line",
-      "source": "GK_POST kneeling",
-      "source_kind": "battle",
-      "text": "The ones I only borrowed are waking up. Weaker. {slow}Not my problem.{/slow}",
-      "tts_text": "The ones I only borrowed are waking up. Weaker. Not my problem.",
-      "wav": "goki_line_65.wav",
-      "mp3": "goki_line_65.mp3",
-      "credits": 31.5,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 5.423,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.76,
-        "clipped_samples": 0,
-        "bytes": 520672
-      },
-      "mp3_bytes": 32924,
       "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
       "category": "battle"
     },
@@ -1527,7 +1504,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.017,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.13,
         "clipped_samples": 0,
         "bytes": 97684
@@ -1544,12 +1521,12 @@
       "tts_text": "Kneel.",
       "wav": "goki_bark_02.wav",
       "mp3": "goki_bark_02.mp3",
-      "credits": 3.0,
+      "credits": 3,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 0.72,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.02,
         "clipped_samples": 0,
         "bytes": 69164
@@ -1571,7 +1548,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 0.56,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -12.61,
         "clipped_samples": 0,
         "bytes": 53804
@@ -1593,7 +1570,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.12,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.16,
         "clipped_samples": 0,
         "bytes": 107564
@@ -1610,12 +1587,12 @@
       "tts_text": "Come closer.",
       "wav": "goki_bark_05.wav",
       "mp3": "goki_bark_05.mp3",
-      "credits": 6.0,
+      "credits": 6,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.2,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.87,
         "clipped_samples": 0,
         "bytes": 115244
@@ -1632,12 +1609,12 @@
       "tts_text": "Everyone ends up here.",
       "wav": "goki_bark_06.wav",
       "mp3": "goki_bark_06.mp3",
-      "credits": 11.0,
+      "credits": 11,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.76,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.85,
         "clipped_samples": 0,
         "bytes": 169004
@@ -1659,7 +1636,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 1.899,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.43,
         "clipped_samples": 0,
         "bytes": 182300
@@ -2052,12 +2029,6 @@
       "mp3": "goki_line_64.mp3",
       "kind": "line",
       "id": "goki_line_64"
-    },
-    "The ones I only borrowed are waking up. Weaker. {slow}Not my problem.{/slow}": {
-      "wav": "goki_line_65.wav",
-      "mp3": "goki_line_65.mp3",
-      "kind": "line",
-      "id": "goki_line_65"
     },
     "Collecting.": {
       "wav": "goki_bark_01.wav",
