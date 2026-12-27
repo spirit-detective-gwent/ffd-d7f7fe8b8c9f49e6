@@ -5,7 +5,7 @@
   "mp3": "48 kbps, 48 kHz mono"
  },
  "model": "eleven_v3",
- "generated_files": 354,
+ "generated_files": 353,
  "not_generated": 0,
  "complete": true,
  "not_handed_off": false,
@@ -6270,29 +6270,6 @@
    "whisper_medium": "I can't stop."
   },
   {
-   "id": "tut3_trash_01",
-   "group": "regular_enemy_trash_talk",
-   "who": "generic_student",
-   "enemy_id": "tut3",
-   "text": "Move. Now.",
-   "source": "drafted (no existing enemy trash-talk script)",
-   "trigger": "paired exchange, 20% chance, 2-minute cross-battle cooldown",
-   "drafted": true,
-   "status": "generated",
-   "wav": "pack/enemy/trash_talk/tut3_trash_01.wav",
-   "mp3": "pack/enemy/trash_talk/tut3_trash_01.mp3",
-   "dur_s": 1.952,
-   "peak_dbfs": -1.0,
-   "clipped_samples": 0,
-   "voice_id": "N2lVS1w4EtoT3dr4eOWO",
-   "voice_name": "Callum - Husky Trickster",
-   "voice_source": "premade/stock ElevenLabs voice, no custom slot",
-   "gender": "male",
-   "prompt": "[low, cold, possessed student] Move. Now.",
-   "whisper_small": "Move. Now.",
-   "whisper_medium": "MOVE. NOW."
-  },
-  {
    "id": "tut3_trash_02",
    "group": "regular_enemy_trash_talk",
    "who": "generic_student",
@@ -6712,7 +6689,7 @@
    "status": "generated"
   }
  ],
- "clip_count": 354,
+ "clip_count": 353,
  "voices_mizuno_bando": {
   "mizuno": {
    "character": "Mizuno Sho (mb_lib)",

@@ -298,7 +298,6 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `tut1_trash_02` | generic_student | Don’t look at me! | drafted | generated — Liam - Energetic, Social Media Creator (male) |
 | `tut2_trash_01` | generic_student | Stay back! | drafted | generated — Will - Relaxed Optimist (male) |
 | `tut2_trash_02` | generic_student | I can’t stop... | drafted | generated — Will - Relaxed Optimist (male) |
-| `tut3_trash_01` | generic_student | Move. Now. | drafted | generated — Callum - Husky Trickster (male) |
 | `tut3_trash_02` | generic_student | You shouldn’t be here. | drafted | generated — Callum - Husky Trickster (male) |
 | `hollow_trash_01` | generic_student | ...cold... | drafted | generated — Brian - Deep, Resonant and Comforting (male) |
 | `hollow_trash_02` | generic_student | Don’t come closer. | drafted | generated — Brian - Deep, Resonant and Comforting (male) |

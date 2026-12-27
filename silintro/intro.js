@@ -1557,18 +1557,30 @@ function makeCaption(cap, dpr) { const c = document.createElement('canvas'); c.w
 
 // ---------- the player ----------
 function Player(canvas, opts = {}) {
-  const P = this; P.opts = opts; P.canvas = canvas; P.dpr = opts.dpr || Math.min(2, root.devicePixelRatio || 1); canvas.width = W * P.dpr; canvas.height = H * P.dpr;
+  const P = this; P.opts = opts; P.canvas = canvas; P.dpr = opts.dpr || Math.min(3, root.devicePixelRatio || 1); /* v6.7.37: crisp iPhone Retina (3x) intro */ canvas.width = W * P.dpr; canvas.height = H * P.dpr;
   P.ctx = canvas.getContext('2d', { alpha: false }); P.layers = Layers(P.dpr); P.R = new Ctx(P); P.grain = makeGrain();
   P.caps = TL.caps.map(c => Object.assign({}, c)); P.t = 0; P.stall = 0; P.frames = []; P.total = TL.total; P.quality = 1;
   // dynamic resolution: the layers stay at the base dpr; the output canvas steps down when frames run long (and back up when there is room)
-  P.base = P.dpr; P.levels = [1, .8, .66, .55, .5].map(k => Math.max(.75, +(P.base * k).toFixed(2))).filter((v, i, a) => a.indexOf(v) === i); P.lv = 0; P.ema = 16.7; P.lvT = 0; P.lvLog = [];
+  P.base = P.dpr;
+  // v6.7.37: crisp floor. On Retina (base >= 2) the output never drops below 2x device pixels, so a startup / audio-decode spike can no longer tank the intro to blurry low-res.
+  P.floor = P.base >= 2 ? Math.min(2, P.base) : Math.max(.75, +(P.base * .5).toFixed(2));
+  P.levels = [1, .85, .72, .6, .5].map(k => Math.max(P.floor, +(P.base * k).toFixed(2))).filter((v, i, a) => a.indexOf(v) === i); P.lv = 0; P.ema = 16.7; P.lvT = 0; P.lvLog = [];
+  P.slowT = 0; P.fastT = 0; P.adaptPrev = 0;
   P.setRes(P.base);
 }
 Player.prototype.setRes = function (d) { const P = this; P.dpr = d; P.canvas.width = Math.round(W * d); P.canvas.height = Math.round(H * d); P.ctx = P.canvas.getContext('2d', { alpha: false });
   P.overlay = makeOverlay(d); P.grainPat = P.ctx.createPattern(P.grain, 'repeat'); P.caps.forEach(c => c.img = null); };
-Player.prototype.adapt = function (ms, now) { const P = this; if (P.opts.fixedDpr) return; P.ema += (Math.min(ms, 120) - P.ema) * .08; if (now - P.lvT < 700) return;
-  let lv = P.lv; if (P.ema > 19.5 && lv < P.levels.length - 1) lv++; else if (P.ema < 13 && lv > 0 && now - P.lvT > 4000) lv--; if (lv === P.lv) return;
-  P.lv = lv; P.lvT = now; P.ema = 16.7; P.setRes(P.levels[lv]); setFXQ(lv >= 3 ? .55 : 1); P.lvLog.push([+P.t.toFixed(1), P.levels[lv]]); };
+Player.prototype.adapt = function (ms, now) { const P = this; if (P.opts.fixedDpr) return;
+  const dt = P.adaptPrev ? Math.min(250, now - P.adaptPrev) : 0; P.adaptPrev = now;
+  P.ema += (Math.min(ms, 120) - P.ema) * .08;
+  if (P.t < 3) { P.slowT = 0; return; } /* v6.7.37: ignore startup / decode spikes in the first 3 s */
+  if (now - P.lvT < 700) return;
+  if (P.ema > 20.5) { P.slowT += dt; P.fastT = 0; } else if (P.ema < 15) { P.fastT += dt; P.slowT = 0; } else { P.slowT = 0; P.fastT = 0; }
+  let lv = P.lv;
+  if (P.slowT >= 2500 && lv < P.levels.length - 1) lv++; /* step down only on a sustained ~2.5 s overrun */
+  else if (P.fastT >= 1200 && lv > 0) lv--; /* recover quickly once frames are comfortable again */
+  if (lv === P.lv) return;
+  P.lv = lv; P.lvT = now; P.slowT = 0; P.fastT = 0; P.ema = 16.7; P.setRes(P.levels[lv]); setFXQ(P.levels[lv] < 1 ? .55 : 1); P.lvLog.push([+P.t.toFixed(1), P.levels[lv]]); };
 Player.prototype.need = function (t) { const i = shotAt(t), s = SHOTS[i], out = specsOf(i); if (i && t - s.T < s.xf) out.push(...specsOf(i - 1)); return out; };
 Player.prototype.prefetch = function (t) { const i = shotAt(t), want = [], keep = []; for (let k = i - 1; k <= i + 2; k++) { const sp = specsOf(k); if (k >= i) want.push(...sp); keep.push(...sp); } this.layers.keep(keep); this.layers.want(specsOf(i)); this.layers.want(want); };
 Player.prototype.draw = function (t) {
@@ -1582,7 +1594,7 @@ Player.prototype.draw = function (t) {
   P.caps.forEach(cp => { if (t < cp.t0 - .05 || t > cp.t1 + .05) { if (cp.img && (t > cp.t1 + 2 || t < cp.t0 - 6)) cp.img = null; return; } const fa = Math.min(clamp((t - cp.t0) / .28, 0, 1), clamp((cp.t1 - t) / .32, 0, 1)); if (fa <= 0) return;
     if (P.running && P._lastVoiceCap !== cp) { P._lastVoiceCap = cp; try { var vTxt = cp.lines ? cp.lines.join(' ') : (cp.text || ''); if (root.CH1_VOICE && vTxt) root.CH1_VOICE.playLine('narrator', vTxt, { source: 'silintro/intro.js SHOTS' }); /* v6.7.32: live captions are TL.caps {text}, not SHOTS {lines} */ } catch (eV) {} }
     if (!cp.img) cp.img = makeCaption(cp, d); c.globalAlpha = ease(fa); c.drawImage(cp.img, 0, CAP_TOP * d + (1 - ease(fa)) * 3 * d); c.globalAlpha = 1; });
-  if (P.quality > 0 && P.lv < 2) { c.save(); const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
+  if (P.quality > 0 && P.dpr >= Math.min(1.5, P.base)) { c.save(); /* v6.7.37: grain follows the real output resolution, not the level index */ const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
 };
 // live playback
 Player.prototype.play = function (onEnd) {

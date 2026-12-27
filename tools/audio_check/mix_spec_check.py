@@ -69,10 +69,10 @@ def static_checks():
     rec('zero_battle_bgm_ducking_on_card_battle_voices', not duck_calls and 'duckK' not in stop_src and 'duckK' not in say_src and B['battle_duck'] == 1, {'duck_refs_in_say_or_stop': ('duckK' in say_src) or ('duckK' in stop_src)})
     rec('separate_battle_bus_node', "bus('battle')" in BV)
     # (c) story vs bark vs battle
-    rec('story_bus_gain_0.85_0.95', B['story'] is not None and 0.85 <= B['story'] <= 0.95, B['story'])
+    rec('story_bus_gain_0.74', B['story'] == 0.74, B['story'])  # v6.7.37 softer story voices
     rec('story_gentle_duck_0.70_0.12', B['story_duck'] == 0.70 and B['story_duck_sec'] == 0.12 and "makeLane('story', 'story', BUSES.story_duck, BUSES.story_duck_sec" in BV, (B['story_duck'], B['story_duck_sec']))
     rec('story_instant_tap_cutoff', "STORY.stop('tap')" in BV and 's.stop(0)' in BV and "cutLanes('scroll')" in BV)
-    rec('overworld_bark_gain_0.70_0.80', B['overworld_bark'] is not None and 0.70 <= B['overworld_bark'] <= 0.80, B['overworld_bark'])
+    rec('overworld_bark_gain_0.65', B['overworld_bark'] == 0.65, B['overworld_bark'])  # v6.7.37 softer mood barks
     rec('overworld_bark_light_duck_0.82_1.0', B['overworld_bark_duck'] is not None and 0.82 <= B['overworld_bark_duck'] <= 1.0, B['overworld_bark_duck'])
     rec('overworld_bark_cooldown_and_tap_cutoff', "BUSES.overworld_bark_duck, 0.2, 2200" in BV and "BARK.stop('tap')" in BV)
     sep = (B['story'] or 0) > (B['battle_callout'] or 1) and (B['overworld_bark'] or 0) > (B['battle_callout'] or 1) and "bus(name)" in BV and "makeLane('story'" in BV and "makeLane('bark'" in BV
@@ -93,7 +93,7 @@ def static_checks():
             pool_detail[who + '.' + cat] = cm.group(1) if cm else None
             pools_ok = pools_ok and is_arr
     rec('all_6_categories_rotating_array_pools', pools_ok, pool_detail)
-    rec('no_repeat_rotation', 'V.rotLast[key] === k' in BV and 'function pick(' in BV)
+    rec('no_repeat_rotation', 'function shuffleBag(' in BV and 'V.bags[key]' in BV and 'function pick(' in BV)  # v6.7.37 shuffle bags
     ch = obj_after(BV, 'var CHANCE =')
     want_ch = {'start': 0.35, 'kiai': 0.35, 'special': 1.0, 'taunt': 0.30, 'hurt': 0.30, 'victory': 0.40}
     got_ch = {k: num(ch, k) for k in want_ch}
@@ -122,7 +122,7 @@ def static_checks():
     v2_dir = ROOT / 'voice_pack' / 'battle_v2'
     v2_mp3 = len(list(v2_dir.rglob('*.mp3'))) if v2_dir.is_dir() else 0
     v2_wav = len(list(v2_dir.rglob('*.wav'))) if v2_dir.is_dir() else 0
-    rec('battle_v2_mp3_354_zero_wav', v2_mp3 == 354 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})
+    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 353 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed
     v2_pool_lens = {}
     v2_pools_ok = True
     for who in ('ryo', 'aoi'):
@@ -239,7 +239,16 @@ async def live_checks():
                     last = logs[-1] if logs else None
                     played[kind] = {'ret': r, 'clip': last and last.get('k'), 'gain': last and last.get('gain')}
                     await pg.wait_for_timeout(400)
-                good = all(v['ret'] is True and v['clip'] and str(v['clip']).startswith(prefix) for (kind, prefix), v in zip(KINDS[hero].items(), played.values()))
+                def _pref_ok(kind, prefix, clip):
+                    if not clip:
+                        return False
+                    clip = str(clip)
+                    if kind == 'taunt' and prefix == 'aoi_counter':  # v6.7.37 shuffle bags: Aoi taunt pool mixes aoi_counter_open + aoi_taunt_*
+                        return clip.startswith('aoi_counter') or clip.startswith('aoi_taunt')
+                    if kind == 'start':  # v6.7.37 shuffle bags: start pools mix <hero>_battle_start_1/2 + <hero>_start_03..10
+                        return clip.startswith(prefix) or clip.startswith(prefix.split('_')[0] + '_start_')
+                    return clip.startswith(prefix)
+                good = all(v['ret'] is True and _pref_ok(kind, prefix, v['clip']) for (kind, prefix), v in zip(KINDS[hero].items(), played.values()))
                 rec(hero + ':forced_clips_play_for_each_category', good, played)
                 if hero == 'ryo':
                     await pg.evaluate("()=>FFF_BATTLE_VOICE.stop('test')")
