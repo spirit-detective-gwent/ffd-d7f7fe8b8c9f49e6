@@ -4602,7 +4602,7 @@ body.fff-dlg-on #qnote{
 #takenCut .tc-vig,#smogCombo .sc-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(16,6,28,0) 40%,rgba(6,2,14,.84) 100%)}
 #takenCut .tc-cap,#smogCombo .sc-cap{position:absolute;left:16px;right:16px;bottom:28px;padding:14px 16px;border-radius:12px;background:rgba(10,6,20,.88);border:1.5px solid rgba(176,102,255,.45);color:#f4eeff;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.72);opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
 #takenCut .tc-cap.on,#smogCombo .sc-cap.on{opacity:1;transform:translateY(0)}
-#takenCut .tc-cap b{display:block;font:900 11px/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#d696ff;margin-bottom:5px}
+#takenCut .tc-cap b,#smogCombo .sc-cap b{display:block;font:900 11px/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#d696ff;margin-bottom:5px}
 #takenCut .tc-pa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:#040208;text-align:center}
 #takenCut .tc-pa.on{display:flex}
 #takenCut .tc-pa .pa-tag{font:900 12px/1 system-ui;letter-spacing:.2em;color:#ff5b9a;padding:6px 12px;border:1.5px solid rgba(255,91,154,.65);border-radius:999px;margin-bottom:16px;background:rgba(60,12,38,.5)}
@@ -46634,7 +46634,7 @@ var wTrackClub = wTrack;
 wTrack = function () { if (W.ckBoss || (W.inside && INT[W.inside.id] && INT[W.inside.id].c2 === 'ckback')) return 'ck_backroom'; var D = W.inside && INT[W.inside.id]; if (D && D.c2 === 'club') return 'ck_surf'; return wTrackClub(); };
 /* v6.5.64: Chapter One safe rooms play Stay the Course while you are in one (inSafe); leaving puts the room / street track back (wMus on enter, exit and the safe flip) */
 var wTrackSafe = wTrack;
-wTrack = function () { var D = W.inside && INT[W.inside.id]; if (D && D.id === 'c2_nq_dclock') return 'safe_room'; if ((!D || !D.c2) && (SAVE.chapter | 0) <= 1) { try { if (inSafe()) return ch1ActPack() + ':safe'; } catch (e) {} return ch1ActPack() + ':explore'; } return wTrackSafe(); };
+wTrack = function () { var D = W.inside && INT[W.inside.id]; if (D && D.id === 'c2_nq_dclock') return 'safe_room'; if ((!D || !D.c2) && (SAVE.chapter | 0) <= 1) { if (typeof ch1IntroHold === 'function' && ch1IntroHold()) return null; try { if (inSafe()) return ch1ActPack() + ':safe'; } catch (e) {} return ch1ActPack() + ':explore'; } return wTrackSafe(); };
 
 function titleReset() { if (typeof wvZoomClear === 'function') wvZoomClear(); W.scGen = (W.scGen | 0) + 1; W.paused = false; W.cut = false; W.dlg = false; W.busy = false; W.scr = 0; W.forced = null; W.runUp = null; W.fading = false; W.pan = null; W.cutRun = null; W.path = []; try { var wp = $('#wpause'); if (wp) wp.className = ''; } catch (eP) {} /* hf-aoi: a New Game / load from the title starts with no lock left over from the world it replaces (a paused menu, a cutscene lock, a Ch2 scene) */ var n = fresh(); Object.keys(SAVE).forEach(function (k) { delete SAVE[k]; }); Object.keys(n).forEach(function (k) { SAVE[k] = n[k]; }); W.inside = null; W.restored = false; W.placed = false; W.on = false; built = false; var bq = $('#wquest'); if (bq) { bq._qgen = (bq._qgen | 0) + 1; bq.className = ''; bq.style.visibility = 'hidden'; bq.dataset.k = ''; bq.dataset.done = ''; } }
 /* v6.5.14 (Ernest): Chapter 1 school grounds come alive, Brave Exvius style. The painted map stays a still picture; light layers
