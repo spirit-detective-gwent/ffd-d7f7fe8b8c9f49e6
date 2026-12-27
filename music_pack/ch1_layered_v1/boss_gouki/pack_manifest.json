@@ -1,0 +1,105 @@
+{
+  "title": "G\u014dki Daimon 3-phase final boss theme \u2014 Take 1",
+  "status": "built for Ernest review, not locked",
+  "inspiration": "BIA \u2014 We On Go (131 BPM, A minor), instrumental anthemic cinematic trap",
+  "elevenlabs_generation_id": "aFarC7TxZv3gKnIOze9t",
+  "elevenlabs_model": "eleven_music_v2_5",
+  "elevenlabs_credits_reported_at_start": 900,
+  "elevenlabs_credits_used": 899.8,
+  "generations": 1,
+  "bpm": 131.0,
+  "bars": 57,
+  "loop_samples": 4605252,
+  "loop_duration_s": 104.42748299319727,
+  "sample_rate": 44100,
+  "source_loop_start_s": 14.656031746031745,
+  "source_loop_end_s": 119.08351473922903,
+  "xfade_s": 0.9160317460317461,
+  "preroll_s": 3.0,
+  "stem_rms_db": {
+    "drums": -17.56,
+    "bass": -19.81,
+    "guitar": -42.31,
+    "piano": -68.34,
+    "vocals": -30.16,
+    "other": -24.9
+  },
+  "melodic_recipe_note": "Phase 1 and Phase 2 include the vocals stem in addition to other+piano+guitar. Demucs placed a wordless midrange lead there around source 75-90 s; transcription found no lyrics. Phase 3 is the full six-stem mix.",
+  "phase1_leveling": {
+    "applied": true,
+    "gain_db_min": -4.7123918526518604,
+    "gain_db_max": 10.000000000000096,
+    "wrap_before": 7.7874321428758435,
+    "wrap_after": -0.11510242636911627
+  },
+  "seam_deltas_db_last4_minus_first4": {
+    "gouki_phase1": 0.086,
+    "gouki_phase2": 0.688,
+    "gouki_phase3": 0.059
+  },
+  "levels": {
+    "gouki_phase1": {
+      "samples": 4605252,
+      "peak_dbfs": -1.0,
+      "rms_db": -17.929,
+      "rms_vs_phase3_db": -3.5,
+      "clipped_samples": 0
+    },
+    "gouki_phase2": {
+      "samples": 4605252,
+      "peak_dbfs": -1.0,
+      "rms_db": -15.93,
+      "rms_vs_phase3_db": -1.5,
+      "clipped_samples": 0
+    },
+    "gouki_phase3": {
+      "samples": 4605252,
+      "peak_dbfs": -1.0,
+      "rms_db": -14.429,
+      "rms_vs_phase3_db": 0.0,
+      "clipped_samples": 0
+    }
+  },
+  "phone_audible_above_300hz": {
+    "gouki_phase1": {
+      "mid_median": -22.74,
+      "mid_spread_p95_p05": 23.86,
+      "mid_min": -69.65,
+      "mid_min_t": 15.5,
+      "quiet_full_lt_m28_pct": 21.17,
+      "quiet_mid_lt_m28_pct": 25.62,
+      "energy_above_300_pct": 85.4
+    },
+    "gouki_phase2": {
+      "mid_median": -22.63,
+      "mid_spread_p95_p05": 5.14,
+      "mid_min": -47.8,
+      "mid_min_t": 15.5,
+      "quiet_full_lt_m28_pct": 7.04,
+      "quiet_mid_lt_m28_pct": 25.91,
+      "energy_above_300_pct": 27.3
+    },
+    "gouki_phase3": {
+      "mid_median": -22.7,
+      "mid_spread_p95_p05": 4.77,
+      "mid_min": -47.74,
+      "mid_min_t": 15.5,
+      "quiet_full_lt_m28_pct": 4.5,
+      "quiet_mid_lt_m28_pct": 24.19,
+      "energy_above_300_pct": 18.0
+    }
+  },
+  "known_source_defects": [
+    "About 1.5 s dropout near source 29.5-31.0 s (loop 14.8-16.3 s): phone-band level falls to about -48 dB in Phases 2 and 3.",
+    "Phase 1 melodic bed is nearly silent for about 7 s, source ~24-31 s (loop ~9.5-16.5 s), because the hook drops out of other/piano/guitar/vocals while drums and bass continue.",
+    "Source breakdown around 61-74 s drops bass and kick, but the mid/high band stays present.",
+    "Quiet intro from 0 to ~14 s was excluded by starting the loop at 14.656 s. 57 bars / 104.43 s was the longest bar-aligned candidate that stayed out of that intro and kept Phase 2/3 seam deltas under 1 dB."
+  ],
+  "layers": {
+    "gouki_phase1": "Phase 1 (100%-67% HP): other + piano + guitar + vocals, drums and bass stripped; circular 4-bar leveling; RMS 3.5 dB under Phase 3",
+    "gouki_phase2": "Phase 2 (66%-34% HP): other + piano + guitar + vocals + drums + 0.30*bass; RMS 1.5 dB under Phase 3",
+    "gouki_phase3": "Phase 3 (<=33% HP): full mix at -1.0 dBFS peak"
+  },
+  "preview": "/workspace/music_refs/boss_gouki_v1/gouki_v1_preview.mp4",
+  "pack": "/workspace/music_refs/boss_gouki_v1/pack/"
+}

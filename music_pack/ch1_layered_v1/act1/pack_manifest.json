@@ -1,0 +1,124 @@
+{
+  "title": "Chapter 1 Act 1 eerie 3-layer loop",
+  "status": "Built from one successful 120 s generation. Drums and bass are strong and steady. Guitar and piano are intermittent, so Explore and Safe Room are close in texture (correlation 0.979). Battle seam energy and timbre match; Safe Room and Explore drop in level and brightness when the loop wraps.",
+  "source": "One ElevenLabs eleven_music_v2_5 instrumental generation, 120 s, generation WWlJa4N9HO2FqPrBkRbJ, 900 credits. Split locally with htdemucs_6s.",
+  "prompt": "/workspace/music_refs/act1_eerie_v2/prompt.txt",
+  "master": "/workspace/music_refs/act1_eerie_v2/ch1_act1_eerie_v2_master.mp3",
+  "sample_rate": 44100,
+  "channels": 2,
+  "bpm": 150,
+  "beat_s": 0.4,
+  "bar_s": 1.6,
+  "bars": 64,
+  "bars_multiple": 8,
+  "loop_samples": 4515840,
+  "loop_duration_s": 102.4,
+  "source_loop_start_s": 11.19,
+  "source_loop_end_s": 113.59,
+  "downbeat_origin_s": 1.59,
+  "start_bar_index": 6,
+  "end_bar_index": 70,
+  "why_this_window": "64 bars (multiple of 8) = 102.4 s. Starts at bar 6 (11.19 s) and ends at bar 70 (113.59 s), before the outro drop at bar 71. Chosen because Battle and drum+bass 4-bar seam deltas stay within 1.0 dB and the Safe Room / Explore seam level changes are the smallest among windows whose 2-beat tail stays in full-energy audio. Start bar 7 ends at 115.19 s, where the 2-beat tail enters the outro.",
+  "seam_crossfade": {
+    "method": "circular tail-to-head equal-power overlap-add, identical sample indices on every stem before mixing",
+    "tail": "2 beats (0.8 s, 35280 samples) immediately after loop end, crossfaded into the opening at loop start"
+  },
+  "stem_levels_db": {
+    "drums": -18.17,
+    "bass": -21.58,
+    "guitar": -39.51,
+    "piano": -42.60,
+    "vocals": -54.32,
+    "other": -21.43,
+    "mix": -14.90
+  },
+  "energy_match_across_loop_seam": {
+    "window": "last 4 bars before loop end vs first 4 bars after loop start, source stems before loop crossfade. Delta is last minus first.",
+    "battle_first4_db": -14.93,
+    "battle_last4_db": -14.54,
+    "battle_delta_db": 0.39,
+    "drum_bass_first4_db": -16.22,
+    "drum_bass_last4_db": -16.38,
+    "drum_bass_delta_db": -0.15,
+    "safe_delta_db": 2.29,
+    "explore_delta_db": 1.76,
+    "limit_db": 1.0,
+    "battle_pass": true,
+    "drum_bass_pass": true
+  },
+  "timbre_across_seam": {
+    "harmonic_continuation_vs_first_bar": 0.985,
+    "last_bar_vs_first_bar_chroma": 0.951,
+    "battle_centroid_before_hz": 3069,
+    "battle_centroid_after_hz": 3089,
+    "explore_centroid_before_hz": 2013,
+    "explore_centroid_after_hz": 1530,
+    "safe_centroid_before_hz": 1800,
+    "safe_centroid_after_hz": 1423,
+    "safe_explore_correlation": 0.979,
+    "note": "Battle timbre is stable across the wrap. Safe Room and Explore are brighter in the last 4 bars than in the first 4, and guitar is present at the loop start but mostly absent at the loop end."
+  },
+  "layers": {
+    "ch1_act1_safe_quiet": {
+      "role": "Safe Room",
+      "contents": "piano + other (pad/strings); drums, bass, and guitar removed; low-pass at 4000 Hz",
+      "peak_dbfs": -6.12,
+      "rms_db": -23.02,
+      "rms_vs_battle_db": -7.0,
+      "clipped_samples": 0
+    },
+    "ch1_act1_explore_danger": {
+      "role": "Explore",
+      "contents": "piano + other + guitar x1.7; drums and bass removed; low-pass at 6200 Hz",
+      "peak_dbfs": -3.03,
+      "rms_db": -19.52,
+      "rms_vs_battle_db": -3.5,
+      "clipped_samples": 0
+    },
+    "ch1_act1_battle_hero": {
+      "role": "Battle",
+      "contents": "full stem sum, peak normalized to -1.0 dBFS",
+      "peak_dbfs": -1.0,
+      "rms_db": -16.02,
+      "rms_vs_battle_db": 0,
+      "clipped_samples": 0
+    }
+  },
+  "files": {
+    "wav": "PCM 24-bit. All three layers are 4515840 samples.",
+    "mp3": "160 kbps. Decoded length 4515840.",
+    "ogg": "Vorbis. Decoded length 4515840.",
+    "runon": "3.000 s circular preroll + loop + 3.000 s run-on. Decoded length 4780440."
+  },
+  "seam_verification_wav": {
+    "ch1_act1_safe_quiet": {
+      "boundary_jump": 0.03106,
+      "step_percentile": 95.79,
+      "rms_4bar_delta_after_minus_before_db": -1.88,
+      "clipped_samples": 0
+    },
+    "ch1_act1_explore_danger": {
+      "boundary_jump": 0.04672,
+      "step_percentile": 94.95,
+      "rms_4bar_delta_after_minus_before_db": -1.53,
+      "clipped_samples": 0
+    },
+    "ch1_act1_battle_hero": {
+      "boundary_jump": 0.03654,
+      "step_percentile": 81.53,
+      "rms_4bar_delta_after_minus_before_db": -0.48,
+      "clipped_samples": 0
+    }
+  },
+  "preview": {
+    "path": "/workspace/music_refs/act1_eerie_v2/ch1_act1_eerie_v2_preview.mp4",
+    "duration_s": 96,
+    "format": "1280x720 H.264 yuv420p 15 fps, AAC stereo 192 kbps, faststart",
+    "layout": "0:00-0:28 Safe Room, seam at 0:15; 0:30-0:58 Explore, seam at 0:45; 1:00-1:36 Explore then Battle crossfade at 1:10-1:12, Battle seam at 1:24",
+    "aac_4bar_delta_db": {"safe": -1.86, "explore": -1.51, "battle": -0.49}
+  },
+  "elevenlabs_credits_used": 900,
+  "generations": 1,
+  "generation_id": "WWlJa4N9HO2FqPrBkRbJ",
+  "flow_id": "IMl9F2FjcwiT12qcEEIi"
+}

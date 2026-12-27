@@ -1,0 +1,19 @@
+{
+  "title": "Band\u014d Rikiya 2-phase boss theme (reassigned from Kurata Take 5)",
+  "status": "LOCKED by Ernest Hayles on Dec 26, 2026",
+  "source_pack": "/workspace/music_refs/boss_kurata_v5/",
+  "bpm": 123.96,
+  "bars": 48,
+  "loop_samples": 4098354,
+  "loop_duration_s": 92.933197,
+  "sample_rate": 44100,
+  "preroll_s": 3.0,
+  "seam_deltas_db": {
+    "bando_phase1_last4_minus_first4": 1.291,
+    "bando_phase2_last4_minus_first4": 0.801
+  },
+  "layers": {
+    "bando_phase1": "Phase 1 (100%-51% HP) \u2014 leveled 3.7 dB under Phase 2 with smooth circular 4-bar leveling",
+    "bando_phase2": "Phase 2 (<=50% HP) \u2014 full mix at -1.0 dBFS peak"
+  }
+}
