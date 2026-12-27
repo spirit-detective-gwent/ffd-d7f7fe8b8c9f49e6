@@ -9222,9 +9222,92 @@ A.mem = function () {
   var src = A.src;
   return { tracks: names.length, names: names, pcm: pcm, els: els, cur: A.track || '', fade: A.fading || '', sfx: sfx, sfxB: sfxB, live: A.live.length, loop: A.loop || null, buffer: !!(src && src.buffer), loopOn: !!(src && src.loop) };
 };
-function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); } else { stopLayered(0.2); stopTrack(0.2); } }
+
+/* ---- Chapter 1 Opening Storm/Thunder Ambience Bed (low ~17% gain, outdoor intro only; fades off inside Nurse's Office) ---- */
+A.stormOn = false; A.stormGainVal = 0; A._storm = null; A._stormTm = null;
+function stormBuild() {
+  if (!A.ctx || A._storm) return A._storm;
+  try {
+    var ctx = A.ctx, sr = ctx.sampleRate || 44100, len = sr * 4;
+    var buf = ctx.createBuffer(1, len, sr), ch = buf.getChannelData(0), last = 0;
+    for (var i = 0; i < len; i++) {
+      var w = Math.random() * 2 - 1;
+      last = (last + 0.025 * w) / 1.025; /* brownian wind noise */
+      ch[i] = Math.max(-1, Math.min(1, last * 3.2));
+    }
+    var src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 0.7;
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.14;
+    var lfoG = ctx.createGain(); lfoG.gain.value = 75;
+    lfo.connect(lfoG); lfoG.connect(lp.frequency);
+    var g = ctx.createGain(); g.gain.value = 0.0001;
+    src.connect(lp); lp.connect(g); g.connect(A.master || ctx.destination);
+    src.start(0); lfo.start(0);
+    A._storm = { src: src, lfo: lfo, lp: lp, gain: g, buf: buf };
+  } catch (e) {}
+  return A._storm;
+}
+function stormRumble() {
+  if (!A.stormOn || !A.ctx || A.ctx.state !== 'running' || !A.sfxOn || !A.musicOn) return;
+  try {
+    var ctx = A.ctx, st = A._storm || stormBuild(); if (!st) return;
+    var s = ctx.createBufferSource(); s.buffer = st.buf; s.loop = true;
+    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 92; lp.Q.value = 1.1;
+    var g = ctx.createGain(), t = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.55);
+    g.gain.exponentialRampToValueAtTime(0.04, t + 1.9);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    s.connect(lp); lp.connect(g); g.connect(A.master || ctx.destination);
+    s.start(t, Math.random() * 1.5, 3.3);
+  } catch (e) {}
+}
+function stormSchedule() {
+  if (A._stormTm) { clearTimeout(A._stormTm); A._stormTm = null; }
+  if (!A.stormOn) return;
+  A._stormTm = setTimeout(function () {
+    A._stormTm = null;
+    if (!A.stormOn) return;
+    stormRumble();
+    stormSchedule();
+  }, 4200 + Math.round(Math.random() * 3400));
+}
+function stormBed(on, fadeSec) {
+  var want = !!on && !!(A.sfxOn && A.musicOn);
+  var fd = typeof fadeSec === 'number' ? Math.max(0.05, fadeSec) : 0.7;
+  A.stormOn = !!on;
+  A.stormGainVal = want ? 0.17 : 0;
+  if (!want) {
+    if (A._stormTm) { clearTimeout(A._stormTm); A._stormTm = null; }
+    if (A._storm && A.ctx) {
+      try {
+        var t0 = A.ctx.currentTime;
+        A._storm.gain.gain.cancelScheduledValues(t0);
+        A._storm.gain.gain.setTargetAtTime(0.0001, t0, fd / 3);
+      } catch (e) {}
+    }
+    evMus('storm:off');
+    return;
+  }
+  if (!A.ctx) { evMus('storm:armed'); return; }
+  var st = stormBuild();
+  if (st) {
+    try {
+      if (A.ctx.state !== 'running') A.ctx.resume().catch(function () {});
+      var t1 = A.ctx.currentTime;
+      st.gain.gain.cancelScheduledValues(t1);
+      st.gain.gain.setTargetAtTime(0.17, t1, fd / 3);
+    } catch (e) {}
+  }
+  stormSchedule();
+  evMus('storm:on');
+}
+function stormState() {
+  return { on: !!A.stormOn, gain: Number(A.stormGainVal || 0), live: !!(A._storm && A.stormOn && A.ctx && A.ctx.state === 'running') };
+}
+function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); if (A.stormOn) stormBed(true, 0.4); } else { stopLayered(0.2); stopTrack(0.2); stormBed(false, 0.2); } }
 function setSfx(on) { A.sfxOn = on; if (A.ctx) { A.master.gain.setTargetAtTime(on ? 0.9 : 0, now(), 0.02); if (A.hf) A.hf.mGain.gain.setTargetAtTime(on ? 1 : 0, now(), 0.02); } setMusic(A.musicOn); }
-root.AUDIO = { predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, goukiDoubleAtkDuck: goukiDoubleAtkDuck, setLayer: function (lay, opt) { if (A.lay && !A.lay.dead) setLayeredGain(A.lay, lay, opt); } };
+root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, goukiDoubleAtkDuck: goukiDoubleAtkDuck, setLayer: function (lay, opt) { if (A.lay && !A.lay.dead) setLayeredGain(A.lay, lay, opt); } };
 })(this);
 
 ;
@@ -11378,7 +11461,7 @@ function unlock(e) { /* v4.63: first gesture unlocks AudioContext; every later g
 var BOSS_TRACK = { mb_lib: 'boss_mizuno:p1', mb_art: 'boss_mai:p1', mb_cafe: 'boss_kurata:p1', mb_field: 'boss_bando:p1', gouki: 'boss_gouki:p1', mb2_arcade: 'battle_nails', mb2_game: 'battle_jin', mb2_sento: 'battle_goda', mb2_depot: 'battle_masa', c2_boss: 'battle_kagero', c2_doorman: 'battle_kaneda', enforcer: 'battle_shigure' }; /* v4.62 Gouki = Time Running Out; v4.60 Bando; v4.58 Kurata; v4.55 Mai */
 function bossOf(s) { return s ? (s.mini || (s.boss ? 'gouki' : null) || (s.foes && s.foes.length === 1 && BOSS_TRACK[s.foes[0]] ? s.foes[0] : null)) : null; }
 function ch1BattleLayer() { try { var WA = root.WORLD_API, S = WA && WA.SAVE && WA.SAVE(); if (S && (S.chapter | 0) > 1) return null; if (S && !S.intro && !(WA && WA.ch1CardLive && WA.ch1CardLive())) return null; var end = WA && typeof WA.ch1Endgame === 'function' ? WA.ch1Endgame() : false; return (end ? 'ch1_act2' : 'ch1_act1') + ':battle'; } catch (e) {} return null; }
-function battleTrack() { if (ST.story && ST.story.tut) return 'intro'; if (ST.story && ST.story.ctx && ST.story.ctx.ckOffice) return 'ck_backroom'; var b = bossOf(ST.story); if (!(b && BOSS_TRACK[b])) b = c2FoeBoss(ST.story); if (b === 'gouki' && ST.story && ST.story.ctx && ST.story.ctx.gkFin) return 'boss_gouki:p3'; if (b && BOSS_TRACK[b]) return BOSS_TRACK[b]; var ch1b = ch1BattleLayer(); if (ch1b) return ch1b; var st = ST.story, am = st && st.ctx && st.ctx.amb; if (am && am.side === 'back' && !am.ko && !st.mini && !st.boss && !(st.ctx.mini || st.ctx.c2boss) && (ST.me === 'ryo' || ST.me === 'aoi')) return c2RouteMus() === 'ac' ? 'ac_amb' : 'amb_' + ST.me; /* v6.5.64: back ambushes only; bosses keep their themes, front ambushes the normal battle music. GGD-358: Nails' route with Alley Cat -> Long Time Coming */ var cx = st && st.ctx; if ((ST.me === 'ryo' || ST.me === 'aoi') && st && !(cx && (cx.c2spar || cx.matspar || cx.c2lesson)) && c2RouteMus() === 'hr') return 'hr_front'; /* GGD-358: Jin's route with House Rules -> Exit the Premises on front fights (plain + front ambush), shared by Ryo and Aoi */ return 'battle_' + ST.me; }
+function battleTrack() { if (ST.story && ST.story.tut) return null; if (ST.story && ST.story.ctx && ST.story.ctx.ckOffice) return 'ck_backroom'; var b = bossOf(ST.story); if (!(b && BOSS_TRACK[b])) b = c2FoeBoss(ST.story); if (b === 'gouki' && ST.story && ST.story.ctx && ST.story.ctx.gkFin) return 'boss_gouki:p3'; if (b && BOSS_TRACK[b]) return BOSS_TRACK[b]; var ch1b = ch1BattleLayer(); if (ch1b) return ch1b; var st = ST.story, am = st && st.ctx && st.ctx.amb; if (am && am.side === 'back' && !am.ko && !st.mini && !st.boss && !(st.ctx.mini || st.ctx.c2boss) && (ST.me === 'ryo' || ST.me === 'aoi')) return c2RouteMus() === 'ac' ? 'ac_amb' : 'amb_' + ST.me; /* v6.5.64: back ambushes only; bosses keep their themes, front ambushes the normal battle music. GGD-358: Nails' route with Alley Cat -> Long Time Coming */ var cx = st && st.ctx; if ((ST.me === 'ryo' || ST.me === 'aoi') && st && !(cx && (cx.c2spar || cx.matspar || cx.c2lesson)) && c2RouteMus() === 'hr') return 'hr_front'; /* GGD-358: Jin's route with House Rules -> Exit the Premises on front fights (plain + front ambush), shared by Ryo and Aoi */ return 'battle_' + ST.me; }
 /* GGD-358 (Erik t2276u/t2277u): Ch2 route battle music. Chapter 2 only (SAVE.chapter === 2, as c2On), route = c2S().e.run_fac ('neo' Jin / 'arc' Nails), learned = SAVE.gsk.house / .alley (as opnHas / opnGsk).
  * (read through root.WORLD_API.SAVE() / c2S(), like opnGsk: chN / opnHas live in the world closure). 'hr' = Jin's route + House Rules: front fights play hr_front. 'ac' = Nails' route + Alley Cat: back ambushes play ac_amb. Bosses / sub-bosses return earlier in battleTrack. Ch1 / Ch3 -> '' (original music). */
 function c2RouteMus() { try { var A = root.WORLD_API, S = A && A.SAVE && A.SAVE(); if (!S || S.chapter !== 2 || typeof A.c2S !== 'function') return ''; var f = (A.c2S().e || {}).run_fac, g = S.gsk && typeof S.gsk === 'object' ? S.gsk : {}; if (f === 'neo' && g.house) return 'hr'; if (f === 'arc' && g.alley) return 'ac'; } catch (e) {} return ''; } /* battle-side scope: world state through WORLD_API (as opnGsk does) */
@@ -28904,18 +28987,18 @@ function silIntro(done) {
   try { if (AU.init) AU.init(); if (AU.music) AU.music(null); } catch (eSil) {}
   try { ['silintro/audio/illusionist.mp3', 'silintro/audio/sfx.mp3'].forEach(function (u) { fetch(u, { credentials: 'same-origin' }); }); } catch (ePf) {}
   function go() { var prevHook = root.INPUT ? root.INPUT.keyHook : null, prevP = W.paused; W.paused = true; /* the map does not draw under the opaque intro */ if (root.INPUT) root.INPUT.keyHook = function () { return true; }; /* keys belong to the intro while it plays */
-    silCvOff(); root.FFF_SIL_CTL = root.FFFSilIntro.play({ onDone: function (why, st) { root.FFF_SIL_CTL = null; root.FFF_SIL_DONE = 1; if (root.INPUT && root.INPUT.keyHook && root.INPUT.keyHook.__sil) root.INPUT.keyHook = prevHook; root.FFF_SIL_STATS = st; silFree(); ev('world:silintro:' + why); W.paused = prevP; try { AU.music('intro'); } catch (eMus) {} if (!scOk(gen)) return; done(); } });
+    silCvOff(); root.FFF_SIL_CTL = root.FFFSilIntro.play({ onDone: function (why, st) { root.FFF_SIL_CTL = null; root.FFF_SIL_DONE = 1; if (root.INPUT && root.INPUT.keyHook && root.INPUT.keyHook.__sil) root.INPUT.keyHook = prevHook; root.FFF_SIL_STATS = st; silFree(); ev('world:silintro:' + why); W.paused = prevP; try { AU.music(null); if (AU.stormBed) AU.stormBed(true, 1.0); } catch (eMus) {} if (!scOk(gen)) return; done(); } });
     if (root.INPUT) root.INPUT.keyHook.__sil = 1; if (rs && rs.k === 'sil' && rs.sil > 1 && root.FFF_SIL_CTL && root.FFF_SIL_CTL.player) { try { root.FFF_SIL_CTL.player.seek(rs.sil); ev('world:silintro:resume:' + Math.round(rs.sil)); } catch (eSk) {} } }
   if (root.FFFSilIntro) { go(); return; }
   var s = document.createElement('script'); s.src = 'silintro/intro.js'; s.onload = function () { if (scOk(gen)) go(); };
-  s.onerror = function () { silCvOff(); if (fell) return; fell = true; ev('world:silintro:loadfail'); root.FFF_SIL_INTRO = 0; try { AU.music('intro'); } catch (eFail) {} crawl(done); }; document.head.appendChild(s);
+  s.onerror = function () { silCvOff(); if (fell) return; fell = true; ev('world:silintro:loadfail'); root.FFF_SIL_INTRO = 0; try { AU.music(null); if (AU.stormBed) AU.stormBed(true, 1.0); } catch (eFail) {} crawl(done); }; document.head.appendChild(s);
 }
 function crawl(done) {
   if (silOn() && !/[?&]silintro=0\b/.test(location.search) && root.FFF_SIL_INTRO !== 0) { silIntro(done); return; }
   var o = $('#wcrawl'), gen = W.scGen | 0; if (!o) { done(); return; } W.dlg = true; W.path = [];
   o.innerHTML = '<div class="cr">' + CRAWL.map(function (B, i) { return '<div class="crb' + (B[2] ? ' late' : '') + '" data-i="' + i + '" aria-hidden="true"><p>' + B[0] + '</p>' + (B[1] ? '<p>' + B[1] + '</p>' : '') + '</div>'; }).join('') +
     '</div><button class="crnext" aria-label="next line"></button><button class="skip">Skip \u25b8\u25b8</button>';
-  o.className = 'on'; ev('world:crawl:start'); AU.music('intro');
+  o.className = 'on'; ev('world:crawl:start'); AU.music(null); if (AU.stormBed) AU.stormBed(true, 1.0);
   var ended = false, cur = -1, t1 = null, bs = o.querySelectorAll('.crb'), MS = root.FFF_CRAWL_MS || 0, N = CRAWL.length;
   /* one type size for every beat: the longest line must fit the width on one line (390 / 375 portrait, landscape, iPad) */
   (function fit() { var cr = o.querySelector('.cr'), w = cr.clientWidth || innerWidth, ww = Math.min(w * 0.88, 640), fs = Math.max(16, Math.min(34, w * 0.064, (o.clientHeight || innerHeight) * 0.072)); cr.style.fontSize = fs + 'px';
@@ -28990,7 +29073,7 @@ function titleT() { return root.FFF_CRAWL_MS && root.FFF_CRAWL_MS < 300 && !root
 function hitSched() { var T = titleT(), inS = (T.gap + T.show + T.fade * HITMAN.land) / 1000; return { inS: inS, pos: HITMAN.peak, startIn: inS - HITMAN.peak, offset: Math.max(0, HITMAN.peak - inS), fadeOffAt: (T.gap + T.show) / 1000, fade: T.fade / 1000 }; }
 function introFade(why) { if (W.opFade) return; W.opFade = 1; W.opMus = 1; AU.music(null, { slow: 1 }); AU.preloadMusic('ch1_act1:explore'); ev('world:music:intro:fade'); ev('world:music:intro:fade:' + why); }
 function afterOpen() { W.dlg = true; W.path = []; ev('world:intro:titlegap:start'); /* v6.5.42: locked from the last line to the end of the title */ cutOff(); kneelGo(); opnClear(); /* sun3-ch1 */ tell('nurse'); tell('gouki'); save(); introFade('talk'); /* hold act1 silent until Chapter 1 title card hits */
-  var T = titleT(); W.chLock = 1; chLockOn(); setTimeout(function () { W.ch1CardLive = 1; W.opMus = 0; W.opMapOn = 1; var _ct = wTrack(); if (_ct) { AU.music(_ct, { slow: 0 }); ev('world:music:ch1card:' + _ct); ev('world:music:' + _ct); } chTitle(function () { W.chLock = 0; walkTip(); }, function () { W.opMus = 0; ev('world:music:map:title'); }); }, T.gap); } /* ch1-script #8: act1 layered music drops in on Chapter 1 title card */
+  var T = titleT(); W.chLock = 1; chLockOn(); setTimeout(function () { W.ch1CardLive = 1; W.opMus = 0; W.opMapOn = 1; if (AU && AU.stormBed) AU.stormBed(false, 0.25); var _ct = wTrack(); if (_ct) { AU.music(_ct, { slow: 0 }); ev('world:music:ch1card:' + _ct); ev('world:music:' + _ct); } chTitle(function () { W.chLock = 0; walkTip(); }, function () { W.opMus = 0; ev('world:music:map:title'); }); }, T.gap); } /* ch1-script #8: act1 layered music drops in on Chapter 1 title card */
 function aoiRunIn(done) {
   var a = W.aoi, pts = CUT.aoi.slice(1), sp = 353, gen = W.scGen | 0; a.el.style.visibility = ''; a.run = true; ev('world:open:aoi');
   if (root.FFF_CRAWL_MS && root.FFF_CRAWL_MS < 300) sp = 6000; // tests: no need to watch her run
@@ -29550,7 +29633,7 @@ function wTrack() { var D = W.inside && INT[W.inside.id]; if (D && D.c2) return 
 var MAP_POST = 'ch1_act2:explore'; /* live: ch1_act2:explore layered pack */
 function mapTrack() { try { if ((SAVE.chapter | 0) <= 1) { if (ch1IntroHold()) return null; return (typeof inSafe === 'function' && inSafe()) ? ch1ActPack() + ':safe' : ch1ActPack() + ':explore'; } } catch (e) {} return 'c2complex'; }
 root.FFF_WTRACK = function () { return wTrack(); };
-function wMus() { var t = wTrack(); if (typeof ckSurfWall === 'function') ckSurfWall(false); if (!W.on || W.opMus) return; if (!t) { if (AU.st.want && String(AU.st.want).indexOf('ch1_act1:') === 0) AU.music(null, { slow: 0 }); return; } if (W.ch2IntroArc && t === 'c2complex') return; /* chase music: the town's song waits for the title slam while the Chapter 2 intro arc plays ch1_chase */ if (AU.st.want === t && AU.st.track === t) return; if (AU.st.want === 'intro' && t === 'ch1_act1:explore') return; AU.music(t, { slow: AU.st.want && AU.st.want !== t ? 1 : 0 }); ev('world:music:' + t); }
+function wMus() { var t = wTrack(); if (typeof ckSurfWall === 'function') ckSurfWall(false); if (!W.on || W.opMus) return; if (!t) { if (AU.st.want) AU.music(null, { slow: 0 }); if (AU.stormBed) AU.stormBed(!W.inside && ch1IntroHold(), W.inside ? 0.7 : 0.9); return; } if (AU.stormBed && AU.st && AU.st.stormOn) AU.stormBed(false, 0.35); if (W.ch2IntroArc && t === 'c2complex') return; /* chase music: the town's song waits for the title slam while the Chapter 2 intro arc plays ch1_chase */ if (AU.st.want === t && AU.st.track === t) return; if (AU.st.want === 'intro' && t === 'ch1_act1:explore') return; AU.music(t, { slow: AU.st.want && AU.st.want !== t ? 1 : 0 }); ev('world:music:' + t); }
 var built = false;
 /* v6.5.13 (Ernest): a save written before the opening finished (SAVE.intro 0) used to Continue as free roam with no
  * crowds, no ambushes and no bosses (all of them wait for SAVE.intro). On a cold Continue (page load) such a save either
@@ -30471,7 +30554,7 @@ function intGo(id, o) { o = o || {}; if (typeof helpBannerOff === 'function') he
   var at = o.at || D['in']; W.ryo.x = at[0]; W.ryo.y = at[1]; W.ryo.dir = at[2] != null ? at[2] : 3; var bx = at[2] === 2 ? -54 : at[2] === 1 ? 54 : 0, by = at[2] === 3 ? 54 : at[2] === 0 ? -54 : 0;
   W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && typeof c2On === 'function' && c2On() && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* GGD-386 (Ch2 only): Aoi lands on the floor, never past a wall */ W.aoi.dir = W.ryo.dir; resetTrail(at[0], at[1], W.ryo.dir); if (bx) { W.trail = []; for (var i = 0; i < 20; i++) W.trail.push([at[0] + bx * (20 - i) / 20, at[1]]); W.trail.push([at[0], at[1]]); }
   W.loc = D.n; var lc0 = $('#wloc'); lc0.textContent = D.n; lc0.classList.toggle('long', D.n.length > 15); lc0.classList.toggle('xlong', D.n.length > 24); layout(); camera(true); place(W.ryo); place(W.aoi); hud();
-  W.dgF = []; W.dgRelay = null; W.wasSafe = false; if (id === 'train') trainSideDoor(); if (id === 'room') roomVend(); ev('world:int:' + id); if (id === 'hall') { ev('world:hall:on'); if (typeof sotaHall === 'function') sotaHall(); } /* sun3-sota: the scared scene (not in hallStu: dread_lib_stakes owns that tail) */ if (D.stu) hallStu(); wMus(); if (typeof ptWarmOpeners === 'function') { try { (root.requestIdleCallback || setTimeout)(ptWarmOpeners, root.requestIdleCallback ? { timeout: 2000 } : 200); } catch (eWarm) {} } }
+  W.dgF = []; W.dgRelay = null; W.wasSafe = false; if (id === 'train') trainSideDoor(); if (id === 'room') roomVend(); ev('world:int:' + id); if (AU && AU.stormBed && ch1IntroHold()) AU.stormBed(false, 0.7); if (id === 'hall') { ev('world:hall:on'); if (typeof sotaHall === 'function') sotaHall(); } /* sun3-sota: the scared scene (not in hallStu: dread_lib_stakes owns that tail) */ if (D.stu) hallStu(); wMus(); if (typeof ptWarmOpeners === 'function') { try { (root.requestIdleCallback || setTimeout)(ptWarmOpeners, root.requestIdleCallback ? { timeout: 2000 } : 200); } catch (eWarm) {} } }
 function intExit(quiet) { if (!W.inside) return; if (typeof helpBannerOff === 'function') helpBannerOff(''); if (typeof libHushHud === 'function') setTimeout(libHushHud, 0); if (typeof artHushHud === 'function') setTimeout(artHushHud, 0); if (typeof raceHud === 'function') setTimeout(raceHud, 0); if (typeof hallbEarlyExit === 'function') hallbEarlyExit(); if (typeof cafBondEarlyExit === 'function') cafBondEarlyExit(); if (typeof fldBondEarlyExit === 'function') fldBondEarlyExit(); if (typeof ckBarEl === 'function') ckBarEl(false); if (typeof dgExitMaybeRefill === 'function') dgExitMaybeRefill(); /* v4.66: refill 4 sub-boss bases on ANY exit; never gym */ if (W.carry && typeof fldDrop === 'function' && String(W.carry).indexOf('h:') === 0) fldDrop('leave'); else if (W.carry && typeof cafDrop === 'function') cafDrop('leave'); if (typeof gymLeave === 'function' && W.inside && INT[W.inside.id] && INT[W.inside.id].gym) gymLeave(); var O = W.out; ev('world:int:out'); var lkh = document.getElementById('lkeys'); if (lkh) lkh.classList.remove('on'); intClear(); W.inside = null; W.room = null;
   CELL = O.cell; GW = O.gw; GH = O.gh; MW = O.mw; MH = O.mh; GRID = O.grid; map = O.map; layer = O.layer;
   [W.ryo.el, W.aoi.el].forEach(function (e) { layer.appendChild(e); W.ryo.el.classList.remove('lying'); }); map.appendChild($('#wmark')); map.appendChild($('#wbub'));
