@@ -1,0 +1,353 @@
+{
+  "title": "Kurata Tetsu 2-phase boss theme — Take 4",
+  "status": "LOCKED by Ernest Hayles on Dec 26, 2026 (fixed Phase 1: other+piano+guitar+bass, drums removed, 0 dips)",
+  "reason": "Take 3 skipped because orchestral stabs and war drums without a modern kit left quiet gaps and almost no bass. Take 4 uses Mai Take 2's steady-beat dark formula, tuned heavier and more brutish for Kurata.",
+  "elevenlabs_credits_used": 899.8,
+  "elevenlabs_credits_reported_at_start": 900,
+  "generations": 1,
+  "generation_id": "qQ9jF8vh7J02Q9uUdkfu",
+  "flow_id": "ZbA70ZSe5t81cBB9Topj",
+  "model": "eleven_music_v2_5",
+  "master": "/workspace/music_refs/boss_kurata_v4/kurata_v4_master.mp3",
+  "prompt": "/workspace/music_refs/boss_kurata_v4/prompt.txt",
+  "separation": "Local htdemucs_6s, 0 credits",
+  "bpm": 120.0,
+  "prompted_bpm": 120,
+  "bars": 48,
+  "loop_samples": 4233600,
+  "loop_duration_s": 96.0,
+  "sample_rate": 44100,
+  "source_loop_start_s": 14.533333333333333,
+  "source_loop_end_s": 110.53333333333333,
+  "crossfade": "Identical 2-beat equal-power circular crossfade on all 6 stems",
+  "xfade_samples": 44100,
+  "loopStart": 3,
+  "loopEnd": 99.0,
+  "layers": {
+    "kurata_phase1": {
+      "samples": 4233600,
+      "peak_dbfs": -2.2344104467957377,
+      "rms_db": -16.64116806833002,
+      "rms_vs_phase2_db": -1.584681413648406,
+      "clipped_samples": 0,
+      "role": "Phase 1 (100%-51% HP), towering dread",
+      "contents": "Fixed dip-free Phase 1: direct sum of other + piano + guitar + bass stems; only drums removed (vocals stem is near-silent residual and excluded)",
+      "files": {
+        "wav": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase1.wav",
+        "mp3": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase1.mp3",
+        "ogg": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase1.ogg"
+      },
+      "runon_files": {
+        "mp3": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase1_runon.mp3",
+        "ogg": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase1_runon.ogg"
+      },
+      "peak_note": "Scaled by the same constant gain as Phase 2 (g = 10**(-1/20) / max(|p2_raw|) = 0.934544). No limiter."
+    },
+    "kurata_phase2": {
+      "samples": 4233600,
+      "peak_dbfs": -0.9999999999999899,
+      "rms_db": -15.0564866861793,
+      "rms_vs_phase2_db": 0.0,
+      "clipped_samples": 0,
+      "role": "Phase 2 (<=50% HP), crushing tyrant",
+      "contents": "Full sum of all six stems, peak normalized to -1.0 dBFS",
+      "files": {
+        "wav": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase2.wav",
+        "mp3": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase2.mp3",
+        "ogg": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase2.ogg"
+      },
+      "runon_files": {
+        "mp3": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase2_runon.mp3",
+        "ogg": "/workspace/music_refs/boss_kurata_v4/pack/kurata_phase2_runon.ogg"
+      }
+    }
+  },
+  "files": {
+    "wav": "PCM 24-bit, 4233600 samples",
+    "mp3": "320 kbps, decoded 4233600 samples",
+    "ogg": "Vorbis, decoded 4233600 samples",
+    "runon": "3.000 s circular preroll + loop + 3.000 s run-on, 4498200 samples"
+  },
+  "stem_health": {
+    "drums": {
+      "rms_db": -21.7,
+      "peak_dbfs": -2.14,
+      "spectral_flatness": 0.10543,
+      "above_5k_fraction": 0.00267
+    },
+    "bass": {
+      "rms_db": -19.61,
+      "peak_dbfs": -7.03,
+      "spectral_flatness": 0.00093,
+      "above_5k_fraction": 0.0
+    },
+    "guitar": {
+      "rms_db": -32.91,
+      "peak_dbfs": -13.45,
+      "spectral_flatness": 0.00038,
+      "above_5k_fraction": 1e-05
+    },
+    "piano": {
+      "rms_db": -35.23,
+      "peak_dbfs": -13.67,
+      "spectral_flatness": 0.00802,
+      "above_5k_fraction": 0.00032
+    },
+    "vocals": {
+      "rms_db": -68.8,
+      "peak_dbfs": -52.58,
+      "spectral_flatness": 0.21972,
+      "above_5k_fraction": 0.05372
+    },
+    "other": {
+      "rms_db": -21.07,
+      "peak_dbfs": -4.54,
+      "spectral_flatness": 0.02803,
+      "above_5k_fraction": 0.00133
+    },
+    "mix": {
+      "rms_db": -14.46,
+      "peak_dbfs": -0.41,
+      "spectral_flatness": 0.03387,
+      "above_5k_fraction": 0.00086
+    },
+    "other+piano": {
+      "rms_db": -20.29,
+      "peak_dbfs": -4.38,
+      "spectral_flatness": 0.02506,
+      "above_5k_fraction": 0.00113
+    },
+    "other+piano+guitar": {
+      "rms_db": -19.61,
+      "peak_dbfs": -4.31,
+      "spectral_flatness": 0.02086,
+      "above_5k_fraction": 0.00091
+    },
+    "correlation_other_piano_vs_mix": 0.6470166782344484
+  },
+  "phase1_phase2_correlation": 0.9033111784405005,
+  "vocals_note": "Vocal stem is near-silent residual leakage. Local transcription returned only high no-speech-probability hallucinations, no sung lyrics.",
+  "seam": {
+    "passed": true,
+    "delta_definition": "last 4 bars minus first 4 bars",
+    "source": {
+      "phase1_harmonic": -0.17415041192039737,
+      "phase2": 0.1971964362014269,
+      "drums_plus_bass": 0.5617123690093742
+    },
+    "looped": {
+      "kurata_phase1": {
+        "first4_db": -16.670485494116072,
+        "last4_db": -16.87779759770702,
+        "delta_last_minus_first_db": -0.20731210359094732
+      },
+      "kurata_phase2": {
+        "first4_db": -15.166822482397803,
+        "last4_db": -15.004585753050163,
+        "delta_last_minus_first_db": 0.1622367293476401
+      },
+      "drums_plus_bass": {
+        "first4_db": -16.940120344304297,
+        "last4_db": -16.480165062195333,
+        "delta_last_minus_first_db": 0.4599552821089645
+      },
+      "phase1_before_leveling": {
+        "first4_db": -20.332238487664945,
+        "last4_db": -20.38523479743558,
+        "delta_last_minus_first_db": -0.0529963097706343
+      }
+    },
+    "boundary": {
+      "kurata_phase1": {
+        "jump": 0.00581812858581543,
+        "step_percentile": 17.69740119458645,
+        "second_difference": 0.018623709678649902,
+        "second_difference_percentile": 99.14361259618887
+      },
+      "kurata_phase2": {
+        "jump": 0.005989206304258775,
+        "step_percentile": 13.733681437471995,
+        "second_difference": 0.018994339993506415,
+        "second_difference_percentile": 95.2720593688867
+      }
+    },
+    "crossfade_end": {
+      "kurata_phase1": {
+        "samples": 4233600,
+        "peak_dbfs": -3.318,
+        "rms_db": -18.756,
+        "clipped_samples": 0,
+        "seam_jump": 0.024392,
+        "seam_step_percentile": 84.41
+      },
+      "kurata_phase2": {
+        "samples": 4233600,
+        "peak_dbfs": -1.0,
+        "rms_db": -15.056,
+        "clipped_samples": 0,
+        "seam_jump": 0.022223,
+        "seam_step_percentile": 79.38
+      }
+    }
+  },
+  "decoded_files": {
+    "kurata_phase1.mp3": {
+      "samples": 4233600,
+      "peak_dbfs": -2.23,
+      "rms_db": -16.641,
+      "clipped_samples": 0,
+      "seam_jump": 0.011239,
+      "seam_step_percentile": 2.84,
+      "length_ok": true,
+      "delta_last_minus_first_db": -0.207,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase1.ogg": {
+      "samples": 4233600,
+      "peak_dbfs": -2.233,
+      "rms_db": -16.665,
+      "clipped_samples": 0,
+      "seam_jump": 0.014162,
+      "seam_step_percentile": 26.22,
+      "length_ok": true,
+      "delta_last_minus_first_db": -0.216,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase1.wav": {
+      "samples": 4233600,
+      "peak_dbfs": -2.234,
+      "rms_db": -16.641,
+      "clipped_samples": 0,
+      "seam_jump": 0.005818,
+      "seam_step_percentile": 7.26,
+      "length_ok": true,
+      "delta_last_minus_first_db": -0.207,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase1_runon.mp3": {
+      "samples": 4498200,
+      "peak_dbfs": -2.232,
+      "rms_db": -16.648,
+      "clipped_samples": 0,
+      "seam_jump": 0.005139,
+      "seam_step_percentile": 5.38,
+      "length_ok": true,
+      "delta_last_minus_first_db": -0.208,
+      "end_seam": 0.005139,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase1_runon.ogg": {
+      "samples": 4498200,
+      "peak_dbfs": -2.277,
+      "rms_db": -16.671,
+      "clipped_samples": 0,
+      "seam_jump": 0.010075,
+      "seam_step_percentile": 16.24,
+      "length_ok": true,
+      "delta_last_minus_first_db": -0.21,
+      "end_seam": 0.010075,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase2.mp3": {
+      "samples": 4233600,
+      "peak_dbfs": -1.018,
+      "rms_db": -15.057,
+      "clipped_samples": 0,
+      "seam_jump": 0.007088,
+      "seam_step_percentile": 18.52,
+      "length_ok": true,
+      "delta_last_minus_first_db": 0.162,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase2.ogg": {
+      "samples": 4233600,
+      "peak_dbfs": -1.106,
+      "rms_db": -15.09,
+      "clipped_samples": 0,
+      "seam_jump": 0.01361,
+      "seam_step_percentile": 51.18,
+      "length_ok": true,
+      "delta_last_minus_first_db": 0.163,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase2.wav": {
+      "samples": 4233600,
+      "peak_dbfs": -1.0,
+      "rms_db": -15.056,
+      "clipped_samples": 0,
+      "seam_jump": 0.005989,
+      "seam_step_percentile": 13.75,
+      "length_ok": true,
+      "delta_last_minus_first_db": 0.162,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase2_runon.mp3": {
+      "samples": 4498200,
+      "peak_dbfs": -0.999,
+      "rms_db": -15.045,
+      "clipped_samples": 0,
+      "seam_jump": 0.005764,
+      "seam_step_percentile": 12.81,
+      "length_ok": true,
+      "delta_last_minus_first_db": 0.162,
+      "end_seam": 0.005764,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    },
+    "kurata_phase2_runon.ogg": {
+      "samples": 4498200,
+      "peak_dbfs": -1.223,
+      "rms_db": -15.077,
+      "clipped_samples": 0,
+      "seam_jump": 0.009117,
+      "seam_step_percentile": 28.98,
+      "length_ok": true,
+      "delta_last_minus_first_db": 0.176,
+      "end_seam": 0.009117,
+      "decoded_extra_samples": 0,
+      "length_ok_for_pack": true
+    }
+  },
+  "preview": {
+    "path": "/workspace/music_refs/boss_kurata_v4/kurata_v4_preview.mp4",
+    "duration_s": 72,
+    "format": "1280x720 H.264 yuv420p 15 fps, AAC stereo 192 kbps, faststart",
+    "layout": "0:00-0:26 Phase 1; 0:26-0:28 mask-off crossfade; 0:28-1:12 Phase 2; loop seam at 0:52",
+    "decoded": {
+      "samples": 3175424,
+      "peak_dbfs": -1.418,
+      "rms_db": -16.131,
+      "clipped_samples": 0,
+      "seam_jump": 0.005355,
+      "seam_step_percentile": 12.24,
+      "delta_before_minus_after_db": 0.165,
+      "correlation_with_source": 0.9994174856152171
+    },
+    "atoms": [
+      "ftyp",
+      "moov",
+      "free",
+      "mdat"
+    ],
+    "badge": "↻ LOOP SEAM",
+    "fixed_preview": "/workspace/music_refs/boss_kurata_v4/kurata_v4_fixed_preview.mp4"
+  },
+  "fixed_phase1": {
+    "rebuilt": "Dec 26, 2026, 0 credits",
+    "recipe": "other + piano + guitar + bass, drums removed, same gain as Phase 2",
+    "source_start_sample": 640920,
+    "source_end_sample": 4874520,
+    "xfade_samples": 44100,
+    "preroll_s": 3.0,
+    "matches_fixed_preview": "kurata_v4_nodip_preview.wav Phase 1 section (ratio 1.000000, std 1.6e-5)",
+    "previous_phase1_backup": "/workspace/music_refs/boss_kurata_v4/work/lock_backup/"
+  }
+}

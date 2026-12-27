@@ -87,15 +87,15 @@ async def main():
               var AU = window.AUDIO;
               var A = AU.st;
               if (A && A.ctx && A.ctx.state !== 'running') { try { await A.ctx.resume(); } catch(e){} }
-              if (typeof AU.music === 'function') { try { AU.music('map'); } catch(e){} }
-              await new Promise(r => setTimeout(r, 250));
-              var srcBefore = A.src;
+              if (typeof AU.music === 'function') { try { AU.music('ch1_act1:explore'); } catch(e){} }
+              await new Promise(r => setTimeout(r, 600));
+              var srcBefore = A.lay || A.src;
               var trackBefore = A.track;
               /* Simulate Pause Menu close & Settings close dispatching fff-resume */
               window.dispatchEvent(new Event('fff-resume'));
               if (window.FFF_AUDIO_RECOVER) window.FFF_AUDIO_RECOVER('fff');
               await new Promise(r => setTimeout(r, 150));
-              var srcAfter = A.src;
+              var srcAfter = A.lay || A.src;
               var trackAfter = A.track;
               return { trackBefore, trackAfter, sameSrc: (srcBefore === srcAfter) };
             }""")
@@ -171,7 +171,7 @@ async def main():
                   await new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, 160));
                   var t2 = A && A.ctx ? A.ctx.currentTime : 0;
                   var elT2 = el ? el.currentTime : null;
-                  var bgmAlive = el ? (!el.paused && elT2 >= elT1) : !!(A && A.src && !A.src.dead);
+                  var bgmAlive = el ? (!el.paused && elT2 >= elT1) : !!(A && ((A.src && !A.src.dead) || (A.lay && !A.lay.dead) || (!A.want && A.stormOn)));
                   return {
                     stateAfterTap: A && A.ctx ? A.ctx.state : null,
                     clockDelta: +(t2 - t1).toFixed(3),
