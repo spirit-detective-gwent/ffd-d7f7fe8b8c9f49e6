@@ -4608,7 +4608,10 @@ body.fff-dlg-on #qnote{
 #takenCut .tc-pa .pa-tag{font:900 12px/1 system-ui;letter-spacing:.2em;color:#ff5b9a;padding:6px 12px;border:1.5px solid rgba(255,91,154,.65);border-radius:999px;margin-bottom:16px;background:rgba(60,12,38,.5)}
 #takenCut .tc-pa .pa-line{font:800 italic 24px/1.35 Georgia,serif;color:#fff4fa;text-shadow:0 0 22px rgba(190,80,255,.65);max-width:320px}
 #takenCut .tc-skip,#smogCombo .sc-skip{position:absolute;top:14px;right:14px;z-index:5;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(12,8,24,.72);color:#e9dcff;font:700 12px/1 system-ui;cursor:pointer}
-#smogCombo .sc-wipe{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0}
+#smogCombo .sc-wipe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
+#smogCombo .sc-vig{transition:opacity .45s ease}
+#smogCombo.part2 .sc-vig{opacity:0}
+#smogCombo .sc-cap{z-index:4}
 #smogCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3200}
 .ch1-drag-ev{position:absolute;left:0;top:0;pointer-events:none;z-index:260}
 .ch1-drag-ev .de-tag{position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;border-radius:6px;background:rgba(28,10,48,.86);border:1px solid rgba(198,128,255,.6);color:#f3e6ff;font:800 9.5px/1.1 system-ui;letter-spacing:.04em}
@@ -46693,10 +46696,10 @@ function owFogTick(X, v, sim, fa) {
 
 /* ===== CH1 OVERHAUL ITEM 2 (4-Beat Painted Taken Cutscene) & ITEM 3 (Rolling Smog Walls, 2-Part Gym Smog Combo, 12 Outdoor Drag-Off Events) ===== */
 var HINA_TAKEN_BEATS = [
-  { img: 'assets/ch1-scenes/taken_hina_v2_b1_drag.webp', who: 'LIBRARY HALLWAY', txt: 'Nishino Hina fights every step—her ribbon and notebook scatter across the floor as two hollow students haul her into the haze.', ms: 3400 },
-  { img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 3000 },
-  { img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out of her—until nothing is left to fight back.', ms: 3200 },
-  { img: 'assets/ch1-scenes/taken_hina_v2_b4_collapsed.webp', who: 'GYM FLOOR', txt: 'She collapses onto the varnished boards and does not move again.', ms: 3000 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b1_drag.webp', who: 'LIBRARY HALLWAY', txt: 'Nishino Hina fights every step—her ribbon and notebook scatter across the floor as two hollow students haul her into the haze.', ms: 4500 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 3500 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out of her—until nothing is left to fight back.', ms: 4200 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b4_collapsed.webp', who: 'GYM FLOOR', txt: 'She collapses onto the varnished boards and does not move again.', ms: 3600 },
   { pa: 1, who: '◉ SCHOOL PA · GŌKI DAIMON', txt: '“Another one brought home.”', ms: 2600 }
 ];
 var _takenCur = null;
@@ -46715,6 +46718,7 @@ function playHinaTakenCutscene(done, opt) {
       paEl = host.querySelector('.tc-pa'), paTag = paEl.querySelector('.pa-tag'), paLine = paEl.querySelector('.pa-line'),
       skipBtn = host.querySelector('.tc-skip');
   var idx = 0, closed = false;
+  HINA_TAKEN_BEATS.forEach(function (B) { if (B.img) { var pre = new Image(); pre.src = B.img; } });
   W.cut = true; W.dlg = true;
   host.classList.add('on');
   ev('world:taken:hina:start');
@@ -46795,6 +46799,102 @@ function ch1InSmog(x, y) {
   return ch1SmogLocked(st, ch1SmogRegion(x, y));
 }
 var _smogCv = null, _smogCtx = null, _smogT0 = 0;
+var _smogSweep = null, _smogComboCur = null, _smogPuffs = null;
+function smogClamp(x) { return Math.max(0, Math.min(1, x)); }
+function smogEase(x) { x = smogClamp(x); return x * x * (3 - 2 * x); }
+function smogTrack(keys, u) {
+  if (u <= keys[0][0]) return keys[0].slice(1);
+  for (var i = 1; i < keys.length; i++) {
+    if (u <= keys[i][0]) {
+      var a = keys[i - 1], b = keys[i], f = smogEase((u - a[0]) / (b[0] - a[0]));
+      return a.slice(1).map(function (v, j) { return v + (b[j + 1] - v) * f; });
+    }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+function smogPuff(bright) {
+  if (!_smogPuffs) {
+    _smogPuffs = [false, true].map(function (b) {
+      var c = document.createElement('canvas'); c.width = c.height = 128;
+      var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+      g.addColorStop(0, b ? 'rgba(174, 91, 245, 0.78)' : 'rgba(65, 18, 112, 0.88)');
+      g.addColorStop(0.4, b ? 'rgba(137, 57, 218, 0.52)' : 'rgba(83, 27, 139, 0.62)');
+      g.addColorStop(1, 'rgba(100, 35, 165, 0)');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      return c;
+    });
+  }
+  return _smogPuffs[bright ? 1 : 0];
+}
+function smogReveal(x, y) {
+  if (!_smogSweep) return 1;
+  if (!_smogSweep.started) return 0;
+  if (_smogSweep.u >= 0.88) return 1;
+  var d = Math.hypot(x - _smogSweep.gx, y - _smogSweep.gy);
+  return smogEase((_smogSweep.front - d) / 240);
+}
+var SMOG_STREAMS = [
+  [[0, 0], [0, 180], [-30, 480], [0, 850], [80, 1250], [-250, 1650], [-600, 2050]],
+  [[0, 0], [-100, 130], [-380, 300], [-750, 500], [-1000, 850], [-1050, 1400], [-850, 1950]],
+  [[0, 0], [110, 120], [390, 260], [800, 480], [1150, 850], [1550, 1250], [1900, 1800]],
+  [[0, 0], [60, 220], [300, 600], [620, 1050], [650, 1550], [700, 2100], [1300, 2600]],
+  [[0, 0], [-50, 250], [-250, 700], [-600, 1150], [-700, 1650], [-400, 2200]],
+  [[0, 0], [180, 30], [550, -40], [1100, -100], [1700, -150], [2500, 0]],
+  [[0, 0], [-180, 20], [-550, -80], [-1000, -150], [-1400, -250]]
+];
+function smogStreamAt(route, dist) {
+  for (var i = 1; i < route.length; i++) {
+    var a = route[i - 1], b = route[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (dist <= len || i === route.length - 1) {
+      var f = smogClamp(dist / len);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+    dist -= len;
+  }
+  return route[0];
+}
+function smogDrawStreams(ctx, v, sx, sy, t) {
+  var S = _smogSweep;
+  if (!S || !S.started) return;
+  var fade = 1 - smogEase((S.u - 0.80) / 0.20);
+  if (fade <= 0) return;
+  var sec = S.elapsed / 1000;
+  SMOG_STREAMS.forEach(function (route, ri) {
+    for (var j = 0; j < 30; j++) {
+      var cycle = 3.2;
+      var age = (j / 30) * cycle + sec;
+      var phase = (age % cycle) / cycle;
+      /* The leading edge travels outward from the gym; later puffs follow the same streams. */
+      var reach = Math.max(0, S.front);
+      var dist = phase * Math.max(1, reach);
+      var pt = smogStreamAt(route, dist);
+      var spread = Math.min(1, dist / 180);
+      var wave = Math.sin(j * 2.4 + ri * 1.7 + sec * 1.8) * (12 + 75 * spread);
+      var wx = S.gx + pt[0] + wave;
+      var wy = S.gy + pt[1] + Math.cos(j * 1.9 + ri + sec * 1.4) * (8 + 45 * spread);
+      var cx = (wx - v.x) * sx, cy = (wy - v.y) * sy;
+      var rad = (30 + 80 * Math.min(1, dist / 500) + (j % 4) * 10) * Math.max(sx, sy);
+      if (cx < -rad || cy < -rad || cx > ctx.canvas.width + rad || cy > ctx.canvas.height + rad) continue;
+      var alpha = Math.min(1, phase * 12) * (1 - smogEase((phase - 0.72) / 0.28));
+      alpha *= fade * smogEase(sec / 0.35) * (ri >= 5 ? 0.35 : 0.55);
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(smogPuff(j % 3 === 0), cx - rad, cy - rad * 0.8, rad * 2, rad * 1.6);
+    }
+  });
+  /* Dense haze billowing directly out of the gym doorway. */
+  for (var k = 0; k < 22; k++) {
+    var q = (k / 22 + sec * 0.65) % 1;
+    var emitted = sec - q / 0.65;
+    if (emitted < 0 && sec < 1.6 && q > sec * 0.65) continue;
+    var dx = Math.sin(k * 2.7) * (35 + q * 150);
+    var dy = -15 + q * 330;
+    var px = (S.gx + dx - v.x) * sx, py = (S.gy + dy - v.y) * sy;
+    var pr = (45 + q * 115) * Math.max(sx, sy);
+    ctx.globalAlpha = fade * smogEase(sec / 0.3) * Math.sin(Math.PI * q) * 0.65;
+    ctx.drawImage(smogPuff(k % 2 === 0), px - pr, py - pr * 0.8, pr * 2, pr * 1.6);
+  }
+  ctx.globalAlpha = 1;
+}
 function smogEnsureCv() {
   var wd = document.getElementById('world');
   if (!wd) return null;
@@ -46824,6 +46924,7 @@ function smogRender(now) {
   var sx = w / Math.max(1, v.w), sy = h / Math.max(1, v.h);
   var t = (now || performance.now()) * 0.001;
   ctx.clearRect(0, 0, w, h);
+  if (_smogSweep && !_smogSweep.started) return;
   /* Coarse world-space grid cells (48px world step) -> billowing dark-violet overlapping clouds */
   var step = 52;
   var x0 = Math.floor((v.x - step * 2) / step) * step;
@@ -46834,6 +46935,9 @@ function smogRender(now) {
     for (var wx = x0; wx <= x1; wx += step) {
       var rid = ch1SmogRegion(wx, wy);
       if (!ch1SmogLocked(st, rid)) continue;
+      var reveal = smogReveal(wx, wy);
+      if (reveal <= 0) continue;
+      ctx.globalAlpha = reveal;
       var hsh = Math.sin(wx * 0.017 + wy * 0.023) * 43758.5453;
       hsh = hsh - Math.floor(hsh);
       var driftX = Math.sin(t * (0.45 + hsh * 0.35) + wy * 0.012) * 18;
@@ -46857,6 +46961,9 @@ function smogRender(now) {
       if (!ch1SmogLocked(st, rid2)) continue;
       var edge = !ch1SmogLocked(st, ch1SmogRegion(wx2 + step, wy2)) || !ch1SmogLocked(st, ch1SmogRegion(wx2 - step, wy2)) || !ch1SmogLocked(st, ch1SmogRegion(wx2, wy2 + step)) || !ch1SmogLocked(st, ch1SmogRegion(wx2, wy2 - step));
       if (!edge) continue;
+      var reveal2 = smogReveal(wx2, wy2);
+      if (reveal2 <= 0) continue;
+      ctx.globalAlpha = reveal2;
       var cx2 = (wx2 + Math.sin(t * 0.9 + wy2 * 0.02) * 14 - v.x) * sx;
       var cy2 = (wy2 + Math.cos(t * 0.7 + wx2 * 0.02) * 12 - v.y) * sy;
       var rad2 = step * 1.15 * Math.max(sx, sy);
@@ -46869,12 +46976,23 @@ function smogRender(now) {
       ctx.fill();
     }
   }
+  ctx.globalAlpha = 1;
+  if (_smogSweep) {
+    smogDrawStreams(ctx, v, sx, sy, t);
+    /* Keep the campus recognizable while the cinematic follows the spreading haze. */
+    cv.style.opacity = String(0.58 + 0.42 * smogEase((_smogSweep.u - 0.82) / 0.18));
+    cv.style.zIndex = '10';
+  } else if (cv.style.opacity || cv.style.zIndex === '10') {
+    cv.style.opacity = '';
+    cv.style.zIndex = '';
+  }
   ctx.restore();
 }
 
 /* ---- ITEM 3b: 2-Part Gym Smog-Release Combo (Painted Twilight Cinematic -> Smoke Wipe -> Overworld Takeover) ---- */
 function playGymSmogCombo(done, opt) {
   opt = opt || {};
+  if (_smogComboCur) return _smogComboCur;
   var host = document.getElementById('smogCombo');
   if (!host) {
     host = document.createElement('div');
@@ -46885,61 +47003,167 @@ function playGymSmogCombo(done, opt) {
   var imgEl = host.querySelector('.sc-img'), capEl = host.querySelector('.sc-cap'),
       capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
       wipeCv = host.querySelector('.sc-wipe'), skipBtn = host.querySelector('.sc-skip');
-  var closed = false, tm1 = null, tm2 = null, rafW = 0;
-  W.cut = true; W.dlg = true;
+  var closed = false, raf = 0, gen = W.scGen | 0;
+  var outdoor = !W.inside && !!W.on && !!W.ryo && (SAVE.chapter | 0) <= 1;
+  var p1Ms = opt.part1Ms || 4000, wipeMs = 800, p2Ms = opt.part2Ms || 10000;
+  var phase = 1, elapsed = 0, last = performance.now(), panCtl = null, returnFrom = null;
+  var entrance = typeof entOf === 'function' ? entOf('gym_s') : null;
+  var gx = entrance ? entrance.x : GYM.x, gy = entrance ? entrance.y : GYM.y;
+  var sweep = { started: false, gx: gx, gy: gy, front: 0, u: 0, elapsed: 0 };
+  var cw = 390, ch = 844, ctx = wipeCv.getContext('2d');
+
+  W.cut = true; W.dlg = true; W.path = [];
+  if (W.ryo) W.ryo.v = 0;
+  host.style.background = '';
+  host.classList.remove('part2');
   host.classList.add('on');
   imgEl.classList.remove('on'); void imgEl.offsetWidth; imgEl.classList.add('on');
   capB.textContent = 'GYM COURTYARD · TWILIGHT';
   capS.textContent = 'Dark-violet smog pours through the gym doors—sealing the campus wings one by one.';
   capEl.classList.add('on');
+  cw = host.clientWidth || 390; ch = host.clientHeight || 844;
+  wipeCv.width = cw; wipeCv.height = ch; wipeCv.style.opacity = '1';
+  if (outdoor) {
+    _smogSweep = sweep;
+    try { if (typeof helpBannerOff === 'function') helpBannerOff(); } catch (e) {}
+    panCtl = { run: function () { updateCamera(); } };
+    W.pan = panCtl;
+    smogRender(performance.now());
+  }
   ev('world:smogcombo:part1');
   try { if (AU && AU.play) AU.play('rumble', { gain: 0.45 }); } catch (e) {}
+
+  var shots = [
+    [0, gx, gy + 50],
+    [0.27, gx, gy + 100],
+    [0.48, 1470, 1740],
+    [0.67, 2070, 2110],
+    [0.82, 2040, 2520],
+    [0.87, 2040, 2520]
+  ];
+  function updateCamera() {
+    if (!outdoor || closed || phase === 1) return;
+    var c;
+    if (sweep.u < 0.87) {
+      var pt = smogTrack(shots, sweep.u);
+      c = camAt(pt[0], pt[1]);
+    } else {
+      if (!returnFrom) returnFrom = [W.cam.x, W.cam.y];
+      var target = camAt(W.ryo.x, W.ryo.y), f = smogEase((sweep.u - 0.87) / 0.13);
+      c = [returnFrom[0] + (target[0] - returnFrom[0]) * f, returnFrom[1] + (target[1] - returnFrom[1]) * f];
+    }
+    W.cam.x = c[0]; W.cam.y = c[1];
+  }
   function finish() {
     if (closed) return; closed = true;
-    clearTimeout(tm1); clearTimeout(tm2); cancelAnimationFrame(rafW);
-    host.classList.remove('on');
-    W.cut = false; W.dlg = false;
+    cancelAnimationFrame(raf);
+    clearTimeout(watchdog);
+    ctx.clearRect(0, 0, cw, ch);
+    wipeCv.style.opacity = '0';
+    host.classList.remove('on', 'part2');
+    host.style.background = '';
+    if (_smogSweep === sweep) _smogSweep = null;
+    if (_smogCv) { _smogCv.style.opacity = ''; _smogCv.style.zIndex = ''; }
+    if (panCtl && W.pan === panCtl) {
+      W.pan = null;
+      if (W.on && W.ryo) camera(true);
+    }
+    _smogComboCur = null;
+    if ((W.scGen | 0) === gen) { W.cut = false; W.dlg = false; }
+    smogRender(performance.now());
     ev('world:smogcombo:end');
     if (typeof done === 'function') done();
   }
   skipBtn.onclick = function (e) { e.stopPropagation(); finish(); };
-  var p1Ms = opt.part1Ms || 2800;
-  tm1 = setTimeout(function () {
-    if (closed) return;
+
+  function beginWipe() {
+    phase = 2; elapsed = 0;
     ev('world:smogcombo:wipe');
-    /* Dark-violet smoke wipe revealing the live overworld smog takeover */
-    var cw = host.clientWidth || 390, ch = host.clientHeight || 844;
-    wipeCv.width = cw; wipeCv.height = ch; wipeCv.style.opacity = '1';
-    var ctx = wipeCv.getContext('2d'), t0 = performance.now(), dur = 650;
-    function stepWipe(now) {
-      if (closed) return;
-      var u = Math.min(1, (now - t0) / dur);
-      ctx.clearRect(0, 0, cw, ch);
+    sweep.started = true;
+    updateCamera();
+    if (outdoor) camera(true);
+    /* The opaque painting covers the camera change; reveal the live gym underneath it. */
+    host.style.background = 'transparent';
+  }
+  function tick(now) {
+    if (closed) return;
+    if ((W.scGen | 0) !== gen || !W.on) { finish(); return; }
+    var dt = Math.max(0, now - last); last = now;
+    var pauseEl = document.getElementById('wpause');
+    if (W.paused || (pauseEl && pauseEl.classList.contains('on'))) { raf = requestAnimationFrame(tick); return; }
+    elapsed += dt;
+    ctx.clearRect(0, 0, cw, ch);
+
+    if (phase === 1) {
+      /* Animated haze emerging from the painted gym doors. */
+      var sec = elapsed / 1000;
+      for (var i = 0; i < 30; i++) {
+        var q = (i / 30 + sec * 0.28) % 1;
+        var side = Math.sin(i * 2.399);
+        var x = cw * (0.50 + side * (0.025 + 0.48 * q * q));
+        var y = ch * (0.36 + ((i * 7) % 30) / 30 * 0.28 + q * 0.25);
+        var r = cw * (0.06 + q * 0.34);
+        ctx.globalAlpha = Math.sin(Math.PI * q) * 0.48 * smogEase(sec / 0.6);
+        ctx.drawImage(smogPuff(i % 2 === 0), x - r, y - r * 0.75, r * 2, r * 1.5);
+      }
+      ctx.globalAlpha = 1;
+      if (elapsed >= p1Ms) beginWipe();
+    } else if (phase === 2) {
+      var u = Math.min(1, elapsed / wipeMs);
+      sweep.elapsed = elapsed;
+      sweep.u = Math.min(0.08, elapsed / p2Ms);
+      sweep.front = smogTrack([[0, 0], [0.08, 250]], sweep.u)[0];
       var front = ch * (1.15 - 1.35 * u);
       var g = ctx.createLinearGradient(0, front - 140, 0, front + 140);
       g.addColorStop(0, 'rgba(54, 18, 96, 0)');
-      g.addColorStop(0.5, 'rgba(92, 34, 152, ' + (0.95 * Math.sin(Math.PI * u)).toFixed(3) + ')');
+      g.addColorStop(0.5, 'rgba(112, 40, 180, ' + (0.88 * Math.sin(Math.PI * u)).toFixed(3) + ')');
       g.addColorStop(1, 'rgba(30, 10, 56, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, cw, ch);
-      if (u > 0.45) { imgEl.classList.remove('on'); host.style.background = 'transparent'; }
-      if (u < 1) rafW = requestAnimationFrame(stepWipe);
-      else {
-        wipeCv.style.opacity = '0';
-        ev('world:smogcombo:part2');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+      if (u >= 0.2) { imgEl.classList.remove('on'); host.classList.add('part2'); }
+      if (u >= 0.55 && !sweep.caption) {
+        sweep.caption = true;
         capB.textContent = 'CAMPUS GROUNDS';
-        capS.textContent = 'The closed wings are sealed behind rolling dark-violet smog. Only the Library path stands open.';
-        tm2 = setTimeout(finish, opt.part2Ms || 2200);
+        capS.textContent = 'Purple haze pours out of Gōki’s Gym and spreads across the school, sealing the wings.';
       }
+      updateCamera();
+      if (u >= 1) {
+        phase = 3;
+        ev('world:smogcombo:part2');
+        try { if (AU && AU.play) AU.play('rumble', { gain: 0.4 }); } catch (e) {}
+      }
+    } else {
+      sweep.elapsed = elapsed;
+      sweep.u = Math.min(1, elapsed / p2Ms);
+      sweep.front = smogTrack([
+        [0, 0], [0.08, 250], [0.24, 650], [0.47, 1250],
+        [0.67, 1900], [0.80, 3200], [0.88, 6500], [1, 6500]
+      ], sweep.u)[0];
+      if (sweep.u >= 0.65 && !sweep.sealedCaption) {
+        sweep.sealedCaption = true;
+        capS.textContent = 'The closed wings are sealed behind rolling dark-violet smog. Only the Library path stands open.';
+      }
+      updateCamera();
+      if (sweep.u >= 1) { finish(); return; }
     }
-    rafW = requestAnimationFrame(stepWipe);
-  }, p1Ms);
-  return { finish: finish };
+    raf = requestAnimationFrame(tick);
+  }
+  /* If the world is unloaded mid-scene, do not leave the player locked. */
+  var watchdog = setTimeout(function checkWatchdog() {
+    if (closed) return;
+    var pauseEl = document.getElementById('wpause');
+    if (W.paused || (pauseEl && pauseEl.classList.contains('on')) || document.hidden) {
+      watchdog = setTimeout(checkWatchdog, 2000); return;
+    }
+    finish();
+  }, p1Ms + wipeMs + p2Ms + 5000);
+  _smogComboCur = { finish: finish };
+  raf = requestAnimationFrame(tick);
+  return _smogComboCur;
 }
 
 /* ---- ITEM 3c: 12 Stage-Gated Outdoor Drag-Off Events across ALL 8 Archetypes ---- */
 var CH1_DRAG_EVENTS = [
-  { id: 1, stage: 1, arch: 'Street Drag', x: 2690, y: 3690, tx: 2960, ty: 3500, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
+  { id: 1, stage: 1, arch: 'Street Drag', x: 2200, y: 2700, tx: 1870, ty: 2700, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
   { id: 2, stage: 1, arch: 'Cornered Hider', x: 870, y: 2140, tx: 735, ty: 1860, foes: ['bully2', 'bully3'], vic: 'owv_boy' },
   { id: 3, stage: 2, arch: 'Grip-Break', x: 3130, y: 1500, tx: 2960, ty: 1260, foes: ['bully1', 'bully4'], vic: 'owv_girl' },
   { id: 4, stage: 2, arch: 'Mid-Sprint Chase', x: 3600, y: 960, tx: 2960, ty: 1120, foes: ['bully3', 'bully4'], vic: 'owv_boy' },
@@ -46960,8 +47184,21 @@ function ch1DragClear() {
   });
   _ch1DragLive = {};
 }
+/* Keep every outdoor drag-off, including its entire route, away from both Nurse's Office entrances. */
+function ch1DragNearNurse(evDef) {
+  var doors = [[2730, 3540], [2760, 3150]];
+  if (typeof ENTS !== 'undefined') {
+    var live = ENTS.filter(function (e) { return e.b === 'infirmary'; });
+    if (live.length) doors = live.map(function (e) { return e.at || [e.x, e.y]; });
+  }
+  var dx = evDef.tx - evDef.x, dy = evDef.ty - evDef.y, ll = dx * dx + dy * dy;
+  return doors.some(function (d) {
+    var f = ll ? Math.max(0, Math.min(1, ((d[0] - evDef.x) * dx + (d[1] - evDef.y) * dy) / ll)) : 0;
+    return Math.hypot(evDef.x + dx * f - d[0], evDef.y + dy * f - d[1]) < 450;
+  });
+}
 function ch1DragSpawn(evDef) {
-  if (!evDef || _ch1DragLive[evDef.id] || W.inside || !layer) return null;
+  if (!evDef || _ch1DragLive[evDef.id] || W.inside || !layer || ch1DragNearNurse(evDef)) return null;
   var box = document.createElement('div');
   box.className = 'ch1-drag-ev';
   box.dataset.dragId = evDef.id;
