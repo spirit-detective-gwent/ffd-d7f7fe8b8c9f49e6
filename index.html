@@ -4607,6 +4607,9 @@ body.fff-dlg-on #qnote{
 #takenCut .tc-pa.on{display:flex}
 #takenCut .tc-pa .pa-tag{font:900 12px/1 system-ui;letter-spacing:.2em;color:#ff5b9a;padding:6px 12px;border:1.5px solid rgba(255,91,154,.65);border-radius:999px;margin-bottom:16px;background:rgba(60,12,38,.5)}
 #takenCut .tc-pa .pa-line{font:800 italic 24px/1.35 Georgia,serif;color:#fff4fa;text-shadow:0 0 22px rgba(190,80,255,.65);max-width:320px}
+#takenCut .tc-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .28s ease}
+#takenCut .tc-cv.on{opacity:1}
+#takenCut .tc-cv.hard{transition:none;opacity:1}
 #takenCut .tc-skip,#smogCombo .sc-skip{position:absolute;top:14px;right:14px;z-index:5;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(12,8,24,.72);color:#e9dcff;font:700 12px/1 system-ui;cursor:pointer}
 #smogCombo .sc-wipe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
 #smogCombo .sc-vig{transition:opacity .45s ease}
@@ -4614,7 +4617,6 @@ body.fff-dlg-on #qnote{
 #smogCombo .sc-cap{z-index:4}
 #smogCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3200}
 .ch1-drag-ev{position:absolute;left:0;top:0;pointer-events:none;z-index:260}
-.ch1-drag-ev .de-tag{position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;border-radius:6px;background:rgba(28,10,48,.86);border:1px solid rgba(198,128,255,.6);color:#f3e6ff;font:800 9.5px/1.1 system-ui;letter-spacing:.04em}
 </style>
 <style id="gouki-pa-css">/* gouki-pa: Gouki over the school PA (jagged shout bubble + wall horn) */
 #wdlg.scene.pa{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:20px 22px 16px!important;isolation:isolate}
@@ -46696,10 +46698,10 @@ function owFogTick(X, v, sim, fa) {
 
 /* ===== CH1 OVERHAUL ITEM 2 (4-Beat Painted Taken Cutscene) & ITEM 3 (Rolling Smog Walls, 2-Part Gym Smog Combo, 12 Outdoor Drag-Off Events) ===== */
 var HINA_TAKEN_BEATS = [
-  { img: 'assets/ch1-scenes/taken_hina_v2_b1_drag.webp', who: 'LIBRARY HALLWAY', txt: 'Nishino Hina fights every step—her ribbon and notebook scatter across the floor as two hollow students haul her into the haze.', ms: 4500 },
-  { img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 3500 },
-  { img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out of her—until nothing is left to fight back.', ms: 4200 },
-  { img: 'assets/ch1-scenes/taken_hina_v2_b4_collapsed.webp', who: 'GYM FLOOR', txt: 'She collapses onto the varnished boards and does not move again.', ms: 3600 },
+  { kind: 'drag', img: 'assets/ch1-scenes/taken_hina_v2_b1_drag.webp', who: 'LIBRARY HALLWAY', txt: 'Nishino Hina fights every step—her ribbon and notebook scatter across the floor as two hollow students haul her into the haze.', ms: 4800 },
+  { kind: 'mizuno', img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 4800 },
+  { kind: 'drain', img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out of her—until nothing is left to fight back.', ms: 4800 },
+  { kind: 'collapsed', img: 'assets/ch1-scenes/taken_hina_v2_b4_collapsed.webp', who: 'GYM FLOOR', txt: 'She collapses onto the varnished boards and does not move again.', ms: 4200 },
   { pa: 1, who: '◉ SCHOOL PA · GŌKI DAIMON', txt: '“Another one brought home.”', ms: 2600 }
 ];
 var _takenCur = null;
@@ -46709,24 +46711,646 @@ function playHinaTakenCutscene(done, opt) {
   if (!host) {
     host = document.createElement('div');
     host.id = 'takenCut';
-    host.innerHTML = '<img class="tc-img" alt=""><div class="tc-vig"></div><div class="tc-cap"><b></b><span></span></div><div class="tc-pa"><span class="pa-tag"></span><div class="pa-line"></div></div><button type="button" class="tc-skip">Skip</button>';
+    host.innerHTML = '<canvas class="tc-cv"></canvas><div class="tc-vig"></div><div class="tc-cap"><b></b><span></span></div><div class="tc-pa"><span class="pa-tag"></span><div class="pa-line"></div></div><button type="button" class="tc-skip">Skip</button>';
     document.body.appendChild(host);
   }
-  if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm);
-  var imgEl = host.querySelector('.tc-img'), capEl = host.querySelector('.tc-cap'),
+  if (!host.querySelector('.tc-cv')) {
+    var oldImg = host.querySelector('.tc-img');
+    var ncv = document.createElement('canvas');
+    ncv.className = 'tc-cv';
+    if (oldImg && oldImg.parentNode) oldImg.parentNode.replaceChild(ncv, oldImg);
+    else host.insertBefore(ncv, host.firstChild);
+  }
+  if (_takenCur) {
+    if (_takenCur.tm) clearTimeout(_takenCur.tm);
+    if (_takenCur.raf) cancelAnimationFrame(_takenCur.raf);
+  }
+  var cv = host.querySelector('.tc-cv'), ctx = cv.getContext('2d'),
+      capEl = host.querySelector('.tc-cap'),
       capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
       paEl = host.querySelector('.tc-pa'), paTag = paEl.querySelector('.pa-tag'), paLine = paEl.querySelector('.pa-line'),
       skipBtn = host.querySelector('.tc-skip');
-  var idx = 0, closed = false;
-  HINA_TAKEN_BEATS.forEach(function (B) { if (B.img) { var pre = new Image(); pre.src = B.img; } });
+  var idx = 0, closed = false, rafId = 0, beatStart = performance.now(), beatDur = 4800;
+  var imgs = {};
+  HINA_TAKEN_BEATS.forEach(function (B) {
+    if (B.img) {
+      var im = new Image();
+      im.src = B.img;
+      imgs[B.img] = im;
+    }
+  });
+
+  /* Deterministic seeded particle pools for smooth 60fps animation */
+  var rainDrops = [];
+  for (var ri = 0; ri < 44; ri++) {
+    rainDrops.push({ x: 455 + ((ri * 67) % 260), y: (ri * 59) % 640, sp: 240 + (ri % 5) * 55, len: 18 + (ri % 4) * 9, a: 0.22 + (ri % 4) * 0.09 });
+  }
+  var mistPuffs = [];
+  for (var mi = 0; mi < 18; mi++) {
+    mistPuffs.push({ x: 80 + ((mi * 97) % 560), y: 260 + ((mi * 73) % 620), r: 75 + (mi % 5) * 28, ph: mi * 0.9, sp: 0.55 + (mi % 4) * 0.22 });
+  }
+  var soulOrbs = [];
+  for (var si = 0; si < 64; si++) {
+    soulOrbs.push({
+      sx: 278 + ((si * 43) % 164),
+      sy: 748 + ((si * 71) % 240),
+      cx: 170 + ((si * 89) % 380),
+      cy: 510 + ((si * 53) % 210),
+      ph: (si / 64),
+      sp: 0.42 + (si % 6) * 0.11,
+      sz: 2.2 + (si % 5) * 1.4,
+      cyan: (si % 3) !== 0
+    });
+  }
+  var dustMotes = [];
+  for (var di = 0; di < 28; di++) {
+    dustMotes.push({ x: 60 + ((di * 83) % 600), y: 70 + ((di * 67) % 680), r: 1.2 + (di % 3) * 0.85, ph: di * 1.3, sp: 0.25 + (di % 4) * 0.12 });
+  }
+  /* Beat 2 signature calligraphy path on Mizuno's clipboard (720x1280 image space) */
+  var sigPts = [
+    [392, 862], [402, 853], [410, 868], [418, 856], [426, 875], [435, 860],
+    [445, 877], [456, 864], [467, 882], [479, 868], [492, 888], [505, 878], [520, 899]
+  ];
+  var sigSegs = [], sigTotal = 0;
+  for (var sp = 1; sp < sigPts.length; sp++) {
+    var ddx = sigPts[sp][0] - sigPts[sp - 1][0], ddy = sigPts[sp][1] - sigPts[sp - 1][1];
+    var dl = Math.hypot(ddx, ddy);
+    sigSegs.push(dl);
+    sigTotal += dl;
+  }
+
+  function resizeCv() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(host.clientWidth || window.innerWidth || 390));
+    var h = Math.max(1, Math.round(host.clientHeight || window.innerHeight || 844));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    return { w: w, h: h, dpr: dpr };
+  }
+
+  /* Cover-fit transform mapping 720x1280 image coordinates into viewport */
+  function beginImgSpace(g, vw, vh, iw, ih, sc, tx, ty, rot) {
+    var base = Math.max(vw / iw, vh / ih);
+    var s = base * sc;
+    g.save();
+    g.translate(vw * 0.5 + tx, vh * 0.48 + ty);
+    if (rot) g.rotate(rot);
+    g.scale(s, s);
+    g.translate(-iw * 0.5, -ih * 0.48);
+  }
+
+  function drawBeat1Drag(g, im, vw, vh, elap, u) {
+    var iw = im.naturalWidth || 720, ih = im.naturalHeight || 1280;
+    /* 4 rhythmic haul cycles: sharp yank -> floor heel-scrape -> kick/resist */
+    var cyc = (elap / 1120);
+    var f = cyc - Math.floor(cyc);
+    var haulSnap = f < 0.24 ? Math.sin((f / 0.24) * Math.PI) : 0;
+    var scrapeOn = f >= 0.16 && f < 0.62 ? Math.sin(((f - 0.16) / 0.46) * Math.PI) : 0;
+    var resist = f >= 0.62 ? Math.sin(((f - 0.62) / 0.38) * Math.PI * 3) * (1 - (f - 0.62) / 0.38) : 0;
+
+    /* Tight handheld camera: starts close on Hina, yanked steadily backward down the hallway */
+    var sc = 1.18 - u * 0.13 + haulSnap * 0.032;
+    var shakeX = haulSnap * Math.sin(elap * 0.055) * 7.5 + scrapeOn * Math.sin(elap * 0.095) * 2.8 + resist * 5.2;
+    var shakeY = -haulSnap * 9.5 + scrapeOn * Math.cos(elap * 0.085) * 2.4 + Math.abs(resist) * 2.5;
+    var tx = (0.5 - u) * 14 + shakeX;
+    var ty = 22 - u * 34 + shakeY;
+    var rot = (haulSnap * -0.022) + (resist * 0.015) + Math.sin(elap * 0.004) * 0.006;
+
+    beginImgSpace(g, vw, vh, iw, ih, sc, tx, ty, rot);
+    g.drawImage(im, 0, 0, iw, ih);
+
+    /* Overhead fluorescent ceiling lamp cold flicker */
+    var flk = (Math.sin(elap * 0.027) > 0.78 || Math.sin(elap * 0.071) > 0.91) ? 0.34 : 0.07;
+    var lg = g.createRadialGradient(270, 62, 8, 270, 110, 320);
+    lg.addColorStop(0, 'rgba(210,230,255,' + flk.toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(120,145,210,0)');
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    g.fillStyle = lg;
+    g.fillRect(0, 0, iw, 460);
+    g.restore();
+
+    /* Streaming rain down the tall right-hand windows */
+    g.save();
+    g.strokeStyle = 'rgba(190,215,255,0.42)';
+    g.lineWidth = 1.6;
+    for (var i = 0; i < rainDrops.length; i++) {
+      var rd = rainDrops[i];
+      var ry = (rd.y + (elap * 0.001) * rd.sp) % 640;
+      g.globalAlpha = rd.a;
+      g.beginPath();
+      g.moveTo(rd.x, ry);
+      g.lineTo(rd.x - 4, ry + rd.len);
+      g.stroke();
+    }
+    g.restore();
+
+    /* Churning hallway mist & dark-violet haze pulling backward with the enforcers */
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    for (var m = 0; m < mistPuffs.length; m++) {
+      var mp = mistPuffs[m];
+      var drift = ((elap * 0.045 * mp.sp) + m * 41) % 240;
+      var mx = mp.x + Math.sin(elap * 0.0018 + mp.ph) * 24 + haulSnap * 14;
+      var my = mp.y - drift * 0.45;
+      var mg = g.createRadialGradient(mx, my, 4, mx, my, mp.r);
+      mg.addColorStop(0, 'rgba(148,118,188,' + (0.08 + haulSnap * 0.06).toFixed(3) + ')');
+      mg.addColorStop(1, 'rgba(70,40,120,0)');
+      g.fillStyle = mg;
+      g.beginPath();
+      g.arc(mx, my, mp.r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    /* Enforcers' glowing purple eyes flaring on each yank */
+    var eyePts = [[276, 333], [311, 331], [495, 353], [530, 359]];
+    var eyeA = 0.52 + 0.36 * haulSnap + 0.12 * Math.sin(elap * 0.012);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (var ei = 0; ei < eyePts.length; ei++) {
+      var ex = eyePts[ei][0], ey = eyePts[ei][1];
+      var eg = g.createRadialGradient(ex, ey, 0.5, ex, ey, 11 + haulSnap * 5);
+      eg.addColorStop(0, 'rgba(245,215,255,' + (eyeA * 0.85).toFixed(3) + ')');
+      eg.addColorStop(0.4, 'rgba(175,78,255,' + (eyeA * 0.55).toFixed(3) + ')');
+      eg.addColorStop(1, 'rgba(120,30,220,0)');
+      g.fillStyle = eg;
+      g.beginPath();
+      g.arc(ex, ey, 12 + haulSnap * 5, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    /* Animated heel-scrape scuff lines, wet water-spray & floor splashes from Hina's scraping shoes */
+    var shoes = [[58, 986], [136, 1004]];
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    for (var sh = 0; sh < shoes.length; sh++) {
+      var sx = shoes[sh][0], sy = shoes[sh][1];
+      /* Dynamic wet scuff streak trailing behind her heels as she is dragged back */
+      g.strokeStyle = 'rgba(225,238,255,' + (0.28 + scrapeOn * 0.45 + haulSnap * 0.2).toFixed(3) + ')';
+      g.lineWidth = 2.6 + scrapeOn * 1.8;
+      g.beginPath();
+      g.moveTo(sx, sy);
+      g.lineTo(sx - 34 - scrapeOn * 42 - u * 25, sy + 24 + scrapeOn * 28);
+      g.stroke();
+      /* Water splash droplets spraying outward on scrape & yank */
+      for (var dp = 0; dp < 9; dp++) {
+        var age = ((elap * 0.0024 + dp * 0.13 + sh * 0.37) % 1);
+        var ang = 2.1 + (dp % 5) * 0.26;
+        var dist = age * (48 + haulSnap * 34 + scrapeOn * 26);
+        var px = sx + Math.cos(ang) * dist;
+        var py = sy + Math.sin(ang) * dist * 0.55 - Math.sin(age * Math.PI) * 26;
+        g.fillStyle = 'rgba(215,232,255,' + ((1 - age) * (0.45 + scrapeOn * 0.4)).toFixed(3) + ')';
+        g.beginPath();
+        g.arc(px, py, 2.2 + (1 - age) * 2.4, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+
+    /* Radial anime drag motion lines snapping on every haul tug */
+    if (haulSnap > 0.08 || Math.abs(resist) > 0.25) {
+      var mlA = Math.max(haulSnap * 0.55, Math.abs(resist) * 0.3);
+      g.save();
+      g.strokeStyle = 'rgba(230,220,255,' + mlA.toFixed(3) + ')';
+      g.lineWidth = 2;
+      for (var ln = 0; ln < 18; ln++) {
+        var a = (ln / 18) * Math.PI * 2 + Math.floor(elap / 80) * 0.17;
+        var r0 = 270 + (ln % 3) * 45;
+        var r1 = 680;
+        g.beginPath();
+        g.moveTo(360 + Math.cos(a) * r0, 560 + Math.sin(a) * r0);
+        g.lineTo(360 + Math.cos(a) * r1, 560 + Math.sin(a) * r1);
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function drawBeat2Mizuno(g, im, vw, vh, elap, u) {
+    var iw = im.naturalWidth || 720, ih = im.naturalHeight || 1280;
+    /* Mizuno foreground stays chillingly rock-steady (tiny slow push-in only, zero shake) */
+    var sc = 1.03 + u * 0.045;
+    beginImgSpace(g, vw, vh, iw, ih, sc, 0, -u * 6, 0);
+    g.drawImage(im, 0, 0, iw, ih);
+
+    /* 1. LEFT DOORWAY: Sharp physical struggle jolts & churning purple smog as Hina fights the two enforcers */
+    var stCyc = (elap / 680);
+    var sf = stCyc - Math.floor(stCyc);
+    var jolt = sf < 0.34 ? Math.sin((sf / 0.34) * Math.PI) : 0;
+    var jx = jolt * Math.sin(elap * 0.08) * 15 + Math.sin(elap * 0.022) * 4.5;
+    var jy = jolt * Math.cos(elap * 0.065) * 11 - u * 18;
+    var jrot = jolt * Math.sin(elap * 0.05) * 0.032;
+
+    g.save();
+    g.beginPath();
+    g.rect(78, 128, 304, 960);
+    g.clip();
+
+    /* Draw thrashing doorway figure group with struggle jolts */
+    g.save();
+    g.translate(230 + jx, 580 + jy);
+    g.rotate(jrot);
+    g.scale(1.04 + jolt * 0.025, 1.04 + jolt * 0.025);
+    g.translate(-230, -580);
+    g.drawImage(im, 0, 0, iw, ih);
+    g.restore();
+
+    /* Roaring purple smog swirling inside the doorway behind Hina */
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    for (var sm = 0; sm < 10; sm++) {
+      var sx = 115 + ((sm * 47) % 235) + Math.sin(elap * 0.003 + sm) * 26;
+      var sy = 160 + (((sm * 93) - elap * 0.075) % 860 + 860) % 860;
+      var sr = 58 + (sm % 4) * 22;
+      var sg = g.createRadialGradient(sx, sy, 4, sx, sy, sr);
+      sg.addColorStop(0, 'rgba(182,76,255,' + (0.24 + jolt * 0.14).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(90,20,160,0)');
+      g.fillStyle = sg;
+      g.beginPath();
+      g.arc(sx, sy, sr, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    /* Enforcers' glowing eyes flaring inside the doorway */
+    var dEyes = [[170 + jx, 390 + jy], [200 + jx, 388 + jy], [306 + jx, 405 + jy], [334 + jx, 406 + jy]];
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (var de = 0; de < dEyes.length; de++) {
+      var deg = g.createRadialGradient(dEyes[de][0], dEyes[de][1], 0.5, dEyes[de][0], dEyes[de][1], 9 + jolt * 4);
+      deg.addColorStop(0, 'rgba(250,220,255,0.75)');
+      deg.addColorStop(0.45, 'rgba(180,68,255,0.48)');
+      deg.addColorStop(1, 'rgba(120,20,220,0)');
+      g.fillStyle = deg;
+      g.beginPath();
+      g.arc(dEyes[de][0], dEyes[de][1], 10 + jolt * 4, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+
+    /* Sharp impact/struggle motion streaks around Hina when she thrashes */
+    if (jolt > 0.18) {
+      g.save();
+      g.strokeStyle = 'rgba(240,210,255,' + (jolt * 0.52).toFixed(3) + ')';
+      g.lineWidth = 2.2;
+      for (var sl = 0; sl < 9; sl++) {
+        var sa = (sl / 9) * Math.PI * 2 + Math.floor(elap / 70) * 0.3;
+        g.beginPath();
+        g.moveTo(225 + Math.cos(sa) * 85, 580 + Math.sin(sa) * 105);
+        g.lineTo(225 + Math.cos(sa) * 170, 580 + Math.sin(sa) * 195);
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.restore(); /* end doorway clip */
+
+    /* 2. FOREGROUND CLIPBOARD: Clean paper patch + progressive real-time ink signature + moving painted pen hand */
+    /* Cover the pre-painted red zig-zag line cleanly with shaded paper so signature draws live from blank */
+    g.save();
+    var pGrad = g.createLinearGradient(390, 845, 535, 912);
+    pGrad.addColorStop(0, '#5a5b5f');
+    pGrad.addColorStop(0.55, '#4b4c52');
+    pGrad.addColorStop(1, '#3e4047');
+    g.fillStyle = pGrad;
+    g.beginPath();
+    g.moveTo(395, 846);
+    g.lineTo(532, 873);
+    g.lineTo(520, 916);
+    g.lineTo(384, 885);
+    g.closePath();
+    g.fill();
+    /* Subtle ruled clipboard form lines on the fresh paper */
+    g.strokeStyle = 'rgba(24,24,30,0.42)';
+    g.lineWidth = 1.2;
+    for (var rl = 0; rl < 3; rl++) {
+      g.beginPath();
+      g.moveTo(392 - rl * 3, 858 + rl * 13);
+      g.lineTo(526 - rl * 3, 885 + rl * 13);
+      g.stroke();
+    }
+    g.restore();
+
+    /* Compute progressive signature tip position along sigPts (u = 0.08 .. 0.84) */
+    var sigP = Math.max(0, Math.min(1, (u - 0.08) / 0.76));
+    var targetLen = sigP * sigTotal;
+    var tipX = sigPts[0][0], tipY = sigPts[0][1];
+
+    g.save();
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    if (sigP > 0.001) {
+      /* Rich dark crimson-ink signature stroke + subtle ink bleed */
+      g.strokeStyle = 'rgba(138,16,32,0.95)';
+      g.lineWidth = 4.2;
+      g.beginPath();
+      g.moveTo(sigPts[0][0], sigPts[0][1]);
+      var acc = 0;
+      for (var k = 0; k < sigSegs.length; k++) {
+        var slen = sigSegs[k];
+        if (acc + slen <= targetLen) {
+          g.lineTo(sigPts[k + 1][0], sigPts[k + 1][1]);
+          tipX = sigPts[k + 1][0];
+          tipY = sigPts[k + 1][1];
+          acc += slen;
+        } else {
+          var rem = (targetLen - acc) / Math.max(0.001, slen);
+          tipX = sigPts[k][0] + (sigPts[k + 1][0] - sigPts[k][0]) * rem;
+          tipY = sigPts[k][1] + (sigPts[k + 1][1] - sigPts[k][1]) * rem;
+          g.lineTo(tipX, tipY);
+          break;
+        }
+      }
+      g.stroke();
+      /* Sharp dark ink core */
+      g.strokeStyle = '#2d040a';
+      g.lineWidth = 2.1;
+      g.stroke();
+    }
+    g.restore();
+
+    /* Crisp subtle pen-writing wrist motion with zero double-hand ghosting + live stylus nib tracking the ink tip */
+    if (sigP > 0.01 && sigP < 0.995) {
+      g.save();
+      /* Subtle sleek dark-lacquer pen tip angled from Mizuno's grip straight to the live ink point */
+      g.strokeStyle = 'rgba(42,16,14,0.92)';
+      g.lineWidth = 4.2;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(432, 838);
+      g.lineTo(tipX, tipY);
+      g.stroke();
+      g.strokeStyle = 'rgba(198,170,152,0.75)';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(432 + (tipX - 432) * 0.72, 838 + (tipY - 838) * 0.72);
+      g.lineTo(tipX, tipY);
+      g.stroke();
+      g.restore();
+    }
+
+    /* Subtle metallic pen-nib glint while actively writing */
+    if (sigP > 0.02 && sigP < 0.99) {
+      var nibA = 0.55 + 0.4 * Math.sin(elap * 0.025);
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var ng = g.createRadialGradient(tipX, tipY, 0.5, tipX, tipY, 14);
+      ng.addColorStop(0, 'rgba(255,244,220,' + nibA.toFixed(3) + ')');
+      ng.addColorStop(0.45, 'rgba(255,140,160,' + (nibA * 0.55).toFixed(3) + ')');
+      ng.addColorStop(1, 'rgba(255,80,100,0)');
+      g.fillStyle = ng;
+      g.beginPath();
+      g.arc(tipX, tipY, 14, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+
+    /* Cold razor-sharp anime glasses glint as he finishes checking Hina off (u = 0.78 .. 0.96) */
+    if (u > 0.78 && u < 0.97) {
+      var gp = (u - 0.78) / 0.19;
+      var gx = 456 + gp * 140;
+      var ga = Math.sin(gp * Math.PI) * 0.85;
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      g.strokeStyle = 'rgba(245,248,255,' + ga.toFixed(3) + ')';
+      g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(gx - 18, 374);
+      g.lineTo(gx + 10, 408);
+      g.stroke();
+      var gg = g.createRadialGradient(gx, 388, 1, gx, 388, 28);
+      gg.addColorStop(0, 'rgba(255,255,255,' + ga.toFixed(3) + ')');
+      gg.addColorStop(1, 'rgba(200,220,255,0)');
+      g.fillStyle = gg;
+      g.beginPath();
+      g.arc(gx, 388, 28, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function drawBeat3Drain(g, im, vw, vh, elap, u) {
+    var iw = im.naturalWidth || 720, ih = im.naturalHeight || 1280;
+    /* Rising suction/pull camera tremble & slow lean toward Goki's siphon palm */
+    var ramp = Math.pow(u, 1.35);
+    var trem = 0.7 + ramp * 4.8;
+    var tx = Math.sin(elap * 0.048) * trem + Math.cos(elap * 0.083) * trem * 0.5;
+    var ty = Math.cos(elap * 0.057) * trem - u * 18;
+    var sc = 1.03 + u * 0.095 + Math.sin(elap * 0.015) * (0.008 * ramp);
+    var rot = Math.sin(elap * 0.029) * (0.003 + ramp * 0.011);
+
+    beginImgSpace(g, vw, vh, iw, ih, sc, tx, ty, rot);
+    g.drawImage(im, 0, 0, iw, ih);
+
+    /* Hina's kneeling body trembles and slumps subtly as her spirit drains (soft radial wash, zero rectangular edge) */
+    var hSlumpY = u * 10 + Math.cos(elap * 0.075) * (1.0 + ramp * 1.8);
+    g.save();
+    var coldG = g.createRadialGradient(355, 910, 30, 355, 920, 260);
+    coldG.addColorStop(0, 'rgba(110,145,188,' + (u * 0.22).toFixed(3) + ')');
+    coldG.addColorStop(0.65, 'rgba(90,110,160,' + (u * 0.1).toFixed(3) + ')');
+    coldG.addColorStop(1, 'rgba(70,80,140,0)');
+    g.fillStyle = coldG;
+    g.beginPath();
+    g.arc(355, 920, 260, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+
+    /* Pulsing purple god-rays from high gym windows */
+    var rayPulse = 0.14 + 0.16 * Math.sin(elap * 0.008) + ramp * 0.18;
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    var rg = g.createLinearGradient(360, 40, 360, 920);
+    rg.addColorStop(0, 'rgba(218,165,255,' + rayPulse.toFixed(3) + ')');
+    rg.addColorStop(0.55, 'rgba(155,72,255,' + (rayPulse * 0.55).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(90,20,180,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, iw, 940);
+    g.restore();
+
+    /* Organic wispy ethereal pale-cyan & violet SPIRIT STREAMS tearing out of Hina into Goki's outstretched palm (252, 365) */
+    var palmX = 252, palmY = 365;
+    var origins = [
+      [348, 765 + hSlumpY], [306, 828 + hSlumpY], [394, 838 + hSlumpY],
+      [352, 888 + hSlumpY], [286, 908 + hSlumpY], [412, 896 + hSlumpY]
+    ];
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    for (var rb = 0; rb < origins.length; rb++) {
+      var ox = origins[rb][0], oy = origins[rb][1];
+      var wave1 = Math.sin(elap * 0.0055 + rb * 1.35) * (88 + rb * 10);
+      var wave2 = Math.cos(elap * 0.0048 + rb * 1.9) * (66 + rb * 8);
+      var c1x = ox + wave1, c1y = oy - 180;
+      var c2x = palmX + wave2, c2y = palmY + 145;
+      var rAlpha = 0.22 + ramp * 0.34 + 0.1 * Math.sin(elap * 0.009 + rb);
+
+      /* Soft wide translucent violet-cyan spirit smoke aura */
+      var rGrad = g.createLinearGradient(ox, oy, palmX, palmY);
+      rGrad.addColorStop(0, 'rgba(130,238,255,0)');
+      rGrad.addColorStop(0.18, 'rgba(135,235,255,' + (rAlpha * 0.65).toFixed(3) + ')');
+      rGrad.addColorStop(0.6, 'rgba(182,110,255,' + (rAlpha * 0.72).toFixed(3) + ')');
+      rGrad.addColorStop(1, 'rgba(245,235,255,' + (rAlpha * 0.85).toFixed(3) + ')');
+      g.strokeStyle = rGrad;
+      g.lineWidth = 11 + (rb % 3) * 3 + ramp * 4;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(ox, oy);
+      g.bezierCurveTo(c1x, c1y, c2x, c2y, palmX, palmY);
+      g.stroke();
+
+      /* Delicate ethereal pale-cyan soul filament inside the wisp */
+      g.strokeStyle = 'rgba(215,250,255,' + (rAlpha * 0.78).toFixed(3) + ')';
+      g.lineWidth = 1.6 + ramp * 1.1;
+      g.stroke();
+    }
+
+    /* 64 luminous soul-orbs & spirit embers streaming from Hina straight into Goki's hand */
+    for (var s = 0; s < soulOrbs.length; s++) {
+      var so = soulOrbs[s];
+      var t = (so.ph + (elap * 0.00058 * so.sp) * (0.85 + ramp * 0.85)) % 1;
+      var inv = 1 - t;
+      /* Quadratic Bezier accelerating into palm */
+      var eT = t * t * (3 - 2 * t);
+      var iT = 1 - eT;
+      var px = iT * iT * so.sx + 2 * iT * eT * (so.cx + Math.sin(elap * 0.005 + s) * 32) + eT * eT * palmX;
+      var py = iT * iT * (so.sy + hSlumpY) + 2 * iT * eT * so.cy + eT * eT * palmY;
+      var a = Math.sin(t * Math.PI) * (0.55 + ramp * 0.45);
+      var rad = so.sz * (1.25 - t * 0.55) * (1 + ramp * 0.4);
+      g.fillStyle = so.cyan
+        ? ('rgba(175,248,255,' + a.toFixed(3) + ')')
+        : ('rgba(215,155,255,' + a.toFixed(3) + ')');
+      g.beginPath();
+      g.arc(px, py, rad, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    /* Pulsing violet-white siphon vortex spinning around Goki's outstretched palm */
+    var vRad = 46 + ramp * 48 + Math.sin(elap * 0.022) * 10;
+    var vg = g.createRadialGradient(palmX, palmY, 4, palmX, palmY, vRad);
+    vg.addColorStop(0, 'rgba(255,255,255,' + (0.65 + ramp * 0.35).toFixed(3) + ')');
+    vg.addColorStop(0.3, 'rgba(185,235,255,' + (0.48 + ramp * 0.32).toFixed(3) + ')');
+    vg.addColorStop(0.65, 'rgba(165,70,255,' + (0.34 + ramp * 0.25).toFixed(3) + ')');
+    vg.addColorStop(1, 'rgba(100,20,200,0)');
+    g.fillStyle = vg;
+    g.beginPath();
+    g.arc(palmX, palmY, vRad, 0, Math.PI * 2);
+    g.fill();
+
+    /* Spinning vortex arcs around palm */
+    g.strokeStyle = 'rgba(235,245,255,' + (0.4 + ramp * 0.45).toFixed(3) + ')';
+    g.lineWidth = 2.4;
+    for (var va = 0; va < 4; va++) {
+      var a0 = elap * 0.008 + va * (Math.PI * 0.5);
+      g.beginPath();
+      g.arc(palmX, palmY, 24 + va * 12 + ramp * 10, a0, a0 + 1.25);
+      g.stroke();
+    }
+
+    /* Goki's eyes flaring sharp white-violet */
+    var gEyes = [[342, 245], [384, 245]];
+    for (var ge = 0; ge < gEyes.length; ge++) {
+      var geg = g.createRadialGradient(gEyes[ge][0], gEyes[ge][1], 0.5, gEyes[ge][0], gEyes[ge][1], 8 + ramp * 6);
+      geg.addColorStop(0, 'rgba(255,255,255,' + (0.6 + ramp * 0.35).toFixed(3) + ')');
+      geg.addColorStop(0.45, 'rgba(188,100,255,' + (0.42 + ramp * 0.25).toFixed(3) + ')');
+      geg.addColorStop(1, 'rgba(120,30,220,0)');
+      g.fillStyle = geg;
+      g.beginPath();
+      g.arc(gEyes[ge][0], gEyes[ge][1], 8 + ramp * 6, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    /* Climax white-violet surge right before abrupt hard cut to Beat 4 */
+    if (u > 0.88) {
+      var flash = Math.pow((u - 0.88) / 0.12, 1.5);
+      g.fillStyle = 'rgba(235,220,255,' + (flash * 0.88).toFixed(3) + ')';
+      g.fillRect(0, 0, iw, ih);
+    }
+    g.restore();
+    g.restore();
+  }
+
+  function drawBeat4Collapsed(g, im, vw, vh, elap) {
+    var iw = im.naturalWidth || 720, ih = im.naturalHeight || 1280;
+    /* 100% LOCKED DEAD-STILL CAMERA — zero shake, zero pan, zero breathing, zero motion on Hina */
+    beginImgSpace(g, vw, vh, iw, ih, 1.0, 0, 0, 0);
+    g.drawImage(im, 0, 0, iw, ih);
+
+    /* ONLY cold ambient environment moves around her (strictly above y=855 so her lifeless eyes stay 100% clear) */
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    /* Faint slow dark-violet smog wisps rising off Goki's distant silhouette */
+    for (var w = 0; w < 8; w++) {
+      var wx = 265 + ((w * 37) % 190) + Math.sin(elap * 0.0009 + w * 1.4) * 18;
+      var wy = 815 - (((elap * 0.022 + w * 88) % 520));
+      var wr = 52 + (w % 3) * 20;
+      var wg = g.createRadialGradient(wx, wy, 4, wx, wy, wr);
+      wg.addColorStop(0, 'rgba(138,74,205,0.11)');
+      wg.addColorStop(1, 'rgba(70,25,130,0)');
+      g.fillStyle = wg;
+      g.beginPath();
+      g.arc(wx, wy, wr, 0, Math.PI * 2);
+      g.fill();
+    }
+    /* Slow cold dust motes drifting in the high purple god-rays */
+    for (var d = 0; d < dustMotes.length; d++) {
+      var dm = dustMotes[d];
+      var dx = dm.x + Math.sin(elap * 0.0007 * dm.sp + dm.ph) * 18;
+      var dy = dm.y + ((elap * 0.009 * dm.sp) % 90) - 45;
+      var da = 0.22 + 0.16 * Math.sin(elap * 0.0018 + dm.ph);
+      g.fillStyle = 'rgba(218,200,255,' + da.toFixed(3) + ')';
+      g.beginPath();
+      g.arc(dx, dy, dm.r, 0, Math.PI * 2);
+      g.fill();
+    }
+    /* Subtle distant overhead window flicker */
+    var fTop = Math.sin(elap * 0.0045) > 0.86 ? 0.09 : 0.02;
+    var fg = g.createLinearGradient(0, 0, 0, 220);
+    fg.addColorStop(0, 'rgba(195,165,245,' + fTop.toFixed(3) + ')');
+    fg.addColorStop(1, 'rgba(120,80,180,0)');
+    g.fillStyle = fg;
+    g.fillRect(0, 0, iw, 220);
+    g.restore();
+    g.restore();
+  }
+
+  function renderFrame(now) {
+    if (closed) return;
+    var B = HINA_TAKEN_BEATS[idx];
+    if (B && !B.pa) {
+      var sz = resizeCv();
+      ctx.save();
+      ctx.setTransform(sz.dpr, 0, 0, sz.dpr, 0, 0);
+      ctx.fillStyle = '#05030a';
+      ctx.fillRect(0, 0, sz.w, sz.h);
+      var im = imgs[B.img];
+      var elap = Math.max(0, now - beatStart);
+      var u = Math.max(0, Math.min(1, elap / Math.max(1, beatDur)));
+      if (im && im.complete && im.naturalWidth > 0) {
+        if (B.kind === 'drag') drawBeat1Drag(ctx, im, sz.w, sz.h, elap, u);
+        else if (B.kind === 'mizuno') drawBeat2Mizuno(ctx, im, sz.w, sz.h, elap, u);
+        else if (B.kind === 'drain') drawBeat3Drain(ctx, im, sz.w, sz.h, elap, u);
+        else drawBeat4Collapsed(ctx, im, sz.w, sz.h, elap);
+      }
+      ctx.restore();
+    }
+    rafId = requestAnimationFrame(renderFrame);
+    if (_takenCur) _takenCur.raf = rafId;
+  }
+
   W.cut = true; W.dlg = true;
   host.classList.add('on');
   ev('world:taken:hina:start');
   function finish() {
     if (closed) return; closed = true;
     if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm);
+    if (rafId) cancelAnimationFrame(rafId);
     _takenCur = null;
     host.classList.remove('on');
+    cv.classList.remove('on', 'hard');
     W.cut = false; W.dlg = false;
     ev('world:taken:hina:end');
     if (typeof done === 'function') done();
@@ -46736,30 +47360,37 @@ function playHinaTakenCutscene(done, opt) {
     if (i >= HINA_TAKEN_BEATS.length) { finish(); return; }
     idx = i;
     var B = HINA_TAKEN_BEATS[i];
+    var scale = opt.speed || 1;
+    beatStart = performance.now();
+    beatDur = Math.round(B.ms / scale);
     ev('world:taken:hina:beat:' + (i + 1));
     if (B.pa) {
-      imgEl.classList.remove('on'); capEl.classList.remove('on');
+      cv.classList.remove('on', 'hard'); capEl.classList.remove('on');
       paTag.textContent = B.who; paLine.textContent = B.txt;
       paEl.classList.add('on');
       try { if (AU && AU.play) AU.play('rumble', { gain: 0.35 }); } catch (e) {}
     } else {
       paEl.classList.remove('on');
-      imgEl.classList.remove('on');
-      imgEl.src = B.img;
-      void imgEl.offsetWidth;
-      imgEl.classList.add('on');
+      if (B.kind === 'collapsed') {
+        /* Abrupt hard cut to dead-still Beat 4 */
+        cv.classList.add('hard', 'on');
+      } else {
+        cv.classList.remove('hard');
+        cv.classList.add('on');
+      }
       capB.textContent = B.who; capS.textContent = B.txt;
       capEl.classList.add('on');
     }
     if (!opt.manual) {
-      var scale = opt.speed || 1;
-      _takenCur.tm = setTimeout(function () { showBeat(i + 1); }, Math.round(B.ms / scale));
+      _takenCur.tm = setTimeout(function () { showBeat(i + 1); }, beatDur);
     }
   }
-  _takenCur = { showBeat: showBeat, finish: finish, tm: null, getBeat: function () { return idx; } };
+  _takenCur = { showBeat: showBeat, finish: finish, tm: null, raf: 0, getBeat: function () { return idx; } };
   skipBtn.onclick = function (e) { e.stopPropagation(); finish(); };
   host.onclick = function () { if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm); showBeat(idx + 1); };
   showBeat(opt.startBeat || 0);
+  rafId = requestAnimationFrame(renderFrame);
+  _takenCur.raf = rafId;
   return _takenCur;
 }
 
@@ -47208,10 +47839,9 @@ function ch1DragSpawn(evDef) {
   var spH = Math.round(SPH * 0.96), spW = Math.round(SPW * 0.96);
   var img1 = IMG[b1 + '_map'] || IMG[b1] || '', img2 = IMG[b2 + '_map'] || IMG[b2] || '', imgV = IMG[evDef.vic + '_map'] || IMG[evDef.vic] || IMG.owv_girl_map || '';
   box.innerHTML =
-    '<i class="de-s de-b1" style="position:absolute;left:' + (-spW * 0.62) + 'px;top:' + (-spH) + 'px;width:' + spW + 'px;height:' + spH + 'px;background:url(' + img1 + ') center bottom/contain no-repeat"></i>' +
-    '<i class="de-s de-v" style="position:absolute;left:' + (-spW * 0.5) + 'px;top:' + (-spH + 4) + 'px;width:' + spW + 'px;height:' + spH + 'px;background:url(' + imgV + ') center bottom/contain no-repeat;filter:saturate(.65) drop-shadow(0 0 6px rgba(170,80,255,.7))"></i>' +
-    '<i class="de-s de-b2" style="position:absolute;left:' + (-spW * 0.34) + 'px;top:' + (-spH + 2) + 'px;width:' + spW + 'px;height:' + spH + 'px;background:url(' + img2 + ') center bottom/contain no-repeat"></i>' +
-    '<span class="de-tag">' + evDef.arch.toUpperCase() + '</span>';
+    '<i class="de-s de-b1" style="position:absolute;left:' + Math.round(-spW * 0.96) + 'px;top:' + (-spH - 2) + 'px;width:' + spW + 'px;height:' + spH + 'px;z-index:1;background:url(' + img1 + ') center bottom/contain no-repeat"></i>' +
+    '<i class="de-s de-b2" style="position:absolute;left:' + Math.round(-spW * 0.04) + 'px;top:' + (-spH - 2) + 'px;width:' + spW + 'px;height:' + spH + 'px;z-index:1;background:url(' + img2 + ') center bottom/contain no-repeat"></i>' +
+    '<i class="de-s de-v" style="position:absolute;left:' + Math.round(-spW * 0.5) + 'px;top:' + (-spH + 5) + 'px;width:' + spW + 'px;height:' + spH + 'px;z-index:2;background:url(' + imgV + ') center bottom/contain no-repeat;filter:saturate(.65) drop-shadow(0 0 6px rgba(170,80,255,.7))"></i>';
   layer.appendChild(box);
   var st = { def: evDef, el: box, x: evDef.x, y: evDef.y, stepT: 0, active: true };
   box.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)';
