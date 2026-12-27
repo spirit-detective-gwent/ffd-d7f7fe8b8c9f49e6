@@ -1178,6 +1178,12 @@
    "reason": "Position, room, carried object, HP/SP and active fighter: new run starts at the school gate, full HP, Ryo leading.",
    "status": "recorded",
    "where": "fresh()"
+  },
+  "ch1DragEv": {
+   "decision": "always_reset",
+   "reason": "Chapter 1 courtyard drag-off event progress: resets cleanly on a new run.",
+   "status": "recorded",
+   "where": "runtime SAVE"
   }
  },
  "local_storage": {
