@@ -291,7 +291,8 @@
         }
         state.current = null;
         stopLanes('ch1:next');
-        return startClip(clip, myTok, null);
+        var playOpt = (opts && opts.source === 'silintro/intro.js SHOTS') ? { gain: 0.74 } : null; /* v6.7.36: intro narrator sits under the score, AAA RPG level */
+        return startClip(clip, myTok, playOpt);
       }).catch(function () { return false; });
     } catch (e) { return Promise.resolve(false); }
   }

@@ -31,13 +31,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.04,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -17.18,
+        "duration_sec": 3.121,
+        "peak_dbfs": -2.07,
+        "rms_dbfs": -18.06,
         "clipped_samples": 0,
         "bytes": 291884
       },
-      "mp3_bytes": 18668,
+      "mp3_bytes": 51116,
       "section": "silhouette_intro"
     },
     {
@@ -53,13 +53,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.652,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.23,
+        "duration_sec": 3.17,
+        "peak_dbfs": -2.44,
+        "rms_dbfs": -17.21,
         "clipped_samples": 0,
         "bytes": 350682
       },
-      "mp3_bytes": 22412,
+      "mp3_bytes": 51884,
       "section": "silhouette_intro"
     },
     {
@@ -75,13 +75,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.039,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -13.2,
+        "duration_sec": 2.325,
+        "peak_dbfs": -3.25,
+        "rms_dbfs": -15.18,
         "clipped_samples": 0,
         "bytes": 195758
       },
-      "mp3_bytes": 12620,
+      "mp3_bytes": 38060,
       "section": "silhouette_intro"
     },
     {
@@ -97,13 +97,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 0.96,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -11.91,
+        "duration_sec": 1.09,
+        "peak_dbfs": -3.34,
+        "rms_dbfs": -16.7,
         "clipped_samples": 0,
         "bytes": 92204
       },
-      "mp3_bytes": 6140,
+      "mp3_bytes": 18476,
       "section": "silhouette_intro"
     },
     {
@@ -119,13 +119,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.91,
+        "duration_sec": 2.25,
+        "peak_dbfs": -2.5,
+        "rms_dbfs": -16.27,
         "clipped_samples": 0,
         "bytes": 222764
       },
-      "mp3_bytes": 14348,
+      "mp3_bytes": 36908,
       "section": "silhouette_intro"
     },
     {
@@ -141,13 +141,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.4,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.09,
+        "duration_sec": 2.3,
+        "peak_dbfs": -2.67,
+        "rms_dbfs": -17.12,
         "clipped_samples": 0,
         "bytes": 230444
       },
-      "mp3_bytes": 14780,
+      "mp3_bytes": 37676,
       "section": "silhouette_intro"
     },
     {
@@ -163,13 +163,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.79,
+        "duration_sec": 2.23,
+        "peak_dbfs": -2.17,
+        "rms_dbfs": -17.53,
         "clipped_samples": 0,
         "bytes": 222764
       },
-      "mp3_bytes": 14348,
+      "mp3_bytes": 36524,
       "section": "silhouette_intro"
     },
     {
@@ -185,13 +185,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.972,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.29,
+        "duration_sec": 2.2,
+        "peak_dbfs": -1.86,
+        "rms_dbfs": -16.07,
         "clipped_samples": 0,
         "bytes": 189342
       },
-      "mp3_bytes": 12332,
+      "mp3_bytes": 36140,
       "section": "silhouette_intro"
     },
     {
@@ -207,13 +207,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.04,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.2,
+        "duration_sec": 2.72,
+        "peak_dbfs": -1.46,
+        "rms_dbfs": -15.66,
         "clipped_samples": 0,
         "bytes": 291884
       },
-      "mp3_bytes": 18668,
+      "mp3_bytes": 44588,
       "section": "silhouette_intro"
     },
     {
@@ -229,13 +229,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.255,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -13.91,
+        "duration_sec": 3.215,
+        "peak_dbfs": -2.44,
+        "rms_dbfs": -15.78,
         "clipped_samples": 0,
         "bytes": 312550
       },
-      "mp3_bytes": 19964,
+      "mp3_bytes": 52268,
       "section": "silhouette_intro"
     },
     {
@@ -251,13 +251,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.28,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.05,
+        "duration_sec": 3.235,
+        "peak_dbfs": -2.17,
+        "rms_dbfs": -17.11,
         "clipped_samples": 0,
         "bytes": 314924
       },
-      "mp3_bytes": 20108,
+      "mp3_bytes": 52652,
       "section": "silhouette_intro"
     },
     {
@@ -273,13 +273,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.041,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.06,
+        "duration_sec": 1.96,
+        "peak_dbfs": -2.56,
+        "rms_dbfs": -16.65,
         "clipped_samples": 0,
         "bytes": 195952
       },
-      "mp3_bytes": 12764,
+      "mp3_bytes": 32300,
       "section": "silhouette_intro"
     },
     {
@@ -296,12 +296,12 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.91,
+        "peak_dbfs": -1.92,
+        "rms_dbfs": -16.11,
         "clipped_samples": 0,
         "bytes": 222764
       },
-      "mp3_bytes": 14348,
+      "mp3_bytes": 38060,
       "section": "silhouette_intro"
     },
     {
@@ -317,13 +317,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.24,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.72,
+        "duration_sec": 2.16,
+        "peak_dbfs": -2.45,
+        "rms_dbfs": -16.65,
         "clipped_samples": 0,
         "bytes": 215084
       },
-      "mp3_bytes": 13916,
+      "mp3_bytes": 35372,
       "section": "silhouette_intro"
     },
     {
@@ -339,13 +339,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.0,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.21,
+        "duration_sec": 1.865,
+        "peak_dbfs": -3.24,
+        "rms_dbfs": -18.18,
         "clipped_samples": 0,
         "bytes": 192044
       },
-      "mp3_bytes": 12476,
+      "mp3_bytes": 30764,
       "section": "silhouette_intro"
     },
     {
@@ -361,13 +361,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.04,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -13.84,
+        "duration_sec": 2.685,
+        "peak_dbfs": -1.76,
+        "rms_dbfs": -15.43,
         "clipped_samples": 0,
         "bytes": 291884
       },
-      "mp3_bytes": 18668,
+      "mp3_bytes": 43820,
       "section": "silhouette_intro"
     },
     {
@@ -383,13 +383,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.08,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -12.32,
+        "duration_sec": 2.05,
+        "peak_dbfs": -2.28,
+        "rms_dbfs": -14.64,
         "clipped_samples": 0,
         "bytes": 199724
       },
-      "mp3_bytes": 12908,
+      "mp3_bytes": 33836,
       "section": "silhouette_intro"
     },
     {
@@ -405,13 +405,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.12,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.02,
+        "duration_sec": 2.64,
+        "peak_dbfs": -2.26,
+        "rms_dbfs": -16.0,
         "clipped_samples": 0,
         "bytes": 299564
       },
-      "mp3_bytes": 19100,
+      "mp3_bytes": 43052,
       "section": "silhouette_intro"
     },
     {
@@ -427,13 +427,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.054,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.43,
+        "duration_sec": 1.76,
+        "peak_dbfs": -2.16,
+        "rms_dbfs": -16.5,
         "clipped_samples": 0,
         "bytes": 197186
       },
-      "mp3_bytes": 12764,
+      "mp3_bytes": 29228,
       "section": "silhouette_intro"
     },
     {
@@ -449,13 +449,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.4,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.85,
+        "duration_sec": 2.675,
+        "peak_dbfs": -2.64,
+        "rms_dbfs": -16.31,
         "clipped_samples": 0,
         "bytes": 230444
       },
-      "mp3_bytes": 14780,
+      "mp3_bytes": 43820,
       "section": "silhouette_intro"
     },
     {
@@ -471,13 +471,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.16,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.67,
+        "duration_sec": 2.025,
+        "peak_dbfs": -1.8,
+        "rms_dbfs": -17.04,
         "clipped_samples": 0,
         "bytes": 207404
       },
-      "mp3_bytes": 13340,
+      "mp3_bytes": 33452,
       "section": "silhouette_intro"
     },
     {
@@ -493,13 +493,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -17.86,
+        "duration_sec": 1.82,
+        "peak_dbfs": -3.7,
+        "rms_dbfs": -18.67,
         "clipped_samples": 0,
         "bytes": 222764
       },
-      "mp3_bytes": 14348,
+      "mp3_bytes": 29996,
       "section": "silhouette_intro"
     },
     {
@@ -515,13 +515,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.12,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -19.64,
+        "duration_sec": 2.505,
+        "peak_dbfs": -2.22,
+        "rms_dbfs": -16.9,
         "clipped_samples": 0,
         "bytes": 299564
       },
-      "mp3_bytes": 19100,
+      "mp3_bytes": 41132,
       "section": "silhouette_intro"
     },
     {
@@ -537,13 +537,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.12,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.69,
+        "duration_sec": 3.335,
+        "peak_dbfs": -2.62,
+        "rms_dbfs": -16.65,
         "clipped_samples": 0,
         "bytes": 299564
       },
-      "mp3_bytes": 19100,
+      "mp3_bytes": 54188,
       "section": "silhouette_intro"
     },
     {
@@ -559,13 +559,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.52,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.38,
+        "duration_sec": 1.405,
+        "peak_dbfs": -3.53,
+        "rms_dbfs": -16.62,
         "clipped_samples": 0,
         "bytes": 145964
       },
-      "mp3_bytes": 9596,
+      "mp3_bytes": 23468,
       "section": "silhouette_intro"
     },
     {
@@ -581,13 +581,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.239,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.65,
+        "duration_sec": 3.21,
+        "peak_dbfs": -2.16,
+        "rms_dbfs": -16.47,
         "clipped_samples": 0,
         "bytes": 310978
       },
-      "mp3_bytes": 19820,
+      "mp3_bytes": 52268,
       "section": "silhouette_intro"
     },
     {
@@ -603,13 +603,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.332,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -17.73,
+        "duration_sec": 1.73,
+        "peak_dbfs": -2.71,
+        "rms_dbfs": -16.27,
         "clipped_samples": 0,
         "bytes": 223944
       },
-      "mp3_bytes": 14492,
+      "mp3_bytes": 28844,
       "section": "silhouette_intro"
     },
     {
@@ -625,13 +625,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.991,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.69,
+        "duration_sec": 2.14,
+        "peak_dbfs": -2.7,
+        "rms_dbfs": -16.18,
         "clipped_samples": 0,
         "bytes": 191156
       },
-      "mp3_bytes": 12332,
+      "mp3_bytes": 35372,
       "section": "silhouette_intro"
     },
     {
@@ -647,13 +647,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.84,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -12.55,
+        "duration_sec": 1.875,
+        "peak_dbfs": -2.85,
+        "rms_dbfs": -14.28,
         "clipped_samples": 0,
         "bytes": 176684
       },
-      "mp3_bytes": 11468,
+      "mp3_bytes": 31148,
       "section": "silhouette_intro"
     },
     {
@@ -669,13 +669,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.4,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -12.86,
+        "duration_sec": 2.72,
+        "peak_dbfs": -2.0,
+        "rms_dbfs": -16.56,
         "clipped_samples": 0,
         "bytes": 230444
       },
-      "mp3_bytes": 14780,
+      "mp3_bytes": 44588,
       "section": "silhouette_intro"
     },
     {
@@ -691,13 +691,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.671,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -12.91,
+        "duration_sec": 1.39,
+        "peak_dbfs": -2.48,
+        "rms_dbfs": -16.48,
         "clipped_samples": 0,
         "bytes": 160494
       },
-      "mp3_bytes": 10460,
+      "mp3_bytes": 23084,
       "section": "silhouette_intro"
     },
     {
@@ -713,13 +713,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.67,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.86,
+        "duration_sec": 1.59,
+        "peak_dbfs": -2.48,
+        "rms_dbfs": -17.22,
         "clipped_samples": 0,
         "bytes": 160366
       },
-      "mp3_bytes": 10460,
+      "mp3_bytes": 26540,
       "section": "silhouette_intro"
     },
     {
@@ -735,13 +735,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.15,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.51,
+        "duration_sec": 2.25,
+        "peak_dbfs": -2.16,
+        "rms_dbfs": -16.42,
         "clipped_samples": 0,
         "bytes": 206428
       },
-      "mp3_bytes": 13340,
+      "mp3_bytes": 36908,
       "section": "silhouette_intro"
     },
     {
@@ -757,13 +757,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.48,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.49,
+        "duration_sec": 2.53,
+        "peak_dbfs": -2.86,
+        "rms_dbfs": -15.92,
         "clipped_samples": 0,
         "bytes": 238124
       },
-      "mp3_bytes": 15356,
+      "mp3_bytes": 41516,
       "section": "silhouette_intro"
     },
     {
@@ -779,13 +779,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.45,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.46,
+        "duration_sec": 1.47,
+        "peak_dbfs": -3.97,
+        "rms_dbfs": -18.22,
         "clipped_samples": 0,
         "bytes": 139260
       },
-      "mp3_bytes": 9164,
+      "mp3_bytes": 24620,
       "section": "silhouette_intro"
     },
     {
@@ -801,13 +801,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.894,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.6,
+        "duration_sec": 1.685,
+        "peak_dbfs": -2.09,
+        "rms_dbfs": -16.5,
         "clipped_samples": 0,
         "bytes": 181850
       },
-      "mp3_bytes": 11756,
+      "mp3_bytes": 28076,
       "section": "silhouette_intro"
     },
     {
@@ -823,13 +823,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.058,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.19,
+        "duration_sec": 1.945,
+        "peak_dbfs": -2.55,
+        "rms_dbfs": -15.32,
         "clipped_samples": 0,
         "bytes": 197616
       },
-      "mp3_bytes": 12764,
+      "mp3_bytes": 32300,
       "section": "silhouette_intro"
     },
     {
@@ -845,13 +845,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.84,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.77,
+        "duration_sec": 1.935,
+        "peak_dbfs": -2.05,
+        "rms_dbfs": -14.8,
         "clipped_samples": 0,
         "bytes": 176684
       },
-      "mp3_bytes": 11468,
+      "mp3_bytes": 31916,
       "section": "silhouette_intro"
     },
     {
@@ -867,13 +867,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.96,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.96,
+        "duration_sec": 3.445,
+        "peak_dbfs": -1.68,
+        "rms_dbfs": -15.33,
         "clipped_samples": 0,
         "bytes": 284204
       },
-      "mp3_bytes": 18236,
+      "mp3_bytes": 56108,
       "section": "silhouette_intro"
     },
     {
@@ -889,13 +889,13 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.24,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.81,
+        "duration_sec": 4.385,
+        "peak_dbfs": -2.33,
+        "rms_dbfs": -16.21,
         "clipped_samples": 0,
         "bytes": 407084
       },
-      "mp3_bytes": 25868,
+      "mp3_bytes": 71084,
       "section": "silhouette_intro"
     },
     {

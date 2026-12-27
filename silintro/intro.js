@@ -1206,7 +1206,7 @@ function IntroAudio() {
   this.raw = {}; this.buf = {}; this.nodes = []; this.fired = {}; this.beds = {};
   this.t = 0; this.paused = false; this.started = false; this.musOff = 0; this.musSrc = null;
   this.duck = 1; this.master = this.musGain = this.duckGain = this.sfxGain = null;
-  this.fadeOutFrom = 128.5; this.fadeOutDur = 2.11; this.alive = true;
+  this.fadeOutFrom = 146.8; this.fadeOutDur = 2.11; /* v6.7.36: fade with the later title card after the voice-timed intro */ this.alive = true;
   this._load = this.load();
 }
 IntroAudio.prototype.load = function () {
@@ -1294,17 +1294,17 @@ IntroAudio.prototype._killNodes = function (fast) {
 };
 // cue table — clock times from tools/tl.js + in-shot peaks in shots.js
 IntroAudio.prototype._oneshots = function () {
-  const land = 44.763, p1 = 47.264, p2 = 48.233, p3 = 49.137, plunge = 66.87, broke = 97.90, found = 121.90;
+  const land = silRemapTime(44.763), p1 = silRemapTime(47.264), p2 = silRemapTime(48.233), p3 = silRemapTime(49.137), plunge = silRemapTime(66.87), broke = silRemapTime(97.90), found = silRemapTime(121.90);
   return [
     // spirit into stone
-    { id: 'magic', t: 28.90, name: 'magic', db: -14 },
-    { id: 'shimmer', t: 29.80, name: 'shimmer', db: -16 },
+    { id: 'magic', t: silRemapTime(28.90), name: 'magic', db: -14 },
+    { id: 'shimmer', t: silRemapTime(29.80), name: 'shimmer', db: -16 },
     // seal flickers, then the rift tears
-    { id: 'flick', t: 34.60, name: 'revswell', db: -12, fadeIn: 0.05 },
-    { id: 'crack', t: 35.70, name: 'crack', db: -12 },
-    { id: 'rift', t: 36.85 - AU_RISER_PEAK, name: 'riser', db: -6, duck: 3, duckAt: 36.85, hold: 0.5 },
+    { id: 'flick', t: silRemapTime(34.60), name: 'revswell', db: -12, fadeIn: 0.05 },
+    { id: 'crack', t: silRemapTime(35.70), name: 'crack', db: -12 },
+    { id: 'rift', t: silRemapTime(36.85) - AU_RISER_PEAK, name: 'riser', db: -6, duck: 3, duckAt: silRemapTime(36.85), hold: 0.5 },
     // Wardens fall
-    { id: 'fallboom', t: 41.00, name: 'boom', db: -12 },
+    { id: 'fallboom', t: silRemapTime(41.00), name: 'boom', db: -12 },
     // fire arrives + landing (hero)
     { id: 'fwhoosh', t: land - AU_FWHOOSH_PEAK, name: 'fwhoosh', db: -6 },
     { id: 'land', t: land, name: 'landboom', db: -2, duck: 6, hold: 0.4, rel: 0.8 },
@@ -1315,18 +1315,18 @@ IntroAudio.prototype._oneshots = function () {
     { id: 'sw3', t: p3, name: 'sword', db: -6, rate: 1.12 },
     { id: 'sw4', t: plunge - 0.18, name: 'sword', db: -5, rate: 0.82 },
     // the true dark at the door
-    { id: 'braam', t: 56.60, name: 'braam', db: -8, duck: 2, hold: 0.6 },
+    { id: 'braam', t: silRemapTime(56.60), name: 'braam', db: -8, duck: 2, hold: 0.6 },
     // sword into the stone
     { id: 'plunge', t: plunge, name: 'synth', db: -6, duck: 3, hold: 0.4 },
     { id: 'plungeSh', t: plunge, name: 'shimmer', db: -14, rate: 0.5 },
     // sealing flash
-    { id: 'sealRev', t: 72.61 - 2.2, name: 'revswell', db: -8 },
-    { id: 'sealWh', t: 72.61, name: 'whump', db: -6, duck: 3, hold: 0.4 },
+    { id: 'sealRev', t: silRemapTime(72.61) - 2.2, name: 'revswell', db: -8 },
+    { id: 'sealWh', t: silRemapTime(72.61), name: 'whump', db: -6, duck: 3, hold: 0.4 },
     // seal breaks (hero, same riser as the first tear)
     { id: 'brokeR', t: broke - AU_RISER_PEAK, name: 'riser', db: -4, duck: 6, duckAt: broke, hold: 0.5, rel: 0.8 },
     { id: 'brokeG', t: broke, name: 'glass', db: -4 },
     // the flame is free, then it finds him
-    { id: 'freeWh', t: 109.50, name: 'fwhoosh2', db: -10 },
+    { id: 'freeWh', t: silRemapTime(109.50), name: 'fwhoosh2', db: -10 },
     { id: 'found', t: found, name: 'flame', db: -6 },
     { id: 'foundB', t: found, name: 'boom', db: -8, duck: 4, hold: 0.35, rel: 0.7 },
     // title slam
@@ -1336,24 +1336,24 @@ IntroAudio.prototype._oneshots = function () {
   ];
 };
 IntroAudio.prototype._bedSpecs = function () {
-  const land = 44.763;
+  const land = silRemapTime(44.763);
   return [
-    { id: 'openWind', name: 'wind', t0: 0.0, t1: 8.0, db: -20, fadeIn: 0.6, fadeOut: 1.4 },
-    { id: 'openDrone', name: 'drone', t0: 0.0, t1: 8.0, db: -22, fadeIn: 0.8, fadeOut: 1.4 },
+    { id: 'openWind', name: 'wind', t0: silRemapTime(0.0), t1: silRemapTime(8.0), db: -20, fadeIn: 0.6, fadeOut: 1.4 },
+    { id: 'openDrone', name: 'drone', t0: silRemapTime(0.0), t1: silRemapTime(8.0), db: -22, fadeIn: 0.8, fadeOut: 1.4 },
     // low army rumble / marching swell as the creatures pour from the rift (hard cut on the landing)
-    { id: 'army1', name: 'army', t0: 36.90, t1: land, db: -16, db1: -9, fadeIn: 0.8, fadeOut: 0.05, cut: 1 },
-    { id: 'army1b', name: 'rumble', t0: 37.40, t1: land, db: -20, db1: -14, fadeIn: 1.0, fadeOut: 0.05, cut: 1 },
+    { id: 'army1', name: 'army', t0: silRemapTime(36.90), t1: land, db: -16, db1: -9, fadeIn: 0.8, fadeOut: 0.05, cut: 1 },
+    { id: 'army1b', name: 'rumble', t0: silRemapTime(37.40), t1: land, db: -20, db1: -14, fadeIn: 1.0, fadeOut: 0.05, cut: 1 },
     // ember crackle under the fading body
-    { id: 'bodyCr', name: 'crackle', t0: 66.90, t1: 72.60, db: -22, fadeIn: 0.4, fadeOut: 1.4 },
+    { id: 'bodyCr', name: 'crackle', t0: silRemapTime(66.90), t1: silRemapTime(72.60), db: -22, fadeIn: 0.4, fadeOut: 1.4 },
     // the army at the door, under the big rift
-    { id: 'army2', name: 'army', t0: 59.44, t1: 66.87, db: -14, db1: -10, fadeIn: 0.6, fadeOut: 0.3 },
+    { id: 'army2', name: 'army', t0: silRemapTime(59.44), t1: silRemapTime(66.87), db: -14, db1: -10, fadeIn: 0.6, fadeOut: 0.3 },
     // quiet centuries / school
-    { id: 'night', name: 'wind', t0: 76.30, t1: 94.60, db: -24, fadeIn: 1.2, fadeOut: 1.5 },
+    { id: 'night', name: 'wind', t0: silRemapTime(76.30), t1: silRemapTime(94.60), db: -24, fadeIn: 1.2, fadeOut: 1.5 },
     // dark pours back into the school, cut at "it wasn't alone"
-    { id: 'army3', name: 'quake', t0: 101.15, t1: 106.90, db: -14, fadeIn: 0.4, fadeOut: 0.15, cut: 1 },
-    { id: 'army3b', name: 'army', t0: 101.15, t1: 106.90, db: -18, db1: -14, fadeIn: 0.5, fadeOut: 0.15, cut: 1 },
+    { id: 'army3', name: 'quake', t0: silRemapTime(101.15), t1: silRemapTime(106.90), db: -14, fadeIn: 0.4, fadeOut: 0.15, cut: 1 },
+    { id: 'army3b', name: 'army', t0: silRemapTime(101.15), t1: silRemapTime(106.90), db: -18, db1: -14, fadeIn: 0.5, fadeOut: 0.15, cut: 1 },
     // ember grows as the flame searches, then the ignite
-    { id: 'searchCr', name: 'crackle', t0: 117.72, t1: 122.80, db: -20, db1: -14, fadeIn: 0.5, fadeOut: 0.8 }
+    { id: 'searchCr', name: 'crackle', t0: silRemapTime(117.72), t1: silRemapTime(122.80), db: -20, db1: -14, fadeIn: 0.5, fadeOut: 0.8 }
   ];
 };
 IntroAudio.prototype._syncBeds = function (t, paused) {
@@ -1446,10 +1446,94 @@ IntroAudio.warm = function () { if (!IntroAudio._warm) IntroAudio._warm = new In
 if (typeof document !== 'undefined') { try { IntroAudio.warm(); } catch (e) {} }
 // ---------- timeline ----------
 // v2: slower - each line holds long enough to read twice, then the image holds a beat
-const lineDur = s => clamp(1.02 + .047 * s.length, 2.0, 3.8), BEAT = .2;
+/* v6.7.36: silhouette captions follow the approved continuous narrator clips.
+   Each caption lasts its clip plus a 0.20s breath. The visual hold sits at the END of the shot,
+   after she finishes, so her speech is not broken up. Emphasis shots linger longer. */
+const VOICE_DUR = {
+  'Before the first cities, there was the dark.': 3.121,
+  'It had no face. It only wanted in.': 3.170,
+  'And there were those who stood against it.': 2.325,
+  'The Wardens.': 1.090,
+  'In the north, they held the passes.': 2.250,
+  'In the south, they held the sands.': 2.300,
+  'By the sea, they held the shore.': 2.230,
+  'But the dark always returned.': 2.200,
+  'So they gave it something it could not break.': 2.720,
+  'A piece of their own spirit, poured into stone.': 3.215,
+  'Shrine by shrine. Seal by seal.': 3.235,
+  'But not every seal held.': 1.960,
+  'Here, the dark ran deepest.': 2.320,
+  'And the Wardens began to fall.': 2.160,
+  'Then the fire came.': 1.865,
+  'A wanderer. No name. No home.': 2.685,
+  'Only a spirit that burned.': 2.050,
+  'For one night, the ridge was saved.': 2.640,
+  'But that was only the beginning.': 1.760,
+  'The true dark was already at the door.': 2.675,
+  'Their spirits were not enough.': 2.025,
+  'So he gave it everything.': 1.820,
+  'His body. His fiery spirit.': 2.505,
+  'Sealed in the stone, holding back the dark.': 3.335,
+  'Centuries passed.': 1.405,
+  'The world forgot the Wardens, and what they gave.': 3.210,
+  'And it forgot the dark.': 1.730,
+  'A school was built on the ridge.': 2.140,
+  'Kitsune Ridge Academy.': 1.875,
+  'Nobody remembered what slept beneath it.': 2.720,
+  'Until someone did.': 1.390,
+  'And the seal broke.': 1.590,
+  'The dark came pouring back in.': 2.250,
+  'Into the halls. Into the students.': 2.530,
+  "But it wasn't alone.": 1.470,
+  'The flame was free.': 1.685,
+  "It didn't look for the strongest.": 1.945,
+  "It didn't look for the kindest.": 1.935,
+  'It looked for a spirit that burned like its own.': 3.445,
+  'And it found the worst student Kitsune Ridge ever had.': 4.385
+};
+const BREATH = 0.20;
+const EMPHASIS = new Set(['fire','slash','burned','saved','rift','door','notenough','everything','body','sealed','school','kitsune','nobody','until','broke','pouring','halls','notalone','free','strongest','kindest','burnedlike','found']);
+const lineDur = s => (VOICE_DUR[s] != null ? VOICE_DUR[s] : clamp(1.02 + .047 * s.length, 2.0, 3.8)) + BREATH;
 const TL = (() => { let T = 0; const caps = []; SHOTS.forEach((s, i) => { s.i = i; s.xf = s.cut === 'hard' || s.cut === 'flash' ? 0 : (s.xf ?? .4); if (i && s.xf) T -= s.xf * .5; s.T = T;
-  let k = T + (s.lead ?? .15); s.lines.forEach(l => { const d = lineDur(l); caps.push({ text: l, t0: k, t1: k + d, acc: s.acc, shot: i }); k += d; }); s.d = (k - T) + (s.tail ?? .2) + (s.lines.length ? BEAT + (s.beat || 0) : 0); T += s.d; });
+  const lead = s.lead ?? .15; /* v6.7.36: keep the next line close; the scene hold is the shot tail */
+  let k = T + lead;
+  s.lines.forEach((l, j) => {
+    const d = lineDur(l);
+    caps.push({ text: l, t0: k, t1: k + d, acc: s.acc, shot: i });
+    k += d;
+    if (j < s.lines.length - 1) k += 0; /* same-shot captions already include the 0.20s breath */
+  });
+  let hold;
+  if (!s.lines.length) hold = s.tail ?? .2;
+  else if (s.id === 'found') hold = 1.55;
+  else if (EMPHASIS.has(s.id)) hold = 1.35;
+  else hold = 0.68;
+  s.hold = hold;
+  s.d = (k - T) + hold;
+  T += s.d; });
   return { shots: SHOTS, caps, total: T, titleAt: SHOTS[SHOTS.length - 1].T }; })();
+/* Keep intro SFX on the shot they were authored against, scaled with that shot's new length. */
+const OLD_SHOT = {
+  dark:[0,4.69], hills:[4.49,7.76], crest:[7.56,11.10], wardens:[10.97,13.68], north:[13.48,16.69], south:[16.49,19.66], sea:[19.46,22.53], returned:[22.33,25.37],
+  sealM:[25.17,28.85], sealD:[28.65,32.43], sealC:[32.23,35.31], ridge:[35.11,37.90], surge:[37.78,40.62], fall:[40.42,43.40], fire:[43.30,47.15], slash:[47.07,50.31],
+  burned:[50.11,53.05], saved:[52.85,56.56], rift:[56.56,59.64], door:[59.44,62.79], notenough:[62.59,65.62], everything:[65.47,69.37], body:[69.22,72.61], sealed:[72.61,76.45],
+  centuries:[76.25,79.50], world:[79.30,83.37], forgot:[83.17,85.92], school:[85.72,88.80], kitsune:[88.65,91.50], nobody:[91.30,94.85], until:[94.65,97.90], broke:[97.90,101.35],
+  pouring:[101.15,104.13], halls:[103.93,107.10], notalone:[106.90,109.55], free:[109.47,112.17], strongest:[111.97,115.09], kindest:[114.89,117.92], burnedlike:[117.72,121.95], found:[121.90,127.01], title:[126.61,131.11]
+};
+function silRemapTime(t) {
+  let best = null;
+  for (const s of SHOTS) {
+    const o = OLD_SHOT[s.id]; if (!o) continue;
+    if (t >= o[0] - 0.001 && t < o[1] - 0.001) best = s;
+  }
+  if (!best) {
+    if (t < 0) return t;
+    best = SHOTS[SHOTS.length - 1];
+  }
+  const o = OLD_SHOT[best.id], od = Math.max(0.01, o[1] - o[0]);
+  const u = (t - o[0]) / od;
+  return best.T + u * best.d;
+}
 function shotAt(t) { let i = 0; while (i + 1 < SHOTS.length && SHOTS[i + 1].T <= t) i++; return i; }
 function specsOf(i) { const s = SHOTS[i]; return s ? Object.values(s.L) : []; }
 
