@@ -1643,6 +1643,19 @@
       },
       "mp3_bytes": 11900,
       "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow"
+    },
+    {
+      "id": "goki_nurse_18_pa",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "Two students who didn't bend… How fascinating. Let's see how long that lasts. Every wing on this campus is sealed behind my smog now—every one except the Library. Mizuno is already lining the next batch up for me. Come save them, Kazan—or listen to how quiet that building gets.",
+      "tts_text": "Two students who didn't bend… How fascinating. Let's see how long that lasts. Every wing on this campus is sealed behind my smog now—every one except the Library. Mizuno is already lining the next batch up for me. Come save them, Kazan—or listen to how quiet that building gets.",
+      "mp3": "goki_nurse_18_pa.mp3",
+      "audio": {
+        "duration_sec": 22.464
+      },
+      "category": "story"
     }
   ],
   "by_text": {
@@ -2071,6 +2084,11 @@
       "mp3": "goki_bark_07.mp3",
       "kind": "bark",
       "id": "goki_bark_07"
+    },
+    "Two students who didn't bend… How fascinating. Let's see how long that lasts. Every wing on this campus is sealed behind my smog now—every one except the Library. Mizuno is already lining the next batch up for me. Come save them, Kazan—or listen to how quiet that building gets.": {
+      "id": "goki_nurse_18_pa",
+      "kind": "line",
+      "mp3": "goki_nurse_18_pa.mp3"
     }
   }
 }

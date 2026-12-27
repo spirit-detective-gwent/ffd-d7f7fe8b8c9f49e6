@@ -515,7 +515,7 @@
     } catch (e) { return false; }
   }
 
-  function barkTick() {
+  function barkTick() { return; /* v6.7.39: random overworld walking mood barks disabled (Ernest, Dec 27 2026) */
     try {
       var t = performance.now();
       if (t - state.lastBarkTry < BARK_TRY_MS) return;
@@ -535,7 +535,7 @@
     try { installWraps(); } catch (e) {}
     try { installObservers(); } catch (e2) {}
     loadManifests();
-    setInterval(function () { installWraps(); barkTick(); }, 1500);
+    setInterval(function () { installWraps(); }, 1500); /* v6.7.39: barkTick disabled */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
@@ -594,6 +594,7 @@
     canonSpeaker: canonSpeaker,
     normText: normText,
     resolve: resolve,
+    say: say,
     playLine: playLine,
     playBark: playBark,
     stop: stop,
