@@ -4592,6 +4592,27 @@ body.fff-dlg-on #qnote{
 /* @@FFF_SM_CSS_END */
 </style>
 <!-- sun3-ember-breaker -->
+
+<style id="ch1-overhaul-css">
+#takenCut,#smogCombo{position:fixed;inset:0;z-index:9800;background:#05030a;display:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#takenCut.on,#smogCombo.on{display:block}
+#takenCut .tc-img,#smogCombo .sc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:0;transition:opacity .45s ease;transform:scale(1.03);will-change:transform,opacity}
+#takenCut .tc-img.on,#smogCombo .sc-img.on{opacity:1;animation:ch1KenBurns 4.8s ease-out forwards}
+@keyframes ch1KenBurns{0%{transform:scale(1.04) translateY(0)}100%{transform:scale(1.11) translateY(-1.5%)}}
+#takenCut .tc-vig,#smogCombo .sc-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(16,6,28,0) 40%,rgba(6,2,14,.84) 100%)}
+#takenCut .tc-cap,#smogCombo .sc-cap{position:absolute;left:16px;right:16px;bottom:28px;padding:14px 16px;border-radius:12px;background:rgba(10,6,20,.88);border:1.5px solid rgba(176,102,255,.45);color:#f4eeff;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.72);opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+#takenCut .tc-cap.on,#smogCombo .sc-cap.on{opacity:1;transform:translateY(0)}
+#takenCut .tc-cap b{display:block;font:900 11px/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#d696ff;margin-bottom:5px}
+#takenCut .tc-pa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:#040208;text-align:center}
+#takenCut .tc-pa.on{display:flex}
+#takenCut .tc-pa .pa-tag{font:900 12px/1 system-ui;letter-spacing:.2em;color:#ff5b9a;padding:6px 12px;border:1.5px solid rgba(255,91,154,.65);border-radius:999px;margin-bottom:16px;background:rgba(60,12,38,.5)}
+#takenCut .tc-pa .pa-line{font:800 italic 24px/1.35 Georgia,serif;color:#fff4fa;text-shadow:0 0 22px rgba(190,80,255,.65);max-width:320px}
+#takenCut .tc-skip,#smogCombo .sc-skip{position:absolute;top:14px;right:14px;z-index:5;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(12,8,24,.72);color:#e9dcff;font:700 12px/1 system-ui;cursor:pointer}
+#smogCombo .sc-wipe{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0}
+#smogCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3200}
+.ch1-drag-ev{position:absolute;left:0;top:0;pointer-events:none;z-index:260}
+.ch1-drag-ev .de-tag{position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;border-radius:6px;background:rgba(28,10,48,.86);border:1px solid rgba(198,128,255,.6);color:#f3e6ff;font:800 9.5px/1.1 system-ui;letter-spacing:.04em}
+</style>
 <style id="gouki-pa-css">/* gouki-pa: Gouki over the school PA (jagged shout bubble + wall horn) */
 #wdlg.scene.pa{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:20px 22px 16px!important;isolation:isolate}
 #wdlg.scene.pa>*{position:relative;z-index:1}
@@ -6978,13 +6999,13 @@ body:has(#wenh.gg291.on) > #toast{z-index:90;}
 <p>The cut lock landing in the Gate Plaza lot (<code>lock_land</code>) is "34 Wrench on concrete floor, indoor, 5 impacts" by Bibow on Freesound, CC0, one impact and its bounce. <a href="https://freesound.org/people/Bibow/sounds/426848/" target="_blank" rel="noopener">https://freesound.org/people/Bibow/sounds/426848/</a></p>
 <p>The scooters wheeled out of the lot (<code>scooter_pull</code>) are "bicycle gravel.wav" by cognito perceptu on Freesound, CC0, trimmed to 1.6s. <a href="https://freesound.org/people/cognito%20perceptu/sounds/17923/" target="_blank" rel="noopener">https://freesound.org/people/cognito%20perceptu/sounds/17923/</a></p>
 <p>The station departure chime (<code>train_depart</code>) is an original synthesised chime made for this game, CC0.</p>
-<h3>Music (streamed from `music/`)</h3>
+<h3>Music (layered Chapter 1 packs + streamed tracks)</h3>
+<ul><li>Chapter One layered soundtrack (<code>music_pack/ch1_layered_v1/</code>): Act 1 &amp; Act 2 3-layer overworld/safe/battle packs, Mizuno, Mai, Kurata, Bandō, and Gōki multi-phase boss packs.</li></ul>
 <ul>
 <li>Silhouette opening (<code>silintro/audio/illusionist.mp3</code>): &lsquo;The Illusionist&rsquo; by Scott Buckley &mdash; released under CC-BY 4.0. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">https://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://www.scottbuckley.com.au/library/the-illusionist/" target="_blank" rel="noopener">https://www.scottbuckley.com.au/library/the-illusionist/</a> Played from the start of the piece through the title card (~130 s). Credit: &lsquo;The Illusionist&rsquo; by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au</li>
 
 <li>Chapter One, the broken shrine at sunset (<code>ch1_shrine.mp3</code>): "Bittersweet" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700004" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700004</a></li>
 <li>Chapter One, the scooter chase to the station (<code>ch1_chase.mp3</code>): "Movement Proposition" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100778" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100778</a></li>
-<li>Chapter One grounds once all four relay bosses are down and the path to Gouki is open (<code>map_post.mp3</code>): "Undaunted" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400025" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400025</a> Edited: 3:17 excerpt on bar lines (95 bpm), the head crossfaded with what follows the cut so it loops as a whole file; level-matched to the other grounds music.</li>
 <li>Chapter Two streets (<code>c2complex.mp3</code>, the Kitsune-Chūō overworld and the landmark rooms that share that street track): "The Complex" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300025" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1300025</a> The street file is the phone stream. The end is crossfaded into the opening so the whole piece loops. The file name is not <code>c2night.mp3</code>: that name on the live host is the older street loop.</li>
 <li>Genji's gym after the boxing lesson (<code>c2descent.mp3</code>): "The Descent" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200094" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200094</a> The file is the original 320 kbps mp3. Until Ryo commits to training (and after the first loss to the enforcer) the gym keeps "The Complex" or "Heartbreaking".</li>
 <li>Genji's gym after the block brawl, the walk to Ban, and the three-day recovery until "Not just for Sota" (<code>c2heartbreak.mp3</code>): "Heartbreaking" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100208</a> The file is the full track, raised 8.2 dB (peak-limited) and re-encoded as a 256 kbps mp3.</li>
@@ -7009,19 +7030,8 @@ body:has(#wenh.gg291.on) > #toast{z-index:90;}
 <li>Battle music while playing as Aoi (<code>battle_aoi.mp3</code>, the whole fight): "Sauropod Spotting" Kevin MacLeod (incompetech.com) Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a></li>
 <!-- music-cred: every track the game streams, credited here (the in-game "Music:" strip is gone) -->
 <li>Opening text and courtyard scene (<code>intro.mp3</code>): "Crypto" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/</a></li>
-<li>Chapter One school grounds (<code>map.mp3</code>): "Hitman" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/</a></li>
 <li>Club Kitsune floor (<code>ck_surf.mp3</code>): "Surf Inspector" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/</a></li>
 <li>Club Kitsune, covert floor music (<code>ck_covert.mp3</code>): "Covert Affair" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/</a></li>
-<li>The Library (<code>lib.mp3</code>): "Hunted by the Evil" by Umplix, CC0 1.0 (public domain dedication). <a href="https://opengameart.org/content/hunted-by-the-evil" target="_blank" rel="noopener">https://opengameart.org/content/hunted-by-the-evil</a></li>
-<li>The Art &amp; Music Wing (<code>metaphysik.mp3</code>): "Metaphysik" Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Source: <a href="https://incompetech.com/music/royalty-free/" target="_blank" rel="noopener">https://incompetech.com/music/royalty-free/</a></li>
-<li>Fighting the librarian, Mizuno (<code>battle_mizuno.mp3</code>): "Tension Theme" by Umplix, CC0 1.0 (public domain dedication). <a href="https://opengameart.org/content/tension-theme" target="_blank" rel="noopener">https://opengameart.org/content/tension-theme</a></li>
-<li>Fighting Mai (<code>battle_mai.mp3</code>): "Puzzle Clues" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>The cafeteria (<code>cafe.mp3</code>): "Monster Stake Out" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>Fighting Kurata (<code>battle_kurata.mp3</code>): "Beware of the Blob" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>The sports field and storehouse (<code>field.mp3</code>): "Wicked Dreams" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>Fighting Bando (<code>battle_bando.mp3</code>): "Steamtech Mayhem" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>The gym (<code>gym.mp3</code>): "The Island of Dr. Sinister" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
-<li>Fighting Gouki (<code>battle_gouki.mp3</code>): "Time Running Out" by Eric Matyas, www.soundimage.org. Soundimage International Public License (attribution). <a href="https://soundimage.org/attribution-info/" target="_blank" rel="noopener">https://soundimage.org/attribution-info/</a></li>
 <li>Shōnen Showdown and Kitsune BOY fighter themes (<code>fg_ryo.mp3</code> "Gale Clash", <code>fg_aoi.mp3</code> "Lotus Veil", <code>fg_masa.mp3</code> "Honor Roll", <code>fg_nails.mp3</code> "Chūō Midnight", <code>fg_goda.mp3</code> "Cabinet Thunder", <code>fg_jin.mp3</code> "Neon Turf"): original music made for this game.</li>
 <li>Kitsune Bay harbor and the Tide-Gate fight (<code>c3harbor.mp3</code> "Kitsune Bay at Low Tide", <code>battle_hakuen.mp3</code> "The Preceptor of the Tide-Gate"): original music made for this game.</li>
 <li>"Funk Game Loop" (title), "Strength of the Titans" (victory), "Greta Sting" (defeat) by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">http://creativecommons.org/licenses/by/4.0/</a> Title, both battle tracks, victory, and defeat are the stereo masters Ernest picked. The two battle tracks are trimmed to a loop region on bar boundaries (seamless loop; <code>tools/make_loop.py</code>); no other changes. (Older builds v1/v2 also used "Go Cart - Loop Mix" and "Kick Shock" by Kevin MacLeod, CC BY 4.0; still in <code>music/</code> for those builds.)</li>
@@ -8195,12 +8205,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = E; else ro
 'use strict';
 var A = { ctx: null, master: null, fx: null, mus: null, vox: null, buf: {}, sfxOn: true, musicOn: true, musVol: 1, sfxVol: 1, ready: false, live: [], mono: {},
   track: null, want: null, src: null, sg: null, mbuf: {}, loading: {}, ducked: false };
-var MUSIC_DIR = 'music/', TRACKS = { ch1_shrine: 1, ch1_chase: 1, c3harbor: 1, battle_hakuen: 1, title: 1, battle_ryo: 1, battle_aoi: 1, victory: 1, defeat: 1, map: 1, map_post: 1, intro: 1, lib: 1, battle_mizuno: 1, art: 1, battle_mai: 1, cafe: 1, battle_kurata: 1, field: 1, battle_bando: 1, gym: 1, battle_gouki: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1, fg_ryo: 1, fg_aoi: 1, fg_masa: 1, fg_nails: 1, fg_goda: 1, fg_jin: 1, c2heartbreak: 1, hr_front: 1, ac_amb: 1 }; // GGD-358: Ch2 route battle themes (hr_front = House Rules front fights on Jin's route, ac_amb = Alley Cat back ambushes on Nails' route). v6.5.64: back-ambush battle music (amb_ryo / amb_aoi) + Ch1 safe rooms (safe_room). Ch2 boss buildings (base_*) + Ch2 boss fights (battle_* below). v6.5.12: ck_backroom = tension and distress (back room + its fights). v4.62: gym=Island of Dr. Sinister (looping), battle_gouki=Time Running Out_Looping\u2192mp3 (Safari). v4.60 Bando; v4.58 Kurata; v4.55 Mai. c2night is not warmed: that URL is the old street loop on the live host.
+var MUSIC_DIR = 'music/', TRACKS = { ch1_shrine: 1, ch1_chase: 1, c3harbor: 1, battle_hakuen: 1, title: 1, battle_ryo: 1, battle_aoi: 1, victory: 1, defeat: 1, intro: 1, ck_surf: 1, ck_covert: 1, ck_backroom: 1, base_arcade: 1, base_game: 1, base_sento: 1, base_depot: 1, base_roof: 1, battle_nails: 1, battle_jin: 1, battle_goda: 1, battle_masa: 1, battle_kagero: 1, battle_kaneda: 1, battle_shigure: 1, amb_ryo: 1, amb_aoi: 1, safe_room: 1, fg_ryo: 1, fg_aoi: 1, fg_masa: 1, fg_nails: 1, fg_goda: 1, fg_jin: 1, c2heartbreak: 1, hr_front: 1, ac_amb: 1 }; // GGD-358: Ch2 route battle themes (hr_front = House Rules front fights on Jin's route, ac_amb = Alley Cat back ambushes on Nails' route). v6.5.64: back-ambush battle music (amb_ryo / amb_aoi) + Ch1 safe rooms (safe_room). Ch2 boss buildings (base_*) + Ch2 boss fights (battle_* below). v6.5.12: ck_backroom = tension and distress (back room + its fights). v4.62: gym=Island of Dr. Sinister (looping), battle_gouki=Time Running Out_Looping\u2192mp3 (Safari). v4.60 Bando; v4.58 Kurata; v4.55 Mai. c2night is not warmed: that URL is the old street loop on the live host.
 /* loop: 1 = whole file, [start, end] = seamless loop region in seconds (bar boundaries, see tools/make_loop.py) */
-var LOOP = { ch1_shrine: [2.514354, 200.344694], ch1_chase: [2.549728, 138.044717], c3harbor: [3.1, 44.8391], battle_hakuen: [0.5, 27.1667], c2complex: [2.6, 264.536349], c2descent: [3.093946, 189.420091], c2heartbreak: [0.9, 94.0], title: [2.513583, 55.172268], map: [80.6968, 181.7094], map_post: [2.6, 199.65263], intro: [44.4724, 152.4725], battle_ryo: [11.9397, 121.6556], battle_aoi: [43.7136, 217.4279], lib: [5.9853, 22.4237], battle_mizuno: [0.9412, 32.9412], art: [3.0, 274.4], battle_mai: [2.623021, 84.91375], battle_kurata: [2.625057, 66.625057], field: [2.623021, 55.169], battle_bando: [2.625057, 88.986939], gym: [2.623021, 66.623688], battle_gouki: [2.5, 71.589365], ck_surf: [2.5, 199.508685], ck_covert: [2.514014, 192.241088], ck_backroom: [2.6, 124.088027], base_arcade: [2.6, 119.933333], base_game: [2.6, 92.856417], base_sento: [2.6, 98.1], base_depot: [2.6, 98.6], base_roof: [2.6, 120.956168], battle_nails: [2.6, 83.955941], battle_jin: [2.6, 79.121746], battle_goda: [2.6, 82.6], battle_masa: [2.6, 80.822222], battle_kagero: [2.6, 81.658821], battle_kaneda: [2.6, 86.6], battle_shigure: [2.6, 89.309683], amb_ryo: [2.6, 69.576735], amb_aoi: [2.6, 82.6], hr_front: [89.599, 202.099], ac_amb: [28.0, 68.0], safe_room: [2.6, 130.6], fg_ryo: [2.6, 51.0], fg_aoi: [2.6, 59.47059], fg_masa: [2.6, 53.526327], fg_nails: [2.6, 63.100658], fg_goda: [2.6, 48.714286], fg_jin: [2.6, 57.857143], cafe: [2.507098, 62.962721] }; // v6.5.64: amb_ryo / amb_aoi / safe_room are bar-cut, crossfaded whole-file loops. Ch2 boss tracks are bar-cut, crossfaded whole-file loops. v6.5.12: ck_backroom whole-file loop. c2complex: whole-file loop of The Complex. c2descent: whole-file loop of The Descent (Genji's gym after the boxing lesson). Safari must get a real loopEnd (0 is an empty loop). cafe soft-replay. gym/battle_gouki Matyas looping. v4.62 Gouki; v4.60 Bando; v4.55 Mai; v4.30 find_loop.py
+var LOOP = { ch1_shrine: [2.514354, 200.344694], ch1_chase: [2.549728, 138.044717], c3harbor: [3.1, 44.8391], battle_hakuen: [0.5, 27.1667], c2complex: [2.6, 264.536349], c2descent: [3.093946, 189.420091], c2heartbreak: [0.9, 94.0], title: [2.513583, 55.172268], intro: [44.4724, 152.4725], battle_ryo: [11.9397, 121.6556], battle_aoi: [43.7136, 217.4279], ck_surf: [2.5, 199.508685], ck_covert: [2.514014, 192.241088], ck_backroom: [2.6, 124.088027], base_arcade: [2.6, 119.933333], base_game: [2.6, 92.856417], base_sento: [2.6, 98.1], base_depot: [2.6, 98.6], base_roof: [2.6, 120.956168], battle_nails: [2.6, 83.955941], battle_jin: [2.6, 79.121746], battle_goda: [2.6, 82.6], battle_masa: [2.6, 80.822222], battle_kagero: [2.6, 81.658821], battle_kaneda: [2.6, 86.6], battle_shigure: [2.6, 89.309683], amb_ryo: [2.6, 69.576735], amb_aoi: [2.6, 82.6], hr_front: [89.599, 202.099], ac_amb: [28.0, 68.0], safe_room: [2.6, 130.6], fg_ryo: [2.6, 51.0], fg_aoi: [2.6, 59.47059], fg_masa: [2.6, 53.526327], fg_nails: [2.6, 63.100658], fg_goda: [2.6, 48.714286], fg_jin: [2.6, 57.857143] }; // v6.5.64: amb_ryo / amb_aoi / safe_room are bar-cut, crossfaded whole-file loops. Ch2 boss tracks are bar-cut, crossfaded whole-file loops. v6.5.12: ck_backroom whole-file loop. c2complex: whole-file loop of The Complex. c2descent: whole-file loop of The Descent (Genji's gym after the boxing lesson). Safari must get a real loopEnd (0 is an empty loop). cafe soft-replay. gym/battle_gouki Matyas looping. v4.62 Gouki; v4.60 Bando; v4.55 Mai; v4.30 find_loop.py
 var REPLAY = {}; /* MUSICFULL t4211u: cafe is a crossfaded run-on loop now (was: play to the end, restart from 0:00) */
-/*MUSICLOOP*/ var MDUR = {ch1_shrine: 203.545, ch1_chase: 141.245, c3harbor: 83.513, battle_hakuen: 53.368, c2complex: 266.436, c2descent: 192.62, c2heartbreak: 96.078, title: 58.372, map: 181.838, map_post: 201.553, intro: 152.581, battle_ryo: 121.783, battle_aoi: 217.548, lib: 22.544, battle_mizuno: 33.071, art: 277.4, battle_mai: 86.814, battle_kurata: 68.525, field: 57.069, battle_bando: 90.887, gym: 68.524, battle_gouki: 74.789, ck_surf: 202.709, ck_covert: 195.441, ck_backroom: 125.988, base_arcade: 121.833, base_game: 94.756, base_sento: 100.0, base_depot: 100.5, base_roof: 122.856, battle_nails: 85.856, battle_jin: 81.022, battle_goda: 84.5, battle_masa: 82.722, battle_kagero: 83.559, battle_kaneda: 88.5, battle_shigure: 91.21, amb_ryo: 71.477, amb_aoi: 84.5, hr_front: 204.042, ac_amb: 69.93, safe_room: 132.5, fg_ryo: 52.9, fg_aoi: 61.371, fg_masa: 55.426, fg_nails: 65.001, fg_goda: 50.614, fg_jin: 59.757, cafe: 66.163}; /* file lengths (s), from ffprobe: a streamed voice whose duration is not known yet (NaN / Infinity / a short early estimate) never seams mid-song */
-/*MUSFIX*/ var BUFMUS = { lib: 1, battle_mizuno: 1, battle_hakuen: 1 }; /* ch1music (Ernest t4301u): the Library is back on its own short loop (Hunted by the Evil, 16.4 s), a decoded buffer as before v6.5.87 (sample-exact seam, ~8.7 MB PCM, only while the Library plays) */ /* MUSICFULL (Ernest t4196u/t4211u): only the two short Ch3 boss loops stay decoded (mizuno 33 s = 12.7 MB, hakuen 53 s = 20.5 MB of PCM at 48 kHz). Every other loop streams: its file carries a run-on past loopEnd (tools/musicfull/runon.py) and the seam is a muted run-up from 0:00, synced, then a 90 ms crossfade (stRunup) - no decoded PCM, no cold start at the file end. field/gym went back to streaming (saves 44.8 MB of PCM). */
+/*MUSICLOOP*/ var MDUR = {ch1_shrine: 203.545, ch1_chase: 141.245, c3harbor: 83.513, battle_hakuen: 53.368, c2complex: 266.436, c2descent: 192.62, c2heartbreak: 96.078, title: 58.372, intro: 152.581, battle_ryo: 121.783, battle_aoi: 217.548, ck_surf: 202.709, ck_covert: 195.441, ck_backroom: 125.988, base_arcade: 121.833, base_game: 94.756, base_sento: 100.0, base_depot: 100.5, base_roof: 122.856, battle_nails: 85.856, battle_jin: 81.022, battle_goda: 84.5, battle_masa: 82.722, battle_kagero: 83.559, battle_kaneda: 88.5, battle_shigure: 91.21, amb_ryo: 71.477, amb_aoi: 84.5, hr_front: 204.042, ac_amb: 69.93, safe_room: 132.5, fg_ryo: 52.9, fg_aoi: 61.371, fg_masa: 55.426, fg_nails: 65.001, fg_goda: 50.614, fg_jin: 59.757 }; /* file lengths (s), from ffprobe: a streamed voice whose duration is not known yet (NaN / Infinity / a short early estimate) never seams mid-song */
+/*MUSFIX*/ var BUFMUS = { battle_hakuen: 1 }; /* ch1music (Ernest t4301u): the Library is back on its own short loop (Hunted by the Evil, 16.4 s), a decoded buffer as before v6.5.87 (sample-exact seam, ~8.7 MB PCM, only while the Library plays) */ /* MUSICFULL (Ernest t4196u/t4211u): only the two short Ch3 boss loops stay decoded (mizuno 33 s = 12.7 MB, hakuen 53 s = 20.5 MB of PCM at 48 kHz). Every other loop streams: its file carries a run-on past loopEnd (tools/musicfull/runon.py) and the seam is a muted run-up from 0:00, synced, then a 90 ms crossfade (stRunup) - no decoded PCM, no cold start at the file end. field/gym went back to streaming (saves 44.8 MB of PCM). */
 /*MUSICFULL*/ var LOOPON = {}; /* where the music starts in the ffmpeg decode (first sample over 0.01); LOOP field/gym = one whole musical period after the mp3 priming (1105 samples). A decoder that trims differently shifts both points together, so the loop length stays exact. */
 function bufLoop(name, b) { var lp = LOOP[name]; if (!lp || !lp.length) return null; var ls = lp[0] || 0, le = lp[1], on = LOOPON[name], sh = 0;
   if (on != null && b) { try { var c0 = b.getChannelData(0), c1 = b.numberOfChannels > 1 ? b.getChannelData(1) : c0, sr = b.sampleRate, n = Math.min(c0.length, Math.round(sr * 0.2)), i; for (i = 0; i < n; i++) if (Math.abs(c0[i]) > 0.01 || Math.abs(c1[i]) > 0.01) break; if (i < n) { sh = i / sr - on; if (Math.abs(sh) > 0.03) sh = 0; } } catch (e) { sh = 0; } }
@@ -8679,7 +8689,7 @@ function duckK(k, sec, maxMs) { if (!A.ctx) return false; var t = now(), g = A.m
 function canFetch() { return !!(root.fetch && root.location && /^https?:$/.test(root.location.protocol)); }
 /* v4.63: queue every waiter \u2014 preloadMusic+music used to race (second call saw loading[] and dropped its start callback),
  * so the first battle/base track for each key stayed silent until the next gesture re-called music() (card tap). */
-var MFILE = { art: 'metaphysik' }; /* MUSICFULL (Ernest t4199u): the Art & Music Wing plays "Metaphysik" (Kevin MacLeod); Mai and Mizuno keep their own boss tracks. ch1music (Ernest t4301u): the new track is ONLY for the Art & Music Wing - v6.5.87 also mapped the Library (lib) onto it, which replaced the Library's own song; lib is back on music/lib.mp3 (Hunted by the Evil) */
+var MFILE = {}; /* MUSICFULL (Ernest t4199u): the Art & Music Wing plays "Metaphysik" (Kevin MacLeod); Mai and Mizuno keep their own boss tracks. ch1music (Ernest t4301u): the new track is ONLY for the Art & Music Wing - v6.5.87 also mapped the Library (lib) onto it, which replaced the Library's own song; Ch1 layered packs now live in music_pack/ch1_layered_v1/ */
 function musicUrl(name) { return MUSIC_DIR + (MFILE[name] || name) + '.mp3' + (name === 'c2complex' ? '?v=640c' : ''); }
 /* v6.5.6: BGM is an AudioBufferSource with loopStart/loopEnd, the same seamless loop as v6.5.5.
  * Only the playing track and one other (the one fading out, or the one about to start) stay decoded. */
@@ -8928,9 +8938,240 @@ function startTrackS(name, slow) {
     root.addEventListener('fff-resume', function () { var S = A.src; if (!S || !S.hidPause || S.dead) return; S.hidPause = 0; stPlay(S.cur.el); stArm(S); }); }
 }
 
+
+/* ---- Chapter 1 Shared-Clock Web Audio Layered Music Engine (Item 5, ref/ch1-layered-music-v1) ---- */
+var LAYERED_PACKS = {
+  ch1_act1: {
+    bpm: 150, loopStart: 3.0, loopDur: 102.4, loopEnd: 105.4,
+    layers: {
+      safe: 'music_pack/ch1_layered_v1/act1/ch1_act1_safe_quiet_runon.mp3',
+      explore: 'music_pack/ch1_layered_v1/act1/ch1_act1_explore_danger_runon.mp3',
+      battle: 'music_pack/ch1_layered_v1/act1/ch1_act1_battle_hero_runon.mp3'
+    }
+  },
+  ch1_act2: {
+    bpm: 152, loopStart: 3.0, loopDur: 107.368435, loopEnd: 110.368435,
+    layers: {
+      safe: 'music_pack/ch1_layered_v1/act2/ch1_act1_safe_quiet_runon.mp3',
+      explore: 'music_pack/ch1_layered_v1/act2/ch1_act1_explore_danger_runon.mp3',
+      battle: 'music_pack/ch1_layered_v1/act2/ch1_act1_battle_hero_runon.mp3'
+    }
+  },
+  boss_mizuno: {
+    bpm: 148, loopStart: 3.0, loopDur: 90.810816, loopEnd: 93.810816,
+    layers: {
+      p1: 'music_pack/ch1_layered_v1/boss_mizuno/mizuno_phase1_runon.mp3',
+      p2: 'music_pack/ch1_layered_v1/boss_mizuno/mizuno_phase2_runon.mp3'
+    }
+  },
+  boss_mai: {
+    bpm: 126, loopStart: 3.0, loopDur: 91.428571, loopEnd: 94.428571,
+    layers: {
+      p1: 'music_pack/ch1_layered_v1/boss_mai/mai_phase1_runon.mp3',
+      p2: 'music_pack/ch1_layered_v1/boss_mai/mai_phase2_runon.mp3'
+    }
+  },
+  boss_kurata: {
+    bpm: 120, loopStart: 3.0, loopDur: 96.0, loopEnd: 99.0,
+    layers: {
+      p1: 'music_pack/ch1_layered_v1/boss_kurata/kurata_phase1_runon.mp3',
+      p2: 'music_pack/ch1_layered_v1/boss_kurata/kurata_phase2_runon.mp3'
+    }
+  },
+  boss_bando: {
+    bpm: 123.96, loopStart: 3.0, loopDur: 92.933197, loopEnd: 95.933197,
+    layers: {
+      p1: 'music_pack/ch1_layered_v1/boss_bando/bando_phase1_runon.mp3',
+      p2: 'music_pack/ch1_layered_v1/boss_bando/bando_phase2_runon.mp3'
+    }
+  },
+  boss_gouki: {
+    bpm: 131, loopStart: 3.0, loopDur: 104.427483, loopEnd: 107.427483,
+    layers: {
+      p1: 'music_pack/ch1_layered_v1/boss_gouki/gouki_phase1_runon.mp3',
+      p2: 'music_pack/ch1_layered_v1/boss_gouki/gouki_phase2_runon.mp3',
+      p3: 'music_pack/ch1_layered_v1/boss_gouki/gouki_phase3_runon.mp3'
+    }
+  }
+};
+A.lay = null; A.layGen = 0; A.layBuf = {}; A.layLoad = {}; A.layDuck = false;
+function parseLayered(name) {
+  if (!name || typeof name !== 'string') return null;
+  var i = name.indexOf(':');
+  if (i <= 0) return null;
+  var pid = name.slice(0, i), lay = name.slice(i + 1), P = LAYERED_PACKS[pid];
+  if (!P || !P.layers[lay]) return null;
+  return { packId: pid, layer: lay, pack: P };
+}
+function stopLayered(fade) {
+  A.layGen = (A.layGen | 0) + 1;
+  A.layDuck = false;
+  var L = A.lay;
+  if (!L) return;
+  A.lay = null;
+  if (A.track && A.track.indexOf(L.packId + ':') === 0) A.track = null;
+  L.dead = 1;
+  var t = now(), dur = fade != null ? fade : 0.3;
+  try {
+    L.packGain.gain.cancelScheduledValues(t);
+    L.packGain.gain.setValueAtTime(Math.max(0.0001, L.packGain.gain.value), t);
+    L.packGain.gain.linearRampToValueAtTime(0, t + Math.max(0.02, dur));
+  } catch (e) {}
+  setTimeout(function () {
+    Object.keys(L.nodes).forEach(function (k) {
+      try { L.nodes[k].src.stop(); } catch (e) {}
+      try { L.nodes[k].src.disconnect(); } catch (e) {}
+      try { L.nodes[k].gain.disconnect(); } catch (e) {}
+    });
+    try { L.packGain.disconnect(); } catch (e) {}
+  }, Math.round(dur * 1000) + 80);
+}
+function setLayeredGain(L, targetLayer, opt) {
+  if (!L || L.dead || !A.ctx) return;
+  opt = opt || {};
+  var P = L.pack, beatSec = 60 / P.bpm;
+  var xf = opt.slam ? 0.08 : (opt.fade != null ? opt.fade : beatSec * 2);
+  var t = now();
+  Object.keys(L.nodes).forEach(function (k) {
+    var g = L.nodes[k].gain.gain, want = (k === targetLayer) ? 1.0 : 0.0;
+    try {
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(want, t + Math.max(0.015, xf));
+    } catch (e) { g.value = want; }
+  });
+  L.layer = targetLayer;
+  L.lastSwitchAt = t;
+  A.track = L.packId + ':' + targetLayer;
+  evMus('layer:' + L.packId + ':' + targetLayer);
+}
+function loadLayeredPack(packId, cb) {
+  var P = LAYERED_PACKS[packId];
+  if (!P || !A.ctx || !canFetch()) { cb(null); return; }
+  if (A.layBuf[packId]) { cb(A.layBuf[packId]); return; }
+  if (A.layLoad[packId]) { A.layLoad[packId].push(cb); return; }
+  A.layLoad[packId] = [cb];
+  var keys = Object.keys(P.layers), out = {}, left = keys.length, failed = false;
+  function done(ok) {
+    var q = A.layLoad[packId] || [];
+    delete A.layLoad[packId];
+    if (ok) A.layBuf[packId] = out;
+    q.forEach(function (fn) { try { fn(ok ? out : null); } catch (e) {} });
+  }
+  keys.forEach(function (k) {
+    root.fetch(P.layers[k]).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.arrayBuffer();
+    }).then(function (ab) {
+      decodeAB(ab, function (buf) {
+        if (failed) return;
+        if (!buf) { failed = true; done(false); return; }
+        out[k] = buf;
+        if (--left === 0) done(true);
+      }, function () {
+        if (!failed) { failed = true; done(false); }
+      });
+    }).catch(function () {
+      if (!failed) { failed = true; done(false); }
+    });
+  });
+}
+function startLayered(name, opt) {
+  opt = opt || {};
+  var info = parseLayered(name);
+  if (!info || !A.ctx) return;
+  A.want = name;
+  if (!A.musicOn || !A.sfxOn) { stopLayered(0.25); stopTrack(0.25); return; }
+  if (A.ctx.state !== 'running' && !(A._held && root.FFF_HELD)) {
+    try {
+      var rp = A.ctx.resume();
+      if (rp && rp.then) rp.then(function () {
+        if (A.want === name && A.musicOn && A.sfxOn && A.ctx.state === 'running') startLayered(name, opt);
+      }, function () {});
+    } catch (e) {}
+    return;
+  }
+  /* Already playing this exact pack on the shared clock: gain-only crossfade, ZERO restart! */
+  if (A.lay && !A.lay.dead && A.lay.packId === info.packId) {
+    if (A.lay.layer !== info.layer || opt.slam) setLayeredGain(A.lay, info.layer, opt);
+    else A.track = name;
+    return;
+  }
+  var myGen = ++A.layGen;
+  stopTrack(0.25);
+  /* Stop any previous layered pack without bumping myGen */
+  if (A.lay) {
+    var oldL = A.lay; A.lay = null; oldL.dead = 1;
+    var ot = now();
+    try { oldL.packGain.gain.cancelScheduledValues(ot); oldL.packGain.gain.setValueAtTime(Math.max(0.0001, oldL.packGain.gain.value), ot); oldL.packGain.gain.linearRampToValueAtTime(0, ot + 0.25); } catch (e) {}
+    setTimeout(function () {
+      Object.keys(oldL.nodes).forEach(function (k) { try { oldL.nodes[k].src.stop(); } catch (e) {} try { oldL.nodes[k].src.disconnect(); } catch (e) {} try { oldL.nodes[k].gain.disconnect(); } catch (e) {} });
+      try { oldL.packGain.disconnect(); } catch (e) {}
+    }, 320);
+  }
+  loadLayeredPack(info.packId, function (bufs) {
+    if (!bufs || myGen !== A.layGen || !A.ctx || !A.musicOn || !A.sfxOn) return;
+    var latest = parseLayered(A.want);
+    if (!latest || latest.packId !== info.packId) return;
+    oneSong();
+    var c = A.ctx, P = info.pack, pg = c.createGain(), startAt = now() + 0.04;
+    pg.gain.setValueAtTime(0.0001, now());
+    pg.connect(A.mus);
+    var nodes = {};
+    Object.keys(P.layers).forEach(function (k) {
+      var src = c.createBufferSource();
+      src.buffer = bufs[k];
+      src.loop = true;
+      src.loopStart = P.loopStart;
+      src.loopEnd = P.loopEnd;
+      var lg = c.createGain();
+      lg.gain.setValueAtTime(k === latest.layer ? 1.0 : 0.0, startAt);
+      src.connect(lg);
+      lg.connect(pg);
+      src.start(startAt, P.loopStart);
+      nodes[k] = { src: src, gain: lg };
+    });
+    var fin = opt.slow ? 1.2 : 0.35;
+    pg.gain.linearRampToValueAtTime(A.layDuck ? 0.03 : 1.0, startAt + fin);
+    var L = { packId: info.packId, pack: P, layer: latest.layer, packGain: pg, nodes: nodes, startAt: startAt, dead: 0 };
+    A.lay = L;
+    A.track = info.packId + ':' + latest.layer;
+    A.heard = A.heard || {}; A.heard[A.track] = 1;
+    A.loop = { name: A.track, on: true, start: P.loopStart, end: P.loopEnd, buffer: true, layered: true };
+    oneLive({ src: L, kill: function () { if (A.lay === L) stopLayered(0.2); } });
+    try { A.mus.gain.setTargetAtTime(musLevel(), now(), 0.05); } catch (e) {}
+    evMus('start:' + A.track);
+  });
+}
+function goukiDoubleAtkDuck(on) {
+  A.layDuck = !!on;
+  var L = A.lay;
+  if (!L || L.dead || !A.ctx) return;
+  var t = now(), g = L.packGain.gain;
+  try {
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(Math.max(0.0001, g.value), t);
+    if (on) {
+      g.linearRampToValueAtTime(0.03, t + 0.25);
+      evMus('gouki:duck');
+    } else {
+      if (L.packId === 'boss_gouki' && L.layer !== 'p3') setLayeredGain(L, 'p3', { slam: 1 });
+      g.linearRampToValueAtTime(1.0, t + 0.08);
+      evMus('gouki:slam:p3');
+    }
+  } catch (e) { g.value = on ? 0.03 : 1.0; }
+}
+function layeredState() {
+  var L = A.lay;
+  if (!L || L.dead) return null;
+  var gains = {};
+  Object.keys(L.nodes).forEach(function (k) { gains[k] = Number(L.nodes[k].gain.gain.value.toFixed(3)); });
+  return { packId: L.packId, layer: L.layer, startAt: L.startAt, ctxTime: A.ctx ? A.ctx.currentTime : 0, loopStart: L.pack.loopStart, loopEnd: L.pack.loopEnd, packGain: Number(L.packGain.gain.value.toFixed(3)), gains: gains, ducked: !!A.layDuck };
+}
+
 function evMus(k) { try { if (root.FFF_UI && root.FFF_UI.ev) root.FFF_UI.ev('music:' + k); } catch (e) {} }
 /* music(name): switch to a track (or null for silence). Safe to call any time. */
-function music(name, opt) { name = MALIAS[name] || name; // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
+function music(name, opt) { name = MALIAS[name] || name; if (parseLayered(name)) { startLayered(name, opt); return; } if (!name || !A.musicOn || !A.sfxOn) stopLayered(0.3); else if (A.lay) stopLayered(0.3); // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
   opt = opt || {};
   if (name && A._ldn === name && A.want === name && !opt.sync && Date.now() - (A._ldt | 0) < 1500) return; /* MUSDROP: this very song is already queued to start (a room change calls wMus twice, the second call with slow:0 used to overwrite the first); one start only */
   A.want = name || null; A.slow = !!opt.slow; if (opt.sync && A.ctx) A.sync = { name: name, t: now() + opt.sync.inS, pos: opt.sync.pos }; if (!A.ctx) return;
@@ -8965,7 +9206,8 @@ function preloadMusic(name) {
 }
 function preloadAllMusic() { A.warm = 1; /* do not decode the catalogue. A track is decoded when it is about to play, and dropped when it stops. */ }
 function ensureMusic(force) {
-  if (!A.ctx || !A.musicOn || !A.sfxOn || !A.want) return; if (A._held && root.FFF_HELD) return; /* MUSICFULL: held under the PAUSED card */
+  if (!A.ctx || !A.musicOn || !A.sfxOn || !A.want) return; if (A._held && root.FFF_HELD) return;
+  if (parseLayered(A.want)) { if (A.ctx.state !== 'running') { try { var rpl = A.ctx.resume(); if (rpl && rpl.then) rpl.then(function () { ensureMusic(force); }, function () {}); } catch (e) {} return; } var pi = parseLayered(A.want); if (A.lay && !A.lay.dead && A.lay.packId === pi.packId) { if (A.lay.layer !== pi.layer) setLayeredGain(A.lay, pi.layer); return; } startLayered(A.want); return; } /* MUSICFULL: held under the PAUSED card */
   if (A.ctx.state !== 'running') { try { var rp = A.ctx.resume(); if (rp && rp.then) rp.then(function () { ensureMusic(force); }, function () {}); } catch (e) {} return; }
   if (A.susStart && A.src && A.track === A.want) { A.susStart = false; A.resumeAny = A.track; stopTrack(0.05); A.track = null; music(A.want); return; }
   if (force && A.src) { A.resumeAny = A.track; stopTrack(0.05); } /* MUSFIX: carry on, not from the top */
@@ -8980,9 +9222,9 @@ A.mem = function () {
   var src = A.src;
   return { tracks: names.length, names: names, pcm: pcm, els: els, cur: A.track || '', fade: A.fading || '', sfx: sfx, sfxB: sfxB, live: A.live.length, loop: A.loop || null, buffer: !!(src && src.buffer), loopOn: !!(src && src.loop) };
 };
-function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); } else stopTrack(0.2); }
+function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); } else { stopLayered(0.2); stopTrack(0.2); } }
 function setSfx(on) { A.sfxOn = on; if (A.ctx) { A.master.gain.setTargetAtTime(on ? 0.9 : 0, now(), 0.02); if (A.hf) A.hf.mGain.gain.setTargetAtTime(on ? 1 : 0, now(), 0.02); } setMusic(A.musicOn); }
-root.AUDIO = { predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN /* CH2-PLAYTEST-FIX #1 */ };
+root.AUDIO = { predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, goukiDoubleAtkDuck: goukiDoubleAtkDuck, setLayer: function (lay, opt) { if (A.lay && !A.lay.dead) setLayeredGain(A.lay, lay, opt); } };
 })(this);
 
 ;
@@ -11128,14 +11370,15 @@ function unlock(e) { /* v4.63: first gesture unlocks AudioContext; every later g
   if (first && toStory) AU.st.want = null;
   if (AU.init()) { if (AU.wake) AU.wake(); AU.setSfx(ST.set.sfx); AU.setMusic(ST.set.music);
     if (first && toStory) { if (AU.preloadAllMusic) AU.preloadAllMusic(); }
-    else if (first) { if (!ST.inGame && !ST.inWorld) { titleBed(); titleEmbers(); } else AU.music(ST.inGame ? battleTrack() : (root.FFF_WTRACK ? root.FFF_WTRACK() : 'map')); AU.preloadMusic(battleTrack()); if (AU.preloadAllMusic) AU.preloadAllMusic(); }
+    else if (first) { if (!ST.inGame && !ST.inWorld) { titleBed(); titleEmbers(); } else { var _wt0 = ST.inGame ? battleTrack() : (root.FFF_WTRACK ? root.FFF_WTRACK() : 'ch1_act1:explore'); if (_wt0) AU.music(_wt0); } AU.preloadMusic(battleTrack()); if (AU.preloadAllMusic) AU.preloadAllMusic(); }
     else if (AU.ensureMusic) AU.ensureMusic(); } }
 /* one battle track for the whole fight, chosen by the character you play */
 /* v4.30.1: a boss with his own theme (BOSS_TRACK, per boss id) plays it whoever fights him, Ryo or Aoi; every other fight keeps the
  * fighter's theme; the scripted opening fights keep the intro music (Crypto) running */
-var BOSS_TRACK = { mb_lib: 'battle_mizuno', mb_art: 'battle_mai', mb_cafe: 'battle_kurata', mb_field: 'battle_bando', gouki: 'battle_gouki', mb2_arcade: 'battle_nails', mb2_game: 'battle_jin', mb2_sento: 'battle_goda', mb2_depot: 'battle_masa', c2_boss: 'battle_kagero', c2_doorman: 'battle_kaneda', enforcer: 'battle_shigure' }; /* v4.62 Gouki = Time Running Out; v4.60 Bando; v4.58 Kurata; v4.55 Mai */
+var BOSS_TRACK = { mb_lib: 'boss_mizuno:p1', mb_art: 'boss_mai:p1', mb_cafe: 'boss_kurata:p1', mb_field: 'boss_bando:p1', gouki: 'boss_gouki:p1', mb2_arcade: 'battle_nails', mb2_game: 'battle_jin', mb2_sento: 'battle_goda', mb2_depot: 'battle_masa', c2_boss: 'battle_kagero', c2_doorman: 'battle_kaneda', enforcer: 'battle_shigure' }; /* v4.62 Gouki = Time Running Out; v4.60 Bando; v4.58 Kurata; v4.55 Mai */
 function bossOf(s) { return s ? (s.mini || (s.boss ? 'gouki' : null) || (s.foes && s.foes.length === 1 && BOSS_TRACK[s.foes[0]] ? s.foes[0] : null)) : null; }
-function battleTrack() { if (ST.story && ST.story.tut) return 'intro'; if (ST.story && ST.story.ctx && ST.story.ctx.ckOffice) return 'ck_backroom'; var b = bossOf(ST.story); if (!(b && BOSS_TRACK[b])) b = c2FoeBoss(ST.story); if (b && BOSS_TRACK[b]) return BOSS_TRACK[b]; var st = ST.story, am = st && st.ctx && st.ctx.amb; if (am && am.side === 'back' && !am.ko && !st.mini && !st.boss && !(st.ctx.mini || st.ctx.c2boss) && (ST.me === 'ryo' || ST.me === 'aoi')) return c2RouteMus() === 'ac' ? 'ac_amb' : 'amb_' + ST.me; /* v6.5.64: back ambushes only; bosses keep their themes, front ambushes the normal battle music. GGD-358: Nails' route with Alley Cat -> Long Time Coming */ var cx = st && st.ctx; if ((ST.me === 'ryo' || ST.me === 'aoi') && st && !(cx && (cx.c2spar || cx.matspar || cx.c2lesson)) && c2RouteMus() === 'hr') return 'hr_front'; /* GGD-358: Jin's route with House Rules -> Exit the Premises on front fights (plain + front ambush), shared by Ryo and Aoi */ return 'battle_' + ST.me; }
+function ch1BattleLayer() { try { var WA = root.WORLD_API, S = WA && WA.SAVE && WA.SAVE(); if (S && (S.chapter | 0) > 1) return null; if (S && !S.intro && !(WA && WA.ch1CardLive && WA.ch1CardLive())) return null; var end = WA && typeof WA.ch1Endgame === 'function' ? WA.ch1Endgame() : false; return (end ? 'ch1_act2' : 'ch1_act1') + ':battle'; } catch (e) {} return null; }
+function battleTrack() { if (ST.story && ST.story.tut) return 'intro'; if (ST.story && ST.story.ctx && ST.story.ctx.ckOffice) return 'ck_backroom'; var b = bossOf(ST.story); if (!(b && BOSS_TRACK[b])) b = c2FoeBoss(ST.story); if (b === 'gouki' && ST.story && ST.story.ctx && ST.story.ctx.gkFin) return 'boss_gouki:p3'; if (b && BOSS_TRACK[b]) return BOSS_TRACK[b]; var ch1b = ch1BattleLayer(); if (ch1b) return ch1b; var st = ST.story, am = st && st.ctx && st.ctx.amb; if (am && am.side === 'back' && !am.ko && !st.mini && !st.boss && !(st.ctx.mini || st.ctx.c2boss) && (ST.me === 'ryo' || ST.me === 'aoi')) return c2RouteMus() === 'ac' ? 'ac_amb' : 'amb_' + ST.me; /* v6.5.64: back ambushes only; bosses keep their themes, front ambushes the normal battle music. GGD-358: Nails' route with Alley Cat -> Long Time Coming */ var cx = st && st.ctx; if ((ST.me === 'ryo' || ST.me === 'aoi') && st && !(cx && (cx.c2spar || cx.matspar || cx.c2lesson)) && c2RouteMus() === 'hr') return 'hr_front'; /* GGD-358: Jin's route with House Rules -> Exit the Premises on front fights (plain + front ambush), shared by Ryo and Aoi */ return 'battle_' + ST.me; }
 /* GGD-358 (Erik t2276u/t2277u): Ch2 route battle music. Chapter 2 only (SAVE.chapter === 2, as c2On), route = c2S().e.run_fac ('neo' Jin / 'arc' Nails), learned = SAVE.gsk.house / .alley (as opnHas / opnGsk).
  * (read through root.WORLD_API.SAVE() / c2S(), like opnGsk: chN / opnHas live in the world closure). 'hr' = Jin's route + House Rules: front fights play hr_front. 'ac' = Nails' route + Alley Cat: back ambushes play ac_amb. Bosses / sub-bosses return earlier in battleTrack. Ch1 / Ch3 -> '' (original music). */
 function c2RouteMus() { try { var A = root.WORLD_API, S = A && A.SAVE && A.SAVE(); if (!S || S.chapter !== 2 || typeof A.c2S !== 'function') return ''; var f = (A.c2S().e || {}).run_fac, g = S.gsk && typeof S.gsk === 'object' ? S.gsk : {}; if (f === 'neo' && g.house) return 'hr'; if (f === 'arc' && g.alley) return 'ac'; } catch (e) {} return ''; } /* battle-side scope: world state through WORLD_API (as opnGsk does) */
@@ -11608,7 +11851,8 @@ var DMCA = (function () {
   return { apply: apply, shape: shape, crest: function (k) { return CREST[k]; } };
 })();
 root.DMC_A = DMCA;
-function render(dealAll) { srvChip(); laneChip(); otaChip(); try { if (typeof gkAsRender === 'function') gkAsRender(); } catch (eGA) {} /* GKBOND assists */ try { dsArmSync(); } catch (eDA) {}
+function syncBossPhaseMusic() { try { var b = ST.b, st = ST.story; if (!b || !st || b.over) return; var id = bossOf(st); if (!id || !BOSS_TRACK[id] || BOSS_TRACK[id].indexOf(':') < 0) return; var foe = b.s && b.s[1]; if (!foe || !foe.max || foe.hp <= 0) return; var pct = foe.hp / foe.max, pack = BOSS_TRACK[id].split(':')[0], wantLay = 'p1'; if (id === 'gouki') { if (st.ctx && st.ctx.gkFin) wantLay = 'p3'; else if (pct <= 0.33) wantLay = 'p3'; else if (pct <= 0.66) wantLay = 'p2'; else wantLay = 'p1'; } else { wantLay = pct <= 0.50 ? 'p2' : 'p1'; } var want = pack + ':' + wantLay; if (AU && AU.st && AU.st.want !== want) AU.music(want); } catch (e) {} }
+function render(dealAll) { syncBossPhaseMusic(); srvChip(); laneChip(); otaChip(); try { if (typeof gkAsRender === 'function') gkAsRender(); } catch (eGA) {} /* GKBOND assists */ try { dsArmSync(); } catch (eDA) {}
   var b = ST.b; if (!b) return; var V = ST.view || snap(b);
   [0, 1].forEach(function (si) {
     var v = V[si], f = sideEl(si);
@@ -25010,7 +25254,9 @@ function stuWalkOut(id, done) { var D = INT.room, L = (W.intStu || []).slice(), 
 /* handing in: the students walk in, QUEST COMPLETE + supplies + XP, then a short talk and the next quest */
 var QTALK = {
   q_mb_lib: [['@cin', 'students'], ['@done'], ['nurse', 'More students, safe. Sit down, both of you. Let me look at you.', { mood: 'neutral' }], ['@libtally'], ['nurse', 'Ota came round in minutes, but he still can\u2019t stand. Mizuno\u2019s readers took the better part of an hour. Whatever put them under only knocked them out.', { mood: 'neutral' }], ['aoi', 'The Stacks were fog and noise. Nobody in there was being drained. Not yet.', { mood: 'neutral' }], ['ryo', 'And the ones he\u2019s still got?', { mood: 'neutral' }], ['nurse', '{slow}I don\u2019t want to find out.{/slow}', { mood: 'sad' }], /* sun3-ch1: clock beat 1 */
-    ['ota', '{quiet}I think I\u2019m getting better\u2026 I can feel my fingers again.{/quiet}', { mood: 'sad' }], /* arai-nurse: Ota, in the lower cot, after every cleared area */ ['@mz'], ['@next']], /* v4.37c (Ernest): no relay / four-corners talk here */
+    ['ota', '{quiet}I think I\u2019m getting better\u2026 I can feel my fingers again.{/quiet}', { mood: 'sad' }],
+    ['gouki', 'Still patching up strays, Sensei? Leave the clinic door unbolted next time. The smog finds every crack eventually.', { pa: 1, mood: 'calm' }],
+    ['aoi', 'The east smog wall just thinned. The Art & Music Wing is open.', { mood: 'neutral' }], ['@next']], /* v4.37c (Ernest): no relay / four-corners talk here */
   /* v4.38 (Ernest t997u): the Wing hand-in. The nurse knows nothing about the cafeteria; the freed students give a vague warning */
   q_mb_art: [['@cin', 'students'], ['@done'], ['@artnurse'], ['@arttally'], /* sun3-ch1: Mai's reveal, then the MIDPOINT (NURSE_RAID) */
     ['@fn', rdBed], /* arai-nurse: Ota is already in the lower cot (the intro student); the lines wait until his overlay is up */
@@ -25024,6 +25270,7 @@ var QTALK = {
     ['@fn', raidIn],
     ['', '<p class="dim">Gouki Daimon ducks in under the doorframe. Rain on his shoulders. He doesn\u2019t hurry.</p>'],
     ['gouki', 'Relax, Sensei.{p} {slow}I\u2019m just collecting.{/slow}', { mood: 'calm' }],
+    ['gouki', 'Shut doors only buy you an hour, Sensei. Thank you for keeping him warm for me.', { mood: 'smirk' }],
     ['ryo', 'This is the nurse\u2019s office, Gouki.', { mood: 'angry' }],
     ['gouki', 'I know. Everybody ends up here. Saves me the walk.', { mood: 'calm' }],
     ['', '<p class="dim">He stops at the lower cot, where Ota lies under a thin blanket, a little color just back in his face.</p>'],
@@ -25056,27 +25303,11 @@ var QTALK = {
   /* v4.51 t1077u: map marks one beat at a time (red X \u2192 Gouki pin \u2192 SE circle); theory lines kept */
   q_mb_cafe: [
     ['@done'],
-    ['nurse', 'You\u2019re back. Both of you okay?', { mood: 'happy' }],
-    ['ryo', 'Kurata\u2019s down.{p} {slow}He wouldn\u2019t give us anything. Not about Gouki.{/slow}', { mood: 'neutral' }], ['@caftally'], ['aoi', 'We still can\u2019t get near the gym.{p} {slow}It pulls at us.{/slow}', { mood: 'neutral' }], ['ryo', 'Weaker than it was, though.{p} Three of his are down.', { mood: 'neutral' }],
-    ['aoi', 'Can we see your school map?', { mood: 'neutral' }],
-    ['@map', 'on'],
-    ['aoi', 'Library.', { mood: 'neutral' }],
-    ['@map', 'x:mb_lib'],
-    ['aoi', 'Art and Music Wing.', { mood: 'neutral' }],
-    ['@map', 'x:mb_art'],
-    ['aoi', 'Cafeteria.', { mood: 'neutral' }],
-    ['@map', 'x:mb_cafe'],
-    ['ryo', 'Three corners.{p} Gouki\u2019s gym sits dead center.', { mood: 'neutral' }],
-    ['aoi', 'Mizuno. Mai. Kurata. Each one held a corner and sent kids to the middle.', { mood: 'neutral' }],
-    ['ryo', '{slow}Three of his are down. The pull is weaker.{/slow}', { mood: 'neutral' }], ['aoi', '{slow}One more, and we might get through.{/slow}', { mood: 'neutral' }], ['ryo', 'Three of his. And the fourth corner?', { mood: 'neutral' }],
-    ['aoi', '{slow}That\u2019s where his last one is.{/slow}', { mood: 'neutral' }],
-    ['@map', 'se'],
-    ['nurse', 'South-east, by the field. Sports Storehouse.', { mood: 'neutral' }],
-    ['nurse', 'Odd. It\u2019s been empty. Locked since week one.', { mood: 'neutral' }],
-    ['nurse', 'Ota\u2019s gone. And those three boys he took\u2026 the longer he holds them, the less of them there will be to save. Whatever you\u2019re doing, do it fast.', { mood: 'sad' }], /* sun3-ch1: clock beat 3, tied to Ota and the three */
-    ['aoi', 'Storehouse. Then nobody\u2019s feeding him.', { mood: 'neutral' }],
-    ['ryo', 'Storehouse. Then Gouki.', { mood: 'angry' }],
-    ['@map', 'off'],
+    ['@caftally'],
+    ['nurse', 'You two are still standing. Good. Sit\u2014let me wrap those knuckles.', { mood: 'sad' }],
+    ['gouki', 'Three wings quiet, Kazan. Funny\u2014my bleachers only feel heavier. One wing left before you earn the court.', { pa: 1, mood: 'smirk' }],
+    ['ryo', 'That leaves the Sports Storehouse. South-east.', { mood: 'angry' }],
+    ['aoi', 'One more wing, and the smog on the courtyard breaks. Move.', { mood: 'neutral' }],
     ['@quest', 'next']],
     /* post-Bando: theory confirmed on site earlier; gym is next. Short. */
   q_mb_field: [['@done'],
@@ -25084,9 +25315,10 @@ var QTALK = {
     ['ryo', '{brisk}Four corners down. The grounds feel lighter.{/brisk}', { mood: 'neutral' }],
     ['aoi', '{brisk}Four down. The pull is almost gone. Now we go for Gouki.{/brisk}', { mood: 'neutral' }],
     ['nurse', '{slow}The ones on my cots keep turning toward the gym. All at once.{/slow}', { mood: 'sad' }],
+    ['gouki', 'All four wings dark. The smog is off my courtyard, Kazan. Walk up to the gym doors\u2014I want to see why you two don\u2019t bend.', { pa: 1, mood: 'calm' }],
     ['@quest', 'next']],
   /* fallback hand-in (should not name relays early) */
-  relay: [['@cin', 'students'], ['@done'], ['nurse', 'Another corner quiet. Good work.', { mood: 'happy' }], ['@next']] };
+  relay: [['@cin', 'students'], ['@done'], ['nurse', 'Another wing quiet. Catch your breath, then move.', { mood: 'neutral' }], ['@next']] };
 /* storehouse arrival: confirm the hunch on site (not earlier). Short. */
 var FLD_ARR = [['aoi', 'Feel that? Same pull as the other three.', { mood: 'neutral' }], ['ryo', 'Then one more push might open the way. Someone\u2019s in there, running.', { mood: 'neutral' }]]; /* sun3-dread-race t3395u: no order pad; they worked it out at the nurse's map */
 /* v4.51 t1077u: desk map uses OVERWORLD size (W.out / WD), never interior MW/MH \u2014 pins were off-box in the nurse office.
@@ -26305,7 +26537,7 @@ function close() {
 }
  // v4.3: a chained dialog (scenes) keeps the map locked
 function joinWarn() { /* v6.5.37: early-challenge retired; relays no longer join Gouki. Kept as a stub so gymDialog still concatenates it. */ if (minisLeft()) return ''; return '<p class="dim">All four corners are quiet: you face Gouki alone.</p>'; }
-var GK_POST = ['I\u2019d do it again. Every one of them.', 'The ones I only borrowed are waking up. Weaker. {slow}Not my problem.{/slow}'] /* GKR2SHOW: not the bleachers */; /* sun3-ch1: no remorse; the last line still resolves the clock */
+var GK_POST = ['I\u2019d do it again. Every one of them.'] /* GKR2SHOW: not the bleachers */; /* sun3-ch1: no remorse; the last line still resolves the clock */
 function gkEndingOpen() { return !!(SAVE.gouki && !(SAVE.sc && SAVE.sc.ending) && !SAVE.ch1 && (SAVE.chapter | 0) <= 1); } /* Gouki is down, the ending scene never finished (v6.5.66: NG+ too; ngBuild starts gouki/ch1/sc fresh) */
 function gkMidOpen() { return !SAVE.gouki && !SAVE.ch1 && (SAVE.chapter | 0) <= 1 && (SAVE.gkPh === 1 || (SAVE.gkRevives | 0) >= 1); } /* the finale was interrupted before the last blow (v6.5.66: NG+ too) */
 function gkCardOpen() { return !!(SAVE.gouki && SAVE.sc && SAVE.sc.ending && !SAVE.ch1 && (SAVE.chapter | 0) <= 1); } /* v6.5.66: the ending played, the Chapter One card never came (reload during the Wardens lines): Gouki looped forever */
@@ -27056,6 +27288,7 @@ var SCENES = {
     ["@fn", opnDoors2],
     ["", "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren\u2019t there.</p>"],
     ["gouki", "{slow}Keep them coming.{/slow}", { mood: 'neutral' }],
+    ["gouki", "Funny. The whole courtyard bends, and you two are still standing. I want to see how long that lasts.", { mood: 'smirk' }],
     ["@bond", "first"]],
   /* NG+ "Skip to courtyard": no fights, no staging: the choice, then straight to the nurse's door (the escape cine teleports) */
   afterSkip: [["", "<strong>Outside the gym, after school</strong><p>The doors bang open. Too many of them, and more behind.</p>"],
@@ -27066,7 +27299,7 @@ var SCENES = {
     ['ryo', 'Gouki broke it.', { mood: 'neutral' }],
     ['aoi', 'Nobody should be able to. A Warden stone doesn\u2019t break.', { mood: 'neutral' }],
     ['ryo', 'So every bully with purple eyes\u2026', { mood: 'neutral' }],
-    ['aoi', '\u2026has a piece of it inside. Whatever they did, they won\u2019t remember it.', { mood: 'neutral' }],
+    ['aoi', '\u2026is caught in the same pull. First it bends them to obey. Up in that gym, it drains them dry.', { mood: 'neutral' }],
     ['ryo', 'Then it\u2019s not on them.', { mood: 'neutral' }],
     ['aoi', 'Most people can\u2019t even see the smoke. We both can.', { mood: 'neutral' }]],
   m2: [], /* v4.39 (Ernest): the Wardens talk only after the library; cut after Mai */
@@ -27478,6 +27711,7 @@ function gkReviveAgain(st) { /* player beat Gouki again \u2014 he reuses the ite
 }
 function gkFinaleCam() { gkStageParty(150); }
 function gkFinaleBond() { /* player hit 0 HP after >=1 revival \u2014 Gouki stands tall; Ryo and Aoi on their knees \u2192 awaken together \u2192 Double \u2192 gkFin */
+  try { if (AU && AU.goukiDoubleAtkDuck) AU.goukiDoubleAtkDuck(true); } catch (e) {}
   SAVE.gkPh = 1; SAVE.gkRevives = Math.max(1, SAVE.gkRevives | 0); save(); ev('world:gouki:bond:start');
   gkStageParty(165); gkStage(0); var g = gkSpr(); if (g && g.el) g.el.classList.add('gkaura'); pairKneel(1); /* across the court: room for the dual charge */
   SAVE.hp = Math.max(8, Math.floor(MAXHP * 0.28)); SAVE.gkPhp = SAVE.hp; hud();
@@ -27485,7 +27719,7 @@ function gkFinaleBond() { /* player hit 0 HP after >=1 revival \u2014 Gouki stan
     if (g && g.el) g.el.classList.remove('gkaura');
     SAVE.dbl = 1; SAVE.sp = SPMAX; SAVE.gkPsp = null; var o = other(SAVE.act), pc = SAVE.chars[o] || (SAVE.chars[o] = {}); pc.sp = SPMAX; save(); hud();
     ev('world:dbl:unlock:finale'); toast('Shared Double unlocked. Both at full spirit.');
-    pairCharge(function () { fight(['gouki'], true, { gkPhase: 2, gkFin: 1, _ru: 1, gkAssist: gkBcAssist() /* GKBOND fin */ }); });
+    pairCharge(function () { try { if (AU && AU.goukiDoubleAtkDuck) AU.goukiDoubleAtkDuck(false); } catch (e) {} fight(['gouki'], true, { gkPhase: 2, gkFin: 1, _ru: 1, gkAssist: gkBcAssist() /* GKBOND fin */ }); });
   });
 }
 function gkFloorPose(g) { /* v5.3 #6: the cel gouki_lie sheet (LIEC geometry) at the standing scale SPH*GK_C/256; v4.65 gouki_down as the fallback */
@@ -27652,11 +27886,11 @@ function mbName(m) { return (CD.chars[m.id] && CD.chars[m.id].name) || m.b; }
 function talkP1() { var o = other(SAVE.act), m = nextMini();
   if (!told('relays')) { // v6.5.37: energy, not a crowd; the nurse only sent them after Mizuno
     if (o === 'ryo') return [['ryo', 'That\u2019s the gym. Gouki\u2019s in there. Every minute we wait, he takes another kid.', { hype: 1 }],
-      ['aoi', 'Not yet. The closer we get, the harder it pulls us under. Shiraishi-sensei sent us to the library first. West.'],
+      ['aoi', 'The smog\u2019s too thick to push through yet. Clear the open wing first.'],
       ['ryo', 'Fine. But I\u2019m not waiting long.']];
     return [[o, 'Hold up, ' + SURNAME[SAVE.act] + '. That\u2019s the gym. Something there is pulling at us already.'],
       [SAVE.act, 'That\u2019s Gouki\u2019s gym. Every minute we wait, he takes another kid.', { hype: 1 }],
-      [o, 'Not yet. The closer we get, the harder it pulls us under. Shiraishi-sensei sent us to the library first. West.'],
+      [o, 'The smog\u2019s too thick to push through yet. Clear the open wing first.'],
       [SAVE.act, 'Fine. But I\u2019m not waiting long.']]; }
   if (o === 'ryo') return [['ryo', 'That\u2019s the gym. Every minute we wait, he takes another kid.', { hype: 1 }],
     ['aoi', 'Not yet. It still pulls too hard.'],
@@ -27700,7 +27934,7 @@ function scKill() { /* v5.3.1: Reset mid-opening: stop every running cutscene pi
   var cw = $('#wcrawl'); if (cw) { cw.className = ''; cw.innerHTML = ''; } if (root.INPUT && root.INPUT.keyHook) root.INPUT.keyHook = null;
   try { bfxStop(); } catch (e) {} clearTimeout(W.autoT); W.autoTok = (W.autoTok | 0) + 1; W.pan = null; W.scrCam = null; W.cut = 0; W.cutRun = null; W.dlg = false;
   try { unstageB(); cinFireOff(); cinBars(0); } catch (e) {} var d = $('#wdlg'); if (d) d.className = ''; }
-function reset() { W.scGen = (W.scGen | 0) + 1; scKill(); var bq0 = $('#wquest'); if (bq0) { bq0._qgen = (bq0._qgen | 0) + 1; bq0.className = ''; bq0.style.visibility = 'hidden'; bq0.dataset.k = ''; bq0.dataset.done = ''; } W.opMus = 0; W.opMapOn = 0; var keepB = SAVE.binds, keepPc = SAVE.pcScale, keepPad = SAVE.padBinds, keepPR = SAVE.padRev, keepRum = SAVE.rumble, keepAR = !!SAVE.autoRun, keepAM = SAVE.audioMode || 'auto', keepTS = SAVE.txtSize; try { localStorage.removeItem('fff_world'); } catch (e) {}
+function reset() { W.scGen = (W.scGen | 0) + 1; scKill(); var bq0 = $('#wquest'); if (bq0) { bq0._qgen = (bq0._qgen | 0) + 1; bq0.className = ''; bq0.style.visibility = 'hidden'; bq0.dataset.k = ''; bq0.dataset.done = ''; } W.opMus = 0; W.opMapOn = 0; W.ch1CardLive = 0; var keepB = SAVE.binds, keepPc = SAVE.pcScale, keepPad = SAVE.padBinds, keepPR = SAVE.padRev, keepRum = SAVE.rumble, keepAR = !!SAVE.autoRun, keepAM = SAVE.audioMode || 'auto', keepTS = SAVE.txtSize; try { localStorage.removeItem('fff_world'); } catch (e) {}
   if (W.inside) intExit(true); /* v5.3.1 (Ernest): ANY room (Arts & Crafts Studio, Library, Gym, a Ch.2 room ...) is left first, so the opening plays outside at the front gate */
   W.dgF = []; W.dgRelay = null; W.gymGouki = null; W.intBul = null; W.intNurse = null; $('#world').classList.remove('inside', 'inroom', 'c2', 'c2town'); W.opFade = 0; W.scr = 0; SAVE = fresh(); SAVE.binds = keepB; SAVE.padBinds = keepPad; SAVE.padRev = keepPR || 611; SAVE.autoRun = keepAR; SAVE.audioMode = keepAM; SAVE.rumble = keepRum || 'normal'; SAVE.pcScale = keepPc || ST.set.pcScale || '150'; SAVE.txtSize = keepTS || ST.set.txtSize || 'md'; try { pcApply(); } catch (e) {} W.lvHud = null; if (STORY) STORY.ensure(SAVE); clearRoam(); W.crowdL = {}; W.fire = 0; restockVend(); W.ryo.x = SAVE.x; W.ryo.y = SAVE.y; W.ryo.dir = 3; W.aoi.x = SAVE.x; W.aoi.y = SAVE.y + 60; resetTrail(SAVE.x, SAVE.y, 3); leaderSprites(); syncMinis(); save(); hud(); camera(true); ev('world:reset');
   // v4.5.1: like a fresh install, the opening plays again (crawl, intro scene, how-to); started after the confirm dialog has closed
@@ -28708,7 +28942,7 @@ function intro(i) { if (!i) root.FFF_SIL_DONE = 0; // v4.3: a short Ryo/Aoi scen
   // v4.6: crawl -> courtyard scene -> the three scripted tutorial fights (scenes between) -> aftermath -> how-to.
   // Only on a new story or after Reset story (SAVE.intro is 0); a reload mid-way starts the opening again.
   var gen = W.scGen | 0;
-  if (!i) { stage(); stageOpen(); crawl(function () { if (!scOk(gen)) return; scene('intro', null, function () { if (!scOk(gen)) return; charIntro('ryo', function () { if (!scOk(gen)) return; /* sun3-ch1: the talk, then Ryo's card right after "Last time I ask nicely.", then Fight A. Aoi arrives in the cut. v4.30.1: Crypto keeps playing through the fights and the aftermath */ if (root.FFF_NO_TUT) { AU.music('map'); ev('world:intro:map'); opnClear(); unstage(); intro(3); } else if (SAVE.ngp) { ev('world:ngplus:tutask'); dialog('<b>New Game Plus</b><p>Replay the tutorial fights?</p>', [['Replay tutorial fights', function () { ev('world:ngplus:tutreplay'); tutorial(0); }, 'hot'], ['Skip to courtyard', function () { ev('world:ngplus:tutskip'); opnClear(); unstage(); scene('afterSkip', null, function () { ev('world:open:after:end'); }); }]], null); /* v5.3.1: Replay first, so a mashed Space never skips */ } else tutorial(0); }); }); }); return; }
+  if (!i) { stage(); stageOpen(); crawl(function () { if (!scOk(gen)) return; scene('intro', null, function () { if (!scOk(gen)) return; charIntro('ryo', function () { if (!scOk(gen)) return; /* sun3-ch1: the talk, then Ryo's card right after "Last time I ask nicely.", then Fight A. Aoi arrives in the cut. v4.30.1: Crypto keeps playing through the fights and the aftermath */ if (root.FFF_NO_TUT) { ev('world:intro:map'); opnClear(); unstage(); intro(3); } else if (SAVE.ngp) { ev('world:ngplus:tutask'); dialog('<b>New Game Plus</b><p>Replay the tutorial fights?</p>', [['Replay tutorial fights', function () { ev('world:ngplus:tutreplay'); tutorial(0); }, 'hot'], ['Skip to courtyard', function () { ev('world:ngplus:tutskip'); opnClear(); unstage(); scene('afterSkip', null, function () { ev('world:open:after:end'); }); }]], null); /* v5.3.1: Replay first, so a mashed Space never skips */ } else tutorial(0); }); }); }); return; }
   if (i === 3) { helpTip('howto', { modal: 1, btn: 'Let\u2019s go', done: function () { SAVE.intro = 1; save(); ev('world:intro:done'); if ((SAVE.chapter | 0) <= 1 && !nurseDone()) { qBanner('NEW OBJECTIVE', 'Get inside the Nurse\u2019s Office', 'Get Ota to the nurse'); ev('world:objective:nurse'); }
           else if ((SAVE.chapter | 0) <= 1) { var q = typeof qCur === 'function' && qCur(); if (q && q.d) { qBanner('NEW OBJECTIVE', q.d.n, (q.d.steps[q.st || 0] || q.d.steps[0])); ev('world:objective:postnurse'); } } /* patch7f: title + objective after they leave the office */ } }); return; } // v4.14: the how-to is a Help Index tip
   dialog(INTRO[i], [['Let\u2019s go', function () { SAVE.intro = 1; save(); ev('world:intro:done'); }]], null); }
@@ -28723,7 +28957,7 @@ function stage() {
   var a = W.aoi; a.x = CUT.aoi[0][0]; a.y = CUT.aoi[0][1]; a.el.style.visibility = 'hidden'; animWalk(a, 0); camera(true); ev('world:open:stage');
 }
 /* v4.10.1: a short, subtle chapter title over the map as the opening reveals Ryo, the three bullies and Aoi (narrator style, no tap) */
-var CH_TITLE = ['Chapter One', 'The Worst Student'];
+var CH_TITLE = ['Chapter 1', 'His Game, Your Clock'];
 function chTitle(done, fading) { // v4.11: the chapter title card, after the opening fight and Ryo and Aoi's talk; the game starts from it
   var c = document.createElement('div'); c.id = 'wchT'; if (TITLE.fadeIn) c.style.transition = 'opacity ' + (titleT() === TITLE ? TITLE.fadeIn : 60) + 'ms'; /* v4.12: back to the v4.10.1 look: over the live scene, no black card, the smaller type */ c.innerHTML = '<small>' + CH_TITLE[0] + '</small><b>' + CH_TITLE[1] + '</b>'; document.body.appendChild(c); ev('world:chapter:title'); W.dlg = true;
   var q = root.FFF_CRAWL_MS && root.FFF_CRAWL_MS < 300, ok = false, T = titleT(); function end() { if (ok) return; ok = true; document.removeEventListener('pointerdown', tp, true); c.style.transition = ''; c.classList.remove('on'); ev('world:chapter:title:end'); if (fading) fading(); /* v4.30.1: the overworld music starts as the title fades away */ setTimeout(function () { c.remove(); W.dlg = false; if (done) done(); }, T.fade); }
@@ -28747,17 +28981,16 @@ function walkTip() { /* GGD-520 (Erik): the floating 'Tap to walk. Double-tap to
   SAVE.intro = 1; save(); ev('world:intro:done'); ev('world:intro:walktip:off');
   if ((SAVE.chapter | 0) <= 1) { var q = typeof qCur === 'function' && qCur(); if (q && q.d) { qBanner('NEW OBJECTIVE', q.d.n, (q.d.steps[q.st || 0] || q.d.steps[0])); ev('world:objective:postnurse'); } } }
 /* v4.30.2 (Ernest): Crypto starts its fade-out (same SLOW.out length) the moment the camera pan reaches the nurse's office;
- * Hitman is scheduled so its first big hit (HITMAN.peak s into music/map.mp3: the low drums come in after the quiet build,
+ * Hitman is scheduled so its first big hit (HITMAN.peak s into Ch1 Act 1 Explore: the low drums come in after the quiet build,
  * measured with tools/v4302/hitman_env.py, RMS per 0.25 s + low-band onset) lands HITMAN.land of the way into the chapter title's fade-off.
  * The title fades off TITLE.gap + TITLE.show ms after afterOpen, so Hitman starts (gap + show)/1000 + land - peak s from then
  * (negative = it starts at once, that far into the file), with the usual gentle slow fade-in. Replaces the v4.30.1 silence under the title. */
 var HITMAN = { peak: 5.41, land: 1 / 3 } /* land: the fraction of the title's fade-off where the hit falls (0.3 s of 0.9 s) */, TITLE = { gap: 250, show: 3400, fade: 900, fadeIn: 450, q: { gap: 60, show: 500, fade: 60 } }; /* v6.5.42 t2894u: gap 1400 -> 250, fade-in 0.9 -> 0.45 s */
 function titleT() { return root.FFF_CRAWL_MS && root.FFF_CRAWL_MS < 300 && !root.FFF_TITLE_FULL ? TITLE.q : TITLE; }
 function hitSched() { var T = titleT(), inS = (T.gap + T.show + T.fade * HITMAN.land) / 1000; return { inS: inS, pos: HITMAN.peak, startIn: inS - HITMAN.peak, offset: Math.max(0, HITMAN.peak - inS), fadeOffAt: (T.gap + T.show) / 1000, fade: T.fade / 1000 }; }
-function introFade(why) { if (W.opFade) return; W.opFade = 1; W.opMus = 1; AU.music(null, { slow: 1 }); AU.preloadMusic('map'); ev('world:music:intro:fade'); ev('world:music:intro:fade:' + why); }
-function afterOpen() { W.dlg = true; W.path = []; ev('world:intro:titlegap:start'); /* v6.5.42: locked from the last line to the end of the title */ cutOff(); kneelGo(); opnClear(); /* sun3-ch1 */ tell('nurse'); tell('gouki'); save(); introFade('talk'); /* normally already fading since the pan reached the nurse's office */
-  var T = titleT(), H = W.hitS = hitSched(); if (!W.opMapOn) { AU.music(wTrack(), { slow: 1, sync: { inS: H.inS, pos: H.pos } }); ev('world:music:map:sched:' + H.startIn.toFixed(2)); ev('world:music:' + wTrack()); }
-  W.chLock = 1; chLockOn(); setTimeout(function () { chTitle(function () { W.chLock = 0; walkTip(); }, function () { W.opMus = 0; ev('world:music:map:title'); }); }, T.gap); } /* ch1-script #8: the card with input locked, then the walking tip (the How to play page stays in the Codex) */
+function introFade(why) { if (W.opFade) return; W.opFade = 1; W.opMus = 1; AU.music(null, { slow: 1 }); AU.preloadMusic('ch1_act1:explore'); ev('world:music:intro:fade'); ev('world:music:intro:fade:' + why); }
+function afterOpen() { W.dlg = true; W.path = []; ev('world:intro:titlegap:start'); /* v6.5.42: locked from the last line to the end of the title */ cutOff(); kneelGo(); opnClear(); /* sun3-ch1 */ tell('nurse'); tell('gouki'); save(); introFade('talk'); /* hold act1 silent until Chapter 1 title card hits */
+  var T = titleT(); W.chLock = 1; chLockOn(); setTimeout(function () { W.ch1CardLive = 1; W.opMus = 0; W.opMapOn = 1; var _ct = wTrack(); if (_ct) { AU.music(_ct, { slow: 0 }); ev('world:music:ch1card:' + _ct); ev('world:music:' + _ct); } chTitle(function () { W.chLock = 0; walkTip(); }, function () { W.opMus = 0; ev('world:music:map:title'); }); }, T.gap); } /* ch1-script #8: act1 layered music drops in on Chapter 1 title card */
 function aoiRunIn(done) {
   var a = W.aoi, pts = CUT.aoi.slice(1), sp = 353, gen = W.scGen | 0; a.el.style.visibility = ''; a.run = true; ev('world:open:aoi');
   if (root.FFF_CRAWL_MS && root.FFF_CRAWL_MS < 300) sp = 6000; // tests: no need to watch her run
@@ -28776,7 +29009,7 @@ function pan(done) { /* v6.5.61: the nurse pan, now one use of the general camPa
   ev('world:pan:start'); var nu = nurseAt();
   camPan([nu[0], nu[1] - 60], { go: PAN.nurse, hold: PAN.nhold, back: PAN.back, k: root.FFF_PAN_K || 1, tag: 'pan',
     onArrive: function () { ev('world:pan:nurse'); if (AU.st.want === 'intro') introFade('pan'); }, onBack: function () { ev('world:pan:back'); },
-    onEnd: function () { if (W.opFade && !W.opMapOn) { W.opMapOn = 1; ev('world:music:map:panback'); AU.music(wTrack(), { slow: 1 }); ev('world:music:' + wTrack()); } } }, done);
+    onEnd: function () { if (W.opFade && !W.opMapOn && !ch1IntroHold()) { W.opMapOn = 1; ev('world:music:map:panback'); var _pt = wTrack(); if (_pt) { AU.music(_pt, { slow: 1 }); ev('world:music:' + _pt); } } } }, done);
 }
 /* v4.13.1: after the Ember Breaker fight the three opening bullies are back, kneeling where they stood (their kneeling map
  * models <bully>_kneel_map, tools/prep_ko.py), until they limp off in the first decision's aftermath ({ bul: 0 }). */
@@ -29309,12 +29542,15 @@ function kneelCut(i) { var s = W.cutB && W.cutB[i], ks = s && s.src && s.src.rep
   s.hurtA = null; s.bw = null; s.el.style.backgroundImage = 'url(' + IMG[ks] + ')'; s.knS = ks; s.knD = 0; s.el.dataset.dir = 0; s.el.classList.add('celkn', 'kneeler'); frameBg(s.el, ks, 0, 0, SPW, SPH); place(s, 0); W.kneelOn = true; knTick(); ev('world:open:kneel1:' + (i + 1)); }
 /* ---------- enter ---------- */
 /* v4.30 music: Hitman on the grounds, Tension Theme in the Library dungeon; walking in or out = slow fade-out, then slow fade-in */
-function wTrack() { var D = W.inside && INT[W.inside.id]; if (D && D.c2) return D.mus || 'map'; if (D && D.dg === 'lib') return 'lib'; if (D && D.dg === 'art') return 'art'; /* v4.55 Mai */ if (D && D.dg === 'cafe') return 'cafe'; /* v4.58 Kurata */ if (D && D.dg === 'field') return 'field'; /* v4.60 Bando: Wicked Dreams */ if (D && D.dg === 'gym') return typeof gkLive === 'function' && gkLive() ? 'ck_backroom' : 'gym'; /* v4.62 Gouki: Island of Dr. Sinister; sun3-dread-gouki t3524u: ck_backroom while Gouki is live */ return mapTrack(); }
+function ch1Endgame() { try { return (SAVE.chapter | 0) <= 1 && typeof minisLeft === 'function' && minisLeft() === 0; } catch (e) { return false; } }
+function ch1IntroHold() { try { return (SAVE.chapter | 0) <= 1 && !SAVE.intro && !W.ch1CardLive; } catch (e) { return false; } }
+function ch1ActPack() { return ch1Endgame() ? 'ch1_act2' : 'ch1_act1'; }
+function wTrack() { var D = W.inside && INT[W.inside.id]; if (D && D.c2) return D.mus || 'c2complex'; if ((SAVE.chapter | 0) <= 1) { if (ch1IntroHold()) return null; if (typeof inSafe === 'function' && inSafe()) return ch1ActPack() + ':safe'; return ch1ActPack() + ':explore'; } return mapTrack(); }
 /* v6.5.64: once all four relay bosses are down (the path to Gouki is open) the Ch1 outdoor map plays its own track instead of Hitman. */
-var MAP_POST = 'map_post'; /* live: music/map_post.mp3 = "Undaunted" (Kevin MacLeod, CC BY 4.0), see MUS_CRED + credits */
-function mapTrack() { try { if (!W.inside && (SAVE.chapter | 0) <= 1 && typeof minisLeft === 'function' && minisLeft() === 0) return MAP_POST; } catch (e) {} return 'map'; }
+var MAP_POST = 'ch1_act2:explore'; /* live: ch1_act2:explore layered pack */
+function mapTrack() { try { if ((SAVE.chapter | 0) <= 1) { if (ch1IntroHold()) return null; return (typeof inSafe === 'function' && inSafe()) ? ch1ActPack() + ':safe' : ch1ActPack() + ':explore'; } } catch (e) {} return 'c2complex'; }
 root.FFF_WTRACK = function () { return wTrack(); };
-function wMus() { var t = wTrack(); if (typeof ckSurfWall === 'function') ckSurfWall(false); if (!W.on || W.opMus || !t) return; if (W.ch2IntroArc && t === 'c2complex') return; /* chase music: the town's song waits for the title slam while the Chapter 2 intro arc plays ch1_chase */ if (AU.st.want === t && AU.st.track === t) return; if (AU.st.want === 'intro' && t === 'map') return; AU.music(t, { slow: AU.st.want && AU.st.want !== t ? 1 : 0 }); ev('world:music:' + t); }
+function wMus() { var t = wTrack(); if (typeof ckSurfWall === 'function') ckSurfWall(false); if (!W.on || W.opMus) return; if (!t) { if (AU.st.want && String(AU.st.want).indexOf('ch1_act1:') === 0) AU.music(null, { slow: 0 }); return; } if (W.ch2IntroArc && t === 'c2complex') return; /* chase music: the town's song waits for the title slam while the Chapter 2 intro arc plays ch1_chase */ if (AU.st.want === t && AU.st.track === t) return; if (AU.st.want === 'intro' && t === 'ch1_act1:explore') return; AU.music(t, { slow: AU.st.want && AU.st.want !== t ? 1 : 0 }); ev('world:music:' + t); }
 var built = false;
 /* v6.5.13 (Ernest): a save written before the opening finished (SAVE.intro 0) used to Continue as free roam with no
  * crowds, no ambushes and no bosses (all of them wait for SAVE.intro). On a cold Continue (page load) such a save either
@@ -29405,14 +29641,14 @@ var NURSE_TXT = {
     ['aoi', 'Not while Ota\u2019s still shaking. Nurse first, Kazan. South, by the pool.', { mood: 'neutral' }]]
   },
     // 3) first visit: the hallway, the door, the nurse cornered by three bullies
-  enter1: [['', '<strong>The Nurse\u2019s Office</strong><p>A stool lies on its side. One cot curtain is drawn shut. Three students with blank, purple-lit eyes have the school nurse backed against the medicine cabinet.</p>'],
-    ['bully1', 'Open the cabinet, Sensei. All of it. {shout}Now.{/shout}', { mood: 'angry' }],
-    ['nurse', 'I\u2014I told you, there\u2019s nothing in there for you. Please. Just go back to class.', { mood: 'sad' }],
-    ['bully2', 'Class is over. Everything\u2019s over. Gouki says so.', { mood: 'neutral' }],
-    ['bully4', 'Look who walked in. The delinquent and a new girl.', { mood: 'neutral' }],
-    ['ryo', 'Three of you on the nurse? That\u2019s low, even for this school.', { hype: 1, mood: 'neutral' }],
+  enter1: [['', '<strong>The Nurse\u2019s Office</strong><p>A stool lies on its side. The clinic door hangs forced off its latch. Three students with blank, purple-lit eyes have Shiraishi-sensei by the wrists, dragging her toward the hall.</p>'],
+    ['bully1', 'Door\u2019s open now, Sensei. You\u2019re coming up to the gym.', { mood: 'angry' }],
+    ['nurse', 'Let go of me! I kept the clinic shut\u2014I\u2019m not going up there!', { mood: 'sad' }],
+    ['bully2', 'Nobody stays behind closed doors. G\u014dki wants everyone on the court.', { mood: 'neutral' }],
+    ['bully4', 'Look who walked in. The delinquent and the new girl who wouldn\u2019t bend.', { mood: 'neutral' }],
+    ['ryo', 'Hands off the nurse! Three of you dragging her out? That\u2019s low, even for this school.', { hype: 1, mood: 'neutral' }],
     ['aoi', 'Sensei, get behind the desk. We\u2019ll handle this.', { mood: 'neutral' }],
-    ['bully1', 'Wrong office, Kazan.', { mood: 'neutral' }],
+    ['bully1', 'Wrong office, Kazan. You\u2019re both coming up to the gym too.', { mood: 'neutral' }],
     ['ryo', 'Nah. Right office. Wrong day for you.', { hype: 1, mood: 'neutral' }]],
   // 4) after the fight (v4.14): she is shaken and has no idea what is going on; she only saw Mizuno with the same eyes as the
   // attackers and says where he is; Aoi wants to question him; then she heals Ryo's hand. Nothing about other relays, Gouki or the crowd.
@@ -29427,10 +29663,8 @@ var NURSE_TXT = {
     ['aoi', 'Where else have you seen students like this?', { mood: 'neutral' }],
     ['@cin', 'memory'],
     ['nurse', '\u2026The library. Mizuno was taking students in there this morning.{p} He had the same look in his eyes as the three you just put down.', { mood: 'neutral' }],
+    ['nurse', 'I bolted the clinic doors when the purple smog rolled out of the gym. That\u2019s the only reason the pull stayed outside\u2014until they broke my latch.', { mood: 'sad' }],
     ['@cin', 'point'],
-    ['nurse', 'Out the front, west along the plaza.', { mood: 'neutral' }],
-    ['nurse', 'North up Gate Avenue to the ring road. Turn left, then north at the corner.', { mood: 'neutral' }],
-    ['nurse', 'The red-brick building on your left.', { mood: 'neutral' }],
     ['aoi', 'Then that\u2019s where the students are. We get them out.', { mood: 'neutral' }],
     ['', '<p class="dim">Ryo looks at his split knuckles.</p>'],
     ['ryo', 'Mizuno\u2026 Quiet ones always snap the hardest.', { mood: 'neutral' }],
@@ -32082,7 +32316,7 @@ function libMzPst(pst) { if (!pst || !libHushLive()) return pst; var n = libRoll
   ev('world:lib:mz:pst:' + n + ':' + libMzBonus()); return pst; }
 /* fade a sprite out and drop it (no sliding: students have no walk sheets) */
 function libFade(s, ms) { if (!s || !s.el) return; s.el.classList.add('out'); var e = s.el; setTimeout(function () { if (e.parentNode) e.remove(); }, ms || 700); }
-function libLose(id, how) { if (libKeep(id)) { ev('world:lib:lose:keep:' + id + ':' + how); return; } var h = libH(); if (h.roll[id] === 'lost') return; h.roll[id] = 'lost'; save(); ev('world:lib:lost:' + id + ':' + how); var s = W.libN && W.libN[id]; if (s && libRoom() === LIB_ROLL_AT[id]) { libFade(s); delete W.libN[id]; h.found[id] = 1; save(); }
+function libLose(id, how) { if (libKeep(id)) { ev('world:lib:lose:keep:' + id + ':' + how); return; } var h = libH(); if (h.roll[id] === 'lost') return; h.roll[id] = 'lost'; save(); ev('world:lib:lost:' + id + ':' + how); if (id === 'hina' && typeof playHinaTakenCutscene === 'function') { setTimeout(function () { playHinaTakenCutscene(); }, 180); } var s = W.libN && W.libN[id]; if (s && libRoom() === LIB_ROLL_AT[id]) { libFade(s); delete W.libN[id]; h.found[id] = 1; save(); }
   if (libRoom()) { libRegrid(libRoom()); if (typeof tagsBuild === 'function') tagsBuild(); } libHushHud(); }
 function libSave(id, how) { var h = libH(); if (h.roll[id] === 'lost') return; h.roll[id] = 'saved'; save(); ev('world:lib:saved:' + id + ':' + how); libHushHud(); }
 function libCalmRoom(k) { var h = libH(); h.calm[k] = 1; save(); ev('world:lib:calm:' + k); if (libRoom() === k) { (W.dgF || []).forEach(function (f) { libFade(f.s, 650); }); W.dgF = []; } }
@@ -32500,7 +32734,8 @@ var LIB_SC = {
   motive: [['', '<p class="dim">The Archive. A crack cut straight across the floor leaks purple light, a line too clean to be natural, running toward the gym. A brass lamp glows beside it.</p>'], /* v4.37c (Ernest): a brief talk, then the fight */
     ['mb_lib', '{quiet}You came through my library. You freed my readers.{/quiet}{p} Gouki will hear about that.', { mood: 'calm' }],
     ['ryo', 'Mizuno. Stop. They\u2019re kids.', { mood: 'neutral' }],
-    ['mb_lib', 'Quiet is mine now. Gouki gave it to me.{p} {slow}I\u2019m not giving it back.{/slow}', { mood: 'calm' }]],
+    ['mb_lib', 'Quiet is mine now. Gouki gave it to me.{p} {slow}I\u2019m not giving it back.{/slow}', { mood: 'calm' }],
+    ['mb_lib', 'They cried when I checked their names off. Not a sound once they crossed the gym doors. You should hear how peaceful it is.', { mood: 'smirk' }]],
   post: [['', '<p class="dim">The Quiet Lamp bursts in a shower of sparks. The purple haze drains out of the crack.</p>'], /* ch1-script D-5 (GGD-193): confession, then the drum reveal */
     ['', '<p class="dim">Mizuno sags to his knees. He groans. His eyes start to focus.</p>'],
     ['mb_lib', '\u2026Nngh. My head. Where are the readers?', { mood: 'calm' }],
@@ -33264,7 +33499,8 @@ var ART_SC = {
     ['aoi', 'No. I\u2019m trying. You could try holding still.', { mood: 'neutral' }],
     ['ryo', 'My turn. There. You, with a sword. I did try.', { mood: 'neutral' }],
     ['aoi', '{slow}\u2026I can see that.{/slow} Doesn\u2019t mean I\u2019m done being angry with you.', { mood: 'neutral' }]],
-    boss: [['', '<p class="dim">The Music Hall. Kurosawa Mai stands at the kit, sticks raised, eyes burning purple.</p>'], ['mai', 'You broke my section.{p} {slow}Three players, gone off tempo.{/slow}', { mood: 'calm' }], ['aoi', 'They were never yours, Kurosawa.', { mood: 'neutral' }], ['mai', 'No. They\u2019re his. Everyone is.{p} {slow}I just keep time.{/slow}', { mood: 'calm' }]],
+    boss: [['', '<p class="dim">The Music Hall. Kurosawa Mai stands at the kit, sticks raised, eyes burning purple.</p>'], ['mai', 'You broke my section.{p} {slow}Three players, gone off tempo.{/slow}', { mood: 'calm' }], ['aoi', 'They were never yours, Kurosawa.', { mood: 'neutral' }], ['mai', 'No. They\u2019re his. Everyone is.{p} {slow}I just keep time.{/slow}', { mood: 'calm' }],
+    ['mai', 'Half of them begged for their mothers when they missed a beat. They marched straighter once the purple took their eyes.', { mood: 'smirk' }]],
   /* v4.37c (Ernest): Mai is out cold and silent; a freed student comes in; we send her to the nurse; the clue is by the kit */
   post: [['', '<p class="dim">The last cymbal rings out. Mai drops.</p>'],
     ['', '<p class="dim">She\u2019s out cold. Her drumsticks are still in her hands.</p>'], ['ryo', 'Look at the board. She crossed off every name herself.', { mood: 'angry' }], ['aoi', 'Leave her. The drum\u2019s stopped. Listen.', { mood: 'neutral' }],
@@ -33281,9 +33517,9 @@ var ART_SC = {
     ['aya', 'Kaede and Riku ran. I didn\u2019t know where to go.', { mood: 'neutral' }], ['ryo', 'The nurse\u2019s office. South end of the school. You\u2019re safe there.', { mood: 'neutral' }],
     ['aya', 'Okay. I\u2019ll take the others too.', { mood: 'neutral' }]],
   postEnd: [['aoi', 'Kazan. Something\u2019s taped to her drum.', { mood: 'neutral' }]],
-  clue: [['aoi', 'The drum\u2019s stopped. They\u2019re still walking.', { mood: 'sad' }], ['ryo', 'Slower.{p} {slow}\u2026So it was never her. It\u2019s him.{/slow}', { mood: 'angry' }],
-    ['', '<p class="dim">A note, taped to the snare. Heavy block capitals: KURATA \u00b7 12:30. DROPPING SOMETHING OFF. KEEP THE BEAT GOING TILL I\u2019M BACK. \u2014 G.D.</p>'], ['aoi', '{slow}Gouki\u2019s hand\u2026{/slow}', { mood: 'neutral' }], ['ryo', '{quiet}Kurata. Twelve-thirty.{/quiet} Then that\u2019s where he went.', { mood: 'neutral' }]],
-  port: [['ryo', 'Nurse\u2019s office. Then the cafeteria.', { mood: 'neutral' }]],
+  clue: [['', '<p class="dim">The snare drum splits down the head. Outside, the southern smog wall shudders and pulls back from the Cafeteria steps.</p>'],
+    ['ryo', 'One wing down. Check on the clinic, then we hit the Cafeteria.', { mood: 'neutral' }]],
+  port: [['ryo', 'Back to Shiraishi-sensei first. Then south.', { mood: 'neutral' }]],
   mai2: [['', '<p class="dim">Mai is out cold, breathing slow and even. She doesn\u2019t answer.</p>']],
   /* v4.37c (Ernest, approved): the Wing's bond decision, a quiet moment in a side room (no boss) */
   hallb: [['', '<p class="dim">The monitor and his pack have the first-year backed against the bench.</p>'], ['aoi', 'Kazan. He\u2019s cornered. What do you do?', { mood: 'neutral' }]] };
@@ -33869,7 +34105,7 @@ var CAF_SC = {
   in_dock: [['', '<p class="dim">The Loading Dock. A delivery van, back doors open. Pallets of melon bread, still warm.</p>']], /* sun3-dread-cafe: Aoi's tip plays after E2 */
   in_dish: [['', '<p class="dim">The Dish Room. The conveyor runs with nothing on it. Nobody\u2019s washed a tray in days.</p>']],
   in_bakery: [['', '<p class="dim">The Bakery. Both ovens roaring. Trays of melon bread cool on the racks, every one of them purple.</p>'], ['aoi', 'This is where it comes from. The crate\u2019s behind him.', { mood: 'neutral' }]],
-  l_cooler: [['', '<p class="dim">KEEP CLOSED. CLOSED is scratched out, FULL written over it. Inside, every shelf is lunchboxes, each with a name in masking tape. None has been opened.</p>'], ['aoi', 'Every one of these has an owner.', { mood: 'neutral' }], ['ryo', 'Then they get them back.', { mood: 'neutral' }]],
+  l_cooler: [['', '<p class="dim">KEEP CLOSED. CLOSED is scratched out, FULL written over it. Inside, every shelf is lunchboxes, each with a name in masking tape. None has been opened.</p>'], ['aoi', 'Every one of these has an owner.', { mood: 'neutral' }], ['ryo', 'Half those names are already up in his bleachers.', { mood: 'sad' }]],
   l_dock: [['', '<p class="dim">DELIVERY 6:00. Every morning. Same van, same order: 500 melon bread.</p>']],
   l_dish: [['', '<p class="dim">ORDER UP. The bell is taped over so it can\u2019t ring. On the rack, trays with names in masking tape. Most are crossed through in purple.</p>']],
   l_bakery: [['', '<p class="dim">MELON BREAD \u00d7500. The 5 has been gone over so many times the pen has torn the paper. Below it, in chalk: EVERY SEAT.</p>'], ['aoi', '{slow}Not the whole school\u2019s bread.{/slow} The whole school\u2019s seats.', { mood: 'neutral' }]],
@@ -33882,7 +34118,8 @@ var CAF_SC = {
   notes: [['', '<p class="dim">A staff rota. KURATA \u00b7 HEAD SERVER, every shift, all week. Every other name is crossed out in purple. Under them, first-years\u2019 names, one per shift, and beside each: NO BREAKS.</p>']],
   open: [['', '<p class="dim">The last crate drops. Out in the Lunch Line, a shutter rattles up.</p>'], ['aoi', 'The Dining Hall. He\u2019ll be serving.', { mood: 'neutral' }]],
   bond: [['', '<p class="dim">The first-year from the Lunch Line sits alone at a table, a glowing loaf halfway to his mouth.</p>'], ['aoi', 'Kazan. {fast}If he eats that, he\u2019s theirs again.{/fast}', { mood: 'neutral' }]],
-  boss: [['', '<p class="dim">The Dining Hall. Students stand at the long tables, trays untouched, gray to the eyes. A big boy in a white apron stands at the serving window. A purple line runs down the aisle toward him.</p>'], ['kurata', 'You threw out Gouki\u2019s bread.{p} {slow}Three whole crates.{/slow}', { mood: 'calm' }], ['kurata', '{slow}That bread kept them sitting.{/slow} Now I\u2019ll keep them myself.', { mood: 'calm' }], ['aoi', 'Kurata. Head server. Gouki\u2019s man now.', { mood: 'neutral' }], ['ryo', 'Let them go.', { mood: 'neutral' }], ['kurata', '{slow}Sit down. There\u2019s seconds.{/slow}', { mood: 'calm' }]],
+  boss: [['', '<p class="dim">The Dining Hall. Students stand at the long tables, trays untouched, gray to the eyes. A big boy in a white apron stands at the serving window. A purple line runs down the aisle toward him.</p>'], ['kurata', 'You threw out Gouki\u2019s bread.{p} {slow}Three whole crates.{/slow}', { mood: 'calm' }], ['kurata', '{slow}That bread kept them sitting.{/slow} Now I\u2019ll keep them myself.', { mood: 'calm' }], ['aoi', 'Kurata. Head server. Gouki\u2019s man now.', { mood: 'neutral' }], ['ryo', 'Let them go.', { mood: 'neutral' }], ['kurata', '{slow}Sit down. There\u2019s seconds.{/slow}', { mood: 'calm' }],
+    ['kurata', 'First-years go down easiest when they\u2019re still scared. G\u014dki likes them fresh\u2014and I don\u2019t serve cold plates.', { mood: 'smirk' }]],
   /* v6.5.35: Compassionate-only tail (CK1-CK3), appended by cafBossLines() before the fight */
   bossBalanced: [['ryo', '{slow}Kurata used to eat lunch with Gouki every day.{/slow} Gouki dropped him. He holds the line anyway.', { mood: 'neutral' }],
     ['aoi', 'Then hit hard enough to stop him.{p} I\u2019ll tell you when to let up.', { mood: 'neutral' }],
@@ -33897,9 +34134,9 @@ var CAF_SC = {
     ['', '<p class="dim">The tannoy clicks off. Down the long tables, nobody moves.</p>', { pa: 'off' }]],
   kurata2: [['', '<p class="dim">Kurata is out cold, still holding an empty tray.</p>']],
   /* v4.44 #14 (Ernest): after Kurata there is NO lead. They think back to the crowd at Gouki, then may quick-travel to the nurse. Reaffirmed by Ernest, Dec 2 2026 (t3395u), over the briefly approved order-pad lead: still NO lead after Kurata. His one line credits Gouki for the crates and names no place. */
-  clue: [['', '<p class="dim">The serving window. Empty trays.</p>'], ['', '<p class="dim">Tucked under the window: a photo of two first-years in matching aprons. One is Kurata. The other is Gouki, years younger. The corner is torn off.</p>'], ['aoi', '{slow}No note this time.{/slow}', { mood: 'neutral' }], ['ryo', '{quiet}Fourteen kids tonight, for his best friend.{/quiet}', { mood: 'angry' }],
-    ['aoi', 'And Gouki still threw him away. Neither of them gets a pass.', { mood: 'neutral' }]],
-  port: [['aoi', 'Nothing here points anywhere. Get patched up. Then we think.', { mood: 'neutral' }]],
+  clue: [['', '<p class="dim">Behind the counter, the serving shutter slams cold. Across the yard, the south-east smog wall tears open toward the Sports Storehouse.</p>'],
+    ['aoi', 'One wing left. Back to the clinic, then the Storehouse.', { mood: 'neutral' }]],
+  port: [['aoi', 'Clinic first. Then we finish the last wing.', { mood: 'neutral' }]],
   talk_eat1: [['hina', 'I can taste food again. Real food. The counter\u2019s open, Kazan.', { mood: 'neutral' }]], talk_eat2: [['kenta', 'Hot plates at the counter. Twelve yen. Eat something, Kazan.', { mood: 'neutral' }]] };
 function cafBossLines() {
   var L = (CAF_SC.boss || []).slice();
@@ -34277,7 +34514,7 @@ function fldPost(done) { W.dlg = true; AU.play('shatter', { gain: 0.8 }); wSpark
  * Event-driven: one distance check while a Scratch / fee walks, Yuma's ring walk and the Rail's head-turn (8 Hz) only in their rooms, one buzzer timer. */
 var RACE_ROLL = ['rc_kota', 'rc_yuma', 'rc_rei', 'rc_shin', 'rc_taichi', 'yuto'];
 var RACE_AT = { rc_kota: 'lockers', rc_yuma: 'showers', rc_rei: 'track', rc_shin: 'track', rc_taichi: 'track', yuto: 'coach' };
-var RACE_HNM = { rc_kota: 'Maeda Kota', rc_yuma: 'Ishii Yuma', rc_rei: 'Nakano Rei', rc_shin: 'Fukuda Shin', rc_taichi: 'Ogawa Taichi', yuto: 'Sakai Yuto' };
+var RACE_HNM = { rc_kota: 'Maeda Kota', rc_yuma: 'Ishii Shun', rc_rei: 'Nakano Rei', rc_shin: 'Fukuda Shin', rc_taichi: 'Ogawa Taichi', yuto: 'Sakai Yuto' };
 var RACE_MOMENT = { yuto: 1 }; /* kbspread (Ernest t4221u): Sakai Yuto (Kitsune BOY player + Bando quest giver) is on the Heat Sheet. Like Rin and Kaito he can only be taken in a moment Ryo is there to answer (E4, Coach's Office): never off screen by a Scratch or the Final Heat */
 var RACE_RAILP = { rc_rei: [140, 250], rc_shin: [140, 400], rc_taichi: [140, 550], rc_kota: [1140, 575], rc_gen: [1140, 235] }; /* Track picture px, on the grass outside the oval */
 var RACE_LANE = [228, 318]; /* where a fee is taken: lane 1, west curve, clear of slot0 */
@@ -34290,7 +34527,7 @@ Object.keys(RACE_HNM).forEach(function (k) { NM[k] = RACE_HNM[k]; }); NM.rc_gen 
 IMG.ad_crackg = IMG.ad_crackg || wUrl('ad_crackg');
 /* Gouki's sum (hushBossFeed() with no key) and hushBuildingLost('race'): wrapped here so stakes.js stays untouched. If another build already adds 'race' to hushLostAll, it is not added twice. */
 (function () { if (typeof hushBuildingLost !== 'function' || typeof hushLostAll !== 'function') return; var b0 = hushBuildingLost, a0 = hushLostAll, has = /race/.test(String(a0));
-  hushBuildingLost = function (key) { return key === 'race' ? raceLostN() : b0(key); }; if (!has) hushLostAll = function () { return a0() + raceLostN(); }; })();
+  hushBuildingLost = function (key) { return (key === 'race' || key === 'field') ? raceLostN() : b0(key); }; if (!has) hushLostAll = function () { return a0() + raceLostN(); }; })();
 function raceH() { var S = fldS(), h = S.hush; if (!h || typeof h !== 'object') h = S.hush = {}; h.noise = Math.max(0, +h.noise || 0); h.bells = h.bells | 0;
   ['roll', 'def', 'pend', 'calm', 'found', 'at'].forEach(function (q) { if (!h[q] || typeof h[q] !== 'object') h[q] = {}; }); if (!Array.isArray(h.q)) h.q = ['rc_rei', 'rc_shin', 'rc_taichi'];
   RACE_ROLL.forEach(function (id) { if (!h.roll[id]) h.roll[id] = 'held'; });
@@ -34528,7 +34765,7 @@ function racePostLines() { var L = FLD_SC.post.slice(); raceSag(0); raceSpread()
   var i = -1; L.forEach(function (l, j) { if (i < 0 && !l[0] && /out cold/.test(l[1])) i = j; }); var stir = ['', '<p class="dim">Along the rail, the gray figures stir. One by one they lift their heads.</p>'];
   if (raceRail().length) { if (i >= 0) L.splice(i + 1, 0, stir); else L.push(stir); }
   var h = dgS('field').hush; if (h && h.seen) L = L.concat([['', lnote('THE HEAT SHEET \u00b7 the Storehouse', raceTallyHtml())]]); return L; }
-function raceTallyBase() { return 12 + (SAVE.libTally && SAVE.libTally.lost ? SAVE.libTally.lost.length : 0) + (SAVE.artTally && SAVE.artTally.lost ? SAVE.artTally.lost.length : 0); }
+function raceTallyBase() { return 12 + hushBuildingLost('lib') + hushBuildingLost('art') + hushBuildingLost('cafe') + hushBuildingLost('grounds'); }
 function raceTallyHtml() { var h = raceH(), by = function (st) { return RACE_ROLL.filter(function (id) { return h.roll[id] === st; }).map(function (id) { return RACE_HNM[id]; }); }, sv = by('saved'), fr = by('held'), lo = by('lost'), b0 = raceTallyBase();
   return (sv.length ? '<p><b>Pulled off the track:</b> ' + sv.join(', ') + '</p>' : '') + (fr.length ? '<p><b>Still breathing when he dropped:</b> ' + fr.join(', ') + '</p>' : '') + (lo.length ? '<p class="lost"><b>Sent up:</b> ' + lo.join(', ') + '</p>' : '<p><b>Sent up:</b> nobody</p>') +
     '<p class="dim">Before the Storehouse: ' + b0 + '. Gone to the gym: ' + (b0 + lo.length) + '.</p>'; }
@@ -34537,7 +34774,7 @@ function raceTallyFreeze() { if (SAVE.raceTally || !raceSeen()) return; var h = 
 /* stakes lines (all spoken lines <= 16 words; Ryo serious) */
 var RACE_HS = {
   ask_dim: { e4: 'Walk on: Yuto goes to Lane one, taken for good. This room stays quiet. Step in: one Foul, and a fight. Win and Yuto is safe.', e2: 'Walk on: Kota goes to the Rail, first in line for Gouki\u2019s toll. This room\u2019s patrol stands down. Step in: one Foul, and a fight. Win and Kota is safe.',
-    e3: 'Leave him: he keeps walking the ring. If a name is scratched, he can be taken. Pull him out: one Foul, and the nearest pacer comes at you. Win and Yuma is safe.' },
+    e3: 'Leave him: he keeps walking the ring. If a name is scratched, he can be taken. Pull him out: one Foul, and the nearest pacer comes at you. Win and Shun is safe.' },
   roll: [['pacer', 'Name?', { mood: 'angry' }], ['ryo', 'Kazan. Try scratching me.', { mood: 'angry' }], ['pacer', 'Not on the sheet.', { mood: 'neutral' }], ['pacer', '{slow}Then scratch him.{/slow}', { mood: 'angry' }]],
   roll_short: [['pacer', '{slow}Scratch him.{/slow}', { mood: 'angry' }]],
   board: [['', lnote('HEAT SHEET', '<p>Lane 1: BANDO, CAPTAIN. Every heat.</p><p>Every other name is scratched out, each with a small stamp: <b>DNF</b>.</p><p class="sig">APPROVED \u2014 G.D.</p>')], ['aoi', 'Scratched means pulled from the race. {slow}Nobody here left on their own.{/slow}', { mood: 'neutral' }]],
@@ -34659,7 +34896,8 @@ var FLD_SC = {
   leap: [['', '<p class="dim">His foot catches the hurdle. He stumbles, then finds his stride again.</p>'], ['aoi', 'One is not enough. Keep setting them.', { mood: 'neutral' }]], /* sun3-dread-race: the lane fee follows (raceFee) */
   open: [['', '<p class="dim">The third hurdle is set. Ryo walks back to the middle of the track.</p>']],
   bond: [['', '<p class="dim">He is a breath from the crack. Purple light at his shoes.</p>'], ['aoi', 'He\u2019s about to go in. What do you do?', { mood: 'neutral' }]],
-  boss: [['', '<p class="dim">He stops. Chest heaving. The crack flickers under him.</p>'], ['bando', '{fast}Gouki says nobody passes.{/fast} So you {shout}don\u2019t{/shout}.', { mood: 'angry' }], ['aoi', 'He finally stopped. Now make it count.', { mood: 'neutral' }]],
+  boss: [['', '<p class="dim">He stops. Chest heaving. The crack flickers under him.</p>'], ['bando', '{fast}Gouki says nobody passes.{/fast} So you {shout}don\u2019t{/shout}.', { mood: 'angry' }], ['aoi', 'He finally stopped. Now make it count.', { mood: 'neutral' }],
+    ['bando', 'I scratched their names myself and shoved them through the fence. Slow kids don\u2019t belong on my track\u2014they belong in G\u014dki\u2019s bleachers.', { mood: 'smirk' }]],
   post: [['', '<p class="dim">He drops to one knee. The crack goes dull. The track is quiet.</p>'], ['aoi', 'Every lap, another kid. And you kept running.', { mood: 'angry' }], ['ryo', 'Lap\u2019s over, Bando.', { mood: 'neutral' }], ['bando', '{slow}He said\u2026 I\u2019d never get tired.{/slow}', { mood: 'sad' }],
     ['ryo', 'So you gave him first-years instead.', { mood: 'angry' }], ['bando', '{quiet}Better them than me.{/quiet}', { mood: 'sad' }], ['ryo', 'Say that to the kids on the rail.', { mood: 'angry' }],
     ['', '<p class=\"dim\">Then nothing. He is out cold.</p>'], ['', '<p class=\"dim\">Across the grounds, every light in the gym snaps on at once.</p>'],
@@ -35609,7 +35847,7 @@ var GYM_SC = {
   annexDone: [['', '<p class="dim">Three trophies stand on the board. A drawer under it clicks open.</p>']],
   in_side: [['', '<p class="dim">Practice court. Tape marks form a circle around nothing.</p>'], ['aoi', 'He practiced alone. He liked it that way.', { mood: 'neutral' }]],
   in_trophy: [['', '<p class="dim">Trophy Hall. Gold for clubs that no longer meet.</p>'], ['ryo', 'He kept the prizes. Threw out the people.', { mood: 'neutral' }]],
-  honors: [['', '<p class="dim">CHAMPIONS \u00b7 COUNCIL HONORS. Gouki\u2019s name is first. Twice underlined.</p><p class="dim">(Small print beneath the honors:) Gouki\u2019s lucky charm. He never lets it leave his side, not even in the ring.</p>']],
+  honors: [['', '<p class="dim">CHAMPIONS \u00b7 COUNCIL HONORS. G\u014dki\u2019s name is first. Twice underlined. Every other trophy slot beneath it has been pried bare.</p>']],
   file: [['', '<p class="dim">PRIVATE \u00b7 G.D. A thin folder. One page: terms of a deal, signed G.D.</p>'], ['aoi', '{slow}He was never taken.{/slow}{p} He asked for this.', { mood: 'neutral' }], ['ryo', 'Unbeatable. That was the price.', { mood: 'neutral' }]],
   in_arena: [['', '<p class="dim">Main Court. A purple crack breathes under center tip-off. Every smaller crack in the school runs to this one.</p>'], ['aoi', 'He fed it.{p} On purpose.{p} From the first day.', { mood: 'neutral' }], ['ryo', 'Here. We finish him on his own court.', { mood: 'neutral' }]],
   crack: [['', '<p class="dim">The crack pulses. No voice. Every crack in the school runs to this one. Gouki never needed a voice to tell him what to do.</p>']],
@@ -35692,7 +35930,7 @@ function completedStoryCards() {
   Object.keys(SAVE.qs || {}).forEach(function (k) { if ((SAVE.qs[k] | 0) === 9) add(k); });
   if (told('nurse') && nurseDone()) out = '<div class="jqcard main done"><span class="jbadge story">STORY</span><b>Met the School Nurse</b><em class="jok">\u2713 Completed</em><p class="dim">Patched up and briefed in the Infirmary.</p></div>' + out;
   if (goukiDown()) add('q_gouki', 'Gouki fell. The gym went quiet.');
-  if (SAVE.ch1) out += '<div class="jqcard main done"><span class="jbadge story">STORY</span><b>Chapter One: The Worst Student</b><em class="jok">\u2713 Completed</em><p class="dim">Family send-off at the shrine. Chapter Two: Fall Three, Burn Four is open.</p></div>';
+  if (SAVE.ch1) out += '<div class="jqcard main done"><span class="jbadge story">STORY</span><b>Chapter 1: His Game, Your Clock</b><em class="jok">\u2713 Completed</em><p class="dim">Family send-off at the shrine. Chapter Two: Fall Three, Burn Four is open.</p></div>';
   if (!out) out = '<p class="dim">No completed story quests yet.</p>';
   return out;
 }
@@ -36123,7 +36361,7 @@ function doneStoryRows() { qEnsure(); var rows = [], seen = {};
   if (told('nurse') && nurseDone()) rows.push({ id: 'q_nurse', kind: 'main', n: 'Met the School Nurse', st: 'done' });
   Object.keys(SAVE.qs || {}).forEach(function (k) { if ((SAVE.qs[k] | 0) === 9 && !seen[k]) { seen[k] = 1; var d = qDef(k); if (d) rows.push({ id: k, kind: 'main', n: d.n, st: 'done' }); } });
   if (goukiDown() && !seen.q_gouki) rows.push({ id: 'q_gouki', kind: 'main', n: qDef('q_gouki').n, st: 'done' });
-  if (SAVE.ch1) rows.push({ id: 'q_ch1', kind: 'main', n: 'Chapter One: The Worst Student', st: 'done' });
+  if (SAVE.ch1) rows.push({ id: 'q_ch1', kind: 'main', n: 'Chapter 1: His Game, Your Clock', st: 'done' });
   return rows; }
 function sideRows(mode) { var rows = []; if (typeof sqMigrate === 'function') sqMigrate();
   if (typeof SQ_IDS !== 'undefined') SQ_IDS.forEach(function (id) { var D = SQDEF[id], s = sqState(id), st = s.st | 0;
@@ -36157,7 +36395,7 @@ function questDetail(id) { var isSide = typeof SQDEF !== 'undefined' && !!SQDEF[
     o.canTrack = st === 2 || st === 3; o.off = qIsOff(id); o.status = st === 9 ? 'done' : st === 3 ? 'ready' : st === 2 ? (o.off ? 'off' : 'on') : st === 1 ? 'avail' : 'lock'; return o; }
   var NN = NURSE_NAME + ' (School Nurse)'; o.giver = id === 'q_ch1' ? 'The Kitsune Shrine' : NN;
   if (id === 'q_nurse') { o.n = 'Met the School Nurse'; o.prog = 'Completed \u2014 patched up and briefed.'; o.loc = "Infirmary \u00b7 Nurse's Office"; o.reward = rewardMain(id); o.status = 'done'; o.steps = []; return o; }
-  if (id === 'q_ch1') { o.n = 'Chapter One: The Worst Student'; o.prog = 'Completed \u2014 family send-off at the shrine. Chapter Two: Fall Three, Burn Four is open.'; o.loc = 'Kitsune Shrine'; o.reward = rewardMain(id); o.status = 'done'; o.steps = []; return o; }
+  if (id === 'q_ch1') { o.n = 'Chapter 1: His Game, Your Clock'; o.prog = 'Completed \u2014 family send-off at the shrine. Chapter Two: Fall Three, Burn Four is open.'; o.loc = 'Kitsune Shrine'; o.reward = rewardMain(id); o.status = 'done'; o.steps = []; return o; }
   var d = qDef(id) || { n: id, steps: [] }, cur = qCur(), st2 = (SAVE.qs && SAVE.qs[id]) | 0, active = cur && cur.id === id, tm = active ? qtMain() : null;
   o.n = d.n; o.reward = rewardMain(id); o.steps = d.steps.map(function (lab, i) { return [lab, st2 === 9 || (active && i < cur.st)]; });
   o.prog = st2 === 9 ? 'Completed.' : active ? (qReady() ? 'Ready to report back to ' + NURSE_NAME + '.' : 'Step ' + (cur.st + 1) + ' / ' + d.steps.length + ' \u2014 ' + d.steps[cur.st]) : 'Not started.';
@@ -37827,9 +38065,8 @@ function c2FrameC(dt, k) { if (C2LM[k]) { c2Tense(dt); var b = W.c2n && W.c2n.bo
     else if (d <= reach && !W.dlg && !W.busy && !W.cut && !W.fading && (W.cool || 0) <= 0 && tagsLive() && (k !== 'roof' || c2S().e.roofMet)) { b.confHit = 1; if (k === 'roof') c2RoofCine(); else c2LmBoss(k); } } } }
 
 /* ---------- music credit data (shown on the Credits screen only; nothing is drawn in game) ---------- */
-var MUS_CRED = { ch1_shrine: '\u201cBittersweet\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', ch1_chase: '\u201cMovement Proposition\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2complex: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2night: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2descent: '\u201cThe Descent\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2heartbreak: '\u201cHeartbreaking\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', map: '\u201cHitman\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', map_post: '\u201cUndaunted\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', intro: '\u201cCrypto\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0',
-  title: '\u201cFunk Game Loop\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', lib: '\u201cHunted by the Evil\u201d Umplix \u00b7 CC0', art: '\u201cMetaphysik\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', cafe: '\u201cMonster Stake Out\u201d Eric Matyas (soundimage.org)',
-  field: '\u201cWicked Dreams\u201d Eric Matyas (soundimage.org)', gym: '\u201cThe Island of Dr. Sinister\u201d Eric Matyas (soundimage.org)', ck_backroom: '\u201ctension and distress\u201d allen yatsura \u00b7 CC0',
+var MUS_CRED = { ch1_shrine: '\u201cBittersweet\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', ch1_chase: '\u201cMovement Proposition\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2complex: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2night: '\u201cThe Complex\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2descent: '\u201cThe Descent\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', c2heartbreak: '\u201cHeartbreaking\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', intro: '\u201cCrypto\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0',
+  title: '\u201cFunk Game Loop\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', ck_backroom: '\u201ctension and distress\u201d allen yatsura \u00b7 CC0',
   base_arcade: '\u201cGriphop\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_game: '\u201cEthernight Club\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_sento: '\u201cGhost Story\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_depot: '\u201cIndustrial Cinematic\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', base_roof: '\u201cDarkness is Coming\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_nails: '\u201cBet You Can ver 2\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_jin: '\u201cShiny Tech II\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_goda: '\u201cMountain Emperor\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_masa: '\u201cHarmful or Fatal\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_kagero: '\u201cClash Defiant\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_kaneda: '\u201cStompDance\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', battle_shigure: '\u201cVolatile Reaction\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0',
   amb_ryo: '\u201cReady Aim Fire\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', amb_aoi: '\u201cEighties Action\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', hr_front: '\u201cExit the Premises\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', ac_amb: '\u201cLong Time Coming\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0', safe_room: '\u201cStay the Course\u201d Kevin MacLeod (incompetech.com) \u00b7 CC BY 4.0' }; /* v6.5.64 Ch2 bosses, back ambushes, Ch1 safe rooms */
 function ofSync() { try { if (!W.ryo || !W.ryo.el || !SAVE) return; var sig = (ofEq('ryo') || '-') + ',' + (ofEq('aoi') || '-'); if (sig !== W.ofSig) { W.ofSig = sig; ofApply(); } } catch (e) {} }
@@ -44050,7 +44287,7 @@ function v640NgStart(o) {
   try { if (typeof root.FFF_QDONE_RESET === 'function') root.FFF_QDONE_RESET('ngp'); } catch (eQd) {} /* v6.5.65: a new run's quest completes ring again */
   /* leave the world the way Reset story / Leave chapter do, then become the new save in place */
   W.scGen = (W.scGen | 0) + 1; try { if (typeof scKill === 'function') scKill(); } catch (eK) {}
-  W.opMus = 0; W.opMapOn = 0; W.opFade = 0; W.scr = 0;
+  W.opMus = 0; W.opMapOn = 0; W.opFade = 0; W.scr = 0; W.ch1CardLive = 0;
   if (W.inside && typeof intExit === 'function') intExit(true);
   Object.keys(SAVE).forEach(function (k) { delete SAVE[k]; }); Object.keys(N).forEach(function (k) { SAVE[k] = N[k]; });
   try { var U = root.FFF_UI; if (U && U.ST && U.ST.set) { U.ST.set.foeStr = SAVE.foeStr; localStorage.setItem('fff_set', JSON.stringify(U.ST.set)); } } catch (eS) {}
@@ -46314,7 +46551,7 @@ var wTrackClub = wTrack;
 wTrack = function () { if (W.ckBoss || (W.inside && INT[W.inside.id] && INT[W.inside.id].c2 === 'ckback')) return 'ck_backroom'; var D = W.inside && INT[W.inside.id]; if (D && D.c2 === 'club') return 'ck_surf'; return wTrackClub(); };
 /* v6.5.64: Chapter One safe rooms play Stay the Course while you are in one (inSafe); leaving puts the room / street track back (wMus on enter, exit and the safe flip) */
 var wTrackSafe = wTrack;
-wTrack = function () { var D = W.inside && INT[W.inside.id]; if (D && D.dg && !D.c2 && (SAVE.chapter | 0) <= 1) { try { if (inSafe()) return 'safe_room'; } catch (e) {} } if (D && D.id === 'c2_nq_dclock') return 'safe_room'; return wTrackSafe(); };
+wTrack = function () { var D = W.inside && INT[W.inside.id]; if (D && D.id === 'c2_nq_dclock') return 'safe_room'; if ((!D || !D.c2) && (SAVE.chapter | 0) <= 1) { try { if (inSafe()) return ch1ActPack() + ':safe'; } catch (e) {} return ch1ActPack() + ':explore'; } return wTrackSafe(); };
 
 function titleReset() { if (typeof wvZoomClear === 'function') wvZoomClear(); W.scGen = (W.scGen | 0) + 1; W.paused = false; W.cut = false; W.dlg = false; W.busy = false; W.scr = 0; W.forced = null; W.runUp = null; W.fading = false; W.pan = null; W.cutRun = null; W.path = []; try { var wp = $('#wpause'); if (wp) wp.className = ''; } catch (eP) {} /* hf-aoi: a New Game / load from the title starts with no lock left over from the world it replaces (a paused menu, a cutscene lock, a Ch2 scene) */ var n = fresh(); Object.keys(SAVE).forEach(function (k) { delete SAVE[k]; }); Object.keys(n).forEach(function (k) { SAVE[k] = n[k]; }); W.inside = null; W.restored = false; W.placed = false; W.on = false; built = false; var bq = $('#wquest'); if (bq) { bq._qgen = (bq._qgen | 0) + 1; bq.className = ''; bq.style.visibility = 'hidden'; bq.dataset.k = ''; bq.dataset.done = ''; } }
 /* v6.5.14 (Ernest): Chapter 1 school grounds come alive, Brave Exvius style. The painted map stays a still picture; light layers
@@ -46370,6 +46607,350 @@ function owFogTick(X, v, sim, fa) {
   for (i = n; i < X.fe.length; i++) if (!X.fe[i]._d) { X.fe[i]._d = 1; X.fe[i].style.display = 'none'; }
 }
 /*OWFOG_END*/
+
+/* ===== CH1 OVERHAUL ITEM 2 (4-Beat Painted Taken Cutscene) & ITEM 3 (Rolling Smog Walls, 2-Part Gym Smog Combo, 12 Outdoor Drag-Off Events) ===== */
+var HINA_TAKEN_BEATS = [
+  { img: 'assets/ch1-scenes/taken_hina_v2_b1_drag.webp', who: 'LIBRARY HALLWAY', txt: 'Nishino Hina fights every step—her ribbon and notebook scatter across the floor as two hollow students haul her into the haze.', ms: 3400 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 3000 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out of her—until nothing is left to fight back.', ms: 3200 },
+  { img: 'assets/ch1-scenes/taken_hina_v2_b4_collapsed.webp', who: 'GYM FLOOR', txt: 'She collapses onto the varnished boards and does not move again.', ms: 3000 },
+  { pa: 1, who: '◉ SCHOOL PA · GŌKI DAIMON', txt: '“Another one brought home.”', ms: 2600 }
+];
+var _takenCur = null;
+function playHinaTakenCutscene(done, opt) {
+  opt = opt || {};
+  var host = document.getElementById('takenCut');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'takenCut';
+    host.innerHTML = '<img class="tc-img" alt=""><div class="tc-vig"></div><div class="tc-cap"><b></b><span></span></div><div class="tc-pa"><span class="pa-tag"></span><div class="pa-line"></div></div><button type="button" class="tc-skip">Skip</button>';
+    document.body.appendChild(host);
+  }
+  if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm);
+  var imgEl = host.querySelector('.tc-img'), capEl = host.querySelector('.tc-cap'),
+      capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
+      paEl = host.querySelector('.tc-pa'), paTag = paEl.querySelector('.pa-tag'), paLine = paEl.querySelector('.pa-line'),
+      skipBtn = host.querySelector('.tc-skip');
+  var idx = 0, closed = false;
+  W.cut = true; W.dlg = true;
+  host.classList.add('on');
+  ev('world:taken:hina:start');
+  function finish() {
+    if (closed) return; closed = true;
+    if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm);
+    _takenCur = null;
+    host.classList.remove('on');
+    W.cut = false; W.dlg = false;
+    ev('world:taken:hina:end');
+    if (typeof done === 'function') done();
+  }
+  function showBeat(i) {
+    if (closed) return;
+    if (i >= HINA_TAKEN_BEATS.length) { finish(); return; }
+    idx = i;
+    var B = HINA_TAKEN_BEATS[i];
+    ev('world:taken:hina:beat:' + (i + 1));
+    if (B.pa) {
+      imgEl.classList.remove('on'); capEl.classList.remove('on');
+      paTag.textContent = B.who; paLine.textContent = B.txt;
+      paEl.classList.add('on');
+      try { if (AU && AU.play) AU.play('rumble', { gain: 0.35 }); } catch (e) {}
+    } else {
+      paEl.classList.remove('on');
+      imgEl.classList.remove('on');
+      imgEl.src = B.img;
+      void imgEl.offsetWidth;
+      imgEl.classList.add('on');
+      capB.textContent = B.who; capS.textContent = B.txt;
+      capEl.classList.add('on');
+    }
+    if (!opt.manual) {
+      var scale = opt.speed || 1;
+      _takenCur.tm = setTimeout(function () { showBeat(i + 1); }, Math.round(B.ms / scale));
+    }
+  }
+  _takenCur = { showBeat: showBeat, finish: finish, tm: null, getBeat: function () { return idx; } };
+  skipBtn.onclick = function (e) { e.stopPropagation(); finish(); };
+  host.onclick = function () { if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm); showBeat(idx + 1); };
+  showBeat(opt.startBeat || 0);
+  return _takenCur;
+}
+
+/* ---- ITEM 3a: World-Space Rolling Dark-Violet Smog Walls (1x DPR viewport canvas) ---- */
+var SMOG_COURT = { x0: 735, x1: 2180, y0: 1260, y1: 1700 };
+var _smogStageOverride = null;
+function ch1SmogStage() {
+  if (_smogStageOverride != null) return _smogStageOverride;
+  if ((SAVE.chapter | 0) > 1) return 5;
+  if (beaten('mb_field') || (typeof minisLeft === 'function' && minisLeft() === 0)) return 5;
+  if (beaten('mb_lib') && beaten('mb_art') && beaten('mb_cafe')) return 4;
+  if (beaten('mb_lib') && beaten('mb_art')) return 3;
+  if (beaten('mb_lib')) return 2;
+  return 1;
+}
+function ch1SmogRegion(x, y) {
+  if (x >= SMOG_COURT.x0 && x < SMOG_COURT.x1 && y >= SMOG_COURT.y0 && y < SMOG_COURT.y1) return 4;
+  var west = x < 2960;
+  if (west && y < 1260) return 4;
+  if (x < 735 && y >= 1260 && y < 1860) return 4;
+  if (!west && y < 2280) return 1;
+  if (x >= 2180 && x < 2960 && y >= 1260 && y < 2070) return 1;
+  if (x >= 2520 && x < 2960 && y >= 2070 && y < 2400) return 1;
+  if (x < 1890 && y >= 2560) return 2;
+  if (x >= 1890 && x < 2430 && y >= 2850) return 2;
+  if (!west && y >= 2280) return 3;
+  return 0;
+}
+function ch1SmogLocked(stage, rid) {
+  if (rid === 0 || stage >= 5) return false;
+  if (rid === 4) return true;
+  return rid >= stage;
+}
+function ch1InSmog(x, y) {
+  var st = ch1SmogStage();
+  if (st >= 5) return false;
+  return ch1SmogLocked(st, ch1SmogRegion(x, y));
+}
+var _smogCv = null, _smogCtx = null, _smogT0 = 0;
+function smogEnsureCv() {
+  var wd = document.getElementById('world');
+  if (!wd) return null;
+  if (!_smogCv) {
+    _smogCv = document.createElement('canvas');
+    _smogCv.id = 'smogCv';
+    wd.appendChild(_smogCv);
+    _smogCtx = _smogCv.getContext('2d');
+  }
+  /* Strictly 1x DPR viewport canvas per Item 3 performance spec */
+  var w = Math.max(1, wd.clientWidth | 0), h = Math.max(1, wd.clientHeight | 0);
+  if (_smogCv.width !== w || _smogCv.height !== h) { _smogCv.width = w; _smogCv.height = h; }
+  return _smogCv;
+}
+function smogRender(now) {
+  var cv = smogEnsureCv();
+  if (!cv || !_smogCtx) return;
+  var ctx = _smogCtx, w = cv.width, h = cv.height;
+  var st = ch1SmogStage();
+  var on = !W.inside && (SAVE.chapter | 0) <= 1 && st < 5 && W.on;
+  if (!on) {
+    if (cv.style.display !== 'none') { ctx.clearRect(0, 0, w, h); cv.style.display = 'none'; }
+    return;
+  }
+  if (cv.style.display === 'none') cv.style.display = 'block';
+  var v = typeof wfxView === 'function' ? wfxView() : { x: 0, y: 0, w: w, h: h };
+  var sx = w / Math.max(1, v.w), sy = h / Math.max(1, v.h);
+  var t = (now || performance.now()) * 0.001;
+  ctx.clearRect(0, 0, w, h);
+  /* Coarse world-space grid cells (48px world step) -> billowing dark-violet overlapping clouds */
+  var step = 52;
+  var x0 = Math.floor((v.x - step * 2) / step) * step;
+  var y0 = Math.floor((v.y - step * 2) / step) * step;
+  var x1 = v.x + v.w + step * 2, y1 = v.y + v.h + step * 2;
+  ctx.save();
+  for (var wy = y0; wy <= y1; wy += step) {
+    for (var wx = x0; wx <= x1; wx += step) {
+      var rid = ch1SmogRegion(wx, wy);
+      if (!ch1SmogLocked(st, rid)) continue;
+      var hsh = Math.sin(wx * 0.017 + wy * 0.023) * 43758.5453;
+      hsh = hsh - Math.floor(hsh);
+      var driftX = Math.sin(t * (0.45 + hsh * 0.35) + wy * 0.012) * 18;
+      var driftY = Math.cos(t * (0.38 + hsh * 0.25) + wx * 0.011) * 14;
+      var cx = (wx + driftX - v.x) * sx, cy = (wy + driftY - v.y) * sy;
+      var rad = (step * (1.28 + hsh * 0.42)) * Math.max(sx, sy);
+      var g = ctx.createRadialGradient(cx, cy, rad * 0.12, cx, cy, rad);
+      g.addColorStop(0, 'rgba(34, 10, 58, 0.92)');
+      g.addColorStop(0.55, 'rgba(66, 22, 112, 0.68)');
+      g.addColorStop(1, 'rgba(88, 30, 148, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  /* Subtle swirling violet edge mist */
+  for (var wy2 = y0; wy2 <= y1; wy2 += step * 2) {
+    for (var wx2 = x0; wx2 <= x1; wx2 += step * 2) {
+      var rid2 = ch1SmogRegion(wx2, wy2);
+      if (!ch1SmogLocked(st, rid2)) continue;
+      var edge = !ch1SmogLocked(st, ch1SmogRegion(wx2 + step, wy2)) || !ch1SmogLocked(st, ch1SmogRegion(wx2 - step, wy2)) || !ch1SmogLocked(st, ch1SmogRegion(wx2, wy2 + step)) || !ch1SmogLocked(st, ch1SmogRegion(wx2, wy2 - step));
+      if (!edge) continue;
+      var cx2 = (wx2 + Math.sin(t * 0.9 + wy2 * 0.02) * 14 - v.x) * sx;
+      var cy2 = (wy2 + Math.cos(t * 0.7 + wx2 * 0.02) * 12 - v.y) * sy;
+      var rad2 = step * 1.15 * Math.max(sx, sy);
+      var g2 = ctx.createRadialGradient(cx2, cy2, rad2 * 0.1, cx2, cy2, rad2);
+      g2.addColorStop(0, 'rgba(156, 72, 232, 0.42)');
+      g2.addColorStop(1, 'rgba(110, 38, 178, 0)');
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, rad2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* ---- ITEM 3b: 2-Part Gym Smog-Release Combo (Painted Twilight Cinematic -> Smoke Wipe -> Overworld Takeover) ---- */
+function playGymSmogCombo(done, opt) {
+  opt = opt || {};
+  var host = document.getElementById('smogCombo');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'smogCombo';
+    host.innerHTML = '<img class="sc-img" src="assets/ch1-scenes/goki_gym_surge_backdrop.webp" alt=""><div class="sc-vig"></div><canvas class="sc-wipe"></canvas><div class="sc-cap"><b></b><span></span></div><button type="button" class="sc-skip">Skip</button>';
+    document.body.appendChild(host);
+  }
+  var imgEl = host.querySelector('.sc-img'), capEl = host.querySelector('.sc-cap'),
+      capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
+      wipeCv = host.querySelector('.sc-wipe'), skipBtn = host.querySelector('.sc-skip');
+  var closed = false, tm1 = null, tm2 = null, rafW = 0;
+  W.cut = true; W.dlg = true;
+  host.classList.add('on');
+  imgEl.classList.remove('on'); void imgEl.offsetWidth; imgEl.classList.add('on');
+  capB.textContent = 'GYM COURTYARD · TWILIGHT';
+  capS.textContent = 'Dark-violet smog pours through the gym doors—sealing the campus wings one by one.';
+  capEl.classList.add('on');
+  ev('world:smogcombo:part1');
+  try { if (AU && AU.play) AU.play('rumble', { gain: 0.45 }); } catch (e) {}
+  function finish() {
+    if (closed) return; closed = true;
+    clearTimeout(tm1); clearTimeout(tm2); cancelAnimationFrame(rafW);
+    host.classList.remove('on');
+    W.cut = false; W.dlg = false;
+    ev('world:smogcombo:end');
+    if (typeof done === 'function') done();
+  }
+  skipBtn.onclick = function (e) { e.stopPropagation(); finish(); };
+  var p1Ms = opt.part1Ms || 2800;
+  tm1 = setTimeout(function () {
+    if (closed) return;
+    ev('world:smogcombo:wipe');
+    /* Dark-violet smoke wipe revealing the live overworld smog takeover */
+    var cw = host.clientWidth || 390, ch = host.clientHeight || 844;
+    wipeCv.width = cw; wipeCv.height = ch; wipeCv.style.opacity = '1';
+    var ctx = wipeCv.getContext('2d'), t0 = performance.now(), dur = 650;
+    function stepWipe(now) {
+      if (closed) return;
+      var u = Math.min(1, (now - t0) / dur);
+      ctx.clearRect(0, 0, cw, ch);
+      var front = ch * (1.15 - 1.35 * u);
+      var g = ctx.createLinearGradient(0, front - 140, 0, front + 140);
+      g.addColorStop(0, 'rgba(54, 18, 96, 0)');
+      g.addColorStop(0.5, 'rgba(92, 34, 152, ' + (0.95 * Math.sin(Math.PI * u)).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(30, 10, 56, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, cw, ch);
+      if (u > 0.45) { imgEl.classList.remove('on'); host.style.background = 'transparent'; }
+      if (u < 1) rafW = requestAnimationFrame(stepWipe);
+      else {
+        wipeCv.style.opacity = '0';
+        ev('world:smogcombo:part2');
+        capB.textContent = 'CAMPUS GROUNDS';
+        capS.textContent = 'The closed wings are sealed behind rolling dark-violet smog. Only the Library path stands open.';
+        tm2 = setTimeout(finish, opt.part2Ms || 2200);
+      }
+    }
+    rafW = requestAnimationFrame(stepWipe);
+  }, p1Ms);
+  return { finish: finish };
+}
+
+/* ---- ITEM 3c: 12 Stage-Gated Outdoor Drag-Off Events across ALL 8 Archetypes ---- */
+var CH1_DRAG_EVENTS = [
+  { id: 1, stage: 1, arch: 'Street Drag', x: 2690, y: 3690, tx: 2960, ty: 3500, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
+  { id: 2, stage: 1, arch: 'Cornered Hider', x: 870, y: 2140, tx: 735, ty: 1860, foes: ['bully2', 'bully3'], vic: 'owv_boy' },
+  { id: 3, stage: 2, arch: 'Grip-Break', x: 3130, y: 1500, tx: 2960, ty: 1260, foes: ['bully1', 'bully4'], vic: 'owv_girl' },
+  { id: 4, stage: 2, arch: 'Mid-Sprint Chase', x: 3600, y: 960, tx: 2960, ty: 1120, foes: ['bully3', 'bully4'], vic: 'owv_boy' },
+  { id: 5, stage: 2, arch: 'Smog-Edge Shove', x: 3040, y: 1080, tx: 2940, ty: 1120, foes: ['bully1', 'bully3'], vic: 'owv_girl' },
+  { id: 6, stage: 3, arch: 'Tug-of-War', x: 1500, y: 2660, tx: 1500, ty: 1700, foes: ['bully2', 'bully4'], vic: 'owv_boy' },
+  { id: 7, stage: 3, arch: 'Trance March', x: 870, y: 2660, tx: 735, ty: 1860, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
+  { id: 8, stage: 3, arch: 'Street Drag', x: 630, y: 2770, tx: 735, ty: 1860, foes: ['bully3', 'bully2'], vic: 'owv_boy' },
+  { id: 9, stage: 4, arch: 'Ambush Escort', x: 3140, y: 2760, tx: 2960, ty: 2280, foes: ['bully1', 'bully4'], vic: 'owv_girl' },
+  { id: 10, stage: 4, arch: 'Cornered Hider', x: 3900, y: 3030, tx: 2960, ty: 2280, foes: ['bully2', 'bully3'], vic: 'owv_boy' },
+  { id: 11, stage: 5, arch: 'Ambush Escort', x: 870, y: 1500, tx: 1450, ty: 1080, foes: ['bully1', 'bully3'], vic: 'owv_girl' },
+  { id: 12, stage: 5, arch: 'Tug-of-War', x: 1470, y: 1080, tx: 1470, ty: 940, foes: ['bully2', 'bully4'], vic: 'owv_boy' }
+];
+var _ch1DragLive = {};
+function ch1DragClear() {
+  Object.keys(_ch1DragLive).forEach(function (k) {
+    var o = _ch1DragLive[k];
+    if (o && o.el && o.el.parentNode) o.el.remove();
+  });
+  _ch1DragLive = {};
+}
+function ch1DragSpawn(evDef) {
+  if (!evDef || _ch1DragLive[evDef.id] || W.inside || !layer) return null;
+  var box = document.createElement('div');
+  box.className = 'ch1-drag-ev';
+  box.dataset.dragId = evDef.id;
+  box.dataset.arch = evDef.arch;
+  /* Proportional live-game sprite scale (SPH) — zero pointer-events so walkable space never control-locks */
+  var b1 = evDef.foes[0] || 'bully1', b2 = evDef.foes[1] || 'bully2';
+  var spH = Math.round(SPH * 0.96), spW = Math.round(SPW * 0.96);
+  var img1 = IMG[b1 + '_map'] || IMG[b1] || '', img2 = IMG[b2 + '_map'] || IMG[b2] || '', imgV = IMG[evDef.vic + '_map'] || IMG[evDef.vic] || IMG.owv_girl_map || '';
+  box.innerHTML =
+    '<i class="de-s de-b1" style="position:absolute;left:' + (-spW * 0.62) + 'px;top:' + (-spH) + 'px;width:' + spW + 'px;height:' + spH + 'px;background:url(' + img1 + ') center bottom/contain no-repeat"></i>' +
+    '<i class="de-s de-v" style="position:absolute;left:' + (-spW * 0.5) + 'px;top:' + (-spH + 4) + 'px;width:' + spW + 'px;height:' + spH + 'px;background:url(' + imgV + ') center bottom/contain no-repeat;filter:saturate(.65) drop-shadow(0 0 6px rgba(170,80,255,.7))"></i>' +
+    '<i class="de-s de-b2" style="position:absolute;left:' + (-spW * 0.34) + 'px;top:' + (-spH + 2) + 'px;width:' + spW + 'px;height:' + spH + 'px;background:url(' + img2 + ') center bottom/contain no-repeat"></i>' +
+    '<span class="de-tag">' + evDef.arch.toUpperCase() + '</span>';
+  layer.appendChild(box);
+  var st = { def: evDef, el: box, x: evDef.x, y: evDef.y, stepT: 0, active: true };
+  box.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)';
+  box.style.zIndex = 100 + Math.round(st.y);
+  _ch1DragLive[evDef.id] = st;
+  ev('world:ch1drag:spawn:' + evDef.id + ':' + evDef.arch);
+  return st;
+}
+function ch1DragTick(dt) {
+  if (W.inside || (SAVE.chapter | 0) > 1 || !W.on) { ch1DragClear(); return; }
+  if (W.fading || W.scr || W.paused || W.pan || W.runUp || W.dlg || W.cut || W.busy) return;
+  var st = ch1SmogStage();
+  var done = SAVE.ch1DragEv || (SAVE.ch1DragEv = {});
+  var r = W.ryo; if (!r) return;
+  /* Stage-gated path-ordered spawn when Ryo approaches within 520px */
+  CH1_DRAG_EVENTS.forEach(function (E) {
+    if (E.stage !== st || done[E.id] || _ch1DragLive[E.id]) return;
+    if (Math.hypot(r.x - E.x, r.y - E.y) < 520) ch1DragSpawn(E);
+  });
+  Object.keys(_ch1DragLive).forEach(function (k) {
+    var o = _ch1DragLive[k];
+    if (!o || !o.active) return;
+    /* Slower drag walk toward nearest smog wall (never Nurse's Office) */
+    var dx = o.def.tx - o.x, dy = o.def.ty - o.y, dist = Math.hypot(dx, dy);
+    if (dist > 14) {
+      var spd = 28; /* slower drag pace so player has time to intercept */
+      var nx = o.x + (dx / dist) * spd * dt, ny = o.y + (dy / dist) * spd * dt;
+      if (typeof walkableAt !== 'function' || walkableAt(nx, ny)) { o.x = nx; o.y = ny; }
+      else if (walkableAt(nx, o.y)) { o.x = nx; }
+      else if (walkableAt(o.x, ny)) { o.y = ny; }
+      o.stepT += dt;
+      var wob = Math.sin(o.stepT * 9) * 2.2;
+      o.el.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + (o.y + wob).toFixed(1) + 'px,0)';
+      o.el.style.zIndex = 100 + Math.round(o.y);
+    } else {
+      /* Reached smog wall -> student taken */
+      o.active = false;
+      done[o.def.id] = 'taken';
+      SAVE.gndTaken = (SAVE.gndTaken | 0) + 1;
+      save();
+      if (o.el.parentNode) o.el.remove();
+      delete _ch1DragLive[k];
+      ev('world:ch1drag:taken:' + o.def.id);
+      return;
+    }
+    /* Player intercepts -> clean rescue fight (guarded against all control-lock flags above) */
+    if (Math.hypot(r.x - o.x, r.y - o.y) < 68) {
+      o.active = false;
+      done[o.def.id] = 'rescued';
+      save();
+      if (o.el.parentNode) o.el.remove();
+      delete _ch1DragLive[k];
+      ev('world:ch1drag:engage:' + o.def.id);
+      W.path = [];
+      fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch });
+    }
+  });
+}
+
 var wfxWd = null, wfxGm = null, wfxPs = null;
 function wfxTick() {
   var on = wfxOn(), wd = wfxWd || (wfxWd = $('#world'));
@@ -46379,7 +46960,7 @@ function wfxTick() {
   if (!live) return;
   var X = WFX || wfxInit(), v = wfxView(), now = performance.now(), rm = wfxRM();
   /* v6.5.18: map weather at the display rate; still holds under menus */
-  var dt = X.last ? Math.min(0.05, (now - X.last) / 1000) : 0; X.last = now;
+  var dt = X.last ? Math.min(0.05, (now - X.last) / 1000) : 0; X.last = now; try { smogRender(now); ch1DragTick(dt); } catch (eSm) {}
   var hold = !!((wfxPs || (wfxPs = $('#wpause'))).classList.contains('on'));
   /* v6.5.64 post-fog: cl 0..1 is how far the Ch1 weather has cleared (all four relay bosses beaten). It eases over ~5 s of live map time
    * after Bando falls, snaps on a load / new game (SAVE.mb is a new object) and when going back (new game). pd is the puddle life: it
@@ -97766,7 +98347,7 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
   /* v6.7.13 Update 8a: the NG+ skip helper (end of body) reaches the story-scene player through here */
   root.FFF_NGS_WORLD = { get scene() { return scene; }, set scene(f) { scene = f; }, pathLines: function (L) { return pathLines(L); }, SCENES: function () { return SCENES; }, W: W };
 })();
-root.WORLD_API = { commentX: function (lines) { if (typeof comment === 'function') comment(lines); return root._commentState && root._commentState(); }, commentStateX: function () { return root._commentState && root._commentState(); }, commentHideX: function () { if (typeof commentHide === 'function') commentHide(); }, cineX: function (kind, d) { cine(kind, d || function () {}); }, waitX: function (ms) { return root.FFF_WAIT(ms); }, animDoneX: function (anim, fin, ms) { root.FFF_ANIMDONE(anim, fin, ms); }, commentTickX: function () { if (typeof commentTick === 'function') commentTick(); }, saveX: function () { return SAVE; }, intGoX: function (id, o) { intGo(id, o || {}); return W.inside && W.inside.id; }, walkToX: function (x, y) { var p = findPath(W.ryo.x, W.ryo.y, x, y); if (!p || !p.length) return 0; W.dlg = false; W.busy = false; W.path = p; W.goal = p[p.length - 1]; W.run = false; return p.length; }, fightX: function (ids, ctx) { fight(ids, false, ctx || { flv: 1 }); return true; }, posX: function () { return { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), inside: W.inside && W.inside.id, ess: SAVE.ess | 0, seal: SAVE.seal | 0, enh: SAVE.enhIntro | 0 }; }, trainMatX: function () { trainMat(); return true; }, ch1HeavyNm: function (id, ctx) { return heavyLabel(id, ctx); }, dialogX: function (h, b, pt, o) { dialog(h, b, pt, o); } /* v6.0.1 tests: a plain choice box */, ambReach: function () { try { return !!(W.on && !W.dlg && !W.busy && ambCtxOk(W.forced) && ambNear(Math.max(SNK.reach, SNK.tapReach + 16))); } catch (e) { return false; } }, /* v6.0: an enemy in immediate strike reach */ ambushAct: function () { return ambushAct(); }, ambushNear: function () { return ambushNear(); }, c2Reset: function () { c2Reset(); }, pauseX: function (t) { pause(t); }, chTitleX: function (done) { chTitle(done || function () {}); }, c2RoomX: function () { return c2Room(); }, c2Start: function () { return C2W ? C2W.start.slice() : null; }, mapW: function () { return [MW, MH]; }, bindsSave: function (B) { bindsSave(B); }, pcApply: function () { pcApply(); }, slotWriteX: function (i) { slotWrite(i); }, slotLoadX: function (i) { return slotLoad(i); }, artGoX: function (k) { artGo(k); }, libGoX: function (k, at) { W.fading = false; W.dlg = false; libGo(k, at); }, libKeyX: function (k) { libS()[k] = 1; }, libPutX: function (x, y) { W.path = []; W.arrive = null; W.dlg = false; W.ryo.x = x; W.ryo.y = y; intDoorsFrame(); return { id: W.inside && W.inside.id, x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), hold: W.doorHold || '' }; }, libUseX: function () { interact(); return { id: W.inside && W.inside.id }; }, libClickX: function (x, y) { var ok = walkTo(x, y, true); return { ok: !!ok, arrive: W.arrive && W.arrive.id || '', goal: W.goal ? [Math.round(W.goal[0]), Math.round(W.goal[1])] : null }; }, c2GoX: function (k) { c2Go(k); }, placeS: place, hSlots: function () { return hSlots(); }, /* v5.1 */ dropRoll: function (k, r) { return dropRoll(k, r); }, DROPT: DROPT, c2DropT: function () { return C2DROP; }, c2StreetRoll: function (r) { return c2StreetRoll(r); }, dropEitherX: function (rar, only) { return dropEither(rar, { cards: [], cardCh: {} }, null, only); }, c2BossDrop: function (res) { return c2BossDrop(res || { cards: [] }); }, c2MiniDrop: function (res) { return c2MiniDrop(res || { cards: [] }); }, refundChar: function (C) { return refundChar(C); }, /* v6.0 */ enterCh3: function () { c3Title(); }, c3Begin: function (f) { c3Begin(f); }, c3Reset: function () { c3Reset(); }, c3Ask: function () { c3Ask(); }, c3Leave: function (n) { c3Leave(n); }, c3Station: function () { c3Station(); }, chN: function () { return chN(); }, chUse: function (n) { chUse(n); }, c3: function () { return c3Api(); }, /* v5.0 */ enterCh2: function () { c2Title(); }, c2Begin: function (f) { c2Begin(f); }, c2Go: function (k, at) { c2Go(k, at); }, c2CallFire: function () { c2CallFire(); }, c2S: function () { return c2S(); }, c2On: function () { return c2On(); }, c2W: function () { return C2W; }, c2QT: function () { return c2QT(); }, c2Act: function (a) { c2Act(a); }, c2Wake: function () { c2Wake(); }, c2Heal: function (c) { c2Heal(c); }, c2Genji: function () { c2Genji(); }, c2Sumire: function () { c2Sumire(); }, c2Punk: function () { c2Punk(); }, c2Leave: function () { c2Leave(); }, c2Cine: function () { c2Cine(); }, c2D: function () { return { /* v5.3 */ G5BAG: G5BAG, KREC: KREC, HERB: HERB, C2HERBS: C2HERBS, C2_TEA: C2_TEA, bag: c2Bag, reveal: c2GenjiReveal, genjiMenu: c2GenjiMenu, patch: c2Patch, train: c2Train, drill: c2Drill, spar: c2Spar, sparGo: c2SparGo, kettle: c2Kettle, kPlan: kPlan, kBrew: kBrew, kq: function (r, n) { W.kq = W.kq || { bandage: 1, potion: 1 }; W.kq[r] = n; kPaint(); }, kChip: function (k) { kPaint(k); }, kClose: kClose, sumireMenu: c2SumireMenu, mugShop: c2MugShop, mugBuy: c2MugBuy, cyc: c2Cyc, refresh: c2RefreshCycle, herbs: herbS, herbAdd: herbAdd, books: bookS, bookAdd: bookAdd, herbsPop: g5HerbsPop, trans: c2Trans, transOn: c2TransOn, rush: c2Rush, punk: c2Punk, bouncer: c2Bouncer, sqProx: sqProxTick, guard: sqGuardSpr, crew: c2Crew, itemsX: c2ItemsX, gk: function () { return { K: GK_C, floor: gkFloorPose, stage: gkStage }; } }; }, c2C: function () { return { C2LM: C2LM, C2LMK: C2LMK, SHOPS: SHOPS, OF_N: OF_N, OF_KEYS: OF_KEYS, MUS_CRED: MUS_CRED, CXD: CXD, BOND_Q: BOND_Q, seals: c2Seals, open: c2LmOpen, door: c2DoorOf, boss: c2LmBoss, bossUp: c2BossUp, seal: c2LmSeal, roof: c2RoofCine, hideAt: c2HideAt, shop: c2Shop, shopClose: shopClose, buy: shopBuy, shopWhy: shopWhy, shopLeft: shopLeft, ofWear: ofWear, ofEq: ofEq, ofOpen: ofOpen, ofOwned: ofOwned, locksT: c2LocksT, locksStart: c2LocksStart, walk: c2Walk, act: c2ActC, amb: function (v) { return ambTry(v || 'test'); }, gearS: gearS, hidFrom: hidFrom, qDetail: function (id) { return c2QDetail(id, {}); } }; }, /* v5.2 */ c2X: function () { return { C2CREW: C2CREW, C2SQ: C2SQ, C2SQ_IDS: C2SQ_IDS, C2K: C2K, C2TALIS: C2TALIS, C2HP3: C2HP3, C2_INTEL: C2_INTEL, C2Q: C2Q, CXD: CXD, sq: c2Sq, sqTalk: c2SqTalk, sqStart: c2SqStart, sqKill: c2SqKill, sqItemAct: c2SqItemAct, sqTurnIn: c2SqTurnIn, sqDetail: function (id) { return c2SqDetail(id, {}); }, qDetail: function (id) { return c2QDetail(id, {}); }, targets: c2Targets, turfDown: c2TurfDown, turfN: c2TurfN, talis: c2Talis, crews: c2Crews, respawn: c2Respawn, callout: c2Callout, tense: function () { return !!W.c2tense; }, sideRows: c2SqRows }; }, /* v5.1 test hooks */ c2Map: function () { return c2Map(); }, chapterCard: function () { chapterCard(); }, surfaceAt: function (x, y) { return surfaceAt(x, y); }, INT: INT, /* v4.72 */ cafBondT: function () { cafBondScene(); }, artBondT: function () { artBondScene(); }, celLoop: celLoop, celLoops: function () { return CEL_LOOPS; }, PT: PT, NM: NM, /* v4.71 */ gymBossT: function () { gymBoss(); }, gkSpr: function () { return gkSpr(); }, pairKneel: function (on) { pairKneel(on); }, gymWalkIn: function () { return gymWalkIn(); }, GK_FIN: GK_FIN, /* v4.70 */ libPostT: function (cb) { libPost(cb); }, aoiDullOk: function (st) { return aoiDullOk(st); }, AOI_DULL: AOI_DULL, eatFx: eatFx, vendFx: vendFx, fldBondSceneT: function () { fldBondScene(); }, fldBossT: function (o) { fldBoss(o); }, fldSlotProp: function (id) { return fldSlotProp(id); }, FLDG: FLDG, CAFG: CAFG, GYMG: GYMG, LIBG: LIBG, ARTG: ARTG, BOND_TXT: BOND_TXT, BANTER: BANTER, QTALK_MZ: QTALK_MZ, LIB_SC: LIB_SC, ART_SC: ART_SC, FLD_SC: FLD_SC, camAt: camAt, artBackT: function (w, st) { artBack(w, st); }, back: function (w, st) { back(w, st); }, libNpcT: function (k, id) { libNpc(k, id); }, IMG: IMG,  qFix: function () { qFix(); }, intGo: function (id, o) { intGo(id, o); }, intActT: function (a) { intAct(a); }, stuTalkT: function (s) { stuTalk(s); }, artPortAskT: function () { artPortAsk(); }, artActT: function (a) { artAct(a); }, cafGo: function (k, at) { cafGo(k, at); }, cafActT: function (a) { cafAct(a); }, cafS: function () { return cafS(); }, cafPostT: function () { cafPost(); }, fldGo: function (k, at) { fldGo(k, at); }, fldCueOut: function () { fldCueOut(); }, fldActT: function (a) { fldAct(a); }, fldS: function () { return fldS(); }, fldPostT: function (cb) { fldPost(cb); }, fldDone: function () { return fldDone(); }, FLDG: FLDG, gymGo: function (k, at) { gymGo(k, at); }, gymActT: function (a) { gymAct(a); }, gymS: function () { return gymS(); }, gymDone: function () { return gymDone(); }, GYMG: GYMG, qReady: function () { return qReady(); }, artPostT: function (cb) { artPost(cb); }, artNpcT: function (id) { artNpc(artRoom(), id); }, bxpPop: bxpPop, intSaveAt: intSaveAt, intRestore: intRestore, dgRestK: dgRestK, roomIn: roomIn, tagsBuild: tagsBuild, autoOn: autoOn, autoSet: autoSet, autoMs: autoMs, scene: scene, SODA_IND: SODA_IND, CXD: CXD, SODA_BF: SODA_BF, sodaTap: sodaTap, drinkSoda: drinkSoda, ARTG: ARTG, artGo: artGo, artS: artS, artMurN: artMurN, artRoom: artRoom, TEMPO: TEMPO, CHASE: CHASE, chaseSpd: chaseSpd, chaseFar: chaseFar, keyUse: keyUse, scriptedFight: scriptedFight, SCR: SCR, boardLines: boardLines, ORDERS: ORDERS, qBeat: qBeat, qCur: qCur, qStart: qStart, qList: qList, qEnsure: qEnsure, qReady: qReady, QSTU: QSTU, NURSE_TXT: NURSE_TXT, hitSched: hitSched, HITMAN: HITMAN, TITLE: TITLE, titleT: titleT, sLock: sLock, dropFor: dropFor, swapTap: swapTap, curNote: curNote, PTABS: PTABS, SETP: SETP, LEGT: LEGT, refundChar: refundChar, dropEither: dropEither, viewOf: viewOf, ENTS: ENTS, entOf: entOf, entUse: entUse, entIn: entIn, entNear: entNear, hideAt: hideAt, HIDE: HIDE, beatRoute: beatRoute, trainEnter: trainEnter, fight: fight, libEnter: libEnter, gearPaint: gearPaint, runUp: runUp, runUpTarget: runUpTarget, libS: libS, libKeyHud: libKeyHud, keyPick: keyPick, useHeal: useHeal, roomVendAct: roomVendAct, buyBandage: buyBandage, eatFood: eatFood, AID: AID, HITEM: HITEM, intAct: intAct, zoneOf: zoneOf, HOMES: HOMES, AMB: AMB, VMS: VMS, CUT: CUT, OPEN_R: OPEN_R, NURSE_PATH_R: NURSE_PATH_R, openAway: openAway, nurseAt: nurseAt, place: place, cine: cine, cineCharge: cineCharge, kneelCut: kneelCut, CIN: CIN, knStand: knStand, healAnim: healAnim, nurseAnim: nurseAnim, patOn: patOn, patOff: patOff, roomBullies: roomBullies, NANIM: NANIM, celKneel: celKneel, mbSprite: mbSprite, hurtPlay: hurtPlay, lieEl: lieEl, ambDown: ambDown, kneelers: kneelers, LIEC: LIEC, animWalk: animWalk, SHEETCOLS: shCols, frameBg: frameBg, rdyOn: rdyOn, rdyOff: rdyOff, BOND_NURSE: BOND_NURSE, bondPathKey: bondPathKey, pathLines: pathLines, nurseTxt: nurseTxt, cafBossLines: cafBossLines, LIB_BOND: LIB_BOND, BOND_REACT: BOND_REACT, endingLines: endingLines, QTALK_MZ_TAIL: QTALK_MZ_TAIL, V640_LOSS_SAY: V640_LOSS_SAY, c2RoofLines: c2RoofLines, CAF_SC: CAF_SC, cxLvInfo: cxLvInfo, bullyLvRange: bullyLvRange, ambSees: ambSees, ambOkTap: ambOkTap, sprite: sprite, bwSheet: bwSheet, bwDir: bwDir, waddle: waddle, LV: LV, SNK: SNK, AMBA: AMBA, playerLv: playerLv, foeLv: foeLv, tierOf: tierOf, ambTry: ambTry, ambTap: ambTap, ambStrike: ambStrike, ambSide: ambSide, ambFx: ambFx, ambOkFoe: ambOkFoe, ambCtxOk: ambCtxOk, AW: AW, calmAt: calmAt, engage: engage, NOTICE: NOTICE, seeK: seeK, losClear: losClear, mkRoute: mkRoute, talkPair: talkPair, okSee: okSee, okOut: okOut, grpLeave: grpLeave, stickStep: stickStep, okAt: okAt, gridNow: function () { return { CELL: CELL, GW: GW, GH: GH, MW: MW, MH: MH, GRID: GRID }; }, toast: toast, miniScene: miniScene, helpTip: helpTip, tipsOn: tipsOn, HELP: HELP, intro: intro, known: known, CXD: CXD, BOND_TXT: BOND_TXT, KN_ART: KN_ART, DGS: DGS, DGYM: DGYM, dgOn: dgOn, dgEnter: dgEnter, dgAct: dgAct, eatFood: eatFood, FOODS: FOODS, FOOD: FOOD, GEAR: GEAR, gearFind: gearFind, gearSet: gearSet, gearHide: gearHide, gearS: gearS, gearOpen: gearOpen, gearPst: gearPst, gearEq: gearEq, gearFx: gearFx, gearVis: gearVis, gearPt: gearPt, gfindShow: gfindShow, gfindClose: gfindClose, gearTry: gearTry, gearGate: gearGate, gearTempoOk: gearTempoOk, gearLampEarned: gearLampEarned, gearLampHint: gearLampHint, artPhonesHint: artPhonesHint, artPhonesStill: artPhonesStill, artFreeLines: artFreeLines, artTalkLines: artTalkLines, libLampLines: libLampLines, gearCapCheck: gearCapCheck, gearCapOnWin: gearCapOnWin, cafMaybeShiny: cafMaybeShiny, GYMG: typeof GYMG !== 'undefined' ? GYMG : null, CAFG: typeof CAFG !== 'undefined' ? CAFG : null, FLDG: typeof FLDG !== 'undefined' ? FLDG : null, hasNewGear: hasNewGear, gearMarkSeen: gearMarkSeen, gearSeenInit: gearSeenInit, gearViewSlot: gearViewSlot, gearSeenPersist: gearSeenPersist, gearPop: gearPop, savesMenu: savesMenu, slotWrite: slotWrite, slotLoad: slotLoad, slotRead: slotRead, slotSum: slotSum, slotDel: slotDel, inSafe: inSafe, gymSide: gymSide, LIBG: LIBG, LIBP: LIBP, libS: libS, libGo: libGo, libAct: libAct, libLocked: libLocked, libVend: libVend, libBuySoda: libBuySoda, libVmLeft: libVmLeft, libUnp: libUnp, LIB_FOES: LIB_FOES, dgFoes: function () { return (W.dgF || []).map(function (f) { return { key: f.key, x: f.s.x, y: f.s.y }; }); },  pingTarget: pingTarget, questTargets: function (a) { return questTargets(a); }, qIsOff: function (id) { return qIsOff(id); }, qSetOff: function (id, o) { qSetOff(id, o); }, questDetail: function (id) { return questDetail(id); }, nurseMarkKind: function () { return nurseMarkKind(); }, sqSig: function () { return sqSig(); }, sqPropsSync: function () { sqPropsSync(); }, sqTalkT: function (n, s) { return sqTalk(n, s); }, sqTurnIn: function (id, cb) { sqTurnIn(id, cb); }, sqEssence: function (n, r) { return sqEssence(n, r); }, sqTags: function () { return (W.tagL || []).map(function (t) { return { key: t.key, lab: t.lab, qm: t.qm || '', ax: t.ax, ay: t.ay, px: t.px, py: t.py, sqp: t.sqp || '' }; }); }, pingOn: pingOn, setPing: setPing, CHAIN: CHAIN, settle: settle, bondAsk: bondAsk, bondPane: bondPane, HITEM: HITEM, dropSpot: dropSpot, interact: interact, stickFree: stickFree, tagDefs: tagDefs, tagNear: tagNear, tagTap: tagTap, tagUse: tagUse, exitAt: exitAt, intRestore: intRestore, intSaveAt: intSaveAt, ctlMode: ctlMode, setCtl: setCtl, STK: STK, roomEnter: roomEnter, INT: INT, intGo: intGo, intExit: intExit, intAct: intAct, intSpotAt: intSpotAt, free: function (x, y) { var c = cellOf(x, y); return free(c[0], c[1]); }, actPlay: actPlay, actStop: actStop, ACTROW: ACTROW, dialog: dialog, cxNote: cxNote, roomOpen: roomOpen, roomLeave: roomLeave, rmAct: rmAct, nurseDone: nurseDone, told: told, boardLines: boardLines, ROOM: ROOM, NURSE_TXT: NURSE_TXT, chTitle: chTitle,  syncMinis: syncMinis, camera: camera, ngPlus: function (mode) { var o = v640NgBase(); if (mode === 'refund') o.enh = 'fresh'; if (mode === 'fresh') o = v640NgFresh(); return v640NgStart(o); } /* old API name: keep / refund / fresh */, spiritDialog: spiritDialog, syncWardens: syncWardens, gkStage: gkStage, goukiDown: goukiDown, chapterEnd: chapterEnd, chapterCard: chapterCard, pause: pause, typewrite: typewrite, crowdGone: crowdGone, relaysDown: relaysDown, switchChar: switchChar, settle: settle, hall: hall, vend: vend, buySoda: buySoda, buyTrainSoda: buyTrainSoda, trainVendAct: trainVendAct, drinkSoda: drinkSoda, sodaMenu: sodaMenu, sodaTap: sodaTap, vmTap: vmTap, nurseAt: nurseAt, ryoBark: ryoBark, RYO_BARK: RYO_BARK, RYO_MINI: RYO_MINI, RYO_MINI_P: RYO_MINI_P, RYO_GYM: RYO_GYM, RYO_GYM_P: RYO_GYM_P, MINI: MINI, sodaN: sodaN, beaten: beaten, useHeal: useHeal, healDrops: healDrops, VMS: VMS, SODA: SODA, SODAS: SODAS, HITEM: HITEM, syncVend: syncVend, bossQuiet: bossQuiet, GCROWD: GCROWD, GRESP: GRESP, crowdN: crowdN, nobr: nobr, PAN: PAN, SCENES: SCENES, LIB_SC: LIB_SC, ryoPt: ryoPt, crowdZone: crowdZone, crowds: crowds, ringPts: ringPts, CROWDS: CROWDS, AMB: AMB, ambCheck: ambCheck, nearSafe: nearSafe, PLACES: PLACES, crowdOne: crowdOne, CROWD_TALK: CROWD_TALK, okRing: okRing, infirmary: infirmary, rest: rest, nurseHeal: nurseHeal, lvShow: lvShow, lvDefer: lvDefer, lvCalm: lvCalm, lvQueue: lvQueue, hallbEarlyExit: hallbEarlyExit, cafBondEarlyExit: cafBondEarlyExit, fldBondEarlyExit: fldBondEarlyExit, partyCheer: partyCheer, healCost: healCost, freeLeft: freeLeft, save: save, reset: reset, enter: enter, walkTo: walkTo, W: W, SAVE: function () { return SAVE; }, findPath: findPath, walkableAt: walkableAt, encounter: function (id) { var p = PLACES.find(function (q) { return q.id === id; }); encounter(p || PLACES[1]); }, toScreen: function (x, y) { var r = view.getBoundingClientRect(); return { x: r.left + (x - W.cam.x) * W.S, y: r.top + (y - W.cam.y) * W.S }; }, places: PLACES, resume: function () { enter(true); }, SP: SP, MAXHP: MAXHP, spawnRoamer: spawnRoamer, hud: hud, MINIS: MINIS, miniDialog: function (id) { miniDialog(miniOf(id)); }, spawnK: spawnK, zoneOf: zoneOf, goukiK: goukiK, joinWarn: joinWarn, gymDialog: function () { gymDialog(); }, gkFight: function () { gkFight(); }, gkCallOut: function () { gkCallOut(); }, dblUnlocked: function () { return dblUnlocked(); }, gkFinaleMid: function () { gkFinaleMid(); }, gkFinaleBond: function () { gkFinaleBond(); }, gkFinPunch: function (cb) { gkFinPunch(cb); }, dgShouldSpawn: function (d, m) { return typeof dgShouldSpawn === 'function' ? dgShouldSpawn(d, m) : true; }, dgRefilled: function (d) { return typeof dgRefilled === 'function' && dgRefilled(d); }, dgMarkRefill: function (d) { if (typeof dgMarkRefill === 'function') dgMarkRefill(d); }, sqState: function (id) { return typeof sqState === 'function' ? sqState(id) : null; }, sqEnsureAll: function () { if (typeof sqEnsureAll === 'function') sqEnsureAll(); }, sqStart: function (id) { if (typeof sqStart === 'function') sqStart(id); }, sqGiveItem: function (id) { return typeof sqGiveItem === 'function' && sqGiveItem(id); }, SIDEQ: function () { return typeof SQDEF !== 'undefined' ? SQDEF : null; }, gkLoopFight: function () { gkLoopFight(1); }, gkReviveAgain: function (st) { gkReviveAgain(st || {}); }, relaysDown: relaysDown, GYM: GYM, HOMES: HOMES, scene: scene, talkP1: talkP1, talkP2: talkP2, talkP3: talkP3, WD: WD, surfaceAt: surfaceAt, libEnterAV: libEnterAV, doorLip: doorLip, reachSide: reachSide, rectDist: rectDist, doorNear: function () { return doorNear(); } };
+root.WORLD_API = { ch1Endgame: ch1Endgame, ch1IntroHold: ch1IntroHold, ch1CardLive: function () { return !!W.ch1CardLive; }, triggerCh1Card: function () { afterOpen(); }, playHinaTaken: playHinaTakenCutscene, playGymSmogCombo: playGymSmogCombo, ch1SmogStage: ch1SmogStage, setSmogStage: function (n) { _smogStageOverride = n; smogRender(performance.now()); return ch1SmogStage(); }, spawnDragEvent: function (idx) { var E = CH1_DRAG_EVENTS[idx | 0]; return E ? ch1DragSpawn(E) : null; }, dragEvents: CH1_DRAG_EVENTS, raceTallyBase: raceTallyBase, raceTallyHtml: raceTallyHtml, raceSheetHtml: raceSheetHtml, commentX: function (lines) { if (typeof comment === 'function') comment(lines); return root._commentState && root._commentState(); }, commentStateX: function () { return root._commentState && root._commentState(); }, commentHideX: function () { if (typeof commentHide === 'function') commentHide(); }, cineX: function (kind, d) { cine(kind, d || function () {}); }, waitX: function (ms) { return root.FFF_WAIT(ms); }, animDoneX: function (anim, fin, ms) { root.FFF_ANIMDONE(anim, fin, ms); }, commentTickX: function () { if (typeof commentTick === 'function') commentTick(); }, saveX: function () { return SAVE; }, intGoX: function (id, o) { intGo(id, o || {}); return W.inside && W.inside.id; }, walkToX: function (x, y) { var p = findPath(W.ryo.x, W.ryo.y, x, y); if (!p || !p.length) return 0; W.dlg = false; W.busy = false; W.path = p; W.goal = p[p.length - 1]; W.run = false; return p.length; }, fightX: function (ids, ctx) { fight(ids, false, ctx || { flv: 1 }); return true; }, posX: function () { return { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), inside: W.inside && W.inside.id, ess: SAVE.ess | 0, seal: SAVE.seal | 0, enh: SAVE.enhIntro | 0 }; }, trainMatX: function () { trainMat(); return true; }, ch1HeavyNm: function (id, ctx) { return heavyLabel(id, ctx); }, dialogX: function (h, b, pt, o) { dialog(h, b, pt, o); } /* v6.0.1 tests: a plain choice box */, ambReach: function () { try { return !!(W.on && !W.dlg && !W.busy && ambCtxOk(W.forced) && ambNear(Math.max(SNK.reach, SNK.tapReach + 16))); } catch (e) { return false; } }, /* v6.0: an enemy in immediate strike reach */ ambushAct: function () { return ambushAct(); }, ambushNear: function () { return ambushNear(); }, c2Reset: function () { c2Reset(); }, pauseX: function (t) { pause(t); }, chTitleX: function (done) { chTitle(done || function () {}); }, c2RoomX: function () { return c2Room(); }, c2Start: function () { return C2W ? C2W.start.slice() : null; }, mapW: function () { return [MW, MH]; }, bindsSave: function (B) { bindsSave(B); }, pcApply: function () { pcApply(); }, slotWriteX: function (i) { slotWrite(i); }, slotLoadX: function (i) { return slotLoad(i); }, artGoX: function (k) { artGo(k); }, libGoX: function (k, at) { W.fading = false; W.dlg = false; libGo(k, at); }, libKeyX: function (k) { libS()[k] = 1; }, libPutX: function (x, y) { W.path = []; W.arrive = null; W.dlg = false; W.ryo.x = x; W.ryo.y = y; intDoorsFrame(); return { id: W.inside && W.inside.id, x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), hold: W.doorHold || '' }; }, libUseX: function () { interact(); return { id: W.inside && W.inside.id }; }, libClickX: function (x, y) { var ok = walkTo(x, y, true); return { ok: !!ok, arrive: W.arrive && W.arrive.id || '', goal: W.goal ? [Math.round(W.goal[0]), Math.round(W.goal[1])] : null }; }, c2GoX: function (k) { c2Go(k); }, placeS: place, hSlots: function () { return hSlots(); }, /* v5.1 */ dropRoll: function (k, r) { return dropRoll(k, r); }, DROPT: DROPT, c2DropT: function () { return C2DROP; }, c2StreetRoll: function (r) { return c2StreetRoll(r); }, dropEitherX: function (rar, only) { return dropEither(rar, { cards: [], cardCh: {} }, null, only); }, c2BossDrop: function (res) { return c2BossDrop(res || { cards: [] }); }, c2MiniDrop: function (res) { return c2MiniDrop(res || { cards: [] }); }, refundChar: function (C) { return refundChar(C); }, /* v6.0 */ enterCh3: function () { c3Title(); }, c3Begin: function (f) { c3Begin(f); }, c3Reset: function () { c3Reset(); }, c3Ask: function () { c3Ask(); }, c3Leave: function (n) { c3Leave(n); }, c3Station: function () { c3Station(); }, chN: function () { return chN(); }, chUse: function (n) { chUse(n); }, c3: function () { return c3Api(); }, /* v5.0 */ enterCh2: function () { c2Title(); }, c2Begin: function (f) { c2Begin(f); }, c2Go: function (k, at) { c2Go(k, at); }, c2CallFire: function () { c2CallFire(); }, c2S: function () { return c2S(); }, c2On: function () { return c2On(); }, c2W: function () { return C2W; }, c2QT: function () { return c2QT(); }, c2Act: function (a) { c2Act(a); }, c2Wake: function () { c2Wake(); }, c2Heal: function (c) { c2Heal(c); }, c2Genji: function () { c2Genji(); }, c2Sumire: function () { c2Sumire(); }, c2Punk: function () { c2Punk(); }, c2Leave: function () { c2Leave(); }, c2Cine: function () { c2Cine(); }, c2D: function () { return { /* v5.3 */ G5BAG: G5BAG, KREC: KREC, HERB: HERB, C2HERBS: C2HERBS, C2_TEA: C2_TEA, bag: c2Bag, reveal: c2GenjiReveal, genjiMenu: c2GenjiMenu, patch: c2Patch, train: c2Train, drill: c2Drill, spar: c2Spar, sparGo: c2SparGo, kettle: c2Kettle, kPlan: kPlan, kBrew: kBrew, kq: function (r, n) { W.kq = W.kq || { bandage: 1, potion: 1 }; W.kq[r] = n; kPaint(); }, kChip: function (k) { kPaint(k); }, kClose: kClose, sumireMenu: c2SumireMenu, mugShop: c2MugShop, mugBuy: c2MugBuy, cyc: c2Cyc, refresh: c2RefreshCycle, herbs: herbS, herbAdd: herbAdd, books: bookS, bookAdd: bookAdd, herbsPop: g5HerbsPop, trans: c2Trans, transOn: c2TransOn, rush: c2Rush, punk: c2Punk, bouncer: c2Bouncer, sqProx: sqProxTick, guard: sqGuardSpr, crew: c2Crew, itemsX: c2ItemsX, gk: function () { return { K: GK_C, floor: gkFloorPose, stage: gkStage }; } }; }, c2C: function () { return { C2LM: C2LM, C2LMK: C2LMK, SHOPS: SHOPS, OF_N: OF_N, OF_KEYS: OF_KEYS, MUS_CRED: MUS_CRED, CXD: CXD, BOND_Q: BOND_Q, seals: c2Seals, open: c2LmOpen, door: c2DoorOf, boss: c2LmBoss, bossUp: c2BossUp, seal: c2LmSeal, roof: c2RoofCine, hideAt: c2HideAt, shop: c2Shop, shopClose: shopClose, buy: shopBuy, shopWhy: shopWhy, shopLeft: shopLeft, ofWear: ofWear, ofEq: ofEq, ofOpen: ofOpen, ofOwned: ofOwned, locksT: c2LocksT, locksStart: c2LocksStart, walk: c2Walk, act: c2ActC, amb: function (v) { return ambTry(v || 'test'); }, gearS: gearS, hidFrom: hidFrom, qDetail: function (id) { return c2QDetail(id, {}); } }; }, /* v5.2 */ c2X: function () { return { C2CREW: C2CREW, C2SQ: C2SQ, C2SQ_IDS: C2SQ_IDS, C2K: C2K, C2TALIS: C2TALIS, C2HP3: C2HP3, C2_INTEL: C2_INTEL, C2Q: C2Q, CXD: CXD, sq: c2Sq, sqTalk: c2SqTalk, sqStart: c2SqStart, sqKill: c2SqKill, sqItemAct: c2SqItemAct, sqTurnIn: c2SqTurnIn, sqDetail: function (id) { return c2SqDetail(id, {}); }, qDetail: function (id) { return c2QDetail(id, {}); }, targets: c2Targets, turfDown: c2TurfDown, turfN: c2TurfN, talis: c2Talis, crews: c2Crews, respawn: c2Respawn, callout: c2Callout, tense: function () { return !!W.c2tense; }, sideRows: c2SqRows }; }, /* v5.1 test hooks */ c2Map: function () { return c2Map(); }, chapterCard: function () { chapterCard(); }, surfaceAt: function (x, y) { return surfaceAt(x, y); }, INT: INT, /* v4.72 */ cafBondT: function () { cafBondScene(); }, artBondT: function () { artBondScene(); }, celLoop: celLoop, celLoops: function () { return CEL_LOOPS; }, PT: PT, NM: NM, /* v4.71 */ gymBossT: function () { gymBoss(); }, gkSpr: function () { return gkSpr(); }, pairKneel: function (on) { pairKneel(on); }, gymWalkIn: function () { return gymWalkIn(); }, GK_FIN: GK_FIN, /* v4.70 */ libPostT: function (cb) { libPost(cb); }, aoiDullOk: function (st) { return aoiDullOk(st); }, AOI_DULL: AOI_DULL, eatFx: eatFx, vendFx: vendFx, fldBondSceneT: function () { fldBondScene(); }, fldBossT: function (o) { fldBoss(o); }, fldSlotProp: function (id) { return fldSlotProp(id); }, FLDG: FLDG, CAFG: CAFG, GYMG: GYMG, LIBG: LIBG, ARTG: ARTG, BOND_TXT: BOND_TXT, BANTER: BANTER, QTALK_MZ: QTALK_MZ, LIB_SC: LIB_SC, ART_SC: ART_SC, FLD_SC: FLD_SC, camAt: camAt, artBackT: function (w, st) { artBack(w, st); }, back: function (w, st) { back(w, st); }, libNpcT: function (k, id) { libNpc(k, id); }, IMG: IMG,  qFix: function () { qFix(); }, intGo: function (id, o) { intGo(id, o); }, intActT: function (a) { intAct(a); }, stuTalkT: function (s) { stuTalk(s); }, artPortAskT: function () { artPortAsk(); }, artActT: function (a) { artAct(a); }, cafGo: function (k, at) { cafGo(k, at); }, cafActT: function (a) { cafAct(a); }, cafS: function () { return cafS(); }, cafPostT: function () { cafPost(); }, fldGo: function (k, at) { fldGo(k, at); }, fldCueOut: function () { fldCueOut(); }, fldActT: function (a) { fldAct(a); }, fldS: function () { return fldS(); }, fldPostT: function (cb) { fldPost(cb); }, fldDone: function () { return fldDone(); }, FLDG: FLDG, gymGo: function (k, at) { gymGo(k, at); }, gymActT: function (a) { gymAct(a); }, gymS: function () { return gymS(); }, gymDone: function () { return gymDone(); }, GYMG: GYMG, qReady: function () { return qReady(); }, artPostT: function (cb) { artPost(cb); }, artNpcT: function (id) { artNpc(artRoom(), id); }, bxpPop: bxpPop, intSaveAt: intSaveAt, intRestore: intRestore, dgRestK: dgRestK, roomIn: roomIn, tagsBuild: tagsBuild, autoOn: autoOn, autoSet: autoSet, autoMs: autoMs, scene: scene, SODA_IND: SODA_IND, CXD: CXD, SODA_BF: SODA_BF, sodaTap: sodaTap, drinkSoda: drinkSoda, ARTG: ARTG, artGo: artGo, artS: artS, artMurN: artMurN, artRoom: artRoom, TEMPO: TEMPO, CHASE: CHASE, chaseSpd: chaseSpd, chaseFar: chaseFar, keyUse: keyUse, scriptedFight: scriptedFight, SCR: SCR, boardLines: boardLines, ORDERS: ORDERS, qBeat: qBeat, qCur: qCur, qStart: qStart, qList: qList, qEnsure: qEnsure, qReady: qReady, QSTU: QSTU, NURSE_TXT: NURSE_TXT, hitSched: hitSched, HITMAN: HITMAN, TITLE: TITLE, titleT: titleT, sLock: sLock, dropFor: dropFor, swapTap: swapTap, curNote: curNote, PTABS: PTABS, SETP: SETP, LEGT: LEGT, refundChar: refundChar, dropEither: dropEither, viewOf: viewOf, ENTS: ENTS, entOf: entOf, entUse: entUse, entIn: entIn, entNear: entNear, hideAt: hideAt, HIDE: HIDE, beatRoute: beatRoute, trainEnter: trainEnter, fight: fight, libEnter: libEnter, gearPaint: gearPaint, runUp: runUp, runUpTarget: runUpTarget, libS: libS, libKeyHud: libKeyHud, keyPick: keyPick, useHeal: useHeal, roomVendAct: roomVendAct, buyBandage: buyBandage, eatFood: eatFood, AID: AID, HITEM: HITEM, intAct: intAct, zoneOf: zoneOf, HOMES: HOMES, AMB: AMB, VMS: VMS, CUT: CUT, OPEN_R: OPEN_R, NURSE_PATH_R: NURSE_PATH_R, openAway: openAway, nurseAt: nurseAt, place: place, cine: cine, cineCharge: cineCharge, kneelCut: kneelCut, CIN: CIN, knStand: knStand, healAnim: healAnim, nurseAnim: nurseAnim, patOn: patOn, patOff: patOff, roomBullies: roomBullies, NANIM: NANIM, celKneel: celKneel, mbSprite: mbSprite, hurtPlay: hurtPlay, lieEl: lieEl, ambDown: ambDown, kneelers: kneelers, LIEC: LIEC, animWalk: animWalk, SHEETCOLS: shCols, frameBg: frameBg, rdyOn: rdyOn, rdyOff: rdyOff, BOND_NURSE: BOND_NURSE, bondPathKey: bondPathKey, pathLines: pathLines, nurseTxt: nurseTxt, cafBossLines: cafBossLines, LIB_BOND: LIB_BOND, BOND_REACT: BOND_REACT, endingLines: endingLines, QTALK_MZ_TAIL: QTALK_MZ_TAIL, V640_LOSS_SAY: V640_LOSS_SAY, c2RoofLines: c2RoofLines, CAF_SC: CAF_SC, cxLvInfo: cxLvInfo, bullyLvRange: bullyLvRange, ambSees: ambSees, ambOkTap: ambOkTap, sprite: sprite, bwSheet: bwSheet, bwDir: bwDir, waddle: waddle, LV: LV, SNK: SNK, AMBA: AMBA, playerLv: playerLv, foeLv: foeLv, tierOf: tierOf, ambTry: ambTry, ambTap: ambTap, ambStrike: ambStrike, ambSide: ambSide, ambFx: ambFx, ambOkFoe: ambOkFoe, ambCtxOk: ambCtxOk, AW: AW, calmAt: calmAt, engage: engage, NOTICE: NOTICE, seeK: seeK, losClear: losClear, mkRoute: mkRoute, talkPair: talkPair, okSee: okSee, okOut: okOut, grpLeave: grpLeave, stickStep: stickStep, okAt: okAt, gridNow: function () { return { CELL: CELL, GW: GW, GH: GH, MW: MW, MH: MH, GRID: GRID }; }, toast: toast, miniScene: miniScene, helpTip: helpTip, tipsOn: tipsOn, HELP: HELP, intro: intro, known: known, CXD: CXD, BOND_TXT: BOND_TXT, KN_ART: KN_ART, DGS: DGS, DGYM: DGYM, dgOn: dgOn, dgEnter: dgEnter, dgAct: dgAct, eatFood: eatFood, FOODS: FOODS, FOOD: FOOD, GEAR: GEAR, gearFind: gearFind, gearSet: gearSet, gearHide: gearHide, gearS: gearS, gearOpen: gearOpen, gearPst: gearPst, gearEq: gearEq, gearFx: gearFx, gearVis: gearVis, gearPt: gearPt, gfindShow: gfindShow, gfindClose: gfindClose, gearTry: gearTry, gearGate: gearGate, gearTempoOk: gearTempoOk, gearLampEarned: gearLampEarned, gearLampHint: gearLampHint, artPhonesHint: artPhonesHint, artPhonesStill: artPhonesStill, artFreeLines: artFreeLines, artTalkLines: artTalkLines, libLampLines: libLampLines, gearCapCheck: gearCapCheck, gearCapOnWin: gearCapOnWin, cafMaybeShiny: cafMaybeShiny, GYMG: typeof GYMG !== 'undefined' ? GYMG : null, CAFG: typeof CAFG !== 'undefined' ? CAFG : null, FLDG: typeof FLDG !== 'undefined' ? FLDG : null, hasNewGear: hasNewGear, gearMarkSeen: gearMarkSeen, gearSeenInit: gearSeenInit, gearViewSlot: gearViewSlot, gearSeenPersist: gearSeenPersist, gearPop: gearPop, savesMenu: savesMenu, slotWrite: slotWrite, slotLoad: slotLoad, slotRead: slotRead, slotSum: slotSum, slotDel: slotDel, inSafe: inSafe, gymSide: gymSide, LIBG: LIBG, LIBP: LIBP, libS: libS, libGo: libGo, libAct: libAct, libLocked: libLocked, libVend: libVend, libBuySoda: libBuySoda, libVmLeft: libVmLeft, libUnp: libUnp, LIB_FOES: LIB_FOES, dgFoes: function () { return (W.dgF || []).map(function (f) { return { key: f.key, x: f.s.x, y: f.s.y }; }); },  pingTarget: pingTarget, questTargets: function (a) { return questTargets(a); }, qIsOff: function (id) { return qIsOff(id); }, qSetOff: function (id, o) { qSetOff(id, o); }, questDetail: function (id) { return questDetail(id); }, nurseMarkKind: function () { return nurseMarkKind(); }, sqSig: function () { return sqSig(); }, sqPropsSync: function () { sqPropsSync(); }, sqTalkT: function (n, s) { return sqTalk(n, s); }, sqTurnIn: function (id, cb) { sqTurnIn(id, cb); }, sqEssence: function (n, r) { return sqEssence(n, r); }, sqTags: function () { return (W.tagL || []).map(function (t) { return { key: t.key, lab: t.lab, qm: t.qm || '', ax: t.ax, ay: t.ay, px: t.px, py: t.py, sqp: t.sqp || '' }; }); }, pingOn: pingOn, setPing: setPing, CHAIN: CHAIN, settle: settle, bondAsk: bondAsk, bondPane: bondPane, HITEM: HITEM, dropSpot: dropSpot, interact: interact, stickFree: stickFree, tagDefs: tagDefs, tagNear: tagNear, tagTap: tagTap, tagUse: tagUse, exitAt: exitAt, intRestore: intRestore, intSaveAt: intSaveAt, ctlMode: ctlMode, setCtl: setCtl, STK: STK, roomEnter: roomEnter, INT: INT, intGo: intGo, intExit: intExit, intAct: intAct, intSpotAt: intSpotAt, free: function (x, y) { var c = cellOf(x, y); return free(c[0], c[1]); }, actPlay: actPlay, actStop: actStop, ACTROW: ACTROW, dialog: dialog, cxNote: cxNote, roomOpen: roomOpen, roomLeave: roomLeave, rmAct: rmAct, nurseDone: nurseDone, told: told, boardLines: boardLines, ROOM: ROOM, NURSE_TXT: NURSE_TXT, chTitle: chTitle,  syncMinis: syncMinis, camera: camera, ngPlus: function (mode) { var o = v640NgBase(); if (mode === 'refund') o.enh = 'fresh'; if (mode === 'fresh') o = v640NgFresh(); return v640NgStart(o); } /* old API name: keep / refund / fresh */, spiritDialog: spiritDialog, syncWardens: syncWardens, gkStage: gkStage, goukiDown: goukiDown, chapterEnd: chapterEnd, chapterCard: chapterCard, pause: pause, typewrite: typewrite, crowdGone: crowdGone, relaysDown: relaysDown, switchChar: switchChar, settle: settle, hall: hall, vend: vend, buySoda: buySoda, buyTrainSoda: buyTrainSoda, trainVendAct: trainVendAct, drinkSoda: drinkSoda, sodaMenu: sodaMenu, sodaTap: sodaTap, vmTap: vmTap, nurseAt: nurseAt, ryoBark: ryoBark, RYO_BARK: RYO_BARK, RYO_MINI: RYO_MINI, RYO_MINI_P: RYO_MINI_P, RYO_GYM: RYO_GYM, RYO_GYM_P: RYO_GYM_P, MINI: MINI, sodaN: sodaN, beaten: beaten, useHeal: useHeal, healDrops: healDrops, VMS: VMS, SODA: SODA, SODAS: SODAS, HITEM: HITEM, syncVend: syncVend, bossQuiet: bossQuiet, GCROWD: GCROWD, GRESP: GRESP, crowdN: crowdN, nobr: nobr, PAN: PAN, SCENES: SCENES, LIB_SC: LIB_SC, ryoPt: ryoPt, crowdZone: crowdZone, crowds: crowds, ringPts: ringPts, CROWDS: CROWDS, AMB: AMB, ambCheck: ambCheck, nearSafe: nearSafe, PLACES: PLACES, crowdOne: crowdOne, CROWD_TALK: CROWD_TALK, okRing: okRing, infirmary: infirmary, rest: rest, nurseHeal: nurseHeal, lvShow: lvShow, lvDefer: lvDefer, lvCalm: lvCalm, lvQueue: lvQueue, hallbEarlyExit: hallbEarlyExit, cafBondEarlyExit: cafBondEarlyExit, fldBondEarlyExit: fldBondEarlyExit, partyCheer: partyCheer, healCost: healCost, freeLeft: freeLeft, save: save, reset: reset, enter: enter, walkTo: walkTo, W: W, SAVE: function () { return SAVE; }, findPath: findPath, walkableAt: walkableAt, encounter: function (id) { var p = PLACES.find(function (q) { return q.id === id; }); encounter(p || PLACES[1]); }, toScreen: function (x, y) { var r = view.getBoundingClientRect(); return { x: r.left + (x - W.cam.x) * W.S, y: r.top + (y - W.cam.y) * W.S }; }, places: PLACES, resume: function () { enter(true); }, SP: SP, MAXHP: MAXHP, spawnRoamer: spawnRoamer, hud: hud, MINIS: MINIS, miniDialog: function (id) { miniDialog(miniOf(id)); }, spawnK: spawnK, zoneOf: zoneOf, goukiK: goukiK, joinWarn: joinWarn, gymDialog: function () { gymDialog(); }, gkFight: function () { gkFight(); }, gkCallOut: function () { gkCallOut(); }, dblUnlocked: function () { return dblUnlocked(); }, gkFinaleMid: function () { gkFinaleMid(); }, gkFinaleBond: function () { gkFinaleBond(); }, gkFinPunch: function (cb) { gkFinPunch(cb); }, dgShouldSpawn: function (d, m) { return typeof dgShouldSpawn === 'function' ? dgShouldSpawn(d, m) : true; }, dgRefilled: function (d) { return typeof dgRefilled === 'function' && dgRefilled(d); }, dgMarkRefill: function (d) { if (typeof dgMarkRefill === 'function') dgMarkRefill(d); }, sqState: function (id) { return typeof sqState === 'function' ? sqState(id) : null; }, sqEnsureAll: function () { if (typeof sqEnsureAll === 'function') sqEnsureAll(); }, sqStart: function (id) { if (typeof sqStart === 'function') sqStart(id); }, sqGiveItem: function (id) { return typeof sqGiveItem === 'function' && sqGiveItem(id); }, SIDEQ: function () { return typeof SQDEF !== 'undefined' ? SQDEF : null; }, gkLoopFight: function () { gkLoopFight(1); }, gkReviveAgain: function (st) { gkReviveAgain(st || {}); }, relaysDown: relaysDown, GYM: GYM, HOMES: HOMES, scene: scene, talkP1: talkP1, talkP2: talkP2, talkP3: talkP3, WD: WD, surfaceAt: surfaceAt, libEnterAV: libEnterAV, doorLip: doorLip, reachSide: reachSide, rectDist: rectDist, doorNear: function () { return doorNear(); } };
 root.WORLD_API.freshEnter = function () { try { localStorage.removeItem('fff_world'); } catch (e) {} titleReset(); enter(false); };
 root.WORLD_API.reloadEnter = function () { if (typeof wvZoomClear === 'function') wvZoomClear(); titleReset(); enter(true); };
 /* v6.5.29 toast fx + hooks (world closure) */
@@ -101744,7 +102325,7 @@ function mxStrip() {
 function mxStoryRows() {
   var ch = mxCh(), done = [];
   if (ch >= 2) {
-    if (SAVE.ch1) done.push('Chapter One: The Worst Student');
+    if (SAVE.ch1) done.push('Chapter 1: His Game, Your Clock');
     try { var q2 = (typeof c2S === 'function' && c2S().q) || {}; Object.keys(q2).forEach(function (k) { if (q2[k] !== 9) return; var q = questDetail(k); if (q && q.n && q.kind === 'main') done.push(q.n); }); } catch (e) {}
   } else {
     try { (typeof doneStoryRows === 'function' ? doneStoryRows() : []).forEach(function (r) { if (r.kind === 'main' && r.n) done.push(r.n); }); } catch (e) {}

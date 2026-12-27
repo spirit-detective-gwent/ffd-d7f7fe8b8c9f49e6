@@ -1,0 +1,91 @@
+{
+  "title": "Mizuno Sho 2-phase boss theme — Take 2",
+  "status": "built for Ernest review, not locked",
+  "elevenlabs_credits_used": 900,
+  "generations": 1,
+  "generation_id": "GZGGcoWeT8toq07uCG11",
+  "flow_id": "w4XGTZ7LVCkC3EaPLgho",
+  "model": "eleven_music_v2_5",
+  "master": "/workspace/music_refs/boss_mizuno_v2/mizuno_v2_master.mp3",
+  "prompt": "/workspace/music_refs/boss_mizuno_v2/prompt.txt",
+  "bpm": 148,
+  "bars": 56,
+  "loop_samples": 4004757,
+  "loop_duration_s": 90.81081632653061,
+  "sample_rate": 44100,
+  "source_loop_start_s": 25.929909297052156,
+  "source_loop_end_s": 116.74072562358276,
+  "crossfade": "2-beat equal-power circular tail-to-head, identical on all 6 stems",
+  "xfade_samples": 35757,
+  "loopStart": 3,
+  "loopEnd": 93.810816,
+  "layers": {
+    "mizuno_phase1": {
+      "role": "Phase 1 (100%-51% HP) cold betrayal",
+      "contents": "other + piano + guitar + vocals; drums and bass removed",
+      "samples": 4004757,
+      "peak_dbfs": -3.66,
+      "rms_db": -20.2,
+      "rms_vs_phase2_db": -3.7,
+      "clipped_samples": 0
+    },
+    "mizuno_phase2": {
+      "role": "Phase 2 (<=50% HP) full master",
+      "contents": "full stem sum, peak normalized to -1.0 dBFS",
+      "samples": 4004757,
+      "peak_dbfs": -1,
+      "rms_db": -16.5,
+      "rms_vs_phase2_db": 0,
+      "clipped_samples": 0
+    }
+  },
+  "files": {
+    "wav": "PCM 24-bit, 4004757 samples",
+    "mp3": "160 kbps, decoded 4004757 samples",
+    "ogg": "Vorbis, decoded 4004757 samples",
+    "runon": "3.000 s circular preroll + loop + 3.000 s run-on, 4269357 samples (run-on mp3 decodes 2 samples long)"
+  },
+  "seam": {
+    "target": "Phase 2 and drum+bass 4-bar RMS deltas within 1.0 dB",
+    "passed": true,
+    "source_phase2_4bar_delta_db": 0.205,
+    "source_dbass_4bar_delta_db": -0.08,
+    "source_phase1_4bar_delta_db": 0.525,
+    "looped_phase2_4bar_delta_last_minus_first_db": 0.009,
+    "looped_phase1_4bar_delta_last_minus_first_db": 0.312,
+    "looped_drums_plus_bass_4bar_delta_db": -0.275,
+    "boundary_jump_phase2": 0.02735,
+    "boundary_step_percentile_phase2": 54.05,
+    "boundary_jump_phase1": 0.02298,
+    "boundary_step_percentile_phase1": 52.04,
+    "clipped_samples": 0
+  },
+  "stem_health": {
+    "mix_rms_db": -15.47,
+    "drums_rms_db": -22.96,
+    "drums_rel_mix_db": -7.49,
+    "bass_rms_db": -20.94,
+    "bass_rel_mix_db": -5.47,
+    "other_rms_db": -20.23,
+    "other_rel_mix_db": -4.76,
+    "other_highpass_1500_rms_db": -24.63,
+    "other_highpass_3000_rms_db": -29.47,
+    "piano_rms_db": -29.78,
+    "guitar_rms_db": -47.18,
+    "vocals_rms_db": -55.62,
+    "vocals_note": "essentially silent; no choir",
+    "phase1_phase2_correlation": 0.736,
+    "note": "Drums are strong (about 7.5 dB under the mix, versus -40.3 dB on Take 1). Bass is solid. Piercing highs live in the other stem. Phase 1 bed without drums/bass sits 3.6 dB under the full mix before the 3.7 dB target gain."
+  },
+  "preview": {
+    "path": "/workspace/music_refs/boss_mizuno_v2/mizuno_v2_preview.mp4",
+    "duration_s": 72,
+    "format": "1280x720 H.264 yuv420p 15 fps, AAC stereo 192 kbps, faststart",
+    "layout": "0:00-0:26 Phase 1; 0:26-0:28 mask-off crossfade; 0:28-1:12 Phase 2; loop seam at 0:52",
+    "source_preview_4bar_delta_db": -0.01,
+    "decoded_aac_4bar_delta_db": 0,
+    "decoded_aac_seam_jump": 0.02579,
+    "decoded_aac_step_percentile": 52.29,
+    "badge": "LOOP SEAM"
+  }
+}
