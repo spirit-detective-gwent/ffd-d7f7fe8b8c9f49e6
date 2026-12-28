@@ -8,7 +8,7 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 65,
+    "lines": 68,
     "mood_barks": 7,
     "wav": 72,
     "mp3": 72,
@@ -1656,6 +1656,39 @@
         "duration_sec": 22.464
       },
       "category": "story"
+    },
+    {
+      "id": "ch1_pa_drag_1",
+      "kind": "line",
+      "source": "CH1_PA_DRAG_LINES",
+      "source_kind": "dlg",
+      "text": "{slow}Come on, then.{/slow} I saved you seats.",
+      "tts_text": "Come on, then. I saved you seats.",
+      "mp3": "goki_line_34.mp3",
+      "category": "story",
+      "reused_from": "goki_line_34"
+    },
+    {
+      "id": "ch1_pa_drag_2",
+      "kind": "line",
+      "source": "CH1_PA_DRAG_LINES",
+      "source_kind": "dlg",
+      "text": "{slow}Come hungry, Kazan.{/slow} {shout}I always am.{/shout}",
+      "tts_text": "Come hungry, Kazan. I always am.",
+      "mp3": "goki_line_33.mp3",
+      "category": "story",
+      "reused_from": "goki_line_33"
+    },
+    {
+      "id": "ch1_pa_drag_3",
+      "kind": "line",
+      "source": "CH1_PA_DRAG_LINES",
+      "source_kind": "dlg",
+      "text": "{shout}Front row.{/shout} {slow}Don’t keep me waiting.{/slow}",
+      "tts_text": "Front row. Don’t keep me waiting.",
+      "mp3": "goki_line_36.mp3",
+      "category": "story",
+      "reused_from": "goki_line_36"
     }
   ],
   "by_text": {

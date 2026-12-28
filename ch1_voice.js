@@ -192,6 +192,19 @@
     return found;
   }
 
+  /* v6.7.41: rescue broadcasts reuse existing locked Goki PA clips (Option A2 + Option 2). */
+  var PA_RESCUE_VOICE_IDS = {
+    ch1_pa_drag_1: 'goki_line_34',
+    ch1_pa_drag_2: 'goki_line_33',
+    ch1_pa_drag_3: 'goki_line_36'
+  };
+  function resolveId(id) {
+    var key = String(id || '');
+    if (Object.prototype.hasOwnProperty.call(PA_RESCUE_VOICE_IDS, key)) key = PA_RESCUE_VOICE_IDS[key];
+    for (var i = 0; i < state.all.length; i++) if (state.all[i].id === key) return state.all[i];
+    return null;
+  }
+
   function audioSt() { return root.AUDIO && root.AUDIO.st ? root.AUDIO.st : null; }
 
   function decodeAB(ctx, ab) {
@@ -600,6 +613,7 @@
     canonSpeaker: canonSpeaker,
     normText: normText,
     resolve: resolve,
+    resolveId: resolveId,
     say: say,
     playLine: playLine,
     playBark: playBark,

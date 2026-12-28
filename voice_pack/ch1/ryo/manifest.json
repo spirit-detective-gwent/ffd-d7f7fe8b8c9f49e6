@@ -2,9 +2,9 @@
   "character": "Ryo Kazan v2 (R3)",
   "voice_id": "nNvFLPXa8pmj1z2Di3nq",
   "model_id": "eleven_v3",
-  "note": "v6.7.39: ONLY locked R3 story clips through Nurse Office exit; all legacy Ryo v1 story lines past Nurse Office removed.",
+  "note": "v6.7.41: ONLY locked Ryo Kazan v2 (R3) story clips, including 59 Library lines; all legacy Ryo v1 story lines past Nurse Office remain removed.",
   "counts": {
-    "lines": 29,
+    "lines": 88,
     "mood_barks": 0
   },
   "lines": [
@@ -297,6 +297,596 @@
       "tts_text": "Training? Now? Gōki’s counting down the clock on those students in the library—we don’t have time for drills.",
       "mp3": "ryo_nurse_24.mp3",
       "category": "story"
+    },
+    {
+      "id": "ryo_line_221",
+      "kind": "line",
+      "source": "LIB_SC.foyer",
+      "source_kind": "dlg",
+      "text": "Someone’s reading names…{p} We find them before he gets to the end.",
+      "tts_text": "Someone’s reading names…{p} We find them before he gets to the end.",
+      "mp3": "ryo_line_221.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_222",
+      "kind": "line",
+      "source": "LIB_SC.notice",
+      "source_kind": "dlg",
+      "text": "Daimon. Gouki signs library notices now?",
+      "tts_text": "Daimon. Gouki signs library notices now?",
+      "mp3": "ryo_line_222.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_214",
+      "kind": "line",
+      "source": "LIB_HS.hush_board",
+      "source_kind": "dlg",
+      "text": "So if we’re loud, somebody else pays for it.",
+      "tts_text": "So if we’re loud, somebody else pays for it.",
+      "mp3": "ryo_line_214.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_223",
+      "kind": "line",
+      "source": "LIB_SC.hall",
+      "source_kind": "dlg",
+      "text": "{quiet}I know some of these names.{/quiet}",
+      "tts_text": "{quiet}I know some of these names.{/quiet}",
+      "mp3": "ryo_line_223.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_224",
+      "kind": "line",
+      "source": "LIB_SC.hall",
+      "source_kind": "dlg",
+      "text": "Then we stay off their loop.",
+      "tts_text": "Then we stay off their loop.",
+      "mp3": "ryo_line_224.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_195",
+      "kind": "line",
+      "source": "LIB_BOND.hall.fierce",
+      "source_kind": "dlg",
+      "text": "“Respect.” That’s not respect.",
+      "tts_text": "“Respect.” That’s not respect.",
+      "mp3": "ryo_line_195.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_196",
+      "kind": "line",
+      "source": "LIB_BOND.hall.fierce",
+      "source_kind": "dlg",
+      "text": "Fine. For now.",
+      "tts_text": "Fine. For now.",
+      "mp3": "ryo_line_196.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_197",
+      "kind": "line",
+      "source": "LIB_BOND.hall.strategic",
+      "source_kind": "dlg",
+      "text": "Scuffs at the turn. They slow down there. So we don’t.",
+      "tts_text": "Scuffs at the turn. They slow down there. So we don’t.",
+      "mp3": "ryo_line_197.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_198",
+      "kind": "line",
+      "source": "LIB_BOND.hall.balanced",
+      "source_kind": "dlg",
+      "text": "“Silence is respect.”{p} {slow}He used to stand up for people.{/slow}",
+      "tts_text": "“Silence is respect.”{p} {slow}He used to stand up for people.{/slow}",
+      "mp3": "ryo_line_198.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_199",
+      "kind": "line",
+      "source": "LIB_BOND.hall.balanced",
+      "source_kind": "dlg",
+      "text": "If anyone in here needs us, I’m not walking past.",
+      "tts_text": "If anyone in here needs us, I’m not walking past.",
+      "mp3": "ryo_line_199.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_225",
+      "kind": "line",
+      "source": "LIB_SC.peri",
+      "source_kind": "dlg",
+      "text": "Hey. Let her go. {slow}Now.{/slow}",
+      "tts_text": "Hey. Let her go. {slow}Now.{/slow}",
+      "mp3": "ryo_line_225.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_216",
+      "kind": "line",
+      "source": "LIB_HS.peri_obey",
+      "source_kind": "dlg",
+      "text": "{slow}I know.{/slow}",
+      "tts_text": "{slow}I know.{/slow}",
+      "mp3": "ryo_line_216.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_217",
+      "kind": "line",
+      "source": "LIB_HS.peri_card",
+      "source_kind": "dlg",
+      "text": "Give it here. It’s mine now.",
+      "tts_text": "Give it here. It’s mine now.",
+      "mp3": "ryo_line_217.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_226",
+      "kind": "line",
+      "source": "LIB_SC.kenta",
+      "source_kind": "dlg",
+      "text": "Then we’ll be quick. Aoi, grab his arm.",
+      "tts_text": "Then we’ll be quick. Aoi, grab his arm.",
+      "mp3": "ryo_line_226.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_227",
+      "kind": "line",
+      "source": "LIB_SC.carrels",
+      "source_kind": "dlg",
+      "text": "Try that on somebody who talks back.",
+      "tts_text": "Try that on somebody who talks back.",
+      "mp3": "ryo_line_227.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_228",
+      "kind": "line",
+      "source": "LIB_SC.easel",
+      "source_kind": "dlg",
+      "text": "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.",
+      "tts_text": "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.",
+      "mp3": "ryo_line_228.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_229",
+      "kind": "line",
+      "source": "LIB_SC.journal",
+      "source_kind": "dlg",
+      "text": "He gave Gouki the names. {slow}Then he gave him students.{/slow}",
+      "tts_text": "He gave Gouki the names. {slow}Then he gave him students.{/slow}",
+      "mp3": "ryo_line_229.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_230",
+      "kind": "line",
+      "source": "LIB_SC.keybox",
+      "source_kind": "dlg",
+      "text": "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.",
+      "tts_text": "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.",
+      "mp3": "ryo_line_230.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_231",
+      "kind": "line",
+      "source": "LIB_SC.keybox",
+      "source_kind": "dlg",
+      "text": "The AV Room’s right next door. Let’s go find him, and those tapes.",
+      "tts_text": "The AV Room’s right next door. Let’s go find him, and those tapes.",
+      "mp3": "ryo_line_231.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_232",
+      "kind": "line",
+      "source": "LIB_SC.tapes",
+      "source_kind": "dlg",
+      "text": "Later. First the lamp. Then Mizuno.",
+      "tts_text": "Later. First the lamp. Then Mizuno.",
+      "mp3": "ryo_line_232.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_233",
+      "kind": "line",
+      "source": "LIB_SC.copier",
+      "source_kind": "dlg",
+      "text": "{slow}“Not while I’m here.”{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.",
+      "tts_text": "{slow}“Not while I’m here.”{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.",
+      "mp3": "ryo_line_233.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_234",
+      "kind": "line",
+      "source": "LIB_SC.ante",
+      "source_kind": "dlg",
+      "text": "Then we unplug them. Stop looking at me like I’m about to break them.",
+      "tts_text": "Then we unplug them. Stop looking at me like I’m about to break them.",
+      "mp3": "ryo_line_234.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_200",
+      "kind": "line",
+      "source": "LIB_BOND.ante.fierce",
+      "source_kind": "dlg",
+      "text": "He’s using them like batteries. I’m pulling his plug.",
+      "tts_text": "He’s using them like batteries. I’m pulling his plug.",
+      "mp3": "ryo_line_200.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_201",
+      "kind": "line",
+      "source": "LIB_BOND.ante.fierce",
+      "source_kind": "dlg",
+      "text": "{fast}I see them. Don’t talk to me like I don’t.{/fast}",
+      "tts_text": "{fast}I see them. Don’t talk to me like I don’t.{/fast}",
+      "mp3": "ryo_line_201.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_202",
+      "kind": "line",
+      "source": "LIB_BOND.ante.strategic",
+      "source_kind": "dlg",
+      "text": "Free the students and his battery dies. He wired his own off switch.",
+      "tts_text": "Free the students and his battery dies. He wired his own off switch.",
+      "mp3": "ryo_line_202.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_203",
+      "kind": "line",
+      "source": "LIB_BOND.ante.balanced",
+      "source_kind": "dlg",
+      "text": "They can’t even lift their heads. We get them out now.",
+      "tts_text": "They can’t even lift their heads. We get them out now.",
+      "mp3": "ryo_line_203.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_204",
+      "kind": "line",
+      "source": "LIB_BOND.ante.balanced",
+      "source_kind": "dlg",
+      "text": "I’m being careful.{p} {slow}Hang on, you three. We’ve got you.{/slow}",
+      "tts_text": "I’m being careful.{p} {slow}Hang on, you three. We’ve got you.{/slow}",
+      "mp3": "ryo_line_204.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_235",
+      "kind": "line",
+      "source": "LIB_SC.unp_s_mio",
+      "source_kind": "dlg",
+      "text": "Hina’s looking for you. Wait in the committee room next door. It’s safe in there.",
+      "tts_text": "Hina’s looking for you. Wait in the committee room next door. It’s safe in there.",
+      "mp3": "ryo_line_235.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_lib_sota_whose",
+      "kind": "line",
+      "source": "LIB_SC.unp_s_boy (appended Sota beat)",
+      "source_kind": "dlg",
+      "text": "{quiet}Whose is it?{/quiet}",
+      "tts_text": "{quiet}Whose is it?{/quiet}",
+      "mp3": "ryo_lib_sota_whose.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_lib_coll_obey",
+      "kind": "line",
+      "source": "Collection obey",
+      "source_kind": "dlg",
+      "text": "{slow}I let them.{/slow}",
+      "tts_text": "{slow}I let them.{/slow}",
+      "mp3": "ryo_lib_coll_obey.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_236",
+      "kind": "line",
+      "source": "LIB_SC.ledger",
+      "source_kind": "dlg",
+      "text": "Tonight.",
+      "tts_text": "Tonight.",
+      "mp3": "ryo_line_236.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_237",
+      "kind": "line",
+      "source": "LIB_SC.ledger2",
+      "source_kind": "dlg",
+      "text": "Twelve.",
+      "tts_text": "Twelve.",
+      "mp3": "ryo_line_237.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_238",
+      "kind": "line",
+      "source": "LIB_SC.collect",
+      "source_kind": "dlg",
+      "text": "Leave them. Walk out. Now.",
+      "tts_text": "Leave them. Walk out. Now.",
+      "mp3": "ryo_line_238.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_220",
+      "kind": "line",
+      "source": "LIB_HS.coll_f",
+      "source_kind": "dlg",
+      "text": "Not one more. Not tonight.",
+      "tts_text": "Not one more. Not tonight.",
+      "mp3": "ryo_line_220.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_239",
+      "kind": "line",
+      "source": "LIB_SC.collect2",
+      "source_kind": "dlg",
+      "text": "Then tonight he’s short. Free the last one.",
+      "tts_text": "Then tonight he’s short. Free the last one.",
+      "mp3": "ryo_line_239.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_215",
+      "kind": "line",
+      "source": "LIB_HS.haul_stop",
+      "source_kind": "dlg",
+      "text": "Let go of them.",
+      "tts_text": "Let go of them.",
+      "mp3": "ryo_line_215.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_240",
+      "kind": "line",
+      "source": "LIB_SC.av",
+      "source_kind": "dlg",
+      "text": "Then we find what’s on the other end.",
+      "tts_text": "Then we find what’s on the other end.",
+      "mp3": "ryo_line_240.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_241",
+      "kind": "line",
+      "source": "LIB_SC.roster",
+      "source_kind": "dlg",
+      "text": "Not for long.",
+      "tts_text": "Not for long.",
+      "mp3": "ryo_line_241.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_180",
+      "kind": "line",
+      "source": "DG_IN.lib",
+      "source_kind": "dlg",
+      "text": "{quiet}Quiet ones always snap the hardest.{/quiet}",
+      "tts_text": "{quiet}Quiet ones always snap the hardest.{/quiet}",
+      "mp3": "ryo_line_180.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_242",
+      "kind": "line",
+      "source": "LIB_SC.motive",
+      "source_kind": "dlg",
+      "text": "Mizuno. Stop. They’re kids.",
+      "tts_text": "Mizuno. Stop. They’re kids.",
+      "mp3": "ryo_line_242.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_212",
+      "kind": "line",
+      "source": "libMotive",
+      "source_kind": "dlg",
+      "text": "We kept the noise down. And stood up when it counted.",
+      "tts_text": "We kept the noise down. And stood up when it counted.",
+      "mp3": "ryo_line_212.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_213",
+      "kind": "line",
+      "source": "libMotive",
+      "source_kind": "dlg",
+      "text": "You’ll say every one of them back.",
+      "tts_text": "You’ll say every one of them back.",
+      "mp3": "ryo_line_213.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_205",
+      "kind": "line",
+      "source": "LIB_BOND.boss.fierce",
+      "source_kind": "dlg",
+      "text": "Close the book, Mizuno. Quiet time’s over.",
+      "tts_text": "Close the book, Mizuno. Quiet time’s over.",
+      "mp3": "ryo_line_205.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_206",
+      "kind": "line",
+      "source": "LIB_BOND.boss.fierce",
+      "source_kind": "dlg",
+      "text": "{fast}Then read fast. I’m not waiting for another page.{/fast}",
+      "tts_text": "{fast}Then read fast. I’m not waiting for another page.{/fast}",
+      "mp3": "ryo_line_206.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_207",
+      "kind": "line",
+      "source": "LIB_BOND.boss.strategic",
+      "source_kind": "dlg",
+      "text": "{brisk}Then we make him lose his place.{/brisk}",
+      "tts_text": "{brisk}Then we make him lose his place.{/brisk}",
+      "mp3": "ryo_line_207.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_208",
+      "kind": "line",
+      "source": "LIB_BOND.boss.balanced",
+      "source_kind": "dlg",
+      "text": "He stood up for first-years. I’m not forgetting that.",
+      "tts_text": "He stood up for first-years. I’m not forgetting that.",
+      "mp3": "ryo_line_208.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_209",
+      "kind": "line",
+      "source": "LIB_BOND.boss.balanced",
+      "source_kind": "dlg",
+      "text": "I’ll stop him. Hard.{p} {slow}Then I carry him out myself.{/slow}",
+      "tts_text": "I’ll stop him. Hard.{p} {slow}Then I carry him out myself.{/slow}",
+      "mp3": "ryo_line_209.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_243",
+      "kind": "line",
+      "source": "LIB_SC.post",
+      "source_kind": "dlg",
+      "text": "{slow}Twelve kids.{/slow} You counted them.",
+      "tts_text": "{slow}Twelve kids.{/slow} You counted them.",
+      "mp3": "ryo_line_243.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_lib_twelve_one",
+      "kind": "line",
+      "source": "libPostTally",
+      "source_kind": "dlg",
+      "text": "{slow}Twelve. And one tonight.{/slow} You counted them.",
+      "tts_text": "{slow}Twelve. And one tonight.{/slow} You counted them.",
+      "mp3": "ryo_lib_twelve_one.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_lib_twelve_two",
+      "kind": "line",
+      "source": "libPostTally",
+      "source_kind": "dlg",
+      "text": "{slow}Twelve. And two tonight.{/slow} You counted them.",
+      "tts_text": "{slow}Twelve. And two tonight.{/slow} You counted them.",
+      "mp3": "ryo_lib_twelve_two.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_lib_twelve_three",
+      "kind": "line",
+      "source": "libPostTally",
+      "source_kind": "dlg",
+      "text": "{slow}Twelve. And three tonight.{/slow} You counted them.",
+      "tts_text": "{slow}Twelve. And three tonight.{/slow} You counted them.",
+      "mp3": "ryo_lib_twelve_three.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_lib_twelve_four",
+      "kind": "line",
+      "source": "libPostTally",
+      "source_kind": "dlg",
+      "text": "{slow}Twelve. And four tonight.{/slow} You counted them.",
+      "tts_text": "{slow}Twelve. And four tonight.{/slow} You counted them.",
+      "mp3": "ryo_lib_twelve_four.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_244",
+      "kind": "line",
+      "source": "LIB_SC.post",
+      "source_kind": "dlg",
+      "text": "Then sit with that.",
+      "tts_text": "Then sit with that.",
+      "mp3": "ryo_line_244.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_151",
+      "kind": "line",
+      "source": "BOND_TXT.mini_mb_lib",
+      "source_kind": "dlg",
+      "text": "The students you read off. Where did they go? {shout}Talk.{/shout}",
+      "tts_text": "The students you read off. Where did they go? {shout}Talk.{/shout}",
+      "mp3": "ryo_line_151.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_152",
+      "kind": "line",
+      "source": "BOND_TXT.mini_mb_lib",
+      "source_kind": "dlg",
+      "text": "He’s talking.",
+      "tts_text": "He’s talking.",
+      "mp3": "ryo_line_152.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_154",
+      "kind": "line",
+      "source": "BOND_TXT.mini_mb_lib",
+      "source_kind": "dlg",
+      "text": "Easy. Breathe.{p} {slow}The students you read off. Where did they go?{/slow}",
+      "tts_text": "Easy. Breathe.{p} {slow}The students you read off. Where did they go?{/slow}",
+      "mp3": "ryo_line_154.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_153",
+      "kind": "line",
+      "source": "BOND_TXT.mini_mb_lib",
+      "source_kind": "dlg",
+      "text": "Then we stop the drum.",
+      "tts_text": "Then we stop the drum.",
+      "mp3": "ryo_line_153.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_245",
+      "kind": "line",
+      "source": "LIB_SC.post",
+      "source_kind": "dlg",
+      "text": "Gouki. Come down here and say that.",
+      "tts_text": "Gouki. Come down here and say that.",
+      "mp3": "ryo_line_245.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_line_01",
+      "kind": "line",
+      "source": "QTALK.q_mb_lib",
+      "source_kind": "dlg",
+      "text": "And the ones he’s still got?",
+      "tts_text": "And the ones he’s still got?",
+      "mp3": "ryo_line_01.mp3",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -444,6 +1034,301 @@
       "id": "ryo_nurse_24",
       "kind": "line",
       "mp3": "ryo_nurse_24.mp3"
+    },
+    "Someone’s reading names…{p} We find them before he gets to the end.": {
+      "id": "ryo_line_221",
+      "kind": "line",
+      "mp3": "ryo_line_221.mp3"
+    },
+    "Daimon. Gouki signs library notices now?": {
+      "id": "ryo_line_222",
+      "kind": "line",
+      "mp3": "ryo_line_222.mp3"
+    },
+    "So if we’re loud, somebody else pays for it.": {
+      "id": "ryo_line_214",
+      "kind": "line",
+      "mp3": "ryo_line_214.mp3"
+    },
+    "{quiet}I know some of these names.{/quiet}": {
+      "id": "ryo_line_223",
+      "kind": "line",
+      "mp3": "ryo_line_223.mp3"
+    },
+    "Then we stay off their loop.": {
+      "id": "ryo_line_224",
+      "kind": "line",
+      "mp3": "ryo_line_224.mp3"
+    },
+    "“Respect.” That’s not respect.": {
+      "id": "ryo_line_195",
+      "kind": "line",
+      "mp3": "ryo_line_195.mp3"
+    },
+    "Fine. For now.": {
+      "id": "ryo_line_196",
+      "kind": "line",
+      "mp3": "ryo_line_196.mp3"
+    },
+    "Scuffs at the turn. They slow down there. So we don’t.": {
+      "id": "ryo_line_197",
+      "kind": "line",
+      "mp3": "ryo_line_197.mp3"
+    },
+    "“Silence is respect.”{p} {slow}He used to stand up for people.{/slow}": {
+      "id": "ryo_line_198",
+      "kind": "line",
+      "mp3": "ryo_line_198.mp3"
+    },
+    "If anyone in here needs us, I’m not walking past.": {
+      "id": "ryo_line_199",
+      "kind": "line",
+      "mp3": "ryo_line_199.mp3"
+    },
+    "Hey. Let her go. {slow}Now.{/slow}": {
+      "id": "ryo_line_225",
+      "kind": "line",
+      "mp3": "ryo_line_225.mp3"
+    },
+    "{slow}I know.{/slow}": {
+      "id": "ryo_line_216",
+      "kind": "line",
+      "mp3": "ryo_line_216.mp3"
+    },
+    "Give it here. It’s mine now.": {
+      "id": "ryo_line_217",
+      "kind": "line",
+      "mp3": "ryo_line_217.mp3"
+    },
+    "Then we’ll be quick. Aoi, grab his arm.": {
+      "id": "ryo_line_226",
+      "kind": "line",
+      "mp3": "ryo_line_226.mp3"
+    },
+    "Try that on somebody who talks back.": {
+      "id": "ryo_line_227",
+      "kind": "line",
+      "mp3": "ryo_line_227.mp3"
+    },
+    "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.": {
+      "id": "ryo_line_228",
+      "kind": "line",
+      "mp3": "ryo_line_228.mp3"
+    },
+    "He gave Gouki the names. {slow}Then he gave him students.{/slow}": {
+      "id": "ryo_line_229",
+      "kind": "line",
+      "mp3": "ryo_line_229.mp3"
+    },
+    "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.": {
+      "id": "ryo_line_230",
+      "kind": "line",
+      "mp3": "ryo_line_230.mp3"
+    },
+    "The AV Room’s right next door. Let’s go find him, and those tapes.": {
+      "id": "ryo_line_231",
+      "kind": "line",
+      "mp3": "ryo_line_231.mp3"
+    },
+    "Later. First the lamp. Then Mizuno.": {
+      "id": "ryo_line_232",
+      "kind": "line",
+      "mp3": "ryo_line_232.mp3"
+    },
+    "{slow}“Not while I’m here.”{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.": {
+      "id": "ryo_line_233",
+      "kind": "line",
+      "mp3": "ryo_line_233.mp3"
+    },
+    "Then we unplug them. Stop looking at me like I’m about to break them.": {
+      "id": "ryo_line_234",
+      "kind": "line",
+      "mp3": "ryo_line_234.mp3"
+    },
+    "He’s using them like batteries. I’m pulling his plug.": {
+      "id": "ryo_line_200",
+      "kind": "line",
+      "mp3": "ryo_line_200.mp3"
+    },
+    "{fast}I see them. Don’t talk to me like I don’t.{/fast}": {
+      "id": "ryo_line_201",
+      "kind": "line",
+      "mp3": "ryo_line_201.mp3"
+    },
+    "Free the students and his battery dies. He wired his own off switch.": {
+      "id": "ryo_line_202",
+      "kind": "line",
+      "mp3": "ryo_line_202.mp3"
+    },
+    "They can’t even lift their heads. We get them out now.": {
+      "id": "ryo_line_203",
+      "kind": "line",
+      "mp3": "ryo_line_203.mp3"
+    },
+    "I’m being careful.{p} {slow}Hang on, you three. We’ve got you.{/slow}": {
+      "id": "ryo_line_204",
+      "kind": "line",
+      "mp3": "ryo_line_204.mp3"
+    },
+    "Hina’s looking for you. Wait in the committee room next door. It’s safe in there.": {
+      "id": "ryo_line_235",
+      "kind": "line",
+      "mp3": "ryo_line_235.mp3"
+    },
+    "{quiet}Whose is it?{/quiet}": {
+      "id": "ryo_lib_sota_whose",
+      "kind": "line",
+      "mp3": "ryo_lib_sota_whose.mp3"
+    },
+    "{slow}I let them.{/slow}": {
+      "id": "ryo_lib_coll_obey",
+      "kind": "line",
+      "mp3": "ryo_lib_coll_obey.mp3"
+    },
+    "Tonight.": {
+      "id": "ryo_line_236",
+      "kind": "line",
+      "mp3": "ryo_line_236.mp3"
+    },
+    "Twelve.": {
+      "id": "ryo_line_237",
+      "kind": "line",
+      "mp3": "ryo_line_237.mp3"
+    },
+    "Leave them. Walk out. Now.": {
+      "id": "ryo_line_238",
+      "kind": "line",
+      "mp3": "ryo_line_238.mp3"
+    },
+    "Not one more. Not tonight.": {
+      "id": "ryo_line_220",
+      "kind": "line",
+      "mp3": "ryo_line_220.mp3"
+    },
+    "Then tonight he’s short. Free the last one.": {
+      "id": "ryo_line_239",
+      "kind": "line",
+      "mp3": "ryo_line_239.mp3"
+    },
+    "Let go of them.": {
+      "id": "ryo_line_215",
+      "kind": "line",
+      "mp3": "ryo_line_215.mp3"
+    },
+    "Then we find what’s on the other end.": {
+      "id": "ryo_line_240",
+      "kind": "line",
+      "mp3": "ryo_line_240.mp3"
+    },
+    "Not for long.": {
+      "id": "ryo_line_241",
+      "kind": "line",
+      "mp3": "ryo_line_241.mp3"
+    },
+    "{quiet}Quiet ones always snap the hardest.{/quiet}": {
+      "id": "ryo_line_180",
+      "kind": "line",
+      "mp3": "ryo_line_180.mp3"
+    },
+    "Mizuno. Stop. They’re kids.": {
+      "id": "ryo_line_242",
+      "kind": "line",
+      "mp3": "ryo_line_242.mp3"
+    },
+    "We kept the noise down. And stood up when it counted.": {
+      "id": "ryo_line_212",
+      "kind": "line",
+      "mp3": "ryo_line_212.mp3"
+    },
+    "You’ll say every one of them back.": {
+      "id": "ryo_line_213",
+      "kind": "line",
+      "mp3": "ryo_line_213.mp3"
+    },
+    "Close the book, Mizuno. Quiet time’s over.": {
+      "id": "ryo_line_205",
+      "kind": "line",
+      "mp3": "ryo_line_205.mp3"
+    },
+    "{fast}Then read fast. I’m not waiting for another page.{/fast}": {
+      "id": "ryo_line_206",
+      "kind": "line",
+      "mp3": "ryo_line_206.mp3"
+    },
+    "{brisk}Then we make him lose his place.{/brisk}": {
+      "id": "ryo_line_207",
+      "kind": "line",
+      "mp3": "ryo_line_207.mp3"
+    },
+    "He stood up for first-years. I’m not forgetting that.": {
+      "id": "ryo_line_208",
+      "kind": "line",
+      "mp3": "ryo_line_208.mp3"
+    },
+    "I’ll stop him. Hard.{p} {slow}Then I carry him out myself.{/slow}": {
+      "id": "ryo_line_209",
+      "kind": "line",
+      "mp3": "ryo_line_209.mp3"
+    },
+    "{slow}Twelve kids.{/slow} You counted them.": {
+      "id": "ryo_line_243",
+      "kind": "line",
+      "mp3": "ryo_line_243.mp3"
+    },
+    "{slow}Twelve. And one tonight.{/slow} You counted them.": {
+      "id": "ryo_lib_twelve_one",
+      "kind": "line",
+      "mp3": "ryo_lib_twelve_one.mp3"
+    },
+    "{slow}Twelve. And two tonight.{/slow} You counted them.": {
+      "id": "ryo_lib_twelve_two",
+      "kind": "line",
+      "mp3": "ryo_lib_twelve_two.mp3"
+    },
+    "{slow}Twelve. And three tonight.{/slow} You counted them.": {
+      "id": "ryo_lib_twelve_three",
+      "kind": "line",
+      "mp3": "ryo_lib_twelve_three.mp3"
+    },
+    "{slow}Twelve. And four tonight.{/slow} You counted them.": {
+      "id": "ryo_lib_twelve_four",
+      "kind": "line",
+      "mp3": "ryo_lib_twelve_four.mp3"
+    },
+    "Then sit with that.": {
+      "id": "ryo_line_244",
+      "kind": "line",
+      "mp3": "ryo_line_244.mp3"
+    },
+    "The students you read off. Where did they go? {shout}Talk.{/shout}": {
+      "id": "ryo_line_151",
+      "kind": "line",
+      "mp3": "ryo_line_151.mp3"
+    },
+    "He’s talking.": {
+      "id": "ryo_line_152",
+      "kind": "line",
+      "mp3": "ryo_line_152.mp3"
+    },
+    "Easy. Breathe.{p} {slow}The students you read off. Where did they go?{/slow}": {
+      "id": "ryo_line_154",
+      "kind": "line",
+      "mp3": "ryo_line_154.mp3"
+    },
+    "Then we stop the drum.": {
+      "id": "ryo_line_153",
+      "kind": "line",
+      "mp3": "ryo_line_153.mp3"
+    },
+    "Gouki. Come down here and say that.": {
+      "id": "ryo_line_245",
+      "kind": "line",
+      "mp3": "ryo_line_245.mp3"
+    },
+    "And the ones he’s still got?": {
+      "id": "ryo_line_01",
+      "kind": "line",
+      "mp3": "ryo_line_01.mp3"
     }
   }
 }
