@@ -11251,6 +11251,623 @@ root.FFF_KBC = {
     state: () => ({ loaded: Object.keys(bufs).length, total: Object.keys(FILES).length, failed: Object.keys(failed), live: live.map(L => L.key), log: log.slice(-80) })
   };
 })();
+/* ======================= GBA / CAPCOM / SEKIRO COMBAT SANDBOX (bot2/kitsune-gba-combat-sandbox) =======================
+   Erik, Dec 28 2026: grounded-first fighting (Dragon Ball: Advanced Adventure feel), committed A-chain timing,
+   A -> B -> A+B special cancels, heavy hit-stop / big GBA hit sparks / floor dust / camera snap, and a
+   Sekiro-style active block (timed B or timed Down) -> 1.0 s frozen-pose counter stun -> manual 4-hit
+   Counter Combo that spends the player's own special meter. Existing audio is reused unchanged. */
+(function () {
+  const GBA = {
+    LIGHT_HS: 5, A3_HS: 6, HEAVY_HS: 10, COUNTER_HS: 9, KO_HS: 18,
+    CHAIN_LATE: 0.30,          /* late window opens once the current hit's active frames are ~done (recovery) */          /* next A accepted only in the last 35% of active+recovery */
+    DEFLECT_WINDOW: 0.30,      /* generous Sekiro deflect window */
+    COUNTER_STUN: 1.0,
+    COUNTER_HIT_COST: 8,       /* each Counter Combo hit spends 8 of YOUR meter */
+    PARRY_REFUND: 25,          /* v6.7.25 parry cost refunded: the counter itself is free */
+    BOUNCE_VY: -210,
+    SPARK_FRAC: 0.29
+  };
+  const GROUND_CHAIN = ['a1', 'a2', 'a3', 'meleeA'];
+  const AIR_NEXT = { air1: 'air2', air2: 'air3', air3: 'air4' };
+  const BASIC_A = ['a1', 'a2', 'a3', 'a4', 'meleeA', 'lowA', 'upA', 'air1', 'air2', 'air3', 'air4'];
+  const foeOf = (f) => (STATE.fighters[0] === f ? STATE.fighters[1] : STATE.fighters[0]);
+
+  /* ---------- 1. Move data: grounded lights, grounded 3rd hit, grounded heavy 4th-hit finisher ---------- */
+  for (const fd of FIGHTERS) {
+    fd.airHover = false; /* full gravity 1380 for everyone (Raven no longer floats) */
+    const M = fd.moves;
+    for (const k of ['a1', 'a2', 'lowA', 'meleeA']) {
+      if (!M[k]) continue;
+      M[k].kbY = 0;
+      M[k].launch = false;
+      M[k].kbX = 80; /* moderate grounded pushback so the 4th hit still reaches */
+    }
+    if (M.a1) Object.assign(M.a1, { startup: 0.06, active: 0.08, rec: 0.10 });   /* 0.26 s + 5f hit-stop ~= 0.34 s cadence */
+    if (M.a2) Object.assign(M.a2, { startup: 0.06, active: 0.08, rec: 0.09 });   /* 0.27 s + 5f hit-stop ~= 0.35 s cadence */
+    if (M.lowA) Object.assign(M.lowA, { startup: 0.06, active: 0.08, rec: 0.12 });
+    if (M.a3) { /* 3rd hit: no longer a launcher, grounded heavy stagger */
+      Object.assign(M.a3, { startup: 0.07, active: 0.09, rec: 0.06, kbY: 0, launch: false, heavy: true });   /* 0.27 s + 6f hit-stop ~= 0.37 s */
+      M.a3.kbX = 95;
+    }
+    if (!M.a4) M.a4 = Object.assign({}, M.a2 || M.a1);
+    /* 4th hit: grounded heavy finisher with a wind-up telegraph; sends the foe flying along the floor */
+    Object.assign(M.a4, { startup: 0.14, active: 0.11, rec: 0.24, reach: Math.max(M.a4.reach || 50, 58), kbX: 330, kbY: 0, heavy: true, launch: false, meteor: false, kbChase: false, gunShot: undefined, multi: false });
+    if (fd.id === 'lucien') { M.a4.arc = 'whip'; }
+    /* air string: keep foes aloft only by the hits themselves; gravity does the rest */
+    for (const k of ['air1', 'air2', 'air3']) if (M[k]) M[k].kbY = Math.max(M[k].kbY || -120, -120);
+    if (M.air4) Object.assign(M.air4, { kbY: Math.max(M.air4.kbY || 0, 420), meteor: true, heavy: true });
+  }
+
+  /* ---------- helpers ---------- */
+  function gbaDust(x, y, dir, n, spread, up) {
+    for (let k = 0; k < n; k++) {
+      const s = (k / Math.max(1, n - 1) - 0.5);
+      STATE.particles.push({
+        x: x + s * spread, y: y - 2 - Math.random() * 3,
+        vx: (dir || 0) * (30 + Math.random() * 70) + s * 150 + (Math.random() - 0.5) * 30,
+        vy: -(up || 40) - Math.random() * 70,
+        life: 0.30 + Math.random() * 0.16, maxLife: 0.46,
+        size: 4 + Math.random() * 4, color: k % 3 === 0 ? '#f3e6c8' : (k % 3 === 1 ? '#d9c49a' : '#bfa77e'),
+        gbaDust: true
+      });
+    }
+  }
+  function gbaSpark(x, y, h, heavy, dir) {
+    const R = Math.max(16, h * GBA.SPARK_FRAC) * (heavy ? 1.25 : 1.0);
+    STATE.particles.push({ x, y, vx: 0, vy: 0, life: heavy ? 0.20 : 0.15, maxLife: heavy ? 0.20 : 0.15, size: R, gbaSpark: true, heavy: !!heavy, rot: (Math.random() - 0.5) * 0.6, dir: dir || 1 });
+  }
+  function threatSoon(f, foe) {
+    if (!f || !foe || foe.state === 'ko' || foe.state === 'ringout' || foe.gbaStunT > 0) return false;
+    const dist = Math.abs(foe.x - f.x);
+    const dy = Math.abs((foe.y - foe.def.h * 0.5) - (f.y - f.def.h * 0.5));
+    if ((foe.state === 'attack' || foe.state === 'special' || foe.state === 'super') && !foe.atkHit) {
+      const mv = foe.state === 'attack' ? foe.def.moves[foe.curMove] : null;
+      let reach = mv ? mv.reach + 44 : 120;
+      if (mv && mv.gunShot) reach = 330;
+      const tToHit = (mv ? mv.startup : 0.08) - (foe.atkT || 0);
+      if (dist <= reach && dy <= 100 && tToHit <= GBA.DEFLECT_WINDOW) return true;
+      if (foe.state === 'super' && dist <= 200) return true;
+    }
+    if (STATE.projectiles) {
+      for (const pr of STATE.projectiles) {
+        if (!pr || pr.owner === f) continue;
+        const dx0 = f.x - pr.x, dy0 = (f.y - f.def.h * 0.5) - pr.y;
+        const d = Math.hypot(dx0, dy0);
+        if (d < 46) return true;
+        const sp = Math.hypot(pr.vx || 0, pr.vy || 0);
+        if (sp > 20 && (dx0 * pr.vx + dy0 * pr.vy) > 0 && d / sp <= GBA.DEFLECT_WINDOW + 0.04) return true;
+      }
+    }
+    return false;
+  }
+  function freezeSnapshot(d) {
+    return { state: d.state, curMove: d.curMove, atkT: d.atkT, atkTotal: d.atkTotal, animT: d.animT, aimDir: d.aimDir, onGround: d.onGround, superPhase: d.superPhase };
+  }
+  function applyStunPose(d) {
+    const s = d.gbaStunPose;
+    if (!s) return;
+    d.state = s.state; d.curMove = s.curMove; d.atkT = s.atkT; d.atkTotal = s.atkTotal; d.animT = s.animT; d.aimDir = s.aimDir;
+    if (s.superPhase) d.superPhase = s.superPhase;
+    d.vx = 0; d.vy = 0;
+    d.hitstun = 0;
+  }
+  function startCounterStun(att, def) {
+    /* att = the countering fighter, def = the countered attacker */
+    def.gbaStunPose = freezeSnapshot(def);
+    def.gbaStunT = GBA.COUNTER_STUN;
+    def.gbaStunMax = GBA.COUNTER_STUN;
+    def.gbaStunBy = att;
+    def.gbaCaught = false;
+    def.gbaHitsTaken = 0;
+    def.hitstun = 0;
+    def.vx = 0; def.vy = 0;
+    def.bufferedAtk = false; def.bufferedSp = false; def.v7Aq = 0;
+    att.gbaCounterReady = def;
+    STATE.popups.push({ x: def.x, y: def.y - def.def.h - 18, text: 'COUNTER!', col: '#ffdd66', life: 0.9, vy: -40, heavy: true });
+  }
+  function endCounterStun(d, release) {
+    d.gbaStunT = 0; d.gbaCaught = false;
+    const by = d.gbaStunBy; d.gbaStunBy = null;
+    if (by && by.gbaCounterReady === d) by.gbaCounterReady = null;
+    if (by) { by.gbaCounterCombo = false; }
+    const s = d.gbaStunPose; d.gbaStunPose = null;
+    if (release && d.state !== 'ko') {
+      d.state = d.onGround ? 'idle' : 'jump';
+      d.curMove = '';
+    }
+    return s;
+  }
+
+  /* ---------- startSpecial: fresh special = not yet connected ---------- */
+  const _ssG = startSpecial;
+  startSpecial = function (f, foe, isDash) {
+    if (f) f.gbaSpConnected = false;
+    return _ssG(f, foe, isDash);
+  };
+
+  /* ---------- startAttack: grounded 4th hit (no Air-Chase leap), finisher flag ---------- */
+  const _saG = startAttack;
+  startAttack = function (f, moveKey) {
+    const r = _saG(f, moveKey);
+    if (!f) return r;
+    if (f.curMove === 'a4' && f.state === 'attack') {
+      /* undo the v13 Air-Chase leap: the 4th A is a grounded heavy finisher */
+      f.kbChase = false;
+      if (!f.gbaA4Air) {
+        f.onGround = true; f.vy = 0; f.y = Math.min(f.y, ARENA.floorY);
+        if (f.y >= ARENA.floorY - 1) f.y = ARENA.floorY;
+        f.vx = f.facing * 70;
+        f.dropTimer = 0;
+        for (let i = STATE.popups.length - 1; i >= 0; i--) if (STATE.popups[i].text === 'AIR CHASE!' && Math.abs(STATE.popups[i].x - f.x) < 4) STATE.popups.splice(i, 1);
+      }
+    }
+    if (f.state === 'attack') { f.gbaChainBuf = false; f.gbaConnected = false; }
+    /* slight forward lunge/step on each ground A so the string stays in range */
+    if (f.state === 'attack' && f.onGround && ['a1', 'a2', 'a3', 'a4', 'meleeA'].includes(f.curMove)) {
+      const foe = foeOf(f);
+      const gap = foe ? Math.abs(foe.x - f.x) : 999;
+      const want = f.curMove === 'a4' ? 250 : (f.curMove === 'a3' ? 190 : 160);
+      if (gap > 30) f.vx = f.facing * Math.max(f.vx * f.facing, want);
+    }
+    /* Counter Combo: first A during the 1 s stun starts the punish */
+    const tgt = f.gbaCounterReady;
+    if (tgt && tgt.gbaStunT > 0 && !tgt.gbaCaught && f.state === 'attack' && GROUND_CHAIN.concat(['a1']).includes(f.curMove)) {
+      tgt.gbaCaught = true;
+      f.gbaCounterCombo = true;
+      f.gbaCounterHits = 0;
+    }
+    return r;
+  };
+
+  /* ---------- smartB: timed B active block / deflect (Sekiro) ---------- */
+  function doDeflect(f, foe) {
+    f.specialMeter = Math.min(100, (f.specialMeter || 0));
+    f.state = 'parry';
+    f.parryT = 0.22;
+    f.parryCounterPending = false;
+    f.gbaDeflectHold = 0.22;
+    f.invuln = Math.max(f.invuln || 0, 0.30);
+    f.hitstun = 0; f.vx = 0;
+    f.facing = foe.x >= f.x ? 1 : -1;
+    f.bufferedSp = false;
+    f.parryCdT = 0.35;
+    /* deflect nearby projectiles */
+    if (STATE.projectiles) for (let i = STATE.projectiles.length - 1; i >= 0; i--) {
+      const pr = STATE.projectiles[i];
+      if (pr && pr.owner !== f && Math.hypot(pr.x - f.x, pr.y - (f.y - f.def.h * 0.5)) < 120) STATE.projectiles.splice(i, 1);
+    }
+    STATE.hitstop = Math.max(STATE.hitstop || 0, GBA.COUNTER_HS / 60);
+    STATE.hitstopDefender = foe;
+    STATE.shakeT = 0.10; STATE.shakeMag = 4;
+    STATE.gbaFlashRing = { x: (f.x + foe.x) * 0.5 + f.facing * 6, y: f.y - f.def.h * 0.55, t: 0, life: 0.26 };
+    try { SFX.guard(); if (SFX.kbSlash) SFX.kbSlash(true); } catch (e) {}
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2, sp = 130 + Math.random() * 170;
+      STATE.particles.push({ x: f.x + f.facing * 16, y: f.y - f.def.h * 0.55, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 0.22 + Math.random() * 0.1, maxLife: 0.32, size: 3 + Math.random() * 2.5, color: i % 2 ? '#ffffff' : '#ffe066' });
+    }
+    /* countered attacker: projectiles already removed; freeze the attacker in its attack pose */
+    if (foe.state !== 'ko') startCounterStun(f, foe);
+    STATE.gbaDeflects = (STATE.gbaDeflects | 0) + 1;
+  }
+  const _sbG = smartB;
+  smartB = function (f, foe, ctrl) {
+    if (f && foe && f.state !== 'ko' && f.state !== 'parry' && f.onGround && threatSoon(f, foe) && (f.gbaDeflectCd || 0) <= 0) {
+      doDeflect(f, foe);
+      f.gbaDeflectCd = 0.30;
+      return;
+    }
+    const before = f ? f.specialMeter : 0;
+    const st0 = f ? f.state : '';
+    const r = _sbG(f, foe, ctrl);
+    if (f && f.state === 'parry' && st0 !== 'parry') {
+      /* legacy perfect parry path -> convert to the new counter (refund its meter cost, no auto-hit) */
+      f.specialMeter = Math.min(100, Math.max(f.specialMeter, before));
+      f.parryCounterPending = false;
+      f.parryT = 0.22;
+      STATE.hitstop = Math.max(STATE.hitstop || 0, GBA.COUNTER_HS / 60);
+      STATE.gbaFlashRing = { x: (f.x + foe.x) * 0.5, y: f.y - f.def.h * 0.55, t: 0, life: 0.26 };
+      if (foe && foe.state !== 'ko' && !(foe.gbaStunT > 0)) startCounterStun(f, foe);
+    }
+    return r;
+  };
+
+  /* ---------- applyHit ---------- */
+  const _ahG = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    opts = opts || {};
+    if (!att || !def || att === def) return _ahG(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+    /* frozen countered foe ignores nothing: hits land normally */
+    const cm = att.curMove;
+    const isAtk = att.state === 'attack';
+    const wasGuard = def.state === 'guard' && def.facing !== att.facing;
+    const hpBefore = def.hp;
+    const stunActive = def.gbaStunT > 0 && def.gbaStunBy === att;
+    const counterHit = stunActive && att.gbaCounterCombo && isAtk;
+    const finisher = counterHit && (cm === 'a4' || cm === 'air4' || att.state === 'special');
+    const res = _ahG(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+    const blocked = def.state === 'guard' || wasGuard || (def.hp < hpBefore && def.hp === hpBefore - Math.max(1, Math.round(dmg * 0.22)) && def.state === 'guard');
+    const connected = def.hp !== hpBefore || def.state === 'guard';
+    if (isAtk && connected) att.gbaConnected = true;
+    if (att.state === 'special' && connected) att.gbaSpConnected = true;
+    if (!connected && !(def.gbaStunT > 0)) return res;
+    const ko = def.hp <= 0 || def.state === 'ko';
+    const groundedDef = def.onGround || def.y >= ARENA.floorY - 1;
+
+    /* grounded-first knockback */
+    if (!wasGuard && def.state !== 'guard' && !ko) {
+      if (isAtk && (cm === 'a1' || cm === 'a2' || cm === 'lowA' || cm === 'meleeA' || cm === 'a3')) {
+        if (groundedDef || cm !== 'a3') {
+          def.vy = 0;
+          if (def.y >= ARENA.floorY - 1) { def.onGround = true; def.y = ARENA.floorY; }
+          def.vx = att.facing * (cm === 'a3' ? 95 : (cm === 'a2' ? 80 : 70)) / (def.def.weight || 1);
+          def.hitstun = Math.max(def.hitstun || 0, cm === 'a3' ? 0.40 : 0.36);
+          def.gbaStagger = 0.30;
+        }
+      } else if (isAtk && cm === 'a4' && !att.kbChase) {
+        def.vy = 0;
+        if (def.y >= ARENA.floorY - 1) { def.onGround = true; def.y = ARENA.floorY; }
+        def.vx = att.facing * 360 / (def.def.weight || 1);
+        def.hitstun = Math.max(def.hitstun || 0, 0.55);
+        def.kbSmokeT = 0.40;
+        gbaDust(def.x, ARENA.floorY, att.facing, 7, 26, 30);
+      } else if (isAtk && (cm === 'air1' || cm === 'air2' || cm === 'air3')) {
+        /* no buoyancy: keep a mild upward nudge only, full gravity brings both down */
+        def.vy = Math.max(def.vy, -140);
+        def.airComboActive = false; att.airComboActive = false;
+      } else if (isAtk && cm === 'air4') {
+        def.vy = Math.max(def.vy, 520);
+        def.onGround = false;
+        def.v7BounceSlam = true;
+        def.gbaSlamBounce = true;
+        def.airComboActive = false;
+      }
+    }
+    if (ko && !wasGuard) {
+      def.gbaKoSkid = 0.7;
+    }
+
+    /* Counter Combo: hits 1-3 keep the foe caught in place, frozen pose; spend YOUR meter */
+    if (counterHit && !wasGuard && def.state !== 'guard') {
+      att.gbaCounterHits = (att.gbaCounterHits | 0) + 1;
+      att.specialMeter = Math.max(0, att.specialMeter - GBA.COUNTER_HIT_COST);
+      STATE.gbaMeterSpent = (STATE.gbaMeterSpent || 0) + GBA.COUNTER_HIT_COST;
+      if (att.gbaCounterHits < 4 && cm !== 'a4') {
+        def.gbaCaught = true;
+        def.gbaStunT = Math.max(def.gbaStunT, 0.9);
+        applyStunPose(def);
+        def.gbaHurtFlash = 0.12;
+      } else {
+        endCounterStun(def, false);
+        def.state = 'hit';
+        def.vy = 0; def.onGround = true; def.y = ARENA.floorY;
+        def.vx = att.facing * 420 / (def.def.weight || 1);
+        def.hitstun = 0.7;
+        def.kbSmokeT = 0.5;
+        gbaDust(def.x, ARENA.floorY, att.facing, 9, 30, 40);
+      }
+    } else if (stunActive && !counterHit && !wasGuard) {
+      /* other hits (e.g. B special) on a stunned foe still land; release the freeze */
+      endCounterStun(def, false);
+    }
+
+    /* hit-stop tuning */
+    if (def.state !== 'guard' && !wasGuard) {
+      let hs = null;
+      if (ko) hs = GBA.KO_HS;
+      else if (counterHit) hs = (att.gbaCounterHits >= 4 || cm === 'a4') ? GBA.HEAVY_HS : GBA.COUNTER_HS;
+      else if (isAtk && (cm === 'a1' || cm === 'a2' || cm === 'lowA' || cm === 'meleeA' || cm === 'air1' || cm === 'air2')) hs = GBA.LIGHT_HS;
+      else if (isAtk && (cm === 'a3' || cm === 'air3')) hs = GBA.A3_HS;
+      else if (isAtk && (cm === 'a4' || cm === 'air4' || cm === 'upA')) hs = GBA.HEAVY_HS;
+      else if (launch) hs = GBA.HEAVY_HS;
+      if (hs != null && !opts.isSuperFinal) {
+        /* exact tuned hit-stop (older wrappers add +2f on heavy hits such as a3) */
+        if (isAtk && ['a1', 'a2', 'a3', 'a4', 'lowA', 'meleeA', 'air1', 'air2', 'air3', 'air4'].includes(cm)) STATE.hitstop = hs / 60;
+        else STATE.hitstop = Math.max(STATE.hitstop || 0, hs / 60);
+      }
+      if (hs != null) STATE.hitstopDefender = def;
+      /* big GBA hit spark at the contact point */
+      const hx = (att.x + def.x) * 0.5 + att.facing * 4;
+      const hy = Math.min(def.y, att.y) - def.def.h * 0.55;
+      gbaSpark(hx, hy, def.def.h, !!(heavy || launch || cm === 'a4' || cm === 'air4' || ko), att.facing);
+      /* directional shake scaled by weight */
+      if (ko) { STATE.shakeT = Math.max(STATE.shakeT, 0.34); STATE.shakeMag = Math.max(STATE.shakeMag, 11); }
+      else if (hs === GBA.HEAVY_HS) { STATE.shakeT = Math.max(STATE.shakeT, 0.18); STATE.shakeMag = Math.max(STATE.shakeMag, 7); triggerCamKick(att.facing * 8, cm === 'air4' ? 7 : -3); }
+      else if (hs === GBA.LIGHT_HS) { STATE.shakeT = Math.max(STATE.shakeT, 0.06); STATE.shakeMag = Math.max(STATE.shakeMag, 2.6); }
+      if (cm === 'upA' || launch) STATE.gbaLaunchPan = 0.6;
+      if (cm === 'air4') STATE.gbaSlamSnap = 0.28;
+    } else if (def.state === 'guard') {
+      STATE.hitstop = Math.max(STATE.hitstop || 0, 3 / 60);
+    }
+    return res;
+  };
+
+  /* ---------- updateFighter: committed chain, cancels, stun freeze, timed Down deflect ---------- */
+  function lateWindowOpen(f) {
+    const mv = f.def.moves[f.curMove];
+    if (!mv) return false;
+    /* late window = halfway through the current swing's active frames (a1: ~0.10 s of move time).
+       Ultra-early presses (~50-100 ms, including the moment the hit connects at ~0.07 s) are ignored,
+       so stopping early never queues an unwanted next swing. atkT pauses during hit-stop, so the
+       window opens even later in real time on connected hits. */
+    return f.atkT >= mv.startup + (mv.active || 0) * 0.5;
+  }
+  const _ufG = updateFighter;
+  updateFighter = function (f, foe, ctrl, dt) {
+    if (!f) return _ufG(f, foe, ctrl, dt);
+    ctrl = ctrl || {};
+    if (f.gbaDeflectCd > 0) f.gbaDeflectCd -= dt;
+    if (f.gbaStagger > 0) f.gbaStagger -= dt;
+    if (f.gbaHurtFlash > 0) f.gbaHurtFlash -= dt;
+
+    /* frozen counter stun: hold the exact pose, ignore own inputs */
+    if (f.gbaStunT > 0) {
+      f.gbaStunT -= dt;
+      /* escape burst: a stunned foe with a full meter can spend it on B to break out */
+      if (ctrl.bEdge && f.specialMeter >= 100) {
+        f.specialMeter = 0;
+        endCounterStun(f, true);
+        f.vx = -f.facing * 260;
+        STATE.popups.push({ x: f.x, y: f.y - f.def.h - 14, text: 'BURST!', col: '#9ce8ff', life: 0.6, vy: -45, heavy: true });
+      } else {
+        if (f.gbaStunT <= 0 && !f.gbaCaught) { endCounterStun(f, true); }
+        else {
+          if (f.gbaStunT <= 0 && f.gbaCaught) {
+            /* punish string ended? release when the attacker is no longer attacking */
+            const by = f.gbaStunBy;
+            if (!by || (by.state !== 'attack' && by.state !== 'special' && !(by.v7LinkT > 0))) { endCounterStun(f, true); }
+            else f.gbaStunT = 0.05;
+          }
+          if (f.gbaStunT > 0 || f.gbaCaught) { applyStunPose(f); f.animT += 0; return; }
+        }
+      }
+    }
+
+    const c = Object.assign({}, ctrl);
+    const inAtk = f.state === 'attack';
+    const mvKey = f.curMove;
+    const basic = inAtk && BASIC_A.includes(mvKey) && !f.kbBMove;
+
+    /* timed Down = active block / deflect when a threat is incoming (generous 0.30 s window) */
+    if (c.dEdge && f.onGround && f.hitstun <= 0 && ['idle', 'walk', 'guard'].includes(f.state) && threatSoon(f, foe) && (f.gbaDeflectCd || 0) <= 0) {
+      doDeflect(f, foe); f.gbaDeflectCd = 0.30;
+      return;
+    }
+    /* starting the Counter Combo: A during the 1 s stun */
+    if (c.aEdge && f.gbaCounterReady && f.gbaCounterReady.gbaStunT > 0 && !f.gbaCounterReady.gbaCaught && f.hitstun <= 0 && f.onGround && ['idle', 'walk', 'guard', 'parry'].includes(f.state)) {
+      if (f.state === 'parry') { f.state = 'idle'; f.parryT = 0; }
+      f.v7LinkT = 0; f.v7LinkNext = null;
+    }
+    if (f.state === 'parry' && c.aEdge && f.gbaCounterReady) { f.state = 'idle'; f.parryT = 0; }
+
+    if (basic) {
+      const connected = !!(f.atkHit || f.gbaConnected);
+      /* A -> B special cancel as soon as the A hit connected (hit or block) */
+      if (c.bEdge && connected && f.atkT >= 0.02) {
+        const wantSuper = !!((c.a && c.b) || (c.aEdge && c.bEdge)); /* plain B cancels into the B special; A+B cancels into Super */
+        f.gbaChainBuf = false; f.bufferedAtk = false; f.v7Aq = 0; f.v7LinkT = 0;
+        f.gbaConnected = false;
+        STATE.gbaCancels = (STATE.gbaCancels | 0) + 1;
+        if (wantSuper && f.onGround && f.specialMeter >= 100) { startSuper(f, foe); return; }
+        smartB(f, foe, c);
+        return;
+      }
+      /* committed chain: only ONE buffered A, only inside the late window */
+      const late = lateWindowOpen(f);
+      /* presses made during hit-stop are parked in v7Aq by stepFight; count them as the one buffered A */
+      if ((c.aEdge || f.v7Aq > 0) && late && GROUND_CHAIN.concat(['air1', 'air2', 'air3', 'upA']).includes(mvKey)) f.gbaChainBuf = true;
+      c.aEdge = false;
+      /* never feed the early in-cancel chain: the buffered A fires only when this hit fully finishes */
+      f.bufferedAtk = false;
+      f.v7Aq = 0;
+    } else if (inAtk) {
+      /* B-moves keep their own rules */
+    }
+    if (f.state === 'special' && (f.atkHit || f.gbaSpConnected) && f.specialMeter >= 100 && f.onGround &&
+        ((c.aEdge && (c.b || c.bEdge)) || (c.bEdge && c.a))) {
+      /* B special -> A+B Super cancel on connect. Projectile specials never set the attacker's atkHit,
+         so gbaSpConnected (set in applyHit when this fighter's special lands) is the connection flag. */
+      f.gbaSpConnected = false;
+      f.bufferedSp = false; f.bufferedAtk = false; f.v7Aq = 0;
+      STATE.gbaCancels = (STATE.gbaCancels | 0) + 1;
+      startSuper(f, foe);
+      return;
+    }
+
+    const wasGround = f.onGround;
+    const wasDash = f.state === 'dash';
+    const prevVy = f.vy;
+    const linkBefore = f.v7LinkT;
+    _ufG(f, foe, c, dt);
+
+    /* after the inner update: consume the single buffered chain press if the move ended and a link opened */
+    if (basic && f.gbaChainBuf && f.state !== 'attack' && f.v7LinkT > 0 && f.v7LinkNext && f.onGround) {
+      const nxt = f.v7LinkNext; f.v7LinkT = 0; f.v7LinkNext = null; f.gbaChainBuf = false;
+      f.v7ComboCont = true; startAttack(f, nxt); f.v7ComboCont = false;
+    }
+    /* air string: same committed rule, the one late buffered A continues air1 -> air2 -> air3 -> air4 once this hit finishes */
+    if (basic && f.gbaChainBuf && f.state !== 'attack' && !f.onGround && AIR_NEXT[mvKey]) {
+      const nxtA = AIR_NEXT[mvKey]; f.gbaChainBuf = false;
+      f.v7ComboCont = true; startAttack(f, nxtA); f.v7ComboCont = false;
+    }
+    if (f.state !== 'attack' && !(f.v7LinkT > 0)) f.gbaChainBuf = false;
+    /* the link window must not be fed by presses made before it opened */
+    if (f.state !== 'attack' && f.v7LinkT > 0 && linkBefore <= 0) f.gbaLinkFresh = true;
+
+    /* grounded a4 safety: never leave the finisher airborne */
+    if (f.state === 'attack' && f.curMove === 'a4' && !f.kbChase && f.onGround) f.vy = 0;
+
+    /* full gravity: undo air-combo descent damping & Raven float cap */
+    f.airComboActive = false;
+    if (!f.onGround && f.def.id === 'raven' && f.vy > 0 && f.vy <= 341 && f.vy >= 339) f.gbaRavenFloat = true;
+
+    /* floor dust: dash start & hard landing */
+    if (!wasDash && f.state === 'dash' && f.onGround) gbaDust(f.x - f.dashDir * 8, ARENA.floorY, -f.dashDir, 6, 18, 35);
+    if (!wasGround && f.onGround && prevVy > 260) gbaDust(f.x, f.y >= ARENA.floorY - 1 ? ARENA.floorY : f.y, 0, prevVy > 480 ? 10 : 6, 30, 45);
+  };
+
+  /* link-window presses: only a fresh press after the move ends continues the chain (already edge-based) */
+
+  /* ---------- world step: ground bounce, KO skid dust, timers ---------- */
+  const _wsG = v7StepWorld;
+  v7StepWorld = function (dt) {
+    const pre = STATE.fighters.map(f => ({ slam: !!f.v7BounceSlam, gba: !!f.gbaSlamBounce, g: f.onGround }));
+    const r = _wsG(dt);
+    STATE.fighters.forEach((f, i) => {
+      if (!f) return;
+      if (pre[i].slam && !f.v7BounceSlam && !f.onGround && f.vy < 0) {
+        /* one crisp physical bounce */
+        if (pre[i].gba || f.vy < -150) {
+          f.vy = GBA.BOUNCE_VY;
+          f.gbaSlamBounce = false;
+          f.gbaBounced = true;
+          gbaDust(f.x, ARENA.floorY, 0, 12, 40, 60);
+          try { if (SFX.meteorBoom) SFX.meteorBoom(false); } catch (e) {}
+          STATE.shakeT = Math.max(STATE.shakeT, 0.16); STATE.shakeMag = Math.max(STATE.shakeMag, 6);
+          STATE.gbaSlamSnap = 0.26;
+        }
+      }
+      if (f.gbaBounced && f.onGround) { f.gbaBounced = false; gbaDust(f.x, ARENA.floorY, 0, 6, 26, 30); if (f.state === 'hit') f.hitstun = Math.max(f.hitstun, 0.35); }
+      if (f.gbaKoSkid > 0) {
+        f.gbaKoSkid -= dt;
+        if (f.onGround && Math.abs(f.vx) > 60) {
+          f.gbaSkidAcc = (f.gbaSkidAcc || 0) + dt;
+          if (f.gbaSkidAcc > 0.03) { f.gbaSkidAcc = 0; gbaDust(f.x - Math.sign(f.vx) * 10, ARENA.floorY, -Math.sign(f.vx), 3, 14, 25); }
+        }
+      }
+    });
+    if (STATE.gbaFlashRing) { STATE.gbaFlashRing.t += dt; if (STATE.gbaFlashRing.t > STATE.gbaFlashRing.life) STATE.gbaFlashRing = null; }
+    return r;
+  };
+
+  /* ---------- hitstop freezes the counter stun? no: stun timer runs on real time in stepFight ---------- */
+
+  /* ---------- CPU: grounded neutral ---------- */
+  const _cpuG = stepCPU;
+  stepCPU = function (cpu, p1, dt) {
+    const out = _cpuG(cpu, p1, dt);
+    if (!cpu || !p1 || STATE.cpuMode === 'dummy') return out;
+    cpu.gbaJumpCd = (cpu.gbaJumpCd || 0) - dt;
+    const foeAir = !p1.onGround;
+    if (out.u && !foeAir) {
+      if (cpu.gbaJumpCd > 0 || Math.random() < 0.75) out.u = false; else cpu.gbaJumpCd = 2.4;
+    } else if (out.u && foeAir && Math.random() < 0.5) out.u = false;
+    if (cpu.gbaStunT > 0) return { l: false, r: false, u: false, d: false, a: false, b: false, dash: 0 };
+    return out;
+  };
+  const _smG = startMatch;
+  startMatch = function (r) {
+    const v = _smG(r);
+    if (STATE.aiHabit === 'rushdown_air') STATE.aiHabit = 'heavy_brawler';
+    STATE.fighters.forEach(f => { f.gbaStunT = 0; f.gbaCaught = false; f.gbaCounterCombo = false; f.gbaCounterReady = null; f.gbaChainBuf = false; f.kbChase = false; });
+    return v;
+  };
+
+  /* ---------- camera: launch pan up, slam snap down ---------- */
+  const _sfG = stepFight;
+  stepFight = function (rawDt) {
+    _sfG(rawDt);
+    if (STATE.screen !== 'fight') return;
+    if (STATE.gbaLaunchPan > 0) {
+      STATE.gbaLaunchPan -= rawDt;
+      const air = STATE.fighters.some(f => f && !f.onGround);
+      if (!air) STATE.gbaLaunchPan = 0;
+      STATE.gbaCamOff = (STATE.gbaCamOff || 0) + ((air ? -26 : 0) - (STATE.gbaCamOff || 0)) * Math.min(1, rawDt * 4);
+    } else if (STATE.gbaSlamSnap > 0) {
+      STATE.gbaSlamSnap -= rawDt;
+      STATE.gbaCamOff = (STATE.gbaCamOff || 0) + (10 - (STATE.gbaCamOff || 0)) * Math.min(1, rawDt * 22);
+    } else if (STATE.gbaCamOff) {
+      STATE.gbaCamOff += (0 - STATE.gbaCamOff) * Math.min(1, rawDt * 6);
+      if (Math.abs(STATE.gbaCamOff) < 0.2) STATE.gbaCamOff = 0;
+    }
+    if (STATE.gbaCamOff) STATE.camY = Math.max(150, Math.min(290, STATE.camY + STATE.gbaCamOff));
+  };
+
+  /* ---------- rendering: big jagged GBA sparks, dust puffs, stun ring, deflect flash ---------- */
+  const _rigG = drawFighterRig;
+  drawFighterRig = function (c, def, st, ghostAlpha, ghostColor, silMode) {
+    const tremble = st && !ghostAlpha && st.gbaStunT > 0;
+    if (tremble) { c.save(); c.translate(Math.sin(STATE.time * 70) * 1.6, 0); }
+    _rigG(c, def, st, ghostAlpha, ghostColor, silMode);
+    if (tremble) {
+      c.restore();
+      c.save();
+      c.translate(Math.round(st.x), Math.round(st.y));
+      /* stun tint */
+      c.globalAlpha = 0.28 + 0.10 * Math.sin(STATE.time * 18);
+      c.fillStyle = '#7fb8ff';
+      c.fillRect(-def.w * 0.7, -def.h, def.w * 1.4, def.h);
+      /* 1 s stun ring timer */
+      const frac = Math.max(0, Math.min(1, (st.gbaCaught ? 1 : st.gbaStunT / (st.gbaStunMax || 1))));
+      const cy = -def.h * 0.52, R = def.h * 0.62;
+      c.globalAlpha = 0.9;
+      c.lineWidth = 3;
+      c.strokeStyle = 'rgba(255,255,255,0.25)';
+      c.beginPath(); c.arc(0, cy, R, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#ffe066';
+      c.beginPath(); c.arc(0, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); c.stroke();
+      c.restore();
+    }
+  };
+
+  const _daG = drawArena;
+  drawArena = function (c) {
+    _daG(c);
+    c.save();
+    c.translate(SW / 2 + STATE.camKickX, SH * 0.56 + STATE.camKickY);
+    c.scale(STATE.camZoom, STATE.camZoom);
+    c.translate(-STATE.camX, -STATE.camY);
+    for (const pt of STATE.particles) {
+      const k = Math.max(0, pt.life / pt.maxLife);
+      if (pt.gbaSpark) {
+        c.save();
+        c.translate(pt.x, pt.y);
+        c.rotate(pt.rot || 0);
+        const grow = 0.70 + (1 - k) * 0.40;
+        const R = pt.size * grow;
+        const pts = 11;
+        c.globalAlpha = Math.min(1, k * 1.4);
+        c.fillStyle = '#3a1a00';
+        drawStarburst(c, 0, 0, R + 3, (R + 3) * 0.46, pts);
+        c.fillStyle = '#ff8a1a';
+        drawStarburst(c, 0, 0, R, R * 0.44, pts);
+        c.rotate(Math.PI / pts);
+        c.fillStyle = '#ffd23a';
+        drawStarburst(c, 0, 0, R * 0.74, R * 0.30, pts);
+        c.fillStyle = '#fffbe0';
+        drawStarburst(c, 0, 0, R * 0.36, R * 0.16, pts);
+        /* directional impact streaks */
+        c.strokeStyle = '#fff3b0'; c.lineWidth = 2.2;
+        for (let s = -1; s <= 1; s++) {
+          c.beginPath(); c.moveTo(pt.dir * R * 0.6, s * R * 0.25); c.lineTo(pt.dir * R * (1.25 + (1 - k) * 0.3), s * R * 0.55); c.stroke();
+        }
+        c.restore();
+      } else if (pt.gbaDust) {
+        c.save();
+        c.globalAlpha = 0.75 * k;
+        const rr = pt.size * (1.2 + (1 - k) * 0.9);
+        c.fillStyle = '#5a4632';
+        c.beginPath(); c.arc(pt.x + 1, pt.y + 1, rr + 1.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = pt.color;
+        c.beginPath(); c.arc(pt.x, pt.y, rr, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    }
+    if (STATE.gbaFlashRing) {
+      const fr = STATE.gbaFlashRing, k = fr.t / fr.life;
+      c.save();
+      c.globalAlpha = 1 - k;
+      c.strokeStyle = '#fff5b8'; c.lineWidth = 5 * (1 - k) + 1;
+      c.beginPath(); c.arc(fr.x, fr.y, 10 + k * 46, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#ffffff'; c.lineWidth = 2;
+      c.beginPath(); c.arc(fr.x, fr.y, 6 + k * 30, 0, Math.PI * 2); c.stroke();
+      c.restore();
+    }
+    c.restore();
+  };
+
+  window.__SANDBOX = window.__SANDBOX || {};
+  window.__SANDBOX.gba = { GBA, threatSoon, doDeflect };
+})();
 })();
 
 
