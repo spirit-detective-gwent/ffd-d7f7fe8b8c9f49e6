@@ -4302,7 +4302,7 @@ function drawArena(c) {
   /* 6 Bespoke Per-Character INARI VFX Shapes (Zero blur!) */
   for (const a of STATE.arcs) {
     if (a.meleeFx && a.shape !== 'repercussive_blast') continue; /* v5: melee swings use the fist-to-contact trail instead of legacy crescents */
-    if (a.shape === 'plasma_pillar') { STATE.gbaV7PillarsSkipped = (STATE.gbaV7PillarsSkipped | 0) + 1; continue; } /* v7: rising crimson spiral pillar from Shon'Ryu's body removed (Erik: no lasers/beams from the body) */
+    if (a.shape === 'plasma_pillar' || a.shape === 'plasma_whip' || a.shape === 'plasma_cone') { STATE.gbaV8ShonArcsSkipped = (STATE.gbaV8ShonArcsSkipped | 0) + 1; continue; } /* v8: no big swing arcs on Shon'Ryu — replaced by crisp DBZ crimson fist-flames on empowered moves */
     drawInariArc(c, a);
   }
 
@@ -4330,9 +4330,15 @@ function drawArena(c) {
 
   /* Projectiles */
   for (const pr of STATE.projectiles) {
+    if (pr.v8Hold > 0 || pr.v8Hidden) continue; /* v8: slower special startup — projectile released after startup */
     c.save(); c.translate(pr.x, pr.y);
     const dir = pr.vx >= 0 ? 1 : -1;
     c.scale(dir, 1);
+    if (pr.v8ClipFwd != null) {
+      /* v8: beam/wave never draws past the opponent — clip its far end */
+      c.beginPath(); c.rect(-4000, -4000, 4000 + pr.v8ClipFwd, 8000); c.clip();
+      STATE.gbaV8BeamClipDraws = (STATE.gbaV8BeamClipDraws | 0) + 1;
+    }
     if (pr.kind === 'wave' && pr.vy) c.rotate(Math.atan2(pr.vy, Math.abs(pr.vx) || 1)); /* v6.7.26: diagonal Genzo ki wave */
     if (pr.kind === 'crescent' || pr.kind === 'wave') {
       c.strokeStyle = pr.col1; c.lineWidth = 10; c.lineCap = 'round';
@@ -4345,6 +4351,11 @@ function drawArena(c) {
       c.save();
       c.translate(pr.x, pr.y);
       c.rotate(Math.atan2(pr.vy, pr.vx));
+      if (pr.v8ClipFwd != null) {
+        /* v8: golden Ki beam terminates at the opponent's body (never shoots past) */
+        c.beginPath(); c.rect(-4000, -4000, 4000 + pr.v8ClipFwd, 8000); c.clip();
+        STATE.gbaV8BeamClipDraws = (STATE.gbaV8BeamClipDraws | 0) + 1;
+      }
       const k = Math.min(1, pr.life / (pr.maxLife * 0.25));
       const pulse = 1 + Math.sin(STATE.time * 60) * 0.08;
       const H = 36 * pulse * k;
@@ -4503,25 +4514,77 @@ function drawArena(c) {
       c.moveTo(34, topY + 32); c.lineTo(-14, topY + 56); c.lineTo(-42, floorOff - 14);
       c.stroke();
     } else if (pr.kind === 'crimsonWave') {
-      /* v7 SHŌN'RYU CRIMSON PALM-SURGE: bold layered energy blast sphere with a short trailing crescent (no skinny laser). */
-      const pulse = 1 + Math.sin(STATE.time * 36) * 0.05;
-      const R = 27 * pulse;
-      STATE.gbaV7CrimsonWaveDraws = (STATE.gbaV7CrimsonWaveDraws | 0) + 1;
+      STATE.gbaV8CrimsonWaveDraws = (STATE.gbaV8CrimsonWaveDraws | 0) + 1;
+      /* v8 RESTORED original live-game SHŌN'RYU CRIMSON WAVE RELEASE: big, wide, surging jagged crimson cyber-plasma wave crest! */
+      const pulse = 1 + Math.sin(STATE.time * 42) * 0.06;
+      const H = 44 * pulse;
+      /* Layer 1: Lingering dark ink-shadow trail streaming behind the wave */
+      c.fillStyle = '#18040c';
+      c.globalAlpha = 0.84;
+      c.beginPath();
+      c.moveTo(22, 0);
+      c.lineTo(6, -H * 1.06);
+      c.lineTo(-14, -H * 0.78);
+      c.lineTo(-56, -H * 0.92);
+      c.lineTo(-36, -H * 0.34);
+      c.lineTo(-68, 0);
+      c.lineTo(-36, H * 0.34);
+      c.lineTo(-56, H * 0.92);
+      c.lineTo(-14, H * 0.78);
+      c.lineTo(6, H * 1.06);
+      c.closePath(); c.fill();
+
+      /* Layer 2: Deep crimson shadow body */
+      c.globalAlpha = 0.94;
+      c.fillStyle = '#AA0A1A';
+      c.beginPath();
+      c.moveTo(24, 0);
+      c.lineTo(8, -H * 0.96);
+      c.lineTo(-8, -H * 0.62);
+      c.lineTo(-38, -H * 0.76);
+      c.lineTo(-22, -H * 0.24);
+      c.lineTo(-48, 0);
+      c.lineTo(-22, H * 0.24);
+      c.lineTo(-38, H * 0.76);
+      c.lineTo(-8, H * 0.62);
+      c.lineTo(8, H * 0.96);
+      c.closePath(); c.fill();
+
+      /* Layer 3: Blazing crimson #FF2233 surging wave crest */
       c.globalAlpha = 1;
-      /* trailing crescent wake, compact and rounded */
-      c.fillStyle = '#14030a';
-      c.beginPath(); c.moveTo(-6, -R * 1.02); c.quadraticCurveTo(-R * 1.9, -R * 0.7, -R * 2.0, 0); c.quadraticCurveTo(-R * 1.9, R * 0.7, -6, R * 1.02); c.quadraticCurveTo(-R * 0.9, 0, -6, -R * 1.02); c.closePath(); c.fill();
-      c.fillStyle = '#c8142a';
-      c.beginPath(); c.moveTo(-6, -R * 0.86); c.quadraticCurveTo(-R * 1.6, -R * 0.58, -R * 1.7, 0); c.quadraticCurveTo(-R * 1.6, R * 0.58, -6, R * 0.86); c.quadraticCurveTo(-R * 0.75, 0, -6, -R * 0.86); c.closePath(); c.fill();
-      c.fillStyle = '#ff6a2a';
-      c.beginPath(); c.moveTo(-6, -R * 0.52); c.quadraticCurveTo(-R * 1.15, -R * 0.34, -R * 1.2, 0); c.quadraticCurveTo(-R * 1.15, R * 0.34, -6, R * 0.52); c.quadraticCurveTo(-R * 0.5, 0, -6, -R * 0.52); c.closePath(); c.fill();
-      /* sphere: dark outline -> crimson -> orange-red -> golden yellow -> white-hot core */
-      c.fillStyle = '#14030a'; c.beginPath(); c.arc(0, 0, R + 3, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#c8142a'; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ff3a2c'; c.beginPath(); c.arc(R * 0.08, 0, R * 0.78, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ff7a2a'; c.beginPath(); c.arc(R * 0.14, 0, R * 0.58, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#ffe047'; c.beginPath(); c.arc(R * 0.20, 0, R * 0.40, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#fffbe8'; c.beginPath(); c.arc(R * 0.24, 0, R * 0.20, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#FF2233';
+      c.beginPath();
+      c.moveTo(28, 0);
+      c.lineTo(14, -H * 0.88);
+      c.lineTo(0, -H * 0.48);
+      c.lineTo(-22, -H * 0.62);
+      c.lineTo(-10, -H * 0.16);
+      c.lineTo(-28, 0);
+      c.lineTo(-10, H * 0.16);
+      c.lineTo(-22, H * 0.62);
+      c.lineTo(0, H * 0.48);
+      c.lineTo(14, H * 0.88);
+      c.closePath(); c.fill();
+
+      /* Layer 4: White-hot jagged leading edge + gold electric rim */
+      c.fillStyle = '#FFD452';
+      c.beginPath();
+      c.moveTo(30, 0);
+      c.lineTo(16, -H * 0.76);
+      c.lineTo(10, -H * 0.36);
+      c.lineTo(16, 0);
+      c.lineTo(10, H * 0.36);
+      c.lineTo(16, H * 0.76);
+      c.closePath(); c.fill();
+      c.fillStyle = '#ffffff';
+      c.beginPath();
+      c.moveTo(31, 0);
+      c.lineTo(18, -H * 0.66);
+      c.lineTo(14, -H * 0.28);
+      c.lineTo(20, 0);
+      c.lineTo(14, H * 0.28);
+      c.lineTo(18, H * 0.66);
+      c.closePath(); c.fill();
     } else if (pr.kind === 'steamWave') {
       /* MAGNUS: Blunt angular hexagonal steam ground shock-wedge */
       c.fillStyle = '#061420';
@@ -4700,7 +4763,7 @@ function drawHUD(c) {
   rr(c, 10, 40, 110, 8, 2, '#141822', p1SuperReady ? 1.8 : 1, p1SuperReady ? (pulseOn ? '#ffffff' : p1.def.accent) : '#4c5a70');
   rr(c, 11, 41, 108 * (p1.specialMeter / 100), 6, 1, p1SuperReady ? (pulseOn ? p1.def.accent : '#FFD452') : (p1.specialMeter >= 40 ? p1.def.accent2 : '#5c7290'), 0);
   if (p1SuperReady) {
-    ptxt(c, 'SUPER READY · TAP B', 10, 56, 8.5, pulseOn ? '#ffffff' : '#FFD452', 'left', '#000', 2.5);
+    ptxt(c, 'SUPER READY · PRESS A+B', 10, 56, 8.5, pulseOn ? '#ffffff' : '#FFD452', 'left', '#000', 2.5);
   }
   /* P1 Round pips */
   for (let i = 0; i < 2; i++) {
@@ -4748,7 +4811,7 @@ function drawHUD(c) {
 
   /* Bottom micro-hint strip inside LCD */
   c.fillStyle = 'rgba(10,14,24,0.68)'; c.fillRect(0, SH - 22, SW, 22);
-  txt(c, (typeof V8 !== 'undefined' ? V8_STAGES[V8.stage].name + '  ·  ' : '') + 'START / SELECT: PAUSE·MENU  ·  B: SPECIAL / TRAIT', SW / 2, SH - 11, 8.5, '#d8d0e4', 'center', 700);
+  txt(c, (typeof V8 !== 'undefined' ? V8_STAGES[V8.stage].name + '  ·  ' : '') + 'START / SELECT: PAUSE·MENU  ·  A+B: SPECIAL / SUPER', SW / 2, SH - 11, 8.5, '#d8d0e4', 'center', 700);
 }
 
 /* ==================== FIGHTER SELECT & PAUSE SCREENS ==================== */
@@ -4849,7 +4912,7 @@ function drawSelect(c) {
   ptxt(c, cur.name, 22, 355, 13, '#f4c868', 'left', '#000', 2.5);
   txt(c, cur.archetype, 22, 372, 10, cur.accent2, 'left', 800);
   txt(c, cur.desc, 22, 391, 9, '#d6dce6', 'left', 600);
-  txt(c, 'SPECIAL (B): ' + cur.specialName, 22, 411, 9.5, cur.accent, 'left', 800);
+  txt(c, 'SPECIAL (A+B): ' + cur.specialName, 22, 411, 9.5, cur.accent, 'left', 800);
 
   /* Bottom buttons */
   rr(c, 12, 438, 152, 44, 8, '#1d1a16', 1.5, '#8C7350');
@@ -6183,7 +6246,7 @@ function drawVS8(c) {
   /* Live-game control hint strip */
   v8Panel(c, 16, 368, SW - 32, 68, 'rgba(21,19,17,.90)');
   txt(c, 'DRAG LEFT / RIGHT TO WALK', SW / 2, 386, 10, '#fff4dc', 'center', 800);
-  txt(c, 'SWIPE UP TO JUMP · A ATTACK · B SPECIAL', SW / 2, 405, 9.5, '#FFD452', 'center', 800);
+  txt(c, 'SWIPE UP TO JUMP · A ATTACK · A+B SPECIAL', SW / 2, 405, 9.5, '#FFD452', 'center', 800);
   txt(c, 'START PAUSE · SELECT CONTROLS', SW / 2, 423, 8.5, '#b8ac96', 'center', 700);
   v8Footer(c, 'TAP OR PRESS A TO FIGHT NOW');
 }
@@ -8023,7 +8086,7 @@ function drawFighters9(c) {
     v10TileBg(c, 16, 172, 50, 50, true);
     v10Bust(c, fi, 18, 174, 46, 46);
     txt(c, 'MOVESET · ' + FIGHTERS[fi].short, 76, 188, 10.5, '#e6c46e', 'left', 900);
-    txt(c, 'A: Attack Combo  ·  B: Special / Super', 76, 206, 8.5, '#a8b6d0', 'left', 700);
+    txt(c, 'A: Attack Combo · B: Launcher · A+B: Special', 76, 206, 8.5, '#a8b6d0', 'left', 700);
 
     const rows = [
       { badge: 'A', col: '#a3324a', k: info.mA[0], v: info.mA[1] },
@@ -8194,7 +8257,7 @@ drawVS8 = function (c) {
   c.fillStyle = '#34405c'; c.fillRect(0, 380, SW, 1.5);
   txt(c, 'GET READY FOR BATTLE!', SW / 2, 412, 13, '#f6eed8', 'center', 900);
   rr(c, 14, 434, SW - 28, 34, 6, '#182034', 1.2, '#3e4a66');
-  txt(c, 'DRAG D-PAD · A COMBO · B SPECIAL/SUPER', SW / 2, 451.5, 8.6, '#e6c46e', 'center', 900);
+  txt(c, 'DRAG D-PAD · A COMBO · A+B SPECIAL/SUPER', SW / 2, 451.5, 8.6, '#e6c46e', 'center', 900);
   txt(c, 'PRESS A OR START TO SKIP', SW / 2, 484, 8, '#7e90b0', 'center', 800);
 };
 
@@ -8854,7 +8917,7 @@ drawFighters9 = function (c) {
     v10TileBg(c, 16, 172, 50, 50, true);
     v10Bust(c, fi, 18, 174, 46, 46);
     txt(c, 'MOVESET · ' + FIGHTERS[fi].short, 76, 188, 10.5, '#e6c46e', 'left', 900);
-    txt(c, 'A: Attack Combo  ·  B: Special / Super', 76, 206, 8.5, '#a8b6d0', 'left', 700);
+    txt(c, 'A: Attack Combo · B: Launcher · A+B: Special', 76, 206, 8.5, '#a8b6d0', 'left', 700);
 
     const rows = [
       { badge: 'A', col: '#a3324a', k: info.mA[0], v: info.mA[1] },
@@ -8994,7 +9057,8 @@ drawResult8 = function (c) {
     const dx = Math.round(SW / 2 - dw / 2), dy = Math.round(316 - dh);
     c.save();
     c.imageSmoothingEnabled = false;
-    c.drawImage(winImg, dx, dy, dw, dh);
+    if (typeof v8DrawWinPose === 'function') v8DrawWinPose(c, winImg, dx, dy, dw, dh, winDef.id);
+    else c.drawImage(winImg, dx, dy, dw, dh);
     c.restore();
     if (winDef.id === 'lucien') {
       const sx = dw / winImg.naturalWidth, sy = dh / winImg.naturalHeight;
@@ -11799,7 +11863,7 @@ root.FFF_KBC = {
       if (!f.gbaSpContactLock) {
         f.gbaSpContactLock = true;
         f.vx = side * 24; /* plant feet on contact */
-        if (f.def.id !== 'shon') gbaShockRing((f.x + foe.x) * 0.5, f.y - f.def.h * 0.52, f.def.accent2 || '#ffe878', 46, 'radial');
+        gbaShockRing((f.x + foe.x) * 0.5, f.y - f.def.h * 0.52, f.def.accent2 || '#ffe878', 46, 'radial');
       } else {
         f.vx = Math.min(Math.abs(f.vx), 30) * side;
       }
@@ -11980,7 +12044,7 @@ root.FFF_KBC = {
         att.vx = att.facing * 20;
         def.vx = att.facing * Math.max(260, Math.abs(kbX || 260)) / wt;
         def.hitstun = Math.max(def.hitstun || 0, 0.52);
-        if (att.def.id !== 'shon') gbaShockRing((att.x + def.x) * 0.5, def.y - def.def.h * 0.52, att.def.accent2 || '#ffe878', 58, 'radial');
+        gbaShockRing((att.x + def.x) * 0.5, def.y - def.def.h * 0.52, att.def.accent2 || '#ffe878', 58, 'radial');
       }
     }
     if (ko && !wasGuard) def.gbaKoSkid = 0.7;
@@ -12067,10 +12131,8 @@ root.FFF_KBC = {
       if (isDevastating) {
         /* Double-layered impact burst + shockwave ring + 3f defender flash */
         gbaSpark(hx + att.facing * 5, hy - 4, def.def.h * 0.85, false, att.facing);
-        if (counterHit || att.def.id !== 'shon') {
-          gbaShockRing(hx, hy, counterHit ? '#ffe866' : (att.def.accent2 || '#ffe878'), isSp ? 76 : 66, 'radial');
-          gbaShockRing(hx, hy, '#ffffff', 46, 'radial');
-        }
+        gbaShockRing(hx, hy, counterHit ? '#ffe866' : (att.def.accent2 || '#ffe878'), isSp ? 76 : 66, 'radial');
+        gbaShockRing(hx, hy, '#ffffff', 46, 'radial');
         def.gbaWhiteFlashFrames = Math.max(def.gbaWhiteFlashFrames || 0, 3);
       }
 
@@ -12303,7 +12365,7 @@ root.FFF_KBC = {
         const pr = STATE.projectiles[i];
         if (!pr) continue;
         if (pr.pierce && !pr.isSuper) pr.pierce = false;
-        if (pr.hitDone && pr.kind !== 'goldenKiBeam' && !pr.isSuper) {
+        if (pr.hitDone && pr.kind !== 'goldenKiBeam' && !pr.isSuper && !pr.v8Engulf && !(pr.v8Hold > 0)) {
           gbaShockRing(pr.x, pr.y, pr.col2 || '#ffe878', 48, 'radial');
           STATE.projectiles.splice(i, 1);
         }
@@ -13390,60 +13452,62 @@ root.FFF_KBC = {
       const ba = st.byAttacker[im.attId];
       if (ba) ba.frames['f' + frame]++;
     }
-    /* v7 (Erik, Dec 28): bigger, bolder per-fighter COLOR EXPLOSION right at the contact point.
-       Layered jagged pixel burst: dark outline -> signature outer color -> signature mid -> bright yellow -> white-hot core,
-       plus a subtle expanding ring on frames 2-3. No streaks, no laser lines. */
+    /* v8 (Erik, Dec 28): Tight, crisp Dragon Ball: Advanced Adventure yellow/white-core impact pops right at contact.
+       Light (a1/a2/a3/air1/air2): 16px; Medium (upA/air3): 20px; Heavy (a4/air4/counter): 24px;
+       Special: 28px (Shon'Ryu Special/Super: 34px crimson->yellow power burst). Fist/kick stays clearly visible. */
     const d = im.dir || 1;
-    const XP = v7ExplosionPalette(im.attId);
+    const mv = im.move || '';
+    const isSpecial = !!im.v7Special;
+    const isHeavy = !isSpecial && (mv === 'a4' || mv === 'air4' || (im.heavy && mv !== 'upA' && mv !== 'air3' && mv !== 'a3'));
+    const isMedium = !isSpecial && !isHeavy && (mv === 'upA' || mv === 'air3' || im.heavy);
+    const tier = isSpecial ? 'special' : (isHeavy ? 'heavy' : (isMedium ? 'medium' : 'light'));
+    const base = tier === 'special' ? (im.attId === 'shon' ? 34 : 28) : (tier === 'heavy' ? 24 : (tier === 'medium' ? 20 : 16));
+    const XP = (tier === 'special' && im.attId === 'shon')
+      ? { outer: '#c81028', mid: '#ff521a', yellow: '#ffe047' }
+      : { outer: '#e0820c', mid: '#ffd82e', yellow: '#fff37a' };
     let x, y;
     if (im.contactX != null) { x = Math.round(im.contactX); y = Math.round(im.contactY); }
     else {
       x = Math.round(im.def ? (im.def.x - d * Math.max(2, im.def.def.w * 0.10)) : im.x);
-      y = Math.round(im.def ? (im.def.y - im.def.def.h * (im.move === 'air4' ? 0.50 : 0.55)) : im.y);
+      y = Math.round(im.def ? (im.def.y - im.def.def.h * (mv === 'air4' ? 0.50 : 0.55)) : im.y);
     }
     c.save();
     c.translate(x, y);
     c.imageSmoothingEnabled = false;
-    const tier = im.v7Special ? 'special' : (im.heavy ? 'heavy' : 'normal');
-    const base = tier === 'special' ? 38 : (tier === 'heavy' ? 34 : 27);
     const jag = (R, pts, col, rot) => {
       c.save(); if (rot) c.rotate(rot); c.fillStyle = col;
-      drawStarburst(c, 0, 0, R, R * 0.50, pts);
+      drawStarburst(c, 0, 0, R, R * 0.44, pts);
       c.restore();
     };
-    const ring = (R, w, col, a) => {
-      c.save(); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w;
-      c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke(); c.restore();
-    };
     if (frame === 0) {
-      const R = base * 0.62;
-      jag(R + 3, 9, 'rgba(12,4,14,0.88)', 0);
-      jag(R, 9, XP.outer, 0);
-      jag(R * 0.74, 9, XP.mid, Math.PI / 9);
-      jag(R * 0.50, 8, XP.yellow, 0);
-      jag(R * 0.30, 6, '#ffffff', Math.PI / 6);
+      const R = base * 0.68;
+      jag(R + 2, 7, 'rgba(14,8,4,0.88)', 0);
+      jag(R, 7, XP.outer, 0);
+      jag(R * 0.72, 7, XP.mid, Math.PI / 7);
+      jag(R * 0.46, 6, '#ffffff', 0);
     } else if (frame === 1) {
       const R = base;
-      jag(R + 3.5, 12, 'rgba(12,4,14,0.88)', 0);
-      jag(R, 12, XP.outer, 0);
-      jag(R * 0.80, 11, XP.mid, Math.PI / 12);
-      jag(R * 0.58, 10, XP.yellow, 0);
-      jag(R * 0.34, 8, '#ffffff', Math.PI / 8);
-      c.fillStyle = '#ffffff'; c.fillRect(-3, -3, 6, 6);
+      jag(R + 2.5, 9, 'rgba(14,8,4,0.88)', 0);
+      jag(R, 9, XP.outer, 0);
+      jag(R * 0.76, 8, XP.mid, Math.PI / 9);
+      jag(R * 0.52, 8, XP.yellow, 0);
+      jag(R * 0.30, 6, '#ffffff', Math.PI / 6);
+      c.fillStyle = '#ffffff'; c.fillRect(-2, -2, 4, 4);
     } else {
       const k = (t - V5.IMPACT_F1) / (V5.IMPACT_F2 - V5.IMPACT_F1);
-      const R = base * (0.92 + 0.16 * k);
-      ring(R * (1.08 + 0.30 * k), 2.4 * (1 - k) + 0.6, XP.mid, Math.max(0, 0.6 * (1 - k)));
-      c.globalAlpha = Math.max(0, 0.96 * (1 - k * 0.8));
-      jag(R + 3, 12, 'rgba(12,4,14,0.80)', Math.PI / 12);
-      jag(R, 12, XP.outer, Math.PI / 12);
-      jag(R * 0.76, 10, XP.yellow, 0);
-      c.globalAlpha = Math.max(0, 0.85 * (1 - k));
-      jag(R * 0.40, 8, '#fffbe6', Math.PI / 8);
+      const R = base * (0.86 + 0.12 * k);
+      c.globalAlpha = Math.max(0, 0.92 * (1 - k * 0.85));
+      jag(R + 2, 8, 'rgba(14,8,4,0.78)', Math.PI / 8);
+      jag(R, 8, XP.outer, Math.PI / 8);
+      jag(R * 0.66, 7, XP.yellow, 0);
+      c.globalAlpha = Math.max(0, 0.80 * (1 - k));
+      jag(R * 0.32, 6, '#ffffff', Math.PI / 6);
     }
     STATE.gbaV7ExplosionDraws = (STATE.gbaV7ExplosionDraws | 0) + 1;
     STATE.gbaV7ExplosionSeen = STATE.gbaV7ExplosionSeen || {};
-    STATE.gbaV7ExplosionSeen[im.attId] = { tier, radius: +base.toFixed(1), outer: XP.outer, mid: XP.mid, yellow: XP.yellow, frame };
+    STATE.gbaV7ExplosionSeen[im.attId] = { tier, radius: +base.toFixed(1), outer: XP.outer, mid: XP.mid, yellow: XP.yellow, frame, move: mv };
+    STATE.gbaV8ImpactSeen = STATE.gbaV8ImpactSeen || {};
+    STATE.gbaV8ImpactSeen[im.attId + ':' + tier] = { tier, radius: +base.toFixed(1), outer: XP.outer, mid: XP.mid, yellow: XP.yellow, frame, move: mv };
     c.restore();
     STATE.gbaV6SparkDraws = (STATE.gbaV6SparkDraws | 0) + 1;
   }
@@ -13687,6 +13751,7 @@ root.FFF_KBC = {
     c.scale(STATE.camZoom, STATE.camZoom);
     c.translate(-STATE.camX, -STATE.camY);
     for (const f of STATE.fighters) {
+      if (true) continue; /* v8: v7 recrafted Shon special overlay removed; original live special restored */
       if (!shonSpecialActive(f)) continue;
       const dir = f.facing || 1;
       const t = f.atkT || 0;
@@ -14000,10 +14065,547 @@ root.FFF_KBC = {
     dash: (f, d) => triggerDash(f, d || 1),
     cpu: (f, foe) => stepCPU(f, foe, 1 / 60)
   };
+
+/* ======================= DRAGON BALL v8 =======================
+   Erik, Dec 28 2026 (t3580u + follow-ups):
+   1. Every fighter keeps their ORIGINAL live-game Special (v7 sphere/orb recraft undone); Specials slowed ~28%.
+   2. Beams stop at the opponent: Son Genzo golden Ki beam ends at opp body; Shon'Ryu crimson wave engulfs the
+      opponent (~20px across opp.x, never past their back) + big crimson->yellow power explosion.
+   3. Airborne knocked-down / lying fighters always fall to the floor (no gravity pause while down; hang ceiling).
+   4. A + B together (~100ms chord) = Special / Super. B alone = Launcher / Air Meteor / Guard / Counter.
+   5. Animated 4-frame breathing victory pose.
+   ============================================================== */
+(function () {
+  const G = window.__SANDBOX.gba;
+  const SLOW = 1.28;            /* ~28% slower specials */
+  const STARTUP_HOLD = 0.09;    /* projectile released after a slower startup */
+  const CHORD = 0.10;           /* ~6 frames phone-friendly A+B chord window */
+  const ENGULF = 20;            /* Shon wave reaches ~20px across opp.x */
+  const HANG_CEIL = 1.2;
+  let clock = 0;
+
+  /* ---------- 1. Slower original specials ---------- */
+  const _ss8 = startSpecial;
+  startSpecial = function (f, foe, isDash) {
+    const before = new Set(STATE.projectiles || []);
+    const r = _ss8.apply(this, arguments);
+    if (!f || f.state !== 'special') return r;
+    f.atkTotal = (f.atkTotal || 0.34) * SLOW;
+    f.v8SpecialSlowed = true;
+    if (f.curMove === 'spDash') {
+      /* dash / lunge specials: slower travel, same distance */
+      f.vx = f.vx / SLOW;
+      if (!f.onGround && f.vy < 0) f.vy = f.vy / SLOW;
+    }
+    if (f._luFan) f._luFan.cd = (f._luFan.cd || 0.02) * SLOW;
+    for (const pr of STATE.projectiles || []) {
+      if (before.has(pr) || pr.owner !== f) continue;
+      pr.vx /= SLOW; pr.vy /= SLOW;
+      pr.life *= SLOW;
+      if (pr.maxLife) pr.maxLife *= SLOW;
+      pr.v8Hold = STARTUP_HOLD;
+      pr.v8SpecialProj = true;
+    }
+    STATE.gbaV8SlowedSpecials = (STATE.gbaV8SlowedSpecials | 0) + 1;
+    return r;
+  };
+
+  /* Lucien fan shots are spawned over time after startSpecial: slow them as they appear */
+  function slowLateShots(seen) {
+    for (const pr of STATE.projectiles || []) {
+      if (seen.has(pr)) continue;
+      seen.add(pr);
+      if (pr.kind === 'lucienSprayShot' && pr.owner && pr.owner.state === 'special' && !pr.v8Slowed) {
+        pr.v8Slowed = true; pr.vx /= SLOW; pr.vy /= SLOW; pr.life *= SLOW;
+      }
+    }
+  }
+  const seenShots = new WeakSet();
+
+  /* ---------- 2. Beam / wave stopping at the opponent ---------- */
+  const foeOf = (f) => STATE.fighters[0] === f ? STATE.fighters[1] : STATE.fighters[0];
+  function beamControl(dt) {
+    for (const pr of STATE.projectiles || []) {
+      if (!pr || !pr.owner) continue;
+      if (pr.v8Hold > 0) {
+        pr.v8Hold -= dt;
+        pr.x = pr.px !== undefined ? pr.px : pr.x;
+        pr.y = pr.py !== undefined ? pr.py : pr.y;
+        if (pr.v8Hold < 0) pr.v8Hold = 0;
+        continue;
+      }
+      const target = foeOf(pr.owner);
+      if (!target) continue;
+      if (pr.kind === 'goldenKiBeam' || pr.kind === 'lucienRailBeam') {
+        const dir = pr.kind === 'goldenKiBeam' ? (pr.dir || (pr.vx >= 0 ? 1 : -1)) : (pr.vx >= 0 ? 1 : -1);
+        const mag = Math.hypot(pr.vx, pr.vy) || 1;
+        const ux = pr.kind === 'goldenKiBeam' ? pr.vx / mag : dir, uy = pr.kind === 'goldenKiBeam' ? pr.vy / mag : 0;
+        const tx = target.x, ty = target.y - target.def.h * 0.52;
+        let along = (tx - pr.x) * ux + (ty - pr.y) * uy;
+        const inFront = (tx - pr.x) * dir > -4;
+        if (pr.v8LockAlong != null) along = Math.min(along, pr.v8LockAlong);
+        if (inFront || pr.v8LockAlong != null) {
+          pr.v8ClipFwd = Math.max(6, along);
+          pr.v8ClipWorldX = pr.x + ux * pr.v8ClipFwd;
+        } else pr.v8ClipFwd = null;
+        if ((pr.hitsLeft != null && pr.hitsLeft < (pr.v8Hits0 != null ? pr.v8Hits0 : (pr.v8Hits0 = pr.hitsLeft))) || pr.hitDone) {
+          if (pr.v8LockAlong == null) pr.v8LockAlong = Math.max(6, along);
+        }
+      } else if (pr.kind === 'crimsonWave' || pr.kind === 'crimsonOverloadWave') {
+        const dir = pr.vx >= 0 ? 1 : -1;
+        const lead = pr.kind === 'crimsonWave' ? 31 : 67;
+        const engulf = pr.kind === 'crimsonWave' ? ENGULF : ENGULF + 4;
+        let limitX = target.x + dir * engulf;
+        if (pr.v8LockX != null) limitX = dir > 0 ? Math.min(limitX, pr.v8LockX) : Math.max(limitX, pr.v8LockX);
+        const inFront = (target.x - pr.owner.x) * dir > 0;
+        if (inFront || pr.v8LockX != null) pr.v8ClipFwd = (limitX - pr.x) * dir;
+        /* stop the wave once its leading crest reaches the engulf line */
+        const leadX = pr.x + dir * lead;
+        if ((inFront || pr.v8LockX != null) && (leadX - limitX) * dir > 0) {
+          pr.x = limitX - dir * lead;
+          pr.v8Stopped = true;
+        }
+        if (pr.v8Stopped) { pr.vx = 0; }
+        if (pr.v8ClipFwd != null) pr.v8ClipFwd = (limitX - pr.x) * dir;
+        if (pr.hitDone || pr.v8Engulf) {
+          if (pr.v8LockX == null) { pr.v8LockX = limitX; pr.v8EngulfT = 0.34; }
+          pr.v8Engulf = true;
+          pr.vx = 0;
+          pr.v8EngulfT -= dt;
+          pr.life = Math.max(pr.life, 0.05);
+          if (pr.v8EngulfT <= 0) pr.life = 0;
+        }
+      }
+    }
+    /* drop expired engulf waves */
+    if (STATE.projectiles) STATE.projectiles = STATE.projectiles.filter(pr => !(pr && pr.v8Engulf && pr.v8EngulfT <= 0));
+  }
+
+  /* Keep Shon wave alive after impact so it visibly engulfs the opponent */
+  const _ah8 = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    const hp0 = def ? def.hp : 0;
+    const r = _ah8.apply(this, arguments);
+    if (att && def && att !== def && def.hp !== hp0) {
+      for (const pr of STATE.projectiles || []) {
+        if (pr && pr.owner === att && (pr.kind === 'crimsonWave' || pr.kind === 'crimsonOverloadWave') && Math.abs(pr.x - def.x) < 120) {
+          pr.v8Engulf = true;
+          pr.hitDone = true;
+        }
+      }
+    }
+    return r;
+  };
+
+  /* crimson wave is removed on contact (non-piercing): catch removal and keep an engulfing copy */
+  function preserveEngulf(pre) {
+    for (const pr of pre) {
+      if (!pr || pr.kind !== 'crimsonWave' || STATE.projectiles.includes(pr)) continue;
+      const target = pr.owner ? foeOf(pr.owner) : null;
+      if (!target) continue;
+      const dir = (pr.v8Dir || (pr.vx >= 0 ? 1 : -1));
+      if (Math.abs(pr.x - target.x) > 34 + target.def.w * 0.5 + 40) continue; /* left screen / expired, not a hit */
+      pr.v8Engulf = true; pr.hitDone = true; pr.vx = 0; pr.life = Math.max(pr.life, 0.3);
+      pr.v8EngulfT = 0.34;
+      const limitX = target.x + dir * ENGULF;
+      pr.v8LockX = limitX;
+      pr.x = limitX - dir * 31;
+      pr.v8Dir = dir;
+      STATE.projectiles.push(pr);
+      STATE.gbaV8EngulfKeeps = (STATE.gbaV8EngulfKeeps | 0) + 1;
+    }
+  }
+
+  /* ---------- 3. Airborne knockdown must fall ---------- */
+  function isDownish(f) {
+    return !!((f.gbaFloorPhase && f.gbaFloorPhase !== 'tumble') || f.gbaBounced || f.state === 'ko' ||
+      f.kdT > 0 || f.downT > 0 || f.flopT > 0 || f.lieT > 0 ||
+      ['down', 'downed', 'knockdown', 'knocked', 'lying', 'getup', 'rise'].includes(f.state));
+  }
+  function fallSafety(dt) {
+    for (const f of STATE.fighters || []) {
+      if (!f) continue;
+      const airborne = f.y < ARENA.floorY - 1;
+      if (isDownish(f) && airborne) {
+        if ((f.gbaAirHangT || 0) > 0) { f.gbaAirHangT = 0; f.gbaHangY = null; STATE.gbaV8DownHangClears = (STATE.gbaV8DownHangClears | 0) + 1; }
+        const settleLock = (f.gbaFloorPhase === 'settle' || f.gbaFloorPhase === 'getup');
+        if (f.onGround || settleLock) {
+          /* flagged grounded while still in the air: release to gravity */
+          f.onGround = false;
+          if (settleLock) { f.gbaFloorPhase = 'tumble'; }
+          if (f.vy < 120) f.vy = 120;
+          f.vy = Math.min(720, f.vy + 1380 * dt);
+          f.y += f.vy * dt;
+          STATE.gbaV8AirDownFalls = (STATE.gbaV8AirDownFalls | 0) + 1;
+        } else if ((f.gbaAirHangT || 0) <= 0 && Math.abs(f.vy) < 1 && f.state !== 'ringout') {
+          f.v8ZeroVyT = (f.v8ZeroVyT || 0) + dt;
+          if (f.v8ZeroVyT > 0.25) { f.vy = 140; }
+        } else f.v8ZeroVyT = 0;
+        if (f.y >= ARENA.floorY) { f.y = ARENA.floorY; f.vy = 0; f.onGround = true; }
+      } else f.v8ZeroVyT = 0;
+
+      /* Hard ceiling on consecutive air-hang time + release when nobody is juggling */
+      if ((f.gbaAirHangT || 0) > 0) {
+        if (f.gbaAirHangT > HANG_CEIL) f.gbaAirHangT = HANG_CEIL;
+        const prev = f.v8PrevHang || 0;
+        if (f.gbaAirHangT > prev + 0.05) f.v8HangAcc = 0; /* fresh air-combo hit re-armed the hang */
+        f.v8HangAcc = (f.v8HangAcc || 0) + dt;
+        f.v8PrevHang = f.gbaAirHangT;
+        const foe = foeOf(f);
+        const juggled = foe && !foe.onGround && foe.y < ARENA.floorY - 4 && foe !== f;
+        const foeAttacking = foe && (foe.state === 'attack' || foe.state === 'special' || foe.state === 'super' || (f.hitstun || 0) > 0);
+        if (!juggled && !foeAttacking) { f.v8NoJuggleT = (f.v8NoJuggleT || 0) + dt; } else f.v8NoJuggleT = 0;
+        if (f.v8HangAcc > HANG_CEIL || f.v8NoJuggleT > 0.35 || isDownish(f)) {
+          f.gbaAirHangT = 0; f.gbaHangY = null; f.v8HangAcc = 0;
+          STATE.gbaV8HangCeilingClears = (STATE.gbaV8HangCeilingClears | 0) + 1;
+        }
+      } else { f.v8HangAcc = 0; f.v8PrevHang = 0; f.v8NoJuggleT = 0; }
+      if (f.y < ARENA.floorY - 1 && f.onGround && !isDownish(f) && f.state !== 'attack') {
+        /* generic: never grounded while clearly in the air */
+        f.onGround = false;
+      }
+    }
+  }
+
+  /* ---------- 4. A + B chord = Special / Super; B alone never Special ---------- */
+  const _sb8 = smartB;
+  smartB = function (f, foe, ctrl) {
+    if (f && f.isP1 && f.v8ChordBypass) return _sb8.apply(this, arguments);
+    if (f && f.isP1) {
+      ctrl = ctrl || {};
+      if (!f.onGround) { G.startMeteorPutDown ? G.startMeteorPutDown(f, foe) : startMeteorPutDown(f, foe); return; }
+      /* grounded B: counter handled inside original smartB; strip directions so it never becomes Forward/Down+B Special */
+      /* strip directions so Down/Forward + B never becomes a Special (Guard itself is hold-Down, unchanged) */
+      const c2 = Object.assign({}, ctrl, { l: false, r: false, d: false });
+      return _sb8.call(this, f, foe, c2);
+    }
+    return _sb8.apply(this, arguments);
+  };
+  /* Original GBA smartB: Forward+B / Down+B -> Special. For P1 we route those to the Launcher instead. */
+  const _sl8 = G.startLauncher;
+
+  function canAct(f) {
+    return f && f.hp > 0 && f.state !== 'ko' && f.state !== 'ringout' && !(f.hitstun > 0) && !kbcDownLocked(f) &&
+      f.state !== 'guardBreak' && !(f.gbaStunT > 0);
+  }
+  function fireChord(f, foe) {
+    if (!canAct(f)) return false;
+    const fwd = (f.facing > 0 && IN.r) || (f.facing < 0 && IN.l);
+    /* cancel a premature single-button action started by the first finger of the chord */
+    if (f.state === 'attack' && f.atkT <= CHORD + 0.04 && !f.atkHit) {
+      f.state = f.onGround ? 'idle' : 'jump'; f.curMove = ''; f.atkT = 0; f.bufferedAtk = false; f.v7Aq = 0;
+    } else if (f.state === 'attack' && f.atkT <= CHORD + 0.04 && f.atkHit && f.curMove === 'upA') {
+      /* launcher already connected: still allow the chord to cancel into special */
+    }
+    if (f.state === 'parry') { f.state = 'idle'; f.parryT = 0; }
+    f.v7LinkT = 0; f.v7LinkNext = null; f.gbaChainBuf = false;
+    if (f.specialMeter >= 100 && f.onGround) {
+      f.bufferedSp = false; f.kbBMove = false;
+      startSuper(f, foe);
+      STATE.gbaV8ChordSupers = (STATE.gbaV8ChordSupers | 0) + 1;
+      return f.state === 'super';
+    }
+    startSpecial(f, foe, !!fwd);
+    STATE.gbaV8ChordSpecials = (STATE.gbaV8ChordSpecials | 0) + 1;
+    return f.state === 'special';
+  }
+
+  function suppress(k) {
+    LATCH[k] = false;
+    prevIN[k] = !!IN[k];
+  }
+
+  const _sf8 = stepFight;
+  stepFight = function (rawDt) {
+    clock += rawDt;
+    const f = STATE.fighters && STATE.fighters[0];
+    const foe = STATE.fighters && STATE.fighters[1];
+    let chordFired = false;
+    if (f && foe && STATE.screen === 'fight') {
+      const aE = !!edgePressed('a') || !!f.v7PendA;
+      const bE = !!edgePressed('b') || !!f.v7PendB;
+      if (aE) f.v8AAt = clock;
+      if (bE) f.v8BAt = clock;
+      const aRecent = f.v8AAt != null && clock - f.v8AAt <= CHORD + 1e-6;
+      const bRecent = f.v8BAt != null && clock - f.v8BAt <= CHORD + 1e-6;
+      let chord = false;
+      /* Incoming threat: B stays the Sekiro Counter (never swallowed by a chord) */
+      const threat = bE && f.onGround && G.threatSoon && G.threatSoon(f, foe) && (f.gbaDeflectCd || 0) <= 0;
+      if ((aE || bE) && !f.v8ChordLock && !threat) {
+        if (aE && bE) chord = true;
+        else if (bE && aRecent && !aE) chord = true;
+        else if (aE && bRecent && !bE) chord = true;
+      }
+      if (!IN.a && !IN.b) f.v8ChordLock = false;
+      if (chord) {
+        f.v8ChordLock = true;
+        f.v8AAt = null; f.v8BAt = null;
+        suppress('a'); suppress('b');
+        f.v7PendA = false; f.v7PendB = false;
+        chordFired = fireChord(f, foe);
+        f.v8ChordSuppressT = 0.12;
+      }
+    }
+    const preProj = (STATE.projectiles || []).slice();
+    for (const pr of preProj) { if (pr && pr.kind === 'crimsonWave') pr.v8Dir = pr.vx >= 0 ? 1 : -1; }
+    /* hold delayed special projectiles in place during startup */
+    const held = [];
+    for (const pr of STATE.projectiles || []) {
+      if (pr && pr.v8Hold > 0) { held.push([pr, pr.vx, pr.vy, pr.hitDone]); pr.vx = 0; pr.vy = 0; pr.v8WasHeld = true; }
+    }
+    const r = _sf8.apply(this, arguments);
+    for (const [pr, vx, vy, hd] of held) {
+      pr.vx = vx; pr.vy = vy;
+      pr.v8Hold -= rawDt;
+      if (pr.v8Hold <= 0) { pr.v8Hold = 0; }
+    }
+    slowLateShots(seenShots);
+    preserveEngulf(preProj);
+    beamControl(rawDt);
+    fallSafety(rawDt);
+    return r;
+  };
+
+  /* ---------- 5. Animated victory pose: 4-frame breathing loop, locked boots ---------- */
+  function v8DrawWinPose(c, img, dx, dy, dw, dh, fid) {
+    const t = STATE.time || 0;
+    const frame = Math.floor(t * 4.0) % 4;          /* 4 fps, 4-frame loop */
+    const rise = [0, 1, 2, 1][frame];                /* chest/shoulder breathing rise (px) */
+    const sway = [0, 0, 1, -1][frame];               /* slight hair/coat/cape sway */
+    STATE.v8WinFramesSeen = STATE.v8WinFramesSeen || {};
+    STATE.v8WinFramesSeen[fid] = STATE.v8WinFramesSeen[fid] || {};
+    STATE.v8WinFramesSeen[fid][frame] = true;
+    const footBand = Math.round(dh * 0.14);         /* boots locked */
+    const splitY = dh - footBand;
+    c.save();
+    c.imageSmoothingEnabled = false;
+    /* upper body: lifted by `rise`, very slightly stretched vertically from the boots up */
+    const upScale = 1 + rise / Math.max(1, splitY);
+    c.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * (splitY / dh),
+      dx + sway * 0, dy - rise, dw, splitY * upScale + 0.5);
+    /* head/hair band: tiny sway */
+    if (sway) {
+      const headH = Math.round(dh * 0.22);
+      c.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight * (headH / dh),
+        dx + sway, dy - rise, dw, headH * upScale + 0.5);
+    }
+    /* boots / feet: locked */
+    c.drawImage(img, 0, img.naturalHeight * (splitY / dh), img.naturalWidth, img.naturalHeight * (footBand / dh),
+      dx, dy + splitY, dw, footBand);
+    c.restore();
+  }
+  window.v8DrawWinPose = v8DrawWinPose;
+
+  /* ---------- Multi-touch: releasing one finger never clears a button another finger still holds ---------- */
+  function resyncButtons() {
+    let a = false, b = false;
+    activePtrs.forEach(p => { if (p.zone === 'a') a = true; if (p.zone === 'b') b = true; });
+    if (a) IN.a = IN.pA = true;
+    if (b) IN.b = IN.pB = true;
+  }
+  if (typeof cv !== 'undefined' && cv) {
+    cv.addEventListener('pointerup', resyncButtons);
+    cv.addEventListener('pointercancel', resyncButtons);
+  }
+
+  /* ---------- 6. Shon'Ryu Empowered-Only Crisp DBZ Crimson Fist-Flames & Fiery Enemy Residue ---------- */
+  const SHON_REGULAR = new Set(['a1', 'a2', 'a3', 'air1', 'air2', 'lowA', 'meleeA']);
+  const SHON_EMPOWERED_MOVES = new Set(['a4', 'upA', 'air3', 'air4', 'sp', 'spDash', 'super']);
+  function isShonEmpowered(att, cm, isSp, isSup) {
+    if (!att || !att.def || att.def.id !== 'shon') return false;
+    if (isSp || isSup || att.state === 'special' || att.state === 'super') return true;
+    if (att.gbaCounterCombo && (att.gbaCounterHits >= 4 || cm === 'a4')) return true;
+    if (SHON_EMPOWERED_MOVES.has(cm)) return true;
+    if (SHON_REGULAR.has(cm)) return false;
+    return false;
+  }
+
+  /* Draw one crisp jagged DB:AA pixel/cel energy-flame wisp (varied silhouette, thin dark rim, crimson -> hot orange -> yellow core) */
+  function drawCelFlameWisp(c, x, y, w, h, tilt, flicker, variant) {
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    c.imageSmoothingEnabled = false;
+    const f = flicker & 3;
+    const tipX = Math.round(tilt + (f === 0 ? -1.5 : (f === 2 ? 1.5 : 0)));
+    const H = Math.max(5, Math.round(h));
+    const W = Math.max(3, Math.round(w));
+    const side = (variant & 1) ? 1 : -1;
+    const trace = (sx, sy, pad) => {
+      c.beginPath();
+      c.moveTo(-W * 0.45 * sx - pad, 1);
+      c.lineTo(-W * 0.58 * sx - pad, -H * 0.30 * sy);
+      c.lineTo(-W * 0.12 * sx + side * W * 0.15, -H * 0.56 * sy);
+      c.lineTo(tipX * sx, -H * sy - pad);
+      c.lineTo(W * 0.22 * sx + side * W * 0.18, -H * 0.62 * sy);
+      c.lineTo(W * 0.54 * sx + pad, -H * 0.26 * sy);
+      c.lineTo(W * 0.42 * sx + pad, 1);
+      c.closePath(); c.fill();
+    };
+    c.fillStyle = 'rgba(28,4,10,0.82)'; trace(1.0, 1.0, 1.0);
+    c.fillStyle = '#c81028'; trace(0.96, 0.96, 0);
+    c.fillStyle = '#ff521a'; trace(0.68, 0.72, 0);
+    c.fillStyle = '#ffe047'; trace(0.42, 0.46, 0);
+    c.fillStyle = '#fffbe6';
+    c.fillRect(Math.round(tipX * 0.15) - 1, -Math.max(2, Math.round(H * 0.24)), 2, 2);
+    c.restore();
+  }
+
+  /* Draw swept directional crimson cel-flames hugging Shon'Ryu's empowered striking fist/foot */
+  function drawShonFistFlames(c, f) {
+    if (!f || !f.def || f.def.id !== 'shon') return;
+    if (f.state !== 'attack' && f.state !== 'special') return;
+    const cm = f.curMove || '';
+    if (f.state === 'special' && cm === 'sp') return;
+    if (!isShonEmpowered(f, cm, f.state === 'special', false)) return;
+    const mv = f.state === 'attack' ? (f.def.moves && f.def.moves[cm]) : null;
+    const t = f.atkT || 0;
+    const inHitstop = !!(STATE.hitstop > 0 && f.atkHit);
+    if (mv && !inHitstop && (t < mv.startup * 0.55 || t > mv.startup + mv.active + 0.08)) return;
+    if (f.state === 'special' && !inHitstop && (t < 0.03 || t > (f.atkTotal || 0.42) * 0.90)) return;
+    const dir = f.facing || 1;
+    const fh = f.def.h || 77;
+    const isKick = (cm === 'a4' || cm === 'air4');
+    const isUpper = (cm === 'upA');
+    const lx = f.x + dir * (isKick ? 28 : (isUpper ? 18 : 25));
+    const ly = f.y - fh * (isUpper ? 0.72 : (isKick ? 0.52 : 0.58));
+    const flk = Math.floor((STATE.time || 0) * 14);
+    c.save();
+    c.translate(Math.round(lx), Math.round(ly));
+    /* Swept flame licks streaming back along the striking limb */
+    c.save();
+    c.rotate(isUpper ? (-dir * 0.25) : (-dir * 1.15));
+    drawCelFlameWisp(c, 0, 2, 8, 16 + (flk % 3) * 2, -dir * 2, flk, 0);
+    drawCelFlameWisp(c, -4, 3, 6, 12 + ((flk + 1) % 3) * 2, -dir * 3, flk + 1, 1);
+    drawCelFlameWisp(c, 4, 3, 6, 11 + ((flk + 2) % 2) * 2, dir * 2, flk + 2, 0);
+    c.restore();
+    /* crisp 2x2 pixel embers trailing off the fist/boot */
+    c.fillStyle = '#ffe047';
+    c.fillRect(Math.round(-dir * (8 + (flk % 4) * 2)), -5 + (flk % 3) * 3, 2, 2);
+    c.fillStyle = '#ff521a';
+    c.fillRect(Math.round(-dir * (12 + ((flk + 2) % 3) * 2)), 2 - (flk % 3) * 2, 2, 2);
+    c.restore();
+    STATE.gbaV8ShonFistFlameDraws = (STATE.gbaV8ShonFistFlameDraws | 0) + 1;
+    STATE.gbaV8ShonFistFlameMoves = STATE.gbaV8ShonFistFlameMoves || {};
+    STATE.gbaV8ShonFistFlameMoves[cm || 'special'] = true;
+  }
+
+  /* Draw crisp DBZ Kamehameha-style fiery impact residue hugging the hit enemy sprite */
+  function drawEnemyFireResidue(c, f) {
+    const r = f && f.v8FireResidue;
+    if (!r || r.t >= r.dur) return;
+    const frac = r.t / r.dur;
+    const alpha = frac > 0.65 ? Math.max(0, 1 - (frac - 0.65) / 0.35) : 1.0;
+    const flk = Math.floor((STATE.time || 0) * 12) + (r.seed || 0);
+    const fh = (f.def && f.def.h) || 65;
+    const fw = (f.def && f.def.w) || 26;
+    const inten = r.intensity || 1.0;
+    const count = inten > 1.1 ? 5 : 4;
+    /* Asymmetric slim wisps hugging the enemy's torso/shoulder/waist silhouette */
+    const anchors = [
+      { ox: -fw * 0.24, oy: -fh * 0.50, w: 6, h: 14, tilt: -3 },
+      { ox:  fw * 0.22, oy: -fh * 0.38, w: 5, h: 12, tilt:  3 },
+      { ox:  fw * 0.04, oy: -fh * 0.68, w: 6, h: 11, tilt: -1 },
+      { ox: -fw * 0.14, oy: -fh * 0.24, w: 5, h: 10, tilt:  2 },
+      { ox:  fw * 0.28, oy: -fh * 0.60, w: 5, h: 12, tilt:  4 }
+    ];
+    c.save();
+    c.globalAlpha = alpha;
+    c.imageSmoothingEnabled = false;
+    for (let i = 0; i < count; i++) {
+      const a = anchors[i];
+      const step = (flk + i * 2) % 4;
+      const hMul = (0.80 + 0.14 * (step % 3)) * (1 - frac * 0.32) * inten;
+      const jx = ((flk + i) % 3) - 1;
+      drawCelFlameWisp(c, f.x + a.ox + jx, f.y + a.oy, a.w * inten * 0.90, a.h * hMul, a.tilt, flk + i, i);
+    }
+    /* Crisp rising 2x2 DBZ pixel embers & hot core sparks */
+    for (let e = 0; e < (inten > 1.1 ? 6 : 4); e++) {
+      const ey = ((r.t * 54 + e * 13) % (fh * 0.78));
+      const ex = Math.sin(e * 2.3 + flk * 0.7) * (fw * 0.42);
+      c.fillStyle = e % 3 === 0 ? '#fffbe6' : (e % 3 === 1 ? '#ffe047' : '#ff521a');
+      c.fillRect(Math.round(f.x + ex), Math.round(f.y - fh * 0.18 - ey), 2, 2);
+    }
+    c.restore();
+    STATE.gbaV8FireResidueDraws = (STATE.gbaV8FireResidueDraws | 0) + 1;
+    STATE.gbaV8FireResidueMoves = STATE.gbaV8FireResidueMoves || {};
+    STATE.gbaV8FireResidueMoves[r.move || 'empowered'] = true;
+  }
+
+  /* Trigger fiery impact residue ONLY when Shon'Ryu lands an empowered heavy hit or Special/Super */
+  const _ah8Fire = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    const hp0 = def ? def.hp : 0;
+    const wasGuard = def && def.state === 'guard' && att && def.facing !== att.facing;
+    const r = _ah8Fire.apply(this, arguments);
+    if (att && def && att !== def && def.hp < hp0 && !wasGuard && def.state !== 'guard' && att.def && att.def.id === 'shon') {
+      const cm = att.curMove || '';
+      const hasWave = (STATE.projectiles || []).some(pr => pr && pr.owner === att && (pr.kind === 'crimsonWave' || pr.kind === 'crimsonOverloadWave'));
+      const isSp = att.state === 'special' || cm === 'sp' || cm === 'spDash' || hasWave;
+      const isSup = att.state === 'super' || cm === 'super' || !!(opts && (opts.isSuperTick || opts.isSuperFinal));
+      if (isShonEmpowered(att, cm, isSp, isSup)) {
+        const dur = (isSp || isSup) ? 0.82 : 0.62;
+        const moveTag = isSup ? 'super' : (isSp ? (hasWave ? 'crimsonWave' : (cm || 'sp')) : cm);
+        def.v8FireResidue = { t: 0, dur, intensity: (isSp || isSup) ? 1.25 : 1.0, move: moveTag, seed: Math.floor(Math.random() * 17) };
+        STATE.gbaV8FireResidueTriggers = (STATE.gbaV8FireResidueTriggers | 0) + 1;
+      }
+    }
+    return r;
+  };
+
+  /* Tick fiery residue in stepFight & clear on startMatch */
+  const _sf8Fire = stepFight;
+  stepFight = function (rawDt) {
+    const r = _sf8Fire.apply(this, arguments);
+    for (const f of STATE.fighters || []) {
+      if (f && f.v8FireResidue) {
+        f.v8FireResidue.t += rawDt;
+        if (f.v8FireResidue.t >= f.v8FireResidue.dur) f.v8FireResidue = null;
+      }
+    }
+    return r;
+  };
+  const _sm8Fire = startMatch;
+  startMatch = function () {
+    const r = _sm8Fire.apply(this, arguments);
+    for (const f of STATE.fighters || []) { if (f) f.v8FireResidue = null; }
+    STATE.gbaV8ShonFistFlameDraws = 0;
+    STATE.gbaV8ShonFistFlameMoves = {};
+    STATE.gbaV8FireResidueDraws = 0;
+    STATE.gbaV8FireResidueMoves = {};
+    STATE.gbaV8FireResidueTriggers = 0;
+    return r;
+  };
+
+  /* Draw Shon'Ryu fist-flames & enemy fiery residue in arena camera space */
+  const _da8Fire = drawArena;
+  drawArena = function (c) {
+    _da8Fire(c);
+    if (STATE.screen !== 'fight' && STATE.screen !== 'ko') return;
+    if (!STATE.fighters) return;
+    c.save();
+    let sx = 0, sy = 0;
+    if (STATE.shakeT > 0) { sx = (Math.random() - 0.5) * STATE.shakeMag * 2; sy = (Math.random() - 0.5) * STATE.shakeMag * 2; }
+    c.translate(SW / 2 + sx + STATE.camKickX, SH * 0.56 + sy + STATE.camKickY);
+    c.scale(STATE.camZoom, STATE.camZoom);
+    c.translate(-STATE.camX, -STATE.camY);
+    for (const f of STATE.fighters) {
+      drawShonFistFlames(c, f);
+      drawEnemyFireResidue(c, f);
+    }
+    c.restore();
+  };
+
+  G.version = 'v8-db-gba';
+  G.v8 = { SLOW, CHORD, ENGULF, HANG_CEIL, fireChord };
+})();
+
+
+
 })();
 
 
 })();
+
 
 
 
