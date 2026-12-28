@@ -3210,16 +3210,17 @@ const _applyHit7 = applyHit;
 applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   opts = opts || {};
   const hpBefore = def.hp;
+  const attMeterBefore = att.specialMeter;
+  const defMeterBefore = def.specialMeter;
   const wasAir = !def.onGround;
   const guarding = def.state === 'guard' && def.facing !== att.facing;
   _applyHit7(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
   if (def.hp === hpBefore) return;
-  /* Versus meter pacing: ~1-2 supers per round */
+  /* Versus meter pacing: ~1-2 supers per round (v9: monotonically non-decreasing; never subtract from a full bar!) */
   if (STATE.cpuMode !== 'dummy' && !opts.noMeterGain && !guarding) {
-    const attGain = heavy ? 16 : 9, defGain = 6;
     const kbChaseHit = att.state === 'attack' && (att.curMove === 'a4' || att.curMove === 'air4');
-    if (!kbChaseHit) att.specialMeter = Math.max(0, att.specialMeter - attGain + (heavy ? 6 : 3.5)); /* v13: Air Chase hit keeps a full bar full so Air Super can follow */
-    def.specialMeter = Math.max(0, def.specialMeter - defGain + 2.5);
+    if (!kbChaseHit) att.specialMeter = Math.min(100, attMeterBefore + (heavy ? 6 : 3.5));
+    def.specialMeter = Math.min(100, defMeterBefore + 2.5);
   }
   const downDiag = att.aimDir > 0 && !opts.isSuperTick && !opts.isSuperFinal && att.state !== 'super';
   if (downDiag) {
@@ -11524,7 +11525,7 @@ root.FFF_KBC = {
     DEFLECT_WINDOW: 0.18,
     COUNTER_POST_HIT: 0.10,
     COUNTER_STUN: 1.0,
-    COUNTER_HIT_COST: 8,
+    COUNTER_HIT_COST: 0, /* v9: A attacks NEVER cost specialMeter */
     BOUNCE_VY: -220,
     SPARK_FRAC: 0.27,
     DEFAULT_COMBO_CAP: 10,
@@ -13442,6 +13443,34 @@ root.FFF_KBC = {
     return { outer: p.main || '#c47a1a', mid: '#ffb347', yellow: '#ffe855' };
   }
 
+  const V9_POWER_PAL = {
+    shon:   { core: '#ffffff', hi: '#ff96a4', mid: '#ff3850', outer: '#d4142c' },
+    genzo:  { core: '#ffffff', hi: '#fff2a0', mid: '#ffd840', outer: '#e88c18' },
+    reika:  { core: '#ffffff', hi: '#ffb4d4', mid: '#ff68a8', outer: '#d82068' },
+    magnus: { core: '#ffffff', hi: '#b8f0ff', mid: '#58d8ff', outer: '#1c8ce8' },
+    raven:  { core: '#ffffff', hi: '#e4c2ff', mid: '#c078ff', outer: '#7830e0' },
+    lucien: { core: '#ffffff', hi: '#aefcf4', mid: '#3fe0d0', outer: '#0f9fa8' }
+  };
+  function v9PowerPalette(fid) {
+    if (V9_POWER_PAL[fid]) return V9_POWER_PAL[fid];
+    const p = impactPalette(fid);
+    return { core: '#ffffff', hi: '#fff2b0', mid: p.main || '#58d8ff', outer: p.accent || '#1c8ce8' };
+  }
+  function p2(v) { return Math.round(v / 2) * 2; }
+  function px2(c, x, y, w, h, col) {
+    c.fillStyle = col;
+    c.fillRect(p2(x), p2(y), Math.max(2, p2(w)), Math.max(2, p2(h)));
+  }
+  function pixCircle2(c, cx, cy, r, col) {
+    c.fillStyle = col;
+    const R = Math.max(2, p2(r));
+    const x0 = p2(cx), y0 = p2(cy);
+    for (let dy = -R; dy <= R; dy += 2) {
+      const hw = p2(Math.sqrt(Math.max(0, R * R - dy * dy)));
+      if (hw > 0) c.fillRect(x0 - hw, y0 + dy, hw * 2, 2);
+    }
+  }
+
   function drawImpactBurst(c, im) {
     const t = im.t;
     const frame = t < V5.IMPACT_F0 ? 0 : (t < V5.IMPACT_F1 ? 1 : 2);
@@ -13452,62 +13481,180 @@ root.FFF_KBC = {
       const ba = st.byAttacker[im.attId];
       if (ba) ba.frames['f' + frame]++;
     }
-    /* v8 (Erik, Dec 28): Tight, crisp Dragon Ball: Advanced Adventure yellow/white-core impact pops right at contact.
-       Light (a1/a2/a3/air1/air2): 16px; Medium (upA/air3): 20px; Heavy (a4/air4/counter): 24px;
-       Special: 28px (Shon'Ryu Special/Super: 34px crimson->yellow power burst). Fist/kick stays clearly visible. */
+    /* v9 (Erik, Dec 28): Exact Dragon Ball: Advanced Adventure 4-tier 2px pixel-art VFX system, ZERO black outlines.
+       Tier 1 (light): a1/a2/a3/air1/air2/lowA/meleeA -> compact cream/yellow pixel burst (Image 1)
+       Tier 2 (finisher): a4/air3 -> open hollow radiating golden melee-energy ring (Image 2)
+       Tier 3 (power): upA/air4/counter -> white-core per-fighter color pixel power splash (Image 3)
+       Tier 4 (special): Special/Super -> contact flash + 4-stage billowing Kamehameha explosion (Images 4-7) */
     const d = im.dir || 1;
     const mv = im.move || '';
     const isSpecial = !!im.v7Special;
-    const isHeavy = !isSpecial && (mv === 'a4' || mv === 'air4' || (im.heavy && mv !== 'upA' && mv !== 'air3' && mv !== 'a3'));
-    const isMedium = !isSpecial && !isHeavy && (mv === 'upA' || mv === 'air3' || im.heavy);
-    const tier = isSpecial ? 'special' : (isHeavy ? 'heavy' : (isMedium ? 'medium' : 'light'));
-    const base = tier === 'special' ? (im.attId === 'shon' ? 34 : 28) : (tier === 'heavy' ? 24 : (tier === 'medium' ? 20 : 16));
-    const XP = (tier === 'special' && im.attId === 'shon')
-      ? { outer: '#c81028', mid: '#ff521a', yellow: '#ffe047' }
-      : { outer: '#e0820c', mid: '#ffd82e', yellow: '#fff37a' };
+    const isPower = !isSpecial && (mv === 'upA' || mv === 'air4' || mv === 'counter' || !!im.v9Counter);
+    const isFinisher = !isSpecial && !isPower && (mv === 'a4' || mv === 'air3');
+    const tier = isSpecial ? 'special' : (isPower ? 'power' : (isFinisher ? 'finisher' : 'light'));
+    const seed = im.seed || 17;
+    im.tier = tier;
+    im.hollow = isFinisher;
+    im.blackOutline = false;
+
     let x, y;
-    if (im.contactX != null) { x = Math.round(im.contactX); y = Math.round(im.contactY); }
+    if (im.contactX != null) { x = p2(im.contactX); y = p2(im.contactY); }
     else {
-      x = Math.round(im.def ? (im.def.x - d * Math.max(2, im.def.def.w * 0.10)) : im.x);
-      y = Math.round(im.def ? (im.def.y - im.def.def.h * (mv === 'air4' ? 0.50 : 0.55)) : im.y);
+      x = p2(im.def ? (im.def.x - d * Math.max(2, im.def.def.w * 0.14)) : im.x);
+      y = p2(im.def ? (im.def.y - im.def.def.h * (mv === 'air4' || mv === 'a4' || mv === 'a3' || mv === 'air2' || mv === 'air3' ? 0.54 : 0.78)) : im.y);
     }
+
     c.save();
     c.translate(x, y);
     c.imageSmoothingEnabled = false;
-    const jag = (R, pts, col, rot) => {
-      c.save(); if (rot) c.rotate(rot); c.fillStyle = col;
-      drawStarburst(c, 0, 0, R, R * 0.44, pts);
-      c.restore();
-    };
-    if (frame === 0) {
-      const R = base * 0.68;
-      jag(R + 2, 7, 'rgba(14,8,4,0.88)', 0);
-      jag(R, 7, XP.outer, 0);
-      jag(R * 0.72, 7, XP.mid, Math.PI / 7);
-      jag(R * 0.46, 6, '#ffffff', 0);
-    } else if (frame === 1) {
-      const R = base;
-      jag(R + 2.5, 9, 'rgba(14,8,4,0.88)', 0);
-      jag(R, 9, XP.outer, 0);
-      jag(R * 0.76, 8, XP.mid, Math.PI / 9);
-      jag(R * 0.52, 8, XP.yellow, 0);
-      jag(R * 0.30, 6, '#ffffff', Math.PI / 6);
-      c.fillStyle = '#ffffff'; c.fillRect(-2, -2, 4, 4);
+
+    let radiusLogged = 15;
+    let colorLogged = '#fae068';
+
+    if (tier === 'light') {
+      /* TIER 1 (Image 1): Compact organic cream-white / soft-yellow pixel burst (~14-16px), ZERO black outline */
+      const R = frame === 0 ? 11 : (frame === 1 ? 15 : 16);
+      radiusLogged = 15;
+      colorLogged = '#fae068';
+      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
+      if (frame === 2) c.globalAlpha = Math.max(0, 0.92 * (1 - k * 0.85));
+
+      const lobes = [
+        [0, 0, R * 0.68],
+        [-R * 0.34, -R * 0.24, R * 0.44],
+        [R * 0.36, -R * 0.20, R * 0.42],
+        [-R * 0.28, R * 0.30, R * 0.42],
+        [R * 0.32, R * 0.26, R * 0.40],
+        [0, -R * 0.38, R * 0.36],
+        [0, R * 0.36, R * 0.34]
+      ];
+      /* Outer golden-yellow pixelated jagged rim (#e8b428) */
+      for (const [lx, ly, lr] of lobes) pixCircle2(c, lx, ly, lr, '#e8b428');
+      for (let i = 0; i < 7; i++) {
+        const ang = (i / 7) * Math.PI * 2 + (seed % 7) * 0.35;
+        const dist = R * (0.72 + ((i + seed) % 3) * 0.14);
+        px2(c, Math.cos(ang) * dist - 2, Math.sin(ang) * dist - 2, 4, 4, '#e8b428');
+      }
+      /* Soft warm yellow mid (#fae068) */
+      for (const [lx, ly, lr] of lobes) pixCircle2(c, lx * 0.78, ly * 0.78, Math.max(2, lr * 0.76), '#fae068');
+      /* Bright cream-white center (#fffbe8) */
+      pixCircle2(c, 0, 0, Math.max(4, R * 0.50), '#fffbe8');
+      px2(c, -4, -4, 8, 8, '#fffbe8');
+      /* 5-6 tiny detached 2px pixel spark chips */
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + 0.42 + (seed % 5) * 0.2;
+        const dist = R + 2 + ((i * 3 + seed) % 3) * 2 + (frame === 2 ? k * 5 : 0);
+        px2(c, Math.cos(ang) * dist - 1, Math.sin(ang) * dist - 1, 2, 2, i % 2 === 0 ? '#fffbe8' : '#fae068');
+      }
+    } else if (tier === 'finisher') {
+      /* TIER 2 (Image 2): Open HOLLOW radiating pixel-art golden melee-energy burst ring (NO filled center, NO black outline) */
+      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
+      const rInner = frame === 0 ? 7 : (frame === 1 ? 10 : 12 + k * 4);
+      const rOuter = frame === 0 ? 17 : (frame === 1 ? 23 : 25 + k * 4);
+      radiusLogged = 23;
+      colorLogged = '#f8d848';
+      if (frame === 2) c.globalAlpha = Math.max(0, 0.94 * (1 - k * 0.85));
+
+      /* Stepped hollow golden ring at rInner (strictly hollow inside rInner!) */
+      const ringSteps = 24;
+      for (let i = 0; i < ringSteps; i++) {
+        const ang = (i / ringSteps) * Math.PI * 2;
+        const rx = Math.cos(ang) * rInner;
+        const ry = Math.sin(ang) * rInner;
+        px2(c, rx - 1, ry - 1, 2, 2, i % 3 === 0 ? '#fff8d0' : '#f8d848');
+        const rx2 = Math.cos(ang) * (rInner + 2);
+        const ry2 = Math.sin(ang) * (rInner + 2);
+        px2(c, rx2 - 1, ry2 - 1, 2, 2, '#f8d848');
+      }
+      /* 8 uneven pixel-art radiating spikes from rInner to rOuter */
+      const rayCount = 8;
+      for (let i = 0; i < rayCount; i++) {
+        const ang = (i / rayCount) * Math.PI * 2 + (seed % 5) * 0.19;
+        const lenScale = (i % 2 === 0) ? 1.0 : 0.78;
+        const rTip = rInner + (rOuter - rInner) * lenScale;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let rr = rInner; rr <= rTip; rr += 2) {
+          const frac = (rr - rInner) / Math.max(2, rTip - rInner);
+          const col = frac < 0.28 ? '#fff8d0' : (frac < 0.76 ? '#f8d848' : '#e89820');
+          const sz = frac < 0.45 ? 4 : 2;
+          px2(c, ca * rr - sz * 0.5, sa * rr - sz * 0.5, sz, sz, col);
+        }
+      }
+      /* Small detached golden sparks outside the ring */
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + 0.35 + (seed % 4) * 0.25;
+        const dist = rOuter + 2 + ((i + seed) % 3) * 2 + (frame === 2 ? k * 4 : 0);
+        px2(c, Math.cos(ang) * dist - 1, Math.sin(ang) * dist - 1, 2, 2, i % 2 === 0 ? '#fff8d0' : '#f8d848');
+      }
+    } else if (tier === 'power') {
+      /* TIER 3 (Image 3): Directional white-core pixel-art explosion of power in fighter's signature color, ZERO black outline */
+      const pal = v9PowerPalette(im.attId);
+      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
+      const R = frame === 0 ? 18 : (frame === 1 ? 25 : 27 + k * 4);
+      radiusLogged = 25;
+      colorLogged = pal.mid;
+      if (frame === 2) c.globalAlpha = Math.max(0, 0.94 * (1 - k * 0.85));
+
+      const ox = d * 3;
+      /* Ragged directional splash fingers & outer color lobes */
+      const fingerAngles = [-1.25, -0.78, -0.32, 0.08, 0.46, 0.92, 1.42, 2.35, -2.35];
+      for (let i = 0; i < fingerAngles.length; i++) {
+        const aBase = fingerAngles[i];
+        const ang = d > 0 ? aBase : (Math.PI - aBase);
+        const fLen = R * (Math.abs(aBase) < 1.1 ? (0.86 + ((i + seed) % 3) * 0.12) : 0.62);
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let rr = 4; rr <= fLen; rr += 2) {
+          const frac = rr / fLen;
+          const sz = frac < 0.45 ? 6 : (frac < 0.78 ? 4 : 2);
+          const col = frac > 0.74 ? pal.outer : (frac > 0.44 ? pal.mid : pal.hi);
+          px2(c, ox + ca * rr - sz * 0.5, sa * rr - sz * 0.5, sz, sz, col);
+        }
+      }
+      /* Outer -> mid -> hi pixel splash core */
+      pixCircle2(c, ox, 0, R * 0.56, pal.outer);
+      pixCircle2(c, ox + d * 2, -2, R * 0.48, pal.mid);
+      pixCircle2(c, ox - d * 2, 2, R * 0.42, pal.mid);
+      pixCircle2(c, ox, 0, R * 0.40, pal.hi);
+      /* Bright white-hot pixel core (#ffffff) + short white energy prongs */
+      pixCircle2(c, ox, 0, Math.max(6, R * 0.30), pal.core);
+      for (let i = 0; i < 5; i++) {
+        const aBase = -0.9 + i * 0.45;
+        const ang = d > 0 ? aBase : (Math.PI - aBase);
+        px2(c, ox + Math.cos(ang) * (R * 0.38) - 2, Math.sin(ang) * (R * 0.38) - 2, 4, 4, pal.core);
+      }
+      /* Detached splash energy droplets */
+      for (let i = 0; i < 7; i++) {
+        const aBase = -1.3 + i * 0.42;
+        const ang = d > 0 ? aBase : (Math.PI - aBase);
+        const dist = R + 2 + ((i * 2 + seed) % 3) * 2 + (frame === 2 ? k * 5 : 0);
+        px2(c, ox + Math.cos(ang) * dist - 1, Math.sin(ang) * dist - 1, 2, 2, i % 2 === 0 ? pal.core : pal.mid);
+      }
     } else {
-      const k = (t - V5.IMPACT_F1) / (V5.IMPACT_F2 - V5.IMPACT_F1);
-      const R = base * (0.86 + 0.12 * k);
-      c.globalAlpha = Math.max(0, 0.92 * (1 - k * 0.85));
-      jag(R + 2, 8, 'rgba(14,8,4,0.78)', Math.PI / 8);
-      jag(R, 8, XP.outer, Math.PI / 8);
-      jag(R * 0.66, 7, XP.yellow, 0);
-      c.globalAlpha = Math.max(0, 0.80 * (1 - k));
-      jag(R * 0.32, 6, '#ffffff', Math.PI / 6);
+      /* TIER 4 (Images 4-7): Contact ignition flash (full 4-stage billowing explosion + pop-up + streaks + ground crash rendered in v9SpecialExplosions) */
+      const isShon = im.attId === 'shon';
+      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
+      const R = frame === 0 ? 22 : (frame === 1 ? 30 : 32);
+      radiusLogged = 30;
+      colorLogged = isShon ? '#e01c30' : '#ff6818';
+      if (frame === 2) c.globalAlpha = Math.max(0, 0.90 * (1 - k * 0.85));
+      pixCircle2(c, 0, 0, R * 0.88, isShon ? '#e01c30' : '#d82810');
+      pixCircle2(c, -6, -4, R * 0.62, isShon ? '#ff5820' : '#ff6818');
+      pixCircle2(c, 6, 4, R * 0.60, '#ffe058');
+      pixCircle2(c, 0, 0, R * 0.48, '#fffbe0');
+      pixCircle2(c, 0, 0, R * 0.28, '#ffffff');
     }
+
     STATE.gbaV7ExplosionDraws = (STATE.gbaV7ExplosionDraws | 0) + 1;
     STATE.gbaV7ExplosionSeen = STATE.gbaV7ExplosionSeen || {};
-    STATE.gbaV7ExplosionSeen[im.attId] = { tier, radius: +base.toFixed(1), outer: XP.outer, mid: XP.mid, yellow: XP.yellow, frame, move: mv };
-    STATE.gbaV8ImpactSeen = STATE.gbaV8ImpactSeen || {};
-    STATE.gbaV8ImpactSeen[im.attId + ':' + tier] = { tier, radius: +base.toFixed(1), outer: XP.outer, mid: XP.mid, yellow: XP.yellow, frame, move: mv };
+    STATE.gbaV7ExplosionSeen[im.attId] = { tier, radius: radiusLogged, hollow: isFinisher, blackOutline: false, color: colorLogged, yellow: '#fae068', frame, move: mv };
+    STATE.gbaV9ImpactSeen = STATE.gbaV9ImpactSeen || {};
+    STATE.gbaV9ImpactSeen[im.attId + ':' + tier] = {
+      tier, radius: radiusLogged, hollow: isFinisher, blackOutline: false,
+      color: colorLogged, frame, move: mv,
+      contactY: im.contactY != null ? +im.contactY.toFixed(1) : y,
+      contactYFrac: im.contactYFrac != null ? im.contactYFrac : null,
+      strikeKind: im.strikeKind || null
+    };
     c.restore();
     STATE.gbaV6SparkDraws = (STATE.gbaV6SparkDraws | 0) + 1;
   }
@@ -14079,7 +14226,7 @@ root.FFF_KBC = {
   const G = window.__SANDBOX.gba;
   const SLOW = 1.28;            /* ~28% slower specials */
   const STARTUP_HOLD = 0.09;    /* projectile released after a slower startup */
-  const CHORD = 0.10;           /* ~6 frames phone-friendly A+B chord window */
+  const CHORD = 0.18;           /* ~180ms phone-friendly A+B chord window */
   const ENGULF = 20;            /* Shon wave reaches ~20px across opp.x */
   const HANG_CEIL = 1.2;
   let clock = 0;
@@ -14291,13 +14438,13 @@ root.FFF_KBC = {
   function fireChord(f, foe) {
     if (!canAct(f)) return false;
     const fwd = (f.facing > 0 && IN.r) || (f.facing < 0 && IN.l);
-    /* cancel a premature single-button action started by the first finger of the chord */
-    if (f.state === 'attack' && f.atkT <= CHORD + 0.04 && !f.atkHit) {
+    /* cancel a premature single-button action (early startup atkT <= 0.14 or guard) into Special/Super */
+    if (f.state === 'attack' && f.atkT <= 0.14) {
       f.state = f.onGround ? 'idle' : 'jump'; f.curMove = ''; f.atkT = 0; f.bufferedAtk = false; f.v7Aq = 0;
-    } else if (f.state === 'attack' && f.atkT <= CHORD + 0.04 && f.atkHit && f.curMove === 'upA') {
-      /* launcher already connected: still allow the chord to cancel into special */
+    } else if (f.state === 'attack' && f.atkT <= CHORD + 0.04 && !f.atkHit) {
+      f.state = f.onGround ? 'idle' : 'jump'; f.curMove = ''; f.atkT = 0; f.bufferedAtk = false; f.v7Aq = 0;
     }
-    if (f.state === 'parry') { f.state = 'idle'; f.parryT = 0; }
+    if (f.state === 'parry' || f.state === 'guard') { f.state = 'idle'; f.parryT = 0; }
     f.v7LinkT = 0; f.v7LinkNext = null; f.gbaChainBuf = false;
     if (f.specialMeter >= 100 && f.onGround) {
       f.bufferedSp = false; f.kbBMove = false;
@@ -14331,10 +14478,11 @@ root.FFF_KBC = {
       let chord = false;
       /* Incoming threat: B stays the Sekiro Counter (never swallowed by a chord) */
       const threat = bE && f.onGround && G.threatSoon && G.threatSoon(f, foe) && (f.gbaDeflectCd || 0) <= 0;
+      const hasSpMeter = (f.specialMeter || 0) >= 25;
       if ((aE || bE) && !f.v8ChordLock && !threat) {
         if (aE && bE) chord = true;
-        else if (bE && aRecent && !aE) chord = true;
-        else if (aE && bRecent && !bE) chord = true;
+        else if (bE && (aRecent || (IN.a && hasSpMeter)) && !aE) chord = true;
+        else if (aE && (bRecent || (IN.b && hasSpMeter)) && !bE) chord = true;
       }
       if (!IN.a && !IN.b) f.v8ChordLock = false;
       if (chord) {
@@ -14408,178 +14556,437 @@ root.FFF_KBC = {
     cv.addEventListener('pointercancel', resyncButtons);
   }
 
-  /* ---------- 6. Shon'Ryu Empowered-Only Crisp DBZ Crimson Fist-Flames & Fiery Enemy Residue ---------- */
-  const SHON_REGULAR = new Set(['a1', 'a2', 'a3', 'air1', 'air2', 'lowA', 'meleeA']);
-  const SHON_EMPOWERED_MOVES = new Set(['a4', 'upA', 'air3', 'air4', 'sp', 'spDash', 'super']);
-  function isShonEmpowered(att, cm, isSp, isSup) {
-    if (!att || !att.def || att.def.id !== 'shon') return false;
-    if (isSp || isSup || att.state === 'special' || att.state === 'super') return true;
-    if (att.gbaCounterCombo && (att.gbaCounterHits >= 4 || cm === 'a4')) return true;
-    if (SHON_EMPOWERED_MOVES.has(cm)) return true;
-    if (SHON_REGULAR.has(cm)) return false;
-    return false;
+  /* ---------- 6. DRAGON BALL v9: Exact 4-Tier DB:AA GBA Pixel-Art VFX (4-Stage Special Explosion + Height-Aware Face Punches & Body Kicks) ---------- */
+  const PUNCH_MOVES_V9 = new Set(['a1', 'a2', 'upA', 'air1']);
+  const KICK_MOVES_V9  = new Set(['a3', 'a4', 'air2', 'air3', 'air4', 'lowA']);
+
+  function p2v9(v) { return Math.round(v / 2) * 2; }
+  function px2v9(c, x, y, w, h, col) {
+    c.fillStyle = col;
+    c.fillRect(p2v9(x), p2v9(y), Math.max(2, p2v9(w)), Math.max(2, p2v9(h)));
+  }
+  function pixCircleV9(c, cx, cy, r, col) {
+    c.fillStyle = col;
+    const R = Math.max(2, p2v9(r));
+    const x0 = p2v9(cx), y0 = p2v9(cy);
+    for (let dy = -R; dy <= R; dy += 2) {
+      const hw = p2v9(Math.sqrt(Math.max(0, R * R - dy * dy)));
+      if (hw > 0) c.fillRect(x0 - hw, y0 + dy, hw * 2, 2);
+    }
   }
 
-  /* Draw one crisp jagged DB:AA pixel/cel energy-flame wisp (varied silhouette, thin dark rim, crimson -> hot orange -> yellow core) */
-  function drawCelFlameWisp(c, x, y, w, h, tilt, flicker, variant) {
-    c.save();
-    c.translate(Math.round(x), Math.round(y));
-    c.imageSmoothingEnabled = false;
-    const f = flicker & 3;
-    const tipX = Math.round(tilt + (f === 0 ? -1.5 : (f === 2 ? 1.5 : 0)));
-    const H = Math.max(5, Math.round(h));
-    const W = Math.max(3, Math.round(w));
-    const side = (variant & 1) ? 1 : -1;
-    const trace = (sx, sy, pad) => {
-      c.beginPath();
-      c.moveTo(-W * 0.45 * sx - pad, 1);
-      c.lineTo(-W * 0.58 * sx - pad, -H * 0.30 * sy);
-      c.lineTo(-W * 0.12 * sx + side * W * 0.15, -H * 0.56 * sy);
-      c.lineTo(tipX * sx, -H * sy - pad);
-      c.lineTo(W * 0.22 * sx + side * W * 0.18, -H * 0.62 * sy);
-      c.lineTo(W * 0.54 * sx + pad, -H * 0.26 * sy);
-      c.lineTo(W * 0.42 * sx + pad, 1);
-      c.closePath(); c.fill();
-    };
-    c.fillStyle = 'rgba(28,4,10,0.82)'; trace(1.0, 1.0, 1.0);
-    c.fillStyle = '#c81028'; trace(0.96, 0.96, 0);
-    c.fillStyle = '#ff521a'; trace(0.68, 0.72, 0);
-    c.fillStyle = '#ffe047'; trace(0.42, 0.46, 0);
-    c.fillStyle = '#fffbe6';
-    c.fillRect(Math.round(tipX * 0.15) - 1, -Math.max(2, Math.round(H * 0.24)), 2, 2);
-    c.restore();
-  }
-
-  /* Draw swept directional crimson cel-flames hugging Shon'Ryu's empowered striking fist/foot */
-  function drawShonFistFlames(c, f) {
-    if (!f || !f.def || f.def.id !== 'shon') return;
-    if (f.state !== 'attack' && f.state !== 'special') return;
-    const cm = f.curMove || '';
-    if (f.state === 'special' && cm === 'sp') return;
-    if (!isShonEmpowered(f, cm, f.state === 'special', false)) return;
-    const mv = f.state === 'attack' ? (f.def.moves && f.def.moves[cm]) : null;
-    const t = f.atkT || 0;
-    const inHitstop = !!(STATE.hitstop > 0 && f.atkHit);
-    if (mv && !inHitstop && (t < mv.startup * 0.55 || t > mv.startup + mv.active + 0.08)) return;
-    if (f.state === 'special' && !inHitstop && (t < 0.03 || t > (f.atkTotal || 0.42) * 0.90)) return;
+  function spawnMuzzleFlare(f) {
+    if (!f || !f.def) return;
+    STATE.v9MuzzleFlares = STATE.v9MuzzleFlares || [];
     const dir = f.facing || 1;
-    const fh = f.def.h || 77;
-    const isKick = (cm === 'a4' || cm === 'air4');
-    const isUpper = (cm === 'upA');
-    const lx = f.x + dir * (isKick ? 28 : (isUpper ? 18 : 25));
-    const ly = f.y - fh * (isUpper ? 0.72 : (isKick ? 0.52 : 0.58));
-    const flk = Math.floor((STATE.time || 0) * 14);
-    c.save();
-    c.translate(Math.round(lx), Math.round(ly));
-    /* Swept flame licks streaming back along the striking limb */
-    c.save();
-    c.rotate(isUpper ? (-dir * 0.25) : (-dir * 1.15));
-    drawCelFlameWisp(c, 0, 2, 8, 16 + (flk % 3) * 2, -dir * 2, flk, 0);
-    drawCelFlameWisp(c, -4, 3, 6, 12 + ((flk + 1) % 3) * 2, -dir * 3, flk + 1, 1);
-    drawCelFlameWisp(c, 4, 3, 6, 11 + ((flk + 2) % 2) * 2, dir * 2, flk + 2, 0);
-    c.restore();
-    /* crisp 2x2 pixel embers trailing off the fist/boot */
-    c.fillStyle = '#ffe047';
-    c.fillRect(Math.round(-dir * (8 + (flk % 4) * 2)), -5 + (flk % 3) * 3, 2, 2);
-    c.fillStyle = '#ff521a';
-    c.fillRect(Math.round(-dir * (12 + ((flk + 2) % 3) * 2)), 2 - (flk % 3) * 2, 2, 2);
-    c.restore();
-    STATE.gbaV8ShonFistFlameDraws = (STATE.gbaV8ShonFistFlameDraws | 0) + 1;
-    STATE.gbaV8ShonFistFlameMoves = STATE.gbaV8ShonFistFlameMoves || {};
-    STATE.gbaV8ShonFistFlameMoves[cm || 'special'] = true;
+    const isShon = f.def.id === 'shon';
+    STATE.v9MuzzleFlares.push({
+      owner: f, dir, isShon, t: 0, dur: 0.28,
+      x: f.x + dir * 24, y: f.y - f.def.h * 0.56
+    });
+    STATE.gbaV9MuzzleFlares = (STATE.gbaV9MuzzleFlares | 0) + 1;
   }
 
-  /* Draw crisp DBZ Kamehameha-style fiery impact residue hugging the hit enemy sprite */
-  function drawEnemyFireResidue(c, f) {
-    const r = f && f.v8FireResidue;
-    if (!r || r.t >= r.dur) return;
-    const frac = r.t / r.dur;
-    const alpha = frac > 0.65 ? Math.max(0, 1 - (frac - 0.65) / 0.35) : 1.0;
-    const flk = Math.floor((STATE.time || 0) * 12) + (r.seed || 0);
-    const fh = (f.def && f.def.h) || 65;
-    const fw = (f.def && f.def.w) || 26;
-    const inten = r.intensity || 1.0;
-    const count = inten > 1.1 ? 5 : 4;
-    /* Asymmetric slim wisps hugging the enemy's torso/shoulder/waist silhouette */
-    const anchors = [
-      { ox: -fw * 0.24, oy: -fh * 0.50, w: 6, h: 14, tilt: -3 },
-      { ox:  fw * 0.22, oy: -fh * 0.38, w: 5, h: 12, tilt:  3 },
-      { ox:  fw * 0.04, oy: -fh * 0.68, w: 6, h: 11, tilt: -1 },
-      { ox: -fw * 0.14, oy: -fh * 0.24, w: 5, h: 10, tilt:  2 },
-      { ox:  fw * 0.28, oy: -fh * 0.60, w: 5, h: 12, tilt:  4 }
-    ];
-    c.save();
-    c.globalAlpha = alpha;
-    c.imageSmoothingEnabled = false;
-    for (let i = 0; i < count; i++) {
-      const a = anchors[i];
-      const step = (flk + i * 2) % 4;
-      const hMul = (0.80 + 0.14 * (step % 3)) * (1 - frac * 0.32) * inten;
-      const jx = ((flk + i) % 3) - 1;
-      drawCelFlameWisp(c, f.x + a.ox + jx, f.y + a.oy, a.w * inten * 0.90, a.h * hMul, a.tilt, flk + i, i);
+  function spawnSpecialExplosion(att, def) {
+    if (!att || !def || !def.def) return;
+    STATE.v9SpecialExplosions = STATE.v9SpecialExplosions || [];
+    const dir = att.facing || (def.x >= att.x ? 1 : -1);
+    const isShon = att.def && att.def.id === 'shon';
+    /* Reuse/refresh an active Stage 1 explosion on the same defender within 0.22s (for multi-hit beams) */
+    const existing = STATE.v9SpecialExplosions.find(e => e.def === def && e.t < 0.22);
+    if (existing) {
+      existing.dir = dir;
+      existing.isShon = isShon;
+      existing.hits = (existing.hits || 1) + 1;
+      return;
     }
-    /* Crisp rising 2x2 DBZ pixel embers & hot core sparks */
-    for (let e = 0; e < (inten > 1.1 ? 6 : 4); e++) {
-      const ey = ((r.t * 54 + e * 13) % (fh * 0.78));
-      const ex = Math.sin(e * 2.3 + flk * 0.7) * (fw * 0.42);
-      c.fillStyle = e % 3 === 0 ? '#fffbe6' : (e % 3 === 1 ? '#ffe047' : '#ff521a');
-      c.fillRect(Math.round(f.x + ex), Math.round(f.y - fh * 0.18 - ey), 2, 2);
+    STATE.v9SpecialExplosions.push({
+      def, attId: att.def ? att.def.id : 'shon', dir, isShon,
+      t: 0, stage1Dur: 0.18, stage2End: 0.42, stage3End: 0.92,
+      seed: ((STATE.v9SpecialExplosions.length * 29) + 7) % 89,
+      stagesSeen: { s1: false, s2: false, s3: false }
+    });
+    STATE.gbaV9SpecialExplosions = (STATE.gbaV9SpecialExplosions | 0) + 1;
+    /* Stage 2 pop-up setup: hold on Stage 1 during hitstop, then pop enemy visibly upward & backward into the air! */
+    def.v9SpecialBlasted = {
+      dir, attId: att.def ? att.def.id : 'shon', isShon,
+      t: 0, popped: false, crashed: false
+    };
+    if (!(STATE.hitstop > 0) && (def.onGround || (def.vy || 0) > -220)) {
+      def.y = Math.min(def.y, ARENA.floorY - 6);
+      def.vy = -385;
+      def.onGround = false;
+      def.vx = dir * Math.max(Math.abs(def.vx || 0), 175);
+      def.gbaFloorPhase = 'tumble';
+      def.gbaAirHangT = 0;
+      def.gbaHangY = null;
+      def.v9SpecialBlasted.popped = true;
     }
-    c.restore();
-    STATE.gbaV8FireResidueDraws = (STATE.gbaV8FireResidueDraws | 0) + 1;
-    STATE.gbaV8FireResidueMoves = STATE.gbaV8FireResidueMoves || {};
-    STATE.gbaV8FireResidueMoves[r.move || 'empowered'] = true;
   }
 
-  /* Trigger fiery impact residue ONLY when Shon'Ryu lands an empowered heavy hit or Special/Super */
-  const _ah8Fire = applyHit;
+  /* Hook startSpecial to trigger Stage 1 caster muzzle flare */
+  const _ss9 = startSpecial;
+  startSpecial = function (f, foe, isDash) {
+    const r = _ss9.apply(this, arguments);
+    if (f && f.state === 'special') spawnMuzzleFlare(f);
+    return r;
+  };
+
+  /* Hook applyHit for:
+     1) Height-aware targeted face punches (0.78 * def.def.h) & body kicks (0.54 * def.def.h)
+     2) Tier 3 counter tagging (im.v9Counter)
+     3) Tier 4 4-stage Special/Super Kamehameha explosion trigger */
+  const _ah9 = applyHit;
   applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
     const hp0 = def ? def.hp : 0;
     const wasGuard = def && def.state === 'guard' && att && def.facing !== att.facing;
-    const r = _ah8Fire.apply(this, arguments);
-    if (att && def && att !== def && def.hp < hp0 && !wasGuard && def.state !== 'guard' && att.def && att.def.id === 'shon') {
+    const wasCounter = !!(att && def && (att.gbaCounterCombo || def.gbaStunBy === att || (att.curMove === 'counter') || (opts && opts.isCounter)));
+    const r = _ah9.apply(this, arguments);
+    if (att && def && att !== def && def.hp < hp0 && !wasGuard && def.state !== 'guard') {
       const cm = att.curMove || '';
-      const hasWave = (STATE.projectiles || []).some(pr => pr && pr.owner === att && (pr.kind === 'crimsonWave' || pr.kind === 'crimsonOverloadWave'));
-      const isSp = att.state === 'special' || cm === 'sp' || cm === 'spDash' || hasWave;
+      const hasSpProj = (STATE.projectiles || []).some(pr => pr && pr.owner === att && (
+        pr.kind === 'crimsonWave' || pr.kind === 'crimsonOverloadWave' ||
+        pr.kind === 'goldenKiBeam' || pr.kind === 'lucienRailBeam' || pr.v8SpecialProj
+      ));
+      const isSp = att.state === 'special' || cm === 'sp' || cm === 'spDash' || hasSpProj;
       const isSup = att.state === 'super' || cm === 'super' || !!(opts && (opts.isSuperTick || opts.isSuperFinal));
-      if (isShonEmpowered(att, cm, isSp, isSup)) {
-        const dur = (isSp || isSup) ? 0.82 : 0.62;
-        const moveTag = isSup ? 'super' : (isSp ? (hasWave ? 'crimsonWave' : (cm || 'sp')) : cm);
-        def.v8FireResidue = { t: 0, dur, intensity: (isSp || isSup) ? 1.25 : 1.0, move: moveTag, seed: Math.floor(Math.random() * 17) };
-        STATE.gbaV8FireResidueTriggers = (STATE.gbaV8FireResidueTriggers | 0) + 1;
+      const dir = att.facing || (def.x >= att.x ? 1 : -1);
+
+      const im = (STATE.hitImpacts || []).slice(-1)[0];
+      if (im && im.def === def) {
+        if (wasCounter && !isSp && !isSup) im.v9Counter = true;
+        if (cm === 'upA' && STATE.attackArcs) STATE.attackArcs = STATE.attackArcs.filter(a => a && a.owner !== att);
+
+        const isPunch = !isSp && !isSup && (PUNCH_MOVES_V9.has(cm) || (wasCounter && !KICK_MOVES_V9.has(cm)));
+        const isKick  = !isSp && !isSup && KICK_MOVES_V9.has(cm);
+
+        if (isPunch) {
+          /* Height-aware face/head target across all fighter heights */
+          if (att.onGround && def.onGround) {
+            const gap = Math.abs(def.x - att.x);
+            if (gap > 52 && gap < 68) {
+              /* Pull attacker slightly closer to clean fist-to-face spacing (>= 46px, no overlap) */
+              const targetGap = 48;
+              const nx = def.x - dir * targetGap;
+              if (nx >= ARENA.leftWall && nx <= ARENA.rightWall) att.x = nx;
+            }
+          }
+          im.contactY = def.y - def.def.h * 0.78;
+          im.contactX = def.x - dir * Math.max(2, def.def.w * 0.14);
+          im.strikeKind = 'punch';
+          im.contactYFrac = +((def.y - im.contactY) / def.def.h).toFixed(3);
+        } else if (isKick) {
+          /* Height-aware torso/mid-body target across all fighter heights */
+          im.contactY = def.y - def.def.h * 0.54;
+          im.contactX = def.x - dir * Math.max(4, def.def.w * 0.16);
+          im.strikeKind = 'kick';
+          im.contactYFrac = +((def.y - im.contactY) / def.def.h).toFixed(3);
+        } else {
+          im.contactY = def.y - def.def.h * 0.55;
+          im.contactX = def.x - dir * Math.max(2, def.def.w * 0.10);
+          im.strikeKind = 'special';
+          im.contactYFrac = +((def.y - im.contactY) / def.def.h).toFixed(3);
+        }
+
+        STATE.gbaV9HitContacts = STATE.gbaV9HitContacts || [];
+        STATE.gbaV9HitContacts.push({
+          att: att.def.id, def: def.def.id, defH: def.def.h,
+          move: cm || (isSp ? 'special' : 'super'),
+          strikeKind: im.strikeKind,
+          contactY: +im.contactY.toFixed(1),
+          contactYFrac: im.contactYFrac,
+          gap: +Math.abs(def.x - att.x).toFixed(1)
+        });
+        if (STATE.gbaV9HitContacts.length > 50) STATE.gbaV9HitContacts.shift();
+      }
+
+      if (isSp || isSup) {
+        spawnSpecialExplosion(att, def);
       }
     }
     return r;
   };
 
-  /* Tick fiery residue in stepFight & clear on startMatch */
-  const _sf8Fire = stepFight;
+  /* Step v9 muzzle flares, 4-stage special explosions, airborne streaks, and Stage 4 ground crash burst */
+  const _sf9 = stepFight;
   stepFight = function (rawDt) {
-    const r = _sf8Fire.apply(this, arguments);
+    const r = _sf9.apply(this, arguments);
+    if (STATE.v9MuzzleFlares) {
+      for (let i = STATE.v9MuzzleFlares.length - 1; i >= 0; i--) {
+        const mf = STATE.v9MuzzleFlares[i];
+        mf.t += rawDt;
+        if (mf.owner) {
+          mf.x = mf.owner.x + mf.dir * 24;
+          mf.y = mf.owner.y - mf.owner.def.h * 0.56;
+        }
+        if (mf.t >= mf.dur) STATE.v9MuzzleFlares.splice(i, 1);
+      }
+    }
+    if (STATE.v9SpecialExplosions) {
+      for (let i = STATE.v9SpecialExplosions.length - 1; i >= 0; i--) {
+        const ex = STATE.v9SpecialExplosions[i];
+        ex.t += rawDt;
+        if (ex.t >= ex.stage3End) STATE.v9SpecialExplosions.splice(i, 1);
+      }
+    }
     for (const f of STATE.fighters || []) {
-      if (f && f.v8FireResidue) {
-        f.v8FireResidue.t += rawDt;
-        if (f.v8FireResidue.t >= f.v8FireResidue.dur) f.v8FireResidue = null;
+      const sb = f && f.v9SpecialBlasted;
+      if (!sb) continue;
+      sb.t += rawDt;
+      /* Ensure pop-up fires cleanly the moment hitstop clears so Stage 2 visibly launches the target up & back! */
+      if (!sb.popped && !(STATE.hitstop > 0)) {
+        sb.popped = true;
+        f.y = Math.min(f.y, ARENA.floorY - 6);
+        f.vy = -385;
+        f.onGround = false;
+        f.vx = sb.dir * Math.max(Math.abs(f.vx || 0), 175);
+        f.gbaFloorPhase = 'tumble';
+        f.gbaAirHangT = 0;
+        f.gbaHangY = null;
+      }
+      /* Track peak airborne state before allowing Stage 4 ground crash */
+      if (sb.popped && f.y < ARENA.floorY - 14) sb.wasAirborne = true;
+      /* Stage 4: Ground crash impact burst + dust the instant the Special-blasted enemy crashes down onto floorY */
+      if (!sb.crashed && sb.popped && sb.wasAirborne && (f.y >= ARENA.floorY - 3 || (f.onGround && f.vy >= 0))) {
+        sb.crashed = true;
+        STATE.v9GroundCrashes = STATE.v9GroundCrashes || [];
+        STATE.v9GroundCrashes.push({
+          x: f.x, y: ARENA.floorY - 2, dir: sb.dir, isShon: sb.isShon,
+          t: 0, dur: 0.44, seed: Math.floor((f.x || 0) * 3) % 73
+        });
+        STATE.gbaV9Stage4Crashes = (STATE.gbaV9Stage4Crashes | 0) + 1;
+      }
+      if (sb.crashed && sb.t > 1.2) f.v9SpecialBlasted = null;
+    }
+    if (STATE.v9GroundCrashes) {
+      for (let i = STATE.v9GroundCrashes.length - 1; i >= 0; i--) {
+        const gc = STATE.v9GroundCrashes[i];
+        gc.t += rawDt;
+        if (gc.t >= gc.dur) STATE.v9GroundCrashes.splice(i, 1);
       }
     }
     return r;
   };
-  const _sm8Fire = startMatch;
+
+  /* Draw Stage 1 muzzle flare at caster's hands (ZERO black outline) */
+  function drawMuzzleFlareV9(c, mf) {
+    const frac = mf.t / mf.dur;
+    const alpha = frac > 0.65 ? Math.max(0, 1 - (frac - 0.65) / 0.35) : 1;
+    const pulse = 1 + 0.14 * Math.sin(mf.t * 48);
+    const R = 14 * pulse * (1 - frac * 0.25);
+    c.save();
+    c.globalAlpha = alpha;
+    c.translate(p2v9(mf.x), p2v9(mf.y));
+    c.imageSmoothingEnabled = false;
+    const outer = mf.isShon ? '#e01c30' : '#f09020';
+    const mid   = mf.isShon ? '#ff6830' : '#ffd848';
+    const core  = '#fffce0';
+    pixCircleV9(c, mf.dir * 2, 0, R, outer);
+    pixCircleV9(c, mf.dir * 4, -2, R * 0.72, mid);
+    pixCircleV9(c, mf.dir * 4, 2, R * 0.68, mid);
+    pixCircleV9(c, mf.dir * 3, 0, R * 0.52, core);
+    px2v9(c, mf.dir * 2 - 2, -2, 6, 4, '#ffffff');
+    /* Tiny muzzle pixel rays */
+    px2v9(c, mf.dir * (R + 2), -2, 4, 2, core);
+    px2v9(c, mf.dir * (R - 2), -R * 0.7, 2, 2, mid);
+    px2v9(c, mf.dir * (R - 2),  R * 0.6, 2, 2, mid);
+    c.restore();
+    STATE.gbaV9MuzzleDraws = (STATE.gbaV9MuzzleDraws | 0) + 1;
+  }
+
+  /* Draw Stages 1, 2 & 3 of the Kamehameha 4-Stage Explosion (ZERO black outline) */
+  function drawSpecialExplosionV9(c, ex) {
+    const f = ex.def;
+    if (!f || !f.def) return;
+    const fh = f.def.h || 65;
+    const fw = f.def.w || 26;
+    const cx = p2v9(f.x);
+    const cy = p2v9(f.y - fh * 0.50);
+    const t = ex.t;
+    const d = ex.dir || 1;
+    const outerCol = ex.isShon ? '#e01c30' : '#d82810';
+    const hotCol   = ex.isShon ? '#ff5820' : '#ff6818';
+    const yelCol   = '#ffe058';
+    const crmCol   = '#fffbe0';
+
+    c.save();
+    c.imageSmoothingEnabled = false;
+
+    if (t < ex.stage1Dur) {
+      /* STAGE 1 (Image 4): Organic billowing multi-lobe pixel explosion wrapping OVER, UNDER, and ACROSS the target's body */
+      const k = t / ex.stage1Dur;
+      const sc = 0.85 + k * 0.25;
+      const lobes = [
+        [0, -fh * 0.36, 15 * sc],
+        [-fw * 0.45, -fh * 0.14, 16 * sc],
+        [ fw * 0.48, -fh * 0.16, 17 * sc],
+        [0,  0, 19 * sc],
+        [-fw * 0.38,  fh * 0.24, 15 * sc],
+        [ fw * 0.42,  fh * 0.26, 16 * sc],
+        [0,  fh * 0.38, 14 * sc],
+        [d * fw * 0.72, -fh * 0.04, 14 * sc]
+      ];
+      /* Outer golden/crimson billowing cloud lobes */
+      for (const [ox, oy, r] of lobes) pixCircleV9(c, cx + ox, cy + oy, r, yelCol);
+      /* Cream-white billowing cloud highlights wrapping the edges */
+      for (let i = 0; i < lobes.length; i++) {
+        const [ox, oy, r] = lobes[i];
+        pixCircleV9(c, cx + ox * 0.88, cy + oy * 0.88, r * 0.76, crmCol);
+      }
+      /* Organic asymmetric hot orange-red / crimson inner flame clusters (DB:AA Image 4 look) */
+      pixCircleV9(c, cx - d * 4, cy - 6, 11 * sc, outerCol);
+      pixCircleV9(c, cx + d * 6, cy + 4, 10 * sc, outerCol);
+      pixCircleV9(c, cx - d * 2, cy - 4, 9 * sc, hotCol);
+      pixCircleV9(c, cx + d * 5, cy + 2, 8 * sc, hotCol);
+      pixCircleV9(c, cx + d * 2, cy - 8, 6 * sc, yelCol);
+      pixCircleV9(c, cx - d * 4, cy + 4, 6 * sc, crmCol);
+      px2v9(c, cx - 2, cy - 4, 6, 4, '#ffffff');
+      /* Jagged pixel blast spikes radiating out */
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + (ex.seed % 5) * 0.2;
+        const dist = (22 + (i % 3) * 6) * sc;
+        px2v9(c, cx + Math.cos(ang) * dist - 2, cy + Math.sin(ang) * dist - 2, 4, 4, i % 2 === 0 ? yelCol : hotCol);
+      }
+      ex.stagesSeen.s1 = true;
+      STATE.gbaV9Stage1Draws = (STATE.gbaV9Stage1Draws | 0) + 1;
+    } else if (t < ex.stage2End) {
+      /* STAGE 2 (Image 5): Swelling billowing white-cream & golden-rimmed pixel cloud dome engulfing target during pop-up */
+      const k = (t - ex.stage1Dur) / (ex.stage2End - ex.stage1Dur);
+      const alpha = k > 0.72 ? Math.max(0, 1 - (k - 0.72) / 0.28) : 1;
+      const sc = 1.05 + k * 0.22;
+      c.globalAlpha = alpha;
+      const dome = [
+        [0, -fh * 0.34, 18 * sc],
+        [-fw * 0.52, -fh * 0.12, 19 * sc],
+        [ fw * 0.55, -fh * 0.10, 20 * sc],
+        [0,  fh * 0.04, 22 * sc],
+        [-fw * 0.44,  fh * 0.28, 17 * sc],
+        [ fw * 0.46,  fh * 0.26, 18 * sc],
+        [d * fw * 0.65, fh * 0.08, 16 * sc]
+      ];
+      /* Golden / crimson outer rim */
+      const rimCol = ex.isShon ? '#e01c30' : '#f0a820';
+      for (const [ox, oy, r] of dome) pixCircleV9(c, cx + ox, cy + oy, r + 2, rimCol);
+      /* Warm yellow mid cloud */
+      for (const [ox, oy, r] of dome) pixCircleV9(c, cx + ox * 0.94, cy + oy * 0.94, r, yelCol);
+      /* Bright white-cream billowing cloud dome */
+      for (const [ox, oy, r] of dome) pixCircleV9(c, cx + ox * 0.82, cy + oy * 0.82, r * 0.78, crmCol);
+      /* Asymmetric billowing cream-white puff highlights with subtle hot glow peeking through (DB:AA Image 5 look) */
+      pixCircleV9(c, cx - d * 5, cy - 6, 9 * sc, yelCol);
+      pixCircleV9(c, cx + d * 6, cy + 5, 8 * sc, hotCol);
+      pixCircleV9(c, cx + d * 4, cy + 3, 6 * sc, yelCol);
+      pixCircleV9(c, cx - d * 3, cy - 8, 8 * sc, '#ffffff');
+      pixCircleV9(c, cx + d * 6, cy - 4, 7 * sc, '#ffffff');
+      ex.stagesSeen.s2 = true;
+      STATE.gbaV9Stage2Draws = (STATE.gbaV9Stage2Draws | 0) + 1;
+    }
+
+    if (t >= ex.stage2End - 0.10 && t < ex.stage3End) {
+      /* STAGE 3 (Image 6): Crisp pixel-art directional energy sparks & bright yellow/white trailing streaks off airborne enemy */
+      const k = (t - (ex.stage2End - 0.10)) / (ex.stage3End - (ex.stage2End - 0.10));
+      const alpha = Math.max(0, 1 - k * 0.90);
+      c.globalAlpha = alpha;
+      const streakAngles = [-2.55, -2.10, -1.55, -0.75, 0.55, 2.35];
+      for (let i = 0; i < streakAngles.length; i++) {
+        const aBase = streakAngles[i];
+        const ang = d > 0 ? aBase : (Math.PI - aBase);
+        const len = 14 + ((i * 5 + ex.seed) % 12);
+        const baseR = 6 + k * 14;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let s = 0; s < len; s += 2) {
+          const frac = s / len;
+          const col = frac < 0.35 ? '#ffffff' : (frac < 0.72 ? yelCol : hotCol);
+          const sz = frac < 0.5 ? 4 : 2;
+          px2v9(c, cx + ca * (baseR + s) - sz * 0.5, cy + sa * (baseR + s) - sz * 0.5, sz, sz, col);
+        }
+      }
+      /* Scattering 2px pixel spark chips */
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + k * 0.6 + (ex.seed % 4) * 0.3;
+        const dist = 10 + k * 24 + (i % 3) * 4;
+        px2v9(c, cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 2, 2, i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? yelCol : hotCol));
+      }
+      ex.stagesSeen.s3 = true;
+      STATE.gbaV9Stage3Draws = (STATE.gbaV9Stage3Draws | 0) + 1;
+    }
+
+    c.restore();
+  }
+
+  /* Draw Stage 4 (Image 7): Crisp ground-impact pixel-art yellow/white shock burst + pixel dust puffs + fading golden sparks */
+  function drawGroundCrashV9(c, gc) {
+    const k = Math.min(1, gc.t / gc.dur);
+    const alpha = k > 0.60 ? Math.max(0, 1 - (k - 0.60) / 0.40) : 1;
+    const gx = p2v9(gc.x);
+    const gy = p2v9(gc.y);
+
+    c.save();
+    c.globalAlpha = alpha;
+    c.imageSmoothingEnabled = false;
+
+    /* Flanking pixel dust puffs along floorY (#e8e4d8 / #c8c4b8) */
+    const puffSpread = 14 + k * 18;
+    const puffR = Math.max(4, 10 * (1 - k * 0.35));
+    pixCircleV9(c, gx - puffSpread, gy - 4, puffR, '#c8c4b8');
+    pixCircleV9(c, gx - puffSpread + 2, gy - 6, puffR * 0.72, '#e8e4d8');
+    pixCircleV9(c, gx + puffSpread, gy - 4, puffR, '#c8c4b8');
+    pixCircleV9(c, gx + puffSpread - 2, gy - 6, puffR * 0.72, '#e8e4d8');
+
+    /* Upward/outward jagged yellow/white pixel shock burst underneath the downed back */
+    if (k < 0.78) {
+      const bk = k / 0.78;
+      const rMax = 16 + bk * 10;
+      const rays = [-2.75, -2.25, -1.75, -1.35, -0.85, -0.35];
+      for (let i = 0; i < rays.length; i++) {
+        const ang = rays[i];
+        const len = rMax * (i % 2 === 0 ? 1.0 : 0.78);
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let rr = 2; rr <= len; rr += 2) {
+          const frac = rr / len;
+          const col = frac < 0.35 ? '#fffbe8' : (frac < 0.76 ? '#ffe058' : '#e8a020');
+          const sz = frac < 0.5 ? 4 : 2;
+          px2v9(c, gx + ca * rr - sz * 0.5, gy + sa * rr - sz * 0.5, sz, sz, col);
+        }
+      }
+      pixCircleV9(c, gx, gy - 4, Math.max(4, 9 * (1 - bk * 0.4)), '#fffbe8');
+    }
+
+    /* Tiny fading golden 2x2 spark specks scattering upward in the air */
+    for (let i = 0; i < 8; i++) {
+      const sx = gx + ((i - 3.5) * 9) + Math.sin(i * 2.1 + gc.seed) * (4 + k * 8);
+      const sy = gy - 8 - k * 28 - (i % 3) * 6;
+      px2v9(c, sx, sy, 2, 2, i % 2 === 0 ? '#fffbe8' : '#ffe058');
+    }
+
+    c.restore();
+    STATE.gbaV9Stage4Draws = (STATE.gbaV9Stage4Draws | 0) + 1;
+  }
+
+  /* Clear v9 VFX state on startMatch */
+  const _sm9 = startMatch;
   startMatch = function () {
-    const r = _sm8Fire.apply(this, arguments);
-    for (const f of STATE.fighters || []) { if (f) f.v8FireResidue = null; }
-    STATE.gbaV8ShonFistFlameDraws = 0;
-    STATE.gbaV8ShonFistFlameMoves = {};
-    STATE.gbaV8FireResidueDraws = 0;
-    STATE.gbaV8FireResidueMoves = {};
-    STATE.gbaV8FireResidueTriggers = 0;
+    const r = _sm9.apply(this, arguments);
+    STATE.v9MuzzleFlares = [];
+    STATE.v9SpecialExplosions = [];
+    STATE.v9GroundCrashes = [];
+    STATE.gbaV9HitContacts = [];
+    STATE.gbaV9ImpactSeen = {};
+    STATE.gbaV9MuzzleFlares = 0;
+    STATE.gbaV9MuzzleDraws = 0;
+    STATE.gbaV9SpecialExplosions = 0;
+    STATE.gbaV9Stage1Draws = 0;
+    STATE.gbaV9Stage2Draws = 0;
+    STATE.gbaV9Stage3Draws = 0;
+    STATE.gbaV9Stage4Crashes = 0;
+    STATE.gbaV9Stage4Draws = 0;
+    for (const f of STATE.fighters || []) { if (f) f.v9SpecialBlasted = null; }
     return r;
   };
 
-  /* Draw Shon'Ryu fist-flames & enemy fiery residue in arena camera space */
-  const _da8Fire = drawArena;
+  /* Draw v9 muzzle flares, 4-stage special explosions, and ground crashes in arena camera space */
+  const _da9 = drawArena;
   drawArena = function (c) {
-    _da8Fire(c);
+    _da9(c);
     if (STATE.screen !== 'fight' && STATE.screen !== 'ko') return;
     if (!STATE.fighters) return;
     c.save();
@@ -14588,15 +14995,15 @@ root.FFF_KBC = {
     c.translate(SW / 2 + sx + STATE.camKickX, SH * 0.56 + sy + STATE.camKickY);
     c.scale(STATE.camZoom, STATE.camZoom);
     c.translate(-STATE.camX, -STATE.camY);
-    for (const f of STATE.fighters) {
-      drawShonFistFlames(c, f);
-      drawEnemyFireResidue(c, f);
-    }
+    if (STATE.v9MuzzleFlares) for (const mf of STATE.v9MuzzleFlares) drawMuzzleFlareV9(c, mf);
+    if (STATE.v9SpecialExplosions) for (const ex of STATE.v9SpecialExplosions) drawSpecialExplosionV9(c, ex);
+    if (STATE.v9GroundCrashes) for (const gc of STATE.v9GroundCrashes) drawGroundCrashV9(c, gc);
     c.restore();
   };
 
-  G.version = 'v8-db-gba';
+  G.version = 'v9-db-gba';
   G.v8 = { SLOW, CHORD, ENGULF, HANG_CEIL, fireChord };
+  G.v9 = { PUNCH_MOVES_V9, KICK_MOVES_V9, spawnSpecialExplosion, spawnMuzzleFlare };
 })();
 
 
