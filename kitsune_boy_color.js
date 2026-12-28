@@ -224,6 +224,161 @@ const SFX = (() => {
   };
 })();
 
+
+/* ==================== DRAGON BALL v10: 1x GBA PIXEL-ART VFX SPRITE SHEET & PALETTE SWAP ==================== */
+const KBC_VFX10 = (function () {
+  const ATLAS = {
+    sheetW: 296, sheetH: 582,
+    anims: {
+      light_hit:     { swappable: false, frames: [[2, 2, 32, 32], [36, 2, 32, 32], [70, 2, 32, 32]] },
+      finisher_ring: { swappable: false, frames: [[2, 36, 56, 56], [60, 36, 56, 56], [118, 36, 56, 56]] },
+      power_splash:  { swappable: true,  frames: [[2, 94, 64, 64], [68, 94, 64, 64], [134, 94, 64, 64], [200, 94, 64, 64]] },
+      muzzle_flare:  { swappable: true,  frames: [[2, 160, 48, 48], [52, 160, 48, 48]] },
+      beam_shaft:    { swappable: true,  frames: [[2, 210, 64, 40], [68, 210, 64, 40]] },
+      crimson_wave:  { swappable: true,  frames: [[2, 252, 72, 68], [76, 252, 72, 68], [150, 252, 72, 68]] },
+      impact_wrap:   { swappable: true,  frames: [[2, 322, 84, 84], [88, 322, 84, 84], [174, 322, 84, 84]] },
+      impact_dome:   { swappable: true,  frames: [[2, 408, 96, 96], [100, 408, 96, 96], [198, 408, 96, 96]] },
+      ground_crash:  { swappable: true,  frames: [[2, 506, 80, 44], [84, 506, 80, 44], [166, 506, 80, 44]] },
+      dust_puff:     { swappable: false, frames: [[2, 552, 32, 28], [36, 552, 32, 28], [70, 552, 32, 28]] }
+    }
+  };
+  /* 4-step per-fighter energy ramps: [core, bright, mid, deep] */
+  const PALETTES = {
+    shon:   { core: [255,255,255], bright: [255,232,136], mid: [255,34,51],   deep: [170,10,26],  hex: ['#FFFFFF','#FFE888','#FF2233','#AA0A1A'] },
+    magnus: { core: [255,255,255], bright: [204,248,255], mid: [34,229,255],  deep: [0,119,187],  hex: ['#FFFFFF','#CCF8FF','#22E5FF','#0077BB'] },
+    lucien: { core: [255,255,255], bright: [255,216,240], mid: [255,51,170],  deep: [170,13,104], hex: ['#FFFFFF','#FFD8F0','#FF33AA','#AA0D68'] },
+    genzo:  { core: [255,255,255], bright: [255,246,168], mid: [255,170,17],  deep: [204,85,0],   hex: ['#FFFFFF','#FFF6A8','#FFAA11','#CC5500'] },
+    raven:  { core: [255,255,255], bright: [236,200,255], mid: [153,68,255],  deep: [85,13,170],  hex: ['#FFFFFF','#ECC8FF','#9944FF','#550DAA'] },
+    reika:  { core: [255,255,255], bright: [204,228,255], mid: [68,119,255],  deep: [29,60,168],  hex: ['#FFFFFF','#CCE4FF','#4477FF','#1D3CA8'] }
+  };
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  let failed = false;
+  img.onerror = function () { failed = true; };
+  img.src = 'assets/kitsune_vfx_sheet.png?v=gba-sandbox-v10';
+
+  const swapCache = Object.create(null);
+  function isReady() { return !!(img.complete && img.naturalWidth > 0); }
+
+  function getSheet(fid) {
+    if (!isReady()) return null;
+    const key = (fid && PALETTES[fid]) ? fid : 'magnus';
+    if (swapCache[key]) return swapCache[key];
+    const pal = PALETTES[key];
+    const cv = document.createElement('canvas');
+    cv.width = img.naturalWidth;
+    cv.height = img.naturalHeight;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, 0, 0);
+    try {
+      const idata = g.getImageData(0, 0, cv.width, cv.height);
+      const d = idata.data;
+      const W = cv.width;
+      /* Only palette-swap rows y in [94, 551] (swappable energy anims), keeping gold melee & dust rows intact */
+      for (let y = 94; y < Math.min(552, cv.height); y++) {
+        let off = y * W * 4;
+        for (let x = 0; x < W; x++, off += 4) {
+          if (d[off + 3] === 0) continue;
+          const r = d[off], gr = d[off + 1], b = d[off + 2];
+          let target = null;
+          if (r === 255 && gr === 255 && b === 255) target = pal.core;
+          else if (r === 232 && gr === 248 && b === 255) target = pal.bright;
+          else if (r === 68 && gr === 204 && b === 255) target = pal.mid;
+          else if (r === 0 && gr === 102 && b === 204) target = pal.deep;
+          if (target) { d[off] = target[0]; d[off + 1] = target[1]; d[off + 2] = target[2]; }
+        }
+      }
+      g.putImageData(idata, 0, 0);
+    } catch (e) {
+      return img;
+    }
+    swapCache[key] = cv;
+    return cv;
+  }
+
+  function draw(c, animName, frameIdx, fid, x, y, opts) {
+    const anim = ATLAS.anims[animName];
+    if (!anim || !isReady()) return false;
+    const sheet = anim.swappable ? getSheet(fid) : img;
+    if (!sheet) return false;
+    const fi = Math.max(0, Math.min(anim.frames.length - 1, frameIdx | 0));
+    const box = anim.frames[fi];
+    const o = opts || {};
+    const sc = o.scale != null ? o.scale : 1;
+    const ax = o.anchorX != null ? o.anchorX : 0.5;
+    const ay = o.anchorY != null ? o.anchorY : 0.5;
+    const dw = Math.round(box[2] * sc);
+    const dh = Math.round(box[3] * sc);
+    c.save();
+    c.imageSmoothingEnabled = false;
+    if (o.alpha != null) c.globalAlpha *= o.alpha;
+    c.translate(Math.round(x), Math.round(y));
+    if (o.rotate) c.rotate(o.rotate);
+    if (o.flipX) c.scale(-1, 1);
+    c.drawImage(sheet, box[0], box[1], box[2], box[3], -Math.round(dw * ax), -Math.round(dh * ay), dw, dh);
+    c.restore();
+    if (typeof STATE !== 'undefined' && STATE) {
+      STATE.gbaV10SpriteDraws = (STATE.gbaV10SpriteDraws | 0) + 1;
+      STATE.gbaV10AnimDraws = STATE.gbaV10AnimDraws || {};
+      STATE.gbaV10AnimDraws[animName] = (STATE.gbaV10AnimDraws[animName] | 0) + 1;
+      if (anim.swappable && fid) {
+        STATE.gbaV10PalettesUsed = STATE.gbaV10PalettesUsed || {};
+        STATE.gbaV10PalettesUsed[fid] = (STATE.gbaV10PalettesUsed[fid] | 0) + 1;
+      }
+    }
+    return true;
+  }
+
+  function drawBeam(c, fid, len, hScale, clipFwd, timeSec) {
+    if (!isReady()) return false;
+    const sheet = getSheet(fid);
+    if (!sheet) return false;
+    const shaftBox = ATLAS.anims.beam_shaft.frames[Math.floor(timeSec * 16) % 2];
+    const muzzleBox = ATLAS.anims.muzzle_flare.frames[Math.floor(timeSec * 14) % 2];
+    const wrapBox = ATLAS.anims.impact_wrap.frames[Math.floor(timeSec * 14) % 3];
+    const actualLen = clipFwd != null ? Math.max(12, Math.min(len, clipFwd)) : len;
+    const sh = Math.max(16, Math.round(shaftBox[3] * hScale));
+    const sw = shaftBox[2];
+    c.save();
+    c.imageSmoothingEnabled = false;
+    /* 1. Tiled crackling pixel-art beam shaft clipped cleanly at actualLen */
+    c.save();
+    c.beginPath();
+    c.rect(4, -sh, Math.max(4, actualLen - 4), sh * 2);
+    c.clip();
+    const scroll = Math.round((timeSec * 220) % sw);
+    for (let bx = 4 - scroll; bx < actualLen + sw; bx += sw) {
+      c.drawImage(sheet, shaftBox[0], shaftBox[1], shaftBox[2], shaftBox[3], Math.round(bx), -Math.round(sh / 2), sw, sh);
+    }
+    c.restore();
+    /* 2. Muzzle flare at caster's hands (x = 8) */
+    const mw = Math.round(muzzleBox[2] * Math.max(0.85, hScale));
+    const mh = Math.round(muzzleBox[3] * Math.max(0.85, hScale));
+    c.drawImage(sheet, muzzleBox[0], muzzleBox[1], muzzleBox[2], muzzleBox[3], Math.round(8 - mw * 0.42), -Math.round(mh * 0.5), mw, mh);
+    /* 3. Blossoming billowing impact head at the beam tip/contact point so beam NEVER ends in a flat straight rectangle! */
+    const ww = Math.round(wrapBox[2] * Math.max(0.75, hScale * 0.92));
+    const wh = Math.round(wrapBox[3] * Math.max(0.75, hScale * 0.92));
+    c.drawImage(sheet, wrapBox[0], wrapBox[1], wrapBox[2], wrapBox[3], Math.round(actualLen - ww * 0.46), -Math.round(wh * 0.5), ww, wh);
+    c.restore();
+    if (typeof STATE !== 'undefined' && STATE) {
+      STATE.gbaV10SpriteDraws = (STATE.gbaV10SpriteDraws | 0) + 3;
+      STATE.gbaV10BeamDraws = (STATE.gbaV10BeamDraws | 0) + 1;
+      STATE.gbaV10AnimDraws = STATE.gbaV10AnimDraws || {};
+      STATE.gbaV10AnimDraws.beam_shaft = (STATE.gbaV10AnimDraws.beam_shaft | 0) + 1;
+      STATE.gbaV10AnimDraws.muzzle_flare = (STATE.gbaV10AnimDraws.muzzle_flare | 0) + 1;
+      STATE.gbaV10AnimDraws.impact_wrap = (STATE.gbaV10AnimDraws.impact_wrap | 0) + 1;
+    }
+    return true;
+  }
+
+  return {
+    ATLAS, PALETTES, img,
+    isReady, hasFailed: () => failed,
+    getSheet, draw, drawBeam
+  };
+})();
+
 /* ==================== ALL 6 LOCKED 24-FRAME V4 FIGHTERS ==================== */
 const FIGHTERS = [
   {
@@ -4302,7 +4457,7 @@ function drawArena(c) {
 
   /* 6 Bespoke Per-Character INARI VFX Shapes (Zero blur!) */
   for (const a of STATE.arcs) {
-    if (a.meleeFx && a.shape !== 'repercussive_blast') continue; /* v5: melee swings use the fist-to-contact trail instead of legacy crescents */
+    if (a.meleeFx || a.shape === 'repercussive_blast') continue; /* v10: strip legacy geometric repercussive_blast star & melee crescents; 1x pixel-art power_splash handles B power moves */
     if (a.shape === 'plasma_pillar' || a.shape === 'plasma_whip' || a.shape === 'plasma_cone') { STATE.gbaV8ShonArcsSkipped = (STATE.gbaV8ShonArcsSkipped | 0) + 1; continue; } /* v8: no big swing arcs on Shon'Ryu — replaced by crisp DBZ crimson fist-flames on empowered moves */
     drawInariArc(c, a);
   }
@@ -4347,45 +4502,17 @@ function drawArena(c) {
       c.strokeStyle = '#ffffff'; c.lineWidth = 4;
       c.beginPath(); c.arc(-6, 0, pr.r + 6, -0.85, 0.85); c.stroke();
     } else if (pr.kind === 'goldenKiBeam') {
-      /* SON GENZŌ SUPER: SUSTAINED ROARING GOLDEN KAMEHAMEHA BEAM (aimed straight / up-diag / down-diag) */
+      /* v10: 1x GBA pixel-art crackling beam shaft + muzzle flare + blossoming body-wrap impact head (zero flat rectangle!) */
       c.restore();
       c.save();
-      c.translate(pr.x, pr.y);
+      c.translate(Math.round(pr.x), Math.round(pr.y));
       c.rotate(Math.atan2(pr.vy, pr.vx));
       if (pr.v8ClipFwd != null) {
-        /* v8: golden Ki beam terminates at the opponent's body (never shoots past) */
-        c.beginPath(); c.rect(-4000, -4000, 4000 + pr.v8ClipFwd, 8000); c.clip();
         STATE.gbaV8BeamClipDraws = (STATE.gbaV8BeamClipDraws | 0) + 1;
       }
       const k = Math.min(1, pr.life / (pr.maxLife * 0.25));
-      const pulse = 1 + Math.sin(STATE.time * 60) * 0.08;
-      const H = 36 * pulse * k;
-      const L = pr.beamLen || 640;
-      /* Outer fiery orange corona */
-      c.fillStyle = '#FF7700';
-      c.globalAlpha = 0.88;
-      c.fillRect(0, -H * 0.86, L, H * 1.72);
-      /* Blazing golden Ki body */
-      c.fillStyle = '#FFAA11';
-      c.globalAlpha = 0.96;
-      c.fillRect(0, -H * 0.62, L, H * 1.24);
-      /* Blinding white-hot inner beam core */
-      c.fillStyle = '#ffffff';
-      c.globalAlpha = 1;
-      c.fillRect(0, -H * 0.30, L, H * 0.60);
-      /* Huge palm flare starburst */
-      c.fillStyle = '#FFAA11';
-      drawStarburst(c, 8, 0, H * 1.45, H * 0.45, 8);
-      c.fillStyle = '#ffffff';
-      drawStarburst(c, 8, 0, H * 0.95, H * 0.28, 8);
-      /* Stacked expanding sonic rings racing down the beam shaft */
-      for (let r = 0; r < 6; r++) {
-        const rx = ((STATE.time * 520 + r * 95) % 520) + 18;
-        const ry = H * (0.95 + (r % 2) * 0.22);
-        c.strokeStyle = r % 2 === 0 ? '#ffffff' : '#FFF088';
-        c.lineWidth = 3.2;
-        c.beginPath(); c.ellipse(rx, 0, 8, ry, 0, 0, Math.PI * 2); c.stroke();
-      }
+      const fid = (pr.owner && pr.owner.def && pr.owner.def.id) || 'genzo';
+      KBC_VFX10.drawBeam(c, fid, pr.beamLen || 640, Math.max(0.5, k), pr.v8ClipFwd, STATE.time);
     } else if (pr.kind === 'lucienSprayShot') {
       /* v6.7.27: crisp compact pistol round (no laser bar) */
       const ang = Math.atan2(pr.vy, Math.abs(pr.vx) || 1);
@@ -4395,21 +4522,10 @@ function drawArena(c) {
       c.fillStyle = '#FF33AA'; c.fillRect(-4, -1.8, 10, 3.6);
       c.fillStyle = '#FFFFFF'; c.fillRect(0, -1, 5, 2);
     } else if (pr.kind === 'lucienRailBeam') {
-      /* LUCIEN SUPER: FINAL HEAVY PIERCING RAIL BEAM SPANNING THE ENTIRE STAGE! */
+      /* v10: 1x GBA pixel-art neon rose rail beam + muzzle flare + blossoming impact head */
       const k = Math.max(0, pr.life / pr.maxLife);
-      const H = 26 * (0.35 + k * 0.85);
-      const L = pr.beamLen || 640;
-      c.fillStyle = '#240418'; c.globalAlpha = Math.min(0.9, k * 1.5);
-      c.fillRect(0, -H * 0.95, L, H * 1.9);
-      c.fillStyle = '#CC1177'; c.globalAlpha = Math.min(1, k * 1.5);
-      c.fillRect(0, -H * 0.68, L, H * 1.36);
-      c.fillStyle = '#FF33AA';
-      c.fillRect(0, -H * 0.44, L, H * 0.88);
-      c.fillStyle = '#ffffff';
-      c.fillRect(0, -Math.max(3, H * 0.22), L, Math.max(6, H * 0.44));
-      /* Giant 8-point muzzle starburst */
-      c.fillStyle = '#FF33AA'; drawStarburst(c, 6, 0, 52 * k + 14, 12, 8);
-      c.fillStyle = '#ffffff'; drawStarburst(c, 6, 0, 34 * k + 8, 7, 8);
+      if (pr.v8ClipFwd != null) STATE.gbaV8BeamClipDraws = (STATE.gbaV8BeamClipDraws | 0) + 1;
+      KBC_VFX10.drawBeam(c, 'lucien', pr.beamLen || 640, 0.55 + k * 0.45, pr.v8ClipFwd, STATE.time);
     } else if (pr.kind === 'lucienSuperShot') {
       /* LUCIEN SUPER: RAPID FAN-FIRE ROSE-MAGENTA PIERCING TRACER SHOT */
       c.fillStyle = '#240418'; c.fillRect(-52, -7, 74, 14);
@@ -4438,154 +4554,25 @@ function drawArena(c) {
       c.strokeStyle = '#E4B8FF'; c.lineWidth = 2.6;
       c.beginPath(); c.arc(0, 0, R * 0.64, 0, Math.PI * 2); c.stroke();
     } else if (pr.kind === 'crimsonOverloadWave') {
-      /* SHŌN'RYU SUPER: TOWERING GROUND-HUGGING CRIMSON PLASMA TIDAL WAVE (~1.8x taller & wider!) */
-      const pulse = 1 + Math.sin(STATE.time * 48) * 0.05;
-      const H = 80 * pulse; /* reaches from floorY (y+40) all the way up ~116px total! */
-      const floorOff = 40;
-      const topY = floorOff - H * 1.45;
-
-      /* Layer 1: Massive ground-hugging dark ink-shadow wake */
-      c.fillStyle = '#12030A';
-      c.globalAlpha = 0.88;
-      c.beginPath();
-      c.moveTo(54, floorOff);
-      c.lineTo(44, topY + 12);
-      c.lineTo(14, topY - 4);
-      c.lineTo(-26, topY + 26);
-      c.lineTo(-64, topY + 10);
-      c.lineTo(-102, topY + 48);
-      c.lineTo(-132, floorOff);
-      c.closePath(); c.fill();
-
-      /* Layer 2: Deep crimson shadow surge body */
-      c.globalAlpha = 0.95;
-      c.fillStyle = '#8A0618';
-      c.beginPath();
-      c.moveTo(58, floorOff);
-      c.lineTo(48, topY + 18);
-      c.lineTo(22, topY);
-      c.lineTo(-12, topY + 32);
-      c.lineTo(-46, topY + 18);
-      c.lineTo(-78, topY + 54);
-      c.lineTo(-106, floorOff);
-      c.closePath(); c.fill();
-
-      /* Layer 3: Blazing #FF2233 surging plasma tidal wall */
-      c.globalAlpha = 1;
-      c.fillStyle = '#FF2233';
-      c.beginPath();
-      c.moveTo(62, floorOff);
-      c.lineTo(54, topY + 24);
-      c.lineTo(30, topY + 4);
-      c.lineTo(4, topY + 38);
-      c.lineTo(-24, topY + 24);
-      c.lineTo(-50, topY + 58);
-      c.lineTo(-76, floorOff);
-      c.closePath(); c.fill();
-
-      /* Layer 4: Gold-crimson #FFD452 jagged crest & crackling lightning arcs */
-      c.fillStyle = '#FFD452';
-      c.beginPath();
-      c.moveTo(65, floorOff);
-      c.lineTo(58, topY + 30);
-      c.lineTo(38, topY + 10);
-      c.lineTo(26, topY + 44);
-      c.lineTo(38, topY + 66);
-      c.lineTo(22, floorOff);
-      c.closePath(); c.fill();
-
-      /* Layer 5: Blinding white-hot jagged leading crest */
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.moveTo(67, floorOff);
-      c.lineTo(61, topY + 36);
-      c.lineTo(44, topY + 16);
-      c.lineTo(36, topY + 48);
-      c.lineTo(46, topY + 72);
-      c.lineTo(38, floorOff);
-      c.closePath(); c.fill();
-
-      /* Crackling gold/white lightning arcs leaping across the towering wave face */
-      c.strokeStyle = '#FFD452'; c.lineWidth = 2.6;
-      c.beginPath();
-      c.moveTo(46, topY + 22); c.lineTo(18, topY + 48); c.lineTo(32, topY + 64); c.lineTo(-6, floorOff - 8);
-      c.stroke();
-      c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
-      c.beginPath();
-      c.moveTo(34, topY + 32); c.lineTo(-14, topY + 56); c.lineTo(-42, floorOff - 14);
-      c.stroke();
-    } else if (pr.kind === 'crimsonWave') {
+      /* v10: 1x GBA pixel-art SHADOW-KING CRIMSON OVERLOAD tidal plasma wave (zero flat polygon!) */
+      const fi = Math.floor(STATE.time * 16) % 3;
+      const fid = (pr.owner && pr.owner.def && pr.owner.def.id) || 'shon';
+      KBC_VFX10.draw(c, 'crimson_wave', fi, fid, 0, -24, { scale: 1.45, anchorX: 0.55, anchorY: 0.5 });
       STATE.gbaV8CrimsonWaveDraws = (STATE.gbaV8CrimsonWaveDraws | 0) + 1;
-      /* v8 RESTORED original live-game SHŌN'RYU CRIMSON WAVE RELEASE: big, wide, surging jagged crimson cyber-plasma wave crest! */
-      const pulse = 1 + Math.sin(STATE.time * 42) * 0.06;
-      const H = 44 * pulse;
-      /* Layer 1: Lingering dark ink-shadow trail streaming behind the wave */
-      c.fillStyle = '#18040c';
-      c.globalAlpha = 0.84;
-      c.beginPath();
-      c.moveTo(22, 0);
-      c.lineTo(6, -H * 1.06);
-      c.lineTo(-14, -H * 0.78);
-      c.lineTo(-56, -H * 0.92);
-      c.lineTo(-36, -H * 0.34);
-      c.lineTo(-68, 0);
-      c.lineTo(-36, H * 0.34);
-      c.lineTo(-56, H * 0.92);
-      c.lineTo(-14, H * 0.78);
-      c.lineTo(6, H * 1.06);
-      c.closePath(); c.fill();
-
-      /* Layer 2: Deep crimson shadow body */
-      c.globalAlpha = 0.94;
-      c.fillStyle = '#AA0A1A';
-      c.beginPath();
-      c.moveTo(24, 0);
-      c.lineTo(8, -H * 0.96);
-      c.lineTo(-8, -H * 0.62);
-      c.lineTo(-38, -H * 0.76);
-      c.lineTo(-22, -H * 0.24);
-      c.lineTo(-48, 0);
-      c.lineTo(-22, H * 0.24);
-      c.lineTo(-38, H * 0.76);
-      c.lineTo(-8, H * 0.62);
-      c.lineTo(8, H * 0.96);
-      c.closePath(); c.fill();
-
-      /* Layer 3: Blazing crimson #FF2233 surging wave crest */
-      c.globalAlpha = 1;
-      c.fillStyle = '#FF2233';
-      c.beginPath();
-      c.moveTo(28, 0);
-      c.lineTo(14, -H * 0.88);
-      c.lineTo(0, -H * 0.48);
-      c.lineTo(-22, -H * 0.62);
-      c.lineTo(-10, -H * 0.16);
-      c.lineTo(-28, 0);
-      c.lineTo(-10, H * 0.16);
-      c.lineTo(-22, H * 0.62);
-      c.lineTo(0, H * 0.48);
-      c.lineTo(14, H * 0.88);
-      c.closePath(); c.fill();
-
-      /* Layer 4: White-hot jagged leading edge + gold electric rim */
-      c.fillStyle = '#FFD452';
-      c.beginPath();
-      c.moveTo(30, 0);
-      c.lineTo(16, -H * 0.76);
-      c.lineTo(10, -H * 0.36);
-      c.lineTo(16, 0);
-      c.lineTo(10, H * 0.36);
-      c.lineTo(16, H * 0.76);
-      c.closePath(); c.fill();
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.moveTo(31, 0);
-      c.lineTo(18, -H * 0.66);
-      c.lineTo(14, -H * 0.28);
-      c.lineTo(20, 0);
-      c.lineTo(14, H * 0.28);
-      c.lineTo(18, H * 0.66);
-      c.closePath(); c.fill();
+      STATE.gbaV10CrimsonWaveDraws = (STATE.gbaV10CrimsonWaveDraws | 0) + 1;
+    } else if (pr.kind === 'crimsonWave') {
+      /* v10: Shon'Ryu redrawn 1x GBA pixel-art CRIMSON WAVE surging curved plasma crescent! */
+      const fi = Math.floor(STATE.time * 16) % 3;
+      const fid = (pr.owner && pr.owner.def && pr.owner.def.id) || 'shon';
+      if (pr.v8Engulf) {
+        /* On engulf contact, let the 4-stage pixel-art impact_wrap explosion take center stage cleanly */
+        const fade = Math.max(0, Math.min(1, (pr.v8EngulfT || 0) / 0.22));
+        KBC_VFX10.draw(c, 'crimson_wave', fi, fid, -6, 0, { scale: 0.95, alpha: fade * 0.75, anchorX: 0.62, anchorY: 0.5 });
+      } else {
+        KBC_VFX10.draw(c, 'crimson_wave', fi, fid, 0, 0, { scale: 1.0, anchorX: 0.58, anchorY: 0.5 });
+      }
+      STATE.gbaV8CrimsonWaveDraws = (STATE.gbaV8CrimsonWaveDraws | 0) + 1;
+      STATE.gbaV10CrimsonWaveDraws = (STATE.gbaV10CrimsonWaveDraws | 0) + 1;
     } else if (pr.kind === 'steamWave') {
       /* MAGNUS: Blunt angular hexagonal steam ground shock-wedge */
       c.fillStyle = '#061420';
@@ -7517,7 +7504,7 @@ window.__SANDBOX = {
     if (mode) STATE.cpuMode = mode;
     startMatch(true);
   },
-  ready: () => ATLASES_LOADED >= 6 && BG_IMG.complete,
+  ready: () => ATLASES_LOADED >= 6 && BG_IMG.complete && (KBC_VFX10.isReady() || KBC_VFX10.hasFailed()),
   triggerDash: (who, dir) => { const f = STATE.fighters[who]; if (f) triggerDash(f, dir); },
   triggerAttack: (who, mv) => { const f = STATE.fighters[who]; if (f) startAttack(f, mv || 'a1'); },
   triggerSpecial: (who, isDash) => { const f = STATE.fighters[who], foe = STATE.fighters[1 - who]; if (f && foe) startSpecial(f, foe, !!isDash); },
@@ -12642,15 +12629,7 @@ root.FFF_KBC = {
     }
 
     _rigG(c, def, st, ghostAlpha, ghostColor, (whiteHit || guardFlash) ? 'rimWhite' : silMode);
-    if (guardFlash) {
-      c.save();
-      c.globalAlpha = 0.55;
-      c.fillStyle = '#7ce8ff';
-      c.beginPath();
-      c.ellipse(Math.round(st.x), Math.round(st.y - def.h * 0.52), def.w * 0.65, def.h * 0.52, 0, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-    }
+    /* v10: removed flat translucent blue guard oval; crisp sprite rimWhite flash handles guard feedback */
 
     if (needXform) c.restore();
 
@@ -12713,63 +12692,13 @@ root.FFF_KBC = {
     /* Bold GBA punch/kick crescent smear arcs over active attackers */
     for (const f of STATE.fighters) drawCrescentSmear(c, f);
 
-    /* Expanding shockwave rings (Launcher, Meteor Put-Down, Floor Bounce, Special Impact, 10-Hit Cap) */
-    if (STATE.gbaRings) {
-      for (const rg of STATE.gbaRings) {
-        const k = Math.min(1, rg.t / rg.life);
-        const R = 10 + k * rg.maxR;
-        c.save();
-        c.globalAlpha = Math.max(0, (1 - k) * 0.95);
-        c.translate(rg.x, rg.y);
-        if (rg.style === 'floor') c.scale(1.5, 0.36);
-        else if (rg.style === 'up') c.scale(1.18, 0.48);
-        else if (rg.style === 'down') c.scale(1.22, 0.48);
-        c.strokeStyle = rg.col;
-        c.lineWidth = 5.5 * (1 - k) + 1.2;
-        c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke();
-        c.strokeStyle = '#ffffff';
-        c.lineWidth = 2.2 * (1 - k) + 0.6;
-        c.beginPath(); c.arc(0, 0, R * 0.72, 0, Math.PI * 2); c.stroke();
-        c.restore();
-      }
-    }
-
-    /* Big jagged GBA hit sparks + floor dust puffs */
+    /* v10: flat geometric gbaRings ovals and legacy starburst sparks stripped; dust puffs use 1x GBA pixel-art sprites */
+    STATE.gbaV10LegacyRingsStripped = true;
     for (const pt of STATE.particles) {
       const k = Math.max(0, pt.life / pt.maxLife);
-      if (pt.gbaSpark && pt.v5ReplacedSpark) {
-        continue;
-      } else if (pt.gbaSpark) {
-        c.save();
-        c.translate(pt.x, pt.y);
-        c.rotate(pt.rot || 0);
-        const grow = 0.72 + (1 - k) * 0.44;
-        const R = pt.size * grow;
-        const pts = 11;
-        c.globalAlpha = Math.min(1, k * 1.45);
-        c.fillStyle = '#3a1a00';
-        drawStarburst(c, 0, 0, R + 3.2, (R + 3.2) * 0.46, pts);
-        c.fillStyle = '#ff8a1a';
-        drawStarburst(c, 0, 0, R, R * 0.44, pts);
-        c.rotate(Math.PI / pts);
-        c.fillStyle = '#ffd23a';
-        drawStarburst(c, 0, 0, R * 0.76, R * 0.30, pts);
-        c.fillStyle = '#fffbe0';
-        drawStarburst(c, 0, 0, R * 0.38, R * 0.16, pts);
-        c.strokeStyle = '#fff6c4'; c.lineWidth = 2.4;
-        for (let s = -1; s <= 1; s++) {
-          c.beginPath(); c.moveTo(pt.dir * R * 0.55, s * R * 0.26); c.lineTo(pt.dir * R * (1.35 + (1 - k) * 0.35), s * R * 0.58); c.stroke();
-        }
-        c.restore();
-      } else if (pt.gbaDust) {
-        c.save();
-        c.globalAlpha = 0.38 * k;
-        const rr = pt.size * (0.65 + (1 - k) * 0.45);
-        c.fillStyle = '#5a4632';
-        c.beginPath(); c.arc(pt.x + 1, pt.y + 1, rr + 1.2, 0, Math.PI * 2); c.fill();
-        c.fillStyle = pt.color;
-        c.beginPath(); c.arc(pt.x, pt.y, rr, 0, Math.PI * 2); c.fill();
-        c.restore();
+      if (pt.gbaDust) {
+        const fi = k > 0.66 ? 0 : (k > 0.33 ? 1 : 2);
+        KBC_VFX10.draw(c, 'dust_puff', fi, 'shon', pt.x, pt.y + 4, { scale: 0.72, alpha: Math.min(0.85, k * 1.1), anchorY: 0.85 });
       }
     }
     if (STATE.gbaFlashRing) {
@@ -13511,137 +13440,32 @@ root.FFF_KBC = {
     let radiusLogged = 15;
     let colorLogged = '#fae068';
 
+    const pal10 = KBC_VFX10.PALETTES[im.attId] || KBC_VFX10.PALETTES.shon;
     if (tier === 'light') {
-      /* TIER 1 (Image 1): Compact organic cream-white / soft-yellow pixel burst (~14-16px), ZERO black outline */
-      const R = frame === 0 ? 11 : (frame === 1 ? 15 : 16);
-      radiusLogged = 15;
-      colorLogged = '#fae068';
-      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
-      if (frame === 2) c.globalAlpha = Math.max(0, 0.92 * (1 - k * 0.85));
-
-      const lobes = [
-        [0, 0, R * 0.68],
-        [-R * 0.34, -R * 0.24, R * 0.44],
-        [R * 0.36, -R * 0.20, R * 0.42],
-        [-R * 0.28, R * 0.30, R * 0.42],
-        [R * 0.32, R * 0.26, R * 0.40],
-        [0, -R * 0.38, R * 0.36],
-        [0, R * 0.36, R * 0.34]
-      ];
-      /* Outer golden-yellow pixelated jagged rim (#e8b428) */
-      for (const [lx, ly, lr] of lobes) pixCircle2(c, lx, ly, lr, '#e8b428');
-      for (let i = 0; i < 7; i++) {
-        const ang = (i / 7) * Math.PI * 2 + (seed % 7) * 0.35;
-        const dist = R * (0.72 + ((i + seed) % 3) * 0.14);
-        px2(c, Math.cos(ang) * dist - 2, Math.sin(ang) * dist - 2, 4, 4, '#e8b428');
-      }
-      /* Soft warm yellow mid (#fae068) */
-      for (const [lx, ly, lr] of lobes) pixCircle2(c, lx * 0.78, ly * 0.78, Math.max(2, lr * 0.76), '#fae068');
-      /* Bright cream-white center (#fffbe8) */
-      pixCircle2(c, 0, 0, Math.max(4, R * 0.50), '#fffbe8');
-      px2(c, -4, -4, 8, 8, '#fffbe8');
-      /* 5-6 tiny detached 2px pixel spark chips */
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + 0.42 + (seed % 5) * 0.2;
-        const dist = R + 2 + ((i * 3 + seed) % 3) * 2 + (frame === 2 ? k * 5 : 0);
-        px2(c, Math.cos(ang) * dist - 1, Math.sin(ang) * dist - 1, 2, 2, i % 2 === 0 ? '#fffbe8' : '#fae068');
-      }
+      /* TIER 1 (v10): 1x GBA pixel-art compact golden light_hit sprite (3 frames, zero black outline) */
+      radiusLogged = 16;
+      colorLogged = '#FFD838';
+      const fi = frame;
+      KBC_VFX10.draw(c, 'light_hit', fi, im.attId, 0, 0, { scale: 1, flipX: d < 0 });
     } else if (tier === 'finisher') {
-      /* TIER 2 (Image 2): Open HOLLOW radiating pixel-art golden melee-energy burst ring (NO filled center, NO black outline) */
-      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
-      const rInner = frame === 0 ? 7 : (frame === 1 ? 10 : 12 + k * 4);
-      const rOuter = frame === 0 ? 17 : (frame === 1 ? 23 : 25 + k * 4);
-      radiusLogged = 23;
-      colorLogged = '#f8d848';
-      if (frame === 2) c.globalAlpha = Math.max(0, 0.94 * (1 - k * 0.85));
-
-      /* Stepped hollow golden ring at rInner (strictly hollow inside rInner!) */
-      const ringSteps = 24;
-      for (let i = 0; i < ringSteps; i++) {
-        const ang = (i / ringSteps) * Math.PI * 2;
-        const rx = Math.cos(ang) * rInner;
-        const ry = Math.sin(ang) * rInner;
-        px2(c, rx - 1, ry - 1, 2, 2, i % 3 === 0 ? '#fff8d0' : '#f8d848');
-        const rx2 = Math.cos(ang) * (rInner + 2);
-        const ry2 = Math.sin(ang) * (rInner + 2);
-        px2(c, rx2 - 1, ry2 - 1, 2, 2, '#f8d848');
-      }
-      /* 8 uneven pixel-art radiating spikes from rInner to rOuter */
-      const rayCount = 8;
-      for (let i = 0; i < rayCount; i++) {
-        const ang = (i / rayCount) * Math.PI * 2 + (seed % 5) * 0.19;
-        const lenScale = (i % 2 === 0) ? 1.0 : 0.78;
-        const rTip = rInner + (rOuter - rInner) * lenScale;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        for (let rr = rInner; rr <= rTip; rr += 2) {
-          const frac = (rr - rInner) / Math.max(2, rTip - rInner);
-          const col = frac < 0.28 ? '#fff8d0' : (frac < 0.76 ? '#f8d848' : '#e89820');
-          const sz = frac < 0.45 ? 4 : 2;
-          px2(c, ca * rr - sz * 0.5, sa * rr - sz * 0.5, sz, sz, col);
-        }
-      }
-      /* Small detached golden sparks outside the ring */
-      for (let i = 0; i < 6; i++) {
-        const ang = (i / 6) * Math.PI * 2 + 0.35 + (seed % 4) * 0.25;
-        const dist = rOuter + 2 + ((i + seed) % 3) * 2 + (frame === 2 ? k * 4 : 0);
-        px2(c, Math.cos(ang) * dist - 1, Math.sin(ang) * dist - 1, 2, 2, i % 2 === 0 ? '#fff8d0' : '#f8d848');
-      }
+      /* TIER 2 (v10): 1x GBA pixel-art OPEN HOLLOW radiating golden finisher_ring sprite (limb & enemy stay visible through center!) */
+      radiusLogged = 24;
+      colorLogged = '#FFD838';
+      const fi = frame;
+      KBC_VFX10.draw(c, 'finisher_ring', fi, im.attId, 0, 0, { scale: 1, flipX: d < 0 });
     } else if (tier === 'power') {
-      /* TIER 3 (Image 3): Directional white-core pixel-art explosion of power in fighter's signature color, ZERO black outline */
-      const pal = v9PowerPalette(im.attId);
-      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
-      const R = frame === 0 ? 18 : (frame === 1 ? 25 : 27 + k * 4);
-      radiusLogged = 25;
-      colorLogged = pal.mid;
-      if (frame === 2) c.globalAlpha = Math.max(0, 0.94 * (1 - k * 0.85));
-
-      const ox = d * 3;
-      /* Ragged directional splash fingers & outer color lobes */
-      const fingerAngles = [-1.25, -0.78, -0.32, 0.08, 0.46, 0.92, 1.42, 2.35, -2.35];
-      for (let i = 0; i < fingerAngles.length; i++) {
-        const aBase = fingerAngles[i];
-        const ang = d > 0 ? aBase : (Math.PI - aBase);
-        const fLen = R * (Math.abs(aBase) < 1.1 ? (0.86 + ((i + seed) % 3) * 0.12) : 0.62);
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        for (let rr = 4; rr <= fLen; rr += 2) {
-          const frac = rr / fLen;
-          const sz = frac < 0.45 ? 6 : (frac < 0.78 ? 4 : 2);
-          const col = frac > 0.74 ? pal.outer : (frac > 0.44 ? pal.mid : pal.hi);
-          px2(c, ox + ca * rr - sz * 0.5, sa * rr - sz * 0.5, sz, sz, col);
-        }
-      }
-      /* Outer -> mid -> hi pixel splash core */
-      pixCircle2(c, ox, 0, R * 0.56, pal.outer);
-      pixCircle2(c, ox + d * 2, -2, R * 0.48, pal.mid);
-      pixCircle2(c, ox - d * 2, 2, R * 0.42, pal.mid);
-      pixCircle2(c, ox, 0, R * 0.40, pal.hi);
-      /* Bright white-hot pixel core (#ffffff) + short white energy prongs */
-      pixCircle2(c, ox, 0, Math.max(6, R * 0.30), pal.core);
-      for (let i = 0; i < 5; i++) {
-        const aBase = -0.9 + i * 0.45;
-        const ang = d > 0 ? aBase : (Math.PI - aBase);
-        px2(c, ox + Math.cos(ang) * (R * 0.38) - 2, Math.sin(ang) * (R * 0.38) - 2, 4, 4, pal.core);
-      }
-      /* Detached splash energy droplets */
-      for (let i = 0; i < 7; i++) {
-        const aBase = -1.3 + i * 0.42;
-        const ang = d > 0 ? aBase : (Math.PI - aBase);
-        const dist = R + 2 + ((i * 2 + seed) % 3) * 2 + (frame === 2 ? k * 5 : 0);
-        px2(c, ox + Math.cos(ang) * dist - 1, Math.sin(ang) * dist - 1, 2, 2, i % 2 === 0 ? pal.core : pal.mid);
-      }
+      /* TIER 3 (v10): 1x GBA pixel-art directional white-core power_splash sprite palette-swapped in fighter's signature color */
+      radiusLogged = 26;
+      colorLogged = pal10.hex[2];
+      const frac = Math.min(0.999, t / Math.max(0.01, V5.IMPACT_F2));
+      const fi = Math.min(3, Math.floor(frac * 4));
+      KBC_VFX10.draw(c, 'power_splash', fi, im.attId, d * 2, 0, { scale: 1, flipX: d < 0 });
     } else {
-      /* TIER 4 (Images 4-7): Contact ignition flash (full 4-stage billowing explosion + pop-up + streaks + ground crash rendered in v9SpecialExplosions) */
-      const isShon = im.attId === 'shon';
-      const k = frame === 2 ? Math.min(1, (t - V5.IMPACT_F1) / Math.max(0.01, V5.IMPACT_F2 - V5.IMPACT_F1)) : 0;
-      const R = frame === 0 ? 22 : (frame === 1 ? 30 : 32);
+      /* TIER 4 (v10): Contact ignition flash via impact_wrap frame 0 (full 4-stage billowing explosion rendered in v9SpecialExplosions) */
       radiusLogged = 30;
-      colorLogged = isShon ? '#e01c30' : '#ff6818';
-      if (frame === 2) c.globalAlpha = Math.max(0, 0.90 * (1 - k * 0.85));
-      pixCircle2(c, 0, 0, R * 0.88, isShon ? '#e01c30' : '#d82810');
-      pixCircle2(c, -6, -4, R * 0.62, isShon ? '#ff5820' : '#ff6818');
-      pixCircle2(c, 6, 4, R * 0.60, '#ffe058');
-      pixCircle2(c, 0, 0, R * 0.48, '#fffbe0');
-      pixCircle2(c, 0, 0, R * 0.28, '#ffffff');
+      colorLogged = pal10.hex[2];
+      const fi = Math.min(2, frame);
+      KBC_VFX10.draw(c, 'impact_wrap', fi, im.attId, 0, 0, { scale: 0.78, alpha: frame === 2 ? 0.6 : 0.95, flipX: d < 0 });
     }
 
     STATE.gbaV7ExplosionDraws = (STATE.gbaV7ExplosionDraws | 0) + 1;
@@ -14751,7 +14575,7 @@ root.FFF_KBC = {
         sb.crashed = true;
         STATE.v9GroundCrashes = STATE.v9GroundCrashes || [];
         STATE.v9GroundCrashes.push({
-          x: f.x, y: ARENA.floorY - 2, dir: sb.dir, isShon: sb.isShon,
+          x: f.x, y: ARENA.floorY - 2, dir: sb.dir, attId: sb.attId, isShon: sb.isShon,
           t: 0, dur: 0.44, seed: Math.floor((f.x || 0) * 3) % 73
         });
         STATE.gbaV9Stage4Crashes = (STATE.gbaV9Stage4Crashes | 0) + 1;
@@ -14768,197 +14592,84 @@ root.FFF_KBC = {
     return r;
   };
 
-  /* Draw Stage 1 muzzle flare at caster's hands (ZERO black outline) */
+  /* v10 Stage 1 (caster side): 1x GBA pixel-art muzzle_flare sprite palette-swapped in caster's signature color */
   function drawMuzzleFlareV9(c, mf) {
-    const frac = mf.t / mf.dur;
-    const alpha = frac > 0.65 ? Math.max(0, 1 - (frac - 0.65) / 0.35) : 1;
-    const pulse = 1 + 0.14 * Math.sin(mf.t * 48);
-    const R = 14 * pulse * (1 - frac * 0.25);
-    c.save();
-    c.globalAlpha = alpha;
-    c.translate(p2v9(mf.x), p2v9(mf.y));
-    c.imageSmoothingEnabled = false;
-    const outer = mf.isShon ? '#e01c30' : '#f09020';
-    const mid   = mf.isShon ? '#ff6830' : '#ffd848';
-    const core  = '#fffce0';
-    pixCircleV9(c, mf.dir * 2, 0, R, outer);
-    pixCircleV9(c, mf.dir * 4, -2, R * 0.72, mid);
-    pixCircleV9(c, mf.dir * 4, 2, R * 0.68, mid);
-    pixCircleV9(c, mf.dir * 3, 0, R * 0.52, core);
-    px2v9(c, mf.dir * 2 - 2, -2, 6, 4, '#ffffff');
-    /* Tiny muzzle pixel rays */
-    px2v9(c, mf.dir * (R + 2), -2, 4, 2, core);
-    px2v9(c, mf.dir * (R - 2), -R * 0.7, 2, 2, mid);
-    px2v9(c, mf.dir * (R - 2),  R * 0.6, 2, 2, mid);
-    c.restore();
+    const k = Math.min(1, mf.t / mf.dur);
+    const fid = (mf.owner && mf.owner.def && mf.owner.def.id) || (mf.isShon ? 'shon' : 'genzo');
+    const fi = Math.floor(mf.t * 14) % 2;
+    const alpha = Math.max(0, 1 - Math.max(0, k - 0.6) * 2.5);
+    KBC_VFX10.draw(c, 'muzzle_flare', fi, fid, mf.x, mf.y, { scale: 1.0, flipX: mf.dir < 0, alpha });
     STATE.gbaV9MuzzleDraws = (STATE.gbaV9MuzzleDraws | 0) + 1;
   }
 
-  /* Draw Stages 1, 2 & 3 of the Kamehameha 4-Stage Explosion (ZERO black outline) */
+  /* v10 Stages 1, 2, 3: 1x GBA pixel-art billowing body-wrap -> expanding dome -> airborne pixel streaks */
   function drawSpecialExplosionV9(c, ex) {
-    const f = ex.def;
-    if (!f || !f.def) return;
-    const fh = f.def.h || 65;
-    const fw = f.def.w || 26;
-    const cx = p2v9(f.x);
-    const cy = p2v9(f.y - fh * 0.50);
-    const t = ex.t;
+    const def = ex.def;
+    if (!def || !def.def) return;
+    const cx = def.x;
+    const cy = def.y - def.def.h * 0.50;
     const d = ex.dir || 1;
-    const outerCol = ex.isShon ? '#e01c30' : '#d82810';
-    const hotCol   = ex.isShon ? '#ff5820' : '#ff6818';
-    const yelCol   = '#ffe058';
-    const crmCol   = '#fffbe0';
+    const fid = ex.attId || (ex.isShon ? 'shon' : 'genzo');
+    const pal = KBC_VFX10.PALETTES[fid] || KBC_VFX10.PALETTES.shon;
 
-    c.save();
-    c.imageSmoothingEnabled = false;
-
-    if (t < ex.stage1Dur) {
-      /* STAGE 1 (Image 4): Organic billowing multi-lobe pixel explosion wrapping OVER, UNDER, and ACROSS the target's body */
-      const k = t / ex.stage1Dur;
-      const sc = 0.85 + k * 0.25;
-      const lobes = [
-        [0, -fh * 0.36, 15 * sc],
-        [-fw * 0.45, -fh * 0.14, 16 * sc],
-        [ fw * 0.48, -fh * 0.16, 17 * sc],
-        [0,  0, 19 * sc],
-        [-fw * 0.38,  fh * 0.24, 15 * sc],
-        [ fw * 0.42,  fh * 0.26, 16 * sc],
-        [0,  fh * 0.38, 14 * sc],
-        [d * fw * 0.72, -fh * 0.04, 14 * sc]
-      ];
-      /* Outer golden/crimson billowing cloud lobes */
-      for (const [ox, oy, r] of lobes) pixCircleV9(c, cx + ox, cy + oy, r, yelCol);
-      /* Cream-white billowing cloud highlights wrapping the edges */
-      for (let i = 0; i < lobes.length; i++) {
-        const [ox, oy, r] = lobes[i];
-        pixCircleV9(c, cx + ox * 0.88, cy + oy * 0.88, r * 0.76, crmCol);
-      }
-      /* Organic asymmetric hot orange-red / crimson inner flame clusters (DB:AA Image 4 look) */
-      pixCircleV9(c, cx - d * 4, cy - 6, 11 * sc, outerCol);
-      pixCircleV9(c, cx + d * 6, cy + 4, 10 * sc, outerCol);
-      pixCircleV9(c, cx - d * 2, cy - 4, 9 * sc, hotCol);
-      pixCircleV9(c, cx + d * 5, cy + 2, 8 * sc, hotCol);
-      pixCircleV9(c, cx + d * 2, cy - 8, 6 * sc, yelCol);
-      pixCircleV9(c, cx - d * 4, cy + 4, 6 * sc, crmCol);
-      px2v9(c, cx - 2, cy - 4, 6, 4, '#ffffff');
-      /* Jagged pixel blast spikes radiating out */
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2 + (ex.seed % 5) * 0.2;
-        const dist = (22 + (i % 3) * 6) * sc;
-        px2v9(c, cx + Math.cos(ang) * dist - 2, cy + Math.sin(ang) * dist - 2, 4, 4, i % 2 === 0 ? yelCol : hotCol);
-      }
+    if (ex.t < ex.stage1Dur) {
+      /* STAGE 1: Billowing 1x pixel-art explosion wrapping OVER, UNDER & AROUND the opponent's body */
+      const k = ex.t / ex.stage1Dur;
+      const fi = k < 0.33 ? 0 : (k < 0.68 ? 1 : 2);
+      if (k < 0.25 && (def.gbaWhiteFlashFrames || 0) < 2) def.gbaWhiteFlashFrames = 2;
+      KBC_VFX10.draw(c, 'impact_wrap', fi, fid, cx, cy, { scale: 1.0, flipX: d < 0 });
       ex.stagesSeen.s1 = true;
       STATE.gbaV9Stage1Draws = (STATE.gbaV9Stage1Draws | 0) + 1;
-    } else if (t < ex.stage2End) {
-      /* STAGE 2 (Image 5): Swelling billowing white-cream & golden-rimmed pixel cloud dome engulfing target during pop-up */
-      const k = (t - ex.stage1Dur) / (ex.stage2End - ex.stage1Dur);
-      const alpha = k > 0.72 ? Math.max(0, 1 - (k - 0.72) / 0.28) : 1;
-      const sc = 1.05 + k * 0.22;
-      c.globalAlpha = alpha;
-      const dome = [
-        [0, -fh * 0.34, 18 * sc],
-        [-fw * 0.52, -fh * 0.12, 19 * sc],
-        [ fw * 0.55, -fh * 0.10, 20 * sc],
-        [0,  fh * 0.04, 22 * sc],
-        [-fw * 0.44,  fh * 0.28, 17 * sc],
-        [ fw * 0.46,  fh * 0.26, 18 * sc],
-        [d * fw * 0.65, fh * 0.08, 16 * sc]
-      ];
-      /* Golden / crimson outer rim */
-      const rimCol = ex.isShon ? '#e01c30' : '#f0a820';
-      for (const [ox, oy, r] of dome) pixCircleV9(c, cx + ox, cy + oy, r + 2, rimCol);
-      /* Warm yellow mid cloud */
-      for (const [ox, oy, r] of dome) pixCircleV9(c, cx + ox * 0.94, cy + oy * 0.94, r, yelCol);
-      /* Bright white-cream billowing cloud dome */
-      for (const [ox, oy, r] of dome) pixCircleV9(c, cx + ox * 0.82, cy + oy * 0.82, r * 0.78, crmCol);
-      /* Asymmetric billowing cream-white puff highlights with subtle hot glow peeking through (DB:AA Image 5 look) */
-      pixCircleV9(c, cx - d * 5, cy - 6, 9 * sc, yelCol);
-      pixCircleV9(c, cx + d * 6, cy + 5, 8 * sc, hotCol);
-      pixCircleV9(c, cx + d * 4, cy + 3, 6 * sc, yelCol);
-      pixCircleV9(c, cx - d * 3, cy - 8, 8 * sc, '#ffffff');
-      pixCircleV9(c, cx + d * 6, cy - 4, 7 * sc, '#ffffff');
+    } else if (ex.t < ex.stage2End) {
+      /* STAGE 2: Expanding 1x pixel-art energy dome as enemy pops UP & BACK */
+      const k = (ex.t - ex.stage1Dur) / (ex.stage2End - ex.stage1Dur);
+      const fi = k < 0.36 ? 0 : (k < 0.72 ? 1 : 2);
+      const alpha = Math.max(0, 1 - Math.max(0, k - 0.72) * 3.2);
+      KBC_VFX10.draw(c, 'impact_dome', fi, fid, cx - d * 4, cy, { scale: 1.0, flipX: d < 0, alpha });
       ex.stagesSeen.s2 = true;
       STATE.gbaV9Stage2Draws = (STATE.gbaV9Stage2Draws | 0) + 1;
-    }
-
-    if (t >= ex.stage2End - 0.10 && t < ex.stage3End) {
-      /* STAGE 3 (Image 6): Crisp pixel-art directional energy sparks & bright yellow/white trailing streaks off airborne enemy */
-      const k = (t - (ex.stage2End - 0.10)) / (ex.stage3End - (ex.stage2End - 0.10));
-      const alpha = Math.max(0, 1 - k * 0.90);
-      c.globalAlpha = alpha;
-      const streakAngles = [-2.55, -2.10, -1.55, -0.75, 0.55, 2.35];
-      for (let i = 0; i < streakAngles.length; i++) {
-        const aBase = streakAngles[i];
-        const ang = d > 0 ? aBase : (Math.PI - aBase);
-        const len = 14 + ((i * 5 + ex.seed) % 12);
-        const baseR = 6 + k * 14;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        for (let s = 0; s < len; s += 2) {
-          const frac = s / len;
-          const col = frac < 0.35 ? '#ffffff' : (frac < 0.72 ? yelCol : hotCol);
-          const sz = frac < 0.5 ? 4 : 2;
-          px2v9(c, cx + ca * (baseR + s) - sz * 0.5, cy + sa * (baseR + s) - sz * 0.5, sz, sz, col);
+    } else {
+      /* STAGE 3: Crisp 1px pixel-art energy streaks & spark flecks radiating off the airborne target */
+      const k = (ex.t - ex.stage2End) / Math.max(0.01, ex.stage3End - ex.stage2End);
+      c.save();
+      c.imageSmoothingEnabled = false;
+      c.globalAlpha = Math.max(0, 1 - k * 0.9);
+      const rx = Math.round(cx), ry = Math.round(cy);
+      const streakOffsets = [[-10, -24, 14], [9, -18, 12], [-14, -6, 15], [12, 2, 13], [-8, 14, 12], [6, 18, 10]];
+      for (let i = 0; i < streakOffsets.length; i++) {
+        const [ox, oy, len] = streakOffsets[i];
+        const sx = rx + ox - Math.round(d * k * 14);
+        const sy = ry + oy + Math.round(k * 8);
+        const steps = Math.max(3, Math.round(len * (1 - k * 0.45)));
+        for (let s = 0; s < steps; s++) {
+          const px = sx - Math.round(d * s * 1.1);
+          const py = sy - Math.round(s * 0.45);
+          c.fillStyle = s < 2 ? pal.hex[0] : (s < steps * 0.5 ? pal.hex[1] : (s < steps * 0.8 ? pal.hex[2] : pal.hex[3]));
+          c.fillRect(px, py, s < 3 ? 2 : 1, 1);
         }
       }
-      /* Scattering 2px pixel spark chips */
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2 + k * 0.6 + (ex.seed % 4) * 0.3;
-        const dist = 10 + k * 24 + (i % 3) * 4;
-        px2v9(c, cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, 2, 2, i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? yelCol : hotCol));
-      }
+      c.restore();
       ex.stagesSeen.s3 = true;
       STATE.gbaV9Stage3Draws = (STATE.gbaV9Stage3Draws | 0) + 1;
     }
-
-    c.restore();
   }
 
-  /* Draw Stage 4 (Image 7): Crisp ground-impact pixel-art yellow/white shock burst + pixel dust puffs + fading golden sparks */
+  /* v10 Stage 4: 1x GBA pixel-art ground_crash shock burst + rising dust_puff clouds on landing */
   function drawGroundCrashV9(c, gc) {
     const k = Math.min(1, gc.t / gc.dur);
-    const alpha = k > 0.60 ? Math.max(0, 1 - (k - 0.60) / 0.40) : 1;
-    const gx = p2v9(gc.x);
-    const gy = p2v9(gc.y);
-
-    c.save();
-    c.globalAlpha = alpha;
-    c.imageSmoothingEnabled = false;
-
-    /* Flanking pixel dust puffs along floorY (#e8e4d8 / #c8c4b8) */
-    const puffSpread = 14 + k * 18;
-    const puffR = Math.max(4, 10 * (1 - k * 0.35));
-    pixCircleV9(c, gx - puffSpread, gy - 4, puffR, '#c8c4b8');
-    pixCircleV9(c, gx - puffSpread + 2, gy - 6, puffR * 0.72, '#e8e4d8');
-    pixCircleV9(c, gx + puffSpread, gy - 4, puffR, '#c8c4b8');
-    pixCircleV9(c, gx + puffSpread - 2, gy - 6, puffR * 0.72, '#e8e4d8');
-
-    /* Upward/outward jagged yellow/white pixel shock burst underneath the downed back */
-    if (k < 0.78) {
-      const bk = k / 0.78;
-      const rMax = 16 + bk * 10;
-      const rays = [-2.75, -2.25, -1.75, -1.35, -0.85, -0.35];
-      for (let i = 0; i < rays.length; i++) {
-        const ang = rays[i];
-        const len = rMax * (i % 2 === 0 ? 1.0 : 0.78);
-        const ca = Math.cos(ang), sa = Math.sin(ang);
-        for (let rr = 2; rr <= len; rr += 2) {
-          const frac = rr / len;
-          const col = frac < 0.35 ? '#fffbe8' : (frac < 0.76 ? '#ffe058' : '#e8a020');
-          const sz = frac < 0.5 ? 4 : 2;
-          px2v9(c, gx + ca * rr - sz * 0.5, gy + sa * rr - sz * 0.5, sz, sz, col);
-        }
-      }
-      pixCircleV9(c, gx, gy - 4, Math.max(4, 9 * (1 - bk * 0.4)), '#fffbe8');
-    }
-
-    /* Tiny fading golden 2x2 spark specks scattering upward in the air */
-    for (let i = 0; i < 8; i++) {
-      const sx = gx + ((i - 3.5) * 9) + Math.sin(i * 2.1 + gc.seed) * (4 + k * 8);
-      const sy = gy - 8 - k * 28 - (i % 3) * 6;
-      px2v9(c, sx, sy, 2, 2, i % 2 === 0 ? '#fffbe8' : '#ffe058');
-    }
-
-    c.restore();
+    const fid = gc.attId || (gc.isShon ? 'shon' : 'genzo');
+    const fi = k < 0.30 ? 0 : (k < 0.68 ? 1 : 2);
+    const alpha = Math.max(0, 1 - Math.max(0, k - 0.7) * 3.0);
+    /* Bottom-anchored floor shock burst */
+    KBC_VFX10.draw(c, 'ground_crash', fi, fid, gc.x, gc.y + 3, { scale: 1.0, anchorY: 0.90, alpha });
+    /* Rising 1x GBA pixel-art floor dust puffs */
+    const dustFi = k < 0.35 ? 0 : (k < 0.72 ? 1 : 2);
+    const dAlpha = Math.max(0, 0.92 * (1 - k * 0.85));
+    const spread = 12 + k * 24;
+    const rise = k * 8;
+    KBC_VFX10.draw(c, 'dust_puff', dustFi, fid, gc.x - spread, gc.y + 2 - rise, { scale: 0.9, anchorY: 0.85, alpha: dAlpha });
+    KBC_VFX10.draw(c, 'dust_puff', dustFi, fid, gc.x + spread, gc.y + 2 - rise, { scale: 0.9, anchorY: 0.85, alpha: dAlpha, flipX: true });
+    KBC_VFX10.draw(c, 'dust_puff', dustFi, fid, gc.x, gc.y + 1 - rise * 1.25, { scale: 1.0, anchorY: 0.85, alpha: dAlpha });
     STATE.gbaV9Stage4Draws = (STATE.gbaV9Stage4Draws | 0) + 1;
   }
 
@@ -14979,6 +14690,11 @@ root.FFF_KBC = {
     STATE.gbaV9Stage3Draws = 0;
     STATE.gbaV9Stage4Crashes = 0;
     STATE.gbaV9Stage4Draws = 0;
+    STATE.gbaV10SpriteDraws = 0;
+    STATE.gbaV10AnimDraws = {};
+    STATE.gbaV10PalettesUsed = {};
+    STATE.gbaV10BeamDraws = 0;
+    STATE.gbaV10CrimsonWaveDraws = 0;
     for (const f of STATE.fighters || []) { if (f) f.v9SpecialBlasted = null; }
     return r;
   };
@@ -15001,9 +14717,10 @@ root.FFF_KBC = {
     c.restore();
   };
 
-  G.version = 'v9-db-gba';
+  G.version = 'v10-db-gba';
   G.v8 = { SLOW, CHORD, ENGULF, HANG_CEIL, fireChord };
   G.v9 = { PUNCH_MOVES_V9, KICK_MOVES_V9, spawnSpecialExplosion, spawnMuzzleFlare };
+  G.v10 = KBC_VFX10;
 })();
 
 
