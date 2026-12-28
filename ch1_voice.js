@@ -29,7 +29,10 @@
     sota: 'sota', s_boy: 'sota', 'arai sota': 'sota',
     ota: 'ota',
     hall_mon: 'saeki', hall_mong: 'saeki', saeki: 'saeki', 'hall monitor saeki': 'saeki', 'hall monitor': 'saeki',
-    ban: 'ban', shigure: 'ban', ban_shigure: 'ban', enforcer: 'ban', 'ban shigure': 'ban'
+    ban: 'ban', shigure: 'ban', ban_shigure: 'ban', enforcer: 'ban', 'ban shigure': 'ban',
+    /* v6.7.40: locked Nurse's Office bully lines + Tanaka/Mori intro lines */
+    bully1: 'bullies', bully2: 'bullies', bully4: 'bullies',
+    tut1: 'intro_trio', tut2: 'intro_trio', tanaka: 'intro_trio', mori: 'intro_trio'
   };
 
   function canonSpeaker(who) {
@@ -259,6 +262,9 @@
         var A = audioSt();
         if (A && A.ctx && A.ctx.state !== 'running' && root.AUDIO && root.AUDIO.wake) { try { root.AUDIO.wake(); } catch (eW) {} }
         if (clip.kind !== 'bark' && root.FFF_BARK_VOICE) root.FFF_BARK_VOICE.stop('ch1:story');
+        if (clip.kind !== 'bark' && root.FFF_BATTLE_VOICE && typeof root.FFF_BATTLE_VOICE.stopLower === 'function') {
+          try { root.FFF_BATTLE_VOICE.stopLower('ch1:story'); } catch (eBv) {}
+        }
         var ok = lane.play(buf, opt || {});
         if (ok) {
           state.current = { clip: clip, lane: clip.kind === 'bark' ? 'bark' : 'story' };

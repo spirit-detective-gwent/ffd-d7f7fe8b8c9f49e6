@@ -1,0 +1,19 @@
+{
+  "character": "Intro trio (tut1 Tanaka, tut2 Mori)",
+  "lines": [
+    {
+      "id": "tut1_intro_01",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "text": "{slow}Gouki wants him.{/slow}",
+      "mp3": "tut1_intro_01.mp3"
+    },
+    {
+      "id": "tut2_intro_01",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "text": "Gouki wants everybody.",
+      "mp3": "tut2_intro_01.mp3"
+    }
+  ]
+}

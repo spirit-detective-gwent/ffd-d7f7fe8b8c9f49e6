@@ -960,6 +960,19 @@
         "duration_sec": 8.24
       },
       "category": "story"
+    },
+    {
+      "id": "shiraishi_nurse_enter01",
+      "kind": "line",
+      "source": "SCENES.enter1",
+      "source_kind": "dlg",
+      "text": "Let go of me! I kept the clinic shut—I’m not going up there!",
+      "tts_text": "Let go of me! I kept the clinic shut—I’m not going up there!",
+      "mp3": "shiraishi_nurse_enter01.mp3",
+      "audio": {
+        "duration_sec": 4.05
+      },
+      "category": "story"
     }
   ],
   "by_text": {

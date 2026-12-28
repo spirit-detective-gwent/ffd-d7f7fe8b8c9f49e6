@@ -206,5 +206,21 @@
     "Mood barks are written for Chapter 1's dark, deadly-serious tone. No cheerful welcome barks.",
     "Aoi lines that contain runtime {name} are spoken without the placeholder student name so one clip fits every rescued student. The manifest text keeps {name}.",
     "Shared {LEAD}/{PARTNER} and partner wake-up lines are recorded for both Ryo and Aoi."
-  ]
+  ],
+  "phase3": {
+    "bullies": {
+      "character": "Nurse's Office bullies (bully1 Hothead, bully2 Bruiser/Adam, bully4)",
+      "manifest": "bullies/manifest.json",
+      "counts": {
+        "lines": 4
+      }
+    },
+    "intro_trio": {
+      "character": "Intro trio (tut1 Tanaka, tut2 Mori)",
+      "manifest": "intro_trio/manifest.json",
+      "counts": {
+        "lines": 2
+      }
+    }
+  }
 }

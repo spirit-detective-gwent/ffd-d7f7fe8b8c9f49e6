@@ -1,0 +1,33 @@
+{
+  "character": "Nurse's Office bullies (bully1 Hothead, bully2 Bruiser/Adam, bully4)",
+  "lines": [
+    {
+      "id": "bully1_nurse_01",
+      "kind": "line",
+      "source": "SCENES.enter1",
+      "text": "Door’s open now, Sensei. You’re coming up to the gym.",
+      "mp3": "bully1_nurse_01.mp3"
+    },
+    {
+      "id": "bully2_nurse_01",
+      "kind": "line",
+      "source": "SCENES.enter1",
+      "text": "Nobody stays behind closed doors. Gōki wants everyone on the court.",
+      "mp3": "bully2_nurse_01.mp3"
+    },
+    {
+      "id": "bully4_nurse_01",
+      "kind": "line",
+      "source": "SCENES.enter1",
+      "text": "Look who walked in. The delinquent and the new girl who wouldn’t bend.",
+      "mp3": "bully4_nurse_01.mp3"
+    },
+    {
+      "id": "bully1_nurse_02",
+      "kind": "line",
+      "source": "SCENES.enter1",
+      "text": "Wrong office, Kazan. You’re both coming up to the gym too.",
+      "mp3": "bully1_nurse_02.mp3"
+    }
+  ]
+}
