@@ -259,6 +259,9 @@
         var A = audioSt();
         if (A && A.ctx && A.ctx.state !== 'running' && root.AUDIO && root.AUDIO.wake) { try { root.AUDIO.wake(); } catch (eW) {} }
         if (clip.kind !== 'bark' && root.FFF_BARK_VOICE) root.FFF_BARK_VOICE.stop('ch1:story');
+        if (clip.kind !== 'bark' && root.FFF_BATTLE_VOICE && typeof root.FFF_BATTLE_VOICE.stopLower === 'function') {
+          try { root.FFF_BATTLE_VOICE.stopLower('ch1:story'); } catch (eBv) {}
+        }
         var ok = lane.play(buf, opt || {});
         if (ok) {
           state.current = { clip: clip, lane: clip.kind === 'bark' ? 'bark' : 'story' };
