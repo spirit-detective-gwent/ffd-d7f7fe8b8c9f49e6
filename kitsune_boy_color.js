@@ -463,6 +463,8 @@ function pickFrameSlot(st) {
     if (mv === 'a2') return p < 0.30 ? 'kick_1' : 'kick_2';
     if (mv === 'lowA') return p < 0.28 ? 'kick_1' : 'kick_3';
     if (mv === 'upA' || mv === 'a3') return p < 0.30 ? 'launcher_1' : 'launcher_2';
+    /* v6: grounded 4th-hit finisher is a kick; keep kick_2 through active + recovery (never atk_2) */
+    if (mv === 'a4') return p < 0.28 ? 'kick_1' : 'kick_2';
     return 'atk_2';
   }
   if (act === 'special') {
@@ -484,16 +486,76 @@ function pickFrameSlot(st) {
   return 'idle_1';
 }
 
+/* v6: lower Shon'Ryu's grounded extended kick to the defender's upper body.
+   Rotate only the kicking leg; preserve the original sprite scale and planted foot. */
+const V6_SHON_KICK_CACHE = new WeakMap();
+function v6IsShonGroundKick(def, st, slot) {
+  return !!(def && st && def.id === 'shon' && st.state === 'attack' &&
+    (st.curMove === 'a2' || st.curMove === 'a4') && st.onGround !== false && slot === 'kick_2');
+}
+function v6ShonGroundKick(img) {
+  if (V6_SHON_KICK_CACHE.has(img)) return V6_SHON_KICK_CACHE.get(img);
+  const [x, y, w, h, ax, ay] = ATLAS_META.shon.cells.kick_2;
+  const mk = (ww, hh) => { const cv = document.createElement('canvas'); cv.width = ww; cv.height = hh; return cv; };
+  const path = (g) => {
+    g.beginPath();
+    const pts = [[58,42],[112,-5],[125,-5],[125,40],[80,65],[67,79],[60,76],[57,60]];
+    pts.forEach((pt, i) => i ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]));
+    g.closePath();
+  };
+  const leg = mk(w, h), lg = leg.getContext('2d');
+  lg.save(); path(lg); lg.clip(); lg.drawImage(img, x, y, w, h, 0, 0, w, h); lg.restore();
+  lg.drawImage(img, x + 58, y, w - 58, 42, 58, 0, w - 58, 42);
+
+  const body = mk(w, h), bg = body.getContext('2d');
+  bg.drawImage(img, x, y, w, h, 0, 0, w, h);
+  bg.save(); bg.globalCompositeOperation = 'destination-out';
+  path(bg); bg.fill(); bg.fillRect(58, 0, w - 58, 42); bg.restore();
+
+  const out = mk(150, h), g = out.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const solid = img !== ATLAS_IMG.shon;
+  let hipDark = '#0c0a0d', hip = '#2b272b';
+  if (solid) {
+    const sample = lg.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < sample.length; i += 4) {
+      if (sample[i + 3] > 240) {
+        hipDark = hip = 'rgb(' + sample[i] + ',' + sample[i + 1] + ',' + sample[i + 2] + ')';
+        break;
+      }
+    }
+  }
+  const fillPoly = (pts, color) => {
+    g.fillStyle = color; g.beginPath();
+    pts.forEach((pt, i) => i ? g.lineTo(pt[0], pt[1]) : g.moveTo(pt[0], pt[1]));
+    g.closePath(); g.fill();
+  };
+  fillPoly([[53,61],[62,51],[76,53],[77,72],[62,79],[53,76]], hipDark);
+  fillPoly([[55,62],[63,54],[74,56],[74,69],[62,76],[55,74]], hip);
+  g.save(); g.translate(54,70); g.rotate(42 * Math.PI / 180); g.drawImage(leg,-54,-70); g.restore();
+  g.drawImage(body,0,0);
+  const result = { img: out, cell: [0,0,150,h,ax,ay] };
+  V6_SHON_KICK_CACHE.set(img,result);
+  return result;
+}
+
 function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
   if (st && st.superHidden && !ghostAlpha) return;
   const meta = ATLAS_META[def.id];
-  const img = silMode === 'white'
+  let img = silMode === 'white'
     ? (WHITE_ATLAS[def.id] || ATLAS_IMG[def.id])
     : (silMode === 'tint'
       ? (TINT_ATLAS[def.id] || ATLAS_IMG[def.id])
       : (ghostAlpha ? (TINT_ATLAS[def.id] || ATLAS_IMG[def.id]) : ATLAS_IMG[def.id]));
   const slot = st.frameSlot || pickFrameSlot(st);
-  const cell = meta && meta.cells[slot] ? meta.cells[slot] : (meta ? meta.cells.idle_1 : null);
+  let cell = meta && meta.cells[slot] ? meta.cells[slot] : (meta ? meta.cells.idle_1 : null);
+  let kickTint = null, kickWhite = null;
+  if (v6IsShonGroundKick(def, st, slot) && img && (img.complete || img instanceof HTMLCanvasElement) && (img.width || img.naturalWidth)) {
+    const derived = v6ShonGroundKick(img);
+    img = derived.img; cell = derived.cell;
+    if (TINT_ATLAS[def.id]) kickTint = v6ShonGroundKick(TINT_ATLAS[def.id]).img;
+    if (WHITE_ATLAS[def.id]) kickWhite = v6ShonGroundKick(WHITE_ATLAS[def.id]).img;
+  }
   const scale = meta ? meta.scale : 0.5;
   const act = st.state || 'idle';
 
@@ -577,16 +639,16 @@ function drawFighterRig(c, def, st, ghostAlpha, ghostColor, silMode) {
     const prevSmooth = c.imageSmoothingEnabled;
     c.imageSmoothingEnabled = false;
     if (silMode === 'rimWhite') {
-      const tintImg = TINT_ATLAS[def.id];
-      const whiteImg = WHITE_ATLAS[def.id];
+      const tintImg = kickTint || TINT_ATLAS[def.id];
+      const whiteImg = kickWhite || WHITE_ATLAS[def.id];
       if (tintImg) {
         c.drawImage(tintImg, cx0, cy0, cw, ch, dx - 2, dy, dw, dh);
         c.drawImage(tintImg, cx0, cy0, cw, ch, dx + 2, dy, dw, dh);
       }
       c.drawImage(whiteImg || img, cx0, cy0, cw, ch, dx, dy, dw, dh);
     } else if (silMode === 'rimTint') {
-      const tintImg = TINT_ATLAS[def.id];
-      const whiteImg = WHITE_ATLAS[def.id];
+      const tintImg = kickTint || TINT_ATLAS[def.id];
+      const whiteImg = kickWhite || WHITE_ATLAS[def.id];
       if (whiteImg) {
         c.drawImage(whiteImg, cx0, cy0, cw, ch, dx - 2, dy, dw, dh);
         c.drawImage(whiteImg, cx0, cy0, cw, ch, dx + 2, dy, dw, dh);
@@ -2674,7 +2736,8 @@ function applyHit(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
       x: hitX, y: hitY,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (launch ? 95 : 0),
       life: 0.18 + Math.random() * 0.15, maxLife: 0.33,
-      size: 2.5 + Math.random() * 3.8, color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? att.def.accent : att.def.accent2)
+      size: 2.5 + Math.random() * 3.8, color: i % 3 === 0 ? '#ffffff' : (i % 3 === 1 ? att.def.accent : att.def.accent2),
+      v6HiddenDebris: true
     });
   }
 
@@ -4551,6 +4614,7 @@ function drawArena(c) {
   for (const pt of STATE.particles) {
     const k = pt.life / pt.maxLife;
     c.save(); c.globalAlpha = k;
+    if (pt.v6HiddenDebris || pt.gbaDust) { c.restore(); continue; } /* dust is rendered once, as soft puffs, by the GBA layer */
     if (pt.star && pt.legacyHitStar) { c.restore(); continue; } /* v5: replaced by compact color-tinted impact burst */
     if (pt.star) {
       c.translate(pt.x, pt.y);
@@ -7546,7 +7610,10 @@ function v10BuildStage(si) {
      ends (artBot ~531). Paint runs from the back ledge all the way to the bottom of the stage
      cache so the flat foreground slab is fully replaced by textured pavement. */
   (function paintV5Ground() {
-    const FY = ARENA.floorY;
+    /* v6 (Erik): drop the painted pavement top edge back down to the base of the back fence /
+       front lip of the rooftop art (artBot ~531 in stage-cache coords) so the whole purple
+       skyline + fence stays visible above the textured rooftop floor, exactly like v4. */
+    const FY = ARENA.floorY - Math.round(460 * 0.62) + 460;
     const GX0 = V8C_X, GX1 = V8C_X + V8C_W, GW = V8C_W;
     const GB = V8C_Y + V8C_H;
     const GH = GB - FY;
@@ -9419,6 +9486,8 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     if (st && st.state === 'attack' && st.curMove === 'a4') {
       const fid = st.def ? st.def.id : '';
       const p = Math.min(0.999, (st.atkT || 0) / Math.max(0.05, st.atkTotal || 0.3));
+      /* v6: a4 is a strictly grounded kick finisher; hold kick_2 through recovery (no phantom punch) */
+      if (fid !== 'lucien' && ATLAS_META[fid] && ATLAS_META[fid].cells.kick_2) return p < 0.28 ? 'kick_1' : 'kick_2';
       if (fid === 'lucien') return p < 0.35 ? 'launcher_1' : 'kick_4';
       return p < 0.30 ? 'launcher_1' : (p < 0.75 ? 'launcher_2' : 'kick_4');
     }
@@ -10717,7 +10786,8 @@ simStep = function (dt) {
           vy: -18 - Math.random() * 24,
           life: 0.32, maxLife: 0.32,
           size: 6 + Math.random() * 4,
-          color: Math.random() < 0.5 ? '#e8eef5' : '#b8c4d4'
+          color: Math.random() < 0.5 ? '#e8eef5' : '#b8c4d4',
+      v6HiddenDebris: true
         });
       }
     }
@@ -11900,7 +11970,7 @@ root.FFF_KBC = {
         def.hitstun = Math.max(def.hitstun || 0, 0.62);
         def.kbSmokeT = 0.45;
         gbaFloorWake(def.x, ARENA.floorY, att.facing);
-        gbaShockRing((att.x + def.x) * 0.5, def.y - def.def.h * 0.5, '#ffbb44', 52, 'radial');
+        /* v6: the single tinted contact starburst replaces the finisher's overlapping ring. */
       } else if (isAtk && cm === 'upA') {
         /* Reliable B Launcher: clean high launch under full gravity + upward shockwave */
         def.onGround = false;
@@ -12396,6 +12466,7 @@ root.FFF_KBC = {
     let hx, hy, tx, ty, hasFoe = false;
     if (isSlam) { hx = f.x + dir * fh * 0.10; hy = f.y - fh * 0.30; }
     else if (isLaunch) { hx = f.x + dir * fh * 0.20; hy = f.y - fh * 0.46; }
+    else if (isKick && f.def.id === 'shon' && f.onGround && (cm === 'a2' || cm === 'a4')) { hx = f.x + dir * 30; hy = f.y - 51; }
     else if (isKick) { hx = f.x + dir * fh * 0.30; hy = f.y - fh * 0.40; }
     else { hx = f.x + dir * fh * 0.34; hy = f.y - fh * 0.60; }
     tx = hx + dir * fh * 0.42; ty = hy;
@@ -12406,6 +12477,10 @@ root.FFF_KBC = {
         tx = foe.x - dir * Math.max(2, foe.def.w * 0.10);
         ty = foe.y - foe.def.h * (isSlam ? 0.50 : 0.55);
         if (isLaunch) ty = foe.y - foe.def.h * 0.50;
+        if (f.def.id === 'shon' && f.onGround && (cm === 'a2' || cm === 'a4')) {
+          tx = Math.min(signedDist, 47) * dir + f.x;
+          ty = f.y - 51;
+        }
       }
     }
     /* Strike travels from the hand toward the contact point; make sure the hand is behind the tip */
@@ -12428,8 +12503,8 @@ root.FFF_KBC = {
     const alpha = Math.max(0.30, (1 - frac * 0.45) * (isHeavy ? 0.98 : 0.95));
     /* v5b straight fist-to-contact trail: narrow at the hand, slightly wider toward contact,
        rounded tip ending exactly at (tx, ty). No bow, no bulge past the contact point. */
-    const wHand = isHeavy ? 2.6 : 2.0;
-    const wTip = isHeavy ? 6.2 : 4.8;
+    const wHand = isHeavy ? 1.8 : 1.4;
+    const wTip = isHeavy ? 4.2 : 3.2;
 
     c.save();
     c.globalAlpha = alpha;
@@ -12452,22 +12527,9 @@ root.FFF_KBC = {
     trail(1.0, pal.main);
     trail(0.46, '#ffffff');
 
-    c.strokeStyle = pal.accent;
-    c.globalAlpha = alpha * 0.85;
-    c.lineWidth = 1.4;
-    for (const s of [-1, 1]) {
-      const ox = nx * s * (wTip + 3), oy = ny * s * (wTip + 3);
-      c.beginPath();
-      c.moveTo(hx + ox - ux * 4, hy + oy - uy * 4);
-      c.lineTo(hx + ox + ux * len * 0.55, hy + oy + uy * len * 0.55);
-      c.stroke();
-    }
-
-    c.globalAlpha = alpha;
-    c.fillStyle = pal.main;
-    c.beginPath(); c.arc(hx, hy, isHeavy ? 4.2 : 3.2, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#ffffff';
-    c.beginPath(); c.arc(hx, hy, isHeavy ? 2.2 : 1.6, 0, Math.PI * 2); c.fill();
+    /* v6: DBAA-style clean simplicity - no side streaks or hand blobs; one subtle motion trail
+       running only from the striking limb to the contact point. */
+    STATE.gbaV6CleanSmear = (STATE.gbaV6CleanSmear | 0) + 1;
     c.restore();
   }
 
@@ -12529,6 +12591,8 @@ root.FFF_KBC = {
         c.scale(1 - 0.08 * coilK, 1 + 0.05 * coilK);
         st.gbaAnticipationSeen = true;
         STATE.gbaAnticipationCount = (STATE.gbaAnticipationCount || 0) + 1;
+      } else if (striking && v6IsShonGroundKick(def, st, st.frameSlot || pickFrameSlot(st))) {
+        /* Keep the horizontal kick at its native scale so the boot meets the contact spark. */
       } else if (striking) {
         c.rotate((st.facing || 1) * 0.08);
         c.scale(1.10, 0.94);
@@ -12554,9 +12618,19 @@ root.FFF_KBC = {
     if (tremble) {
       c.save();
       c.translate(Math.round(st.x), Math.round(st.y));
-      c.globalAlpha = 0.28 + 0.10 * Math.sin(STATE.time * 18);
-      c.fillStyle = '#7fb8ff';
-      c.fillRect(-def.w * 0.7, -def.h, def.w * 1.4, def.h);
+      /* v6: blue rectangular stun box removed (Erik). Only 3 tiny golden dizzy sparks orbit above the head. */
+      STATE.gbaCounterStunBoxRemoved = true;
+      c.globalAlpha = 0.95;
+      for (let k = 0; k < 3; k++) {
+        const ang = STATE.time * 7 + k * (Math.PI * 2 / 3);
+        const sxk = Math.cos(ang) * def.w * 0.42;
+        const syk = -def.h - 5 + Math.sin(ang) * 2.2;
+        const sz = (Math.sin(ang) > -0.2) ? 3 : 2;
+        c.fillStyle = '#7a4a00';
+        c.fillRect(Math.round(sxk - sz / 2) - 1, Math.round(syk - sz / 2) - 1, sz + 2, sz + 2);
+        c.fillStyle = k === 1 ? '#fff6c4' : '#ffe066';
+        c.fillRect(Math.round(sxk - sz / 2), Math.round(syk - sz / 2), sz, sz);
+      }
       const frac = Math.max(0, Math.min(1, (st.gbaCaught ? 1 : st.gbaStunT / (st.gbaStunMax || 1))));
       const cy = -def.h * 0.52, R = def.h * 0.62;
       c.globalAlpha = 0.9;
@@ -12650,8 +12724,8 @@ root.FFF_KBC = {
         c.restore();
       } else if (pt.gbaDust) {
         c.save();
-        c.globalAlpha = 0.56 * k;
-        const rr = pt.size * (1.2 + (1 - k) * 0.9);
+        c.globalAlpha = 0.38 * k;
+        const rr = pt.size * (0.65 + (1 - k) * 0.45);
         c.fillStyle = '#5a4632';
         c.beginPath(); c.arc(pt.x + 1, pt.y + 1, rr + 1.2, 0, Math.PI * 2); c.fill();
         c.fillStyle = pt.color;
@@ -13326,65 +13400,62 @@ root.FFF_KBC = {
       const ba = st.byAttacker[im.attId];
       if (ba) ba.frames['f' + frame]++;
     }
-    /* Crisp compact GBA hit spark. Radius ~18-26 px light, ~26-34 px heavy. */
-    const Rmax = im.heavy ? 24 : 17;
+    /* v6: DBAA-style simple, crisp 3-frame pixel starburst right in the contact gap.
+       No extra streaks / debris. Tinted to the attacker's signature colors. */
     const d = im.dir || 1;
     const main = im.pal.main, accent = im.pal.accent;
-    const x = Math.round(im.def ? (im.def.x - d * Math.max(2, im.def.def.w * 0.10)) : im.x);
-    const y = Math.round(im.def ? (im.def.y - im.def.def.h * (im.move === 'air4' ? 0.50 : 0.55)) : im.y);
+    let x, y;
+    if (im.contactX != null) { x = Math.round(im.contactX); y = Math.round(im.contactY); }
+    else {
+      x = Math.round(im.def ? (im.def.x - d * Math.max(2, im.def.def.w * 0.10)) : im.x);
+      y = Math.round(im.def ? (im.def.y - im.def.def.h * (im.move === 'air4' ? 0.50 : 0.55)) : im.y);
+    }
     const pxr = (xx, yy, ww, hh, col) => { c.fillStyle = col; c.fillRect(Math.round(xx), Math.round(yy), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh))); };
     c.save();
     c.translate(x, y);
     c.imageSmoothingEnabled = false;
+    const heavyK = im.heavy ? 1.22 : 1.0;
     if (frame === 0) {
-      const R = Rmax * 0.62;
+      const R = 11 * heavyK;
       c.fillStyle = 'rgba(10,4,16,0.85)';
-      drawStarburst(c, 0, 0, R + 2, (R + 2) * 0.30, 4);
+      drawStarburst(c, 0, 0, R + 2, (R + 2) * 0.34, 4);
       c.rotate(Math.PI / 4);
       c.fillStyle = main;
-      drawStarburst(c, 0, 0, R * 0.78, R * 0.26, 4);
+      drawStarburst(c, 0, 0, R * 0.72, R * 0.26, 4);
       c.rotate(-Math.PI / 4);
       c.fillStyle = accent;
-      drawStarburst(c, 0, 0, R, R * 0.24, 4);
+      drawStarburst(c, 0, 0, R, R * 0.26, 4);
       c.fillStyle = '#ffffff';
-      drawStarburst(c, 0, 0, R * 0.55, R * 0.20, 4);
-      pxr(-2.5, -2.5, 5, 5, '#ffffff');
+      drawStarburst(c, 0, 0, R * 0.52, R * 0.22, 4);
+      pxr(-2, -2, 4, 4, '#ffffff');
     } else if (frame === 1) {
-      const k = (t - V5.IMPACT_F0) / (V5.IMPACT_F1 - V5.IMPACT_F0);
-      const R = Rmax * (0.62 + 0.22 * k);
+      const R = 17 * heavyK;
       c.fillStyle = 'rgba(10,4,16,0.85)';
-      drawStarburst(c, 0, 0, R * 0.62 + 2, R * 0.28 + 1, 8);
+      drawStarburst(c, 0, 0, R + 2, (R + 2) * 0.40, 8);
       c.fillStyle = main;
-      drawStarburst(c, 0, 0, R * 0.62, R * 0.28, 8);
+      drawStarburst(c, 0, 0, R, R * 0.40, 8);
+      c.rotate(Math.PI / 8);
+      c.fillStyle = accent;
+      drawStarburst(c, 0, 0, R * 0.66, R * 0.30, 8);
+      c.rotate(-Math.PI / 8);
       c.fillStyle = '#ffffff';
-      drawStarburst(c, 0, 0, R * 0.30, R * 0.14, 8);
-      const streaks = [-2.35, -1.45, -0.55, 0.45, 1.35, 2.25];
-      for (let s = 0; s < streaks.length; s++) {
-        const ang = streaks[s];
-        const r0 = R * 0.36, r1 = R * (0.58 + k * 0.05);
-        const ax = Math.cos(ang) * (Math.cos(ang) * d < 0 ? 0.75 : 1.0);
-        const ay = Math.sin(ang);
-        c.strokeStyle = 'rgba(10,4,16,0.75)'; c.lineWidth = 3.4;
-        c.beginPath(); c.moveTo(ax * r0, ay * r0); c.lineTo(ax * r1, ay * r1); c.stroke();
-        c.strokeStyle = s % 2 ? accent : main; c.lineWidth = 1.8;
-        c.beginPath(); c.moveTo(ax * r0, ay * r0); c.lineTo(ax * r1, ay * r1); c.stroke();
-      }
+      drawStarburst(c, 0, 0, R * 0.34, R * 0.18, 8);
+      pxr(-2, -2, 4, 4, '#ffffff');
     } else {
       const k = (t - V5.IMPACT_F1) / (V5.IMPACT_F2 - V5.IMPACT_F1);
-      const R = Rmax * (0.80 + 0.20 * k);
-      c.globalAlpha = Math.max(0, 0.95 * (1 - k));
-      for (let s = 0; s < 7; s++) {
-        const ang = -2.5 + s * 0.8 + im.seed * 0.03;
-        const rr = R * (0.62 + k * 0.36);
-        const ex = Math.cos(ang) * rr, ey = Math.sin(ang) * rr;
-        const sz = 3.2 * (1 - k * 0.5) + 1;
-        pxr(ex - sz / 2 - 1, ey - sz / 2 - 1, sz + 2, sz + 2, 'rgba(10,4,16,0.7)');
-        pxr(ex - sz / 2, ey - sz / 2, sz, sz, s % 2 ? accent : main);
-      }
-      c.globalAlpha = Math.max(0, 0.7 * (1 - k));
+      const R = (15 + 4 * k) * heavyK;
+      c.globalAlpha = Math.max(0, 0.95 * (1 - k * 0.85));
+      c.fillStyle = 'rgba(10,4,16,0.75)';
+      drawStarburst(c, 0, 0, R + 1.5, (R + 1.5) * 0.42, 8);
+      c.fillStyle = main;
+      drawStarburst(c, 0, 0, R, R * 0.42, 8);
+      c.fillStyle = accent;
+      drawStarburst(c, 0, 0, R * 0.55, R * 0.26, 8);
+      c.globalAlpha = Math.max(0, 0.8 * (1 - k));
       pxr(-1.5, -1.5, 3, 3, '#ffffff');
     }
     c.restore();
+    STATE.gbaV6SparkDraws = (STATE.gbaV6SparkDraws | 0) + 1;
   }
 
   const _daV5 = drawArena;
@@ -13418,7 +13489,148 @@ root.FFF_KBC = {
   window.__SANDBOX.gba.V5 = V5;
 })();
 
+/* ======================= DRAGON BALL v6 CLEAN SILHOUETTE SPACING & POLISH =======================
+   Erik, Dec 28 2026:
+   1. Shon'Ryu a4 recovery stays on the kick (kick_1 -> kick_2), never a phantom atk_2 punch.
+   2. Blue rectangular counter-stun box removed (handled in drawFighterRig).
+   3. Painted floor top edge lowered to the back-fence base (handled in v10BuildStage).
+   4. Clean DBAA strike spacing: grounded pushbox 46 px (52 px while a kick a2/a4 is out), lunges
+      cannot push the attacker closer than minDist, reach +9 px, crisp tinted contact spark in the gap. */
+(function () {
+  const V6 = { MIN_GROUND: 46, MIN_KICK: 52, REACH_BONUS: 9 };
+  const KICK_MOVES = ['a2', 'a4', 'lowA'];
+  const GROUND_MOVES = ['a1', 'a2', 'a3', 'a4', 'lowA', 'upA', 'meleeA'];
+
+  /* Reach +9 px on grounded strikes so every hit still connects at clean boot-tip / fist-tip distance */
+  if (typeof FIGHTERS !== 'undefined') {
+    for (const fd of FIGHTERS) {
+      if (!fd || !fd.moves || fd.v6ReachBoosted) continue;
+      for (const k of GROUND_MOVES) if (fd.moves[k] && fd.moves[k].reach) fd.moves[k].reach += V6.REACH_BONUS;
+      fd.v6ReachBoosted = true;
+    }
+  }
+
+  /* ---------- 1. a4 frame slot: explicit kick branch in the outermost picker ---------- */
+  const _pfsV6 = pickFrameSlot;
+  pickFrameSlot = function (st) {
+    if (st && st.state === 'attack' && st.curMove === 'a4') {
+      const fid = st.def ? st.def.id : '';
+      const cells = ATLAS_META[fid] && ATLAS_META[fid].cells;
+      if (fid !== 'lucien' && cells && cells.kick_2) {
+        if (STATE.hitstop > 0 && st.atkHit) return cells.kick_2 ? 'kick_2' : 'kick_1';
+        const p = Math.min(0.999, (st.atkT || 0) / Math.max(0.05, st.atkTotal || 0.3));
+        return (p < 0.28 && !st.atkHit) ? (cells.kick_1 ? 'kick_1' : 'kick_2') : 'kick_2';
+      }
+    }
+    return _pfsV6(st);
+  };
+
+  /* ---------- 4. Grounded silhouette separation ---------- */
+  function kicking(f) { return !!(f && f.state === 'attack' && f.onGround && KICK_MOVES.includes(f.curMove)); }
+  function minDistFor(a, b) {
+    for (const [f, foe] of [[a, b], [b, a]]) {
+      if (kicking(f) && f.def.id === 'shon' && (f.curMove === 'a2' || f.curMove === 'a4')) {
+        return Math.max(V6.MIN_KICK, 48 + foe.def.w * 0.5 + 1);
+      }
+    }
+    return (kicking(a) || kicking(b)) ? V6.MIN_KICK : V6.MIN_GROUND;
+  }
+  function groundedPair(a, b) {
+    return a && b && a.onGround && b.onGround &&
+      a.y >= ARENA.floorY - 2 && b.y >= ARENA.floorY - 2 &&
+      a.state !== 'ko' && b.state !== 'ko' && a.state !== 'ringout' && b.state !== 'ringout' &&
+      !a.gbaFloorPhase && !b.gbaFloorPhase;
+  }
+  function separateGrounded() {
+    const fs = STATE.fighters;
+    if (!fs || fs.length < 2 || STATE.screen !== 'fight') return;
+    const a = fs[0], b = fs[1];
+    if (!groundedPair(a, b)) return;
+    const minD = minDistFor(a, b);
+    const dx = b.x - a.x;
+    const dist = Math.abs(dx);
+    if (dist >= minD - 0.01) return;
+    const s = dx >= 0 ? 1 : (dx < 0 ? -1 : (a.facing || 1));
+    const need = minD - dist;
+    const aAtk = a.state === 'attack' || a.state === 'special';
+    const bAtk = b.state === 'attack' || b.state === 'special';
+    /* The lunging attacker gives way first so the defender is never shoved through its own knockback */
+    let shareA = 0.5;
+    if (aAtk && !bAtk) shareA = 1;
+    else if (bAtk && !aAtk) shareA = 0;
+    let moveA = need * shareA, moveB = need * (1 - shareA);
+    let na = a.x - s * moveA, nb = b.x + s * moveB;
+    if (na < ARENA.leftWall) { nb += ARENA.leftWall - na; na = ARENA.leftWall; }
+    if (na > ARENA.rightWall) { nb -= na - ARENA.rightWall; na = ARENA.rightWall; }
+    if (nb > ARENA.rightWall) { na -= nb - ARENA.rightWall; nb = ARENA.rightWall; }
+    if (nb < ARENA.leftWall) { na += ARENA.leftWall - nb; nb = ARENA.leftWall; }
+    a.x = Math.max(ARENA.leftWall, Math.min(ARENA.rightWall, na));
+    b.x = Math.max(ARENA.leftWall, Math.min(ARENA.rightWall, nb));
+    /* Stop inward lunge velocity so the next frame doesn't re-close the gap */
+    if ((a.vx || 0) * s > 0 && aAtk) a.vx = 0;
+    if ((b.vx || 0) * s < 0 && bAtk) b.vx = 0;
+    STATE.gbaV6Separations = (STATE.gbaV6Separations | 0) + 1;
+  }
+  const _sfV6 = stepFight;
+  stepFight = function (rawDt) {
+    const r = _sfV6(rawDt);
+    /* Hold the defender at the boot for the main contact spark, then release normal knockback. */
+    for (const im of (STATE.hitImpacts || [])) {
+      const d = im.def, a = im.v6Att;
+      if (!a || !d || im.t >= 0.125) continue;
+      if (!STATE.fighters.includes(a) || !STATE.fighters.includes(d)) continue;
+      if (a.state !== 'attack' || a.curMove !== im.move || d.state !== 'hit' || !d.onGround || d.gbaFloorPhase) continue;
+      d.x = im.v6HoldX;
+      a.x = im.v6AttX;
+    }
+    separateGrounded();
+    return r;
+  };
+
+  /* Record separation at the moment each grounded hit connects */
+  const _ahV6 = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    const hpBefore = def ? def.hp : 0;
+    const cm = att ? att.curMove : '';
+    const r = _ahV6(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+    if (att && def && att !== def && def.hp !== hpBefore) {
+      separateGrounded();
+      if (att.onGround && def.onGround) {
+        STATE.gbaV6HitGaps = STATE.gbaV6HitGaps || [];
+        STATE.gbaV6HitGaps.push({ move: cm || att.state, gap: +Math.abs(def.x - att.x).toFixed(1), att: att.def.id });
+        if (STATE.gbaV6HitGaps.length > 40) STATE.gbaV6HitGaps.shift();
+      }
+      /* Place the crisp spark in the contact gap at the defender's front edge */
+      const im = (STATE.hitImpacts || []).slice(-1)[0];
+      if (im && im.def === def && im.contactX == null) {
+        const dir = im.dir || 1;
+        im.contactX = def.x - dir * (def.def.w * 0.5 + 3);
+        im.contactY = def.y - def.def.h * (cm === 'a2' || cm === 'a4' || cm === 'lowA' ? 0.50 : 0.58);
+        if (att.def.id === 'shon' && att.onGround && def.onGround && (cm === 'a2' || cm === 'a4')) {
+          const boot = att.x + dir * 47;
+          const front = def.x - dir * (def.def.w * 0.5 + 1);
+          const gap = (front - boot) * dir;
+          im.contactX = gap > 4 ? boot + dir * Math.min(gap, 8) * 0.5 : boot;
+          im.contactY = att.y - 51;
+          if (def.hp > 0 && def.state === 'hit' && gap <= 12) {
+            im.v6Att = att;
+            im.v6HoldX = def.x;
+            im.v6AttX = att.x;
+          }
+        }
+      }
+    }
+    return r;
+  };
+
+  window.__SANDBOX.gba.version = 'v6-db-gba';
+  window.__SANDBOX.gba.V6 = V6;
+  window.__SANDBOX.gba.pickFrameSlot = (st) => pickFrameSlot(st);
+  window.__SANDBOX.gba.minDistFor = minDistFor;
 })();
+
+})();
+
 
 
 
