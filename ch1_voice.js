@@ -12,7 +12,8 @@
   if (root.CH1_VOICE) return;
 
   var BASE_URL = 'voice_pack/ch1/';
-  var MAX_CACHE = 40;
+  var MAX_CACHE = 48; /* v6.7.46: room for the current line + 3-4 lookahead preloads */
+  var LOOKAHEAD = 4;
   var BARK_CHAR_CD_MS = 9000;
   var BARK_TRY_MS = 14000;
   var BARK_CHANCE = 0.6;
@@ -262,7 +263,29 @@
     try { if (root.FFF_BARK_VOICE) root.FFF_BARK_VOICE.stop(why); } catch (e2) {}
   }
 
+  /* v6.7.46 (Ernest t6173u): in the Fight B tutorial battle, closing a prompt / caption (dlg:close, sm:capsOff)
+   * must not cut Aoi's coaching line. A new coaching line (ch1:next), Ryo's Ember Breaker (bv:special) and the
+   * battle actually ending (match over / game screen gone) still stop it. */
+  function fightBTutLive() {
+    try {
+      var st = root.FFF_UI && root.FFF_UI.ST;
+      if (!st || !st.story || !st.story.tut || st.story.tut.solo) return false;
+      if (!st.b || st.b.over) return false;
+      var g = root.document && root.document.getElementById('game');
+      if (!g || !g.classList.contains('on')) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function coachingActive() {
+    var c = state.current && state.current.clip, p = state.pending;
+    var id = (c && c.id) || (p && p.id) || '';
+    return String(id).indexOf('aoi_tut_coach') === 0;
+  }
+  function keepFightBCoaching(reason) {
+    return (reason === 'dlg:close' || reason === 'sm:capsOff') && fightBTutLive() && coachingActive();
+  }
   function stop(reason) {
+    if (keepFightBCoaching(reason)) { record('keep_fightb_coaching', { reason: reason }); return false; }
     state.tok++;
     state.resolving = false;
     state.pending = null;
@@ -304,6 +327,42 @@
   function whenReady(fn) {
     if (state.loaded) return Promise.resolve().then(fn);
     return loadManifests().then(fn);
+  }
+
+  /* v6.7.46 (Ernest t6175u): lookahead preloading. Scene rows are [who, text, opt]; '@' rows are beats.
+   * Pre-fetch + decode the next LOOKAHEAD voiced lines into state.cache so each line starts without fetch/decode lag. */
+  function sceneRowClip(ln) {
+    try {
+      if (!ln || typeof ln[0] !== 'string' || ln[0].charAt(0) === '@' || typeof ln[1] !== 'string') return null;
+      var who = ln[0], text = ln[1];
+      if (ln[2] && ln[2].pa === 1 && who) { /* PA rows still resolve by text */ }
+      var clip = resolve(who ? who : 'narrator', text);
+      if (!clip && who) clip = null;
+      if (!clip || clip.kind === 'bark') return null;
+      return clip;
+    } catch (e) { return null; }
+  }
+  function preloadScene(lines, startIdx) {
+    try {
+      if (!lines || !lines.length) return Promise.resolve([]);
+      return whenReady(function () {
+        var got = [], seen = Object.create(null), jobs = [];
+        for (var k = Math.max(0, startIdx | 0); k < lines.length && got.length < LOOKAHEAD; k++) {
+          var clip = sceneRowClip(lines[k]);
+          if (!clip || seen[clip.url]) continue;
+          seen[clip.url] = 1; got.push(clip.id);
+          jobs.push(fetchClip(clip));
+        }
+        state.preloaded = got.slice();
+        record('preload', { from: startIdx | 0, ids: got.slice() });
+        return Promise.all(jobs).then(function () { return got; });
+      }).catch(function () { return []; });
+    } catch (e) { return Promise.resolve([]); }
+  }
+  function cachedIds() {
+    var urls = Array.from(state.cache.keys()), out = [];
+    for (var i = 0; i < state.all.length; i++) if (urls.indexOf(state.all[i].url) >= 0 && out.indexOf(state.all[i].id) < 0) out.push(state.all[i].id);
+    return out;
   }
 
   function playLine(who, text, opts) {
@@ -628,6 +687,9 @@
     resolveId: resolveId,
     say: say,
     playLine: playLine,
+    preloadScene: preloadScene,
+    cachedIds: cachedIds,
+    fightBTutLive: fightBTutLive,
     playBark: playBark,
     stop: stop,
     onDialog: onDialog,
