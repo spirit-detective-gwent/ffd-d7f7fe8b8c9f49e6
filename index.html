@@ -50673,7 +50673,7 @@ function smogRender(now) {
   if (!cv || !_smogCtx) return;
   var ctx = _smogCtx, w = cv.width, h = cv.height;
   var st = ch1SmogStage();
-  var on = !W.inside && (SAVE.chapter | 0) <= 1 && st < 5 && W.on && ch1SmogReleased(); /* v6.7.35: no smog before leaving the Nurse's Office */
+  var on = !W.inside && (SAVE.chapter | 0) <= 1 && st < 5 && W.on && (_smogSweep || ch1SmogReleased()); /* v6.7.40: allow indoor-triggered cutaway sweep */
   if (!on) {
     if (cv.style.display !== 'none') { ctx.clearRect(0, 0, w, h); cv.style.display = 'none'; }
     return;
@@ -50752,9 +50752,11 @@ function playGymSmogCombo(done, opt) {
       capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
       wipeCv = host.querySelector('.sc-wipe'), skipBtn = host.querySelector('.sc-skip');
   var closed = false, raf = 0, gen = W.scGen | 0;
-  var outdoor = !W.inside && !!W.on && !!W.ryo && (SAVE.chapter | 0) <= 1;
+  var fromInside = !!(W.inside && W.out && W.on && W.ryo && (SAVE.chapter | 0) <= 1);
+  var outdoor = (!W.inside || fromInside) && !!W.on && !!W.ryo && (SAVE.chapter | 0) <= 1;
   var p1Ms = opt.part1Ms || 4000, wipeMs = 800, p2Ms = opt.part2Ms || 10000;
   var phase = 1, elapsed = 0, last = performance.now(), panCtl = null, returnFrom = null;
+  var cutSnap = null, cutActive = false;
   var entrance = typeof entOf === 'function' ? entOf('gym_s') : null;
   var gx = entrance ? entrance.x : GYM.x, gy = entrance ? entrance.y : GYM.y;
   var sweep = { started: false, gx: gx, gy: gy, front: 0, u: 0, elapsed: 0 };
@@ -50771,7 +50773,7 @@ function playGymSmogCombo(done, opt) {
   capEl.classList.add('on');
   cw = host.clientWidth || 390; ch = host.clientHeight || 844;
   wipeCv.width = cw; wipeCv.height = ch; wipeCv.style.opacity = '1';
-  if (outdoor) {
+  if (outdoor && !fromInside) {
     _smogSweep = sweep;
     try { if (typeof helpBannerOff === 'function') helpBannerOff(); } catch (e) {}
     panCtl = { run: function () { updateCamera(); } };
@@ -50789,6 +50791,50 @@ function playGymSmogCombo(done, opt) {
     [0.82, 2040, 2520],
     [0.87, 2040, 2520]
   ];
+  function enterCutaway() {
+    if (!fromInside || cutActive || !W.inside || !W.out) return;
+    var wd = document.getElementById('world'), dlgEl = document.getElementById('wdlg'), lc0 = document.getElementById('wloc');
+    cutSnap = {
+      inside: W.inside, map: map, layer: layer, mw: MW, mh: MH, cell: CELL, gw: GW, gh: GH, grid: GRID,
+      camX: W.cam.x, camY: W.cam.y, prevPan: W.pan,
+      hadInside: !!(wd && wd.classList.contains('inside')),
+      hadInroom: !!(wd && wd.classList.contains('inroom')),
+      dlgVis: dlgEl ? dlgEl.style.visibility : '',
+      locText: lc0 ? lc0.textContent : null, locClass: lc0 ? lc0.className : null
+    };
+    cutActive = true;
+    /* Temporarily switch live viewport/camera to outdoor campus map; interior entities stay untouched in #wisp */
+    W.inside = null;
+    map = W.out.map; layer = W.out.layer; MW = W.out.mw; MH = W.out.mh;
+    CELL = W.out.cell; GW = W.out.gw; GH = W.out.gh; GRID = W.out.grid;
+    if (wd) wd.classList.remove('inside', 'inroom');
+    if (dlgEl) dlgEl.style.visibility = 'hidden';
+    if (lc0) { lc0.textContent = 'Campus Grounds'; lc0.classList.remove('long', 'xlong'); }
+    _smogSweep = sweep;
+    try { if (typeof helpBannerOff === 'function') helpBannerOff(); } catch (e) {}
+    panCtl = { run: function () { updateCamera(); } };
+    W.pan = panCtl;
+    layout();
+    ev('world:smogcombo:cutaway:enter');
+  }
+  function exitCutaway() {
+    if (!cutActive || !cutSnap) return;
+    var s = cutSnap, wd = document.getElementById('world'), dlgEl = document.getElementById('wdlg'), lc0 = document.getElementById('wloc');
+    cutActive = false; cutSnap = null;
+    W.inside = s.inside;
+    map = s.map; layer = s.layer; MW = s.mw; MH = s.mh;
+    CELL = s.cell; GW = s.gw; GH = s.gh; GRID = s.grid;
+    if (wd) { wd.classList.toggle('inside', s.hadInside); wd.classList.toggle('inroom', s.hadInroom); wd.classList.remove('wfx1'); }
+    if (WFX) { WFX.g.style.display = 'none'; WFX.s.style.display = 'none'; WFX.wm.style.display = 'none'; WFX.dr.style.display = 'none'; }
+    if (_smogCv && _smogCtx) { _smogCtx.clearRect(0, 0, _smogCv.width, _smogCv.height); _smogCv.style.display = 'none'; _smogCv.style.opacity = ''; _smogCv.style.zIndex = ''; }
+    if (dlgEl) dlgEl.style.visibility = s.dlgVis;
+    if (lc0 && s.locText != null) { lc0.textContent = s.locText; lc0.className = s.locClass; }
+    W.pan = (W.pan === panCtl) ? s.prevPan : W.pan;
+    W.cam.x = s.camX; W.cam.y = s.camY; W.camRest = 0;
+    layout();
+    camera(true);
+    ev('world:smogcombo:cutaway:exit');
+  }
   function updateCamera() {
     if (!outdoor || closed || phase === 1) return;
     var c;
@@ -50797,7 +50843,8 @@ function playGymSmogCombo(done, opt) {
       c = camAt(pt[0], pt[1]);
     } else {
       if (!returnFrom) returnFrom = [W.cam.x, W.cam.y];
-      var target = camAt(W.ryo.x, W.ryo.y), f = smogEase((sweep.u - 0.87) / 0.13);
+      var outTgt = fromInside ? (W.inRet || (typeof nurseAt === 'function' ? nurseAt() : [2040, 2520])) : [W.ryo.x, W.ryo.y];
+      var target = camAt(outTgt[0], outTgt[1]), f = smogEase((sweep.u - 0.87) / 0.13);
       c = [returnFrom[0] + (target[0] - returnFrom[0]) * f, returnFrom[1] + (target[1] - returnFrom[1]) * f];
     }
     W.cam.x = c[0]; W.cam.y = c[1];
@@ -50812,7 +50859,9 @@ function playGymSmogCombo(done, opt) {
     host.style.background = '';
     if (_smogSweep === sweep) _smogSweep = null;
     if (_smogCv) { _smogCv.style.opacity = ''; _smogCv.style.zIndex = ''; }
-    if (panCtl && W.pan === panCtl) {
+    if (cutActive) {
+      exitCutaway();
+    } else if (panCtl && W.pan === panCtl) {
       W.pan = null;
       if (W.on && W.ryo) camera(true);
     }
@@ -50827,9 +50876,10 @@ function playGymSmogCombo(done, opt) {
   function beginWipe() {
     phase = 2; elapsed = 0;
     ev('world:smogcombo:wipe');
+    if (fromInside) enterCutaway();
     sweep.started = true;
     updateCamera();
-    if (outdoor) camera(true);
+    if (outdoor) { camera(true); smogRender(performance.now()); }
     /* The opaque painting covers the camera change; reveal the live gym underneath it. */
     host.style.background = 'transparent';
   }
@@ -50874,6 +50924,7 @@ function playGymSmogCombo(done, opt) {
         capS.textContent = 'Purple haze pours out of Gōki’s Gym and spreads across the school, sealing the wings.';
       }
       updateCamera();
+      if (cutActive) { camera(true); smogRender(now); }
       if (u >= 1) {
         phase = 3;
         ev('world:smogcombo:part2');
@@ -50891,6 +50942,7 @@ function playGymSmogCombo(done, opt) {
         capS.textContent = 'The closed wings are sealed behind rolling dark-violet smog. Only the Library path stands open.';
       }
       updateCamera();
+      if (cutActive) { camera(true); smogRender(now); }
       if (sweep.u >= 1) { finish(); return; }
     }
     raf = requestAnimationFrame(tick);
