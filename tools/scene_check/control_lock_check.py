@@ -255,8 +255,29 @@ async def check_live(site):
                     var W = FFF_NGS_WORLD.W;
                     W.dlg = false; W.cut = false; W.busy = false; W.scr = 0; W.fading = false; W.path = [];
                     W.ryo.x = 696; W.ryo.y = 3386;
+                    camera(true);
                 })()""")
                 await pg2.wait_for_timeout(250)
+                # The lantern overlay follows the camera on rendered frames. Wait until it is
+                # on screen and stable before touching it, especially when rendering is slow.
+                previous = None
+                stable = 0
+                for _ in range(50):
+                    pos = await J(pg2, """(function(){
+                        var el = document.querySelector('.fftm[data-turf="st:mr_ud"]');
+                        if (!el) return null;
+                        var r = el.getBoundingClientRect();
+                        return [r.left + r.width/2, r.top + r.height/2];
+                    })()""")
+                    visible = isinstance(pos, list) and 0 <= pos[0] < 300 and 0 <= pos[1] < 844
+                    if visible and previous and abs(pos[0] - previous[0]) <= 1 and abs(pos[1] - previous[1]) <= 1:
+                        stable += 1
+                        if stable >= 2:
+                            break
+                    else:
+                        stable = 0
+                    previous = pos if isinstance(pos, list) else None
+                    await pg2.wait_for_timeout(100)
                 rect = await J(pg2, """(function(){
                     var el = document.querySelector('.fftm[data-turf="st:mr_ud"]');
                     if (!el) return null;
