@@ -1,7 +1,7 @@
 #!/workspace/pwenv/bin/python3
 """true pause (Erik t1750u): the app going to the background (hide / pagehide) holds EVERYTHING and resume continues exactly where it left off.
 Covers: one game clock (setTimeout / setInterval / FFF_NOW), the silhouette intro (clock + audio), the word crawl, the gym drag scene,
-CSS animations, an iOS page drop (reload) mid-intro and mid-scene, strike modules no longer skip on hide, and a guard that fails when new
+CSS animations, an iOS page drop (reload) mid-intro and mid-scene landing on the Title Screen (v6.7.45), strike modules no longer skip on hide, and a guard that fails when new
 raw (native) timers bypass the scheduler.
 usage: test_pause.py <worktree> [port]"""
 import asyncio, sys, json, os, re
@@ -14,6 +14,7 @@ async def resume(pg):
     await pg.evaluate("document.getElementById('holdResume')&&document.getElementById('holdResume').click()"); await pg.wait_for_timeout(100)
 SIL = "(function(){var s=window.__sp&&window.__sp.player; return s?{t:+s.t.toFixed(3),run:!!s.running,ctx:s.audio&&s.audio.ctx?s.audio.ctx.state:null}:null})()"
 STATE = "(function(){var ev=(root.FFF_UI&&root.FFF_UI.ST&&root.FFF_UI.ST.events)||[]; var d=document.getElementById('wdlg'); return {held:!!root.FFF_HELD, dlg:d&&d.classList.contains('on')?d.innerText.slice(0,40):'', cb:(W.cutB||[]).map(function(s){return [Math.round(s.x),Math.round(s.y)]}), r:W.ryo?[Math.round(W.ryo.x),Math.round(W.ryo.y)]:[0,0], crawl:ev.filter(function(e){return /^world:crawl:beat/.test(e)}).length, gen:W.scGen|0, ev:ev}})()"
+TITLE = "(function(){var t=document.getElementById('title');return !!t&&t.classList.contains('on')&&!document.documentElement.classList.contains('svboot')&&!!document.getElementById('btnNew')&&!window.FFF_SV_BOOTED&&localStorage.getItem('fff_bootload')===null})()"
 async def newpage(p, query='', hook=True):
     b = await p.chromium.launch(headless=True, args=['--disable-dev-shm-usage'])
     ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
@@ -71,16 +72,20 @@ async def main():
         # reload (iOS drops the page) mid intro
         await hide(pg, True); await pg.wait_for_timeout(150)
         mk = await pg.evaluate("localStorage.getItem('fff_bootload')")
-        ok('B5 page-drop mark written while the intro runs', bool(mk) and '"open"' in mk and '"sil"' in mk, mk)
+        ok('B5 no auto-resume mark written while the intro runs', mk is None, mk or '')
         await pg.evaluate("delete document.hidden; delete document.visibilityState")
         await pg.reload(); await pg.wait_for_timeout(4500)
         evs = (await ev(pg, STATE))['ev']
-        ok('B6 after the drop: no title screen, the opening is picked up (intro at the saved second)', any(e.startswith('world:silintro:resume:') for e in evs) and any(e == 'world:bootload:ok:open:out' for e in evs), [e for e in evs if 'resume' in e or 'bootload' in e])
-        ok('B7 after the drop: the intro is playing', (await pg.evaluate(SIL) or {}).get('run') is True)
+        ok('B6 after the drop: the Title Screen, no auto-resume into the opening', (await pg.evaluate(TITLE)) and not any(e.startswith('world:silintro:resume:') or e.startswith('world:bootload:ok') for e in evs), [e for e in evs if 'resume' in e or 'bootload' in e])
+        ok('B7 after the drop: the intro does not start by itself', (await pg.evaluate(SIL)) is None and not await pg.evaluate("!!document.querySelector('.fff-silintro')"))
         # visible again without a reload removes the mark
         await pg.evaluate("localStorage.setItem('fff_bootload', JSON.stringify({s:'open',t:Date.now(),k:'sil',sil:3}))")
         await pg.evaluate("window.dispatchEvent(new Event('pageshow'))")
-        ok('B8 page came back (no drop): the mark is cleared', await pg.evaluate("localStorage.getItem('fff_bootload')") is None)
+        ok('B8 page came back (no drop): a stale mark is cleared', await pg.evaluate("localStorage.getItem('fff_bootload')") is None)
+        await pg.evaluate("localStorage.setItem('fff_bootload', JSON.stringify({s:'open',t:Date.now(),k:'sil',sil:3}))")
+        await pg.reload(); await pg.wait_for_timeout(4500)
+        evs = (await ev(pg, STATE))['ev']
+        ok('B9 a stale auto-resume mark from an older build is discarded on boot (Title Screen)', (await pg.evaluate(TITLE)) and 'world:bootload:open:discarded' in evs, [e for e in evs if 'bootload' in e])
         await b.close()
         # ---- C: the gym drag scene (hold mid-drag, then completes) ----
         b, ctx, pg, errs = await newpage(p)
@@ -107,13 +112,13 @@ async def main():
             await pg.wait_for_timeout(300); await nextclick(); st = await ev(pg, STATE)
             if 'Ota' in st['dlg'] or 'PUT HIM DOWN' in st['dlg'] or 'Tanaka' in st['dlg']: got = True; break
         ok('C4 the scene plays on to its next lines after the hold', got, st['dlg'])
-        # drop (reload) mid scene -> the scene restarts from its start, not broken
+        # drop (reload) mid scene -> the Title Screen (v6.7.45)
         await hide(pg, True); await pg.wait_for_timeout(150)
         mk = await pg.evaluate("localStorage.getItem('fff_bootload')")
-        ok('C5 page-drop mark says scene', bool(mk) and '"scene"' in mk, mk)
+        ok('C5 no auto-resume mark written mid scene', mk is None, mk or '')
         await pg.evaluate("delete document.hidden; delete document.visibilityState"); await pg.reload(); await pg.wait_for_timeout(5000)
         st = await ev(pg, STATE); evs = st['ev']
-        ok('C6 after the drop: the gym scene starts again from its beginning (intro skipped)', any(e == 'world:silintro:resume:scene' for e in evs) and (await pg.evaluate("!document.querySelector('.fff-silintro')")) and ('Outside' in st['dlg'] or 'Cold' in st['dlg'] or st['cb']), (st['dlg'], [e for e in evs if 'resume' in e]))
+        ok('C6 after the drop: the Title Screen, no auto-resume into the scene', (await pg.evaluate(TITLE)) and not any(e.startswith('world:silintro:resume:') or e.startswith('world:bootload:ok') for e in evs) and (await pg.evaluate("!document.querySelector('.fff-silintro')")), [e for e in evs if 'resume' in e or 'bootload' in e])
         await b.close()
         # ---- D: the word crawl ----
         b, ctx, pg, errs = await newpage(p, '?silintro=0', hook=False)
