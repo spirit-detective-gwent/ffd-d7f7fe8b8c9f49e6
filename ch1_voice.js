@@ -29,7 +29,10 @@
     sota: 'sota', s_boy: 'sota', 'arai sota': 'sota',
     ota: 'ota',
     hall_mon: 'saeki', hall_mong: 'saeki', saeki: 'saeki', 'hall monitor saeki': 'saeki', 'hall monitor': 'saeki',
-    ban: 'ban', shigure: 'ban', ban_shigure: 'ban', enforcer: 'ban', 'ban shigure': 'ban'
+    ban: 'ban', shigure: 'ban', ban_shigure: 'ban', enforcer: 'ban', 'ban shigure': 'ban',
+    /* v6.7.40: locked Nurse's Office bully lines + Tanaka/Mori intro lines */
+    bully1: 'bullies', bully2: 'bullies', bully4: 'bullies',
+    tut1: 'intro_trio', tut2: 'intro_trio', tanaka: 'intro_trio', mori: 'intro_trio'
   };
 
   function canonSpeaker(who) {

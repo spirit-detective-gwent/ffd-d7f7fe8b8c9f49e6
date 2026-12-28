@@ -9387,11 +9387,12 @@ function startLayered(name, opt) {
   if (A.lay) {
     var oldL = A.lay; A.lay = null; oldL.dead = 1;
     var ot = now();
-    try { oldL.packGain.gain.cancelScheduledValues(ot); oldL.packGain.gain.setValueAtTime(Math.max(0.0001, oldL.packGain.gain.value), ot); oldL.packGain.gain.linearRampToValueAtTime(0, ot + 0.25); } catch (e) {}
+    var outFade = (opt && opt.outFade != null) ? opt.outFade : 0.25; /* v6.7.40: boss -> campus 2.0 s overlap */
+    try { oldL.packGain.gain.cancelScheduledValues(ot); oldL.packGain.gain.setValueAtTime(Math.max(0.0001, oldL.packGain.gain.value), ot); oldL.packGain.gain.linearRampToValueAtTime(0, ot + outFade); } catch (e) {}
     setTimeout(function () {
       Object.keys(oldL.nodes).forEach(function (k) { try { oldL.nodes[k].src.stop(); } catch (e) {} try { oldL.nodes[k].src.disconnect(); } catch (e) {} try { oldL.nodes[k].gain.disconnect(); } catch (e) {} });
       try { oldL.packGain.disconnect(); } catch (e) {}
-    }, 320);
+    }, Math.round(outFade * 1000) + 80);
   }
   loadLayeredPack(info.packId, function (bufs) {
     if (!bufs || myGen !== A.layGen || !A.ctx || !A.musicOn || !A.sfxOn) return;
@@ -9415,7 +9416,7 @@ function startLayered(name, opt) {
       src.start(startAt, P.loopStart);
       nodes[k] = { src: src, gain: lg };
     });
-    var fin = opt.slow ? 1.2 : 0.35;
+    var fin = (opt.fadeIn != null) ? opt.fadeIn : (opt.slow ? 1.2 : ((info.packId === 'ch1_act1' || info.packId === 'ch1_act2') ? 1.1 : 0.35)); /* v6.7.40: softer fresh Ch1 pack start */
     pg.gain.linearRampToValueAtTime(A.layDuck ? 0.03 : 1.0, startAt + fin);
     var L = { packId: info.packId, pack: P, layer: latest.layer, packGain: pg, nodes: nodes, startAt: startAt, dead: 0 };
     A.lay = L;
@@ -9454,6 +9455,13 @@ function layeredState() {
 }
 
 function evMus(k) { try { if (root.FFF_UI && root.FFF_UI.ev) root.FFF_UI.ev('music:' + k); } catch (e) {} }
+/* v6.7.40: NieR-style seamless Chapter 1 battle end */
+function ch1Lay() {
+  var L = A.lay;
+  return (L && !L.dead) ? L : null;
+}
+function ch1CampusPack(id) { return id === 'ch1_act1' || id === 'ch1_act2'; }
+function ch1BossPack(id) { return id === 'boss_mizuno' || id === 'boss_mai' || id === 'boss_kurata' || id === 'boss_bando' || id === 'boss_gouki'; }
 /* music(name): switch to a track (or null for silence). Safe to call any time. */
 function music(name, opt) { name = MALIAS[name] || name; if (parseLayered(name)) { startLayered(name, opt); return; } if (!name || !A.musicOn || !A.sfxOn) stopLayered(0.3); else if (A.lay) stopLayered(0.3); // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
   opt = opt || {};
@@ -9591,7 +9599,31 @@ function stormState() {
 }
 function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); if (A.stormOn) stormBed(true, 0.4); } else { stopLayered(0.2); stopTrack(0.2); stormBed(false, 0.2); } }
 function setSfx(on) { A.sfxOn = on; if (A.ctx) { A.master.gain.setTargetAtTime(on ? 0.9 : 0, now(), 0.02); if (A.hf) A.hf.mGain.gain.setTargetAtTime(on ? 1 : 0, now(), 0.02); } setMusic(A.musicOn); }
-root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, goukiDoubleAtkDuck: goukiDoubleAtkDuck, setLayer: function (lay, opt) { if (A.lay && !A.lay.dead) setLayeredGain(A.lay, lay, opt); } };
+root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, holdLayeredForKo: function () {
+  var L = ch1Lay();
+  if (!L) return false;
+  if (ch1CampusPack(L.packId)) {
+    var back = null;
+    try { back = (root.FFF_WTRACK && root.FFF_WTRACK()) || null; } catch (e) {}
+    var info = parseLayered(back);
+    var layer = (info && info.packId === L.packId) ? info.layer : 'explore';
+    setLayeredGain(L, layer, { fade: 1.8 });
+    A.want = L.packId + ':' + layer;
+    evMus('nier:ko:layer:' + layer);
+    return true;
+  }
+  if (ch1BossPack(L.packId)) {
+    evMus('nier:ko:boss-hold:' + L.packId);
+    return true; /* keep the boss theme running through the KO sting */
+  }
+  return false;
+},
+ch1HoldVictoryMusic: function () {
+  var L = ch1Lay();
+  if (L && (ch1CampusPack(L.packId) || ch1BossPack(L.packId))) return true;
+  var w = A.want || '';
+  return /^(ch1_act1|ch1_act2|boss_mizuno|boss_mai|boss_kurata|boss_bando|boss_gouki):/.test(w);
+}, goukiDoubleAtkDuck: goukiDoubleAtkDuck, setLayer: function (lay, opt) { if (A.lay && !A.lay.dead) setLayeredGain(A.lay, lay, opt); } };
 })(this);
 
 ;
@@ -16301,7 +16333,7 @@ function endMatch() {
   if (ST.story) $('#rSub').textContent = ''; else $('#rSub').textContent = (w === 0 ? CH[ST.me].name : foeName(ST.foe)) + ' takes the duel with ' + ws.hp + ' HP left \u00b7 ' + (Math.floor((b.n - 1) / 2) + 1) + ' turns';
   $('#rArt').style.backgroundImage = 'url(' + IMG[artOf(w === 1 ? ST.foe : ST.me)] + ')'; koArtReset(); if (w === 1 && !ST.story) koArtDuel(ST.foe); // v6.5.64: the defeat portrait is the winner's current painted bust, never the old full-body art
   var cineW = w === 0 && !!ST.story && root.FFF_NO_VC == null; // v4.10: the pose plays over the fight scene; the result screen comes after the grade
-  $('#result').className = 'screen' + (cineW ? '' : ' on') + ' ' + (w === 0 ? 'win' : 'lose') + (ST.story ? ' story' : ''); if (!cineW) show('result'); var _gkSkipMus = ST.story && ST.story.ctx && (ST.story.ctx.gkLoop || (ST.story.ctx.gkPhase === 1 && w === 0) || (ST.story.ctx.gkAwaitBond && w === 1)); if (!_gkSkipMus && !(w === 0 && ST.story && root.FFF_NO_VC == null)) AU.music(w === 0 ? 'victory' : 'defeat');
+  $('#result').className = 'screen' + (cineW ? '' : ' on') + ' ' + (w === 0 ? 'win' : 'lose') + (ST.story ? ' story' : ''); if (!cineW) show('result'); var _gkSkipMus = ST.story && ST.story.ctx && (ST.story.ctx.gkLoop || (ST.story.ctx.gkPhase === 1 && w === 0) || (ST.story.ctx.gkAwaitBond && w === 1)); if (!_gkSkipMus && !(w === 0 && ST.story && root.FFF_NO_VC == null) && !(w === 0 && AU.ch1HoldVictoryMusic && AU.ch1HoldVictoryMusic())) AU.music(w === 0 ? 'victory' : 'defeat');
   $('#vBars').innerHTML = ''; $('#vLine').className = ''; $('#vLine').innerHTML = ''; $('#vSpot').className = ''; $('#result').onclick = null; VC = null;
   if (ST.story) {
     var n = b.grp.length, boss = ST.story.boss;
@@ -16654,7 +16686,7 @@ async function finishSlow(lose) {
   var dur = (big ? KO_MS.full : KO_MS.short) * (root.FFF_KO_K != null ? root.FFF_KO_K : 1), dir = lose === 1 ? -1 : 1, kid = lose === 1 ? ST.foe : ST.me, key = koKey(kid);
   var figK = (CH[kid] && CH[kid].fig) || '', seq = (IMG[figK + '_down'] && !poseHeld(figK, 'down')) ? ['down'] : (st.boss ? ['kneel'] : big ? ['kneel', 'down'] : ['down']); // a painted battle down replaces the kneel stand-in
   f.classList.remove('ko'); g.classList.add('vfinal'); ev('fin:ui:off'); ev('fin:' + (big ? 'full' : 'short')); battleWatch(big ? 14000 : 7000);
-  koRelease(lose); ST.frz = true; g.classList.add('hitstop'); ev('fin:stop'); if (!(ST.story && ST.story.tut)) AU.music(null); AU.play('roundwin', { gain: 1 }); ev('fin:ko'); /* v4.30.2 (Ernest): the K.O. sound (Kenney jingles_SAX10, as in quick duels) on every Ryo / Aoi win, was a taiko hit */
+  koRelease(lose); ST.frz = true; g.classList.add('hitstop'); ev('fin:stop'); if (!(ST.story && ST.story.tut) && !(AU.holdLayeredForKo && AU.holdLayeredForKo())) AU.music(null); AU.play('roundwin', { gain: 1 }); ev('fin:ko'); /* v4.30.2 (Ernest): the K.O. sound (Kenney jingles_SAX10, as in quick duels) on every Ryo / Aoi win, was a taiko hit */
   await sleep(big ? 260 : 150); ST.frz = false; g.classList.remove('hitstop');
   var cx = r.left + r.width / 2, cy = r.top + r.height * 0.42; sparks(cx, cy, '255,200,90', 22); setTimeout(function () { sparks(cx + (Math.random() - 0.5) * 40, cy - 14, '255,240,170', 14); }, 160); ev('fin:sparks');
   AU.play('fist', { gain: 1, rate: 0.5 }); AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow'); // the real recorded hit + grunt, slowed down (lower pitch)
@@ -16768,7 +16800,7 @@ function victory(b, res) {
   if (gr) steps.push({ k: 'grade', linger: 1100, go: function (done) { var g = P.querySelector('.vgr'); g.classList.add('slam'); AU.play('gong', { gain: 0.9 }); ev('vc:grade:' + gr.k + ':' + gr.score); ev('vc:gong');
     setTimeout(vmus, 350 * k); var t = setTimeout(done, 650 * k);
     return function () { clearTimeout(t); g.classList.add('fin'); done(); }; }, leave: vmus });
-  function vmus() { if (VC === V && !V.music && !V.left && (R.classList.contains('on') || P.classList.contains('on')) /* @@FFF_SM_VMUS: the grade's music call was a no-op (the result screen is not on yet) */ && !(ST.story && ST.story.tut)) { V.music = true; AU.music('victory'); ev('vc:music'); } } // victory music only once the grade is up
+  function vmus() { if (VC === V && !V.music && !V.left && (R.classList.contains('on') || P.classList.contains('on')) /* @@FFF_SM_VMUS: the grade's music call was a no-op (the result screen is not on yet) */ && !(ST.story && ST.story.tut)) { if (AU.ch1HoldVictoryMusic && AU.ch1HoldVictoryMusic()) { V.music = true; ev('vc:music:nier-hold'); return; } V.music = true; AU.music('victory'); ev('vc:music'); } } // victory music only once the grade is up
   steps.push({ k: 'out', linger: 60, go: function (done) { reveal(); vmus(); /* v4.10: reveal first, vmus needs the result screen on */ P.classList.add('out'); ev('vc:pose:out'); var t = setTimeout(function () { P.className = ''; P.innerHTML = ''; done(); }, 420 * k);
     return function () { clearTimeout(t); P.className = ''; P.innerHTML = ''; done(); }; } });
   rows.forEach(function (row, j) {
@@ -17189,7 +17221,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var FZ = SM.fz, tok = FZ.tok, holdMs = (big ? 1600 : 1000) * K /* Erik t1029u: the last kill is the biggest beat: hold 1100/700 -> 1600/1000 ms */, left = Math.max(0, holdMs - (performance.now() - FZ.t0));
     ev('fin:stop'); await holdWait(left); if (tok !== SM.tok) return;
     /* the music hit: the K.O. sting as time comes back */
-    if (!(ST.story && ST.story.tut)) AU.music(null); setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 500); /* Erik t1029u: matches the 500 ms ease back */
+    if (!(ST.story && ST.story.tut) && !(AU.holdLayeredForKo && AU.holdLayeredForKo())) AU.music(null); setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 500); /* Erik t1029u: matches the 500 ms ease back */
     AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(0.35, 160); /* ch1-script #4: still slow through the punch; full speed comes back at the landing (land below) */
     var cx = rs.left + rs.width / 2, cy = rs.top + rs.height * 0.42; _sp(cx, cy, '255,200,90', 22); ev('fin:sparks');
     AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow');
@@ -30334,10 +30366,10 @@ var SCENES = {
     ["ryo", "Are they\u2026?", { mood: 'neutral' }],
     ["aoi", "Out cold. The dark\u2019s gone. They\u2019ll wake up.", { mood: 'neutral' }],
     ["@cin", "fireout"],
-    ["ryo", "Ota? Hey. Look at me.", { mood: 'neutral' }],
-    ["aoi", "He\u2019s still half under. The pull didn\u2019t finish with him.", { mood: 'neutral' }],
     ["@fn", opnOtaFetch],
     ["", "<p class=\"dim\">Aoi hauls Ota up off the pavement and half carries him back to Ryo.</p>"],
+    ["ryo", "Ota? Hey. Look at me.", { mood: 'neutral' }],
+    ["aoi", "He\u2019s still half under. The pull didn\u2019t finish with him.", { mood: 'neutral' }],
     ["@fn", opnDoors2],
     ["", "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren\u2019t there.</p>"],
     ["gouki", "{slow}Keep them coming.{/slow}", { mood: 'neutral' }],
@@ -30519,8 +30551,8 @@ function paDraw(d, seed) {
 function paDress(d, ln, paL, id, i) {
   var o = (ln && ln[2]) || {};
   if (root.__paRO) { try { root.__paRO.disconnect(); } catch (e0) {} }
-  if (o.pa === 'on') { try { AU.play('tick', { gain: 0.55, rate: 0.62 }); setTimeout(function () { AU.play('gong', { gain: 0.2, rate: 2.05 }); }, 140); setTimeout(function () { AU.play('gong', { gain: 0.18, rate: 1.62 }); }, 470); } catch (eA) {} ev('world:pa:on:' + (id || 'talk')); return; }
-  if (o.pa === 'off') { try { AU.play('tick', { gain: 0.45, rate: 0.5 }); } catch (eB) {} ev('world:pa:off:' + (id || 'talk')); return; }
+  if (o.pa === 'on') { /* v6.7.40: synthesized PA chime muted; locked Option A2 PA intro is baked into the Goki PA clips */ ev('world:pa:on:' + (id || 'talk')); return; }
+  if (o.pa === 'off') { /* v6.7.40: synthesized PA tick muted */ ev('world:pa:off:' + (id || 'talk')); return; }
   if (!paL || !d) return;
   var prevPa = !!root.__paLast && root.__paLast === (id || 'talk') + ':' + (i - 1) || false;
   d.classList.add('pa'); if (!prevPa) d.classList.add('pa-in');
@@ -30528,7 +30560,7 @@ function paDress(d, ln, paL, id, i) {
   var hn = document.createElement('i'); hn.className = 'pa-horn'; hn.style.backgroundImage = 'url("' + PA_HORN + '")'; d.appendChild(hn);
   var seed = (i | 0) + 3; paDraw(d, seed);
   if (root.ResizeObserver) { root.__paRO = root.__paRO || new ResizeObserver(function () { var dd = document.getElementById('wdlg'); if (!dd || !dd.classList.contains('pa')) { try { root.__paRO.disconnect(); } catch (e1) {} return; } paDraw(dd, dd.__paSeed | 0); }); d.__paSeed = seed; try { root.__paRO.observe(d); } catch (e2) {} }
-  try { AU.play('tick', { gain: 0.32, rate: 0.8 }); } catch (eC) {}
+  /* v6.7.40: synthesized PA tick muted; locked Option A2 PA intro is baked into the Goki PA clips */
   root.__paLast = (id || 'talk') + ':' + i;
   ev('world:pa:line:' + (id || 'talk') + ':' + (i + 1) + ':' + (o.mood || ''));
 }
@@ -32663,7 +32695,7 @@ function enter(resume) {
     if (!W.restored) { W.restored = true; if (SAVE.intro) intRestore(); } W.placed = true; /* before qEnsure: its first save used to blank SAVE.int while still outdoors */ }
   try { qEnsure(); } catch (e) {} /* v5.3 */ try { pcApply(); } catch (e) {} /* v5.3.1: this save's PC scale + buttons */
   ST.inWorld = true; ST.backTo = 'world'; UI.show('world'); W.on = true; W.path = []; last = 0; layout(); camera(true); hud(); place(W.ryo); place(W.aoi);
-  if ((SAVE.intro || resume) && !W.opMus && !(AU.st.want === 'intro' && !SAVE.intro)) { if (typeof ckSurfWall === 'function') ckSurfWall(false); AU.music(wTrack()); } ev('world:enter'); /* v4.30.1: back from a scripted opening fight = Crypto keeps playing */ // v4.30: a first run keeps the intro music (crawl + courtyard)
+  if ((SAVE.intro || resume) && !W.opMus && !(AU.st.want === 'intro' && !SAVE.intro)) { if (typeof ckSurfWall === 'function') ckSurfWall(false); var _wt = wTrack(), _lay = AU.st && AU.st.lay, _bossBack = !!(resume && _lay && !_lay.dead && /^boss_/.test(_lay.packId) && _wt && /^(ch1_act1|ch1_act2):/.test(_wt)); AU.music(_wt, _bossBack ? { outFade: 2.0, fadeIn: 2.0 } : undefined); } ev('world:enter'); /* v4.30.1: back from a scripted opening fight = Crypto keeps playing */ // v4.30: a first run keeps the intro music (crawl + courtyard)
   root.requestAnimationFrame(frame);
   if (W.inside) { try { if (typeof ckSurfWall === 'function') ckSurfWall(false); AU.music(wTrack()); } catch (e) {} } // v4.13: reload inside the hallway / office = back where you stood
   var reOpen = v6513OpenFix(cold, resume);
@@ -32727,6 +32759,7 @@ var NURSE_TXT = {
   /* v6.7.39: Locked Nurse's Office post-fight rewrite (unified lines 10-25; smog combo inside after line 15; q_mb_lib starts on exit) */
   after1: [['@cin', 'smoke'],
     ['nurse', 'Their eyes\u2026 What was that?', { mood: 'sad' }],
+    ['', '<p class="dim">The nurse looks at Ryo, then at Aoi.</p>'],
     ['nurse', 'Good, you found him.', { mood: 'happy' }],
     ['@fn', function (next) { nurseReveal(next); }],
     ['aoi', 'Didn\u2019t waste any time.', { mood: 'neutral' }],
@@ -34241,7 +34274,7 @@ function dgPop() { var I = W.inside; if (!I) return; var D = INT[I.id]; if (D.c2
 function dgSafeMark() { var e = document.createElement('i'); e.className = 'wsafe'; e.innerHTML = '<b>SAFE ROOM</b>'; e.style.left = '112px'; e.style.top = '236px'; e.style.width = (DSAFE - 112) + 'px'; e.style.height = '420px'; layer.appendChild(e); W.ints.push({ el: e }); }
 function dgVend() { var I = W.inside, D = INT[I.id]; if (!D.dg || D.deep) return; [['vsoda', ''], ['vfood', ' food']].forEach(function (v) { var sp = D.spots.find(function (s) { return s.id === v[0]; }), e = document.createElement('i');
   e.className = 'wvend in' + v[1]; e.style.backgroundImage = 'url(' + IMG.vend + ')'; e.style.left = ((sp.r[0] + sp.r[2]) / 2) + 'px'; e.style.top = (sp.r[3] - 6) + 'px'; e.style.zIndex = 100 + sp.r[3]; layer.appendChild(e); W.ints.push({ el: e }); }); }
-function inSafe() { var I = W.inside; if (I && INT[I.id].c2) return INT[I.id].c2 !== 'town' && !INT[I.id].c2lm; /* v5.2: the landmarks are not */ /* v5.1: the hubs are safe, the streets are not */ if (I && (INT[I.id].art || INT[I.id].cafe || INT[I.id].field || INT[I.id].gym)) return !!INT[I.id].safe; if (I && INT[I.id].lib) return !!INT[I.id].safe; /* v4.17: the library's two safe rooms */ return !!(I && INT[I.id].dg && !INT[I.id].deep && W.ryo.x < DSAFE); }
+function inSafe() { var I = W.inside; if (I && (I.id === 'room' || INT[I.id].id === 'room')) return true; /* v6.7.40: Nurse's Office = Safe/quiet layer */ if (I && INT[I.id].c2) return INT[I.id].c2 !== 'town' && !INT[I.id].c2lm; /* v5.2: the landmarks are not */ /* v5.1: the hubs are safe, the streets are not */ if (I && (INT[I.id].art || INT[I.id].cafe || INT[I.id].field || INT[I.id].gym)) return !!INT[I.id].safe; if (I && INT[I.id].lib) return !!INT[I.id].safe; /* v4.17: the library's two safe rooms */ return !!(I && INT[I.id].dg && !INT[I.id].deep && W.ryo.x < DSAFE); }
 function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) return; if (INT[I.id].c2) { c2Frame(dt); if (!(INT[I.id].c2 === 'town' || INT[I.id].c2lm) || !W.dgF.length || !W.inside) { trailRec(dt); return; } } /* v5.2: the landmark crews too */ /* v5.1: the town's street crews run the same awareness loop below */ if (INT[I.id].lib) libFrame(); if (INT[I.id].art) artFrame(dt); if (INT[I.id].cafe) cafFrame(dt); if (INT[I.id].field) fldFrame(dt); if (INT[I.id].gym) gymFrame(dt); var live = tagsLive() && W.cool <= 0, r = W.ryo, safe = inSafe(), D = INT[I.id];
   var _aiN = performance.now(), tickAI = !dgFrame._aiT || (_aiN - dgFrame._aiT >= 80); if (tickAI) dgFrame._aiT = _aiN; /* v6.5.18: town / interior NPC AI at ~12 Hz */
   if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe', { t: 'Safe room', h: '<p>Nobody follows you in here.</p>' }); }
