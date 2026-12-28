@@ -4893,8 +4893,10 @@ body.fff-dlg-on #qnote{
 #smogCombo .sc-vig{transition:opacity .45s ease}
 #smogCombo.part2 .sc-vig{opacity:0}
 #smogCombo .sc-cap{z-index:4}
-#smogCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3200}
+#smogCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 .ch1-drag-ev{position:absolute;left:0;top:0;pointer-events:none;z-index:260}
+.wsp.ch1-drag-sp{filter:none!important}
+.wsp[data-noimg="1"]>.wshadow{display:none!important}
 </style>
 <style id="gouki-pa-css">/* gouki-pa: Gouki over the school PA (jagged shout bubble + wall horn) */
 #wdlg.scene.pa{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:20px 22px 16px!important;isolation:isolate}
@@ -11472,7 +11474,7 @@ function drawFigs(ts) {
   if (ST.frz) { requestAnimationFrame(drawFigs); return; } // v4.8 hit-stop
   var t = (root.FFF_HRCLK ? root.FFF_HRCLK('figs', ts) : ts) / 1000; /* v6.5.41 b12b: House Rules focus slow-motion */
   FIGS.forEach(function (f) {
-    var c = f.c; if (!c.isConnected) return; if ((c.style.visibility === 'hidden' || (c.id === 'eFig' && gEl && (gEl.classList.contains('ban-on') || gEl.classList.contains('gk-on')))) && !(f.hit > 0) && !f.anim && !(f.poseT > 0) && !f.hold && !f.fire && !f.hurtLock && !f.plate && !(f.pw > 0) && f.key !== 'aoi_blade_fig') { f._lt = nowG(); return; } /* v6.7.40: always skip hidden/replaced battle canvases & cache size via ResizeObserver */ var dpr = Math.min(2, root.devicePixelRatio || 1) * (root.CU_Z || 1), W, H; if (root.ResizeObserver) { if (!c._ro) { c._rw = c.clientWidth; c._rh = c.clientHeight; c._ro = new ResizeObserver(function () { c._rw = c.clientWidth; c._rh = c.clientHeight; }); c._ro.observe(c); } W = c._rw || (c._rw = c.clientWidth); H = c._rh || (c._rh = c.clientHeight); } else { W = c.clientWidth; H = c.clientHeight; } if (!W) return;
+    var c = f.c; if (!c.isConnected) return; if (c.id === 'eFig' && c.style.visibility === 'hidden' && ST && ST.b && !ST.b.over && ST.b.s && ST.b.s[1] && ST.b.s[1].hp > 0 && (!(typeof SM !== 'undefined' && SM && SM.stills && SM.stills.length))) { c.style.visibility = ''; } if ((c.style.visibility === 'hidden' || (c.id === 'eFig' && gEl && (gEl.classList.contains('ban-on') || gEl.classList.contains('gk-on')))) && !(f.hit > 0) && !f.anim && !(f.poseT > 0) && !f.hold && !f.fire && !f.hurtLock && !f.plate && !(f.pw > 0) && f.key !== 'aoi_blade_fig') { f._lt = nowG(); return; } /* v6.7.40: always skip hidden/replaced battle canvases & cache size via ResizeObserver */ var dpr = Math.min(2, root.devicePixelRatio || 1) * (root.CU_Z || 1), W, H; if (root.ResizeObserver) { if (!c._ro) { c._rw = c.clientWidth; c._rh = c.clientHeight; c._ro = new ResizeObserver(function () { c._rw = c.clientWidth; c._rh = c.clientHeight; }); c._ro.observe(c); } W = c._rw || (c._rw = c.clientWidth); H = c._rh || (c._rh = c.clientHeight); } else { W = c.clientWidth; H = c.clientHeight; } if (!W) return;
     if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
     if (vsRigDraw(f, x, W, H)) return; /* @@HEROLIE_VSRIG: a Ryo / Aoi foe from the rig sheets */
@@ -16279,6 +16281,7 @@ async function afterTurn() { if (typeof hlKoSnap === 'function') hlKoSnap();
       else { ST.gq = null; b.turn = 0; showFoe(pickTgt());
         if (b.ckDoom && (b.s[0].turns | 0) >= 1 && b.s[0].hp > 0) { b.s[0].hp = 0; b.over = true; b.winner = 1; addLog('No way through.'); endMatch(); return; } }
     }
+    if (!b.over && b.s[1] && b.s[1].hp <= 0) { var _alFix = E.aliveFoes(b); if (_alFix.length) showFoe(pickTgt()); }
   }
   if (b.turn === 0 && !b.over && root.FFF_MBAL && FFF_MBAL.dueReinf) { var mri = FFF_MBAL.dueReinf(b); if (mri != null) { buildFoeRow(); renderFoeRow(); try { showFoe(mri); } catch (eM) {} var hbM = $('#banner'); hbM.innerHTML = '<em>Heat reinforcements! A Raider takes the open slot.</em>'; hbM.className = 'on'; setTimeout(function () { if (hbM) hbM.className = ''; }, 1600); addLog('<b>Heat reinforcements</b>: a Raider steps into the open slot.'); AU.play('fist', { gain: 0.45 }); ev('match:mbal:reinf:' + mri); } } /* GG-241 */
   if (b.turn === 0 && !b.over && E.dueJoin) { var ji = E.dueJoin(b); if (ji != null) { buildFoeRow(); renderFoeRow(); var hb = $('#banner'), jb = b.joinIn && b.joinIn.ban; hb.innerHTML = '<em>' + (jb || 'A Punk Brawler steps out of the alley.') + '</em>'; hb.className = 'on'; setTimeout(function () { if (hb) hb.className = ''; }, 1100); addLog(jb ? b.joinIn.line : '<b>Lantern Alley</b>: a Punk Brawler joins on round 3.'); /* sun3-ch1: the join's own banner */ AU.play('fist', { gain: 0.45 }); ev('match:alley:join:' + ji); } }
@@ -16864,9 +16867,13 @@ function renderFoeRow() {
 }
 function showFoe(i) { // put opponent i on the board (the player's target, or the bully taking its turn)
   var b = ST.b; if (!b.grp || !b.grp[i]) return; if (ST.acDown && b.grp[i].ch !== ST.foe) acDownRise('swap'); E.setFoe(b, i); var id = b.grp[i].ch;
+  var fE0 = $('#fE'), fbS = $('#fE .fbody'), ef0 = $('#eFig');
+  if (fE0) { delete fE0.dataset.down; fE0.classList.remove('ko', 'vanish'); }
+  if (fbS) { fbS.style.opacity = ''; delete fbS.dataset.koGone; }
+  if (ef0 && (!(typeof SM !== 'undefined' && SM && SM.stills && SM.stills.length))) ef0.style.visibility = '';
   if (ST.foe !== id || $('#eName').dataset.i !== '' + i) { ST.foe = id; $('#eName').textContent = foeName(id); $('#eName').dataset.i = i;
     var f = ST.figE, key = (CH[id] && CH[id].fig) || '';
-    if (f) { f.im = CI.img(IMG[key] || ''); f.key = key; f.ch = id; f.hurtLock = 0; f.koHold = 0; f.poseT = 0; f.hit = 0; f._ph = 0; f.anim = null; f._lbk = 0; var fbS = $('#fE .fbody'); if (fbS && fbS.dataset.koGone) { fbS.style.opacity = ''; delete fbS.dataset.koGone; }
+    if (f) { f.im = CI.img(IMG[key] || ''); f.key = key; f.ch = id; f.hurtLock = 0; f.koHold = 0; f.poseT = 0; f.hit = 0; f._ph = 0; f.anim = null; f._lbk = 0;
       if (f.standCv) { try { f.standCv.remove(); } catch (eSf) {} f.standCv = null; } }
     if (typeof drawFigs !== 'undefined') drawFigs._fk = ''; ev('foe:swap:' + id + ':' + key); }
   render(false);
@@ -16883,7 +16890,7 @@ async function downPhase() { // one bully of the group is knocked out, the rest 
   var b = ST.b, f = sideEl(1); ev('down'); koRelease(1); f.classList.add('ko'); AU.play('roundwin', { gain: 0.5 });
   var fb0 = f.querySelector('.fbody'); if (fb0) spiritWisp(fb0.getBoundingClientRect(), false, 'down'); // v4.24
   floatAt(f.querySelector('.fbody'), 'DOWN!', 'brk', -30); await wait(1000); var fbG = f.querySelector('.fbody'); if (fbG && fbG.animate) { try { fbG.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' }); } catch (eG) {} await wait(160); } if (fbG) { fbG.style.opacity = '0'; fbG.dataset.koGone = '1'; ev('hitko:gone'); } f.classList.remove('ko'); renderFoeRow(); /* sun1-hitko: no pop-back before the swap */
-  if (b.turn === 0 || !ST.gq) { var al = E.aliveFoes(b); ST.tgt = al[0]; }
+  if (b.turn === 0 || !ST.gq) { var al = E.aliveFoes(b); if (al.length) { ST.tgt = al[0]; showFoe(ST.tgt); } }
 }
 function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'); return; } if (!midFightLeaveOk(ST._leaveWhy)) { ev('story:back:blocked'); return; } ST._backedTok = ST._matchTok; clearCombatOverlays(); resultHide(); bwStop(); var scp = document.getElementById('srvChip'); if (scp) scp.remove(); var lcp = document.getElementById('laneChip'); if (lcp) lcp.remove(); ev('story:back'); var cb = ST.story && ST.story.onEnd, w = ST.b && ST.b.winner === 0; if (ST.story && ST.b) { var own = ST.b.s[0].ch === ST.me0 || !ST.b.bench ? ST.b.s[0] : ST.b.bench; ST.story.endHp = ST.b.s[0].hp; ST.story.endSpirit = own.spirit; ST.story.switches = ST.b.sw ? ST.b.sw.n : 0; if (ST.b.bench) ST.story.partnerSpirit = (own === ST.b.bench ? ST.b.s[0] : ST.b.bench).spirit; ST.story.endAs = ST.b.s[0].ch; ST.story.rounds = ST.b.grp && ST.b.grp.length > 1 ? (ST.b.s[0].turns | 0) : Math.ceil((ST.b.n | 0) / 2); /* v6.5.79 strike-rounds (Erik t1457u): the fight's turn count (the 'Turn N' label) for the spotted-strike rule */ } /* v4.24: shared HP; the map character keeps their own spirit */ /* v4.1: carried into the next fight */ ST.inGame = false; ST.b = null; var st = ST.story; ST.story = null; if (cb) cb(w, st); }
 /* ---------- boot ---------- */
@@ -25517,7 +25524,7 @@ function rdyOn(s, dir) { if (!s || !s.walker || !IMG[(s.el.dataset.who || 'ryo')
 function rdyOff(s) { if (s && s.rdy) { s.rdy = null; s.sheet = null; place(s, 0); } }
 function dirTo(s, x, y) { return Math.abs(x - s.x) > Math.abs(y - s.y) ? (x < s.x ? 1 : 2) : (y < s.y ? 3 : 0); } // v4.22: Aoi's dash sheet already leans her upper body forward ~10 deg, so the run skew on her is smaller
 function sprite(sheet, walker, k) {
-  k = k || 1; var d = document.createElement('div'); d.className = 'wsp' + (walker ? ' walker' : ''); d.style.width = SPW * k + 'px'; d.style.height = SPH * k + 'px';
+  k = k || 1; var d = document.createElement('div'); d.className = 'wsp' + (walker ? ' walker' : ''); d.style.width = SPW * k + 'px'; d.style.height = SPH * k + 'px'; if (!IMG[sheet]) d.dataset.noimg = '1';
   d.style.backgroundImage = 'url(' + IMG[sheet] + ')'; if (walker) frameBg(d, sheet, 2, 0, SPW * k, SPH * k); else d.style.backgroundSize = 'auto 100%';
   var sh = document.createElement('i'); sh.className = 'wshadow'; d.appendChild(sh);
   if (walker) { d.dataset.who = sheet.split('_')[0]; d.dataset.gait = 'walk'; }
@@ -25786,7 +25793,7 @@ function frame(ts) {
   W.foes.forEach(function (f) { var mv = 0; if (f.tx != null) { var dx = f.tx - f.s.x, dy = f.ty - f.s.y, d = Math.hypot(dx, dy), st = 150 * dt; if (d <= st) { f.s.x = f.tx; f.s.y = f.ty; f.tx = null; mv = d; } else { f.s.x += dx / d * st; f.s.y += dy / d * st; mv = st; } if (Math.abs(dx) > 2) f.s.flip = dx < 0; if (mv > 0) f.fa = Math.atan2(dy, dx); } waddle(f.s, mv, f.fa); }); // v4.26: the jumping-in bullies walk with their directional cycle too
   hideFrame(); if (!W.inside) { entFrame(); roam(dt); if (!W.hid) ambCheck(); miniNear(); if (typeof energyTick === 'function') energyTick(); } /* v4.29: doorways, hiding; v6.5.37 energy */
   ambFrame(dt); // v4.23 (v4.24: the level markers over enemies are gone; levels are in the Codex)
-  camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
+  camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
   W.saveT = (W.saveT || 0) + dt; if (W.saveT > 2 && r.moving) { W.saveT = 0; save(); }
   var nm = W.inside ? INT[W.inside.id].n : areaName(r.x, r.y); if (nm !== W.loc) { W.loc = nm; var lc = $('#wloc'); lc.textContent = nm; lc.classList.toggle('long', nm.length > 15); lc.classList.toggle('xlong', nm.length > 24); }
   root.requestAnimationFrame(frame);
@@ -27134,7 +27141,7 @@ function spawnRoamer() {
   var r = W.ryo, cands = [];
   PLACES.forEach(function (p) { if (p.spawn && p.door) ENTS.forEach(function (e) { if (e.b !== p.id) return; var d = Math.hypot(e.at[0] - r.x, e.at[1] - r.y); if (d > 330 && d < 1000 && !visSpawn(e.at[0], e.at[1], 40)) cands.push({ door: p, ent: e, x: e.at[0], y: e.at[1], w: (d < 750 ? 3 : 1) * spawnK(e.at[0], e.at[1]) / Math.max(1, ENTS.filter(function (o) { return o.b === p.id; }).length) }); }); }); /* v4.29: out of any of its doorways */
   HOMES.forEach(function (h) { var d = Math.hypot(h[0] - r.x, h[1] - r.y); if (d > 380 && d < 1000 && !visSpawn(h[0], h[1], 40)) cands.push({ x: h[0], y: h[1], w: spawnK(h[0], h[1]) }); });
-  cands = cands.filter(function (c) { return c.w > 0 && openAway(c.x, c.y) && !nearSafe(c.x, c.y) && !crowdZone(c.x, c.y) && !bossQuiet(c.x, c.y) && /* v4.7 */ !W.roam.some(function (q) { return Math.hypot(q.hx - c.x, q.hy - c.y) < 150; }) && !(calmAt(c.x, c.y) && W.roam.some(function (q) { return zoneOf(q.hx, q.hy) === zoneOf(c.x, c.y); })); }); // v4.5: a calm zone holds 1 bully at a time
+  cands = cands.filter(function (c) { return c.w > 0 && openAway(c.x, c.y) && !nearSafe(c.x, c.y) && !crowdZone(c.x, c.y) && !bossQuiet(c.x, c.y) && !(typeof ch1NearSmog === 'function' && ch1NearSmog(c.x, c.y, 72)) && /* v4.7 */ !W.roam.some(function (q) { return Math.hypot(q.hx - c.x, q.hy - c.y) < 150; }) && !(calmAt(c.x, c.y) && W.roam.some(function (q) { return zoneOf(q.hx, q.hy) === zoneOf(c.x, c.y); })); }); // v4.5: a calm zone holds 1 bully at a time
   if (!cands.length) return null;
   var tot = cands.reduce(function (a, c) { return a + c.w; }, 0), k = Math.random() * tot, c = cands[0];
   for (var i = 0; i < cands.length; i++) { k -= cands[i].w; if (k <= 0) { c = cands[i]; break; } }
@@ -27273,7 +27280,7 @@ function roam(dt) {
     else if (q.st === 'patrol') { if (q.path.length) mv = stepAlong(q, SP.wander * dt); else { q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.lk0 = q.fa; ev('world:aware:corner:' + q.id); } }
     else if (q.st === 'look') { q.wait -= dt; q.fa = q.lk0 + Math.sin(q.t * 2.4) * 0.8; /* looks around at the corner */ if (q.wait <= 0) { var nx = routeNext(q); if (nx) { q.path = [nx]; q.st = 'patrol'; } else { q.wait = 1.5; q.lk0 += Math.PI / 2; } } }
     if (mv > 0.3) q.fa = Math.atan2(s.y - py, s.x - px); if (on || q.st === 'force') waddle(s, mv, q.fa); /* v6.5.18: no DOM write for culled roamers */
-    if (!q.ring && !openAway(s.x, s.y)) { s.el.remove(); W.roam.splice(i, 1); ev('world:open:clear:' + q.id); }
+    if (!q.ring && (!openAway(s.x, s.y) || (typeof ch1NearSmog === 'function' && ch1NearSmog(s.x, s.y, 48)))) { s.el.remove(); W.roam.splice(i, 1); ev('world:open:clear:' + q.id); }
     else if (d > Math.max(1050, chaseFar() + 250) && !q.ring) { s.el.remove(); W.roam.splice(i, 1); } // wandered far out of play: recycle (a boss's crowd stays put)
   }
   W.crowdT = (W.crowdT || 0) - dt; if (W.crowdT <= 0 && !W.busy) { W.crowdT = 0.5; crowds(); if (typeof syncPacks === 'function') syncPacks(); }
@@ -27413,7 +27420,7 @@ function ambCtxOk(fq) { var r = W.ryo; if (!(tagsLive() || (fq && (W.forced === 
 function ambSide(q) { var r = W.ryo, s = q.s, N = ntc(q.id), a = N.a * (q.talk ? AW.talkA : 1) * Math.PI / 180; return Math.abs(angD(Math.atan2(r.y - s.y, r.x - s.x), q.fa || 0)) > a ? 'back' : 'front'; }
 function ambFx(side, d) { if (side === 'back') return d <= -SNK.koGap ? { ko: 1 } : { k: d >= 2 ? SNK.back.strong : SNK.back.even };
   return { k: d <= -SNK.koGap ? SNK.front.ko : d >= 2 ? SNK.front.strong : SNK.front.even }; }
-function ambList() { return W.inside ? (W.dgF || []) : W.roam; }
+function ambList() { return W.inside ? (W.dgF || []) : (typeof ch1DragAmbTargets === 'function' ? W.roam.concat(ch1DragAmbTargets()) : W.roam); }
 function ambNear(R0) { var r = W.ryo, best = null, bd = R0; ambList().forEach(function (q) { if (!ambOkFoe(q) || (!W.inside && bossQuiet(q.s.x, q.s.y))) return; var d = Math.hypot(q.s.x - r.x, q.s.y - r.y); if (d < bd) { bd = d; best = q; } }); return best; }
 /* Use pressed: strike the nearest unaware enemy in reach */
 function ambTry(via) { if (!ambCtxOk()) return false; var q = ambNear(SNK.reach); if (!q) return false; ambStrike(q, via); return true; }
@@ -27438,7 +27445,7 @@ function ambTap(p) { if (!ambCtxOk(W.forced)) return false; var hit = null, bd =
 function ambFrame(dt) { var r = W.ryo, q = W.ambT; if (W.ambOn) return;
   if (q) { var inL = ambList().indexOf(q) >= 0; if (!inL || !ambOkTap(q) || !ambCtxOk(q)) { ev('world:amb2:drop:' + q.id + ':' + (!inL ? 'list' : !ambOkTap(q) ? 'foe' : 'ctx')); W.ambT = null; } else { var d = Math.hypot(q.s.x - r.x, q.s.y - r.y);
     if (d <= SNK.tapReach) { W.ambT = null; W.path = []; ambStrike(q, 'tap', ambSide(q)); return; } W.ambRp -= dt; if (W.ambRp <= 0) { W.ambRp = 0.3; var run = W.run; walkTo(q.s.x, q.s.y + 2, true, run); W.ambT = q; } } }
-  if (!W.ambT && r.moving && W.run && ambCtxOk()) { var q2 = ambNear(SNK.run); if (q2) ambStrike(q2, 'run'); } }
+  if (!W.ambT && r.moving && ambCtxOk()) { if (W.run) { var q2 = ambNear(SNK.run); if (q2) ambStrike(q2, 'run'); } else { var qRear = ambNear(SNK.run + 8); if (qRear && ambSide(qRear) === 'back') ambStrike(qRear, 'sneak', 'back'); } } }
 function ambStrike(q, via, sd) { if (W.forced) W.forced = null; if (W.inside && c2Room() && (W.hid || W.t - (W.hidT || -9) < 1.6) && q.st !== 'chase' && q.st !== 'alert') { sd = 'back'; ev('world:amb2:cover'); } /* v5.2: struck from cover = from behind */ if (via !== 'sneak' && !W.opnTD && typeof acTapUp === 'function' && (sd || ambSide(q)) === 'back' && ((via === 'tap' || via === 'btn') && acTapUp(q) || (typeof acAlways === 'function' && acAlways(q)))) { ev('world:amb2:alley:' + via + ':' + q.id); opnTD(q); return; } /* GGD-329/325 (Erik): once Alley Cat is learned (Ch2), EVERY back ambush on a regular foe is the Stealth Takedown - run-ins / bumps, alerted / searching men and the next man straight after a takedown too; bosses, sub-bosses and fixed story foes (acAlways false) keep the regular back ambush */ /* v6.5.65: one button \u2014 from behind, unseen, the tap / Ambush key is Alley Cat (run-ins and bumps never are) */ /* v4.24: a tap on the bully charging you (or a strike while another one charges: he joins the fight or loses you) */ var r = W.ryo, s = q.s, side = sd || ambSide(q), pl = playerLv(), lv = foeLv(q), d = lv - pl, fx = ambFx(side, d), who = SAVE.act || 'ryo';
   try { if (root.INPUT && root.INPUT.rumble) root.INPUT.rumble(side === 'back' || fx.ko ? 'ambBack' : 'ambSide'); } catch (e) {} /* v5.3.1 */
   W.ambOn = { q: q, side: side, fx: fx, via: via }; W.ambT = null; q.ambd = 1; W.busy = true; W.path = []; W.arrive = null; r.v = 0; W.run = false; stickEnd();
@@ -27463,7 +27470,7 @@ function ambHold(a, who, side) { var A = (AMBA[who] || AMBA.ryo)[side], K = root
 /* knocked out: a win without a fight (rewards as a one-bully win: items, Bond XP, card / heal drops) */
 function ambKO(q) { var s = q.s, I = W.inside, D = I ? INT[I.id] : null, ctx = D && D.dg ? { dg: D.dg, dgk: q.key, dgks: [q.key], dgm: I.id, amb: { ko: 1 } } : { amb: { ko: 1 } }; ctx.flv = foeLv(q); /* v4.24: the XP falloff applies to knockouts too */
   var st = { foes: [q.id], grp: [q.id], drop: yenRoll(1), soda: 0, ctx: ctx, partner: CNAME[other(SAVE.act)], amb: 1 };
-  if (D && D.dg) { dgAfter(true, st); if (D.dg === 'lib' && typeof libQuiet === 'function') libQuiet('ko'); } else { W.roam = W.roam.filter(function (o) { return o !== q; }); crowdGone(q); ambDown(q); }
+  if (D && D.dg) { dgAfter(true, st); if (D.dg === 'lib' && typeof libQuiet === 'function') libQuiet('ko'); } else if (q && q.dragEv && typeof ch1DragAfterFight === 'function') { ch1DragAfterFight(true, { ctx: { dragEv: q.dragEv, arch: q.dragArch } }); } else { W.roam = W.roam.filter(function (o) { return o !== q; }); crowdGone(q); ambDown(q); }
   (I ? W.dgF || [] : W.roam).forEach(function (o) { if (o !== q && q.grp && o.grp === q.grp && ['alert', 'chase', 'force'].indexOf(o.st) < 0) alertOn(o, ambList(), 'ko', I ? okAt : okSee, AW.alertT + 0.3); }); // its talking group saw it
   SAVE.fights = (SAVE.fights | 0) + 1; var res = settle(true, st), cxu = cxFight(true, st); SAVE.wins++;
   var gi = yenRoll(gearFx('it')); if (gi) { SAVE.items += gi; st.drop += gi; } var gw = gearFx('hw'); if (gw && SAVE.hp < MAXHP) SAVE.hp = Math.min(MAXHP, SAVE.hp + Math.ceil(MAXHP * gw));
@@ -27626,6 +27633,7 @@ function ambFight(q) { var r = W.ryo, A = W.ambOn, amb = { k: A.fx.k, side: A.si
   var bn = $('#wban'); bn.innerHTML = '<em>' + (A.side === 'back' ? 'AMBUSH FROM BEHIND!' : 'AMBUSH!') + '</em><small>' + (heavyLabel(q.id, D && D.dg ? { dg: D.dg, dgk: q.key, libev: q.key } : { place: areaName(s.x, s.y) }) || dropFrom({ foes: [q.id] }) || 'The bully') + (grp.length > 1 ? ' and ' + (grp.length - 1) + ' more' : '') + ' start at ' + Math.round(amb.k * 100) + '% HP</small>'; bn.className = 'on'; AU.play('cutin', { gain: 0.6 });
   var go = function () { $('#wban').className = ''; W.ambOn = null;
     W.fLv = grpLv(grp); if (D && D.dg) { W.dgFight = q; fight(grp.map(function (o) { return o.id; }), false, { dg: D.dg, dgk: q.key, dgks: grp.map(function (o) { return o.key; }), dgm: I.id, amb: amb }); if (typeof ambStingHandoff === 'function') ambStingHandoff(); return; }
+    if (q && q.dragEv && typeof ch1DragLaunchAmbush === 'function') { ch1DragLaunchAmbush(q.dragEv, amb); if (typeof ambStingHandoff === 'function') ambStingHandoff(); return; }
     W.roam = W.roam.filter(function (o) { return grp.indexOf(o) < 0; }); W.forced = null; grp.forEach(crowdGone); grp.forEach(function (o) { o.s.el.classList.remove('roam', 'emerge'); W.foes.push({ s: o.s, tx: null, ty: null }); });
     fight(grp.map(function (o) { return o.id; }), false, { amb: amb, place: areaName(s.x, s.y) }); if (typeof ambStingHandoff === 'function') ambStingHandoff(); };
   var bms = root.FFF_AMB_BAN_MS != null ? root.FFF_AMB_BAN_MS : 0; if (bms > 0) setTimeout(go, bms); else go(); } /* v4.29: at once (was a 1.1 s banner) */
@@ -28149,6 +28157,7 @@ function back(win, st) { rdyOff(W.ryo); rdyOff(W.aoi); var bb = $('#wbub'); if (
   else if (win && st.boss && !SAVE.sc.ending) after = function () { if (typeof gearOfudaOnWin === 'function') gearOfudaOnWin(chapterEnd); else chapterEnd(); }; // v6.5.29 Ofuda drop, then ending
   if (!win && !(st.ctx && st.ctx.nurse) && !(st.ctx && st.ctx.matspar)) after = c2On() && C2W ? function () { c2GymWake(); } : function () { roomOpen({ wake: 1 }); }; // Chapter 1: the nurse's cot, same HP floor as before. Chapter 2 on: Genji's gym, no spirit bonus. A mat spar stays in the room.
   if (win && st.ctx && st.ctx.nurse) after = function () { roomOpen({ post: 1 }); };
+  if (st && st.ctx && st.ctx.dragEv && typeof ch1DragAfterFight === 'function') { var _drPrev = after; after = function () { ch1DragAfterFight(win, st, _drPrev); }; }
   var then = function () { if (after) after(); else if (win && aoiDullOk(st)) aoiDull(); }; /* v4.70: after a card drop too */
   var from = st.boss ? 'Gouki' : mb ? CD.chars[mb.id].name : dropFrom(st), spotC = newC.filter(function (id) { return !(root.FFF_SPOTTED || {})[id] && CARDS[id]; }); root.FFF_SPOTTED = {}; // v4.13: cards the victory screen already spotlighted are not shown twice
   if (win && st.boss && res.first && res.sig2) { ev('world:gouki:reward'); dropSpot(spotC, from, function () { dialog('<b>Gouki dropped something</b><p>A heavy card slid out of his jacket: ' + newC.map(rn).join(', ') + '.</p><p>And the fire answers differently now: <b>Detention Slip</b> unlocked as your second signature (same level as Ember Breaker).</p><p class="dim">Swap the new card into your deck in the Training Room.</p>', [['Nice', then, 'hot']], 'gouki_fig'); }); }
@@ -34309,6 +34318,7 @@ function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) retu
     if (mv > 0.3) f.fa = Math.atan2(s.y - py, s.x - px); if ((f.hrW > 0 || (f.hrLock && f.st === 'scan')) && !f.grd) hearFace(f, dt); if (f.hrW > 0 && !f.grd) hearFace(f, dt); if (on && !(f.grd && f.st === 'grd')) waddle(s, mv, f.fa); /* v6.5.18: offscreen town crews skip the blit */
     if (peace) { /* disguised: they do not start a fight by touching you. A Fight tag does. */ }
     else if (can && d < 34 && !W.dgFight && !(f.c2 && W.hid && f.st !== 'chase' && f.st !== 'alert')) {
+      if (typeof ambCtxOk === 'function' && ambCtxOk() && typeof ambOkFoe === 'function' && ambOkFoe(f) && typeof ambSide === 'function' && ambSide(f) === 'back') { ambStrike(f, 'sneak', 'back'); return; }
       if (root.FFF_OPN_BREAK && root.FFF_OPN_BREAK(f)) return; /* v6.5.40 b9b: Riders' chase break (and no touch fight while he's still down) */
       var cap2 = f.c2 && c2Room() === 'town'; var grp = cap2 ? [f] : noticedPack(f, W.dgF); if (f.nobk) grp = [f]; if (f.team) grp = W.dgF.filter(function (o) { return o.team === f.team; }).sort(function (a, b) { return (b.grd ? 1 : 0) - (a.grd ? 1 : 0); }); var c2vh = cap2 && typeof c2v2Touch === 'function' ? c2v2Touch(f, grp, D, I) : 0; if (c2vh === 'defer') return; if (cap2) { W.dgF.forEach(function (o) { if (o !== f && o.c2 && o.grp === f.grp && grp.length < 2) grp.push(o); }); try { if (typeof waveNote === 'function') waveNote(f, W.dgF, grp, 2); } catch (eWn) {} }
       W.dgFight = f; W.path = []; r.v = 0; ev('world:dg:touch:' + I.id + ':' + f.key); if (grp.length > 1) ev('world:aware:dgjoin:' + grp.length); AU.play('hit', { gain: 0.5 });
@@ -34365,7 +34375,7 @@ function hearStep(f, dt, d, can, okIn) {
     if (f.st === 'look' || f.st === 'scan') f.lk0 = f.hrA; if (f.hrW <= 0) hearEnd(f, okIn); }
   else if (f.hrLock && f.st === 'scan') { hearTrack(f); if (f.grd) hearFace(f, dt); if (f.lk0 != null) f.lk0 = f.hrA; }
   else if (can && f.hrCd <= 0 && (f.st === 'patrol' || f.st === 'look' || f.st === 'scan' || f.st === 'grd')) {
-    if (d <= HEAR.r && hearRunning()) { f.hT = (f.hT || 0) + dt; if (f.hT >= HEAR.trig) hearGo(f); } else if (f.hT) f.hT = Math.max(0, f.hT - dt * 2); }
+    if (d <= HEAR.r && hearRunning() && !(W.ambT === f && typeof ambSide === 'function' && ambSide(f) === 'back')) { f.hT = (f.hT || 0) + dt; if (f.hT >= HEAR.trig) hearGo(f); } else if (f.hT) f.hT = Math.max(0, f.hT - dt * 2); }
   if (f.hrInv) { if (f.st !== 'search') f.hrInv = 0; else if (d < HEAR.stand) { f.st = 'scan'; f.wait = HEAR.search; f.lk0 = Math.atan2(r.y - s.y, r.x - s.x); f.hrInv = 0; ev('world:hear:stop:' + (f.key || '')); } } /* never walks up to YOU: he stops short of where you are now, so a touch fight is never his doing */
   hearTickLock(f, dt);
   hearVis(f); }
@@ -50589,6 +50599,12 @@ function ch1InSmog(x, y) {
   if (st >= 5) return false;
   return ch1SmogLocked(st, ch1SmogRegion(x, y));
 }
+function ch1NearSmog(x, y, pad) {
+  var st = ch1SmogStage();
+  if (st >= 5) return false;
+  pad = pad || 64;
+  return ch1SmogLocked(st, ch1SmogRegion(x, y)) || ch1SmogLocked(st, ch1SmogRegion(x - pad, y)) || ch1SmogLocked(st, ch1SmogRegion(x + pad, y)) || ch1SmogLocked(st, ch1SmogRegion(x, y - pad)) || ch1SmogLocked(st, ch1SmogRegion(x, y + pad));
+}
 var _smogCv = null, _smogCtx = null, _smogT0 = 0, _smogDarkSp = null, _smogEdgeSp = null;
 function smogSprites() { if (_smogDarkSp && _smogEdgeSp) return; var mk = function (stops) { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 6, 64, 64, 64); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; }; _smogDarkSp = mk([[0, 'rgba(34, 10, 58, 0.92)'], [0.55, 'rgba(66, 22, 112, 0.68)'], [1, 'rgba(88, 30, 148, 0)']]); _smogEdgeSp = mk([[0, 'rgba(156, 72, 232, 0.42)'], [1, 'rgba(110, 38, 178, 0)']]); }
 var _smogSweep = null, _smogComboCur = null, _smogPuffs = null;
@@ -50994,113 +51010,413 @@ function playGymSmogCombo(done, opt) {
   return _smogComboCur;
 }
 
-/* ---- ITEM 3c: 12 Stage-Gated Outdoor Drag-Off Events across ALL 8 Archetypes ---- */
+/* ---- v6.7.41: Wing-by-Wing Handcrafted Off-Path Rescue Events + Gouki PA + Training Room Reward ---- */
+/* Register owv_girl / owv_boy sprite sheets up front so pre-decode & sprite() always find valid images. */
+['owv_girl', 'owv_boy'].forEach(function (k) {
+  ['walk', 'idle', 'cower', 'map'].forEach(function (p) {
+    if (!IMG[k + '_' + p]) IMG[k + '_' + p] = 'world/' + k + '_' + p + '.webp';
+  });
+  SHC[k + '_walk'] = 8; SHC[k + '_idle'] = 4; SHC[k + '_cower'] = 4;
+  BW_IDS[k] = 1;
+});
 var CH1_DRAG_EVENTS = [
-  { id: 1, stage: 1, arch: 'Street Drag', x: 2200, y: 2700, tx: 1870, ty: 2700, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
-  { id: 2, stage: 1, arch: 'Cornered Hider', x: 870, y: 2140, tx: 735, ty: 1860, foes: ['bully2', 'bully3'], vic: 'owv_boy' },
-  { id: 3, stage: 2, arch: 'Grip-Break', x: 3130, y: 1500, tx: 2960, ty: 1260, foes: ['bully1', 'bully4'], vic: 'owv_girl' },
-  { id: 4, stage: 2, arch: 'Mid-Sprint Chase', x: 3600, y: 960, tx: 2960, ty: 1120, foes: ['bully3', 'bully4'], vic: 'owv_boy' },
-  { id: 5, stage: 2, arch: 'Smog-Edge Shove', x: 3040, y: 1080, tx: 2940, ty: 1120, foes: ['bully1', 'bully3'], vic: 'owv_girl' },
-  { id: 6, stage: 3, arch: 'Tug-of-War', x: 1500, y: 2660, tx: 1500, ty: 1700, foes: ['bully2', 'bully4'], vic: 'owv_boy' },
-  { id: 7, stage: 3, arch: 'Trance March', x: 870, y: 2660, tx: 735, ty: 1860, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
-  { id: 8, stage: 3, arch: 'Street Drag', x: 630, y: 2770, tx: 735, ty: 1860, foes: ['bully3', 'bully2'], vic: 'owv_boy' },
-  { id: 9, stage: 4, arch: 'Ambush Escort', x: 3140, y: 2760, tx: 2960, ty: 2280, foes: ['bully1', 'bully4'], vic: 'owv_girl' },
-  { id: 10, stage: 4, arch: 'Cornered Hider', x: 3900, y: 3030, tx: 2960, ty: 2280, foes: ['bully2', 'bully3'], vic: 'owv_boy' },
-  { id: 11, stage: 5, arch: 'Ambush Escort', x: 870, y: 1500, tx: 1450, ty: 1080, foes: ['bully1', 'bully3'], vic: 'owv_girl' },
-  { id: 12, stage: 5, arch: 'Tug-of-War', x: 1470, y: 1080, tx: 1470, ty: 940, foes: ['bully2', 'bully4'], vic: 'owv_boy' }
+  /* Stage 1 — Library route (3 crafted off-path rescue events, Lv 1) */
+  { id: 1,  stage: 1, lv: 1, arch: 'Street Drag',      x: 2080, y: 2440, tx: 2080, ty: 2120, foes: ['bully1', 'bully2'], vic: 'owv_girl' },
+  { id: 2,  stage: 1, lv: 1, arch: 'Cornered Hider',   x: 1611, y: 2434, tx: 1611, ty: 2140, foes: ['bully2', 'bully3'], vic: 'owv_boy' },
+  { id: 3,  stage: 1, lv: 1, arch: 'Grip-Break',       x: 986,  y: 2251, tx: 1060, ty: 1920, foes: ['bully1', 'bully3'], vic: 'hina' },
+  /* Stage 2 — Art & Music route (3 crafted off-path rescue events, Lv 2) */
+  { id: 4,  stage: 2, lv: 2, arch: 'Mid-Sprint Chase', x: 3240, y: 1760, tx: 3240, ty: 1340, foes: ['bully3', 'bully4'], vic: 'kenta' },
+  { id: 5,  stage: 2, lv: 2, arch: 'Smog-Edge Shove',  x: 3560, y: 1240, tx: 3560, ty: 940,  foes: ['bully1', 'bully4'], vic: 'art_stu' },
+  { id: 6,  stage: 2, lv: 2, arch: 'Ambush Escort',    x: 2680, y: 1840, tx: 2680, ty: 1460, foes: ['bully2', 'bully4'], vic: 'owv_girl' },
+  /* Stage 3 — Cafeteria route (3 crafted off-path rescue events, Lv 3) */
+  { id: 7,  stage: 3, lv: 3, arch: 'Tug-of-War',       x: 1560, y: 2760, tx: 1560, ty: 2600, foes: ['bully2', 'bully4'], vic: 'cafe_stu' },
+  { id: 8,  stage: 3, lv: 3, arch: 'Trance March',     x: 1040, y: 2840, tx: 1040, ty: 2680, foes: ['bully1', 'bully2'], vic: 'mio' },
+  { id: 9,  stage: 3, lv: 3, arch: 'Street Drag',      x: 674,  y: 2909, tx: 720,  ty: 2620, foes: ['bully3', 'bully2'], vic: 'owv_boy' },
+  /* Stage 4 — Storehouse route (2 crafted off-path rescue events, Lv 4) */
+  { id: 10, stage: 4, lv: 4, arch: 'Ambush Escort',    x: 3340, y: 2680, tx: 3340, ty: 2320, foes: ['bully1', 'bully4'], vic: 'yuto' },
+  { id: 11, stage: 4, lv: 4, arch: 'Cornered Hider',   x: 3740, y: 3040, tx: 3660, ty: 2880, foes: ['bully2', 'bully3'], vic: 'owv_girl' },
+  /* Stage 5 — Courtyard -> Gym (2 crafted off-path rescue events, Lv 5) */
+  { id: 12, stage: 5, lv: 5, arch: 'Ambush Escort',    x: 1120, y: 1520, tx: 1120, ty: 1120, foes: ['bully1', 'bully3'], vic: 'owv_boy' },
+  { id: 13, stage: 5, lv: 5, arch: 'Tug-of-War',       x: 1720, y: 1440, tx: 1680, ty: 1020, foes: ['bully2', 'bully4'], vic: 'hina' }
 ];
+
+var CH1_PA_DRAG_LINES = [
+  { at: 2, id: 'ch1_pa_drag_1', mood: 'smirk', text: 'Pulling stragglers out of line, Kazan? It won\u2019t change what\u2019s waiting at the Gym.' },
+  { at: 5, id: 'ch1_pa_drag_2', mood: 'smirk', text: 'Still playing hero in the courtyard. You can\u2019t catch everyone.' },
+  { at: 8, id: 'ch1_pa_drag_3', mood: 'angry', text: 'Every student you untie just delays the inevitable. Bring yourself to the Gym doors.' }
+];
+
+var CH1_TR_REWARD_OUT = [
+  ['aoi', 'Hold on, Ryo. Step inside the training room with me for a second.', { mood: 'neutral', voiceId: 'ch1_tr_reward_1' }]
+];
+var CH1_TR_REWARD_IN = [
+  ['aoi', 'You didn\u2019t leave a single one of those students behind out there. Even when we were running out of time.', { mood: 'smile', voiceId: 'ch1_tr_reward_2' }],
+  ['ryo', 'Wasn\u2019t gonna watch them get dragged to the Gym. That\u2019s all.', { mood: 'neutral', voiceId: 'ch1_tr_reward_3' }],
+  ['aoi', 'I figured you\u2019d say that. Here \u2014 twenty Spirit Essence. Take it.', { mood: 'smile', voiceId: 'ch1_tr_reward_4' }],
+  ['aoi', 'For the battle coming ahead, this\u2019ll give us an edge. Put it into your cards before we face Gouki.', { mood: 'neutral', voiceId: 'ch1_tr_reward_5' }]
+];
+
 var _ch1DragLive = {};
+var _ch1DragDecoded = false;
+function ch1DragPreload() {
+  if (_ch1DragDecoded) return;
+  _ch1DragDecoded = true;
+  var keys = ['bully1_walk', 'bully2_walk', 'bully3_walk', 'bully4_walk', 'owv_girl_cower', 'owv_girl_walk', 'owv_boy_cower', 'owv_boy_walk', 'hina_idle', 'hina_walk', 'kenta_idle', 'kenta_walk', 'mio_idle', 'mio_walk', 'yuto_idle', 'yuto_walk', 'art_stu_cower', 'art_stu_walk', 'cafe_stu_cower', 'cafe_stu_walk'];
+  keys.forEach(function (k) {
+    if (!IMG[k]) return;
+    try { var im = new Image(); im.src = IMG[k]; if (im.decode) im.decode().catch(function () {}); } catch (e) {}
+  });
+}
+
+function ch1DragRescuedCount() {
+  var done = (SAVE && SAVE.ch1DragEv) || {};
+  var n = 0;
+  for (var i = 0; i < CH1_DRAG_EVENTS.length; i++) {
+    if (done[CH1_DRAG_EVENTS[i].id] === 'rescued') n++;
+  }
+  return n;
+}
+function ch1DragAllRescued() {
+  return ch1DragRescuedCount() >= CH1_DRAG_EVENTS.length;
+}
+
+function ch1DragDispose(o) {
+  if (!o) return;
+  [o.b1, o.b2, o.vic].forEach(function (s) {
+    if (!s) return;
+    try { if (s.loop && typeof celLoopOff === 'function') celLoopOff(s); } catch (e) {}
+    if (s.el && s.el.parentNode) s.el.remove();
+  });
+}
 function ch1DragClear() {
   Object.keys(_ch1DragLive).forEach(function (k) {
-    var o = _ch1DragLive[k];
-    if (o && o.el && o.el.parentNode) o.el.remove();
+    ch1DragDispose(_ch1DragLive[k]);
   });
   _ch1DragLive = {};
 }
-/* Keep every outdoor drag-off, including its entire route, away from both Nurse's Office entrances. */
+
 function ch1DragNearNurse(evDef) {
   var doors = [[2730, 3540], [2760, 3150]];
   if (typeof ENTS !== 'undefined') {
     var live = ENTS.filter(function (e) { return e.b === 'infirmary'; });
     if (live.length) doors = live.map(function (e) { return e.at || [e.x, e.y]; });
   }
-  var dx = evDef.tx - evDef.x, dy = evDef.ty - evDef.y, ll = dx * dx + dy * dy;
   return doors.some(function (d) {
-    var f = ll ? Math.max(0, Math.min(1, ((d[0] - evDef.x) * dx + (d[1] - evDef.y) * dy) / ll)) : 0;
-    return Math.hypot(evDef.x + dx * f - d[0], evDef.y + dy * f - d[1]) < 450;
+    return Math.hypot(evDef.x - d[0], evDef.y - d[1]) < 450;
   });
 }
+
+function ch1DragMakeWalker(id, x, y, fa, isVic) {
+  var sh = IMG[id + '_map'] ? (id + '_map') : (IMG[id + '_walk'] ? (id + '_walk') : 'bully1_map');
+  var s = sprite(sh, false, 0.96);
+  s.x = x; s.y = y; s.id = id;
+  s.bw = IMG[id + '_walk'] ? (id + '_walk') : '';
+  s.sheet = s.bw || sh;
+  s.el.classList.add('ch1-drag-sp');
+  s.el.dataset.dragRole = isVic ? 'vic' : 'bully';
+  if (isVic) s.el.classList.add('hstu'); else s.el.classList.add('foe');
+  s.el.style.pointerEvents = 'none';
+  if (s.bw && IMG[s.bw]) {
+    s.el.style.backgroundImage = 'url(' + IMG[s.bw] + ')';
+    s.el.dataset.bw = s.bw;
+    delete s.el.dataset.noimg;
+  }
+  waddle(s, 0, fa);
+  if (isVic) {
+    var cowerKey = IMG[id + '_cower'] ? (id + '_cower') : (IMG[id + '_idle'] ? (id + '_idle') : '');
+    if (cowerKey && typeof celLoop === 'function') celLoop(s, cowerKey, 0, { ms: 260 });
+    s.el.style.zIndex = 101 + Math.round(y);
+  }
+  return s;
+}
+
 function ch1DragSpawn(evDef) {
   if (!evDef || _ch1DragLive[evDef.id] || W.inside || !layer || ch1DragNearNurse(evDef)) return null;
-  var box = document.createElement('div');
-  box.className = 'ch1-drag-ev';
-  box.dataset.dragId = evDef.id;
-  box.dataset.arch = evDef.arch;
-  /* Proportional live-game sprite scale (SPH) — zero pointer-events so walkable space never control-locks */
-  var b1 = evDef.foes[0] || 'bully1', b2 = evDef.foes[1] || 'bully2';
-  var spH = Math.round(SPH * 0.96), spW = Math.round(SPW * 0.96);
-  var img1 = IMG[b1 + '_map'] || IMG[b1] || '', img2 = IMG[b2 + '_map'] || IMG[b2] || '', imgV = IMG[evDef.vic + '_map'] || IMG[evDef.vic] || IMG.owv_girl_map || '';
-  box.innerHTML =
-    '<i class="de-s de-b1" style="position:absolute;left:' + Math.round(-spW * 0.96) + 'px;top:' + (-spH - 2) + 'px;width:' + spW + 'px;height:' + spH + 'px;z-index:1;background:url(' + img1 + ') center bottom/contain no-repeat"></i>' +
-    '<i class="de-s de-b2" style="position:absolute;left:' + Math.round(-spW * 0.04) + 'px;top:' + (-spH - 2) + 'px;width:' + spW + 'px;height:' + spH + 'px;z-index:1;background:url(' + img2 + ') center bottom/contain no-repeat"></i>' +
-    '<i class="de-s de-v" style="position:absolute;left:' + Math.round(-spW * 0.5) + 'px;top:' + (-spH + 5) + 'px;width:' + spW + 'px;height:' + spH + 'px;z-index:2;background:url(' + imgV + ') center bottom/contain no-repeat;filter:saturate(.65) drop-shadow(0 0 6px rgba(170,80,255,.7))"></i>';
-  layer.appendChild(box);
-  var st = { def: evDef, el: box, x: evDef.x, y: evDef.y, stepT: 0, active: true };
-  box.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)';
-  box.style.zIndex = 100 + Math.round(st.y);
+  if (typeof ch1NearSmog === 'function' && ch1NearSmog(evDef.x, evDef.y, 48)) return null;
+  ch1DragPreload();
+  var b1Id = evDef.foes[0] || 'bully1', b2Id = evDef.foes[1] || 'bully2';
+  var vicId = (evDef.vic && (IMG[evDef.vic + '_walk'] || IMG[evDef.vic + '_map'])) ? evDef.vic : 'owv_girl';
+  var faHold = -Math.PI / 2;
+  var sB1 = ch1DragMakeWalker(b1Id, evDef.x - 28, evDef.y + 4, faHold, false);
+  var sB2 = ch1DragMakeWalker(b2Id, evDef.x + 28, evDef.y + 4, faHold, false);
+  var sVic = ch1DragMakeWalker(vicId, evDef.x, evDef.y - 6, Math.PI / 2, true);
+  sB1.el.dataset.dragId = evDef.id;
+  sB2.el.dataset.dragId = evDef.id;
+  sVic.el.dataset.dragId = evDef.id;
+  var ambQ = {
+    id: b1Id, s: sB1, hx: evDef.x, hy: evDef.y, fa: faHold, st: 'hold',
+    lv: evDef.lv || evDef.stage || 1, dragEv: evDef.id, dragArch: evDef.arch, dragFoes: evDef.foes.slice()
+  };
+  var st = {
+    def: evDef, b1: sB1, b2: sB2, vic: sVic, ambQ: ambQ,
+    x: evDef.x, y: evDef.y, state: 'hold', seen: false, active: true, inFight: false, culled: false
+  };
   _ch1DragLive[evDef.id] = st;
   ev('world:ch1drag:spawn:' + evDef.id + ':' + evDef.arch);
   return st;
 }
+
+function ch1DragAmbTargets() {
+  if (W.inside || (SAVE.chapter | 0) > 1) return [];
+  var out = [];
+  Object.keys(_ch1DragLive).forEach(function (k) {
+    var o = _ch1DragLive[k];
+    if (o && o.active && !o.inFight && o.ambQ && o.b1 && o.b1.el && o.b1.el.isConnected) out.push(o.ambQ);
+  });
+  return out;
+}
+
+function ch1DragLaunchAmbush(evId, amb) {
+  var o = _ch1DragLive[evId];
+  if (!o) return;
+  o.inFight = true;
+  o.active = false;
+  [o.b1, o.b2, o.vic].forEach(function (s) { if (s && s.el) s.el.style.visibility = 'hidden'; });
+  ev('world:ch1drag:ambush:' + evId + ':' + (amb && amb.side || 'front'));
+  W.path = [];
+  W.fLv = o.def.lv || o.def.stage || 1;
+  fight(o.def.foes.slice(), false, { amb: amb, dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y) });
+}
+
+function ch1DragPlayNextPA(doneCb) {
+  var n = ch1DragRescuedCount();
+  SAVE.sc = SAVE.sc || {};
+  var pick = null;
+  for (var i = 0; i < CH1_PA_DRAG_LINES.length; i++) {
+    var L = CH1_PA_DRAG_LINES[i];
+    if (n >= L.at && !SAVE.sc[L.id]) { pick = L; break; }
+  }
+  if (!pick) { if (doneCb) doneCb(); return; }
+  SAVE.sc[pick.id] = 1;
+  save();
+  try { if (root.FFF_BATTLE_VOICE && root.FFF_BATTLE_VOICE.stop) root.FFF_BATTLE_VOICE.stop('pa'); } catch (eV) {}
+  ev('world:ch1drag:pa:' + pick.id + ':n' + n);
+  scene(null, [['gouki', pick.text, { pa: 1, mood: pick.mood, voiceId: pick.id }]], doneCb);
+}
+
+function ch1DragAfterFight(win, st, nextCb) {
+  var evId = st && st.ctx && st.ctx.dragEv;
+  var o = _ch1DragLive[evId];
+  var done = SAVE.ch1DragEv || (SAVE.ch1DragEv = {});
+  if (win) {
+    done[evId] = 'rescued';
+    save();
+    ev('world:ch1drag:rescued:' + evId + ':total' + ch1DragRescuedCount());
+    if (o && o.vic && o.vic.el && o.vic.el.isConnected && !W.inside) {
+      if (o.b1 && o.b1.el) o.b1.el.remove();
+      if (o.b2 && o.b2.el) o.b2.el.remove();
+      var vs = o.vic;
+      vs.el.style.visibility = '';
+      try { if (vs.loop && typeof celLoopOff === 'function') celLoopOff(vs); } catch (e) {}
+      toast('Student rescued! "Thank you!"');
+      var t0 = performance.now(), startX = vs.x, startY = vs.y;
+      (function bolt() {
+        var dtB = (performance.now() - t0) / 1000;
+        if (!vs.el || !vs.el.isConnected || dtB >= 0.9 || W.inside) {
+          if (vs.el && vs.el.parentNode) vs.el.remove();
+          return;
+        }
+        vs.x = startX; vs.y = startY + dtB * 130;
+        waddle(vs, 4, Math.PI / 2);
+        requestAnimationFrame(bolt);
+      })();
+      delete _ch1DragLive[evId];
+    } else {
+      ch1DragDispose(o);
+      delete _ch1DragLive[evId];
+    }
+    ch1DragPlayNextPA(nextCb);
+  } else {
+    ch1DragDispose(o);
+    delete _ch1DragLive[evId];
+    if (nextCb) nextCb();
+  }
+}
+
 function ch1DragTick(dt) {
   if (W.inside || (SAVE.chapter | 0) > 1 || !W.on) { ch1DragClear(); return; }
-  if (W.fading || W.scr || W.paused || W.pan || W.runUp || W.dlg || W.cut || W.busy) return;
+  if (W.fading || W.scr || W.paused || W.pan || W.runUp || W.dlg || W.cut || W.busy || W.ambOn) return;
   var st = ch1SmogStage();
   var done = SAVE.ch1DragEv || (SAVE.ch1DragEv = {});
   var r = W.ryo; if (!r) return;
-  /* Stage-gated path-ordered spawn when Ryo approaches within 520px */
+
   CH1_DRAG_EVENTS.forEach(function (E) {
     if (E.stage !== st || done[E.id] || _ch1DragLive[E.id]) return;
     if (Math.hypot(r.x - E.x, r.y - E.y) < 520) ch1DragSpawn(E);
   });
+
   Object.keys(_ch1DragLive).forEach(function (k) {
     var o = _ch1DragLive[k];
-    if (!o || !o.active) return;
-    /* Slower drag walk toward nearest smog wall (never Nurse's Office) */
-    var dx = o.def.tx - o.x, dy = o.def.ty - o.y, dist = Math.hypot(dx, dy);
-    if (dist > 14) {
-      var spd = 28; /* slower drag pace so player has time to intercept */
-      var nx = o.x + (dx / dist) * spd * dt, ny = o.y + (dy / dist) * spd * dt;
-      if (typeof walkableAt !== 'function' || walkableAt(nx, ny)) { o.x = nx; o.y = ny; }
-      else if (walkableAt(nx, o.y)) { o.x = nx; }
-      else if (walkableAt(o.x, ny)) { o.y = ny; }
-      o.stepT += dt;
-      var wob = Math.sin(o.stepT * 9) * 2.2;
-      o.el.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + (o.y + wob).toFixed(1) + 'px,0)';
-      o.el.style.zIndex = 100 + Math.round(o.y);
-    } else {
-      /* Reached smog wall -> student taken */
-      o.active = false;
-      done[o.def.id] = 'taken';
-      SAVE.gndTaken = (SAVE.gndTaken | 0) + 1;
-      save();
-      if (o.el.parentNode) o.el.remove();
-      delete _ch1DragLive[k];
-      ev('world:ch1drag:taken:' + o.def.id);
+    if (!o || !o.active || o.inFight) return;
+    if (o.def.stage !== st) { ch1DragDispose(o); delete _ch1DragLive[k]; return; }
+
+    var distR = Math.hypot(r.x - o.x, r.y - o.y);
+    var onCam = typeof visible === 'function' ? visible(o.x, o.y, 180) : true;
+    if (o.culled !== !onCam) {
+      o.culled = !onCam;
+      var disp = onCam ? '' : 'none';
+      [o.b1, o.b2, o.vic].forEach(function (s) { if (s && s.el) s.el.style.display = disp; });
+    }
+
+    if (o.state === 'hold') {
+      if (distR < 380) o.seen = true;
+      if (o.seen && distR > 560) {
+        o.state = 'haul';
+        try { if (o.vic && o.vic.loop && typeof celLoopOff === 'function') celLoopOff(o.vic); } catch (e) {}
+        ev('world:ch1drag:haul:' + o.def.id);
+      }
+      if (distR < 58) {
+        var rear = (typeof ambSide === 'function' && o.ambQ) ? (ambSide(o.ambQ) === 'back') : false;
+        if (rear && typeof ambCtxOk === 'function' && ambCtxOk()) {
+          ambStrike(o.ambQ, 'sneak', 'back');
+          return;
+        }
+        o.inFight = true;
+        o.active = false;
+        [o.b1, o.b2, o.vic].forEach(function (s) { if (s && s.el) s.el.style.visibility = 'hidden'; });
+        ev('world:ch1drag:engage:' + o.def.id);
+        W.path = [];
+        W.fLv = o.def.lv || o.def.stage || 1;
+        fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y) });
+        return;
+      }
       return;
     }
-    /* Player intercepts -> clean rescue fight (guarded against all control-lock flags above) */
-    if (Math.hypot(r.x - o.x, r.y - o.y) < 68) {
-      o.active = false;
-      done[o.def.id] = 'rescued';
-      save();
-      if (o.el.parentNode) o.el.remove();
-      delete _ch1DragLive[k];
-      ev('world:ch1drag:engage:' + o.def.id);
-      W.path = [];
-      fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch });
+
+    if (o.state === 'haul') {
+      var dx = o.def.tx - o.x, dy = o.def.ty - o.y, dist = Math.hypot(dx, dy);
+      if (dist > 16) {
+        var spd = 46;
+        var step = Math.min(dist, spd * dt);
+        var nx = o.x + (dx / dist) * step, ny = o.y + (dy / dist) * step;
+        var okW = function (px, py) {
+          if (typeof walkableAt === 'function' && !walkableAt(px, py)) return false;
+          if (typeof ch1InSmog === 'function' && ch1InSmog(px, py)) return false;
+          return true;
+        };
+        var moved = 0;
+        if (okW(nx, ny)) { o.x = nx; o.y = ny; moved = step; }
+        else if (okW(o.x, ny)) { o.y = ny; moved = Math.abs(ny - o.y); }
+        else if (okW(nx, o.y)) { o.x = nx; moved = Math.abs(nx - o.x); }
+        var fa = Math.atan2(dy, dx);
+        o.b1.x = o.x - 24; o.b1.y = o.y + 4;
+        o.b2.x = o.x + 24; o.b2.y = o.y + 4;
+        o.vic.x = o.x; o.vic.y = o.y - 6;
+        o.ambQ.hx = o.x; o.ambQ.hy = o.y; o.ambQ.fa = fa;
+        if (onCam) {
+          waddle(o.b1, moved || step, fa);
+          waddle(o.b2, moved || step, fa);
+          waddle(o.vic, moved || step, fa);
+          o.vic.el.style.zIndex = 101 + Math.round(o.vic.y);
+        }
+        if (distR < 60) {
+          o.inFight = true; o.active = false;
+          [o.b1, o.b2, o.vic].forEach(function (s) { if (s && s.el) s.el.style.visibility = 'hidden'; });
+          ev('world:ch1drag:engage:' + o.def.id);
+          W.path = []; W.fLv = o.def.lv || o.def.stage || 1;
+          fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y) });
+        }
+      } else {
+        o.active = false;
+        done[o.def.id] = 'taken';
+        SAVE.gndTaken = (SAVE.gndTaken | 0) + 1;
+        save();
+        ch1DragDispose(o);
+        delete _ch1DragLive[k];
+        ev('world:ch1drag:taken:' + o.def.id);
+      }
     }
   });
+}
+
+/* ---- v6.7.41: Forced Scripted Training Room Reward Scene (After Final Nurse Shiraishi Turn-In) ---- */
+var _ch1TrRewardBusy = false;
+function ch1TrainRewardEligible() {
+  if ((SAVE.chapter | 0) > 1) return false;
+  if (SAVE.sc && SAVE.sc.ch1TrReward) return false;
+  var finalNurseDone = !!((SAVE.qd && SAVE.qd.q_mb_field) || (typeof minisLeft === 'function' && minisLeft() === 0 && SAVE.qa === 'q_gouki'));
+  if (!finalNurseDone) return false;
+  return ch1DragAllRescued();
+}
+function ch1TrainRewardRun() {
+  if (_ch1TrRewardBusy) return;
+  _ch1TrRewardBusy = true;
+  SAVE.sc = SAVE.sc || {};
+  SAVE.sc.ch1TrReward = 1;
+  save();
+  W.scr = (W.scr | 0) + 1;
+  W.cut = 1; W.cutRun = null;
+  W.path = [];
+  if (W.ryo) {
+    W.ryo.v = 0; W.ryo.moving = false;
+    W.ryo.dir = 2;
+    try { animWalk(W.ryo, 0); } catch (eA) {}
+    place(W.ryo, 0);
+  }
+  if (W.aoi && W.ryo) {
+    var ax = W.ryo.x + 56, ay = W.ryo.y;
+    if (typeof okAt === 'function' && !okAt(ax, ay)) {
+      if (okAt(W.ryo.x + 42, ay)) ax = W.ryo.x + 42;
+      else if (okAt(W.ryo.x + 48, ay - 28)) { ax = W.ryo.x + 48; ay = W.ryo.y - 28; }
+      else if (okAt(W.ryo.x, ay - 44)) { ax = W.ryo.x; ay = W.ryo.y - 44; }
+    }
+    W.aoi.x = ax; W.aoi.y = ay; W.aoi.dir = 1;
+    W.aoi.v = 0; W.aoi.moving = false; W.aoi.actMove = 1;
+    if (W.aoi.el) { W.aoi.el.style.display = ''; W.aoi.el.style.visibility = ''; }
+    try { animWalk(W.aoi, 0); } catch (eA2) {}
+    place(W.aoi, 0);
+  }
+  camera(true);
+  try { if (root.FFF_BATTLE_VOICE && root.FFF_BATTLE_VOICE.stop) root.FFF_BATTLE_VOICE.stop('tr_reward'); } catch (eV) {}
+  ev('world:ch1:train_reward:start');
+  scene(null, CH1_TR_REWARD_OUT, function () {
+    intFade(function () {
+      intGo('train');
+      W.cut = 1; W.cutRun = null;
+      if (W.ryo) {
+        W.ryo.x = 240; W.ryo.y = 395; W.ryo.dir = 2;
+        W.ryo.v = 0; W.ryo.moving = false;
+        try { animWalk(W.ryo, 0); } catch (eA3) {}
+        place(W.ryo, 0);
+      }
+      if (W.aoi) {
+        W.aoi.x = 304; W.aoi.y = 395; W.aoi.dir = 1;
+        W.aoi.v = 0; W.aoi.moving = false; W.aoi.actMove = 1;
+        if (W.aoi.el) { W.aoi.el.style.display = ''; W.aoi.el.style.visibility = ''; }
+        try { animWalk(W.aoi, 0); } catch (eA4) {}
+        place(W.aoi, 0);
+      }
+      if (W.ryo && W.aoi) {
+        W.trail = [];
+        for (var ti = 0; ti <= 20; ti++) W.trail.push([W.aoi.x + (W.ryo.x - W.aoi.x) * ti / 20, W.aoi.y + (W.ryo.y - W.aoi.y) * ti / 20]);
+      }
+      camera(true);
+    }, function () {
+      scene(null, CH1_TR_REWARD_IN, function () {
+        SAVE.ess = (SAVE.ess | 0) + 20;
+        save();
+        try { hud(); } catch (eH) {}
+        toast('+20 Spirit Essence');
+        ev('world:ch1:train_reward:20:' + SAVE.ess);
+        if (W.aoi) W.aoi.actMove = 0;
+        W.cut = 0; W.cutRun = null;
+        W.scr = Math.max(0, (W.scr | 0) - 1);
+        W.dlg = false; W.busy = false;
+        if (W.ryo && W.aoi) {
+          W.trail = [];
+          for (var ti2 = 0; ti2 <= 20; ti2++) W.trail.push([W.aoi.x + (W.ryo.x - W.aoi.x) * ti2 / 20, W.aoi.y + (W.ryo.y - W.aoi.y) * ti2 / 20]);
+        }
+        _ch1TrRewardBusy = false;
+      });
+    });
+  });
+}
+function ch1TrainRewardCheck() {
+  if (_ch1TrRewardBusy || !W.inside || W.inside.id !== 'hall') return;
+  if (W.fading || W.scr || W.paused || W.pan || W.runUp || W.dlg || W.cut || W.busy) return;
+  if (!ch1TrainRewardEligible()) return;
+  var r = W.ryo; if (!r) return;
+  if (r.x <= 1620 && r.x >= 1320) ch1TrainRewardRun();
 }
 
 var wfxWd = null, wfxGm = null, wfxPs = null;
@@ -102502,6 +102818,13 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
 root.WORLD_API = { ch1Endgame: ch1Endgame, ch1IntroHold: ch1IntroHold, ch1CardLive: function () { return !!W.ch1CardLive; }, triggerCh1Card: function () { afterOpen(); }, playHinaTaken: playHinaTakenCutscene, playStudentTaken: playStudentTakenCutscene, ch1DropPop: ch1DropPop, ch1DropItems: CH1_DROP_TABLE, playGymSmogCombo: playGymSmogCombo, ch1SmogStage: ch1SmogStage, setSmogStage: function (n) { _smogStageOverride = n; smogRender(performance.now()); return ch1SmogStage(); }, spawnDragEvent: function (idx) { var E = CH1_DRAG_EVENTS[idx | 0]; return E ? ch1DragSpawn(E) : null; }, dragEvents: CH1_DRAG_EVENTS, raceTallyBase: raceTallyBase, raceTallyHtml: raceTallyHtml, raceSheetHtml: raceSheetHtml, commentX: function (lines) { if (typeof comment === 'function') comment(lines); return root._commentState && root._commentState(); }, commentStateX: function () { return root._commentState && root._commentState(); }, commentHideX: function () { if (typeof commentHide === 'function') commentHide(); }, cineX: function (kind, d) { cine(kind, d || function () {}); }, waitX: function (ms) { return root.FFF_WAIT(ms); }, animDoneX: function (anim, fin, ms) { root.FFF_ANIMDONE(anim, fin, ms); }, commentTickX: function () { if (typeof commentTick === 'function') commentTick(); }, saveX: function () { return SAVE; }, intGoX: function (id, o) { intGo(id, o || {}); return W.inside && W.inside.id; }, walkToX: function (x, y) { var p = findPath(W.ryo.x, W.ryo.y, x, y); if (!p || !p.length) return 0; W.dlg = false; W.busy = false; W.path = p; W.goal = p[p.length - 1]; W.run = false; return p.length; }, fightX: function (ids, ctx) { fight(ids, false, ctx || { flv: 1 }); return true; }, posX: function () { return { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), inside: W.inside && W.inside.id, ess: SAVE.ess | 0, seal: SAVE.seal | 0, enh: SAVE.enhIntro | 0 }; }, trainMatX: function () { trainMat(); return true; }, ch1HeavyNm: function (id, ctx) { return heavyLabel(id, ctx); }, dialogX: function (h, b, pt, o) { dialog(h, b, pt, o); } /* v6.0.1 tests: a plain choice box */, ambReach: function () { try { return !!(W.on && !W.dlg && !W.busy && ambCtxOk(W.forced) && ambNear(Math.max(SNK.reach, SNK.tapReach + 16))); } catch (e) { return false; } }, /* v6.0: an enemy in immediate strike reach */ ambushAct: function () { return ambushAct(); }, ambushNear: function () { return ambushNear(); }, c2Reset: function () { c2Reset(); }, pauseX: function (t) { pause(t); }, chTitleX: function (done) { chTitle(done || function () {}); }, c2RoomX: function () { return c2Room(); }, c2Start: function () { return C2W ? C2W.start.slice() : null; }, mapW: function () { return [MW, MH]; }, bindsSave: function (B) { bindsSave(B); }, pcApply: function () { pcApply(); }, slotWriteX: function (i) { slotWrite(i); }, slotLoadX: function (i) { return slotLoad(i); }, artGoX: function (k) { artGo(k); }, libGoX: function (k, at) { W.fading = false; W.dlg = false; libGo(k, at); }, libKeyX: function (k) { libS()[k] = 1; }, libPutX: function (x, y) { W.path = []; W.arrive = null; W.dlg = false; W.ryo.x = x; W.ryo.y = y; intDoorsFrame(); return { id: W.inside && W.inside.id, x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), hold: W.doorHold || '' }; }, libUseX: function () { interact(); return { id: W.inside && W.inside.id }; }, libClickX: function (x, y) { var ok = walkTo(x, y, true); return { ok: !!ok, arrive: W.arrive && W.arrive.id || '', goal: W.goal ? [Math.round(W.goal[0]), Math.round(W.goal[1])] : null }; }, c2GoX: function (k) { c2Go(k); }, placeS: place, hSlots: function () { return hSlots(); }, /* v5.1 */ dropRoll: function (k, r) { return dropRoll(k, r); }, DROPT: DROPT, c2DropT: function () { return C2DROP; }, c2StreetRoll: function (r) { return c2StreetRoll(r); }, dropEitherX: function (rar, only) { return dropEither(rar, { cards: [], cardCh: {} }, null, only); }, c2BossDrop: function (res) { return c2BossDrop(res || { cards: [] }); }, c2MiniDrop: function (res) { return c2MiniDrop(res || { cards: [] }); }, refundChar: function (C) { return refundChar(C); }, /* v6.0 */ enterCh3: function () { c3Title(); }, c3Begin: function (f) { c3Begin(f); }, c3Reset: function () { c3Reset(); }, c3Ask: function () { c3Ask(); }, c3Leave: function (n) { c3Leave(n); }, c3Station: function () { c3Station(); }, chN: function () { return chN(); }, chUse: function (n) { chUse(n); }, c3: function () { return c3Api(); }, /* v5.0 */ enterCh2: function () { c2Title(); }, c2Begin: function (f) { c2Begin(f); }, c2Go: function (k, at) { c2Go(k, at); }, c2CallFire: function () { c2CallFire(); }, c2S: function () { return c2S(); }, c2On: function () { return c2On(); }, c2W: function () { return C2W; }, c2QT: function () { return c2QT(); }, c2Act: function (a) { c2Act(a); }, c2Wake: function () { c2Wake(); }, c2Heal: function (c) { c2Heal(c); }, c2Genji: function () { c2Genji(); }, c2Sumire: function () { c2Sumire(); }, c2Punk: function () { c2Punk(); }, c2Leave: function () { c2Leave(); }, c2Cine: function () { c2Cine(); }, c2D: function () { return { /* v5.3 */ G5BAG: G5BAG, KREC: KREC, HERB: HERB, C2HERBS: C2HERBS, C2_TEA: C2_TEA, bag: c2Bag, reveal: c2GenjiReveal, genjiMenu: c2GenjiMenu, patch: c2Patch, train: c2Train, drill: c2Drill, spar: c2Spar, sparGo: c2SparGo, kettle: c2Kettle, kPlan: kPlan, kBrew: kBrew, kq: function (r, n) { W.kq = W.kq || { bandage: 1, potion: 1 }; W.kq[r] = n; kPaint(); }, kChip: function (k) { kPaint(k); }, kClose: kClose, sumireMenu: c2SumireMenu, mugShop: c2MugShop, mugBuy: c2MugBuy, cyc: c2Cyc, refresh: c2RefreshCycle, herbs: herbS, herbAdd: herbAdd, books: bookS, bookAdd: bookAdd, herbsPop: g5HerbsPop, trans: c2Trans, transOn: c2TransOn, rush: c2Rush, punk: c2Punk, bouncer: c2Bouncer, sqProx: sqProxTick, guard: sqGuardSpr, crew: c2Crew, itemsX: c2ItemsX, gk: function () { return { K: GK_C, floor: gkFloorPose, stage: gkStage }; } }; }, c2C: function () { return { C2LM: C2LM, C2LMK: C2LMK, SHOPS: SHOPS, OF_N: OF_N, OF_KEYS: OF_KEYS, MUS_CRED: MUS_CRED, CXD: CXD, BOND_Q: BOND_Q, seals: c2Seals, open: c2LmOpen, door: c2DoorOf, boss: c2LmBoss, bossUp: c2BossUp, seal: c2LmSeal, roof: c2RoofCine, hideAt: c2HideAt, shop: c2Shop, shopClose: shopClose, buy: shopBuy, shopWhy: shopWhy, shopLeft: shopLeft, ofWear: ofWear, ofEq: ofEq, ofOpen: ofOpen, ofOwned: ofOwned, locksT: c2LocksT, locksStart: c2LocksStart, walk: c2Walk, act: c2ActC, amb: function (v) { return ambTry(v || 'test'); }, gearS: gearS, hidFrom: hidFrom, qDetail: function (id) { return c2QDetail(id, {}); } }; }, /* v5.2 */ c2X: function () { return { C2CREW: C2CREW, C2SQ: C2SQ, C2SQ_IDS: C2SQ_IDS, C2K: C2K, C2TALIS: C2TALIS, C2HP3: C2HP3, C2_INTEL: C2_INTEL, C2Q: C2Q, CXD: CXD, sq: c2Sq, sqTalk: c2SqTalk, sqStart: c2SqStart, sqKill: c2SqKill, sqItemAct: c2SqItemAct, sqTurnIn: c2SqTurnIn, sqDetail: function (id) { return c2SqDetail(id, {}); }, qDetail: function (id) { return c2QDetail(id, {}); }, targets: c2Targets, turfDown: c2TurfDown, turfN: c2TurfN, talis: c2Talis, crews: c2Crews, respawn: c2Respawn, callout: c2Callout, tense: function () { return !!W.c2tense; }, sideRows: c2SqRows }; }, /* v5.1 test hooks */ c2Map: function () { return c2Map(); }, chapterCard: function () { chapterCard(); }, surfaceAt: function (x, y) { return surfaceAt(x, y); }, INT: INT, /* v4.72 */ cafBondT: function () { cafBondScene(); }, artBondT: function () { artBondScene(); }, celLoop: celLoop, celLoops: function () { return CEL_LOOPS; }, PT: PT, NM: NM, /* v4.71 */ gymBossT: function () { gymBoss(); }, gkSpr: function () { return gkSpr(); }, pairKneel: function (on) { pairKneel(on); }, gymWalkIn: function () { return gymWalkIn(); }, GK_FIN: GK_FIN, /* v4.70 */ libPostT: function (cb) { libPost(cb); }, aoiDullOk: function (st) { return aoiDullOk(st); }, AOI_DULL: AOI_DULL, eatFx: eatFx, vendFx: vendFx, fldBondSceneT: function () { fldBondScene(); }, fldBossT: function (o) { fldBoss(o); }, fldSlotProp: function (id) { return fldSlotProp(id); }, FLDG: FLDG, CAFG: CAFG, GYMG: GYMG, LIBG: LIBG, ARTG: ARTG, BOND_TXT: BOND_TXT, BANTER: BANTER, QTALK_MZ: QTALK_MZ, LIB_SC: LIB_SC, ART_SC: ART_SC, FLD_SC: FLD_SC, camAt: camAt, artBackT: function (w, st) { artBack(w, st); }, back: function (w, st) { back(w, st); }, libNpcT: function (k, id) { libNpc(k, id); }, IMG: IMG,  qFix: function () { qFix(); }, intGo: function (id, o) { intGo(id, o); }, intActT: function (a) { intAct(a); }, stuTalkT: function (s) { stuTalk(s); }, artPortAskT: function () { artPortAsk(); }, artActT: function (a) { artAct(a); }, cafGo: function (k, at) { cafGo(k, at); }, cafActT: function (a) { cafAct(a); }, cafS: function () { return cafS(); }, cafPostT: function () { cafPost(); }, fldGo: function (k, at) { fldGo(k, at); }, fldCueOut: function () { fldCueOut(); }, fldActT: function (a) { fldAct(a); }, fldS: function () { return fldS(); }, fldPostT: function (cb) { fldPost(cb); }, fldDone: function () { return fldDone(); }, FLDG: FLDG, gymGo: function (k, at) { gymGo(k, at); }, gymActT: function (a) { gymAct(a); }, gymS: function () { return gymS(); }, gymDone: function () { return gymDone(); }, GYMG: GYMG, qReady: function () { return qReady(); }, artPostT: function (cb) { artPost(cb); }, artNpcT: function (id) { artNpc(artRoom(), id); }, bxpPop: bxpPop, intSaveAt: intSaveAt, intRestore: intRestore, dgRestK: dgRestK, roomIn: roomIn, tagsBuild: tagsBuild, autoOn: autoOn, autoSet: autoSet, autoMs: autoMs, scene: scene, SODA_IND: SODA_IND, CXD: CXD, SODA_BF: SODA_BF, sodaTap: sodaTap, drinkSoda: drinkSoda, ARTG: ARTG, artGo: artGo, artS: artS, artMurN: artMurN, artRoom: artRoom, TEMPO: TEMPO, CHASE: CHASE, chaseSpd: chaseSpd, chaseFar: chaseFar, keyUse: keyUse, scriptedFight: scriptedFight, SCR: SCR, boardLines: boardLines, ORDERS: ORDERS, qBeat: qBeat, qCur: qCur, qStart: qStart, qList: qList, qEnsure: qEnsure, qReady: qReady, QSTU: QSTU, NURSE_TXT: NURSE_TXT, hitSched: hitSched, HITMAN: HITMAN, TITLE: TITLE, titleT: titleT, sLock: sLock, dropFor: dropFor, swapTap: swapTap, curNote: curNote, PTABS: PTABS, SETP: SETP, LEGT: LEGT, refundChar: refundChar, dropEither: dropEither, viewOf: viewOf, ENTS: ENTS, entOf: entOf, entUse: entUse, entIn: entIn, entNear: entNear, hideAt: hideAt, HIDE: HIDE, beatRoute: beatRoute, trainEnter: trainEnter, fight: fight, libEnter: libEnter, gearPaint: gearPaint, runUp: runUp, runUpTarget: runUpTarget, libS: libS, libKeyHud: libKeyHud, keyPick: keyPick, useHeal: useHeal, roomVendAct: roomVendAct, buyBandage: buyBandage, eatFood: eatFood, AID: AID, HITEM: HITEM, intAct: intAct, zoneOf: zoneOf, HOMES: HOMES, AMB: AMB, VMS: VMS, CUT: CUT, OPEN_R: OPEN_R, NURSE_PATH_R: NURSE_PATH_R, openAway: openAway, nurseAt: nurseAt, place: place, cine: cine, cineCharge: cineCharge, kneelCut: kneelCut, CIN: CIN, knStand: knStand, healAnim: healAnim, nurseAnim: nurseAnim, patOn: patOn, patOff: patOff, roomBullies: roomBullies, NANIM: NANIM, celKneel: celKneel, mbSprite: mbSprite, hurtPlay: hurtPlay, lieEl: lieEl, ambDown: ambDown, kneelers: kneelers, LIEC: LIEC, animWalk: animWalk, SHEETCOLS: shCols, frameBg: frameBg, rdyOn: rdyOn, rdyOff: rdyOff, BOND_NURSE: BOND_NURSE, bondPathKey: bondPathKey, pathLines: pathLines, nurseTxt: nurseTxt, cafBossLines: cafBossLines, LIB_BOND: LIB_BOND, BOND_REACT: BOND_REACT, endingLines: endingLines, QTALK_MZ_TAIL: QTALK_MZ_TAIL, V640_LOSS_SAY: V640_LOSS_SAY, c2RoofLines: c2RoofLines, CAF_SC: CAF_SC, cxLvInfo: cxLvInfo, bullyLvRange: bullyLvRange, ambSees: ambSees, ambOkTap: ambOkTap, sprite: sprite, bwSheet: bwSheet, bwDir: bwDir, waddle: waddle, LV: LV, SNK: SNK, AMBA: AMBA, playerLv: playerLv, foeLv: foeLv, tierOf: tierOf, ambTry: ambTry, ambTap: ambTap, ambStrike: ambStrike, ambSide: ambSide, ambFx: ambFx, ambOkFoe: ambOkFoe, ambCtxOk: ambCtxOk, AW: AW, calmAt: calmAt, engage: engage, NOTICE: NOTICE, seeK: seeK, losClear: losClear, mkRoute: mkRoute, talkPair: talkPair, okSee: okSee, okOut: okOut, grpLeave: grpLeave, stickStep: stickStep, okAt: okAt, gridNow: function () { return { CELL: CELL, GW: GW, GH: GH, MW: MW, MH: MH, GRID: GRID }; }, toast: toast, miniScene: miniScene, helpTip: helpTip, tipsOn: tipsOn, HELP: HELP, intro: intro, known: known, CXD: CXD, BOND_TXT: BOND_TXT, KN_ART: KN_ART, DGS: DGS, DGYM: DGYM, dgOn: dgOn, dgEnter: dgEnter, dgAct: dgAct, eatFood: eatFood, FOODS: FOODS, FOOD: FOOD, GEAR: GEAR, gearFind: gearFind, gearSet: gearSet, gearHide: gearHide, gearS: gearS, gearOpen: gearOpen, gearPst: gearPst, gearEq: gearEq, gearFx: gearFx, gearVis: gearVis, gearPt: gearPt, gfindShow: gfindShow, gfindClose: gfindClose, gearTry: gearTry, gearGate: gearGate, gearTempoOk: gearTempoOk, gearLampEarned: gearLampEarned, gearLampHint: gearLampHint, artPhonesHint: artPhonesHint, artPhonesStill: artPhonesStill, artFreeLines: artFreeLines, artTalkLines: artTalkLines, libLampLines: libLampLines, gearCapCheck: gearCapCheck, gearCapOnWin: gearCapOnWin, cafMaybeShiny: cafMaybeShiny, GYMG: typeof GYMG !== 'undefined' ? GYMG : null, CAFG: typeof CAFG !== 'undefined' ? CAFG : null, FLDG: typeof FLDG !== 'undefined' ? FLDG : null, hasNewGear: hasNewGear, gearMarkSeen: gearMarkSeen, gearSeenInit: gearSeenInit, gearViewSlot: gearViewSlot, gearSeenPersist: gearSeenPersist, gearPop: gearPop, savesMenu: savesMenu, slotWrite: slotWrite, slotLoad: slotLoad, slotRead: slotRead, slotSum: slotSum, slotDel: slotDel, inSafe: inSafe, gymSide: gymSide, LIBG: LIBG, LIBP: LIBP, libS: libS, libGo: libGo, libAct: libAct, libLocked: libLocked, libVend: libVend, libBuySoda: libBuySoda, libVmLeft: libVmLeft, libUnp: libUnp, LIB_FOES: LIB_FOES, dgFoes: function () { return (W.dgF || []).map(function (f) { return { key: f.key, x: f.s.x, y: f.s.y }; }); },  pingTarget: pingTarget, questTargets: function (a) { return questTargets(a); }, qIsOff: function (id) { return qIsOff(id); }, qSetOff: function (id, o) { qSetOff(id, o); }, questDetail: function (id) { return questDetail(id); }, nurseMarkKind: function () { return nurseMarkKind(); }, sqSig: function () { return sqSig(); }, sqPropsSync: function () { sqPropsSync(); }, sqTalkT: function (n, s) { return sqTalk(n, s); }, sqTurnIn: function (id, cb) { sqTurnIn(id, cb); }, sqEssence: function (n, r) { return sqEssence(n, r); }, sqTags: function () { return (W.tagL || []).map(function (t) { return { key: t.key, lab: t.lab, qm: t.qm || '', ax: t.ax, ay: t.ay, px: t.px, py: t.py, sqp: t.sqp || '' }; }); }, pingOn: pingOn, setPing: setPing, CHAIN: CHAIN, settle: settle, bondAsk: bondAsk, bondPane: bondPane, HITEM: HITEM, dropSpot: dropSpot, interact: interact, stickFree: stickFree, tagDefs: tagDefs, tagNear: tagNear, tagTap: tagTap, tagUse: tagUse, exitAt: exitAt, intRestore: intRestore, intSaveAt: intSaveAt, ctlMode: ctlMode, setCtl: setCtl, STK: STK, roomEnter: roomEnter, INT: INT, intGo: intGo, intExit: intExit, intAct: intAct, intSpotAt: intSpotAt, free: function (x, y) { var c = cellOf(x, y); return free(c[0], c[1]); }, actPlay: actPlay, actStop: actStop, ACTROW: ACTROW, dialog: dialog, cxNote: cxNote, roomOpen: roomOpen, roomLeave: roomLeave, rmAct: rmAct, nurseDone: nurseDone, told: told, boardLines: boardLines, ROOM: ROOM, NURSE_TXT: NURSE_TXT, chTitle: chTitle,  syncMinis: syncMinis, camera: camera, ngPlus: function (mode) { var o = v640NgBase(); if (mode === 'refund') o.enh = 'fresh'; if (mode === 'fresh') o = v640NgFresh(); return v640NgStart(o); } /* old API name: keep / refund / fresh */, spiritDialog: spiritDialog, syncWardens: syncWardens, gkStage: gkStage, goukiDown: goukiDown, chapterEnd: chapterEnd, chapterCard: chapterCard, pause: pause, typewrite: typewrite, crowdGone: crowdGone, relaysDown: relaysDown, switchChar: switchChar, settle: settle, hall: hall, vend: vend, buySoda: buySoda, buyTrainSoda: buyTrainSoda, trainVendAct: trainVendAct, drinkSoda: drinkSoda, sodaMenu: sodaMenu, sodaTap: sodaTap, vmTap: vmTap, nurseAt: nurseAt, ryoBark: ryoBark, RYO_BARK: RYO_BARK, RYO_MINI: RYO_MINI, RYO_MINI_P: RYO_MINI_P, RYO_GYM: RYO_GYM, RYO_GYM_P: RYO_GYM_P, MINI: MINI, sodaN: sodaN, beaten: beaten, useHeal: useHeal, healDrops: healDrops, VMS: VMS, SODA: SODA, SODAS: SODAS, HITEM: HITEM, syncVend: syncVend, bossQuiet: bossQuiet, GCROWD: GCROWD, GRESP: GRESP, crowdN: crowdN, nobr: nobr, PAN: PAN, SCENES: SCENES, LIB_SC: LIB_SC, ryoPt: ryoPt, crowdZone: crowdZone, crowds: crowds, ringPts: ringPts, CROWDS: CROWDS, AMB: AMB, ambCheck: ambCheck, nearSafe: nearSafe, PLACES: PLACES, crowdOne: crowdOne, CROWD_TALK: CROWD_TALK, okRing: okRing, infirmary: infirmary, rest: rest, nurseHeal: nurseHeal, lvShow: lvShow, lvDefer: lvDefer, lvCalm: lvCalm, lvQueue: lvQueue, hallbEarlyExit: hallbEarlyExit, cafBondEarlyExit: cafBondEarlyExit, fldBondEarlyExit: fldBondEarlyExit, partyCheer: partyCheer, healCost: healCost, freeLeft: freeLeft, save: save, reset: reset, enter: enter, walkTo: walkTo, W: W, SAVE: function () { return SAVE; }, findPath: findPath, walkableAt: walkableAt, encounter: function (id) { var p = PLACES.find(function (q) { return q.id === id; }); encounter(p || PLACES[1]); }, toScreen: function (x, y) { var r = view.getBoundingClientRect(); return { x: r.left + (x - W.cam.x) * W.S, y: r.top + (y - W.cam.y) * W.S }; }, places: PLACES, resume: function () { enter(true); }, SP: SP, MAXHP: MAXHP, spawnRoamer: spawnRoamer, hud: hud, MINIS: MINIS, miniDialog: function (id) { miniDialog(miniOf(id)); }, spawnK: spawnK, zoneOf: zoneOf, goukiK: goukiK, joinWarn: joinWarn, gymDialog: function () { gymDialog(); }, gkFight: function () { gkFight(); }, gkCallOut: function () { gkCallOut(); }, dblUnlocked: function () { return dblUnlocked(); }, gkFinaleMid: function () { gkFinaleMid(); }, gkFinaleBond: function () { gkFinaleBond(); }, gkFinPunch: function (cb) { gkFinPunch(cb); }, dgShouldSpawn: function (d, m) { return typeof dgShouldSpawn === 'function' ? dgShouldSpawn(d, m) : true; }, dgRefilled: function (d) { return typeof dgRefilled === 'function' && dgRefilled(d); }, dgMarkRefill: function (d) { if (typeof dgMarkRefill === 'function') dgMarkRefill(d); }, sqState: function (id) { return typeof sqState === 'function' ? sqState(id) : null; }, sqEnsureAll: function () { if (typeof sqEnsureAll === 'function') sqEnsureAll(); }, sqStart: function (id) { if (typeof sqStart === 'function') sqStart(id); }, sqGiveItem: function (id) { return typeof sqGiveItem === 'function' && sqGiveItem(id); }, SIDEQ: function () { return typeof SQDEF !== 'undefined' ? SQDEF : null; }, gkLoopFight: function () { gkLoopFight(1); }, gkReviveAgain: function (st) { gkReviveAgain(st || {}); }, relaysDown: relaysDown, GYM: GYM, HOMES: HOMES, scene: scene, talkP1: talkP1, talkP2: talkP2, talkP3: talkP3, WD: WD, surfaceAt: surfaceAt, libEnterAV: libEnterAV, doorLip: doorLip, reachSide: reachSide, rectDist: rectDist, doorNear: function () { return doorNear(); } };
 root.WORLD_API.freshEnter = function () { try { localStorage.removeItem('fff_world'); } catch (e) {} titleReset(); enter(false); };
 root.WORLD_API.reloadEnter = function () { if (typeof wvZoomClear === 'function') wvZoomClear(); titleReset(); enter(true); };
+root.WORLD_API.ch1DragRescuedCount = ch1DragRescuedCount;
+root.WORLD_API.ch1DragAllRescued = ch1DragAllRescued;
+root.WORLD_API.ch1TrainRewardCheck = ch1TrainRewardCheck;
+root.WORLD_API.ch1TrainRewardRun = ch1TrainRewardRun;
+root.WORLD_API.ch1DragPlayNextPA = ch1DragPlayNextPA;
+root.WORLD_API.ch1NearSmog = ch1NearSmog;
+root.WORLD_API.dgPop = dgPop;
 /* v6.5.29 toast fx + hooks (world closure) */
 /* v6.5.29 \u2014 Ch1/Ch2 toast replacements + fading material pair counters. */
 (function () {
