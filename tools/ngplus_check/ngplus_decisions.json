@@ -566,19 +566,7 @@
    "status": "recorded",
    "where": "runtime SAVE"
   },
-  "gndSaved": {
-   "decision": "always_reset",
-   "reason": "Dungeon / ground tallies: start clean in a new run.",
-   "status": "recorded",
-   "where": "runtime SAVE"
-  },
   "gndTaken": {
-   "decision": "always_reset",
-   "reason": "Dungeon / ground tallies: start clean in a new run.",
-   "status": "recorded",
-   "where": "runtime SAVE"
-  },
-  "gndWeak": {
    "decision": "always_reset",
    "reason": "Dungeon / ground tallies: start clean in a new run.",
    "status": "recorded",
@@ -798,12 +786,6 @@
    "reason": "Story scenes, quests, dungeon and crew state: starts clean in a new run.",
    "status": "recorded",
    "where": "fresh()"
-  },
-  "owLV": {
-   "decision": "always_reset",
-   "reason": "Run-only counters, hints, cooldowns, tracked quest and save-format markers: start clean in a new run.",
-   "status": "recorded",
-   "where": "runtime SAVE"
   },
   "own": {
    "decision": "row",

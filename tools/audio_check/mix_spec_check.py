@@ -165,6 +165,7 @@ async def ev(pg, code):
     return await pg.evaluate("async (c)=>{try{var r=await window.__ev(c);return (r===undefined)?null:JSON.parse(JSON.stringify(r))}catch(e){return {__err:String(e&&e.message||e)}}}", code)
 
 async def skipall(pg, n=14):
+    await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")  # v6.7.42: regular New Game intro has no Skip; dismiss it for tests
     for _ in range(n):
         c = await pg.evaluate(SK)
         if not c:

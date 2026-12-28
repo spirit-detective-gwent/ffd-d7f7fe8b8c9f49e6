@@ -321,21 +321,25 @@
    * Same colours / sheen as the current hair. Side views keep the current `shag` (root.RA_RYOHAIR is set by the Ryo bake only). */
   var RH_J = [1, 0.2, 0.6, 0.0, 0.9, 0.3, 0.7, 0.1, 1, 0.4, 0.5, 0.0, 0.8, 0.3, 1, 0.1, 0.6, 0.5, 0.9, 0.0, 0.7, 0.2, 1, 0.4, 0.5, 0.1, 0.95, 0.3, 0.6, 0.0, 0.85];
   function ryoHair(g, R, HW, fz, sx, k) {
-    var H = tri(COL.hair), back = fz <= -0.25, cx = 0, cy = back ? -R * 0.1 : -R * 0.36, rx = HW * 1.2, ry = back ? R * 1.12 : R * 1.0, N = 30, pts = [], i, th, f, a;
+    var sit34 = !!(root.RA_SITPOSE && Math.abs(sx) >= 0.3);
+    var H = tri(COL.hair), back = fz <= -0.25, cx = sit34 ? -sx * R * 0.10 : 0, cy = back ? -R * 0.1 : -R * 0.36;
+    var rx = sit34 ? R * 1.02 : HW * 1.2, ry = back ? R * 1.12 : (sit34 ? R * 0.96 : R * 1.0), N = 30, pts = [], i, th, f, a;
     for (i = 0; i <= N; i++) { th = PI - i / N * PI; f = 1 + (i % 2 ? 0.07 + 0.15 * RH_J[i % RH_J.length] : -0.05 * (1 - RH_J[(i + 3) % RH_J.length])); /* ragged tufts: every other point pushed out by a varying amount, leaning along the outline */
       pts.push([cx + rx * f * Math.cos(th + (i % 2 ? 0.07 : 0)), cy - ry * f * Math.sin(th + (i % 2 ? 0.07 : 0))]); }
+    var fxS = sit34 ? sx * R * 0.16 : 0, fuL = sit34 ? (RA_FU || 0) * R * 0.35 : 0;
     function path() { g.beginPath();
       if (back) { /* round ball: the sides run down past the ears to the nape, ragged along the bottom */
         g.moveTo(pts[0][0], pts[0][1] + R * 0.15); for (i = 0; i <= N; i++) g.lineTo(pts[i][0], pts[i][1]);
         g.lineTo(pts[N][0], pts[N][1] + R * 0.15); var nb = 9; for (i = 0; i <= nb; i++) { a = i / nb; g.lineTo(rx * 0.98 - a * rx * 1.96 + (i % 2 ? 0 : -R * 0.03), R * (i % 2 ? 0.86 : 0.7) - Math.abs(a - 0.5) * R * 0.5 + R * 0.08); }
-      } else { /* front: the same mass, open at the face: the temples tuft out at the ears, the fringe tufts hang to the brow */
-        g.moveTo(rx * 1.0, R * 0.12); for (i = N; i >= 0; i--) g.lineTo(pts[i][0], pts[i][1]);
-        g.lineTo(-rx * 1.0, R * 0.12); g.lineTo(-rx * 0.86, -R * 0.12); g.lineTo(-rx * 0.82, R * 0.1); g.lineTo(-HW * 0.8, -R * 0.3);
+      } else { /* front / 3/4 sit: compact rounded mass, open at the face: temples tuft at the ears, fringe tufts hang to the brow */
+        g.moveTo(cx + rx * 1.0, R * 0.12); for (i = N; i >= 0; i--) g.lineTo(pts[i][0], pts[i][1]);
+        g.lineTo(cx - rx * 1.0, R * 0.12); g.lineTo(cx - rx * 0.86, -R * 0.12); g.lineTo(cx - rx * 0.82, R * 0.1); g.lineTo(cx - HW * 0.76 + fxS * 0.4, -R * 0.3 - fuL);
         var fr = [[-0.66, 0.1], [-0.52, -0.3], [-0.38, 0.12], [-0.2, -0.3], [-0.02, 0.14], [0.16, -0.3], [0.34, 0.1], [0.5, -0.3], [0.68, 0.1]];
-        fr.forEach(function (q) { g.lineTo(q[0] * HW * 1.1, -R * 0.3 + q[1] * R * 0.9); });
-        g.lineTo(HW * 0.8, -R * 0.3); g.lineTo(rx * 0.82, R * 0.1); g.lineTo(rx * 0.86, -R * 0.12); }
+        var fw = sit34 ? R * 0.96 : HW * 1.1;
+        fr.forEach(function (q) { g.lineTo(cx + fxS + q[0] * fw, -R * 0.3 - fuL + q[1] * R * 0.85); });
+        g.lineTo(cx + HW * 0.76 + fxS * 0.4, -R * 0.3 - fuL); g.lineTo(cx + rx * 0.82, R * 0.1); g.lineTo(cx + rx * 0.86, -R * 0.12); }
       g.closePath(); }
-    if (!back) { /* ears */ [-1, 1].forEach(function (e) { g.beginPath(); g.ellipse(e * HW * 0.97, R * 0.1, R * 0.12, R * 0.2, 0, 0, 7); fillInk(g, COL.skin, 1.4); }); }
+    if (!back && !sit34) { /* ears (on 3/4 sit, earRA draws the single visible ear cleanly) */ [-1, 1].forEach(function (e) { g.beginPath(); g.ellipse(e * HW * 0.97, R * 0.1, R * 0.12, R * 0.2, 0, 0, 7); fillInk(g, COL.skin, 1.4); }); }
     path(); g.lineWidth = 3.4; g.strokeStyle = INK; g.lineJoin = 'round'; g.stroke(); path(); g.fillStyle = H.b; g.fill();
     g.save(); path(); g.clip(); g.lineWidth = 1; g.strokeStyle = COL.hairD; g.lineCap = 'round';
     [-2, -1, 1, 2].forEach(function (c) { g.beginPath(); g.moveTo(c * R * 0.22, -R * 1.28); g.quadraticCurveTo(c * R * 0.3, -R * 0.8, c * R * 0.34, -R * 0.45); g.stroke(); });
@@ -570,6 +574,7 @@
   function earRA(g, R, fz, sx, k, T) { if (V.fem || Math.abs(sx) <= 0.75 || fz <= -0.6) return; /* Erik t1712u: at three-quarter turns the ear ring landed on the cheek under the eye; it only shows near profile now */ var ex = -Math.sign(sx) * R * 0.14; g.beginPath(); g.ellipse(ex, R * 0.12, 2.4 * k, 3.6 * k, 0, 0, 7); fillInk(g, T.b, 1.4);
     g.beginPath(); g.arc(ex, R * 0.12, 1.3 * k, -1.2, 1.6); g.lineWidth = 0.8; g.strokeStyle = 'rgba(120,60,40,.8)'; g.stroke(); }
   function head(g, hd, nk, A, k, tilt, P) {
+    if (root.RA_MIDSIT_FACE) { A = 0.55; P = Object.assign({}, P, { fringeUp: 0, openEye: 0 }); }
     var fz = Math.cos(A), sx = Math.sin(A), R = S.headR * k, x = hd[0], y = hd[1];
     var T = tri(COL.skin), H = tri(COL.hair), HW = R * (0.88 + 0.1 * Math.abs(sx));
     capsule(g, [nk[0], nk[1] + 2 * k], [x, y + R * 0.6], 5 * k, 5 * k); fillInk(g, T.s, 1.6);
@@ -629,7 +634,7 @@
     } else if (V.hair === 'pomp') { g.beginPath(); g.ellipse(0, -1 * k, R * 0.9, R * 0.95, 0, 0, 7); fillInk(g, H.b, 1.8); }
     }
     var fwd = sx, back = -fwd;
-    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; if (root.RA_RYOHAIR && Math.abs(sx) < 0.3) ryoHair(g, R, HW, fz, sx, k); else shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); if (root.RA_SERIOUS) serBrows(g, R, fz, sx, k, P); }
+    if (V.hair === 'shag') { RA_FU = (P && P.fringeUp) || 0; if (root.RA_RYOHAIR && (Math.abs(sx) < 0.3 || root.RA_SITPOSE)) ryoHair(g, R, HW, fz, sx, k); else shag(g, R, HW, fz, sx, fwd, k); if (V.nf) earRA(g, R, fz, sx, k, T); if (root.RA_SERIOUS) serBrows(g, R, fz, sx, k, P); }
     else if (V.hair === 'pony' || V.hair === 'girl') { pony(g, R, HW, fz, sx, fwd, k, P); if (V.hair === 'girl' && V.gh && V.gh.clip && fz > -0.25) { g.beginPath(); g.rect(HW * 0.45 - sx * R * 0.2, -R * 0.72, R * 0.34, R * 0.16); fillInk(g, V.gh.clip, 1.2); } }
     else if (V.hair === 'crew') { /* Gouki (cast pass): short, spiky black crew cut, a straight hairline across the brow, short sides */
       var cp = [], N = 9, sd2 = Math.abs(sx) > 0.3, bk = fz <= -0.25;
@@ -939,15 +944,34 @@
     });
     ['L', 'R'].forEach(function (sd) { var A = P.arm[sd];
       if (side) {
-        if (A.a < -0.6) { A.a = A.a - 0.30; A.b = 1.75; }          /* rear arm: elbow driven high and back, forearm folded */
-        else if (A.a > 0.3) { A.a = Math.min(1.05, A.a + 0.22); A.b = 1.45; } /* front fist pumped up at the chest */
-        else { A.b = Math.max(A.b, 1.55); }
-        A.s = 0.16;
+        if (A.a < -0.55) {
+          /* rear arm: drive cleanly back past the hip/coat hem so BOTH near and far cuff + fist are unmistakably visible */
+          A.a = Math.max(-1.45, Math.min(-1.22, A.a - 0.22));
+          A.b = 0.14;
+          A.s = 0.20;
+          A.s2 = 0.06;
+        } else if (A.a > 0.25) {
+          /* front arm: pumped cleanly forward at chest height without clipping the cell edge */
+          A.a = Math.min(0.92, A.a + 0.12);
+          A.b = 1.42;
+          A.s = 0.16;
+          A.s2 = -0.06;
+        } else {
+          A.b = Math.max(1.15, Math.min(1.45, A.b));
+          A.s = 0.18;
+          A.s2 = 0.0;
+        }
       } else {
-        A.s = back ? 0.46 : 0.42;            /* elbows pumped out wide to the sides */
-        A.s2 = -0.10;
-        if (A.a < -0.6) { A.a = A.a - 0.15; A.b = Math.max(A.b, 1.6); }
-        else { A.b = Math.max(A.b, 1.5); }
+        A.s = back ? 0.48 : 0.44;            /* elbows pumped out wide to the sides */
+        if (A.a < -0.55) {
+          /* back-swinging arm: keep elbow & fist outside the torso/sleeve silhouette so hand never vanishes */
+          A.a = Math.max(-0.98, A.a);
+          A.b = 1.02;
+          A.s2 = 0.16;
+        } else {
+          A.b = Math.max(1.32, Math.min(1.52, A.b));
+          A.s2 = 0.04;
+        }
       }
     });
     var bob = Math.cos(2 * p);

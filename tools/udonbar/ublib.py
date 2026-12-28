@@ -39,6 +39,7 @@ class G:
         return await self.pg.evaluate("(c)=>{var r=window.__ev(c);try{return (typeof r==='string')?r:JSON.parse(JSON.stringify(r===undefined?null:r))}catch(e){return String(r)}}", c)
     async def wait(self, ms): await self.pg.wait_for_timeout(ms)
     async def skipall(self, n=8):
+        await self.pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")
         for i in range(n):
             c = await self.pg.evaluate(SK)
             if not c:

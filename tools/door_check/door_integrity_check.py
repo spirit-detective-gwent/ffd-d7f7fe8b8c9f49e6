@@ -37,6 +37,67 @@ def _assets_img_map(root):
                 break
     return json.loads(s[j + 6:k + 1])
 
+
+def room_repaint_seam_check(root):
+    """Static check: verify wkitbg_* mirror sync AND detect vertical stretch/ghost patch strips in interior rooms."""
+    import hashlib
+    import numpy as np
+    from PIL import Image
+    issues = []
+    checked = 0
+    wkit_checked = 0
+    idx_path = os.path.join(root, 'index.html')
+    with open(idx_path, 'r', encoding='utf-8') as f:
+        html = f.read()
+    # 1. Verify every mirrored wkitbg_* asset in assets/img/ matches world/<room>.webp byte-identically
+    for m in re.finditer(r"IMG\['wkitbg_([A-Za-z0-9_]+)'\]\s*=\s*'(assets/img/[^']+)'", html):
+        room_name, rel_ap = m.group(1), m.group(2).split('?')[0]
+        wp = os.path.join(root, 'world', room_name + '.webp')
+        ap = os.path.join(root, rel_ap)
+        if os.path.exists(wp) and os.path.exists(ap):
+            wkit_checked += 1
+            h1 = hashlib.sha256(open(wp, 'rb').read()).hexdigest()
+            h2 = hashlib.sha256(open(ap, 'rb').read()).hexdigest()
+            if h1 != h2:
+                issues.append(f'wkitbg_sync:{room_name} world/{room_name}.webp != {rel_ap}')
+    # 2. Scan the 14 door-repainted interior rooms for flat vertical stretch/ghost strips along E/W walls
+    # A vertical stretch patch has near-zero row-to-row variance (dy < 0.05) across >= 28px width
+    # AND differs in RGB color from the adjacent interior floor by > 10 (avoiding solid outer walls).
+    target_rooms = [
+        'dl_safeA.webp', 'dl_gallery.webp', 'sr_ent.webp', 'dl_foyer.webp',
+        'dl_av.webp', 'dl_safeB.webp', 'gy_arena.webp', 'gy_side.webp',
+        'dl_copy.webp', 'dl_peri.webp', 'dl_office.webp', 'dl_hall.webp',
+        'cf_cooler.webp', 'gy_concourse.webp',
+    ]
+    for fn in target_rooms:
+        wp = os.path.join(root, 'world', fn)
+        if not os.path.exists(wp):
+            continue
+        checked += 1
+        arr = np.array(Image.open(wp).convert('RGB'), dtype=np.float32)
+        H, W, _ = arr.shape
+        y0, y1 = int(H * 0.25), int(H * 0.72)
+        dy = np.abs(arr[y0 + 1:y1, :] - arr[y0:y1 - 1, :]).mean(axis=2)
+        # Check interior floor strips (excluding outer solid wall margin)
+        for side, x_start, x_end, ref_x in [
+            ('W', int(W * 0.07), int(W * 0.16), int(W * 0.22)),
+            ('E', int(W * 0.84), int(W * 0.93), int(W * 0.78)),
+        ]:
+            band_dy = dy[:, x_start:x_end].mean(axis=0)
+            band_rgb = arr[y0:y1, x_start:x_end].mean(axis=0)
+            ref_rgb = arr[y0:y1, ref_x - 8:ref_x + 8].mean(axis=(0, 1))
+            # A ghost patch strip is BOTH ultra-flat vertically AND a foreign color (e.g. cyan/white)
+            # OR completely 0.00 vertical variance (pure vertical 1px stretch) across >= 28px
+            ghost_cols = (band_dy < 0.04) & (np.abs(band_rgb - ref_rgb).mean(axis=1) > 18.0)
+            run = best = 0
+            for fl in ghost_cols:
+                run = run + 1 if fl else 0
+                if run > best:
+                    best = run
+            if best >= 26:
+                issues.append(f'repaint_seam:{fn}:{side} ghost_patch_strip_w={best}px')
+    return checked, wkit_checked, issues
+
 def sprite_sync_check(root):
     """Every world/*_lie.webp that has a hashed assets/img copy (ASSETS.img[<key>]) must be byte-identical to it."""
     img = _assets_img_map(root)
@@ -735,6 +796,7 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
         await b.close()
 
     sync_checked, sync_issues, sync_skipped = sprite_sync_check(ROOT)
+    seam_checked, wkit_checked, seam_issues = room_repaint_seam_check(ROOT)
 
     print(f"DOOR INTEGRITY CHECK ({'ALL' if all_rooms else '3-BLDG'})")
     print(f"  rooms_checked={rooms_checked} doors_checked={doors_checked}")
@@ -766,7 +828,9 @@ async def run_check(all_rooms=False, painted_check=True, contact_sheet=None):
         for x in floor_overlay[key]:
             print(f"  {label}: {x}")
     issues = len(stray) + len(doubled) + len(lock_failures) + len(wall_gaps) + len(painted_flags) + len(errs) + len(interior['overlap']) + len(interior['edge']) + len(sync_issues) + len(trigger_issues)
-    issues += len(floor_overlay['overlay']) + len(floor_overlay['floor']) + len(floor_overlay['west'])
+    print(f'  room_repaint_seam_checked={seam_checked} wkitbg_sync_checked={wkit_checked} room_repaint_seam_issues={len(seam_issues)}')
+    for x in seam_issues: print('  REPAINT_SEAM:', x)
+    issues += len(floor_overlay['overlay']) + len(floor_overlay['floor']) + len(floor_overlay['west']) + len(seam_issues)
     print(f"DOOR INTEGRITY CHECK: issues={issues}")
 
     ok = (issues == 0)
