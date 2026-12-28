@@ -236,6 +236,7 @@
 
   function stop(reason) {
     state.tok++;
+    state.resolving = false;
     state.pending = null;
     var had = !!state.current;
     state.current = null;
@@ -278,7 +279,9 @@
     try {
       var myTok = ++state.tok;
       state.pending = null;
+      state.resolving = true; /* v6.7.37: manifests may still be loading when Auto arms */
       return whenReady(function () {
+        if (myTok === state.tok) state.resolving = false;
         if (myTok !== state.tok) { state.stats.raceAborts++; return false; }
         var clip = null;
         try { clip = resolve(who, text); } catch (e) { clip = null; }
@@ -293,7 +296,7 @@
         stopLanes('ch1:next');
         var playOpt = (opts && opts.source === 'silintro/intro.js SHOTS') ? { gain: 0.74 } : null; /* v6.7.36: intro narrator sits under the score, AAA RPG level */
         return startClip(clip, myTok, playOpt);
-      }).catch(function () { return false; });
+      }).catch(function () { if (myTok === state.tok) state.resolving = false; return false; });
     } catch (e) { return Promise.resolve(false); }
   }
 
@@ -512,7 +515,7 @@
     } catch (e) { return false; }
   }
 
-  function barkTick() {
+  function barkTick() { return; /* v6.7.39: random overworld walking mood barks disabled (Ernest, Dec 27 2026) */
     try {
       var t = performance.now();
       if (t - state.lastBarkTry < BARK_TRY_MS) return;
@@ -532,7 +535,7 @@
     try { installWraps(); } catch (e) {}
     try { installObservers(); } catch (e2) {}
     loadManifests();
-    setInterval(function () { installWraps(); barkTick(); }, 1500);
+    setInterval(function () { installWraps(); }, 1500); /* v6.7.39: barkTick disabled */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
@@ -560,18 +563,47 @@
     try { state.lastDialogKey = ''; if (state.current || state.pending) stop('dlg:close'); } catch (e) {}
   }
 
+
+  /* v6.7.37: read-only story-voice status for voice-aware dialogue Auto-advance. */
+  function storyVoiceStatus() {
+    var out = { playing: false, pending: false, remainingMs: 0, durationMs: 0, clip: null };
+    try {
+      var A = audioSt();
+      if (A && (!A.sfxOn || (A.sfxVol != null && A.sfxVol <= 0))) return out; /* muted: nothing audible to wait for */
+      var pend = state.pending;
+      if (pend && pend.kind !== 'bark') { out.pending = true; out.clip = pend.id; }
+      else if (state.resolving) { out.pending = true; }
+      var cur = state.current;
+      if (cur && cur.lane === 'story' && root.FFF_STORY_VOICE) {
+        var ls = root.FFF_STORY_VOICE.state();
+        if (ls && ls.playing) {
+          out.playing = true; out.clip = cur.clip.id;
+          var dur = ls.durationMs || (cur.clip.dur_s ? cur.clip.dur_s * 1000 : 0) || 0;
+          var el = ls.elapsedMs || 0;
+          out.durationMs = Math.round(dur);
+          out.remainingMs = Math.max(0, Math.round(dur - el));
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+
   root.CH1_VOICE = {
     version: 'ch1-voice-v2',
     ready: loadManifests,
     canonSpeaker: canonSpeaker,
     normText: normText,
     resolve: resolve,
+    say: say,
     playLine: playLine,
     playBark: playBark,
     stop: stop,
     onDialog: onDialog,
     onDialogClose: onDialogClose,
     cancelPending: cancelPending,
+    storyVoiceStatus: storyVoiceStatus,
+    isStoryVoicePlaying: function () { var st = storyVoiceStatus(); return !!(st.playing || st.pending); },
+    storyVoiceRemainingMs: function () { return storyVoiceStatus().remainingMs; },
     state: function () {
       var cs = {};
       Object.keys(state.chars).forEach(function (k) { cs[k] = { clips: state.chars[k].count, barks: state.chars[k].barks.length }; });

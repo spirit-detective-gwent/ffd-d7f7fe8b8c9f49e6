@@ -9230,6 +9230,123 @@
         "bytes": 84524
       },
       "mp3_bytes": 5708
+    },
+    {
+      "id": "aoi_tut_coach_01_jab",
+      "kind": "line",
+      "source": "Fight B tutorial coaching",
+      "source_kind": "tutTip",
+      "text": "Do that again. Tanaka first. The Street Jab. Tap it, then tap the big card.",
+      "tts_text": "Do that again. Tanaka first. The Street Jab. Tap it, then tap the big card.",
+      "mp3": "aoi_tut_coach_01_jab.mp3",
+      "audio": {
+        "duration_sec": 5.56
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_tut_nudge_jab",
+      "kind": "line",
+      "source": "Fight B tutorial coaching",
+      "source_kind": "tutTip",
+      "text": "The Street Jab. Tap it, then tap the big card.",
+      "tts_text": "The Street Jab. Tap it, then tap the big card.",
+      "mp3": "aoi_tut_nudge_jab.mp3",
+      "audio": {
+        "duration_sec": 3.31
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_tut_coach_02_double",
+      "kind": "line",
+      "source": "Fight B tutorial coaching",
+      "source_kind": "tutTip",
+      "text": "Together, on my count. Tap a Street Jab, tap the other one, then tap the big card. A double costs a little spirit.",
+      "tts_text": "Together, on my count. Tap a Street Jab, tap the other one, then tap the big card. A double costs a little spirit.",
+      "mp3": "aoi_tut_coach_02_double.mp3",
+      "audio": {
+        "duration_sec": 7.965
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_tut_nudge_double",
+      "kind": "line",
+      "source": "Fight B tutorial coaching",
+      "source_kind": "tutTip",
+      "text": "Two Street Jabs: tap one, then the other so both glow, then tap the big card.",
+      "tts_text": "Two Street Jabs: tap one, then the other so both glow, then tap the big card.",
+      "mp3": "aoi_tut_nudge_double.mp3",
+      "audio": {
+        "duration_sec": 5.08
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_tut_coach_03_ember",
+      "kind": "line",
+      "source": "Fight B tutorial coaching",
+      "source_kind": "tutTip",
+      "text": "Now. Everything into one fist. Spirit full. Tap the glowing Ember Breaker button, then the big card. Let it out.",
+      "tts_text": "Now. Everything into one fist. Spirit full. Tap the glowing Ember Breaker button, then the big card. Let it out.",
+      "mp3": "aoi_tut_coach_03_ember.mp3",
+      "audio": {
+        "duration_sec": 7.19
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_tut_nudge_sig",
+      "kind": "line",
+      "source": "Fight B tutorial coaching",
+      "source_kind": "tutTip",
+      "text": "Your special. Tap the glowing Ember Breaker button, then the big card.",
+      "tts_text": "Your special. Tap the glowing Ember Breaker button, then the big card.",
+      "mp3": "aoi_tut_nudge_sig.mp3",
+      "audio": {
+        "duration_sec": 3.935
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_nurse_14",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "And you—you got behind the door before the pull took you.",
+      "tts_text": "And you—you got behind the door before the pull took you.",
+      "mp3": "aoi_nurse_14.mp3",
+      "audio": {
+        "duration_sec": 3.99
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_nurse_20",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "Let him play. There are still students breathing in that library—we don't leave them to him.",
+      "tts_text": "Let him play. There are still students breathing in that library—we don't leave them to him.",
+      "mp3": "aoi_nurse_20.mp3",
+      "audio": {
+        "duration_sec": 5.814
+      },
+      "category": "story"
+    },
+    {
+      "id": "aoi_nurse_25",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "And if we walk in half-ready and drop, nobody walks out of that library. One minute to sharpen up—or we hand him the whole school. Your call.",
+      "tts_text": "And if we walk in half-ready and drop, nobody walks out of that library. One minute to sharpen up—or we hand him the whole school. Your call.",
+      "mp3": "aoi_nurse_25.mp3",
+      "audio": {
+        "duration_sec": 10.792
+      },
+      "category": "story"
     }
   ],
   "by_text": {
@@ -11746,6 +11863,51 @@
       "mp3": "aoi_bark_19.mp3",
       "kind": "bark",
       "id": "aoi_bark_19"
+    },
+    "Do that again. Tanaka first. The Street Jab. Tap it, then tap the big card.": {
+      "id": "aoi_tut_coach_01_jab",
+      "kind": "line",
+      "mp3": "aoi_tut_coach_01_jab.mp3"
+    },
+    "The Street Jab. Tap it, then tap the big card.": {
+      "id": "aoi_tut_nudge_jab",
+      "kind": "line",
+      "mp3": "aoi_tut_nudge_jab.mp3"
+    },
+    "Together, on my count. Tap a Street Jab, tap the other one, then tap the big card. A double costs a little spirit.": {
+      "id": "aoi_tut_coach_02_double",
+      "kind": "line",
+      "mp3": "aoi_tut_coach_02_double.mp3"
+    },
+    "Two Street Jabs: tap one, then the other so both glow, then tap the big card.": {
+      "id": "aoi_tut_nudge_double",
+      "kind": "line",
+      "mp3": "aoi_tut_nudge_double.mp3"
+    },
+    "Now. Everything into one fist. Spirit full. Tap the glowing Ember Breaker button, then the big card. Let it out.": {
+      "id": "aoi_tut_coach_03_ember",
+      "kind": "line",
+      "mp3": "aoi_tut_coach_03_ember.mp3"
+    },
+    "Your special. Tap the glowing Ember Breaker button, then the big card.": {
+      "id": "aoi_tut_nudge_sig",
+      "kind": "line",
+      "mp3": "aoi_tut_nudge_sig.mp3"
+    },
+    "And you—you got behind the door before the pull took you.": {
+      "id": "aoi_nurse_14",
+      "kind": "line",
+      "mp3": "aoi_nurse_14.mp3"
+    },
+    "Let him play. There are still students breathing in that library—we don't leave them to him.": {
+      "id": "aoi_nurse_20",
+      "kind": "line",
+      "mp3": "aoi_nurse_20.mp3"
+    },
+    "And if we walk in half-ready and drop, nobody walks out of that library. One minute to sharpen up—or we hand him the whole school. Your call.": {
+      "id": "aoi_nurse_25",
+      "kind": "line",
+      "mp3": "aoi_nurse_25.mp3"
     }
   }
 }

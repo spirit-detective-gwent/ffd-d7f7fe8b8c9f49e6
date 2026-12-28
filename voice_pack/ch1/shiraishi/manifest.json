@@ -908,6 +908,58 @@
         "bytes": 92740
       },
       "mp3_bytes": 6284
+    },
+    {
+      "id": "shiraishi_nurse_11",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "Good, you found him.",
+      "tts_text": "Good, you found him.",
+      "mp3": "shiraishi_nurse_11.mp3",
+      "audio": {
+        "duration_sec": 1.548
+      },
+      "category": "story"
+    },
+    {
+      "id": "shiraishi_nurse_15",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "I locked the clinic doors as soon as I heard the screaming. The deadbolt held—until they forced my latch.",
+      "tts_text": "I locked the clinic doors as soon as I heard the screaming. The deadbolt held—until they forced my latch.",
+      "mp3": "shiraishi_nurse_15.mp3",
+      "audio": {
+        "duration_sec": 6.568
+      },
+      "category": "story"
+    },
+    {
+      "id": "shiraishi_nurse_22",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "I will. And listen—if either of you gets hurt out there, get back here and tap me. There are plenty of supplies here, and anything I hear goes straight on the board.",
+      "tts_text": "I will. And listen—if either of you gets hurt out there, get back here and tap me. There are plenty of supplies here, and anything I hear goes straight on the board.",
+      "mp3": "shiraishi_nurse_22.mp3",
+      "audio": {
+        "duration_sec": 9.606
+      },
+      "category": "story"
+    },
+    {
+      "id": "shiraishi_nurse_23",
+      "kind": "line",
+      "source": "NURSE_TXT.after1",
+      "source_kind": "dlg",
+      "text": "One more thing—there's a training room next door, it's unlocked. If you need a minute to sharpen up before you head out into that smog, use it.",
+      "tts_text": "One more thing—there's a training room next door, it's unlocked. If you need a minute to sharpen up before you head out into that smog, use it.",
+      "mp3": "shiraishi_nurse_23.mp3",
+      "audio": {
+        "duration_sec": 8.24
+      },
+      "category": "story"
     }
   ],
   "by_text": {
@@ -1150,6 +1202,26 @@
       "mp3": "shiraishi_bark_07.mp3",
       "kind": "bark",
       "id": "shiraishi_bark_07"
+    },
+    "Good, you found him.": {
+      "id": "shiraishi_nurse_11",
+      "kind": "line",
+      "mp3": "shiraishi_nurse_11.mp3"
+    },
+    "I locked the clinic doors as soon as I heard the screaming. The deadbolt held—until they forced my latch.": {
+      "id": "shiraishi_nurse_15",
+      "kind": "line",
+      "mp3": "shiraishi_nurse_15.mp3"
+    },
+    "I will. And listen—if either of you gets hurt out there, get back here and tap me. There are plenty of supplies here, and anything I hear goes straight on the board.": {
+      "id": "shiraishi_nurse_22",
+      "kind": "line",
+      "mp3": "shiraishi_nurse_22.mp3"
+    },
+    "One more thing—there's a training room next door, it's unlocked. If you need a minute to sharpen up before you head out into that smog, use it.": {
+      "id": "shiraishi_nurse_23",
+      "kind": "line",
+      "mp3": "shiraishi_nurse_23.mp3"
     }
   }
 }

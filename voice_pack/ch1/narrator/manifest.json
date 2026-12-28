@@ -407,7 +407,7 @@
         "channels": 1,
         "duration_sec": 2.64,
         "peak_dbfs": -2.26,
-        "rms_dbfs": -16.0,
+        "rms_dbfs": -16,
         "clipped_samples": 0,
         "bytes": 299564
       },
@@ -670,7 +670,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.72,
-        "peak_dbfs": -2.0,
+        "peak_dbfs": -2,
         "rms_dbfs": -16.56,
         "clipped_samples": 0,
         "bytes": 230444
@@ -912,7 +912,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -13.39,
         "clipped_samples": 0,
         "bytes": 222764
@@ -934,7 +934,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.491,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.63,
         "clipped_samples": 0,
         "bytes": 335148
@@ -956,7 +956,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.479,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.95,
         "clipped_samples": 0,
         "bytes": 334002
@@ -978,7 +978,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.6,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.97,
         "clipped_samples": 0,
         "bytes": 345644
@@ -1000,7 +1000,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.24,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.93,
         "clipped_samples": 0,
         "bytes": 215084
@@ -1022,7 +1022,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.851,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.42,
         "clipped_samples": 0,
         "bytes": 273736
@@ -1044,7 +1044,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 3.44,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -17.77,
         "clipped_samples": 0,
         "bytes": 330284
@@ -1066,7 +1066,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.4,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -17.51,
         "clipped_samples": 0,
         "bytes": 230444
@@ -1088,7 +1088,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 2.615,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.65,
         "clipped_samples": 0,
         "bytes": 251124
@@ -1110,7 +1110,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 14.24,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -17.2,
         "clipped_samples": 0,
         "bytes": 1367084
@@ -1132,7 +1132,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.548,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.92,
         "clipped_samples": 0,
         "bytes": 436650
@@ -1154,7 +1154,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 10.72,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.23,
         "clipped_samples": 0,
         "bytes": 1029164
@@ -1175,8 +1175,8 @@
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.0,
-        "peak_dbfs": -1.0,
+        "duration_sec": 4,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.2,
         "clipped_samples": 0,
         "bytes": 384044
@@ -1198,7 +1198,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 5.271,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.32,
         "clipped_samples": 0,
         "bytes": 506082
@@ -1220,8 +1220,8 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 7.59,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.0,
+        "peak_dbfs": -1,
+        "rms_dbfs": -15,
         "clipped_samples": 0,
         "bytes": 728730
       },
@@ -1242,7 +1242,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 6.841,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -17.05,
         "clipped_samples": 0,
         "bytes": 656750
@@ -1264,7 +1264,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 4.636,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -15.42,
         "clipped_samples": 0,
         "bytes": 445078
@@ -1286,7 +1286,7 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 8.21,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -14.95,
         "clipped_samples": 0,
         "bytes": 788228
@@ -1308,13 +1308,349 @@
         "sample_rate": 48000,
         "channels": 1,
         "duration_sec": 7.12,
-        "peak_dbfs": -1.0,
+        "peak_dbfs": -1,
         "rms_dbfs": -16.41,
         "clipped_samples": 0,
         "bytes": 683564
       },
       "mp3_bytes": 43148,
       "section": "opening_scene"
+    },
+    {
+      "id": "narrator_line_50",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "source_kind": "narration",
+      "text": "<strong>Outside the gym, after school</strong><p>Cold rain. Three boys drag a first-year across the plaza toward the gym doors, his heels scraping the wet stone. A fourth strolls alongside like he owns the place.</p>",
+      "tts_text": "<strong>Outside the gym, after school</strong><p>Cold rain. Three boys drag a first-year across the plaza toward the gym doors, his heels scraping the wet stone. A fourth strolls alongside like he owns the place.</p>",
+      "mp3": "narrator_line_50.mp3",
+      "audio": {
+        "duration_sec": 14.054
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_51",
+      "kind": "line",
+      "source": "SCENES.intro",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The blond one peels off from the group and steps up, cracking his knuckles.</p>",
+      "tts_text": "<p class=\"dim\">The blond one peels off from the group and steps up, cracking his knuckles.</p>",
+      "mp3": "narrator_line_51.mp3",
+      "audio": {
+        "duration_sec": 4.832
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_52",
+      "kind": "line",
+      "source": "SCENES.openCut",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The gym doors bang open. Six students pour out and run at him. Gray faces. Empty eyes. Not one of them makes a sound.</p>",
+      "tts_text": "<p class=\"dim\">The gym doors bang open. Six students pour out and run at him. Gray faces. Empty eyes. Not one of them makes a sound.</p>",
+      "mp3": "narrator_line_52.mp3",
+      "audio": {
+        "duration_sec": 9.772
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_53",
+      "kind": "line",
+      "source": "SCENES.openCut",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ota sags in Tanaka’s grip. His face is going gray too.</p>",
+      "tts_text": "<p class=\"dim\">Ota sags in Tanaka’s grip. His face is going gray too.</p>",
+      "mp3": "narrator_line_53.mp3",
+      "audio": {
+        "duration_sec": 4.754
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_54",
+      "kind": "line",
+      "source": "SCENES.openCut",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Tanaka, Mori and Kimura let Ota drop. Their eyes have gone gray.</p>",
+      "tts_text": "<p class=\"dim\">Tanaka, Mori and Kimura let Ota drop. Their eyes have gone gray.</p>",
+      "mp3": "narrator_line_54.mp3",
+      "audio": {
+        "duration_sec": 5.848
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_55",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Tanaka, Mori and Kimura fold onto the wet pavement. Purple smoke peels off them and thins away in the rain.</p>",
+      "tts_text": "<p class=\"dim\">Tanaka, Mori and Kimura fold onto the wet pavement. Purple smoke peels off them and thins away in the rain.</p>",
+      "mp3": "narrator_line_55.mp3",
+      "audio": {
+        "duration_sec": 7.376
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_56",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ota sits slumped on the wet pavement by the doors. Half his color is back. The other half isn’t.</p>",
+      "tts_text": "<p class=\"dim\">Ota sits slumped on the wet pavement by the doors. Half his color is back. The other half isn’t.</p>",
+      "mp3": "narrator_line_56.mp3",
+      "audio": {
+        "duration_sec": 6.768
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_57",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Aoi hauls Ota up off the pavement and half carries him back to Ryo.</p>",
+      "tts_text": "<p class=\"dim\">Aoi hauls Ota up off the pavement and half carries him back to Ryo.</p>",
+      "mp3": "narrator_line_57.mp3",
+      "audio": {
+        "duration_sec": 4.672
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_58",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren’t there.</p>",
+      "tts_text": "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren’t there.</p>",
+      "mp3": "narrator_line_58.mp3",
+      "audio": {
+        "duration_sec": 8.154
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_59",
+      "kind": "line",
+      "source": "SCENES.afterSkip",
+      "source_kind": "narration",
+      "text": "<strong>Outside the gym, after school</strong><p>The doors bang open. Too many of them, and more behind.</p>",
+      "tts_text": "<strong>Outside the gym, after school</strong><p>The doors bang open. Too many of them, and more behind.</p>",
+      "mp3": "narrator_line_59.mp3",
+      "audio": {
+        "duration_sec": 6.742
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_60",
+      "kind": "line",
+      "source": "BOND_LOCK.fierce (inserted as the first row of the @bond \"first\" result)",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Something in Ryo’s chest settles on a road, and it burns. <b class=\"bpf\">The Fierce path.</b></p>",
+      "tts_text": "<p class=\"dim\">Something in Ryo’s chest settles on a road, and it burns. <b class=\"bpf\">The Fierce path.</b></p>",
+      "mp3": "narrator_line_60.mp3",
+      "audio": {
+        "duration_sec": 6.596
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_61",
+      "kind": "line",
+      "source": "BOND_LOCK.strategic (inserted as the first row of the @bond \"first\" result)",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Something in Ryo’s chest settles on a road, calm and clear. <b class=\"bps\">The Strategic path.</b></p>",
+      "tts_text": "<p class=\"dim\">Something in Ryo’s chest settles on a road, calm and clear. <b class=\"bps\">The Strategic path.</b></p>",
+      "mp3": "narrator_line_61.mp3",
+      "audio": {
+        "duration_sec": 6.786
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_62",
+      "kind": "line",
+      "source": "BOND_LOCK.balanced (inserted as the first row of the @bond \"first\" result)",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Something in Ryo’s chest settles on a road, rising and falling like the sea. <b class=\"bpb\">The Compassionate path.</b></p>",
+      "tts_text": "<p class=\"dim\">Something in Ryo’s chest settles on a road, rising and falling like the sea. <b class=\"bpb\">The Compassionate path.</b></p>",
+      "mp3": "narrator_line_62.mp3",
+      "audio": {
+        "duration_sec": 7.322
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_63",
+      "kind": "line",
+      "source": "BOND_TXT.first.fierce",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ryo plants his feet. The fire climbs back over his knuckles.</p>",
+      "tts_text": "<p class=\"dim\">Ryo plants his feet. The fire climbs back over his knuckles.</p>",
+      "mp3": "narrator_line_63.mp3",
+      "audio": {
+        "duration_sec": 4.596
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_64",
+      "kind": "line",
+      "source": "BOND_TXT.first.fierce",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">She hauls Ryo off by the collar. He gets an arm under Ota on the way, and they run with him between them.</p>",
+      "tts_text": "<p class=\"dim\">She hauls Ryo off by the collar. He gets an arm under Ota on the way, and they run with him between them.</p>",
+      "mp3": "narrator_line_64.mp3",
+      "audio": {
+        "duration_sec": 6.722
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_65",
+      "kind": "line",
+      "source": "BOND_TXT.first.strategic",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">They hook Ota’s arms over their shoulders and run.</p>",
+      "tts_text": "<p class=\"dim\">They hook Ota’s arms over their shoulders and run.</p>",
+      "mp3": "narrator_line_65.mp3",
+      "audio": {
+        "duration_sec": 3.376
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_66",
+      "kind": "line",
+      "source": "BOND_TXT.first.balanced",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ryo gets Ota up first, an arm across his shoulders. Then he turns back for the three boys on the pavement.</p>",
+      "tts_text": "<p class=\"dim\">Ryo gets Ota up first, an arm across his shoulders. Then he turns back for the three boys on the pavement.</p>",
+      "mp3": "narrator_line_66.mp3",
+      "audio": {
+        "duration_sec": 7.206
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_67",
+      "kind": "line",
+      "source": "BOND_TXT.first.balanced",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">She takes Ota’s other arm and pulls them both away.</p>",
+      "tts_text": "<p class=\"dim\">She takes Ota’s other arm and pulls them both away.</p>",
+      "mp3": "narrator_line_67.mp3",
+      "audio": {
+        "duration_sec": 3.458
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_68",
+      "kind": "line",
+      "source": "BOND_NURSE.fierce[0] / BOND_NURSE.strategic[0] / BOND_NURSE.balanced[0] (same text on all paths)",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Ota sags between them. The gray is creeping up his neck.</p>",
+      "tts_text": "<p class=\"dim\">Ota sags between them. The gray is creeping up his neck.</p>",
+      "mp3": "narrator_line_68.mp3",
+      "audio": {
+        "duration_sec": 4.182
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_69",
+      "kind": "line",
+      "source": "BOND_HALL",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">She looks at her sword.</p>",
+      "tts_text": "<p class=\"dim\">She looks at her sword.</p>",
+      "mp3": "narrator_line_69.mp3",
+      "audio": {
+        "duration_sec": 1.72
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_70",
+      "kind": "line",
+      "source": "BOND_HALL",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Behind them, a student groans.</p>",
+      "tts_text": "<p class=\"dim\">Behind them, a student groans.</p>",
+      "mp3": "narrator_line_70.mp3",
+      "audio": {
+        "duration_sec": 2.426
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_71",
+      "kind": "line",
+      "source": "SCENES.nurse1 (NURSE_TXT.enter1)",
+      "source_kind": "narration",
+      "text": "<strong>The Nurse’s Office</strong><p>A stool lies on its side. The clinic door hangs forced off its latch. Three students with blank, purple-lit eyes have Shiraishi-sensei by the wrists, dragging her toward the hall.</p>",
+      "tts_text": "<strong>The Nurse’s Office</strong><p>A stool lies on its side. The clinic door hangs forced off its latch. Three students with blank, purple-lit eyes have Shiraishi-sensei by the wrists, dragging her toward the hall.</p>",
+      "mp3": "narrator_line_71.mp3",
+      "audio": {
+        "duration_sec": 14.214
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_72",
+      "kind": "line",
+      "source": "SCENES.nurse2 (NURSE_TXT.after1)",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">Aoi nods at the bed.</p>",
+      "tts_text": "<p class=\"dim\">Aoi nods at the bed.</p>",
+      "mp3": "narrator_line_72.mp3",
+      "audio": {
+        "duration_sec": 1.772
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
+    },
+    {
+      "id": "narrator_line_73",
+      "kind": "line",
+      "source": "SCENES.nurse2 (NURSE_TXT.after1)",
+      "source_kind": "narration",
+      "text": "<p class=\"dim\">The clinic ceiling speaker crackles to life.</p>",
+      "tts_text": "<p class=\"dim\">The clinic ceiling speaker crackles to life.</p>",
+      "mp3": "narrator_line_73.mp3",
+      "audio": {
+        "duration_sec": 3.05
+      },
+      "section": "gym_to_nurse",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -1613,64 +1949,124 @@
       "id": "narrator_line_49"
     },
     "<strong>Outside the gym, after school</strong><p>Cold rain. Three boys drag a first-year across the plaza toward the gym doors, his heels scraping the wet stone. A fourth strolls alongside like he owns the place.</p>": {
-      "wav": "narrator_line_50.wav",
-      "mp3": "narrator_line_50.mp3",
+      "id": "narrator_line_50",
       "kind": "line",
-      "id": "narrator_line_50"
+      "mp3": "narrator_line_50.mp3"
     },
     "<p class=\"dim\">The blond one peels off from the group and steps up, cracking his knuckles.</p>": {
-      "wav": "narrator_line_51.wav",
-      "mp3": "narrator_line_51.mp3",
+      "id": "narrator_line_51",
       "kind": "line",
-      "id": "narrator_line_51"
+      "mp3": "narrator_line_51.mp3"
     },
     "<p class=\"dim\">The gym doors bang open. Six students pour out and run at him. Gray faces. Empty eyes. Not one of them makes a sound.</p>": {
-      "wav": "narrator_line_52.wav",
-      "mp3": "narrator_line_52.mp3",
+      "id": "narrator_line_52",
       "kind": "line",
-      "id": "narrator_line_52"
+      "mp3": "narrator_line_52.mp3"
     },
     "<p class=\"dim\">Ota sags in Tanaka’s grip. His face is going gray too.</p>": {
-      "wav": "narrator_line_53.wav",
-      "mp3": "narrator_line_53.mp3",
+      "id": "narrator_line_53",
       "kind": "line",
-      "id": "narrator_line_53"
+      "mp3": "narrator_line_53.mp3"
     },
     "<p class=\"dim\">Tanaka, Mori and Kimura let Ota drop. Their eyes have gone gray.</p>": {
-      "wav": "narrator_line_54.wav",
-      "mp3": "narrator_line_54.mp3",
+      "id": "narrator_line_54",
       "kind": "line",
-      "id": "narrator_line_54"
+      "mp3": "narrator_line_54.mp3"
     },
     "<p class=\"dim\">Tanaka, Mori and Kimura fold onto the wet pavement. Purple smoke peels off them and thins away in the rain.</p>": {
-      "wav": "narrator_line_55.wav",
-      "mp3": "narrator_line_55.mp3",
+      "id": "narrator_line_55",
       "kind": "line",
-      "id": "narrator_line_55"
+      "mp3": "narrator_line_55.mp3"
     },
     "<p class=\"dim\">Ota sits slumped on the wet pavement by the doors. Half his color is back. The other half isn’t.</p>": {
-      "wav": "narrator_line_56.wav",
-      "mp3": "narrator_line_56.mp3",
+      "id": "narrator_line_56",
       "kind": "line",
-      "id": "narrator_line_56"
+      "mp3": "narrator_line_56.mp3"
     },
     "<p class=\"dim\">Aoi hauls Ota up off the pavement and half carries him back to Ryo.</p>": {
-      "wav": "narrator_line_57.wav",
-      "mp3": "narrator_line_57.mp3",
+      "id": "narrator_line_57",
       "kind": "line",
-      "id": "narrator_line_57"
+      "mp3": "narrator_line_57.mp3"
     },
     "<p class=\"dim\">The gym doors bang open again. More of them this time. They step over Tanaka, Mori and Kimura like they aren’t there.</p>": {
-      "wav": "narrator_line_58.wav",
-      "mp3": "narrator_line_58.mp3",
+      "id": "narrator_line_58",
       "kind": "line",
-      "id": "narrator_line_58"
+      "mp3": "narrator_line_58.mp3"
     },
     "<strong>Outside the gym, after school</strong><p>The doors bang open. Too many of them, and more behind.</p>": {
-      "wav": "narrator_line_59.wav",
-      "mp3": "narrator_line_59.mp3",
+      "id": "narrator_line_59",
       "kind": "line",
-      "id": "narrator_line_59"
+      "mp3": "narrator_line_59.mp3"
+    },
+    "<p class=\"dim\">Something in Ryo’s chest settles on a road, and it burns. <b class=\"bpf\">The Fierce path.</b></p>": {
+      "id": "narrator_line_60",
+      "kind": "line",
+      "mp3": "narrator_line_60.mp3"
+    },
+    "<p class=\"dim\">Something in Ryo’s chest settles on a road, calm and clear. <b class=\"bps\">The Strategic path.</b></p>": {
+      "id": "narrator_line_61",
+      "kind": "line",
+      "mp3": "narrator_line_61.mp3"
+    },
+    "<p class=\"dim\">Something in Ryo’s chest settles on a road, rising and falling like the sea. <b class=\"bpb\">The Compassionate path.</b></p>": {
+      "id": "narrator_line_62",
+      "kind": "line",
+      "mp3": "narrator_line_62.mp3"
+    },
+    "<p class=\"dim\">Ryo plants his feet. The fire climbs back over his knuckles.</p>": {
+      "id": "narrator_line_63",
+      "kind": "line",
+      "mp3": "narrator_line_63.mp3"
+    },
+    "<p class=\"dim\">She hauls Ryo off by the collar. He gets an arm under Ota on the way, and they run with him between them.</p>": {
+      "id": "narrator_line_64",
+      "kind": "line",
+      "mp3": "narrator_line_64.mp3"
+    },
+    "<p class=\"dim\">They hook Ota’s arms over their shoulders and run.</p>": {
+      "id": "narrator_line_65",
+      "kind": "line",
+      "mp3": "narrator_line_65.mp3"
+    },
+    "<p class=\"dim\">Ryo gets Ota up first, an arm across his shoulders. Then he turns back for the three boys on the pavement.</p>": {
+      "id": "narrator_line_66",
+      "kind": "line",
+      "mp3": "narrator_line_66.mp3"
+    },
+    "<p class=\"dim\">She takes Ota’s other arm and pulls them both away.</p>": {
+      "id": "narrator_line_67",
+      "kind": "line",
+      "mp3": "narrator_line_67.mp3"
+    },
+    "<p class=\"dim\">Ota sags between them. The gray is creeping up his neck.</p>": {
+      "id": "narrator_line_68",
+      "kind": "line",
+      "mp3": "narrator_line_68.mp3"
+    },
+    "<p class=\"dim\">She looks at her sword.</p>": {
+      "id": "narrator_line_69",
+      "kind": "line",
+      "mp3": "narrator_line_69.mp3"
+    },
+    "<p class=\"dim\">Behind them, a student groans.</p>": {
+      "id": "narrator_line_70",
+      "kind": "line",
+      "mp3": "narrator_line_70.mp3"
+    },
+    "<strong>The Nurse’s Office</strong><p>A stool lies on its side. The clinic door hangs forced off its latch. Three students with blank, purple-lit eyes have Shiraishi-sensei by the wrists, dragging her toward the hall.</p>": {
+      "id": "narrator_line_71",
+      "kind": "line",
+      "mp3": "narrator_line_71.mp3"
+    },
+    "<p class=\"dim\">Aoi nods at the bed.</p>": {
+      "id": "narrator_line_72",
+      "kind": "line",
+      "mp3": "narrator_line_72.mp3"
+    },
+    "<p class=\"dim\">The clinic ceiling speaker crackles to life.</p>": {
+      "id": "narrator_line_73",
+      "kind": "line",
+      "mp3": "narrator_line_73.mp3"
     }
   },
   "scope": "Full opening intro narration: 40 silhouette-intro narrator lines (default opening), 9 fallback crawl lines, and 10 opening gym-scene narration lines (SCENES.intro, openCut, after, afterSkip). Later chapter narration is not included."
