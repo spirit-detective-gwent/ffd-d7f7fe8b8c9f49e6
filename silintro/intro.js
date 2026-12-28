@@ -1558,7 +1558,7 @@ function makeCaption(cap, dpr) { const c = document.createElement('canvas'); c.w
   const lines = wrapBalanced(x, cap.text, 330), lh = size * 1.45, by = H - 96 - (lines.length - 1) * lh, oy = by - size - 12;
   x.strokeStyle = 'rgba(234,223,196,.35)'; x.lineWidth = .7; x.beginPath(); x.moveTo(W / 2 - 46, oy); x.lineTo(W / 2 - 8, oy); x.moveTo(W / 2 + 8, oy); x.lineTo(W / 2 + 46, oy); x.stroke();
   x.fillStyle = cap.acc || 'rgba(255,190,110,.9)'; x.beginPath(); x.moveTo(W / 2, oy - 3); x.lineTo(W / 2 + 3, oy); x.lineTo(W / 2, oy + 3); x.lineTo(W / 2 - 3, oy); x.fill();
-  x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 8; x.fillStyle = '#eadfc4'; lines.forEach((l, i) => x.fillText(l, W / 2, by + i * lh)); return c; }
+  x.shadowColor = 'rgba(0,0,0,.95)'; x.shadowBlur = 8; x.fillStyle = '#ffffff'; /* v6.7.44 (Ernest t6169u): crisp bright white captions */ lines.forEach((l, i) => x.fillText(l, W / 2, by + i * lh)); return c; }
 
 // ---------- the player ----------
 function Player(canvas, opts = {}) {
@@ -1569,7 +1569,7 @@ function Player(canvas, opts = {}) {
   P.base = P.dpr;
   P.floor = P.base >= 2 ? 1.5 : Math.max(.75, +(P.base * .5).toFixed(2));
   P.levels = [1, .85, .75].map(k => Math.max(P.floor, +(P.base * k).toFixed(2))).filter((v, i, a) => a.indexOf(v) === i); P.lv = 0; P.ema = 16.7; P.lvT = 0; P.lvLog = [];
-  P.slowT = 0; P.fastT = 0; P.adaptPrev = 0; P._domFx = !!opts.domFx; P._grainEl = opts.grainEl || null; P._grainK = -1;
+  P.slowT = 0; P.fastT = 0; P.adaptPrev = 0; P._domFx = !!opts.domFx; P._grainEl = opts.grainEl || null; P._capCanvas = (opts.domFx && opts.capCanvas) ? opts.capCanvas : null; P._capCtx = P._capCanvas ? P._capCanvas.getContext('2d') : null; P._capDpr = opts.capDpr || 2; P._grainK = -1;
   P.setRes(P.base);
 }
 Player.prototype.setRes = function (d) { const P = this; P.dpr = d; P.canvas.width = Math.round(W * d); P.canvas.height = Math.round(H * d); P.ctx = P.canvas.getContext('2d', { alpha: false });
@@ -1595,9 +1595,13 @@ Player.prototype.draw = function (t) {
   if (s.cut === 'flash') { const f = Math.exp(-lt / (s.flashLen || .3) * 2.2); if (f > .01) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter'; c.globalAlpha = f; c.fillStyle = s.flash || '#fff'; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } }
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; if (P.overlay) c.drawImage(P.overlay, 0, 0);
   // captions (cached per line)
+  /* v6.7.44 (Ernest t6169u): with the v6.7.40 DOM vignette/caption-band + grain layers sitting ABOVE the canvas, captions painted on the
+     canvas were darkened by the bottom band (up to 92% black). Draw them on their own layer above those DOM layers instead. */
+  const cc = P._capCanvas, cd = cc ? (P._capDpr || 2) : d, cg = cc ? P._capCtx : c;
+  if (cc) { cg.setTransform(1, 0, 0, 1, 0, 0); cg.globalAlpha = 1; cg.clearRect(0, 0, cc.width, cc.height); }
   P.caps.forEach(cp => { if (t < cp.t0 - .05 || t > cp.t1 + .05) { if (cp.img && (t > cp.t1 + 2 || t < cp.t0 - 6)) cp.img = null; return; } const fa = Math.min(clamp((t - cp.t0) / .28, 0, 1), clamp((cp.t1 - t) / .32, 0, 1)); if (fa <= 0) return;
     if (P.running && P._lastVoiceCap !== cp) { P._lastVoiceCap = cp; try { var vTxt = cp.lines ? cp.lines.join(' ') : (cp.text || ''); if (root.CH1_VOICE && vTxt) root.CH1_VOICE.playLine('narrator', vTxt, { source: 'silintro/intro.js SHOTS' }); /* v6.7.32: live captions are TL.caps {text}, not SHOTS {lines} */ } catch (eV) {} }
-    if (!cp.img) cp.img = makeCaption(cp, d); c.globalAlpha = ease(fa); c.drawImage(cp.img, 0, CAP_TOP * d + (1 - ease(fa)) * 3 * d); c.globalAlpha = 1; });
+    if (!cp.img || (cc && cp.imgDpr !== cd)) { cp.img = makeCaption(cp, cd); cp.imgDpr = cd; } cg.globalAlpha = ease(fa); cg.drawImage(cp.img, 0, CAP_TOP * cd + (1 - ease(fa)) * 3 * cd); cg.globalAlpha = 1; });
   if (P._grainEl && P.quality > 0) { const k = Math.floor(t * 12); if (k !== P._grainK) { P._grainK = k; P._grainEl.style.transform = 'translate3d(' + (-((hash(k, 1) * 192) | 0)) + 'px,' + (-((hash(k, 2) * 192) | 0)) + 'px,0)'; } }
   else if (P.grainPat && P.quality > 0 && P.dpr >= Math.min(1.5, P.base)) { c.save(); const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
 };
@@ -1635,11 +1639,15 @@ function play(o = {}) {
   const ov = document.createElement('div'); ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 32%,rgba(0,0,0,.68) 100%),linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,0) 9.5%,rgba(0,0,0,0) 71.5%,rgba(0,0,0,.55) 84.3%,rgba(0,0,0,.92) 100%)';
   const gr = document.createElement('div'); gr.style.cssText = 'position:absolute;left:0;top:0;width:calc(100% + 192px);height:calc(100% + 192px);pointer-events:none;will-change:transform;background-repeat:repeat;background-image:url(' + makeGrain().toDataURL() + ')';
   stage.appendChild(cv); stage.appendChild(ov); stage.appendChild(gr);
+  const capCv = document.createElement('canvas'); capCv.className = 'fff-silcap'; /* v6.7.44: caption layer above the DOM vignette + grain */
+  const capDpr = Math.min(2, root.devicePixelRatio || 1); capCv.width = Math.round(W * capDpr); capCv.height = Math.round(H * capDpr);
+  capCv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1';
+  stage.appendChild(capCv);
   const canSkip = o.allowSkip !== false;
   window.FFF_SILINTRO_STOP = () => finish('skip');
   wrap.appendChild(stage); if (canSkip) wrap.appendChild(sk); host.appendChild(wrap);
   const fit = () => { const r = Math.min(innerWidth / W, innerHeight / H); stage.style.width = (W * r) + 'px'; stage.style.height = (H * r) + 'px'; }; fit(); addEventListener('resize', fit);
-  const P = new Player(cv, Object.assign({ domFx: true, grainEl: gr }, o)); let done = false;
+  const P = new Player(cv, Object.assign({ domFx: true, grainEl: gr, capCanvas: capCv, capDpr: capDpr }, o)); let done = false;
   if (typeof IntroAudio !== 'undefined') { try { const a = IntroAudio.warm(); a.unlock(); } catch (e) {} }
   const finish = (why) => { if (done) return; done = true; if (P.audio) P.audio.stop(0.35); P.destroy(); removeEventListener('resize', fit); removeEventListener('keydown', key, true); /* FFF_TITLE2: the card lifts away (a slow reveal, no quick fade to the bright courtyard) */ wrap.style.boxShadow = '0 70px 70px 10px rgba(0,0,0,.85)'; wrap.style.transition = 'transform 1.3s cubic-bezier(.42,0,.58,1)'; wrap.style.transform = 'translateY(calc(-100% - 150px))'; setTimeout(() => wrap.remove(), 1340); o.onDone && o.onDone(why, P.stats()); };
   const toTitle = () => { if (!canSkip) return; if (P.t < TL.titleAt) { P.seek(TL.titleAt); } else finish('tap'); };

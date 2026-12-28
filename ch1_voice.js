@@ -35,6 +35,9 @@
     'big daigo': 'bullies', daigo: 'bullies', prefect: 'bullies', collector: 'bullies',
     'council man': 'bullies', 'council girl': 'bullies',
     tut1: 'intro_trio', tut2: 'intro_trio', tanaka: 'intro_trio', mori: 'intro_trio',
+    /* v6.7.44 (Ernest t6166u/t6169u): on-screen nameplates for the opening trio + the four bullies */
+    'tanaka kenji': 'intro_trio', 'mori kenta': 'intro_trio', 'kimura goro': 'intro_trio', tut3: 'intro_trio', kimura: 'intro_trio',
+    hothead: 'bullies', bruiser: 'bullies', sukeban: 'bullies', shun: 'bullies',
     /* v6.7.42: Library students + Mizuno/Goki display aliases */
     hina: 'lib_students', 'nishino hina': 'lib_students',
     rin: 'lib_students', s_pony: 'lib_students', 'ueda rin': 'lib_students',
