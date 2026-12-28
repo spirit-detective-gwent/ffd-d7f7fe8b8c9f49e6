@@ -27762,7 +27762,8 @@ var HURT_MS = [120, 150, 150, 170], LIEC = { w: 320, h: 112, cw: 336, ch: 128, g
 /* downsz (Ernest t4123u): the lie sheets came out 4-28% longer than the same character standing (Ryo 1.20, Aoi 1.28, the Kenta/hire cots 1.3-1.4; the
  * Flip-family gangs ~8% short). LIE_FIT[sheet stem] scales the lying cel so head-to-feet = the walk sheet's standing height (both at SPH*k/256), about the
  * same anchor (centre, LIEC.base on the floor). From tools/downsz/check.py (RULE.md); a sheet not listed draws as before. */
-var LIE_FIT = {'aoi_lie': 1, 'bando_lie': 0.9427, 'bouncerK_lie': 0.9522, 'bouncerN_lie': 1.0583, 'bully1_lie': 0.9484, 'bully2_lie': 0.9544, 'bully3_lie': 0.9614, 'bully4_lie': 0.9447, 'c2_bosoK2_lie': 1.0646, 'c2_doormanY_lie': 1.0686, 'c2_hustlerY_lie': 1.0735, 'c2_punkY1_lie': 1.1022, 'c2_punkY2_lie': 1.081, 'c2_punkY3_lie': 1.0734, 'c2_suitK1_lie': 0.9315, 'c2_suitK2_lie': 0.9514, 'chinpira1B_lie': 1.0837, 'ck_cashierK_lie': 1.0664, 'ck_dealerK_lie': 0.9514, 'drum_lie': 0.9524, 'gouki_lie': 0.9542, 'hall_mon_lie': 0.9409, 'kurata_lie': 0.9615, 'mai_lie': 0.9614, 'mb2_arcadeB_lie': 1.0818, 'mb2_gameKB_lie': 1.0731, 'ns_hire_hiro_lie': 0.7484, 'ns_hire_jun_lie': 0.7206, 'ns_hire_taki_lie': 0.7492, 'ns_kenta_lie': 0.7079, 'paint_lie': 0.9614, 'ryo_lie': 1, 's_boy_lie': 1.2798, 'c2_bosoK1_lie': 1.0691, 'mb2_depotK_lie': 1.073, 'mb2_sentoY_lie': 1.0713, 'n13sbK_lie': 1.0743, 'c2_boss_lie': 1.0681};
+var LIE_FIT = {'aoi_lie': 1, 'bando_lie': 0.9427, 'bouncerK_lie': 0.9522, 'bouncerN_lie': 1.0583, 'bully1_lie': 0.9484, 'bully2_lie': 0.9544, 'bully3_lie': 0.9614, 'bully4_lie': 0.9447, 'c2_bosoK2_lie': 1.0646, 'c2_doormanY_lie': 1.0686, 'c2_hustlerY_lie': 1.0735, 'c2_punkY1_lie': 1.1022, 'c2_punkY2_lie': 1.081, 'c2_punkY3_lie': 1.0734, 'c2_suitK1_lie': 0.9315, 'c2_suitK2_lie': 0.9514, 'chinpira1B_lie': 1.0837, 'ck_cashierK_lie': 1.0664, 'ck_dealerK_lie': 0.9514, 'drum_lie': 0.9524, 'gouki_lie': 0.9542, 'hall_mon_lie': 0.9409, 'kurata_lie': 0.9615, 'mai_lie': 0.9614, 'mb2_arcadeB_lie': 1.0818, 'mb2_gameKB_lie': 1.0731, 'ns_hire_hiro_lie': 0.7484, 'ns_hire_jun_lie': 0.7206, 'ns_hire_taki_lie': 0.7492, 'ns_kenta_lie': 0.7079, 'paint_lie': 0.9614, 'ryo_lie': 1, 's_boy_lie': 1.2798, 'c2_bosoK1_lie': 1.0691, 'mb2_depotK_lie': 1.073, 'mb2_sentoY_lie': 1.0713, 'n13sbK_lie': 1.0743, 'c2_boss_lie': 1.0681, 'mizuno_lie': 0.9435};
+if (typeof IMG !== 'undefined' && !IMG.mizuno_lie) IMG.mizuno_lie = 'world/mizuno_lie.webp';
 function lieFit(url) { var m = /([^\/?#]+)\.\w+(?:[?#].*)?$/.exec(String(url || '')); return (m && LIE_FIT[m[1]]) || 1; }
 function hurtPlay(s, id, dir, hk) { var sh = id + '_hurt'; if (!IMG[sh] || !s || !s.el) return; if (s.loop) celLoopOff(s); /* v4.72 */ var k = s.k || 1, w = SPW * k, h = SPH * k, d = dir != null ? dir : +(s.el.dataset.dir || 0), bw = s.el.dataset.bw, a = s.hurtA = { fr: 0 };
   s.el.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.dataset.hurt = '1'; ev('world:hurt:' + id + ':' + d);
@@ -28818,7 +28819,10 @@ function qReward() { var n = 0, y = 0; for (var i = 0; i < QREW.band; i++) { if 
   var xp = STORY && STORY.BOND && STORY.BOND.XP.QUEST | 0, g = xp && STORY.bondGain && STORY.bond(SAVE).path ? STORY.bondGain(SAVE, xp, 'quest') : null; save(); hud(); ev('world:quest:reward:' + n + ':' + y + ':' + xp);
   return (n ? '+' + n + ' \ud83e\ude79' : '') + (y ? (n ? ' \u00b7 ' : '') + 'bag full: +\u00a5' + y : '') + (xp ? ' \u00b7 +' + xp + ' XP' : '') + (g && g.up ? ' \u00b7 Lv up!' : ''); }
 var QREW = { band: 2 };
+function nurseQuestArm() { /* GGD-563 (Erik, Dec 28): the nurse's Library quest used to start only on exit (walkTip after the title card), so right after her briefing she kept the ! while still in the office. Once her briefing is done, start it quietly so her ! clears at once; walkTip then finds it already started. */
+  try { if ((SAVE.chapter | 0) > 1 || SAVE.ch1 || !nurseDone() || beaten('mb_lib')) return; if (SAVE.qa || (SAVE.qs && SAVE.qs.q_mb_lib != null)) return; qStart('q_mb_lib', true); } catch (e) {} }
 function nurseMarkKind() { /* v4.69 (Ernest #9): the nurse wears the same clean white ! (a main-quest briefing waiting) or ? (a main quest to hand in) */
+  try { nurseQuestArm(); } catch (eA) {}
   try { if (SAVE.ch1) return ''; if (!nurseDone()) return '!'; if (qReady()) return '?'; if (SAVE.qs && !SAVE.qa && !goukiDown() && nextRelay()) return '!'; } catch (e) {} return ''; }
 function qMark() { var n = W.intNurse; if (!n || !n.el) return; var m = n.el.querySelector('.qmark'); var k = nurseMarkKind();
   if (!k) { if (m) m.remove(); return; } if (!m) { m = document.createElement('i'); m.className = 'qmark sqw'; n.el.appendChild(m); } m.className = 'qmark sqw'; m.textContent = k; }
@@ -34207,7 +34211,7 @@ function roomIn(mode) { mode = mode || {}; var D = INT.room, first = !nurseDone(
   if (first && W.opnCarryIn) { W.dlg = true; opnOfficeIn(); return; } // patch7g: carried in, set down, then walk to the bullies
   if (first) { W.dlg = true; var p = findPath(W.ryo.x, W.ryo.y, D.stage[0], D.stage[1]); W.path = p || []; W.arrive = { intStage: 1 }; ev('world:room:walkin'); if (!W.path.length) arrived(); return; } // you walk in, then they see you
   if (mode.post) { W.dlg = true; tell('nurse'); tell('gouki'); SAVE.sc.kn = 1; SAVE.sc.k_mb_lib = 1; save(); /* v4.14: she names Mizuno only; v6564-nurse: intro card waits until she says her name in nurse2 */
-    var afterNurse2 = function () { W.dlg = true; nurseHeal(true, function () { SAVE.sc.nurse = 1; nurseSyncName(); save(); roomBoard(); scene('nurse4', [['@tip', 'bond']], function () { (W.intDown || []).forEach(function (s) { s.el.classList.add('out'); }); setTimeout(function () { (W.intDown || []).forEach(function (s) { s.el.remove(); }); W.intDown = null; }, 900); W.dlg = false; ev('world:nurse:first:done'); nurseGoHome(); if (cxAdd('nurse', 2)) cxNote(['nurse']); }); }); };
+    var afterNurse2 = function () { W.dlg = true; nurseHeal(true, function () { SAVE.sc.nurse = 1; nurseSyncName(); save(); try { nurseQuestArm(); } catch (eQA) {} roomBoard(); scene('nurse4', [['@tip', 'bond']], function () { (W.intDown || []).forEach(function (s) { s.el.classList.add('out'); }); setTimeout(function () { (W.intDown || []).forEach(function (s) { s.el.remove(); }); W.intDown = null; }, 900); W.dlg = false; ev('world:nurse:first:done'); nurseGoHome(); if (cxAdd('nurse', 2)) cxNote(['nurse']); }); }); };
     var goNurse2 = function () { scene('nurse2', null, afterNurse2); };
     if (roomOtaSeat()) { ev('world:open:ota:post'); opnOtaBed(goNurse2); } else goNurse2(); return; }
   if (qReady() && !mode.wake) { W.dlg = true; setTimeout(function () { qTurnIn(); }, Math.round(500 * cinK())); return; } /* v4.35: back with a quest done: hand it in */
@@ -35469,7 +35473,7 @@ function libShow(room, id) { var S = libS(), f = S.f, b = beaten('mb_lib');
     case 'kenta': return !b || !!S.kenta; /* v4.66 missable: gone if Mizuno beaten without rescue */ case 'yuto': return !libHushGone('yuto'); case 'pf': return !f.car_ev && !libHushDef('yuto') && !libHushGone('yuto');
     case 's_mio': case 's_boy': case 's_pony': return !S.unp[id] && !b && !libHushGone(id);
     case 'mio': return (!!S.unp.s_mio || b) && !libHushGone('s_mio');
-    case 'mizuno': return !(b && (S.mzOut || (typeof dgRefilled === 'function' && dgRefilled('lib')))); /* v4.70: he left for the nurse */ case 'lamp': return true; }
+    case 'mizuno': return !(b && (typeof dgRefilled === 'function' && dgRefilled('lib'))); /* v6.7.43: Mizuno stays out cold on the Archive floor until the wing refills */ case 'lamp': return true; }
   return false; }
 function libBlocks(k) { var R = LIBG[k], D = INT['dl_' + k], S = libS(), out = D.base.slice();
   (R.vend || []).forEach(function (v) { var X = v[2] * R.s, Y = v[3] * R.s; out.push([X - 30, Y - 34, X + 30, Y]); });
@@ -35493,8 +35497,8 @@ function libPop() { var I = W.inside, D = INT[I.id], k = D.lib, R = LIBG[k], S =
     var a = lw(R, p); s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, Math.PI / 2); /* v4.28: on the cel stand frame from the first paint */ W.dgF.push({ key: key, id: id, s: s, hx: a[0], hy: a[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0 }); });
   (LIBP[k] || []).forEach(function (n) { if (!libShow(k, n.id)) return; var a = lw(R, n.at), s;
     if (n.id === 'lamp') { s = libProp(beaten('mb_lib') ? 'dl_lamp_broken' : 'dl_lamp', a[0], a[1], 40 * R.s, 72 * R.s, 'llamp' + (beaten('mb_lib') ? '' : ' on')); }
-    else if (n.id === 'mizuno') { if (beaten('mb_lib')) { if (S.stood) s = mbSprite('mb_lib', SPH); else s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); }
-      else { s = mbSprite('mb_lib', SPH); s.el.classList.add('dgrelay'); s.el.dataset.mb = 'mb_lib'; W.dgRelay = s; } s.x = a[0]; s.y = a[1]; place(s, 0); }
+    else if (n.id === 'mizuno') { if (beaten('mb_lib')) { s = libMzLie(R, n, 1); if (!s) { s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); } }
+      else { s = mbSprite('mb_lib', SPH); s.el.classList.add('dgrelay'); s.el.dataset.mb = 'mb_lib'; W.dgRelay = s; s.x = a[0]; s.y = a[1]; place(s, 0); } }
     else { var img = n.id === 'kenta' && !S.kenta ? (k === 'stacks' ? 'dl_kenta_kn' : 'dl_kenta_sit') : LIB_ART[n.id]; s = intSprite(img, SPH, /^p[bf]/.test(n.id) ? 'dgfoe' : /^s_/.test(n.id) ? 'ldaze' : 'lnpc'); if (img === 'dl_kenta_kn') { s.el.style.backgroundSize = '100% 100%'; s.el.style.backgroundPosition = '50% 100%'; s.el.style.backgroundRepeat = 'no-repeat'; }
       s.x = a[0]; s.y = a[1]; place(s, 0); if (!/^p[bf]/.test(n.id) && img !== 'dl_kenta_kn') libLoop(n.id, s);
       if (/^p[bf]/.test(n.id)) { var vic = (LIBP[k] || []).filter(function (o) { return o.id === (n.id === 'pf' ? 'yuto' : 'hina'); })[0], va = vic ? lw(R, vic.at) : [a[0], a[1] + 40]; s.fa = Math.atan2(va[1] - a[1], va[0] - a[0]); /* v4.28: the tormentors stand in their cel walk model's stand frame, facing the student they pick on */
@@ -36100,7 +36104,7 @@ function libKit(id) { var R = LIBG[libRoom()], S = libS(), left = S.kit[id] || R
   if (!left.length && W.libKit) { var e = W.libKit.el; e.classList.add('out'); setTimeout(function () { e.remove(); }, 500); } }
 /* people */
 function libNpc(k, id) { var S = libS(), b = beaten('mb_lib'); ev('world:lib:npc:' + id);
-  if (id === 'mizuno') { if (!b) { miniDialog(MINIS.find(function (q) { return q.id === 'mb_lib'; })); return; } W.dlg = true; scene(null, libLampLines('mizuno2'), function () { S.stood = 1; S.mzOut = 1; save(); libMzLeave(); W.dlg = false; }); return; } /* v4.70: older saves: one line, then he heads to the nurse */
+  if (id === 'mizuno') { if (!b) { miniDialog(MINIS.find(function (q) { return q.id === 'mb_lib'; })); return; } W.dlg = true; scene(null, libLampLines('mizuno2'), function () { W.dlg = false; }); return; } /* v6.7.43: Mizuno remains out cold on the Archive floor */
   if (id === 'kenta') { if (!S.kenta) { libKenta(); return; } scene(null, b ? LIB_SC.kentaB : S.e.journal ? LIB_SC.kenta3 : LIB_SC.kenta2); return; }
   if (id === 'hina') { scene(null, b ? LIB_SC.hinaB : LIB_SC.hina2); return; }
   if (id === 'yuto') { scene(null, b ? LIB_SC.yutoB : /^(obey|fled)$/.test(libHushDef('yuto')) ? LIB_HS.yutoH : LIB_SC.yuto2); return; }
@@ -36158,10 +36162,12 @@ function libLampLines(kind) {
   }
   return [['', '<p class="dim">' + (gearLampHint() ? 'Mizuno is out cold on the Archive floor. Something glints by the east wall.' : 'Mizuno is out cold on the Archive floor.') + '</p>']];
 }
+function libMzLie(R, n, fr) { if (!IMG.mizuno_lie || typeof lieEl !== 'function' || !layer) return null; var a = lw(R, n.at), lx = a[0] + 18, ly = a[1], el = lieEl('mizuno', lx, ly, 1, 0, fr != null ? fr : 1); if (!el) return null; el.classList.add('lko'); layer.appendChild(el); var o = { el: el, x: lx, y: ly, lie: 1 }; W.ints.push(o); return o; }
+function libMzSlump(cb) { if (libRoom() === 'archive') { var o = W.libN && W.libN.mizuno; if (o && o.el && o.el.parentNode) o.el.remove(); var s = libMzLie(LIBG.archive, LIBP.archive[0], 0); if (s) { W.libN.mizuno = s; setTimeout(function () { if (s.el && s.el.lieFr) s.el.lieFr(1); }, 280); ev('world:lib:mz:ko'); } } if (cb) cb(); }
 function libPost(done) { W.dlg = true; var k = libRoom(); AU.play('shatter', { gain: 0.9 }); wSparks(); ev('world:lib:post');
   var lamp = W.libN && W.libN.lamp; if (lamp) { lamp.el.style.backgroundImage = 'url(' + IMG.dl_lamp_broken + ')'; lamp.el.classList.remove('on'); }
-  if (k === 'archive') { var R = LIBG.archive, n = LIBP.archive[0], a = lw(R, n.at), s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); W.libN.mizuno = s; document.querySelectorAll('#wisp .lchain').forEach(function (e) { e.classList.add('out'); }); }
-  scene(null, libLampLines('post'), function () { var S = libS(); S.stood = 1; S.mzOut = 1; save(); libMzLeave(); W.dlg = false; cxAdd('quietlamp', 2); libTallyFreeze(); if (done) done(); }); }
+  if (k === 'archive') { var o = W.libN && W.libN.mizuno; if (o && o.el && o.el.parentNode) o.el.remove(); var R = LIBG.archive, n = LIBP.archive[0], a = lw(R, n.at), s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); W.libN.mizuno = s; document.querySelectorAll('#wisp .lchain').forEach(function (e) { e.classList.add('out'); }); }
+  scene(null, libLampLines('post'), function () { var S = libS(); S.stood = 1; save(); if (libRoom() === 'archive' && !(W.libN && W.libN.mizuno && W.libN.mizuno.lie)) libMzSlump(); W.dlg = false; cxAdd('quietlamp', 2); libTallyFreeze(); if (done) done(); }); }
 /* v4.70 Hold #3: after the one ending conversation Mizuno walks out to the Nurse's Office (no lingering Talk loop) */
 function libMzLeave() { var s = W.libN && W.libN.mizuno; ev('world:lib:mz:leave'); if (!s || !s.el) return; s.el.classList.add('out'); setTimeout(function () { if (s.el && s.el.parentNode) s.el.remove(); }, 650); delete W.libN.mizuno; if (typeof tagsBuild === 'function') tagsBuild(); }
 /* the Map tab inside the library: the floor plan of the rooms you have seen */
@@ -36260,6 +36266,7 @@ var LIB_SC = {
     ['mb_lib', '{slow}Twelve.{/slow} I kept count. Every one was quiet. {slow}It was worth it.{/slow}', { mood: 'calm' }],
     ['ryo', 'Twelve classmates. You handed them over like nothing.', { mood: 'angry' }],
     ['mb_lib', '{quiet}\u2026Every one.{/quiet}', { mood: 'calm' }],
+    ['@fn', libMzSlump],
     ['', '<p class="dim">Mizuno slumps flat onto the floor, out cold.</p>'],
     ['@bond', 'mini_mb_lib'],
     ['', '<p class="dim">Something glints by the east wall. An earring, old glass.</p>'],
@@ -50144,16 +50151,30 @@ var CH1_TAKEN_BOSS = {
   kurata: { img: 'assets/ch1-scenes/taken_boss_b2_kurata.webp', who: 'KURATA TETSU', line: function (nm) { return '“' + nm + '. Send them straight to the gym.”'; } },
   bando:  { img: 'assets/ch1-scenes/taken_boss_b2_bando.webp', who: 'BANDŌ KENJI', line: function (nm) { return '“' + nm + '. Court’s waiting.”'; } }
 };
+var CH1_TAKEN_DRAIN_IMG = {
+  female_long:  'assets/ch1-scenes/taken_hina_v2_b3_drain.webp',
+  female_short: 'assets/ch1-scenes/taken_female_short_b3_drain.webp',
+  male:         'assets/ch1-scenes/taken_male_b3_drain.webp'
+};
+var CH1_TAKEN_DRAIN = {
+  hina: 'female_long', rin: 'female_long', mio: 'female_long', aya: 'female_long',
+  saki: 'female_long', mao: 'female_long', nana: 'female_long',
+  kaede: 'female_short', nao: 'female_short', riko: 'female_short',
+  sota: 'male', iori: 'male', daichi: 'male', art_stu: 'male', riku: 'male',
+  haru: 'male', yuma: 'male', rui: 'male', itsuki: 'male', ren: 'male',
+  endo: 'male', okada: 'male', kei: 'male', shun: 'male'
+};
 function ch1TakenBeatsFor(rawKey) {
   var k = CH1_TAKEN_ALIAS[rawKey] || rawKey || 'hina';
   if (k === 'hina') return HINA_TAKEN_BEATS;
   var D = CH1_DROP_BY_KEY[k];
   if (!D) return HINA_TAKEN_BEATS;
   var B2 = CH1_TAKEN_BOSS[D.boss] || CH1_TAKEN_BOSS.mizuno;
+  var drainImg = CH1_TAKEN_DRAIN_IMG[CH1_TAKEN_DRAIN[k] || 'female_long'] || CH1_TAKEN_DRAIN_IMG.female_long;
   return [
     { kind: 'drag', img: 'assets/ch1-scenes/taken_' + k + '_b1_drag.webp', who: D.loc, txt: 'Two shadows haul ' + D.name + ' out of the room—leaving only their ' + D.label + ' behind on the floor.', ms: 4600 },
     { kind: 'mizuno', boss: D.boss, img: B2.img, who: B2.who, txt: B2.line(D.name), ms: 4600 },
-    { kind: 'drain', img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out—until nothing is left to fight back.', ms: 4600 },
+    { kind: 'drain', img: drainImg, who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out—until nothing is left to fight back.', ms: 4600 },
     { kind: 'collapsed', img: 'assets/ch1-scenes/taken_' + k + '_b4_collapsed.webp', who: 'GYM FLOOR', txt: D.name + ' collapses onto the varnished boards and does not move again.', ms: 4200 },
     { pa: 1, who: '◉ SCHOOL PA · GŌKI DAIMON', txt: '“Another one brought home.”', ms: 2600 }
   ];
