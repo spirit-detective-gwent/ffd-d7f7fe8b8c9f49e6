@@ -5642,11 +5642,14 @@ function v8StartFight() {
 }
 
 function v8SetRows() {
-  return ['contrast', 'shell', 'stage', 'sfx', 'autoblock', 'wager'];
+  return ['contrast', 'sfx', 'shell', 'stage', 'autoblock', 'wager'];
 }
 function v8SetActivate(id, dir) {
   const d = dir || 1;
-  if (id === 'contrast') { V8.contrast = (V8.contrast + d + 4) % 4; v8SavePrefs(); SFX.blip(); }
+  if (id === 'contrast') {
+    if (typeof v9SetPal === 'function' && typeof V9 !== 'undefined') { v9SetPal((V9.pal + d + 3) % 3); }
+    else { V8.contrast = (V8.contrast + d + 4) % 4; v8SavePrefs(); SFX.blip(); }
+  }
   else if (id === 'shell') { V8.shell = (V8.shell + d + 4) % 4; v8RebuildShell(); v8SavePrefs(); SFX.blip(); }
   else if (id === 'stage') { V8.stage = (V8.stage + d + 4) % 4; SFX.blip(); }
   else if (id === 'sfx') { SFX.toggle(); }
@@ -5658,7 +5661,10 @@ function v8SetActivate(id, dir) {
   }
 }
 function v8SetLabel(id) {
-  if (id === 'contrast') return ['CONTRAST', '◀ ' + V8_CONTRASTS[V8.contrast].name + ' ▶'];
+  if (id === 'contrast') {
+    const pName = (typeof V9 !== 'undefined' && typeof V9_PAL_NAMES !== 'undefined') ? (V9_PAL_NAMES[V9.pal] || 'COLOR') : V8_CONTRASTS[V8.contrast].name;
+    return ['PALETTE', '◀ ' + pName + ' ▶'];
+  }
   if (id === 'shell') return ['SHELL THEME', '◀ ' + V8_SHELLS[V8.shell].name + ' ▶'];
   if (id === 'stage') return ['STAGE', '◀ ' + v8StageShort(V8.stage) + ' ▶'];
   if (id === 'sfx') return ['SFX', SFX.muted ? 'OFF' : 'ON'];
@@ -8673,17 +8679,7 @@ function v9DrawPill(c) {
 }
 function v9SetPal(i) { V9.pal = i; try { localStorage.setItem('kbc_pal10', String(i)); } catch (e) {} SFX.blip(); }
 
-cv.addEventListener('pointerdown', (e) => {
-  if (V8.view !== 'handheld') return;
-  const r = cv.getBoundingClientRect();
-  const x = (e.clientX - r.left) * (W / r.width), y = (e.clientY - r.top) * (H / r.height);
-  const P = V9_PILL;
-  if (x >= P.x && x <= P.x + P.w && y >= P.y && y <= P.y + P.h) {
-    const idx = Math.max(0, Math.min(2, Math.floor((x - P.x - 3) / ((P.w - 6) / 3))));
-    v9SetPal(idx);
-    e.stopImmediatePropagation();
-  }
-}, true);
+/* v13.2: removed on-shell V9_PILL palette hitbox above A/B; palette toggle lives in Settings menu only */
 
 const _renderAll10 = renderAll;
 renderAll = function () {
@@ -8701,8 +8697,8 @@ renderAll = function () {
   txt(ctx, 'DOT MATRIX WITH STEREO SOUND', 195, 58, 7.8, '#b8c0d0', 'center', 800);
   ctx.fillStyle = STATE.power === 'on' ? '#ff3a4a' : '#5a2630';
   ctx.beginPath(); ctx.arc(22, 586, 4.2, 0, Math.PI * 2); ctx.fill();
-  v9DrawPill(ctx);
-  txt(ctx, 'SHŌNEN SHOWDOWN', 376, 636, 7.8, '#4a5a6e', 'right', 800);
+  /* v13.2: on-shell palette pill removed; palette & SFX mute live in Settings menu */
+  txt(ctx, 'SHŌNEN SHOWDOWN', 376, 622, 8.5, '#4a5a6e', 'right', 800);
 
   const dx = HHC.DP[0], dy = HHC.DP[1];
   rr(ctx, dx - 19, dy - 56, 38, 112, 6, '#1b2a3c', 0);
