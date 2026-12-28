@@ -131801,38 +131801,43 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     } catch (e) {}
     return false;
   }
+  function stopEnemyGrunt(why) {
+    if (!V.eCur) return false;
+    var ep = V.eCur; V.eCur = null; ep.ended = true;
+    try { ep.s.stop(0); ep.s.disconnect(); ep.g.disconnect(); } catch (e0) {}
+    log({ ev: 'stop', k: ep.k, why: why || 'egrunt-stop' });
+    return true;
+  }
   function stopLower(why) {
     var stopped = false;
     if (V.cur && V.cur.kind !== 'special') { if (stop(why || 'higher-priority')) stopped = true; }
-    if (V.eCur) {
-      var ep = V.eCur; V.eCur = null;
-      try { ep.s.stop(0); ep.s.disconnect(); ep.g.disconnect(); } catch (e0) {}
-      stopped = true;
-    }
+    if (stopEnemyGrunt(why || 'higher-priority')) stopped = true;
     return stopped;
   }
   function say(who, kind, key, opt) {
     opt = opt || {};
     if (!LINE[who] || !LINE[who][kind]) return false;
     var force = !!(opt.force || V.force);
+    var fromLoad = !!opt.fromLoad;
     /* v6.7.40: Fight B (Aoi coaching tutorial) suppresses ONLY Ryo start/taunt/victory; KEEP Ember Breaker (special) at 100% */
     if (!force && who === 'ryo' && (kind === 'start' || kind === 'taunt' || kind === 'victory') && isFightB()) {
       log({ ev: 'fightb-suppressed', who: who, kind: kind });
       return false;
     }
-    /* v6.7.40: Global single-voice-at-a-time gate across CH1_VOICE and FFF_BATTLE_VOICE */
+    /* v6.7.40: Global single-voice-at-a-time gate across CH1_VOICE, FFF_BATTLE_VOICE (V.cur), and enemy grunts (V.eCur) */
     if (kind === 'special') {
       try { if (root.CH1_VOICE && typeof root.CH1_VOICE.stop === 'function') root.CH1_VOICE.stop('bv:special'); } catch (eCh) {}
       stopLower('bv:special');
     } else if (!force) {
       if (storyVoiceActive()) { log({ ev: 'skip-story-active', who: who, kind: kind }); return false; }
       if (V.cur && !V.cur.ended && kind !== 'victory' && kind !== 'exchange') { log({ ev: 'skip-voice-active', who: who, kind: kind, cur: V.cur.k }); return false; }
+      if (V.eCur && !V.eCur.ended && kind !== 'victory' && kind !== 'exchange') { log({ ev: 'skip-voice-active', who: who, kind: kind, cur: V.eCur.k }); return false; }
     }
     var k = key || pick(who, kind);
     if (!k || DISABLED[k] || !CLIPS[k]) { log({ ev: 'disabled', k: k || null, kind: kind, who: who }); return false; }
     if (muted()) { V.blocked++; log({ ev: 'muted', k: k, kind: kind }); return false; }
     var t = now();
-    if (!force) {
+    if (!force && !fromLoad) {
       if (kind === 'start') {
         if (V.startRolled === V.match && V.match) { log({ ev: 'start-once', k: k }); return false; }
       }
@@ -131845,16 +131850,17 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     var c = ctx();
     if (!V.buf[k]) {
       loadClip(k, (opt.awaitLoad || force || kind === 'special') ? function (ok) {
-        if (ok && (!opt.match || opt.match === V.match)) say(who, kind, k, Object.assign({}, opt, { awaitLoad: false, force: true }));
+        if (ok && (!opt.match || opt.match === V.match)) say(who, kind, k, Object.assign({}, opt, { awaitLoad: false, fromLoad: true }));
       } : null);
       log({ ev: 'notready', k: k, kind: kind });
       return false;
     }
-    /* single-speaker cutoff: a new line cleanly cuts off the previous clip */
+    /* single-speaker cutoff: a new line cleanly cuts off any previous hero clip or enemy grunt */
     if (V.cur) {
       if (!force && kind !== 'victory' && V.cur.who !== who && PRI[V.cur.kind] > PRI[kind] && !V.cur.ended) { log({ ev: 'skip-busy', k: k, cur: V.cur.k }); return false; }
       stop('replace');
     }
+    if (V.eCur) stopEnemyGrunt('replace');
     if (!key) commitPick(who, kind, k);
     if (CD[kind]) V.last[who + ':' + kind] = t;
     if (SPOKEN[kind]) V.spokenAt = t;
@@ -131952,6 +131958,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       try { var t0 = prev.ctx.currentTime; prev.g.gain.cancelScheduledValues(t0); prev.g.gain.setValueAtTime(prev.g.gain.value, t0); prev.g.gain.linearRampToValueAtTime(0, t0 + 0.03); prev.s.stop(t0 + 0.035); } catch (e) { try { prev.s.stop(); } catch (e2) {} }
       log({ ev: 'stop', k: prev.k, why: 'replace' });
     }
+    if (V.eCur) stopEnemyGrunt('replace');
     var a = A(), s = c.createBufferSource(), g = c.createGain();
     s.buffer = V.buf[k];
     var lvl = kind === 'kiai' ? BUSES.battle_kiai : kind === 'hurt' ? BUSES.battle_hurt : BUSES.battle_callout;
@@ -132034,9 +132041,9 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     var peak = lvl * sfxVol() * V.vol;
     g.gain.value = peak;
     s.connect(g); g.connect(bus('battle') || a.vox || a.master || c.destination);
-    var rec = { s: s, g: g, ctx: c, k: k, kind: 'enemy_grunt', who: e };
+    var rec = { s: s, g: g, ctx: c, k: k, kind: 'enemy_grunt', who: e, ended: false };
     V.eCur = rec; V.plays++;
-    s.onended = function () { if (V.eCur === rec) V.eCur = null; try { s.disconnect(); g.disconnect(); } catch (e2) {} };
+    s.onended = function () { rec.ended = true; if (V.eCur === rec) V.eCur = null; try { s.disconnect(); g.disconnect(); } catch (e2) {} };
     s.start(c.currentTime);
     log({ ev: 'play', k: k, kind: 'enemy_grunt_' + gKind, who: e, gain: +peak.toFixed(3) });
     return true;
