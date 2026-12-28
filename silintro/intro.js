@@ -890,9 +890,11 @@ function spill(c, t, A, o) { const k = o.k ?? 1; if (k <= .002 || A <= .003) ret
     c.save(); c.globalAlpha = Math.min(1, aa); c.translate(x, y + bob); c.scale(dir * s * (p >= .2 && p < .42 ? .85 : 1), s * (p >= .2 && p < .42 ? 1.18 : 1)); c.drawImage(sp.c, -sp.fx, -sp.fy, sp.w, sp.h); c.restore(); }
   c.globalAlpha = ga; }
 // drifting particles: deterministic in t
-function motes(c, t, n, box, rgb, o = {}) { n = Math.ceil(n * FXQ); const [x0, y0, w, h] = box, vy = o.vy ?? -14, vx = o.vx ?? 0, A = o.A ?? 1;
+function motes(c, t, n, box, rgb, o = {}) { n = Math.ceil(n * FXQ); const [x0, y0, w, h] = box, vy = o.vy ?? -14, vx = o.vx ?? 0, A = o.A ?? 1, spImg = glowSprite(rgb), op0 = c.globalCompositeOperation, ga0 = c.globalAlpha, oa = o.a ?? .7, or = o.r ?? 2.2, cut = FXQ < 1 ? .03 : .004;
+  c.globalCompositeOperation = 'lighter';
   for (let i = 0; i < n; i++) { const sp = .6 + hash(i, 1) * .8, x = x0 + (((hash(i, 2) * w + vx * sp * t + Math.sin(t * .7 + i) * 6) % w) + w) % w, y = y0 + (((hash(i, 3) * h + vy * sp * t) % h) + h) % h;
-    const tw = .5 + .5 * Math.sin(t * (1.5 + hash(i, 4) * 3) + i), r = (o.r ?? 2.2) * (.6 + hash(i, 5)); glow(c, x, y, r * 3, rgb, (o.a ?? .7) * tw, A); } }
+    const tw = .5 + .5 * Math.sin(t * (1.5 + hash(i, 4) * 3) + i), aa = oa * tw * A; if (aa <= cut) continue; const r = or * (.6 + hash(i, 5)) * 3; c.globalAlpha = aa < 1 ? aa : 1; c.drawImage(spImg, x - r, y - r, r * 2, r * 2); }
+  c.globalAlpha = ga0; c.globalCompositeOperation = op0; }
 function rain(c, t, n, A, rgb = '200,230,235', ang = .25, len = 26) { c.save(); c.strokeStyle = `rgba(${rgb},.32)`; c.lineWidth = 1; c.globalAlpha = A; c.beginPath();
   for (let i = 0; i < n; i++) { const sp = 700 + hash(i, 1) * 400, x = ((hash(i, 2) * (W + 200) - t * sp * ang) % (W + 200) + W + 200) % (W + 200) - 100, y = ((hash(i, 3) * (H + 100) + t * sp) % (H + 100)) - 50; c.moveTo(x, y); c.lineTo(x - len * ang, y + len); } c.stroke(); c.restore(); }
 function snow(c, t, n, A) { c.save(); c.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const s = hash(i, 1) * 1.7 + .3, sp = 30 + s * 40, x = ((hash(i, 2) * W + Math.sin(t * .8 + i) * 14 - t * 18 * s) % W + W) % W, y = ((hash(i, 3) * H + t * sp) % H); c.globalAlpha = A * (.25 + hash(i, 4) * .6); c.fillRect(x, y, s * 1.6, s * 1.4); } c.restore(); }
@@ -901,9 +903,9 @@ function along(pts, s) { let L = 0; const d = []; for (let i = 1; i < pts.length
 function lerp(a, b, t) { return a + (b - a) * t; }
 function bez3(P0, P1, P2, P3, t) { const u = 1 - t; return [u * u * u * P0[0] + 3 * u * u * t * P1[0] + 3 * u * t * t * P2[0] + t * t * t * P3[0], u * u * u * P0[1] + 3 * u * u * t * P1[1] + 3 * u * t * t * P2[1] + t * t * t * P3[1]]; }
 // a fire streak along a cubic from t0 to t1 (trail tapering back)
-function streak(c, P, t1, len, A, o = {}) { const t0 = Math.max(0, t1 - len), N = 22; c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-  for (const [w, a, col] of [[o.w0 ?? 46, .06, '255,80,20'], [(o.w0 ?? 46) * .48, .14, '255,115,30'], [(o.w0 ?? 46) * .2, .42, '255,170,70'], [(o.w0 ?? 46) * .075, .95, '255,240,205']]) {
-    for (let i = 0; i < N; i++) { const a0 = lerp(t0, t1, i / N), a1 = lerp(t0, t1, (i + 1) / N), p = bez3(...P, a0), q = bez3(...P, a1), k = (i + 1) / N; c.strokeStyle = `rgba(${col},${a * Math.pow(k, .8) * A})`; c.lineWidth = w * (.15 + k * .85); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); } }
+function streak(c, P, t1, len, A, o = {}) { const t0 = Math.max(0, t1 - len), N = 12, pts = new Array(N + 1), w0 = o.w0 ?? 46; for (let i = 0; i <= N; i++) pts[i] = bez3(P[0], P[1], P[2], P[3], lerp(t0, t1, i / N)); c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  for (const [w, a, col] of [[w0, .06, '255,80,20'], [w0 * .48, .14, '255,115,30'], [w0 * .2, .42, '255,170,70'], [w0 * .075, .95, '255,240,205']]) {
+    for (let i = 0; i < N; i++) { const p = pts[i], q = pts[i + 1], k = (i + 1) / N; c.strokeStyle = `rgba(${col},${a * Math.pow(k, .8) * A})`; c.lineWidth = w * (.15 + k * .85); c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke(); } }
   c.restore(); const hd = bez3(...P, t1); glow(c, hd[0], hd[1], o.head ?? 60, '255,170,70', .9, A);
   for (let i = 0; i < 14; i++) { const tt = t1 - hash(i, 7) * len, p = bez3(...P, Math.max(0, tt)), off = 10 + hash(i, 8) * 18; glow(c, p[0] + (hash(i, 9) - .5) * off, p[1] + (hash(i, 10) - .5) * off, 3 + hash(i, 11) * 4, '255,190,90', .8 * (1 - hash(i, 7)), A); } return hd; }
 // live flame tongues around a set of edge points (flicker in t)
@@ -913,15 +915,18 @@ function flames(c, t, E, sh, n, A, lean = -.55, o = {}) { c.save(); c.globalComp
     if (L < 1) continue; const g = hash(i, 6); c.fillStyle = g < .5 ? 'rgba(255,90,15,.42)' : g < .85 ? 'rgba(255,150,40,.4)' : 'rgba(255,225,150,.45)'; LM.tongue(c, px, py, L, w, lean + (hash(i, k + 7) - .5) * .7); }
   c.restore(); }
 // spirit light pulsing from each Warden's head down the arms to the hands, then over the stone
-function spiritPulse(c, t, ws, mark, A, o = {}) { const P = LM.POSES, rate = o.rate ?? .9, I = o.I ?? 1;
-  ws.forEach(([pose, x, y, h, flip, robe, kind], wi) => { if (kind) return; const J = k => LM.jointAt(P[pose], k, x, y, h, flip);
-    const fl = o.flick ? o.flick(wi) : 1; const ii = I * fl; if (ii <= .01) return;
-    const hd = J('head'); glow(c, hd[0], hd[1] - h * .02, h * .26 * (.85 + .15 * Math.sin(t * 3 + wi)), '220,235,255', .55 * ii, A);
-    [['head', 'neck', 'shL', 'elL', 'hL'], ['head', 'neck', 'shR', 'elR', 'hR']].forEach((ch, ci) => { const pts = ch.map(J);
-      for (let k = 0; k < 3; k++) { const s = ((t * rate + k / 3 + wi * .17) % 1); const p = along(pts, s); glow(c, p[0], p[1], h * .07, '225,238,255', .9 * ii * Math.sin(s * Math.PI) + .2 * ii, A); }
-      const hn = pts[4]; glow(c, hn[0], hn[1], h * .16 * (.8 + .2 * Math.sin(t * 6 + ci)), '210,230,255', .8 * ii, A);
-      if (mark) { for (let k = 0; k < 2; k++) { const s = ((t * rate * 1.3 + k / 2 + wi * .23 + ci * .1) % 1), p = [lerp(hn[0], mark[0], s), lerp(hn[1], mark[1], s) - Math.sin(s * Math.PI) * 14]; glow(c, p[0], p[1], h * .05, '235,245,255', .85 * ii * Math.sin(s * Math.PI), A); } } }); });
-  if (mark) glow(c, mark[0], mark[1], 60 * (.9 + .1 * Math.sin(t * 4)), '210,230,255', .7 * I, A); }
+function spiritPulse(c, t, ws, mark, A, o = {}) { const P = LM.POSES, rate = o.rate ?? .9, I = o.I ?? 1, op0 = c.globalCompositeOperation, ga0 = c.globalAlpha, spA = glowSprite('220,235,255'), spB = glowSprite('225,238,255'), spC = glowSprite('210,230,255');
+  c.globalCompositeOperation = 'lighter';
+  const drawG = (sp, x, y, r, a) => { const aa = a * A; if (aa <= .006 || r <= 0) return; c.globalAlpha = aa < 1 ? aa : 1; c.drawImage(sp, x - r, y - r, r * 2, r * 2); };
+  for (let wi = 0; wi < ws.length; wi++) { const [pose, x, y, h, flip, robe, kind] = ws[wi]; if (kind) continue; const fl = o.flick ? o.flick(wi) : 1, ii = I * fl; if (ii <= .01) continue;
+    const J = k => LM.jointAt(P[pose], k, x, y, h, flip), hd = J('head');
+    drawG(spA, hd[0], hd[1] - h * .02, h * .26 * (.85 + .15 * Math.sin(t * 3 + wi)), .55 * ii);
+    for (let ci = 0; ci < 2; ci++) { const ch = ci ? ['head', 'neck', 'shR', 'elR', 'hR'] : ['head', 'neck', 'shL', 'elL', 'hL'], pts = ch.map(J);
+      for (let k = 0; k < 3; k++) { const s = ((t * rate + k / 3 + wi * .17) % 1), p = along(pts, s); drawG(spB, p[0], p[1], h * .07, .9 * ii * Math.sin(s * Math.PI) + .2 * ii); }
+      const hn = pts[4]; drawG(spC, hn[0], hn[1], h * .16 * (.8 + .2 * Math.sin(t * 6 + ci)), .8 * ii);
+      if (mark) { for (let k = 0; k < 2; k++) { const s = ((t * rate * 1.3 + k / 2 + wi * .23 + ci * .1) % 1); drawG(spB, lerp(hn[0], mark[0], s), lerp(hn[1], mark[1], s) - Math.sin(s * Math.PI) * 14, h * .05, .85 * ii * Math.sin(s * Math.PI)); } } } }
+  if (mark) drawG(spC, mark[0], mark[1], 60 * (.9 + .1 * Math.sin(t * 4)), .7 * I);
+  c.globalAlpha = ga0; c.globalCompositeOperation = op0; }
 function rings(c, t, cx, cy, A, rgb = '225,238,255', o = {}) { c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = o.lw ?? 1.6;
   for (let k = 0; k < (o.n ?? 3); k++) { const s = (((t * (o.rate ?? .45) + k / (o.n ?? 3)) % 1) + 1) % 1, r = lerp(o.r0 ?? 40, o.r1 ?? 210, s), a = (1 - s) * (o.a ?? .6); c.strokeStyle = `rgba(${rgb},${a * A})`; c.beginPath(); c.ellipse(cx, cy, r, r * (o.flat ?? .25), 0, 0, 6.283); c.stroke(); } c.restore(); }
 // ---- the timeline: one shot per visual beat, each paired with its narrator line(s) (script: story/intro-script-v1.md) ----
@@ -1557,19 +1562,18 @@ function makeCaption(cap, dpr) { const c = document.createElement('canvas'); c.w
 
 // ---------- the player ----------
 function Player(canvas, opts = {}) {
-  const P = this; P.opts = opts; P.canvas = canvas; P.dpr = opts.dpr || Math.min(3, root.devicePixelRatio || 1); /* v6.7.37: crisp iPhone Retina (3x) intro */ canvas.width = W * P.dpr; canvas.height = H * P.dpr;
+  const P = this; P.opts = opts; P.canvas = canvas; P.dpr = opts.dpr || Math.min(2, root.devicePixelRatio || 1); /* v6.7.40: crisp 2x Retina backing store (eliminates 2.25x 3x-DPR fill-rate tax on iPhones) */ canvas.width = W * P.dpr; canvas.height = H * P.dpr;
   P.ctx = canvas.getContext('2d', { alpha: false }); P.layers = Layers(P.dpr); P.R = new Ctx(P); P.grain = makeGrain();
   P.caps = TL.caps.map(c => Object.assign({}, c)); P.t = 0; P.stall = 0; P.frames = []; P.total = TL.total; P.quality = 1;
   // dynamic resolution: the layers stay at the base dpr; the output canvas steps down when frames run long (and back up when there is room)
   P.base = P.dpr;
-  // v6.7.37: crisp floor. On Retina (base >= 2) the output never drops below 2x device pixels, so a startup / audio-decode spike can no longer tank the intro to blurry low-res.
-  P.floor = P.base >= 2 ? Math.min(2, P.base) : Math.max(.75, +(P.base * .5).toFixed(2));
-  P.levels = [1, .85, .72, .6, .5].map(k => Math.max(P.floor, +(P.base * k).toFixed(2))).filter((v, i, a) => a.indexOf(v) === i); P.lv = 0; P.ema = 16.7; P.lvT = 0; P.lvLog = [];
-  P.slowT = 0; P.fastT = 0; P.adaptPrev = 0;
+  P.floor = P.base >= 2 ? 1.5 : Math.max(.75, +(P.base * .5).toFixed(2));
+  P.levels = [1, .85, .75].map(k => Math.max(P.floor, +(P.base * k).toFixed(2))).filter((v, i, a) => a.indexOf(v) === i); P.lv = 0; P.ema = 16.7; P.lvT = 0; P.lvLog = [];
+  P.slowT = 0; P.fastT = 0; P.adaptPrev = 0; P._domFx = !!opts.domFx; P._grainEl = opts.grainEl || null; P._grainK = -1;
   P.setRes(P.base);
 }
 Player.prototype.setRes = function (d) { const P = this; P.dpr = d; P.canvas.width = Math.round(W * d); P.canvas.height = Math.round(H * d); P.ctx = P.canvas.getContext('2d', { alpha: false });
-  P.overlay = makeOverlay(d); P.grainPat = P.ctx.createPattern(P.grain, 'repeat'); P.caps.forEach(c => c.img = null); };
+  P.overlay = P._domFx ? null : makeOverlay(d); P.grainPat = P._domFx ? null : P.ctx.createPattern(P.grain, 'repeat'); P.caps.forEach(c => c.img = null); };
 Player.prototype.adapt = function (ms, now) { const P = this; if (P.opts.fixedDpr) return;
   const dt = P.adaptPrev ? Math.min(250, now - P.adaptPrev) : 0; P.adaptPrev = now;
   P.ema += (Math.min(ms, 120) - P.ema) * .08;
@@ -1577,7 +1581,7 @@ Player.prototype.adapt = function (ms, now) { const P = this; if (P.opts.fixedDp
   if (now - P.lvT < 700) return;
   if (P.ema > 20.5) { P.slowT += dt; P.fastT = 0; } else if (P.ema < 15) { P.fastT += dt; P.slowT = 0; } else { P.slowT = 0; P.fastT = 0; }
   let lv = P.lv;
-  if (P.slowT >= 2500 && lv < P.levels.length - 1) lv++; /* step down only on a sustained ~2.5 s overrun */
+  if (P.slowT >= 900 && lv < P.levels.length - 1) lv++; /* v6.7.40: step down smoothly within Retina floor (1.5x-2x) on sustained overrun */
   else if (P.fastT >= 1200 && lv > 0) lv--; /* recover quickly once frames are comfortable again */
   if (lv === P.lv) return;
   P.lv = lv; P.lvT = now; P.slowT = 0; P.fastT = 0; P.ema = 16.7; P.setRes(P.levels[lv]); setFXQ(P.levels[lv] < 1 ? .55 : 1); P.lvLog.push([+P.t.toFixed(1), P.levels[lv]]); };
@@ -1589,12 +1593,13 @@ Player.prototype.draw = function (t) {
   const under = a < 1 && i; if (under) { const q = SHOTS[i - 1], qt = t - q.T; R.begin(q, qt, 1, true); q.render(R, qt / q.d, qt, q.d); }
   R.begin(s, lt, s.xf ? ease(a) : 1, !under); s.render(R, clamp(lt / s.d, 0, 1.2), lt, s.d);
   if (s.cut === 'flash') { const f = Math.exp(-lt / (s.flashLen || .3) * 2.2); if (f > .01) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'lighter'; c.globalAlpha = f; c.fillStyle = s.flash || '#fff'; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; } }
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.drawImage(P.overlay, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; if (P.overlay) c.drawImage(P.overlay, 0, 0);
   // captions (cached per line)
   P.caps.forEach(cp => { if (t < cp.t0 - .05 || t > cp.t1 + .05) { if (cp.img && (t > cp.t1 + 2 || t < cp.t0 - 6)) cp.img = null; return; } const fa = Math.min(clamp((t - cp.t0) / .28, 0, 1), clamp((cp.t1 - t) / .32, 0, 1)); if (fa <= 0) return;
     if (P.running && P._lastVoiceCap !== cp) { P._lastVoiceCap = cp; try { var vTxt = cp.lines ? cp.lines.join(' ') : (cp.text || ''); if (root.CH1_VOICE && vTxt) root.CH1_VOICE.playLine('narrator', vTxt, { source: 'silintro/intro.js SHOTS' }); /* v6.7.32: live captions are TL.caps {text}, not SHOTS {lines} */ } catch (eV) {} }
     if (!cp.img) cp.img = makeCaption(cp, d); c.globalAlpha = ease(fa); c.drawImage(cp.img, 0, CAP_TOP * d + (1 - ease(fa)) * 3 * d); c.globalAlpha = 1; });
-  if (P.quality > 0 && P.dpr >= Math.min(1.5, P.base)) { c.save(); /* v6.7.37: grain follows the real output resolution, not the level index */ const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
+  if (P._grainEl && P.quality > 0) { const k = Math.floor(t * 12); if (k !== P._grainK) { P._grainK = k; P._grainEl.style.transform = 'translate3d(' + (-((hash(k, 1) * 192) | 0)) + 'px,' + (-((hash(k, 2) * 192) | 0)) + 'px,0)'; } }
+  else if (P.grainPat && P.quality > 0 && P.dpr >= Math.min(1.5, P.base)) { c.save(); const k = Math.floor(t * 24); c.translate((hash(k, 1) * 192) | 0, (hash(k, 2) * 192) | 0); c.fillStyle = P.grainPat; c.fillRect(-192, -192, c.canvas.width + 192, c.canvas.height + 192); c.restore(); }
 };
 // live playback
 Player.prototype.play = function (onEnd) {
@@ -1625,9 +1630,14 @@ function play(o = {}) {
   const cv = document.createElement('canvas'); cv.style.cssText = 'display:block;max-width:100%;max-height:100%;aspect-ratio:390/844;height:100%;object-fit:contain';
   const sk = document.createElement('button'); sk.type = 'button'; sk.textContent = 'Skip \u25b8\u25b8'; sk.setAttribute('aria-label', 'Skip intro');
   sk.style.cssText = 'position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;padding:9px 14px;border:1px solid rgba(234,223,196,.35);border-radius:18px;background:rgba(0,0,0,.45);color:#eadfc4;font:15px Georgia,serif;letter-spacing:.5px;opacity:.8;z-index:2';
-  wrap.appendChild(cv); wrap.appendChild(sk); host.appendChild(wrap);
-  const fit = () => { const r = Math.min(innerWidth / W, innerHeight / H); cv.style.width = (W * r) + 'px'; cv.style.height = (H * r) + 'px'; }; fit(); addEventListener('resize', fit);
-  const P = new Player(cv, o); let done = false;
+  const stage = document.createElement('div'); stage.style.cssText = 'position:relative;overflow:hidden;flex:none';
+  cv.style.cssText = 'display:block;width:100%;height:100%';
+  const ov = document.createElement('div'); ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 32%,rgba(0,0,0,.68) 100%),linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,0) 9.5%,rgba(0,0,0,0) 71.5%,rgba(0,0,0,.55) 84.3%,rgba(0,0,0,.92) 100%)';
+  const gr = document.createElement('div'); gr.style.cssText = 'position:absolute;left:0;top:0;width:calc(100% + 192px);height:calc(100% + 192px);pointer-events:none;will-change:transform;background-repeat:repeat;background-image:url(' + makeGrain().toDataURL() + ')';
+  stage.appendChild(cv); stage.appendChild(ov); stage.appendChild(gr);
+  wrap.appendChild(stage); wrap.appendChild(sk); host.appendChild(wrap);
+  const fit = () => { const r = Math.min(innerWidth / W, innerHeight / H); stage.style.width = (W * r) + 'px'; stage.style.height = (H * r) + 'px'; }; fit(); addEventListener('resize', fit);
+  const P = new Player(cv, Object.assign({ domFx: true, grainEl: gr }, o)); let done = false;
   if (typeof IntroAudio !== 'undefined') { try { const a = IntroAudio.warm(); a.unlock(); } catch (e) {} }
   const finish = (why) => { if (done) return; done = true; if (P.audio) P.audio.stop(0.35); P.destroy(); removeEventListener('resize', fit); removeEventListener('keydown', key, true); /* FFF_TITLE2: the card lifts away (a slow reveal, no quick fade to the bright courtyard) */ wrap.style.boxShadow = '0 70px 70px 10px rgba(0,0,0,.85)'; wrap.style.transition = 'transform 1.3s cubic-bezier(.42,0,.58,1)'; wrap.style.transform = 'translateY(calc(-100% - 150px))'; setTimeout(() => wrap.remove(), 1340); o.onDone && o.onDone(why, P.stats()); };
   const toTitle = () => { if (P.t < TL.titleAt) { P.seek(TL.titleAt); } else finish('tap'); };
