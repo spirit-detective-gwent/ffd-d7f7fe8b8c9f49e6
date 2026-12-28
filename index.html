@@ -28819,7 +28819,10 @@ function qReward() { var n = 0, y = 0; for (var i = 0; i < QREW.band; i++) { if 
   var xp = STORY && STORY.BOND && STORY.BOND.XP.QUEST | 0, g = xp && STORY.bondGain && STORY.bond(SAVE).path ? STORY.bondGain(SAVE, xp, 'quest') : null; save(); hud(); ev('world:quest:reward:' + n + ':' + y + ':' + xp);
   return (n ? '+' + n + ' \ud83e\ude79' : '') + (y ? (n ? ' \u00b7 ' : '') + 'bag full: +\u00a5' + y : '') + (xp ? ' \u00b7 +' + xp + ' XP' : '') + (g && g.up ? ' \u00b7 Lv up!' : ''); }
 var QREW = { band: 2 };
+function nurseQuestArm() { /* GGD-563 (Erik, Dec 28): the nurse's Library quest used to start only on exit (walkTip after the title card), so right after her briefing she kept the ! while still in the office. Once her briefing is done, start it quietly so her ! clears at once; walkTip then finds it already started. */
+  try { if ((SAVE.chapter | 0) > 1 || SAVE.ch1 || !nurseDone() || beaten('mb_lib')) return; if (SAVE.qa || (SAVE.qs && SAVE.qs.q_mb_lib != null)) return; qStart('q_mb_lib', true); } catch (e) {} }
 function nurseMarkKind() { /* v4.69 (Ernest #9): the nurse wears the same clean white ! (a main-quest briefing waiting) or ? (a main quest to hand in) */
+  try { nurseQuestArm(); } catch (eA) {}
   try { if (SAVE.ch1) return ''; if (!nurseDone()) return '!'; if (qReady()) return '?'; if (SAVE.qs && !SAVE.qa && !goukiDown() && nextRelay()) return '!'; } catch (e) {} return ''; }
 function qMark() { var n = W.intNurse; if (!n || !n.el) return; var m = n.el.querySelector('.qmark'); var k = nurseMarkKind();
   if (!k) { if (m) m.remove(); return; } if (!m) { m = document.createElement('i'); m.className = 'qmark sqw'; n.el.appendChild(m); } m.className = 'qmark sqw'; m.textContent = k; }
@@ -34208,7 +34211,7 @@ function roomIn(mode) { mode = mode || {}; var D = INT.room, first = !nurseDone(
   if (first && W.opnCarryIn) { W.dlg = true; opnOfficeIn(); return; } // patch7g: carried in, set down, then walk to the bullies
   if (first) { W.dlg = true; var p = findPath(W.ryo.x, W.ryo.y, D.stage[0], D.stage[1]); W.path = p || []; W.arrive = { intStage: 1 }; ev('world:room:walkin'); if (!W.path.length) arrived(); return; } // you walk in, then they see you
   if (mode.post) { W.dlg = true; tell('nurse'); tell('gouki'); SAVE.sc.kn = 1; SAVE.sc.k_mb_lib = 1; save(); /* v4.14: she names Mizuno only; v6564-nurse: intro card waits until she says her name in nurse2 */
-    var afterNurse2 = function () { W.dlg = true; nurseHeal(true, function () { SAVE.sc.nurse = 1; nurseSyncName(); save(); roomBoard(); scene('nurse4', [['@tip', 'bond']], function () { (W.intDown || []).forEach(function (s) { s.el.classList.add('out'); }); setTimeout(function () { (W.intDown || []).forEach(function (s) { s.el.remove(); }); W.intDown = null; }, 900); W.dlg = false; ev('world:nurse:first:done'); nurseGoHome(); if (cxAdd('nurse', 2)) cxNote(['nurse']); }); }); };
+    var afterNurse2 = function () { W.dlg = true; nurseHeal(true, function () { SAVE.sc.nurse = 1; nurseSyncName(); save(); try { nurseQuestArm(); } catch (eQA) {} roomBoard(); scene('nurse4', [['@tip', 'bond']], function () { (W.intDown || []).forEach(function (s) { s.el.classList.add('out'); }); setTimeout(function () { (W.intDown || []).forEach(function (s) { s.el.remove(); }); W.intDown = null; }, 900); W.dlg = false; ev('world:nurse:first:done'); nurseGoHome(); if (cxAdd('nurse', 2)) cxNote(['nurse']); }); }); };
     var goNurse2 = function () { scene('nurse2', null, afterNurse2); };
     if (roomOtaSeat()) { ev('world:open:ota:post'); opnOtaBed(goNurse2); } else goNurse2(); return; }
   if (qReady() && !mode.wake) { W.dlg = true; setTimeout(function () { qTurnIn(); }, Math.round(500 * cinK())); return; } /* v4.35: back with a quest done: hand it in */
