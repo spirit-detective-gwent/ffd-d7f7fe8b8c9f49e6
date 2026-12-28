@@ -34,6 +34,7 @@ async def J(pg, c):
     try: return json.loads(r) if isinstance(r, str) and (r[:1] in '[{' or r in ('true', 'false', 'null')) else r
     except Exception: return r
 async def skipall(pg, n=10):
+    await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")
     for i in range(n):
         c = await pg.evaluate(SKIPBTN)
         if not c:

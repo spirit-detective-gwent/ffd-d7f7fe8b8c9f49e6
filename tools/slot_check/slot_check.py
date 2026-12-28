@@ -212,6 +212,7 @@ async def run_live(root, shots_dir=None):
         )
 
     async def skipall(pg):
+        await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")  # v6.7.42: regular New Game intro has no Skip; dismiss it for tests
         for _ in range(8):
             c = await pg.evaluate("()=>{var b=[...document.querySelectorAll('button')].filter(e=>/^Skip/.test((e.textContent||'').trim())&&e.offsetParent!==null);if(!b.length)return null;var r=b[0].getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")
             if not c:

@@ -19,6 +19,12 @@ def inject(path=None):
 async def ev(pg, code):
     return await pg.evaluate("""(c)=>{try{var r=__ev(c);return (r&&typeof r.then==='function')?'THEN':(typeof r==='string'?r:JSON.parse(JSON.stringify(r===undefined?null:r)))}catch(e){return 'ERR:'+e.message}}""", code)
 async def skipall(pg, n=10):
+    await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")  # v6.7.42: regular New Game intro has no Skip; dismiss it for tests
+    if await pg.evaluate("() => document.querySelectorAll('.fff-silintro').length"):
+        # v6.7.42: the stopped intro lifts away over 1.3 s and is removed by a timer; the Menu/Codex true-pause holds both,
+        # so drop the already-finished overlay here (test harness only; players still cannot skip the regular New Game intro).
+        await pg.wait_for_timeout(1500)
+        await pg.evaluate("() => { if (!window.FFF_SIL_CTL) document.querySelectorAll('.fff-silintro').forEach(function (e) { e.remove(); }); }")
     for i in range(n):
         c = await pg.evaluate(SK)
         if not c:
