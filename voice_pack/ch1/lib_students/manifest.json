@@ -1,0 +1,201 @@
+{
+  "character": "Library Students (Hina, Rin, Mio, Kenta, Yuto)",
+  "lines": [
+    {
+      "id": "hina_books",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "He used to find books for me. When I said I liked cats he brought out a whole shelf of them from the stacks nobody uses. He smiled. He never smiles.",
+      "mp3": "hina_books.mp3"
+    },
+    {
+      "id": "hina_cards",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They pin a Card on you if you talk. Three Cards, and they take you to Gouki. Nobody comes back.",
+      "mp3": "hina_cards.mp3"
+    },
+    {
+      "id": "hina_crank",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The Silent Study is behind the gallery, on the east side. The gallery stacks get rolled shut sometimes. There's a crank in the copy room.",
+      "mp3": "hina_crank.mp3"
+    },
+    {
+      "id": "hina_mio",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "My friend Mio went to find him. She went into the Silent Study room, past the gallery, and she never came out.",
+      "mp3": "hina_mio.mp3"
+    },
+    {
+      "id": "hina_mio_ok",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Mio's all right? Thank you. I'm going to sit right here and read about cats until my hands stop shaking.",
+      "mp3": "hina_mio_ok.mp3"
+    },
+    {
+      "id": "hina_peri_bag",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I only came back for my bag...",
+      "mp3": "hina_peri_bag.mp3"
+    },
+    {
+      "id": "hina_peri_quiet",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I will be... qu...",
+      "mp3": "hina_peri_quiet.mp3"
+    },
+    {
+      "id": "hina_thanks",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Thank you... I'm Nishino Hina, first year. They've been walking the stacks for days.",
+      "mp3": "hina_thanks.mp3"
+    },
+    {
+      "id": "kenta_after",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "He pulled me out of a locker once. I keep trying to make that the same person. It won't fit. I'll tell everyone he was sick.",
+      "mp3": "kenta_after.mp3"
+    },
+    {
+      "id": "kenta_council",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "But lately he's been meeting council people. Daimon's enforcers. They brought him something in a box.",
+      "mp3": "kenta_council.mp3"
+    },
+    {
+      "id": "kenta_dont",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Don't... they'll hear. They knock things over on anyone who talks.",
+      "mp3": "kenta_dont.mp3"
+    },
+    {
+      "id": "kenta_intro",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ishida Kenta, library committee. Thanks. Mizuno pulled me out of a locker last year, did you know? Third-years. He just walked in and said \"Library hours,\" and they let me",
+      "mp3": "kenta_intro.mp3"
+    },
+    {
+      "id": "kenta_key",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Here, the office key. If anything explains it, it's in his desk. The office is the door in the top corner of these stacks.",
+      "mp3": "kenta_key.mp3"
+    },
+    {
+      "id": "kenta_lamp",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A lamp that drains people... that's why everyone in here is so tired. Go on. I'll keep the first-years out.",
+      "mp3": "kenta_lamp.mp3"
+    },
+    {
+      "id": "kenta_office",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The office is the door in the north-west corner of these stacks. His journal is in the desk. He writes in it every lunch.",
+      "mp3": "kenta_office.mp3"
+    },
+    {
+      "id": "mio_glad",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "He walked past the committee room door and didn't look in. I keep thinking I should feel glad.",
+      "mp3": "mio_glad.mp3"
+    },
+    {
+      "id": "mio_please",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "He sat me down himself. He said ten minutes. Please don't let him do it to anyone else.",
+      "mp3": "mio_please.mp3"
+    },
+    {
+      "id": "mio_study",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Mizuno-senpai said it would help me study... He put them on me himself. He didn't look up.",
+      "mp3": "mio_study.mp3"
+    },
+    {
+      "id": "mio_wait",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I'll wait here. The machines work, and there's a first-aid box on the cabinet. Take what you need.",
+      "mp3": "mio_wait.mp3"
+    },
+    {
+      "id": "rin_lunch",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "...Is it... lunch? I can't hear myself.",
+      "mp3": "rin_lunch.mp3"
+    },
+    {
+      "id": "yuto_door",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "That door goes back to the front, but somebody wedged it from this side.",
+      "mp3": "yuto_door.mp3"
+    },
+    {
+      "id": "yuto_hand",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "My hand hurts... I can't say it out loud any more. Only write it.",
+      "mp3": "yuto_hand.mp3"
+    },
+    {
+      "id": "yuto_homework",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I'm going to finish my homework in here. Quietly. By choice.",
+      "mp3": "yuto_homework.mp3"
+    },
+    {
+      "id": "yuto_list",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The list the prefects used was in Mizuno's handwriting. I checked.",
+      "mp3": "yuto_list.mp3"
+    },
+    {
+      "id": "yuto_petition",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The committee's petition. Mizuno got half the school to sign it, to stop the shoving in the halls. The copies are on the easel by the east door.",
+      "mp3": "yuto_petition.mp3"
+    },
+    {
+      "id": "yuto_repeat",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "...I will be quiet. I will be quiet.",
+      "mp3": "yuto_repeat.mp3"
+    },
+    {
+      "id": "yuto_thanks",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Sakai Yuto. Thanks. He made everyone who signed the sheet write lines.",
+      "mp3": "yuto_thanks.mp3"
+    },
+    {
+      "id": "yuto_tuesday",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefect woke up and asked me what day it was. I said Tuesday. It's Thursday. He believed me.",
+      "mp3": "yuto_tuesday.mp3"
+    }
+  ]
+}

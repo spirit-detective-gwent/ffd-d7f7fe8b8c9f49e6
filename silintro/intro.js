@@ -1635,15 +1635,17 @@ function play(o = {}) {
   const ov = document.createElement('div'); ov.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 32%,rgba(0,0,0,.68) 100%),linear-gradient(180deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,0) 9.5%,rgba(0,0,0,0) 71.5%,rgba(0,0,0,.55) 84.3%,rgba(0,0,0,.92) 100%)';
   const gr = document.createElement('div'); gr.style.cssText = 'position:absolute;left:0;top:0;width:calc(100% + 192px);height:calc(100% + 192px);pointer-events:none;will-change:transform;background-repeat:repeat;background-image:url(' + makeGrain().toDataURL() + ')';
   stage.appendChild(cv); stage.appendChild(ov); stage.appendChild(gr);
-  wrap.appendChild(stage); wrap.appendChild(sk); host.appendChild(wrap);
+  const canSkip = o.allowSkip !== false;
+  window.FFF_SILINTRO_STOP = () => finish('skip');
+  wrap.appendChild(stage); if (canSkip) wrap.appendChild(sk); host.appendChild(wrap);
   const fit = () => { const r = Math.min(innerWidth / W, innerHeight / H); stage.style.width = (W * r) + 'px'; stage.style.height = (H * r) + 'px'; }; fit(); addEventListener('resize', fit);
   const P = new Player(cv, Object.assign({ domFx: true, grainEl: gr }, o)); let done = false;
   if (typeof IntroAudio !== 'undefined') { try { const a = IntroAudio.warm(); a.unlock(); } catch (e) {} }
   const finish = (why) => { if (done) return; done = true; if (P.audio) P.audio.stop(0.35); P.destroy(); removeEventListener('resize', fit); removeEventListener('keydown', key, true); /* FFF_TITLE2: the card lifts away (a slow reveal, no quick fade to the bright courtyard) */ wrap.style.boxShadow = '0 70px 70px 10px rgba(0,0,0,.85)'; wrap.style.transition = 'transform 1.3s cubic-bezier(.42,0,.58,1)'; wrap.style.transform = 'translateY(calc(-100% - 150px))'; setTimeout(() => wrap.remove(), 1340); o.onDone && o.onDone(why, P.stats()); };
-  const toTitle = () => { if (P.t < TL.titleAt) { P.seek(TL.titleAt); } else finish('tap'); };
-  wrap.addEventListener('pointerdown', e => { if (e.target === sk) return; e.preventDefault(); e.stopPropagation(); toTitle(); });
-  sk.addEventListener('pointerdown', e => e.stopPropagation()); sk.addEventListener('click', e => { e.stopPropagation(); finish('skip'); });
-  const key = e => { if (e.key === 'Escape') { e.preventDefault(); finish('skip'); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toTitle(); } }; addEventListener('keydown', key, true);
+  const toTitle = () => { if (!canSkip) return; if (P.t < TL.titleAt) { P.seek(TL.titleAt); } else finish('tap'); };
+  wrap.addEventListener('pointerdown', e => { if (!canSkip || e.target === sk) return; e.preventDefault(); e.stopPropagation(); toTitle(); });
+  sk.addEventListener('pointerdown', e => e.stopPropagation()); sk.addEventListener('click', e => { if (!canSkip) return; e.stopPropagation(); finish('skip'); });
+  const key = e => { if (!canSkip) return; if (e.key === 'Escape') { e.preventDefault(); finish('skip'); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toTitle(); } }; addEventListener('keydown', key, true);
   P.holdTitle = !!o.holdTitle; P.play(() => finish('end'));
   return { player: P, skip: () => finish('skip'), toTitle, destroy: () => finish('destroy'), el: wrap };
 }

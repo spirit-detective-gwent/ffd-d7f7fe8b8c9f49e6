@@ -19,6 +19,300 @@
   "status": "complete",
   "lines": [
     {
+      "id": "nar_ante",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The Silent Study room. Three students sit perfectly still at the desks, headphones on, eyes open and glazed purple. The cables run across the floor and under the west door.",
+      "mp3": "nar_ante.mp3"
+    },
+    {
+      "id": "nar_av",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The AV Room. Fresh cracks run across the floor, straight as ruled lines, and every one ends at the back of a monitor. The screens show static, with a faint purple pulse underneath.",
+      "mp3": "nar_av.mp3"
+    },
+    {
+      "id": "nar_car_obey",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefect feeds the last page into the box. It hums. He walks out with it, and the far patrol follows him.",
+      "mp3": "nar_car_obey.mp3"
+    },
+    {
+      "id": "nar_car_obey_lost",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefect feeds the last page into the box. It hums. Then he takes Yuto by the sleeve and walks him east. The far patrol follows.",
+      "mp3": "nar_car_obey_lost.mp3"
+    },
+    {
+      "id": "nar_car_win",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The box splits on the floor. The pages smoke and go dark.",
+      "mp3": "nar_car_win.mp3"
+    },
+    {
+      "id": "nar_carrels",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "In the study carrels, a prefect in a council armband looms over a first-year. His eyes are purple. The boy is writing the same line over and over. Beside him stands a locked box stamped Archive; a fai",
+      "mp3": "nar_carrels.mp3"
+    },
+    {
+      "id": "nar_coll_obey",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ryo steps aside. Daigo unplugs the students still wired, slow and neat, and walks them out the gallery door.",
+      "mp3": "nar_coll_obey.mp3"
+    },
+    {
+      "id": "nar_coll_win",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Daigo goes down hard. His crew drags him back out through the gallery.",
+      "mp3": "nar_coll_win.mp3"
+    },
+    {
+      "id": "nar_collect",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The gallery door bangs open. A council man and a council girl walk in, armbands pinned dark, eyes the same purple as the cables.",
+      "mp3": "nar_collect.mp3"
+    },
+    {
+      "id": "nar_collect2",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The collectors are down. On the desk, the sheet still reads: Tonight: three.",
+      "mp3": "nar_collect2.mp3"
+    },
+    {
+      "id": "nar_collect_daigo",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The gallery door bangs open. Big Daigo walks in with a council girl, armbands pinned dark, eyes the same purple as the cables.",
+      "mp3": "nar_collect_daigo.mp3"
+    },
+    {
+      "id": "nar_crank",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ryo leans on the big wheel. Somewhere south, steel groans and a whole run of shelving rumbles back along its rails.",
+      "mp3": "nar_crank.mp3"
+    },
+    {
+      "id": "nar_dgin",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Rows of shelves. In the middle of the floor, a crack leaks purple light, and Mizuno stands over it, reading aloud from a book with no words.",
+      "mp3": "nar_dgin.mp3"
+    },
+    {
+      "id": "nar_earring",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Something glints by the east wall. An earring, old glass.",
+      "mp3": "nar_earring.mp3"
+    },
+    {
+      "id": "nar_foyer",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The library foyer. Every lamp is off but one, and that one burns a faint purple. Somewhere deeper in, a voice is reading names aloud, too softly to make out. After each one, a pause.",
+      "mp3": "nar_foyer.mp3"
+    },
+    {
+      "id": "nar_hall",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The reading hall. Every chair pushed in exactly. A sheet is taped over the north door: Silence is respect. Under it, a column of names, each with a purple X.",
+      "mp3": "nar_hall.mp3"
+    },
+    {
+      "id": "nar_haul_hina",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A speaker clicks. A voice, flat and tired: \"Nishino Hina. Card three. East.\"",
+      "mp3": "nar_haul_hina.mp3"
+    },
+    {
+      "id": "nar_haul_mio",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A speaker clicks. A voice, flat and tired: \"Takeda Mio. Card three. East.\"",
+      "mp3": "nar_haul_mio.mp3"
+    },
+    {
+      "id": "nar_haul_none",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A speaker clicks. \"No names left on the sheet.\" Then, quieter: \"Find the noise.\"",
+      "mp3": "nar_haul_none.mp3"
+    },
+    {
+      "id": "nar_haul_rin",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A speaker clicks. A voice, flat and tired: \"Ueda Rin. Card three. East.\"",
+      "mp3": "nar_haul_rin.mp3"
+    },
+    {
+      "id": "nar_haul_sota",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A speaker clicks. A voice, flat and tired: \"Arai Sota. Card three. East.\"",
+      "mp3": "nar_haul_sota.mp3"
+    },
+    {
+      "id": "nar_haul_won_hina",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefects scatter. Hina is shaking, but still here.",
+      "mp3": "nar_haul_won_hina.mp3"
+    },
+    {
+      "id": "nar_haul_won_mio",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefects scatter. Mio is shaking, but still here.",
+      "mp3": "nar_haul_won_mio.mp3"
+    },
+    {
+      "id": "nar_haul_won_rin",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefects scatter. Rin is shaking, but still here.",
+      "mp3": "nar_haul_won_rin.mp3"
+    },
+    {
+      "id": "nar_haul_won_sota",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The prefects scatter. Sota is shaking, but still here.",
+      "mp3": "nar_haul_won_sota.mp3"
+    },
+    {
+      "id": "nar_kenta_1",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "A whole shelf has come down across the aisle. Under the books lies a boy in a library-committee armband, one leg pinned.",
+      "mp3": "nar_kenta_1.mp3"
+    },
+    {
+      "id": "nar_kenta_2",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ryo braces under the frame and lifts. Steel groans, sparks skitter off the uprights, and Kenta slides free.",
+      "mp3": "nar_kenta_2.mp3"
+    },
+    {
+      "id": "nar_motive",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The Archive. A crack cut straight across the floor leaks purple light, a line too clean to be natural, running toward the gym. A brass lamp glows beside it.",
+      "mp3": "nar_motive.mp3"
+    },
+    {
+      "id": "nar_pa_off",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The speaker clicks off. The stacks go quiet.",
+      "mp3": "nar_pa_off.mp3"
+    },
+    {
+      "id": "nar_peri",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Two students in council armbands have a first-year backed against the newspaper rack. Their eyes have the same purple sheen as the lamp. One holds a stamp. A purple card is already pinned to her sleev",
+      "mp3": "nar_peri.mp3"
+    },
+    {
+      "id": "nar_peri_card",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Daigo pins the purple card to Ryo's sleeve, slow and neat. Then he walks out with the prefect.",
+      "mp3": "nar_peri_card.mp3"
+    },
+    {
+      "id": "nar_peri_obey",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ryo keeps walking. Behind him the stamp comes down. Two prefects walk Hina toward the far door. Her lips move. No sound.",
+      "mp3": "nar_peri_obey.mp3"
+    },
+    {
+      "id": "nar_peri_win",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Daigo staggers to the west door, holding his ribs.",
+      "mp3": "nar_peri_win.mp3"
+    },
+    {
+      "id": "nar_post_cold",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Mizuno slumps flat onto the floor, out cold.",
+      "mp3": "nar_post_cold.mp3"
+    },
+    {
+      "id": "nar_post_gate",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Out in the gallery, a chain clatters. The gate is open. Overhead, the ceiling speaker clicks on.",
+      "mp3": "nar_post_gate.mp3"
+    },
+    {
+      "id": "nar_post_knees",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The purple haze drains out of the crack. Mizuno drops to his knees, breathing hard, still staring at his list.",
+      "mp3": "nar_post_knees.mp3"
+    },
+    {
+      "id": "nar_sota_pocket",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "His hand goes to his blazer pocket. It's empty.",
+      "mp3": "nar_sota_pocket.mp3"
+    },
+    {
+      "id": "nar_sota_watch",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ryo watches the boy's hand stay on the empty pocket.",
+      "mp3": "nar_sota_watch.mp3"
+    },
+    {
+      "id": "nar_unp_all",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The last cable goes slack. Behind the west door, someone stops reading.",
+      "mp3": "nar_unp_all.mp3"
+    },
+    {
+      "id": "nar_unp_boy",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The boy flinches when the headphones come off. His laugh comes out cracked.",
+      "mp3": "nar_unp_boy.mp3"
+    },
+    {
+      "id": "nar_unp_mio",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Ryo eases the headphones off. The purple drains out of her eyes.",
+      "mp3": "nar_unp_mio.mp3"
+    },
+    {
+      "id": "nar_unp_pony",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Aoi slips the headphones off. The girl's mouth moves. Nothing comes out.",
+      "mp3": "nar_unp_pony.mp3"
+    },
+    {
       "id": "narrator_line_01",
       "kind": "line",
       "source": "silintro/intro.js SHOTS",

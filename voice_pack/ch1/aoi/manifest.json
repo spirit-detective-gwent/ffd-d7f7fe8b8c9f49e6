@@ -19,6 +19,111 @@
   "status": "complete",
   "lines": [
     {
+      "id": "aoi_haul_away",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "That's our noise. Somebody else pays for it.",
+      "mp3": "aoi_haul_away.mp3"
+    },
+    {
+      "id": "aoi_haul_hina",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They're coming for Hina. Get between them, or let them pass.",
+      "mp3": "aoi_haul_hina.mp3"
+    },
+    {
+      "id": "aoi_haul_mio",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They're coming for Mio. Get between them, or let them pass.",
+      "mp3": "aoi_haul_mio.mp3"
+    },
+    {
+      "id": "aoi_haul_rin",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They're coming for Rin. Get between them, or let them pass.",
+      "mp3": "aoi_haul_rin.mp3"
+    },
+    {
+      "id": "aoi_haul_sota",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They're coming for Sota. Get between them, or let them pass.",
+      "mp3": "aoi_haul_sota.mp3"
+    },
+    {
+      "id": "aoi_lib_bond_compassionate",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Agreed. Not one of them stays behind tonight.",
+      "mp3": "aoi_lib_bond_compassionate.mp3"
+    },
+    {
+      "id": "aoi_lib_bond_fierce",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Keep that fire aimed at Gouki, Kazan. There are more wings left.",
+      "mp3": "aoi_lib_bond_fierce.mp3"
+    },
+    {
+      "id": "aoi_lib_bond_strategic",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Then we cut off his leverage one wing at a time.",
+      "mp3": "aoi_lib_bond_strategic.mp3"
+    },
+    {
+      "id": "aoi_lib_coll_obey",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They only left us the ones we'd already freed.",
+      "mp3": "aoi_lib_coll_obey.mp3"
+    },
+    {
+      "id": "aoi_lib_kept",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "The ones we kept are with us, Kazan.",
+      "mp3": "aoi_lib_kept.mp3"
+    },
+    {
+      "id": "aoi_lib_pa_hall",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "He's leading us straight into her hall.",
+      "mp3": "aoi_lib_pa_hall.mp3"
+    },
+    {
+      "id": "ch1_tr_reward_1",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Hold on, Ryo. Step inside the training room with me for a second.",
+      "mp3": "ch1_tr_reward_1.mp3"
+    },
+    {
+      "id": "ch1_tr_reward_2",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "You didn’t leave a single one of those students behind out there. Even when we were running out of time.",
+      "mp3": "ch1_tr_reward_2.mp3"
+    },
+    {
+      "id": "ch1_tr_reward_4",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I figured you’d say that. Here — twenty Spirit Essence. Take it.",
+      "mp3": "ch1_tr_reward_4.mp3"
+    },
+    {
+      "id": "ch1_tr_reward_5",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "For the battle coming ahead, this’ll give us an edge. Put it into your cards before we face Gouki.",
+      "mp3": "ch1_tr_reward_5.mp3"
+    },
+    {
       "id": "aoi_line_01",
       "kind": "line",
       "source": "QTALK.q_mb_lib",

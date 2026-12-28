@@ -16,6 +16,118 @@
   "credits_spent": 549,
   "lines": [
     {
+      "id": "mizuno_motive_open",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "You came through my library. You freed my readers. Gouki will hear about that.",
+      "mp3": "mizuno_motive_open.mp3"
+    },
+    {
+      "id": "mizuno_motive_zero",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Nobody was taken to Gouki tonight. …How?",
+      "mp3": "mizuno_motive_zero.mp3"
+    },
+    {
+      "id": "mizuno_motive_one",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "One more tonight. I heard every name.",
+      "mp3": "mizuno_motive_one.mp3"
+    },
+    {
+      "id": "mizuno_motive_two",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Two more tonight. I heard every name.",
+      "mp3": "mizuno_motive_two.mp3"
+    },
+    {
+      "id": "mizuno_motive_three",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Three more tonight. I heard every name.",
+      "mp3": "mizuno_motive_three.mp3"
+    },
+    {
+      "id": "mizuno_motive_four",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Four more tonight. I heard every name.",
+      "mp3": "mizuno_motive_four.mp3"
+    },
+    {
+      "id": "mizuno_motive_loud",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "You have no idea how loud this school is, Kazan. Gouki turned the noise off.",
+      "mp3": "mizuno_motive_loud.mp3"
+    },
+    {
+      "id": "mizuno_motive_cried",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They cried when I checked their names off. Not a sound once they crossed the gym doors. You should hear how peaceful it is.",
+      "mp3": "mizuno_motive_cried.mp3"
+    },
+    {
+      "id": "mizuno_post_gouki",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Gouki said I could have all the quiet I wanted. I only had to send them to his gym.",
+      "mp3": "mizuno_post_gouki.mp3"
+    },
+    {
+      "id": "mizuno_post_twelve",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve. I kept count. Every one was quiet. It was worth it.",
+      "mp3": "mizuno_post_twelve.mp3"
+    },
+    {
+      "id": "mizuno_post_none",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve. None tonight. I kept count. …You ruined it.",
+      "mp3": "mizuno_post_none.mp3"
+    },
+    {
+      "id": "mizuno_post_one",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve. And one more tonight. I kept count. It was worth it.",
+      "mp3": "mizuno_post_one.mp3"
+    },
+    {
+      "id": "mizuno_post_two",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve. And two more tonight. I kept count. It was worth it.",
+      "mp3": "mizuno_post_two.mp3"
+    },
+    {
+      "id": "mizuno_post_three",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve. And three more tonight. I kept count. It was worth it.",
+      "mp3": "mizuno_post_three.mp3"
+    },
+    {
+      "id": "mizuno_post_four",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve. And four more tonight. I kept count. It was worth it.",
+      "mp3": "mizuno_post_four.mp3"
+    },
+    {
+      "id": "mizuno_post_every",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "…Every one.",
+      "mp3": "mizuno_post_every.mp3"
+    },
+    {
       "id": "mizuno_line_01",
       "kind": "line",
       "source": "mini_mb_lib.fierce.fierce",
@@ -645,187 +757,5 @@
       },
       "mp3_bytes": 4556
     }
-  ],
-  "by_text": {
-    "You hear them walking? That’s Kurosawa’s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}": {
-      "wav": "mizuno_line_01.wav",
-      "mp3": "mizuno_line_01.mp3",
-      "kind": "line",
-      "id": "mizuno_line_01"
-    },
-    "Nobody was taken to Gouki tonight. {slow}…How?{/slow}": {
-      "wav": "mizuno_line_02.wav",
-      "mp3": "mizuno_line_02.mp3",
-      "kind": "line",
-      "id": "mizuno_line_02"
-    },
-    "{quiet}You came through my library. You freed my readers.{/quiet}{p} Gouki will hear about that.": {
-      "wav": "mizuno_line_03.wav",
-      "mp3": "mizuno_line_03.mp3",
-      "kind": "line",
-      "id": "mizuno_line_03"
-    },
-    "Quiet is mine now. Gouki gave it to me.{p} {slow}I’m not giving it back.{/slow}": {
-      "wav": "mizuno_line_04.wav",
-      "mp3": "mizuno_line_04.mp3",
-      "kind": "line",
-      "id": "mizuno_line_04"
-    },
-    "…Nngh. My head. Where are the readers?": {
-      "wav": "mizuno_line_05.wav",
-      "mp3": "mizuno_line_05.mp3",
-      "kind": "line",
-      "id": "mizuno_line_05"
-    },
-    "Gouki came down here himself.{p} {slow}He put his hand on that crack, and it opened.{/slow}": {
-      "wav": "mizuno_line_06.wav",
-      "mp3": "mizuno_line_06.mp3",
-      "kind": "line",
-      "id": "mizuno_line_06"
-    },
-    "He said I could have all the quiet I wanted.{p} {slow}I only had to send them to his gym.{/slow}": {
-      "wav": "mizuno_line_07.wav",
-      "mp3": "mizuno_line_07.mp3",
-      "kind": "line",
-      "id": "mizuno_line_07"
-    },
-    "{slow}Twelve.{/slow} I kept count. Every one was quiet. {slow}It was worth it.{/slow}": {
-      "wav": "mizuno_line_08.wav",
-      "mp3": "mizuno_line_08.mp3",
-      "kind": "line",
-      "id": "mizuno_line_08"
-    },
-    "{quiet}…Every one.{/quiet}": {
-      "wav": "mizuno_line_09.wav",
-      "mp3": "mizuno_line_09.mp3",
-      "kind": "line",
-      "id": "mizuno_line_09"
-    },
-    "…So tired. I’ll go to the Nurse’s Office.": {
-      "wav": "mizuno_line_10.wav",
-      "mp3": "mizuno_line_10.mp3",
-      "kind": "line",
-      "id": "mizuno_line_10"
-    },
-    "The gallery gate is open now. It’s the quick way out. {slow}…Quiet, at last.{/slow}": {
-      "wav": "mizuno_line_11.wav",
-      "mp3": "mizuno_line_11.mp3",
-      "kind": "line",
-      "id": "mizuno_line_11"
-    },
-    "Shh… you win…": {
-      "wav": "mizuno_line_12.wav",
-      "mp3": "mizuno_line_12.mp3",
-      "kind": "line",
-      "id": "mizuno_line_12"
-    },
-    "Quiet… is a rule… not a request…": {
-      "wav": "mizuno_line_13.wav",
-      "mp3": "mizuno_line_13.mp3",
-      "kind": "line",
-      "id": "mizuno_line_13"
-    },
-    "Don’t… stamp the books…": {
-      "wav": "mizuno_line_14.wav",
-      "mp3": "mizuno_line_14.mp3",
-      "kind": "line",
-      "id": "mizuno_line_14"
-    },
-    "I only… raised my voice…": {
-      "wav": "mizuno_line_15.wav",
-      "mp3": "mizuno_line_15.mp3",
-      "kind": "line",
-      "id": "mizuno_line_15"
-    },
-    "Archive… closed…": {
-      "wav": "mizuno_line_16.wav",
-      "mp3": "mizuno_line_16.mp3",
-      "kind": "line",
-      "id": "mizuno_line_16"
-    },
-    "Late fee… waived… this once…": {
-      "wav": "mizuno_line_17.wav",
-      "mp3": "mizuno_line_17.mp3",
-      "kind": "line",
-      "id": "mizuno_line_17"
-    },
-    "Keep it… down in here…": {
-      "wav": "mizuno_line_18.wav",
-      "mp3": "mizuno_line_18.mp3",
-      "kind": "line",
-      "id": "mizuno_line_18"
-    },
-    "I was… shelving… not fighting…": {
-      "wav": "mizuno_line_19.wav",
-      "mp3": "mizuno_line_19.mp3",
-      "kind": "line",
-      "id": "mizuno_line_19"
-    },
-    "Quiet is all I wanted. Gouki gave it to me. Now you’ve broken it.": {
-      "wav": "mizuno_line_20.wav",
-      "mp3": "mizuno_line_20.mp3",
-      "kind": "line",
-      "id": "mizuno_line_20"
-    },
-    "Hayase… the library was shut on Gouki’s word. Not mine.": {
-      "wav": "mizuno_line_21.wav",
-      "mp3": "mizuno_line_21.mp3",
-      "kind": "line",
-      "id": "mizuno_line_21"
-    },
-    "No. Gouki’s rules. Silence.": {
-      "wav": "mizuno_line_22.wav",
-      "mp3": "mizuno_line_22.mp3",
-      "kind": "line",
-      "id": "mizuno_line_22"
-    },
-    "It is now. Gouki’s order.": {
-      "wav": "mizuno_line_23.wav",
-      "mp3": "mizuno_line_23.mp3",
-      "kind": "line",
-      "id": "mizuno_line_23"
-    },
-    "Silence, please.": {
-      "wav": "mizuno_line_24.wav",
-      "mp3": "mizuno_line_24.mp3",
-      "kind": "line",
-      "id": "mizuno_line_24"
-    },
-    "Quiet.": {
-      "wav": "mizuno_bark_01.wav",
-      "mp3": "mizuno_bark_01.mp3",
-      "kind": "bark",
-      "id": "mizuno_bark_01"
-    },
-    "Silence.": {
-      "wav": "mizuno_bark_02.wav",
-      "mp3": "mizuno_bark_02.mp3",
-      "kind": "bark",
-      "id": "mizuno_bark_02"
-    },
-    "Tch.": {
-      "wav": "mizuno_bark_03.wav",
-      "mp3": "mizuno_bark_03.mp3",
-      "kind": "bark",
-      "id": "mizuno_bark_03"
-    },
-    "Step back.": {
-      "wav": "mizuno_bark_04.wav",
-      "mp3": "mizuno_bark_04.mp3",
-      "kind": "bark",
-      "id": "mizuno_bark_04"
-    },
-    "Enough.": {
-      "wav": "mizuno_bark_05.wav",
-      "mp3": "mizuno_bark_05.mp3",
-      "kind": "bark",
-      "id": "mizuno_bark_05"
-    },
-    "Filed.": {
-      "wav": "mizuno_bark_06.wav",
-      "mp3": "mizuno_bark_06.mp3",
-      "kind": "bark",
-      "id": "mizuno_bark_06"
-    }
-  }
+  ]
 }

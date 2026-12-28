@@ -2,6 +2,125 @@
   "character": "Nurse's Office bullies (bully1 Hothead, bully2 Bruiser/Adam, bully4)",
   "lines": [
     {
+      "id": "bully1_seat",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Gouki said you'd come, Kazan. He's kept you a seat.",
+      "mp3": "bully1_seat.mp3"
+    },
+    {
+      "id": "bully1_sheet",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Three on the sheet. Why is it two?",
+      "mp3": "bully1_sheet.mp3"
+    },
+    {
+      "id": "bully3_haul",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "That's three Cards. Step aside, Kazan.",
+      "mp3": "bully3_haul.mp3"
+    },
+    {
+      "id": "bully3_pack",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Gouki wants three. Mizuno said three. Pack the last one.",
+      "mp3": "bully3_pack.mp3"
+    },
+    {
+      "id": "bully3_pack_rest",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Gouki wants three. Mizuno said three. Pack the rest.",
+      "mp3": "bully3_pack_rest.mp3"
+    },
+    {
+      "id": "bully3_quieter",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Quieter.",
+      "mp3": "bully3_quieter.mp3"
+    },
+    {
+      "id": "bully3_rules",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Mizuno's rules. Gouki's orders. Say it: I will be quiet.",
+      "mp3": "bully3_rules.mp3"
+    },
+    {
+      "id": "bully4_again",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Again. Five hundred times. \"I will be quiet.\" Every page goes in the box. Mizuno says the floor likes handwriting.",
+      "mp3": "bully4_again.mp3"
+    },
+    {
+      "id": "bully4_card",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Card for you, then.",
+      "mp3": "bully4_card.mp3"
+    },
+    {
+      "id": "bully4_sooner",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Then you'll be quiet sooner.",
+      "mp3": "bully4_sooner.mp3"
+    },
+    {
+      "id": "daigo_peri",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Shhh. That’s two cards. Three, and you go to the Silent Study.",
+      "mp3": "daigo_peri.mp3"
+    },
+    {
+      "id": "daigo_peri_obey",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Good. Periodicals is quiet for you tonight, Kazan.",
+      "mp3": "daigo_peri_obey.mp3"
+    },
+    {
+      "id": "daigo_peri_card",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Noted, Kazan. Mizuno will see it.",
+      "mp3": "daigo_peri_card.mp3"
+    },
+    {
+      "id": "daigo_peri_win",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Mizuno will hear. So will Gouki.",
+      "mp3": "daigo_peri_win.mp3"
+    },
+    {
+      "id": "daigo_coll_f",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Then you wear the card.",
+      "mp3": "daigo_coll_f.mp3"
+    },
+    {
+      "id": "daigo_peri_f",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "That’s a card, Kazan. You wear it now.",
+      "mp3": "daigo_peri_f.mp3"
+    },
+    {
+      "id": "daigo_coll_obey",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Good. Quiet. The gallery patrol stands down for you.",
+      "mp3": "daigo_coll_obey.mp3"
+    },
+    {
       "id": "bully1_nurse_01",
       "kind": "line",
       "source": "SCENES.enter1",
