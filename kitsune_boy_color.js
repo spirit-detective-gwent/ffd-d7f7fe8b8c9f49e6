@@ -874,6 +874,7 @@ const LATCH = { l: false, r: false, u: false, d: false, a: false, b: false };
 function edgePressed(k) { return LATCH[k] || (IN[k] && !prevIN[k]); }
 
 function triggerDash(f, dir) {
+  if (kbcDownLocked(f)) return;
   if (f.dashCd > 0 || f.hitstun > 0 || f.state === 'ko') return;
   f.facing = dir;
   f.state = 'dash'; f.dashT = f.def.dashDur; f.dashCd = f.def.dashDur + 0.14;
@@ -1839,7 +1840,22 @@ function fireLucienShot(f, kind) {
   }
 }
 
+/* Knockdown lock: no actions until the fighter has fully stood up. */
+function kbcDownLocked(f) {
+  if (!f) return false;
+  return !!(f.gbaFloorPhase || f.gbaBounced ||
+    ((f.v7BounceSlam || f.gbaSlamBounce) && (f.state === 'hit' || !f.onGround)) ||
+    f.kdT > 0 || f.downT > 0 || f.flopT > 0 || f.riseT > 0 || f.lieT > 0 ||
+    ['down', 'downed', 'knockdown', 'knocked', 'lying', 'getup', 'rise'].includes(f.state));
+}
+function kbcClearDownBuffers(f) {
+  f.bufferedAtk = false; f.bufferedSp = false; f.v7Aq = 0; f.v7LinkT = 0; f.v7LinkNext = null;
+  f.gbaChainBuf = false; f.v7PendA = false; f.v7PendB = false;
+  f.abGuardT = 0;
+}
+
 function startAttack(f, moveKey) {
+  if (kbcDownLocked(f)) return;
   const mv = f.def.moves[moveKey];
   if (!mv) return;
   f.state = 'attack';
@@ -1892,6 +1908,7 @@ function startAttack(f, moveKey) {
 }
 
 function startSpecial(f, foe, isDash) {
+  if (kbcDownLocked(f)) return;
   const useDash = Boolean(isDash) || (!f.onGround && f.def.id !== 'lucien');
   f.state = 'special';
   f.curMove = useDash ? 'spDash' : 'sp';
@@ -2105,6 +2122,7 @@ function canTriggerSuper(f, ctrl) {
 }
 
 function startSuper(f, foe) {
+  if (kbcDownLocked(f)) return false;
   const cfg = SUPER_CONFIG[f.def.id];
   if (!cfg) return false;
   if (foe) f.facing = foe.x >= f.x ? 1 : -1;
@@ -2968,7 +2986,7 @@ function updateFighter(f, foe, ctrl, dt) {
       /* Body/spear-hit check for lunge/upper specials (exclude Lucien Backflip Gun-Volley whose shots hit) */
       if (f.curMove === 'spDash' && f.def.id !== 'lucien' && !f.atkHit && f.atkT >= 0.03 && f.atkT <= f.atkTotal * ((f.def.id === 'magnus' && f.aimDir < 0) ? 0.95 : 0.85)) {
         const spHitX = f.def.id === 'raven' ? (f.x + f.facing * 26) : f.x;
-        const spReach = f.def.id === 'raven' ? 66 : 46;
+        const spReach = f.def.id === 'raven' ? 66 : (f.def.id === 'shon' ? 58 : 46);
         if (Math.abs(spHitX - foe.x) < spReach + ((f.def.id === 'magnus' && f.aimDir < 0) ? 12 : 0) && Math.abs((f.y - f.def.h * 0.5) - (foe.y - foe.def.h * 0.5)) < ((f.def.id === 'magnus' && f.aimDir < 0) ? 92 : 54)) {
           f.atkHit = true;
           applyHit(f, foe, 16, 245, f.def.id === 'magnus' ? -330 : -250, true, f.def.id === 'magnus' ? 6 : 5, true);
@@ -2997,7 +3015,7 @@ function updateFighter(f, foe, ctrl, dt) {
       if (f.onGround) { const closeWhip = f.def.id === 'lucien' && !ctrl.u && !ctrl.d && Math.abs(f.x - foe.x) < 62 && Math.abs(f.y - foe.y) < 55; startAttack(f, ctrl.u ? 'upA' : (ctrl.d ? 'lowA' : (closeWhip ? 'meleeA' : 'a1'))); }
       else startAttack(f, ctrl.d ? 'air3' : 'air1');
     } else {
-      const wantGuard = ctrl.d && f.onGround && !ctrl.l && !ctrl.r;
+      const wantGuard = ctrl.d && f.onGround && !ctrl.l && !ctrl.r && !kbcDownLocked(f);
       if (ctrl.dEdge && f.onGround && f.y < ARENA.floorY - 6) {
         /* Drop cleanly through wooden platform! */
         f.dropTimer = 0.24; f.onGround = false; f.y += 4; f.vy = 95;
@@ -3403,7 +3421,7 @@ function v7AbCanBlock(def) {
 const _applyHitAB = applyHit;
 applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
   if (def && att && def !== att && def.invuln <= 0 && def.state !== 'ko' && def.state !== 'ringout'
-      && def.state !== 'guard' && v7AbCanBlock(def)) {
+      && def.state !== 'guard' && !kbcDownLocked(def) && v7AbCanBlock(def)) {
     /* auto-guard: snap into the guard pose facing the attacker; the normal guard path does chip / push / SFX / ring */
     if (att.x !== def.x) def.facing = att.x > def.x ? 1 : -1;
     def.state = 'guard';
@@ -4284,6 +4302,7 @@ function drawArena(c) {
   /* 6 Bespoke Per-Character INARI VFX Shapes (Zero blur!) */
   for (const a of STATE.arcs) {
     if (a.meleeFx && a.shape !== 'repercussive_blast') continue; /* v5: melee swings use the fist-to-contact trail instead of legacy crescents */
+    if (a.shape === 'plasma_pillar') { STATE.gbaV7PillarsSkipped = (STATE.gbaV7PillarsSkipped | 0) + 1; continue; } /* v7: rising crimson spiral pillar from Shon'Ryu's body removed (Erik: no lasers/beams from the body) */
     drawInariArc(c, a);
   }
 
@@ -4484,76 +4503,25 @@ function drawArena(c) {
       c.moveTo(34, topY + 32); c.lineTo(-14, topY + 56); c.lineTo(-42, floorOff - 14);
       c.stroke();
     } else if (pr.kind === 'crimsonWave') {
-      /* SHŌN'RYU CRIMSON WAVE RELEASE: big, wide, surging jagged crimson cyber-plasma wave crest! */
-      const pulse = 1 + Math.sin(STATE.time * 42) * 0.06;
-      const H = 44 * pulse;
-      /* Layer 1: Lingering dark ink-shadow trail streaming behind the wave */
-      c.fillStyle = '#18040c';
-      c.globalAlpha = 0.84;
-      c.beginPath();
-      c.moveTo(22, 0);
-      c.lineTo(6, -H * 1.06);
-      c.lineTo(-14, -H * 0.78);
-      c.lineTo(-56, -H * 0.92);
-      c.lineTo(-36, -H * 0.34);
-      c.lineTo(-68, 0);
-      c.lineTo(-36, H * 0.34);
-      c.lineTo(-56, H * 0.92);
-      c.lineTo(-14, H * 0.78);
-      c.lineTo(6, H * 1.06);
-      c.closePath(); c.fill();
-
-      /* Layer 2: Deep crimson shadow body */
-      c.globalAlpha = 0.94;
-      c.fillStyle = '#AA0A1A';
-      c.beginPath();
-      c.moveTo(24, 0);
-      c.lineTo(8, -H * 0.96);
-      c.lineTo(-8, -H * 0.62);
-      c.lineTo(-38, -H * 0.76);
-      c.lineTo(-22, -H * 0.24);
-      c.lineTo(-48, 0);
-      c.lineTo(-22, H * 0.24);
-      c.lineTo(-38, H * 0.76);
-      c.lineTo(-8, H * 0.62);
-      c.lineTo(8, H * 0.96);
-      c.closePath(); c.fill();
-
-      /* Layer 3: Blazing crimson #FF2233 surging wave crest */
+      /* v7 SHŌN'RYU CRIMSON PALM-SURGE: bold layered energy blast sphere with a short trailing crescent (no skinny laser). */
+      const pulse = 1 + Math.sin(STATE.time * 36) * 0.05;
+      const R = 27 * pulse;
+      STATE.gbaV7CrimsonWaveDraws = (STATE.gbaV7CrimsonWaveDraws | 0) + 1;
       c.globalAlpha = 1;
-      c.fillStyle = '#FF2233';
-      c.beginPath();
-      c.moveTo(28, 0);
-      c.lineTo(14, -H * 0.88);
-      c.lineTo(0, -H * 0.48);
-      c.lineTo(-22, -H * 0.62);
-      c.lineTo(-10, -H * 0.16);
-      c.lineTo(-28, 0);
-      c.lineTo(-10, H * 0.16);
-      c.lineTo(-22, H * 0.62);
-      c.lineTo(0, H * 0.48);
-      c.lineTo(14, H * 0.88);
-      c.closePath(); c.fill();
-
-      /* Layer 4: White-hot jagged leading edge + gold electric rim */
-      c.fillStyle = '#FFD452';
-      c.beginPath();
-      c.moveTo(30, 0);
-      c.lineTo(16, -H * 0.76);
-      c.lineTo(10, -H * 0.36);
-      c.lineTo(16, 0);
-      c.lineTo(10, H * 0.36);
-      c.lineTo(16, H * 0.76);
-      c.closePath(); c.fill();
-      c.fillStyle = '#ffffff';
-      c.beginPath();
-      c.moveTo(31, 0);
-      c.lineTo(18, -H * 0.66);
-      c.lineTo(14, -H * 0.28);
-      c.lineTo(20, 0);
-      c.lineTo(14, H * 0.28);
-      c.lineTo(18, H * 0.66);
-      c.closePath(); c.fill();
+      /* trailing crescent wake, compact and rounded */
+      c.fillStyle = '#14030a';
+      c.beginPath(); c.moveTo(-6, -R * 1.02); c.quadraticCurveTo(-R * 1.9, -R * 0.7, -R * 2.0, 0); c.quadraticCurveTo(-R * 1.9, R * 0.7, -6, R * 1.02); c.quadraticCurveTo(-R * 0.9, 0, -6, -R * 1.02); c.closePath(); c.fill();
+      c.fillStyle = '#c8142a';
+      c.beginPath(); c.moveTo(-6, -R * 0.86); c.quadraticCurveTo(-R * 1.6, -R * 0.58, -R * 1.7, 0); c.quadraticCurveTo(-R * 1.6, R * 0.58, -6, R * 0.86); c.quadraticCurveTo(-R * 0.75, 0, -6, -R * 0.86); c.closePath(); c.fill();
+      c.fillStyle = '#ff6a2a';
+      c.beginPath(); c.moveTo(-6, -R * 0.52); c.quadraticCurveTo(-R * 1.15, -R * 0.34, -R * 1.2, 0); c.quadraticCurveTo(-R * 1.15, R * 0.34, -6, R * 0.52); c.quadraticCurveTo(-R * 0.5, 0, -6, -R * 0.52); c.closePath(); c.fill();
+      /* sphere: dark outline -> crimson -> orange-red -> golden yellow -> white-hot core */
+      c.fillStyle = '#14030a'; c.beginPath(); c.arc(0, 0, R + 3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#c8142a'; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ff3a2c'; c.beginPath(); c.arc(R * 0.08, 0, R * 0.78, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ff7a2a'; c.beginPath(); c.arc(R * 0.14, 0, R * 0.58, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffe047'; c.beginPath(); c.arc(R * 0.20, 0, R * 0.40, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fffbe8'; c.beginPath(); c.arc(R * 0.24, 0, R * 0.20, 0, Math.PI * 2); c.fill();
     } else if (pr.kind === 'steamWave') {
       /* MAGNUS: Blunt angular hexagonal steam ground shock-wedge */
       c.fillStyle = '#061420';
@@ -11489,7 +11457,8 @@ root.FFF_KBC = {
   const GBA = {
     LIGHT_HS: 7, A3_HS: 8, LAUNCH_HS: 9, HEAVY_HS: 12, SLAM_HS: 12, COUNTER_HS: 11,
     COUNTER_COMBO_BONUS_HS: 4, SPECIAL_BONUS_HS: 4, KO_HS: 18,
-    DEFLECT_WINDOW: 0.32,
+    DEFLECT_WINDOW: 0.18,
+    COUNTER_POST_HIT: 0.10,
     COUNTER_STUN: 1.0,
     COUNTER_HIT_COST: 8,
     BOUNCE_VY: -220,
@@ -11653,7 +11622,7 @@ root.FFF_KBC = {
         const d = Math.hypot(dx0, dy0);
         if (d < 54) return true;
         const sp = Math.hypot(pr.vx || 0, pr.vy || 0);
-        if (sp > 20 && (dx0 * pr.vx + dy0 * pr.vy) > 0 && d / sp <= GBA.DEFLECT_WINDOW + 0.05) return true;
+        if (sp > 20 && (dx0 * pr.vx + dy0 * pr.vy) > 0 && d / sp <= GBA.DEFLECT_WINDOW) return true;
       }
     }
     return false;
@@ -11695,6 +11664,7 @@ root.FFF_KBC = {
     return s;
   }
   function doDeflect(f, foe) {
+    if (kbcDownLocked(f)) return;
     f.specialMeter = Math.min(100, (f.specialMeter || 0));
     f.superRefillDelay = 2.4;
     f.state = 'parry';
@@ -11739,7 +11709,7 @@ root.FFF_KBC = {
 
   /* ---------- 4. Launcher, Air Chase Snap, Meteor Put-Down ---------- */
   function startLauncher(f, foe) {
-    if (!f) return;
+    if (!f || kbcDownLocked(f)) return;
     if (foe) faceOpponent(f, foe);
     f.gbaChainBuf = false; f.bufferedAtk = false; f.bufferedSp = false; f.v7Aq = 0; f.v7LinkT = 0;
     f.kbBMove = false;
@@ -11748,7 +11718,7 @@ root.FFF_KBC = {
     gbaDropAfterimage(f, 0.52);
   }
   function startMeteorPutDown(f, foe) {
-    if (!f) return;
+    if (!f || kbcDownLocked(f)) return;
     if (foe) faceOpponent(f, foe);
     f.gbaChainBuf = false; f.bufferedAtk = false; f.bufferedSp = false; f.v7Aq = 0; f.v7LinkT = 0;
     f.kbBMove = false;
@@ -11765,6 +11735,7 @@ root.FFF_KBC = {
     return dist <= 290;
   }
   function doAirChaseSnap(f, foe) {
+    if (kbcDownLocked(f)) return;
     const x0 = f.x, y0 = f.y;
     const dir = foe.x >= f.x ? 1 : -1;
     const tx = clampArena(foe.x - dir * 34);
@@ -11828,7 +11799,7 @@ root.FFF_KBC = {
       if (!f.gbaSpContactLock) {
         f.gbaSpContactLock = true;
         f.vx = side * 24; /* plant feet on contact */
-        gbaShockRing((f.x + foe.x) * 0.5, f.y - f.def.h * 0.52, f.def.accent2 || '#ffe878', 46, 'radial');
+        if (f.def.id !== 'shon') gbaShockRing((f.x + foe.x) * 0.5, f.y - f.def.h * 0.52, f.def.accent2 || '#ffe878', 46, 'radial');
       } else {
         f.vx = Math.min(Math.abs(f.vx), 30) * side;
       }
@@ -12009,7 +11980,7 @@ root.FFF_KBC = {
         att.vx = att.facing * 20;
         def.vx = att.facing * Math.max(260, Math.abs(kbX || 260)) / wt;
         def.hitstun = Math.max(def.hitstun || 0, 0.52);
-        gbaShockRing((att.x + def.x) * 0.5, def.y - def.def.h * 0.52, att.def.accent2 || '#ffe878', 58, 'radial');
+        if (att.def.id !== 'shon') gbaShockRing((att.x + def.x) * 0.5, def.y - def.def.h * 0.52, att.def.accent2 || '#ffe878', 58, 'radial');
       }
     }
     if (ko && !wasGuard) def.gbaKoSkid = 0.7;
@@ -12096,8 +12067,10 @@ root.FFF_KBC = {
       if (isDevastating) {
         /* Double-layered impact burst + shockwave ring + 3f defender flash */
         gbaSpark(hx + att.facing * 5, hy - 4, def.def.h * 0.85, false, att.facing);
-        gbaShockRing(hx, hy, counterHit ? '#ffe866' : (att.def.accent2 || '#ffe878'), isSp ? 76 : 66, 'radial');
-        gbaShockRing(hx, hy, '#ffffff', 46, 'radial');
+        if (counterHit || att.def.id !== 'shon') {
+          gbaShockRing(hx, hy, counterHit ? '#ffe866' : (att.def.accent2 || '#ffe878'), isSp ? 76 : 66, 'radial');
+          gbaShockRing(hx, hy, '#ffffff', 46, 'radial');
+        }
         def.gbaWhiteFlashFrames = Math.max(def.gbaWhiteFlashFrames || 0, 3);
       }
 
@@ -12523,9 +12496,12 @@ root.FFF_KBC = {
       c.fillStyle = fill;
       c.fill();
     };
-    trail(1.35, 'rgba(16,6,22,0.70)');
-    trail(1.0, pal.main);
-    trail(0.46, '#ffffff');
+    /* v7 (Erik, Dec 28): ALL strike-trail "lasers" coming out of the fighter's body removed.
+       Only the crisp sprite silhouette, the per-fighter color explosion at contact and boot dust remain.
+       Geometry/stat bookkeeping above is kept so pacing checks still see every strike. */
+    STATE.gbaV7LasersRemoved = true;
+    STATE.gbaV7TrailSkipped = (STATE.gbaV7TrailSkipped | 0) + 1;
+    void trail;
 
     /* v6: DBAA-style clean simplicity - no side streaks or hand blobs; one subtle motion trail
        running only from the striking limb to the contact point. */
@@ -13325,7 +13301,7 @@ root.FFF_KBC = {
     STATE.hitImpacts = STATE.hitImpacts || [];
     STATE.hitImpacts.push({
       def, attId: att.def.id, x: tx, y: ty, dir, t: 0, heavy: heavyBurst,
-      pal: impactPalette(att.def.id), move: cm || (isSp ? 'special' : (isSup ? 'super' : '')),
+      pal: impactPalette(att.def.id), v7Special: !!(isSp || isSup || (att.curMove === 'sp' || att.curMove === 'spDash')), move: cm || (isSp ? 'special' : (isSup ? 'super' : '')),
       frameSeen: [false, false, false], seed: (STATE.hitImpacts.length * 37 + 11) % 97
     });
     /* Replace the old generic orange hit sparks, whose streaks extended behind the defender. */
@@ -13390,6 +13366,20 @@ root.FFF_KBC = {
   };
 
   function px(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }
+  const V7_EXPLOSION = {
+    shon:   { outer: '#c8142a', mid: '#ff5a2a', yellow: '#ffe047' },
+    reika:  { outer: '#9b2cff', mid: '#e838ff', yellow: '#ffe855' },
+    genzo:  { outer: '#0fb85a', mid: '#9dff3a', yellow: '#ffe855' },
+    magnus: { outer: '#1a6dff', mid: '#4dc8ff', yellow: '#ffe855' },
+    raven:  { outer: '#4b2aff', mid: '#a58cff', yellow: '#ffe855' },
+    lucien: { outer: '#0f9fa8', mid: '#3fe0d0', yellow: '#ffe855' }
+  };
+  function v7ExplosionPalette(fid) {
+    if (V7_EXPLOSION[fid]) return V7_EXPLOSION[fid];
+    const p = impactPalette(fid);
+    return { outer: p.main || '#c47a1a', mid: '#ffb347', yellow: '#ffe855' };
+  }
+
   function drawImpactBurst(c, im) {
     const t = im.t;
     const frame = t < V5.IMPACT_F0 ? 0 : (t < V5.IMPACT_F1 ? 1 : 2);
@@ -13400,60 +13390,60 @@ root.FFF_KBC = {
       const ba = st.byAttacker[im.attId];
       if (ba) ba.frames['f' + frame]++;
     }
-    /* v6: DBAA-style simple, crisp 3-frame pixel starburst right in the contact gap.
-       No extra streaks / debris. Tinted to the attacker's signature colors. */
+    /* v7 (Erik, Dec 28): bigger, bolder per-fighter COLOR EXPLOSION right at the contact point.
+       Layered jagged pixel burst: dark outline -> signature outer color -> signature mid -> bright yellow -> white-hot core,
+       plus a subtle expanding ring on frames 2-3. No streaks, no laser lines. */
     const d = im.dir || 1;
-    const main = im.pal.main, accent = im.pal.accent;
+    const XP = v7ExplosionPalette(im.attId);
     let x, y;
     if (im.contactX != null) { x = Math.round(im.contactX); y = Math.round(im.contactY); }
     else {
       x = Math.round(im.def ? (im.def.x - d * Math.max(2, im.def.def.w * 0.10)) : im.x);
       y = Math.round(im.def ? (im.def.y - im.def.def.h * (im.move === 'air4' ? 0.50 : 0.55)) : im.y);
     }
-    const pxr = (xx, yy, ww, hh, col) => { c.fillStyle = col; c.fillRect(Math.round(xx), Math.round(yy), Math.max(1, Math.round(ww)), Math.max(1, Math.round(hh))); };
     c.save();
     c.translate(x, y);
     c.imageSmoothingEnabled = false;
-    const heavyK = im.heavy ? 1.22 : 1.0;
+    const tier = im.v7Special ? 'special' : (im.heavy ? 'heavy' : 'normal');
+    const base = tier === 'special' ? 38 : (tier === 'heavy' ? 34 : 27);
+    const jag = (R, pts, col, rot) => {
+      c.save(); if (rot) c.rotate(rot); c.fillStyle = col;
+      drawStarburst(c, 0, 0, R, R * 0.50, pts);
+      c.restore();
+    };
+    const ring = (R, w, col, a) => {
+      c.save(); c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w;
+      c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.stroke(); c.restore();
+    };
     if (frame === 0) {
-      const R = 11 * heavyK;
-      c.fillStyle = 'rgba(10,4,16,0.85)';
-      drawStarburst(c, 0, 0, R + 2, (R + 2) * 0.34, 4);
-      c.rotate(Math.PI / 4);
-      c.fillStyle = main;
-      drawStarburst(c, 0, 0, R * 0.72, R * 0.26, 4);
-      c.rotate(-Math.PI / 4);
-      c.fillStyle = accent;
-      drawStarburst(c, 0, 0, R, R * 0.26, 4);
-      c.fillStyle = '#ffffff';
-      drawStarburst(c, 0, 0, R * 0.52, R * 0.22, 4);
-      pxr(-2, -2, 4, 4, '#ffffff');
+      const R = base * 0.62;
+      jag(R + 3, 9, 'rgba(12,4,14,0.88)', 0);
+      jag(R, 9, XP.outer, 0);
+      jag(R * 0.74, 9, XP.mid, Math.PI / 9);
+      jag(R * 0.50, 8, XP.yellow, 0);
+      jag(R * 0.30, 6, '#ffffff', Math.PI / 6);
     } else if (frame === 1) {
-      const R = 17 * heavyK;
-      c.fillStyle = 'rgba(10,4,16,0.85)';
-      drawStarburst(c, 0, 0, R + 2, (R + 2) * 0.40, 8);
-      c.fillStyle = main;
-      drawStarburst(c, 0, 0, R, R * 0.40, 8);
-      c.rotate(Math.PI / 8);
-      c.fillStyle = accent;
-      drawStarburst(c, 0, 0, R * 0.66, R * 0.30, 8);
-      c.rotate(-Math.PI / 8);
-      c.fillStyle = '#ffffff';
-      drawStarburst(c, 0, 0, R * 0.34, R * 0.18, 8);
-      pxr(-2, -2, 4, 4, '#ffffff');
+      const R = base;
+      jag(R + 3.5, 12, 'rgba(12,4,14,0.88)', 0);
+      jag(R, 12, XP.outer, 0);
+      jag(R * 0.80, 11, XP.mid, Math.PI / 12);
+      jag(R * 0.58, 10, XP.yellow, 0);
+      jag(R * 0.34, 8, '#ffffff', Math.PI / 8);
+      c.fillStyle = '#ffffff'; c.fillRect(-3, -3, 6, 6);
     } else {
       const k = (t - V5.IMPACT_F1) / (V5.IMPACT_F2 - V5.IMPACT_F1);
-      const R = (15 + 4 * k) * heavyK;
-      c.globalAlpha = Math.max(0, 0.95 * (1 - k * 0.85));
-      c.fillStyle = 'rgba(10,4,16,0.75)';
-      drawStarburst(c, 0, 0, R + 1.5, (R + 1.5) * 0.42, 8);
-      c.fillStyle = main;
-      drawStarburst(c, 0, 0, R, R * 0.42, 8);
-      c.fillStyle = accent;
-      drawStarburst(c, 0, 0, R * 0.55, R * 0.26, 8);
-      c.globalAlpha = Math.max(0, 0.8 * (1 - k));
-      pxr(-1.5, -1.5, 3, 3, '#ffffff');
+      const R = base * (0.92 + 0.16 * k);
+      ring(R * (1.08 + 0.30 * k), 2.4 * (1 - k) + 0.6, XP.mid, Math.max(0, 0.6 * (1 - k)));
+      c.globalAlpha = Math.max(0, 0.96 * (1 - k * 0.8));
+      jag(R + 3, 12, 'rgba(12,4,14,0.80)', Math.PI / 12);
+      jag(R, 12, XP.outer, Math.PI / 12);
+      jag(R * 0.76, 10, XP.yellow, 0);
+      c.globalAlpha = Math.max(0, 0.85 * (1 - k));
+      jag(R * 0.40, 8, '#fffbe6', Math.PI / 8);
     }
+    STATE.gbaV7ExplosionDraws = (STATE.gbaV7ExplosionDraws | 0) + 1;
+    STATE.gbaV7ExplosionSeen = STATE.gbaV7ExplosionSeen || {};
+    STATE.gbaV7ExplosionSeen[im.attId] = { tier, radius: +base.toFixed(1), outer: XP.outer, mid: XP.mid, yellow: XP.yellow, frame };
     c.restore();
     STATE.gbaV6SparkDraws = (STATE.gbaV6SparkDraws | 0) + 1;
   }
@@ -13628,6 +13618,390 @@ root.FFF_KBC = {
   window.__SANDBOX.gba.pickFrameSlot = (st) => pickFrameSlot(st);
   window.__SANDBOX.gba.minDistFor = minDistFor;
 })();
+
+/* ======================= DRAGON BALL v7 COLOR EXPLOSIONS & SHON SPECIAL =======================
+   Erik, Dec 28 2026 (t3578u):
+   1. All strike-trail "lasers" from the fighter's body removed (drawCrescentSmear no longer draws the trail).
+   2. Bigger per-fighter color explosions: signature outer color -> bright yellow -> white-hot core (drawImpactBurst).
+   3. Shon'Ryu Special recrafted visually: ~0.14s crimson anticipation aura coil, bold layered crimson palm-surge
+      blast (sphere for B, surging palm orb for Forward+B dash), huge crimson -> yellow -> white detonation on impact.
+      Gameplay (damage, meter, hit-stop, solid contact) unchanged. */
+(function () {
+  const ANTICIPATION = 0.14;
+  window.__SANDBOX = window.__SANDBOX || {};
+  window.__SANDBOX.gba = window.__SANDBOX.gba || {};
+
+  function shonSpecialActive(f) {
+    return f && f.def && f.def.id === 'shon' && f.state === 'special';
+  }
+
+  function auraPulse(c, x, y, r, a, t) {
+    const pulse = 1 + Math.sin(t * 38) * 0.08;
+    const R = r * pulse;
+    c.save();
+    c.translate(x, y);
+    c.globalAlpha = a * 0.55;
+    c.fillStyle = '#c8142a';
+    drawStarburst(c, 0, 0, R * 1.25, R * 0.78, 10);
+    c.globalAlpha = a * 0.75;
+    c.fillStyle = '#ff3a2c';
+    drawStarburst(c, 0, 0, R, R * 0.66, 9);
+    c.globalAlpha = a * 0.9;
+    c.strokeStyle = '#ff7a2a'; c.lineWidth = 2.4;
+    c.beginPath(); c.arc(0, 0, R * 0.72, 0, Math.PI * 2); c.stroke();
+    c.globalAlpha = a;
+    c.fillStyle = '#ffe047';
+    c.beginPath(); c.arc(0, 0, R * 0.34, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fffbe8';
+    c.beginPath(); c.arc(0, 0, R * 0.16, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  function palmOrb(c, x, y, dir, R) {
+    c.save();
+    c.translate(x, y);
+    c.scale(dir, 1);
+    /* compact rounded trailing crescent behind the orb (surge), never a thin line */
+    c.fillStyle = '#14030a';
+    c.beginPath(); c.moveTo(-R * 0.2, -R * 0.95); c.quadraticCurveTo(-R * 1.7, -R * 0.62, -R * 1.75, 0); c.quadraticCurveTo(-R * 1.7, R * 0.62, -R * 0.2, R * 0.95); c.quadraticCurveTo(-R * 0.8, 0, -R * 0.2, -R * 0.95); c.closePath(); c.fill();
+    c.fillStyle = '#c8142a';
+    c.beginPath(); c.moveTo(-R * 0.2, -R * 0.78); c.quadraticCurveTo(-R * 1.4, -R * 0.5, -R * 1.45, 0); c.quadraticCurveTo(-R * 1.4, R * 0.5, -R * 0.2, R * 0.78); c.quadraticCurveTo(-R * 0.65, 0, -R * 0.2, -R * 0.78); c.closePath(); c.fill();
+    c.fillStyle = '#14030a'; c.beginPath(); c.arc(0, 0, R + 3, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#c8142a'; c.beginPath(); c.arc(0, 0, R, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ff3a2c'; c.beginPath(); c.arc(R * 0.08, 0, R * 0.78, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ff7a2a'; c.beginPath(); c.arc(R * 0.14, 0, R * 0.56, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffe047'; c.beginPath(); c.arc(R * 0.2, 0, R * 0.38, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fffbe8'; c.beginPath(); c.arc(R * 0.24, 0, R * 0.18, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  const _daV7 = drawArena;
+  drawArena = function (c) {
+    _daV7(c);
+    if (STATE.screen !== 'fight' && STATE.screen !== 'ko') return;
+    if (!STATE.fighters) return;
+    c.save();
+    let sx = 0, sy = 0;
+    if (STATE.shakeT > 0) { sx = (Math.random() - 0.5) * STATE.shakeMag * 2; sy = (Math.random() - 0.5) * STATE.shakeMag * 2; }
+    c.translate(SW / 2 + sx + STATE.camKickX, SH * 0.56 + sy + STATE.camKickY);
+    c.scale(STATE.camZoom, STATE.camZoom);
+    c.translate(-STATE.camX, -STATE.camY);
+    for (const f of STATE.fighters) {
+      if (!shonSpecialActive(f)) continue;
+      const dir = f.facing || 1;
+      const t = f.atkT || 0;
+      const h = f.def.h || 77;
+      if (f.curMove === 'spDash' && !f.atkHit && t >= 0.035 && t < ANTICIPATION) {
+        /* Show the palm sphere throughout the mid-range dash, before impact. */
+        const grow = Math.min(1, (t - 0.035) / (ANTICIPATION - 0.035));
+        palmOrb(c, f.x + dir * 34, f.y - h * 0.56, dir, 13 + 4 * grow);
+        STATE.gbaV7SpecialOrbDraws = (STATE.gbaV7SpecialOrbDraws | 0) + 1;
+        STATE.gbaV7SpecialAuraDraws = (STATE.gbaV7SpecialAuraDraws | 0) + 1;
+      } else if (t < ANTICIPATION) {
+        /* anticipation coil: crimson aura pulse gathering at the palm / stance */
+        const k = Math.min(1, t / ANTICIPATION);
+        auraPulse(c, f.x + dir * 16, f.y - h * 0.56, 9 + 9 * k, 0.55 + 0.4 * k, STATE.time || t);
+        auraPulse(c, f.x - dir * 4, f.y - 4, 10 + 6 * k, 0.30 + 0.2 * k, (STATE.time || t) + 0.3);
+        STATE.gbaV7SpecialAuraDraws = (STATE.gbaV7SpecialAuraDraws | 0) + 1;
+      } else if (f.curMove === 'spDash' && !f.atkHit && t < (f.atkTotal || 0.34) * 0.9) {
+        /* Forward+B: heavy surging dash-palm blast orb carried at the leading palm */
+        const grow = Math.min(1, (t - ANTICIPATION) / 0.08);
+        palmOrb(c, f.x + dir * 34, f.y - h * 0.56, dir, 13 + 9 * grow);
+        STATE.gbaV7SpecialOrbDraws = (STATE.gbaV7SpecialOrbDraws | 0) + 1;
+      } else if (f.curMove === 'sp' && t < ANTICIPATION + 0.10) {
+        /* B: brief palm flash as the crimson blast sphere leaves the hand */
+        const k = 1 - (t - ANTICIPATION) / 0.10;
+        auraPulse(c, f.x + dir * 30, f.y - h * 0.50, 16 * k + 4, 0.8 * k, STATE.time || t);
+      }
+    }
+    c.restore();
+  };
+
+  /* Tag Shon special detonations so the impact explosion is the HUGE special tier, and add floor-skid dust. */
+  const _ahV7 = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    const hpBefore = def ? def.hp : 0;
+    const r = _ahV7(att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts);
+    if (att && def && att !== def && def.hp !== hpBefore && att.def && att.def.id === 'shon') {
+      const im = (STATE.hitImpacts || []).slice(-1)[0];
+      const sp = att.state === 'special' || att.state === 'super' || att.curMove === 'sp' || att.curMove === 'spDash' ||
+        (STATE.projectiles || []).some(pr => pr.owner === att && pr.kind === 'crimsonWave');
+      if (im && im.def === def && sp) {
+        im.v7Special = true;
+        im.heavy = true;
+        STATE.gbaV7SpecialDetonations = (STATE.gbaV7SpecialDetonations | 0) + 1;
+        STATE.gbaV7LastSpecialDamage = hpBefore - def.hp;
+        for (let k = 0; k < 5; k++) {
+          STATE.particles.push({
+            x: def.x - (def.facing || -1) * (4 + k * 3), y: def.y - 2,
+            vx: -(att.facing || 1) * (40 + k * 18), vy: -20 - k * 6,
+            life: 0.22, maxLife: 0.22, size: 4 + k * 0.6, gbaDust: true
+          });
+        }
+      }
+    }
+    return r;
+  };
+
+  window.__SANDBOX.gba.version = 'v7-db-gba';
+  window.__SANDBOX.gba.lasersRemoved = true;
+  window.__SANDBOX.gba.v7ExplosionPalette = null;
+})();
+
+/* ======================= DRAGON BALL v7 KNOCKDOWN LOCK & COUNTER GRACE ======================= */
+(function () {
+  const G = window.__SANDBOX.gba;
+  const PRE = 0.18, POST = 0.10;
+  const neutral = () => ({ l:false, r:false, u:false, d:false, a:false, b:false, aEdge:false, bEdge:false, uEdge:false, dEdge:false, lEdge:false, rEdge:false, dash:0 });
+  const alive = f => !!f && f.hp > 0 && f.state !== 'ko' && f.state !== 'ringout';
+
+  function settleLanded(f) {
+    if (!alive(f) || f.gbaStunT > 0) return;
+    if (f.gbaFloorPhase === 'tumble' && f.onGround && !f.gbaBounced && !f.v7BounceSlam && !f.gbaSlamBounce) {
+      f.gbaFloorPhase = 'settle';
+      f.gbaFloorT = 0.17;
+      f.state = 'hit';
+      f.curMove = '';
+      f.vy = 0;
+      f.hitstun = Math.max(f.hitstun || 0, 0.39);
+      kbcClearDownBuffers(f);
+    }
+  }
+
+  const cpu = stepCPU;
+  stepCPU = function (f, foe, dt) {
+    if (f && kbcDownLocked(f)) {
+      kbcClearDownBuffers(f);
+      if (STATE.cpuMode === 'dummy') return cpu(f, foe, dt);
+      return neutral();
+    }
+    return cpu(f, foe, dt);
+  };
+
+  const atk = startAttack;
+  startAttack = function (f, moveKey) {
+    if (kbcDownLocked(f)) { kbcClearDownBuffers(f); return; }
+    return atk.apply(this, arguments);
+  };
+  const sp = startSpecial;
+  startSpecial = function (f, foe, isDash) {
+    if (kbcDownLocked(f)) { kbcClearDownBuffers(f); return; }
+    return sp.apply(this, arguments);
+  };
+  const su = startSuper;
+  startSuper = function (f, foe) {
+    if (kbcDownLocked(f)) { kbcClearDownBuffers(f); return false; }
+    return su.apply(this, arguments);
+  };
+  const sb = smartB;
+  smartB = function (f, foe, ctrl) {
+    if (kbcDownLocked(f)) { kbcClearDownBuffers(f); return; }
+    return sb.apply(this, arguments);
+  };
+  const dash = triggerDash;
+  triggerDash = function (f, dir) {
+    if (kbcDownLocked(f)) return;
+    return dash.apply(this, arguments);
+  };
+
+  const uf = updateFighter;
+  updateFighter = function (f, foe, ctrl, dt) {
+    if (!f) return uf.apply(this, arguments);
+    settleLanded(f);
+    if (alive(f) && kbcDownLocked(f)) {
+      kbcClearDownBuffers(f);
+      /* A launched fighter must finish falling and getting up before regaining control. */
+      if (f.gbaFloorPhase === 'tumble' || f.gbaFloorPhase === 'slap' || f.gbaFloorPhase === 'flop') {
+        f.state = 'hit';
+        f.hitstun = Math.max(f.hitstun || 0, dt + 0.001);
+      }
+      const r = uf.call(this, f, foe, neutral(), dt);
+      settleLanded(f);
+      if (alive(f) && kbcDownLocked(f)) {
+        f.state = 'hit';
+        kbcClearDownBuffers(f);
+      }
+      return r;
+    }
+    return uf.apply(this, arguments);
+  };
+
+  function snapshot(f) {
+    const out = {};
+    for (const k of Object.keys(f)) {
+      if (k === 'kbcPostHit') continue;
+      const v = f[k];
+      if (v === null || typeof v !== 'object') out[k] = v;
+    }
+    return out;
+  }
+  function restore(f, before) {
+    for (const k of Object.keys(f)) {
+      if (k === 'kbcPostHit') continue;
+      const v = f[k];
+      if (Object.prototype.hasOwnProperty.call(before, k)) f[k] = before[k];
+      else if (v === null || typeof v !== 'object') delete f[k];
+    }
+    for (const k of Object.keys(before)) f[k] = before[k];
+  }
+  function canCounter(f) {
+    return alive(f) && !kbcDownLocked(f) && f.state !== 'guardBreak' && f.state !== 'roll' &&
+      !(f.gbaStunT > 0) && (f.guardHp == null || f.guardHp > 0);
+  }
+
+  let depth = 0;
+  const hit = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    if (depth > 0 || !att || !def || att === def || def !== STATE.fighters[0]) {
+      depth++;
+      try { return hit.apply(this, arguments); } finally { depth--; }
+    }
+
+    /* Active pre-hit counter stance catches an incoming hit during its 0.18 s window. */
+    if ((def.kbcPreCounterT || 0) > 0 && canCounter(def) && def.onGround && alive(att) &&
+        !(def.invuln > 0) && !(att.gbaStunT > 0)) {
+      def.kbcPreCounterT = 0;
+      G.doDeflect(def, att);
+      def.gbaDeflectCd = 0.28;
+      return;
+    }
+
+    const wasGuarding = def.state === 'guard';
+    const eligibleBefore = canCounter(def);
+    const beforeDef = snapshot(def), beforeAtt = snapshot(att);
+    const oldImpacts = new Set(STATE.hitImpacts || []);
+    const oldPopups = new Set(STATE.popups || []);
+    const oldParticles = new Set(STATE.particles || []);
+    const oldCuts = new Set(STATE.cutLines || []);
+    const oldRings = new Set(STATE.gbaRings || []);
+
+    let r;
+    depth++;
+    try { r = hit.apply(this, arguments); } finally { depth--; }
+
+    if (eligibleBefore && !wasGuarding && def.state !== 'guard' && def.hp < beforeDef.hp && alive(def)) {
+      def.kbcPostHit = {
+        att, beforeDef, beforeAtt, elapsed: 0, damage: beforeDef.hp - def.hp,
+        impacts: (STATE.hitImpacts || []).filter(x => !oldImpacts.has(x)),
+        popups: (STATE.popups || []).filter(x => !oldPopups.has(x)),
+        particles: (STATE.particles || []).filter(x => !oldParticles.has(x)),
+        cuts: (STATE.cutLines || []).filter(x => !oldCuts.has(x)),
+        rings: (STATE.gbaRings || []).filter(x => !oldRings.has(x))
+      };
+    }
+    return r;
+  };
+
+  function removeEffects(key, list) {
+    if (!STATE[key] || !list || !list.length) return;
+    const rm = new Set(list);
+    STATE[key] = STATE[key].filter(x => !rm.has(x));
+  }
+
+  function postHitCounter(f) {
+    const g = f && f.kbcPostHit;
+    if (!g || g.elapsed > POST + 1e-6) return false;
+    const att = g.att;
+    if (!STATE.fighters.includes(att) || !alive(f) || !alive(att)) return false;
+    if (f.state === 'guardBreak' || f.gbaStunT > 0 || (f.guardHp != null && f.guardHp <= 0)) return false;
+    restore(f, g.beforeDef);
+    restore(att, g.beforeAtt);
+    f.kbcPostHit = null;
+    f.kbcPreCounterT = 0;
+    f.hp = Math.min(f.maxHp, g.beforeDef.hp);
+    f.hitstun = 0;
+    f.gbaStagger = 0;
+    f.gbaWhiteFlashFrames = 0;
+    f.gbaRecoilT = 0;
+    f.gbaHeavyHurt = false;
+    f.gbaFloorPhase = null;
+    f.gbaTumbleDelay = 0;
+    f.gbaLaunched = 0;
+    f.gbaAirHangT = 0;
+    f.gbaHangY = null;
+    f.gbaImpactRimT = 0;
+    f.v7BounceSlam = false;
+    f.gbaSlamBounce = false;
+    f.gbaBounced = false;
+    f.vx = 0; f.vy = 0;
+    if (!f.onGround && f.y >= ARENA.floorY - 1) { f.y = ARENA.floorY; f.onGround = true; }
+    removeEffects('hitImpacts', g.impacts);
+    removeEffects('popups', g.popups);
+    removeEffects('particles', g.particles);
+    removeEffects('cutLines', g.cuts);
+    removeEffects('gbaRings', g.rings);
+    att.gbaCanChase = 0;
+    att.atkHit = true;
+    f.gbaCounterHits = 0;
+    f.gbaCounterCombo = false;
+    STATE.hitstop = 0;
+    STATE.hitstopDefender = null;
+    G.doDeflect(f, att);
+    f.gbaDeflectCd = 0.28;
+    f.v7PendB = false;
+    LATCH.b = false;
+    prevIN.b = !!IN.b;
+    STATE.kbcPostHitCounters = (STATE.kbcPostHitCounters || 0) + 1;
+    return true;
+  }
+
+  const fight = stepFight;
+  stepFight = function (rawDt) {
+    const f = STATE.fighters && STATE.fighters[0];
+    const foe = STATE.fighters && STATE.fighters[1];
+    if (f && STATE.screen === 'fight') {
+      if (f.kbcPostHit) {
+        f.kbcPostHit.elapsed += rawDt;
+        if (f.kbcPostHit.elapsed > POST + 1e-6) f.kbcPostHit = null;
+      }
+      if (f.kbcPreCounterT > 0) f.kbcPreCounterT = Math.max(0, f.kbcPreCounterT - rawDt);
+
+      const pressedB = !!edgePressed('b');
+      if (pressedB && f.kbcPostHit && postHitCounter(f)) {
+        /* Counter is immediate, even during the hit-stop of the incoming attack. */
+        return fight.call(this, rawDt);
+      }
+
+      /* Neutral B against an incoming enemy attack opens a short active counter stance. */
+      if (pressedB && foe && canCounter(f) && f.onGround && !(f.hitstun > 0) &&
+          ['idle', 'walk', 'guard', 'attack'].includes(f.state) &&
+          !IN.d && !((f.facing > 0 && IN.r) || (f.facing < 0 && IN.l)) &&
+          !(f.gbaDeflectCd > 0)) {
+        const incoming = (['attack','special','super'].includes(foe.state) && !foe.atkHit) ||
+          (STATE.projectiles || []).some(pr => pr && pr.owner === foe);
+        if (incoming) f.kbcPreCounterT = PRE;
+      }
+    }
+    const r = fight.call(this, rawDt);
+    if (f) {
+      if ((f.gbaCounterReady && f.gbaCounterReady.gbaStunT > 0) || f.state === 'special' || f.state === 'super') f.kbcPreCounterT = 0;
+      for (const x of STATE.fighters || []) settleLanded(x);
+    }
+    return r;
+  };
+
+  const match = startMatch;
+  startMatch = function () {
+    const r = match.apply(this, arguments);
+    for (const f of STATE.fighters || []) {
+      if (f) { f.kbcPostHit = null; f.kbcPreCounterT = 0; }
+    }
+    return r;
+  };
+
+  G.counterWindows = { preHit: PRE, postHit: POST };
+  G.isDownLocked = kbcDownLocked;
+  G.tryActions = {
+    attack: (f, m) => startAttack(f, m || 'a1'),
+    launcher: (f, foe) => G.startLauncher(f, foe),
+    special: (f, foe, d) => startSpecial(f, foe, d),
+    super: (f, foe) => startSuper(f, foe),
+    b: (f, foe, c) => smartB(f, foe, c || {}),
+    dash: (f, d) => triggerDash(f, d || 1),
+    cpu: (f, foe) => stepCPU(f, foe, 1 / 60)
+  };
+})();
+
 
 })();
 
