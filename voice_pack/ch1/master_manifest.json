@@ -221,6 +221,14 @@
       "counts": {
         "lines": 2
       }
+    },
+    "lib_students": {
+      "character": "Library Students (Hina, Rin, Mio, Kenta, Yuto)",
+      "manifest": "lib_students/manifest.json",
+      "counts": {
+        "lines": 28
+      },
+      "status": "complete"
     }
   }
 }

@@ -1,0 +1,629 @@
+{
+  "base": "voice_pack/ch1/taken/",
+  "students": {
+    "hina": {
+      "boss": "mizuno",
+      "gender": "female",
+      "c1": {
+        "react": "react_hina.mp3",
+        "drag": "sfx_drag_hina.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_hina.mp3"
+      },
+      "c2": {
+        "boss": "boss_hina.mp3",
+        "foley": "sfx_pen.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_hina.mp3",
+        "nar": "nar3_hina.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_hina.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "rin": {
+      "boss": "mizuno",
+      "gender": "female",
+      "c1": {
+        "react": "react_rin.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_rin.mp3"
+      },
+      "c2": {
+        "boss": "boss_rin.mp3",
+        "foley": "sfx_pen.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_hina.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_rin.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "sota": {
+      "boss": "mizuno",
+      "gender": "male",
+      "c1": {
+        "react": "react_sota.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_sota.mp3"
+      },
+      "c2": {
+        "boss": "boss_sota.mp3",
+        "foley": "sfx_pen.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_sota.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "mio": {
+      "boss": "mizuno",
+      "gender": "female",
+      "c1": {
+        "react": "react_mio.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_mio.mp3"
+      },
+      "c2": {
+        "boss": "boss_mio.mp3",
+        "foley": "sfx_pen.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_aya.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_mio.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "iori": {
+      "boss": "mai",
+      "gender": "female",
+      "c1": {
+        "react": "react_iori.mp3",
+        "drag": "sfx_drag_hina.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_iori.mp3"
+      },
+      "c2": {
+        "boss": "boss_iori.mp3",
+        "foley": "sfx_paint_mai.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_f_mio.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_iori.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "daichi": {
+      "boss": "mai",
+      "gender": "male",
+      "c1": {
+        "react": "react_daichi.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_daichi.mp3"
+      },
+      "c2": {
+        "boss": "boss_daichi.mp3",
+        "foley": "sfx_paint_mai.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_daichi.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "art_stu": {
+      "boss": "mai",
+      "gender": "male",
+      "c1": {
+        "react": "react_art_stu.mp3",
+        "drag": "sfx_drag_haru.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_art_stu.mp3"
+      },
+      "c2": {
+        "boss": "boss_art_stu.mp3",
+        "foley": "sfx_paint_mai.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_art_stu.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "riku": {
+      "boss": "mai",
+      "gender": "male",
+      "c1": {
+        "react": "react_riku.mp3",
+        "drag": "sfx_drag_ren.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_riku.mp3"
+      },
+      "c2": {
+        "boss": "boss_riku.mp3",
+        "foley": "sfx_paint_mai.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_riku.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "kaede": {
+      "boss": "mai",
+      "gender": "female",
+      "c1": {
+        "react": "react_kaede.mp3",
+        "drag": "sfx_drag_hina.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_kaede.mp3"
+      },
+      "c2": {
+        "boss": "boss_kaede.mp3",
+        "foley": "sfx_paint_mai.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_f_rin.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_kaede.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "aya": {
+      "boss": "mai",
+      "gender": "female",
+      "c1": {
+        "react": "react_aya.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_aya.mp3"
+      },
+      "c2": {
+        "boss": "boss_aya.mp3",
+        "foley": "sfx_paint_mai.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_aya.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_aya.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "haru": {
+      "boss": "kurata",
+      "gender": "male",
+      "c1": {
+        "react": "react_haru.mp3",
+        "drag": "sfx_drag_haru.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_haru.mp3"
+      },
+      "c2": {
+        "boss": "boss_haru.mp3",
+        "foley": "sfx_eat_kurata.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_haru.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "nao": {
+      "boss": "kurata",
+      "gender": "male-presenting (uncertain)",
+      "c1": {
+        "react": "react_nao.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_nao.mp3"
+      },
+      "c2": {
+        "boss": "boss_nao.mp3",
+        "foley": "sfx_eat_kurata.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_nao.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "yuma": {
+      "boss": "kurata",
+      "gender": "male",
+      "c1": {
+        "react": "react_yuma.mp3",
+        "drag": "sfx_drag_haru.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_yuma.mp3"
+      },
+      "c2": {
+        "boss": "boss_yuma.mp3",
+        "foley": "sfx_eat_kurata.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_yuma.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "rui": {
+      "boss": "kurata",
+      "gender": "male",
+      "c1": {
+        "react": "react_rui.mp3",
+        "drag": "sfx_drag_ren.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_rui.mp3"
+      },
+      "c2": {
+        "boss": "boss_rui.mp3",
+        "foley": "sfx_eat_kurata.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_rui.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "itsuki": {
+      "boss": "kurata",
+      "gender": "male",
+      "c1": {
+        "react": "react_itsuki.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_itsuki.mp3"
+      },
+      "c2": {
+        "boss": "boss_itsuki.mp3",
+        "foley": "sfx_eat_kurata.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_itsuki.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "ren": {
+      "boss": "bando",
+      "gender": "male",
+      "c1": {
+        "react": "react_ren.mp3",
+        "drag": "sfx_drag_ren.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_ren.mp3"
+      },
+      "c2": {
+        "boss": "boss_ren.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_ren.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "endo": {
+      "boss": "bando",
+      "gender": "male",
+      "c1": {
+        "react": "react_endo.mp3",
+        "drag": "sfx_drag_ren.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_endo.mp3"
+      },
+      "c2": {
+        "boss": "boss_endo.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_endo.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "saki": {
+      "boss": "bando",
+      "gender": "male-presenting (uncertain)",
+      "c1": {
+        "react": "react_saki.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_saki.mp3"
+      },
+      "c2": {
+        "boss": "boss_saki.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_saki.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "okada": {
+      "boss": "bando",
+      "gender": "male",
+      "c1": {
+        "react": "react_okada.mp3",
+        "drag": "sfx_drag_haru.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_okada.mp3"
+      },
+      "c2": {
+        "boss": "boss_okada.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_0.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_okada.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "kei": {
+      "boss": "bando",
+      "gender": "male-presenting (uncertain)",
+      "c1": {
+        "react": "react_kei.mp3",
+        "drag": "sfx_drag_ren.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_kei.mp3"
+      },
+      "c2": {
+        "boss": "boss_kei.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_ren_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_kei.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "mao": {
+      "boss": "bando",
+      "gender": "female",
+      "c1": {
+        "react": "react_mao.mp3",
+        "drag": "sfx_drag_hina.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_mao.mp3"
+      },
+      "c2": {
+        "boss": "boss_mao.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_hina.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_mao.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "shun": {
+      "boss": "bando",
+      "gender": "male",
+      "c1": {
+        "react": "react_shun.mp3",
+        "drag": "sfx_drag_haru.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_shun.mp3"
+      },
+      "c2": {
+        "boss": "boss_shun.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_haru_1.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_shun.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "nana": {
+      "boss": "bando",
+      "gender": "female",
+      "c1": {
+        "react": "react_nana.mp3",
+        "drag": "sfx_drag_hina.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_nana.mp3"
+      },
+      "c2": {
+        "boss": "boss_nana.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_aya.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_nana.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    },
+    "riko": {
+      "boss": "bando",
+      "gender": "female",
+      "c1": {
+        "react": "react_riko.mp3",
+        "drag": "sfx_drag_aya.mp3",
+        "drop": "sfx_drop.mp3",
+        "nar": "nar1_riko.mp3"
+      },
+      "c2": {
+        "boss": "boss_riko.mp3",
+        "foley": "sfx_whistle_bando.mp3"
+      },
+      "c3": {
+        "drain": "sfx_drain_long.mp3",
+        "gasp": "gasp_f_mio.mp3",
+        "nar": "nar3_shared.mp3"
+      },
+      "c4": {
+        "drop": "sfx_body_drop.mp3",
+        "nar": "nar4_riko.mp3"
+      },
+      "c5": {
+        "pa": "goki_taken_home.mp3"
+      }
+    }
+  }
+}

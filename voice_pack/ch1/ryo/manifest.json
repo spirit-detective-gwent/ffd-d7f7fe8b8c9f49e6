@@ -9,6 +9,167 @@
   },
   "lines": [
     {
+      "id": "ch1_tr_reward_3",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Wasn’t gonna watch them get dragged to the Gym. That’s all.",
+      "mp3": "ch1_tr_reward_3.mp3"
+    },
+    {
+      "id": "ryo_haul_away",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "...I heard.",
+      "mp3": "ryo_haul_away.mp3"
+    },
+    {
+      "id": "ryo_haul_here",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Not while I'm here.",
+      "mp3": "ryo_haul_here.mp3"
+    },
+    {
+      "id": "ryo_lib_bond_compassionate",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Leave him. Twelve classmates are still in that gym—we're bringing every last one of them out.",
+      "mp3": "ryo_lib_bond_compassionate.mp3"
+    },
+    {
+      "id": "ryo_lib_bond_fierce",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I don't care why he did it. Anyone who sells out their own classmates goes through the floor.",
+      "mp3": "ryo_lib_bond_fierce.mp3"
+    },
+    {
+      "id": "ryo_lib_bond_strategic",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Gouki isn't just breaking people—he's giving them what they want. That's how he holds the other wings.",
+      "mp3": "ryo_lib_bond_strategic.mp3"
+    },
+    {
+      "id": "ryo_lib_free_rest",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Then tonight he's short. Free the rest.",
+      "mp3": "ryo_lib_free_rest.mp3"
+    },
+    {
+      "id": "ryo_lib_motive_classmates",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "They're our classmates, Mizuno. You fed them to Gouki for a quiet room.",
+      "mp3": "ryo_lib_motive_classmates.mp3"
+    },
+    {
+      "id": "ryo_lib_motive_taken",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Then you're answering for every single one of them right now.",
+      "mp3": "ryo_lib_motive_taken.mp3"
+    },
+    {
+      "id": "ryo_lib_motive_zero",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Because nobody's walking into Gouki's gym on my watch.",
+      "mp3": "ryo_lib_motive_zero.mp3"
+    },
+    {
+      "id": "ryo_lib_pa_drum",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Good. Then we shut her drum off next.",
+      "mp3": "ryo_lib_pa_drum.mp3"
+    },
+    {
+      "id": "ryo_lib_post_twelve",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve classmates. You handed them over like nothing.",
+      "mp3": "ryo_lib_post_twelve.mp3"
+    },
+    {
+      "id": "ryo_lib_post_twelve_four",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve classmates. And four tonight. You handed them over like nothing.",
+      "mp3": "ryo_lib_post_twelve_four.mp3"
+    },
+    {
+      "id": "ryo_lib_post_twelve_one",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve classmates. And one tonight. You handed them over like nothing.",
+      "mp3": "ryo_lib_post_twelve_one.mp3"
+    },
+    {
+      "id": "ryo_lib_post_twelve_three",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve classmates. And three tonight. You handed them over like nothing.",
+      "mp3": "ryo_lib_post_twelve_three.mp3"
+    },
+    {
+      "id": "ryo_lib_post_twelve_two",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Twelve classmates. And two tonight. You handed them over like nothing.",
+      "mp3": "ryo_lib_post_twelve_two.mp3"
+    },
+    {
+      "id": "ryo_line_118",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Mizuno's behind that door. I'm going in.",
+      "mp3": "ryo_line_118.mp3"
+    },
+    {
+      "id": "ryo_line_119",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "I'll look. Then I'll hit him.",
+      "mp3": "ryo_line_119.mp3"
+    },
+    {
+      "id": "ryo_line_120",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Then I hit him when he stops to breathe.",
+      "mp3": "ryo_line_120.mp3"
+    },
+    {
+      "id": "ryo_line_121",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Every page he reads takes something from them.",
+      "mp3": "ryo_line_121.mp3"
+    },
+    {
+      "id": "ryo_line_122",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "One gap. Then we move.",
+      "mp3": "ryo_line_122.mp3"
+    },
+    {
+      "id": "ryo_line_218",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "And Yuto keeps writing.",
+      "mp3": "ryo_line_218.mp3"
+    },
+    {
+      "id": "ryo_line_219",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Yuto.",
+      "mp3": "ryo_line_219.mp3"
+    },
+    {
       "id": "ryo_line_22",
       "kind": "line",
       "source": "SCENES.intro",

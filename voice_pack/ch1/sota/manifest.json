@@ -19,6 +19,27 @@
   "status": "complete",
   "lines": [
     {
+      "id": "sota_gone",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "It's gone.",
+      "mp3": "sota_gone.mp3"
+    },
+    {
+      "id": "sota_matter",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "...Doesn't matter.",
+      "mp3": "sota_matter.mp3"
+    },
+    {
+      "id": "sota_mine",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "...And it's not even mine.",
+      "mp3": "sota_mine.mp3"
+    },
+    {
       "id": "sota_line_01",
       "kind": "line",
       "source": "LIB_SC.unp_s_boy",

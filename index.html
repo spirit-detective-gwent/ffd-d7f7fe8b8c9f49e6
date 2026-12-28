@@ -25561,7 +25561,7 @@ var ST = UI.ST, $ = function (s) { return document.querySelector(s); };
 var CELL = WD.cell, GW = WD.gw, GH = WD.gh, MW = WD.w, MH = WD.h;
 var GRID = new Uint8Array(GW * GH); WD.grid.forEach(function (row, y) { for (var x = 0; x < GW; x++) GRID[y * GW + x] = row.charAt(x) === '#' ? 1 : 0; });
 var RUN_LEAN = 16, AOI_LEAN = 8, SPH = 86, SPW = SPH * 96 / 128, SPEED = 137; // v4.10: walk ~35% slower (was 210); sprite height (world px), walk speed (world px / s)
-var ACC = 3400, DEC = 5200, STRIDE = 22, RUN = 230, RSTRIDE = 30; // v4.10: run = ~1.1x the old walk (was 336), jog sheet while running; v4.2 snappy walk: accel / decel (px/s^2), px per anim frame; double-tap run speed (bully chase is 185)
+var ACC = 3400, DEC = 5200, STRIDE = 22, RUN = 230, RSTRIDE = 22; // v4.10: run = ~1.1x the old walk (was 336), jog sheet while running; v4.2 snappy walk: accel / decel (px/s^2), px per anim frame; double-tap run speed (bully chase is 185)
 var STORY = root.STORY, HEAL = (STORY && STORY.SD.heal) || { full: 1, freePct: 0.25, freeCd: 90 }, SODA = { cost: 3, stock: 2, fights: 1 }; /* v4.7 sodas (replace the v4.5 Energy Drink) */ // v4.2 (v4.2.1: flat 1-item full heal)
 var CD = root.CARD_DATA || {}, MAXHP = (CD.chars && CD.chars.ryo && CD.chars.ryo.hp) || (CD.rules && CD.rules.hp) || 46, SPMAX = (CD.rules && CD.rules.spiritMax) || 40;
 var LOSS_COIN_PCT = 0.05, LOSS_COIN_CAP = 50; // v6.3.4: 5% of yen, rounded up, never more than ¥50. Chapter 2 pays nothing until Sneak Attack, Sync Break and Cover Up are all done. Raw dressing materials go; crafted kits stay.
@@ -26187,7 +26187,7 @@ function stickVec(dt) { // the raw input (thumb, keys or gamepad) -> a smoothed 
   W.stIn = src; return v; }
 function okAt(x, y) { var c = [Math.floor(x / CELL), Math.floor(y / CELL)]; return x >= 0 && y >= 0 && x < MW && y < MH && free(c[0], c[1]); }
 function stickStep(dt, vx, vy) { var r = W.ryo, m = Math.hypot(vx, vy); if (m < 0.04) { r.v = 0; W.run = false; return 0; }
-  var jog = m > STK.JOG && !W.carry, sp = jog ? RUN : SPEED * Math.max(0.28, Math.min(1, m / STK.JOG)), ux = vx / m, uy = vy / m, st = sp * dt; W.run = jog; r.v = sp;
+  var jog = m > STK.JOG && !W.carry; var rb = typeof W._runBlend === 'number' ? W._runBlend : 0; rb = jog ? Math.min(1, rb + dt / 0.15) : Math.max(0, rb - dt / 0.15); W._runBlend = rb; var baseSp = SPEED * Math.max(0.28, Math.min(1, m / STK.JOG)), sp = baseSp + (RUN - baseSp) * rb, ux = vx / m, uy = vy / m, st = sp * dt; W.run = jog; r.v = sp;
   r.dir = faceDir(r.dir, ux, uy);
   var x0 = r.x, y0 = r.y;
   if (!okAt(x0, y0)) { r.x += ux * st; r.y += uy * st; return st; } // standing on a blocked cell (e.g. a spawn point): let him step off
@@ -33668,129 +33668,23 @@ BOND_TXT.dg_gouki = { _mx: 1,
     strategic: [
     ['aoi', 'Right door\u2019s hinges are fresh. Left one\u2019s warped.', { mood: 'neutral' }],
     ['ryo', '{brisk}Saw a kid kick it this morning. Right door.{/brisk}', { mood: 'neutral' }]] } };
-BOND_Q.mini_mb_lib = { q: '<b>Aoi\u2019s call</b><p>The students he read off. Where did they go?</p>', /* ch1-script B-2 (GGD-193): the drum is the lead, no lamp */
-  o: { fierce: ['Press him hard', 'Fierce'], strategic: ['Look for an angle', 'Strategic'], balanced: ['Calm him first', 'Compassionate'] } };
+BOND_Q.mini_mb_lib = { q: '<b>Mizuno’s choice</b><p>Mizuno wasn’t forced—he chose Gouki. How do you answer?</p>',
+  a: ['fierce', 'Fierce', 'Anyone who sells out their own classmates goes through the floor.'],
+  b: ['strategic', 'Strategic', 'Gouki is giving them what they want. Cut off his leverage.'],
+  c: ['compassionate', 'Compassionate', 'Leave him. Twelve classmates are still in that gym.'] };
 BOND_TXT.mini_mb_lib = { _mx: 1,
   fierce: {
-    fierce: [
-    ['ryo', 'The students you read off. Where did they go? {shout}Talk.{/shout}', { hype: 1, mood: 'rage' }],
-    ['', '<p class="dim">Ryo grabs his collar. Mizuno flinches.</p>'],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['aoi', 'Let go of his collar.', { mood: 'neutral' }],
-    ['ryo', 'He\u2019s talking.', { mood: 'neutral' }],
-    ['aoi', '{slow}He\u2019s shaking.{/slow}', { mood: 'neutral' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]],
-    balanced: [
-    ['ryo', 'Easy. Breathe.{p} {slow}The students you read off. Where did they go?{/slow}', { mood: 'neutral' }],
-    ['', '<p class="dim">His shoulders drop. The shaking slows.</p>'],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]],
-    strategic: [
-    ['aoi', 'The students you read off, Mizuno. Where did they go?', { mood: 'neutral' }],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]] },
-  balanced: {
-    fierce: [
-    ['ryo', 'The students you read off. Where did they go? {shout}Talk.{/shout}', { hype: 1, mood: 'rage' }],
-    ['', '<p class="dim">Ryo grabs his collar. Mizuno flinches.</p>'],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['aoi', 'Let go of his collar.', { mood: 'neutral' }],
-    ['ryo', 'He\u2019s talking.', { mood: 'neutral' }],
-    ['aoi', '{slow}He\u2019s shaking.{/slow}', { mood: 'neutral' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]],
-    balanced: [
-    ['ryo', 'Easy. Breathe.{p} {slow}The students you read off. Where did they go?{/slow}', { mood: 'neutral' }],
-    ['', '<p class="dim">His shoulders drop. The shaking slows.</p>'],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]],
-    strategic: [
-    ['aoi', 'The students you read off, Mizuno. Where did they go?', { mood: 'neutral' }],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]] },
+    fierce: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]],
+    balanced: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]],
+    strategic: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]] },
   strategic: {
-    fierce: [
-    ['ryo', 'The students you read off. Where did they go? {shout}Talk.{/shout}', { hype: 1, mood: 'rage' }],
-    ['', '<p class="dim">Ryo grabs his collar. Mizuno flinches.</p>'],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['aoi', 'Let go of his collar.', { mood: 'neutral' }],
-    ['ryo', 'He\u2019s talking.', { mood: 'neutral' }],
-    ['aoi', '{slow}He\u2019s shaking.{/slow}', { mood: 'neutral' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]],
-    balanced: [
-    ['ryo', 'Easy. Breathe.{p} {slow}The students you read off. Where did they go?{/slow}', { mood: 'neutral' }],
-    ['', '<p class="dim">His shoulders drop. The shaking slows.</p>'],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]],
-    strategic: [
-    ['aoi', 'The students you read off, Mizuno. Where did they go?', { mood: 'neutral' }],
-    ['mb_lib', 'You hear them walking? That\u2019s Kurosawa\u2019s drum.{p} Every kid out there walks to her beat. {slow}Straight to Gouki.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Then we stop the drum.', { hype: 1, mood: 'angry' }]] } };
-BOND_TXT.mini_mb_cafe = { _mx: 1,
-  fierce: {
-    fierce: [
-    ['ryo', '{shout}Don\u2019t eat that.{/shout}{p} Ever.', { hype: 1, mood: 'angry' }],
-    ['', '<p class="dim">The first-year stares at the bread on the floor, then at Ryo. He bolts.</p>'],
-    ['aoi', '{slow}He\u2019s scared of you now, Kazan.{/slow}', { mood: 'neutral' }],
-    ['ryo', '{fast}Scared beats possessed.{/fast}', { mood: 'neutral' }],
-    ['aoi', 'You keep saying that like those are the only choices.', { mood: 'neutral' }]],
-    balanced: [
-    ['', '<p class="dim">His hand shakes. Then he sets the bread down.</p>'],
-    ['aoi', 'You let him choose. That was a risk.', { mood: 'neutral' }],
-    ['ryo', 'He chose right. Nurse\u2019s office, okay?', { mood: 'neutral' }],
-    ['aoi', 'One right answer doesn\u2019t make the risk disappear.', { mood: 'neutral' }]],
-    strategic: [
-    ['ryo', 'Keep that one. It\u2019s from the machine.', { mood: 'neutral' }],
-    ['', '<p class="dim">The first-year chews. He never notices the swap.</p>'],
-    ['aoi', 'He never noticed the swap. We didn\u2019t need to frighten him.', { mood: 'neutral' }],
-    ['ryo', 'I get it. Nurse\u2019s office, kid. {fast}Go.{/fast}', { mood: 'neutral' }]] },
-  balanced: {
-    fierce: [
-    ['ryo', '{shout}Don\u2019t eat that.{/shout}{p} Ever.', { hype: 1, mood: 'angry' }],
-    ['', '<p class="dim">The first-year stares at the bread on the floor, then at Ryo. He bolts.</p>'],
-    ['aoi', 'He\u2019s scared of you now, Kazan.', { mood: 'neutral' }],
-    ['ryo', 'Scared of me beats eating that.{p} {slow}\u2026Hey. Sorry, kid. Nurse\u2019s office.{/slow}', { mood: 'sad' }],
-    ['aoi', '\u2026You apologized. Good. He needed to hear it.', { mood: 'neutral' }]],
-    balanced: [
-    ['', '<p class="dim">His hand shakes. Then he sets the bread down.</p>'],
-    ['aoi', 'You let him choose. His hand was still moving toward his mouth.', { mood: 'neutral' }],
-    ['ryo', 'He heard me. Nurse\u2019s office, okay?', { mood: 'neutral' }],
-    ['aoi', 'This time.{p} {quiet}\u2026It was the right call, Kazan.{/quiet}', { mood: 'neutral' }]],
-    strategic: [
-    ['ryo', 'Keep that one. It\u2019s from the machine.', { mood: 'neutral' }],
-    ['', '<p class="dim">The first-year chews. He never notices the swap.</p>'],
-    ['aoi', 'He doesn\u2019t know what nearly happened.', { mood: 'neutral' }],
-    ['ryo', 'Nobody should be scared at lunch. Go wait at the nurse\u2019s.', { mood: 'neutral' }],
-    ['aoi', 'And don\u2019t take food from anyone else on the way.', { mood: 'neutral' }]] },
-  strategic: {
-    fierce: [
-    ['ryo', '{shout}Don\u2019t eat that.{/shout}{p} Ever.', { hype: 1, mood: 'angry' }],
-    ['', '<p class="dim">The first-year stares at the bread on the floor, then at Ryo. He bolts.</p>'],
-    ['aoi', 'He\u2019s clear of the bread. Now watch where he runs.', { mood: 'neutral' }],
-    ['ryo', 'Away from this room. That\u2019ll do.', { mood: 'neutral' }]],
-    balanced: [
-    ['', '<p class="dim">His hand shakes. Then he sets the bread down.</p>'],
-    ['aoi', 'He put it down. You gave him room to hear you.', { mood: 'neutral' }],
-    ['ryo', 'And you watched his hand. Nurse\u2019s office, okay?', { mood: 'neutral' }]],
-    strategic: [
-    ['ryo', '{brisk}Take this one. It\u2019s from the machine. Not that.{/brisk}', { mood: 'neutral' }],
-    ['', '<p class="dim">The first-year chews. He never notices the swap.</p>'],
-    ['aoi', '{brisk}Machine bread. The one thing in here they didn\u2019t touch.{/brisk}', { mood: 'neutral' }],
-    ['ryo', 'I grabbed one on the way in. Kid, nurse\u2019s office. Now.', { mood: 'neutral' }]] } };
-BOND_TXT.mini_mb_field = {
-  fierce: [
-    ['ryo', 'Me.{p} Get up.{p} We\u2019re done running.', { mood: 'neutral' }],
-    ['aoi', '{fast}Kazan, he\u2019s barely standing. You don\u2019t have to make it worse.{/fast}', { mood: 'neutral' }],
-    ['ryo', '{slow}He\u2019ll stand.{/slow}{p} Then he\u2019ll answer for it.', { mood: 'neutral' }],
-    ['aoi', 'That isn\u2019t what we came here for.', { mood: 'neutral' }]],
-  balanced: [
-    ['ryo', 'Bando.{p} {slow}It\u2019s over. You don\u2019t have to keep running.{/slow}', { mood: 'neutral' }],
-    ['aoi', 'He hears you.{p} Go on. I\u2019ve got your back.', { mood: 'neutral' }],
-    ['ryo', '{slow}I\u2019m not leaving him like this.{/slow}', { mood: 'neutral' }],
-    ['aoi', '{slow}I know.{/slow} That\u2019s why I\u2019m here.', { mood: 'neutral' }]],
-  strategic: [
-    ['aoi', '{brisk}And he always drags that foot on the third.{/brisk}', { mood: 'neutral' }],
-    ['ryo', '{brisk}Now he\u2019s off his rhythm. Left side\u2019s open.{/brisk}', { mood: 'neutral' }],
-    ['aoi', '{brisk}I\u2019ll take the right. On your mark, Kazan.{/brisk}', { mood: 'neutral' }]] };
+    fierce: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]],
+    balanced: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]],
+    strategic: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]] },
+  compassionate: {
+    fierce: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]],
+    balanced: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]],
+    strategic: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]] } };
 /* ---- v4.24 the first choice's path effects around Ryo (no fox, no animal shapes): Fierce = flame (red-orange), Balanced =
  * a rolling sea (sea green), Strategic = a calm, glowing river (bright blue). Procedural canvas drawing on #wbfx, under the
  * dialogue box; reduced motion = a still glow in the same colour. Preview (hover / focus / first tap) at k 1, the pick
@@ -36068,15 +35962,14 @@ function libRollHtml() { var h = libH(), lab = { held: 'held', saved: 'safe', lo
 function libRollCard() { ev('world:lib:roll:card'); W.dlg = true; scene(null, [['', lnote('THE LIST \u00b7 tonight', libRollHtml())]], function () { W.dlg = false; }); }
 /* ---- Mizuno: the count, the tally card, the nurse's count ---- */
 function libMotive() { var L = LIB_SC.motive.slice(); if (!libS().hush || !libS().hush.seen) return L; var n = libRollN('lost'), sv = libRollN('saved'), T;
-  T = n === 0 ? [['mb_lib', 'Nobody was taken to Gouki tonight. {slow}\u2026How?{/slow}', { mood: 'calm' }], ['ryo', 'We kept the noise down. And stood up when it counted.', { mood: 'neutral' }]]
-    : [['mb_lib', LIB_NUMW[n] + ' more tonight. {slow}I heard every name.{/slow}', { mood: 'calm' }], ['ryo', 'You\u2019ll say every one of them back.', { mood: 'angry' }]];
+  T = n === 0 ? [['mb_lib', 'Nobody was taken to Gouki tonight. {slow}\u2026How?{/slow}', { mood: 'calm' }], ['ryo', 'Because nobody\u2019s walking into Gouki\u2019s gym on my watch.', { mood: 'angry' }]]
+    : [['mb_lib', LIB_NUMW[n] + ' more tonight. {slow}I heard every name.{/slow}', { mood: 'calm' }], ['ryo', 'Then you\u2019re answering for every single one of them right now.', { mood: 'angry' }]];
   if (sv >= LIB_HUSH.redrawAt) T.push(['aoi', 'The ones we kept are with us, Kazan.', { mood: 'neutral' }]);
   ev('world:lib:motive:' + n + ':' + sv); return L.slice(0, 2).concat(T, L.slice(2)); }
 function libPostTally(L) { var h = libS().hush; if (!h || !h.seen) return L; var n = libRollN('lost'), w = LIB_NUMW[n].toLowerCase();
   L = L.map(function (l) { var t = l[1] || '';
     if (l[0] === 'mb_lib' && /^\{slow\}Twelve\.\{\/slow\} I kept count/.test(t)) return ['mb_lib', n ? '{slow}Twelve.{/slow} And ' + w + ' more tonight. I kept count. {slow}It was worth it.{/slow}' : '{slow}Twelve.{/slow} None tonight. I kept count. {slow}\u2026You ruined it.{/slow}', l[2]];
-    if (l[0] === 'ryo' && /^\{slow\}Twelve kids\./.test(t) && n) return ['ryo', '{slow}Twelve. And ' + w + ' tonight.{/slow} You counted them.', l[2]];
-    if (l[0] === 'aoi' && /^The students you held are safe/.test(t) && n) return ['aoi', 'The ones still here are safe.', l[2]];
+    if (l[0] === 'ryo' && /^Twelve classmates\./.test(t) && n) return ['ryo', 'Twelve classmates. And ' + w + ' tonight. You handed them over like nothing.', l[2]];
     return l; });
   return L.concat([['', lnote('THE LIST \u00b7 the library', libTallyHtml())]]); }
 function libTallyHtml() { var h = libH(), by = function (st) { return LIB_ROLL.filter(function (id) { return h.roll[id] === st; }).map(function (id) { return LIB_NM[id]; }); }, sv = by('saved'), fr = by('held'), lo = by('lost');
@@ -36172,7 +36065,7 @@ function libLook(k, a) { var S = libS(), b = beaten('mb_lib'); ev('world:lib:loo
   if (a === 'journal') { S.e.journal = 1; save(); cxAdd('quietlamp', 1); scene(null, LIB_SC.journal); return; }
   /* v4.37 (Ernest): the archive key moved from the office key box to the AV Room tape shelf, so the exit room has a reason to visit */
   if (a === 'keybox') { S.e.keybox = 1; save(); if (S.akey) { if (typeof sayKey === 'function') sayKey('lib', 'hooks'); else toast('Empty hooks. You already have the back-room key.'); return; } scene(null, LIB_SC.keybox); return; }
-  if (a === 'tapes') { S.e.tapes = 1; var nk = !S.akey; if (nk) { S.akey = 1; AU.play('place'); ev('world:lib:akey'); keyPick('akey'); } save(); scene(null, nk ? LIB_SC.tapes.concat(LIB_SC.tapekey) : LIB_SC.tapes); return; }
+  if (a === 'tapes') { S.e.tapes = 1; var nk = !S.akey; if (nk) { S.akey = 1; AU.play('place'); ev('world:lib:akey'); keyPick('akey'); save(); scene(null, LIB_SC.tapekey); } else { save(); scene(null, [['', '<p class="dim">Empty tape cases. You already have the back-room key.</p>']]); } return; }
   if (a === 'crank') { if (S.roll) { if (typeof sayKey === 'function') sayKey('lib', 'crank_done'); else toast('The crank turns freely. The stacks are already rolled back.'); return; } S.roll = 1; save(); AU.play('rumble', { gain: 0.8 }); wSparks(); ev('world:lib:roll'); scene(null, LIB_SC.crank); return; }
   if (a === 'easel') { S.e.easel = 1; save(); scene(null, LIB_SC.easel); return; }
   if (a === 'copier') { scene(null, LIB_SC.copier); return; }
@@ -36258,12 +36151,12 @@ function libUnplug(id) { var S = libS(), s = W.libN[id]; W.dlg = true; AU.play('
 /* after the Mizuno fight (from back(), before the relay scene): the lamp shatters, the gates unchain, he kneels */
 function libLampLines(kind) {
   if (kind === 'post') {
-    var L = LIB_SC.post.map(function (q) { return q.slice(); }), i, t;
-    for (i = 0; i < L.length; i++) { t = L[i][1] || ''; if (L[i][0] === 'mb_lib' && t.indexOf('I will') === 0) { L[i] = ['mb_lib', gearLampHint() ? 'I will. \u2026The old librarians hid a lampglass earring by the east wall. Take it.' : 'I will.']; } }
-    for (i = 0; i < L.length; i++) { if (L[i][0] === 'ryo' && /Twelve students/.test(L[i][1] || '')) { L = L.slice(0, i + 1).concat(libBond('post'), L.slice(i + 1)); break; } } /* sun3-dread-lib */
+    var L = LIB_SC.post.map(function (q) { return q.slice(); }).filter(function (q) {
+      return !(q[0] === '' && /An earring, old glass\./.test(q[1] || '') && !gearLampHint());
+    });
     return libPostTally(L);
   }
-  return [['mb_lib', gearLampHint() ? '\u2026So tired. I\u2019ll go to the Nurse\u2019s Office. The earring\u2019s by the east wall.' : '\u2026So tired. I\u2019ll go to the Nurse\u2019s Office.']];
+  return [['', '<p class="dim">' + (gearLampHint() ? 'Mizuno is out cold on the Archive floor. Something glints by the east wall.' : 'Mizuno is out cold on the Archive floor.') + '</p>']];
 }
 function libPost(done) { W.dlg = true; var k = libRoom(); AU.play('shatter', { gain: 0.9 }); wSparks(); ev('world:lib:post');
   var lamp = W.libN && W.libN.lamp; if (lamp) { lamp.el.style.backgroundImage = 'url(' + IMG.dl_lamp_broken + ')'; lamp.el.classList.remove('on'); }
@@ -36328,10 +36221,7 @@ var LIB_SC = {
     ['ryo', 'The AV Room\u2019s right next door. Let\u2019s go find him, and those tapes.', { mood: 'happy' }]],
   tapekey: [['', '<p class="dim">Taped inside the tape 7 case: a key on an ARCHIVE tag.</p><p><b>Got the back-room key \ud83d\udd11</b></p>'],
     ['aoi', 'So your Big Daigo hid it with the tapes.', { mood: 'neutral' }], ['aoi', 'The Silent Study is in front of the Archive, east of the gallery.', { mood: 'neutral' }]],
-  tapes: [['', lnote('AV log \u00b7 tape 4', '<p>(Mizuno\u2019s voice, level) Day three. The lamp works. Readers in the study room, headphones on, perfectly still. The crack in the floor drinks whatever comes off them. It glows brighter every hour.</p>')],
-    ['', lnote('AV log \u00b7 tape 7', '<p>Daimon cut this crack himself. It runs under the whole school, from the shrine to his gym. The dark comes down it to me. What I take from the students goes up it to him. I know what that does to a man. I let it.</p>')],
-    ['', lnote('AV log \u00b7 tape 9', '<p>(Mizuno\u2019s voice) Day five. Twelve gone, three tonight. Ueda cried for the first hour. By the second she stopped. I told Daimon\u2019s men: the loud ones first. <i>(a long silence)</i> The lamp takes from me too. It is a fair price.</p>')],
-    ['aoi', 'Toward the gym\u2026 That\u2019s the pull on those doors.', { mood: 'neutral' }], ['ryo', 'Later. First the lamp. Then Mizuno.', { hype: 1, mood: 'neutral' }]],
+  tapes: [],
   copier: [['', '<p class="dim">The copier is still warm. A stack of printouts of the committee\u2019s old poster, NOT WHILE I\u2019M HERE: a hand held out between a bully and a first-year. On every copy the hand has been redrawn over the first-year\u2019s mouth, and the caption now reads WHILE I\u2019M HERE.</p>'],
     ['ryo', '{slow}\u201cNot while I\u2019m here.\u201d{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.', { mood: 'neutral' }]],
   crank: [['', '<p class="dim">Ryo leans on the big wheel. Somewhere south, steel groans and a whole run of shelving rumbles back along its rails.</p>'], ['aoi', 'That was the gallery. Its east door should be clear now.', { mood: 'neutral' }]],
@@ -36360,32 +36250,28 @@ var LIB_SC = {
     ['aoi', 'These cracks didn\u2019t come from the building settling. Somebody cut them to end here.', { mood: 'neutral' }], ['ryo', 'Then we find what\u2019s on the other end.', { mood: 'neutral' }]],
   roster: [['', lnote('LIBRARY COMMITTEE \u00b7 roster', '<p>Fourteen members. Eleven names are struck through in purple. Beside each: GYM.</p><p>Pinned under the list, in a first-year\u2019s hand: <i>Please don\u2019t read this one aloud.</i></p>')],
     ['aoi', 'The only room he can\u2019t hear.', { mood: 'neutral' }], ['ryo', 'Not for long.', { mood: 'neutral' }]],
-  motive: [['', '<p class="dim">The Archive. A crack cut straight across the floor leaks purple light, a line too clean to be natural, running toward the gym. A brass lamp glows beside it.</p>'], /* v4.37c (Ernest): a brief talk, then the fight */
+  motive: [['', '<p class="dim">The Archive. A crack cut straight across the floor leaks purple light, a line too clean to be natural, running toward the gym. A brass lamp glows beside it.</p>'], /* v6.7.42 locked Mizuno rewrite */
     ['mb_lib', '{quiet}You came through my library. You freed my readers.{/quiet}{p} Gouki will hear about that.', { mood: 'calm' }],
-    ['ryo', 'Mizuno. Stop. They\u2019re kids.', { mood: 'neutral' }],
-    ['mb_lib', 'Quiet is mine now. Gouki gave it to me.{p} {slow}I\u2019m not giving it back.{/slow}', { mood: 'calm' }],
+    ['ryo', 'They\u2019re our classmates, Mizuno. You fed them to Gouki for a quiet room.', { mood: 'angry' }],
+    ['mb_lib', 'You have no idea how loud this school is, Kazan. Gouki turned the noise off.', { mood: 'calm' }],
     ['mb_lib', 'They cried when I checked their names off. Not a sound once they crossed the gym doors. You should hear how peaceful it is.', { mood: 'smirk' }]],
-  post: [['', '<p class="dim">The Quiet Lamp bursts in a shower of sparks. The purple haze drains out of the crack.</p>'], /* ch1-script D-5 (GGD-193): confession, then the drum reveal */
-    ['', '<p class="dim">Mizuno sags to his knees. He groans. His eyes start to focus.</p>'],
-    ['mb_lib', '\u2026Nngh. My head. Where are the readers?', { mood: 'calm' }],
-    ['mb_lib', 'Gouki came down here himself.{p} {slow}He put his hand on that crack, and it opened.{/slow}', { mood: 'calm' }],
-    ['mb_lib', 'He said I could have all the quiet I wanted.{p} {slow}I only had to send them to his gym.{/slow}', { mood: 'calm' }],
+  post: [['', '<p class="dim">The purple haze drains out of the crack. Mizuno drops to his knees, breathing hard\u2014still staring at his list.</p>'], /* v6.7.42 locked Mizuno post-fight rewrite */
+    ['mb_lib', 'Gouki said I could have all the quiet I wanted. I only had to send them to his gym.', { mood: 'calm' }],
     ['mb_lib', '{slow}Twelve.{/slow} I kept count. Every one was quiet. {slow}It was worth it.{/slow}', { mood: 'calm' }],
-    ['ryo', '{slow}Twelve kids.{/slow} You counted them.', { mood: 'neutral' }],
+    ['ryo', 'Twelve classmates. You handed them over like nothing.', { mood: 'angry' }],
     ['mb_lib', '{quiet}\u2026Every one.{/quiet}', { mood: 'calm' }],
-    ['ryo', 'Then sit with that.', { mood: 'angry' }],
-    ['aoi', 'Leave him, Kazan. The students first.', { mood: 'neutral' }],
+    ['', '<p class="dim">Mizuno slumps flat onto the floor, out cold.</p>'],
     ['@bond', 'mini_mb_lib'],
     ['', '<p class="dim">Something glints by the east wall. An earring, old glass.</p>'],
-    ['', '<p class="dim">Out in the gallery, a chain clatters to the floor. Mizuno limps off toward the Nurse\u2019s Office.</p>'],
-    ['', '<p class="dim">The ceiling speaker clicks on. Breathing, close to the mic.</p>', { pa: 'on' }], /* gouki-pa (Erik t1302u): was one PA line; ch1-script I-2/I-5 line kept verbatim */
-    ['gouki', '{slow}One shelf down.{/slow} Nine in my bleachers.', { pa: 1, mood: 'calm' }],
+    ['', '<p class="dim">Out in the gallery, a chain clatters\u2014the gate is open. Overhead, the ceiling speaker clicks on.</p>', { pa: 'on' }],
+    ['gouki', 'One shelf down, Kazan. Look at you two, playing savior in the dark.', { pa: 1, mood: 'calm' }],
     ['ryo', 'Gouki. Come down here and say that.', { mood: 'angry' }],
-    ['gouki', 'And miss the view? {slow}They sit so still for me, Kazan.{/slow}', { pa: 1, mood: 'smirk' }],
-    ['aoi', 'They\u2019re not yours. We\u2019re taking every one of them back.', { mood: 'angry' }],
-    ['gouki', '{shout}Then hurry.{/shout} {slow}I get hungry when I wait.{/slow}', { pa: 1, mood: 'glare' }],
+    ['gouki', 'And ruin the show? Hear that drumbeat across the courtyard? Kurosawa\u2019s running the Art and Music Wing\u2014and she hates when anyone misses a step.', { pa: 1, mood: 'smirk' }],
+    ['gouki', 'Hurry on over, Kazan. I get hungry when I wait.', { pa: 1, mood: 'glare' }],
+    ['aoi', 'He\u2019s leading us straight into her hall.', { mood: 'neutral' }],
+    ['ryo', 'Good. Then we shut her drum off next.', { mood: 'angry' }],
     ['', '<p class="dim">The speaker clicks off. The stacks go quiet.</p>', { pa: 'off' }]],
-  mizuno2: [['mb_lib', '\u2026So tired. I\u2019ll go to the Nurse\u2019s Office.', { mood: 'calm' }]],
+  mizuno2: [['', '<p class="dim">Mizuno is out cold on the Archive floor.</p>']],
   mizuno3: [['mb_lib', 'The gallery gate is open now. It\u2019s the quick way out. {slow}\u2026Quiet, at last.{/slow}', { mood: 'calm' }]],
   mio2: [['mio', 'I\u2019ll wait here. The machines work, and there\u2019s a first-aid box on the cabinet. Take what you need.', { mood: 'neutral' }], ['mio', 'He sat me down himself. He said ten minutes. Please don\u2019t let him do it to anyone else.', { mood: 'sad' }]],
   mioB: [['mio', 'He walked past the committee room door and didn\u2019t look in. I keep thinking I should feel glad.', { mood: 'neutral' }]]
@@ -50240,7 +50126,7 @@ function owFogTick(X, v, sim, fa) {
 /* ===== CH1 OVERHAUL ITEM 2 (4-Beat Painted Taken Cutscene) & ITEM 3 (Rolling Smog Walls, 2-Part Gym Smog Combo, 12 Outdoor Drag-Off Events) ===== */
 var HINA_TAKEN_BEATS = [
   { kind: 'drag', img: 'assets/ch1-scenes/taken_hina_v2_b1_drag.webp', who: 'LIBRARY HALLWAY', txt: 'Nishino Hina fights every step—her ribbon and notebook scatter across the floor as two hollow students haul her into the haze.', ms: 4800 },
-  { kind: 'mizuno', img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 4800 },
+  { kind: 'mizuno', boss: 'mizuno', img: 'assets/ch1-scenes/taken_hina_v2_b2_mizuno.webp', who: 'MIZUNO SHO', txt: '“Nishino, Hina. Checked off.”', ms: 4800 },
   { kind: 'drain', img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out of her—until nothing is left to fight back.', ms: 4800 },
   { kind: 'collapsed', img: 'assets/ch1-scenes/taken_hina_v2_b4_collapsed.webp', who: 'GYM FLOOR', txt: 'She collapses onto the varnished boards and does not move again.', ms: 4200 },
   { pa: 1, who: '◉ SCHOOL PA · GŌKI DAIMON', txt: '“Another one brought home.”', ms: 2600 }
@@ -50266,7 +50152,7 @@ function ch1TakenBeatsFor(rawKey) {
   var B2 = CH1_TAKEN_BOSS[D.boss] || CH1_TAKEN_BOSS.mizuno;
   return [
     { kind: 'drag', img: 'assets/ch1-scenes/taken_' + k + '_b1_drag.webp', who: D.loc, txt: 'Two shadows haul ' + D.name + ' out of the room—leaving only their ' + D.label + ' behind on the floor.', ms: 4600 },
-    { kind: 'mizuno', img: B2.img, who: B2.who, txt: B2.line(D.name), ms: 4600 },
+    { kind: 'mizuno', boss: D.boss, img: B2.img, who: B2.who, txt: B2.line(D.name), ms: 4600 },
     { kind: 'drain', img: 'assets/ch1-scenes/taken_hina_v2_b3_drain.webp', who: 'GYM MAIN COURT', txt: 'Inside the gym, Gōki’s grip pulls the light straight out—until nothing is left to fight back.', ms: 4600 },
     { kind: 'collapsed', img: 'assets/ch1-scenes/taken_' + k + '_b4_collapsed.webp', who: 'GYM FLOOR', txt: D.name + ' collapses onto the varnished boards and does not move again.', ms: 4200 },
     { pa: 1, who: '◉ SCHOOL PA · GŌKI DAIMON', txt: '“Another one brought home.”', ms: 2600 }
@@ -50611,12 +50497,14 @@ function playHinaTakenCutscene(done, opt) {
     return c;
   }
 
-  function drawBeat2Mizuno(g, im, vw, vh, elap, u) {
+  function drawBeat2Mizuno(g, im, vw, vh, elap, u, isMizuno) {
     var iw = im.naturalWidth || 720, ih = im.naturalHeight || 1280;
-    /* Mizuno foreground stays chillingly rock-steady (tiny slow push-in only, zero shake) */
+    /* Foreground stays chillingly rock-steady (tiny slow push-in only, zero shake) */
     var sc = 1.03 + u * 0.045;
     beginImgSpace(g, vw, vh, iw, ih, sc, 0, -u * 6, 0);
     g.drawImage(im, 0, 0, iw, ih);
+    /* v6.7.42 (Ernest t6143u/t6144u/t6150u): Lock Mizuno doorway jolt, paper patch, red pen stroke, stylus nib, and glasses glint strictly to Mizuno only */
+    if (!isMizuno) { g.restore(); return; }
 
     /* 1. LEFT DOORWAY: Sharp physical struggle jolts & churning purple smog as Hina fights the two enforcers */
     var stCyc = (elap / 680);
@@ -51025,7 +50913,7 @@ function playHinaTakenCutscene(done, opt) {
       var u = Math.max(0, Math.min(1, elap / Math.max(1, beatDur)));
       if (im && im.complete && im.naturalWidth > 0) {
         if (B.kind === 'drag') drawBeat1Drag(ctx, im, sz.w, sz.h, elap, u);
-        else if (B.kind === 'mizuno') drawBeat2Mizuno(ctx, im, sz.w, sz.h, elap, u);
+        else if (B.kind === 'mizuno') drawBeat2Mizuno(ctx, im, sz.w, sz.h, elap, u, (B.boss || 'mizuno') === 'mizuno');
         else if (B.kind === 'drain') drawBeat3Drain(ctx, im, sz.w, sz.h, elap, u);
         else drawBeat4Collapsed(ctx, im, sz.w, sz.h, elap);
       }
@@ -51035,16 +50923,144 @@ function playHinaTakenCutscene(done, opt) {
     if (_takenCur) _takenCur.raf = rafId;
   }
 
+  /* v6.7.42: #takenCut 24-student layered audio (locked mixing spec: voice/narrator 0.74, gentle BGM duck 0.70, audio-synced hold, unskippable) */
+  var _tcAudioNodes = [], _tcAudioTok = 0, _tcManP = null, _tcBufs = {};
+  function tcAudioCtx() {
+    try {
+      if (AU && AU.wake) AU.wake();
+      if (AU && AU.ctx) return AU.ctx;
+      if (root.AudioContext || root.webkitAudioContext) {
+        if (!root.__tcAc) root.__tcAc = new (root.AudioContext || root.webkitAudioContext)();
+        if (root.__tcAc.state === 'suspended') root.__tcAc.resume().catch(function () {});
+        return root.__tcAc;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function tcStopAudio() {
+    _tcAudioTok++;
+    for (var k = 0; k < _tcAudioNodes.length; k++) {
+      try { _tcAudioNodes[k].s.stop(0); } catch (e0) {}
+      try { _tcAudioNodes[k].s.disconnect(); _tcAudioNodes[k].g.disconnect(); } catch (e1) {}
+    }
+    _tcAudioNodes.length = 0;
+  }
+  function tcDuck(on) {
+    try { if (AU && typeof AU.duckK === 'function') AU.duckK(on ? 0.70 : 1.0, 0.14); } catch (e) {}
+  }
+  function tcLoadMan() {
+    if (root.__tcMan) return Promise.resolve(root.__tcMan);
+    if (_tcManP) return _tcManP;
+    var u = 'voice_pack/ch1/taken/manifest.json' + (root.FFF_BUILD ? '?v=' + encodeURIComponent(root.FFF_BUILD) : '');
+    _tcManP = fetch(u, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j) root.__tcMan = j;
+      return j;
+    }).catch(function () { return null; });
+    return _tcManP;
+  }
+  function tcLoadBuf(base, fname) {
+    if (!fname) return Promise.resolve(null);
+    var url = base + fname;
+    if (_tcBufs[url]) return Promise.resolve(_tcBufs[url]);
+    var ac = tcAudioCtx();
+    if (!ac) return Promise.resolve(null);
+    var q = url + (root.FFF_BUILD ? '?v=' + encodeURIComponent(root.FFF_BUILD) : '');
+    return fetch(q, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (ab) {
+      if (!ab) return null;
+      return ac.decodeAudioData(ab.slice(0));
+    }).then(function (buf) {
+      if (buf) _tcBufs[url] = buf;
+      return buf;
+    }).catch(function () { return null; });
+  }
+  function tcPlayBuf(buf, delaySec, gainVal) {
+    if (!buf) return 0;
+    var ac = tcAudioCtx();
+    if (!ac) return buf.duration || 0;
+    try { if (ac.state === 'suspended') ac.resume().catch(function () {}); } catch (eR) {}
+    var s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = buf;
+    var master = (AU && typeof AU.sfxVol === 'function') ? AU.sfxVol() : 1;
+    var peak = gainVal * Math.max(0, Math.min(1, master));
+    g.gain.value = peak;
+    var dest = (AU && typeof AU.bus === 'function' && AU.bus('story')) || (AU && (AU.vox || AU.master)) || ac.destination;
+    s.connect(g); g.connect(dest);
+    var t0 = ac.currentTime + Math.max(0, delaySec || 0);
+    s.start(t0);
+    var rec = { s: s, g: g };
+    _tcAudioNodes.push(rec);
+    s.onended = function () {
+      var ii = _tcAudioNodes.indexOf(rec);
+      if (ii >= 0) _tcAudioNodes.splice(ii, 1);
+      try { s.disconnect(); g.disconnect(); } catch (e2) {}
+    };
+    return (delaySec || 0) + (buf.duration || 0);
+  }
+  function tcPlayCardAudio(cardIdx, baseMs, scale, onDurReady) {
+    tcStopAudio();
+    var myTok = _tcAudioTok;
+    if (AU && AU.muted && AU.muted()) { onDurReady(Math.round(baseMs / scale)); return; }
+    tcLoadMan().then(function (man) {
+      if (closed || myTok !== _tcAudioTok || !man || !man.students) { onDurReady(Math.round(baseMs / scale)); return; }
+      var st = man.students[_TKEY] || man.students.hina;
+      if (!st) { onDurReady(Math.round(baseMs / scale)); return; }
+      var base = man.base || 'voice_pack/ch1/taken/';
+      var files = [];
+      if (cardIdx === 0) files = [st.c1.drag, st.c1.react, st.c1.drop, st.c1.nar];
+      else if (cardIdx === 1) files = [st.c2.foley, st.c2.boss];
+      else if (cardIdx === 2) files = [st.c3.drain, st.c3.gasp, st.c3.nar];
+      else if (cardIdx === 3) files = [st.c4.drop, st.c4.nar];
+      else if (cardIdx === 4) files = [st.c5.pa];
+      Promise.all(files.map(function (fn) { return tcLoadBuf(base, fn); })).then(function (bufs) {
+        if (closed || myTok !== _tcAudioTok) return;
+        var endSec = 0;
+        if (cardIdx === 0) {
+          var dDrag = tcPlayBuf(bufs[0], 0.04, 0.56);
+          var dReact = tcPlayBuf(bufs[1], 0.08, 0.74);
+          var dDrop = tcPlayBuf(bufs[2], 1.25, 0.48);
+          var narStart = Math.max(1.6, dReact + 0.22);
+          var dNar1 = tcPlayBuf(bufs[3], narStart, 0.74);
+          endSec = Math.max(dDrag, dReact, dDrop, dNar1);
+        } else if (cardIdx === 1) {
+          var dFol = tcPlayBuf(bufs[0], 0.05, 0.58);
+          var dBoss = tcPlayBuf(bufs[1], 0.35, 0.74);
+          endSec = Math.max(dFol, dBoss);
+        } else if (cardIdx === 2) {
+          var dDrain = tcPlayBuf(bufs[0], 0.04, 0.62);
+          var dGasp = tcPlayBuf(bufs[1], 0.55, 0.70);
+          var dNar3 = tcPlayBuf(bufs[2], 1.45, 0.74);
+          endSec = Math.max(dDrain, dGasp, dNar3);
+        } else if (cardIdx === 3) {
+          var dThud = tcPlayBuf(bufs[0], 0.05, 0.82);
+          var dNar4 = tcPlayBuf(bufs[1], 0.85, 0.74);
+          endSec = Math.max(dThud, dNar4);
+        } else if (cardIdx === 4) {
+          endSec = tcPlayBuf(bufs[0], 0.08, 0.74);
+        }
+        var syncedMs = endSec > 0 ? Math.max(baseMs, Math.round((endSec + 0.50) * 1000)) : baseMs;
+        onDurReady(Math.round(syncedMs / scale));
+      });
+    });
+  }
+  try { if (root.CH1_VOICE && typeof root.CH1_VOICE.stop === 'function') root.CH1_VOICE.stop('takenCut'); } catch (eV) {}
+  tcDuck(true);
+  tcLoadMan();
   W.cut = true; W.dlg = true;
+  skipBtn.style.display = 'none';
+  skipBtn.disabled = true;
   host.classList.add('on');
   ev('world:taken:' + _TKEY + ':start');
   function finish() {
     if (closed) return; closed = true;
+    tcStopAudio();
+    tcDuck(false);
     if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm);
     if (rafId) cancelAnimationFrame(rafId);
     _takenCur = null;
     host.classList.remove('on');
     cv.classList.remove('on', 'hard');
+    skipBtn.style.display = '';
+    skipBtn.disabled = false;
     W.cut = false; W.dlg = false;
     ev('world:taken:' + _TKEY + ':end');
     if (typeof done === 'function') done();
@@ -51052,6 +51068,7 @@ function playHinaTakenCutscene(done, opt) {
   function showBeat(i) {
     if (closed) return;
     if (i >= _BEATS.length) { finish(); return; }
+    if (_takenCur && _takenCur.tm) { clearTimeout(_takenCur.tm); _takenCur.tm = null; }
     idx = i;
     var B = _BEATS[i];
     var scale = opt.speed || 1;
@@ -51062,7 +51079,7 @@ function playHinaTakenCutscene(done, opt) {
       cv.classList.remove('on', 'hard'); capEl.classList.remove('on');
       paTag.textContent = B.who; paLine.textContent = B.txt;
       paEl.classList.add('on');
-      try { if (AU && AU.play) AU.play('rumble', { gain: 0.35 }); } catch (e) {}
+      try { if (AU && AU.play) AU.play('rumble', { gain: 0.18 }); } catch (e) {}
     } else {
       paEl.classList.remove('on');
       if (B.kind === 'collapsed') {
@@ -51075,13 +51092,20 @@ function playHinaTakenCutscene(done, opt) {
       capB.textContent = B.who; capS.textContent = B.txt;
       capEl.classList.add('on');
     }
-    if (!opt.manual) {
-      _takenCur.tm = setTimeout(function () { showBeat(i + 1); }, beatDur);
-    }
+    tcPlayCardAudio(i, B.ms, scale, function (actualMs) {
+      if (closed || idx !== i) return;
+      beatDur = actualMs;
+      if (!opt.manual) {
+        if (_takenCur.tm) clearTimeout(_takenCur.tm);
+        var elapsed = performance.now() - beatStart;
+        var rem = Math.max(80, actualMs - elapsed);
+        _takenCur.tm = setTimeout(function () { showBeat(i + 1); }, rem);
+      }
+    });
   }
   _takenCur = { showBeat: showBeat, finish: finish, tm: null, raf: 0, getBeat: function () { return idx; } };
-  skipBtn.onclick = function (e) { e.stopPropagation(); finish(); };
-  host.onclick = function () { if (_takenCur && _takenCur.tm) clearTimeout(_takenCur.tm); showBeat(idx + 1); };
+  skipBtn.onclick = null;
+  host.onclick = null;
   showBeat(opt.startBeat || 0);
   rafId = requestAnimationFrame(renderFrame);
   _takenCur.raf = rafId;
@@ -131750,7 +131774,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   var DIR = 'voice_pack/battle_v2/';
   var VER = '?v=v6742';
   /* All 354 v2 clips: id -> relative mp3 path under voice_pack/battle_v2/ */
-  var CLIPS = {"ryo_sig_ember_breaker":"signature/ryo/ryo_sig_ember_breaker.mp3","ryo_sig_detention_slip":"signature/ryo/ryo_sig_detention_slip.mp3","ryo_sig_hundred_fist_barrage":"signature/ryo/ryo_sig_hundred_fist_barrage.mp3","aoi_sig_hundred_petal_cut":"signature/aoi/aoi_sig_hundred_petal_cut.mp3","aoi_sig_five_step_cut":"signature/aoi/aoi_sig_five_step_cut.mp3","aoi_sig_wildfire_rush":"signature/aoi/aoi_sig_wildfire_rush.mp3","ryo_battle_start_1":"battle/ryo/ryo_battle_start_1.mp3","ryo_battle_start_2":"battle/ryo/ryo_battle_start_2.mp3","ryo_start_03":"battle/ryo/ryo_start_03.mp3","ryo_start_04":"battle/ryo/ryo_start_04.mp3","ryo_start_05":"battle/ryo/ryo_start_05.mp3","ryo_start_06":"battle/ryo/ryo_start_06.mp3","ryo_start_07":"battle/ryo/ryo_start_07.mp3","ryo_start_08":"battle/ryo/ryo_start_08.mp3","ryo_start_09":"battle/ryo/ryo_start_09.mp3","ryo_start_10":"battle/ryo/ryo_start_10.mp3","ryo_taunt_eat_this":"battle/ryo/ryo_taunt_eat_this.mp3","ryo_taunt_02":"battle/ryo/ryo_taunt_02.mp3","ryo_taunt_03":"battle/ryo/ryo_taunt_03.mp3","ryo_taunt_04":"battle/ryo/ryo_taunt_04.mp3","ryo_taunt_05":"battle/ryo/ryo_taunt_05.mp3","ryo_taunt_06":"battle/ryo/ryo_taunt_06.mp3","ryo_taunt_07":"battle/ryo/ryo_taunt_07.mp3","ryo_taunt_08":"battle/ryo/ryo_taunt_08.mp3","ryo_taunt_09":"battle/ryo/ryo_taunt_09.mp3","ryo_taunt_10":"battle/ryo/ryo_taunt_10.mp3","ryo_hurt_cheap_shot":"battle/ryo/ryo_hurt_cheap_shot.mp3","ryo_hurt_02":"battle/ryo/ryo_hurt_02.mp3","ryo_hurt_03":"battle/ryo/ryo_hurt_03.mp3","ryo_hurt_04":"battle/ryo/ryo_hurt_04.mp3","ryo_hurt_05":"battle/ryo/ryo_hurt_05.mp3","ryo_hurt_06":"battle/ryo/ryo_hurt_06.mp3","ryo_hurt_07":"battle/ryo/ryo_hurt_07.mp3","ryo_hurt_08":"battle/ryo/ryo_hurt_08.mp3","ryo_hurt_09":"battle/ryo/ryo_hurt_09.mp3","ryo_hurt_10":"battle/ryo/ryo_hurt_10.mp3","ryo_victory_stay_down":"battle/ryo/ryo_victory_stay_down.mp3","ryo_victory_02":"battle/ryo/ryo_victory_02.mp3","ryo_victory_03":"battle/ryo/ryo_victory_03.mp3","ryo_victory_04":"battle/ryo/ryo_victory_04.mp3","ryo_victory_05":"battle/ryo/ryo_victory_05.mp3","ryo_victory_06":"battle/ryo/ryo_victory_06.mp3","ryo_victory_07":"battle/ryo/ryo_victory_07.mp3","ryo_victory_08":"battle/ryo/ryo_victory_08.mp3","ryo_victory_09":"battle/ryo/ryo_victory_09.mp3","ryo_victory_10":"battle/ryo/ryo_victory_10.mp3","ryo_kiai_1":"battle/ryo/ryo_kiai_1.mp3","ryo_kiai_2":"battle/ryo/ryo_kiai_2.mp3","ryo_kiai_3":"battle/ryo/ryo_kiai_3.mp3","ryo_kiai_04":"battle/ryo/ryo_kiai_04.mp3","ryo_kiai_05":"battle/ryo/ryo_kiai_05.mp3","ryo_kiai_06":"battle/ryo/ryo_kiai_06.mp3","ryo_kiai_07":"battle/ryo/ryo_kiai_07.mp3","ryo_kiai_08":"battle/ryo/ryo_kiai_08.mp3","ryo_kiai_09":"battle/ryo/ryo_kiai_09.mp3","ryo_kiai_10":"battle/ryo/ryo_kiai_10.mp3","aoi_battle_start_1":"battle/aoi/aoi_battle_start_1.mp3","aoi_battle_start_2":"battle/aoi/aoi_battle_start_2.mp3","aoi_start_03":"battle/aoi/aoi_start_03.mp3","aoi_start_04":"battle/aoi/aoi_start_04.mp3","aoi_start_05":"battle/aoi/aoi_start_05.mp3","aoi_start_06":"battle/aoi/aoi_start_06.mp3","aoi_start_07":"battle/aoi/aoi_start_07.mp3","aoi_start_08":"battle/aoi/aoi_start_08.mp3","aoi_start_09":"battle/aoi/aoi_start_09.mp3","aoi_start_10":"battle/aoi/aoi_start_10.mp3","aoi_counter_open":"battle/aoi/aoi_counter_open.mp3","aoi_taunt_02":"battle/aoi/aoi_taunt_02.mp3","aoi_taunt_03":"battle/aoi/aoi_taunt_03.mp3","aoi_taunt_04":"battle/aoi/aoi_taunt_04.mp3","aoi_taunt_05":"battle/aoi/aoi_taunt_05.mp3","aoi_taunt_06":"battle/aoi/aoi_taunt_06.mp3","aoi_taunt_07":"battle/aoi/aoi_taunt_07.mp3","aoi_taunt_08":"battle/aoi/aoi_taunt_08.mp3","aoi_taunt_09":"battle/aoi/aoi_taunt_09.mp3","aoi_taunt_10":"battle/aoi/aoi_taunt_10.mp3","aoi_hurt":"battle/aoi/aoi_hurt.mp3","aoi_hurt_02":"battle/aoi/aoi_hurt_02.mp3","aoi_hurt_03":"battle/aoi/aoi_hurt_03.mp3","aoi_hurt_04":"battle/aoi/aoi_hurt_04.mp3","aoi_hurt_05":"battle/aoi/aoi_hurt_05.mp3","aoi_hurt_06":"battle/aoi/aoi_hurt_06.mp3","aoi_hurt_07":"battle/aoi/aoi_hurt_07.mp3","aoi_hurt_08":"battle/aoi/aoi_hurt_08.mp3","aoi_hurt_09":"battle/aoi/aoi_hurt_09.mp3","aoi_hurt_10":"battle/aoi/aoi_hurt_10.mp3","aoi_victory":"battle/aoi/aoi_victory.mp3","aoi_victory_02":"battle/aoi/aoi_victory_02.mp3","aoi_victory_03":"battle/aoi/aoi_victory_03.mp3","aoi_victory_04":"battle/aoi/aoi_victory_04.mp3","aoi_victory_05":"battle/aoi/aoi_victory_05.mp3","aoi_victory_06":"battle/aoi/aoi_victory_06.mp3","aoi_victory_07":"battle/aoi/aoi_victory_07.mp3","aoi_victory_08":"battle/aoi/aoi_victory_08.mp3","aoi_victory_09":"battle/aoi/aoi_victory_09.mp3","aoi_victory_10":"battle/aoi/aoi_victory_10.mp3","aoi_kiai_1":"battle/aoi/aoi_kiai_1.mp3","aoi_kiai_2":"battle/aoi/aoi_kiai_2.mp3","aoi_kiai_3":"battle/aoi/aoi_kiai_3.mp3","aoi_kiai_04":"battle/aoi/aoi_kiai_04.mp3","aoi_kiai_05":"battle/aoi/aoi_kiai_05.mp3","aoi_kiai_06":"battle/aoi/aoi_kiai_06.mp3","aoi_kiai_07":"battle/aoi/aoi_kiai_07.mp3","aoi_kiai_08":"battle/aoi/aoi_kiai_08.mp3","aoi_kiai_09":"battle/aoi/aoi_kiai_09.mp3","aoi_kiai_10":"battle/aoi/aoi_kiai_10.mp3","ryo_ember_breaker":"battle/ryo/ryo_ember_breaker.mp3","aoi_special_strike":"battle/aoi/aoi_special_strike.mp3","ryo_trash_hi_01":"trash/ryo/ryo_trash_hi_01.mp3","ryo_trash_hi_02":"trash/ryo/ryo_trash_hi_02.mp3","ryo_trash_hi_03":"trash/ryo/ryo_trash_hi_03.mp3","ryo_trash_hi_04":"trash/ryo/ryo_trash_hi_04.mp3","ryo_trash_hi_05":"trash/ryo/ryo_trash_hi_05.mp3","ryo_trash_hi_06":"trash/ryo/ryo_trash_hi_06.mp3","ryo_trash_lo_01":"trash/ryo/ryo_trash_lo_01.mp3","ryo_trash_lo_02":"trash/ryo/ryo_trash_lo_02.mp3","ryo_trash_lo_03":"trash/ryo/ryo_trash_lo_03.mp3","ryo_trash_lo_04":"trash/ryo/ryo_trash_lo_04.mp3","ryo_trash_lo_05":"trash/ryo/ryo_trash_lo_05.mp3","ryo_trash_lo_06":"trash/ryo/ryo_trash_lo_06.mp3","aoi_trash_hi_01":"trash/aoi/aoi_trash_hi_01.mp3","aoi_trash_hi_02":"trash/aoi/aoi_trash_hi_02.mp3","aoi_trash_hi_03":"trash/aoi/aoi_trash_hi_03.mp3","aoi_trash_hi_04":"trash/aoi/aoi_trash_hi_04.mp3","aoi_trash_hi_05":"trash/aoi/aoi_trash_hi_05.mp3","aoi_trash_hi_06":"trash/aoi/aoi_trash_hi_06.mp3","aoi_trash_lo_01":"trash/aoi/aoi_trash_lo_01.mp3","aoi_trash_lo_02":"trash/aoi/aoi_trash_lo_02.mp3","aoi_trash_lo_03":"trash/aoi/aoi_trash_lo_03.mp3","aoi_trash_lo_04":"trash/aoi/aoi_trash_lo_04.mp3","aoi_trash_lo_05":"trash/aoi/aoi_trash_lo_05.mp3","aoi_trash_lo_06":"trash/aoi/aoi_trash_lo_06.mp3","duo_trash_01_ryo":"duo/ryo/duo_trash_01_ryo.mp3","duo_trash_01_aoi":"duo/aoi/duo_trash_01_aoi.mp3","duo_trash_02_ryo":"duo/ryo/duo_trash_02_ryo.mp3","duo_trash_02_aoi":"duo/aoi/duo_trash_02_aoi.mp3","duo_trash_03_ryo":"duo/ryo/duo_trash_03_ryo.mp3","duo_trash_03_aoi":"duo/aoi/duo_trash_03_aoi.mp3","duo_gouki_fierce_ryo":"duo/ryo/duo_gouki_fierce_ryo.mp3","duo_gouki_strategic_ryo":"duo/ryo/duo_gouki_strategic_ryo.mp3","duo_gouki_balanced_ryo":"duo/ryo/duo_gouki_balanced_ryo.mp3","bully1_defeat_01":"enemy/defeat/bully1_defeat_01.mp3","bully1_defeat_02":"enemy/defeat/bully1_defeat_02.mp3","bully1_defeat_03":"enemy/defeat/bully1_defeat_03.mp3","bully1_defeat_04":"enemy/defeat/bully1_defeat_04.mp3","bully2_defeat_01":"enemy/defeat/bully2_defeat_01.mp3","bully2_defeat_02":"enemy/defeat/bully2_defeat_02.mp3","bully2_defeat_03":"enemy/defeat/bully2_defeat_03.mp3","bully2_defeat_04":"enemy/defeat/bully2_defeat_04.mp3","bully3_defeat_01":"enemy/defeat/bully3_defeat_01.mp3","bully3_defeat_02":"enemy/defeat/bully3_defeat_02.mp3","bully3_defeat_03":"enemy/defeat/bully3_defeat_03.mp3","bully3_defeat_04":"enemy/defeat/bully3_defeat_04.mp3","bully4_defeat_01":"enemy/defeat/bully4_defeat_01.mp3","bully4_defeat_02":"enemy/defeat/bully4_defeat_02.mp3","bully4_defeat_03":"enemy/defeat/bully4_defeat_03.mp3","bully4_defeat_04":"enemy/defeat/bully4_defeat_04.mp3","tut1_defeat_01":"enemy/defeat/tut1_defeat_01.mp3","tut1_defeat_02":"enemy/defeat/tut1_defeat_02.mp3","tut1_defeat_03":"enemy/defeat/tut1_defeat_03.mp3","tut1_defeat_04":"enemy/defeat/tut1_defeat_04.mp3","tut2_defeat_01":"enemy/defeat/tut2_defeat_01.mp3","tut2_defeat_02":"enemy/defeat/tut2_defeat_02.mp3","tut2_defeat_03":"enemy/defeat/tut2_defeat_03.mp3","tut2_defeat_04":"enemy/defeat/tut2_defeat_04.mp3","tut3_defeat_01":"enemy/defeat/tut3_defeat_01.mp3","tut3_defeat_02":"enemy/defeat/tut3_defeat_02.mp3","tut3_defeat_03":"enemy/defeat/tut3_defeat_03.mp3","tut3_defeat_04":"enemy/defeat/tut3_defeat_04.mp3","hollow_defeat_01":"enemy/defeat/hollow_defeat_01.mp3","hollow_defeat_02":"enemy/defeat/hollow_defeat_02.mp3","hollow_defeat_03":"enemy/defeat/hollow_defeat_03.mp3","hollow_defeat_04":"enemy/defeat/hollow_defeat_04.mp3","drum_defeat_01":"enemy/defeat/drum_defeat_01.mp3","drum_defeat_02":"enemy/defeat/drum_defeat_02.mp3","drum_defeat_03":"enemy/defeat/drum_defeat_03.mp3","drum_defeat_04":"enemy/defeat/drum_defeat_04.mp3","paint_defeat_01":"enemy/defeat/paint_defeat_01.mp3","paint_defeat_02":"enemy/defeat/paint_defeat_02.mp3","paint_defeat_03":"enemy/defeat/paint_defeat_03.mp3","paint_defeat_04":"enemy/defeat/paint_defeat_04.mp3","hall_mon_defeat_01":"enemy/defeat/hall_mon_defeat_01.mp3","hall_mon_defeat_02":"enemy/defeat/hall_mon_defeat_02.mp3","hall_mon_defeat_03":"enemy/defeat/hall_mon_defeat_03.mp3","hall_mon_defeat_04":"enemy/defeat/hall_mon_defeat_04.mp3","ryo_reply_threat_C":"enemy/hero_reply/ryo_reply_threat_C.mp3","ryo_reply_threat_B":"enemy/hero_reply/ryo_reply_threat_B.mp3","ryo_reply_threat_A":"enemy/hero_reply/ryo_reply_threat_A.mp3","ryo_reply_threat_S":"enemy/hero_reply/ryo_reply_threat_S.mp3","ryo_reply_excuse_C":"enemy/hero_reply/ryo_reply_excuse_C.mp3","ryo_reply_excuse_B":"enemy/hero_reply/ryo_reply_excuse_B.mp3","ryo_reply_excuse_A":"enemy/hero_reply/ryo_reply_excuse_A.mp3","ryo_reply_excuse_S":"enemy/hero_reply/ryo_reply_excuse_S.mp3","ryo_reply_plea_C":"enemy/hero_reply/ryo_reply_plea_C.mp3","ryo_reply_plea_B":"enemy/hero_reply/ryo_reply_plea_B.mp3","ryo_reply_plea_A":"enemy/hero_reply/ryo_reply_plea_A.mp3","ryo_reply_plea_S":"enemy/hero_reply/ryo_reply_plea_S.mp3","ryo_reply_insult_C":"enemy/hero_reply/ryo_reply_insult_C.mp3","ryo_reply_insult_B":"enemy/hero_reply/ryo_reply_insult_B.mp3","ryo_reply_insult_A":"enemy/hero_reply/ryo_reply_insult_A.mp3","ryo_reply_insult_S":"enemy/hero_reply/ryo_reply_insult_S.mp3","ryo_reply_callout_C":"enemy/hero_reply/ryo_reply_callout_C.mp3","ryo_reply_callout_B":"enemy/hero_reply/ryo_reply_callout_B.mp3","ryo_reply_callout_A":"enemy/hero_reply/ryo_reply_callout_A.mp3","ryo_reply_callout_S":"enemy/hero_reply/ryo_reply_callout_S.mp3","ryo_reply_daze_C":"enemy/hero_reply/ryo_reply_daze_C.mp3","ryo_reply_daze_B":"enemy/hero_reply/ryo_reply_daze_B.mp3","ryo_reply_daze_A":"enemy/hero_reply/ryo_reply_daze_A.mp3","ryo_reply_daze_S":"enemy/hero_reply/ryo_reply_daze_S.mp3","ryo_reply_pride_C":"enemy/hero_reply/ryo_reply_pride_C.mp3","ryo_reply_pride_B":"enemy/hero_reply/ryo_reply_pride_B.mp3","ryo_reply_pride_A":"enemy/hero_reply/ryo_reply_pride_A.mp3","ryo_reply_pride_S":"enemy/hero_reply/ryo_reply_pride_S.mp3","ryo_reply_surrender_C":"enemy/hero_reply/ryo_reply_surrender_C.mp3","ryo_reply_surrender_B":"enemy/hero_reply/ryo_reply_surrender_B.mp3","ryo_reply_surrender_A":"enemy/hero_reply/ryo_reply_surrender_A.mp3","ryo_reply_surrender_S":"enemy/hero_reply/ryo_reply_surrender_S.mp3","aoi_reply_threat_C":"enemy/hero_reply/aoi_reply_threat_C.mp3","aoi_reply_threat_B":"enemy/hero_reply/aoi_reply_threat_B.mp3","aoi_reply_threat_A":"enemy/hero_reply/aoi_reply_threat_A.mp3","aoi_reply_threat_S":"enemy/hero_reply/aoi_reply_threat_S.mp3","aoi_reply_excuse_C":"enemy/hero_reply/aoi_reply_excuse_C.mp3","aoi_reply_excuse_B":"enemy/hero_reply/aoi_reply_excuse_B.mp3","aoi_reply_excuse_A":"enemy/hero_reply/aoi_reply_excuse_A.mp3","aoi_reply_excuse_S":"enemy/hero_reply/aoi_reply_excuse_S.mp3","aoi_reply_plea_C":"enemy/hero_reply/aoi_reply_plea_C.mp3","aoi_reply_plea_B":"enemy/hero_reply/aoi_reply_plea_B.mp3","aoi_reply_plea_A":"enemy/hero_reply/aoi_reply_plea_A.mp3","aoi_reply_plea_S":"enemy/hero_reply/aoi_reply_plea_S.mp3","aoi_reply_insult_C":"enemy/hero_reply/aoi_reply_insult_C.mp3","aoi_reply_insult_B":"enemy/hero_reply/aoi_reply_insult_B.mp3","aoi_reply_insult_A":"enemy/hero_reply/aoi_reply_insult_A.mp3","aoi_reply_insult_S":"enemy/hero_reply/aoi_reply_insult_S.mp3","aoi_reply_callout_C":"enemy/hero_reply/aoi_reply_callout_C.mp3","aoi_reply_callout_B":"enemy/hero_reply/aoi_reply_callout_B.mp3","aoi_reply_callout_A":"enemy/hero_reply/aoi_reply_callout_A.mp3","aoi_reply_callout_S":"enemy/hero_reply/aoi_reply_callout_S.mp3","aoi_reply_daze_C":"enemy/hero_reply/aoi_reply_daze_C.mp3","aoi_reply_daze_B":"enemy/hero_reply/aoi_reply_daze_B.mp3","aoi_reply_daze_A":"enemy/hero_reply/aoi_reply_daze_A.mp3","aoi_reply_daze_S":"enemy/hero_reply/aoi_reply_daze_S.mp3","aoi_reply_pride_C":"enemy/hero_reply/aoi_reply_pride_C.mp3","aoi_reply_pride_B":"enemy/hero_reply/aoi_reply_pride_B.mp3","aoi_reply_pride_A":"enemy/hero_reply/aoi_reply_pride_A.mp3","aoi_reply_pride_S":"enemy/hero_reply/aoi_reply_pride_S.mp3","aoi_reply_surrender_C":"enemy/hero_reply/aoi_reply_surrender_C.mp3","aoi_reply_surrender_B":"enemy/hero_reply/aoi_reply_surrender_B.mp3","aoi_reply_surrender_A":"enemy/hero_reply/aoi_reply_surrender_A.mp3","aoi_reply_surrender_S":"enemy/hero_reply/aoi_reply_surrender_S.mp3","mb_field_defeat_vs_ryo":"subboss/defeat/mb_field_defeat_vs_ryo.mp3","mb_field_defeat_vs_aoi":"subboss/defeat/mb_field_defeat_vs_aoi.mp3","mb_field_reply_ryo_C":"subboss/hero_reply/mb_field_reply_ryo_C.mp3","mb_field_reply_ryo_B":"subboss/hero_reply/mb_field_reply_ryo_B.mp3","mb_field_reply_ryo_A":"subboss/hero_reply/mb_field_reply_ryo_A.mp3","mb_field_reply_ryo_S":"subboss/hero_reply/mb_field_reply_ryo_S.mp3","mb_field_reply_aoi_C":"subboss/hero_reply/mb_field_reply_aoi_C.mp3","mb_field_reply_aoi_B":"subboss/hero_reply/mb_field_reply_aoi_B.mp3","mb_field_reply_aoi_A":"subboss/hero_reply/mb_field_reply_aoi_A.mp3","mb_field_reply_aoi_S":"subboss/hero_reply/mb_field_reply_aoi_S.mp3","mb_cafe_defeat_vs_ryo":"subboss/defeat/mb_cafe_defeat_vs_ryo.mp3","mb_cafe_defeat_vs_aoi":"subboss/defeat/mb_cafe_defeat_vs_aoi.mp3","mb_cafe_reply_ryo_C":"subboss/hero_reply/mb_cafe_reply_ryo_C.mp3","mb_cafe_reply_ryo_B":"subboss/hero_reply/mb_cafe_reply_ryo_B.mp3","mb_cafe_reply_ryo_A":"subboss/hero_reply/mb_cafe_reply_ryo_A.mp3","mb_cafe_reply_ryo_S":"subboss/hero_reply/mb_cafe_reply_ryo_S.mp3","mb_cafe_reply_aoi_C":"subboss/hero_reply/mb_cafe_reply_aoi_C.mp3","mb_cafe_reply_aoi_B":"subboss/hero_reply/mb_cafe_reply_aoi_B.mp3","mb_cafe_reply_aoi_A":"subboss/hero_reply/mb_cafe_reply_aoi_A.mp3","mb_cafe_reply_aoi_S":"subboss/hero_reply/mb_cafe_reply_aoi_S.mp3","mb_art_defeat_vs_ryo":"subboss/defeat/mb_art_defeat_vs_ryo.mp3","mb_art_defeat_vs_aoi":"subboss/defeat/mb_art_defeat_vs_aoi.mp3","mb_art_reply_ryo_C":"subboss/hero_reply/mb_art_reply_ryo_C.mp3","mb_art_reply_ryo_B":"subboss/hero_reply/mb_art_reply_ryo_B.mp3","mb_art_reply_ryo_A":"subboss/hero_reply/mb_art_reply_ryo_A.mp3","mb_art_reply_ryo_S":"subboss/hero_reply/mb_art_reply_ryo_S.mp3","mb_art_reply_aoi_C":"subboss/hero_reply/mb_art_reply_aoi_C.mp3","mb_art_reply_aoi_B":"subboss/hero_reply/mb_art_reply_aoi_B.mp3","mb_art_reply_aoi_A":"subboss/hero_reply/mb_art_reply_aoi_A.mp3","mb_art_reply_aoi_S":"subboss/hero_reply/mb_art_reply_aoi_S.mp3","mb_lib_defeat_vs_ryo":"subboss/defeat/mb_lib_defeat_vs_ryo.mp3","mb_lib_defeat_vs_aoi":"subboss/defeat/mb_lib_defeat_vs_aoi.mp3","mb_lib_reply_ryo_C":"subboss/hero_reply/mb_lib_reply_ryo_C.mp3","mb_lib_reply_ryo_B":"subboss/hero_reply/mb_lib_reply_ryo_B.mp3","mb_lib_reply_ryo_A":"subboss/hero_reply/mb_lib_reply_ryo_A.mp3","mb_lib_reply_ryo_S":"subboss/hero_reply/mb_lib_reply_ryo_S.mp3","mb_lib_reply_aoi_C":"subboss/hero_reply/mb_lib_reply_aoi_C.mp3","mb_lib_reply_aoi_B":"subboss/hero_reply/mb_lib_reply_aoi_B.mp3","mb_lib_reply_aoi_A":"subboss/hero_reply/mb_lib_reply_aoi_A.mp3","mb_lib_reply_aoi_S":"subboss/hero_reply/mb_lib_reply_aoi_S.mp3","gouki_defeat_01":"boss/defeat/gouki_defeat_01.mp3","gouki_defeat_02":"boss/defeat/gouki_defeat_02.mp3","gouki_defeat_03":"boss/defeat/gouki_defeat_03.mp3","gouki_defeat_04":"boss/defeat/gouki_defeat_04.mp3","hall_mon_grunt_attack_01":"enemy/grunts/hall_mon_grunt_attack_01.mp3","hall_mon_grunt_attack_02":"enemy/grunts/hall_mon_grunt_attack_02.mp3","hall_mon_grunt_attack_03":"enemy/grunts/hall_mon_grunt_attack_03.mp3","hall_mon_grunt_hurt_01":"enemy/grunts/hall_mon_grunt_hurt_01.mp3","hall_mon_grunt_hurt_02":"enemy/grunts/hall_mon_grunt_hurt_02.mp3","hall_mon_grunt_hurt_03":"enemy/grunts/hall_mon_grunt_hurt_03.mp3","gouki_grunt_attack_01":"enemy/grunts/gouki_grunt_attack_01.mp3","gouki_grunt_attack_02":"enemy/grunts/gouki_grunt_attack_02.mp3","gouki_grunt_attack_03":"enemy/grunts/gouki_grunt_attack_03.mp3","gouki_grunt_hurt_01":"enemy/grunts/gouki_grunt_hurt_01.mp3","gouki_grunt_hurt_02":"enemy/grunts/gouki_grunt_hurt_02.mp3","gouki_grunt_hurt_03":"enemy/grunts/gouki_grunt_hurt_03.mp3","mb_cafe_grunt_attack_01":"enemy/grunts/mb_cafe_grunt_attack_01.mp3","mb_cafe_grunt_attack_02":"enemy/grunts/mb_cafe_grunt_attack_02.mp3","mb_cafe_grunt_hurt_01":"enemy/grunts/mb_cafe_grunt_hurt_01.mp3","mb_cafe_grunt_hurt_02":"enemy/grunts/mb_cafe_grunt_hurt_02.mp3","mb_art_grunt_attack_01":"enemy/grunts/mb_art_grunt_attack_01.mp3","mb_art_grunt_attack_02":"enemy/grunts/mb_art_grunt_attack_02.mp3","mb_art_grunt_hurt_01":"enemy/grunts/mb_art_grunt_hurt_01.mp3","mb_art_grunt_hurt_02":"enemy/grunts/mb_art_grunt_hurt_02.mp3","mb_field_grunt_attack_01":"enemy/grunts/mb_field_grunt_attack_01.mp3","mb_field_grunt_attack_02":"enemy/grunts/mb_field_grunt_attack_02.mp3","mb_field_grunt_hurt_01":"enemy/grunts/mb_field_grunt_hurt_01.mp3","mb_field_grunt_hurt_02":"enemy/grunts/mb_field_grunt_hurt_02.mp3","mb_lib_grunt_attack_01":"enemy/grunts/mb_lib_grunt_attack_01.mp3","mb_lib_grunt_attack_02":"enemy/grunts/mb_lib_grunt_attack_02.mp3","mb_lib_grunt_hurt_01":"enemy/grunts/mb_lib_grunt_hurt_01.mp3","mb_lib_grunt_hurt_02":"enemy/grunts/mb_lib_grunt_hurt_02.mp3","bully1_trash_01":"enemy/trash_talk/bully1_trash_01.mp3","bully1_trash_02":"enemy/trash_talk/bully1_trash_02.mp3","bully2_trash_01":"enemy/trash_talk/bully2_trash_01.mp3","bully2_trash_02":"enemy/trash_talk/bully2_trash_02.mp3","bully3_trash_01":"enemy/trash_talk/bully3_trash_01.mp3","bully3_trash_02":"enemy/trash_talk/bully3_trash_02.mp3","bully4_trash_01":"enemy/trash_talk/bully4_trash_01.mp3","bully4_trash_02":"enemy/trash_talk/bully4_trash_02.mp3","tut1_trash_01":"enemy/trash_talk/tut1_trash_01.mp3","tut1_trash_02":"enemy/trash_talk/tut1_trash_02.mp3","tut2_trash_01":"enemy/trash_talk/tut2_trash_01.mp3","tut2_trash_02":"enemy/trash_talk/tut2_trash_02.mp3","tut3_trash_02":"enemy/trash_talk/tut3_trash_02.mp3","hollow_trash_01":"enemy/trash_talk/hollow_trash_01.mp3","hollow_trash_02":"enemy/trash_talk/hollow_trash_02.mp3","drum_trash_01":"enemy/trash_talk/drum_trash_01.mp3","drum_trash_02":"enemy/trash_talk/drum_trash_02.mp3","paint_trash_01":"enemy/trash_talk/paint_trash_01.mp3","paint_trash_02":"enemy/trash_talk/paint_trash_02.mp3","hall_mon_trash_01":"enemy/trash_talk/hall_mon_trash_01.mp3","hall_mon_trash_02":"enemy/trash_talk/hall_mon_trash_02.mp3","mb_field_trash_01":"subboss_boss/trash_talk/mb_field_trash_01.mp3","mb_field_trash_02":"subboss_boss/trash_talk/mb_field_trash_02.mp3","mb_cafe_trash_01":"subboss_boss/trash_talk/mb_cafe_trash_01.mp3","mb_cafe_trash_02":"subboss_boss/trash_talk/mb_cafe_trash_02.mp3","mb_art_trash_01":"subboss_boss/trash_talk/mb_art_trash_01.mp3","mb_art_trash_02":"subboss_boss/trash_talk/mb_art_trash_02.mp3","mb_lib_trash_01":"subboss_boss/trash_talk/mb_lib_trash_01.mp3","mb_lib_trash_02":"subboss_boss/trash_talk/mb_lib_trash_02.mp3","gouki_trash_01":"subboss_boss/trash_talk/gouki_trash_01.mp3","gouki_trash_02":"subboss_boss/trash_talk/gouki_trash_02.mp3","gouki_trash_03":"subboss_boss/trash_talk/gouki_trash_03.mp3"};
+  var CLIPS = {"ryo_cb_01":"comebacks/ryo_cb_01.mp3","ryo_cb_02":"comebacks/ryo_cb_02.mp3","ryo_cb_03":"comebacks/ryo_cb_03.mp3","ryo_cb_04":"comebacks/ryo_cb_04.mp3","ryo_cb_05":"comebacks/ryo_cb_05.mp3","ryo_cb_06":"comebacks/ryo_cb_06.mp3","ryo_cb_07":"comebacks/ryo_cb_07.mp3","ryo_cb_08":"comebacks/ryo_cb_08.mp3","aoi_cb_01":"comebacks/aoi_cb_01.mp3","aoi_cb_02":"comebacks/aoi_cb_02.mp3","aoi_cb_03":"comebacks/aoi_cb_03.mp3","aoi_cb_04":"comebacks/aoi_cb_04.mp3","aoi_cb_05":"comebacks/aoi_cb_05.mp3","aoi_cb_06":"comebacks/aoi_cb_06.mp3","aoi_cb_07":"comebacks/aoi_cb_07.mp3","aoi_cb_08":"comebacks/aoi_cb_08.mp3","ryo_sig_ember_breaker":"signature/ryo/ryo_sig_ember_breaker.mp3","ryo_sig_detention_slip":"signature/ryo/ryo_sig_detention_slip.mp3","ryo_sig_hundred_fist_barrage":"signature/ryo/ryo_sig_hundred_fist_barrage.mp3","aoi_sig_hundred_petal_cut":"signature/aoi/aoi_sig_hundred_petal_cut.mp3","aoi_sig_five_step_cut":"signature/aoi/aoi_sig_five_step_cut.mp3","aoi_sig_wildfire_rush":"signature/aoi/aoi_sig_wildfire_rush.mp3","ryo_battle_start_1":"battle/ryo/ryo_battle_start_1.mp3","ryo_battle_start_2":"battle/ryo/ryo_battle_start_2.mp3","ryo_start_03":"battle/ryo/ryo_start_03.mp3","ryo_start_04":"battle/ryo/ryo_start_04.mp3","ryo_start_05":"battle/ryo/ryo_start_05.mp3","ryo_start_06":"battle/ryo/ryo_start_06.mp3","ryo_start_07":"battle/ryo/ryo_start_07.mp3","ryo_start_08":"battle/ryo/ryo_start_08.mp3","ryo_start_09":"battle/ryo/ryo_start_09.mp3","ryo_start_10":"battle/ryo/ryo_start_10.mp3","ryo_taunt_eat_this":"battle/ryo/ryo_taunt_eat_this.mp3","ryo_taunt_02":"battle/ryo/ryo_taunt_02.mp3","ryo_taunt_03":"battle/ryo/ryo_taunt_03.mp3","ryo_taunt_04":"battle/ryo/ryo_taunt_04.mp3","ryo_taunt_05":"battle/ryo/ryo_taunt_05.mp3","ryo_taunt_06":"battle/ryo/ryo_taunt_06.mp3","ryo_taunt_07":"battle/ryo/ryo_taunt_07.mp3","ryo_taunt_08":"battle/ryo/ryo_taunt_08.mp3","ryo_taunt_09":"battle/ryo/ryo_taunt_09.mp3","ryo_taunt_10":"battle/ryo/ryo_taunt_10.mp3","ryo_hurt_cheap_shot":"battle/ryo/ryo_hurt_cheap_shot.mp3","ryo_hurt_02":"battle/ryo/ryo_hurt_02.mp3","ryo_hurt_03":"battle/ryo/ryo_hurt_03.mp3","ryo_hurt_04":"battle/ryo/ryo_hurt_04.mp3","ryo_hurt_05":"battle/ryo/ryo_hurt_05.mp3","ryo_hurt_06":"battle/ryo/ryo_hurt_06.mp3","ryo_hurt_07":"battle/ryo/ryo_hurt_07.mp3","ryo_hurt_08":"battle/ryo/ryo_hurt_08.mp3","ryo_hurt_09":"battle/ryo/ryo_hurt_09.mp3","ryo_hurt_10":"battle/ryo/ryo_hurt_10.mp3","ryo_victory_stay_down":"battle/ryo/ryo_victory_stay_down.mp3","ryo_victory_02":"battle/ryo/ryo_victory_02.mp3","ryo_victory_03":"battle/ryo/ryo_victory_03.mp3","ryo_victory_04":"battle/ryo/ryo_victory_04.mp3","ryo_victory_05":"battle/ryo/ryo_victory_05.mp3","ryo_victory_06":"battle/ryo/ryo_victory_06.mp3","ryo_victory_07":"battle/ryo/ryo_victory_07.mp3","ryo_victory_08":"battle/ryo/ryo_victory_08.mp3","ryo_victory_09":"battle/ryo/ryo_victory_09.mp3","ryo_victory_10":"battle/ryo/ryo_victory_10.mp3","ryo_kiai_1":"battle/ryo/ryo_kiai_1.mp3","ryo_kiai_2":"battle/ryo/ryo_kiai_2.mp3","ryo_kiai_3":"battle/ryo/ryo_kiai_3.mp3","ryo_kiai_04":"battle/ryo/ryo_kiai_04.mp3","ryo_kiai_05":"battle/ryo/ryo_kiai_05.mp3","ryo_kiai_06":"battle/ryo/ryo_kiai_06.mp3","ryo_kiai_07":"battle/ryo/ryo_kiai_07.mp3","ryo_kiai_08":"battle/ryo/ryo_kiai_08.mp3","ryo_kiai_09":"battle/ryo/ryo_kiai_09.mp3","ryo_kiai_10":"battle/ryo/ryo_kiai_10.mp3","aoi_battle_start_1":"battle/aoi/aoi_battle_start_1.mp3","aoi_battle_start_2":"battle/aoi/aoi_battle_start_2.mp3","aoi_start_03":"battle/aoi/aoi_start_03.mp3","aoi_start_04":"battle/aoi/aoi_start_04.mp3","aoi_start_05":"battle/aoi/aoi_start_05.mp3","aoi_start_06":"battle/aoi/aoi_start_06.mp3","aoi_start_07":"battle/aoi/aoi_start_07.mp3","aoi_start_08":"battle/aoi/aoi_start_08.mp3","aoi_start_09":"battle/aoi/aoi_start_09.mp3","aoi_start_10":"battle/aoi/aoi_start_10.mp3","aoi_counter_open":"battle/aoi/aoi_counter_open.mp3","aoi_taunt_02":"battle/aoi/aoi_taunt_02.mp3","aoi_taunt_03":"battle/aoi/aoi_taunt_03.mp3","aoi_taunt_04":"battle/aoi/aoi_taunt_04.mp3","aoi_taunt_05":"battle/aoi/aoi_taunt_05.mp3","aoi_taunt_06":"battle/aoi/aoi_taunt_06.mp3","aoi_taunt_07":"battle/aoi/aoi_taunt_07.mp3","aoi_taunt_08":"battle/aoi/aoi_taunt_08.mp3","aoi_taunt_09":"battle/aoi/aoi_taunt_09.mp3","aoi_taunt_10":"battle/aoi/aoi_taunt_10.mp3","aoi_hurt":"battle/aoi/aoi_hurt.mp3","aoi_hurt_02":"battle/aoi/aoi_hurt_02.mp3","aoi_hurt_03":"battle/aoi/aoi_hurt_03.mp3","aoi_hurt_04":"battle/aoi/aoi_hurt_04.mp3","aoi_hurt_05":"battle/aoi/aoi_hurt_05.mp3","aoi_hurt_06":"battle/aoi/aoi_hurt_06.mp3","aoi_hurt_07":"battle/aoi/aoi_hurt_07.mp3","aoi_hurt_08":"battle/aoi/aoi_hurt_08.mp3","aoi_hurt_09":"battle/aoi/aoi_hurt_09.mp3","aoi_hurt_10":"battle/aoi/aoi_hurt_10.mp3","aoi_victory":"battle/aoi/aoi_victory.mp3","aoi_victory_02":"battle/aoi/aoi_victory_02.mp3","aoi_victory_03":"battle/aoi/aoi_victory_03.mp3","aoi_victory_04":"battle/aoi/aoi_victory_04.mp3","aoi_victory_05":"battle/aoi/aoi_victory_05.mp3","aoi_victory_06":"battle/aoi/aoi_victory_06.mp3","aoi_victory_07":"battle/aoi/aoi_victory_07.mp3","aoi_victory_08":"battle/aoi/aoi_victory_08.mp3","aoi_victory_09":"battle/aoi/aoi_victory_09.mp3","aoi_victory_10":"battle/aoi/aoi_victory_10.mp3","aoi_kiai_1":"battle/aoi/aoi_kiai_1.mp3","aoi_kiai_2":"battle/aoi/aoi_kiai_2.mp3","aoi_kiai_3":"battle/aoi/aoi_kiai_3.mp3","aoi_kiai_04":"battle/aoi/aoi_kiai_04.mp3","aoi_kiai_05":"battle/aoi/aoi_kiai_05.mp3","aoi_kiai_06":"battle/aoi/aoi_kiai_06.mp3","aoi_kiai_07":"battle/aoi/aoi_kiai_07.mp3","aoi_kiai_08":"battle/aoi/aoi_kiai_08.mp3","aoi_kiai_09":"battle/aoi/aoi_kiai_09.mp3","aoi_kiai_10":"battle/aoi/aoi_kiai_10.mp3","ryo_ember_breaker":"battle/ryo/ryo_ember_breaker.mp3","aoi_special_strike":"battle/aoi/aoi_special_strike.mp3","ryo_trash_hi_01":"trash/ryo/ryo_trash_hi_01.mp3","ryo_trash_hi_02":"trash/ryo/ryo_trash_hi_02.mp3","ryo_trash_hi_03":"trash/ryo/ryo_trash_hi_03.mp3","ryo_trash_hi_04":"trash/ryo/ryo_trash_hi_04.mp3","ryo_trash_hi_05":"trash/ryo/ryo_trash_hi_05.mp3","ryo_trash_hi_06":"trash/ryo/ryo_trash_hi_06.mp3","ryo_trash_lo_01":"trash/ryo/ryo_trash_lo_01.mp3","ryo_trash_lo_02":"trash/ryo/ryo_trash_lo_02.mp3","ryo_trash_lo_03":"trash/ryo/ryo_trash_lo_03.mp3","ryo_trash_lo_04":"trash/ryo/ryo_trash_lo_04.mp3","ryo_trash_lo_05":"trash/ryo/ryo_trash_lo_05.mp3","ryo_trash_lo_06":"trash/ryo/ryo_trash_lo_06.mp3","aoi_trash_hi_01":"trash/aoi/aoi_trash_hi_01.mp3","aoi_trash_hi_02":"trash/aoi/aoi_trash_hi_02.mp3","aoi_trash_hi_03":"trash/aoi/aoi_trash_hi_03.mp3","aoi_trash_hi_04":"trash/aoi/aoi_trash_hi_04.mp3","aoi_trash_hi_05":"trash/aoi/aoi_trash_hi_05.mp3","aoi_trash_hi_06":"trash/aoi/aoi_trash_hi_06.mp3","aoi_trash_lo_01":"trash/aoi/aoi_trash_lo_01.mp3","aoi_trash_lo_02":"trash/aoi/aoi_trash_lo_02.mp3","aoi_trash_lo_03":"trash/aoi/aoi_trash_lo_03.mp3","aoi_trash_lo_04":"trash/aoi/aoi_trash_lo_04.mp3","aoi_trash_lo_05":"trash/aoi/aoi_trash_lo_05.mp3","aoi_trash_lo_06":"trash/aoi/aoi_trash_lo_06.mp3","duo_trash_01_ryo":"duo/ryo/duo_trash_01_ryo.mp3","duo_trash_01_aoi":"duo/aoi/duo_trash_01_aoi.mp3","duo_trash_02_ryo":"duo/ryo/duo_trash_02_ryo.mp3","duo_trash_02_aoi":"duo/aoi/duo_trash_02_aoi.mp3","duo_trash_03_ryo":"duo/ryo/duo_trash_03_ryo.mp3","duo_trash_03_aoi":"duo/aoi/duo_trash_03_aoi.mp3","duo_gouki_fierce_ryo":"duo/ryo/duo_gouki_fierce_ryo.mp3","duo_gouki_strategic_ryo":"duo/ryo/duo_gouki_strategic_ryo.mp3","duo_gouki_balanced_ryo":"duo/ryo/duo_gouki_balanced_ryo.mp3","bully1_defeat_01":"enemy/defeat/bully1_defeat_01.mp3","bully1_defeat_02":"enemy/defeat/bully1_defeat_02.mp3","bully1_defeat_03":"enemy/defeat/bully1_defeat_03.mp3","bully1_defeat_04":"enemy/defeat/bully1_defeat_04.mp3","bully2_defeat_01":"enemy/defeat/bully2_defeat_01.mp3","bully2_defeat_02":"enemy/defeat/bully2_defeat_02.mp3","bully2_defeat_03":"enemy/defeat/bully2_defeat_03.mp3","bully2_defeat_04":"enemy/defeat/bully2_defeat_04.mp3","bully3_defeat_01":"enemy/defeat/bully3_defeat_01.mp3","bully3_defeat_02":"enemy/defeat/bully3_defeat_02.mp3","bully3_defeat_03":"enemy/defeat/bully3_defeat_03.mp3","bully3_defeat_04":"enemy/defeat/bully3_defeat_04.mp3","bully4_defeat_01":"enemy/defeat/bully4_defeat_01.mp3","bully4_defeat_02":"enemy/defeat/bully4_defeat_02.mp3","bully4_defeat_03":"enemy/defeat/bully4_defeat_03.mp3","bully4_defeat_04":"enemy/defeat/bully4_defeat_04.mp3","tut1_defeat_01":"enemy/defeat/tut1_defeat_01.mp3","tut1_defeat_02":"enemy/defeat/tut1_defeat_02.mp3","tut1_defeat_03":"enemy/defeat/tut1_defeat_03.mp3","tut1_defeat_04":"enemy/defeat/tut1_defeat_04.mp3","tut2_defeat_01":"enemy/defeat/tut2_defeat_01.mp3","tut2_defeat_02":"enemy/defeat/tut2_defeat_02.mp3","tut2_defeat_03":"enemy/defeat/tut2_defeat_03.mp3","tut2_defeat_04":"enemy/defeat/tut2_defeat_04.mp3","tut3_defeat_01":"enemy/defeat/tut3_defeat_01.mp3","tut3_defeat_02":"enemy/defeat/tut3_defeat_02.mp3","tut3_defeat_03":"enemy/defeat/tut3_defeat_03.mp3","tut3_defeat_04":"enemy/defeat/tut3_defeat_04.mp3","hollow_defeat_01":"enemy/defeat/hollow_defeat_01.mp3","hollow_defeat_02":"enemy/defeat/hollow_defeat_02.mp3","hollow_defeat_03":"enemy/defeat/hollow_defeat_03.mp3","hollow_defeat_04":"enemy/defeat/hollow_defeat_04.mp3","drum_defeat_01":"enemy/defeat/drum_defeat_01.mp3","drum_defeat_02":"enemy/defeat/drum_defeat_02.mp3","drum_defeat_03":"enemy/defeat/drum_defeat_03.mp3","drum_defeat_04":"enemy/defeat/drum_defeat_04.mp3","paint_defeat_01":"enemy/defeat/paint_defeat_01.mp3","paint_defeat_02":"enemy/defeat/paint_defeat_02.mp3","paint_defeat_03":"enemy/defeat/paint_defeat_03.mp3","paint_defeat_04":"enemy/defeat/paint_defeat_04.mp3","hall_mon_defeat_01":"enemy/defeat/hall_mon_defeat_01.mp3","hall_mon_defeat_02":"enemy/defeat/hall_mon_defeat_02.mp3","hall_mon_defeat_03":"enemy/defeat/hall_mon_defeat_03.mp3","hall_mon_defeat_04":"enemy/defeat/hall_mon_defeat_04.mp3","ryo_reply_threat_C":"enemy/hero_reply/ryo_reply_threat_C.mp3","ryo_reply_threat_B":"enemy/hero_reply/ryo_reply_threat_B.mp3","ryo_reply_threat_A":"enemy/hero_reply/ryo_reply_threat_A.mp3","ryo_reply_threat_S":"enemy/hero_reply/ryo_reply_threat_S.mp3","ryo_reply_excuse_C":"enemy/hero_reply/ryo_reply_excuse_C.mp3","ryo_reply_excuse_B":"enemy/hero_reply/ryo_reply_excuse_B.mp3","ryo_reply_excuse_A":"enemy/hero_reply/ryo_reply_excuse_A.mp3","ryo_reply_excuse_S":"enemy/hero_reply/ryo_reply_excuse_S.mp3","ryo_reply_plea_C":"enemy/hero_reply/ryo_reply_plea_C.mp3","ryo_reply_plea_B":"enemy/hero_reply/ryo_reply_plea_B.mp3","ryo_reply_plea_A":"enemy/hero_reply/ryo_reply_plea_A.mp3","ryo_reply_plea_S":"enemy/hero_reply/ryo_reply_plea_S.mp3","ryo_reply_insult_C":"enemy/hero_reply/ryo_reply_insult_C.mp3","ryo_reply_insult_B":"enemy/hero_reply/ryo_reply_insult_B.mp3","ryo_reply_insult_A":"enemy/hero_reply/ryo_reply_insult_A.mp3","ryo_reply_insult_S":"enemy/hero_reply/ryo_reply_insult_S.mp3","ryo_reply_callout_C":"enemy/hero_reply/ryo_reply_callout_C.mp3","ryo_reply_callout_B":"enemy/hero_reply/ryo_reply_callout_B.mp3","ryo_reply_callout_A":"enemy/hero_reply/ryo_reply_callout_A.mp3","ryo_reply_callout_S":"enemy/hero_reply/ryo_reply_callout_S.mp3","ryo_reply_daze_C":"enemy/hero_reply/ryo_reply_daze_C.mp3","ryo_reply_daze_B":"enemy/hero_reply/ryo_reply_daze_B.mp3","ryo_reply_daze_A":"enemy/hero_reply/ryo_reply_daze_A.mp3","ryo_reply_daze_S":"enemy/hero_reply/ryo_reply_daze_S.mp3","ryo_reply_pride_C":"enemy/hero_reply/ryo_reply_pride_C.mp3","ryo_reply_pride_B":"enemy/hero_reply/ryo_reply_pride_B.mp3","ryo_reply_pride_A":"enemy/hero_reply/ryo_reply_pride_A.mp3","ryo_reply_pride_S":"enemy/hero_reply/ryo_reply_pride_S.mp3","ryo_reply_surrender_C":"enemy/hero_reply/ryo_reply_surrender_C.mp3","ryo_reply_surrender_B":"enemy/hero_reply/ryo_reply_surrender_B.mp3","ryo_reply_surrender_A":"enemy/hero_reply/ryo_reply_surrender_A.mp3","ryo_reply_surrender_S":"enemy/hero_reply/ryo_reply_surrender_S.mp3","aoi_reply_threat_C":"enemy/hero_reply/aoi_reply_threat_C.mp3","aoi_reply_threat_B":"enemy/hero_reply/aoi_reply_threat_B.mp3","aoi_reply_threat_A":"enemy/hero_reply/aoi_reply_threat_A.mp3","aoi_reply_threat_S":"enemy/hero_reply/aoi_reply_threat_S.mp3","aoi_reply_excuse_C":"enemy/hero_reply/aoi_reply_excuse_C.mp3","aoi_reply_excuse_B":"enemy/hero_reply/aoi_reply_excuse_B.mp3","aoi_reply_excuse_A":"enemy/hero_reply/aoi_reply_excuse_A.mp3","aoi_reply_excuse_S":"enemy/hero_reply/aoi_reply_excuse_S.mp3","aoi_reply_plea_C":"enemy/hero_reply/aoi_reply_plea_C.mp3","aoi_reply_plea_B":"enemy/hero_reply/aoi_reply_plea_B.mp3","aoi_reply_plea_A":"enemy/hero_reply/aoi_reply_plea_A.mp3","aoi_reply_plea_S":"enemy/hero_reply/aoi_reply_plea_S.mp3","aoi_reply_insult_C":"enemy/hero_reply/aoi_reply_insult_C.mp3","aoi_reply_insult_B":"enemy/hero_reply/aoi_reply_insult_B.mp3","aoi_reply_insult_A":"enemy/hero_reply/aoi_reply_insult_A.mp3","aoi_reply_insult_S":"enemy/hero_reply/aoi_reply_insult_S.mp3","aoi_reply_callout_C":"enemy/hero_reply/aoi_reply_callout_C.mp3","aoi_reply_callout_B":"enemy/hero_reply/aoi_reply_callout_B.mp3","aoi_reply_callout_A":"enemy/hero_reply/aoi_reply_callout_A.mp3","aoi_reply_callout_S":"enemy/hero_reply/aoi_reply_callout_S.mp3","aoi_reply_daze_C":"enemy/hero_reply/aoi_reply_daze_C.mp3","aoi_reply_daze_B":"enemy/hero_reply/aoi_reply_daze_B.mp3","aoi_reply_daze_A":"enemy/hero_reply/aoi_reply_daze_A.mp3","aoi_reply_daze_S":"enemy/hero_reply/aoi_reply_daze_S.mp3","aoi_reply_pride_C":"enemy/hero_reply/aoi_reply_pride_C.mp3","aoi_reply_pride_B":"enemy/hero_reply/aoi_reply_pride_B.mp3","aoi_reply_pride_A":"enemy/hero_reply/aoi_reply_pride_A.mp3","aoi_reply_pride_S":"enemy/hero_reply/aoi_reply_pride_S.mp3","aoi_reply_surrender_C":"enemy/hero_reply/aoi_reply_surrender_C.mp3","aoi_reply_surrender_B":"enemy/hero_reply/aoi_reply_surrender_B.mp3","aoi_reply_surrender_A":"enemy/hero_reply/aoi_reply_surrender_A.mp3","aoi_reply_surrender_S":"enemy/hero_reply/aoi_reply_surrender_S.mp3","mb_field_defeat_vs_ryo":"subboss/defeat/mb_field_defeat_vs_ryo.mp3","mb_field_defeat_vs_aoi":"subboss/defeat/mb_field_defeat_vs_aoi.mp3","mb_field_reply_ryo_C":"subboss/hero_reply/mb_field_reply_ryo_C.mp3","mb_field_reply_ryo_B":"subboss/hero_reply/mb_field_reply_ryo_B.mp3","mb_field_reply_ryo_A":"subboss/hero_reply/mb_field_reply_ryo_A.mp3","mb_field_reply_ryo_S":"subboss/hero_reply/mb_field_reply_ryo_S.mp3","mb_field_reply_aoi_C":"subboss/hero_reply/mb_field_reply_aoi_C.mp3","mb_field_reply_aoi_B":"subboss/hero_reply/mb_field_reply_aoi_B.mp3","mb_field_reply_aoi_A":"subboss/hero_reply/mb_field_reply_aoi_A.mp3","mb_field_reply_aoi_S":"subboss/hero_reply/mb_field_reply_aoi_S.mp3","mb_cafe_defeat_vs_ryo":"subboss/defeat/mb_cafe_defeat_vs_ryo.mp3","mb_cafe_defeat_vs_aoi":"subboss/defeat/mb_cafe_defeat_vs_aoi.mp3","mb_cafe_reply_ryo_C":"subboss/hero_reply/mb_cafe_reply_ryo_C.mp3","mb_cafe_reply_ryo_B":"subboss/hero_reply/mb_cafe_reply_ryo_B.mp3","mb_cafe_reply_ryo_A":"subboss/hero_reply/mb_cafe_reply_ryo_A.mp3","mb_cafe_reply_ryo_S":"subboss/hero_reply/mb_cafe_reply_ryo_S.mp3","mb_cafe_reply_aoi_C":"subboss/hero_reply/mb_cafe_reply_aoi_C.mp3","mb_cafe_reply_aoi_B":"subboss/hero_reply/mb_cafe_reply_aoi_B.mp3","mb_cafe_reply_aoi_A":"subboss/hero_reply/mb_cafe_reply_aoi_A.mp3","mb_cafe_reply_aoi_S":"subboss/hero_reply/mb_cafe_reply_aoi_S.mp3","mb_art_defeat_vs_ryo":"subboss/defeat/mb_art_defeat_vs_ryo.mp3","mb_art_defeat_vs_aoi":"subboss/defeat/mb_art_defeat_vs_aoi.mp3","mb_art_reply_ryo_C":"subboss/hero_reply/mb_art_reply_ryo_C.mp3","mb_art_reply_ryo_B":"subboss/hero_reply/mb_art_reply_ryo_B.mp3","mb_art_reply_ryo_A":"subboss/hero_reply/mb_art_reply_ryo_A.mp3","mb_art_reply_ryo_S":"subboss/hero_reply/mb_art_reply_ryo_S.mp3","mb_art_reply_aoi_C":"subboss/hero_reply/mb_art_reply_aoi_C.mp3","mb_art_reply_aoi_B":"subboss/hero_reply/mb_art_reply_aoi_B.mp3","mb_art_reply_aoi_A":"subboss/hero_reply/mb_art_reply_aoi_A.mp3","mb_art_reply_aoi_S":"subboss/hero_reply/mb_art_reply_aoi_S.mp3","mb_lib_defeat_vs_ryo":"subboss/defeat/mb_lib_defeat_vs_ryo.mp3","mb_lib_defeat_vs_aoi":"subboss/defeat/mb_lib_defeat_vs_aoi.mp3","mb_lib_reply_ryo_C":"subboss/hero_reply/mb_lib_reply_ryo_C.mp3","mb_lib_reply_ryo_B":"subboss/hero_reply/mb_lib_reply_ryo_B.mp3","mb_lib_reply_ryo_A":"subboss/hero_reply/mb_lib_reply_ryo_A.mp3","mb_lib_reply_ryo_S":"subboss/hero_reply/mb_lib_reply_ryo_S.mp3","mb_lib_reply_aoi_C":"subboss/hero_reply/mb_lib_reply_aoi_C.mp3","mb_lib_reply_aoi_B":"subboss/hero_reply/mb_lib_reply_aoi_B.mp3","mb_lib_reply_aoi_A":"subboss/hero_reply/mb_lib_reply_aoi_A.mp3","mb_lib_reply_aoi_S":"subboss/hero_reply/mb_lib_reply_aoi_S.mp3","gouki_defeat_01":"boss/defeat/gouki_defeat_01.mp3","gouki_defeat_02":"boss/defeat/gouki_defeat_02.mp3","gouki_defeat_03":"boss/defeat/gouki_defeat_03.mp3","gouki_defeat_04":"boss/defeat/gouki_defeat_04.mp3","hall_mon_grunt_attack_01":"enemy/grunts/hall_mon_grunt_attack_01.mp3","hall_mon_grunt_attack_02":"enemy/grunts/hall_mon_grunt_attack_02.mp3","hall_mon_grunt_attack_03":"enemy/grunts/hall_mon_grunt_attack_03.mp3","hall_mon_grunt_hurt_01":"enemy/grunts/hall_mon_grunt_hurt_01.mp3","hall_mon_grunt_hurt_02":"enemy/grunts/hall_mon_grunt_hurt_02.mp3","hall_mon_grunt_hurt_03":"enemy/grunts/hall_mon_grunt_hurt_03.mp3","gouki_grunt_attack_01":"enemy/grunts/gouki_grunt_attack_01.mp3","gouki_grunt_attack_02":"enemy/grunts/gouki_grunt_attack_02.mp3","gouki_grunt_attack_03":"enemy/grunts/gouki_grunt_attack_03.mp3","gouki_grunt_hurt_01":"enemy/grunts/gouki_grunt_hurt_01.mp3","gouki_grunt_hurt_02":"enemy/grunts/gouki_grunt_hurt_02.mp3","gouki_grunt_hurt_03":"enemy/grunts/gouki_grunt_hurt_03.mp3","mb_cafe_grunt_attack_01":"enemy/grunts/mb_cafe_grunt_attack_01.mp3","mb_cafe_grunt_attack_02":"enemy/grunts/mb_cafe_grunt_attack_02.mp3","mb_cafe_grunt_hurt_01":"enemy/grunts/mb_cafe_grunt_hurt_01.mp3","mb_cafe_grunt_hurt_02":"enemy/grunts/mb_cafe_grunt_hurt_02.mp3","mb_art_grunt_attack_01":"enemy/grunts/mb_art_grunt_attack_01.mp3","mb_art_grunt_attack_02":"enemy/grunts/mb_art_grunt_attack_02.mp3","mb_art_grunt_hurt_01":"enemy/grunts/mb_art_grunt_hurt_01.mp3","mb_art_grunt_hurt_02":"enemy/grunts/mb_art_grunt_hurt_02.mp3","mb_field_grunt_attack_01":"enemy/grunts/mb_field_grunt_attack_01.mp3","mb_field_grunt_attack_02":"enemy/grunts/mb_field_grunt_attack_02.mp3","mb_field_grunt_hurt_01":"enemy/grunts/mb_field_grunt_hurt_01.mp3","mb_field_grunt_hurt_02":"enemy/grunts/mb_field_grunt_hurt_02.mp3","mb_lib_grunt_attack_01":"enemy/grunts/mb_lib_grunt_attack_01.mp3","mb_lib_grunt_attack_02":"enemy/grunts/mb_lib_grunt_attack_02.mp3","mb_lib_grunt_hurt_01":"enemy/grunts/mb_lib_grunt_hurt_01.mp3","mb_lib_grunt_hurt_02":"enemy/grunts/mb_lib_grunt_hurt_02.mp3","bully1_trash_01":"enemy/trash_talk/bully1_trash_01.mp3","bully1_trash_02":"enemy/trash_talk/bully1_trash_02.mp3","bully2_trash_01":"enemy/trash_talk/bully2_trash_01.mp3","bully2_trash_02":"enemy/trash_talk/bully2_trash_02.mp3","bully3_trash_01":"enemy/trash_talk/bully3_trash_01.mp3","bully3_trash_02":"enemy/trash_talk/bully3_trash_02.mp3","bully4_trash_01":"enemy/trash_talk/bully4_trash_01.mp3","bully4_trash_02":"enemy/trash_talk/bully4_trash_02.mp3","tut1_trash_01":"enemy/trash_talk/tut1_trash_01.mp3","tut1_trash_02":"enemy/trash_talk/tut1_trash_02.mp3","tut2_trash_01":"enemy/trash_talk/tut2_trash_01.mp3","tut2_trash_02":"enemy/trash_talk/tut2_trash_02.mp3","tut3_trash_02":"enemy/trash_talk/tut3_trash_02.mp3","hollow_trash_01":"enemy/trash_talk/hollow_trash_01.mp3","hollow_trash_02":"enemy/trash_talk/hollow_trash_02.mp3","drum_trash_01":"enemy/trash_talk/drum_trash_01.mp3","drum_trash_02":"enemy/trash_talk/drum_trash_02.mp3","paint_trash_01":"enemy/trash_talk/paint_trash_01.mp3","paint_trash_02":"enemy/trash_talk/paint_trash_02.mp3","hall_mon_trash_01":"enemy/trash_talk/hall_mon_trash_01.mp3","hall_mon_trash_02":"enemy/trash_talk/hall_mon_trash_02.mp3","mb_field_trash_01":"subboss_boss/trash_talk/mb_field_trash_01.mp3","mb_field_trash_02":"subboss_boss/trash_talk/mb_field_trash_02.mp3","mb_cafe_trash_01":"subboss_boss/trash_talk/mb_cafe_trash_01.mp3","mb_cafe_trash_02":"subboss_boss/trash_talk/mb_cafe_trash_02.mp3","mb_art_trash_01":"subboss_boss/trash_talk/mb_art_trash_01.mp3","mb_art_trash_02":"subboss_boss/trash_talk/mb_art_trash_02.mp3","mb_lib_trash_01":"subboss_boss/trash_talk/mb_lib_trash_01.mp3","mb_lib_trash_02":"subboss_boss/trash_talk/mb_lib_trash_02.mp3","gouki_trash_01":"subboss_boss/trash_talk/gouki_trash_01.mp3","gouki_trash_02":"subboss_boss/trash_talk/gouki_trash_02.mp3","gouki_trash_03":"subboss_boss/trash_talk/gouki_trash_03.mp3"};
   /* All 6 hero categories are rotating no-repeat array pools (built from manifest category/id_note) */
   var LINE = {
     ryo: {
@@ -131785,6 +131809,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   };
   var TRASH = {"ryo":{"hi":["ryo_trash_hi_01","ryo_trash_hi_02","ryo_trash_hi_03","ryo_trash_hi_04","ryo_trash_hi_05","ryo_trash_hi_06"],"lo":["ryo_trash_lo_01","ryo_trash_lo_02","ryo_trash_lo_03","ryo_trash_lo_04","ryo_trash_lo_05","ryo_trash_lo_06"]},"aoi":{"hi":["aoi_trash_hi_01","aoi_trash_hi_02","aoi_trash_hi_03","aoi_trash_hi_04","aoi_trash_hi_05","aoi_trash_hi_06"],"lo":["aoi_trash_lo_01","aoi_trash_lo_02","aoi_trash_lo_03","aoi_trash_lo_04","aoi_trash_lo_05","aoi_trash_lo_06"]}};
   var DUO = {"pairs":[["duo_trash_01_ryo","duo_trash_01_aoi"],["duo_trash_02_ryo","duo_trash_02_aoi"],["duo_trash_03_ryo","duo_trash_03_aoi"]],"gouki":{"fierce":"duo_gouki_fierce_ryo","strategic":"duo_gouki_strategic_ryo","balanced":"duo_gouki_balanced_ryo"}};
+  var TRASH_COMEBACK = {"bully1_trash_01":{"ryo":"ryo_cb_01","aoi":"aoi_cb_01"},"bully1_trash_02":{"ryo":"ryo_cb_02","aoi":"aoi_cb_02"},"bully2_trash_01":{"ryo":"ryo_cb_03","aoi":"aoi_cb_03"},"bully2_trash_02":{"ryo":"ryo_cb_04","aoi":"aoi_cb_04"},"bully3_trash_01":{"ryo":"ryo_cb_05","aoi":"aoi_cb_05"},"bully3_trash_02":{"ryo":"ryo_cb_06","aoi":"aoi_cb_06"},"bully4_trash_01":{"ryo":"ryo_cb_07","aoi":"aoi_cb_07"},"bully4_trash_02":{"ryo":"ryo_cb_08","aoi":"aoi_cb_08"}};
   var ENEMY_TRASH = {"bully1":["bully1_trash_01","bully1_trash_02"],"bully2":["bully2_trash_01","bully2_trash_02"],"bully3":["bully3_trash_01","bully3_trash_02"],"bully4":["bully4_trash_01","bully4_trash_02"],"tut1":["tut1_trash_01","tut1_trash_02"],"tut2":["tut2_trash_01","tut2_trash_02"],"tut3":["tut3_trash_02"],"hollow":["hollow_trash_01","hollow_trash_02"],"drum":["drum_trash_01","drum_trash_02"],"paint":["paint_trash_01","paint_trash_02"],"hall_mon":["hall_mon_trash_01","hall_mon_trash_02"]};
   var ENEMY_DEFEAT = {"bully1":[["bully1_defeat_01","daze"],["bully1_defeat_02","daze"],["bully1_defeat_03","plea"],["bully1_defeat_04","callout"]],"bully2":[["bully2_defeat_01","pride"],["bully2_defeat_02","excuse"],["bully2_defeat_03","pride"],["bully2_defeat_04","callout"]],"bully3":[["bully3_defeat_01","insult"],["bully3_defeat_02","daze"],["bully3_defeat_03","plea"],["bully3_defeat_04","threat"]],"bully4":[["bully4_defeat_01","pride"],["bully4_defeat_02","daze"],["bully4_defeat_03","pride"],["bully4_defeat_04","excuse"]],"tut1":[["tut1_defeat_01","daze"],["tut1_defeat_02","daze"],["tut1_defeat_03","plea"],["tut1_defeat_04","excuse"]],"tut2":[["tut2_defeat_01","daze"],["tut2_defeat_02","daze"],["tut2_defeat_03","plea"],["tut2_defeat_04","pride"]],"tut3":[["tut3_defeat_01","daze"],["tut3_defeat_02","daze"],["tut3_defeat_03","surrender"],["tut3_defeat_04","callout"]],"hollow":[["hollow_defeat_01","daze"],["hollow_defeat_02","daze"],["hollow_defeat_03","plea"],["hollow_defeat_04","excuse"]],"drum":[["drum_defeat_01","daze"],["drum_defeat_02","daze"],["drum_defeat_03","daze"],["drum_defeat_04","pride"]],"paint":[["paint_defeat_01","daze"],["paint_defeat_02","insult"],["paint_defeat_03","daze"],["paint_defeat_04","surrender"]],"hall_mon":[["hall_mon_defeat_01","threat"],["hall_mon_defeat_02","threat"],["hall_mon_defeat_03","callout"],["hall_mon_defeat_04","pride"]]};
   var HERO_REPLY = {"ryo":{"threat":{"C":"ryo_reply_threat_C","B":"ryo_reply_threat_B","A":"ryo_reply_threat_A","S":"ryo_reply_threat_S"},"excuse":{"C":"ryo_reply_excuse_C","B":"ryo_reply_excuse_B","A":"ryo_reply_excuse_A","S":"ryo_reply_excuse_S"},"plea":{"C":"ryo_reply_plea_C","B":"ryo_reply_plea_B","A":"ryo_reply_plea_A","S":"ryo_reply_plea_S"},"insult":{"C":"ryo_reply_insult_C","B":"ryo_reply_insult_B","A":"ryo_reply_insult_A","S":"ryo_reply_insult_S"},"callout":{"C":"ryo_reply_callout_C","B":"ryo_reply_callout_B","A":"ryo_reply_callout_A","S":"ryo_reply_callout_S"},"daze":{"C":"ryo_reply_daze_C","B":"ryo_reply_daze_B","A":"ryo_reply_daze_A","S":"ryo_reply_daze_S"},"pride":{"C":"ryo_reply_pride_C","B":"ryo_reply_pride_B","A":"ryo_reply_pride_A","S":"ryo_reply_pride_S"},"surrender":{"C":"ryo_reply_surrender_C","B":"ryo_reply_surrender_B","A":"ryo_reply_surrender_A","S":"ryo_reply_surrender_S"}},"aoi":{"threat":{"C":"aoi_reply_threat_C","B":"aoi_reply_threat_B","A":"aoi_reply_threat_A","S":"aoi_reply_threat_S"},"excuse":{"C":"aoi_reply_excuse_C","B":"aoi_reply_excuse_B","A":"aoi_reply_excuse_A","S":"aoi_reply_excuse_S"},"plea":{"C":"aoi_reply_plea_C","B":"aoi_reply_plea_B","A":"aoi_reply_plea_A","S":"aoi_reply_plea_S"},"insult":{"C":"aoi_reply_insult_C","B":"aoi_reply_insult_B","A":"aoi_reply_insult_A","S":"aoi_reply_insult_S"},"callout":{"C":"aoi_reply_callout_C","B":"aoi_reply_callout_B","A":"aoi_reply_callout_A","S":"aoi_reply_callout_S"},"daze":{"C":"aoi_reply_daze_C","B":"aoi_reply_daze_B","A":"aoi_reply_daze_A","S":"aoi_reply_daze_S"},"pride":{"C":"aoi_reply_pride_C","B":"aoi_reply_pride_B","A":"aoi_reply_pride_A","S":"aoi_reply_pride_S"},"surrender":{"C":"aoi_reply_surrender_C","B":"aoi_reply_surrender_B","A":"aoi_reply_surrender_A","S":"aoi_reply_surrender_S"}}};
@@ -131842,7 +131867,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function preloadForEnemy(eid) {
     var e = normEnemy(eid); if (!e) return;
     if (ENEMY_GRUNT[e]) { ENEMY_GRUNT[e].attack.forEach(function (k) { loadClip(k); }); ENEMY_GRUNT[e].hurt.forEach(function (k) { loadClip(k); }); }
-    if (ENEMY_TRASH[e]) ENEMY_TRASH[e].forEach(function (k) { loadClip(k); });
+    if (ENEMY_TRASH[e]) ENEMY_TRASH[e].forEach(function (k) { loadClip(k); var cb = TRASH_COMEBACK[k]; if (cb) { if (cb.ryo) loadClip(cb.ryo); if (cb.aoi) loadClip(cb.aoi); } });
     if (ENEMY_DEFEAT[e]) ENEMY_DEFEAT[e].forEach(function (p) { loadClip(p[0]); });
     if (SUBBOSS_TRASH[e]) SUBBOSS_TRASH[e].forEach(function (k) { loadClip(k); });
     if (SUBBOSS_DEFEAT[e]) Object.keys(SUBBOSS_DEFEAT[e]).forEach(function (w) { loadClip(SUBBOSS_DEFEAT[e][w]); });
@@ -132195,7 +132220,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       if (Math.random() >= EXCHANGE_CHANCE) { log({ ev: 'ex-chance', enemy: e, p: EXCHANGE_CHANCE }); return false; }
     }
     var c1 = pickFrom(ENEMY_TRASH[e], 'etrash:' + e);
-    var c2 = pickFrom(pool(h, 'taunt'), 'ereply_taunt:' + h);
+    var c2 = (c1 && TRASH_COMEBACK[c1] && TRASH_COMEBACK[c1][h]) ? TRASH_COMEBACK[c1][h] : pickFrom(pool(h, 'taunt'), 'ereply_taunt:' + h);
     if (!c1 || !c2) return false;
     V.exLastAt = t;
     V.regTrashMatch = V.match;

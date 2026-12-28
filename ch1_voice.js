@@ -31,8 +31,17 @@
     hall_mon: 'saeki', hall_mong: 'saeki', saeki: 'saeki', 'hall monitor saeki': 'saeki', 'hall monitor': 'saeki',
     ban: 'ban', shigure: 'ban', ban_shigure: 'ban', enforcer: 'ban', 'ban shigure': 'ban',
     /* v6.7.40: locked Nurse's Office bully lines + Tanaka/Mori intro lines */
-    bully1: 'bullies', bully2: 'bullies', bully4: 'bullies',
-    tut1: 'intro_trio', tut2: 'intro_trio', tanaka: 'intro_trio', mori: 'intro_trio'
+    bully1: 'bullies', bully2: 'bullies', bully3: 'bullies', bully4: 'bullies',
+    'big daigo': 'bullies', daigo: 'bullies', prefect: 'bullies', collector: 'bullies',
+    'council man': 'bullies', 'council girl': 'bullies',
+    tut1: 'intro_trio', tut2: 'intro_trio', tanaka: 'intro_trio', mori: 'intro_trio',
+    /* v6.7.42: Library students + Mizuno/Goki display aliases */
+    hina: 'lib_students', 'nishino hina': 'lib_students',
+    rin: 'lib_students', s_pony: 'lib_students', 'ueda rin': 'lib_students',
+    mio: 'lib_students', s_mio: 'lib_students', 'takeda mio': 'lib_students',
+    kenta: 'lib_students', 'ishida kenta': 'lib_students',
+    yuto: 'lib_students', 'sakai yuto': 'lib_students',
+    'g\u014dki': 'goki', 'g\u014dki daimon': 'goki', 'band\u014d kenji': 'bando', 'bando kenji': 'bando'
   };
 
   function canonSpeaker(who) {

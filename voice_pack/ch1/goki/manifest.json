@@ -19,6 +19,27 @@
   "status": "complete",
   "lines": [
     {
+      "id": "goki_pa_drum",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "And ruin the show? Hear that drumbeat across the courtyard? Kurosawa’s running the Art and Music Wing—and she hates when anyone misses a step.",
+      "mp3": "goki_pa_drum.mp3"
+    },
+    {
+      "id": "goki_pa_hungry",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "Hurry on over, Kazan. I get hungry when I wait.",
+      "mp3": "goki_pa_hungry.mp3"
+    },
+    {
+      "id": "goki_pa_shelf",
+      "kind": "line",
+      "source": "dec28_locked_batch",
+      "text": "One shelf down, Kazan. Look at you two, playing savior in the dark.",
+      "mp3": "goki_pa_shelf.mp3"
+    },
+    {
       "id": "goki_line_01",
       "kind": "line",
       "source": "QTALK.q_mb_art",
