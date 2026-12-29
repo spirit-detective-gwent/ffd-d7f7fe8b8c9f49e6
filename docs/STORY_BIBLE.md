@@ -365,7 +365,7 @@ Erik, Dec 29, 2026 (t6278u, t6279u, t6280u): the game follows Final Fantasy X's 
 - Scripted scene bubbles that are part of a staged scene, not idle chatter (the Art hall-monitor Saeki scene).
 - Staged side-quest cutscenes (the Kitsune Boy side-quest scene).
 - Forced reward scenes (the Ch1 training-room reward scene).
-- A clip shared between a story scene and an optional look keeps its voice in the story scene. Only the optional use is silent (Ch1: Sota's "Deal.", Aoi's "Kazan.").
+- A clip shared between a story scene and an optional look keeps its voice in the story scene. Only the optional use is silent (Ch1: Sota's "Deal.", Aoi's "Kazan.", and Aoi's aoi_line_334, which plays in the automatic Storehouse heat-sheet intro but stays silent on the optional board look).
 
 **Tutorial exception:**
 - A tutorial battle where someone teaches Ryo to fight, or where Ryo is learning to fight, is voiced. Ch1 example: Fight B, where Aoi coaches Ryo (all coaching lines and wrong-move nudges). If a later chapter adds another scene like that, voice it too. As of Dec 29, 2026, Fight B is the only one in the game.
@@ -373,7 +373,9 @@ Erik, Dec 29, 2026 (t6278u, t6279u, t6280u): the game follows Final Fantasy X's 
 
 **When in doubt:** if the player can skip the interaction and still finish the story, keep it silent. If the scene is scripted and required, or it's on the list above, voice it. Ask Erik before voicing anything new that isn't covered here.
 
-Ch1 application (Dec 29, 2026): an audit of v6.7.49 found 895 playable voice clips. 53 optional extras had their voice clips deleted from the game files (Erik, t6281u; their text stays as silent text), the 6 Fight B coaching clips and 26 borderline clips stay voiced, and the rest are story lines. The full table is in `/workspace/ffx_voice_audit/audit.md` on the shared box.
+Ch1 application (Dec 29, 2026): an audit of v6.7.49 found 895 playable voice clips. 52 optional extras had their voice clips deleted from the game files (Erik, t6281u; their text stays as silent text), the 6 Fight B coaching clips and 26 borderline clips stay voiced, and the rest are story lines. The full table is in `/workspace/ffx_voice_audit/audit.md` on the shared box.
+
+**Automatic one-time story beat (voiced):** Aoi's dull-side sword scene (AOI_DULL). After the first ordinary Chapter 1 story win where Aoi actually swings her sword, the next safe room or hallway starts a short staged scene: Ryo and Aoi stop, face each other, and discuss why she uses the dull side on these students. It plays only in Chapter 1, once per playthrough, and never during or next to another queued conversation. Ryo's two questions and Aoi's two answers are voiced.
 
 ## 8. Open threads and foreshadowing
 - What the dark released from the broken school seal is doing in later chapters (Erik's open question, Dec 6, 2026).
