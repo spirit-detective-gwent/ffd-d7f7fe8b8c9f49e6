@@ -12349,16 +12349,18 @@ function tip(html) { var t = $('#tutTip'); if (!t || !html) return; var solo = !
   void t.offsetWidth; t.classList.add('pop'); } /* phone: clear of the action row and the big card. PC: the grid row between the turn bar and the preview */
 function tipOff() { var t = $('#tutTip'); if (t) t.className = ''; }
 function foeName(ch) { var b = ST.b, g = b && b.grp, i; if (g) for (i = 0; i < g.length; i++) if (g[i].ch === ch && g[i].nm) return g[i].nm; if (b && b.s[1] && b.s[1].ch === ch && b.s[1].nm) return b.s[1].nm; return (CH[ch] && CH[ch].name) || ''; }
-/* GGD-571: Ch1 sub-boss hits (Mizuno Hand Blast / Spirit Surge, Mai brush, Kurata tray counter / slashes / AYCE) restart the
- * player's hurt pose on the painted hero actually drawn on stage. They used to pass figOf(0), which is the fighter record
- * ST.figP, not the #pFig element: P2_STAND.start() first calls stop() (hiding #p2Stand / #p2aStand) and then throws on
- * getBoundingClientRect, so the live hero stayed invisible (the old #pFig is hidden while body.p2-live). */
-function ch1SubbossHeroHurt() {
+/* GGD-571 / RL-23: every chapter's boss and sub-boss hits restart the player's hurt pose on the painted hero actually
+ * drawn on stage. Never pass figOf(0): it is the fighter record ST.figP, not the #pFig element. P2_STAND.start() first
+ * calls stop() (hiding #p2Stand / #p2aStand) and then throws on getBoundingClientRect, leaving the hero invisible. */
+function bossHeroHurt(offset) {
   var pf = document.getElementById('pFig');
   if (!pf) return;
-  if (ST.me === 'aoi' && root.P2A_STAND) root.P2A_STAND.start('hurt', pf, 0);
-  else if (root.P2_STAND) root.P2_STAND.start('hurt', pf, 0);
+  var off = typeof offset === 'number' ? offset : 0;
+  if (ST.me === 'aoi' && root.P2A_STAND) root.P2A_STAND.start('hurt', pf, off);
+  else if (root.P2_STAND) root.P2_STAND.start('hurt', pf, off);
 }
+root.FFF_BOSS_HERO_HURT = bossHeroHurt; /* chapter JS loaded outside the main game scope */
+function ch1SubbossHeroHurt() { bossHeroHurt(0); }
 /* MIZUNO_OVERHAUL_JS_BEGIN */
 var MZB = null;
 var MIZ_ART = {
@@ -13405,11 +13407,7 @@ function banHeroStrike() {
   } catch (e) {}
 }
 function banHeroHurt() {
-  try {
-    var pf = document.getElementById('pFig');
-    if (ST.me === 'aoi' && root.P2A_STAND && pf) root.P2A_STAND.start('hurt', pf, 260);
-    else if (root.P2_STAND && pf) root.P2_STAND.start('hurt', pf, 260);
-  } catch (e) {}
+  try { bossHeroHurt(260); } catch (e) {}
 }
 function banHeroField() {
   try {
@@ -14255,11 +14253,7 @@ function gkBossStagePt() {
   return { x: (stg && stg.offsetWidth ? stg.offsetWidth : 390) * 0.5, y: 138 };
 }
 function gkHeroHurt() {
-  try {
-    var pf = document.getElementById('pFig');
-    if (ST.me === 'aoi' && root.P2A_STAND && pf) root.P2A_STAND.start('hurt', pf, 280);
-    else if (root.P2_STAND && pf) root.P2_STAND.start('hurt', pf, 280);
-  } catch (e) {}
+  try { bossHeroHurt(280); } catch (e) {}
 }
 function gkHeroStrike() {
   try {
