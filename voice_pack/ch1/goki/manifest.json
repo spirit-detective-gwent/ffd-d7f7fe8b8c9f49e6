@@ -8,10 +8,10 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 68,
+    "lines": 69,
     "mood_barks": 7,
     "wav": 72,
-    "mp3": 72,
+    "mp3": 73,
     "missing": 0
   },
   "credits_spent": 1369,
@@ -176,6 +176,24 @@
       "mp3_bytes": 6140,
       "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
       "category": "story"
+    },
+    {
+      "id": "goki_courtyard_bends",
+      "kind": "line",
+      "source": "SCENES.after",
+      "source_kind": "dlg",
+      "text": "Funny. The whole courtyard bends, and you two are still standing. I want to see how long that lasts.",
+      "tts_text": "Funny. The whole courtyard bends, and you two are still standing. I want to see how long that lasts.",
+      "mp3": "goki_courtyard_bends.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 7.24,
+        "peak_dbfs": -1.25,
+        "clipped_samples": 0
+      },
+      "category": "story",
+      "note": "v6.7.46 (Ernest t6176u/t6177u): approved courtyard line wired in"
     },
     {
       "id": "goki_line_07",
@@ -2143,6 +2161,11 @@
       "id": "goki_nurse_18_pa",
       "kind": "line",
       "mp3": "goki_nurse_18_pa.mp3"
+    },
+    "Funny. The whole courtyard bends, and you two are still standing. I want to see how long that lasts.": {
+      "mp3": "goki_courtyard_bends.mp3",
+      "kind": "line",
+      "id": "goki_courtyard_bends"
     }
   }
 }
