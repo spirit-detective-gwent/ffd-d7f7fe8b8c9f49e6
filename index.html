@@ -1271,6 +1271,8 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
 #wtags .wtag.obj.loot,#wtags .wtag.obj.loot.near{background:none;box-shadow:none;border-color:transparent;animation:none;opacity:0}
 /* v6.5.32: hidden-item highlight CSS removed */
 #wtags .wtag.obj.vm.near{border-color:rgba(190,245,255,.8);box-shadow:0 0 16px 3px rgba(90,220,255,.6),inset 0 0 14px rgba(140,235,255,.3)}
+/* v6.7.49 permanent rule (Erik, Dec 28-29 2026): zero highlight boxes or tinted interaction squares anywhere in the game */
+#wtags .wtag.obj,#wtags .wtag.obj.near,#wtags .wtag.obj.vm.near,#wtags .wtag.obj.mat.near,#wtags .wtag.obj.flr.near,#wtags .wtag.obj.flr.near.stand,#wtags .wtag.obj.ck.near,html.hi-find #wtags .wtag.obj.loot.near{opacity:0!important;background:none!important;border-color:transparent!important;box-shadow:none!important;animation:none!important}
 @keyframes wobjb{50%{opacity:.6}}
 @keyframes wobjp{50%{opacity:.75}}
 /* v4.13 dropped card spotlight on the map (the victory screen's won-card look, with a caption and Next) */
@@ -18875,7 +18877,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     if (E.wince === false) hit = false;
     return hit ? (F.pain1 ? { s: F.pain1 } : null) : (F.brace1 ? { s: F.brace1 } : null); } /* before contact the standing art is already the worried face */
   P2.celPick = celPick;
-  var de0 = CH.drawEnemy; CH.drawEnemy = function (g, B, E, imgs) { if (imgs && imgs.hi && imgs.hi.__cel && imgs.pain !== 1 && !E._pk) { var pk = celPick(E, imgs.hi); if (pk) E = Object.assign({}, E, { _pk: pk }); } if (P2.inShot && P2.FOE_K) E = Object.assign({}, E, { h: (E.h || 1.86) * P2.FOE_K }); var hi = imgs && (imgs.hi || ((E.hurt > 0.5 && imgs.hurt) ? imgs.hurt : imgs.fig)); if (P2.on !== false && hi && (hi.naturalWidth || hi.width) && !E.sil) { P2.ePath = imgs.hi ? 'hi' : 'fig'; E = Object.assign({}, E, { neck: imgs.hi ? (imgs.neck || 0.15) : (E.neck || 0.25) }); return drawEnemyHi(g, B, E, hi); } if (imgs && imgs.hi) imgs = { fig: imgs.hi, hurt: null }; return de0.call(this, g, B, E, imgs); };
+  var de0 = CH.drawEnemy; CH.drawEnemy = function (g, B, E, imgs) { if (imgs && imgs.hi && imgs.hi.__cel && imgs.pain !== 1 && !E._pk) { var pk = celPick(E, imgs.hi); if (pk) E = Object.assign({}, E, { _pk: pk }); } if (P2.inShot && P2.FOE_K) E = Object.assign({}, E, { h: (E.h || 1.86) * P2.FOE_K }); var hi = imgs && (imgs.hi || (((E.hurt > 0.5 || E.wince === true) && imgs.hurt) ? imgs.hurt : imgs.fig)); if (P2.on !== false && hi && (hi.naturalWidth || hi.width) && !E.sil) { P2.ePath = imgs.hi ? 'hi' : 'fig'; E = Object.assign({}, E, { neck: imgs.hi ? (imgs.neck || 0.15) : (E.neck || 0.25) }); return drawEnemyHi(g, B, E, hi); } if (imgs && imgs.hi) imgs = { fig: imgs.hi, hurt: null }; return de0.call(this, g, B, E, imgs); };
 })(typeof window !== 'undefined' ? window : this);
 /* --- p2battle/p2_boardfig.js --- */
 /* ratrim (unreleased, Dec 8): Ryo battle uniform trim -> coat black, colour constants only; see tools/ratrim/apply.py */
@@ -20480,7 +20482,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     P2.hairLift = hairLift(r); P2.hairT = r; X.r = r;
     var lb = 0.065 + 0.045 * (r >= T.GUT && r < T.REL ? EO(seg(r, T.GUT, T.GUT + 200)) : r >= T.REL ? 1 - EO(seg(r, T.REL, T.REL + 300)) : 0); S.lb = lb;
     g.save(); g.translate(W / 2 + sx, H / 2 + sy); var zs = 1 + Math.min(0.08, Math.abs(a) / W * 2.6); g.scale(zs, zs); g.translate(-W / 2, -H / 2);
-    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.HIT) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (sh.mode === 'face' && imgs.pain && imgs.pain.face) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* celfoe phase 2: the worried face at 4x in the face shot before contact */
+    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (!imgs.zhi && !imgs.hi) { var _z1 = zImgs(); if (_z1 && _z1.zhi) imgs = X.imgs = _z1; } if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.HIT) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.zhi && imgs.hurt && r >= T.HIT) imgs = { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 }; else if (sh.mode === 'face' && imgs.pain && imgs.pain.face) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* celfoe phase 2: the worried face at 4x in the face shot before contact */
     P2.forceRear = true; P2.shadowRot = true; P2.richBack = !root.FFF_PLAINBACK && !isLo(); P2.front = !root.FFF_NOFRONT; /* v5 (Erik): specials may show his front */ P2.faceExp = 'grit'; P2.lookAt = [en.x, 1.55, en.z + (en.back || 0)]; /* v6: angry, eyes on the foe */ /* Ryo is back-turned in every shot: always the back-of-head + spring hair painter (never a stump) */
     var pR = Lb.P(B, J.pel), pE = Lb.P(B, [en.x, 1.0, en.z + (en.back || 0)]); P2.foldDir = pR.x < pE.x ? -1 : 1; P2.noFold = sh.mode === 'face';
     try {
@@ -21040,7 +21042,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var J = Lb.solve(Lb.sample(OPOSE, o), R), sE = shotT(T.D), en = Lb.sample(S.en, sE), kill = !!(X.kill || root.FFF_KILL), gu = kill ? 0 : seg(o, GU[0], GU[1]); if (gu > 0) en = getUp(en, gu);
     if (kb > 0.005) { g.save(); g.globalAlpha = kb; bgDraw(g, B, W, H, cam, false, { rect: IG.br, k: 1 - wc }); g.restore(); }
     var fa = kill ? 1 - seg(o, KO_X[0], KO_X[1]) : 1 - seg(o, GU_X[0], GU_X[1]); if (fa > 0.005) {
-      var of = ofs(W, H); P2.inShot = true; P2.s = S; P2.tw = sE; P2.tr = sE; try { CH.drawEnemy(of, B, en, X.imgs.pain ? { hi: X.imgs.pain.small, neck: X.imgs.neck, pain: 1 } : X.imgs); } finally { P2.inShot = false; }
+      var of = ofs(W, H); P2.inShot = true; P2.s = S; P2.tw = sE; P2.tr = sE; try { CH.drawEnemy(of, B, en, X.imgs.pain ? { hi: X.imgs.pain.small, neck: X.imgs.neck, pain: 1 } : (X.imgs.zhi && X.imgs.hurt ? { fig: X.imgs.hurt, hurt: X.imgs.hurt, zhi: 1, pain: 1 } : X.imgs)); } finally { P2.inShot = false; }
       /* onto his board slot: his ground point -> the slot's feet, his standing height -> the board figure's, as the camera reaches the board */
       var zb = en.z + (en.back || 0), pg = Lb.P(B, [en.x, 0, zb]), ph = Lb.P(B, [en.x, foeH(en), zb]), m = EIO(seg(o, 60, HOP_T[1] + 60)), ks = lerp(1, IG.foe[2] / Math.max(4, pg.y - ph.y), m), od = X.od;
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = fa; g.translate(lerp(pg.x, IG.foe[0], m) * od, lerp(pg.y, IG.foe[1], m) * od); g.scale(ks, ks); g.translate(-pg.x * od, -pg.y * od); g.drawImage(OFS, 0, 0); g.restore(); }
@@ -21439,7 +21441,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     P2.hairLift = hairLift(r); P2.hairT = r; X.r = r;
     var lb = 0.065 + 0.045 * (r >= T.HIT + 200 && r < T.REL ? EO(seg(r, T.HIT + 200, T.HIT + 400)) : r >= T.REL ? 1 - EO(seg(r, T.REL, T.REL + 300)) : 0); if (sh.tag === 'eyes') lb = lerp(0.1, 0.2, EO(seg(r, T.EYES, T.EYES + 120))); S.lb = lb;
     g.save(); g.translate(W / 2 + sx, H / 2 + sy); var zs = 1 + Math.min(0.08, Math.abs(a) / W * 2.6); g.scale(zs, zs); g.translate(-W / 2, -H / 2);
-    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.REL) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.pain && imgs.pain.face && r >= T.HIT) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* live-rework: keep scared/worried face inside force field until exact detonation at T.REL */
+    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (!imgs.zhi && !imgs.hi) { var _z2 = zImgs(); if (_z2 && _z2.zhi) imgs = X.imgs = _z2; } if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.REL) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.zhi && imgs.hurt && r >= T.REL) imgs = { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 }; else if (imgs.pain && imgs.pain.face && r >= T.HIT) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* live-rework: keep scared/worried face inside force field until exact detonation at T.REL */
     P2.forceRear = true; P2.shadowRot = true; P2.richBack = !root.FFF_PLAINBACK; P2.front = !root.FFF_NOFRONT; /* v5 (Erik): specials may show his front */ var away = r >= T.HIT; P2.faceExp = sh.tag === 'clench' || sh.tag === 'det' ? 'grit' : 'cold'; /* Final Bell (DBL) uses the same serious face as the Detention Slip single: cold on the flick / splits, grit on the clench */ P2.lookAt = away ? [J.pel[0] * 0.5, 1.45, J.pel[2] + 3] : [en.x, 1.55, en.z + (en.back || 0)]; /* v3: cold + focused (no smirk); grit on the clench; eyes ahead once he is behind him */
     var pR = Lb.P(B, J.pel), pE = Lb.P(B, [en.x, 1.0, en.z + (en.back || 0)]); P2.foldDir = pR.x < pE.x ? -1 : 1; P2.noFold = sh.mode === 'face';
     if (sh.tag === 'swing') { var pS0 = Lb.P(B, [XF, 1, ZF]), pS1 = Lb.P(B, [XF, 1, ZC]); P2.foldDir = pS1.x < pS0.x ? -1 : 1; } /* the haymaker leans the way he charges */
@@ -21659,7 +21661,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var J = Lb.solve(Lb.sample(OPOSE, o), R), sE = shotT(T.D), en = Lb.sample(S.en, sE), kill = !!(X.kill || root.FFF_KILL), gu = kill ? 0 : seg(o, GU[0], GU[1]); if (gu > 0) en = getUp(en, gu);
     if (kb > 0.005) { g.save(); g.globalAlpha = kb; bgDraw(g, B, W, H, cam, false, { rect: IG.br, k: 1 - wc }); g.restore(); }
     var fa = kill ? 1 - seg(o, KO_X[0], KO_X[1]) : 1 - seg(o, GU_X[0], GU_X[1]); if (fa > 0.005) {
-      var of = ofs(W, H); P2.inShot = true; P2.s = S; P2.tw = sE; P2.tr = sE; try { CH.drawEnemy(of, B, en, X.imgs.pain ? { hi: X.imgs.pain.small, neck: X.imgs.neck, pain: 1 } : X.imgs); } finally { P2.inShot = false; }
+      var of = ofs(W, H); P2.inShot = true; P2.s = S; P2.tw = sE; P2.tr = sE; try { CH.drawEnemy(of, B, en, X.imgs.pain ? { hi: X.imgs.pain.small, neck: X.imgs.neck, pain: 1 } : (X.imgs.zhi && X.imgs.hurt ? { fig: X.imgs.hurt, hurt: X.imgs.hurt, zhi: 1, pain: 1 } : X.imgs)); } finally { P2.inShot = false; }
       /* onto his board slot: his ground point -> the slot's feet, his standing height -> the board figure's, as the camera reaches the board */
       var zb = en.z + (en.back || 0), pg = Lb.P(B, [en.x, 0, zb]), ph = Lb.P(B, [en.x, foeH(en), zb]), m = EIO(seg(o, 60, HOP_T[1] + 60)), ks = lerp(1, IG.foe[2] / Math.max(4, pg.y - ph.y), m), od = X.od;
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = fa; g.translate(lerp(pg.x, IG.foe[0], m) * od, lerp(pg.y, IG.foe[1], m) * od); g.scale(ks, ks); g.translate(-pg.x * od, -pg.y * od); g.drawImage(OFS, 0, 0); g.restore(); }
@@ -22406,7 +22408,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var cr = sh.face === 'crumple', t0 = sh.t0 || 0, ep = r - t0, heat = cr ? 0.55 : 0.4 + 0.3 * seg(ep, 0, 300) + (sh.face === 'realise2' ? 0.25 : 0), lc = sh.light || '120,225,255';
     en = Object.assign({}, en, { snap: Math.min(en.snap || 0, cr ? 0 : 0.2), rot: cr ? (en.rot || 0) * 0.3 : en.rot });
     g.fillStyle = '#0a0d14'; g.fillRect(-20, -20, W + 40, H + 40); bgDraw(g, B, W, H, true);
-    if (!X.pain) X.pain = painNow(); var hitP = cr || (hitsS || []).some(function (h) { return s >= h.t; }), imgs = X.imgs, pain = X.pain && hitP ? { hi: X.pain.big, neck: imgs.neck, pain: 1 } : (X.pain && X.pain.face ? Object.assign({}, imgs, { hi: X.pain.face }) : imgs), /* celfoe phase 2: the wince from her first contact, not only the crumple */ im = pain.hi || pain.fig, A = faceAnchor(B, en, im, X.info), fc = A.face, hs = A.hs;
+    if (!X.pain) X.pain = painNow(); var hitP = cr || (hitsS || []).some(function (h) { return s >= h.t; }), imgs = X.imgs; if (!imgs.zhi && !imgs.hi && typeof zImgs === 'function') { var _z3 = zImgs(); if (_z3 && _z3.zhi) imgs = X.imgs = _z3; } var pain = (imgs.zhi && imgs.hurt && hitP) ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 } : (imgs.zhi ? imgs : (X.pain && hitP ? { hi: X.pain.big, neck: imgs.neck, pain: 1 } : (X.pain && X.pain.face ? Object.assign({}, imgs, { hi: X.pain.face }) : imgs))), /* celfoe phase 2: the wince from her first contact, not only the crumple */ im = pain.hi || pain.fig, A = faceAnchor(B, en, im, X.info), fc = A.face, hs = A.hs;
     g.save(); g.globalCompositeOperation = 'lighter'; var lg = g.createRadialGradient(-W * 0.1, H * 1.05, 10, -W * 0.1, H * 1.05, H * 0.95); lg.addColorStop(0, 'rgba(' + lc + ',' + (0.45 * heat) + ')'); lg.addColorStop(1, 'rgba(' + lc + ',0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); g.restore();
     g.save(); g.translate((W * 0.5 - fc.x) * 0.85, (H * 0.42 - fc.y) * 0.85);
     if (cr) focusLines(g, W, H, fc.x, fc.y, 0.85, 'rgba(240,252,255,.95)', 70, 5 + Math.floor(r / 90), 0.24);
@@ -81854,57 +81856,125 @@ IZ_B.ok = true; }
       };
     }
   } catch (eSh) {}
-  /* SS_CARD_SPOTS_BEGIN gg259 commit 2: 16 light-lore Collector Card glints (#01-#12 Ch1, #21-#24 Ch2), one data-driven table + one handler.
-   * Each spot: exact card id, room (or 'out' for the Chapter 1 campus), floor rect r, stand point at. One-time pickup per save (SAVE.ssCardSpots),
-   * awards the exact card via giveCard(cardId) and never increments a card already in the binder. Light 'look' sparkle, gone once taken.
-   * Wraps only tagDefs / intAct / glintReg; no Chapter 1 story, cutscene or battle code is touched. nq_gk3 / nq_gk4 (#13-#17) stay untouched (held for GG-258). */
+  /* SS_CARD_SPOTS_BEGIN v6.7.49 (Erik-approved Dec 29 2026): 12 Ch1 + 4 Ch2 Collector Card glints.
+   * Zero highlight boxes, >=120x120 non-blocking hitboxes, R>=108 reach, soft twinkle glint only,
+   * walk + kneel pickup animation + glint flash + 3D flip reveal with real Collector's Folio Vol. I WebP art,
+   * room-specific Ryo/Aoi one-liners, story gates, zero cards in Nurse's Office/intro, max 1/room & max 2/building. */
+  var SS_CH1_IDS = ['ss_07', 'ss_08', 'ss_09', 'ss_10', 'ss_11', 'ss_12', 'ss_55', 'ss_56', 'ss_57', 'ss_58', 'ss_59', 'ss_60'];
   var SS_CARD_SPOTS = [
-    { card: 'ss_55', room: 'train', r: [78, 412, 162, 496], at: [120, 455], face: 1, where: 'the bench beside Genji\u2019s practice mat' },
-    { card: 'ss_56', room: 'out', r: [858, 3311, 942, 3395], at: [900, 3382], face: 3, where: 'the stone bench on Front Gate Road' },
-    { card: 'ss_57', room: 'hall', r: [1500, 218, 1584, 302], at: [1542, 260], face: 3, where: 'the hallway notice board' },
-    { card: 'ss_58', room: 'cf_dining', r: [158, 293, 242, 377], at: [200, 340], face: 3, where: 'the cafeteria\u2019s back table' },
-    { card: 'ss_59', room: 'cmus', r: [668, 193, 752, 277], at: [710, 250], face: 3, where: 'the music room cabinet' },
-    { card: 'ss_60', room: 'dl_stacks', r: [158, 879, 242, 963], at: [200, 930], face: 0, where: 'the back-stacks reading table' },
-    { card: 'ss_07', room: 'room', r: [108, 431, 192, 515], at: [150, 480], face: 1, where: 'the nurse\u2019s office magazine rack' },
-    { card: 'ss_08', room: 'c1a', r: [208, 495, 292, 579], at: [250, 545], face: 0, where: 'the rear desk in Class 1-A' },
-    { card: 'ss_09', room: 'sf_coach', r: [838, 289, 922, 373], at: [880, 340], face: 3, where: 'the coach\u2019s office equipment shelf' },
-    { card: 'ss_10', room: 'c1b', r: [78, 179, 162, 263], at: [120, 230], face: 3, where: 'the Class 1-B window sill' },
-    { card: 'ss_11', room: 'mainhall', r: [86, 1320, 170, 1404], at: [148, 1362], face: 1, where: 'the shoe-locker alcove' },
-    { card: 'ss_12', room: 'hstaff', r: [408, 399, 492, 483], at: [450, 450], face: 0, where: 'the bench in the On-Call Room off the hallway' },
-    { card: 'ss_21', room: 'c2_j6_gc', r: [358, 263, 442, 347], at: [400, 312], face: 3, where: 'the floor beside the Sh\u014dnen Showdown cabinet' },
-    { card: 'ss_22', room: 'c2_gekko', r: [658, 369, 742, 453], at: [700, 420], face: 0, where: 'Kissa Gekko\u2019s magazine shelf' },
-    { card: 'ss_23', room: 'c2_arcade', r: [858, 349, 942, 433], at: [900, 400], face: 3, where: 'the Sh\u014dtengai arcade notice board' },
-    { card: 'ss_24', room: 'c2_nq_mina', r: [378, 676, 462, 760], at: [420, 778], face: 3, where: 'the Minato-s\u014d lobby table' }
+    { card: 'ss_07', room: 'train', r: [60, 446, 184, 570], at: [126, 488], face: 1, gate: 'genji', where: 'behind Genji’s practice mat',
+      lines: [['ryo', 'Slipped behind Genji’s practice mat — #07, Kenji Arata.'], ['aoi', 'He left that after the lesson. Keep it flat in the Folio.']] },
+    { card: 'ss_11', room: 'mainhall', r: [76, 1296, 200, 1420], at: [152, 1358], face: 1, where: 'Ryo’s own shoe locker',
+      lines: [['ryo', 'Wait — someone jammed a card into my own shoe locker. #11, Ryo Kanzaki?'], ['aoi', '“Ryo Kanzaki.” Almost your name, Kazan. Maybe he throws punches faster than you.']] },
+    { card: 'ss_08', room: 'dl_office', r: [455, 360, 585, 490], at: [520, 496], face: 3, where: 'under the papers on the librarian’s desk',
+      lines: [['ryo', 'Tucked under the stack on the librarian’s desk — #08, Mei Arakawa.'], ['aoi', 'Someone used it as a bookmark before the mist hit.']] },
+    { card: 'ss_10', room: 'c1b', r: [80, 180, 204, 304], at: [122, 240], face: 3, where: 'the Class 1-B window corner',
+      lines: [['ryo', 'Wedged by the Class 1-B window sill — #10, Dr. Yuna Sato.'], ['aoi', 'The Folio’s filling out. Good eye.']] },
+    { card: 'ss_09', room: 'sf_coach', r: [840, 270, 970, 400], at: [900, 355], face: 3, gate: 'bando', where: 'the coach’s office equipment locker',
+      lines: [['ryo', 'Behind the coach’s equipment locker — #09, Daisuke Kurogane.'], ['aoi', 'Kurogane? Same family name as Genji’s. Worth keeping.']] },
+    { card: 'ss_12', room: 'hstaff', r: [390, 430, 520, 554], at: [456, 466], face: 0, where: 'behind the staff area in the On-Call Room',
+      lines: [['ryo', 'Tucked behind the staff area in the On-Call Room — #12, Lady Akane Shirogane.'], ['aoi', 'Shirogane… a rare print for a school desk.']] },
+    { card: 'ss_55', room: 'dl_foyer', r: [120, 510, 248, 638], at: [184, 574], face: 1, where: 'the Library Foyer alcove',
+      lines: [['ryo', 'Found a foil lore card in the Library Foyer — #55, The First Convergence.'], ['aoi', 'Six Realms lore. Even the school library couldn’t shelve this.']] },
+    { card: 'ss_56', room: 'c1a', r: [206, 444, 330, 568], at: [262, 542], face: 0, where: 'the rear desk in Class 1-A',
+      lines: [['ryo', 'Under the rear desk in Class 1-A — #56, Individual Character Sagas.'], ['aoi', 'Someone was trading these during homeroom.']] },
+    { card: 'ss_57', room: 'cmus', r: [616, 180, 740, 304], at: [678, 248], face: 3, gate: 'piano', where: 'the Music Room cabinet beside the piano',
+      lines: [['ryo', 'Right by the Music Room cabinet after that four-note chime — #57, The Realm Convergence.'], ['aoi', 'It only caught the light once the room quieted down.']] },
+    { card: 'ss_58', room: 'cf_dining', r: [140, 270, 270, 400], at: [205, 340], face: 3, where: 'the cafeteria’s back table',
+      lines: [['ryo', 'Stuck under the tray mat on the cafeteria’s back table — #58, The Six Realms Tournament.'], ['aoi', 'Not a crumb on it. Sleeve it before it bends.']] },
+    { card: 'ss_59', room: 'out', r: [318, 1178, 442, 1302], at: [380, 1240], face: 3, gate: 'postfog', where: 'the Broken Shrine where the seal cracked',
+      lines: [['ryo', 'Right where the shrine seal cracked open — #59, The Broken Seals.'], ['aoi', 'Now that the fog’s gone, you can see the foil shining in the stones.']] },
+    { card: 'ss_60', room: 'gy_foyer', r: [750, 520, 880, 650], at: [815, 585], face: 2, gate: 'postgouki', where: 'the gym foyer after Gōki fell',
+      lines: [['ryo', 'Left on the gym floor after Gōki went down — #60, The War Between Realms.'], ['aoi', 'Last card of the Kitsune Ridge set. This feels like only the beginning.']] },
+    { card: 'ss_21', room: 'c2_j6_gc', r: [340, 244, 460, 364], at: [400, 312], face: 3, where: 'the floor beside the Shōnen Showdown cabinet' },
+    { card: 'ss_22', room: 'c2_gekko', r: [640, 350, 760, 470], at: [700, 420], face: 0, where: 'Kissa Gekko’s magazine shelf' },
+    { card: 'ss_23', room: 'c2_arcade', r: [840, 330, 960, 450], at: [900, 400], face: 3, where: 'the Shōtengai arcade notice board' },
+    { card: 'ss_24', room: 'c2_nq_mina', r: [360, 658, 480, 778], at: [420, 778], face: 3, where: 'the Minato-sō lobby table' }
   ];
   SS_CARD_SPOTS.forEach(function (s) { s.id = 'ssc_' + s.card; });
   root.SS_CARD_SPOTS = SS_CARD_SPOTS;
+  root.SS_CH1_IDS = SS_CH1_IDS;
   function sscTaken() { var S = typeof SAVE !== 'undefined' && SAVE ? SAVE : (root.SAVE = root.SAVE || {}); if (!S.ssCardSpots || typeof S.ssCardSpots !== 'object') S.ssCardSpots = {}; return S.ssCardSpots; }
   function sscCh() { try { return (typeof SAVE !== 'undefined' && SAVE && SAVE.chapter) | 0; } catch (e) { return 0; } }
-  function sscChapterOk(s) { var ch = sscCh(); return s.room === 'out' || s.room.indexOf('c2_') === 0 ? true : ch !== 2 && ch !== 3 || true; }
+  function sscCardImg(card) {
+    if (!card) return '';
+    if (card.img) return card.img;
+    var n = parseInt(String(card.num || card.id || '').replace(/[^0-9]/g, ''), 10) || 0;
+    return n > 0 ? ('assets/collector-cards/card_' + (n < 10 ? '0' + n : '' + n) + '.webp') : '';
+  }
+  function sscGateOk(s) {
+    if (!s || !s.gate) return true;
+    var S = typeof SAVE !== 'undefined' && SAVE ? SAVE : {};
+    if (s.gate === 'genji') return !!S.genjiTeach;
+    if (s.gate === 'bando') return !!(S.mb && S.mb.mb_field);
+    if (s.gate === 'piano') return !!(S.sota && S.sota.s2);
+    if (s.gate === 'postfog') {
+      try { if (typeof minisLeft === 'function' && minisLeft() === 0) return true; } catch (eM) {}
+      return !!(S.gouki || S.ch1);
+    }
+    if (s.gate === 'postgouki') return !!(S.gouki || S.ch1);
+    return true;
+  }
   function sscHere(s) {
     if (typeof W === 'undefined' || !W) return false;
     if (s.room === 'out') return !W.inside && sscCh() !== 2 && sscCh() !== 3;
     return !!(W.inside && W.inside.id === s.room);
   }
-  function sscAvail(s) { return !sscTaken()[s.id] && sscHere(s); }
+  function sscAvail(s) { return !sscTaken()[s.id] && sscGateOk(s) && sscHere(s); }
   function sscSpotOf(room, a) { for (var i = 0; i < SS_CARD_SPOTS.length; i++) { var s = SS_CARD_SPOTS[i]; if (s.room === room && s.id === a) return s; } return null; }
   function sscEnsureSpots() {
     SS_CARD_SPOTS.forEach(function (s) {
       if (s.room === 'out') return;
       try {
         var D = typeof INT !== 'undefined' && INT[s.room]; if (!D || !Array.isArray(D.spots)) return;
-        if (!D.spots.some(function (q) { return q && q.id === s.id; })) D.spots.push({ id: s.id, r: s.r.slice(), at: s.at.slice(), face: s.face, lab: 'Pick up card' });
+        if (!D.spots.some(function (q) { return q && q.id === s.id; })) D.spots.push({ id: s.id, r: s.r.slice(), at: s.at.slice(), face: s.face, lab: '' });
         if (typeof TAGS_IN !== 'undefined') { TAGS_IN[s.room] = TAGS_IN[s.room] || {}; if (!TAGS_IN[s.room][s.id]) TAGS_IN[s.room][s.id] = 1; }
-        /* v6.7.42 pickup-prop standard: keep FFF_GLINT active on all 16 Collector Cards */
       } catch (eS) {}
     });
   }
   function sscTag(s, key) {
-    return { key: key, lab: '', cls: '', qm: false, silent: false, x: (s.r[0] + s.r[2]) / 2, y: (s.r[1] + s.r[3]) / 2, below: false, ax: s.at[0], ay: s.at[1], R: 104, vm: false,
+    return { key: key, lab: '', cls: 'quiet', qm: false, silent: false, x: (s.r[0] + s.r[2]) / 2, y: (s.r[1] + s.r[3]) / 2, below: false, ax: s.at[0], ay: s.at[1], R: 108, vm: false,
       obj: s.r.slice(), fn: function () { sscPick(s); } };
   }
+  function sscFlashAt(s) {
+    try {
+      var host = document.getElementById('wglint') || (typeof view !== 'undefined' && view) || document.getElementById('wv');
+      if (!host || typeof W === 'undefined' || !W || !W.cam) return;
+      if (!document.getElementById('sscFlashCss')) {
+        var st = document.createElement('style'); st.id = 'sscFlashCss';
+        st.textContent = '@keyframes sscFl{0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.45) rotate(22deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(55deg)}}.ssc-flash{position:absolute;width:44px;height:44px;pointer-events:none;z-index:26;background:radial-gradient(circle,#fff 0 22%,#ffe88a 42%,rgba(255,212,96,.7) 64%,rgba(255,212,96,0) 80%);filter:drop-shadow(0 0 8px rgba(255,232,138,.95));animation:sscFl .44s ease-out forwards}';
+        document.head.appendChild(st);
+      }
+      var S = W.S || 1, x = ((s.r[0] + s.r[2]) / 2 - W.cam.x) * S, y = ((s.r[1] + s.r[3]) / 2 - W.cam.y) * S;
+      var fl = document.createElement('i'); fl.className = 'ssc-flash'; fl.style.left = Math.round(x) + 'px'; fl.style.top = Math.round(y) + 'px';
+      host.appendChild(fl); setTimeout(function () { if (fl.parentNode) fl.remove(); }, 480);
+    } catch (eF) {}
+  }
+  function sscKneelPlay(s, cb) {
+    try {
+      var r = (typeof W !== 'undefined' && W && W.ryo) ? W.ryo : null;
+      var who = (r && typeof actWho === 'function') ? actWho(r) : ((typeof SAVE !== 'undefined' && SAVE && SAVE.act === 'aoi') ? 'aoi' : 'ryo');
+      var sh = who + '_kn';
+      if (!r || !r.el || typeof IMG === 'undefined' || !IMG[sh] || typeof actPaint !== 'function') {
+        sscFlashAt(s); setTimeout(cb, 140); return;
+      }
+      if (typeof actStop === 'function') actStop(r, true);
+      var row = (s && typeof s.face === 'number') ? s.face : (r.dir | 0);
+      r.dir = row; r.v = 0; W.path = [];
+      r.act = { kn: 1, pickup: 1, row: row, fr: 0, n: 4, sh: sh, x: r.x, y: r.y, t: null, bi: r.el.style.backgroundImage, bs: r.el.style.backgroundSize, dir: row };
+      r.el.classList.add('acting'); r.el.dataset.kn = sh; r.el.dataset.knf = '0';
+      actPaint(r); if (typeof place === 'function') place(r, 0);
+      try { ev('world:sscard:kneel:' + s.card + ':' + sh); } catch (eEv) {}
+      setTimeout(function () { if (r.act && r.act.pickup) { r.act.fr = 1; r.el.dataset.knf = '1'; actPaint(r); } sscFlashAt(s); }, 150);
+      setTimeout(function () { if (r.act && r.act.pickup) { r.act.fr = 2; r.el.dataset.knf = '2'; actPaint(r); } }, 310);
+      setTimeout(function () {
+        if (r.act && r.act.pickup) { if (typeof actStop === 'function') actStop(r, true); delete r.el.dataset.kn; delete r.el.dataset.knf; }
+        cb();
+      }, 470);
+    } catch (eK) { cb(); }
+  }
   function sscPick(s) {
-    if (sscTaken()[s.id]) return true;
+    if (sscTaken()[s.id] || !sscGateOk(s)) return true;
     sscTaken()[s.id] = 1;
     var card = CARD_BY_ID[s.card], had = hasCard(s.card), got = null;
     if (!had) { try { got = giveCard(s.card, true); } catch (eG) {} }
@@ -81913,22 +81983,22 @@ IZ_B.ok = true; }
     try { if (typeof glintSync === 'function') glintSync(); } catch (eY) {}
     try { W.tagSig = ''; } catch (eT) {}
     try { ev('world:sscard:pickup:' + s.card + ':' + s.room + (had ? ':owned' : '')); } catch (eE) {}
-    var cname = card ? (card.num + ' \u2014 ' + card.n) : 'Sh\u014dnen Showdown Collector Card';
+    var cname = card ? (card.num + ' — ' + card.n) : 'Shōnen Showdown Collector Card';
     var lines = had
-      ? [['ryo', 'Another Sh\u014dnen Showdown Collector Card by ' + s.where + ': ' + cname + '. I already have this one in the binder.'], ['aoi', 'Non-battle binder series. Keep it anyway, someone might trade.']]
-      : [['ryo', 'A foil Sh\u014dnen Showdown Collector Card by ' + s.where + ': ' + cname + '.'], ['aoi', 'Non-battle binder series \u2014 Volume I. Nice find.']];
+      ? [['ryo', 'Another Shōnen Showdown Collector Card by ' + s.where + ': ' + cname + '. Already sleeved in the Folio.'], ['aoi', 'Non-battle Volume I print. Keep it anyway.']]
+      : (s.lines || [['ryo', 'A foil Shōnen Showdown Collector Card by ' + s.where + ': ' + cname + '.'], ['aoi', 'Non-battle binder series — Volume I. Nice find.']]);
     var done = function () { try { if (typeof toast === 'function') toast((had ? 'Found Collector Card: ' : 'Got Collector Card: ') + cname); } catch (eT2) {} try { W.dlg = false; } catch (eD) {} };
     var showReveal = function (after) {
       try {
         var old = document.getElementById('sscReveal'); if (old) old.remove();
         if (!document.getElementById('sscRevCss')) {
           var st = document.createElement('style'); st.id = 'sscRevCss';
-          st.textContent = '@keyframes sscPop{0%{opacity:0;transform:scale(.55) rotate(-6deg)}60%{opacity:1;transform:scale(1.06) rotate(1.5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}@keyframes sscShim{0%{transform:translateX(-140%) skewX(-24deg)}100%{transform:translateX(240%) skewX(-24deg)}}#sscReveal{position:fixed;inset:0;z-index:84;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 44%,rgba(28,22,42,.42),rgba(8,6,14,.76));cursor:pointer}#sscReveal .ssc-card{position:relative;width:176px;height:244px;border-radius:14px;overflow:hidden;border:2px solid #e6d3ad;box-shadow:0 0 28px rgba(255,214,120,.55),0 14px 30px rgba(0,0,0,.6);background:#1b1824;animation:sscPop .42s cubic-bezier(.2,.9,.3,1) both}#sscReveal .ssc-card img{width:100%;height:100%;object-fit:cover;display:block}#sscReveal .ssc-foil{position:absolute;inset:0;background:linear-gradient(105deg,transparent 25%,rgba(255,244,200,.62) 50%,transparent 75%);animation:sscShim 1.35s ease-in-out infinite;pointer-events:none}#sscReveal .ssc-cap{margin-top:14px;text-align:center;color:#fff8e6;text-shadow:0 2px 6px rgba(0,0,0,.75);font:700 15px/1.3 system-ui}#sscReveal .ssc-cap small{display:block;font:600 11px/1.2 system-ui;letter-spacing:.14em;color:#ffd682;text-transform:uppercase;margin-bottom:4px}';
+          st.textContent = '@keyframes sscFlip{0%{opacity:0;transform:perspective(760px) rotateY(172deg) scale(.62)}55%{opacity:1;transform:perspective(760px) rotateY(-10deg) scale(1.06)}100%{opacity:1;transform:perspective(760px) rotateY(0deg) scale(1)}}@keyframes sscShim{0%{transform:translateX(-140%) skewX(-24deg)}100%{transform:translateX(240%) skewX(-24deg)}}#sscReveal{position:fixed;inset:0;z-index:84;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 44%,rgba(28,22,42,.46),rgba(8,6,14,.8));cursor:pointer}#sscReveal .ssc-card{position:relative;width:196px;height:272px;border-radius:14px;overflow:hidden;border:2px solid #e6d3ad;box-shadow:0 0 32px rgba(255,214,120,.6),0 16px 34px rgba(0,0,0,.65);background:#1b1824;animation:sscFlip .56s cubic-bezier(.2,.9,.28,1) both}#sscReveal .ssc-card img{width:100%;height:100%;object-fit:cover;display:block}#sscReveal .ssc-foil{position:absolute;inset:0;background:linear-gradient(105deg,transparent 24%,rgba(255,244,200,.66) 50%,transparent 76%);animation:sscShim 1.25s ease-in-out infinite;pointer-events:none}#sscReveal .ssc-new{position:absolute;top:9px;right:9px;padding:3px 8px;border-radius:999px;background:#e6d3ad;color:#181512;font:900 10px/1.1 system-ui;letter-spacing:.12em;box-shadow:0 2px 8px rgba(0,0,0,.45)}#sscReveal .ssc-cap{margin-top:14px;text-align:center;color:#fff8e6;text-shadow:0 2px 6px rgba(0,0,0,.75);font:700 16px/1.3 system-ui}#sscReveal .ssc-cap small{display:block;font:600 11px/1.2 system-ui;letter-spacing:.14em;color:#ffd682;text-transform:uppercase;margin-bottom:4px}';
           document.head.appendChild(st);
         }
         var ov = document.createElement('div'); ov.id = 'sscReveal'; ov.setAttribute('role', 'dialog');
-        var imgUrl = (card && card.img) ? card.img : '';
-        ov.innerHTML = '<div class="ssc-card">' + (imgUrl ? '<img src="' + imgUrl + '" alt="">' : '') + '<i class="ssc-foil"></i></div><div class="ssc-cap"><small>Collector Card ' + (had ? 'Duplicate' : 'Collected') + '</small>' + cname + '</div>';
+        var imgUrl = sscCardImg(card);
+        ov.innerHTML = '<div class="ssc-card">' + (imgUrl ? '<img src="' + imgUrl + '" alt="' + cname + '">' : '') + '<i class="ssc-foil"></i>' + (!had ? '<b class="ssc-new">NEW</b>' : '') + '</div><div class="ssc-cap"><small>Collector Card ' + (had ? 'Duplicate' : 'Collected') + '</small>' + cname + '</div>';
         var closed = false, close = function () { if (closed) return; closed = true; ov.remove(); if (after) after(); };
         ov.addEventListener('click', close);
         document.body.appendChild(ov);
@@ -81937,8 +82007,12 @@ IZ_B.ok = true; }
         ev('world:sscard:reveal:' + s.card);
       } catch (eR) { if (after) after(); }
     };
-    try { if (typeof scene === 'function') { W.dlg = true; showReveal(function () { scene(null, lines, done); }); return true; } } catch (eC) {}
-    showReveal(done); return true;
+    try { W.dlg = true; } catch (eW0) {}
+    sscKneelPlay(s, function () {
+      try { if (typeof scene === 'function') { showReveal(function () { scene(null, lines, done); }); return; } } catch (eC) {}
+      showReveal(done);
+    });
+    return true;
   }
   sscEnsureSpots();
   if (typeof tagDefs === 'function') {
@@ -81952,7 +82026,7 @@ IZ_B.ok = true; }
         out = out.filter(function (t) {
           if (!t || !t.key) return true; var sid = String(t.key).split(':').pop(); var s = ids[sid];
           if (!s || String(t.key).indexOf(sid) < 0) return true;
-          return false; /* our own chip-less tag is added below */
+          return false;
         });
         SS_CARD_SPOTS.forEach(function (s) {
           if (!sscAvail(s)) return;
@@ -81968,16 +82042,17 @@ IZ_B.ok = true; }
     intAct = function (a) { try { var I = W.inside; var s = I && sscSpotOf(I.id, a); if (s) { sscPick(s); return; } } catch (eI) {} return iaSSC.apply(this, arguments); };
   }
   var sscOutEl = null;
-  function sscOutdoorSparkle() { /* the glint layer only draws indoors: one light sparkle for the Front Gate Road bench card */
+  function sscOutdoorSparkle() {
     try {
-      var s = SS_CARD_SPOTS[1], on = sscAvail(s) && typeof tagsLive === 'function' && tagsLive();
+      var s = null; for (var i = 0; i < SS_CARD_SPOTS.length; i++) if (SS_CARD_SPOTS[i].room === 'out') { s = SS_CARD_SPOTS[i]; break; }
+      var on = !!(s && sscAvail(s) && typeof tagsLive === 'function' && tagsLive());
       if (!on) { if (sscOutEl) sscOutEl.style.display = 'none'; return; }
       var host = document.getElementById('wglint') || (typeof view !== 'undefined' && view) || document.getElementById('wv');
       if (!host) return;
       if (!sscOutEl || !sscOutEl.isConnected) {
         sscOutEl = document.createElement('i'); sscOutEl.id = 'sscOutGlint';
         sscOutEl.style.cssText = 'position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;pointer-events:none;z-index:13;background:radial-gradient(circle,#fff 0 24%,#ffe88a 42%,rgba(255,212,96,.72) 64%,rgba(255,212,96,0) 82%);filter:drop-shadow(0 0 4px rgba(255,232,138,.9))';
-        if (!document.getElementById('sscOutCss')) { var cs = document.createElement('style'); cs.id = 'sscOutCss'; cs.textContent = '@keyframes sscTw{0%,100%{opacity:.48;transform:translate(var(--x),var(--y)) scale(.82)}50%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.22)}}#sscOutGlint{animation:sscTw 1.8s ease-in-out infinite}'; document.head.appendChild(cs); }
+        if (!document.getElementById('sscOutCss')) { var cs = document.createElement('style'); cs.id = 'sscOutCss'; cs.textContent = '@keyframes sscTw{0%,100%{opacity:.22;transform:translate(var(--x),var(--y)) scale(.72)}45%,55%{opacity:1;transform:translate(var(--x),var(--y)) scale(1.18)}}#sscOutGlint{animation:sscTw 2.2s ease-in-out infinite}'; document.head.appendChild(cs); }
         host.appendChild(sscOutEl);
       }
       var S = W.S, x = ((s.r[0] + s.r[2]) / 2 - W.cam.x) * S, y = ((s.r[1] + s.r[3]) / 2 - W.cam.y) * S;
@@ -81994,7 +82069,7 @@ IZ_B.ok = true; }
       SS_CARD_SPOTS.forEach(function (s) { if (s.room === 'out' || !sscAvail(s)) return; glintAt((s.r[0] + s.r[2]) / 2, (s.r[1] + s.r[3]) / 2, 'card', 'sscard:' + s.card); });
     });
   })();
-  root.FFF_SS_CARD_SPOTS = { list: SS_CARD_SPOTS, avail: sscAvail, pick: sscPick, taken: sscTaken };
+  root.FFF_SS_CARD_SPOTS = { list: SS_CARD_SPOTS, avail: sscAvail, gateOk: sscGateOk, pick: sscPick, taken: sscTaken, cardImg: sscCardImg };
   /* SS_CARD_SPOTS_END */
 })();
 /* SS_DATA_END */
@@ -115461,7 +115536,7 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
       if (o) { id.data.set(o); x.putImageData(id, 0, 0); cv.naturalWidth = w; cv.naturalHeight = h; cv.complete = true; cv.src = (c.e.src || sh) + '#nc' + fr + '_' + row; r = { e: cv, sx: 0, sy: 0, w: w, h: h, row: row }; } } catch (eC) {}
     CLC[key] = r; return r; }
   function cell(sh, fr, row, dc) { var e = im(sh); if (!rdy(e)) return null; var c = shCols(sh), r;
-    if (SHC[sh]) r = { e: e, sx: fr * 208 + SHG, sy: row * 272 + SHG, w: 192, h: 256, row: row };
+    if (SHC[sh]) { var sc0 = e.naturalWidth / (c * 208); r = { e: e, sx: (fr * 208 + SHG) * sc0, sy: (row * 272 + SHG) * sc0, w: 192 * sc0, h: 256 * sc0, row: row }; }
     else { var cw = e.naturalWidth / c, ch = e.naturalHeight / (SHR[sh] || 4); return { e: e, sx: fr * cw, sy: row * ch, w: cw, h: ch, row: row }; }
     if (dc && /_hurt$/.test(sh) && (row === 1 || row === 2) && !root.FFF_SPV_NOWIRE) r = decab(r, sh, fr, row); return r; }
   function proj(o, p) { var A = o.A || 0, c = Math.cos(A), s = Math.sin(A), x = p[0] * c + p[2] * s, z = -p[0] * s + p[2] * c; return [o.cx + x * o.k, o.gy - p[1] * o.k + (o.pitch || 0) * z * o.k]; }
@@ -131181,7 +131256,7 @@ function synth(ac, dest, n, t, o) {
     B.querySelector('.ssb-filters').innerHTML = pills;
     B.querySelector('.ssb-cnt').textContent = cn.all.got + ' / ' + TOTAL + ' Collected';
     B.querySelector('.ssb-bar i').style.width = pct + '%';
-    B.querySelector('.ssb-bar').setAttribute('aria-valuenow', String(cn.all.got));
+    B.querySelector('.ssb-bar').setAttribute('aria-valuenow', String(cn.all.got)); var ch1Ids = root.SS_CH1_IDS || ['ss_07','ss_08','ss_09','ss_10','ss_11','ss_12','ss_55','ss_56','ss_57','ss_58','ss_59','ss_60']; var ch1Got = ch1Ids.filter(function (id) { return !!(SS() && SS().hasCard(id)); }).length; var fl = B.querySelector('#ssb-ch1-done'); if (ch1Got === ch1Ids.length) { if (!fl) { fl = document.createElement('div'); fl.id = 'ssb-ch1-done'; fl.style.cssText = 'margin:6px 12px 2px;padding:6px 10px;border-radius:8px;text-align:center;font:800 11px/1.2 system-ui;letter-spacing:.12em;text-transform:uppercase;color:#181512;background:linear-gradient(90deg,#d4b679,#f7e7c2 50%,#d4b679);box-shadow:0 0 14px rgba(230,211,173,.55)'; fl.textContent = '✦ Chapter 1 Page Complete · 12/12 ✦'; var hd = B.querySelector('.ssb-hd'); if (hd) hd.appendChild(fl); } } else if (fl) { fl.remove(); }
     var L = list(), byId = {}; all.forEach(function (c) { byId[c.id] = c; });
     B.querySelector('.ssb-grid').innerHTML = L.map(slotHtml).join('');
     B.querySelectorAll('canvas[data-art]').forEach(function (cv) { drawArt(cv, byId[cv.dataset.art], false); });

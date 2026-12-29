@@ -725,8 +725,8 @@ def run_build_checks(root, args):
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'pickup_prop_check', 'tools/scene_check/pickup_prop_check.py missing', 0, 0, 1))
@@ -734,8 +734,8 @@ def run_build_checks(root, args):
     if os.path.exists(ebac):
         rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 600, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'event_bully_ambush_check', 'tools/scene_check/event_bully_ambush_check.py missing', 0, 0, 1))
@@ -743,18 +743,33 @@ def run_build_checks(root, args):
     if os.path.exists(ngns):
         rows.append(run_checker('new_game_no_skip_check', [py, ngns, '--site', root], root, 300, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'new_game_no_skip_check', 'tools/scene_check/new_game_no_skip_check.py missing', 0, 0, 1))
     lchk = os.path.join(root, 'tools', 'regression_check', 'ledger_check.py')
-    ("overworld_sheet_size", [sys.executable, os.path.join(REPO, "tools", "sprite_check", "overworld_sheet_size_check.py")]),
+    for cname, relpath, tout in [
+        ('overworld_sheet_size_check', os.path.join('tools', 'sprite_check', 'overworld_sheet_size_check.py'), 120),
+        ('ambush_silhouette_check', os.path.join('tools', 'scene_check', 'ambush_silhouette_check.py'), 300),
+        ('collector_card_check', os.path.join('tools', 'scene_check', 'collector_card_check.py'), 300),
+        ('zhi_closeup_check', os.path.join('tools', 'zhi_check', 'zhi_closeup_check.py'), 300),
+        ('kbc_chord_raven_check', os.path.join('tools', 'kbc_check', 'kbc_chord_raven_check.py'), 240),
+    ]:
+        cpath = os.path.join(root, relpath)
+        if os.path.exists(cpath):
+            rows.append(run_checker(cname, [py, cpath], root, tout, lambda out, rc: (
+                'PASS' if rc == 0 else 'FAIL',
+                1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+                (out.strip().splitlines()[-1] if out.strip() else 'no output')
+            )))
+        else:
+            rows.append(Row('FAIL', cname, relpath + ' missing', 0, 0, 1))
     if os.path.exists(lchk):
         rows.append(run_checker('ledger_check', [py, lchk, '--site', root], root, 120, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'ledger_check', 'tools/regression_check/ledger_check.py missing', 0, 0, 1))
@@ -850,8 +865,8 @@ def run_build_checks(root, args):
     if os.path.exists(isc):
         rows.append(run_checker('indoor_smog_check', [py, isc, '--site', root], root, 300, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'indoor_smog_check', 'tools/smog_check/indoor_smog_check.py missing', 0, 0, 1))
