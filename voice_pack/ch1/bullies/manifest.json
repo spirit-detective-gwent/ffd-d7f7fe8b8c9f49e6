@@ -147,6 +147,20 @@
       "source": "SCENES.enter1",
       "text": "Wrong office, Kazan. You’re both coming up to the gym too.",
       "mp3": "bully1_nurse_02.mp3"
+    },
+    {
+      "id": "daigo_ask_hina",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Third card’s hers, Kazan. Walk on, and you wear nothing.",
+      "mp3": "daigo_ask_hina.mp3"
+    },
+    {
+      "id": "daigo_ask_coll",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Stand aside, Kazan. Gouki wants three. We take what’s still wired.",
+      "mp3": "daigo_ask_coll.mp3"
     }
   ]
 }
