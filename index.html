@@ -26423,7 +26423,15 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
       if (!rt || !rt.length) { try { if (typeof findPath === 'function') rt = findPath(a.x, a.y, gx, gy); } catch (e2) {} }
       S.route = rt; S.rtAge = 20;
     }
-    if (rt && rt.length) { for (var wi = 0; wi < rt.length; wi++) { if (Math.hypot(rt[wi][0] - a.x, rt[wi][1] - a.y) > 4) { wx = rt[wi][0]; wy = rt[wi][1]; break; } } }
+    if (rt && rt.length) { /* GGD-566: commit to each route waypoint once. A waypoint within 4 px is passed and is never targeted again, even if a later step toward the settle spot leaves that 4 px radius (that re-target made her x reverse ~1.3 px every frame in c1b). */
+      if (!S.passed) S.passed = [];
+      for (var wi = 0; wi < rt.length; wi++) {
+        var wpx = rt[wi][0], wpy = rt[wi][1], done = Math.hypot(wpx - a.x, wpy - a.y) <= 4;
+        if (!done) { for (var pj = 0; pj < S.passed.length; pj++) { if (Math.hypot(S.passed[pj][0] - wpx, S.passed[pj][1] - wpy) <= 4) { done = true; break; } } }
+        if (done) { var seen=false; for (var pk = 0; pk < S.passed.length; pk++) { if (Math.hypot(S.passed[pk][0]-wpx, S.passed[pk][1]-wpy) <= 0.5) { seen=true; break; } } if (!seen) S.passed.push([wpx, wpy]); continue; }
+        wx = wpx; wy = wpy; break;
+      }
+    }
   }
   var dx = wx - a.x, dy = wy - a.y, dd = Math.hypot(dx, dy);
   var _fd0 = Math.hypot(a.x - r.x, a.y - r.y);
