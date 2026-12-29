@@ -89,6 +89,29 @@ def shadow_shape(L, bb):
     return {'dy_frac': round(float((cy - bcy) / bh), 2), 'spread': round(float((hi - lo + 1) / bw), 2)}
 
 
+def isolated_shadow_shape(L, hidden_img, restored_img, bb):
+    """Measure only pixels changed by the rendered shadow. Background artwork and effects cancel out."""
+    Hh = lum(hidden_img)
+    R = lum(restored_img)
+    # Use the smaller difference of the two visible screenshots to suppress transient background changes.
+    d1 = Hh - L
+    d2 = Hh - R
+    d = np.minimum(d1, d2)
+    x0, yt, x1, yb = [float(v) for v in bb]
+    bw = x1 - x0; bh = yb - yt
+    yy, xx = np.mgrid[0:L.shape[0], 0:L.shape[1]]
+    region = (xx >= x0 - bw) & (xx <= x1 + bw) & (yy >= yt - bh * 1.5) & (yy <= yb + bh * 2)
+    w = np.where(region & (d > 4), d, 0.0)
+    if w.sum() < 100:
+        return {'dy_frac': 0.0, 'spread': 0.0, 'shadow': 'none'}
+    bodypix = (Hh < 60) & (xx >= x0 - 1) & (xx <= x1 + 1) & (yy >= yt - 1) & (yy <= yb + 1)
+    bcy = float(yy[bodypix].mean()) if bodypix.any() else (yt + yb) / 2
+    cy = float((w * yy).sum() / w.sum())
+    cols = np.where(w.sum(axis=0) > max(4.0, 0.08 * w.sum(axis=0).max()))[0]
+    spread = float((cols.max() - cols.min() + 1) / bw) if len(cols) else 0.0
+    return {'dy_frac': round(float((cy - bcy) / bh), 2), 'spread': round(spread, 2)}
+
+
 def analyse(ref, frames, stage):
     """ref: (live screenshot, MEAS) taken during the live fight while the foe stands.
     frames: list of (settled screenshot, MEAS) of the lying pose before the victory zoom."""
@@ -141,17 +164,26 @@ def analyse(ref, frames, stage):
                move_px=round(float(moves), 1), body=[round(float(v), 1) for v in bb], src=ko[0].get('src'))
     if foot - yb > 4:
         fails.append('body floats %.1f px above standing foot line' % (foot - yb))
-    shp = shadow_shape(L, bb)
+    legacy = shadow_shape(L, bb)
+    if legacy is not None:
+        out['background_inclusive_shadow_dy_frac'] = legacy['dy_frac']
+    if m0.get('shadow_hidden') is None:
+        fails.append('isolated shadow screenshot not captured')
+        shp = None
+    else:
+        shp = isolated_shadow_shape(L, m0['shadow_hidden'], m0['shadow_restored'], bb)
     if shp is None:
         fails.append('shadow shape not measurable')
     else:
         out.update(shadow_dy_frac=shp['dy_frac'], shadow_spread=shp['spread'])
         if shp.get('shadow') == 'none':
             fails.append('no contact shadow around the body')
-        if shp['dy_frac'] > 0.25:
-            fails.append('shadow centroid %.2f of body height below body centroid > 0.25 (shadow sits below the body)' % shp['dy_frac'])
+        if abs(shp['dy_frac']) > 0.25:
+            fails.append('shadow centroid offset %.2f of body height exceeds |offset| <= 0.25' % shp['dy_frac'])
         if shp['spread'] > 1.3:
             fails.append('shadow spreads %.2f x body width > 1.3' % shp['spread'])
+    for i, (img_i, mi) in enumerate(frames[1:], 1):
+        pass
     if moves > 1:
         fails.append('body moved %.1f px after settling' % moves)
     out['fails'] = fails
@@ -292,6 +324,14 @@ async def run(site, make_ref, do_ch2):
                 break
             await tap(pg, 195, 300); await pg.wait_for_timeout(500)
 
+    async def down_state(pg):
+        # Ignore the alley-cat body shown before a fight: only the actual end of the battle starts capture.
+        return await pg.evaluate("""()=>{const b=FFF_UI.ST.b;
+          const foes=b&&b.grp?b.grp:[];
+          const defeated=foes.length>0&&foes.every(f=>f&&f.hp<=0);
+          const d=[...document.querySelectorAll('.kopose.down')].filter(e=>!e.classList.contains('hlko')&&!e.classList.contains('acdown'));
+          return {down:d.length,ended:!!(b&&(b.over||(defeated&&d.length)))};}""")
+
     async def play_one(pg):
         cs = await cards(pg)
         if not cs:
@@ -303,24 +343,32 @@ async def run(site, make_ref, do_ch2):
         await tap(pg, c['x'], c['y']); await pg.wait_for_timeout(450)
         pv = await pg.evaluate("()=>{var best=null;[...document.querySelectorAll('.card')].forEach(e=>{var r=e.getBoundingClientRect();if(r.width>120&&r.height>150&&r.top>60&&r.bottom<700){best=[r.x+r.width/2,r.y+r.height/2]}});return best}")
         await tap(pg, *(pv or [195, 300]))
+        for _ in range(13):
+            await pg.wait_for_timeout(100)
+            d = await down_state(pg)
+            if d['ended']:
+                return True
+        return False
 
     async def fight_ko(pg, stage):
         import time
         ref = None
         t0 = time.time()
         while time.time() - t0 < 170:
-            s = await hp(pg)
-            if s and s['over']:
+            d = await down_state(pg)
+            if d['ended']:
                 break
+            s = await hp(pg)
             if s and not s['busy'] and s['phase'] == 'play':
                 m = await pg.evaluate(MEAS)
                 if m.get('stand') and m['stand'].get('body') and not m['kos']:
                     ref = (Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'), m)  # live fight, foe standing
-                await play_one(pg); await pg.wait_for_timeout(1300)
+                if await play_one(pg):
+                    break
             else:
-                await pg.wait_for_timeout(250)
+                await pg.wait_for_timeout(100)
         frames = []
-        t0 = time.time(); settled_at = None; k = {}
+        t0 = time.time(); previous = None; k = {}
         while time.time() - t0 < 20:
             m = await pg.evaluate(MEAS)
             k = {'results': m['results'], 'room': m['room'], 'z': m['z']}
@@ -328,13 +376,47 @@ async def run(site, make_ref, do_ch2):
                 break
             solid = [q for q in m['kos'] if q['op'] >= 0.99 and q.get('body') and not q['anims']]
             if solid and m['z'] < 1.385:
-                if settled_at is None:
-                    settled_at = time.time()
-                if time.time() - settled_at > 0.2:
-                    frames.append((Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'), m))
-                    if len(frames) >= 4:
-                        break
-            await pg.wait_for_timeout(60)
+                current = to_screen(solid[0]['body'], m['z'], m['game'])
+                stable = previous is not None and max(abs(current[i] - previous[i]) for i in range(4)) <= 1
+                previous = current
+                if stable:
+                    shot = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')
+                    # Discard a screenshot if the camera or pose changed while it was being taken.
+                    after = await pg.evaluate(MEAS)
+                    ak = [q for q in after['kos'] if q['op'] >= 0.99 and q.get('body') and not q['anims']]
+                    if ak and not after['results'] and abs(after['z'] - m['z']) < 0.001:
+                        box2 = to_screen(ak[0]['body'], after['z'], after['game'])
+                        if max(abs(box2[i] - current[i]) for i in range(4)) <= 1:
+                            frames.append((shot, m))
+                            if len(frames) == 1:
+                                # Isolate the rendered shadow from background effects (rising spirit, tile lines).
+                                old = await pg.evaluate("""()=>{var a=[...document.querySelectorAll('.koshadow')];
+                                  var old=a.map(e=>[e.style.getPropertyValue('visibility'),e.style.getPropertyPriority('visibility')]);
+                                  a.forEach(e=>e.style.setProperty('visibility','hidden','important'));return old;}""")
+                                try:
+                                    hidden = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')
+                                finally:
+                                    await pg.evaluate("""old=>{[...document.querySelectorAll('.koshadow')].forEach((e,i)=>{
+                                      if(!old[i])return; if(old[i][0])e.style.setProperty('visibility',old[i][0],old[i][1]);
+                                      else e.style.removeProperty('visibility');});}""", old)
+                                restored = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')
+                                end = await pg.evaluate(MEAS)
+                                ek=[q for q in end['kos'] if q['op']>=0.99 and q.get('body') and not q['anims']]
+                                if ek and abs(end['z']-m['z'])<0.001:
+                                    m['shadow_hidden'] = hidden
+                                    m['shadow_restored'] = restored
+                                else:
+                                    frames.clear()
+                                    previous=None
+                            if len(frames) >= 4:
+                                break
+                    elif frames:
+                        # Keep later frames for the movement assertion if the body itself moved.
+                        if ak and abs(after['z']-m['z']) < 0.001:
+                            frames.append((shot, after))
+            elif not frames:
+                previous = None
+            await pg.wait_for_timeout(100)
         if frames:
             k['src'] = (frames[0][1]['kos'] or [{}])[0].get('src')
         return ref, frames, k
@@ -358,6 +440,12 @@ async def run(site, make_ref, do_ch2):
             results.append(r)
             os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
             frames[0][0].save('/tmp/ko_grounded_out/%s_ko.png' % stage)
+            if frames[0][1].get('shadow_hidden') is not None:
+                frames[0][1]['shadow_hidden'].save('/tmp/ko_grounded_out/%s_shadow_hidden.png' % stage)
+                frames[0][1]['shadow_restored'].save('/tmp/ko_grounded_out/%s_shadow_restored.png' % stage)
+                json.dump({key: val for key, val in frames[0][1].items() if not key.startswith('shadow_')},
+                          open('/tmp/ko_grounded_out/%s_capture_meta.json' % stage, 'w'))
+                json.dump(stand[1], open('/tmp/ko_grounded_out/%s_stand_meta.json' % stage, 'w'))
             for _i, _f in enumerate(frames): _f[0].save('/tmp/ko_grounded_out/%s_f%d.png' % (stage, _i))
             stand[0].save('/tmp/ko_grounded_out/%s_stand.png' % stage)
         await b.close()
