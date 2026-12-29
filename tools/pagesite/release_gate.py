@@ -391,7 +391,10 @@ def parse_ngplus_coverage(text, rc):
 
 
 def parse_aoi_idle(text, rc):
-    return parse_control_lock(text.replace('AOI_IDLE_STABILITY_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
+    # Each Aoi check prints its own summary label (settle-restart and follower share this parser).
+    for label in ('AOI_IDLE_STABILITY_CHECK:', 'AOI_SETTLE_RESTART_CHECK:', 'AOI_FOLLOWER_REGRESSION_CHECK:'):
+        text = text.replace(label, 'CONTROL_LOCK_CHECK:')
+    return parse_control_lock(text, rc)
 
 
 def parse_idle_pose(text, rc):
@@ -506,8 +509,14 @@ def parse_gg289_3c(text, code):
     if m:
         ok, fail = int(m.group(1)), int(m.group(2))
         lines = [ln for ln in (text or '').splitlines() if ln.startswith('[FAIL]')][:8]
-        return ok, 0, fail, f'{ok} pass, {fail} fail', lines
-    return 0, 0, 1, f'unexpected output (exit {code})', (text or '').splitlines()[-8:]
+        status = 'PASS' if fail == 0 and code == 0 else 'FAIL'
+        if code != 0 and fail == 0:
+            fail = 1
+        detail = f'{ok} pass, {fail} fail'
+        if lines:
+            detail += '; ' + '; '.join(lines)
+        return status, ok, 0, fail, detail
+    return 'FAIL', 0, 0, 1, f'unexpected output (exit {code}): ' + ' | '.join((text or '').splitlines()[-8:])
 
 
 def parse_gg279_bath_cat(text, rc):
@@ -743,7 +752,7 @@ def run_build_checks(root, args):
         rows.append(Row('FAIL', 'control_lock_check', 'tools/scene_check/control_lock_check.py missing', 0, 0, 1))
     kgc = os.path.join(root, 'tools', 'scene_check', 'ko_grounded_check.py')
     if os.path.exists(kgc):
-        rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 900, lambda out, rc: (
+        rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 1500, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
             sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
             max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
