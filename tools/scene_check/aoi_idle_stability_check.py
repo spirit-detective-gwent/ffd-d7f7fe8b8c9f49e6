@@ -135,6 +135,64 @@ def standing_slide_errors(log):
     return ['Aoi moved %.2f px while on standing frame %s at t=%d in %s; %d frame(s) translating on a standing frame' % (b[2], b[1], b[0], b[3], len(bad))]
 
 
+
+def ryo_velocity(log, k):
+    """Ryo velocity from logged positions. A logger phase slip can put two updates in one sample and none in the next,
+    so look back up to 3 samples (same room) for a non-zero displacement."""
+    for j in range(k - 1, max(-1, k - 4), -1):
+        if log[j][9] != log[k][9]:
+            break
+        vx, vy = log[k][1] - log[j][1], log[k][2] - log[j][2]
+        if math.hypot(vx, vy) > 0.2:
+            return vx, vy
+    return 0.0, 0.0
+
+
+def toward_aoi(log, k):
+    e = log[k]
+    if not e[3]:
+        return False
+    vx, vy = ryo_velocity(log, k)
+    return vx * (e[4] - e[1]) + vy * (e[5] - e[2]) > 0
+
+
+def moved_through(log, k):
+    """Ryo moved through / past Aoi: feet within 24 px while he is moving, and he was moving toward her
+    on this frame or within the preceding 300 ms (the closest point of a pass-by can land just after
+    his velocity stops pointing at her, as in the hall door tour)."""
+    e = log[k]
+    if not e[3]:
+        return False
+    g = math.hypot(e[1] - e[4], e[2] - e[5])
+    if g >= 24:
+        return False
+    if toward_aoi(log, k):
+        return True
+    t = e[0]
+    for j in range(k - 1, 0, -1):
+        if t - log[j][0] > 300 or log[j][9] != e[9]:
+            break
+        if toward_aoi(log, j):
+            return True
+    return False
+
+
+def passthrough_frame(log, k):
+    """Pre-existing pass-through (live 5184868c, follow-up bot2/aoi-yield):
+    Ryo is moving and his velocity points toward Aoi, or he moved through her within the last 300 ms."""
+    if toward_aoi(log, k):
+        return True
+    t = log[k][0]
+    for j in range(k, 0, -1):
+        if t - log[j][0] > 300:
+            break
+        if log[j][9] != log[k][9]:
+            break
+        if moved_through(log, j):
+            return True
+    return False
+
+
 def feet_errors(log, reversals):
     """Feet distance between Aoi and Ryo >= 24 px, except inside the dedicated reversal-through-Aoi cases,
     which are pre-existing on live 5184868c and belong to the follow-up branch bot2/aoi-yield (reported as KNOWN)."""
@@ -148,9 +206,8 @@ def feet_errors(log, reversals):
         g = math.hypot(e[1] - e[4], e[2] - e[5])
         if g >= 24:
             continue
-        inrev = any(t0 <= e[0] <= t1 + 200 for _, _, t0, t1 in reversals)
-        passthru = bool(e[3])  # Ryo moving through / into Aoi: pre-existing on live 5184868c (same frames fail there)
-        (known if (inrev or passthru) else bad).append((g, e[0], e[9], inrev))
+        passthru = passthrough_frame(log, k)
+        (known if passthru else bad).append((g, e[0], e[9], False))
         continue
 
     out = []
@@ -243,9 +300,9 @@ def jump_errors(log):
         span_ms = log[k][0] - log[k - W][0]
         v = d / (max(span_ms, W * 1000.0 / 60) / 1000.0)
         if v > AOI_MAX_JOG * 1.08:
-            if any(w[3] and math.hypot(w[1] - w[4], w[2] - w[5]) < 24 for w in win):
+            if any(passthrough_frame(log, j) for j in range(k - W, k + 1)):
                 JUMP_KNOWN.append((log[k][0], v, d, log[k][9], span_ms))
-                continue  # Ryo moving through / into Aoi: pre-existing pass-through, follow-up bot2/aoi-yield
+                continue  # pre-existing pass-through: Ryo moving toward Aoi, or through her within the last 300 ms
             bad.append((log[k][0], v, d, log[k][9], span_ms))
     if not bad:
         return [], 0
@@ -814,6 +871,60 @@ async def run(site, pose_only=False):
                 passes.extend(ep)
             if errs:
                 print('NOTE: %s page errors: %s' % (room, errs[:3]))
+
+        # Dedicated c1b idle placement: Ryo stopped at (544.1, 549.5), Aoi near x 580 with the stale settle route
+        # whose waypoint sits behind her. Her x must not reverse more than once within 500 ms while Ryo is stopped.
+        errs = []
+        srv, b, ctx, pg = await boot_ch1(p, site, errs)
+        try:
+            await J(pg, 'root.FFF_NO_SPAWN=1;1')
+            await J(pg, "WORLD_API.intGoX('c1b', {})")
+            await pg.wait_for_timeout(2200)
+            await drain(pg, 12)
+            await nextdlg(pg)
+            await idle.prepare(pg, site)
+            await J(pg, """(function(){
+              var r=W.ryo,a=W.aoi;
+              r.x=544.1; r.y=549.5; r.v=0; r.moving=false; r.run=false; r.dir=0;
+              a.x=580.47; a.y=545.39; a.v=40; a.moving=true; a.run=false; a.dir=2;
+              resetTrail(r.x, r.y - 66, 0);
+              a._idl={rx:r.x, ry:r.y, room:W.inside&&W.inside.id, spot:[598.9,548.4], settled:false, face:null, route:[[577.5,547.5],[598.9,548.4]], rtAge:18, stuck:0, dead:0};
+              a._entryFace=null;
+              place(r,0); place(a,0);
+              window.__jit=[];
+              (function tick(){ var a=W.aoi, r=W.ryo; if(a&&r) window.__jit.push([Math.round(performance.now()), +a.x.toFixed(3), +a.y.toFixed(3), r.moving?1:0, +r.x.toFixed(2), +r.y.toFixed(2)]); requestAnimationFrame(tick); })();
+              return [r.x,r.y,a.x,a.y,W.inside&&W.inside.id];
+            })()""")
+            await pg.wait_for_timeout(1400)
+            jit = await J(pg, 'window.__jit') or []
+        finally:
+            await b.close()
+            try:
+                srv.shutdown()
+            except Exception:
+                pass
+        revs = []
+        for k in range(2, len(jit)):
+            if jit[k][3] or jit[k-1][3] or jit[k-2][3]:
+                continue
+            da = jit[k-1][1] - jit[k-2][1]
+            db = jit[k][1] - jit[k-1][1]
+            if da * db < 0 and abs(da) > 0.25 and abs(db) > 0.25:
+                revs.append(jit[k][0])
+        worst = 0
+        worst_t = None
+        for t0 in revs:
+            n = sum(1 for t in revs if t0 <= t <= t0 + 500)
+            if n > worst:
+                worst, worst_t = n, t0
+        label = 'c1b jitter placement: Ryo stopped at (544.1, 549.5), Aoi near x 580'
+        if len(jit) < 20:
+            fails.append(label + ': only %d samples' % len(jit))
+        elif worst > 1:
+            fails.append(label + ': Aoi x reversed %d times within 500 ms at t=%d while Ryo was stopped (%d reversals total)' % (worst, worst_t, len(revs)))
+        else:
+            passes.append(label + ': Aoi x reversed at most once within 500 ms while Ryo was stopped (%d reversals total)' % len(revs))
+
     return passes, fails
 
 
