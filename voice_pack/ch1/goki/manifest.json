@@ -1728,6 +1728,13 @@
       "mp3": "goki_line_36.mp3",
       "category": "story",
       "reused_from": "goki_line_36"
+    },
+    {
+      "id": "goki_debrief_pa",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Still patching up strays, Sensei? Leave the clinic door unbolted next time. The smog finds every crack eventually.",
+      "mp3": "goki_debrief_pa.mp3"
     }
   ],
   "by_text": {

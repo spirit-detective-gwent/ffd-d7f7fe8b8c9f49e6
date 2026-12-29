@@ -9452,6 +9452,83 @@
         "duration_sec": 10.792
       },
       "category": "story"
+    },
+    {
+      "id": "aoi_gallery_crank",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "There’ll be a crank somewhere. Libraries keep the controls where the staff work.",
+      "mp3": "aoi_gallery_crank.mp3"
+    },
+    {
+      "id": "aoi_slow_hina",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "We were too slow for Hina.",
+      "mp3": "aoi_slow_hina.mp3"
+    },
+    {
+      "id": "aoi_slow_rin",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "We were too slow for Rin.",
+      "mp3": "aoi_slow_rin.mp3"
+    },
+    {
+      "id": "aoi_slow_mio",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "We were too slow for Mio.",
+      "mp3": "aoi_slow_mio.mp3"
+    },
+    {
+      "id": "aoi_bell_late",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "They didn’t wait for us. The Silent Study’s emptier now.",
+      "mp3": "aoi_bell_late.mp3"
+    },
+    {
+      "id": "aoi_debrief_art",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "The east smog wall just thinned. The Art & Music Wing is open.",
+      "mp3": "aoi_debrief_art.mp3"
+    },
+    {
+      "id": "aoi_tally_none",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Twelve before tonight. None more from the library. We kept them all.",
+      "mp3": "aoi_tally_none.mp3"
+    },
+    {
+      "id": "aoi_tally_one",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Twelve before tonight. One more from the library. We couldn’t stop them.",
+      "mp3": "aoi_tally_one.mp3"
+    },
+    {
+      "id": "aoi_tally_two",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Twelve before tonight. Two more from the library. We couldn’t stop them.",
+      "mp3": "aoi_tally_two.mp3"
+    },
+    {
+      "id": "aoi_tally_three",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Twelve before tonight. Three more from the library. We couldn’t stop them.",
+      "mp3": "aoi_tally_three.mp3"
+    },
+    {
+      "id": "aoi_tally_four",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Twelve before tonight. Four more from the library. We couldn’t stop them.",
+      "mp3": "aoi_tally_four.mp3"
     }
   ],
   "by_text": {
