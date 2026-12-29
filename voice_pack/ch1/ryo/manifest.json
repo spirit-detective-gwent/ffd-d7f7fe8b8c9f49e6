@@ -4,7 +4,7 @@
   "model_id": "eleven_v3",
   "note": "v6.7.41: ONLY locked Ryo Kazan v2 (R3) story clips, including 59 Library lines; all legacy Ryo v1 story lines past Nurse Office remain removed.",
   "counts": {
-    "lines": 88,
+    "lines": 107,
     "mood_barks": 0
   },
   "lines": [
@@ -979,6 +979,26 @@
       "source": "gg401_library_missing_lines",
       "text": "Drop the book, Mizuno. Let them go.",
       "mp3": "ryo_drop_book.mp3"
+    },
+    {
+      "id": "ryo_dull_1",
+      "kind": "line",
+      "source": "AOI_DULL",
+      "source_kind": "dlg",
+      "text": "Wait. You only hit them with the back of your sword.",
+      "tts_text": "Wait. You only hit them with the back of your sword.",
+      "mp3": "ryo_dull_1.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_dull_3",
+      "kind": "line",
+      "source": "AOI_DULL",
+      "source_kind": "dlg",
+      "text": "And who gets the sharp side?",
+      "tts_text": "And who gets the sharp side?",
+      "mp3": "ryo_dull_3.mp3",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -1376,6 +1396,16 @@
       "id": "ryo_line_01",
       "kind": "line",
       "mp3": "ryo_line_01.mp3"
+    },
+    "Wait. You only hit them with the back of your sword.": {
+      "id": "ryo_dull_1",
+      "kind": "line",
+      "mp3": "ryo_dull_1.mp3"
+    },
+    "And who gets the sharp side?": {
+      "id": "ryo_dull_3",
+      "kind": "line",
+      "mp3": "ryo_dull_3.mp3"
     }
   }
 }

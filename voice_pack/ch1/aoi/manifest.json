@@ -8,10 +8,10 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 423,
+    "lines": 432,
     "mood_barks": 19,
     "wav": 442,
-    "mp3": 442,
+    "mp3": 444,
     "missing": 0
   },
   "credits_spent": 10505.5,
@@ -9001,6 +9001,26 @@
       "source": "gg401_library_missing_lines",
       "text": "Twelve before tonight. Four more from the library. We couldn’t stop them.",
       "mp3": "aoi_tally_four.mp3"
+    },
+    {
+      "id": "aoi_dull_2",
+      "kind": "line",
+      "source": "AOI_DULL",
+      "source_kind": "dlg",
+      "text": "The dull side. These students get the dull side.",
+      "tts_text": "The dull side. These students get the dull side.",
+      "mp3": "aoi_dull_2.mp3",
+      "category": "story"
+    },
+    {
+      "id": "aoi_dull_4",
+      "kind": "line",
+      "source": "AOI_DULL",
+      "source_kind": "dlg",
+      "text": "Things that aren’t students. Let’s hope we never meet one.",
+      "tts_text": "Things that aren’t students. Let’s hope we never meet one.",
+      "mp3": "aoi_dull_4.mp3",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -11418,6 +11438,16 @@
       "id": "aoi_nurse_25",
       "kind": "line",
       "mp3": "aoi_nurse_25.mp3"
+    },
+    "The dull side. These students get the dull side.": {
+      "id": "aoi_dull_2",
+      "kind": "line",
+      "mp3": "aoi_dull_2.mp3"
+    },
+    "Things that aren’t students. Let’s hope we never meet one.": {
+      "id": "aoi_dull_4",
+      "kind": "line",
+      "mp3": "aoi_dull_4.mp3"
     }
   }
 }

@@ -935,6 +935,16 @@ def run_build_checks(root, args):
     else:
         rows.append(Row('FAIL', 'ffx_silence_check', 'tools/voice_check/ffx_silence_check.py missing', 0, 0, 1))
 
+    dull = os.path.join(root, 'tools', 'voice_check', 'aoi_dull_scene_check.py')
+    if os.path.exists(dull):
+        rows.append(run_checker('aoi_dull_scene_check', [py, dull, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'aoi_dull_scene_check', 'tools/voice_check/aoi_dull_scene_check.py missing', 0, 0, 1))
+
     try:
         buildings = building_ids(root, args.buildings, args.full)
     except SystemExit:
