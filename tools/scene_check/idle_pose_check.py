@@ -29,10 +29,11 @@ window.__idleInspect = (function () {
    return cache;
  }
  function standFrames(nc) {
-   var src = animWalk.toString(), m = /var q\s*=\s*NC\s*\/\s*(\d+)[\s\S]*?f\s*!==\s*(\d+)\s*\*\s*q/.exec(src);
+   var src = window.__idleAnimSource || animWalk.toString(), m = /var q\s*=\s*NC\s*\/\s*(\d+)[\s\S]*?f\s*!==\s*(\d+)\s*\*\s*q/.exec(src);
    var lim = /if\s*\(\s*NC\s*>=\s*(\d+)\s*\)\s*\{\s*var q/.exec(src);
    var twelve = /NC\s*===\s*12\s*\?\s*(\d+)\s*:\s*q[\s\S]*?NC\s*===\s*12\s*\?\s*(\d+)\s*:\s*3\s*\*\s*q/.exec(src);
    if (twelve && nc === 12) return [+twelve[1], +twelve[2]];
+   if (twelve && lim && nc >= +lim[1]) { var q12 = nc / 4; return [q12, 3 * q12]; }
    if (m && lim && nc >= +lim[1]) { var q = nc / +m[1]; return [q, +m[2] * q]; }
    if (!m || !lim) throw new Error('cannot derive standing frames from animWalk');
    var legacy = /else if\s*\(\s*f\s*%\s*(\d+)\s*===\s*(\d+)\s*\)\s*s\.ph\s*=\s*\(f\s*\+\s*(\d+)\)/.exec(src), out = [];
@@ -265,7 +266,19 @@ async def prepare(pg, site):
                     break
     if not src:
         raise RuntimeError('waddle source not found')
-    return await J(pg, 'window.__idleWaddleSource=' + json.dumps(''.join(src)) + ';1')
+    anim = []
+    with open(os.path.join(site, 'index.html'), encoding='utf-8') as f:
+        active = False
+        for line in f:
+            if line.startswith('function animWalk('):
+                active = True
+            if active:
+                anim.append(line)
+                if line.rstrip() == '}':
+                    break
+    if not anim:
+        raise RuntimeError('animWalk source not found')
+    return await J(pg, 'window.__idleWaddleSource=' + json.dumps(''.join(src)) + ';window.__idleAnimSource=' + json.dumps(''.join(anim)) + ';1')
 
 
 async def nextdlg(pg):
