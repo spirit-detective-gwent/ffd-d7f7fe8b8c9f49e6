@@ -11444,12 +11444,12 @@ function cineCover() {
 }
 var FIG_LOOP = 0;
 function figsWake() { if (FIG_LOOP) return; if (root.document && root.document.hidden) { root._figHid = 1; return; } FIG_LOOP = 1; root.requestAnimationFrame(drawFigs); }
-function zImgs() { var F = figOf(1) || {}, Z = root.ZHI || {}; if (Z[F.key]) { zoomHi(F.key, false); var zk = zhiLook351(F.key), a = ZHI_C[zk], b = ZHI_C[zk + '_hurt']; /* GGD-351: the cache is keyed by the engaged look (Y1/Y2/Y3, Runner, Dock Hand) */
+function zImgs() { var F = figOf(1) || {}, Z = root.ZHI || {}; if (Z[F.key]) { zoomHi(F.key, false); var zk = zhiLook351(F.key), a = (root.FFF_BRUISE && root.FFF_BRUISE.closeupImg(zk)) || ZHI_C[zk], b = (root.FFF_BRUISE && root.FFF_BRUISE.closeupImg(zk + '_hurt')) || ZHI_C[zk + '_hurt']; /* GGD-351: the cache is keyed by the engaged look (Y1/Y2/Y3, Runner, Dock Hand) */
   if (a && a.complete && a.naturalWidth) return { fig: a, hurt: b && b.complete && b.naturalWidth ? b : null, zhi: 1 }; } return { fig: F.im, hurt: null }; } /* show4: the close-up shots draw the foe's own sprite (fig, and its hurt frame on hits) from the hi-res detail bake */
-root.ZHI = root.ZHI || (function () { var Z = {}; ['stu_tanaka', 'stu_mori', 'stu_kimura', 'bully1', 'bully2', 'bully3', 'bully4', 'hall_mon', 'mb_field', 'kurata', 'mai', 'mizuno', 'paint', 'gouki', 'drum', 'cafe_stu'].forEach(function (p) { var u = function (n) { return 'world/zhi/' + p + '_' + n + '.webp?v=cr15'; }; Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); ['gw_hand', 'gw_chan', 'gw_port', 'gw_tsuge', 'mb2_arcade', 'chinpira1', 'mb2_game'].forEach(function (p) { var u = function (n) { return 'world/zhi/' + p + '_' + n + '.webp?v=cr15'; }; Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); Z.enforcer_fig = 'world/zhi/f351_enforcer_hi.webp?v=f351'; Z.enforcer_fig_hurt = 'world/zhi/f351_enforcer_hurt_hi.webp?v=f351'; Z.enforcer_fig_s1 = 'world/zhi/f351_enforcer_s1.webp?v=f351'; return Z; })(); /* art-c r3: key -> detail bake (lazy images) */
+root.ZHI = root.ZHI || (function () { var Z = {}; ['stu_tanaka', 'stu_mori', 'stu_kimura', 'bully1', 'bully2', 'bully3', 'bully4', 'hall_mon', 'mb_field', 'kurata', 'mai', 'mizuno', 'paint', 'gouki', 'drum', 'cafe_stu'].forEach(function (p) { var u = function (n) { return 'world/zhi/' + p + '_' + n + '.webp?v=br1'; }; Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); ['gw_hand', 'gw_chan', 'gw_port', 'gw_tsuge', 'mb2_arcade', 'chinpira1', 'mb2_game'].forEach(function (p) { var u = function (n) { return 'world/zhi/' + p + '_' + n + '.webp?v=cr15'; }; Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); Z.enforcer_fig = 'world/zhi/f351_enforcer_hi.webp?v=f351'; Z.enforcer_fig_hurt = 'world/zhi/f351_enforcer_hurt_hi.webp?v=f351'; Z.enforcer_fig_s1 = 'world/zhi/f351_enforcer_s1.webp?v=f351'; return Z; })(); /* art-c r3: key -> detail bake (lazy images) */
 (function () { var Z = root.ZHI, M = {'c2_punkY1':  ['c2_punkY1',  'c2_punk'],  'c2_punkY2':  ['c2_punkY2'],  'c2_punkY3':  ['c2_punkY3'],  'c2_suitN1':  ['c2_suit',  'j6_suit',  'j6_suit2',  'j6_ksuit',  'j6_hsuit',  'j6_dealer'],  'c2_suitN2':  ['c2_suitR'],  'bouncerN':  ['bouncer'],  'n13flipR':  ['n13flip']}; Object.keys(M).forEach(function (id) { var u = function (n) { return 'world/zhi/' + id + '_' + n + '.webp?v=ch2en1'; }; M[id].forEach(function (p) { Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); }); })(); /* ch2en r1 (GG-143): the Ch2 gangs on the Flip-family rigs (Punks Y1-Y3, Suits N1/N2, Bouncer, Flip): surprise / pain detail bakes, keyed by every fig key that shows their art */
 (function () { var Z = root.ZHI, M = {'c2_bosoK1':  ['c2_boso'],  'c2_bosoK2':  ['c2_bosoD'],  'c2_hustlerY':  ['c2_hustler',  'n13hus'],  'c2_doormanY':  ['c2_doorman']}; Object.keys(M).forEach(function (id) { var u = function (n) { return 'world/zhi/' + id + '_' + n + '.webp?v=ch2en1'; }; M[id].forEach(function (p) { Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); }); })(); /* ch2en r2 (GG-143): the Ch2 raster foes (Boso K1/K2, Hustler, Kaneda, Goda, Masa, Kagero): surprise / pain detail bakes, keyed by every fig key that shows their art */
-(function () { var Z = root.ZHI, M = {'c2_punkY1':  ['c2_punkY1',  'c2_punk'],  'c2_punkY2':  ['c2_punkY2'],  'c2_punkY3':  ['c2_punkY3'],  'c2_bosoK1':  ['c2_boso'],  'c2_bosoK2':  ['c2_bosoD'],  'c2_suitN1':  ['c2_suit',  'j6_suit',  'j6_suit2',  'j6_ksuit',  'j6_hsuit',  'j6_dealer'],  'c2_suitN2':  ['c2_suitR'],  'c2_hustlerY':  ['c2_hustler',  'n13hus'],  'c2_doormanY':  ['c2_doorman'],  'bouncerN':  ['bouncer'],  'chinpira1B':  ['chinpira1',  'j6_tetsu'], 'mb2_sentoY': ['mb2_sento'], 'mb2_depotM': ['mb2_depot'], 'mb2_arcade': ['mb2_arcade'], 'mb2_game': ['mb2_game'], 'c2_boss': ['c2_boss'], 'n13flipR': ['n13flip'], 'gw_tsuge': ['gw_tsuge'], 'gw_chan': ['gw_chan'], 'gw_hand': ['gw_hand'], 'gw_port': ['gw_port'], 'cafe_stu': ['cafe_stu'], 'n13sbK': ['n13sb']}; Object.keys(M).forEach(function (id) { var u = function (n) { return 'world/zhi/f351_' + id + '_' + n + '.webp?v=g409'; }; M[id].forEach(function (p) { Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); }); })(); /* GGD-351: every Ch2 regular's own scared (hi / s1) + hurt (hurt_hi) close-up face, hand-drawn full body registered to the board sprite (2x the old bakes: 744x1152), purple corruption wisps from the Ch1 cel wisp art; one pair per real enemy type, Y1/Y2/Y3 Punks, Riders K1/K2, Suits N1/N2, Hustler, Doorman, Bouncer, Tetsu */
+(function () { var Z = root.ZHI, M = {'c2_punkY1':  ['c2_punkY1',  'c2_punk'],  'c2_punkY2':  ['c2_punkY2'],  'c2_punkY3':  ['c2_punkY3'],  'c2_bosoK1':  ['c2_boso'],  'c2_bosoK2':  ['c2_bosoD'],  'c2_suitN1':  ['c2_suit',  'j6_suit',  'j6_suit2',  'j6_ksuit',  'j6_hsuit',  'j6_dealer'],  'c2_suitN2':  ['c2_suitR'],  'c2_hustlerY':  ['c2_hustler',  'n13hus'],  'c2_doormanY':  ['c2_doorman'],  'bouncerN':  ['bouncer'],  'chinpira1B':  ['chinpira1',  'j6_tetsu'], 'mb2_sentoY': ['mb2_sento'], 'mb2_depotM': ['mb2_depot'], 'mb2_arcade': ['mb2_arcade'], 'mb2_game': ['mb2_game'], 'c2_boss': ['c2_boss'], 'n13flipR': ['n13flip'], 'gw_tsuge': ['gw_tsuge'], 'gw_chan': ['gw_chan'], 'gw_hand': ['gw_hand'], 'gw_port': ['gw_port'], 'n13sbK': ['n13sb']}; Object.keys(M).forEach(function (id) { var u = function (n) { return 'world/zhi/f351_' + id + '_' + n + '.webp?v=g409'; }; M[id].forEach(function (p) { Z[p + '_fig'] = u('hi'); Z[p + '_fig_hurt'] = u('hurt_hi'); Z[p + '_fig_s1'] = u('s1'); }); }); })(); /* GGD-351: every Ch2 regular's own scared (hi / s1) + hurt (hurt_hi) close-up face, hand-drawn full body registered to the board sprite (2x the old bakes: 744x1152), purple corruption wisps from the Ch1 cel wisp art; one pair per real enemy type, Y1/Y2/Y3 Punks, Riders K1/K2, Suits N1/N2, Hustler, Doorman, Bouncer, Tetsu */
 /* GGD-351: a group fight (c2_punk / c2_suit / c2_boso) swaps IMG[group_fig] to the look of the man engaged (the gangs block and the Punk lock-ask do the same), so the close-up face follows that look, never the group's default: Punk Y1/Y2/Y3, Syndicate Enforcer vs Kitsune Runner, Rider K1 vs Depot Dock Hand K2 */
 var ZHI_LOOKS = { c2_punk: ['c2_punkY2', 'c2_punkY3', 'c2_punkY1'], c2_suit: ['c2_suitR'], c2_boso: ['c2_bosoD'] };
 function zhiLook351(key) { var m = /^(c2_punk|c2_suit|c2_boso)_fig((?:_hurt|_s1)?)$/.exec(key || ''); if (!m) return key; try { var cur = IMG[m[1] + '_fig'], L = ZHI_LOOKS[m[1]]; for (var i = 0; cur && i < L.length; i++) if (IMG[L[i] + '_fig'] === cur && root.ZHI[L[i] + '_fig']) return L[i] + '_fig' + m[2]; } catch (e) {} return key; }
@@ -11467,7 +11467,199 @@ root.FFF_WARM = (function () { var Q = [], on = false, C = null;
 root.FFF_CVSIZE = function (cv, w, h) { if (cv.width === w && cv.height === h) { try { var g = cv.getContext('2d'); if (g && g.reset) { g.reset(); return; } } catch (e) {} } cv.width = w; cv.height = h; };
 function zoomHi(key, on) { key = zhiLook351(key); var Z = root.ZHI || {}, u = Z[key]; if (!u) return null; var base = key.replace(/(_hurt|_s1)$/, '');
   if (base !== ZHI_B) { ZHI_B = base; ZHI_C = {}; [base, base + '_hurt', base + '_s1'].forEach(function (k2) { if (!Z[k2]) return; var i2 = new Image(); i2.decoding = 'async'; i2.src = Z[k2]; ZHI_C[k2] = i2; root.FFF_WARM(i2); }); } /* lazy: both made the first time the foe is drawn, long before a zoom */
-  var im = ZHI_C[key]; return on && im && im.complete && im.naturalWidth ? im : null; }
+  var bim = (on && root.FFF_BRUISE) ? root.FFF_BRUISE.closeupImg(key) : null; if (bim) return bim; var im = ZHI_C[key]; return on && im && im.complete && im.naturalWidth ? im : null; }
+
+/* @@FFF_BRUISE_BEGIN: Ch1 4-level HP bruise system (clean >75%, light <=75%, medium <=50%, severe <=25%),
+ * monotonic per fight, post-hit hurt close-up, once-per-level standing flinch, sub-boss 3-level kneels,
+ * per-battle lazy load & post-battle memory release, and one-sheet overworld kneel swap after defeat. */
+root.FFF_BRUISE = (function () {
+  var IDS = { stu_tanaka: 1, stu_mori: 1, stu_kimura: 1, bully1: 1, bully2: 1, bully3: 1, bully4: 1, hall_mon: 1, drum: 1, paint: 1, cafe_stu: 1, mb_field: 1, kurata: 1, mai: 1, mizuno: 1, gouki: 1 };
+  var ALIAS = { mb_lib: "mizuno", mb_art: "mai", mb_cafe: "kurata", bando: "mb_field", tut1: "stu_tanaka", tut2: "stu_mori", tut3: "stu_kimura" };
+  var OW_SEVERE = { bando: 1, bully1: 1, bully2: 1, bully3: 1, bully4: 1, drum: 1, gouki: 1, hall_mon: 1, kurata: 1, mai: 1, mizuno: 1, paint: 1, stu_kimura: 1, stu_mori: 1, stu_tanaka: 1 };
+  var TOK = "br1";
+  var cache = {}, cacheCid = "", curTok = -1, curKey = "", curLvl = 0, flinchLog = [];
+  var lastUrls = { stand: "", hi: "", s1: "", hurt: "", subboss: "" };
+
+  function cidOf(key) {
+    if (!key) return null;
+    var k = String(key).replace(/(_fig)?(_hurt|_s1)?$/, "");
+    if (ALIAS[k]) k = ALIAS[k];
+    return IDS[k] ? k : null;
+  }
+
+  function levelFor(hp, max) {
+    if (!max || max <= 0) return 0;
+    var pct = hp / max;
+    if (pct > 0.75) return 0;
+    if (pct > 0.50) return 1;
+    if (pct > 0.25) return 2;
+    return 3;
+  }
+
+  function releaseImagesOnly() {
+    Object.keys(cache).forEach(function (k) {
+      try { if (cache[k]) cache[k].src = ""; } catch (e) {}
+      delete cache[k];
+    });
+    cache = {};
+    cacheCid = "";
+  }
+
+  function warm(cid) {
+    if (!cid || !IDS[cid]) return;
+    if (cacheCid === cid) return;
+    releaseImagesOnly();
+    cacheCid = cid;
+    var urls = [];
+    for (var l = 1; l <= 3; l++) {
+      urls.push(["stand_" + l, "world/bruise/stand/" + l + "/bf_" + cid + "_fig.webp?v=" + TOK]);
+      urls.push(["hi_" + l, "world/zhi/bruise/" + cid + "/" + cid + "_hi_L" + l + ".webp?v=" + TOK]);
+      urls.push(["s1_" + l, "world/zhi/bruise/" + cid + "/" + cid + "_s1_L" + l + ".webp?v=" + TOK]);
+      urls.push(["hurt_" + l, "world/zhi/bruise/" + cid + "/" + cid + "_hurt_hi_L" + l + ".webp?v=" + TOK]);
+    }
+    urls.push(["hurt_0", "world/zhi/bruise/" + cid + "/" + cid + "_hurt_hi_L0.webp?v=" + TOK]);
+    urls.forEach(function (pair) {
+      var im = new Image(); im.decoding = "async"; im.src = pair[1];
+      cache[pair[0]] = im;
+      if (root.FFF_WARM) root.FFF_WARM(im);
+    });
+  }
+
+  function release() {
+    releaseImagesOnly();
+    try {
+      Object.keys(ZHI_C).forEach(function (k) { if (ZHI_C[k]) ZHI_C[k].src = ""; delete ZHI_C[k]; });
+      ZHI_C = {}; ZHI_B = "";
+    } catch (e) {}
+    curTok = -1; curKey = ""; curLvl = 0;
+  }
+
+  function triggerFlinch(cid, fromL, toL) {
+    flinchLog.push({ cid: cid, from: fromL, to: toL, t: performance.now() });
+    try {
+      var el = document.getElementById("eFig") || document.querySelector("#fE .fbody");
+      if (el && el.animate) {
+        el.animate([
+          { transform: "translateX(0) scale(1,1)" },
+          { transform: "translateX(5px) scale(0.95,1.04) rotate(2deg)", offset: 0.25 },
+          { transform: "translateX(-3px) scale(1.02,0.98) rotate(-1deg)", offset: 0.65 },
+          { transform: "translateX(0) scale(1,1)" }
+        ], { duration: 240, easing: "ease-out" });
+      }
+    } catch (e) {}
+    try { if (typeof ev === "function") ev("bruise:level:" + cid + ":" + fromL + ">" + toL); } catch (e2) {}
+  }
+
+  function sync(f) {
+    if (!f || !f.c || f.c.id !== "eFig") return 0;
+    var cid = cidOf(f.key);
+    if (!cid) return 0;
+    var tok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0;
+    var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
+    var foeIdx = (b && b.grp) ? (b.fi | 0) : 0;
+    var fk = tok + ":" + foeIdx + ":" + cid;
+    if (fk !== curKey) {
+      curKey = fk; curTok = tok; curLvl = 0;
+      warm(cid);
+    }
+    var viewSide = (typeof ST !== "undefined" && ST && ST.view && ST.view[1]) ? ST.view[1] : null;
+    var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
+    var hp = viewSide ? viewSide.hp : (realSide ? realSide.hp : 1);
+    var max = (realSide && realSide.max) || (viewSide && viewSide.max) || 1;
+    var raw = levelFor(hp, max);
+    if (raw > curLvl) {
+      var prev = curLvl;
+      curLvl = raw;
+      triggerFlinch(cid, prev, curLvl);
+    }
+    return curLvl;
+  }
+
+  function standImg(f) {
+    var cid = f && f.c && f.c.id === "eFig" ? cidOf(f.key) : null;
+    if (!cid) return null;
+    var lvl = sync(f);
+    if (lvl <= 0) { lastUrls.stand = (f.im && f.im.src) || ""; return null; }
+    warm(cid);
+    var im = cache["stand_" + lvl];
+    if (im && im.complete && im.naturalWidth) { lastUrls.stand = im.src; return im; }
+    return null;
+  }
+
+  function closeupImg(key) {
+    var isHurt = /_hurt$/.test(key || "");
+    var isS1 = /_s1$/.test(key || "");
+    var cid = cidOf(key);
+    if (!cid) return null;
+    warm(cid);
+    var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
+    var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
+    var lvl = curLvl;
+    if (isHurt && realSide && realSide.max > 0) {
+      lvl = Math.max(curLvl, levelFor(realSide.hp, realSide.max));
+    }
+    if (isHurt) {
+      var him = cache["hurt_" + lvl];
+      if (him && him.complete && him.naturalWidth) { lastUrls.hurt = him.src; return him; }
+      return null;
+    }
+    if (lvl <= 0) {
+      var baseIm = ZHI_C[key];
+      if (baseIm) { if (isS1) lastUrls.s1 = baseIm.src; else lastUrls.hi = baseIm.src; }
+      return null;
+    }
+    var cim = cache[(isS1 ? "s1_" : "hi_") + lvl];
+    if (cim && cim.complete && cim.naturalWidth) {
+      if (isS1) lastUrls.s1 = cim.src; else lastUrls.hi = cim.src;
+      return cim;
+    }
+    return null;
+  }
+
+  function subbossUrl(cleanUrl, fn) {
+    var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
+    var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
+    var lvl = curLvl;
+    if (realSide && realSide.max > 0) lvl = Math.max(lvl, levelFor(realSide.hp, realSide.max));
+    if (lvl <= 0) { lastUrls.subboss = cleanUrl; return cleanUrl; }
+    var u = "world/bruise/subboss/" + lvl + "/" + fn + "?v=" + TOK;
+    lastUrls.subboss = u;
+    return u;
+  }
+
+  function owKneelSwap(who) {
+    if (!who) return;
+    if (who === "cafe_stu" && IMG.cafe_stu_cower) {
+      IMG.cafe_stu_cower = "world/bruise/ow_kn/cafe_stu_cower.webp?v=" + TOK;
+    }
+    if (OW_SEVERE[who] && IMG[who + "_kn"]) {
+      IMG[who + "_kn"] = "world/bruise/ow_kn/" + who + "_kn.webp?v=" + TOK;
+    }
+  }
+
+  function state() {
+    return {
+      cid: cacheCid,
+      level: curLvl,
+      cacheKeys: Object.keys(cache),
+      zhiKeys: Object.keys(ZHI_C),
+      flinchCount: flinchLog.length,
+      flinchLog: flinchLog.slice(),
+      lastUrls: Object.assign({}, lastUrls)
+    };
+  }
+
+  function clearLog() { flinchLog = []; }
+
+  return {
+    cidOf: cidOf, levelFor: levelFor, warm: warm, release: release,
+    sync: sync, standImg: standImg, closeupImg: closeupImg,
+    subbossUrl: subbossUrl, owKneelSwap: owKneelSwap,
+    state: state, clearLog: clearLog
+  };
+})();
+/* @@FFF_BRUISE_END */
+
 /* @@HEROLIE_VSRIG_BEGIN (tools/herolie, Ernest t4215u / t4216u): only the NEW Ryo / Aoi battle art may exist. The player's hero is the painted2
  * back view (P2_STAND / P2A_STAND); the camera sees the foe from the front, and painted2 has no front view, so a Ryo / Aoi FOE (the Ryo vs Aoi
  * versus fights: Ch1 training room, Ch2 Gouki's gym ring) is drawn from the current code-painted rig sheets, front row, every frame:
@@ -11534,7 +11726,7 @@ function drawFigs(ts) {
     var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
     if (vsRigDraw(f, x, W, H)) return; /* @@HEROLIE_VSRIG: a Ryo / Aoi foe from the rig sheets */
     if (f.flip) { x.translate(W, 0); x.scale(-1, 1); } /* portraits stay unmirrored on the vertical PC field (same as the phone board) */
-    var im = f.im, src = im, pc = document.documentElement.classList.contains('pc-arena'); var zh = !pc ? zoomHi(f.key, (root.CU_Z || 1) >= ZHI_T) : null; if (zh) src = zh; else if (!pc && (root.CU_Z || 1) > 1.02) { var zs = zoomHi(f.key + '_s1', true); if (zs) src = zs; } /* art-c r3 zoom-detail swap: hi scared face past the threshold; the 1x scared frame as soon as the push-in starts (same expression, so the swap has no pop) */
+    var _bs = (root.FFF_BRUISE && f.c && f.c.id === 'eFig') ? root.FFF_BRUISE.standImg(f) : null; var im = _bs || f.im, src = im, pc = document.documentElement.classList.contains('pc-arena'); var zh = !pc ? zoomHi(f.key, (root.CU_Z || 1) >= ZHI_T) : null; if (zh) src = zh; else if (!pc && (root.CU_Z || 1) > 1.02) { var zs = zoomHi(f.key + '_s1', true); if (zs) src = zs; } /* art-c r3 zoom-detail swap: hi scared face past the threshold; the 1x scared frame as soon as the push-in starts (same expression, so the swap has no pop) */
     if (pc) { var ext = pcFigIm(f.key), hk = PC_HI[f.key]; if (ext) src = ext; else if (hk && IMG[hk]) { var him = CI.img(IMG[hk]); if (him.complete && him.naturalWidth) src = him; } x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; }
     var who = String(f.ch || ''), col = who === 'ryo' || who.indexOf('ryo') === 0 ? '255,140,40' : who === 'aoi' || who.indexOf('aoi') === 0 ? '95,243,255' : who === 'gouki' || who.indexOf('gouki') === 0 ? '255,70,90' : '180,110,255';
     var sparQuiet = sparDuel();
@@ -12372,7 +12564,7 @@ function mizSetPose(pose) {
   var sp = $('#mizSprite'), au = $('#mizAura');
   if (sp) {
     sp.className = 'pose-' + pose + (MZB.ko ? ' ko' : '');
-    var src = pose === 'kneel' ? MIZ_ART.kneel : pose === 'blast' ? MIZ_ART.blast : MIZ_ART.corrupt;
+    var src = pose === 'kneel' ? (root.FFF_BRUISE ? root.FFF_BRUISE.subbossUrl(MIZ_ART.kneel, 'mizuno_kneeling_vulnerable.webp') : MIZ_ART.kneel) : pose === 'blast' ? MIZ_ART.blast : MIZ_ART.corrupt;
     if (sp.getAttribute('src') !== src) sp.setAttribute('src', src);
   }
   if (au) au.classList.toggle('on', pose === 'corrupt' || pose === 'blast');
@@ -12774,7 +12966,9 @@ function maiSetPose(pose) {
     se.classList.toggle('off', MAB.pose === 'kneel' || !!MAB.ko);
     if (MAB.pose === 'seated') se.classList.remove('knock');
   }
+  if (se && root.FFF_BRUISE) { var _ms = root.FFF_BRUISE.subbossUrl(MAI_ART.seated, 'mai_seated_painting.webp'); if (se.getAttribute('src') !== _ms) se.setAttribute('src', _ms); }
   if (kn) {
+    if (root.FFF_BRUISE) kn.style.backgroundImage = 'url(' + root.FFF_BRUISE.subbossUrl(MAI_ART.kn, 'mai_kn.webp') + ')';
     kn.classList.toggle('on', MAB.pose === 'kneel' && !MAB.ko);
     kn.classList.toggle('ko', !!MAB.ko);
   }
@@ -13056,7 +13250,7 @@ function kurSetPose(pose) {
   var sp = $('#kurSprite');
   if (sp) {
     sp.className = 'pose-' + KUB.pose + (KUB.ko ? ' ko' : '');
-    var src = KUB.pose === 'kneel' ? KUR_ART.kneel : KUR_ART.stand;
+    var src = KUB.pose === 'kneel' ? (root.FFF_BRUISE ? root.FFF_BRUISE.subbossUrl(KUR_ART.kneel, 'kurata_kneeling_vulnerable.webp') : KUR_ART.kneel) : KUR_ART.stand;
     if (sp.getAttribute('src') !== src) sp.setAttribute('src', src);
   }
 }
@@ -17227,7 +17421,7 @@ async function downPhase() { // one bully of the group is knocked out, the rest 
   floatAt(f.querySelector('.fbody'), 'DOWN!', 'brk', -30); await wait(1000); var fbG = f.querySelector('.fbody'); if (fbG && fbG.animate) { try { fbG.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out' }); } catch (eG) {} await wait(160); } if (fbG) { fbG.style.opacity = '0'; fbG.dataset.koGone = '1'; ev('hitko:gone'); } f.classList.remove('ko'); renderFoeRow(); /* sun1-hitko: no pop-back before the swap */
   if (b.turn === 0 || !ST.gq) { var al = E.aliveFoes(b); if (al.length) { ST.tgt = al[0]; showFoe(ST.tgt); } }
 }
-function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'); return; } if (!midFightLeaveOk(ST._leaveWhy)) { ev('story:back:blocked'); return; } ST._backedTok = ST._matchTok; clearCombatOverlays(); resultHide(); bwStop(); var scp = document.getElementById('srvChip'); if (scp) scp.remove(); var lcp = document.getElementById('laneChip'); if (lcp) lcp.remove(); ev('story:back'); var cb = ST.story && ST.story.onEnd, w = ST.b && ST.b.winner === 0; if (ST.story && ST.b) { var own = ST.b.s[0].ch === ST.me0 || !ST.b.bench ? ST.b.s[0] : ST.b.bench; ST.story.endHp = ST.b.s[0].hp; ST.story.endSpirit = own.spirit; ST.story.switches = ST.b.sw ? ST.b.sw.n : 0; if (ST.b.bench) ST.story.partnerSpirit = (own === ST.b.bench ? ST.b.s[0] : ST.b.bench).spirit; ST.story.endAs = ST.b.s[0].ch; ST.story.rounds = ST.b.grp && ST.b.grp.length > 1 ? (ST.b.s[0].turns | 0) : Math.ceil((ST.b.n | 0) / 2); /* v6.5.79 strike-rounds (Erik t1457u): the fight's turn count (the 'Turn N' label) for the spotted-strike rule */ } /* v4.24: shared HP; the map character keeps their own spirit */ /* v4.1: carried into the next fight */ ST.inGame = false; ST.b = null; var st = ST.story; ST.story = null; if (cb) cb(w, st); }
+function backToMap() { if (ST._backedTok === ST._matchTok) { ev('story:back:dup'); return; } if (!midFightLeaveOk(ST._leaveWhy)) { ev('story:back:blocked'); return; } ST._backedTok = ST._matchTok; clearCombatOverlays(); resultHide(); bwStop(); var scp = document.getElementById('srvChip'); if (scp) scp.remove(); var lcp = document.getElementById('laneChip'); if (lcp) lcp.remove(); ev('story:back'); var cb = ST.story && ST.story.onEnd, w = ST.b && ST.b.winner === 0; if (ST.story && ST.b) { var own = ST.b.s[0].ch === ST.me0 || !ST.b.bench ? ST.b.s[0] : ST.b.bench; ST.story.endHp = ST.b.s[0].hp; ST.story.endSpirit = own.spirit; ST.story.switches = ST.b.sw ? ST.b.sw.n : 0; if (ST.b.bench) ST.story.partnerSpirit = (own === ST.b.bench ? ST.b.s[0] : ST.b.bench).spirit; ST.story.endAs = ST.b.s[0].ch; ST.story.rounds = ST.b.grp && ST.b.grp.length > 1 ? (ST.b.s[0].turns | 0) : Math.ceil((ST.b.n | 0) / 2); /* v6.5.79 strike-rounds (Erik t1457u): the fight's turn count (the 'Turn N' label) for the spotted-strike rule */ } /* v4.24: shared HP; the map character keeps their own spirit */ /* v4.1: carried into the next fight */ if (root.FFF_BRUISE) root.FFF_BRUISE.release(); ST.inGame = false; ST.b = null; var st = ST.story; ST.story = null; if (cb) cb(w, st); }
 /* ---------- boot ---------- */
 function boot() {
   buildTitle(); bindMenus(); show('title'); try { document.documentElement.classList.remove('hi-find'); } catch (e) {} /* v6.5.32: findHi removed */
@@ -32772,7 +32966,7 @@ function kneelers() { unstageB(); var r = W.ryo;
     place(s, 0); return s; });
   W.kneelOn = true; knTick(); ev('world:open:kneel:' + W.cutB.length); }
 /* v4.27: a one-off cel kneeler (the librarian after his fight): <who>_kn at the walk model's size, facing dir, breathing on its own timer */
-function celKneel(who, dir, cls) { var ks = who + '_kn'; if (!IMG[ks]) return null; var s = intSprite(ks, SPH, cls); s.el.classList.add('celkn'); s.el.dataset.dir = dir; s.knS = ks; s.knD = dir; frameBg(s.el, ks, 0, dir, SPW, SPH);
+function celKneel(who, dir, cls) { if (root.FFF_BRUISE) root.FFF_BRUISE.owKneelSwap(who); var ks = who + '_kn'; if (!IMG[ks]) return null; var s = intSprite(ks, SPH, cls); s.el.classList.add('celkn'); s.el.dataset.dir = dir; s.knS = ks; s.knD = dir; frameBg(s.el, ks, 0, dir, SPW, SPH);
   var f = 0, t = setInterval(function () { if (!s.el.parentNode) { if (s.el.dataset.kfr != null) clearInterval(t); return; } f = (f + 1) % 4; frameBg(s.el, ks, f, dir, SPW, SPH); s.el.dataset.kfr = f; }, KN_MS); ev('world:celkneel:' + who); return s; }
 var KN_MS = 340; function knTick() { clearInterval(W.knI); var f = 0; W.knI = setInterval(function () { var B = (W.cutB || []).filter(function (s) { return s.knS && s.el.parentNode; }); if (!B.length) { clearInterval(W.knI); return; } f = (f + 1) % 4; B.forEach(function (s, i) { var fr = (f + i) % 4; frameBg(s.el, s.knS, fr, s.knD, SPW, SPH); s.el.dataset.kfr = fr; }); }, KN_MS); }
 function kneelGo() { if (!W.kneelOn) return; W.kneelOn = false; var B = W.cutB || []; W.cutB = []; B.forEach(function (s) { s.el.classList.add('kgo'); setTimeout(function () { s.el.remove(); }, 700); }); ev('world:open:kneel:gone'); }
