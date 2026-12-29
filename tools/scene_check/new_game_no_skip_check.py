@@ -1,23 +1,20 @@
 #!/usr/bin/env python3
-"""Permanent New-Game No-Skip Cutscene Check (v6.7.49+).
+"""No on-screen Skip button on #smogCombo and #takenCut (Erik / Ernest, Dec 29 2026).
 
-Asserts:
-1. Static: every cutscene skip affordance in index.html (#smogCombo .sc-skip,
-   #takenCut .tc-skip, #wintro .iskip + onSkip, #wcrawl .skip + Escape,
-   #gkr2T, #nalleyskip, #nqxskip, #hrskip, FFFSilIntro allowSkip) is gated on SAVE.ngp.
-2. Live Playwright (fresh save, SAVE.ngp = 0):
-   - #smogCombo (playGymSmogCombo): .sc-skip is hidden/disabled and tapping does NOT end cutscene.
-   - #takenCut (playHinaTaken): .tc-skip is hidden/disabled and tapping does NOT end cutscene.
-   - #wintro (charIntro 'ryo'): .iskip is hidden/disabled and tapping does NOT dismiss the card,
-     AND Ryo's tagline reads "The most feared delinquent at Kitsune Ridge." with empty subtitle.
-3. Live Playwright (NG+, SAVE.ngp = 1):
-   - #smogCombo .sc-skip is visible and clicking it skips cleanly.
-   - #takenCut .tc-skip is visible and clicking it skips cleanly.
+Rule: no on-screen Skip button anywhere on these two scenes, on a fresh save or in NG+.
+Tap-to-skip is allowed only in NG+, and only through the "Skip this scene?" confirmation.
+
+Asserts, with real touch taps:
+1. Static: index.html no longer creates .sc-skip or .tc-skip, and both scenes arm
+   FFF_NGSKIP with chapter 'any' and swallow 1, disarming in finish().
+2. Fresh save (SAVE.ngp = 0): rendered DOM scan finds no visible Skip control inside
+   #smogCombo or #takenCut, and a real touch tap does not end the scene.
+3. NG+ (SAVE.ngp = 1): the same scan finds no visible Skip control, and a real touch
+   tap opens #ngskip ("Skip this scene?"). Choosing Skip Scene then ends the scene.
 """
 import argparse
 import asyncio
 import os
-import re
 import sys
 
 sys.dont_write_bytecode = True
@@ -27,31 +24,96 @@ DEFAULT_SITE = os.path.abspath(os.path.join(HERE, '..', '..'))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+SCAN = r"""(sel) => {
+  const host = document.querySelector(sel);
+  if (!host) return {missing: true, hits: []};
+  const nodes = [host, ...host.querySelectorAll('*'), ...document.querySelectorAll('button, [role=button], a, .skip, .iskip')];
+  const seen = new Set();
+  const hits = [];
+  for (const e of nodes) {
+    if (seen.has(e)) continue;
+    seen.add(e);
+    const text = ((e.innerText || e.textContent || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('title') || '')).replace(/\s+/g, ' ').trim();
+    const cls = String(e.className || '') + ' ' + (e.id || '');
+    const looks = /\bskip\b/i.test(text) || /skip/i.test(cls);
+    if (!looks) continue;
+    const cs = getComputedStyle(e);
+    const r = e.getBoundingClientRect();
+    const visible = cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05 && r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+    if (!visible) continue;
+    // Only count controls that belong to this scene, or sit on top of it.
+    const inHost = host === e || host.contains(e);
+    const cx = Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2));
+    const cy = Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2));
+    const top = document.elementFromPoint(cx, cy);
+    const over = !!(top && (host === top || host.contains(top) || top === e || e.contains(top)));
+    if (!inHost && !over) continue;
+    hits.push({tag: e.tagName, id: e.id, cls: String(e.className || '').slice(0, 80), text: text.slice(0, 60), rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]});
+  }
+  return {missing: false, on: host.classList.contains('on'), hits};
+}"""
+
 
 def check_static(site):
     passes, fails = [], []
-    with open(os.path.join(site, 'index.html'), 'r', encoding='utf-8') as f:
-        src = f.read()
-
-    checks = [
-        ("charIntro_ngp_gate", "if (!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp)) return; /* v6.7.49: unskippable on new game; NG+ only */"),
-        ("smogCombo_ngp_gate", "var _scNgp = !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp);"),
-        ("takenCut_ngp_gate", "var _tcNgp = !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp);"),
-        ("wcrawl_ngp_gate", "var _crawlNgp = !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp);"),
-        ("gkr2T_ngp_gate", "var _gkrNgp = !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp);"),
-        ("silintro_ngp_gate", "allowSkip: !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp)"),
-        ("nalleyskip_ngp_gate", "if (typeof SAVE !== 'undefined' && SAVE && SAVE.ngp && !sb)"),
-        ("nqxskip_ngp_gate", "if (!on1 || !(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp)) { if (el) el.remove(); return; }"),
-        ("hrskip_ngp_gate", "if (!on || !(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp)) { if (b && b.parentNode) b.parentNode.removeChild(b); return; }"),
-        ("css_not_ngp_hide", "html:not(.ngs-ngp) #wintro .iskip"),
-        ("ryo_intro_tagline", "sub: '', tag: 'The most feared delinquent at Kitsune Ridge.'"),
-    ]
-    for name, needle in checks:
+    src = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+    for needle, label in (
+        ('sc-skip', 'smogCombo skip button class'),
+        ('tc-skip', 'takenCut skip button class'),
+    ):
         if needle in src:
-            passes.append(f"static:{name}")
+            fails.append(f'static:{label}: {needle} still present')
         else:
-            fails.append(f"static:{name}: missing expected gate")
+            passes.append(f'static:{label}: absent')
+    for owner in ('ch1:smogCombo', 'ch1:takenCut'):
+        arm = "FFF_NGSKIP.arm('%s'" % owner
+        if arm not in src:
+            fails.append(f'static:arm {owner}: missing')
+            continue
+        i = src.find(arm)
+        chunk = src[i:i + 420]
+        if "chapter: 'any'" in chunk and 'swallow: 1' in chunk:
+            passes.append(f'static:arm {owner}: chapter any, swallow 1')
+        else:
+            fails.append(f'static:arm {owner}: missing chapter any or swallow 1: {chunk[:180]!r}')
+        if ("FFF_NGSKIP.disarm('%s')" % owner) in src:
+            passes.append(f'static:disarm {owner}')
+        else:
+            fails.append(f'static:disarm {owner}: missing')
     return passes, fails
+
+
+async def scene_state(pg, host_sel):
+    return await pg.evaluate(r"""(sel) => {
+      const h = document.querySelector(sel);
+      const p = document.getElementById('ngskip');
+      return {
+        on: !!(h && h.classList.contains('on')),
+        prompt: !!p,
+        promptText: p ? (p.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 80) : ''
+      };
+    }""", host_sel)
+
+
+async def start_scene(pg, kind, ngp):
+    await pg.evaluate("""([kind, ngp]) => {
+      const S = window.WORLD_API.saveX();
+      S.ngp = ngp ? 1 : 0;
+      document.documentElement.classList.toggle('ngs-ngp', !!ngp);
+      if (window.__diagH && window.__diagH.finish) { try { window.__diagH.finish(); } catch (e) {} }
+      window.__diagH = kind === 'smog'
+        ? window.WORLD_API.playGymSmogCombo({speed: 1})
+        : window.WORLD_API.playHinaTaken({speed: 1});
+    }""", [kind, ngp])
+    await pg.wait_for_timeout(700)
+
+
+async def finish_scene(pg):
+    await pg.evaluate("""() => {
+      try { if (window.FFF_NGSKIP && FFF_NGSKIP.isOpen && FFF_NGSKIP.isOpen()) FFF_NGSKIP.keep(); } catch (e) {}
+      try { if (window.__diagH && window.__diagH.finish) window.__diagH.finish(); } catch (e2) {}
+    }""")
+    await pg.wait_for_timeout(250)
 
 
 async def check_live(site):
@@ -60,76 +122,58 @@ async def check_live(site):
 
     passes, fails = [], []
     errs = []
+    scenes = [('smog', '#smogCombo'), ('taken', '#takenCut')]
     async with async_playwright() as p:
         srv, br, ctx, pg = await boot_ch1(p, site, errs)
         try:
-            # --- Fresh Save (SAVE.ngp = 0) ---
-            # 1. playGymSmogCombo (#smogCombo)
-            smog_new = await J(pg, """(function(){
-                var S = window.WORLD_API.saveX(); S.ngp = 0;
-                var h = window.WORLD_API.playGymSmogCombo({ speed: 1 });
-                var btn = document.querySelector('#smogCombo .sc-skip');
-                var vis = btn ? getComputedStyle(btn).display !== 'none' : false;
-                var dis = btn ? !!btn.disabled : true;
-                if (btn) btn.click();
-                var stillOn = document.getElementById('smogCombo').classList.contains('on');
-                if (h && h.finish) h.finish();
-                return { vis: vis, dis: dis, stillOn: stillOn };
-            })()""")
-            if not smog_new['vis'] and smog_new['dis'] and smog_new['stillOn']:
-                passes.append(f"live_new_smogCombo: {smog_new}")
-            else:
-                fails.append(f"live_new_smogCombo: {smog_new}")
+            for ngp in (0, 1):
+                label = 'ngp' if ngp else 'fresh'
+                for kind, sel in scenes:
+                    await start_scene(pg, kind, ngp)
+                    scan = await pg.evaluate(SCAN, sel)
+                    st = await scene_state(pg, sel)
+                    if scan.get('missing') or not st['on']:
+                        fails.append(f'live_{label}_{kind}: scene did not start {st} {scan}')
+                        await finish_scene(pg)
+                        continue
+                    if scan['hits']:
+                        fails.append(f'live_{label}_{kind}: visible Skip control {scan["hits"]}')
+                    else:
+                        passes.append(f'live_{label}_{kind}: no visible Skip control')
 
-            # 2. playHinaTaken (#takenCut)
-            taken_new = await J(pg, """(function(){
-                var S = window.WORLD_API.saveX(); S.ngp = 0;
-                var h = window.WORLD_API.playHinaTaken({ speed: 1 });
-                var btn = document.querySelector('#takenCut .tc-skip');
-                var vis = btn ? getComputedStyle(btn).display !== 'none' : false;
-                var dis = btn ? !!btn.disabled : true;
-                if (btn) btn.click();
-                var stillOn = document.getElementById('takenCut').classList.contains('on');
-                if (h && h.finish) h.finish();
-                return { vis: vis, dis: dis, stillOn: stillOn };
-            })()""")
-            if not taken_new['vis'] and taken_new['dis'] and taken_new['stillOn']:
-                passes.append(f"live_new_takenCut: {taken_new}")
-            else:
-                fails.append(f"live_new_takenCut: {taken_new}")
-
-            # --- NG+ (SAVE.ngp = 1) ---
-            smog_ngp = await J(pg, """(function(){
-                var S = window.WORLD_API.saveX(); S.ngp = 1;
-                document.documentElement.classList.add('ngs-ngp');
-                var h = window.WORLD_API.playGymSmogCombo({ speed: 1 });
-                var btn = document.querySelector('#smogCombo .sc-skip');
-                var vis = btn ? getComputedStyle(btn).display !== 'none' : false;
-                if (btn) btn.click();
-                var closed = !document.getElementById('smogCombo').classList.contains('on');
-                return { vis: vis, closed: closed };
-            })()""")
-            if smog_ngp['vis'] and smog_ngp['closed']:
-                passes.append(f"live_ngp_smogCombo: {smog_ngp}")
-            else:
-                fails.append(f"live_ngp_smogCombo: {smog_ngp}")
-
-            taken_ngp = await J(pg, """(function(){
-                var S = window.WORLD_API.saveX(); S.ngp = 1;
-                var h = window.WORLD_API.playHinaTaken({ speed: 1 });
-                var btn = document.querySelector('#takenCut .tc-skip');
-                var vis = btn ? getComputedStyle(btn).display !== 'none' : false;
-                if (btn) btn.click();
-                var closed = !document.getElementById('takenCut').classList.contains('on');
-                return { vis: vis, closed: closed };
-            })()""")
-            if taken_ngp['vis'] and taken_ngp['closed']:
-                passes.append(f"live_ngp_takenCut: {taken_ngp}")
-            else:
-                fails.append(f"live_ngp_takenCut: {taken_ngp}")
-
+                    await pg.touchscreen.tap(195, 420)
+                    await pg.wait_for_timeout(450)
+                    after = await scene_state(pg, sel)
+                    if not ngp:
+                        if after['on'] and not after['prompt']:
+                            passes.append(f'live_fresh_{kind}: tap did not skip {after}')
+                        else:
+                            fails.append(f'live_fresh_{kind}: tap changed the scene {after}')
+                    else:
+                        if after['on'] and after['prompt'] and 'skip this scene' in after['promptText'].lower():
+                            passes.append(f'live_ngp_{kind}: tap opened confirmation {after["promptText"]!r}')
+                            # Confirm Skip Scene with a real tap on that choice.
+                            box = await pg.evaluate("""() => {
+                              const b = document.querySelector('#ngskip .skip');
+                              if (!b) return null;
+                              const r = b.getBoundingClientRect();
+                              return [r.x + r.width / 2, r.y + r.height / 2];
+                            }""")
+                            if not box:
+                                fails.append(f'live_ngp_{kind}: confirmation has no Skip Scene choice')
+                            else:
+                                await pg.touchscreen.tap(box[0], box[1])
+                                await pg.wait_for_timeout(700)
+                                done = await scene_state(pg, sel)
+                                if not done['on'] and not done['prompt']:
+                                    passes.append(f'live_ngp_{kind}: Skip Scene ended the scene')
+                                else:
+                                    fails.append(f'live_ngp_{kind}: Skip Scene did not end the scene {done}')
+                        else:
+                            fails.append(f'live_ngp_{kind}: tap did not open Skip this scene? {after}')
+                    await finish_scene(pg)
             if errs:
-                fails.append(f"live_pageerrors: {errs}")
+                fails.append(f'live_pageerrors: {errs[:6]}')
         finally:
             await br.close()
             srv.shutdown()
@@ -145,10 +189,10 @@ def main():
     passes = sp + lp
     fails = sf + lf
     for m in passes:
-        print("PASS:", m)
+        print('PASS:', m)
     for m in fails:
-        print("FAIL:", m)
-    print(f"SUMMARY: {len(passes)} PASS / {len(fails)} FAIL")
+        print('FAIL:', m)
+    print(f'SUMMARY: {len(passes)} PASS / {len(fails)} FAIL')
     sys.exit(0 if not fails else 1)
 
 

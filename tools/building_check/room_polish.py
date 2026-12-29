@@ -151,8 +151,8 @@ def static_checks(site):
     be = bd.find("document.createElement('i')", bi) if bi >= 0 else -1
     if bi < 0 or be < 0 or 'SKIP_BDOOR_IDS[sp.id]' not in bd[bi:be]:
         dd_errs.append('build() does not skip SKIP_BDOOR_IDS before creating .bdoor elements')
-    if "if (D.id === 'hall' && sp.id === 'exit') return [" not in bd:
-        dd_errs.append('boxFor missing School Hallway west exit cover of the old pale-blue panel')
+    # The v6.7.23 boxFor cover was removed in v6.7.30 after world/int_hall.webp was repainted.
+    # The west exit is checked live below (hall_west_exit), against the rendered room.
     if "if (sp.id === 'gW') return 'W';" not in src:
         dd_errs.append('wallOf missing explicit gW/gE/gN/gS directional check')
     if "D.id === 'c2_j6_kara' && /^j6_kara_b[234]$/.test(sp.id)" not in src:
@@ -163,6 +163,98 @@ def static_checks(site):
                   'FFF_BDOOR_ALL aligned flush to room walls, directional W/E/N fixed, zero duplicate overlays' if not dd_errs else '; '.join(dd_errs)))
 
     return items
+
+
+
+async def hall_west_exit(pg, J, site):
+    """Live School Hallway west exit: one 38x130 door, no cover overlay, wall matches baked art."""
+    import io
+    from PIL import Image
+    fails = []
+    # room_polish boots Chapter 2, which can leave the silhouette intro over the hallway.
+    await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")
+    await J(pg, "(function(){try{SAVE.intro=1;W.tut=false;W.dlg=false;W.cut=false;clearRoam();}catch(e){} try{c2Leave();}catch(e2){} return 1})()")
+    await pg.wait_for_timeout(1200)
+    await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")
+    await J(pg, "(function(){try{SAVE.chapter=1;SAVE.intro=1;}catch(e){} intGo('hall'); return 1})()")
+    await pg.wait_for_timeout(1800)
+    await pg.evaluate("() => { if (window.FFF_SILINTRO_STOP) window.FFF_SILINTRO_STOP(); }")
+    await J(pg, "(function(){try{W.ryo.x=180;W.ryo.y=520;if(W.aoi){W.aoi.x=250;W.aoi.y=560;}place(W.ryo,0);if(W.aoi)place(W.aoi,0);camera(true);}catch(e){} return 1})()")
+    await pg.wait_for_timeout(700)
+    info = await J(pg, r"""(function(){
+      var m = document.getElementById('wimap');
+      if (!m || !W.inside || W.inside.id !== 'hall') return {err: 'not in hall', inside: W.inside && W.inside.id};
+      var doors = [].slice.call(m.querySelectorAll('.wprop.bdoor')).filter(function(e){ return (e.dataset.bdoor || '') === 'exit'; });
+      var d = doors[0];
+      var mr = m.getBoundingClientRect();
+      var cs = m.style.transform || '';
+      var tx = null, ty = null, scale = null;
+      var ti = cs.indexOf('translate3d(');
+      if (ti >= 0) { var parts = cs.slice(ti + 12).split(','); tx = parseFloat(parts[0]); ty = parseFloat(parts[1]); }
+      var si = cs.indexOf('scale(');
+      if (si >= 0) scale = parseFloat(cs.slice(si + 6));
+      return {
+        inside: W.inside.id,
+        n: doors.length,
+        w: d ? parseFloat(d.style.width) : null,
+        h: d ? parseFloat(d.style.height) : null,
+        left: d ? parseFloat(d.style.left) : null,
+        top: d ? parseFloat(d.style.top) : null,
+        hallwexit: document.querySelectorAll('.hallwexit').length,
+        ewpatch: document.querySelectorAll('.ewpatch').length,
+        map: [mr.x, mr.y, mr.width, mr.height],
+        tx: tx,
+        ty: ty,
+        scale: scale || (mr.width / 2030)
+      };
+    })()""")
+    if not isinstance(info, dict) or info.get('err'):
+        return 'FAIL', 'could not enter School Hallway: %s' % (info,)
+    if info.get('n') != 1:
+        fails.append('expected exactly one west exit door, found %s' % info.get('n'))
+    if info.get('w') != 38 or info.get('h') != 130:
+        fails.append('west exit door is %sx%s, expected 38x130' % (info.get('w'), info.get('h')))
+    if info.get('hallwexit') or info.get('ewpatch'):
+        fails.append('overlay present: .hallwexit=%s .ewpatch=%s' % (info.get('hallwexit'), info.get('ewpatch')))
+
+    shot = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')
+    baked = Image.open(os.path.join(site, 'world', 'int_hall.webp')).convert('RGB')
+    dpr = shot.size[0] / 390.0
+    scale = float(info.get('scale') or 1)
+    mx, my = info['map'][0], info['map'][1]
+    # Old pale-blue panel, art px, world = art/2. Sample the gray west wall around the door,
+    # skipping the door sprite itself and any character.
+    samples = []
+    for art_x, art_y in (
+        (24, 180), (70, 180), (90, 220),
+        (70, 470), (90, 520), (40, 900), (80, 980),
+        (60, 1100), (90, 1240), (30, 1280),
+    ):
+        wx, wy = art_x / 2.0, art_y / 2.0
+        # skip door footprint
+        if info.get('left') is not None:
+            if info['left'] - 2 <= wx <= info['left'] + info['w'] + 2 and info['top'] - 2 <= wy <= info['top'] + info['h'] + 2:
+                continue
+        sx = (mx + wx * scale) * dpr
+        sy = (my + wy * scale) * dpr
+        if sx < 1 or sy < 1 or sx >= shot.size[0] - 1 or sy >= shot.size[1] - 1:
+            samples.append(('offscreen', art_x, art_y, round(sx, 1), round(sy, 1)))
+            continue
+        rp = shot.getpixel((int(round(sx)), int(round(sy))))
+        bp = baked.getpixel((art_x, art_y))
+        diff = sum(abs(rp[i] - bp[i]) for i in range(3))
+        pale = rp[2] > rp[0] + 18 and rp[2] > rp[1] + 8 and rp[2] > 120
+        samples.append((diff, pale, rp, bp, art_x, art_y))
+    bad = [s for s in samples if s[0] == 'offscreen' or (isinstance(s[0], int) and (s[0] > 36 or s[1]))]
+    if bad:
+        fails.append('west wall panel region differs from baked art or is pale blue: %s' % (bad[:6],))
+    if not samples:
+        fails.append('no panel samples')
+    note = 'west exit doors=%s size=%sx%s overlays hallwexit=%s ewpatch=%s samples=%d' % (
+        info.get('n'), info.get('w'), info.get('h'), info.get('hallwexit'), info.get('ewpatch'), len(samples))
+    if fails:
+        return 'FAIL', '; '.join(fails) + '; ' + note
+    return 'PASS', note + '; rendered wall matches baked world/int_hall.webp, no pale-blue panel'
 
 
 async def check(pg, J, site, add):
@@ -237,6 +329,12 @@ async def check(pg, J, site, add):
     bad_t = [x for x in (data.get('talk') or []) if x.get('walkable') is not True]
     add2('counter_talk_reachable', 'PASS' if not bad_t else 'FAIL',
         f'all {len(data.get("talk") or [])} counter/talk/card spots walkable' if not bad_t else str(bad_t[:5]))
+
+    try:
+        hs, hi = await hall_west_exit(pg, J, site)
+    except Exception as e:
+        hs, hi = 'FAIL', 'hall west exit check crashed: %r' % (e,)
+    add2('hall_west_exit', hs, hi)
 
     for n_, s_, i_ in res_ref:
         add(n_, s_, i_)

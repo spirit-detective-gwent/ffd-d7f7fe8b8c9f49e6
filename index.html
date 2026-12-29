@@ -4942,7 +4942,6 @@ body.fff-dlg-on #qnote{
 #takenCut .tc-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .28s ease}
 #takenCut .tc-cv.on{opacity:1}
 #takenCut .tc-cv.hard{transition:none;opacity:1}
-#takenCut .tc-skip,#smogCombo .sc-skip{position:absolute;top:14px;right:14px;z-index:5;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(12,8,24,.72);color:#e9dcff;font:700 12px/1 system-ui;cursor:pointer}
 #smogCombo .sc-wipe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
 #smogCombo .sc-vig{transition:opacity .45s ease}
 #smogCombo.part2 .sc-vig{opacity:0}
@@ -50400,7 +50399,7 @@ function playHinaTakenCutscene(done, opt) {
   if (!host) {
     host = document.createElement('div');
     host.id = 'takenCut';
-    host.innerHTML = '<canvas class="tc-cv"></canvas><div class="tc-vig"></div><div class="tc-cap"><b></b><span></span></div><div class="tc-pa"><span class="pa-tag"></span><div class="pa-line"></div></div><button type="button" class="tc-skip">Skip</button>';
+    host.innerHTML = '<canvas class="tc-cv"></canvas><div class="tc-vig"></div><div class="tc-cap"><b></b><span></span></div><div class="tc-pa"><span class="pa-tag"></span><div class="pa-line"></div></div>';
     document.body.appendChild(host);
   }
   if (!host.querySelector('.tc-cv')) {
@@ -50417,8 +50416,7 @@ function playHinaTakenCutscene(done, opt) {
   var cv = host.querySelector('.tc-cv'), ctx = cv.getContext('2d'),
       capEl = host.querySelector('.tc-cap'),
       capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
-      paEl = host.querySelector('.tc-pa'), paTag = paEl.querySelector('.pa-tag'), paLine = paEl.querySelector('.pa-line'),
-      skipBtn = host.querySelector('.tc-skip');
+      paEl = host.querySelector('.tc-pa'), paTag = paEl.querySelector('.pa-tag'), paLine = paEl.querySelector('.pa-line');
   var idx = 0, closed = false, rafId = 0, beatStart = performance.now(), beatDur = 4800;
   var imgs = {};
   _BEATS.forEach(function (B) {
@@ -51233,11 +51231,7 @@ function playHinaTakenCutscene(done, opt) {
   try { if (root.CH1_VOICE && typeof root.CH1_VOICE.stop === 'function') root.CH1_VOICE.stop('takenCut'); } catch (eV) {}
   tcDuck(true);
   tcLoadMan();
-  var _tcNgp = !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp);
   W.cut = true; W.dlg = true;
-  skipBtn.style.display = _tcNgp ? '' : 'none';
-  skipBtn.disabled = !_tcNgp;
-  skipBtn.onclick = _tcNgp ? function (e) { e.stopPropagation(); finish(); } : null;
   host.classList.add('on');
   ev('world:taken:' + _TKEY + ':start');
   function finish() {
@@ -51249,9 +51243,7 @@ function playHinaTakenCutscene(done, opt) {
     _takenCur = null;
     host.classList.remove('on');
     cv.classList.remove('on', 'hard');
-    skipBtn.style.display = 'none';
-    skipBtn.disabled = true;
-    skipBtn.onclick = null;
+    try { if (root.FFF_NGSKIP) root.FFF_NGSKIP.disarm('ch1:takenCut'); } catch (eD) {}
     W.cut = false; W.dlg = false;
     ev('world:taken:' + _TKEY + ':end');
     if (typeof done === 'function') done();
@@ -51295,8 +51287,14 @@ function playHinaTakenCutscene(done, opt) {
     });
   }
   _takenCur = { showBeat: showBeat, finish: finish, tm: null, raf: 0, getBeat: function () { return idx; } };
-  if (!_tcNgp) skipBtn.onclick = null;
   host.onclick = null;
+  try {
+    if (root.FFF_NGSKIP) root.FFF_NGSKIP.arm('ch1:takenCut', {
+      name: 'ch1:takenCut', chapter: 'any', swallow: 1,
+      active: function () { return !closed && host.classList.contains('on'); },
+      skip: function () { finish(); }
+    });
+  } catch (eA) {}
   showBeat(opt.startBeat || 0);
   rafId = requestAnimationFrame(renderFrame);
   _takenCur.raf = rafId;
@@ -51561,12 +51559,12 @@ function playGymSmogCombo(done, opt) {
   if (!host) {
     host = document.createElement('div');
     host.id = 'smogCombo';
-    host.innerHTML = '<img class="sc-img" src="assets/ch1-scenes/goki_gym_surge_backdrop.webp" alt=""><div class="sc-vig"></div><canvas class="sc-wipe"></canvas><div class="sc-cap"><b></b><span></span></div><button type="button" class="sc-skip">Skip</button>';
+    host.innerHTML = '<img class="sc-img" src="assets/ch1-scenes/goki_gym_surge_backdrop.webp" alt=""><div class="sc-vig"></div><canvas class="sc-wipe"></canvas><div class="sc-cap"><b></b><span></span></div>';
     document.body.appendChild(host);
   }
   var imgEl = host.querySelector('.sc-img'), capEl = host.querySelector('.sc-cap'),
       capB = capEl.querySelector('b'), capS = capEl.querySelector('span'),
-      wipeCv = host.querySelector('.sc-wipe'), skipBtn = host.querySelector('.sc-skip');
+      wipeCv = host.querySelector('.sc-wipe');
   var closed = false, raf = 0, gen = W.scGen | 0;
   var fromInside = !!(W.inside && W.out && W.on && W.ryo && (SAVE.chapter | 0) <= 1);
   var outdoor = (!W.inside || fromInside) && !!W.on && !!W.ryo && (SAVE.chapter | 0) <= 1;
@@ -51667,6 +51665,7 @@ function playGymSmogCombo(done, opt) {
   }
   function finish() {
     if (closed) return; closed = true;
+    try { if (root.FFF_NGSKIP) root.FFF_NGSKIP.disarm('ch1:smogCombo'); } catch (eD) {}
     cancelAnimationFrame(raf);
     clearTimeout(watchdog);
     ctx.clearRect(0, 0, cw, ch);
@@ -51687,10 +51686,13 @@ function playGymSmogCombo(done, opt) {
     ev('world:smogcombo:end');
     if (typeof done === 'function') done();
   }
-  var _scNgp = !!(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp);
-  skipBtn.style.display = _scNgp ? '' : 'none';
-  skipBtn.disabled = !_scNgp;
-  skipBtn.onclick = _scNgp ? function (e) { e.stopPropagation(); finish(); } : null;
+  try {
+    if (root.FFF_NGSKIP) root.FFF_NGSKIP.arm('ch1:smogCombo', {
+      name: 'ch1:smogCombo', chapter: 'any', swallow: 1,
+      active: function () { return !closed && host.classList.contains('on'); },
+      skip: function () { finish(); }
+    });
+  } catch (eA) {}
 
   function beginWipe() {
     phase = 2; elapsed = 0;
@@ -132217,7 +132219,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     /* no permanent skip text or Skip button on Chapter 1 story intros (first playthrough and NG+ alike) */
     'html.ngs-ch1 #wintro .iskip,html.ngs-ch1 #wcrawl .skip,html.ngs-ch1 #gkr2T i,html.ngs-ch1.ngs-ngp .fff-silintro button[aria-label="Skip intro"]{display:none !important}' /* v6.7.13 fix: the silhouette intro keeps its Skip on a first playthrough (as in v6.7.12); hidden only in NG+ */ +
     'html.ngs-ch2.ngs-ngp #wintro .iskip,html.ngs-ch2.ngs-ngp #nqxskip,html.ngs-ch2.ngs-ngp #nalleyskip,html.ngs-ch2.ngs-ngp #hrskip{display:none !important}' +
-    'html:not(.ngs-ngp) #wintro .iskip,html:not(.ngs-ngp) #wcrawl .skip,html:not(.ngs-ngp) #gkr2T i,html:not(.ngs-ngp) #smogCombo .sc-skip,html:not(.ngs-ngp) #takenCut .tc-skip,html:not(.ngs-ngp) #nqxskip,html:not(.ngs-ngp) #nalleyskip,html:not(.ngs-ngp) #hrskip{display:none !important}' /* v6.7.49: zero skip affordances on new game */ +
+    'html:not(.ngs-ngp) #wintro .iskip,html:not(.ngs-ngp) #wcrawl .skip,html:not(.ngs-ngp) #gkr2T i,html:not(.ngs-ngp) #nqxskip,html:not(.ngs-ngp) #nalleyskip,html:not(.ngs-ngp) #hrskip{display:none !important}' /* v6.7.49: zero skip affordances on new game */ +
     'html.ngs-ff #ngsff{display:block}' +
     '#ngsff{display:none;position:fixed;inset:0;z-index:11900;background:#000;pointer-events:auto}';
   function css() { if (doc.getElementById('ngskipCss')) return; var s = doc.createElement('style'); s.id = 'ngskipCss'; s.textContent = CSS; doc.head.appendChild(s); }
