@@ -127331,7 +127331,7 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
 
   /* indoor particle pools (reused, reset when the room changes) */
   var motes = [], puffs = [], steam = [], drift = [], inFog = [], roomWas = '';
-  function resetIndoor() { motes.length = 0; puffs.length = 0; steam.length = 0; drift.length = 0; inFog.length = 0; }
+  function resetIndoor() { motes.length = 0; puffs.length = 0; steam.length = 0; drift.length = 0; inFog.length = 0; if (typeof resetAmbient === 'function') resetAmbient(); }
 
   function size() { var k = kind(); pic = imgs[k]; if (!pic || !ready[k]) return false;
     var r = game.getBoundingClientRect(); if (!r.width) return false;
@@ -127504,6 +127504,17 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
       cx.fillStyle = rg; cx.beginPath(); cx.arc(PX(L[0]), PY(L[1]), (L[2] || 40) * S, 0, 6.2832); cx.fill();
     }
   }
+  /* Library desk lamps: smooth breathing glow only (no threshold spike, so no flicker or pop). */
+  function lampBreathe(t, lamps, color) {
+    var i;
+    for (i = 0; i < lamps.length; i++) {
+      var L = lamps[i], a = 0.06 + 0.045 * Math.sin(t * (0.7 + i * 0.11) + i * 0.9);
+      var rg = cx.createRadialGradient(PX(L[0]), PY(L[1]), 0, PX(L[0]), PY(L[1]), (L[2] || 40) * S);
+      rg.addColorStop(0, 'rgba(' + (color || '255,214,132') + ',' + Math.max(0, a).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(' + (color || '255,214,132') + ',0)');
+      cx.fillStyle = rg; cx.beginPath(); cx.arc(PX(L[0]), PY(L[1]), (L[2] || 40) * S, 0, 6.2832); cx.fill();
+    }
+  }
   function netSway(t, rect) {
     /* rect = [x, y, w, h] in image pixels \u2014 wobble vertical strips of the hoop/net */
     if (!pic) return;
@@ -127575,6 +127586,359 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
     if (f < 0.32) { var dip = (f < 0.07 || (f > 0.16 && f < 0.24)) ? 0.13 : 0.04; cx.fillStyle = 'rgba(24,12,4,' + dip + ')'; cx.fillRect(0, 0, W, H); }
   }
 
+  /* v6.7.49: Shared per-stage Ambient Life table & renderer for redrawn Ch1 battle backdrops.
+   * Coordinates are in 720x1280 backdrop image space, mapped through PX/PY/S (exact cover-fit)
+   * so KO victory zoom (KX/KY) stays pixel-locked and reduced-motion / pause / hidden-tab halt it cleanly. */
+  var leafImg = (function () {
+    var o = document.createElement('canvas'); o.width = 20; o.height = 12;
+    var g = o.getContext('2d');
+    g.fillStyle = '#7ea35e';
+    g.beginPath(); g.moveTo(2, 6); g.quadraticCurveTo(10, 0, 18, 5); g.quadraticCurveTo(10, 12, 2, 6); g.fill();
+    g.strokeStyle = '#5b7d42'; g.lineWidth = 0.9;
+    g.beginPath(); g.moveTo(3, 6); g.lineTo(16, 5.5); g.stroke();
+    return o;
+  })();
+  var ambLeaves = [], ambMotes = [], ambRoom = '';
+  function resetAmbient() { ambLeaves.length = 0; ambMotes.length = 0; ambRoom = ''; }
+
+  var AMBIENT = {
+    lib_hall: {
+      stage: 'lib_hall',
+      layers: [
+        {
+          id: 'win_left',
+          type: 'window_trees',
+          rect: [194, 0, 310, 72],
+          panes: [
+            [194, 0, 226, 15], [232, 0, 270, 15], [276, 0, 310, 15],
+            [194, 21, 226, 72], [232, 21, 270, 72], [276, 21, 310, 72]
+          ],
+          period: 5.4,
+          amp: 3.4,
+          leaves: 5,
+          phase: 0.0
+        },
+        {
+          id: 'win_right',
+          type: 'window_trees',
+          rect: [411, 0, 526, 72],
+          panes: [
+            [411, 0, 445, 15], [451, 0, 489, 15], [495, 0, 526, 15],
+            [411, 21, 445, 72], [451, 21, 489, 72], [495, 21, 526, 72]
+          ],
+          period: 5.8,
+          amp: 3.4,
+          leaves: 5,
+          phase: 1.7
+        },
+        {
+          id: 'desk_pages',
+          type: 'desk_papers',
+          rect: [84, 88, 622, 122],
+          items: [
+            { x: 108, y: 112, w: 30, h: 9, dir: 1, period: 3.4, phase: 0.2 },
+            { x: 182, y: 97, w: 22, h: 7, dir: 1, period: 4.1, phase: 1.6 },
+            { x: 535, y: 97, w: 22, h: 7, dir: -1, period: 3.8, phase: 2.5 },
+            { x: 604, y: 112, w: 26, h: 9, dir: -1, period: 3.2, phase: 0.9 }
+          ],
+          period: 3.6,
+          amp: 1.0
+        },
+        {
+          id: 'sun_motes',
+          type: 'sunbeam_motes',
+          rect: [160, 20, 560, 360],
+          beams: [
+            [[194, 18], [310, 18], [344, 355], [160, 355]],
+            [[411, 18], [526, 18], [560, 355], [376, 355]]
+          ],
+          count: 18,
+          period: 6.0,
+          amp: 1.0
+        },
+        {
+          id: 'floor_glint',
+          type: 'floor_glint',
+          rect: [85, 150, 635, 1140],
+          period: 8.5,
+          duration: 3.4,
+          amp: 0.22,
+          sparkles: [
+            [175, 255], [525, 280], [220, 465], [500, 515],
+            [185, 690], [535, 735], [275, 925], [470, 985]
+          ]
+        },
+        {
+          id: 'desk_lamps',
+          type: 'desk_lamps',
+          rect: [104, 60, 616, 126],
+          lamps: [
+            [134, 96, 30], [195, 86, 22], [218, 76, 18],
+            [502, 76, 18], [525, 86, 22], [585, 96, 30]
+          ],
+          color: '255,214,132',
+          period: 4.0,
+          amp: 1.0
+        }
+      ]
+    }
+  };
+
+  function drawWindowTrees(L, t, sim, leafStart) {
+    if (!pic) return;
+    var panes = L.panes, rx0 = L.rect[0], ry0 = L.rect[1], rx1 = L.rect[2], ry1 = L.rect[3];
+    var rw = rx1 - rx0, rh = ry1 - ry0, step = 4, i, yy;
+    cx.save();
+    cx.beginPath();
+    for (i = 0; i < panes.length; i++) {
+      var p = panes[i];
+      cx.rect(PX(p[0]), PY(p[1]), (p[2] - p[0]) * S, (p[3] - p[1]) * S);
+    }
+    cx.clip();
+    /* Sway painted tree foliage in horizontal strips, anchored at the bottom sill */
+    var spd = 6.2832 / (L.period || 5.5), ph = L.phase || 0;
+    for (yy = 0; yy < rh; yy += step) {
+      var k = 1 - yy / rh;
+      var k2 = k * k;
+      var dx = (L.amp || 3.2) * (0.25 + 0.75 * k2) * (Math.sin(t * spd + ph + k * 1.4) * 0.72 + Math.sin(t * spd * 2.25 + ph * 1.9 + k * 2.6) * 0.28);
+      var ih = Math.min(step, rh - yy);
+      cx.drawImage(pic, rx0, ry0 + yy, rw, ih, PX(rx0 + dx), PY(ry0 + yy), rw * S, ih * S);
+    }
+    /* Subtle drifting outdoor sunlight shimmer on glass */
+    var sh = 0.03 + 0.025 * Math.sin(t * 0.75 + ph);
+    cx.fillStyle = 'rgba(255,250,224,' + sh.toFixed(3) + ')';
+    cx.fillRect(PX(rx0), PY(ry0), rw * S, rh * S);
+    /* Drifting sunlit leaves outside the window panes */
+    var cnt = L.leaves || 5;
+    for (i = 0; i < cnt; i++) {
+      var lf = ambLeaves[leafStart + i];
+      if (!lf) continue;
+      lf.x += (lf.vx + 7 * Math.sin(t * 1.4 + lf.ph)) * sim;
+      lf.y += lf.vy * sim;
+      lf.rot += lf.vr * sim;
+      lf.fl += lf.vf * sim;
+      if (lf.y > ry1 + 8 || lf.x > rx1 + 10 || lf.x < rx0 - 10) {
+        lf.x = rnd(rx0 - 4, rx1 - 12);
+        lf.y = ry0 - rnd(2, 16);
+        lf.vx = rnd(8, 16);
+        lf.vy = rnd(11, 20);
+      }
+      cx.save();
+      cx.globalAlpha = 0.78;
+      cx.translate(PX(lf.x), PY(lf.y));
+      cx.rotate(lf.rot);
+      cx.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(lf.fl)));
+      var ls = lf.sz * S;
+      cx.drawImage(leafImg, -ls * 0.5, -ls * 0.3, ls, ls * 0.6);
+      cx.restore();
+    }
+    cx.restore();
+    cx.globalAlpha = 1;
+  }
+
+  function drawDeskPapers(L, t) {
+    var items = L.items, i;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      var w = (t * (6.2832 / it.period)) + it.phase;
+      /* Periodic gentle breeze gust lifting the page corner */
+      var gust = Math.max(0, Math.sin(w)) * (0.55 + 0.45 * Math.sin(w * 2.7 + 0.4));
+      var lift = (1.6 + 5.8 * gust) * (L.amp || 1);
+      var flutter = Math.sin(t * 8.5 + it.phase * 3) * (0.6 + 1.4 * gust);
+      var x0 = it.x - it.w * 0.5, x1 = it.x + it.w * 0.5, y0 = it.y;
+      var tipX = it.dir > 0 ? x1 + 2.5 * gust : x0 - 2.5 * gust;
+      var tipY = y0 - lift + flutter * 0.35;
+      var baseX = it.dir > 0 ? x0 + it.w * 0.25 : x1 - it.w * 0.25;
+      /* Soft shadow under lifted page */
+      cx.save();
+      cx.fillStyle = 'rgba(42,30,18,' + (0.14 + 0.14 * gust).toFixed(3) + ')';
+      cx.beginPath();
+      cx.ellipse(PX(it.x + it.dir * 2), PY(y0 + 1.5), (it.w * 0.42) * S, (2.2 + 0.8 * gust) * S, 0, 0, 6.2832);
+      cx.fill();
+      /* Curled cream paper sheet / book page */
+      cx.fillStyle = '#f6f0de';
+      cx.strokeStyle = 'rgba(130,115,92,0.55)';
+      cx.lineWidth = Math.max(0.8, 0.9 * S);
+      cx.beginPath();
+      cx.moveTo(PX(baseX), PY(y0 + 1));
+      cx.quadraticCurveTo(PX((baseX + tipX) * 0.5), PY(y0 - lift * 0.72), PX(tipX), PY(tipY));
+      cx.quadraticCurveTo(PX(tipX - it.dir * 4), PY(tipY + 3.2), PX(baseX + it.dir * 3), PY(y0 + 2.8));
+      cx.closePath();
+      cx.fill();
+      cx.stroke();
+      cx.restore();
+    }
+  }
+
+  function drawSunbeamMotes(L, t, sim) {
+    var beams = L.beams, i, j;
+    cx.save();
+    cx.beginPath();
+    for (i = 0; i < beams.length; i++) {
+      var b = beams[i];
+      cx.moveTo(PX(b[0][0]), PY(b[0][1]));
+      for (j = 1; j < b.length; j++) cx.lineTo(PX(b[j][0]), PY(b[j][1]));
+      cx.closePath();
+    }
+    /* Very faint warm sunbeam shaft only inside window polygons (zero room haze) */
+    var sg = cx.createLinearGradient(0, PY(L.rect[1]), 0, PY(L.rect[3]));
+    var ba = 0.042 + 0.014 * Math.sin(t * 0.6);
+    sg.addColorStop(0, 'rgba(255,248,218,' + (ba * 1.4).toFixed(3) + ')');
+    sg.addColorStop(0.65, 'rgba(255,246,210,' + ba.toFixed(3) + ')');
+    sg.addColorStop(1, 'rgba(255,246,210,0)');
+    cx.fillStyle = sg;
+    cx.fill();
+    cx.clip();
+    /* Sparse warm-gold sunlit dust motes strictly inside the clipped sunbeams */
+    for (i = 0; i < ambMotes.length; i++) {
+      var m = ambMotes[i];
+      m.x += (m.vx + 4.5 * Math.sin(t * 0.9 + m.ph)) * sim;
+      m.y += m.vy * sim;
+      if (m.y < L.rect[1] - 6 || m.y > L.rect[3] + 6 || m.x < L.rect[0] - 8 || m.x > L.rect[2] + 8) {
+        var bb = beams[i % beams.length];
+        var frac = Math.random();
+        var lx = bb[0][0] + (bb[3][0] - bb[0][0]) * frac;
+        var rx = bb[1][0] + (bb[2][0] - bb[1][0]) * frac;
+        m.x = rnd(lx, rx);
+        m.y = bb[0][1] + (bb[3][1] - bb[0][1]) * frac;
+      }
+      var tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.8 + m.ph), 2);
+      cx.globalAlpha = m.a * tw;
+      cx.fillStyle = '#fff5d4';
+      cx.beginPath();
+      cx.arc(PX(m.x), PY(m.y), m.r * S, 0, 6.2832);
+      cx.fill();
+    }
+    cx.restore();
+    cx.globalAlpha = 1;
+  }
+
+  var glintCv = null, glintCx = null;
+  function drawFloorGlint(L, t) {
+    var per = L.period || 8.5, dur = L.duration || 3.4;
+    /* Offset by +1.2s so the first sunlight sweep happens shortly after battle starts */
+    var phase = (t + 1.2) % per;
+    if (phase > dur) return;
+    var u = phase / dur; /* 0..1 across floor */
+    var env = Math.sin(u * Math.PI); /* smooth fade in & out */
+    var r = L.rect;
+    var x0 = r[0], y0 = r[1], x1 = r[2], y1 = r[3];
+    /* Sweeping diagonal sunlight band across floor tiles */
+    var cy = y0 - 120 + (y1 - y0 + 240) * u;
+    var bandH = 140;
+    var main = cx, cv = main.canvas;
+    if (!glintCv) { glintCv = document.createElement('canvas'); glintCx = glintCv.getContext('2d'); }
+    if (glintCv.width !== cv.width || glintCv.height !== cv.height) { glintCv.width = cv.width; glintCv.height = cv.height; }
+    glintCx.setTransform(1, 0, 0, 1, 0, 0);
+    glintCx.clearRect(0, 0, glintCv.width, glintCv.height);
+    glintCx.setTransform(main.getTransform());
+    cx = glintCx;
+    cx.save();
+    cx.beginPath();
+    cx.rect(PX(x0), PY(y0), (x1 - x0) * S, (y1 - y0) * S);
+    cx.clip();
+    cx.save();
+    cx.translate(PX((x0 + x1) * 0.5), PY(cy));
+    cx.rotate(-0.18);
+    var lg = cx.createLinearGradient(0, -bandH * S, 0, bandH * S);
+    var peak = (L.amp || 0.22) * env;
+    lg.addColorStop(0, 'rgba(255,250,230,0)');
+    lg.addColorStop(0.5, 'rgba(255,250,230,' + peak.toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(255,250,230,0)');
+    cx.fillStyle = lg;
+    cx.fillRect(-460 * S, -bandH * S, 920 * S, bandH * 2 * S);
+    cx.restore();
+    /* Crisp warm diamond sun-sparkles twinkling on floor tiles as the glint passes */
+    var sp = L.sparkles || [], i;
+    for (i = 0; i < sp.length; i++) {
+      var sx = sp[i][0], sy = sp[i][1];
+      var dist = Math.abs(sy - cy);
+      if (dist > 135) continue;
+      var k = Math.pow(1 - dist / 135, 2) * env;
+      var rad = (4.5 + 4.5 * k) * S;
+      var px = PX(sx), py = PY(sy);
+      cx.globalAlpha = Math.min(0.85, k * 0.95);
+      cx.fillStyle = '#fffaf0';
+      cx.beginPath();
+      cx.moveTo(px, py - rad);
+      cx.quadraticCurveTo(px + rad * 0.16, py - rad * 0.16, px + rad, py);
+      cx.quadraticCurveTo(px + rad * 0.16, py + rad * 0.16, px, py + rad);
+      cx.quadraticCurveTo(px - rad * 0.16, py + rad * 0.16, px - rad, py);
+      cx.quadraticCurveTo(px - rad * 0.16, py - rad * 0.16, px, py - rad);
+      cx.fill();
+    }
+    cx.restore();
+    cx.globalAlpha = 1;
+    /* feather the left/right/top/bottom edges of the glint rect (destination-in on the scratch canvas only) */
+    var fw = 70;
+    cx.setTransform(main.getTransform());
+    cx.globalCompositeOperation = 'destination-in';
+    var hx = cx.createLinearGradient(PX(x0), 0, PX(x1), 0), fx = fw / (x1 - x0);
+    hx.addColorStop(0, 'rgba(0,0,0,0)'); hx.addColorStop(fx, 'rgba(0,0,0,1)');
+    hx.addColorStop(1 - fx, 'rgba(0,0,0,1)'); hx.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = hx; cx.fillRect(PX(x0) - 2, PY(y0) - 2, (x1 - x0) * S + 4, (y1 - y0) * S + 4);
+    var vy2 = cx.createLinearGradient(0, PY(y0), 0, PY(y1)), fy = 60 / (y1 - y0);
+    vy2.addColorStop(0, 'rgba(0,0,0,0)'); vy2.addColorStop(fy, 'rgba(0,0,0,1)');
+    vy2.addColorStop(1 - fy, 'rgba(0,0,0,1)'); vy2.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = vy2; cx.fillRect(PX(x0) - 2, PY(y0) - 2, (x1 - x0) * S + 4, (y1 - y0) * S + 4);
+    cx.globalCompositeOperation = 'source-over';
+    cx = main;
+    cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(glintCv, 0, 0); cx.restore();
+  }
+
+  function ensureAmbientPools(k, spec) {
+    if (ambRoom === k) return;
+    resetAmbient();
+    ambRoom = k;
+    var i, j, layers = spec.layers;
+    for (i = 0; i < layers.length; i++) {
+      var L = layers[i];
+      if (L.type === 'window_trees') {
+        var cnt = L.leaves || 5;
+        for (j = 0; j < cnt; j++) {
+          ambLeaves.push({
+            x: rnd(L.rect[0], L.rect[2]),
+            y: rnd(L.rect[1], L.rect[3]),
+            vx: rnd(8, 16), vy: rnd(11, 20),
+            rot: rnd(0, 6.28), vr: rnd(-2.2, 2.2),
+            fl: rnd(0, 6.28), vf: rnd(2.0, 3.8),
+            ph: rnd(0, 6.28), sz: rnd(8, 13)
+          });
+        }
+      } else if (L.type === 'sunbeam_motes') {
+        var mc = PN(L.count || 18), beams = L.beams;
+        for (j = 0; j < mc; j++) {
+          var bb = beams[j % beams.length], frac = Math.random();
+          var lx = bb[0][0] + (bb[3][0] - bb[0][0]) * frac;
+          var rx = bb[1][0] + (bb[2][0] - bb[1][0]) * frac;
+          ambMotes.push({
+            x: rnd(lx, rx), y: bb[0][1] + (bb[3][1] - bb[0][1]) * frac,
+            vx: rnd(-3.5, 3.5), vy: rnd(-5.5, 3.5),
+            r: rnd(1.3, 2.4), a: rnd(0.38, 0.72), ph: rnd(0, 6.28)
+          });
+        }
+      }
+    }
+  }
+
+  function drawAmbient(k, t, sim) {
+    var spec = AMBIENT[k];
+    if (!spec) return;
+    ensureAmbientPools(k, spec);
+    var i, leafIdx = 0, layers = spec.layers;
+    for (i = 0; i < layers.length; i++) {
+      var L = layers[i];
+      if (L.type === 'window_trees') { drawWindowTrees(L, t, sim, leafIdx); leafIdx += (L.leaves || 5); }
+      else if (L.type === 'desk_papers') drawDeskPapers(L, t);
+      else if (L.type === 'sunbeam_motes') drawSunbeamMotes(L, t, sim);
+      else if (L.type === 'floor_glint') drawFloorGlint(L, t);
+      else if (L.type === 'desk_lamps') lampBreathe(t, L.lamps, L.color || '255,214,132');
+    }
+  }
+
+  window.BFX.AMBIENT = AMBIENT;
+  window.BFX.ambientGeo = function () { return { ox: OX, oy: OY, s: S, w: W, h: H, cur: cur, dpr: DPR }; };
+
   function drawIndoor(k, t, sim, dt) {
     if (roomWas !== k) { resetIndoor(); roomWas = k; if (root.FFF_C2BT && FFF_C2BT.reset) FFF_C2BT.reset(k); }
     if (root.FFF_C2BT && FFF_C2BT.has(k)) {
@@ -127587,10 +127951,8 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
       return;
     }
     contactShadow();
-    if (k === 'lib_hall') {
-      lampFlicker(t, [[200, 70, 50], [360, 64, 55], [520, 70, 50], [300, 100, 36]]);
-      addMotes(22, [80, 40, 640, 280], 1);
-      stepMotes(sim, [80, 20, 640, 300]);
+    if (AMBIENT[k]) {
+      drawAmbient(k, t, sim);
     } else if (k === 'lib_archive') {
       var pulse = 0.10 + 0.08 * Math.sin(t * 1.4);
       var rg = cx.createRadialGradient(PX(400), PY(145), 0, PX(400), PY(145), 70 * S);
