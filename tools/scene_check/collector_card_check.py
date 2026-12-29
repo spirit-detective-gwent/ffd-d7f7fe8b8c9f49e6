@@ -3,7 +3,7 @@
 
 Verifies:
 1. All 12 Ch1 + 4 Ch2 spots have >= 120x120 hitboxes, R >= 96, valid card_NN.webp art on disk,
-   <= 1 card per room, <= 2 cards per building, and 0 cards in blocklisted rooms (Nurse's Office / intro).
+   <= 1 card per room, <= 2 cards per building (Library exception: 3 in 3 different rooms), and 0 cards in blocklisted rooms (Nurse's Office / intro).
 2. Game-wide no-highlight-box assertion across all interactables (.wtag.obj / .wtag.obj.near).
 3. All 5 story-gated Ch1 cards (#07 genji, #09 bando, #57 piano, #59 postfog, #60 postgouki)
    are hidden before their gate and visible after.
@@ -55,6 +55,8 @@ async def go_room(pg, room_id):
         W.dlg = false; W.cut = false; W.busy = false; W.cool = 0; W.fading = false;
         if (room === 'out') {
             if (W.inside) api.intExit(true);
+        } else if (room === 'dl_carrels') {
+            api.libGoX('carrels'); // Library entry rebuilds the furniture collision grid
         } else {
             api.intGo(room);
         }
@@ -169,7 +171,12 @@ async def main():
     check(len(bad_art) == 0, f"All 16 Collector Card WebPs exist on disk (missing={bad_art})")
     check(len(bad_block) == 0, f"Zero cards in blocklisted Nurse's Office / intro rooms (bad={bad_block})")
     check(all(v <= 1 for v in room_cnt.values()), f"At most 1 Ch1 card per room ({room_cnt})")
-    check(all(v <= 2 for v in bldg_cnt.values()), f"At most 2 Ch1 cards per building ({bldg_cnt})")
+    # The owner approved the Library layout: 3 cards in 3 different rooms (dl_foyer, dl_office, dl_carrels).
+    # Every other building keeps at most 2 cards.
+    lib_rooms = [room for _, room, _, _ in spots if BUILDING_OF.get(room) == "library"]
+    lib_ok = len(lib_rooms) <= 2 or (len(lib_rooms) == 3 and set(lib_rooms) == {"dl_foyer", "dl_office", "dl_carrels"})
+    check(lib_ok and all(v <= 2 for k, v in bldg_cnt.items() if k != "library"),
+          f"At most 2 Ch1 cards per building, except the approved Library layout ({bldg_cnt})")
 
     async with async_playwright() as p:
         srv, br, ctx, pg = await sclib.boot_ch1(p, ROOT, [])
