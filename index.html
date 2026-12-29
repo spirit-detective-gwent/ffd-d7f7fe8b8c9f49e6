@@ -26367,6 +26367,74 @@ function aoiNearestSafe(rx, ry, ax, ay, minSep) {
   }
   return null;
 }
+/* GGD-566: single authoritative idle state for Aoi. While Ryo stands still she walks to ONE cached settle spot
+   (walkable, outside his sprite box with a margin, preferring where she already stands, then the trail point, then beside/behind him),
+   with the step clamped to the remaining distance so she cannot overshoot. Within 2 px she is settled: she stops, moving=false,
+   facing frozen toward Ryo. She leaves only when Ryo moves (> 3 px) or the spot becomes blocked. */
+function aoiIdleSpotOk(x, y, rx, ry) { return aoiOkAt(x, y) && !aoiBoxOverlap(x, y, rx, ry) && !(Math.abs(x - rx) < 40 && Math.abs(y - ry) < 94); }
+function aoiIdlePick(a, r, tx, ty) {
+  var rx = r.x, ry = r.y;
+  if (aoiIdleSpotOk(a.x, a.y, rx, ry) && Math.hypot(a.x - rx, a.y - ry) <= 130) return [a.x, a.y]; /* already standing clear: stay put */
+  if (aoiIdleSpotOk(tx, ty, rx, ry) && followLineOk(a.x, a.y, tx, ty)) return [tx, ty];
+  var fv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
+  var side = a.x >= rx ? 1 : -1, cands = [], best = null, bd = 1e9;
+  [[-fv[1] * side, fv[0] * side], [fv[1] * side, -fv[0] * side], [-fv[0], -fv[1]]].forEach(function (u) {
+    [58, 66, 76].forEach(function (d) { cands.push([rx + u[0] * d, ry + u[1] * d]); });
+  });
+  for (var i = 0; i < cands.length; i++) { var c = cands[i]; if (aoiIdleSpotOk(c[0], c[1], rx, ry)) { var d0 = Math.hypot(c[0] - a.x, c[1] - a.y); if (d0 < bd) { bd = d0; best = c; } } }
+  if (best) return best;
+  for (var rad = 42; rad <= 110; rad += 8) {
+    for (var k = 0; k < 24; k++) { var ang = k / 24 * Math.PI * 2, cx = rx + Math.cos(ang) * rad, cy = ry + Math.sin(ang) * rad;
+      if (aoiIdleSpotOk(cx, cy, rx, ry)) { var d1 = Math.hypot(cx - a.x, cy - a.y); if (d1 < bd) { bd = d1; best = [cx, cy]; } } }
+    if (best) return best;
+  }
+  return null;
+}
+function aoiIdleSettle(a, r, dt, tx, ty) {
+  var S = a._idl;
+  if (S && (Math.hypot(r.x - S.rx, r.y - S.ry) > 3 || S.room !== (W.inside && W.inside.id))) S = null;
+  if (S && S.spot && (!aoiOkAt(S.spot[0], S.spot[1]) || aoiBoxOverlap(S.spot[0], S.spot[1], r.x, r.y))) S = null; /* spot became blocked */
+  if (!S) { S = a._idl = { rx: r.x, ry: r.y, room: W.inside && W.inside.id, spot: aoiIdlePick(a, r, tx, ty), settled: false, face: null, route: null, stuck: 0 }; }
+  if (!S.spot) return false; /* nowhere clear: fall back to normal follow */
+  var gx = S.spot[0], gy = S.spot[1], gd = Math.hypot(gx - a.x, gy - a.y);
+  if (S.settled) {
+    if (gd > 6) S.settled = false;
+    else { a.v = 0; a.moving = false; a.lean = 0; if (S.face != null) a.dir = S.face; animWalk(a, 0); return true; }
+  }
+  if (gd <= 2) {
+    S.settled = true; a.v = 0; a.moving = false; a.lean = 0;
+    var fx = r.x - a.x, fy = r.y - a.y;
+    S.face = Math.hypot(fx, fy) > 4 ? faceDir(a.dir, fx, fy) : r.dir;
+    a.dir = S.face; animWalk(a, 0); return true;
+  }
+  var wx = gx, wy = gy;
+  if (!followLineOk(a.x, a.y, gx, gy)) {
+    var rt = S.route;
+    if (!rt || S.rtAge == null || S.rtAge-- <= 0) {
+      rt = null;
+      try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) rt = c2Route(a.x, a.y, gx, gy, 1); } catch (e1) {}
+      if (!rt || !rt.length) { try { if (typeof findPath === 'function') rt = findPath(a.x, a.y, gx, gy); } catch (e2) {} }
+      S.route = rt; S.rtAge = 20;
+    }
+    if (rt && rt.length) { for (var wi = 0; wi < rt.length; wi++) { if (Math.hypot(rt[wi][0] - a.x, rt[wi][1] - a.y) > 4) { wx = rt[wi][0]; wy = rt[wi][1]; break; } } }
+  }
+  var dx = wx - a.x, dy = wy - a.y, dd = Math.hypot(dx, dy);
+  var want = Math.min(SPEED * 1.25, Math.max(24, gd * 4)); /* ease down near arrival */
+  a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v));
+  var st = Math.min(dd, gd, a.v * dt); /* clamped to the remaining distance: no overshoot */
+  var moved = false;
+  if (st > 0.01 && dd > 0.001) {
+    var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
+    if (aoiOkAt(nx, ny) || okAt(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
+    else if (Math.abs(dx) > 0.3 && (aoiOkAt(nx, a.y) || okAt(nx, a.y))) { a.x = nx; moved = true; }
+    else if (Math.abs(dy) > 0.3 && (aoiOkAt(a.x, ny) || okAt(a.x, ny))) { a.y = ny; moved = true; }
+  }
+  if (!moved) { S.stuck++; if (S.stuck > 30) { S.spot = aoiIdlePick(a, r, tx, ty); S.stuck = 0; S.route = null; } } else S.stuck = 0;
+  a.moving = moved; a.run = false; a.lean = 0;
+  if (moved) { var mx = a.x - a._fx0, my = a.y - a._fy0; if (!S.anc || Math.hypot(a.x - S.anc[0], a.y - S.anc[1]) > 6) { if (S.anc) a.dir = faceDir(a.dir, a.x - S.anc[0], a.y - S.anc[1]); S.anc = [a.x, a.y]; } }
+  animWalk(a, moved ? st : 0);
+  return true;
+}
 function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her speed eases toward the gap (no snapping stops/starts)
   if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring) { if (W.aoi) { W.aoi.v = 0; W.aoi.moving = false; try { animWalk(W.aoi, 0); } catch (eA) {} } return; } /* v6.5.63 + Release 3B: hold still through a boss arrival or Ban ambush/post-battle beat */
   var a = W.aoi, r = W.ryo, t = W.trail, need = W.hid ? 26 : 66, acc = 0, tx = a.x, ty = a.y, found = false;
@@ -26376,6 +26444,8 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (!found && t.length) { tx = t[0][0]; ty = t[0][1]; }
   /* If Aoi is ever on a blocked tile, walk back onto the nearest valid spot without snapping beside Ryo */
   if (!okAt(a.x, a.y)) { if (aoiUnstick(a, r, dt)) return; a.v = 0; a.moving = false; animWalk(a, 0); return; }
+  if (!r.moving && !W.hid && aoiIdleSettle(a, r, dt, tx, ty)) return; /* GGD-566: Ryo idle: one cached settle spot steers Aoi; trail pull, reroute and separation push are off */
+  a._idl = null;
   var dToT = Math.hypot(tx - a.x, ty - a.y);
   if (dToT > 3 && (!aoiOkAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
     var rtx = tx, rty = ty;

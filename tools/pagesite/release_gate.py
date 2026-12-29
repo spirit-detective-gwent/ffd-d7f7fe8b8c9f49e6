@@ -390,6 +390,10 @@ def parse_ngplus_coverage(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_aoi_idle(text, rc):
+    return parse_control_lock(text.replace('AOI_IDLE_STABILITY_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
+
+
 def parse_control_lock(text, rc):
     match = _last_match(r'CONTROL_LOCK_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -721,6 +725,13 @@ def run_build_checks(root, args):
         rows.append(run_checker('control_lock_check', [py, clc, '--site', root], root, 900, parse_control_lock))
     else:
         rows.append(Row('FAIL', 'control_lock_check', 'tools/scene_check/control_lock_check.py missing', 0, 0, 1))
+    # GGD-566 permanent Aoi idle-stability guardrail (Erik, Dec 28-29, 2026): once Ryo stands still, Aoi must settle
+    # outside his sprite box and never change facing, overlap him, move again, or stand on a blocked tile.
+    aic = os.path.join(root, 'tools', 'scene_check', 'aoi_idle_stability_check.py')
+    if os.path.exists(aic):
+        rows.append(run_checker('aoi_idle_stability_check', [py, aic, '--site', root], root, 900, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_idle_stability_check', 'tools/scene_check/aoi_idle_stability_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
