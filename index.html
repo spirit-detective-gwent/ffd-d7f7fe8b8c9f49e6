@@ -909,8 +909,9 @@ body #wcrawl .crnext.kfocus,#wcrawl .crnext:focus{outline:0!important;box-shadow
 @keyframes egyShim{0%,100%{opacity:.4}50%{opacity:.85}}
 #world.on .wsp.egykn{transform-origin:50% 92%;animation:egyknDrop .4s ease-out forwards}
 @keyframes egyknDrop{to{filter:brightness(.92)}}
-.wsp.pkfoe{filter:none!important;box-shadow:0 0 8px rgba(170,90,255,.5)}
-.wsp.pkfoe.deep{box-shadow:0 0 12px rgba(150,70,255,.85)}
+.wsp.pkfoe{filter:none!important}
+.wsp.pkfoe::before{content:'';position:absolute;left:-10%;bottom:-13px;width:120%;height:28px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(ellipse closest-side,rgba(170,90,255,.5) 0%,rgba(170,90,255,.32) 45%,rgba(170,90,255,0) 100%)}
+.wsp.pkfoe.deep::before{background:radial-gradient(ellipse closest-side,rgba(150,70,255,.85) 0%,rgba(150,70,255,.5) 45%,rgba(150,70,255,0) 100%)}
 #world.on .wsp.estrain{animation:estrain .7s ease-in-out infinite}
 @keyframes estrain{0%,100%{opacity:1}50%{opacity:.72}}
 
