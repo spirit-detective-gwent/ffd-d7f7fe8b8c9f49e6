@@ -50,43 +50,97 @@ def _box(L, y0, y1, x0, x1, thr, minrun):
     return cols.min() + x0, cols.max() + x0, rows.min() + y0, rows.max() + y0
 
 
-def analyse(stand_png, frames, stage):
-    """frames: list of settled screenshots (PIL). Returns dict of measurements."""
-    Ls = lum(stand_png)
-    H, W = Ls.shape
-    # standing foe: upper part of the stage, central column
-    sb = body_box(Ls, int(H * 0.08), int(H * 0.36), int(W * 0.30), int(W * 0.70), thr=90)
+def to_screen(box, z, game):
+    """Map a .kopose rect (reported unzoomed) into screenshot pixels. Zoom origin: x centre of #game, y top (top stays 0)."""
+    cx = (game[0] + game[2]) / 2.0
+    return [cx + (box[0] - cx) * z, box[1] * z, cx + (box[2] - cx) * z, box[3] * z]
+
+
+def analyse(ref, frames, stage):
+    """ref: (live screenshot, MEAS) taken during the live fight while the foe stands.
+    frames: list of (settled screenshot, MEAS) of the lying pose before the victory zoom."""
     out = {'stage': stage}
-    if not sb:
-        out['err'] = 'standing foe not found'
-        return out
-    foot = sb[3]
-    L = lum(frames[0])
-    bb = body_box(L, int(H * 0.15), int(H * 0.45), int(W * 0.15), int(W * 0.85), thr=50)
-    if not bb:
-        out['err'] = 'lying body not found'
-        return out
-    x0, x1, yt, yb = bb
-    cx0 = x0 + int((x1 - x0) * 0.25); cx1 = x0 + int((x1 - x0) * 0.75)
-    band = L[yb + 2:yb + 9, cx0:cx1].mean()
-    side = np.concatenate([L[yb + 2:yb + 9, max(0, x0 - 45):max(1, x0 - 15)].ravel(), L[yb + 2:yb + 9, x1 + 15:x1 + 45].ravel()]).mean()
-    drop = (1 - band / side) * 100
-    # movement across settled frames: body bbox bottom / left via same threshold
-    moves = 0.0
-    for f in frames[1:]:
-        b2 = body_box(lum(f), int(H * 0.15), int(H * 0.45), int(W * 0.15), int(W * 0.85), thr=50)
-        if b2:
-            moves = max(moves, max(abs(b2[i] - bb[i]) for i in range(4)))
-    out.update(foot=int(foot), body_bottom=int(yb), above_foot=int(foot - yb), drop_pct=round(float(drop), 1), move_px=float(moves), body=[int(v) for v in bb])
     fails = []
+    if not ref or not ref[1].get('stand') or not ref[1]['stand'].get('body'):
+        out['fails'] = ['standing foe sprite not measurable during the live fight']
+        return out
+    simg, sm = ref
+    sb = sm['stand']['body']  # #eFig canvas rect is reported in screenshot pixels
+    zs = sm['z'] or 1
+    Ls = lum(simg)
+    # sanity: the reference row must contain the foe's own sprite pixels (darker than the floor just below the feet)
+    fx0, fx1 = int(sb[0]), int(sb[2])
+    foot_live = sb[3]
+    row = Ls[int(foot_live) - 3:int(foot_live), max(0, fx0):fx1]
+    below = Ls[int(foot_live) + 6:int(foot_live) + 16, max(0, fx0):fx1]
+    if row.size == 0 or below.size == 0 or not (np.median(row) < np.median(below) - 15):
+        fails.append('standing reference row %d does not contain foe sprite pixels' % int(foot_live))
+    img0, m0 = frames[0]
+    z = m0['z']
+    foot = foot_live * (z / zs)  # zoom origin y is the top of #game, which stays at 0
+    ko = [k for k in m0['kos'] if k.get('body')]
+    if not ko:
+        out['fails'] = fails + ['lying pose sprite not measurable']
+        return out
+    bb = to_screen(ko[0]['body'], z, m0['game'])
+    x0, yt, x1, yb = bb
+    L = lum(img0)
+    # sanity: the mapped body box must hold dark body pixels on the screenshot
+    inb = L[int(yt):int(yb) + 1, int(x0):int(x1) + 1]
+    if inb.size == 0 or (inb < 80).mean() < 0.15:
+        fails.append('mapped lying-body box holds no body pixels')
+    cx0 = int(x0 + (x1 - x0) * 0.25); cx1 = int(x0 + (x1 - x0) * 0.75)
+    yb_i = int(round(yb))
+    band = L[yb_i + 2:yb_i + 9, cx0:cx1].mean()
+    side = np.concatenate([L[yb_i + 2:yb_i + 9, max(0, int(x0) - 45):max(1, int(x0) - 15)].ravel(), L[yb_i + 2:yb_i + 9, int(x1) + 15:int(x1) + 45].ravel()]).mean()
+    drop = (1 - band / side) * 100
+    moves = 0.0
+    boxes = [bb]
+    for img, m in frames[1:]:
+        kk = [k for k in m['kos'] if k.get('body')]
+        if not kk:
+            continue
+        b2 = to_screen(kk[0]['body'], m['z'], m['game'])
+        boxes.append(b2)
+        moves = max(moves, max(abs(b2[i] - bb[i]) for i in range(4)))
+    out.update(foot=round(float(foot), 1), foot_live=round(float(foot_live), 1), z_live=round(float(zs), 4), z=round(float(z), 4),
+               body_bottom=round(float(yb), 1), above_foot=round(float(foot - yb), 1), drop_pct=round(float(drop), 1),
+               move_px=round(float(moves), 1), body=[round(float(v), 1) for v in bb], src=ko[0].get('src'))
     if foot - yb > 4:
-        fails.append('body floats %.0f px above standing foot line' % (foot - yb))
+        fails.append('body floats %.1f px above standing foot line' % (foot - yb))
     if drop < 18:
         fails.append('shadow drop under body %.1f%% < 18%%' % drop)
     if moves > 1:
         fails.append('body moved %.1f px after settling' % moves)
     out['fails'] = fails
     return out
+
+
+MEAS = r"""() => {
+ const g=document.getElementById('game'), gr=g.getBoundingClientRect();
+ const R=r=>r?[r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(2)):null;
+ const z = gr.height / g.offsetHeight;
+ function bb(src){
+   try{
+    const w=src.naturalWidth||src.width,hh=src.naturalHeight||src.height;
+    if(!w||!hh)return null;
+    const c=document.createElement('canvas');c.width=w;c.height=hh;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0);
+    const d=x.getImageData(0,0,w,hh).data;
+    let x0=w,y0=hh,x1=-1,y1=-1,n=0;
+    for(let y=0;y<hh;y++)for(let xx=0;xx<w;xx++){const a=d[(y*w+xx)*4+3]; if(a>=40){n++;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y;}}
+    return {w,h:hh,x0,y0,x1,y1,n};
+   }catch(e){return {err:String(e)}}
+ }
+ function bodyOf(e){ if(!e) return null; const r=e.getBoundingClientRect(); const b=(e.tagName==='IMG'||e.tagName==='CANVAS')?bb(e):null;
+   return {rect:R(r), op:+getComputedStyle(e).opacity, tr:getComputedStyle(e).transform, bb:b,
+     body:b&&b.n?[r.left+b.x0*r.width/b.w, r.top+b.y0*r.height/b.h, r.left+(b.x1+1)*r.width/b.w, r.top+(b.y1+1)*r.height/b.h]:null}; }
+ const cv=document.querySelector('#fE canvas.fig') || document.querySelector('#fE canvas');
+ const kos=[...document.querySelectorAll('.kopose.down')].filter(e=>!e.classList.contains('hlko')).map(e=>{const o=bodyOf(e); o.cls=String(e.className); o.src=(e.currentSrc||'').split('/').pop(); o.anims=e.getAnimations().filter(a=>a.playState==='running').length; return o;});
+ const b=window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b;
+ return {room:g.getAttribute('data-bfx'), z:z, game:R(gr), stand:bodyOf(cv), standVis: cv?getComputedStyle(cv).visibility:null,
+   kos:kos, over:!!(b&&b.over), results:[...document.querySelectorAll('.smr-go')].filter(e=>e.offsetParent).length, vfinal:g.classList.contains('vfinal')};
+}"""
 
 
 async def run(site, make_ref, do_ch2):
@@ -203,35 +257,39 @@ async def run(site, make_ref, do_ch2):
         await tap(pg, *(pv or [195, 300]))
 
     async def fight_ko(pg, stage):
-        stand = None
         import time
+        ref = None
         t0 = time.time()
         while time.time() - t0 < 170:
             s = await hp(pg)
             if s and s['over']:
                 break
             if s and not s['busy'] and s['phase'] == 'play':
-                stand = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')
+                m = await pg.evaluate(MEAS)
+                if m.get('stand') and m['stand'].get('body') and not m['kos']:
+                    ref = (Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'), m)  # live fight, foe standing
                 await play_one(pg); await pg.wait_for_timeout(1300)
             else:
                 await pg.wait_for_timeout(250)
         frames = []
-        t0 = time.time(); settled_at = None
+        t0 = time.time(); settled_at = None; k = {}
         while time.time() - t0 < 20:
-            k = await pg.evaluate(KO)
-            if k['results']:
+            m = await pg.evaluate(MEAS)
+            k = {'results': m['results'], 'room': m['room'], 'z': m['z']}
+            if m['results']:
                 break
-            if not k['any'] and k.get('vfinal') and k['z'] > 1.375:
-                stand = Image.open(io.BytesIO(await pg.screenshot())).convert('RGB')  # grey standing foe, same KO camera
-            if k['n'] and k['z'] < 1.385:
+            solid = [q for q in m['kos'] if q['op'] >= 0.99 and q.get('body') and not q['anims']]
+            if solid and m['z'] < 1.385:
                 if settled_at is None:
                     settled_at = time.time()
-                if time.time() - settled_at > 0.45:
-                    frames.append(Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'))
+                if time.time() - settled_at > 0.2:
+                    frames.append((Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'), m))
                     if len(frames) >= 4:
                         break
             await pg.wait_for_timeout(60)
-        return stand, frames, k
+        if frames:
+            k['src'] = (frames[0][1]['kos'] or [{}])[0].get('src')
+        return ref, frames, k
 
     async with async_playwright() as p:
         save = json.load(open(os.path.join(site, 'tools/testenv/hhtools/save_c1.json')))
@@ -251,8 +309,9 @@ async def run(site, make_ref, do_ch2):
                 r.setdefault('fails', []).append('wrong stage: expected %s, got %s' % (stage, k['room']))
             results.append(r)
             os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
-            frames[0].save('/tmp/ko_grounded_out/%s_ko.png' % stage)
-            for _i, _f in enumerate(frames): _f.save('/tmp/ko_grounded_out/%s_f%d.png' % (stage, _i)); stand.save('/tmp/ko_grounded_out/%s_stand.png' % stage)
+            frames[0][0].save('/tmp/ko_grounded_out/%s_ko.png' % stage)
+            for _i, _f in enumerate(frames): _f[0].save('/tmp/ko_grounded_out/%s_f%d.png' % (stage, _i))
+            stand[0].save('/tmp/ko_grounded_out/%s_stand.png' % stage)
         await b.close()
 
         if do_ch2:
@@ -272,9 +331,9 @@ async def run(site, make_ref, do_ch2):
                 await walk_in(pg, foes)
                 stand, frames, k = await fight_ko(pg, stage)
                 if not frames:
-                    results.append({'stage': stage, 'err': 'ch2 KO not captured', 'fails': ['ch2 KO not captured']}); continue
+                    results.append({'stage': stage, 'err': 'ch2 KO not captured', 'fails': ['ch2 KO not captured'], 'k': k}); continue
                 room = k['room'] or 'x'
-                crop = frames[0].crop((40, 150, 350, 420))
+                crop = frames[0][0].crop((40, 150, 350, 420))
                 rp = os.path.join(REF, 'ch2_%s.png' % room)
                 if make_ref:
                     os.makedirs(REF, exist_ok=True); crop.save(rp)
@@ -293,9 +352,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')))
     ap.add_argument('--make-ref', action='store_true')
-    ap.add_argument('--no-ch2', action='store_true')
+    ap.add_argument('--ch2', action='store_true', help='also compare a Ch2 KO crop with the reference')
+    ap.add_argument('--no-ch2', action='store_true', help=argparse.SUPPRESS)
     a = ap.parse_args()
-    res = asyncio.run(run(os.path.abspath(a.site), a.make_ref, not a.no_ch2))
+    res = asyncio.run(run(os.path.abspath(a.site), a.make_ref, a.ch2))
     nf = 0
     for r in res:
         ok = not r.get('fails')

@@ -733,6 +733,16 @@ def run_build_checks(root, args):
         rows.append(run_checker('control_lock_check', [py, clc, '--site', root], root, 900, parse_control_lock))
     else:
         rows.append(Row('FAIL', 'control_lock_check', 'tools/scene_check/control_lock_check.py missing', 0, 0, 1))
+    kgc = os.path.join(root, 'tools', 'scene_check', 'ko_grounded_check.py')
+    if os.path.exists(kgc):
+        rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 900, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1)
+        )))
+    else:
+        rows.append(Row('FAIL', 'ko_grounded_check', 'tools/scene_check/ko_grounded_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
