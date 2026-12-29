@@ -390,6 +390,14 @@ def parse_ngplus_coverage(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_aoi_idle(text, rc):
+    return parse_control_lock(text.replace('AOI_IDLE_STABILITY_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
+
+
+def parse_idle_pose(text, rc):
+    return parse_control_lock(text.replace('IDLE_POSE_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
+
+
 def parse_control_lock(text, rc):
     match = _last_match(r'CONTROL_LOCK_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -753,6 +761,36 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'mizuno_progress_check', 'tools/scene_check/mizuno_progress_check.py missing', 0, 0, 1))
+    # GGD-566 permanent Aoi idle-stability guardrail (Erik, Dec 28-29, 2026): once Ryo stands still, Aoi must settle
+    # outside his sprite box and never change facing, overlap him, move again, or stand on a blocked tile.
+    aic = os.path.join(root, 'tools', 'scene_check', 'aoi_idle_stability_check.py')
+    if os.path.exists(aic):
+        rows.append(run_checker('aoi_idle_stability_check', [py, aic, '--site', root], root, 900, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_idle_stability_check', 'tools/scene_check/aoi_idle_stability_check.py missing', 0, 0, 1))
+    # GGD-566 permanent game-wide idle-pose guardrail (Erik, Dec 29, 2026): 2 s after Ryo stops (after a walk and after a sprint),
+    # every visible stopped character (Ryo, Aoi, companions, nearby NPCs and bullies) must be painted on its standing / idle sheet
+    # at a standing frame, never mid-stride or mid-run and never on a _jog / _run sheet.
+    # Aoi core: while Ryo stands still, Aoi must not stop and then start moving again (settle creep), including the
+    # placement repro and random real-input stops in c1a, c1b and dl_stacks.
+    arc = os.path.join(root, 'tools', 'scene_check', 'aoi_settle_restart_check.py')
+    if os.path.exists(arc):
+        rows.append(run_checker('aoi_settle_restart_check', [py, arc, '--site', root], root, 900, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_settle_restart_check', 'tools/scene_check/aoi_settle_restart_check.py missing', 0, 0, 1))
+    # RL-20 permanent follower guardrail (Aoi core): real touch, Aoi following Ryo and Ryo following Aoi via #wSwap.
+    # Fails on reroute reversals, unnatural facing flip-flops, a stopped follower not on its standing frame,
+    # settle creep, and standing-frame slide.
+    afr = os.path.join(root, 'tools', 'scene_check', 'aoi_follower_regression_check.py')
+    if os.path.exists(afr):
+        rows.append(run_checker('aoi_follower_regression_check', [py, afr, '--site', root], root, 1200, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_follower_regression_check', 'tools/scene_check/aoi_follower_regression_check.py missing', 0, 0, 1))
+    ipc = os.path.join(root, 'tools', 'scene_check', 'idle_pose_check.py')
+    if os.path.exists(ipc):
+        rows.append(run_checker('idle_pose_check', [py, ipc, '--site', root], root, 900, parse_idle_pose))
+    else:
+        rows.append(Row('FAIL', 'idle_pose_check', 'tools/scene_check/idle_pose_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (

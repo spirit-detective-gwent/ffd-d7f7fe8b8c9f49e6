@@ -26114,6 +26114,7 @@ function frame(ts) {
   /* v6.5.18: map loop back at the display rate */
   if (typeof ckBarEl === 'function') ckBarEl(typeof ckRoom === 'function' && !!ckRoom());
   if (!W.on) { try { if (WFX) { WFX.g.style.display = WFX.s.style.display = 'none'; } var _wd = document.getElementById('world'); if (_wd) _wd.classList.remove('wfx1'); } catch (eW) {} return; } var dt = Math.min(0.05, Math.max(0, (ts - (last || ts)) / 1000)); last = ts; if (W.cscTS) dt *= W.cscTS; /* GGD-332: the Cheap Shot slow-down */ /* frz: never a negative step */ W._fAt = Date.now();
+  var _ufTop = W.aoi ? [W.aoi.x, W.aoi.y, W.aoi] : null; /* GGD-566: Aoi's position before any movement code this frame */
   if (W.paused) { setTimeout(function () { root.requestAnimationFrame(frame); }, 100); return; } W.t += dt;
   if (typeof syncSceneBusy === 'function') syncSceneBusy();
   if (bossHoldStill()) { /* v6.5.63 GGD-22: hold the world still through a boss arrival; the CSS push-in keeps the look, and roamers / indoor ticks would only add heat. No zoom-out. */
@@ -26131,6 +26132,7 @@ function frame(ts) {
   camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
   W.saveT = (W.saveT || 0) + dt; if (W.saveT > 2 && r.moving) { W.saveT = 0; save(); }
   var nm = W.inside ? INT[W.inside.id].n : areaName(r.x, r.y); if (nm !== W.loc) { W.loc = nm; var lc = $('#wloc'); lc.textContent = nm; lc.classList.toggle('long', nm.length > 15); lc.classList.toggle('xlong', nm.length > 24); }
+  if (_ufTop && W.aoi === _ufTop[2] && !W.aoi.actMove && !W.cut) { W.aoi._ufx = _ufTop[0]; W.aoi._ufy = _ufTop[1]; aoiFaceUnified(W.aoi, W.ryo, dt); } /* GGD-566: facing last, from the frame's total movement */
   root.requestAnimationFrame(frame);
 }
 function resumeLoops() { if (root.FFF_HELD || (root.document && root.document.hidden)) return; if (W._hidR && W.on) { W._hidR = 0; last = 0; root.requestAnimationFrame(frame); } if (document.getElementById('world') && document.getElementById('world').classList.contains('on')) wEcgOn(); if (CEL_LOOPS.length && !CEL_RAF) CEL_RAF = root.requestAnimationFrame(celTick); }
@@ -26341,10 +26343,20 @@ function animWalk(s, moved) {
       s.idle = 0;
     } else {
       s._runOn = 0; s._runL = 0;
-      var f0 = Math.floor(s.ph); s.ph = (s.ph + moved * (spr ? NC / RUN_CYC : FS / (s.run ? RSTRIDE : STRIDE))) % NC; s.idle = 0; var f1 = Math.floor(s.ph);
+      if (s === W.aoi && moved <= 0.5 && !spr) { var NCh = shCols(who + '_walk'), qh = NCh / 4, hs0 = NCh === 12 ? 5 : qh, hs1 = NCh === 12 ? 11 : 3 * qh, fh = Math.floor(s.ph); if (fh === hs0 || fh === hs1) s._heldStand = 1; } 
+      if (!spr && s === W.aoi) { var NCw0 = shCols(who + '_walk'), q0 = NCw0 / 4, st0 = NCw0 === 12 ? 5 : q0, st1 = NCw0 === 12 ? 11 : 3 * q0; /* RL-20: the follower's own walk sheet standing frames (aoi_walk 5/11, ryo_walk 2/6). Leave a held standing frame on the first moving frame, including a slow creep that never raised idle. */ if (NCw0 >= 8) { var fS = Math.floor(s.ph); if (fS === st0 || fS === st1) { var heldStand = (s.idle || 0) > 0 || s._heldStand; if (heldStand) s.ph = (fS + 1) % NC; } } } /* GGD-566: once Aoi stands on a standing frame she never translates on it: the first moving frame leaves the standing frame and plays a walk frame */
+      var f0 = Math.floor(s.ph); s.ph = (s.ph + moved * (spr ? NC / RUN_CYC : FS / (s.run ? RSTRIDE : STRIDE))) % NC; s.idle = 0; if (s === W.aoi && moved > 0.5) s._heldStand = 0; var f1 = Math.floor(s.ph);
       if (s === W.ryo && f1 !== f0 && f1 % (NC / 2) === 0 && W.on && !W.paused) { var sf = surfaceAt(s.x, s.y); AU.play(spr ? runStep(sf) : 'step_' + sf, { gain: STEP_GAIN * (s.run ? 1.25 : 1), rate: 0.94 + Math.random() * 0.12 }); ev('world:step'); ev('world:step:' + sf); }
     }
-  } else { s._runOn = 0; s._runL = 0; s.idle = (s.idle || 0) + 1; if (s.idle > 1) { var f = Math.floor(s.ph); if (NC >= 8) { var q = NC / 4; if (f !== q && f !== 3 * q) s.ph = f >= NC / 2 ? 3 * q : q; } else if (f % 2 === 0) s.ph = (f + 1) % 4; s.lean = 0; } }
+  } else { s._runOn = 0; s._runL = 0; s.idle = (s.idle || 0) + 1; s._heldStand = 1; /* GGD-566 idle pose: a stopped walker leaves the run/jog gait on its FIRST idle frame and stands on the walk sheet's standing frame (a scripted opnMove leg that holds its gait between path legs keeps it) */
+    if (s.run && !s.rdy && !opnMvOn(s)) { s.run = false; var NCw = shCols(who + '_walk'); if (s.nc && s.nc !== NCw) s.ph = s.ph * NCw / s.nc; s.nc = NC = NCw; }
+    { var f = Math.floor(s.ph); if (NC >= 8) { var q = NC / 4, s0 = NC === 12 ? 5 : q, s1 = NC === 12 ? 11 : 3 * q; /* 12-col walk: frames 5 and 11 are the planted stand; 3 and 9 are mid-stride */ if (f !== s0 && f !== s1) s.ph = f >= NC / 2 ? s1 : s0; } else if (f % 2 === 0) s.ph = (f + 1) % 4; s.lean = 0; } }
+  if (s === W.aoi) {
+    if (moved > 0 && !spr && s._jogPrev) s._jogOut = 1; /* just dropped from the jog sheet to the walk sheet while still moving */
+    if (moved > 0 && s._jogOut && !spr) { var NCw1 = shCols(who + '_walk'), q1 = NCw1 / 4, st2 = NCw1 === 12 ? 5 : q1, st3 = NCw1 === 12 ? 11 : 3 * q1; var fJ = Math.floor(s.ph) % NC; if (NCw1 >= 8 && (fJ === st2 || fJ === st3)) { s.ph = (fJ + 1) % NC; s.fr = Math.floor(s.ph) % NC; } else s._jogOut = 0; } /* RL-20: jog-out standing-slide guard uses the follower's own standing frames */
+    if (moved <= 0 || spr) s._jogOut = 0;
+  }
+  s._jogPrev = !!(spr && moved > 0); /* Aoi was painted on the jog sheet this frame */
   s.fr = (launch2 && moved > 0) ? (s._runL < 2 ? Math.floor(s._runL) : 2 + (Math.floor(s.ph) % 12)) : (Math.floor(s.ph) % NC);
   var bob = NC >= 8 ? 0 : moved > 0 ? (s.run ? 2.2 : 1.2) * Math.abs(Math.sin(s.ph * Math.PI / 2)) : 0;
   place(s, bob);
@@ -26357,13 +26369,13 @@ function runStep(sf) { return sf === 'grass' ? 'run_grass' : sf === 'gravel' ? '
 function waddle(s, moved, fa) { if (s.hurtA) { place(s, 0); return; } // v4.27: the hurt frames own the sprite while they play
  // bully map sprites: sway + hop while they move; v4.23: with a facing (fa) and a walk sheet, the directional frames
   s.ph = (s.ph || 0) + (moved || 0) / (s.runK ? CHASE.stride : 18); var m = moved > 0, sw = m ? Math.sin(s.ph * Math.PI) * 5 : 0, hop = m ? Math.abs(Math.sin(s.ph * Math.PI)) * 4 : 0;
-  var bw = fa != null && bwSheet(s);
+  var bw = (fa != null || !(moved > 0)) && bwSheet(s); /* GGD-566: a stopped NPC uses its directional sheet even if this call has no facing, so an _idle sheet can play */
   if (s.loop && moved > 0) celLoopOff(s); // v4.72: a moving sprite leaves its cel loop
   if (!(moved > 0) && !s.hurtA && (bw || s.loop)) { var idl = celIdleOf(s); // v4.72: standing still = the breathing idle (turning to face someone keeps it); a scripted loop (cower, bread, sit) keeps playing
     if (s.loop && s.loop.sh !== idl) { place(s, 0); return; }
     if (idl && bw && !s.el.classList.contains('dgfoe')) { celLoop(s, idl, fa != null ? bwDir(s, fa) : (s.loop ? s.loop.row : 0), { ms: 260 }); place(s, 0); return; } }
-  var _rsh = bw && s.runK ? bw.replace(/_walk$/, '_run') : null; if (_rsh && IMG[_rsh] && (!s._waitRun || s._runReady)) bw = _rsh; // v6.7.40: avoid blank-frame flicker on iOS Safari before _run sheet finishes decoding
-  if (bw) { var k = s.k || 1, w = SPW * k, h = SPH * k, d = (!m && s.el.classList.contains('dgfoe') && !s.el.classList.contains('actor')) ? 0 : bwDir(s, fa), nc = shCols(bw), fr = m ? Math.floor(s.ph * nc / 2) % nc : (nc === 8 ? 2 : 0);
+  var _rsh = bw && s.runK && m ? bw.replace(/_walk$/, '_run') : null; /* GGD-566 idle pose: a stopped NPC / bully never stands on its run sheet */ if (_rsh && IMG[_rsh] && (!s._waitRun || s._runReady)) bw = _rsh; // v6.7.40: avoid blank-frame flicker on iOS Safari before _run sheet finishes decoding
+  if (bw) { var k = s.k || 1, w = SPW * k, h = SPH * k, d = (!m && s.el.classList.contains('dgfoe') && !s.el.classList.contains('actor')) ? 0 : bwDir(s, fa), nc = shCols(bw), fr = m ? Math.floor(s.ph * nc / 2) % nc : (nc === 8 ? 7 : 0); /* GGD-566: stopped 8-col NPC / bully stands on frame 7, the planted pose; frame 2 is a stride */
     if (s.el.getAttribute('data-bw') !== bw) { s.el.dataset.bw = bw; s.el.style.backgroundImage = 'url(' + IMG[bw] + ')'; } /* v6.5.42: getAttribute, not dataset (a dataset read re-serialises the dirty inline style incl. the sheet data: URL) */
     frameBg(s.el, bw, fr, d, w, h); if (s.el.getAttribute('data-dir') !== '' + d) s.el.setAttribute('data-dir', d);
     if (nc === 8) { place(s, 0); return; } // v4.26: a real drawn walk cycle (front / back / side): no sway or hop on top
@@ -26442,6 +26454,170 @@ function aoiNearestSafe(rx, ry, ax, ay, minSep) {
   }
   return null;
 }
+/* GGD-566: single authoritative idle state for Aoi. While Ryo stands still she walks to ONE cached settle spot
+   (walkable, outside his sprite box with a margin, preferring where she already stands, then the trail point, then beside/behind him),
+   with the step clamped to the remaining distance so she cannot overshoot. Within 2 px she is settled: she stops, moving=false,
+   facing frozen toward Ryo. She leaves only when Ryo moves (> 3 px) or the spot becomes blocked. */
+function aoiIdleSpotOk(x, y, rx, ry) { return aoiOkAt(x, y) && !aoiBoxOverlap(x, y, rx, ry) && !(Math.abs(x - rx) < 40 && Math.abs(y - ry) < 94); }
+function aoiIdlePick(a, r, tx, ty) {
+  var rx = r.x, ry = r.y;
+  if (aoiIdleSpotOk(a.x, a.y, rx, ry) && Math.hypot(a.x - rx, a.y - ry) <= 130) return [a.x, a.y]; /* already standing clear: stay put */
+  if (aoiIdleSpotOk(tx, ty, rx, ry) && followLineOk(a.x, a.y, tx, ty)) return [tx, ty];
+  var fv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
+  var side = a.x >= rx ? 1 : -1, cands = [], best = null, bd = 1e9;
+  [[-fv[1] * side, fv[0] * side], [fv[1] * side, -fv[0] * side], [-fv[0], -fv[1]]].forEach(function (u) {
+    [58, 66, 76].forEach(function (d) { cands.push([rx + u[0] * d, ry + u[1] * d]); });
+  });
+  for (var i = 0; i < cands.length; i++) { var c = cands[i]; if (aoiIdleSpotOk(c[0], c[1], rx, ry)) { var d0 = Math.hypot(c[0] - a.x, c[1] - a.y); if (d0 < bd) { bd = d0; best = c; } } }
+  if (best) return best;
+  for (var rad = 42; rad <= 110; rad += 8) {
+    for (var k = 0; k < 24; k++) { var ang = k / 24 * Math.PI * 2, cx = rx + Math.cos(ang) * rad, cy = ry + Math.sin(ang) * rad;
+      if (aoiIdleSpotOk(cx, cy, rx, ry)) { var d1 = Math.hypot(cx - a.x, cy - a.y); if (d1 < bd) { bd = d1; best = [cx, cy]; } } }
+    if (best) return best;
+  }
+  return null;
+}
+function aoiIdleSettle(a, r, dt, tx, ty) {
+  if (r.moving) a._entryFace = null;
+  var S = a._idl;
+  if (S && (Math.hypot(r.x - S.rx, r.y - S.ry) > 3 || S.room !== (W.inside && W.inside.id))) S = null;
+  if (S && S.spot && (!aoiOkAt(S.spot[0], S.spot[1]) || aoiBoxOverlap(S.spot[0], S.spot[1], r.x, r.y))) S = null; /* spot became blocked */
+  if (!S) { S = a._idl = { rx: r.x, ry: r.y, room: W.inside && W.inside.id, spot: aoiIdlePick(a, r, tx, ty), settled: false, face: null, route: null, stuck: 0 }; }
+  if (!S.spot) return false; /* nowhere clear: fall back to normal follow */
+  var gx = S.spot[0], gy = S.spot[1], gd = Math.hypot(gx - a.x, gy - a.y);
+  if (S.settled) {
+    if (gd > 6) S.settled = false;
+    else { a.v = 0; a.moving = false; a.run = false; a.lean = 0; if (S.face != null) a.dir = S.face; animWalk(a, 0); return true; }
+  }
+  if (gd <= 2 || (gd <= 6 && S.dead)) { /* GGD-566 deadband: within 2 px of the settle spot she stops; once stopped she does not move again unless the spot is more than 6 px away */
+    S.dead = 1; S.settled = true; a.v = 0; a.moving = false; a.run = false; a.lean = 0;
+    var fx = r.x - a.x, fy = r.y - a.y;
+    S.face = Math.hypot(fx, fy) > 4 ? faceDir(a.dir, fx, fy) : r.dir;
+    if (a._entryFace != null && !r.moving) S.face = a._entryFace; /* GGD-566: right after a room entry she keeps Ryo's facing until he moves */
+    a.dir = S.face; animWalk(a, 0); return true;
+  }
+  var wx = gx, wy = gy;
+  if (S.via && (Math.hypot(S.via[0] - a.x, S.via[1] - a.y) <= 4 || !okAt(S.via[0], S.via[1]))) S.via = null; /* Aoi settle creep: the committed way around Ryo is reached */
+  if (S.via) { wx = S.via[0]; wy = S.via[1]; }
+  else if (!followLineOk(a.x, a.y, gx, gy)) {
+    var rt = S.route;
+    if (!rt || S.rtAge == null || S.rtAge-- <= 0) {
+      rt = null;
+      try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) rt = c2Route(a.x, a.y, gx, gy, 1); } catch (e1) {}
+      if (!rt || !rt.length) { try { if (typeof findPath === 'function') rt = findPath(a.x, a.y, gx, gy); } catch (e2) {} }
+      S.route = rt; S.rtAge = 20;
+    }
+    if (rt && rt.length) { /* GGD-566: commit to each route waypoint once. A waypoint within 4 px is passed and is never targeted again, even if a later step toward the settle spot leaves that 4 px radius (that re-target made her x reverse ~1.3 px every frame in c1b). */
+      if (!S.passed) S.passed = [];
+      for (var wi = 0; wi < rt.length; wi++) {
+        var wpx = rt[wi][0], wpy = rt[wi][1], done = Math.hypot(wpx - a.x, wpy - a.y) <= 4;
+        if (!done) { for (var pj = 0; pj < S.passed.length; pj++) { if (Math.hypot(S.passed[pj][0] - wpx, S.passed[pj][1] - wpy) <= 4) { done = true; break; } } }
+        if (done) { var seen=false; for (var pk = 0; pk < S.passed.length; pk++) { if (Math.hypot(S.passed[pk][0]-wpx, S.passed[pk][1]-wpy) <= 0.5) { seen=true; break; } } if (!seen) S.passed.push([wpx, wpy]); continue; }
+        wx = wpx; wy = wpy; break;
+      }
+    }
+  }
+  var dx = wx - a.x, dy = wy - a.y, dd = Math.hypot(dx, dy);
+  var _fd0 = Math.hypot(a.x - r.x, a.y - r.y);
+  if (dd > 0.001 && _fd0 < 150) { /* GGD-566: never walk through Ryo to reach a settle spot: keep >= 26 px between feet, go around him if a side is open */
+    var _ux = dx / dd, _uy = dy / dd, _probe = Math.min(dd, 10);
+    var _fd1 = Math.hypot(a.x + _ux * _probe - r.x, a.y + _uy * _probe - r.y);
+    var _sameD1 = Math.abs(a.x + _ux * 10 - r.x) < 36 && Math.abs(a.y + _uy * 10 - r.y) < 24;
+    var _sameD0 = Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 24;
+    if ((_fd1 < _fd0 && (_fd1 < 36 || _fd0 < 36)) || _sameD1 || (_sameD0 && _fd1 < _fd0)) {
+      var _best = null, _bd = 1e9;
+      for (var _sg = -1; _sg <= 1; _sg += 2) {
+        var _cx = a.x - _uy * _sg * 12, _cy = a.y + _ux * _sg * 12;
+        if (!okAt(_cx, _cy)) continue;
+        if (Math.hypot(_cx - r.x, _cy - r.y) < Math.min(_fd0, 36) || (Math.abs(_cx - r.x) < 35 && Math.abs(_cy - r.y) < 23)) continue;
+        var _toS = Math.hypot(gx - _cx, gy - _cy);
+        if (_toS < _bd) { _bd = _toS; _best = [_cx, _cy]; }
+      }
+      if (!_best) { /* no open side step around Ryo */
+        if (okAt(a.x, a.y) && (!aoiBoxOverlap(a.x, a.y, r.x, r.y) || (!(Math.abs(a.x - r.x) < 35 && Math.abs(a.y - r.y) < 23) && Math.hypot(a.x - r.x, a.y - r.y) <= 105))) { /* Aoi settle creep: she is already standing clear of Ryo, so this is her settle spot; she stops here for good instead of waiting un-settled for a later route refresh */
+          S.spot = [a.x, a.y]; S.route = null; S.settled = true; S.dead = 1; S.stuck = 0;
+          a.v = 0; a.moving = false; a.run = false; a.lean = 0;
+          var _fx = r.x - a.x, _fy = r.y - a.y;
+          S.face = Math.hypot(_fx, _fy) > 4 ? faceDir(a.dir, _fx, _fy) : r.dir;
+          if (a._entryFace != null && !r.moving) S.face = a._entryFace;
+          a.dir = S.face; animWalk(a, 0); return true;
+        }
+        /* Aoi settle creep: she is inside Ryo's box (or on a tight tile), so she may not stop here. Pick ONE way around Ryo now and commit to it:
+           a point beside him that she can walk to in a straight line clear of solids and of his feet (>= 26 px), and from which the settle spot is
+           reachable in a straight line the same way. The fresh pathfinder's first waypoint can sit in the tight strip beside a desk and aim her into it,
+           and re-deciding every frame made her target jump between the spot and side steps (backward step, desk slide, facing flips). */
+        var _wp2 = S.via || null;
+        if (!_wp2) {
+          var _lineSolid = function (x0, y0, x1, y1) { var dL = Math.hypot(x1 - x0, y1 - y0), nL = Math.max(1, Math.ceil(dL / 3)); for (var iL = 1; iL <= nL; iL++) { if (!okAt(x0 + (x1 - x0) * iL / nL, y0 + (y1 - y0) * iL / nL)) return true; } return false; };
+          var _lineRyo = function (x0, y0, x1, y1) { var dL = Math.hypot(x1 - x0, y1 - y0), nL = Math.max(1, Math.ceil(dL / 2)), mL = 1e9; for (var iL = 0; iL <= nL; iL++) { mL = Math.min(mL, Math.hypot(x0 + (x1 - x0) * iL / nL - r.x, y0 + (y1 - y0) * iL / nL - r.y)); } return mL; };
+          var _lineTight = function (x0, y0, x1, y1) { var dL = Math.hypot(x1 - x0, y1 - y0), nL = Math.max(1, Math.ceil(dL / 3)), cL = 0; for (var iL = 1; iL <= nL; iL++) { if (!aoiOkAt(x0 + (x1 - x0) * iL / nL, y0 + (y1 - y0) * iL / nL)) cL++; } return cL; };
+          var _bestV = null, _bestSc = 1e9;
+          for (var _rad = 28; _rad <= 64; _rad += 4) {
+            for (var _k = 0; _k < 32; _k++) {
+              var _ang = _k / 32 * Math.PI * 2, _vx = r.x + Math.cos(_ang) * _rad, _vy = r.y + Math.sin(_ang) * _rad;
+              if (!aoiOkAt(_vx, _vy) || aoiBoxOverlap(_vx, _vy, r.x, r.y)) continue;
+              if (_lineSolid(a.x, a.y, _vx, _vy) || _lineSolid(_vx, _vy, gx, gy)) continue;
+              if (_lineRyo(a.x, a.y, _vx, _vy) < 26 || _lineRyo(_vx, _vy, gx, gy) < 26) continue;
+              var _sc = Math.hypot(_vx - a.x, _vy - a.y) + Math.hypot(gx - _vx, gy - _vy) + 3 * (_lineTight(a.x, a.y, _vx, _vy) + _lineTight(_vx, _vy, gx, gy));
+              if (_sc < _bestSc) { _bestSc = _sc; _bestV = [_vx, _vy]; }
+            }
+            if (_bestV && _rad >= 36) break;
+          }
+          if (_bestV) { S.via = _bestV; S.route = null; S.passed = []; _wp2 = _bestV; }
+        }
+        if (!_wp2) { /* no committed way around: step straight away from Ryo if that tile is open, else hold still */
+          var _ax = a.x - r.x, _ay = a.y - r.y, _ad = Math.hypot(_ax, _ay);
+          if (_ad > 0.01 && (aoiOkAt(a.x + _ax / _ad * 12, a.y + _ay / _ad * 12) || okAt(a.x + _ax / _ad * 12, a.y + _ay / _ad * 12))) _wp2 = [a.x + _ax / _ad * 12, a.y + _ay / _ad * 12];
+        }
+        if (!_wp2) { a.v = 0; a.moving = false; a.run = false; animWalk(a, 0); return true; }
+        wx = _wp2[0]; wy = _wp2[1]; dx = wx - a.x; dy = wy - a.y; dd = Math.hypot(dx, dy);
+      } else { wx = _best[0]; wy = _best[1]; dx = wx - a.x; dy = wy - a.y; dd = Math.hypot(dx, dy); }
+    }
+  }
+  var want = Math.min(SPEED * 1.25, Math.max(24, gd * 4)); /* ease down near arrival */
+  a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v));
+  var st = Math.min(dd, gd, a.v * dt); /* clamped to the remaining distance: no overshoot */
+  var moved = false;
+  if (st > 0.01 && dd > 0.001) {
+    var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
+    if (aoiOkAt(nx, ny) || okAt(nx, ny)) { a.x = nx; a.y = ny; moved = true; }
+    else if (Math.abs(dx) > 0.3 && (aoiOkAt(nx, a.y) || okAt(nx, a.y))) { a.x = nx; moved = true; }
+    else if (Math.abs(dy) > 0.3 && (aoiOkAt(a.x, ny) || okAt(a.x, ny))) { a.y = ny; moved = true; }
+  }
+  if (!moved) { S.stuck++; if (S.stuck > 30) { S.spot = aoiIdlePick(a, r, tx, ty); S.stuck = 0; S.route = null; } } else S.stuck = 0;
+  a.moving = moved; a.run = false; a.lean = 0;
+  if (moved) { var mx = a.x - a._fx0, my = a.y - a._fy0; if (!S.anc || Math.hypot(a.x - S.anc[0], a.y - S.anc[1]) > 6) { if (S.anc) a.dir = faceDir(a.dir, a.x - S.anc[0], a.y - S.anc[1]); S.anc = [a.x, a.y]; } }
+  animWalk(a, moved ? st : 0);
+  return true;
+}
+/* GGD-566 unified facing: one rule, applied at the end of the frame. While Aoi translates faster than ~20 px/s she faces the dominant axis of her actual velocity, with 10% hysteresis so diagonals do not flip her. When she stops she turns to Ryo's facing. */
+function aoiFaceUnified(a, r, dt) {
+  if (!a || !r || !a.el || a._ufx == null) return;
+  var dx = a.x - a._ufx, dy = a.y - a._ufy, dist = Math.hypot(dx, dy);
+  var before = a.dir;
+  if (dist > 30) { a._ftr = null; a._ufDir = a.dir; return; } /* room placement / teleport: keep the facing the entry set */
+  /* RL-20 facing rule: while stopped she holds her last movement facing and never snaps to the leader's facing.
+     She turns only when her travel over the last ~10 frames is >= 6 px in one consistent direction, so a short
+     diagonal leg or a one-frame nudge does not turn her and turn back. */
+  if (a._ufDir == null) a._ufDir = a.dir;
+  var tr = a._ftr || (a._ftr = []);
+  if (dist > 0.05) {
+    tr.push([dx, dy]); if (tr.length > 10) tr.shift();
+    var sx = 0, sy = 0; for (var i = 0; i < tr.length; i++) { sx += tr[i][0]; sy += tr[i][1]; }
+    var ax = Math.abs(sx), ay = Math.abs(sy);
+    if (Math.hypot(sx, sy) >= 6 && (dx * sx + dy * sy) > 0) {
+      var hz = a._ufDir === 1 || a._ufDir === 2, wantHz;
+      if (hz) wantHz = !(ay > ax * 1.6); else wantHz = ax > ay * 1.6;
+      var want = wantHz ? (sx < 0 ? 1 : 2) : (sy < 0 ? 3 : 0);
+      if (want !== a._ufDir) { a._ufDir = want; a._ftr = [[dx, dy]]; }
+    }
+  } else {
+    if (tr.length) a._ftr = [];
+  }
+  if (a._lane && a._laneFace != null && dist >= 0.2) { a._ufDir = a._laneFace; a._ftr = []; } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
+  a.dir = a._ufDir;
+  if (a.dir !== before) { try { place(a, 0); } catch (eU) {} }
+}
 function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her speed eases toward the gap (no snapping stops/starts)
   if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring) { if (W.aoi) { W.aoi.v = 0; W.aoi.moving = false; try { animWalk(W.aoi, 0); } catch (eA) {} } return; } /* v6.5.63 + Release 3B: hold still through a boss arrival or Ban ambush/post-battle beat */
   var a = W.aoi, r = W.ryo, t = W.trail, need = W.hid ? 26 : 66, acc = 0, tx = a.x, ty = a.y, found = false;
@@ -26453,23 +26629,113 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (!found && t.length) { tx = t[0][0]; ty = t[0][1]; }
   /* If Aoi is ever on a blocked tile, walk back onto the nearest valid spot without snapping beside Ryo */
   if (!okAt(a.x, a.y)) { if (aoiUnstick(a, r, dt)) return; a.v = 0; a.moving = false; animWalk(a, 0); return; }
-  var dToT = Math.hypot(tx - a.x, ty - a.y);
+  if (!r.moving && !W.hid && aoiIdleSettle(a, r, dt, tx, ty)) { a._rr = null; a._lvv = null; a._lane = null; a._laneFace = null; return; } /* GGD-566: Ryo idle: one cached settle spot steers Aoi; trail pull, reroute and separation push are off. RL-20: a reroute committed before the stop is dropped, so it cannot steer her the wrong way when he moves again */
+  a._idl = null;
+  var dToT = Math.hypot(tx - a.x, ty - a.y), _trailX = tx, _trailY = ty, _rrFresh = null, _rrPath = null;
   if (dToT > 3 && (!aoiOkAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
     var rtx = tx, rty = ty;
-    if (!aoiOkAt(rtx, rty)) { var _as = aoiNearestSafe(r.x, r.y, a.x, a.y, 42); if (_as) { rtx = _as[0]; rty = _as[1]; } }
+    if (!aoiOkAt(rtx, rty)) { /* RL-20: route toward the trail point itself (findPath ends at the nearest open cell to a blocked goal), not to the safe spot beside Ryo, which can sit on the far side of her and sent her the wrong way */
+      var _rt0 = null;
+      try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) _rt0 = c2Route(a.x, a.y, rtx, rty, 1); } catch (eR0) {}
+      if (!_rt0 || !_rt0.length) { try { if (typeof findPath === 'function') _rt0 = findPath(a.x, a.y, rtx, rty); } catch (eR3) {} }
+      var _goalOk = _rt0 && _rt0.length && aoiOkAt(_rt0[_rt0.length - 1][0], _rt0[_rt0.length - 1][1]);
+      if (!_goalOk) { /* no route: the open spot nearest the trail point that she can walk to in a straight line */
+        var _nb = null, _nbd = 1e9;
+        for (var _rr2 = 4; _rr2 <= 48 && !_nb; _rr2 += 4) {
+          for (var _ka = 0; _ka < 24; _ka++) {
+            var _an = _ka / 24 * Math.PI * 2, _qx = tx + Math.cos(_an) * _rr2, _qy = ty + Math.sin(_an) * _rr2;
+            if (!aoiOkAt(_qx, _qy) || !followLineOk(a.x, a.y, _qx, _qy)) continue;
+            var _qd = Math.hypot(_qx - a.x, _qy - a.y) * 0.25 + _rr2;
+            if (_qd < _nbd) { _nbd = _qd; _nb = [_qx, _qy]; }
+          }
+          if (_nb) break;
+        }
+        if (_nb && Math.hypot(_nb[0] - a.x, _nb[1] - a.y) > 4) { _rt0 = [_nb]; _goalOk = true; }
+      }
+      if (_goalOk) { rt = _rt0; a._rrKeep = 1; }
+      else { var _as = aoiNearestSafe(r.x, r.y, a.x, a.y, 42); if (_as) { rtx = _as[0]; rty = _as[1]; } }
+    }
     var rt = null;
-    try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) rt = c2Route(a.x, a.y, rtx, rty, 1); } catch (eR1) {}
+    if (a._rrKeep) { a._rrKeep = 0; rt = _rt0; }
+    else try { if (typeof c2Route === 'function' && W.inside && typeof c2On === 'function' && c2On()) rt = c2Route(a.x, a.y, rtx, rty, 1); } catch (eR1) {}
     if (!rt || !rt.length) { try { if (typeof findPath === 'function') rt = findPath(a.x, a.y, rtx, rty); } catch (eR2) {} }
     if (rt && rt.length) {
       var wp = null;
       for (var wi = 0; wi < rt.length; wi++) { if (Math.hypot(rt[wi][0] - a.x, rt[wi][1] - a.y) > 4) { wp = rt[wi]; break; } }
       if (wp && okAt(wp[0], wp[1])) { tx = wp[0]; ty = wp[1]; }
     }
+    /* RL-20 reroute flip: an empty route (start and goal in one grid cell) used to leave the blocked trail point as the target */
+    if (!(rt && rt.length) && (rtx !== tx || rty !== ty) && okAt(rtx, rty) && Math.hypot(rtx - a.x, rty - a.y) > 4) { tx = rtx; ty = rty; }
+    /* RL-20: a reroute target on the opposite side from the trail point (the safe spot beside the leader, past him) is replaced by
+       the open spot nearest the trail point that she can walk to in a straight line, so she goes toward the trail, not away from it */
+    if ((tx - a.x) * (_trailX - a.x) + (ty - a.y) * (_trailY - a.y) < 0) {
+      var _nb2 = null, _nbd2 = 1e9;
+      for (var _rb = 4; _rb <= 48 && !_nb2; _rb += 4) {
+        for (var _kb = 0; _kb < 24; _kb++) {
+          var _ab = _kb / 24 * Math.PI * 2, _xb = _trailX + Math.cos(_ab) * _rb, _yb = _trailY + Math.sin(_ab) * _rb;
+          if (!aoiOkAt(_xb, _yb) || !followLineOk(a.x, a.y, _xb, _yb)) continue;
+          var _db = Math.hypot(_xb - a.x, _yb - a.y) * 0.25 + _rb;
+          if (_db < _nbd2) { _nbd2 = _db; _nb2 = [_xb, _yb]; }
+        }
+      }
+      if (_nb2) { tx = _nb2[0]; ty = _nb2[1]; rt = [_nb2]; }
+    }
+    _rrFresh = [tx, ty];
+    _rrPath = (rt && rt.length) ? rt.map(function (q) { return [q[0], q[1]]; }) : [[tx, ty]];
+  }
+  /* RL-20 reroute commitment: once she reroutes, keep following the committed path until the trail point has been
+     valid, reachable in a straight line and ahead of her for 8 frames in a row, so the target cannot alternate
+     between a waypoint and the trail point (or between two waypoints on opposite sides) from frame to frame. */
+  var _roomId = W.inside && W.inside.id;
+  if (a._rr && a._rr.room !== _roomId) a._rr = null;
+  if (a._rr) {
+    var _trOk = dToT > 3 && aoiOkAt(_trailX, _trailY) && followLineOk(a.x, a.y, _trailX, _trailY) && dToT <= 160;
+    var _cx = a._rr.pts[a._rr.i][0] - a.x, _cy = a._rr.pts[a._rr.i][1] - a.y;
+    var _ahead = (_trailX - a.x) * _cx + (_trailY - a.y) * _cy > 0 || Math.hypot(_cx, _cy) <= 4;
+    if (_trOk && _ahead && !_rrFresh) a._rr.ok = (a._rr.ok || 0) + 1; else a._rr.ok = 0;
+    if (a._rr.ok >= 8) a._rr = null;
+  }
+  if (_rrFresh && !a._rr) a._rr = { pts: _rrPath, i: 0, ok: 0, room: _roomId, fx: a.x, fy: a.y };
+  else if (_rrFresh && a._rr) {
+    /* still blocked: keep the committed waypoint while it is valid and not yet reached; only take a new path when the committed one is done or invalid */
+    var _cw = a._rr.pts[a._rr.i];
+    if (!_cw || Math.hypot(_cw[0] - a.x, _cw[1] - a.y) <= 4 || !okAt(_cw[0], _cw[1])) {
+      var _ni = a._rr.i + 1;
+      while (_ni < a._rr.pts.length && Math.hypot(a._rr.pts[_ni][0] - a.x, a._rr.pts[_ni][1] - a.y) <= 4) _ni++;
+      if (_cw && Math.hypot(_cw[0] - a.x, _cw[1] - a.y) <= 4 && _ni < a._rr.pts.length && okAt(a._rr.pts[_ni][0], a._rr.pts[_ni][1])) a._rr.i = _ni;
+      else if (_cw && Math.hypot(_cw[0] - a.x, _cw[1] - a.y) <= 4 && _rrPath && _rrPath.length) {
+        /* RL-20: the committed waypoint is reached but the trail is still blocked. Keep going the same way along the trail
+           (the fresh reroute spot can be the safe spot beside the leader on the far side, which turned her back). */
+        var _fx3 = _rrPath[0][0] - a.x, _fy3 = _rrPath[0][1] - a.y;
+        var _hx = _cw[0] - (a._rr.fx != null ? a._rr.fx : a.x), _hy = _cw[1] - (a._rr.fy != null ? a._rr.fy : a.y);
+        if (_fx3 * _hx + _fy3 * _hy < 0 && Math.hypot(_hx, _hy) > 0.5) {
+          var _hl = Math.hypot(_hx, _hy), _cont = null;
+          for (var _cs = 24; _cs >= 8 && !_cont; _cs -= 4) { var _px3 = a.x + _hx / _hl * _cs, _py3 = a.y + _hy / _hl * _cs; if (aoiOkAt(_px3, _py3) && followLineOk(a.x, a.y, _px3, _py3)) _cont = [_px3, _py3]; }
+          if (_cont) a._rr = { pts: [_cont], i: 0, ok: 0, room: _roomId, fx: a.x, fy: a.y };
+          else a._rr = null;
+        } else if (Math.hypot(_rrPath[0][0] - _trailX, _rrPath[0][1] - _trailY) > Math.hypot(a.x - _trailX, a.y - _trailY) + 6) {
+          /* the fresh target is farther from the trail point than where she stands: hold here until the trail is reachable */
+          a._rr = { pts: [[a.x, a.y]], i: 0, ok: 0, room: _roomId, fx: a.x, fy: a.y, hold: 1 };
+        } else a._rr = { pts: _rrPath, i: 0, ok: 0, room: _roomId, fx: a.x, fy: a.y };
+      } else { a._rr = { pts: _rrPath, i: 0, ok: 0, room: _roomId, fx: a.x, fy: a.y }; }
+    }
+  }
+  if (a._rr) {
+    while (a._rr.i < a._rr.pts.length - 1 && Math.hypot(a._rr.pts[a._rr.i][0] - a.x, a._rr.pts[a._rr.i][1] - a.y) <= 4) a._rr.i++;
+    var _ct = a._rr.pts[a._rr.i];
+    if (_ct && a._rr.hold && _rrFresh) { tx = a.x; ty = a.y; }
+    else if (_ct && okAt(_ct[0], _ct[1]) && Math.hypot(_ct[0] - a.x, _ct[1] - a.y) > 1.5) { tx = _ct[0]; ty = _ct[1]; }
+    else if (!_rrFresh) a._rr = null;
   }
   var dx = tx - a.x, dy = ty - a.y, dd = Math.hypot(dx, dy);
-  if (!r.moving && dd < 6 && Math.hypot(a.x - r.x, a.y - r.y) >= 40) { a.v = 0; a.moving = false; a.lean = 0; animWalk(a, 0); return; }
+  if (!r.moving && dd < 6 && Math.hypot(a.x - r.x, a.y - r.y) >= 40) { a._lvv = null; a._lane = null; a._laneFace = null; a.v = 0; a.moving = false; a.lean = 0; animWalk(a, 0); return; }
   var want = dd < 1 ? 0 : Math.min(Math.max(SPEED * 1.25, (r.v || 0) * 1.2), dd * 5 + (r.v || 0) * 0.6);
-  a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); a.run = a.v > SPEED * 1.45; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
+  a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); /* GGD-566 gait hysteresis: switch walk/jog only after her speed has stayed on the other side of the threshold for 180 ms, so a sprint does not flicker between aoi_walk and aoi_jog */
+  var _wantRun = !!(r.run && r.moving) || a.v > SPEED * 1.9, _nowG = performance.now(); /* GGD-566: follow Ryo's sprint so her jog starts and stays; her own speed only adds a jog if it is clearly a sprint, because the old 1.45 threshold chattered and the 180 ms hold then never committed */
+  if (!a.moving && !(r.run && r.moving)) { a._gaitSince = 0; a._gaitWant = null; }
+  else if (_wantRun !== !!a.run) { if (a._gaitWant !== _wantRun) { a._gaitWant = _wantRun; a._gaitSince = _nowG; } else if (_nowG - a._gaitSince >= 120) { a.run = _wantRun; a._gaitSince = 0; a._gaitWant = null; } }
+  else { a._gaitSince = 0; a._gaitWant = null; }
+  if (a.run) a._jogHold = 1; else if (!(r.run && r.moving)) a._jogHold = 0; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
   var moved = false, xBefore = a.x, yBefore = a.y;
   if (st > 0.05) {
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
@@ -26489,11 +26755,183 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   var _rSep = Math.hypot(a.x - r.x, a.y - r.y);
   if (_rSep < 40 && !W.hid) { var _sp = aoiNearestSafe(r.x, r.y, a.x, a.y, 42); if (_sp) { /* v6.7.42: ease Aoi out of Ryo instead of teleporting her (no visible snap) */ var _sx = _sp[0] - a.x, _sy = _sp[1] - a.y, _sd = Math.hypot(_sx, _sy), _cap = Math.max(1.5, 90 * dt); if (_sd > 0.01) { var _kk = Math.min(1, _cap / _sd), _nx2 = a.x + _sx * _kk, _ny2 = a.y + _sy * _kk; if (aoiOkAt(_nx2, _ny2) || okAt(_nx2, _ny2)) { a.x = _nx2; a.y = _ny2; } } } }
   a.moving = moved;
+  aoiNoWrongWay(a, r, dt); /* RL-20 wrong-way detour: while the leader moves, the follower never travels against his direction */
   aoiFaceStep(a, a._fx0, a._fy0, r, false); /* v6.7.14: facing decided BEFORE the sprite is painted, so data-dir matches this frame */
-  animWalk(a, a.moving ? st : 0);
+  var _ad = Math.hypot(a.x - a._fx0, a.y - a._fy0); /* GGD-566: the walk cycle advances by the distance she actually moved this frame, so her feet never slide */
+  animWalk(a, _ad > 0.05 ? _ad : 0); /* RL-20 turn pause: a follower that did not move this frame is stopped, so it stands on its walk sheet's standing frame instead of freezing mid-stride on the jog sheet */
 }
 /* v6.7.14 fix2: Aoi's step toward her trail target is blocked by an obstacle straight ahead: step perpendicular (same step length)
    toward the side that gets round it. Keeps a chosen side for ~45 frames so she walks along the obstacle instead of dithering. */
+/* RL-20 wrong-way detour: the leader turns back toward the follower (who stands behind him on his old trail). The trail point
+   66 px back then lies along the old path, on the leader's far side, and the desk-aisle reroute can commit to a spot past him,
+   so the follower walked against his direction, through him, and stopped ~70 px on his far side facing away.
+   While the leader moves, any follower displacement against his travel is removed (the sideways part is kept).
+   - Follower ahead of or beside him: she stands still on her standing frame and lets him come to her, then falls in behind.
+     (A sideways step-aside was tried and dropped: it started while he was still far away, moved her ~26-30 px up and back on a
+     sprint, and could not clear his tall sprite box anyway.)
+   - Follower behind him: she is being pulled toward the stale trail point, so she walks after him along his travel instead,
+     up to his pace, and never past the point ~60 px behind him. */
+function aoiNoWrongWay(a, r, dt) {
+  if (!a || !r || a._fx0 == null) return;
+  var room = W.inside && W.inside.id;
+  if (!r.moving || W.hid || W.cut) { a._lvv = null; a._wwSide = null; if (!r.moving) { a._lane = null; a._laneFace = null; } aoiDeadband(a); a.moving = Math.hypot(a.x - a._fx0, a.y - a._fy0) >= 0.05 && a.moving; return; }
+  if (Math.hypot(a.x - a._fx0, a.y - a._fy0) > 30) return; /* placement / teleport */
+  var lv = a._lvv;
+  if (!lv || lv.room !== room) lv = a._lvv = { x: r.x, y: r.y, dx: 0, dy: 0, room: room };
+  lv.dx = lv.dx * 0.6 + (r.x - lv.x); lv.dy = lv.dy * 0.6 + (r.y - lv.y); lv.x = r.x; lv.y = r.y;
+  /* Use the leader's actual travel vector, not the nearest 4-way axis. On a diagonal sprint the axis snap
+     picked "down" while he ran down-right, so a follower walking left against him counted as sideways and was kept. */
+  var tv, lvn = Math.hypot(lv.dx, lv.dy);
+  if (lvn > 0.8) tv = [lv.dx / lvn, lv.dy / lvn];
+  else tv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
+  /* a straight walk carries a little smoothed drift from the previous leg; snap to the axis so a lane step stays perpendicular */
+  if (Math.abs(tv[0]) > 0.05 && Math.abs(tv[1]) < 0.2 * Math.abs(tv[0])) tv = [tv[0] < 0 ? -1 : 1, 0];
+  else if (Math.abs(tv[1]) > 0.05 && Math.abs(tv[0]) < 0.2 * Math.abs(tv[1])) tv = [0, tv[1] < 0 ? -1 : 1];
+  var stepL = Math.hypot(lv.dx, lv.dy) * 0.4; /* leader's step this frame (lv is a 0.6-smoothed sum) */
+  var mx = a.x - a._fx0, my = a.y - a._fy0, along = mx * tv[0] + my * tv[1];
+  var pulledBack = along < -0.05;
+  var ahead = (a._fx0 - r.x) * tv[0] + (a._fy0 - r.y) * tv[1];
+  if (pulledBack) {
+    if (ahead >= -24) {
+      /* ahead of or beside him: stand still and let him come to her (no sideways dodge) */
+      a.x = a._fx0; a.y = a._fy0;
+    } else {
+      /* behind him: drop only the part against his travel, keep the sideways part */
+      var nx = a.x - tv[0] * along, ny = a.y - tv[1] * along;
+      if (aoiOkAt(nx, ny) || okAt(nx, ny)) { a.x = nx; a.y = ny; } else { a.x = a._fx0; a.y = a._fy0; }
+    }
+  }
+  var lat = (a.x - r.x) * tv[1] - (a.y - r.y) * tv[0];
+  var closing = (a.x - r.x) * lv.dx + (a.y - r.y) * lv.dy > 0.5; /* leader moving toward the follower */
+  if (pulledBack && ahead < -24) {
+    var gap = -ahead - 60; /* how far she is beyond the ~60 px follow slot behind him */
+    var fw = Math.min(Math.max(gap, 0), Math.max(stepL, (r.v || 0) * (dt || 1 / 60)) * 1.15);
+    if (fw > 0.05) {
+      var fx = a.x + tv[0] * fw, fy = a.y + tv[1] * fw;
+      if ((aoiOkAt(fx, fy) || okAt(fx, fy)) && Math.hypot(fx - r.x, fy - r.y) > 30) { a.x = fx; a.y = fy; }
+    }
+  }
+  /* no step-aside: a follower ahead of the leader stands still (standing pose) and lets him come to her, then falls in behind */
+  if (ahead <= -20 || Math.abs(lat) >= 34) a._wwSide = null;
+  if (pulledBack && !a._wwSide) {
+    var rx2 = a.x - a._fx0, ry2 = a.y - a._fy0, sideLeft = rx2 * tv[1] - ry2 * tv[0];
+    if (Math.abs(sideLeft) < 0.6 && Math.abs(rx2 * tv[0] + ry2 * tv[1]) < 0.05) { a.x = a._fx0; a.y = a._fy0; }
+  }
+  aoiPassLane(a, r, dt, tv, stepL);
+  aoiKeepLaneClear(a, r, tv);
+  aoiDeadband(a);
+  var md = Math.hypot(a.x - a._fx0, a.y - a._fy0);
+  a.moving = md >= 0.05;
+}
+/* Passing lane: a follower standing ahead in the leader's lane would be walked straight through.
+   Instead she turns to face his travel and steps into a parallel lane, offset perpendicular to his travel by enough
+   that the ~34x86 sprite boxes no longer overlap (|dy| >= 32 when he walks across so feet are in separate depth lanes with proper z-sorting, |dx| >= 40 when he walks up/down),
+   so they read as passing beside each other with depth set by their feet. The step starts early (~230 px ahead, more on a
+   sprint) and never goes against his travel. If neither side lane is free (walls, doors, exits) she walks ahead in his
+   direction until he has passed or a lane opens. Once he is past, the normal follow brings her in behind him. */
+function aoiLaneSpotOk(x, y) {
+  if (!aoiOkAt(x, y)) return false;
+  try {
+    if (W.inside) { var D = INT[W.inside.id]; if (D && D.spots) for (var i = 0; i < D.spots.length; i++) { var sp = D.spots[i]; if ((doorSpot(sp) || (typeof ch1Gate === 'function' && ch1Gate(sp))) && doorLip(sp, x, y)) return false; } }
+    else if (WD.doors) for (var j = 0; j < WD.doors.length; j++) { var d = WD.doors[j], q = d.x != null ? [d.x, d.y] : null; if (q && Math.hypot(x - q[0], y - q[1]) < 40) return false; }
+  } catch (eD) {}
+  return true;
+}
+function aoiLaneLineOk(x0, y0, x1, y1) {
+  var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 6));
+  for (var i = 1; i <= n; i++) { var f = i / n; if (!aoiLaneSpotOk(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; }
+  return true;
+}
+function aoiLaneFace(tv, cur) { if (cur != null) { var cv = cur === 2 ? [1, 0] : cur === 1 ? [-1, 0] : cur === 0 ? [0, 1] : [0, -1]; if (tv[0] * cv[0] + tv[1] * cv[1] > 0.5) return cur; } return Math.abs(tv[0]) >= Math.abs(tv[1]) ? (tv[0] < 0 ? 1 : 2) : (tv[1] < 0 ? 3 : 0); }
+function aoiPassLane(a, r, dt, tv, stepL) {
+  var L = a._lane, room = W.inside && W.inside.id;
+  if (L && L.room !== room) L = a._lane = null;
+  var px = -tv[1], py = tv[0];
+  var ahead = (a._fx0 - r.x) * tv[0] + (a._fy0 - r.y) * tv[1];
+  var lat = (a._fx0 - r.x) * px + (a._fy0 - r.y) * py;
+  var fd = aoiLaneFace(tv, a._ufDir != null ? a._ufDir : a.dir);
+  if (L) {
+    if (ahead < -62) { a._lane = null; a._laneFace = null; return; } /* he is past her: fall in behind through the normal follow */
+    /* while stepping into the lane, drop this frame's trail pull (it aims back into his lane); keep only forward travel */
+    var fmx = a.x - a._fx0, fmy = a.y - a._fy0, fal = Math.max(0, fmx * tv[0] + fmy * tv[1]);
+    a.x = a._fx0 + tv[0] * fal; a.y = a._fy0 + tv[1] * fal;
+    a._laneFace = fd; a._laneFaceT = W.t;
+    var llat = (a._fx0 - r.x) * L.px + (a._fy0 - r.y) * L.py;
+    if (L.mode === 'ahead') {
+      /* try a side lane again while walking ahead */
+      var side2 = aoiLanePick(a, r, tv, px, py, lat);
+      if (side2) { L.mode = 'lane'; L.px = px * side2.s; L.py = py * side2.s; L.off = side2.off; }
+      else {
+        var vA = Math.max(SPEED * 0.9, (r.v || 0) * 1.05) * (dt || 1 / 60);
+        var ax2 = a.x + tv[0] * vA, ay2 = a.y + tv[1] * vA;
+        if (ahead < 96 && aoiLaneSpotOk(ax2, ay2)) { a.x = ax2; a.y = ay2; }
+        return;
+      }
+    }
+    var need = L.off - llat;
+    if (need > 0.5) {
+      var vL = Math.max(SPEED * 1.6, (r.v || 0) * 1.1) * (dt || 1 / 60), stp = Math.min(need, vL);
+      var nx = a.x + L.px * stp, ny = a.y + L.py * stp;
+      if (aoiLaneSpotOk(nx, ny)) { a.x = nx; a.y = ny; }
+      else { L.mode = 'ahead'; }
+    }
+    return;
+  }
+  if (ahead < 24) return; /* not ahead of him */
+  var clear = Math.min(40 / Math.max(Math.abs(px), 1e-3), 32 / Math.max(Math.abs(py), 1e-3));
+  if (Math.abs(lat) >= clear - 2) return; /* already in a parallel lane: he passes beside her */
+  var spd = Math.max(stepL / (dt || 1 / 60), r.v || 0);
+  var startAt = Math.max(230, spd * 1.25 + 60);
+  if (ahead > startAt) return;
+  var side = aoiLanePick(a, r, tv, px, py, lat);
+  a._laneFace = fd; a._laneFaceT = W.t;
+  if (side) a._lane = { mode: 'lane', room: room, px: px * side.s, py: py * side.s, off: side.off };
+  else a._lane = { mode: 'ahead', room: room };
+  aoiPassLane(a, r, dt, tv, stepL); /* step on the same frame, so the turn to his travel is not a facing change while stopped */
+}
+function aoiLanePick(a, r, tv, px, py, lat) {
+  var clear = Math.min(40 / Math.max(Math.abs(px), 1e-3), 32 / Math.max(Math.abs(py), 1e-3)) + 2;
+  var best = null;
+  for (var k = 0; k < 2; k++) {
+    var s = k === 0 ? 1 : -1;
+    if (lat * s < -6) continue; /* don't cross his lane to the far side */
+    var off = Math.max(clear, lat * s);
+    var tx = a.x + px * s * (off - lat * s), ty = a.y + py * s * (off - lat * s);
+    if (!aoiLaneLineOk(a.x, a.y, tx, ty)) continue;
+    /* the lane must stay free alongside him for the pass */
+    var ok = true;
+    for (var q = -20; q <= 40 && ok; q += 20) { if (!aoiLaneSpotOk(a.x + tv[0] * q + px * s * (off - lat * s), a.y + tv[1] * q + py * s * (off - lat * s))) ok = false; }
+    if (!ok) continue;
+    var score = (off - lat * s) + (a._laneSide === s ? -4 : 0);
+    if (!best || score < best.score) best = { s: s, off: off, score: score };
+  }
+  if (best) a._laneSide = best.s;
+  return best;
+}
+/* Deadband: a step under ~1.5 px that reverses her last real direction is jitter; she holds position on the standing frame. */
+function aoiDeadband(a) {
+  var mx = a.x - a._fx0, my = a.y - a._fy0, md = Math.hypot(mx, my);
+  if (md < 0.05) return;
+  var lm = a._dbLast;
+  if (md < 1.5 && lm && (mx * lm[0] + my * lm[1]) < 0) { a.x = a._fx0; a.y = a._fy0; return; }
+  if (md >= 0.3) a._dbLast = [mx / md, my / md];
+}
+/* While the leader moves, a follower who is ahead of or beside him must not walk into his lane from a parallel lane:
+   if she was clear of his sprite box sideways and this frame's move would bring her inside it, keep her sideways offset. */
+function aoiKeepLaneClear(a, r, tv) {
+  if (a._lane) return;
+  var px = -tv[1], py = tv[0];
+  var clear = Math.min(40 / Math.max(Math.abs(px), 1e-3), 32 / Math.max(Math.abs(py), 1e-3));
+  var ahead0 = (a._fx0 - r.x) * tv[0] + (a._fy0 - r.y) * tv[1];
+  if (ahead0 < -40) return; /* behind him: normal following */
+  var lat0 = (a._fx0 - r.x) * px + (a._fy0 - r.y) * py;
+  var lat1 = (a.x - r.x) * px + (a.y - r.y) * py;
+  if (ahead0 >= -24 && Math.abs(lat0) >= clear - 2 && Math.abs(lat1) < Math.abs(lat0) - 0.01) {
+    var push = (lat0 > 0 ? 1 : -1) * (Math.abs(lat0) - Math.abs(lat1));
+    var nx = a.x + px * push, ny = a.y + py * push;
+    if (aoiLaneSpotOk(nx, ny)) { a.x = nx; a.y = ny; }
+  }
+}
 function aoiSidestepRound(a, r, dx, dy, st, stepOk) {
   var dl = Math.hypot(dx, dy); if (!(dl > 0.01) || !(st > 0.05)) return false;
   var ux = dx / dl, uy = dy / dl, px = -uy, py = ux;
@@ -34208,14 +34646,21 @@ function intGo(id, o) { o = o || {}; if (typeof helpBannerOff === 'function') he
   $('#world').classList.add('inside'); $('#world').classList.toggle('inroom', id === 'room'); intClear();
   W.inside = { id: id, mode: o.mode || {} }; if (typeof aoiDullEntered === 'function') aoiDullEntered(); W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.forced = null; W.cut = false;
   var at = o.at || D['in']; W.ryo.x = at[0]; W.ryo.y = at[1]; W.ryo.dir = at[2] != null ? at[2] : 3; var bx = at[2] === 2 ? -54 : at[2] === 1 ? 54 : 0, by = at[2] === 3 ? 54 : at[2] === 0 ? -54 : 0;
-  W.aoi.v = 0; W.aoi.moving = false; W.aoi.run = false; W.aoi.lean = 0; W.aoi.opnMv = 0; W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* v6.7.40: Aoi lands cleanly on a walkable floor tile with zero leftover chase velocity in Ch1 & Ch2 */ W.aoi.dir = W.ryo.dir; resetTrail(at[0], at[1], W.ryo.dir); if (bx || by) { W.trail = []; var _adx = W.aoi.x - at[0], _ady = W.aoi.y - at[1]; for (var i = 0; i < 20; i++) W.trail.push([at[0] + _adx * (20 - i) / 20, at[1] + _ady * (20 - i) / 20]); W.trail.push([at[0], at[1]]); }
+  W.aoi.v = 0; W.aoi.moving = false; W.aoi.run = false; W.aoi.lean = 0; W.aoi.opnMv = 0; W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* v6.7.40: Aoi lands cleanly on a walkable floor tile with zero leftover chase velocity in Ch1 & Ch2 */ W.aoi.dir = W.ryo.dir; /* GGD-566: entering c1a, Aoi spawns beside Ryo at her settle spot, outside his box, facing the same way, already settled */
+  if (id) { /* GGD-566: every room entry (c1a, c1b, dl_carrels, ...) places Aoi settled beside or behind Ryo, outside his sprite, on walkable floor */ try { var _sp0 = (typeof aoiIdlePick === 'function') ? aoiIdlePick(W.aoi, W.ryo, W.aoi.x, W.aoi.y) : null; if (_sp0 && typeof aoiIdleSpotOk === 'function' && aoiIdleSpotOk(_sp0[0], _sp0[1], W.ryo.x, W.ryo.y)) { W.aoi.x = _sp0[0]; W.aoi.y = _sp0[1]; } else { var _side = [[-58, 0], [58, 0], [0, 58], [0, -58]]; for (var _si = 0; _si < _side.length; _si++) { var _sx = W.ryo.x + _side[_si][0], _sy = W.ryo.y + _side[_si][1]; if (aoiIdleSpotOk(_sx, _sy, W.ryo.x, W.ryo.y)) { W.aoi.x = _sx; W.aoi.y = _sy; break; } } } W.aoi.dir = W.ryo.dir; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: id, spot: [W.aoi.x, W.aoi.y], settled: true, face: W.ryo.dir, route: null, stuck: 0 }; W.aoi._entryFace = W.ryo.dir; } catch (eSp) {} }
+  resetTrail(at[0], at[1], W.ryo.dir); if (bx || by) { W.trail = []; var _adx = W.aoi.x - at[0], _ady = W.aoi.y - at[1]; for (var i = 0; i < 20; i++) W.trail.push([at[0] + _adx * (20 - i) / 20, at[1] + _ady * (20 - i) / 20]); W.trail.push([at[0], at[1]]); }
   W.loc = D.n; var lc0 = $('#wloc'); lc0.textContent = D.n; lc0.classList.toggle('long', D.n.length > 15); lc0.classList.toggle('xlong', D.n.length > 24); layout(); camera(true); place(W.ryo); place(W.aoi); hud();
   W.dgF = []; W.dgRelay = null; W.wasSafe = false; if (id === 'train') trainSideDoor(); if (id === 'room') roomVend(); ev('world:int:' + id); if (typeof smogRender === 'function') smogRender(performance.now()); /* smogClearOnIntEnter */ if (AU && AU.stormBed && ch1IntroHold()) AU.stormBed(false, 0.7); if (id === 'hall') { ev('world:hall:on'); if (typeof sotaHall === 'function') sotaHall(); } /* sun3-sota: the scared scene (not in hallStu: dread_lib_stakes owns that tail) */ if (D.stu) hallStu(); wMus(); if (typeof ptWarmOpeners === 'function') { try { (root.requestIdleCallback || setTimeout)(ptWarmOpeners, root.requestIdleCallback ? { timeout: 2000 } : 200); } catch (eWarm) {} } }
 function intExit(quiet) { if (!W.inside) return; var _wasNurseRoom = (W.inside.id === 'room'); if (_wasNurseRoom && SAVE && SAVE.sc && (SAVE.chapter | 0) <= 1 && (SAVE.sc.nurse || SAVE.sc.nurse2 || SAVE.sc.nurse3 || SAVE.qa === 'q_mb_lib')) SAVE.sc.ch1SmogOut = 1; /* v6.7.35: leaving the office after the first nurse visit releases the smog (any exit, incl. quiet) */ if (typeof helpBannerOff === 'function') helpBannerOff(''); if (typeof libHushHud === 'function') setTimeout(libHushHud, 0); if (typeof artHushHud === 'function') setTimeout(artHushHud, 0); if (typeof raceHud === 'function') setTimeout(raceHud, 0); if (typeof hallbEarlyExit === 'function') hallbEarlyExit(); if (typeof cafBondEarlyExit === 'function') cafBondEarlyExit(); if (typeof fldBondEarlyExit === 'function') fldBondEarlyExit(); if (typeof ckBarEl === 'function') ckBarEl(false); if (typeof dgExitMaybeRefill === 'function') dgExitMaybeRefill(); /* v4.66: refill 4 sub-boss bases on ANY exit; never gym */ if (W.carry && typeof fldDrop === 'function' && String(W.carry).indexOf('h:') === 0) fldDrop('leave'); else if (W.carry && typeof cafDrop === 'function') cafDrop('leave'); if (typeof gymLeave === 'function' && W.inside && INT[W.inside.id] && INT[W.inside.id].gym) gymLeave(); var O = W.out; ev('world:int:out'); var lkh = document.getElementById('lkeys'); if (lkh) lkh.classList.remove('on'); W._imgPin = []; intClear(); W.inside = null; W.room = null;
   CELL = O.cell; GW = O.gw; GH = O.gh; MW = O.mw; MH = O.mh; GRID = O.grid; map = O.map; layer = O.layer;
   [W.ryo.el, W.aoi.el].forEach(function (e) { layer.appendChild(e); W.ryo.el.classList.remove('lying'); }); map.appendChild($('#wmark')); map.appendChild($('#wbub'));
   $('#world').classList.remove('inside', 'inroom'); W.lying = false; W.cut = false;
-  var rt = W.inRet || nurseAt(), nu = exitAt(rt), od = rt[2] != null ? rt[2] : 0, ob = [[0, -40], [40, 0], [-40, 0], [0, 40]][od]; W.ryo.x = nu[0]; W.ryo.y = nu[1]; W.ryo.dir = od; W.aoi.x = W.ryo.x + ob[0]; W.aoi.y = W.ryo.y + ob[1]; resetTrail(W.ryo.x, W.ryo.y, od); W.entArm = false; /* v4.29: facing away from the doorway */ W.path = []; W.loc = null;
+  var rt = W.inRet || nurseAt(), nu = exitAt(rt), od = rt[2] != null ? rt[2] : 0, ob = [[0, -40], [40, 0], [-40, 0], [0, 40]][od]; W.ryo.x = nu[0]; W.ryo.y = nu[1]; W.ryo.dir = od; W.aoi.x = W.ryo.x + ob[0]; W.aoi.y = W.ryo.y + ob[1]; resetTrail(W.ryo.x, W.ryo.y, od); try { /* GGD-566: outdoor entry places Aoi settled beside or behind Ryo (was 40 px straight above him, overlapping his sprite), facing the way he faces */
+    var _ob = od === 0 ? [[-58, 0], [58, 0], [0, -58]] : od === 3 ? [[-58, 0], [58, 0], [0, 58]] : od === 1 ? [[0, -58], [0, 58], [58, 0]] : [[0, -58], [0, 58], [-58, 0]];
+    for (var _oi = 0; _oi < _ob.length; _oi++) { var _ox = W.ryo.x + _ob[_oi][0], _oy = W.ryo.y + _ob[_oi][1]; if (okAt(_ox, _oy)) { W.aoi.x = _ox; W.aoi.y = _oy; break; } }
+    W.aoi.dir = od; W.aoi.v = 0; W.aoi.moving = false; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: null, spot: [W.aoi.x, W.aoi.y], settled: true, face: od, route: null, stuck: 0 }; W.aoi._entryFace = od; resetTrail(W.ryo.x, W.ryo.y, od);
+    if (W.aoi.x !== W.ryo.x || W.aoi.y !== W.ryo.y) { W.trail = []; var _ax = W.aoi.x - W.ryo.x, _ay = W.aoi.y - W.ryo.y; for (var _ti = 0; _ti < 20; _ti++) W.trail.push([W.ryo.x + _ax * (20 - _ti) / 20, W.ryo.y + _ay * (20 - _ti) / 20]); W.trail.push([W.ryo.x, W.ryo.y]); }
+  } catch (eOut) {} W.entArm = false; /* v4.29: facing away from the doorway */ W.path = []; W.loc = null;
   W.safe = Math.max(W.safe, 3); W.cool = Math.max(W.cool, 3); layout(); camera(true); hud(); place(W.ryo); place(W.aoi); save(); ev('world:room:off'); if (!quiet) AU.play('exit', { gain: 0.5 }); /* EXIT-SFX intExit */ wMus();
   if (_wasNurseRoom && !quiet && SAVE && SAVE.sc && (SAVE.sc.nurse2 || SAVE.sc.nurse3 || SAVE.qa === 'q_mb_lib') && !SAVE.sc.ch1SmogCombo && !beaten('mb_lib') && !SAVE.ch1 && typeof playGymSmogCombo === 'function') {
     setTimeout(function () {
