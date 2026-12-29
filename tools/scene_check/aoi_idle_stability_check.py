@@ -9,7 +9,9 @@ For every idle window where Ryo stands still for >= 3 s it fails if, once Aoi ha
   - Aoi's facing (a.dir or the painted data-dir) changes at all,
   - Aoi's sprite box overlaps Ryo's (aoiBoxOverlap: |dx| < 36 and |dy| < 90),
   - Aoi moves more than 0.3 px in a frame,
-  - Aoi stands on a blocked tile.
+  - Aoi stands on a blocked tile,
+  - on any idle frame Aoi is not painted on her walk/stand sheet at a standing frame from animWalk().
+Dedicated c1a cases cover Ryo sprinting then stopping and Ryo walking then stopping, twice each.
 Also fails if Aoi never settles within 2.5 s of Ryo stopping.
 
 Usage: python3 tools/scene_check/aoi_idle_stability_check.py --site <repo root>
@@ -24,7 +26,8 @@ DEFAULT_SITE = os.path.abspath(os.path.join(HERE, '..', '..'))
 LOG = r"""(function(){ if (window.__aoiIdleLg) return 1; window.__aoiIdleLg = [];
  (function tick(){ var a = W.aoi, r = W.ryo; if (a && r) window.__aoiIdleLg.push([Math.round(performance.now()), +r.x.toFixed(1), +r.y.toFixed(1), r.moving ? 1 : 0,
    +a.x.toFixed(2), +a.y.toFixed(2), a.dir, a.el ? a.el.getAttribute('data-dir') : null, W.stk && W.stk.on ? 1 : 0, W.inside && W.inside.id, okAt(a.x, a.y) ? 1 : 0,
-   (Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 90) ? 1 : 0, (W.dlg || W.cut || W.paused || W.fading) ? 1 : 0]);
+   (Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 90) ? 1 : 0, (W.dlg || W.cut || W.paused || W.fading) ? 1 : 0,
+   window.__idleInspect ? window.__idleInspect.inspect(a) : null, r.moving && r.run ? 'run' : r.moving ? 'walk' : '', a.moving ? 1 : 0, a.run ? 1 : 0]);
   requestAnimationFrame(tick); })(); return 1 })()"""
 
 SEQS = {
@@ -81,8 +84,32 @@ def score(seg):
     return reasons, ch, ov, mv, settle_ms
 
 
-async def run(site):
+def pose_errors(seg):
+    """Every idle frame of Aoi while Ryo stands still must already be her standing frame, with no grace frame."""
+    bad = []
+    for s in seg:
+        p = s[13] if len(s) > 13 else None
+        if p is None:
+            bad.append((s, ['animation pose was not recorded']))
+            continue
+        if s[15]:
+            continue
+        errs = list(p['errors'])
+        if p['kind'] != 'walker':
+            errs.append('unexpected ' + p['kind'])
+        if errs:
+            bad.append((s, errs))
+    if not bad:
+        return []
+    p = bad[0][0][13] or {}
+    return ['%d idle frames with wrong pose; first at +%d ms: %s frame %s (%s)' % (
+        len(bad), bad[0][0][0] - seg[0][0], p.get('sheet'), p.get('frame'), '; '.join(bad[0][1]))]
+
+
+async def run(site, pose_only=False):
     from sclib import boot_ch1, J, drain, NEXT
+    import idle_pose_check as idle
+    enter_room = idle.enter
     from playwright.async_api import async_playwright
 
     async def nextdlg(pg):
@@ -105,6 +132,8 @@ async def run(site):
     passes, fails = [], []
     async with async_playwright() as p:
         for room, moves in SEQS.items():
+            if pose_only and room != 'c1a':
+                continue
             errs = []
             srv, b, ctx, pg = await boot_ch1(p, site, errs)
             try:
@@ -114,12 +143,44 @@ async def run(site):
                 await pg.wait_for_timeout(2200)
                 await drain(pg, 12)
                 await nextdlg(pg)
+                await idle.prepare(pg, site)
+                initialized = await J(pg, "(function(){" + idle.COMMON + "return 1})()")
+                if initialized != '1':
+                    raise RuntimeError('animation inspector failed: %s' % initialized)
                 await J(pg, LOG)
-                await pg.wait_for_timeout(3200)  # spawn idle
-                for dx, dy, ms in moves:
+                await pg.wait_for_timeout(0 if pose_only else 3200)  # spawn idle
+                for dx, dy, ms in ([] if pose_only else moves):
                     await drag(pg, cdp, dx, dy, ms)
                     await pg.wait_for_timeout(3200)
                     await nextdlg(pg)
+                dedicated = []
+                reentry = None
+                if pose_only or room == 'c1a':
+                    # the room sequence can walk out through the south exit; come back to c1a before the dedicated cases
+                    if (await J(pg, "W.inside && W.inside.id")) != 'c1a':
+                        reentry = int(await J(pg, 'Math.round(performance.now())'))
+                        await enter_room(pg, 'c1a')
+                    setup = await J(pg, idle.SETUP)
+                    if not isinstance(setup, list):
+                        fails.append('%s: could not set up walk/sprint cases: %s' % (room, setup))
+                    else:
+                        # This check covers Aoi; the game-wide check covers the NPC fixtures.
+                        await J(pg, """(function(){(window.__idleFixtures||[]).forEach(function(f){
+                          var i=W.foes.indexOf(f);if(i>=0)W.foes.splice(i,1);f.s.el.remove();});window.__idleFixtures=[];return 1})()""")
+                        await J(pg, 'window.__idleHome=[W.ryo.x,W.ryo.y];1')
+                        await pg.wait_for_timeout(1000)
+                        for gait in ('sprint', 'walk'):
+                            for attempt in range(2):
+                                # setup only: back on the open start spot, heading the way the setup found open floor (the opposite way can leave the room)
+                                await J(pg, '(function(){var r=W.ryo,a=W.aoi,d=window.__idleDir,h=window.__idleHome;r.x=h[0];r.y=h[1];a.x=r.x-d[0]*60;a.y=r.y-d[1]*60;r.v=a.v=0;r.moving=a.moving=false;resetTrail(r.x,r.y,r.dir);a._idl=null;place(r,0);place(a,0);camera(true);return 1})()')
+                                await pg.wait_for_timeout(2600)
+                                direction = await J(pg, 'window.__idleDir')
+                                start = await J(pg, 'Math.round(performance.now())')
+                                await idle.touch_move(pg, cdp, direction[0], direction[1], 750 if gait == 'sprint' else 900, gait == 'sprint')
+                                await pg.wait_for_timeout(3100)
+                                end = await J(pg, 'Math.round(performance.now())')
+                                dedicated.append((gait, int(start), int(end)))
+                                await nextdlg(pg)
                 log = await J(pg, 'window.__aoiIdleLg') or []
             finally:
                 await b.close()
@@ -127,11 +188,46 @@ async def run(site):
                     srv.shutdown()
                 except Exception:
                     pass
-            wins = windows(log)
-            if len(wins) < 4:
+            all_wins = windows(log)
+            first_dedicated = dedicated[0][1] if dedicated else float('inf')
+            wins = [w for w in all_wins if w[0][0] < first_dedicated]
+            if reentry is not None:
+                # the spawn idle right after re-entering c1a is room-entry settling, not a player stop; the dedicated cases below cover this visit
+                wins = [w for w in wins if not (reentry <= w[0][0] < first_dedicated)]
+            for gait, start, end in dedicated:
+                moving = [e for e in log if start <= e[0] <= end and e[3]]
+                segs = [w for w in all_wins if start <= w[0][0] <= end]
+                label = '%s %s -> stop (Ryo at %s)' % (
+                    room, gait, ('%s, %s' % (segs[-1][0][1], segs[-1][0][2])) if segs else '?')
+                problems = []
+                if not moving:
+                    problems.append('Ryo did not move')
+                elif gait == 'sprint':
+                    if not any(e[14] == 'run' for e in moving):
+                        problems.append('Ryo never sprinted')
+                    if not any(e[16] and e[15] for e in log if start <= e[0] <= end):
+                        problems.append('Aoi never sprinted')
+                else:
+                    if any(e[14] == 'run' for e in moving):
+                        problems.append('walking input made Ryo sprint')
+                if not segs:
+                    problems.append('no idle window of >= 3 s recorded')
+                else:
+                    seg = segs[-1]
+                    problems.extend(score(seg)[0])
+                    problems.extend(pose_errors(seg))
+                    if seg[-1][9] != room:
+                        problems.append('left the room')
+                if problems:
+                    fails.append(label + ': ' + ', '.join(problems))
+                else:
+                    pose_end = seg[-1][13]
+                    passes.append(label + ': standing from first idle frame on %s frame %s' % (pose_end['sheet'], pose_end['frame']))
+            if not pose_only and len(wins) < 4:
                 fails.append('%s: only %d idle windows of >= 3 s sampled (input path did not run)' % (room, len(wins)))
             for seg in wins:
                 reasons, ch, ov, mv, st = score(seg)
+                reasons.extend(pose_errors(seg))
                 desc = '%s idle %d ms, Ryo stopped at (%s, %s) in %s, Aoi ends (%s, %s)' % (
                     room, seg[-1][0] - seg[0][0], seg[0][1], seg[0][2], seg[0][9], seg[-1][4], seg[-1][5])
                 if reasons:
@@ -146,8 +242,9 @@ async def run(site):
 def main():
     ap = argparse.ArgumentParser(description='Aoi idle stability guardrail')
     ap.add_argument('--site', default=DEFAULT_SITE)
+    ap.add_argument('--pose-only', action='store_true', help='run only the dedicated sprint and walk standing-pose cases in c1a')
     args = ap.parse_args()
-    passes, fails = asyncio.run(run(os.path.abspath(args.site)))
+    passes, fails = asyncio.run(run(os.path.abspath(args.site), args.pose_only))
     for m in passes:
         print('PASS:', m)
     for m in fails:

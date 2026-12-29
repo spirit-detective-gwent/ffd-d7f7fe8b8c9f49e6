@@ -26269,7 +26269,9 @@ function animWalk(s, moved) {
       var f0 = Math.floor(s.ph); s.ph = (s.ph + moved * (spr ? NC / RUN_CYC : FS / (s.run ? RSTRIDE : STRIDE))) % NC; s.idle = 0; var f1 = Math.floor(s.ph);
       if (s === W.ryo && f1 !== f0 && f1 % (NC / 2) === 0 && W.on && !W.paused) { var sf = surfaceAt(s.x, s.y); AU.play(spr ? runStep(sf) : 'step_' + sf, { gain: STEP_GAIN * (s.run ? 1.25 : 1), rate: 0.94 + Math.random() * 0.12 }); ev('world:step'); ev('world:step:' + sf); }
     }
-  } else { s._runOn = 0; s._runL = 0; s.idle = (s.idle || 0) + 1; if (s.idle > 1) { var f = Math.floor(s.ph); if (NC >= 8) { var q = NC / 4; if (f !== q && f !== 3 * q) s.ph = f >= NC / 2 ? 3 * q : q; } else if (f % 2 === 0) s.ph = (f + 1) % 4; s.lean = 0; } }
+  } else { s._runOn = 0; s._runL = 0; s.idle = (s.idle || 0) + 1; /* GGD-566 idle pose: a stopped walker leaves the run/jog gait on its FIRST idle frame and stands on the walk sheet's standing frame (a scripted opnMove leg that holds its gait between path legs keeps it) */
+    if (s.run && !s.rdy && !opnMvOn(s)) { s.run = false; var NCw = shCols(who + '_walk'); if (s.nc && s.nc !== NCw) s.ph = s.ph * NCw / s.nc; s.nc = NC = NCw; }
+    { var f = Math.floor(s.ph); if (NC >= 8) { var q = NC / 4; if (f !== q && f !== 3 * q) s.ph = f >= NC / 2 ? 3 * q : q; } else if (f % 2 === 0) s.ph = (f + 1) % 4; s.lean = 0; } }
   s.fr = (launch2 && moved > 0) ? (s._runL < 2 ? Math.floor(s._runL) : 2 + (Math.floor(s.ph) % 12)) : (Math.floor(s.ph) % NC);
   var bob = NC >= 8 ? 0 : moved > 0 ? (s.run ? 2.2 : 1.2) * Math.abs(Math.sin(s.ph * Math.PI / 2)) : 0;
   place(s, bob);
@@ -26287,7 +26289,7 @@ function waddle(s, moved, fa) { if (s.hurtA) { place(s, 0); return; } // v4.27: 
   if (!(moved > 0) && !s.hurtA && (bw || s.loop)) { var idl = celIdleOf(s); // v4.72: standing still = the breathing idle (turning to face someone keeps it); a scripted loop (cower, bread, sit) keeps playing
     if (s.loop && s.loop.sh !== idl) { place(s, 0); return; }
     if (idl && bw && !s.el.classList.contains('dgfoe')) { celLoop(s, idl, fa != null ? bwDir(s, fa) : (s.loop ? s.loop.row : 0), { ms: 260 }); place(s, 0); return; } }
-  var _rsh = bw && s.runK ? bw.replace(/_walk$/, '_run') : null; if (_rsh && IMG[_rsh] && (!s._waitRun || s._runReady)) bw = _rsh; // v6.7.40: avoid blank-frame flicker on iOS Safari before _run sheet finishes decoding
+  var _rsh = bw && s.runK && m ? bw.replace(/_walk$/, '_run') : null; /* GGD-566 idle pose: a stopped NPC / bully never stands on its run sheet */ if (_rsh && IMG[_rsh] && (!s._waitRun || s._runReady)) bw = _rsh; // v6.7.40: avoid blank-frame flicker on iOS Safari before _run sheet finishes decoding
   if (bw) { var k = s.k || 1, w = SPW * k, h = SPH * k, d = (!m && s.el.classList.contains('dgfoe') && !s.el.classList.contains('actor')) ? 0 : bwDir(s, fa), nc = shCols(bw), fr = m ? Math.floor(s.ph * nc / 2) % nc : (nc === 8 ? 2 : 0);
     if (s.el.getAttribute('data-bw') !== bw) { s.el.dataset.bw = bw; s.el.style.backgroundImage = 'url(' + IMG[bw] + ')'; } /* v6.5.42: getAttribute, not dataset (a dataset read re-serialises the dirty inline style incl. the sheet data: URL) */
     frameBg(s.el, bw, fr, d, w, h); if (s.el.getAttribute('data-dir') !== '' + d) s.el.setAttribute('data-dir', d);
@@ -26399,10 +26401,10 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
   var gx = S.spot[0], gy = S.spot[1], gd = Math.hypot(gx - a.x, gy - a.y);
   if (S.settled) {
     if (gd > 6) S.settled = false;
-    else { a.v = 0; a.moving = false; a.lean = 0; if (S.face != null) a.dir = S.face; animWalk(a, 0); return true; }
+    else { a.v = 0; a.moving = false; a.run = false; a.lean = 0; if (S.face != null) a.dir = S.face; animWalk(a, 0); return true; }
   }
   if (gd <= 2) {
-    S.settled = true; a.v = 0; a.moving = false; a.lean = 0;
+    S.settled = true; a.v = 0; a.moving = false; a.run = false; a.lean = 0;
     var fx = r.x - a.x, fy = r.y - a.y;
     S.face = Math.hypot(fx, fy) > 4 ? faceDir(a.dir, fx, fy) : r.dir;
     a.dir = S.face; animWalk(a, 0); return true;

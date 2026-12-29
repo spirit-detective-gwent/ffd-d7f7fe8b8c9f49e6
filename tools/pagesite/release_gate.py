@@ -394,6 +394,10 @@ def parse_aoi_idle(text, rc):
     return parse_control_lock(text.replace('AOI_IDLE_STABILITY_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
 
 
+def parse_idle_pose(text, rc):
+    return parse_control_lock(text.replace('IDLE_POSE_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
+
+
 def parse_control_lock(text, rc):
     match = _last_match(r'CONTROL_LOCK_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -732,6 +736,14 @@ def run_build_checks(root, args):
         rows.append(run_checker('aoi_idle_stability_check', [py, aic, '--site', root], root, 900, parse_aoi_idle))
     else:
         rows.append(Row('FAIL', 'aoi_idle_stability_check', 'tools/scene_check/aoi_idle_stability_check.py missing', 0, 0, 1))
+    # GGD-566 permanent game-wide idle-pose guardrail (Erik, Dec 29, 2026): 2 s after Ryo stops (after a walk and after a sprint),
+    # every visible stopped character (Ryo, Aoi, companions, nearby NPCs and bullies) must be painted on its standing / idle sheet
+    # at a standing frame, never mid-stride or mid-run and never on a _jog / _run sheet.
+    ipc = os.path.join(root, 'tools', 'scene_check', 'idle_pose_check.py')
+    if os.path.exists(ipc):
+        rows.append(run_checker('idle_pose_check', [py, ipc, '--site', root], root, 900, parse_idle_pose))
+    else:
+        rows.append(Row('FAIL', 'idle_pose_check', 'tools/scene_check/idle_pose_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
