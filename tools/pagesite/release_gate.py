@@ -753,6 +753,16 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'mizuno_progress_check', 'tools/scene_check/mizuno_progress_check.py missing', 0, 0, 1))
+    fvc = os.path.join(root, 'tools', 'scene_check', 'ch1_subboss_fighter_visible_check.py')
+    if os.path.exists(fvc):
+        rows.append(run_checker('ch1_subboss_fighter_visible_check', [py, fvc, '--site', root], root, 1200, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ch1_subboss_fighter_visible_check ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ch1_subboss_fighter_visible_check ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'ch1_subboss_fighter_visible_check', 'tools/scene_check/ch1_subboss_fighter_visible_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
