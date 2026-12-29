@@ -26407,8 +26407,8 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
     if (gd > 6) S.settled = false;
     else { a.v = 0; a.moving = false; a.run = false; a.lean = 0; if (S.face != null) a.dir = S.face; animWalk(a, 0); return true; }
   }
-  if (gd <= 2) {
-    S.settled = true; a.v = 0; a.moving = false; a.run = false; a.lean = 0;
+  if (gd <= 2 || (gd <= 6 && S.dead)) { /* GGD-566 deadband: within 2 px of the settle spot she stops; once stopped she does not move again unless the spot is more than 6 px away */
+    S.dead = 1; S.settled = true; a.v = 0; a.moving = false; a.run = false; a.lean = 0;
     var fx = r.x - a.x, fy = r.y - a.y;
     S.face = Math.hypot(fx, fy) > 4 ? faceDir(a.dir, fx, fy) : r.dir;
     if (a._entryFace != null && !r.moving) S.face = a._entryFace; /* GGD-566: right after a room entry she keeps Ryo's facing until he moves */
