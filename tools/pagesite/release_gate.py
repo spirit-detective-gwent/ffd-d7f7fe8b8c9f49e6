@@ -917,8 +917,8 @@ def run_build_checks(root, args):
     if os.path.exists(bac):
         rows.append(run_checker('battle_ambient_check', [py, bac, '--site', root], root, 300, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'battle_ambient_check', 'tools/scene_check/battle_ambient_check.py missing', 0, 0, 1))
