@@ -1507,3 +1507,21 @@ def main(argv=None):
 
     work_row, work_fail = check_worktree(root)
     try:
+        pr_row = check_open_prs(root, bool(args.allow_open_prs))
+    except Exception as exc:
+        pr_row = Row('WARN', 'open-prs', 'open PR audit crashed: %s' % exc, 0, 1, 0)
+    if manifest_fail or work_fail:
+        code = emit_report(head, path, manifest_rows, work_row, skipped_build_rows(), pr_row)
+        return code
+
+    try:
+        checks = run_build_checks(root, args)
+    except SystemExit:
+        raise
+    except Exception as exc:
+        checks = [Row('FAIL', 'build checks', 'gate crashed: %s' % exc, 0, 0, 1)]
+    return emit_report(head, path, manifest_rows, work_row, checks, pr_row)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

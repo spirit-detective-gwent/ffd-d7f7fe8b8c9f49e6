@@ -4,7 +4,7 @@
 Drives REAL player inputs (canvas taps and keyboard walks/runs — NEVER calling ambStrike()
 directly) on a fresh Chapter 1 save to assert:
 1. Every event bully type (bully1, bully2, bully3, bully4 across CH1_DRAG_EVENTS) is
-   scaled taller than Ryo and Aoi on the overworld map (k >= 1.05, feet on ground line).
+   the live 59.9 px height on the overworld map (k = 1), matching its Library counterpart within 1 px.
 2. Both b1 AND b2 of an event can be ambushed via real tap from behind (back ambush)
    AND from in front (front ambush).
 3. Walking behind an event bully triggers a back ambush; running in from the front triggers
@@ -132,7 +132,11 @@ async def run_all(site):
                 for b in lsnap:
                     lib_h[b['bw']] = b['h']
             need = ['bully1_walk', 'bully2_walk', 'bully3_walk', 'bully4_walk']
-            parity_ok = all(k in seen_h and k in lib_h and abs(seen_h[k] - lib_h[k]) <= 0.5 for k in need)
+            parity_ok = all(k in seen_h and k in lib_h and abs(seen_h[k] - lib_h[k]) <= 1.0
+                            and abs(seen_h[k] - 59.9) <= 0.5 and abs(lib_h[k] - 59.9) <= 0.5
+                            and seen_h[k] <= ryo_h + 0.5 and lib_h[k] <= ryo_h + 0.5
+                            and (aoi_h <= 0 or (seen_h[k] <= aoi_h + 0.5 and lib_h[k] <= aoi_h + 0.5))
+                            for k in need)
             if parity_ok and not errs:
                 passes.append(f"scale_parity_event_vs_library_B1_B4: ev={seen_h} lib={lib_h}")
             else:

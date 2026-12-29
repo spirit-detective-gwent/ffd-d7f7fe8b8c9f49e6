@@ -26053,7 +26053,6 @@ function rdyOn(s, dir) { if (!s || !s.walker || !IMG[(s.el.dataset.who || 'ryo')
 function rdyOff(s) { if (s && s.rdy) { s.rdy = null; s.sheet = null; place(s, 0); } }
 function dirTo(s, x, y) { return Math.abs(x - s.x) > Math.abs(y - s.y) ? (x < s.x ? 1 : 2) : (y < s.y ? 3 : 0); } // v4.22: Aoi's dash sheet already leans her upper body forward ~10 deg, so the run skew on her is smaller
 function sprite(sheet, walker, k) {
-  if ((k == null || k === 1) && !walker && /^bully[1-4](_|$)/.test(sheet || '')) k = 1.08;
   k = k || 1; var d = document.createElement('div'); d.className = 'wsp' + (walker ? ' walker' : ''); d.style.width = SPW * k + 'px'; d.style.height = SPH * k + 'px'; if (!IMG[sheet]) d.dataset.noimg = '1';
   d.style.backgroundImage = 'url(' + IMG[sheet] + ')'; if (walker) frameBg(d, sheet, 2, 0, SPW * k, SPH * k); else d.style.backgroundSize = 'auto 100%';
   var sh = document.createElement('i'); sh.className = 'wshadow'; d.appendChild(sh);
@@ -52073,7 +52072,7 @@ function ch1DragNearNurse(evDef) {
 
 function ch1DragMakeWalker(id, x, y, fa, isVic) {
   var sh = IMG[id + '_map'] ? (id + '_map') : (IMG[id + '_walk'] ? (id + '_walk') : 'bully1_map');
-  var s = sprite(sh, false, isVic ? 0.96 : (/^bully[1-4]$/.test(id || '') ? 1.08 : 1.0)); /* v6.7.49: event bullies match Library bullies 1:1 (k=1.0, SPH=86) */
+  var s = sprite(sh, false, isVic ? 0.96 : 1.0); /* v6.7.49: event bullies match Library bullies 1:1 (k=1.0, SPH=86) */
   s.x = x; s.y = y; s.id = id;
   s.bw = IMG[id + '_walk'] ? (id + '_walk') : '';
   s.sheet = s.bw || sh;
@@ -115544,7 +115543,29 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       if (typeof okAt !== 'function' || okAt(ex, view === 'side' ? s.y : ey)) { s.x = ex; if (view !== 'side') s.y = ey; place(s, 0); }
       var _ty = view === 'side' ? s.y : wy, _minSep = 48;
       if (Math.hypot(wx - s.x, _ty - s.y) < _minSep) { var _ang0 = view === 'side' ? (sx > 0 ? Math.PI : 0) : (view === 'down' ? -Math.PI / 2 : Math.PI / 2), _fnd = null; for (var _rad = 52; _rad <= 96 && !_fnd; _rad += 12) { for (var _ai = 0; _ai < 12; _ai++) { var _a = _ang0 + (_ai % 2 === 0 ? 1 : -1) * Math.ceil(_ai / 2) * (Math.PI / 6), _cx = Math.round(s.x + Math.cos(_a) * _rad), _cy = Math.round(s.y + Math.sin(_a) * _rad); if (typeof okAt !== 'function' || okAt(_cx, _cy)) { _fnd = [_cx, _cy]; break; } } } if (_fnd) { wx = _fnd[0]; _ty = _fnd[1]; } else { wx = s.x - sx * 52; } }
-      var _sp2 = (typeof ambSafeSpot === 'function') ? ambSafeSpot(wx, _ty, r.x, r.y) : ((typeof okAt !== 'function' || okAt(wx, _ty)) ? [wx, _ty] : [r.x, r.y]); if (Math.hypot(_sp2[0] - s.x, _sp2[1] - s.y) < 44 && (typeof okAt !== 'function' || okAt(wx, _ty))) _sp2 = [wx, _ty]; r.x = _sp2[0]; r.y = _sp2[1]; r.dir = view === 'down' ? 0 : view === 'up' ? 3 : (mir ? 1 : 2); r.sheet = null; place(r, 0);
+      var _sp2 = (typeof ambSafeSpot === 'function') ? ambSafeSpot(wx, _ty, r.x, r.y) : ((typeof okAt !== 'function' || okAt(wx, _ty)) ? [wx, _ty] : [r.x, r.y]);
+      if (Math.hypot(_sp2[0] - s.x, _sp2[1] - s.y) < _minSep) {
+        var _safe = function (px, py) { if (typeof okAt !== 'function') return true; if (!okAt(px, py)) return false; return !W.inside || (okAt(px - 10, py) && okAt(px + 10, py) && okAt(px, py - 6) && okAt(px, py + 6)); };
+        var _alt = null, _altD = 1e9;
+        for (var _sr = 52; _sr <= 160; _sr += 12) {
+          for (var _si = 0; _si < 16; _si++) {
+            var _sx2 = Math.round(s.x + Math.cos(_si * Math.PI / 8) * _sr), _sy2 = Math.round(s.y + Math.sin(_si * Math.PI / 8) * _sr);
+            if (!_safe(_sx2, _sy2) || Math.hypot(_sx2 - s.x, _sy2 - s.y) < _minSep) continue;
+            var _sd = Math.hypot(_sx2 - wx, _sy2 - _ty);
+            if (_sd < _altD) { _altD = _sd; _alt = [_sx2, _sy2]; }
+          }
+          if (_alt) break;
+        }
+        if (!_alt && Math.hypot(wx - s.x, _ty - s.y) >= _minSep && (typeof okAt !== 'function' || okAt(wx, _ty))) _alt = [wx, _ty];
+        if (!_alt && Math.hypot(r.x - s.x, r.y - s.y) >= _minSep && (typeof okAt !== 'function' || okAt(r.x, r.y))) _alt = [r.x, r.y];
+        if (!_alt) {
+          for (var _fr = 52; _fr <= 240 && !_alt; _fr += 12) for (var _fi = 0; _fi < 16; _fi++) {
+            var _fx2 = Math.round(s.x + Math.cos(_fi * Math.PI / 8) * _fr), _fy2 = Math.round(s.y + Math.sin(_fi * Math.PI / 8) * _fr);
+            if (typeof okAt !== 'function' || okAt(_fx2, _fy2)) { _alt = [_fx2, _fy2]; break; }
+          }
+        }
+        if (_alt) _sp2 = _alt;
+      } r.x = _sp2[0]; r.y = _sp2[1]; r.dir = view === 'down' ? 0 : view === 'up' ? 3 : (mir ? 1 : 2); r.sheet = null; place(r, 0);
       ev('world:amb2f:end:' + (ko ? 'ko' : 'fight') + ':' + Math.round(opnNow() - t0));
       if (ko) { drawVic(); r.el.style.visibility = vis0[0]; restore(); /* v6.7.28: drawVic clears hero off cv BEFORE restoring r.el so zero duplicate standing Ryo/Aoi ever appears */
         var n = 0; (function off() { var gone = !s.el.isConnected || W.ambOn !== A; if (++n < 50 && !gone) { setTimeout(off, 100); return; }
