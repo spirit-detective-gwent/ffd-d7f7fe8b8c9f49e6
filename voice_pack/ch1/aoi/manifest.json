@@ -4877,28 +4877,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_235",
-      "kind": "line",
-      "source": "LIB_HS.yutoH",
-      "source_kind": "dlg",
-      "text": "He can’t hear us. Not until the lamp breaks.",
-      "tts_text": "He can’t hear us. Not until the lamp breaks.",
-      "wav": "aoi_line_235.wav",
-      "mp3": "aoi_line_235.mp3",
-      "credits": 22,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.21,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.29,
-        "clipped_samples": 0,
-        "bytes": 308160
-      },
-      "mp3_bytes": 19676,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_236",
       "kind": "line",
       "source": "LIB_SC.foyer",
@@ -4918,28 +4896,6 @@
         "bytes": 196054
       },
       "mp3_bytes": 12764,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_237",
-      "kind": "line",
-      "source": "LIB_SC.notice",
-      "source_kind": "dlg",
-      "text": "And that pencil is the same hand as every return slip in this building. Mizuno’s. The last line is pressed harder.",
-      "tts_text": "And that pencil is the same hand as every return slip in this building. Mizuno’s. The last line is pressed harder.",
-      "wav": "aoi_line_237.wav",
-      "mp3": "aoi_line_237.mp3",
-      "credits": 57,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 8,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.05,
-        "clipped_samples": 0,
-        "bytes": 768044
-      },
-      "mp3_bytes": 48476,
       "category": "story"
     },
     {
@@ -5072,116 +5028,6 @@
         "bytes": 162186
       },
       "mp3_bytes": 10604,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_244",
-      "kind": "line",
-      "source": "LIB_SC.easel",
-      "source_kind": "dlg",
-      "text": "Copies to D. Daimon. Every name on this went straight to the council.",
-      "tts_text": "Copies to D. Daimon. Every name on this went straight to the council.",
-      "wav": "aoi_line_244.wav",
-      "mp3": "aoi_line_244.mp3",
-      "credits": 34,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 5.552,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.77,
-        "clipped_samples": 0,
-        "bytes": 533024
-      },
-      "mp3_bytes": 33788,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_245",
-      "kind": "line",
-      "source": "LIB_SC.journal",
-      "source_kind": "dlg",
-      "text": "Oct 14 is today. That’s when the nurse ran into him.",
-      "tts_text": "Oct 14 is today. That’s when the nurse ran into him.",
-      "wav": "aoi_line_245.wav",
-      "mp3": "aoi_line_245.mp3",
-      "credits": 26,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.48,
-        "peak_dbfs": -1,
-        "rms_dbfs": -22.56,
-        "clipped_samples": 0,
-        "bytes": 430124
-      },
-      "mp3_bytes": 27308,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_246",
-      "kind": "line",
-      "source": "LIB_SC.journal",
-      "source_kind": "dlg",
-      "text": "Gouki cut that crack. It runs from here to his gym.",
-      "tts_text": "Gouki cut that crack. It runs from here to his gym.",
-      "wav": "aoi_line_246.wav",
-      "mp3": "aoi_line_246.mp3",
-      "credits": 26,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.52,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.03,
-        "clipped_samples": 0,
-        "bytes": 337964
-      },
-      "mp3_bytes": 21548,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_247",
-      "kind": "line",
-      "source": "LIB_SC.journal",
-      "source_kind": "dlg",
-      "text": "The crack whispered to him. Gouki’s crack. He’d keep the back-room key in the key cabinet.",
-      "tts_text": "The crack whispered to him. Gouki’s crack. He’d keep the back-room key in the key cabinet.",
-      "wav": "aoi_line_247.wav",
-      "mp3": "aoi_line_247.mp3",
-      "credits": 45,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 6.117,
-        "peak_dbfs": -1,
-        "rms_dbfs": -22.91,
-        "clipped_samples": 0,
-        "bytes": 587284
-      },
-      "mp3_bytes": 37100,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_248",
-      "kind": "line",
-      "source": "LIB_SC.keybox",
-      "source_kind": "dlg",
-      "text": "Someone called Big Daigo has the back-room key. Who’s that?",
-      "tts_text": "Someone called Big Daigo has the back-room key. Who’s that?",
-      "wav": "aoi_line_248.wav",
-      "mp3": "aoi_line_248.mp3",
-      "credits": 30,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.92,
-        "peak_dbfs": -1,
-        "rms_dbfs": -16.41,
-        "clipped_samples": 0,
-        "bytes": 376364
-      },
-      "mp3_bytes": 23996,
       "category": "story"
     },
     {
@@ -5361,50 +5207,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_257",
-      "kind": "line",
-      "source": "LIB_SC.ledger",
-      "source_kind": "dlg",
-      "text": "Then we’re not too late. Not yet.",
-      "tts_text": "Then we’re not too late. Not yet.",
-      "wav": "aoi_line_257.wav",
-      "mp3": "aoi_line_257.mp3",
-      "credits": 16,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 2.293,
-        "peak_dbfs": -1,
-        "rms_dbfs": -17.42,
-        "clipped_samples": 0,
-        "bytes": 220128
-      },
-      "mp3_bytes": 14204,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_258",
-      "kind": "line",
-      "source": "LIB_SC.ledger2",
-      "source_kind": "dlg",
-      "text": "And no one tonight.",
-      "tts_text": "And no one tonight.",
-      "wav": "aoi_line_258.wav",
-      "mp3": "aoi_line_258.mp3",
-      "credits": 10,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 1.27,
-        "peak_dbfs": -1,
-        "rms_dbfs": -16.79,
-        "clipped_samples": 0,
-        "bytes": 121938
-      },
-      "mp3_bytes": 8012,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_259",
       "kind": "line",
       "source": "LIB_SC.collect",
@@ -5468,28 +5270,6 @@
         "bytes": 453164
       },
       "mp3_bytes": 28748,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_262",
-      "kind": "line",
-      "source": "LIB_SC.roster",
-      "source_kind": "dlg",
-      "text": "The only room he can’t hear.",
-      "tts_text": "The only room he can’t hear.",
-      "wav": "aoi_line_262.wav",
-      "mp3": "aoi_line_262.mp3",
-      "credits": 14,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 2.743,
-        "peak_dbfs": -1,
-        "rms_dbfs": -16.91,
-        "clipped_samples": 0,
-        "bytes": 263386
-      },
-      "mp3_bytes": 16940,
       "category": "story"
     },
     {
@@ -5890,28 +5670,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_281",
-      "kind": "line",
-      "source": "ART_SC.tboard",
-      "source_kind": "dlg",
-      "text": "Three students, three studios. She’s using their work to hold the beat.",
-      "tts_text": "Three students, three studios. She’s using their work to hold the beat.",
-      "wav": "aoi_line_281.wav",
-      "mp3": "aoi_line_281.mp3",
-      "credits": 36,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 5.169,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.35,
-        "clipped_samples": 0,
-        "bytes": 496282
-      },
-      "mp3_bytes": 31484,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_282",
       "kind": "line",
       "source": "ART_SC.in_clay",
@@ -6085,94 +5843,6 @@
         "bytes": 304392
       },
       "mp3_bytes": 19532,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_290",
-      "kind": "line",
-      "source": "ART_SC.sketch",
-      "source_kind": "dlg",
-      "text": "Hold still, Kazan. You want me to do this or not?",
-      "tts_text": "Hold still, Kazan. You want me to do this or not?",
-      "wav": "aoi_line_290.wav",
-      "mp3": "aoi_line_290.mp3",
-      "credits": 24,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.52,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.25,
-        "clipped_samples": 0,
-        "bytes": 337964
-      },
-      "mp3_bytes": 21548,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_291",
-      "kind": "line",
-      "source": "ART_SC.sketch",
-      "source_kind": "dlg",
-      "text": "I’m drawing what’s in front of me.",
-      "tts_text": "I’m drawing what’s in front of me.",
-      "wav": "aoi_line_291.wav",
-      "mp3": "aoi_line_291.mp3",
-      "credits": 17,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 1.84,
-        "peak_dbfs": -1,
-        "rms_dbfs": -17.57,
-        "clipped_samples": 0,
-        "bytes": 176684
-      },
-      "mp3_bytes": 11468,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_292",
-      "kind": "line",
-      "source": "ART_SC.sketch",
-      "source_kind": "dlg",
-      "text": "No. I’m trying. You could try holding still.",
-      "tts_text": "No. I’m trying. You could try holding still.",
-      "wav": "aoi_line_292.wav",
-      "mp3": "aoi_line_292.mp3",
-      "credits": 22,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.36,
-        "peak_dbfs": -1,
-        "rms_dbfs": -16.82,
-        "clipped_samples": 0,
-        "bytes": 322604
-      },
-      "mp3_bytes": 20540,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_293",
-      "kind": "line",
-      "source": "ART_SC.sketch",
-      "source_kind": "dlg",
-      "text": "{slow}…I can see that.{/slow} Doesn’t mean I’m done being angry with you.",
-      "tts_text": "…I can see that. Doesn’t mean I’m done being angry with you.",
-      "wav": "aoi_line_293.wav",
-      "mp3": "aoi_line_293.mp3",
-      "credits": 30,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.12,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.36,
-        "clipped_samples": 0,
-        "bytes": 395518
-      },
-      "mp3_bytes": 25148,
       "category": "story"
     },
     {
@@ -6683,50 +6353,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_319",
-      "kind": "line",
-      "source": "CAF_SC.l_cooler",
-      "source_kind": "dlg",
-      "text": "Every one of these has an owner.",
-      "tts_text": "Every one of these has an owner.",
-      "wav": "aoi_line_319.wav",
-      "mp3": "aoi_line_319.mp3",
-      "credits": 16,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 1.813,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.77,
-        "clipped_samples": 0,
-        "bytes": 174094
-      },
-      "mp3_bytes": 11324,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_320",
-      "kind": "line",
-      "source": "CAF_SC.l_bakery",
-      "source_kind": "dlg",
-      "text": "{slow}Not the whole school’s bread.{/slow} The whole school’s seats.",
-      "tts_text": "Not the whole school’s bread. The whole school’s seats.",
-      "wav": "aoi_line_320.wav",
-      "mp3": "aoi_line_320.mp3",
-      "credits": 27.500000000000004,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.68,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.78,
-        "clipped_samples": 0,
-        "bytes": 353324
-      },
-      "mp3_bytes": 22556,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_321",
       "kind": "line",
       "source": "CAF_SC.guard_lost",
@@ -6768,28 +6394,6 @@
         "bytes": 350678
       },
       "mp3_bytes": 22412,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_323",
-      "kind": "line",
-      "source": "CAF_SC.menu",
-      "source_kind": "dlg",
-      "text": "This is what he dropped off. He wants the whole school eating it.",
-      "tts_text": "This is what he dropped off. He wants the whole school eating it.",
-      "wav": "aoi_line_323.wav",
-      "mp3": "aoi_line_323.mp3",
-      "credits": 32.5,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.4,
-        "peak_dbfs": -1,
-        "rms_dbfs": -17.49,
-        "clipped_samples": 0,
-        "bytes": 422444
-      },
-      "mp3_bytes": 26876,
       "category": "story"
     },
     {
@@ -6944,28 +6548,6 @@
         "bytes": 309270
       },
       "mp3_bytes": 19820,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_334",
-      "kind": "line",
-      "source": "RACE_HS.board",
-      "source_kind": "dlg",
-      "text": "Scratched means pulled from the race. {slow}Nobody here left on their own.{/slow}",
-      "tts_text": "Scratched means pulled from the race. Nobody here left on their own.",
-      "wav": "aoi_line_334.wav",
-      "mp3": "aoi_line_334.mp3",
-      "credits": 34,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.351,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.13,
-        "clipped_samples": 0,
-        "bytes": 417698
-      },
-      "mp3_bytes": 26588,
       "category": "story"
     },
     {
@@ -7524,50 +7106,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_360",
-      "kind": "line",
-      "source": "FLD_SC.notes",
-      "source_kind": "dlg",
-      "text": "{slow}Days.{/slow}{p} He has been running for Gouki for days.",
-      "tts_text": "Days. ... He has been running for Gouki for days.",
-      "wav": "aoi_line_360.wav",
-      "mp3": "aoi_line_360.mp3",
-      "credits": 24.5,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.749,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.09,
-        "clipped_samples": 0,
-        "bytes": 359946
-      },
-      "mp3_bytes": 22988,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_361",
-      "kind": "line",
-      "source": "FLD_SC.notes",
-      "source_kind": "dlg",
-      "text": "{quiet}Gouki writes the orders. Bando signs them.{/quiet}",
-      "tts_text": "Gouki writes the orders. Bando signs them.",
-      "wav": "aoi_line_361.wav",
-      "mp3": "aoi_line_361.mp3",
-      "credits": 21.000000000000004,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 2.96,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.86,
-        "clipped_samples": 0,
-        "bytes": 284204
-      },
-      "mp3_bytes": 18236,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_362",
       "kind": "line",
       "source": "FLD_SC.surprise",
@@ -7920,28 +7458,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_378",
-      "kind": "line",
-      "source": "GYM_SC.board",
-      "source_kind": "dlg",
-      "text": "Student council enforcer. He likes signing things.",
-      "tts_text": "Student council enforcer. He likes signing things.",
-      "wav": "aoi_line_378.wav",
-      "mp3": "aoi_line_378.mp3",
-      "credits": 25,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.218,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.9,
-        "clipped_samples": 0,
-        "bytes": 309000
-      },
-      "mp3_bytes": 19820,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_379",
       "kind": "line",
       "source": "GYM_SC.in_concourse",
@@ -7964,28 +7480,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_380",
-      "kind": "line",
-      "source": "GYM_SC.annex",
-      "source_kind": "dlg",
-      "text": "Bring his trophies here. He left a trail on purpose.",
-      "tts_text": "Bring his trophies here. He left a trail on purpose.",
-      "wav": "aoi_line_380.wav",
-      "mp3": "aoi_line_380.mp3",
-      "credits": 26,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.835,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.6,
-        "clipped_samples": 0,
-        "bytes": 368228
-      },
-      "mp3_bytes": 23420,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_381",
       "kind": "line",
       "source": "GYM_SC.in_side",
@@ -8005,28 +7499,6 @@
         "bytes": 257354
       },
       "mp3_bytes": 16508,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_382",
-      "kind": "line",
-      "source": "GYM_SC.file",
-      "source_kind": "dlg",
-      "text": "{slow}He was never taken.{/slow}{p} He asked for this.",
-      "tts_text": "He was never taken. ... He asked for this.",
-      "wav": "aoi_line_382.wav",
-      "mp3": "aoi_line_382.mp3",
-      "credits": 21.000000000000004,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.36,
-        "peak_dbfs": -1,
-        "rms_dbfs": -21.17,
-        "clipped_samples": 0,
-        "bytes": 322604
-      },
-      "mp3_bytes": 20540,
       "category": "story"
     },
     {
@@ -8115,28 +7587,6 @@
         "bytes": 430124
       },
       "mp3_bytes": 27308,
-      "category": "story"
-    },
-    {
-      "id": "aoi_line_387",
-      "kind": "line",
-      "source": "GYM_SC.letter",
-      "source_kind": "dlg",
-      "text": "He’s proud of it. On the Main Court.",
-      "tts_text": "He’s proud of it. On the Main Court.",
-      "wav": "aoi_line_387.wav",
-      "mp3": "aoi_line_387.mp3",
-      "credits": 18,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 2.4,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.27,
-        "clipped_samples": 0,
-        "bytes": 230444
-      },
-      "mp3_bytes": 14780,
       "category": "story"
     },
     {
@@ -10828,23 +10278,11 @@
       "kind": "line",
       "id": "aoi_line_234"
     },
-    "He can’t hear us. Not until the lamp breaks.": {
-      "wav": "aoi_line_235.wav",
-      "mp3": "aoi_line_235.mp3",
-      "kind": "line",
-      "id": "aoi_line_235"
-    },
     "Mizuno’s got students in here somewhere.": {
       "wav": "aoi_line_236.wav",
       "mp3": "aoi_line_236.mp3",
       "kind": "line",
       "id": "aoi_line_236"
-    },
-    "And that pencil is the same hand as every return slip in this building. Mizuno’s. The last line is pressed harder.": {
-      "wav": "aoi_line_237.wav",
-      "mp3": "aoi_line_237.mp3",
-      "kind": "line",
-      "id": "aoi_line_237"
     },
     "Look at the floor. Same scuffs, same loop between the tables. Patrols.": {
       "wav": "aoi_line_238.wav",
@@ -10881,36 +10319,6 @@
       "mp3": "aoi_line_243.mp3",
       "kind": "line",
       "id": "aoi_line_243"
-    },
-    "Copies to D. Daimon. Every name on this went straight to the council.": {
-      "wav": "aoi_line_244.wav",
-      "mp3": "aoi_line_244.mp3",
-      "kind": "line",
-      "id": "aoi_line_244"
-    },
-    "Oct 14 is today. That’s when the nurse ran into him.": {
-      "wav": "aoi_line_245.wav",
-      "mp3": "aoi_line_245.mp3",
-      "kind": "line",
-      "id": "aoi_line_245"
-    },
-    "Gouki cut that crack. It runs from here to his gym.": {
-      "wav": "aoi_line_246.wav",
-      "mp3": "aoi_line_246.mp3",
-      "kind": "line",
-      "id": "aoi_line_246"
-    },
-    "The crack whispered to him. Gouki’s crack. He’d keep the back-room key in the key cabinet.": {
-      "wav": "aoi_line_247.wav",
-      "mp3": "aoi_line_247.mp3",
-      "kind": "line",
-      "id": "aoi_line_247"
-    },
-    "Someone called Big Daigo has the back-room key. Who’s that?": {
-      "wav": "aoi_line_248.wav",
-      "mp3": "aoi_line_248.mp3",
-      "kind": "line",
-      "id": "aoi_line_248"
     },
     "So your Big Daigo hid it with the tapes.": {
       "wav": "aoi_line_249.wav",
@@ -10960,18 +10368,6 @@
       "kind": "line",
       "id": "aoi_line_256"
     },
-    "Then we’re not too late. Not yet.": {
-      "wav": "aoi_line_257.wav",
-      "mp3": "aoi_line_257.mp3",
-      "kind": "line",
-      "id": "aoi_line_257"
-    },
-    "And no one tonight.": {
-      "wav": "aoi_line_258.wav",
-      "mp3": "aoi_line_258.mp3",
-      "kind": "line",
-      "id": "aoi_line_258"
-    },
     "Kazan.": {
       "wav": "aoi_line_259.wav",
       "mp3": "aoi_line_259.mp3",
@@ -10989,12 +10385,6 @@
       "mp3": "aoi_line_261.mp3",
       "kind": "line",
       "id": "aoi_line_261"
-    },
-    "The only room he can’t hear.": {
-      "wav": "aoi_line_262.wav",
-      "mp3": "aoi_line_262.mp3",
-      "kind": "line",
-      "id": "aoi_line_262"
     },
     "Leave him, Kazan. The students first.": {
       "wav": "aoi_line_263.wav",
@@ -11104,12 +10494,6 @@
       "kind": "line",
       "id": "aoi_line_280"
     },
-    "Three students, three studios. She’s using their work to hold the beat.": {
-      "wav": "aoi_line_281.wav",
-      "mp3": "aoi_line_281.mp3",
-      "kind": "line",
-      "id": "aoi_line_281"
-    },
     "The glaze table. If the colours keep her rhythm, we break it there.": {
       "wav": "aoi_line_282.wav",
       "mp3": "aoi_line_282.mp3",
@@ -11158,30 +10542,6 @@
       "kind": "line",
       "id": "aoi_line_289"
     },
-    "Hold still, Kazan. You want me to do this or not?": {
-      "wav": "aoi_line_290.wav",
-      "mp3": "aoi_line_290.mp3",
-      "kind": "line",
-      "id": "aoi_line_290"
-    },
-    "I’m drawing what’s in front of me.": {
-      "wav": "aoi_line_291.wav",
-      "mp3": "aoi_line_291.mp3",
-      "kind": "line",
-      "id": "aoi_line_291"
-    },
-    "No. I’m trying. You could try holding still.": {
-      "wav": "aoi_line_292.wav",
-      "mp3": "aoi_line_292.mp3",
-      "kind": "line",
-      "id": "aoi_line_292"
-    },
-    "{slow}…I can see that.{/slow} Doesn’t mean I’m done being angry with you.": {
-      "wav": "aoi_line_293.wav",
-      "mp3": "aoi_line_293.mp3",
-      "kind": "line",
-      "id": "aoi_line_293"
-    },
     "They were never yours, Kurosawa.": {
       "wav": "aoi_line_294.wav",
       "mp3": "aoi_line_294.mp3",
@@ -11205,12 +10565,6 @@
       "mp3": "aoi_line_297.mp3",
       "kind": "line",
       "id": "aoi_line_297"
-    },
-    "Every one of these has an owner.": {
-      "wav": "aoi_line_319.wav",
-      "mp3": "aoi_line_319.mp3",
-      "kind": "line",
-      "id": "aoi_line_319"
     },
     "Kazan. He’s cornered. What do you do?": {
       "wav": "aoi_line_300.wav",
@@ -11326,12 +10680,6 @@
       "kind": "line",
       "id": "aoi_line_318"
     },
-    "{slow}Not the whole school’s bread.{/slow} The whole school’s seats.": {
-      "wav": "aoi_line_320.wav",
-      "mp3": "aoi_line_320.mp3",
-      "kind": "line",
-      "id": "aoi_line_320"
-    },
     "He’s back on his rounds. Get behind him.": {
       "wav": "aoi_line_321.wav",
       "mp3": "aoi_line_321.mp3",
@@ -11343,12 +10691,6 @@
       "mp3": "aoi_line_322.mp3",
       "kind": "line",
       "id": "aoi_line_322"
-    },
-    "This is what he dropped off. He wants the whole school eating it.": {
-      "wav": "aoi_line_323.wav",
-      "mp3": "aoi_line_323.mp3",
-      "kind": "line",
-      "id": "aoi_line_323"
     },
     "The Kitchen has a disposal chute. Walk, Kazan. Don’t drop it.": {
       "wav": "aoi_line_324.wav",
@@ -11391,12 +10733,6 @@
       "mp3": "aoi_line_330.mp3",
       "kind": "line",
       "id": "aoi_line_330"
-    },
-    "Scratched means pulled from the race. {slow}Nobody here left on their own.{/slow}": {
-      "wav": "aoi_line_334.wav",
-      "mp3": "aoi_line_334.mp3",
-      "kind": "line",
-      "id": "aoi_line_334"
     },
     "Look at the bottom. Tonight’s heat. Those names aren’t scratched yet.": {
       "wav": "aoi_line_335.wav",
@@ -11548,18 +10884,6 @@
       "kind": "line",
       "id": "aoi_line_359"
     },
-    "{slow}Days.{/slow}{p} He has been running for Gouki for days.": {
-      "wav": "aoi_line_360.wav",
-      "mp3": "aoi_line_360.mp3",
-      "kind": "line",
-      "id": "aoi_line_360"
-    },
-    "{quiet}Gouki writes the orders. Bando signs them.{/quiet}": {
-      "wav": "aoi_line_361.wav",
-      "mp3": "aoi_line_361.mp3",
-      "kind": "line",
-      "id": "aoi_line_361"
-    },
     "Bando. Do not chase him.": {
       "wav": "aoi_line_362.wav",
       "mp3": "aoi_line_362.mp3",
@@ -11656,35 +10980,17 @@
       "kind": "line",
       "id": "aoi_line_377"
     },
-    "Student council enforcer. He likes signing things.": {
-      "wav": "aoi_line_378.wav",
-      "mp3": "aoi_line_378.mp3",
-      "kind": "line",
-      "id": "aoi_line_378"
-    },
     "{slow}That’s where it comes from.{/slow} Every time he gets up.": {
       "wav": "aoi_line_379.wav",
       "mp3": "aoi_line_379.mp3",
       "kind": "line",
       "id": "aoi_line_379"
     },
-    "Bring his trophies here. He left a trail on purpose.": {
-      "wav": "aoi_line_380.wav",
-      "mp3": "aoi_line_380.mp3",
-      "kind": "line",
-      "id": "aoi_line_380"
-    },
     "He practiced alone. He liked it that way.": {
       "wav": "aoi_line_381.wav",
       "mp3": "aoi_line_381.mp3",
       "kind": "line",
       "id": "aoi_line_381"
-    },
-    "{slow}He was never taken.{/slow}{p} He asked for this.": {
-      "wav": "aoi_line_382.wav",
-      "mp3": "aoi_line_382.mp3",
-      "kind": "line",
-      "id": "aoi_line_382"
     },
     "He fed it.{p} On purpose.{p} From the first day.": {
       "wav": "aoi_line_383.wav",
@@ -11709,12 +11015,6 @@
       "mp3": "aoi_line_386.mp3",
       "kind": "line",
       "id": "aoi_line_386"
-    },
-    "He’s proud of it. On the Main Court.": {
-      "wav": "aoi_line_387.wav",
-      "mp3": "aoi_line_387.mp3",
-      "kind": "line",
-      "id": "aoi_line_387"
     },
     "My family holds the broken seal. The Flame went to you. That still doesn’t make you right.": {
       "wav": "aoi_line_388.wav",

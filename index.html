@@ -30059,7 +30059,7 @@ function dlgPtUrl(key, mood) {
 }
 function dialog(html, btns, portrait, opt) {
   if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
-  var d = $('#wdlg'); W.dlg = true; W.path = []; W.arrive = null; W.run = false; W.stv = null; stickEnd(); save();
+  var d = $('#wdlg'); if (d) d._ffxSilent = (opt && opt.ffxSilent) || 0; W.dlg = true; W.path = []; W.arrive = null; W.run = false; W.stv = null; stickEnd(); save();
   /* only arm when a real touch/click just opened this box, so the same gesture cannot press a new button (iPhone). Programmatic opens stay immediately tappable. */
   if (!root._fffPtrArm) {
     root._fffPtrArm = 1;
@@ -31224,7 +31224,7 @@ function scene(id, pre, done, i) {
   var html = (who ? '<div class="sh' + (hype ? ' hype' : '') + (paint ? ' pt-hang' : '') + '">' + (ptUrl ? '<i class="pt2' + (who === 'gouki' && kn ? ' kneel' : '') + '"' + ((paint && typeof ptDecoded === 'function' && ptDecoded(paint)) || !paint ? ' style="background-image:url(' + ptUrl + ')"' : '') + '></i>' : '') + (pt && (who === 'ryo' || who === 'aoi') && GEAR ? gearPt(who) : '') + '<b class="snm">' + nm + '</b></div>' : '') +
     '<div class="tw' + (who ? '' : ' nar') + '">' + (who ? '<p class="q">' + (/^<(p|div|strong)\b/.test(txt) ? txt : '\u201c' + txt + '\u201d') + '</p>' : txt) + '</div>';
   var nxd = 0, nx = function () { if (nxd++) return; if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } };
-  dialog(html, [[last ? 'OK' : 'Next \u25b8', nx, 'hot']], null, { noPlace: 1 }); // v4.7: no "1 / 4" line counter
+  dialog(html, [[last ? 'OK' : 'Next \u25b8', nx, 'hot']], null, ln[2] && ln[2].ffxSilent ? { noPlace: 1, ffxSilent: ln[2].ffxSilent } : { noPlace: 1 }); // v4.7: no "1 / 4" line counter
   var d = $('#wdlg'); d.classList.add('scene'); if (paint) { d.classList.add('pt-up'); var slam = (mood === 'angry' || mood === 'rage' || (paL && mood === 'glare')) && !(mood === 'angry' && !(ln[2] && (ln[2].mood === 'angry' || ln[2].shout)) && !/\{shout\}/.test(String(ln[1]))); var pEl = d.querySelector('.pt2'); if (typeof ptDecoded === 'function' && !ptDecoded(paint) && typeof ptSetBust === 'function') ptSetBust(pEl, paint, slam ? function () { ptSlam(mood); } : null); else if (slam) ptSlam(mood); /* v6.5.64 angry: table-only angry lines swap the face without the slam; cold busts decode off the frame */ } else d.classList.remove('pt-up'); d.querySelectorAll('.wardens i').forEach(function (e, j) { var k = 'warden' + (j + 1) + '_fig'; e.style.backgroundImage = 'url(' + (IMG[k] || IMG.aoi_blade_fig) + ')'; e.classList.add('wd'); }); /* v4.10.1: the Wardens, three of Aoi's family */ d.dataset.ln = (i + 1) + ' / ' + L.length; /* tests read the line index here (nothing on screen) */ var tok = W.autoTok = (W.autoTok | 0) + 1, twb = d.querySelector('.tw'), alen = (twb.textContent || '').length; /* v6.5.4 t2218: the hold starts after typing and every pause, and the last line closes too. Choices, bond picks and prompts still wait. */
   var arm = function () { clearTimeout(W.autoT); if (!autoOn()) return; var ms = autoMs(alen); ev('world:auto:arm:' + ms + (last ? ':last' : ''));
     var go = function (why) { if (W.autoTok !== tok || !d.classList.contains('on') || !autoOn()) return; ev('world:auto:next:' + (i + 1) + (last ? ':last' : '') + (why || '')); close(); nx(); };
@@ -43917,7 +43917,7 @@ function sotaRecap() { var o = sotaS(), h = sotaHH(), p = sotaPend(); if (sotaGo
   if (!o.aoiAsk) { o.aoiAsk = 1; L.push(['aoi', 'Arai-kun. Who else have you told?'], ['s_boy', 'Nobody. Who\u2019d believe me?'], ['aoi', 'Keep it that way. Please.']); }
   ev('world:sota:recap:' + p.join(',')); return L; }
 function sotaVisit(k, P, first, next) { var o = sotaS(), h = sotaHH(), bk = SOTA_BK[k], due = !!(bk && sotaBriefDue(bk)), rc = sotaRecap(), L = [];
-  if (first) L = L.concat(P.first); else if (!due && !rc.length) L = L.concat(P.again);
+  if (first) L = L.concat(root.CH1_VOICE && root.CH1_VOICE.ffxSilence ? root.CH1_VOICE.ffxSilence(P.first) : P.first); else if (!due && !rc.length) L = L.concat(P.again);
   L = L.concat(rc);
   if (due) { o.br[bk] = 1; L = L.concat(sotaBrief(bk)); ev('world:sota:brief:' + bk); }
   if (h.taught) { var okB = due || o.br[bk] === 1;
@@ -77801,7 +77801,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     react(it); ev('world:mdep:look:' + it.sid);
     var L = it.ins.say || []; if (sealed() && it.ins.sayS) L = it.ins.sayS;
     if (!first && it.ins.again) L = [['', it.ins.again]];
-    if (L.length) later(260, function () { talk(L); }); }
+    if (L.length) later(260, function () { talk(it.ins.id === 'fork' && root.CH1_VOICE && root.CH1_VOICE.ffxSilence ? root.CH1_VOICE.ffxSilence(L) : L); }); }
 
   /* ---------- crew: living posts (max 3 per fight group), off-duty men that talk ----------
    * Every man is doing something natural for a freight depot, painted on the mdc_D pose sheet (tools/masadepot/crewart.py; the old purple bowler-hat Rider pose sheet was deleted, Issue #54:
