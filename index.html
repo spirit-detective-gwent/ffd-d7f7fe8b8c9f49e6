@@ -12349,6 +12349,16 @@ function tip(html) { var t = $('#tutTip'); if (!t || !html) return; var solo = !
   void t.offsetWidth; t.classList.add('pop'); } /* phone: clear of the action row and the big card. PC: the grid row between the turn bar and the preview */
 function tipOff() { var t = $('#tutTip'); if (t) t.className = ''; }
 function foeName(ch) { var b = ST.b, g = b && b.grp, i; if (g) for (i = 0; i < g.length; i++) if (g[i].ch === ch && g[i].nm) return g[i].nm; if (b && b.s[1] && b.s[1].ch === ch && b.s[1].nm) return b.s[1].nm; return (CH[ch] && CH[ch].name) || ''; }
+/* GGD-571: Ch1 sub-boss hits (Mizuno Hand Blast / Spirit Surge, Mai brush, Kurata tray counter / slashes / AYCE) restart the
+ * player's hurt pose on the painted hero actually drawn on stage. They used to pass figOf(0), which is the fighter record
+ * ST.figP, not the #pFig element: P2_STAND.start() first calls stop() (hiding #p2Stand / #p2aStand) and then throws on
+ * getBoundingClientRect, so the live hero stayed invisible (the old #pFig is hidden while body.p2-live). */
+function ch1SubbossHeroHurt() {
+  var pf = document.getElementById('pFig');
+  if (!pf) return;
+  if (ST.me === 'aoi' && root.P2A_STAND) root.P2A_STAND.start('hurt', pf, 0);
+  else if (root.P2_STAND) root.P2_STAND.start('hurt', pf, 0);
+}
 /* MIZUNO_OVERHAUL_JS_BEGIN */
 var MZB = null;
 var MIZ_ART = {
@@ -12611,7 +12621,7 @@ async function mizHeavySurge() {
   me.hp = Math.max(0, me.hp - dmg);
   ev('hit:0:' + dmg);
   if (dmg > 0) {
-    try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP2) {}
+    try { ch1SubbossHeroHurt(); } catch (eP2) {}
     try { AU.play(hurtOf(0), { gain: 0.85 }); AU.play('hit', { gain: 0.95, rate: 0.66 }); } catch (eH) {}
     bigShake();
     mizVig(true);
@@ -12674,7 +12684,7 @@ async function mizCorruptedBlast() {
   me.hp = Math.max(0, me.hp - dmg);
   ev('hit:0:' + dmg);
   if (dmg > 0) {
-    try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP2) {}
+    try { ch1SubbossHeroHurt(); } catch (eP2) {}
     try { AU.play(hurtOf(0), { gain: 0.72 }); AU.play('hit', { gain: 0.85, rate: 0.76 }); } catch (eH) {}
     bigShake();
     mizVig(true);
@@ -12969,7 +12979,7 @@ async function maiBrushSweep() {
   me.hp = Math.max(0, me.hp - dmg);
   ev('hit:0:' + dmg);
   ev('mai:brush:hit:' + dmg);
-  try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP2) {}
+  try { ch1SubbossHeroHurt(); } catch (eP2) {}
   try { AU.play(hurtOf(0), { gain: 0.8 }); AU.play('hit', { gain: 0.92, rate: 0.78 }); } catch (eH) {}
   bigShake();
   try { sparks(195, 520, '#ff6ec8', 22); sparks(195, 520, '#b940ff', 14); } catch (eS2) {}
@@ -13149,7 +13159,7 @@ async function kurHitMitigation(card, mv) {
     if (ST.b !== b) return;
     me.hp = Math.max(1, me.hp - 1);
     ev('kurata:tray:counter:1');
-    try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP2) {}
+    try { ch1SubbossHeroHurt(); } catch (eP2) {}
     try { AU.play('tap', { gain: 0.85 }); } catch (eC) {}
     try { sparks(195, 520, '#ffcf68', 10); } catch (eS2) {}
     try { floatAt(sideEl(0).querySelector('.fbody'), '-1 TRAY!', 'dmg', -24); } catch (eFlC) {}
@@ -13220,7 +13230,7 @@ async function kurAllYouCanEat() {
   addSlash(KUR_ART.sl1);
   addGouge(-16, -6, -12);
   try { AU.play('whoosh', { gain: 0.85, rate: 1.05 }); AU.play('hit', { gain: 0.85, rate: 0.9 }); } catch (e1) {}
-  try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP1) {}
+  try { ch1SubbossHeroHurt(); } catch (eP1) {}
   stageShake();
   try { sparks(180, 515, '#ff8830', 14); } catch (eSp1) {}
   await sleep(220);
@@ -13229,7 +13239,7 @@ async function kurAllYouCanEat() {
   addSlash(KUR_ART.sl2);
   addGouge(14, 4, 11);
   try { AU.play('whoosh', { gain: 0.88, rate: 0.95 }); AU.play('hit', { gain: 0.9, rate: 0.82 }); } catch (e2) {}
-  try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP2) {}
+  try { ch1SubbossHeroHurt(); } catch (eP2) {}
   stageShake();
   try { sparks(210, 520, '#ff5520', 16); } catch (eSp2) {}
   /* ... brief suspense beat before BOOM */
@@ -13251,7 +13261,7 @@ async function kurAllYouCanEat() {
   me.hp = Math.max(0, me.hp - dmg);
   ev('hit:0:' + dmg);
   ev('kurata:ayce:hit:' + dmg);
-  try { if (root.P2_STAND && figOf(0)) root.P2_STAND.start('hurt', figOf(0), 0); } catch (eP3) {}
+  try { ch1SubbossHeroHurt(); } catch (eP3) {}
   try { AU.play(hurtOf(0), { gain: 0.85 }); AU.play('hit', { gain: 0.98, rate: 0.6 }); AU.play('fist', { gain: 0.78, rate: 0.65 }); } catch (e3) {}
   bigShake();
   hitStopMs(85);
