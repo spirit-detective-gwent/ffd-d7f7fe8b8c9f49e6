@@ -132514,7 +132514,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     }
     if (s.indexOf('match:end') === 0) { stop('match-end', true); V.match = null; return; }
     if (s === 'story:back' || s === 'story:quit' || s === 'vc:leave') { stop('back'); V.match = null; return; }
-    if (s === 'ff' || s === 'input:attack:ff' || s === 'fin:skip') { if (V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'start' && V.cur.kind !== 'exchange') stop('skip'); return; }
+    if (s === 'ff' || s === 'input:attack:ff' || s === 'fin:skip') { /* GG-399 (Ernest t6227u): a screen tap in battle (tap-to-fast-forward / finisher skip) no longer cuts any battle voice */ return; }
   }
   function hookEvents() {
     var st = S(); if (!st || !st.events || st.events.__bv) return;
@@ -132540,8 +132540,10 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   document.addEventListener('pointerdown', function (e) {
     try {
       var t = e.target; if (!t || !t.closest) return;
-      if (t.closest('#gMenu') || t.closest('#quit') || t.closest('.back') || t.closest('#rMap')) { stop('menu'); return; }
-      if (t.closest('#game') && S() && S().anim && V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'exchange') stop('skip');
+      /* GG-399 (Ernest t6227u): touching the screen in battle (board, cards, HUD, battle menu button) never cuts a battle voice. Only the victory-card voice may still be skipped by a tap; leaving the battle / result still stops voices through the match-end / back / vc:leave events. */
+      if (V.cur && V.cur.kind === 'victory' && (t.closest('#result') || t.closest('#vPose') || t.closest('#smRes') || t.closest('.smres') || (t.closest('#game') && S() && S().b && S().b.over))) stop('skip');
+      /* GG-399: actually leaving the battle still stops battle voices. A non-story duel quit (#quit / phone "Quit match") goes to the title without a match-end / back event; story quits already stop through story:quit / story:back. Opening the battle menu or going Back from it never stops a voice. */
+      if (t.closest('#quit') || t.closest('#settings [data-a="quit"]')) stop('quit');
     } catch (e2) {}
   }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop('hidden'); });
