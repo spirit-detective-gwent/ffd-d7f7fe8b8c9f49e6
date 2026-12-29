@@ -30,9 +30,12 @@ async def lose(pg):
         r = await ev(pg, ST)
         if 'on' in r['res'].split() and (r['acts'] or i > 12): break
     await pg.wait_for_timeout(300)
-    for i in range(4):  # the defeat moment has its own section (G); here tap through it to the menu
+    # The defeat moment has its own section (G). Fresh saves must watch it through; only NG+ can skip.
+    for i in range(80):
         if not await ev(pg, "!!document.getElementById('dft')"): break
-        await ev(pg, "root.FFF_DFT && FFF_DFT.skip(); 1"); await pg.wait_for_timeout(250)
+        if i < 4:
+            await ev(pg, "root.FFF_DFT && FFF_DFT.skip(); 1")
+        await pg.wait_for_timeout(250)
     await pg.wait_for_timeout(700); return await ev(pg, ST)
 async def reloaded(pg, ms=15000):
     for i in range(ms // 300):

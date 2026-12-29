@@ -31715,8 +31715,11 @@ function matRun(steps, done, partner, opt) { opt = opt || {}; var tok = (W.matTo
   var prev = document.getElementById('matskip'); if (prev) prev.remove();
   var el = document.createElement('div'); el.id = 'matskip'; el.style.cssText = 'position:fixed;inset:0;z-index:75;background:transparent'; document.body.appendChild(el);
   function alive() { return !dead && W.matTok === tok; }
-  function finish(skipped) { if (!alive()) return; dead = true; W.matTok++; matClear(r); if (a === W.aoi) matClear(a); else { matClear(a); if (typeof g5GenjiOff === 'function') g5GenjiOff(a); } if (W.matZ) { W.matZ = 0; teachZoomOff(); } r.x = home.rx; r.y = home.ry; r.dir = home.rd; a.x = home.ax; a.y = home.ay; a.dir = home.ad; place(r, 0); place(a, 0); W.cut = 0; if (el.parentNode) el.remove(); if (!skipped && !opt.quiet) AU.play('pl_heal', { gain: 0.32 }); ev('world:mat:end:' + (skipped ? 'skip' : 'play')); if (done) done(); }
-  el.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); finish(true); }, true);
+  function finish(skipped) { if (!alive()) return; dead = true; if (window.FFF_NGSKIP) window.FFF_NGSKIP.disarm('ch1:matRun');  W.matTok++; matClear(r); if (a === W.aoi) matClear(a); else { matClear(a); if (typeof g5GenjiOff === 'function') g5GenjiOff(a); } if (W.matZ) { W.matZ = 0; teachZoomOff(); } r.x = home.rx; r.y = home.ry; r.dir = home.rd; a.x = home.ax; a.y = home.ay; a.dir = home.ad; place(r, 0); place(a, 0); W.cut = 0; if (el.parentNode) el.remove(); if (!skipped && !opt.quiet) AU.play('pl_heal', { gain: 0.32 }); ev('world:mat:end:' + (skipped ? 'skip' : 'play')); if (done) done(); }
+  el.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); }, true); /* skipping only through FFF_NGSKIP */
+  if (window.FFF_NGSKIP) window.FFF_NGSKIP.arm('ch1:matRun', { name: 'ch1:matRun', chapter: 'any', swallow: 1,
+    active: function () { return alive() && el.isConnected; },
+    skip: function () { if (SAVE && SAVE.ngp) { finish(true); } } });
   matStage(partner); var t = 0, beat = 0; steps.forEach(function (st) { var at = t; t += st.ms; setTimeout(function () { if (!alive()) return; W.matBeat = ++beat; st.go(); }, at); }); setTimeout(function () { if (alive()) finish(false); }, t); ev('world:mat:run:' + t); }
 /* --- spar cels and tiny motion helpers (all guarded by W.matTok) --- */
 var MG = { st: [[0, 0], [1, 0], [2, 0], [3, 0]], jab: [4, 0], cross: [6, 0], jab2: [2, 1], hook: [6, 0] /* the strip's own hook cel [5, 1] turns the head past profile (back of the hair over the face), so the hook is the cross cel thrown with a wider lean */, kick: [2, 2], hik: [5, 2], chm: [4, 2] };
@@ -31919,7 +31922,7 @@ function matGenjiDrill(move, done, opt) {
   function focusOn() { focus = document.createElement('i'); focus.id = 'teachfocus'; focus.style.cssText = 'left:-400px;top:-400px;width:2400px;height:2000px;background:radial-gradient(ellipse 340px 260px at ' + (M.cx + 400) + 'px ' + (M.sy - 40 + 400) + 'px,rgba(6,8,26,.18),rgba(3,4,16,.76) 100%)'; layer.appendChild(focus); fx.push(focus); void focus.offsetWidth; focus.style.opacity = '1'; lit(1); }
   function focusOff() { if (focus) focus.style.opacity = '0'; }
   function finish(skipped) {
-    if (dead || W.teachTok !== tok) return; dead = true; W.teachTok++;
+    if (dead || W.teachTok !== tok) return; dead = true; W.teachTok++; if (window.FFF_NGSKIP) window.FFF_NGSKIP.disarm('ch1:matGenjiDrill'); 
     timers.forEach(clearTimeout); timers = [];
     teachMusUp(); /* v6565 evolvemusic: a tap-skip cleared the T.back timer that lifts the hush, so the music stayed at 8% + 600 Hz low-pass for the rest of the session */
     lit(0); try { opnPoseEnd(stu); } catch (e0) {} if (typeof g5GenjiOff === 'function') g5GenjiOff(g);
@@ -31939,7 +31942,10 @@ function matGenjiDrill(move, done, opt) {
     if (!SAVE.genjiTeach) { SAVE.genjiTeach = 1; try { save(); } catch (e3) {} }
     if (done) done();
   }
-  skip.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); finish(true); }, true);
+  skip.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); }, true); /* skipping only through FFF_NGSKIP */
+  if (window.FFF_NGSKIP) window.FFF_NGSKIP.arm('ch1:matGenjiDrill', { name: 'ch1:matGenjiDrill', chapter: 'any', swallow: 1,
+    active: function () { return !dead && W.teachTok === tok && skip.isConnected; },
+    skip: function () { if (SAVE && SAVE.ngp) { finish(true); } } });
   if (par && par.el && par !== stu) { try { c2Face(par, M.hx, M.sy); } catch (eP) {} }
   /* the real card, in the stage (screen space). k = final scale. */
   function cardBox(k) { var w = document.createElement('div'); w.className = 'tccard'; var c = null;
@@ -104155,7 +104161,7 @@ function dftAt(ms, fn) { DFT.t.push(setTimeout(fn, ms)); }
 function dftClr() { DFT.t.forEach(clearTimeout); DFT.t = []; }
 function dftCls(c) { if (DFT.el) DFT.el.classList.add(c); }
 function dftSnd(k) { try { AU.play(k); } catch (e) {} }
-function dftKill() { try { if (root.CH1_VOICE) root.CH1_VOICE.stop('dft:kill'); } catch (eV) {} /* v6.7.32 */ dftClr(); var R = document.getElementById('result'); if (R) R.classList.remove('dft-on'); if (DFT.el && DFT.el.parentNode) DFT.el.remove(); DFT.el = null; DFT.ph = 0; DFT.chars = []; }
+function dftKill() { if (window.FFF_NGSKIP) window.FFF_NGSKIP.disarm('ch1:defeat');  try { if (root.CH1_VOICE) root.CH1_VOICE.stop('dft:kill'); } catch (eV) {} /* v6.7.32 */ dftClr(); var R = document.getElementById('result'); if (R) R.classList.remove('dft-on'); if (DFT.el && DFT.el.parentNode) DFT.el.remove(); DFT.el = null; DFT.ph = 0; DFT.chars = []; }
 function dftInfo(st, R, n) {
   var id = st.koLead || (st.foes || [])[0] || '', bid = CHAR_INTRO[id] ? id : String(id || '').replace(/g$/, ''), ci = CHAR_INTRO[bid] || {}, K = root.FFF_KO || {}, c = {};
   try { c = (root.ENGINE && root.ENGINE.chars && root.ENGINE.chars()[id]) || {}; } catch (e) {}
@@ -104185,7 +104191,7 @@ function dftPlay(st, R, n) {
     '<div id="dPlate"><div class="n"><b></b><small></small></div><div class="hp"><span>HP LEFT</span><u></u><span class="hn"></span></div></div>' +
     '<div id="dSay"><div class="tail"></div><div class="box"><div class="t"></div></div><div class="who"></div><div class="tick"></div></div>' +
     '<div id="dStamp"><span class="k">\u6557\u5317</span><span class="p">DEFEAT</span></div><div id="dLoss"><small>' + (I.boss ? 'BOSS FIGHT' : 'KNOCKED OUT') + '</small><b></b><em></em></div><div id="dChips"></div><div id="dSlash"></div>' +
-    '<div id="dHint">TAP TO SKIP</div></div></div><div id="dRflash"></div><div id="dFlash"></div>';
+    '</div></div><div id="dRflash"></div><div id="dFlash"></div>';
   var q = function (s) { return d.querySelector(s); };
   q('#dPlate b').textContent = I.name; if (String(I.name).length > 14) q('#dPlate b').style.fontSize = '21px'; q('#dPlate small').textContent = I.sub; q('#dSay .who').textContent = String(I.name).split(' ')[0];
   if (I.hp) { q('#dPlate .hn').textContent = I.hp[0] + '/' + I.hp[1]; q('#dPlate u').style.setProperty('--f', Math.round(I.hp[0] / Math.max(1, I.hp[1]) * 100) + '%'); } else q('#dPlate .hp').classList.add('no');
@@ -104195,7 +104201,10 @@ function dftPlay(st, R, n) {
   DFT.chars = dftText(q('#dSay .t'), I.line); DFT.voiceWho = I.who || I.bid; DFT.voiceLine = I.line; /* v6.7.32 */
   var sc = Math.min(window.innerWidth / 390, window.innerHeight / 844); q('.dstage').style.transform = 'scale(' + sc.toFixed(4) + ')';
   document.body.appendChild(d); DFT.el = d; DFT.R = R; DFT.ph = 0; R.classList.add('dft-on');
-  d.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); dftSkip(); }, true);
+  d.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); }, true); /* skipping only through FFF_NGSKIP */
+  if (window.FFF_NGSKIP) window.FFF_NGSKIP.arm('ch1:defeat', { name: 'ch1:defeat', chapter: 'any', swallow: 1,
+    active: function () { return DFT.el === d && DFT.ph < 3; },
+    skip: function () { if (SAVE && SAVE.ngp) { dftSkip(true); } } });
   void d.offsetWidth; dftCls('go'); ev('world:dft:show:' + (I.boss ? 'boss' : 'reg') + ':' + I.bid + ':' + n + (I.rep && DFT_REPEAT[I.bid] ? ':line2' : ''));
   if (I.rep) { /* the fast retry loop stays quick: no slam, straight to the portrait and the line (~2 s) */
     dftCls('s-gray'); dftCls('s-rays'); dftAt(120, function () { dftCls('s-dock'); dftCls('s-panel'); dftSnd('whoosh'); });
@@ -104214,9 +104223,10 @@ function dftType() { if (!DFT.el) return; DFT.ph = 1; dftCls('s-say'); try { if 
   (function step() { if (!DFT.el || DFT.ph !== 1) return; if (i < N) { DFT.chars[i].classList.add('on'); if (i % 3 === 0) dftSnd('tick'); i++; dftAt(34, step); } else dftDone(false); })(); }
 function dftDone(fast) { if (!DFT.el) return; dftClr(); DFT.chars.forEach(function (c) { c.classList.add('on'); }); DFT.ph = 2; dftCls('s-done'); ev('world:dft:line');
   dftAt(fast ? 650 : 1500, dftEnd); }
-function dftEnd() { var d = DFT.el; if (!d) return; dftClr(); DFT.ph = 3; d.classList.add('out'); var R = DFT.R; if (R) R.classList.remove('dft-on'); ev('world:dft:end');
+function dftEnd() { var d = DFT.el; if (!d) return; if (window.FFF_NGSKIP) window.FFF_NGSKIP.disarm('ch1:defeat');  dftClr(); DFT.ph = 3; d.classList.add('out'); var R = DFT.R; if (R) R.classList.remove('dft-on'); ev('world:dft:end');
   setTimeout(function () { if (DFT.el === d) dftKill(); var f = document.querySelector('#goActs [data-g="retry"]'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {} }, 400); }
-function dftSkip() { if (!DFT.el) return; ev('world:dft:skip:' + DFT.ph);
+function dftSkip(all) { if (!DFT.el || DFT.ph >= 3 || !(typeof SAVE !== 'undefined' && SAVE && SAVE.ngp)) return; ev('world:dft:skip:' + DFT.ph);
+  if (all === true) { try { if (root.CH1_VOICE) root.CH1_VOICE.stop('dft:kill'); } catch (eV) {} dftEnd(); return; }
   if (DFT.ph === 0) { dftClr(); var d = DFT.el; d.classList.add('skipping'); ['s-gray', 's-rays', 's-dock', 's-panel', 's-portrait', 's-name'].forEach(dftCls); setTimeout(function () { if (DFT.el === d) { d.classList.remove('skipping'); dftType(); } }, 60); return; }
   if (DFT.ph === 1) { dftDone(true); return; }
   if (DFT.ph === 2) { dftEnd(); return; } }
