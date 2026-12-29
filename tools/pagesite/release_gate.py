@@ -737,9 +737,9 @@ def run_build_checks(root, args):
     if os.path.exists(kgc):
         rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 900, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
             sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
-            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1)
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
         )))
     else:
         rows.append(Row('FAIL', 'ko_grounded_check', 'tools/scene_check/ko_grounded_check.py missing', 0, 0, 1))

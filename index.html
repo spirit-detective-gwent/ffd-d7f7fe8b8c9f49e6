@@ -1140,8 +1140,11 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
 .kopose.battleko{filter:grayscale(.35) saturate(.8)}
 .koshadow{position:fixed;z-index:30;height:14px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,0) 72%)}
 .koshadow.on{opacity:1}
-.koshadow.ch1g{height:auto;border-radius:50%;background:radial-gradient(ellipse 50% 74% at 50% 26%,rgba(0,0,0,.7) 0%,rgba(0,0,0,.58) 40%,rgba(0,0,0,.32) 68%,rgba(0,0,0,0) 100%)} /* v6.7.49 ko-ground: Ch1 lying bodies get a readable contact shadow on light floors */
-/* ko-ground: the thin inner occlusion line is hidden; the footprint ellipse itself carries the contact. Explicit 74% vertical radius: closest-side would stop the fade 26% below the centre, leaving the lower half of the ellipse empty. */
+.koshadow.ch1g{height:auto;border-radius:0;background:none;overflow:visible} /* v6.7.49 ko-ground: Ch1 lying bodies get a readable contact shadow on light floors */
+/* ko-ground (Erik review, Dec 29): the Ch1 shadow is a silhouette copy of the lying sprite (blurred, darkened, 1-2 px down) plus a faint ambient copy, not an ellipse below the body. */
+.koshadow.ch1g img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.koshadow.ch1g img.kocontact{filter:brightness(0) blur(2px);opacity:.78;transform:translateY(1.5px)}
+.koshadow.ch1g img.koambient{filter:brightness(0) blur(5px);opacity:.22}
 .kodust{position:fixed;z-index:29;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(112,96,78,.78),rgba(128,112,92,.46) 60%,rgba(128,112,92,0) 100%);opacity:0;animation:kodust .55s ease-out forwards}
 @keyframes kodust{0%{opacity:0;transform:scale(.4)}18%{opacity:.85}100%{opacity:0;transform:scale(1.7) translateY(-4px)}}
 .kopose.on{opacity:1}body.hlko-p #p2Stand,body.hlko-p #p2aStand{visibility:hidden !important}.kopose.on.out{opacity:0}
@@ -16860,7 +16863,17 @@ function koLandBeat(el, sh, cx, floor, s, G, sq) {
 function koFigH(stand, fb) { var cv = stand && stand.querySelector('canvas'), r = cv && cv.getBoundingClientRect(); return (r && r.height > 20) ? r.height : fb; }
 function koShadowHug(sh, left0, floor, s, G) { if (!sh) return; var L = (G.x1 - G.x0) * s, ht = Math.max(8, Math.round(26 * s));
   if (koCh1Ground() && sh.classList.contains('koshadow') && !sh.classList.contains('hlkosh')) { /* v6.7.49 ko-ground: Ch1 contact shadow, wider and taller, reaching below the body */
-    var h1 = Math.max(26, Math.round(87 * s)), w1 = Math.round(L * 1.14); sh.classList.add('ch1g'); /* shadow E: footprint ellipse ~32 px tall, ~80 px wide, its 26% line on the contact row, reaching well below the body */
+    sh.classList.add('ch1g'); /* silhouette contact shadow: hugs the body's own outline, darkest under the torso and limbs */
+    var pose = sh.nextElementSibling && sh.nextElementSibling.classList && sh.nextElementSibling.classList.contains('kopose') ? sh.nextElementSibling : null;
+    if (!pose) { var all = document.querySelectorAll('.kopose.down.paintedko'); pose = all[all.length - 1] || null; }
+    if (pose) {
+      sh.style.left = pose.style.left; sh.style.top = pose.style.top; sh.style.width = pose.style.width; sh.style.height = pose.style.height;
+      sh.style.transformOrigin = pose.style.transformOrigin || ''; sh.style.transform = (pose.style.transform && pose.style.transform !== 'none') ? pose.style.transform : '';
+      var src = pose.getAttribute('src');
+      if (src && sh.dataset.sil !== src) { sh.dataset.sil = src; sh.innerHTML = '';
+        ['koambient', 'kocontact'].forEach(function (c) { var im = document.createElement('img'); im.className = c; im.alt = ''; im.src = src; sh.appendChild(im); }); }
+      return;
+    }
     sh.style.left = Math.round(left0 + (G.x0 + (G.x1 - G.x0) * 0.5) * s - w1 / 2) + 'px'; sh.style.width = w1 + 'px'; sh.style.height = h1 + 'px'; sh.style.top = Math.round(floor - h1 * 0.26) + 'px'; return; }
   sh.style.left = Math.round(left0 + (G.x0 + (G.x1 - G.x0) * 0.03) * s) + 'px'; sh.style.width = Math.round(L * 0.94) + 'px'; sh.style.height = ht + 'px'; sh.style.top = Math.round(floor - ht * 0.62) + 'px'; }
 /* v6.5.65 (Erik t497u) Alley Cat: the fight opens with the man you dropped still on the floor (his own painted lying pose, seated on

@@ -56,6 +56,39 @@ def to_screen(box, z, game):
     return [cx + (box[0] - cx) * z, box[1] * z, cx + (box[2] - cx) * z, box[3] * z]
 
 
+def shadow_shape(L, bb):
+    """Shadow darkness centroid vs body centroid, and shadow spread vs body width, from screenshot pixels.
+    Floor per row = median of the outer columns of a window around the body. Body pixels = very dark pixels inside the body box."""
+    x0, yt, x1, yb = [float(v) for v in bb]
+    bw = x1 - x0; bh = yb - yt
+    H, W = L.shape
+    X0 = max(0, int(x0 - 0.8 * bw)); X1 = min(W, int(x1 + 0.8 * bw)); Y0 = max(0, int(yt - 1.0 * bh)); Y1 = min(H, int(yb + 2.0 * bh))
+    sub = L[Y0:Y1, X0:X1]
+    k = max(4, (X1 - X0) // 6)
+    floor = np.median(np.concatenate([sub[:, :k], sub[:, -k:]], axis=1), axis=1)
+    d = (floor[:, None] - sub) / np.maximum(floor[:, None], 1)
+    yy, xx = np.mgrid[Y0:Y1, X0:X1]
+    bodypix = (sub < 0.42 * floor[:, None]) & (xx >= x0 - 1) & (xx <= x1 + 1) & (yy >= yt - 1) & (yy <= yb + 1)
+    if not bodypix.any():
+        return None
+    w = np.where((d > 0.06) & ~bodypix, d, 0.0)
+    if w.sum() <= 0:
+        return {'dy_frac': 0.0, 'spread': 0.0, 'shadow': 'none'}
+    cy = (w * yy).sum() / w.sum()
+    bcy = yy[bodypix].mean()
+    colw = w.sum(axis=0)
+    sig = colw > 0.20 * colw.max()
+    c = int(round((x0 + x1) / 2)) - X0
+    c = min(max(c, 0), len(sig) - 1)
+    lo = c
+    while lo > 0 and (sig[lo - 1] or (lo > 1 and sig[lo - 2])):
+        lo -= 1
+    hi = c
+    while hi < len(sig) - 1 and (sig[hi + 1] or (hi < len(sig) - 2 and sig[hi + 2])):
+        hi += 1
+    return {'dy_frac': round(float((cy - bcy) / bh), 2), 'spread': round(float((hi - lo + 1) / bw), 2)}
+
+
 def analyse(ref, frames, stage):
     """ref: (live screenshot, MEAS) taken during the live fight while the foe stands.
     frames: list of (settled screenshot, MEAS) of the lying pose before the victory zoom."""
@@ -108,8 +141,17 @@ def analyse(ref, frames, stage):
                move_px=round(float(moves), 1), body=[round(float(v), 1) for v in bb], src=ko[0].get('src'))
     if foot - yb > 4:
         fails.append('body floats %.1f px above standing foot line' % (foot - yb))
-    if drop < 18:
-        fails.append('shadow drop under body %.1f%% < 18%%' % drop)
+    shp = shadow_shape(L, bb)
+    if shp is None:
+        fails.append('shadow shape not measurable')
+    else:
+        out.update(shadow_dy_frac=shp['dy_frac'], shadow_spread=shp['spread'])
+        if shp.get('shadow') == 'none':
+            fails.append('no contact shadow around the body')
+        if shp['dy_frac'] > 0.25:
+            fails.append('shadow centroid %.2f of body height below body centroid > 0.25 (shadow sits below the body)' % shp['dy_frac'])
+        if shp['spread'] > 1.3:
+            fails.append('shadow spreads %.2f x body width > 1.3' % shp['spread'])
     if moves > 1:
         fails.append('body moved %.1f px after settling' % moves)
     out['fails'] = fails
