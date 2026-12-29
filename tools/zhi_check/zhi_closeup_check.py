@@ -96,9 +96,11 @@ async def run_one_special(pg, label, hero, foe_id, stem, save_proof=False):
     for _ in range(95):
         await pg.wait_for_timeout(55)
         st = await pg.evaluate("""(stem) => {
-            var a = window.__spDrawn || [];
-            var hi = a.filter(e => e.src.endsWith(stem + '_hi.webp')).length;
-            var hurt = a.filter(e => e.src.endsWith(stem + '_hurt_hi.webp')).length;
+            var isScared = (src, stem) => { var b = src.split('/').pop(); return b === stem + '_hi.webp' || b === stem + '_s1.webp' || new RegExp('^' + stem + '_(hi|s1)_L[0-3][.]webp$').test(b); };
+        var isHurt = (src, stem) => { var b = src.split('/').pop(); return b === stem + '_hurt_hi.webp' || new RegExp('^' + stem + '_hurt_hi_L[0-3][.]webp$').test(b); };
+        var a = window.__spDrawn || [];
+            var hi = a.filter(e => isScared(e.src, stem)).length;
+            var hurt = a.filter(e => isHurt(e.src, stem)).length;
             return { hi: hi, hurt: hurt };
         }""", stem)
         if save_proof and PROOF and st["hi"] >= 35 and not hi_shot:
@@ -115,9 +117,11 @@ async def run_one_special(pg, label, hero, foe_id, stem, save_proof=False):
             break
 
     counts = await pg.evaluate("""(stem) => {
+        var isScared = (src, stem) => { var b = src.split('/').pop(); return b === stem + '_hi.webp' || b === stem + '_s1.webp' || new RegExp('^' + stem + '_(hi|s1)_L[0-3][.]webp$').test(b); };
+        var isHurt = (src, stem) => { var b = src.split('/').pop(); return b === stem + '_hurt_hi.webp' || new RegExp('^' + stem + '_hurt_hi_L[0-3][.]webp$').test(b); };
         var a = window.__spDrawn || [];
-        var hi = a.filter(e => e.src.endsWith(stem + '_hi.webp'));
-        var hurt = a.filter(e => e.src.endsWith(stem + '_hurt_hi.webp'));
+        var hi = a.filter(e => isScared(e.src, stem));
+        var hurt = a.filter(e => isHurt(e.src, stem));
         return {
             hiN: hi.length, hurtN: hurt.length,
             hiFirst: hi.length ? hi[0].t : 0,
