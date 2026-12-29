@@ -13,13 +13,28 @@ Fails when, on a Ch1 stage:
 Chapter 2: the same KO is captured on Ch2 stages and compared pixel-for-pixel with the reference crops in
 tools/scene_check/ko_grounded_ref/ (made on 5184868c). Any difference fails.
 
-Usage: ko_grounded_check.py [--site ROOT] [--make-ref] [--no-ch2]
+Usage: ko_grounded_check.py [--site ROOT] [--make-ref] [--no-ch2] [--stages lib_hall,gym_side,gym_arena]
 """
 import argparse, asyncio, io, json, os, sys
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+CH1_STAGES = [
+    ('yard_rain', None, 'yard'),
+    ('lib_hall', 'dl_hall', 'roam'),
+    ('lib_archive', 'dl_archive', 'boss'),
+    ('art_studio', 'am_hall', 'roam'),
+    ('art_stage', 'am_stage', 'boss'),
+    ('cafe_line', 'cf_line', 'roam'),
+    ('cafe_dining', 'cf_dining', 'roam'),
+    ('store_bay', 'sf_bay', 'roam'),
+    ('store_track', 'sf_track', 'roam'),
+    ('gym_side', 'gy_side', 'roam'),
+    ('gym_arena', 'gy_arena', 'gouki'),
+]
+
 REF = os.path.join(HERE, 'ko_grounded_ref')
 
 HP = "(function(){var b=FFF_UI.ST.b;if(!b)return null;return {over:b.over,busy:FFF_UI.ST.busy,phase:FFF_UI.ST.phase,grp:(b.grp||[]).map(f=>[f.ch,f.hp])}})()"
@@ -217,7 +232,7 @@ MEAS = r"""() => {
 }"""
 
 
-async def run(site, make_ref, do_ch2):
+async def run(site, make_ref, do_ch2, stages=None):
     sys.path.insert(0, os.path.join(site, 'tools/testenv/hhtools'))
     import h, srv
     from playwright.async_api import async_playwright
@@ -280,10 +295,64 @@ async def run(site, make_ref, do_ch2):
             if state['ingame'] and state['over'] and idle < 15:
                 idle += 1
                 await pg.wait_for_timeout(400); continue
+            lingering = await pg.evaluate("()=>{var g=document.getElementById('game'); return document.querySelectorAll('.kopose').length>0 || !!(g && g.classList.contains('on'))}")
+            if lingering and idle < 30:
+                idle += 1
+                await pg.wait_for_timeout(400)
+                continue
+            if lingering:
+                await evj(pg, "try{backToMap()}catch(e){} 1")
+                await pg.wait_for_timeout(1200)
             return
+
+
+    async def enter_stage(pg, rid, kind):
+        if kind == 'yard':
+            await leave(pg)
+            await h.ev(pg, h.HUSH)
+            # Finished-run fixture empties the courtyard once Gouki is beaten.
+            await evj(pg, "SAVE.gouki=0;SAVE.ch1=0;1")
+            await evj(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;W.spawnT=0;1")
+            try:
+                await evj(pg, "if(W.inside){intExit()} 1")
+            except Exception:
+                pass
+            await pg.wait_for_timeout(800)
+            for _ in range(8):
+                await evj(pg, "try{spawnRoamer()}catch(e){} 1")
+            await pg.wait_for_timeout(400)
+            foes = await evj(pg, "(W.roam||[]).map(function(f){var s=f.s||{};return {key:f.id,id:f.id,x:s.x,y:s.y,yard:1}})")
+            return foes or []
+        if kind == 'boss':
+            # The Ch1 fixture has every mini-boss beaten (SAVE.mb), so the archive and stage bosses are gone.
+            await leave(pg)
+            await evj(pg, "SAVE.mb=SAVE.mb||{}; SAVE.mb.mb_lib=0; SAVE.mb.mb_art=0; SAVE.mb.mb_cafe=0; SAVE.mb.mb_field=0; 1")
+        if kind in ('gouki',) or rid == 'gy_side':
+            # The Ch1 fixture is a finished run (SAVE.gouki / SAVE.ch1), and gymPop spawns nobody once Gouki is beaten.
+            # Clear those marks so the Side Court roamers and the Main Court Gouki are present, as on a run that has not beaten him.
+            await leave(pg)
+            await evj(pg, "SAVE.gouki=0;SAVE.ch1=0;1")
+        foes = await enter(pg, rid)
+        if kind == 'gouki':
+            await evj(pg, "SAVE.dbl=1;SAVE.gkPh=1;1")
+            await evj(pg, "try{var S=gymS();S.e.press=1;GYM_SEALS.forEach(function(k){S.sl[k]=1})}catch(e){} try{dgPop()}catch(e2){} 1")
+            await pg.wait_for_timeout(500)
+            pos = await evj(pg, "(function(){var g=W.gymGouki||W.dgRelay; if(!g) return null; return {x:g.x,y:g.y,id:'gouki',boss:1}})()")
+            return [pos] if pos else []
+        if kind == 'boss' and not foes:
+            pos = await evj(pg, "(function(){var g=W.dgRelay; if(g&&g.x!=null) return {x:g.x,y:g.y,id:'relay',boss:1}; var ids=Object.keys(W.libN||{}); for(var i=0;i<ids.length;i++){var s=W.libN[ids[i]]; if(s&&s.x!=null&&/mizuno|mai|kurata|bando/.test(ids[i])) return {x:s.x,y:s.y,id:ids[i],boss:1}} return null})()")
+            return [pos] if pos else []
+        return foes or []
 
     async def enter(pg, rid):
         await leave(pg)
+        for _ in range(12):
+            lingering = await pg.evaluate("()=>{var g=document.getElementById('game'); return document.querySelectorAll('.kopose').length>0 || !!(g && (g.classList.contains('on') || g.classList.contains('vfinal')))}")
+            if not lingering:
+                break
+            await evj(pg, "try{backToMap()}catch(e){} 1")
+            await pg.wait_for_timeout(700)
+            await leave(pg)
         await h.ev(pg, h.HUSH)
         await evj(pg, RESET)
         await evj(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;1")
@@ -294,6 +363,43 @@ async def run(site, make_ref, do_ch2):
         await evj(pg, "W.dgF=[];dgPop();1")
         await pg.wait_for_timeout(600)
         return await evj(pg, FOES)
+
+
+    async def walk_boss(pg, foes):
+        f = foes[0]
+        await evj(pg, "(function(){var x=%f,y=%f; W.ryo.x=x; W.ryo.y=y+80; place(W.ryo,0); if(W.aoi){W.aoi.x=x+24;W.aoi.y=y+100; place(W.aoi,0);} W.path=[]; camera(true); return 1})()" % (f['x'], f['y']))
+        await pg.wait_for_timeout(200)
+        for i in range(16):
+            if await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
+                break
+            pos = await evj(pg, "(function(){var g=W.dgRelay; if(!g||!g.el){var ids=Object.keys(W.libN||{}); for(var i=0;i<ids.length;i++){if(/mizuno|mai|kurata|bando/.test(ids[i])&&W.libN[ids[i]].el){g=W.libN[ids[i]];break}}} if(!g||!g.el) return null; var a=g.el.getBoundingClientRect(); return [a.x+a.width/2, a.bottom-3]})()")
+            if not pos:
+                break
+            await tap(pg, min(370, max(20, pos[0])), min(784, max(60, pos[1])))
+            await pg.wait_for_timeout(500)
+        for k in range(30):
+            s = await hp(pg)
+            if s and (await cards(pg)) and not s['busy']:
+                break
+            await tap(pg, 195, 300); await pg.wait_for_timeout(400)
+
+    async def walk_yard(pg, foes):
+        f = foes[0]
+        await evj(pg, "(function(){var x=%f,y=%f; W.ryo.x=x; W.ryo.y=y+90; place(W.ryo,0); W.path=[]; camera(true); return 1})()" % (f['x'], f['y']))
+        await pg.wait_for_timeout(150)
+        for i in range(16):
+            if await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
+                break
+            pos = await evj(pg, "(function(){var f=(W.roam||[])[0]; if(!f||!f.s||!f.s.el) return null; var a=f.s.el.getBoundingClientRect(); return [a.x+a.width/2, a.bottom-3]})()")
+            if not pos:
+                break
+            await tap(pg, min(370, max(20, pos[0])), min(784, max(60, pos[1])))
+            await pg.wait_for_timeout(450)
+        for k in range(30):
+            s = await hp(pg)
+            if s and (await cards(pg)) and not s['busy']:
+                break
+            await tap(pg, 195, 300); await pg.wait_for_timeout(400)
 
     async def walk_in(pg, foes):
         f = foes[0]
@@ -333,6 +439,13 @@ async def run(site, make_ref, do_ch2):
           return {down:d.length,ended:!!(b&&(b.over||(defeated&&d.length)))};}""")
 
     async def play_one(pg):
+        grp = await evj(pg, "(function(){var b=FFF_UI.ST.b; return (b&&b.grp||[]).map(function(f){return [f.ch||f.id, f.hp]})})()")
+        if isinstance(grp, list) and len(grp) > 1 and any((g[1] or 0) > 0 for g in grp[1:]):
+            chips = await pg.evaluate("()=>[...document.querySelectorAll('#foeRow .fchip')].map(e=>{var r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width}})")
+            idx = next((i for i, g in enumerate(grp) if i > 0 and (g[1] or 0) > 0), None)
+            if idx is not None and chips and idx < len(chips) and chips[idx]['w'] > 2:
+                await tap(pg, chips[idx]['x'], chips[idx]['y'])
+                await pg.wait_for_timeout(250)
         cs = await cards(pg)
         if not cs:
             return
@@ -354,7 +467,7 @@ async def run(site, make_ref, do_ch2):
         import time
         ref = None
         t0 = time.time()
-        while time.time() - t0 < 170:
+        while time.time() - t0 < (420 if stage == 'gym_arena' else 170):
             d = await down_state(pg)
             if d['ended']:
                 break
@@ -424,19 +537,71 @@ async def run(site, make_ref, do_ch2):
     async with async_playwright() as p:
         save = json.load(open(os.path.join(site, 'tools/testenv/hhtools/save_c1.json')))
         b, pg = await boot(p, save)
-        for stage, rid in [('lib_hall', 'dl_hall'), ('art_studio', 'am_hall')]:
-            foes = await enter(pg, rid)
+        disk = sorted(fn[len('bt_ch1_'):-5] for fn in os.listdir(os.path.join(site, 'world')) if fn.startswith('bt_ch1_') and fn.endswith('.webp'))
+        known = [st for st, _rid, _kind in CH1_STAGES]
+        if disk != sorted(known):
+            results.append({'stage': 'disk', 'fails': ['bt_ch1 stage files on disk %s do not match the check list %s' % (disk, sorted(known))]})
+        else:
+            results.append({'stage': 'disk', 'fails': [], 'files': disk})
+        want = stages or known
+        for stage, rid, kind in CH1_STAGES:
+            if stage not in want:
+                continue
+            if not os.path.isfile(os.path.join(site, 'world', 'bt_ch1_%s.webp' % stage)):
+                results.append({'stage': stage, 'fails': ['missing stage file world/bt_ch1_%s.webp' % stage]})
+                continue
+            foes = await enter_stage(pg, rid, kind)
             if not foes:
-                results.append({'stage': stage, 'err': 'no roamers', 'fails': ['no roamers']}); continue
-            await walk_in(pg, foes)
+                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+                diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+                try:
+                    await pg.screenshot(path=diag)
+                except Exception:
+                    diag = None
+                results.append({'stage': stage, 'err': 'no foe to fight', 'fails': ['KO not captured: no foe to fight'], 'diag': diag}); continue
+            if kind == 'gouki':
+                await evj(pg, "SAVE.dbl=1;SAVE.gkPh=1;gkFight();1")
+                await pg.wait_for_timeout(1800)
+                for _ in range(28):
+                    ready = await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)")
+                    cards_up = await pg.evaluate("()=>[...document.querySelectorAll('#hand .card, .card.hand')].some(e=>e.getBoundingClientRect().width>2)")
+                    if ready and cards_up:
+                        break
+                    keep = await pg.evaluate("""()=>{var box=document.getElementById('ngskip'); if(!box) return null; var cs=getComputedStyle(box); if(cs.display==='none'||cs.visibility==='hidden') return null; var b=[...box.querySelectorAll('*')].find(e=>/^keep watching$/i.test((e.textContent||'').trim()) && e.getBoundingClientRect().width>2); if(!b) return null; var r=b.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}""")
+                    if keep:
+                        await tap(pg, keep[0], keep[1])
+                    else:
+                        await tap(pg, 195, 620)
+                    await pg.wait_for_timeout(500)
+                await evj(pg, "(function(){ if(window.__keep) return 1; window.__keep=setInterval(function(){try{var b=FFF_UI.ST.b; if(b&&b.s&&b.s[0]&&!b.over){b.s[0].hp=b.s[0].max;}}catch(e){}},120); return 1})()")
+            elif kind == 'yard':
+                await walk_yard(pg, foes)
+            else:
+                await walk_in(pg, foes)
+                if kind == 'boss' and not await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
+                    await walk_boss(pg, foes)
             here = await evj(pg, "(W.inside&&W.inside.id)||''")
             stand, frames, k = await fight_ko(pg, stage)
             if not frames or stand is None:
-                results.append({'stage': stage, 'err': 'KO not captured', 'fails': ['KO not captured'], 'k': k}); continue
+                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+                diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+                try:
+                    await pg.screenshot(path=diag)
+                except Exception:
+                    diag = None
+                results.append({'stage': stage, 'err': 'KO not captured', 'fails': ['KO not captured'], 'k': k, 'diag': diag}); continue
             r = analyse(stand, frames, stage)
             r['room'] = k['room']; r['src'] = k['src']; r['inside'] = here
-            if k['room'] != stage:
+            if k['room'] != ('1' if stage == 'yard_rain' else stage):
                 r.setdefault('fails', []).append('wrong stage: expected %s, got %s' % (stage, k['room']))
+            if r.get('fails'):
+                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+                diag = '/tmp/ko_grounded_out/%s_fail.png' % stage
+                try:
+                    frames[0][0].save(diag)
+                except Exception:
+                    await pg.screenshot(path=diag)
+                r['diag'] = diag
             results.append(r)
             os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
             frames[0][0].save('/tmp/ko_grounded_out/%s_ko.png' % stage)
@@ -564,9 +729,11 @@ def main():
     ap.add_argument('--make-ref', action='store_true')
     ap.add_argument('--ch2', action='store_true', help='also compare a Ch2 KO crop with the reference')
     ap.add_argument('--no-ch2', action='store_true', help=argparse.SUPPRESS)
+    ap.add_argument('--stages', default='', help='comma-separated bt_ch1 stage keys to run')
     a = ap.parse_args()
     res = [fallback_check(os.path.abspath(a.site))]
-    res += asyncio.run(run(os.path.abspath(a.site), a.make_ref, a.ch2))
+    stages = [x.strip() for x in a.stages.split(',') if x.strip()] or None
+    res += asyncio.run(run(os.path.abspath(a.site), a.make_ref, a.ch2, stages))
     nf = 0
     for r in res:
         ok = not r.get('fails')
