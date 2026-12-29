@@ -29431,6 +29431,7 @@ function aoiDullFace(A) {
   if (A) { rd = A.rd; ad = A.ad; }
   if (r.dir !== rd || a.dir !== ad || !A) {
     r.dir = rd; a.dir = ad;
+    a._ufDir = ad; a._ftr = []; /* v6.7.50: the scene owns Aoi's facing; the RL-20 end-of-frame facing must not restore her last travel facing */
     animWalk(r, 0); animWalk(a, 0); place(r, 0); place(a, 0);
   }
 }
