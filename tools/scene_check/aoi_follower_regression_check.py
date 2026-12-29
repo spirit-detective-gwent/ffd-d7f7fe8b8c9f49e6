@@ -11,6 +11,7 @@ For each follower it asserts:
     changes while the follower is stopped,
   - a stopped follower is painted on its own walk sheet's standing frame,
   - no settle creep: after the follower stops while the leader stays idle, it does not move again,
+  - while the leader moves, the follower does not travel against his direction for 3+ frames or 3+ px,
   - no standing-frame slide: the follower does not translate more than 0.5 px while drawn on a
     held standing frame.
 
@@ -43,14 +44,66 @@ LOG = r"""(function(){ if (window.__flwLg) return 1; window.__flwLg = [];
   requestAnimationFrame(tick); })(); return 1 })()"""
 
 
-def xrev(log):
-    out, prev = [], 0
+MAX_OPP_FRAMES = 3   # a streak of this many frames moving against the leader fails
+MAX_OPP_PX = 3.0     # or this many px of opposite travel in one streak
+
+
+def opposite(log):
+    """RL-20 wrong-way detour: while the leader moves, streaks where the follower's displacement
+    points against the leader's smoothed travel (dot < -0.05). Same measure as the detour probe."""
+    streaks, cur = [], None
+    lvx = lvy = 0.0
     for k in range(1, len(log)):
         e, p = log[k], log[k - 1]
         if e[15] != p[15]:
-            prev = 0
+            cur = None; lvx = lvy = 0.0; continue
+        rdx, rdy = e[1] - p[1], e[2] - p[2]
+        lvx = lvx * 0.6 + rdx; lvy = lvy * 0.6 + rdy
+        adx, ady = e[7] - p[7], e[8] - p[8]
+        if math.hypot(adx, ady) > 30 or math.hypot(rdx, rdy) > 30:
+            cur = None; continue
+        if not e[3]:
+            cur = None; continue
+        n = math.hypot(lvx, lvy)
+        if n < 0.3:
+            continue
+        along = (adx * lvx + ady * lvy) / n
+        rn = math.hypot(rdx, rdy)
+        inst_along = (adx * rdx + ady * rdy) / rn if rn >= 0.3 else along
+        if along < -0.05 and inst_along < -0.05:
+            if cur is None:
+                cur = {'t0': e[0], 'frames': 0, 'px': 0.0, 'room': e[15]}
+                streaks.append(cur)
+            cur['frames'] += 1; cur['px'] += -along
+        elif along > 0.05 or math.hypot(adx, ady) < 0.05:
+            cur = None
+    big = [s for s in streaks if s['frames'] >= MAX_OPP_FRAMES or s['px'] >= MAX_OPP_PX]
+    return streaks, big
+
+
+STAND_RESET_MS = 100  # follower still this long = standing; a direction held from before the stand is not carried over
+
+
+def xrev(log):
+    """x reversals while the leader moves. If the follower stood still (>= STAND_RESET_MS) between two
+    opposite x moves, the old direction is forgotten, so starting off the other way after a stand is not a reversal.
+    A one- or two-frame pause inside a back-and-forth jitter does not reset it, so real reversals still count."""
+    out, prev = [], 0
+    still_since = None
+    for k in range(1, len(log)):
+        e, p = log[k], log[k - 1]
+        if e[15] != p[15]:
+            prev = 0; still_since = None
             continue
         dx = e[7] - p[7]
+        moved = math.hypot(dx, e[8] - p[8]) >= 0.15
+        if not moved:
+            if still_since is None:
+                still_since = p[0]
+            if e[0] - still_since >= STAND_RESET_MS:
+                prev = 0
+        else:
+            still_since = None
         if e[3] and abs(dx) > 0.3:
             sg = 1 if dx > 0 else -1
             if prev and sg != prev:
@@ -59,6 +112,26 @@ def xrev(log):
         elif not e[3]:
             prev = 0
     return out
+
+
+MAX_OVERLAP_FRAMES = 6  # body boxes overlapping this many consecutive samples (~100 ms) fails
+
+
+def overlap(log):
+    """Leader and follower body boxes overlapping at the same depth (feet at y, zIndex = 100 + y): |dx| < 34 and |dy| < 22.
+    Returns (longest streak in samples, number of streaks longer than MAX_OVERLAP_FRAMES, details)."""
+    runs, cur = [], None
+    for e in log:
+        ov = abs(e[7] - e[1]) < 34 and abs(e[8] - e[2]) < 22 and not e[16]
+        if ov:
+            if cur is None:
+                cur = {'t0': e[0], 't1': e[0], 'n': 0, 'room': e[15]}
+                runs.append(cur)
+            cur['t1'] = e[0]; cur['n'] += 1
+        else:
+            cur = None
+    bad = [c for c in runs if c['n'] > MAX_OVERLAP_FRAMES]
+    return max([c['n'] for c in runs] or [0]), bad
 
 
 def facing(log):
@@ -263,12 +336,14 @@ def judge(label, who, log, expect_follower):
         fails.append('%s: only %d samples' % (label, len(log)))
         return passes, fails
     xr = xrev(log)
+    opp, opp_big = opposite(log)
+    ov_max, ov_bad = overlap(log)
     raw, bad, stopped, det = facing(log)
     pose = still_pose(log)
     sl = slide(log)
     rs = restarts(log)
-    nums = 'xrev %d, facing flip-flops raw %d / unnatural %d, facing changes while stopped %d, stopped non-standing %d, standing slide %d, settle restarts %d' % (
-        len(xr), raw, bad, stopped, len(pose), len(sl), len(rs))
+    nums = 'xrev %d, facing flip-flops raw %d / unnatural %d, facing changes while stopped %d, stopped non-standing %d, standing slide %d, settle restarts %d, opposite streaks %d / significant %d (max %d frames, %.1f px), overlap longest %d samples / streaks over %d: %d' % (
+        len(xr), raw, bad, stopped, len(pose), len(sl), len(rs), len(opp), len(opp_big), max([o['frames'] for o in opp] or [0]), max([o['px'] for o in opp] or [0]), ov_max, MAX_OVERLAP_FRAMES, len(ov_bad))
     checks = [
         (len(xr) <= MAX_XREV, 'reversals', '%d x reversals while the leader moves (limit %d)' % (len(xr), MAX_XREV)),
         (bad <= MAX_UNNATURAL_FACE, 'facing', '%d unnatural facing flip-flops (limit %d); raw A-B-A %d' % (bad, MAX_UNNATURAL_FACE, raw)),
@@ -276,6 +351,8 @@ def judge(label, who, log, expect_follower):
         (len(pose) <= MAX_STILL_POSE, 'standing pose', '%d stopped frames not on a standing frame (limit %d)%s' % (len(pose), MAX_STILL_POSE, ('; first %s' % (pose[0],)) if pose else '')),
         (len(sl) <= MAX_SLIDE, 'slide', '%d standing-frame slides (limit %d)%s' % (len(sl), MAX_SLIDE, ('; first %s' % (sl[0],)) if sl else '')),
         (len(rs) <= MAX_RESTART, 'settle creep', '%d settle restarts (limit %d)%s' % (len(rs), MAX_RESTART, ('; first %s' % (rs[0],)) if rs else '')),
+        (len(opp_big) == 0, 'opposite direction', '%d streaks moving against the leader for >= %d frames or >= %.1f px (limit 0)%s' % (len(opp_big), MAX_OPP_FRAMES, MAX_OPP_PX, ('; first %s' % ([(o['t0'], o['room'], o['frames'], round(o['px'], 1)) for o in opp_big[:4]],)) if opp_big else '')),
+        (len(ov_bad) == 0, 'overlap', '%d stretches where the leader and follower boxes overlap for more than %d samples (longest %d)%s' % (len(ov_bad), MAX_OVERLAP_FRAMES, ov_max, ('; first %s' % ([(c['t0'], c['room'], c['n']) for c in ov_bad[:4]],)) if ov_bad else '')),
     ]
     for ok, name, msg in checks:
         line = '%s %s: %s' % (label, name, msg)

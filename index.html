@@ -26447,17 +26447,19 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
   if (dd > 0.001 && _fd0 < 150) { /* GGD-566: never walk through Ryo to reach a settle spot: keep >= 26 px between feet, go around him if a side is open */
     var _ux = dx / dd, _uy = dy / dd, _probe = Math.min(dd, 10);
     var _fd1 = Math.hypot(a.x + _ux * _probe - r.x, a.y + _uy * _probe - r.y);
-    if (_fd1 < _fd0 && (_fd1 < 26 || _fd0 < 26)) {
+    var _sameD1 = Math.abs(a.x + _ux * 10 - r.x) < 36 && Math.abs(a.y + _uy * 10 - r.y) < 24;
+    var _sameD0 = Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 24;
+    if ((_fd1 < _fd0 && (_fd1 < 36 || _fd0 < 36)) || _sameD1 || (_sameD0 && _fd1 < _fd0)) {
       var _best = null, _bd = 1e9;
       for (var _sg = -1; _sg <= 1; _sg += 2) {
         var _cx = a.x - _uy * _sg * 12, _cy = a.y + _ux * _sg * 12;
         if (!okAt(_cx, _cy)) continue;
-        if (Math.hypot(_cx - r.x, _cy - r.y) < Math.min(_fd0, 26)) continue;
+        if (Math.hypot(_cx - r.x, _cy - r.y) < Math.min(_fd0, 36) || (Math.abs(_cx - r.x) < 35 && Math.abs(_cy - r.y) < 23)) continue;
         var _toS = Math.hypot(gx - _cx, gy - _cy);
         if (_toS < _bd) { _bd = _toS; _best = [_cx, _cy]; }
       }
       if (!_best) { /* no open side step around Ryo */
-        if (okAt(a.x, a.y) && !aoiBoxOverlap(a.x, a.y, r.x, r.y)) { /* Aoi settle creep: she is already standing clear of Ryo, so this is her settle spot; she stops here for good instead of waiting un-settled for a later route refresh */
+        if (okAt(a.x, a.y) && (!aoiBoxOverlap(a.x, a.y, r.x, r.y) || (!(Math.abs(a.x - r.x) < 35 && Math.abs(a.y - r.y) < 23) && Math.hypot(a.x - r.x, a.y - r.y) <= 105))) { /* Aoi settle creep: she is already standing clear of Ryo, so this is her settle spot; she stops here for good instead of waiting un-settled for a later route refresh */
           S.spot = [a.x, a.y]; S.route = null; S.settled = true; S.dead = 1; S.stuck = 0;
           a.v = 0; a.moving = false; a.run = false; a.lean = 0;
           var _fx = r.x - a.x, _fy = r.y - a.y;
@@ -26537,6 +26539,7 @@ function aoiFaceUnified(a, r, dt) {
   } else {
     if (tr.length) a._ftr = [];
   }
+  if (a._lane && a._laneFace != null && dist >= 0.2) { a._ufDir = a._laneFace; a._ftr = []; } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
   a.dir = a._ufDir;
   if (a.dir !== before) { try { place(a, 0); } catch (eU) {} }
 }
@@ -26549,7 +26552,7 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (!found && t.length) { tx = t[0][0]; ty = t[0][1]; }
   /* If Aoi is ever on a blocked tile, walk back onto the nearest valid spot without snapping beside Ryo */
   if (!okAt(a.x, a.y)) { if (aoiUnstick(a, r, dt)) return; a.v = 0; a.moving = false; animWalk(a, 0); return; }
-  if (!r.moving && !W.hid && aoiIdleSettle(a, r, dt, tx, ty)) { a._rr = null; return; } /* GGD-566: Ryo idle: one cached settle spot steers Aoi; trail pull, reroute and separation push are off. RL-20: a reroute committed before the stop is dropped, so it cannot steer her the wrong way when he moves again */
+  if (!r.moving && !W.hid && aoiIdleSettle(a, r, dt, tx, ty)) { a._rr = null; a._lvv = null; a._lane = null; a._laneFace = null; return; } /* GGD-566: Ryo idle: one cached settle spot steers Aoi; trail pull, reroute and separation push are off. RL-20: a reroute committed before the stop is dropped, so it cannot steer her the wrong way when he moves again */
   a._idl = null;
   var dToT = Math.hypot(tx - a.x, ty - a.y), _trailX = tx, _trailY = ty, _rrFresh = null, _rrPath = null;
   if (dToT > 3 && (!aoiOkAt(tx, ty) || !followLineOk(a.x, a.y, tx, ty) || dToT > 160)) {
@@ -26648,7 +26651,7 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
     else if (!_rrFresh) a._rr = null;
   }
   var dx = tx - a.x, dy = ty - a.y, dd = Math.hypot(dx, dy);
-  if (!r.moving && dd < 6 && Math.hypot(a.x - r.x, a.y - r.y) >= 40) { a.v = 0; a.moving = false; a.lean = 0; animWalk(a, 0); return; }
+  if (!r.moving && dd < 6 && Math.hypot(a.x - r.x, a.y - r.y) >= 40) { a._lvv = null; a._lane = null; a._laneFace = null; a.v = 0; a.moving = false; a.lean = 0; animWalk(a, 0); return; }
   var want = dd < 1 ? 0 : Math.min(Math.max(SPEED * 1.25, (r.v || 0) * 1.2), dd * 5 + (r.v || 0) * 0.6);
   a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); /* GGD-566 gait hysteresis: switch walk/jog only after her speed has stayed on the other side of the threshold for 180 ms, so a sprint does not flicker between aoi_walk and aoi_jog */
   var _wantRun = !!(r.run && r.moving) || a.v > SPEED * 1.9, _nowG = performance.now(); /* GGD-566: follow Ryo's sprint so her jog starts and stays; her own speed only adds a jog if it is clearly a sprint, because the old 1.45 threshold chattered and the 180 ms hold then never committed */
@@ -26675,12 +26678,183 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   var _rSep = Math.hypot(a.x - r.x, a.y - r.y);
   if (_rSep < 40 && !W.hid) { var _sp = aoiNearestSafe(r.x, r.y, a.x, a.y, 42); if (_sp) { /* v6.7.42: ease Aoi out of Ryo instead of teleporting her (no visible snap) */ var _sx = _sp[0] - a.x, _sy = _sp[1] - a.y, _sd = Math.hypot(_sx, _sy), _cap = Math.max(1.5, 90 * dt); if (_sd > 0.01) { var _kk = Math.min(1, _cap / _sd), _nx2 = a.x + _sx * _kk, _ny2 = a.y + _sy * _kk; if (aoiOkAt(_nx2, _ny2) || okAt(_nx2, _ny2)) { a.x = _nx2; a.y = _ny2; } } } }
   a.moving = moved;
+  aoiNoWrongWay(a, r, dt); /* RL-20 wrong-way detour: while the leader moves, the follower never travels against his direction */
   aoiFaceStep(a, a._fx0, a._fy0, r, false); /* v6.7.14: facing decided BEFORE the sprite is painted, so data-dir matches this frame */
   var _ad = Math.hypot(a.x - a._fx0, a.y - a._fy0); /* GGD-566: the walk cycle advances by the distance she actually moved this frame, so her feet never slide */
   animWalk(a, _ad > 0.05 ? _ad : 0); /* RL-20 turn pause: a follower that did not move this frame is stopped, so it stands on its walk sheet's standing frame instead of freezing mid-stride on the jog sheet */
 }
 /* v6.7.14 fix2: Aoi's step toward her trail target is blocked by an obstacle straight ahead: step perpendicular (same step length)
    toward the side that gets round it. Keeps a chosen side for ~45 frames so she walks along the obstacle instead of dithering. */
+/* RL-20 wrong-way detour: the leader turns back toward the follower (who stands behind him on his old trail). The trail point
+   66 px back then lies along the old path, on the leader's far side, and the desk-aisle reroute can commit to a spot past him,
+   so the follower walked against his direction, through him, and stopped ~70 px on his far side facing away.
+   While the leader moves, any follower displacement against his travel is removed (the sideways part is kept).
+   - Follower ahead of or beside him: she stands still on her standing frame and lets him come to her, then falls in behind.
+     (A sideways step-aside was tried and dropped: it started while he was still far away, moved her ~26-30 px up and back on a
+     sprint, and could not clear his tall sprite box anyway.)
+   - Follower behind him: she is being pulled toward the stale trail point, so she walks after him along his travel instead,
+     up to his pace, and never past the point ~60 px behind him. */
+function aoiNoWrongWay(a, r, dt) {
+  if (!a || !r || a._fx0 == null) return;
+  var room = W.inside && W.inside.id;
+  if (!r.moving || W.hid || W.cut) { a._lvv = null; a._wwSide = null; if (!r.moving) { a._lane = null; a._laneFace = null; } aoiDeadband(a); a.moving = Math.hypot(a.x - a._fx0, a.y - a._fy0) >= 0.05 && a.moving; return; }
+  if (Math.hypot(a.x - a._fx0, a.y - a._fy0) > 30) return; /* placement / teleport */
+  var lv = a._lvv;
+  if (!lv || lv.room !== room) lv = a._lvv = { x: r.x, y: r.y, dx: 0, dy: 0, room: room };
+  lv.dx = lv.dx * 0.6 + (r.x - lv.x); lv.dy = lv.dy * 0.6 + (r.y - lv.y); lv.x = r.x; lv.y = r.y;
+  /* Use the leader's actual travel vector, not the nearest 4-way axis. On a diagonal sprint the axis snap
+     picked "down" while he ran down-right, so a follower walking left against him counted as sideways and was kept. */
+  var tv, lvn = Math.hypot(lv.dx, lv.dy);
+  if (lvn > 0.8) tv = [lv.dx / lvn, lv.dy / lvn];
+  else tv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
+  /* a straight walk carries a little smoothed drift from the previous leg; snap to the axis so a lane step stays perpendicular */
+  if (Math.abs(tv[0]) > 0.05 && Math.abs(tv[1]) < 0.2 * Math.abs(tv[0])) tv = [tv[0] < 0 ? -1 : 1, 0];
+  else if (Math.abs(tv[1]) > 0.05 && Math.abs(tv[0]) < 0.2 * Math.abs(tv[1])) tv = [0, tv[1] < 0 ? -1 : 1];
+  var stepL = Math.hypot(lv.dx, lv.dy) * 0.4; /* leader's step this frame (lv is a 0.6-smoothed sum) */
+  var mx = a.x - a._fx0, my = a.y - a._fy0, along = mx * tv[0] + my * tv[1];
+  var pulledBack = along < -0.05;
+  var ahead = (a._fx0 - r.x) * tv[0] + (a._fy0 - r.y) * tv[1];
+  if (pulledBack) {
+    if (ahead >= -24) {
+      /* ahead of or beside him: stand still and let him come to her (no sideways dodge) */
+      a.x = a._fx0; a.y = a._fy0;
+    } else {
+      /* behind him: drop only the part against his travel, keep the sideways part */
+      var nx = a.x - tv[0] * along, ny = a.y - tv[1] * along;
+      if (aoiOkAt(nx, ny) || okAt(nx, ny)) { a.x = nx; a.y = ny; } else { a.x = a._fx0; a.y = a._fy0; }
+    }
+  }
+  var lat = (a.x - r.x) * tv[1] - (a.y - r.y) * tv[0];
+  var closing = (a.x - r.x) * lv.dx + (a.y - r.y) * lv.dy > 0.5; /* leader moving toward the follower */
+  if (pulledBack && ahead < -24) {
+    var gap = -ahead - 60; /* how far she is beyond the ~60 px follow slot behind him */
+    var fw = Math.min(Math.max(gap, 0), Math.max(stepL, (r.v || 0) * (dt || 1 / 60)) * 1.15);
+    if (fw > 0.05) {
+      var fx = a.x + tv[0] * fw, fy = a.y + tv[1] * fw;
+      if ((aoiOkAt(fx, fy) || okAt(fx, fy)) && Math.hypot(fx - r.x, fy - r.y) > 30) { a.x = fx; a.y = fy; }
+    }
+  }
+  /* no step-aside: a follower ahead of the leader stands still (standing pose) and lets him come to her, then falls in behind */
+  if (ahead <= -20 || Math.abs(lat) >= 34) a._wwSide = null;
+  if (pulledBack && !a._wwSide) {
+    var rx2 = a.x - a._fx0, ry2 = a.y - a._fy0, sideLeft = rx2 * tv[1] - ry2 * tv[0];
+    if (Math.abs(sideLeft) < 0.6 && Math.abs(rx2 * tv[0] + ry2 * tv[1]) < 0.05) { a.x = a._fx0; a.y = a._fy0; }
+  }
+  aoiPassLane(a, r, dt, tv, stepL);
+  aoiKeepLaneClear(a, r, tv);
+  aoiDeadband(a);
+  var md = Math.hypot(a.x - a._fx0, a.y - a._fy0);
+  a.moving = md >= 0.05;
+}
+/* Passing lane: a follower standing ahead in the leader's lane would be walked straight through.
+   Instead she turns to face his travel and steps into a parallel lane, offset perpendicular to his travel by enough
+   that the ~34x86 sprite boxes no longer overlap (|dy| >= 32 when he walks across so feet are in separate depth lanes with proper z-sorting, |dx| >= 40 when he walks up/down),
+   so they read as passing beside each other with depth set by their feet. The step starts early (~230 px ahead, more on a
+   sprint) and never goes against his travel. If neither side lane is free (walls, doors, exits) she walks ahead in his
+   direction until he has passed or a lane opens. Once he is past, the normal follow brings her in behind him. */
+function aoiLaneSpotOk(x, y) {
+  if (!aoiOkAt(x, y)) return false;
+  try {
+    if (W.inside) { var D = INT[W.inside.id]; if (D && D.spots) for (var i = 0; i < D.spots.length; i++) { var sp = D.spots[i]; if ((doorSpot(sp) || (typeof ch1Gate === 'function' && ch1Gate(sp))) && doorLip(sp, x, y)) return false; } }
+    else if (WD.doors) for (var j = 0; j < WD.doors.length; j++) { var d = WD.doors[j], q = d.x != null ? [d.x, d.y] : null; if (q && Math.hypot(x - q[0], y - q[1]) < 40) return false; }
+  } catch (eD) {}
+  return true;
+}
+function aoiLaneLineOk(x0, y0, x1, y1) {
+  var d = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.ceil(d / 6));
+  for (var i = 1; i <= n; i++) { var f = i / n; if (!aoiLaneSpotOk(x0 + (x1 - x0) * f, y0 + (y1 - y0) * f)) return false; }
+  return true;
+}
+function aoiLaneFace(tv, cur) { if (cur != null) { var cv = cur === 2 ? [1, 0] : cur === 1 ? [-1, 0] : cur === 0 ? [0, 1] : [0, -1]; if (tv[0] * cv[0] + tv[1] * cv[1] > 0.5) return cur; } return Math.abs(tv[0]) >= Math.abs(tv[1]) ? (tv[0] < 0 ? 1 : 2) : (tv[1] < 0 ? 3 : 0); }
+function aoiPassLane(a, r, dt, tv, stepL) {
+  var L = a._lane, room = W.inside && W.inside.id;
+  if (L && L.room !== room) L = a._lane = null;
+  var px = -tv[1], py = tv[0];
+  var ahead = (a._fx0 - r.x) * tv[0] + (a._fy0 - r.y) * tv[1];
+  var lat = (a._fx0 - r.x) * px + (a._fy0 - r.y) * py;
+  var fd = aoiLaneFace(tv, a._ufDir != null ? a._ufDir : a.dir);
+  if (L) {
+    if (ahead < -62) { a._lane = null; a._laneFace = null; return; } /* he is past her: fall in behind through the normal follow */
+    /* while stepping into the lane, drop this frame's trail pull (it aims back into his lane); keep only forward travel */
+    var fmx = a.x - a._fx0, fmy = a.y - a._fy0, fal = Math.max(0, fmx * tv[0] + fmy * tv[1]);
+    a.x = a._fx0 + tv[0] * fal; a.y = a._fy0 + tv[1] * fal;
+    a._laneFace = fd; a._laneFaceT = W.t;
+    var llat = (a._fx0 - r.x) * L.px + (a._fy0 - r.y) * L.py;
+    if (L.mode === 'ahead') {
+      /* try a side lane again while walking ahead */
+      var side2 = aoiLanePick(a, r, tv, px, py, lat);
+      if (side2) { L.mode = 'lane'; L.px = px * side2.s; L.py = py * side2.s; L.off = side2.off; }
+      else {
+        var vA = Math.max(SPEED * 0.9, (r.v || 0) * 1.05) * (dt || 1 / 60);
+        var ax2 = a.x + tv[0] * vA, ay2 = a.y + tv[1] * vA;
+        if (ahead < 96 && aoiLaneSpotOk(ax2, ay2)) { a.x = ax2; a.y = ay2; }
+        return;
+      }
+    }
+    var need = L.off - llat;
+    if (need > 0.5) {
+      var vL = Math.max(SPEED * 1.6, (r.v || 0) * 1.1) * (dt || 1 / 60), stp = Math.min(need, vL);
+      var nx = a.x + L.px * stp, ny = a.y + L.py * stp;
+      if (aoiLaneSpotOk(nx, ny)) { a.x = nx; a.y = ny; }
+      else { L.mode = 'ahead'; }
+    }
+    return;
+  }
+  if (ahead < 24) return; /* not ahead of him */
+  var clear = Math.min(40 / Math.max(Math.abs(px), 1e-3), 32 / Math.max(Math.abs(py), 1e-3));
+  if (Math.abs(lat) >= clear - 2) return; /* already in a parallel lane: he passes beside her */
+  var spd = Math.max(stepL / (dt || 1 / 60), r.v || 0);
+  var startAt = Math.max(230, spd * 1.25 + 60);
+  if (ahead > startAt) return;
+  var side = aoiLanePick(a, r, tv, px, py, lat);
+  a._laneFace = fd; a._laneFaceT = W.t;
+  if (side) a._lane = { mode: 'lane', room: room, px: px * side.s, py: py * side.s, off: side.off };
+  else a._lane = { mode: 'ahead', room: room };
+  aoiPassLane(a, r, dt, tv, stepL); /* step on the same frame, so the turn to his travel is not a facing change while stopped */
+}
+function aoiLanePick(a, r, tv, px, py, lat) {
+  var clear = Math.min(40 / Math.max(Math.abs(px), 1e-3), 32 / Math.max(Math.abs(py), 1e-3)) + 2;
+  var best = null;
+  for (var k = 0; k < 2; k++) {
+    var s = k === 0 ? 1 : -1;
+    if (lat * s < -6) continue; /* don't cross his lane to the far side */
+    var off = Math.max(clear, lat * s);
+    var tx = a.x + px * s * (off - lat * s), ty = a.y + py * s * (off - lat * s);
+    if (!aoiLaneLineOk(a.x, a.y, tx, ty)) continue;
+    /* the lane must stay free alongside him for the pass */
+    var ok = true;
+    for (var q = -20; q <= 40 && ok; q += 20) { if (!aoiLaneSpotOk(a.x + tv[0] * q + px * s * (off - lat * s), a.y + tv[1] * q + py * s * (off - lat * s))) ok = false; }
+    if (!ok) continue;
+    var score = (off - lat * s) + (a._laneSide === s ? -4 : 0);
+    if (!best || score < best.score) best = { s: s, off: off, score: score };
+  }
+  if (best) a._laneSide = best.s;
+  return best;
+}
+/* Deadband: a step under ~1.5 px that reverses her last real direction is jitter; she holds position on the standing frame. */
+function aoiDeadband(a) {
+  var mx = a.x - a._fx0, my = a.y - a._fy0, md = Math.hypot(mx, my);
+  if (md < 0.05) return;
+  var lm = a._dbLast;
+  if (md < 1.5 && lm && (mx * lm[0] + my * lm[1]) < 0) { a.x = a._fx0; a.y = a._fy0; return; }
+  if (md >= 0.3) a._dbLast = [mx / md, my / md];
+}
+/* While the leader moves, a follower who is ahead of or beside him must not walk into his lane from a parallel lane:
+   if she was clear of his sprite box sideways and this frame's move would bring her inside it, keep her sideways offset. */
+function aoiKeepLaneClear(a, r, tv) {
+  if (a._lane) return;
+  var px = -tv[1], py = tv[0];
+  var clear = Math.min(40 / Math.max(Math.abs(px), 1e-3), 32 / Math.max(Math.abs(py), 1e-3));
+  var ahead0 = (a._fx0 - r.x) * tv[0] + (a._fy0 - r.y) * tv[1];
+  if (ahead0 < -40) return; /* behind him: normal following */
+  var lat0 = (a._fx0 - r.x) * px + (a._fy0 - r.y) * py;
+  var lat1 = (a.x - r.x) * px + (a.y - r.y) * py;
+  if (ahead0 >= -24 && Math.abs(lat0) >= clear - 2 && Math.abs(lat1) < Math.abs(lat0) - 0.01) {
+    var push = (lat0 > 0 ? 1 : -1) * (Math.abs(lat0) - Math.abs(lat1));
+    var nx = a.x + px * push, ny = a.y + py * push;
+    if (aoiLaneSpotOk(nx, ny)) { a.x = nx; a.y = ny; }
+  }
+}
 function aoiSidestepRound(a, r, dx, dy, st, stepOk) {
   var dl = Math.hypot(dx, dy); if (!(dl > 0.01) || !(st > 0.05)) return false;
   var ux = dx / dl, uy = dy / dl, px = -uy, py = ux;
