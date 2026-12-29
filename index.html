@@ -132487,6 +132487,22 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   var ENEMY_GRUNT = {"hall_mon":{"attack":["hall_mon_grunt_attack_01","hall_mon_grunt_attack_02","hall_mon_grunt_attack_03"],"hurt":["hall_mon_grunt_hurt_01","hall_mon_grunt_hurt_02","hall_mon_grunt_hurt_03"]},"gouki":{"attack":["gouki_grunt_attack_01","gouki_grunt_attack_02","gouki_grunt_attack_03"],"hurt":["gouki_grunt_hurt_01","gouki_grunt_hurt_02","gouki_grunt_hurt_03"]},"mb_cafe":{"attack":["mb_cafe_grunt_attack_01","mb_cafe_grunt_attack_02"],"hurt":["mb_cafe_grunt_hurt_01","mb_cafe_grunt_hurt_02"]},"mb_art":{"attack":["mb_art_grunt_attack_01","mb_art_grunt_attack_02"],"hurt":["mb_art_grunt_hurt_01","mb_art_grunt_hurt_02"]},"mb_field":{"attack":["mb_field_grunt_attack_01","mb_field_grunt_attack_02"],"hurt":["mb_field_grunt_hurt_01","mb_field_grunt_hurt_02"]},"mb_lib":{"attack":["mb_lib_grunt_attack_01","mb_lib_grunt_attack_02"],"hurt":["mb_lib_grunt_hurt_01","mb_lib_grunt_hurt_02"]}};
   /* Legacy reference clips stay disabled */
   var DISABLED = { ryo_ember_breaker: 1, aoi_special_strike: 1 };
+  /* Big Daigo uses the bully2 fighter id but keeps his original Adam voice. */
+  var DAIGO_CLIPS = {};
+  [1,2,3,4].forEach(function (i) { DAIGO_CLIPS['bully2_defeat_0'+i] = 'daigo_defeat_0'+i; CLIPS['daigo_defeat_0'+i] = 'enemy/defeat/daigo_defeat_0'+i+'.mp3'; });
+  [1,2].forEach(function (i) { DAIGO_CLIPS['bully2_trash_0'+i] = 'daigo_trash_0'+i; CLIPS['daigo_trash_0'+i] = 'enemy/trash_talk/daigo_trash_0'+i+'.mp3'; });
+  function battleVoiceClip(e, k) {
+    if (e !== 'bully2' || !DAIGO_CLIPS[k]) return k;
+    var st = S(), sy = st && st.story;
+    if (!sy) return k;
+    var c = sy.ctx || {}, names = sy.foeNm || {};
+    var daigo = c.dgk === 'peri_ev' || c.libev === 'peri_ev' ||
+      (c.dg === 'lib' && (c.dgk === 'collect' || c.libev === 'collect')) ||
+      names.bully2 === 'Big Daigo' || names.bully2g === 'Big Daigo';
+    if (!daigo && sy.nm === 'Big Daigo') daigo = true;
+    if (!daigo && st.b && st.b.grp) daigo = st.b.grp.some(function (q) { return q && /^bully2g?$/.test(q.ch || '') && q.nm === 'Big Daigo'; });
+    return daigo ? DAIGO_CLIPS[k] : k;
+  }
   var CHANCE = { start: 0.35, kiai: 0.35, special: 1.0, taunt: 0.30, hurt: 0.30, victory: 0.40 };
   var CD = { kiai: 2500, special: 25000, taunt: 25000, hurt: 25000 };
   var SPOKEN = { start: 1, taunt: 1, hurt: 1, special: 1 };
@@ -132507,7 +132523,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function A() { return root.AUDIO && root.AUDIO.st; }
   function ctx() { var a = A(); return a && a.ctx; }
   function log(o) { o.t = Math.round(performance.now()); V.log.push(o); if (V.log.length > 260) V.log.splice(0, 120); }
-  function clipUrl(k) { var p = CLIPS[k]; return p ? (DIR + p + (/^bully4_/.test(k) ? '?v=v6747' : VER)) : null; }
+  function clipUrl(k) { var p = CLIPS[k]; return p ? (DIR + p + (/^(?:bully2_(?:defeat|trash)_|bully4_|daigo_(?:defeat|trash)_)/.test(k) ? '?v=v6748' : VER)) : null; }
   function loadClip(k, cb) {
     if (!k || !CLIPS[k]) { if (cb) cb(false); return; }
     if (V.buf[k]) { if (cb) cb(true); return; }
@@ -132534,8 +132550,8 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function preloadForEnemy(eid) {
     var e = normEnemy(eid); if (!e) return;
     if (ENEMY_GRUNT[e]) { ENEMY_GRUNT[e].attack.forEach(function (k) { loadClip(k); }); ENEMY_GRUNT[e].hurt.forEach(function (k) { loadClip(k); }); }
-    if (ENEMY_TRASH[e]) ENEMY_TRASH[e].forEach(function (k) { loadClip(k); var cb = TRASH_COMEBACK[k]; if (cb) { if (cb.ryo) loadClip(cb.ryo); if (cb.aoi) loadClip(cb.aoi); } });
-    if (ENEMY_DEFEAT[e]) ENEMY_DEFEAT[e].forEach(function (p) { loadClip(p[0]); });
+    if (ENEMY_TRASH[e]) ENEMY_TRASH[e].forEach(function (k) { loadClip(battleVoiceClip(e, k)); var cb = TRASH_COMEBACK[k]; if (cb) { if (cb.ryo) loadClip(cb.ryo); if (cb.aoi) loadClip(cb.aoi); } });
+    if (ENEMY_DEFEAT[e]) ENEMY_DEFEAT[e].forEach(function (p) { loadClip(battleVoiceClip(e, p[0])); });
     if (SUBBOSS_TRASH[e]) SUBBOSS_TRASH[e].forEach(function (k) { loadClip(k); });
     if (SUBBOSS_DEFEAT[e]) Object.keys(SUBBOSS_DEFEAT[e]).forEach(function (w) { loadClip(SUBBOSS_DEFEAT[e][w]); });
     if (SUBBOSS_REPLY[e]) Object.keys(SUBBOSS_REPLY[e]).forEach(function (w) { Object.keys(SUBBOSS_REPLY[e][w]).forEach(function (rk) { loadClip(SUBBOSS_REPLY[e][w][rk]); }); });
@@ -132889,6 +132905,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     var c1 = pickFrom(ENEMY_TRASH[e], 'etrash:' + e);
     var c2 = (c1 && TRASH_COMEBACK[c1] && TRASH_COMEBACK[c1][h]) ? TRASH_COMEBACK[c1][h] : pickFrom(pool(h, 'taunt'), 'ereply_taunt:' + h);
     if (!c1 || !c2) return false;
+    c1 = battleVoiceClip(e, c1);
     V.exLastAt = t;
     V.regTrashMatch = V.match;
     return playSequence(c1, c2, { who1: e, who2: h, exchange: 'regular_trash', spoken: true, gapMs: opt.gapMs });
@@ -132956,6 +132973,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       var ri = opt.lineIdx != null ? (opt.lineIdx | 0) : 0;
       var rrow = ENEMY_DEFEAT[e][ri] || ENEMY_DEFEAT[e][0];
       c1 = rrow && rrow[0];
+      c1 = battleVoiceClip(e, c1);
       var rkind = opt.kind || (rrow && rrow[1]) || 'daze';
       c2 = HERO_REPLY[h] && HERO_REPLY[h][rkind] && (HERO_REPLY[h][rkind][rk] || HERO_REPLY[h][rkind].B);
       exType = 'regular_defeat';
@@ -133125,7 +133143,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     }
     if (s.indexOf('match:end') === 0) { stop('match-end', true); V.match = null; return; }
     if (s === 'story:back' || s === 'story:quit' || s === 'vc:leave') { stop('back'); V.match = null; return; }
-    if (s === 'ff' || s === 'input:attack:ff' || s === 'fin:skip') { if (V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'start' && V.cur.kind !== 'exchange') stop('skip'); return; }
+    if (s === 'ff' || s === 'input:attack:ff' || s === 'fin:skip') { /* GG-399 (Ernest t6227u): a screen tap in battle (tap-to-fast-forward / finisher skip) no longer cuts any battle voice */ return; }
   }
   function hookEvents() {
     var st = S(); if (!st || !st.events || st.events.__bv) return;
@@ -133151,8 +133169,10 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   document.addEventListener('pointerdown', function (e) {
     try {
       var t = e.target; if (!t || !t.closest) return;
-      if (t.closest('#gMenu') || t.closest('#quit') || t.closest('.back') || t.closest('#rMap')) { stop('menu'); return; }
-      if (t.closest('#game') && S() && S().anim && V.cur && V.cur.kind !== 'victory' && V.cur.kind !== 'exchange') stop('skip');
+      /* GG-399 (Ernest t6227u): touching the screen in battle (board, cards, HUD, battle menu button) never cuts a battle voice. Only the victory-card voice may still be skipped by a tap; leaving the battle / result still stops voices through the match-end / back / vc:leave events. */
+      if (V.cur && V.cur.kind === 'victory' && (t.closest('#result') || t.closest('#vPose') || t.closest('#smRes') || t.closest('.smres') || (t.closest('#game') && S() && S().b && S().b.over))) stop('skip');
+      /* GG-399: actually leaving the battle still stops battle voices. A non-story duel quit (#quit / phone "Quit match") goes to the title without a match-end / back event; story quits already stop through story:quit / story:back. Opening the battle menu or going Back from it never stops a voice. */
+      if (t.closest('#quit') || t.closest('#settings [data-a="quit"]')) stop('quit');
     } catch (e2) {}
   }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop('hidden'); });

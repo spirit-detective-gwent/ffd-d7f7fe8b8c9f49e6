@@ -1959,6 +1959,209 @@
       },
       "section": "nurse_after",
       "category": "story"
+    },
+    {
+      "id": "nar_coll_obey_rin",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Ryo steps aside. Daigo unplugs Rin, slow and neat, and walks them out the gallery door.</p>",
+      "mp3": "nar_coll_obey_rin.mp3"
+    },
+    {
+      "id": "nar_coll_obey_mio",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Ryo steps aside. Daigo unplugs Mio, slow and neat, and walks them out the gallery door.</p>",
+      "mp3": "nar_coll_obey_mio.mp3"
+    },
+    {
+      "id": "nar_coll_obey_rin_mio",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Ryo steps aside. Daigo unplugs Rin and Mio, slow and neat, and walks them out the gallery door.</p>",
+      "mp3": "nar_coll_obey_rin_mio.mp3"
+    },
+    {
+      "id": "nar_sota_freed_first",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Footsteps in the gallery, heavy and in step. Ryo yanks Sota’s cable first. The boy slumps forward, gasping.</p>",
+      "mp3": "nar_sota_freed_first.mp3"
+    },
+    {
+      "id": "nar_sota_pocket_jacket",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Sōta slaps his empty jacket pocket, eyes going wide.</p>",
+      "mp3": "nar_sota_pocket_jacket.mp3"
+    },
+    {
+      "id": "nar_sota_freed_repeat",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Ryo yanks Sota’s cable first. The boy slumps forward, free, and slips off between the stacks to the back door.</p>",
+      "mp3": "nar_sota_freed_repeat.mp3"
+    },
+    {
+      "id": "nar_gallery_arrive",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Compact shelving on rails. One whole run has been rolled out across the room and locked in place: the east door is on the far side of it.</p>",
+      "mp3": "nar_gallery_arrive.mp3"
+    },
+    {
+      "id": "nar_safe_lounge",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">The staff lounge. Warm light, a kettle, two vending machines humming. Whatever walks the stacks never comes in here.</p>",
+      "mp3": "nar_safe_lounge.mp3"
+    },
+    {
+      "id": "nar_safe_committee",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">The library committee’s room. Fairy lights, beanbags, a first-aid box. The purple hum stops at the door.</p>",
+      "mp3": "nar_safe_committee.mp3"
+    },
+    {
+      "id": "nar_cart_unjam",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">A library cart is jammed under the handle, wheels kicked sideways. Ryo drags it clear.</p>",
+      "mp3": "nar_cart_unjam.mp3"
+    },
+    {
+      "id": "nar_empty_hina",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Hina’s place is empty. A purple card lies where she was.</p>",
+      "mp3": "nar_empty_hina.mp3"
+    },
+    {
+      "id": "nar_empty_seat",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">One chair is pushed back. The headphones are still swinging on their cable.</p>",
+      "mp3": "nar_empty_seat.mp3"
+    },
+    {
+      "id": "nar_bell_mio",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">The bell rings a third time. The speaker reads: <b>“Takeda Mio. East.”</b></p>",
+      "mp3": "nar_bell_mio.mp3"
+    },
+    {
+      "id": "nar_bell_none",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">The bell rings a third time. No name is read tonight.</p>",
+      "mp3": "nar_bell_none.mp3"
+    },
+    {
+      "id": "nar_mz_cold",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Mizuno is out cold on the Archive floor.</p>",
+      "mp3": "nar_mz_cold.mp3"
+    },
+    {
+      "id": "nar_mz_cold_glint",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Mizuno is out cold on the Archive floor. Something glints by the east wall.</p>",
+      "mp3": "nar_mz_cold_glint.mp3"
+    },
+    {
+      "id": "nar_hall_hina",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Hina’s place by the wall is empty. Only a purple card is left.</p>",
+      "mp3": "nar_hall_hina.mp3"
+    },
+    {
+      "id": "nar_hall_mio",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Mio’s corner is empty. She was counting the hums.</p>",
+      "mp3": "nar_hall_mio.mp3"
+    },
+    {
+      "id": "nar_hall_rin",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Rin’s desk in Class 1-A is empty. Her pencil is still on it.</p>",
+      "mp3": "nar_hall_rin.mp3"
+    },
+    {
+      "id": "nar_hall_hina_mio",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Hina’s place by the wall and Mio’s corner are empty. Only scuff marks and purple cards left.</p>",
+      "mp3": "nar_hall_hina_mio.mp3"
+    },
+    {
+      "id": "nar_hall_hina_rin",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Hina’s place by the wall and Rin’s desk in Class 1-A are empty. Only scuff marks and purple cards left.</p>",
+      "mp3": "nar_hall_hina_rin.mp3"
+    },
+    {
+      "id": "nar_hall_mio_rin",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Mio’s corner and Rin’s desk in Class 1-A are empty. Only scuff marks and purple cards left.</p>",
+      "mp3": "nar_hall_mio_rin.mp3"
+    },
+    {
+      "id": "nar_hall_all",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "<p class=\"dim\">Hina’s place by the wall, Mio’s corner and Rin’s desk in Class 1-A are empty. Only scuff marks and purple cards left.</p>",
+      "mp3": "nar_hall_all.mp3"
+    },
+    {
+      "id": "nar_hall",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "<p class=\"dim\">The reading hall. Every chair pushed in exactly. A sheet is taped over the north door: SILENCE IS RESPECT. Under it, a column of names, each with a purple X.</p>",
+      "mp3": "nar_hall.mp3"
+    },
+    {
+      "id": "nar_peri",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "<p class=\"dim\">Two students in council armbands have a first-year backed against the newspaper rack. Their eyes have the same purple sheen as the lamp. One holds a stamp. A purple card is already pinned to her sleeve.</p>",
+      "mp3": "nar_peri.mp3"
+    },
+    {
+      "id": "nar_carrels",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "<p class=\"dim\">In the study carrels, a prefect in a council armband looms over a first-year. His eyes are purple. The boy is writing the same line over and over. Beside him stands a locked box stamped ARCHIVE; a faint purple light leaks from its slot.</p>",
+      "mp3": "nar_carrels.mp3"
+    },
+    {
+      "id": "nar_collect2",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "<p class=\"dim\">The collectors are down. On the desk, the sheet still reads: Tonight: 3.</p>",
+      "mp3": "nar_collect2.mp3"
+    },
+    {
+      "id": "nar_post_knees",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "<p class=\"dim\">The purple haze drains out of the crack. Mizuno drops to his knees, breathing hard—still staring at his list.</p>",
+      "mp3": "nar_post_knees.mp3"
+    },
+    {
+      "id": "nar_post_gate",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "<p class=\"dim\">Out in the gallery, a chain clatters—the gate is open. Overhead, the ceiling speaker clicks on.</p>",
+      "mp3": "nar_post_gate.mp3"
     }
   ],
   "by_text": {
