@@ -33007,7 +33007,7 @@ function opnEscape0(done) { var r = W.ryo, a = W.aoi, O = W.opn, p = bondPathKey
     if (ota) { ota.run = false; ota.runK = 0; var q = p1[last]; ota.x = q[0] + 30; ota.y = q[1] + 6; place(ota, 0); waddle(ota, 0, Math.PI / 2); }
     (O.hol || []).forEach(opnRm); O.hol = []; if (O.gk) { opnRm(O.gk); O.gk = null; } if (O.bul) { opnRm(O.bul); O.bul = null; } (W.cutB || []).forEach(function (s) { s.el.remove(); }); W.cutB = []; W.kneelOn = false; opnPrintsOff(O);
     opnFace(r, a.x, a.y); opnFace(a, r.x, r.y); resetTrail(r.x, r.y, 3); ev('world:open:escape:door'); opnT(function () { cinBars(0); done(); }, 400); };
-  if (T3) { ev('world:open:sup:escape'); osupGo(T3, p1, SP, { delay: dl.r, hook: 1 }, runEnd); } else opnPath(r, p1, SP, { run: 1, delay: dl.r }, runEnd); }
+  if (T3) { ev('world:open:sup:escape'); osupGo(T3, p1, SP, { delay: dl.r, hook: 1, run: 1 }, runEnd); } else opnPath(r, p1, SP, { run: 1, delay: dl.r }, runEnd); }
 /* @@INTRO_RUN_BEGIN intro-run (Ernest t4061u): the hurried support run to the nurse. Ryo and Aoi hold Ota up between them: ryo_sup / aoi_sup / ota_sup
  * (+ ota_sup1: only his arm over Aoi, while she walks him over to Ryo), painted on the same rigs as every walker sheet (tools/ryoaoi/bake.html and
  * tools/arainurse/bake.html JOBS.sup, baked by tools/introrun/bake_sup.py). The three move as ONE body: Ota's spot is the anchor, Ryo walks on his right
@@ -33085,9 +33085,12 @@ function osupGo(T, pts, sp, o, done) { o = o || {}; var gen = W.scGen | 0, tok =
     while (bud > 0 && i < pts.length) { var q = pts[i], dx = q[0] - T.p[0], dy = q[1] - T.p[1], d = Math.hypot(dx, dy); if (d < 0.01) { i++; continue; } T.want = Math.atan2(dy, dx);
       if (d <= bud) { T.p = [q[0], q[1]]; bud -= d; moved += d; i++; } else { T.p = [T.p[0] + dx / d * bud, T.p[1] + dy / d * bud]; moved += bud; bud = 0; } }
     if (T.want != null) { var df = Math.atan2(Math.sin(T.want - T.th), Math.cos(T.want - T.th)), mx = OSUP.turn * dt / k; T.th += Math.max(-mx, Math.min(mx, df)); }
+    var sfInit = !T.hph;
     var H = [T.r, T.a], p0 = H.map(function (h) { return h ? [h.x, h.y] : null; }); if (moved > 0) { T.ph = (T.ph + moved * 8 / OSUP.cyc) % 8; T.fr = Math.floor(T.ph); T.hph = T.hph || [T.ph, T.ph]; } osupLay(T, dt / k); /* r2: a frame with no travel keeps the frame it has (the stand frame at the start) */
     /* r3: each helper's stride advances by the distance HE covered (the outer one round a corner swings faster than Ota walks, so a shared phase slid his feet) */
-    if (moved > 0) H.forEach(function (h, j) { if (!h) return; T.hph[j] = (T.hph[j] + Math.hypot(h.x - p0[j][0], h.y - p0[j][1]) * 8 / OSUP.cyc) % 8; osupPaint(h, Math.floor(T.hph[j]), T.dir); if (h.ovEl) osupOvSync(h); });
+    if (moved > 0) H.forEach(function (h, j) { if (!h) return; var sf0 = Math.floor(T.hph[j]), hd = Math.hypot(h.x - p0[j][0], h.y - p0[j][1]); T.hph[j] = (T.hph[j] + hd * 8 / OSUP.cyc) % 8; var sf1 = Math.floor(T.hph[j]);
+      if (j === 0 && h === W.ryo && hd > 0 && (sfInit ? (sf1 === 0 || (sf1 !== sf0 && sf1 % 4 === 0)) : (sf1 !== sf0 && sf1 % 4 === 0)) && W.on && !W.paused) { var sf = surfaceAt(h.x, h.y), run = !!o.run; AU.play(run ? runStep(sf) : 'step_' + sf, { gain: STEP_GAIN * (run ? 1.25 : 1), rate: 0.94 + Math.random() * 0.12 }); ev('world:step'); ev('world:step:' + sf); } /* v6.7.47 (Ernest t6181u/t6182u): Ryo's built-in footsteps while carrying Ota, on contact frames 0 / 4 */
+      osupPaint(h, Math.floor(T.hph[j]), T.dir); if (h.ovEl) osupOvSync(h); });
     if (o.hook && !T.hk) { T.hk = 1; ev('world:open:sup:go'); }
     if (i < pts.length) requestAnimationFrame(st); else { T.moving = 0; osupStand(T); if (done) done(); } })(performance.now()); }
 /* the fetch: Aoi runs to Ota, gets him up with his arm over her shoulder and hurries him to Ryo's left side (where he stays in the trio) */
@@ -131865,7 +131868,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function A() { return root.AUDIO && root.AUDIO.st; }
   function ctx() { var a = A(); return a && a.ctx; }
   function log(o) { o.t = Math.round(performance.now()); V.log.push(o); if (V.log.length > 260) V.log.splice(0, 120); }
-  function clipUrl(k) { var p = CLIPS[k]; return p ? (DIR + p + VER) : null; }
+  function clipUrl(k) { var p = CLIPS[k]; return p ? (DIR + p + (/^bully4_/.test(k) ? '?v=v6747' : VER)) : null; }
   function loadClip(k, cb) {
     if (!k || !CLIPS[k]) { if (cb) cb(false); return; }
     if (V.buf[k]) { if (cb) cb(true); return; }
@@ -132544,6 +132547,11 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       L.cur = rec; L.plays++; L.last = t;
       s.onended = function () { if (L.cur === rec) { L.cur = null; unduck(); } try { s.disconnect(); g.disconnect(); } catch (e) {} };
       s.start(0);
+      if (name === 'story' && buffer.duration > 0.08) { /* v6.7.47: soften the end of every story voice clip */
+        var ctx = a.ctx, buf = buffer, t0 = ctx.currentTime, lv = g.gain.value;
+        g.gain.setValueAtTime(lv, t0 + buf.duration - 0.035);
+        g.gain.linearRampToValueAtTime(0.0001, t0 + buf.duration);
+      }
       if (duckK0 < 1) { try { if (root.AUDIO && root.AUDIO.duckK) { root.AUDIO.duckK(duckK0, duckSec); L.duckCalls++; } } catch (e3) {} }
       return true;
     }
@@ -132564,7 +132572,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       return id.indexOf('aoi_tut_coach') === 0;
     } catch (e) { return false; }
   }
-  document.addEventListener('pointerdown', function () { if (fightBCoachingTapHold()) return; if (STORY.lane.cur && now() - STORY.lane.cur.at > 90) STORY.stop('tap'); if (BARK.lane.cur && now() - BARK.lane.cur.at > 90) BARK.stop('tap'); }, true);
+  document.addEventListener('pointerdown', function (e) { if (e.target && e.target.closest && e.target.closest('#wdlg .wauto')) return; if (fightBCoachingTapHold()) return; if (STORY.lane.cur && now() - STORY.lane.cur.at > 90) STORY.stop('tap'); if (BARK.lane.cur && now() - BARK.lane.cur.at > 90) BARK.stop('tap'); }, true);
   document.addEventListener('wheel', function () { cutLanes('scroll'); }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) cutLanes('hidden'); });
   root.FFF_STORY_VOICE = { play: STORY.play, stop: STORY.stop, state: STORY.state, bus: 'story' };
