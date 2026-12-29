@@ -90,6 +90,7 @@ Before drawing or changing any character sprite or portrait, and again before sh
 
 ## 8. Ch2+ boss rooms: entry, bond moments, and outside reload (Issue #27, GG-244 PR A)
 
+- **Building a boss or sub-boss fight:** follow `docs/PEOPLE_STANDARD.md` (Role: sub-bosses and lieutenants). Play every hero hurt through `bossHeroHurt()`, and register the fight in `tools/scene_check/ch1_subboss_fighter_visible_check.py`, which fails if the player's fighter disappears or a new boss is not registered (RL-23).
 - **Chapter 1 is locked.** Chapter 1 story beats, bond moments, and boss-room lead-ins (for example Saeki and Bando) stay as they are. This rule and its check apply only to **Chapter 2 and later chapters**.
 - **Entry starts the encounter.** Walking into a Ch2+ boss or sub-boss room starts the boss encounter (entry cinematic, then the fight). Cinematics and bond scenes belong **before** entry or **after** the defeat, never in the middle of the room with Ryo walking past active enemies.
 - **Post-boss reload lands outside.** After the boss fight and the post-boss scene, a save or reload places Ryo and Aoi cleanly **outside** the boss room, with the fight and the scene marked done. The boss never re-triggers and nobody is trapped inside.
