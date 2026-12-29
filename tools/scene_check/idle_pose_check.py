@@ -31,6 +31,8 @@ window.__idleInspect = (function () {
  function standFrames(nc) {
    var src = animWalk.toString(), m = /var q\s*=\s*NC\s*\/\s*(\d+)[\s\S]*?f\s*!==\s*(\d+)\s*\*\s*q/.exec(src);
    var lim = /if\s*\(\s*NC\s*>=\s*(\d+)\s*\)\s*\{\s*var q/.exec(src);
+   var twelve = /NC\s*===\s*12\s*\?\s*(\d+)\s*:\s*q[\s\S]*?NC\s*===\s*12\s*\?\s*(\d+)\s*:\s*3\s*\*\s*q/.exec(src);
+   if (twelve && nc === 12) return [+twelve[1], +twelve[2]];
    if (m && lim && nc >= +lim[1]) { var q = nc / +m[1]; return [q, +m[2] * q]; }
    if (!m || !lim) throw new Error('cannot derive standing frames from animWalk');
    var legacy = /else if\s*\(\s*f\s*%\s*(\d+)\s*===\s*(\d+)\s*\)\s*s\.ph\s*=\s*\(f\s*\+\s*(\d+)\)/.exec(src), out = [];

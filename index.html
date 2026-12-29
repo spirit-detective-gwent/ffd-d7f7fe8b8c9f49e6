@@ -26271,7 +26271,7 @@ function animWalk(s, moved) {
     }
   } else { s._runOn = 0; s._runL = 0; s.idle = (s.idle || 0) + 1; /* GGD-566 idle pose: a stopped walker leaves the run/jog gait on its FIRST idle frame and stands on the walk sheet's standing frame (a scripted opnMove leg that holds its gait between path legs keeps it) */
     if (s.run && !s.rdy && !opnMvOn(s)) { s.run = false; var NCw = shCols(who + '_walk'); if (s.nc && s.nc !== NCw) s.ph = s.ph * NCw / s.nc; s.nc = NC = NCw; }
-    { var f = Math.floor(s.ph); if (NC >= 8) { var q = NC / 4; if (f !== q && f !== 3 * q) s.ph = f >= NC / 2 ? 3 * q : q; } else if (f % 2 === 0) s.ph = (f + 1) % 4; s.lean = 0; } }
+    { var f = Math.floor(s.ph); if (NC >= 8) { var q = NC / 4, s0 = NC === 12 ? 5 : q, s1 = NC === 12 ? 11 : 3 * q; /* 12-col walk: frames 5 and 11 are the planted stand; 3 and 9 are mid-stride */ if (f !== s0 && f !== s1) s.ph = f >= NC / 2 ? s1 : s0; } else if (f % 2 === 0) s.ph = (f + 1) % 4; s.lean = 0; } }
   s.fr = (launch2 && moved > 0) ? (s._runL < 2 ? Math.floor(s._runL) : 2 + (Math.floor(s.ph) % 12)) : (Math.floor(s.ph) % NC);
   var bob = NC >= 8 ? 0 : moved > 0 ? (s.run ? 2.2 : 1.2) * Math.abs(Math.sin(s.ph * Math.PI / 2)) : 0;
   place(s, bob);
@@ -26290,7 +26290,7 @@ function waddle(s, moved, fa) { if (s.hurtA) { place(s, 0); return; } // v4.27: 
     if (s.loop && s.loop.sh !== idl) { place(s, 0); return; }
     if (idl && bw && !s.el.classList.contains('dgfoe')) { celLoop(s, idl, fa != null ? bwDir(s, fa) : (s.loop ? s.loop.row : 0), { ms: 260 }); place(s, 0); return; } }
   var _rsh = bw && s.runK && m ? bw.replace(/_walk$/, '_run') : null; /* GGD-566 idle pose: a stopped NPC / bully never stands on its run sheet */ if (_rsh && IMG[_rsh] && (!s._waitRun || s._runReady)) bw = _rsh; // v6.7.40: avoid blank-frame flicker on iOS Safari before _run sheet finishes decoding
-  if (bw) { var k = s.k || 1, w = SPW * k, h = SPH * k, d = (!m && s.el.classList.contains('dgfoe') && !s.el.classList.contains('actor')) ? 0 : bwDir(s, fa), nc = shCols(bw), fr = m ? Math.floor(s.ph * nc / 2) % nc : (nc === 8 ? 2 : 0);
+  if (bw) { var k = s.k || 1, w = SPW * k, h = SPH * k, d = (!m && s.el.classList.contains('dgfoe') && !s.el.classList.contains('actor')) ? 0 : bwDir(s, fa), nc = shCols(bw), fr = m ? Math.floor(s.ph * nc / 2) % nc : (nc === 8 ? 7 : 0); /* GGD-566: stopped 8-col NPC / bully stands on frame 7, the planted pose; frame 2 is a stride */
     if (s.el.getAttribute('data-bw') !== bw) { s.el.dataset.bw = bw; s.el.style.backgroundImage = 'url(' + IMG[bw] + ')'; } /* v6.5.42: getAttribute, not dataset (a dataset read re-serialises the dirty inline style incl. the sheet data: URL) */
     frameBg(s.el, bw, fr, d, w, h); if (s.el.getAttribute('data-dir') !== '' + d) s.el.setAttribute('data-dir', d);
     if (nc === 8) { place(s, 0); return; } // v4.26: a real drawn walk cycle (front / back / side): no sway or hop on top
@@ -26464,7 +26464,11 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   var dx = tx - a.x, dy = ty - a.y, dd = Math.hypot(dx, dy);
   if (!r.moving && dd < 6 && Math.hypot(a.x - r.x, a.y - r.y) >= 40) { a.v = 0; a.moving = false; a.lean = 0; animWalk(a, 0); return; }
   var want = dd < 1 ? 0 : Math.min(Math.max(SPEED * 1.25, (r.v || 0) * 1.2), dd * 5 + (r.v || 0) * 0.6);
-  a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); a.run = a.v > SPEED * 1.45; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
+  a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); /* GGD-566 gait hysteresis: switch walk/jog only after her speed has stayed on the other side of the threshold for 180 ms, so a sprint does not flicker between aoi_walk and aoi_jog */
+  var _wantRun = a.v > SPEED * 1.45, _nowG = performance.now();
+  if (!a.moving) { a._gaitSince = 0; a._gaitWant = null; }
+  else if (_wantRun !== !!a.run) { if (a._gaitWant !== _wantRun) { a._gaitWant = _wantRun; a._gaitSince = _nowG; } else if (_nowG - a._gaitSince >= 180) { a.run = _wantRun; a._gaitSince = 0; a._gaitWant = null; } }
+  else { a._gaitSince = 0; a._gaitWant = null; } var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
   var moved = false, xBefore = a.x, yBefore = a.y;
   if (st > 0.05) {
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;

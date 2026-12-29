@@ -191,9 +191,6 @@ async def run(site, pose_only=False):
             all_wins = windows(log)
             first_dedicated = dedicated[0][1] if dedicated else float('inf')
             wins = [w for w in all_wins if w[0][0] < first_dedicated]
-            if reentry is not None:
-                # the spawn idle right after re-entering c1a is room-entry settling, not a player stop; the dedicated cases below cover this visit
-                wins = [w for w in wins if not (reentry <= w[0][0] < first_dedicated)]
             for gait, start, end in dedicated:
                 moving = [e for e in log if start <= e[0] <= end and e[3]]
                 segs = [w for w in all_wins if start <= w[0][0] <= end]
@@ -210,6 +207,16 @@ async def run(site, pose_only=False):
                 else:
                     if any(e[14] == 'run' for e in moving):
                         problems.append('walking input made Ryo sprint')
+                if gait == 'sprint':
+                    sheets = []
+                    for e in log:
+                        if start <= e[0] <= end and len(e) > 13 and e[13]:
+                            sh = e[13].get('sheet')
+                            if sh and (not sheets or sheets[-1] != sh):
+                                sheets.append(sh)
+                    switches = max(0, len(sheets) - 1)
+                    if switches > 2:
+                        problems.append('Aoi sheet switched %d times in the sprint segment (%s), max 2' % (switches, ' -> '.join(sheets)))
                 if not segs:
                     problems.append('no idle window of >= 3 s recorded')
                 else:
