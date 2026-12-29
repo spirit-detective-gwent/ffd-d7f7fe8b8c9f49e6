@@ -57,10 +57,10 @@ ROSTER = {
 STARTERS = {
     'raven_umbral_sight': ['"counterSp": 0.35', '"counterCrit": 1.35', '"atkMult": 0.95'],
     'reika_crimson_edge': ['"chainStartup": -0.22', '"chainDmg": -0.08'],
-    'magnus_aegis_anchors': ['"poise": 0.32', '"spdMult": 0.92', '"spdFloor": 60', '"jumpMult": 0.97'],
+    'magnus_aegis_anchors': ['"extraArmor": 1', '"atkSpd": -0.06'],
     'lucien_clockwork_cylinder': ['"shotCadence": 0.25', '"shotDmg": -0.15', '"shotChip": 0'],
-    'genzo_ronins_calm': ['"openerTime": 1.2', '"openerCrit": 1.3', '"closeMeter": 0.25', '"projDef": -0.08'],
-    'shonryu_imperial_stride': ['"spdMult": 1.08', '"airRiseDmg": 0.15', '"atkDef": -0.08'],
+    'genzo_ronins_calm': ['"blinkCrit": 1.25', '"counterCost": 10', '"projDef": -0.08'],
+    'shonryu_imperial_stride': ['"airRiseDmg": 0.15', '"atkSpd": 0.08', '"atkDef": -0.08'],
 }
 
 
