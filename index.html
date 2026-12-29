@@ -26039,6 +26039,7 @@ function frame(ts) {
   /* v6.5.18: map loop back at the display rate */
   if (typeof ckBarEl === 'function') ckBarEl(typeof ckRoom === 'function' && !!ckRoom());
   if (!W.on) { try { if (WFX) { WFX.g.style.display = WFX.s.style.display = 'none'; } var _wd = document.getElementById('world'); if (_wd) _wd.classList.remove('wfx1'); } catch (eW) {} return; } var dt = Math.min(0.05, Math.max(0, (ts - (last || ts)) / 1000)); last = ts; if (W.cscTS) dt *= W.cscTS; /* GGD-332: the Cheap Shot slow-down */ /* frz: never a negative step */ W._fAt = Date.now();
+  var _ufTop = W.aoi ? [W.aoi.x, W.aoi.y, W.aoi] : null; /* GGD-566: Aoi's position before any movement code this frame */
   if (W.paused) { setTimeout(function () { root.requestAnimationFrame(frame); }, 100); return; } W.t += dt;
   if (typeof syncSceneBusy === 'function') syncSceneBusy();
   if (bossHoldStill()) { /* v6.5.63 GGD-22: hold the world still through a boss arrival; the CSS push-in keeps the look, and roamers / indoor ticks would only add heat. No zoom-out. */
@@ -26056,6 +26057,7 @@ function frame(ts) {
   camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
   W.saveT = (W.saveT || 0) + dt; if (W.saveT > 2 && r.moving) { W.saveT = 0; save(); }
   var nm = W.inside ? INT[W.inside.id].n : areaName(r.x, r.y); if (nm !== W.loc) { W.loc = nm; var lc = $('#wloc'); lc.textContent = nm; lc.classList.toggle('long', nm.length > 15); lc.classList.toggle('xlong', nm.length > 24); }
+  if (_ufTop && W.aoi === _ufTop[2] && !W.aoi.actMove && !W.cut) { W.aoi._ufx = _ufTop[0]; W.aoi._ufy = _ufTop[1]; aoiFaceUnified(W.aoi, W.ryo, dt); } /* GGD-566: facing last, from the frame's total movement */
   root.requestAnimationFrame(frame);
 }
 function resumeLoops() { if (root.FFF_HELD || (root.document && root.document.hidden)) return; if (W._hidR && W.on) { W._hidR = 0; last = 0; root.requestAnimationFrame(frame); } if (document.getElementById('world') && document.getElementById('world').classList.contains('on')) wEcgOn(); if (CEL_LOOPS.length && !CEL_RAF) CEL_RAF = root.requestAnimationFrame(celTick); }
@@ -26266,6 +26268,7 @@ function animWalk(s, moved) {
       s.idle = 0;
     } else {
       s._runOn = 0; s._runL = 0;
+      if (!spr && NC === 12 && (s.idle || 0) > 0 && s === W.aoi) { var fS = Math.floor(s.ph); if (fS === 5 || fS === 11) s.ph = (fS + 1) % NC; } /* GGD-566: once Aoi stands on a standing frame she never translates on it: the first moving frame leaves the standing frame and plays a walk frame */
       var f0 = Math.floor(s.ph); s.ph = (s.ph + moved * (spr ? NC / RUN_CYC : FS / (s.run ? RSTRIDE : STRIDE))) % NC; s.idle = 0; var f1 = Math.floor(s.ph);
       if (s === W.ryo && f1 !== f0 && f1 % (NC / 2) === 0 && W.on && !W.paused) { var sf = surfaceAt(s.x, s.y); AU.play(spr ? runStep(sf) : 'step_' + sf, { gain: STEP_GAIN * (s.run ? 1.25 : 1), rate: 0.94 + Math.random() * 0.12 }); ev('world:step'); ev('world:step:' + sf); }
     }
@@ -26393,6 +26396,7 @@ function aoiIdlePick(a, r, tx, ty) {
   return null;
 }
 function aoiIdleSettle(a, r, dt, tx, ty) {
+  if (r.moving) a._entryFace = null;
   var S = a._idl;
   if (S && (Math.hypot(r.x - S.rx, r.y - S.ry) > 3 || S.room !== (W.inside && W.inside.id))) S = null;
   if (S && S.spot && (!aoiOkAt(S.spot[0], S.spot[1]) || aoiBoxOverlap(S.spot[0], S.spot[1], r.x, r.y))) S = null; /* spot became blocked */
@@ -26407,6 +26411,7 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
     S.settled = true; a.v = 0; a.moving = false; a.run = false; a.lean = 0;
     var fx = r.x - a.x, fy = r.y - a.y;
     S.face = Math.hypot(fx, fy) > 4 ? faceDir(a.dir, fx, fy) : r.dir;
+    if (a._entryFace != null && !r.moving) S.face = a._entryFace; /* GGD-566: right after a room entry she keeps Ryo's facing until he moves */
     a.dir = S.face; animWalk(a, 0); return true;
   }
   var wx = gx, wy = gy;
@@ -26421,6 +26426,23 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
     if (rt && rt.length) { for (var wi = 0; wi < rt.length; wi++) { if (Math.hypot(rt[wi][0] - a.x, rt[wi][1] - a.y) > 4) { wx = rt[wi][0]; wy = rt[wi][1]; break; } } }
   }
   var dx = wx - a.x, dy = wy - a.y, dd = Math.hypot(dx, dy);
+  var _fd0 = Math.hypot(a.x - r.x, a.y - r.y);
+  if (dd > 0.001 && _fd0 < 150) { /* GGD-566: never walk through Ryo to reach a settle spot: keep >= 26 px between feet, go around him if a side is open */
+    var _ux = dx / dd, _uy = dy / dd, _probe = Math.min(dd, 10);
+    var _fd1 = Math.hypot(a.x + _ux * _probe - r.x, a.y + _uy * _probe - r.y);
+    if (_fd1 < _fd0 && (_fd1 < 26 || _fd0 < 26)) {
+      var _best = null, _bd = 1e9;
+      for (var _sg = -1; _sg <= 1; _sg += 2) {
+        var _cx = a.x - _uy * _sg * 12, _cy = a.y + _ux * _sg * 12;
+        if (!okAt(_cx, _cy)) continue;
+        if (Math.hypot(_cx - r.x, _cy - r.y) < Math.min(_fd0, 26)) continue;
+        var _toS = Math.hypot(gx - _cx, gy - _cy);
+        if (_toS < _bd) { _bd = _toS; _best = [_cx, _cy]; }
+      }
+      if (!_best) { a.v = 0; a.moving = false; a.run = false; animWalk(a, 0); return true; } /* no way around: stay put rather than walk through him */
+      wx = _best[0]; wy = _best[1]; dx = wx - a.x; dy = wy - a.y; dd = Math.hypot(dx, dy);
+    }
+  }
   var want = Math.min(SPEED * 1.25, Math.max(24, gd * 4)); /* ease down near arrival */
   a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v));
   var st = Math.min(dd, gd, a.v * dt); /* clamped to the remaining distance: no overshoot */
@@ -26436,6 +26458,20 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
   if (moved) { var mx = a.x - a._fx0, my = a.y - a._fy0; if (!S.anc || Math.hypot(a.x - S.anc[0], a.y - S.anc[1]) > 6) { if (S.anc) a.dir = faceDir(a.dir, a.x - S.anc[0], a.y - S.anc[1]); S.anc = [a.x, a.y]; } }
   animWalk(a, moved ? st : 0);
   return true;
+}
+/* GGD-566 unified facing: one rule, applied at the end of the frame. While Aoi translates faster than ~20 px/s she faces the dominant axis of her actual velocity, with 10% hysteresis so diagonals do not flip her. When she stops she turns to Ryo's facing. */
+function aoiFaceUnified(a, r, dt) {
+  if (!a || !r || !a.el || a._ufx == null) return;
+  var dx = a.x - a._ufx, dy = a.y - a._ufy, dist = Math.hypot(dx, dy);
+  var step = Math.max(dt || 1 / 60, 1 / 240), spd = dist / step;
+  if (dist > 30) return; /* room placement / teleport: keep the facing the entry set */
+  var before = a.dir;
+  if (spd > 20) {
+    var ax = Math.abs(dx), ay = Math.abs(dy), hz = a.dir === 1 || a.dir === 2, wantHz;
+    if (hz) wantHz = !(ay > ax * 1.1); else wantHz = ax > ay * 1.1;
+    if (wantHz) a.dir = dx < 0 ? 1 : 2; else a.dir = dy < 0 ? 3 : 0;
+  } else a.dir = r.dir;
+  if (a.dir !== before) { try { place(a, 0); } catch (eU) {} }
 }
 function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her speed eases toward the gap (no snapping stops/starts)
   if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring) { if (W.aoi) { W.aoi.v = 0; W.aoi.moving = false; try { animWalk(W.aoi, 0); } catch (eA) {} } return; } /* v6.5.63 + Release 3B: hold still through a boss arrival or Ban ambush/post-battle beat */
@@ -26465,10 +26501,11 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (!r.moving && dd < 6 && Math.hypot(a.x - r.x, a.y - r.y) >= 40) { a.v = 0; a.moving = false; a.lean = 0; animWalk(a, 0); return; }
   var want = dd < 1 ? 0 : Math.min(Math.max(SPEED * 1.25, (r.v || 0) * 1.2), dd * 5 + (r.v || 0) * 0.6);
   a.v = a.v || 0; a.v += Math.max(-2400 * dt, Math.min(1600 * dt, want - a.v)); /* GGD-566 gait hysteresis: switch walk/jog only after her speed has stayed on the other side of the threshold for 180 ms, so a sprint does not flicker between aoi_walk and aoi_jog */
-  var _wantRun = a.v > SPEED * 1.45, _nowG = performance.now();
-  if (!a.moving) { a._gaitSince = 0; a._gaitWant = null; }
-  else if (_wantRun !== !!a.run) { if (a._gaitWant !== _wantRun) { a._gaitWant = _wantRun; a._gaitSince = _nowG; } else if (_nowG - a._gaitSince >= 180) { a.run = _wantRun; a._gaitSince = 0; a._gaitWant = null; } }
-  else { a._gaitSince = 0; a._gaitWant = null; } var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
+  var _wantRun = !!(r.run && r.moving) || a.v > SPEED * 1.9, _nowG = performance.now(); /* GGD-566: follow Ryo's sprint so her jog starts and stays; her own speed only adds a jog if it is clearly a sprint, because the old 1.45 threshold chattered and the 180 ms hold then never committed */
+  if (!a.moving && !(r.run && r.moving)) { a._gaitSince = 0; a._gaitWant = null; }
+  else if (_wantRun !== !!a.run) { if (a._gaitWant !== _wantRun) { a._gaitWant = _wantRun; a._gaitSince = _nowG; } else if (_nowG - a._gaitSince >= 120) { a.run = _wantRun; a._gaitSince = 0; a._gaitWant = null; } }
+  else { a._gaitSince = 0; a._gaitWant = null; }
+  if (a.run) a._jogHold = 1; else if (!(r.run && r.moving)) a._jogHold = 0; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
   var moved = false, xBefore = a.x, yBefore = a.y;
   if (st > 0.05) {
     var nx = a.x + dx / dd * st, ny = a.y + dy / dd * st;
@@ -26489,7 +26526,9 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (_rSep < 40 && !W.hid) { var _sp = aoiNearestSafe(r.x, r.y, a.x, a.y, 42); if (_sp) { /* v6.7.42: ease Aoi out of Ryo instead of teleporting her (no visible snap) */ var _sx = _sp[0] - a.x, _sy = _sp[1] - a.y, _sd = Math.hypot(_sx, _sy), _cap = Math.max(1.5, 90 * dt); if (_sd > 0.01) { var _kk = Math.min(1, _cap / _sd), _nx2 = a.x + _sx * _kk, _ny2 = a.y + _sy * _kk; if (aoiOkAt(_nx2, _ny2) || okAt(_nx2, _ny2)) { a.x = _nx2; a.y = _ny2; } } } }
   a.moving = moved;
   aoiFaceStep(a, a._fx0, a._fy0, r, false); /* v6.7.14: facing decided BEFORE the sprite is painted, so data-dir matches this frame */
-  animWalk(a, a.moving ? st : 0);
+  var _ad = Math.hypot(a.x - a._fx0, a.y - a._fy0); /* GGD-566: the walk cycle advances by the distance she actually moved this frame, so her feet never slide */
+  animWalk(a, _ad > 0.05 ? _ad : ((!moved && r.run && r.moving && a._jogHold) ? 0.2 : 0));
+  if (!moved && r.run && r.moving && a._jogHold) a.run = true; /* keep the jog through a one-frame turn pause while Ryo is still sprinting */
 }
 /* v6.7.14 fix2: Aoi's step toward her trail target is blocked by an obstacle straight ahead: step perpendicular (same step length)
    toward the side that gets round it. Keeps a chosen side for ~45 frames so she walks along the obstacle instead of dithering. */
@@ -34059,7 +34098,7 @@ function intGo(id, o) { o = o || {}; if (typeof helpBannerOff === 'function') he
   W.inside = { id: id, mode: o.mode || {} }; W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.forced = null; W.cut = false;
   var at = o.at || D['in']; W.ryo.x = at[0]; W.ryo.y = at[1]; W.ryo.dir = at[2] != null ? at[2] : 3; var bx = at[2] === 2 ? -54 : at[2] === 1 ? 54 : 0, by = at[2] === 3 ? 54 : at[2] === 0 ? -54 : 0;
   W.aoi.v = 0; W.aoi.moving = false; W.aoi.run = false; W.aoi.lean = 0; W.aoi.opnMv = 0; W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* v6.7.40: Aoi lands cleanly on a walkable floor tile with zero leftover chase velocity in Ch1 & Ch2 */ W.aoi.dir = W.ryo.dir; /* GGD-566: entering c1a, Aoi spawns beside Ryo at her settle spot, outside his box, facing the same way, already settled */
-  if (id === 'c1a') { try { var _sp0 = (typeof aoiIdlePick === 'function') ? aoiIdlePick(W.aoi, W.ryo, W.aoi.x, W.aoi.y) : null; if (_sp0 && typeof aoiIdleSpotOk === 'function' && aoiIdleSpotOk(_sp0[0], _sp0[1], W.ryo.x, W.ryo.y)) { W.aoi.x = _sp0[0]; W.aoi.y = _sp0[1]; } else { var _side = [[-58, 0], [58, 0], [0, 58], [0, -58]]; for (var _si = 0; _si < _side.length; _si++) { var _sx = W.ryo.x + _side[_si][0], _sy = W.ryo.y + _side[_si][1]; if (aoiIdleSpotOk(_sx, _sy, W.ryo.x, W.ryo.y)) { W.aoi.x = _sx; W.aoi.y = _sy; break; } } } W.aoi.dir = W.ryo.dir; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: 'c1a', spot: [W.aoi.x, W.aoi.y], settled: true, face: W.ryo.dir, route: null, stuck: 0 }; } catch (eSp) {} }
+  if (id) { /* GGD-566: every room entry (c1a, c1b, dl_carrels, ...) places Aoi settled beside or behind Ryo, outside his sprite, on walkable floor */ try { var _sp0 = (typeof aoiIdlePick === 'function') ? aoiIdlePick(W.aoi, W.ryo, W.aoi.x, W.aoi.y) : null; if (_sp0 && typeof aoiIdleSpotOk === 'function' && aoiIdleSpotOk(_sp0[0], _sp0[1], W.ryo.x, W.ryo.y)) { W.aoi.x = _sp0[0]; W.aoi.y = _sp0[1]; } else { var _side = [[-58, 0], [58, 0], [0, 58], [0, -58]]; for (var _si = 0; _si < _side.length; _si++) { var _sx = W.ryo.x + _side[_si][0], _sy = W.ryo.y + _side[_si][1]; if (aoiIdleSpotOk(_sx, _sy, W.ryo.x, W.ryo.y)) { W.aoi.x = _sx; W.aoi.y = _sy; break; } } } W.aoi.dir = W.ryo.dir; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: id, spot: [W.aoi.x, W.aoi.y], settled: true, face: W.ryo.dir, route: null, stuck: 0 }; W.aoi._entryFace = W.ryo.dir; } catch (eSp) {} }
   resetTrail(at[0], at[1], W.ryo.dir); if (bx || by) { W.trail = []; var _adx = W.aoi.x - at[0], _ady = W.aoi.y - at[1]; for (var i = 0; i < 20; i++) W.trail.push([at[0] + _adx * (20 - i) / 20, at[1] + _ady * (20 - i) / 20]); W.trail.push([at[0], at[1]]); }
   W.loc = D.n; var lc0 = $('#wloc'); lc0.textContent = D.n; lc0.classList.toggle('long', D.n.length > 15); lc0.classList.toggle('xlong', D.n.length > 24); layout(); camera(true); place(W.ryo); place(W.aoi); hud();
   W.dgF = []; W.dgRelay = null; W.wasSafe = false; if (id === 'train') trainSideDoor(); if (id === 'room') roomVend(); ev('world:int:' + id); if (typeof smogRender === 'function') smogRender(performance.now()); /* smogClearOnIntEnter */ if (AU && AU.stormBed && ch1IntroHold()) AU.stormBed(false, 0.7); if (id === 'hall') { ev('world:hall:on'); if (typeof sotaHall === 'function') sotaHall(); } /* sun3-sota: the scared scene (not in hallStu: dread_lib_stakes owns that tail) */ if (D.stu) hallStu(); wMus(); if (typeof ptWarmOpeners === 'function') { try { (root.requestIdleCallback || setTimeout)(ptWarmOpeners, root.requestIdleCallback ? { timeout: 2000 } : 200); } catch (eWarm) {} } }
@@ -34067,7 +34106,12 @@ function intExit(quiet) { if (!W.inside) return; var _wasNurseRoom = (W.inside.i
   CELL = O.cell; GW = O.gw; GH = O.gh; MW = O.mw; MH = O.mh; GRID = O.grid; map = O.map; layer = O.layer;
   [W.ryo.el, W.aoi.el].forEach(function (e) { layer.appendChild(e); W.ryo.el.classList.remove('lying'); }); map.appendChild($('#wmark')); map.appendChild($('#wbub'));
   $('#world').classList.remove('inside', 'inroom'); W.lying = false; W.cut = false;
-  var rt = W.inRet || nurseAt(), nu = exitAt(rt), od = rt[2] != null ? rt[2] : 0, ob = [[0, -40], [40, 0], [-40, 0], [0, 40]][od]; W.ryo.x = nu[0]; W.ryo.y = nu[1]; W.ryo.dir = od; W.aoi.x = W.ryo.x + ob[0]; W.aoi.y = W.ryo.y + ob[1]; resetTrail(W.ryo.x, W.ryo.y, od); W.entArm = false; /* v4.29: facing away from the doorway */ W.path = []; W.loc = null;
+  var rt = W.inRet || nurseAt(), nu = exitAt(rt), od = rt[2] != null ? rt[2] : 0, ob = [[0, -40], [40, 0], [-40, 0], [0, 40]][od]; W.ryo.x = nu[0]; W.ryo.y = nu[1]; W.ryo.dir = od; W.aoi.x = W.ryo.x + ob[0]; W.aoi.y = W.ryo.y + ob[1]; resetTrail(W.ryo.x, W.ryo.y, od); try { /* GGD-566: outdoor entry places Aoi settled beside or behind Ryo (was 40 px straight above him, overlapping his sprite), facing the way he faces */
+    var _ob = od === 0 ? [[-58, 0], [58, 0], [0, -58]] : od === 3 ? [[-58, 0], [58, 0], [0, 58]] : od === 1 ? [[0, -58], [0, 58], [58, 0]] : [[0, -58], [0, 58], [-58, 0]];
+    for (var _oi = 0; _oi < _ob.length; _oi++) { var _ox = W.ryo.x + _ob[_oi][0], _oy = W.ryo.y + _ob[_oi][1]; if (okAt(_ox, _oy)) { W.aoi.x = _ox; W.aoi.y = _oy; break; } }
+    W.aoi.dir = od; W.aoi.v = 0; W.aoi.moving = false; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: null, spot: [W.aoi.x, W.aoi.y], settled: true, face: od, route: null, stuck: 0 }; W.aoi._entryFace = od; resetTrail(W.ryo.x, W.ryo.y, od);
+    if (W.aoi.x !== W.ryo.x || W.aoi.y !== W.ryo.y) { W.trail = []; var _ax = W.aoi.x - W.ryo.x, _ay = W.aoi.y - W.ryo.y; for (var _ti = 0; _ti < 20; _ti++) W.trail.push([W.ryo.x + _ax * (20 - _ti) / 20, W.ryo.y + _ay * (20 - _ti) / 20]); W.trail.push([W.ryo.x, W.ryo.y]); }
+  } catch (eOut) {} W.entArm = false; /* v4.29: facing away from the doorway */ W.path = []; W.loc = null;
   W.safe = Math.max(W.safe, 3); W.cool = Math.max(W.cool, 3); layout(); camera(true); hud(); place(W.ryo); place(W.aoi); save(); ev('world:room:off'); if (!quiet) AU.play('exit', { gain: 0.5 }); /* EXIT-SFX intExit */ wMus();
   if (_wasNurseRoom && !quiet && SAVE && SAVE.sc && (SAVE.sc.nurse2 || SAVE.sc.nurse3 || SAVE.qa === 'q_mb_lib') && !SAVE.sc.ch1SmogCombo && !beaten('mb_lib') && !SAVE.ch1 && typeof playGymSmogCombo === 'function') {
     setTimeout(function () {
