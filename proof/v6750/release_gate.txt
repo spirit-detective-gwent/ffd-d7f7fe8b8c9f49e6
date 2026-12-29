@@ -1,0 +1,10 @@
+RELEASE GATE
+HEAD da0cc46cb18e1b68422f303cef28bfb3dfaf980e
+RUN js-syntax
+RUN codex_check --static
+RUN codex_folio_check
+RUN ngplus_coverage
+RUN down_fit_check
+RUN control_lock_check
+RUN ko_grounded_check
+RUN mizuno_progress_check
