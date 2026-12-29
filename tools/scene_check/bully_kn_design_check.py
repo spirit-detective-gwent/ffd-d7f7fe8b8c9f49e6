@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Permanent regression check (RL-20): Ch1 bully v2 kneel & walk sheets,
+"""Permanent regression check (RL-22): Ch1 bully v2 kneel & walk sheets,
 no stale old-sheet fallbacks, front-ambush last frame uses new art,
 Ryo never overlaps the kneeling bully at ambush end, and bullies stand taller than Ryo & Aoi.
 """
