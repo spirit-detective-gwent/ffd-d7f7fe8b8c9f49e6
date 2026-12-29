@@ -1995,6 +1995,15 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Gates & Release:** Published `main` `5187143c136183fb41bb7ebccad0c9725d1ac377` → `gh-pages` `2cc9086219eb06a1d0189444cffcb4f9b7f4ef67`; site 6056 files, 691.4 MB. `verify_live.sh` printed `LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.44`.
 - **Next:** Art & Music wing voices once Ernest plays through and locks that wing's script. Bot 2: pull `origin/main` before the next PR.
 
+### v6.7.48 (Dec 28, 2026 — Hotfix: indoor smog fix, permanent indoor smog release gate, voice stops only on text-box taps)
+- **Indoor smog fix:** Outdoor purple smog/haze is cleared and hidden inside every building and interior room, while remaining active outdoors.
+- **Permanent release gate:** `tools/smog_check/indoor_smog_check.py` is wired into `tools/pagesite/release_gate.py` and must pass before every release.
+- **Voice stopping (Ernest t6214u):** Story voices stop on a tap only inside the dialogue text box (`#wdlg`), never on Auto or elsewhere on screen. Fight B coaching remains protected.
+- **Version:** Title screen and Settings `v6.7.48` / `v6748`.
+- **Checks:** `check_scripts` 14 blocks, 0 bad; `indoor_smog_check` 6 PASS / 0 FAIL (143/143 accessible interior rooms clean; 2 disabled legacy entries skipped); `audio_regression` 6 PASS / 0 FAIL; voice-skip check 11/11 PASS, 0 errors.
+- **Gates & Release:** `release_gate.py --allow-open-prs` GATE PASS. Published `main` `d11df4d08edce80224f5e3b08e06ecfff37c421c` → `gh-pages` `01f593eadf5ed7af66ebabc0b85454548247c38c`; site 6058 files, 694.3 MB. `verify_live.sh` printed `LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.48`.
+- **Next:** Bot 2 rebases and starts v6.7.49 item 5 (Nurse's Office / training room / crafting FPS and sprite blinking); no PR until Ernest says so. Bruiser/Daigo voice correction not included in this hotfix.
+
 ### v6.7.45 (Dec 28, 2026 — Hotfix: reopening the app always shows the Title Screen, fixes the mid-intro black-screen loop)
 - **App reopen (`e5608f72`, Ernest t6170u–t6171u):** The old true-pause mark (`svOpenMark`) wrote `{ s: 'open' }` to `fff_bootload` (`SVK.boot`) on hide / pagehide / freeze while the opening ran, so the next boot skipped the Title Screen and jumped back into the intro or scene; on iPhone that could stall on a black screen and re-arm itself. That mark is removed, along with the `FFF_OPEN_RES` intro-resume path. A stale `s: 'open'` flag from an older build is discarded on boot (`world:bootload:open:discarded`) and the Title Screen loads. Closing or reloading the app must always land on the Title Screen.
 - **Kept:** Explicit in-app reloads still boot straight in: `s: 'new'` (Start over), `s: 'title'`, slots `0`–`3`, `'a2'`, `'a3'`, and Save Code `'code'`. Holding the game while it sits in the background without being closed is unchanged.
