@@ -739,6 +739,21 @@ def run_build_checks(root, args):
     # GGD-566 permanent game-wide idle-pose guardrail (Erik, Dec 29, 2026): 2 s after Ryo stops (after a walk and after a sprint),
     # every visible stopped character (Ryo, Aoi, companions, nearby NPCs and bullies) must be painted on its standing / idle sheet
     # at a standing frame, never mid-stride or mid-run and never on a _jog / _run sheet.
+    # Aoi core: while Ryo stands still, Aoi must not stop and then start moving again (settle creep), including the
+    # placement repro and random real-input stops in c1a, c1b and dl_stacks.
+    arc = os.path.join(root, 'tools', 'scene_check', 'aoi_settle_restart_check.py')
+    if os.path.exists(arc):
+        rows.append(run_checker('aoi_settle_restart_check', [py, arc, '--site', root], root, 900, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_settle_restart_check', 'tools/scene_check/aoi_settle_restart_check.py missing', 0, 0, 1))
+    # RL-20 permanent follower guardrail (Aoi core): real touch, Aoi following Ryo and Ryo following Aoi via #wSwap.
+    # Fails on reroute reversals, unnatural facing flip-flops, a stopped follower not on its standing frame,
+    # settle creep, and standing-frame slide.
+    afr = os.path.join(root, 'tools', 'scene_check', 'aoi_follower_regression_check.py')
+    if os.path.exists(afr):
+        rows.append(run_checker('aoi_follower_regression_check', [py, afr, '--site', root], root, 1200, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_follower_regression_check', 'tools/scene_check/aoi_follower_regression_check.py missing', 0, 0, 1))
     ipc = os.path.join(root, 'tools', 'scene_check', 'idle_pose_check.py')
     if os.path.exists(ipc):
         rows.append(run_checker('idle_pose_check', [py, ipc, '--site', root], root, 900, parse_idle_pose))

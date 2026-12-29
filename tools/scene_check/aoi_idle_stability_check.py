@@ -111,7 +111,9 @@ def pose_errors(seg):
 
 
 def standing_slide_errors(log):
-    """Aoi never translates while holding a standing frame (aoi_walk frames 5 and 11 held across the move)."""
+    """Aoi never translates (more than 0.5 px in a frame) while drawn on a standing frame (aoi_walk frames 5 and 11):
+    a held standing frame, a standing frame she stood still on just before moving, or the standing frame she lands on
+    when she drops from the jog sheet to the walk sheet while still moving."""
     bad = []
     for k in range(1, len(log)):
         e, p = log[k], log[k - 1]
@@ -122,10 +124,16 @@ def standing_slide_errors(log):
         pa, pp = _painted(e, 'aoi'), _painted(p, 'aoi')
         if not pa or pa[0] != 'aoi_walk' or pa[2] not in (5, 11):
             continue
-        if not pp or pp[0] != 'aoi_walk' or pp[2] != pa[2] or k < 2:
-            continue  # frames 5/11 are also passing frames of the walk cycle: only a held standing frame counts
-        if math.hypot(p[4] - log[k - 2][4], p[5] - log[k - 2][5]) > 0.3:
-            continue  # she was already walking on that frame: a held standing frame is one she stood on
+        if k < 2:
+            continue
+        held = bool(pp) and pp[0] == 'aoi_walk' and pp[2] == pa[2]
+        from_jog = bool(pp) and pp[0] == 'aoi_jog'
+        stood_before = math.hypot(p[4] - log[k - 2][4], p[5] - log[k - 2][5]) <= 0.3
+        # frames 5/11 are also passing frames of the walk cycle, so a walk frame that steps on to 5/11 mid-stride is fine.
+        # A standing frame is one she held, one she stood still on just before, or the walk frame she lands on when she
+        # drops from the jog sheet while still moving (jog frame 12 -> walk frame 11, the planted stand).
+        if not (from_jog or (held and stood_before) or (stood_before and not p[15])):
+            continue
         d = math.hypot(e[4] - p[4], e[5] - p[5])
         if d > 0.5 and d < 40:
             bad.append((e[0], pa[2], round(d, 2), e[9]))
