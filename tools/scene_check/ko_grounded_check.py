@@ -232,8 +232,10 @@ async def run(site, make_ref, do_ch2):
     async def leave(pg):
         # Only dismiss a finished battle's results / KO screen. Never tap the world itself:
         # blind taps on the grounds start an outdoor encounter, which then gets fought instead of the room's foe.
-        for k in range(20):
-            if await evj(pg, "!!FFF_UI.ST.inGame"):
+        idle = 0
+        for k in range(40):
+            state = await evj(pg, "({ingame:!!FFF_UI.ST.inGame,over:!!(FFF_UI.ST.b&&FFF_UI.ST.b.over)})")
+            if state['ingame'] and not state['over']:
                 return
             u = await pg.evaluate("()=>[...document.querySelectorAll('button,.smr-go')].filter(e=>e.offsetParent).map(e=>{var r=e.getBoundingClientRect();return [(e.innerText||'').trim(),r.x+r.width/2,r.y+r.height/2]})")
             c = [x for x in u if 'Continue' in x[0]]
@@ -242,6 +244,10 @@ async def run(site, make_ref, do_ch2):
             ko = await pg.evaluate("()=>document.querySelectorAll('.kopose').length")
             if ko:
                 await tap(pg, 195, 420); await pg.wait_for_timeout(900); continue
+            # The finished battle can briefly show neither the KO pose nor the Continue button.
+            if state['ingame'] and state['over'] and idle < 15:
+                idle += 1
+                await pg.wait_for_timeout(400); continue
             return
 
     async def enter(pg, rid):
