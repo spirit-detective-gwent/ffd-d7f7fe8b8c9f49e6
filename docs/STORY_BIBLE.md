@@ -354,7 +354,7 @@ Erik, Dec 29, 2026 (t6278u, t6279u, t6280u): the game follows Final Fantasy X's 
 
 **Silent text (FFX leaves these unvoiced):**
 - Optional object, clue and note looks: notices, boards, journals, ledgers, rosters, files, letters, menus, signs. This includes Ryo's and Aoi's reactions to an optional look.
-- Repeat talks with an NPC or student after their scene is done (for example a rescued student you walk back up to).
+- Repeat talks with an NPC or student after their scene is done (for example a rescued student you walk back up to). Don't create voice clips for these at all.
 - Optional NPC or student chats you start by walking up and talking.
 - Optional shortcuts and flavor comments.
 - System text, choice prompts, item pickups, idle or ambient chat bubbles, and hint or tip text that isn't a scripted scene.
@@ -373,7 +373,7 @@ Erik, Dec 29, 2026 (t6278u, t6279u, t6280u): the game follows Final Fantasy X's 
 
 **When in doubt:** if the player can skip the interaction and still finish the story, keep it silent. If the scene is scripted and required, or it's on the list above, voice it. Ask Erik before voicing anything new that isn't covered here.
 
-Ch1 application (Dec 29, 2026): an audit of v6.7.49 found 895 playable voice clips. 53 optional extras were silenced (their text and audio files stay, so they can be turned back on), the 6 Fight B coaching clips and 26 borderline clips stay voiced, and the rest are story lines. The full table is in `/workspace/ffx_voice_audit/audit.md` on the shared box.
+Ch1 application (Dec 29, 2026): an audit of v6.7.49 found 895 playable voice clips. 53 optional extras had their voice clips deleted from the game files (Erik, t6281u; their text stays as silent text), the 6 Fight B coaching clips and 26 borderline clips stay voiced, and the rest are story lines. The full table is in `/workspace/ffx_voice_audit/audit.md` on the shared box.
 
 ## 8. Open threads and foreshadowing
 - What the dark released from the broken school seal is doing in later chapters (Erik's open question, Dec 6, 2026).
