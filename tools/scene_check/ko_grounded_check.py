@@ -273,8 +273,8 @@ async def run(site, make_ref, do_ch2, stages=None):
     port = srv.serve(site)
     results = []
 
-    async def boot(p, save):
-        b = await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
+    async def boot(p, save, browser=None):
+        b = browser or await p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
         pg = await ctx.new_page()
         html = h.body(os.path.join(site, 'index.html'))
@@ -678,6 +678,7 @@ async def run(site, make_ref, do_ch2, stages=None):
         else:
             results.append({'stage': 'disk', 'fails': [], 'files': disk})
         want = stages or known
+        started_stage = False
         for stage, rid, kind in CH1_STAGES:
             if stage not in want:
                 continue
@@ -685,6 +686,12 @@ async def run(site, make_ref, do_ch2, stages=None):
                 results.append({'stage': stage, 'fails': ['missing stage file world/bt_ch1_%s.webp' % stage]})
                 continue
             print('START '+stage, file=sys.stderr, flush=True)
+            # Each stage starts from the same fixture. Otherwise a previous fight or its victory
+            # screen can leak into the next stage and the check fights or records the wrong enemy.
+            if started_stage:
+                await pg.context.close()
+                b, pg = await boot(p, save, browser=b)
+            started_stage = True
             foes = await enter_stage(pg, rid, kind)
             if not foes:
                 os.makedirs('/tmp/ko_grounded_out', exist_ok=True)

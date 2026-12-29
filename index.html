@@ -31922,7 +31922,7 @@ function matGenjiDrill(move, done, opt) {
   function focusOn() { focus = document.createElement('i'); focus.id = 'teachfocus'; focus.style.cssText = 'left:-400px;top:-400px;width:2400px;height:2000px;background:radial-gradient(ellipse 340px 260px at ' + (M.cx + 400) + 'px ' + (M.sy - 40 + 400) + 'px,rgba(6,8,26,.18),rgba(3,4,16,.76) 100%)'; layer.appendChild(focus); fx.push(focus); void focus.offsetWidth; focus.style.opacity = '1'; lit(1); }
   function focusOff() { if (focus) focus.style.opacity = '0'; }
   function finish(skipped) {
-    if (dead || W.teachTok !== tok) return; dead = true; W.teachTok++; if (window.FFF_NGSKIP) window.FFF_NGSKIP.disarm('ch1:matGenjiDrill'); 
+    if (dead || W.teachTok !== tok) return; dead = true; W.teachTok++; if (window.FFF_NGSKIP) window.FFF_NGSKIP.disarm('ch1:matGenjiDrill');
     timers.forEach(clearTimeout); timers = [];
     teachMusUp(); /* v6565 evolvemusic: a tap-skip cleared the T.back timer that lifts the hush, so the music stayed at 8% + 600 Hz low-pass for the rest of the session */
     lit(0); try { opnPoseEnd(stu); } catch (e0) {} if (typeof g5GenjiOff === 'function') g5GenjiOff(g);
