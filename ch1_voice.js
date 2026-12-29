@@ -213,7 +213,7 @@
   };
   /* Ernest, Dec 29 2026: FFX-style voicing. Shared clips stay voiced in story scenes,
      but not in the optional interactions that mark their rows with ffxSilent. */
-  var FFX_SILENT = new Set(['sota_line_06', 'aoi_line_259']);
+  var FFX_SILENT = new Set(['sota_line_06', 'aoi_line_259', 'aoi_line_334']);
   function ffxSilence(L) {
     if (!Array.isArray(L)) return L;
     return L.map(function (ln) {

@@ -1,18 +1,18 @@
 """Chapter 1 voice inventory after the Dec 29, 2026 FFX-style voicing cleanup.
 
-Ernest asked to delete 53 optional clue/object-look, repeat-NPC and optional-NPC voice clips.
+Under Ernest's voicing rule, 52 optional clue/object-look, repeat-NPC and optional-NPC voice clips were deleted.
 Their on-screen text remains. v6.7.49 (0223aa1a) -> this change:
-  voice_pack/ch1 MP3 files: 1182 -> 1129
-  character manifest line entries: 1084 -> 1031
-Kept: shared story clips sota_line_06 and aoi_line_259, the six Fight B coaching clips,
+  voice_pack/ch1 MP3 files: 1182 -> 1130
+  character manifest line entries: 1084 -> 1032
+Kept: shared story clips sota_line_06, aoi_line_259 and aoi_line_334, the six Fight B coaching clips,
 and all 26 category-B lines. Battle audio counts are unchanged.
 Future approved voice additions are allowed; the removed clips must stay removed.
 """
 import json
 from pathlib import Path
 
-CH1_MP3_AFTER_FFX_CLEANUP = 1129  # 1182 - 53
-CH1_LINES_AFTER_FFX_CLEANUP = 1031  # 1084 - 53
+CH1_MP3_AFTER_FFX_CLEANUP = 1130  # 1182 - 52
+CH1_LINES_AFTER_FFX_CLEANUP = 1032  # 1084 - 52
 
 def check_ch1_voice_counts(root):
     root = Path(root)

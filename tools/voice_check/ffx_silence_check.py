@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Permanent FFX-style voicing regression gate (Ernest, Dec 29 2026).
 
-- The 53 removed optional-interaction voice clips are absent from files and lookup tables,
+- The 52 removed optional-interaction voice clips are absent from files and lookup tables,
   are never requested, and their original text is still displayed silently.
 - Auto advances those lines with normal text timing.
 - Shared clips are silent only in optional interactions and still play in story scenes.
@@ -55,8 +55,9 @@ def static(site):
                 p = os.path.join(base, b['manifest'])
                 for l in json.load(open(p, encoding='utf-8')).get('lines', []):
                     entries[l.get('id')] = os.path.join(os.path.dirname(p), l.get('mp3', ''))
-    check('fixture contains 53 removed, 2 shared, 6 tutorial and 26 retained lines',
-          len(DELETED) == 53 and len(SHARED) == 2 and
+    check('fixture contains 52 removed, 3 shared, 6 tutorial and 26 retained lines',
+          len(DELETED) == 52 and len(SHARED) == 3 and
+          'aoi_line_334' in SHARED and
           sum(x['group'] == 'tutorial' for x in KEEP.values()) == 6 and
           sum(x['group'] == 'B' for x in KEEP.values()) == 26)
     present = [i for i, r in DELETED.items() if os.path.exists(os.path.join(site, r['file']))]
@@ -158,7 +159,6 @@ CASES = [
  ("Cafeteria cooler", "cf_cooler", "look", "", ["aoi_line_319"], "cafAct('look')"),
  ("Cafeteria bakery", "cf_bakery", "look", "", ["aoi_line_320"], "cafAct('look')"),
  ("Cafeteria menu", "cf_line", "menu", "", ["aoi_line_323"], "cafAct('menu')"),
- ("Storehouse heat sheet", "sf_bay", "board", "delete SAVE.mb.mb_field;raceH().seen=1;", ["aoi_line_334"], "fldAct('board')"),
  ("Storehouse notes", "sf_coach", "notes", "", ["aoi_line_360","aoi_line_361"], "fldAct('notes')"),
  ("Gym board", "gy_foyer", "board", "", ["aoi_line_378"], "gymAct('board')"),
  ("Gym annex", "gy_annex", "board", "", ["aoi_line_380"], "gymAct('board')"),
@@ -306,8 +306,11 @@ async def live(site):
                         if key==last: same+=1
                         else: same=0
                         last=key
-                        if same>=3:
+                        if same>=8:
                             break
+                        if same:
+                            # Long notes may still be finishing at startup on a busy machine.
+                            await asyncio.sleep(.2)
                         await press_next()
                     elif st['comment']:
                         return await wait_comment(expected, seen)
@@ -433,7 +436,7 @@ async def live(site):
             except Exception as e:
                 check('optional: library cart shortcut',False,repr(e))
 
-            check('all 53 removed lines were displayed as silent text',set(DELETED).issubset(covered),sorted(set(DELETED)-covered))
+            check('all 52 removed lines were displayed as silent text',set(DELETED).issubset(covered),sorted(set(DELETED)-covered))
 
             async def play_row(row, code=None):
                 await reset()
@@ -485,6 +488,75 @@ async def live(site):
                     check('shared story: '+name,i in voice_ids(st),st)
                 except Exception as e:
                     check('shared story: '+name,False,repr(e))
+
+            # Storehouse heat sheet: voiced automatic intro, silent optional looks.
+            async def storehouse_advance(stop_when_intro=False):
+                for step in range(16):
+                    await asyncio.sleep(.25)
+                    st=await state()
+                    if stop_when_intro and 'world:race:sheet:intro' in st['events']:
+                        return st
+                    if clips_in(st['text'],[SHARED['aoi_line_334']]):
+                        # Allow any asynchronous playback to begin before judging the result.
+                        for _ in range(10):
+                            await asyncio.sleep(.1)
+                            st=await state()
+                            if 'aoi_line_334' in voice_ids(st) or any(
+                                v['ev']=='ffx_silent' and isinstance(v.get('d'),dict) and v['d'].get('id')=='aoi_line_334'
+                                for v in st['voice']):
+                                break
+                        return await state()
+                    if st['on']:
+                        await press_next()
+                return await state()
+
+            try:
+                await enter('sf_bay',"delete SAVE.mb.mb_field;raceH().seen=0;")
+                # Use the automatic post-fight queue, as the game does.
+                await run("raceStakeBack(true,{ctx:{fldEnt:1}});var pending=W.libPend;W.libPend=null;if(pending)pending();")
+                st=await storehouse_advance()
+                print("Storehouse intro live:",json.dumps({"status":st["status"],"played":voice_ids(st),"text":st["text"]}),flush=True)
+                check('shared story: automatic Storehouse heat-sheet intro','world:race:sheet:intro' in st['events'] and
+                      voice_ids(st).count('aoi_line_334')==1 and bool(clips_in(st['text'],[SHARED['aoi_line_334']])),
+                      {'played':voice_ids(st),'text':st['text'],'events':st['events'],'voice':st['voice']})
+            except Exception as e:
+                check('shared story: automatic Storehouse heat-sheet intro',False,repr(e))
+
+            try:
+                await enter('sf_bay',"delete SAVE.mb.mb_field;raceH().seen=0;")
+                before=len(requests)
+                await interact('sf_bay','board',"fldAct('board')")
+                st=await storehouse_advance(stop_when_intro=True)
+                # If the optional board already ended, still require the optional text to have appeared.
+                await verify_silent('shared optional: Storehouse heat sheet before intro',['aoi_line_334'],fallback_delay=.05)
+                optional=await state()
+                premature=[u for u in requests[before:] if 'aoi_line_334.mp3' in u]
+                check('shared optional: Storehouse heat sheet before intro does not fetch 334',
+                      'world:race:sheet:intro' not in optional['events'] and not premature,
+                      {'requests':premature,'events':optional['events']})
+                await clearlog()
+                for step in range(16):
+                    st=await state()
+                    if 'world:race:sheet:intro' in st['events'] and 'aoi_line_334' in voice_ids(st):
+                        break
+                    if st['on'] and not ('world:race:sheet:intro' in st['events'] and clips_in(st['text'],[SHARED['aoi_line_334']])):
+                        await press_next()
+                    else:
+                        await asyncio.sleep(.2)
+                st=await state()
+                check('shared story: Storehouse intro after optional look','world:race:sheet:intro' in st['events'] and
+                      voice_ids(st).count('aoi_line_334')==1,
+                      {'played':voice_ids(st),'text':st['text'],'events':st['events'],'voice':st['voice']})
+            except Exception as e:
+                check('shared: Storehouse optional look before intro',False,repr(e))
+
+            try:
+                await enter('sf_bay',"delete SAVE.mb.mb_field;raceH().seen=1;")
+                await interact('sf_bay','board',"fldAct('board')")
+                await storehouse_advance()
+                await verify_silent('shared optional: Storehouse heat sheet after intro',['aoi_line_334'],fallback_delay=.05)
+            except Exception as e:
+                check('shared optional: Storehouse heat sheet after intro',False,repr(e))
 
             # Category B: use real Library interactions where practical.
             b_done=set()

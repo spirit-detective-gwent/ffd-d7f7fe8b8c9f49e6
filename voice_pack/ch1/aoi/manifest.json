@@ -6551,6 +6551,28 @@
       "category": "story"
     },
     {
+      "id": "aoi_line_334",
+      "kind": "line",
+      "source": "RACE_HS.board",
+      "source_kind": "dlg",
+      "text": "Scratched means pulled from the race. {slow}Nobody here left on their own.{/slow}",
+      "tts_text": "Scratched means pulled from the race. Nobody here left on their own.",
+      "wav": "aoi_line_334.wav",
+      "mp3": "aoi_line_334.mp3",
+      "credits": 34,
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.351,
+        "peak_dbfs": -1,
+        "rms_dbfs": -18.13,
+        "clipped_samples": 0,
+        "bytes": 417698
+      },
+      "mp3_bytes": 26588,
+      "category": "story"
+    },
+    {
       "id": "aoi_line_335",
       "kind": "line",
       "source": "RACE_HS.sheet",
@@ -10733,6 +10755,12 @@
       "mp3": "aoi_line_330.mp3",
       "kind": "line",
       "id": "aoi_line_330"
+    },
+    "Scratched means pulled from the race. {slow}Nobody here left on their own.{/slow}": {
+      "wav": "aoi_line_334.wav",
+      "mp3": "aoi_line_334.mp3",
+      "kind": "line",
+      "id": "aoi_line_334"
     },
     "Look at the bottom. Tonight’s heat. Those names aren’t scratched yet.": {
       "wav": "aoi_line_335.wav",

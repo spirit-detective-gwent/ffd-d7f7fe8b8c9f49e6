@@ -271,12 +271,6 @@
       "file": "voice_pack/ch1/aoi/aoi_line_323.mp3"
     },
     {
-      "id": "aoi_line_334",
-      "who": "aoi",
-      "text": "Scratched means pulled from the race. Nobody here left on their own.",
-      "file": "voice_pack/ch1/aoi/aoi_line_334.mp3"
-    },
-    {
       "id": "aoi_line_360",
       "who": "aoi",
       "text": "Days. He has been running for Gouki for days.",
@@ -525,6 +519,12 @@
       "file": "voice_pack/ch1/aoi/aoi_line_259.mp3",
       "who": "aoi",
       "text": "Kazan."
+    },
+    {
+      "id": "aoi_line_334",
+      "file": "voice_pack/ch1/aoi/aoi_line_334.mp3",
+      "who": "aoi",
+      "text": "Scratched means pulled from the race. Nobody here left on their own."
     }
   ]
 }
