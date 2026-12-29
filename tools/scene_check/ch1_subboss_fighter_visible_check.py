@@ -810,17 +810,10 @@ for _fid, (_init, _group, _ctx) in GENERIC.items():
     MECHANICS[_fid] = '#fv-no-mechanic'
     ATTACKS[_fid] = [('enemy hit on the player fighter', 'event:hit:0:')]
 
-# Known pre-existing failures only. Static scans and every other coverage rule still apply.
-ALLOWLIST = {
-    'mb_field': "Pre-existing Bando bug also present in f42a9981: after Phantom Lane Stampede the fight stays on Bando's turn and control never returns to the player; the trace also shows a single 50 ms blank redraw. Not caused by bossHeroHurt(). Root cause and proposed fix are recorded under Open notes in docs/REGRESSION_LEDGER.md. Run explicitly with --only bando.",
-}
+# Legacy exemptions only. Static scans and every other coverage rule still apply.
+ALLOWLIST = {}
 
-
-# Bando's driver is retained for explicit diagnostic runs (--only bando); it is not default coverage.
-DIAGNOSTIC = {name: table.pop('bando') for name, table in
-              (('STAGES', STAGES), ('FIGHT_IDS', FIGHT_IDS), ('MECHANICS', MECHANICS), ('ATTACKS', ATTACKS))}
 KNOWN_ISSUES = set(ALLOWLIST)
-ACTIVE_DIAGNOSTICS = set()
 
 
 def object_entries(body):
@@ -1182,8 +1175,6 @@ RUNTIME_DISCOVERY = r"""(function(){
 def coverage_errors(found):
     covered = {v:k for k,v in FIGHT_IDS.items()}
     covered.update(JOINT_COVERAGE)
-    for stage in ACTIVE_DIAGNOSTICS:
-        covered.pop(FIGHT_IDS.get(stage), None)
     errors=[]
     for fid in sorted(found):
         if fid in covered:
@@ -1762,10 +1753,6 @@ def main():
     site=os.path.abspath(a.site)
     if a.jobs<1:ap.error('--jobs must be at least 1')
     only=[x for x in a.only.split(',') if x]
-    if 'bando' in only:
-        tables={'STAGES':STAGES,'FIGHT_IDS':FIGHT_IDS,'MECHANICS':MECHANICS,'ATTACKS':ATTACKS}
-        for name,table in tables.items():table['bando']=DIAGNOSTIC[name]
-        ACTIVE_DIAGNOSTICS.add('bando')
     unknown=[x for x in only if x not in STAGES]
     if unknown:ap.error('unknown fight(s): '+', '.join(unknown))
 

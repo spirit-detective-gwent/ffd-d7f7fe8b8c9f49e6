@@ -14182,15 +14182,21 @@ async function banAnchorBlitz() {
     addLog('<b class="e">Ghost 4×100m Relay Stampede:</b> 3 relay spirits + overdrive Anchor Slam deal ' + totalP2 + ' DMG!');
   }
   if (ST.b !== b) return;
+  /* RL-24: Stampede replaces Bando's normal attack, so it must end his turn too. */
+  BAN.lap = 0;
   if (me.hp <= 0) {
-    b.over = true; b.win = 1;
-    ST.anim = false; ST.busy = false;
-    render(false);
+    b.over = true; b.winner = 1;
+    ST.shown = null; ST.anim = false; ST.busy = false;
+    banSync(); render(false);
+    await koPhase();
     return;
   }
-  ST.anim = false; ST.busy = false;
+  foe.turns = (foe.turns | 0) + 1; b.n = (b.n | 0) + 1; b.turn = 0;
+  ST.shown = null; ST.view = null; ST.anim = false; ST.ff = false; ST.busy = false;
+  banEnsureVisibleOnArc();
   banSync();
   render(false);
+  afterTurn();
 }
 
 /* GOUKI_OVERHAUL_JS_BEGIN */
