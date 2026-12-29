@@ -922,6 +922,15 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'battle_ambient_check', 'tools/scene_check/battle_ambient_check.py missing', 0, 0, 1))
+    bkc = os.path.join(root, 'tools', 'scene_check', 'bully_kn_design_check.py')
+    if os.path.exists(bkc):
+        rows.append(run_checker('bully_kn_design_check', [py, bkc], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'bully_kn_design_check', 'tools/scene_check/bully_kn_design_check.py missing', 0, 0, 1))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
@@ -1498,12 +1507,3 @@ def main(argv=None):
 
     try:
         checks = run_build_checks(root, args)
-    except SystemExit:
-        raise
-    except Exception as exc:
-        checks = [Row('FAIL', 'build checks', 'gate crashed: %s' % exc, 0, 0, 1)]
-    return emit_report(head, path, manifest_rows, work_row, checks, pr_row)
-
-
-if __name__ == '__main__':
-    sys.exit(main())
