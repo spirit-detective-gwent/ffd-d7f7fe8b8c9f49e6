@@ -923,6 +923,18 @@ def run_build_checks(root, args):
     else:
         rows.append(Row('FAIL', 'battle_ambient_check', 'tools/scene_check/battle_ambient_check.py missing', 0, 0, 1))
 
+    # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
+    # shared story uses, Fight B coaching and retained story lines remain voiced.
+    ffx = os.path.join(root, 'tools', 'voice_check', 'ffx_silence_check.py')
+    if os.path.exists(ffx):
+        rows.append(run_checker('ffx_silence_check', [py, ffx, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'ffx_silence_check', 'tools/voice_check/ffx_silence_check.py missing', 0, 0, 1))
+
     try:
         buildings = building_ids(root, args.buildings, args.full)
     except SystemExit:

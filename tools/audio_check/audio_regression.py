@@ -25,6 +25,12 @@ async def main():
         checks.append((name, "PASS" if ok else "FAIL", detail))
         print(f"{'PASS' if ok else 'FAIL'} audio_regression/{name} :: {detail}")
 
+    # Dec 29, 2026: 53 optional-interaction Chapter 1 voice clips deleted (1182 -> 1129 ch1 MP3s).
+    sys.path.insert(0, HERE)
+    from ch1_voice_counts import check_ch1_voice_counts
+    ch1_ok, ch1_detail = check_ch1_voice_counts(site)
+    rec("ch1_voice_ffx_cleanup", ch1_ok, str(ch1_detail))
+
     try:
         async with async_playwright() as p:
             b, ctx, pg = await bclib.newpage(p, port, site, errs)

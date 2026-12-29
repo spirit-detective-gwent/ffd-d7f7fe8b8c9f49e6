@@ -211,6 +211,20 @@
     ch1_pa_drag_2: 'goki_line_33',
     ch1_pa_drag_3: 'goki_line_36'
   };
+  /* Ernest, Dec 29 2026: FFX-style voicing. Shared clips stay voiced in story scenes,
+     but not in the optional interactions that mark their rows with ffxSilent. */
+  var FFX_SILENT = new Set(['sota_line_06', 'aoi_line_259']);
+  function ffxSilence(L) {
+    if (!Array.isArray(L)) return L;
+    return L.map(function (ln) {
+      if (!Array.isArray(ln) || typeof ln[1] !== 'string' || (typeof ln[0] === 'string' && ln[0].charAt(0) === '@')) return ln;
+      var c = ln.slice();
+      c[2] = Object.assign({}, ln[2] || {}, { ffxSilent: 1 });
+      return c;
+    });
+  }
+  function ffxIsSilent(clip, ctx) { return !!(clip && ctx && FFX_SILENT.has(clip.id)); }
+
   function resolveId(id) {
     var key = String(id || '');
     if (Object.prototype.hasOwnProperty.call(PA_RESCUE_VOICE_IDS, key)) key = PA_RESCUE_VOICE_IDS[key];
@@ -339,6 +353,7 @@
       var clip = resolve(who ? who : 'narrator', text);
       if (!clip && who) clip = null;
       if (!clip || clip.kind === 'bark') return null;
+      if (ln[2] && ffxIsSilent(clip, ln[2].ffxSilent)) return null;
       return clip;
     } catch (e) { return null; }
   }
@@ -370,11 +385,34 @@
       var myTok = ++state.tok;
       state.pending = null;
       state.resolving = true; /* v6.7.37: manifests may still be loading when Auto arms */
+      /* Known text-only lines: stop any previous voice now, so Auto uses normal text timing immediately. */
+      if (state.loaded) {
+        var known = null, knownOk = true;
+        try { known = resolve(who, text); } catch (e) { knownOk = false; }
+        var ffx = knownOk && ffxIsSilent(known, opts && opts.ffxSilent);
+        if (knownOk && (ffx || !known || known.kind === 'bark')) {
+          state.resolving = false;
+          state.current = null;
+          stopLanes('ch1:unvoiced');
+          if (ffx) record('ffx_silent', { id: known.id });
+          else {
+            state.stats.missingSkips++;
+            record('unvoiced', { who: who == null ? '' : String(who), text: String(text || '').slice(0, 60) });
+          }
+          return Promise.resolve(false);
+        }
+      }
       return whenReady(function () {
         if (myTok === state.tok) state.resolving = false;
         if (myTok !== state.tok) { state.stats.raceAborts++; return false; }
         var clip = null;
         try { clip = resolve(who, text); } catch (e) { clip = null; }
+        if (clip && ffxIsSilent(clip, opts && opts.ffxSilent)) {
+          state.current = null;
+          stopLanes('ch1:unvoiced');
+          record('ffx_silent', { id: clip.id });
+          return false;
+        }
         if (!clip || clip.kind === 'bark') {
           state.current = null;
           stopLanes('ch1:unvoiced');
@@ -448,10 +486,10 @@
   }
   function b0() { return false; }
 
-  function say(who, text, src) {
+  function say(who, text, src, silent) {
     if (!text) return;
     if (who === '__unvoiced__') { if (state.current || state.pending) stop('unvoiced-speaker'); return; }
-    playLine(who, text, { source: src || '' });
+    playLine(who, text, silent ? { source: src || '', ffxSilent: silent } : { source: src || '' });
   }
 
   function wrapGlobal(name, fn) {
@@ -480,7 +518,7 @@
             if (!info.text) { var q = d.querySelector('.d2-q, .d3-q'); if (q) info.text = String(q.textContent || '').trim(); }
           }
           state.lastDialogKey = 'open';
-          say(info.who, info.text, 'dialog');
+          say(info.who, info.text, 'dialog', d && d._ffxSilent);
         } catch (e) {}
         return r;
       };
@@ -646,7 +684,7 @@
       state.lastDialogKey = 'open';
       /* a box with no spoken text (pure menu) leaves the current voice alone */
       if (!info.text) return;
-      say(info.who, info.text, 'dialog');
+      say(info.who, info.text, 'dialog', opt && opt.ffxSilent);
     } catch (e) {}
   }
   function onDialogClose() {
@@ -685,6 +723,7 @@
     normText: normText,
     resolve: resolve,
     resolveId: resolveId,
+    ffxSilence: ffxSilence,
     say: say,
     playLine: playLine,
     preloadScene: preloadScene,
