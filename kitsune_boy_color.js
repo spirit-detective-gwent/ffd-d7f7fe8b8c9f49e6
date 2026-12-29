@@ -6343,7 +6343,7 @@ function drawControls8(c) {
 function drawSettings8(c) {
   v8Bg(c, '#181234', '#34163e');
   v8Panel(c, 14, 16, SW - 28, SH - 48, '#151311');
-  ptxt(c, 'CONTRAST / SETTINGS', SW / 2, 44, 16.5, '#ffe066', 'center', '#000', 4);
+  ptxt(c, 'SETTINGS', SW / 2, 44, 18, '#ffe066', 'center', '#000', 4);
   const rows = v8SetRows();
   rows.forEach((id, i) => {
     const y = 72 + i * 58, on = i === V8.setCur;
@@ -8697,8 +8697,7 @@ renderAll = function () {
   txt(ctx, 'DOT MATRIX WITH STEREO SOUND', 195, 58, 7.8, '#b8c0d0', 'center', 800);
   ctx.fillStyle = STATE.power === 'on' ? '#ff3a4a' : '#5a2630';
   ctx.beginPath(); ctx.arc(22, 586, 4.2, 0, Math.PI * 2); ctx.fill();
-  /* v13.2: on-shell palette pill removed; palette & SFX mute live in Settings menu */
-  txt(ctx, 'SHŌNEN SHOWDOWN', 376, 622, 8.5, '#4a5a6e', 'right', 800);
+  /* v13.3: clean multi-cartridge handheld shell face (no game title, palette pill, or mute button above A/B) */
 
   const dx = HHC.DP[0], dy = HHC.DP[1];
   rr(ctx, dx - 19, dy - 56, 38, 112, 6, '#1b2a3c', 0);
