@@ -26009,7 +26009,7 @@ function walkTo(x, y, fromTap, run) {
   if (!W.inside && !(act && act.id === 'ckdoor') && x >= 3440 && x <= 3516 && y >= 474 && y <= 664) { var wde = entOf('artwing_w'); if (wde) { goal.x = wde.at[0]; goal.y = wde.at[1]; act = { ent: wde, id: 'ent:artwing_w' }; } } /* v6.5.79 art-door (Erik t1457u): a tap on the west fire door walks to it and goes in */
   var path = findPath(W.ryo.x, W.ryo.y, goal.x, goal.y);
   if (!path) { if (act && act.id === 'ckdoor') { ckEnter(); return true; } ev('world:nopath'); return false; }
-  W.path = path; W.arrive = act; W.goal = path.length ? path[path.length - 1] : [W.ryo.x, W.ryo.y]; marker(W.goal[0], W.goal[1], W.run);
+  W.path = path; W.arrive = act; sscGuardSet(act); W.goal = path.length ? path[path.length - 1] : [W.ryo.x, W.ryo.y]; marker(W.goal[0], W.goal[1], W.run);
   ev('world:walk:' + Math.round(W.goal[0]) + ',' + Math.round(W.goal[1]) + (act ? ':' + act.id : '') + (W.run ? ':run' : '')); /* v4.12: tap-to-walk = walktap.mp3, a much softer, quieter, untuned tap (3 takes of Kenney RPG Audio bookPlace, a book set down on a table: real recording, CC0, 0.045 s, muffled, rounded attack, no pitched ring; tools/make_walktap412.py; the floating stick plays no click), a different take and +/-4% pitch each tap, very quiet, played the moment the tap lands; mono: a fast second tap cuts the first, never stacks; menus keep tap.mp3; footsteps unchanged */ if (fromTap && !W.noClick) AU.play('walktap', { gain: W.run ? 0.12 : 0.1, rate: 0.96 + Math.random() * 0.08, mono: 'walktap' });
   // v4.2 snappy start: face the first waypoint now, jump straight to a brisk speed and take the first step in this same frame
   var r = W.ryo; if (path.length) { var dx = path[0][0] - r.x, dy = path[0][1] - r.y; if (Math.hypot(dx, dy) > 0.5) r.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
@@ -26373,6 +26373,8 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (bossHoldStill() || W.chbTrack || W.chbKeepBan || W.g38Ring) { if (W.aoi) { W.aoi.v = 0; W.aoi.moving = false; try { animWalk(W.aoi, 0); } catch (eA) {} } return; } /* v6.5.63 + Release 3B: hold still through a boss arrival or Ban ambush/post-battle beat */
   var a = W.aoi, r = W.ryo, t = W.trail, need = W.hid ? 26 : 66, acc = 0, tx = a.x, ty = a.y, found = false;
   if (!a || !r) return;
+  var pickupG = sscGuardNow();
+  if (pickupG && pickupG.s.card === 'ss_10' && pickupG.s.room === 'dl_carrels' && pickupG.phase === 'pick') { sscAoiStep(a, r, pickupG, dt); return; }
   a._fx0 = a.x; a._fy0 = a.y;
   for (var i = t.length - 1; i > 0; i--) { var d = Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (acc + d >= need) { var k = (need - acc) / d; tx = t[i][0] + (t[i - 1][0] - t[i][0]) * k; ty = t[i][1] + (t[i - 1][1] - t[i][1]) * k; found = true; break; } acc += d; }
   if (!found && t.length) { tx = t[0][0]; ty = t[0][1]; }
@@ -27497,7 +27499,9 @@ function openAway(x, y) {
   if (inf && segD(x, y, CUT.ryo, inf) <= NURSE_PATH_R) return false;
   return true;
 }
-function routeOn(q, ok0, toward) { /* CH12-POLISH: a depot ring keeps its authored loop and its phase, so a scan never piles the room onto one spot */
+function routeOn(q, ok0, toward) {
+  var baseOk0 = ok0;
+  if (W.inside && W.inside.id === 'dl_carrels' && q && W.dgF && W.dgF.indexOf(q) >= 0) ok0 = function (x, y) { return baseOk0(x, y) && !carrelPatrolReserved(x, y); }; /* CH12-POLISH: a depot ring keeps its authored loop and its phase, so a scan never piles the room onto one spot */
   if (q && q.dpLoop && q.dpRoute && q.dpRoute.length >= 2) { q.route = q.dpRoute; q.ri = q.dpPhase != null ? q.dpPhase : 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = []; q.lk0 = q.fa || 0; try { ev('world:aware:route:' + (q.id || q.key) + ':dploop:' + q.route.length); } catch (eR) {} return; }
   var ok = function (x, y) { return ok0(x, y) && openAway(x, y); }; q.route = (!q.ring && !q.talk && !q.c2 && beatRoute(q, ok)) || mkRoute(q.s.x, q.s.y, ok, toward); q.ri = 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = []; q.lk0 = q.fa || 0; ev('world:aware:route:' + q.id + ':' + q.route.length); }
 /* v4.29 Metal Gear style beats (tools/v429/layout.json patrols): a roaming bully near an authored beat walks that beat (its stretch
@@ -34568,7 +34572,8 @@ function tagsFrame() {
     if (vis !== t.vis) { t.vis = vis; t.el.style.display = vis ? '' : 'none'; } if (!vis) return;
     if (sx !== t.sx || sy !== t.sy) { t.sx = sx; t.sy = sy; t.el.style.transform = 'translate(' + sx + 'px,' + sy + 'px)'; }
     if (on !== t.on) { t.on = on; t.el.classList.toggle('near', on); if (on) { ev('world:tag:near:' + t.key); if (cxAdd('tags', 1)) cxNote(['tags']); } } }); }
-function tagTap(t) { if (!tagsLive()) return false; AU.init && UI.unlock(); if (t && !t.no && t.key === 'dl_carrels:ssc_ss_10' && W.inside && W.inside.id === 'dl_carrels' && !W.forced && Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) >= 12) { if (walkTo(t.ax, t.ay, true)) { W.arrive = { tagFn: t.fn, id: 'tag:' + t.key }; ev('world:tag:walkup:' + t.key); return true; } }
+function tagTap(t) { var wasGuard = W.sscGuard; var res = tagTapInner(t); if (t && W.arrive && sscGuardSpot(W.arrive)) { if (!W.sscGuard || W.sscGuard.phase !== 'pick') sscGuardSet(W.arrive); } return res; }
+function tagTapInner(t) { if (!tagsLive()) return false; AU.init && UI.unlock(); if (t && !t.no && t.key === 'dl_carrels:ssc_ss_10' && W.inside && W.inside.id === 'dl_carrels' && !W.forced && Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) >= 12) { if (walkTo(t.ax, t.ay, true)) { W.arrive = { tagFn: t.fn, id: 'tag:' + t.key }; sscGuardSet(W.arrive); ev('world:tag:walkup:' + t.key); return true; } }
   if (t.no) { toast('Not yet'); ev('world:tag:no:' + t.key); return false; } // a relay before the nurse has explained them
   if (!tagIn(t)) { var sp360 = isTalkTag(t) ? tagNpcSprite(t) : null, open360 = !!(sp360 && !isBehindCounter(sp360, t.key)); var dest = t.wk ? t.wk() : t.obj ? (reachSide(t.obj, W.ryo.x, W.ryo.y) || [t.ax, t.ay]) : open360 ? talkWalkDest(sp360, t) : [t.ax, t.ay]; var wa = t.fn ? { tagFn: t.fn, id: 'tag:' + t.key } : t.act; if ((t.obj || t.walkUp || open360) && !W.forced && walkTo(dest[0], dest[1], true)) { W.arrive = wa; ev('world:tag:walkup:' + t.key); return true; } toast('Move closer'); ev('world:tag:far:' + t.key); return false; } return tagUse(t); } /* v6.1: a glowing prop click uses it when you are beside the rectangle, otherwise walks to a reachable edge */
 function tagUse(t) { ev('world:tag:use:' + t.key); W.dlgArm = performance.now() + 380; stickEnd(); W.stv = null; W.path = []; W.run = false; W.ryo.v = 0; AU.play('tap');
@@ -34723,13 +34728,76 @@ function dgSafeMark() { var e = document.createElement('i'); e.className = 'wsaf
 function dgVend() { var I = W.inside, D = INT[I.id]; if (!D.dg || D.deep) return; [['vsoda', ''], ['vfood', ' food']].forEach(function (v) { var sp = D.spots.find(function (s) { return s.id === v[0]; }), e = document.createElement('i');
   e.className = 'wvend in' + v[1]; e.style.backgroundImage = 'url(' + IMG.vend + ')'; e.style.left = ((sp.r[0] + sp.r[2]) / 2) + 'px'; e.style.top = (sp.r[3] - 6) + 'px'; e.style.zIndex = 100 + sp.r[3]; layer.appendChild(e); W.ints.push({ el: e }); }); }
 function inSafe() { var I = W.inside; if (I && (I.id === 'room' || INT[I.id].id === 'room')) return true; /* v6.7.40: Nurse's Office = Safe/quiet layer */ if (I && INT[I.id].c2) return INT[I.id].c2 !== 'town' && !INT[I.id].c2lm; /* v5.2: the landmarks are not */ /* v5.1: the hubs are safe, the streets are not */ if (I && (INT[I.id].art || INT[I.id].cafe || INT[I.id].field || INT[I.id].gym)) return !!INT[I.id].safe; if (I && INT[I.id].lib) return !!INT[I.id].safe; /* v4.17: the library's two safe rooms */ return !!(I && INT[I.id].dg && !INT[I.id].deep && W.ryo.x < DSAFE); }
+/* v6.7.49: Collector Card pickup protection. Ryo walk-up, kneel and reveal cannot be interrupted by dungeon patrols. */
+function sscGuardSpot(act) {
+  if (!act || !W.inside || !root.SS_CARD_SPOTS) return null;
+  var ids = [String(act.int || ''), String(act.id || '').split(':').pop()];
+  for (var i = 0; i < root.SS_CARD_SPOTS.length; i++) { var c = root.SS_CARD_SPOTS[i]; if (c.room === W.inside.id && ids.indexOf(c.id) >= 0) return c; }
+  return null;
+}
+function sscGuardSet(act) {
+  if (W.sscGuard && W.sscGuard.phase === 'pick') return;
+  var c = sscGuardSpot(act);
+  W.sscGuard = c ? { s: c, phase: 'walk', t: performance.now(), path: [], tick: 0 } : null;
+}
+function sscGuardNow() {
+  var g = W.sscGuard; if (!g) return null;
+  var room = W.inside ? W.inside.id : 'out', now = performance.now();
+  if (room !== g.s.room) { W.sscGuard = null; return null; }
+  if (g.phase === 'walk') {
+    if (now - g.t > 500 && !sscGuardSpot(W.arrive)) { W.sscGuard = null; return null; }
+    if (now - g.t > 15000) { W.sscGuard = null; return null; }
+    return g;
+  }
+  if (now - g.t < 700) return g;
+  if (document.getElementById('sscReveal') || W.dlg || document.querySelector('#wdlg.on')) {
+    if (now - g.t < 15000) return g;
+  }
+  if (W.ryo && W.ryo.act && W.ryo.act.pickup && now - g.t < 3000) return g;
+  W.sscGuard = null; W.cool = Math.max(W.cool || 0, 0.8);
+  return null;
+}
+function carrelPatrolReserved(x, y) {
+  /* The back-left corner holds Collector Card #10; patrol routes stay out of it and out of Aoi's place beside Ryo. */
+  return !!(W.inside && W.inside.id === 'dl_carrels' && x < 365 && y < 278);
+}
+function sscAoiStep(a, r, g, dt) {
+  var tx = 316, ty = 155;
+  if (Math.hypot(a.x - tx, a.y - ty) > 2) {
+    g.tick -= dt;
+    if (Math.hypot(a.x - tx, a.y - ty) < 90 && losClear(a.x, a.y, tx, ty, okAt)) { g.path = [[tx, ty]]; }
+    else if (!g.path.length || g.tick <= 0) { g.path = findPath(a.x, a.y, tx, ty) || []; g.tick = 0.35; }
+    var step = SPEED * 1.35 * dt, moved = 0;
+    var x0 = a.x, y0 = a.y;
+    while (step > 0 && g.path.length) {
+      var q = g.path[0], dx = q[0] - a.x, dy = q[1] - a.y, d = Math.hypot(dx, dy);
+      if (d < 0.8) { g.path.shift(); continue; }
+      var m = Math.min(d, step), nx = a.x + dx / d * m, ny = a.y + dy / d * m;
+      if (!okAt(nx, ny)) { g.path = []; break; }
+      a.x = nx; a.y = ny; step -= m; moved += m;
+      if (m >= d) g.path.shift();
+    }
+    a.moving = moved > 0; a.v = moved > 0 ? moved / Math.max(dt, 0.001) : 0; a.lean = 0;
+    aoiFaceStep(a, x0, y0, r, false);
+    animWalk(a, moved);
+  } else {
+    a.v = 0; a.moving = false; a.lean = 0; a.run = false;
+    a.dir = 1; a.idle = Math.max(a.idle || 0, 2);
+    animWalk(a, 0);
+    /* Aoi's 12-frame side walk stands with feet together on frame 5. */
+    a.ph = 5; a.fr = 5; place(a, 0);
+  }
+}
+
 function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) return; if (INT[I.id].c2) { c2Frame(dt); if (!(INT[I.id].c2 === 'town' || INT[I.id].c2lm) || !W.dgF.length || !W.inside) { trailRec(dt); return; } } /* v5.2: the landmark crews too */ /* v5.1: the town's street crews run the same awareness loop below */ if (INT[I.id].lib) libFrame(); if (INT[I.id].art) artFrame(dt); if (INT[I.id].cafe) cafFrame(dt); if (INT[I.id].field) fldFrame(dt); if (INT[I.id].gym) gymFrame(dt); var live = tagsLive() && W.cool <= 0, r = W.ryo, safe = inSafe(), D = INT[I.id];
   var _aiN = performance.now(), tickAI = !dgFrame._aiT || (_aiN - dgFrame._aiT >= 80); if (tickAI) dgFrame._aiT = _aiN; /* v6.5.18: town / interior NPC AI at ~12 Hz */
   if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe', { t: 'Safe room', h: '<p>Nobody follows you in here.</p>' }); }
   /* v4.22: the same awareness as outside (vision cones, "?" then "!", straight beats with corner looks, group aggro) */
   var okIn = function (x, y) { return okAt(x, y) && (D.deep || x > DSAFE + 20) && !(D.c2 === 'town' && typeof g38tNoGo === 'function' && g38tNoGo(x, y)); }, can = live && !safe && !finHold() && !(D.c2 === 'town' && typeof g38tSafeAt === 'function' && g38tSafeAt(r.x, r.y)); /* v6.5.38 b4: gangs never enter the neutral zones; nothing sees, chases or fights on the safe lane */
   trailRec(dt); hearSweep();
-  var DTO = dt; W.dgF.forEach(function (f) { if (f && f.s && f.c2 && D.c2 === 'town') c2FoeGuard(f, okIn); /* CH2-PLAYTEST-FIX #10 */ var dt = DTO, s = f.s, d = Math.hypot(r.x - s.x, r.y - s.y), mv = 0, px = s.x, py = s.y; f.t = (f.t || 0) + dt; var on = sprCull(s, 160);
+  var DTO = dt, pickupGuard = sscGuardNow(); W.dgF.forEach(function (f) {
+    if (pickupGuard) { if (f.s && f.s.el) { f.s.runK = 0; if (f.s._sscHeld !== 1) { f.s._sscHeld = 1; waddle(f.s, 0, f.fa); } } if (f.hrE && f.hrE._v !== 0) { f.hrE._v = 0; f.hrE.style.display = 'none'; } return; }
+    if (f.s) f.s._sscHeld = 0; if (f && f.s && f.c2 && D.c2 === 'town') c2FoeGuard(f, okIn); /* CH2-PLAYTEST-FIX #10 */ var dt = DTO, s = f.s, d = Math.hypot(r.x - s.x, r.y - s.y), mv = 0, px = s.x, py = s.y; f.t = (f.t || 0) + dt; var on = sprCull(s, 160);
     if (!on && d >= 320 && !f.grd && !f.c2 && f.st !== 'alert' && f.st !== 'chase' && f.st !== 'search' && f.st !== 'g38') { f.offDt = (f.offDt || 0) + dt; if (!tickAI) return; dt = f.offDt; f.offDt = 0; } /* t3280u: far, offscreen roamers step at the ~12 Hz tick (same moves, a third of the work) */
     if (f.bzT > 0) { f.bzT -= dt; if (f.st === 'alert' || f.st === 'chase' || f.ambd) f.bzT = 0; else return; } /* sun3-dread-art: Mai's downbeat holds the patrol ~1 s (not a stun: still ambushable) */
     stampNotice(f); if (f.stun > 0) { f.stun -= dt; if (f.stun <= 0 && f.wvA && typeof waveWake === 'function') { f.wvA = 0; waveWake(f, W.dgF, okAt); } if (f.grd) grdVis(f); return; } if (f.ambd) return; /* v4.23: being ambushed */ hearStep(f, dt, d, can, okIn);
@@ -34753,7 +34821,7 @@ function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) retu
     else if (f.st === 'look') { f.wait -= dt; f.fa = f.lk0 + Math.sin(f.t * 2.4) * 0.8; if (f.wait <= 0) { var nx = routeNext(f); if (nx) { f.goal = nx; f.st = 'patrol'; } else { f.wait = 1.5; f.lk0 += Math.PI / 2; } } }
     } else { if (f.st === 'g38') { to = g38tTo(f, dt); if (f.g38sp) sp = f.g38sp; } else if (f.st === 'ret') to = grdRetTo(f); else if (f.st === 'patrol') to = f.goal; else if (f.st === 'search') to = [f.lx, f.ly]; else if (f.st === 'look' || f.st === 'scan') f.wait -= dt; }
     if (to && !(f.hrW > 0)) { var dx = to[0] - s.x, dy = to[1] - s.y, dd = Math.hypot(dx, dy), st = sp * dt; if (dd > 0.5) { var nx2 = s.x + dx / dd * Math.min(st, dd), ny2 = s.y + dy / dd * Math.min(st, dd);
-      if (okIn(nx2, ny2)) { s.x = nx2; s.y = ny2; mv = Math.min(st, dd); if (Math.abs(dx) > 2) s.flip = dx < 0; } else if (f.st === 'patrol' || f.st === 'search') { f.st = 'scan'; f.wait = AW.lookT * 0.6; f.lk0 = f.fa; } else if (f.st === 'ret') { f.rp = null; } } } // blocked: stop and look (the next beat starts from here)
+      if (okIn(nx2, ny2) && (!carrelPatrolReserved(nx2, ny2) || carrelPatrolReserved(s.x, s.y))) { s.x = nx2; s.y = ny2; mv = Math.min(st, dd); if (Math.abs(dx) > 2) s.flip = dx < 0; } else if (f.st === 'patrol' || f.st === 'search') { f.st = 'scan'; f.wait = AW.lookT * 0.6; f.lk0 = f.fa; } else if (f.st === 'ret') { f.rp = null; } } } // blocked: stop and look (the next beat starts from here)
     if (mv > 0.3) f.fa = Math.atan2(s.y - py, s.x - px); if ((f.hrW > 0 || (f.hrLock && f.st === 'scan')) && !f.grd) hearFace(f, dt); if (f.hrW > 0 && !f.grd) hearFace(f, dt); if (on && !(f.grd && f.st === 'grd')) waddle(s, mv, f.fa); /* v6.5.18: offscreen town crews skip the blit */
     if (peace) { /* disguised: they do not start a fight by touching you. A Fight tag does. */ }
     else if (can && d < 34 && !W.dgFight && !(f.c2 && W.hid && f.st !== 'chase' && f.st !== 'alert')) {
@@ -81868,7 +81936,7 @@ IZ_B.ok = true; }
       lines: [['ryo', 'Wait — someone jammed a card into my own shoe locker. #11, Ryo Kanzaki?'], ['aoi', '“Ryo Kanzaki.” Almost your name, Kazan. Maybe he throws punches faster than you.']] },
     { card: 'ss_08', room: 'dl_office', r: [455, 360, 585, 490], at: [520, 496], face: 3, where: 'under the papers on the librarian’s desk',
       lines: [['ryo', 'Tucked under the stack on the librarian’s desk — #08, Mei Arakawa.'], ['aoi', 'Someone used it as a bookmark before the mist hit.']] },
-    { card: 'ss_10', room: 'dl_carrels', r: [146, 93, 270, 217], at: [205, 175], face: 3, where: 'a back corner of the Library study carrels',
+    { card: 'ss_10', room: 'dl_carrels', r: [146, 93, 270, 217], at: [252, 155], face: 1, where: 'a back corner of the Library study carrels',
       lines: [['ryo', 'Down in the back corner of the Library study carrels — #10, Dr. Yuna Sato.'], ['aoi', 'The Folio’s filling out. Good eye.']] },
     { card: 'ss_09', room: 'sf_coach', r: [840, 270, 970, 400], at: [900, 355], face: 3, gate: 'bando', where: 'the coach’s office equipment locker',
       lines: [['ryo', 'Behind the coach’s equipment locker — #09, Daisuke Kurogane.'], ['aoi', 'Kurogane? Same family name as Genji’s. Worth keeping.']] },
@@ -81959,6 +82027,7 @@ IZ_B.ok = true; }
         sscFlashAt(s); setTimeout(cb, 140); return;
       }
       if (typeof actStop === 'function') actStop(r, true);
+      if (r.loop && typeof celLoopOff === 'function') celLoopOff(r);
       var row = (s && typeof s.face === 'number') ? s.face : (r.dir | 0);
       r.dir = row; r.v = 0; W.path = [];
       r.act = { kn: 1, pickup: 1, row: row, fr: 0, n: 4, sh: sh, x: r.x, y: r.y, t: null, bi: r.el.style.backgroundImage, bs: r.el.style.backgroundSize, dir: row };
@@ -82008,10 +82077,20 @@ IZ_B.ok = true; }
       } catch (eR) { if (after) after(); }
     };
     try { W.dlg = true; } catch (eW0) {}
-    sscKneelPlay(s, function () {
+    var prevGuard = W.sscGuard;
+    W.sscGuard = { s: s, phase: 'pick', t: performance.now(), path: prevGuard && prevGuard.s === s ? prevGuard.path : [], tick: 0 };
+    var beginKneel = function () { sscKneelPlay(s, function () {
       try { if (typeof scene === 'function') { showReveal(function () { scene(null, lines, done); }); return; } } catch (eC) {}
       showReveal(done);
-    });
+    }); };
+    if (s.card === 'ss_10' && s.room === 'dl_carrels' && W.aoi && W.aoi.el && W.aoi.el.style.display !== 'none') {
+      var waited = 0;
+      (function settle() {
+        var a = W.aoi;
+        if (Math.hypot(a.x - 316, a.y - 155) <= 3 || waited >= 1200) { beginKneel(); return; }
+        waited += 30; setTimeout(settle, 30);
+      })();
+    } else beginKneel();
     return true;
   }
   sscEnsureSpots();
