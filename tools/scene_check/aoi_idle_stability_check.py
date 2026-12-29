@@ -172,7 +172,7 @@ async def run(site, pose_only=False):
                         for gait in ('sprint', 'walk'):
                             for attempt in range(2):
                                 # setup only: back on the open start spot, heading the way the setup found open floor (the opposite way can leave the room)
-                                await J(pg, '(function(){var r=W.ryo,a=W.aoi,d=window.__idleDir,h=window.__idleHome;r.x=h[0];r.y=h[1];a.x=r.x-d[0]*60;a.y=r.y-d[1]*60;r.v=a.v=0;r.moving=a.moving=false;resetTrail(r.x,r.y,r.dir);a._idl=null;place(r,0);place(a,0);camera(true);return 1})()')
+                                await J(pg, '(function(){var r=W.ryo,a=W.aoi,d=window.__idleDir,h=window.__idleHome;r.x=h[0];r.y=h[1];a.x=r.x-58;a.y=r.y;r.v=a.v=0;r.moving=a.moving=false;resetTrail(r.x,r.y,r.dir);a.dir=r.dir;a._idl={rx:r.x,ry:r.y,room:W.inside&&W.inside.id,spot:[a.x,a.y],settled:true,face:r.dir,route:null,stuck:0};place(r,0);place(a,0);camera(true);return 1})()')
                                 await pg.wait_for_timeout(2600)
                                 direction = await J(pg, 'window.__idleDir')
                                 start = await J(pg, 'Math.round(performance.now())')

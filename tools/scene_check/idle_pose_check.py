@@ -233,8 +233,8 @@ SETUP = r"""(function(){
    for (var i2=0;i2<dirs.length;i2++){ var dd=dirs[i2]; if(clear(r.x,r.y,dd[0],dd[1],250)){best=[r.x,r.y,dd[0],dd[1]];break;} }
  }
  if (!best) return null;
- r.x=best[0];r.y=best[1];a.x=best[0]-best[2]*60;a.y=best[1]-best[3]*60;
- r.v=a.v=0;r.moving=a.moving=false;resetTrail(r.x,r.y,r.dir);a._idl=null;
+ r.x=best[0];r.y=best[1];a.x=best[0]-58;a.y=best[1]; /* beside Ryo, outside his box; behind him on a vertical heading overlaps */
+ r.v=a.v=0;r.moving=a.moving=false;resetTrail(r.x,r.y,r.dir);a.dir=r.dir;a._idl={rx:r.x,ry:r.y,room:W.inside&&W.inside.id,spot:[a.x,a.y],settled:true,face:r.dir,route:null,stuck:0};
  place(r,0);place(a,0);camera(true);
  var fixtures=[];
  ['hina','bully1'].forEach(function(id,n){
