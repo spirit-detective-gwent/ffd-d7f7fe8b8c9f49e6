@@ -1064,8 +1064,24 @@ window.addEventListener('keydown', (e) => { if (!KBC_OPEN) return;
   if (k === 'ArrowRight' || k === 'KeyD') { IN.r = IN.pR = LATCH.r = true; onDirTap(1); }
   if (k === 'ArrowUp' || k === 'KeyW' || k === 'Space') { IN.u = IN.pU = LATCH.u = true; }
   if (k === 'ArrowDown' || k === 'KeyS') { IN.d = IN.pD = LATCH.d = true; }
-  if (k === 'KeyJ' || k === 'KeyZ') { IN.a = IN.pA = LATCH.a = true; }
-  if (k === 'KeyK' || k === 'KeyX') { IN.b = IN.pB = LATCH.b = true; }
+  if (k === 'KeyJ' || k === 'KeyZ') {
+    const _nowK = performance.now();
+    IN.a = IN.pA = LATCH.a = true;
+    if (STATE.screen === 'fight' && STATE.lastBPressAt && (_nowK - STATE.lastBPressAt) <= 140) {
+      IN.b = IN.pB = LATCH.b = true; STATE.gbaV14ChordAB = true;
+      STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+      STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+    } else { STATE.lastAPressAt = _nowK; }
+  }
+  if (k === 'KeyK' || k === 'KeyX') {
+    const _nowK = performance.now();
+    IN.b = IN.pB = LATCH.b = true;
+    if (STATE.screen === 'fight' && STATE.lastAPressAt && (_nowK - STATE.lastAPressAt) <= 140) {
+      IN.a = IN.pA = LATCH.a = true; STATE.gbaV14ChordAB = true;
+      STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+      STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+    } else { STATE.lastBPressAt = _nowK; }
+  }
   if (k === 'ShiftLeft' || k === 'ShiftRight') {
     IN.shift = true;
     if (STATE.screen === 'fight' && STATE.fighters[0]) {
@@ -1176,11 +1192,34 @@ cv.addEventListener('pointerdown', (e) => {
       IN.a = IN.pA = LATCH.a = true;
       IN.b = IN.pB = LATCH.b = true;
       STATE.gbaV13BridgeTriggers = (STATE.gbaV13BridgeTriggers | 0) + 1;
+      STATE.gbaV14ChordAB = true;
       return;
     }
     const dA = Math.hypot(x - HHC.A[0], y - HHC.A[1]), dB = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
-    if (dA <= dB) { activePtrs.set(e.pointerId, { zone: 'a', startZone: 'a', downAt: nowMs }); IN.a = IN.pA = LATCH.a = true; }
-    else { activePtrs.set(e.pointerId, { zone: 'b', startZone: 'b', downAt: nowMs }); IN.b = IN.pB = LATCH.b = true; }
+    const AB_CHORD_MS = 140;
+    if (dA <= dB) {
+      activePtrs.set(e.pointerId, { zone: 'a', startZone: 'a', downAt: nowMs });
+      IN.a = IN.pA = LATCH.a = true;
+      if (STATE.screen === 'fight' && STATE.lastBPressAt && (nowMs - STATE.lastBPressAt) <= AB_CHORD_MS) {
+        IN.b = IN.pB = LATCH.b = true;
+        STATE.gbaV14ChordAB = true;
+        STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+        STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+      } else {
+        STATE.lastAPressAt = nowMs;
+      }
+    } else {
+      activePtrs.set(e.pointerId, { zone: 'b', startZone: 'b', downAt: nowMs });
+      IN.b = IN.pB = LATCH.b = true;
+      if (STATE.screen === 'fight' && STATE.lastAPressAt && (nowMs - STATE.lastAPressAt) <= AB_CHORD_MS) {
+        IN.a = IN.pA = LATCH.a = true;
+        STATE.gbaV14ChordAB = true;
+        STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+        STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+      } else {
+        STATE.lastBPressAt = nowMs;
+      }
+    }
     return;
   }
   if (Math.abs(x - HHC.ST[0]) < 32 && Math.abs(y - HHC.ST[1]) < 24) {
@@ -1220,6 +1259,7 @@ cv.addEventListener('pointermove', (e) => {
       p.zone = 'ab';
       IN.a = IN.pA = LATCH.a = true;
       IN.b = IN.pB = LATCH.b = true;
+      STATE.gbaV14ChordAB = true;
       return;
     }
     if (p.zone === 'a') IN.a = IN.pA = false; else IN.b = IN.pB = false;
@@ -2197,16 +2237,13 @@ function startSpecial(f, foe, isDash) {
       f.vx = f.facing * 580; f.vy = -65; f.atkTotal = 0.28; f.genzoMeteor = false;
     }
   } else if (id === 'raven') {
-    /* veil SHADOW ORB (homing) + 2 SPIRIT RING BLADES */
+    /* veil SHADOW ORB (homing) — v6.7.49: 2 orbiting Spirit Ring blades removed */
     spawnArc(f, { reach: 52, heavy: true, arc: 'special' }, true);
     STATE.projectiles.push({
       owner: f, x: f.x + f.facing * 24, y: f.y - f.def.h * 0.58,
       vx: f.facing * 320, vy: -25, r: 14, dmg: Math.round(12 * dmgMul),
       kbX: 140, kbY: -255, life: 1.2, col1: '#9944FF', col2: '#E4B8FF', kind: 'homing'
     });
-    for (let k = 0; k < 2; k++) {
-      STATE.orbs.push({ owner: f, ang: k * Math.PI, r: 34, life: 2.2, hitCd: 0, dmg: Math.round(7 * dmgMul) });
-    }
   } else if (id === 'reika') {
     /* SPINNING STEEL SHURIKEN SPREAD (2 spinning stars!) */
     f.vx = -f.facing * 85;
@@ -12352,6 +12389,29 @@ root.FFF_KBC = {
     const inAtk = f.state === 'attack';
     const mvKey = f.curMove;
     const basic = inAtk && BASIC_A.includes(mvKey) && !f.kbBMove;
+
+    /* v6.7.49: Unified A+B chord resolver (simultaneous, bridge tap, A<->B slide, or 140ms near-simultaneous A->B / B->A).
+       Strict Super priority at >=100 meter; otherwise Fighter Special. Promotes cleanly even if the first tap just started a1/upA/B within 0.18s. */
+    const isP1 = !!(STATE.fighters && f === STATE.fighters[0]);
+    const chordFired = isP1 && (!!STATE.gbaV14ChordAB || (c.aEdge && c.bEdge));
+    if (chordFired && f.hitstun <= 0 && f.state !== 'ko' && f.state !== 'super' && f.state !== 'guardBreak' && f.state !== 'roll') {
+      const canPromote = ['idle', 'walk', 'guard', 'jump', 'dash', 'parry'].includes(f.state) ||
+        ((f.state === 'attack' || f.state === 'special') && (f.atkT || 0) <= 0.18);
+      if (canPromote) {
+        STATE.gbaV14ChordAB = false;
+        f.gbaChainBuf = false; f.bufferedAtk = false; f.bufferedSp = false; f.v7Aq = 0; f.v7LinkT = 0; f.kbBMove = false;
+        faceOpponent(f, foe);
+        if (f.specialMeter >= 100 && f.onGround) {
+          startSuper(f, foe);
+          return;
+        }
+        const holdingFwd = (f.facing > 0 && c.r) || (f.facing < 0 && c.l);
+        f.kbBMove = true;
+        startSpecial(f, foe, holdingFwd);
+        return;
+      }
+      STATE.gbaV14ChordAB = false;
+    }
 
     /* Timed Back or Timed Down = Sekiro Active Block / Deflect in neutral */
     if ((backEdge || c.dEdge) && f.onGround && f.hitstun <= 0 && ['idle', 'walk', 'guard'].includes(f.state) && threatSoon(f, foe) && (f.gbaDeflectCd || 0) <= 0) {

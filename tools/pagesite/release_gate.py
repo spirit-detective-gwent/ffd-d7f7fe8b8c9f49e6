@@ -730,6 +730,34 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'pickup_prop_check', 'tools/scene_check/pickup_prop_check.py missing', 0, 0, 1))
+    ebac = os.path.join(root, 'tools', 'scene_check', 'event_bully_ambush_check.py')
+    if os.path.exists(ebac):
+        rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+        )))
+    else:
+        rows.append(Row('FAIL', 'event_bully_ambush_check', 'tools/scene_check/event_bully_ambush_check.py missing', 0, 0, 1))
+    ngns = os.path.join(root, 'tools', 'scene_check', 'new_game_no_skip_check.py')
+    if os.path.exists(ngns):
+        rows.append(run_checker('new_game_no_skip_check', [py, ngns, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+        )))
+    else:
+        rows.append(Row('FAIL', 'new_game_no_skip_check', 'tools/scene_check/new_game_no_skip_check.py missing', 0, 0, 1))
+    lchk = os.path.join(root, 'tools', 'regression_check', 'ledger_check.py')
+    ("overworld_sheet_size", [sys.executable, os.path.join(REPO, "tools", "sprite_check", "overworld_sheet_size_check.py")]),
+    if os.path.exists(lchk):
+        rows.append(run_checker('ledger_check', [py, lchk, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+        )))
+    else:
+        rows.append(Row('FAIL', 'ledger_check', 'tools/regression_check/ledger_check.py missing', 0, 0, 1))
     slc = os.path.join(root, 'tools', 'slot_check', 'slot_check.py')
     if os.path.exists(slc):
         rows.append(run_checker('slot_check', [py, slc, '--site', root], root, 900, parse_slot_check))
