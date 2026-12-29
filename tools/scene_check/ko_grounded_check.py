@@ -396,6 +396,80 @@ async def run(site, make_ref, do_ch2):
     return results
 
 
+def fallback_check(site):
+    """Execute the game's actual koShadowHug() with no lying-pose element, covering the fallback branch."""
+    import re, subprocess
+    src = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+
+    def extract(name):
+        m = re.search(r'function\s+' + name + r'\s*\(', src)
+        if not m:
+            raise ValueError('missing function ' + name)
+        start = src.index('{', m.end())
+        depth = 0
+        i = start
+        quote = None
+        while i < len(src):
+            c = src[i]
+            if quote:
+                if c == '\\':
+                    i += 2
+                    continue
+                if c == quote:
+                    quote = None
+            elif src.startswith('/*', i):
+                i = src.index('*/', i + 2) + 1
+            elif c in ("'", '"', chr(96)):
+                quote = c
+            elif c == '{':
+                depth += 1
+            elif c == '}':
+                depth -= 1
+                if depth == 0:
+                    return src[m.start():i + 1]
+            i += 1
+        raise ValueError('unterminated function ' + name)
+
+    out = {'stage': 'koShadowHug fallback'}
+    try:
+        game = chr(10).join(extract(n) for n in ('koCh1Ground', 'koShadowHug'))
+        script = """
+const assert=require('assert');
+var SAVE={chapter:1};
+var document={getElementById(){return {getAttribute(){return 'lib_hall';}}},
+ querySelectorAll(){return [];},createElement(){return {setAttribute(){},style:{}};}};
+""" + game + """
+function shadow(){
+ const cls=new Set(['koshadow']);
+ return {classList:{contains(c){return cls.has(c)},add(c){cls.add(c)},remove(c){cls.delete(c)}},
+ style:{},dataset:{},innerHTML:'',nextElementSibling:null};
+}
+const cases=[[100,200,1,{x0:0,x1:100}],[100,200,1,null],
+ [NaN,undefined,NaN,{x0:NaN,x1:undefined}],[0,50,0.5,{}]];
+const rendered=[];
+for(const c of cases){
+ const sh=shadow();
+ koShadowHug(sh,...c);
+ for(const k of ['left','top','width','height']){
+   const v=sh.style[k];
+   assert(typeof v==='string' && /^-?[0-9.]+px$/.test(v), 'invalid '+k+': '+v);
+ }
+ assert(parseFloat(sh.style.width)>0 && parseFloat(sh.style.height)>0,'empty fallback shadow');
+ assert(!sh.classList.contains('ch1g'),'fallback shadow would be invisible under silhouette-only CSS');
+ rendered.push({...sh.style});
+}
+koShadowHug(null,0,0,1,null);
+console.log(JSON.stringify({cases:cases.length,first:rendered[0]}));
+"""
+        r = subprocess.run(['node', '-e', script], text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=30)
+        out['fails'] = [] if r.returncode == 0 else [r.stdout.strip()[-1500:]]
+        if r.returncode == 0:
+            out['detail'] = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception as e:
+        out['fails'] = ['fallback check error: %s' % e]
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--site', default=os.path.abspath(os.path.join(HERE, '..', '..')))
@@ -403,7 +477,8 @@ def main():
     ap.add_argument('--ch2', action='store_true', help='also compare a Ch2 KO crop with the reference')
     ap.add_argument('--no-ch2', action='store_true', help=argparse.SUPPRESS)
     a = ap.parse_args()
-    res = asyncio.run(run(os.path.abspath(a.site), a.make_ref, a.ch2))
+    res = [fallback_check(os.path.abspath(a.site))]
+    res += asyncio.run(run(os.path.abspath(a.site), a.make_ref, a.ch2))
     nf = 0
     for r in res:
         ok = not r.get('fails')

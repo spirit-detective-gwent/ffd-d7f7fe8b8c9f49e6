@@ -16867,7 +16867,7 @@ function koLandBeat(el, sh, cx, floor, s, G, sq) {
   } catch (e) {}
 }
 function koFigH(stand, fb) { var cv = stand && stand.querySelector('canvas'), r = cv && cv.getBoundingClientRect(); return (r && r.height > 20) ? r.height : fb; }
-function koShadowHug(sh, left0, floor, s, G) { if (!sh) return; var L = (G.x1 - G.x0) * s, ht = Math.max(8, Math.round(26 * s));
+function koShadowHug(sh, left0, floor, s, G) { if (!sh) return; if (!G) G = { x0: 0, x1: 94 }; var L = (G.x1 - G.x0) * s, ht = Math.max(8, Math.round(26 * s));
   if (koCh1Ground() && sh.classList.contains('koshadow') && !sh.classList.contains('hlkosh')) { /* v6.7.49 ko-ground: Ch1 contact shadow, wider and taller, reaching below the body */
     sh.classList.add('ch1g'); /* silhouette contact shadow: hugs the body's own outline, darkest under the torso and limbs */
     var pose = sh.nextElementSibling && sh.nextElementSibling.classList && sh.nextElementSibling.classList.contains('kopose') ? sh.nextElementSibling : null;
@@ -16880,7 +16880,7 @@ function koShadowHug(sh, left0, floor, s, G) { if (!sh) return; var L = (G.x1 - 
         ['koambient', 'kocontact'].forEach(function (c) { var im = document.createElement('img'); im.className = c; im.alt = ''; im.src = src; sh.appendChild(im); }); }
       return;
     }
-    sh.style.left = Math.round(left0 + (G.x0 + (G.x1 - G.x0) * 0.5) * s - w1 / 2) + 'px'; sh.style.width = w1 + 'px'; sh.style.height = h1 + 'px'; sh.style.top = Math.round(floor - h1 * 0.26) + 'px'; return; }
+    try { /* no lying-pose element yet: draw a small, normal ground ellipse instead of throwing */ sh.classList.remove('ch1g'); sh.innerHTML = ''; delete sh.dataset.sil; var fn = function (v, d) { v = Number(v); return isFinite(v) ? v : d; }, fs = fn(s, 1), fg = G || {}, f0 = fn(fg.x0, 0), f1 = fn(fg.x1, f0 + 94), fw = Math.max(8, Math.round(Math.abs(f1 - f0) * Math.abs(fs) * 0.94)), fh = Math.max(8, Math.round(26 * Math.abs(fs))); sh.style.left = Math.round(fn(left0, 0) + f0 * fs + (f1 - f0) * fs * 0.03) + 'px'; sh.style.width = fw + 'px'; sh.style.height = fh + 'px'; sh.style.top = Math.round(fn(floor, 0) - fh / 2) + 'px'; sh.style.transform = ''; sh.style.transformOrigin = ''; } catch (e) {} return; }
   sh.style.left = Math.round(left0 + (G.x0 + (G.x1 - G.x0) * 0.03) * s) + 'px'; sh.style.width = Math.round(L * 0.94) + 'px'; sh.style.height = ht + 'px'; sh.style.top = Math.round(floor - ht * 0.62) + 'px'; }
 /* v6.5.65 (Erik t497u) Alley Cat: the fight opens with the man you dropped still on the floor (his own painted lying pose, seated on
  * his row like the KO pose, so the GGD-73 ground line holds); he gets up as you make your first move (a play, a Double, a tag, a run
