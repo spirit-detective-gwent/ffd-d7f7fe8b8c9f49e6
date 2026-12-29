@@ -196,6 +196,13 @@
       "source": "dec28_locked_batch",
       "text": "The prefect woke up and asked me what day it was. I said Tuesday. It's Thursday. He believed me.",
       "mp3": "yuto_tuesday.mp3"
+    },
+    {
+      "id": "kenta_intro",
+      "kind": "line",
+      "source": "gg401_lookup_alias",
+      "text": "Ishida Kenta, library committee. Thanks. Mizuno pulled me out of a locker last year, did you know? Third-years. He just walked in and said “Library hours,” and they let me go.",
+      "mp3": "kenta_intro.mp3"
     }
   ]
 }

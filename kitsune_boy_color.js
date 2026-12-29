@@ -1064,8 +1064,24 @@ window.addEventListener('keydown', (e) => { if (!KBC_OPEN) return;
   if (k === 'ArrowRight' || k === 'KeyD') { IN.r = IN.pR = LATCH.r = true; onDirTap(1); }
   if (k === 'ArrowUp' || k === 'KeyW' || k === 'Space') { IN.u = IN.pU = LATCH.u = true; }
   if (k === 'ArrowDown' || k === 'KeyS') { IN.d = IN.pD = LATCH.d = true; }
-  if (k === 'KeyJ' || k === 'KeyZ') { IN.a = IN.pA = LATCH.a = true; }
-  if (k === 'KeyK' || k === 'KeyX') { IN.b = IN.pB = LATCH.b = true; }
+  if (k === 'KeyJ' || k === 'KeyZ') {
+    const _nowK = performance.now();
+    IN.a = IN.pA = LATCH.a = true;
+    if (STATE.screen === 'fight' && STATE.lastBPressAt && (_nowK - STATE.lastBPressAt) <= 140) {
+      IN.b = IN.pB = LATCH.b = true; STATE.gbaV14ChordAB = true;
+      STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+      STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+    } else { STATE.lastAPressAt = _nowK; }
+  }
+  if (k === 'KeyK' || k === 'KeyX') {
+    const _nowK = performance.now();
+    IN.b = IN.pB = LATCH.b = true;
+    if (STATE.screen === 'fight' && STATE.lastAPressAt && (_nowK - STATE.lastAPressAt) <= 140) {
+      IN.a = IN.pA = LATCH.a = true; STATE.gbaV14ChordAB = true;
+      STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+      STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+    } else { STATE.lastBPressAt = _nowK; }
+  }
   if (k === 'ShiftLeft' || k === 'ShiftRight') {
     IN.shift = true;
     if (STATE.screen === 'fight' && STATE.fighters[0]) {
@@ -1176,11 +1192,34 @@ cv.addEventListener('pointerdown', (e) => {
       IN.a = IN.pA = LATCH.a = true;
       IN.b = IN.pB = LATCH.b = true;
       STATE.gbaV13BridgeTriggers = (STATE.gbaV13BridgeTriggers | 0) + 1;
+      STATE.gbaV14ChordAB = true;
       return;
     }
     const dA = Math.hypot(x - HHC.A[0], y - HHC.A[1]), dB = Math.hypot(x - HHC.B[0], y - HHC.B[1]);
-    if (dA <= dB) { activePtrs.set(e.pointerId, { zone: 'a', startZone: 'a', downAt: nowMs }); IN.a = IN.pA = LATCH.a = true; }
-    else { activePtrs.set(e.pointerId, { zone: 'b', startZone: 'b', downAt: nowMs }); IN.b = IN.pB = LATCH.b = true; }
+    const AB_CHORD_MS = 140;
+    if (dA <= dB) {
+      activePtrs.set(e.pointerId, { zone: 'a', startZone: 'a', downAt: nowMs });
+      IN.a = IN.pA = LATCH.a = true;
+      if (STATE.screen === 'fight' && STATE.lastBPressAt && (nowMs - STATE.lastBPressAt) <= AB_CHORD_MS) {
+        IN.b = IN.pB = LATCH.b = true;
+        STATE.gbaV14ChordAB = true;
+        STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+        STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+      } else {
+        STATE.lastAPressAt = nowMs;
+      }
+    } else {
+      activePtrs.set(e.pointerId, { zone: 'b', startZone: 'b', downAt: nowMs });
+      IN.b = IN.pB = LATCH.b = true;
+      if (STATE.screen === 'fight' && STATE.lastAPressAt && (nowMs - STATE.lastAPressAt) <= AB_CHORD_MS) {
+        IN.a = IN.pA = LATCH.a = true;
+        STATE.gbaV14ChordAB = true;
+        STATE.gbaV14ChordTriggers = (STATE.gbaV14ChordTriggers | 0) + 1;
+        STATE.lastAPressAt = -9999; STATE.lastBPressAt = -9999;
+      } else {
+        STATE.lastBPressAt = nowMs;
+      }
+    }
     return;
   }
   if (Math.abs(x - HHC.ST[0]) < 32 && Math.abs(y - HHC.ST[1]) < 24) {
@@ -1220,6 +1259,7 @@ cv.addEventListener('pointermove', (e) => {
       p.zone = 'ab';
       IN.a = IN.pA = LATCH.a = true;
       IN.b = IN.pB = LATCH.b = true;
+      STATE.gbaV14ChordAB = true;
       return;
     }
     if (p.zone === 'a') IN.a = IN.pA = false; else IN.b = IN.pB = false;
@@ -2197,16 +2237,13 @@ function startSpecial(f, foe, isDash) {
       f.vx = f.facing * 580; f.vy = -65; f.atkTotal = 0.28; f.genzoMeteor = false;
     }
   } else if (id === 'raven') {
-    /* veil SHADOW ORB (homing) + 2 SPIRIT RING BLADES */
+    /* veil SHADOW ORB (homing) — v6.7.49: 2 orbiting Spirit Ring blades removed */
     spawnArc(f, { reach: 52, heavy: true, arc: 'special' }, true);
     STATE.projectiles.push({
       owner: f, x: f.x + f.facing * 24, y: f.y - f.def.h * 0.58,
       vx: f.facing * 320, vy: -25, r: 14, dmg: Math.round(12 * dmgMul),
       kbX: 140, kbY: -255, life: 1.2, col1: '#9944FF', col2: '#E4B8FF', kind: 'homing'
     });
-    for (let k = 0; k < 2; k++) {
-      STATE.orbs.push({ owner: f, ang: k * Math.PI, r: 34, life: 2.2, hitCd: 0, dmg: Math.round(7 * dmgMul) });
-    }
   } else if (id === 'reika') {
     /* SPINNING STEEL SHURIKEN SPREAD (2 spinning stars!) */
     f.vx = -f.facing * 85;
@@ -11400,6 +11437,7 @@ root.FFF_KBC = {
   }
   function play(key, chan, opt) {
     opt = opt || {};
+    if (chan === 'sfx' && window.FFF_SSAUD_REPLACE_LEGACY && window.FFF_SSAUD_REPLACE_LEGACY()) { note({ ev: 'replaced-by-ssaud', key }); return false; } /* v6.7.49 Showdown audio upgrade */
     if (SFX.muted || hostMuted()) { note({ ev: 'muted', key }); return false; }
     const c = ensureCtx(); if (!c) return false;
     if (c.state !== 'running') { try { c.resume().catch(() => {}); } catch (e) {} }
@@ -11544,6 +11582,330 @@ root.FFF_KBC = {
     state: () => ({ loaded: Object.keys(bufs).length, total: Object.keys(FILES).length, failed: Object.keys(failed), live: live.map(L => L.key), log: log.slice(-80) })
   };
 })();
+
+/* ==================== v6.7.49: SHONEN SHOWDOWN GBA / ARCADE AUDIO UPGRADE (Ernest, Dec 29 2026) ====================
+   Kitsune BOY (handheld) -> voice_pack/sfx/ssgba + music_pack/ssgba (GBA-filtered).
+   Arcade cabinet (V8.view === 'arcade') -> voice_pack/sfx/ssarc + music_pack/ssarc (cabinet-processed).
+   Replaces the synthesized combat SFX and the legacy 8-bit combat hits while loaded; fighter voices and the
+   announcer from the v6.7.29 pack keep playing. Falls back to the old sounds if a new file is missing. */
+(function () {
+  const VER = 'v6749';
+  const KEYS = ['punch1','punch2','punch3','punch4','kick1','kick2','kick3','strong4','strong4_kick','launch_g','meteor','air_hit',
+    'parry','counter','counter_hit','block','block2','guardbreak','dizzy','knockdown','bounce','techroll','dash','backdash','jump','land',
+    'swing','chase','slash','spear','gun','steam','ko','round_jingle','fight_jingle','win_jingle','menu_blip','menu_confirm','boot',
+    'sp_shon','sp_magnus','sp_lucien','sp_genzo','sp_raven','sp_reika','su_shon','su_magnus','su_lucien','su_genzo','su_raven','su_reika',
+    'special_hit1','special_hit2','special_hit3','special_hit4'];
+  const STAGES = ['modern','victorian','steamwar','industrial','feudal','year2140'];
+  const GAIN = { sfx: 0.9, music: 0.85 };
+  const bufs = { gba: {}, arc: {} };
+  const musicBufs = { gba: {}, arc: {} };
+  const failed = {};
+  const log = [];
+  const bags = {};
+  let loading = false, loadedMode = null;
+  function note(o) { o.t = Math.round(performance.now()); log.push(o); if (log.length > 400) log.splice(0, 200); }
+  function mode() { try { return (typeof V8 !== 'undefined' && V8.view === 'arcade') ? 'arc' : 'gba'; } catch (e) { return 'gba'; } }
+  function dirFor(m) { return m === 'arc' ? 'voice_pack/sfx/ssarc/' : 'voice_pack/sfx/ssgba/'; }
+  function mdirFor(m) { return m === 'arc' ? 'music_pack/ssarc/' : 'music_pack/ssgba/'; }
+  function ctx() { try { const st = SFX.audioState(); return st && st.baseCtx ? st.baseCtx : null; } catch (e) { return null; } }
+  function ensureCtx() { let c = ctx(); if (!c) { try { SFX.recover(); } catch (e) {} c = ctx(); } return c; }
+  function hostSfxOff() { try { return !!(window.AUDIO && window.AUDIO.st && window.AUDIO.st.sfxOn === false); } catch (e) { return false; } }
+  function musicOff() { try { const st = window.AUDIO && window.AUDIO.st; return !!(st && (st.musicOn === false || st.sfxOn === false)); } catch (e) { return false; } }
+  function decode(c, ab) { return new Promise((res, rej) => { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); }
+  function fetchBuf(c, url) {
+    return fetch(url, { credentials: 'same-origin' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(ab => decode(c, ab));
+  }
+  function loadMode(m) {
+    const c = ensureCtx(); if (!c) return;
+    KEYS.forEach(k => {
+      const id = m + ':' + k;
+      if (bufs[m][k] || failed[id] === 'pending') return;
+      failed[id] = 'pending';
+      fetchBuf(c, dirFor(m) + k + '.mp3?v=' + VER).then(b => { bufs[m][k] = b; delete failed[id]; }, () => { failed[id] = 1; note({ ev: 'fail', key: id }); });
+    });
+    STAGES.forEach(s => {
+      const id = m + ':mus:' + s;
+      if (musicBufs[m][s] || failed[id] === 'pending') return;
+      failed[id] = 'pending';
+      fetchBuf(c, mdirFor(m) + 'stage_' + s + '.mp3?v=' + VER).then(b => { musicBufs[m][s] = b; delete failed[id]; }, () => { failed[id] = 1; note({ ev: 'fail', key: id }); });
+    });
+  }
+  function ready(k) { const m = mode(); return !!bufs[m][k]; }
+  function anyReady() { const m = mode(); return Object.keys(bufs[m]).length >= 8; }
+  /* shuffled bag so variations rotate without immediate repeats */
+  function pick(group, list) {
+    const ok = list.filter(ready);
+    if (!ok.length) return null;
+    let bag = bags[group];
+    if (!bag || !bag.length || bag.some(k => !ok.includes(k))) {
+      bag = ok.slice();
+      for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+      if (bag.length > 1 && bag[bag.length - 1] === bags[group + ':last']) { [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]]; }
+    }
+    const k = bag.pop(); bags[group] = bag; bags[group + ':last'] = k;
+    return k;
+  }
+  const lastPlay = {};
+  function play(k, opt) {
+    opt = opt || {};
+    if (!k) return false;
+    if (SFX.muted || hostSfxOff()) { note({ ev: 'muted', key: k }); return false; }
+    const c = ensureCtx(); if (!c) return false;
+    if (c.state !== 'running') { try { c.resume().catch(() => {}); } catch (e) {} }
+    const m = mode(), b = bufs[m][k];
+    if (!b) { loadMode(m); note({ ev: 'notready', key: k }); return false; }
+    const now = performance.now();
+    if (opt.gap && lastPlay[k] && now - lastPlay[k] < opt.gap) return true;
+    lastPlay[k] = now;
+    try {
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = b;
+      if (opt.rate) src.playbackRate.value = opt.rate;
+      g.gain.value = (opt.gain != null ? opt.gain : 1) * GAIN.sfx;
+      src.connect(g); g.connect(c.destination);
+      src.onended = () => { try { src.disconnect(); g.disconnect(); } catch (e) {} };
+      src.start(c.currentTime + (opt.delay || 0));
+      note({ ev: 'play', key: k, mode: m, why: opt.why || '' });
+      return true;
+    } catch (e) { return false; }
+  }
+  function stk() { try { return new Error().stack || ''; } catch (e) { return ''; } }
+
+  /* ---------- legacy 8-bit combat hits: replaced while the new set is loaded ---------- */
+  window.FFF_SSAUD_REPLACE_LEGACY = () => anyReady();
+
+  /* ---------- hit context from applyHit ---------- */
+  let HC = null;
+  const _ah = applyHit;
+  applyHit = function (att, def, dmg, kbX, kbY, heavy, hitstopFrames, launch, opts) {
+    const prev = HC;
+    let h = null;
+    try {
+      opts = opts || {};
+      h = { att, def, heavy: !!heavy, launch: !!launch, opts, guard: !!(def && att && def.state === 'guard' && def.facing !== att.facing),
+            hp0: def ? def.hp : 0, gb0: def ? def.state : '', played: false, mv: att && att.def && att.def.moves ? att.def.moves[att.curMove] : null,
+            cur: att ? att.curMove : '', st: att ? att.state : '', air: !!(def && !def.onGround) };
+    } catch (e) {}
+    HC = h;
+    let r;
+    try { r = _ah.apply(this, arguments); } finally { HC = prev; }
+    try {
+      if (h && h.def && anyReady()) {
+        const d = h.def;
+        if (d.state === 'guardBreak' && h.gb0 !== 'guardBreak') play('guardbreak', { why: 'guardbreak' });
+        else if (h.played && !h.guard && d.hp < h.hp0 && d.state !== 'ko' && d.hp > 0) {
+          const launched = h.launch || (h.mv && h.mv.launch) || h.cur === 'upA';
+          if (launched && d.onGround === false) { /* launcher whoosh already in launch_g */ }
+        }
+      }
+    } catch (e) {}
+    return r;
+  };
+  function isKickMove(h) { try { return !!(h && h.mv && h.mv.arc === 'kick'); } catch (e) { return false; } }
+  function impactFor(h, heavy) {
+    if (!h) return heavy ? 'strong4' : pick('punch', ['punch1','punch2','punch3','punch4']);
+    const o = h.opts || {}, cur = h.cur, mv = h.mv || {};
+    if (o.isParryCounter) return 'counter_hit';
+    if (h.st === 'super' || o.isSuperTick || o.isSuperFinal) return o.isSuperFinal ? 'ko' : pick('spHit', ['special_hit1','special_hit2','special_hit3','special_hit4']);
+    if (h.st === 'special' || cur === 'sp' || cur === 'spDash') return pick('spHit', ['special_hit1','special_hit2','special_hit3','special_hit4']);
+    if (cur === 'air4' || mv.meteor) return 'meteor';
+    if (cur === 'upA' || h.launch || mv.launch) return 'launch_g';
+    const kick = isKickMove(h);
+    if (cur === 'a4' || cur === 'meleeA' && heavy) return kick ? 'strong4_kick' : 'strong4';
+    if (h.air || /^air/.test(cur)) return kick ? pick('kick', ['kick1','kick2','kick3']) : 'air_hit';
+    if (kick) return heavy ? 'strong4_kick' : pick('kick', ['kick1','kick2','kick3']);
+    if (heavy || cur === 'a3') return pick('hpunch', ['punch4','punch3']);
+    return pick('punch', ['punch1','punch2','punch3','punch4']);
+  }
+  function flavorFor(h) {
+    try {
+      const id = h.att.def.id, mv = h.mv;
+      if (id === 'lucien' && !(h.st === 'attack' && h.cur === 'meleeA')) return 'gun';
+      if (id === 'magnus' && h.heavy) return 'steam';
+      if (id === 'reika' && !(mv && mv.arc === 'kick')) return 'slash';
+      if (id === 'raven') return 'spear';
+    } catch (e) {}
+    return null;
+  }
+
+  /* ---------- route synthesized SFX ---------- */
+  const O = {};
+  ['hit','guard','dash','jump','swing','special','ko','superFlash','superWave','superHit','meteorBoom','kbMeteorHit','kbChase','kbPunch','kbSlash','kbSpear','kbGun','kbSteam','kbEmpty','blip','boot'].forEach(n => { O[n] = SFX[n]; });
+  function fallback(n, args) { try { return O[n] && O[n].apply(SFX, args); } catch (e) {} }
+
+  SFX.hit = function (heavy) {
+    if (!anyReady()) return fallback('hit', arguments);
+    const h = HC; if (h) h.played = true;
+    const k = impactFor(h, !!heavy);
+    play(k, { why: 'hit:' + (h ? h.cur : '') });
+    const fl = h && !h.guard ? flavorFor(h) : null;
+    if (fl && k !== 'meteor') play(fl, { gain: 0.45, why: 'flavor' });
+  };
+  ['kbPunch','kbSlash','kbSpear','kbGun','kbSteam'].forEach(n => {
+    SFX[n] = function () {
+      if (!anyReady()) return fallback(n, arguments);
+      const s = stk();
+      if (/triggerPerfectParry|doDeflect/.test(s)) return; /* parry plays its own sound */
+      if (HC) {
+        if (HC.played) return; /* impact + flavour already played by SFX.hit */
+        HC.played = true;
+        play(impactFor(HC, true), { why: n });
+        const fl = flavorFor(HC); if (fl) play(fl, { gain: 0.45, why: 'flavor' });
+        return;
+      }
+      play(n === 'kbGun' ? 'gun' : n === 'kbSlash' ? 'slash' : n === 'kbSpear' ? 'spear' : n === 'kbSteam' ? 'steam' : 'punch4', { why: n });
+    };
+  });
+  SFX.guard = function () {
+    if (!anyReady()) return fallback('guard', arguments);
+    const s = stk();
+    if (/triggerPerfectParry|doDeflect/.test(s)) { play('parry', { why: 'parry' }); setTimeout(() => play('counter', { why: 'counter', gain: 0.95 }), 90); return; }
+    if (HC) HC.played = true;
+    play(pick('block', ['block','block2']), { why: 'block', gap: 40 });
+  };
+  SFX.dash = function () {
+    if (!anyReady()) return fallback('dash', arguments);
+    const s = stk();
+    if (/triggerFloorTechRoll/.test(s)) { play('techroll', { why: 'techroll' }); return; }
+    let back = false;
+    try { const f = STATE.fighters && STATE.fighters.find(q => q && q.state === 'dash'); if (f) { const foe = STATE.fighters[0] === f ? STATE.fighters[1] : STATE.fighters[0]; if (foe) back = Math.sign(f.vx) === (foe.x >= f.x ? -1 : 1) && f.vx !== 0; } } catch (e) {}
+    if (/BACKDASH|backdash/i.test(s)) back = true;
+    play(back ? 'backdash' : 'dash', { why: back ? 'backdash' : 'dash', gap: 60 });
+  };
+  SFX.jump = function () { if (!anyReady()) return fallback('jump', arguments); play('jump', { why: 'jump', gap: 60 }); };
+  SFX.swing = function () {
+    if (!anyReady()) return fallback('swing', arguments);
+    play('swing', { why: 'swing', gain: 0.55, gap: 50 });
+  };
+  SFX.special = function () {
+    if (!anyReady()) return fallback('special', arguments);
+    let id = null; try { const f = STATE.fighters.find(q => q && q.state === 'special'); id = f && f.def.id; } catch (e) {}
+    play(id && ready('sp_' + id) ? 'sp_' + id : 'sp_shon', { why: 'special:' + id });
+  };
+  SFX.superFlash = function () {
+    if (!anyReady()) return fallback('superFlash', arguments);
+    let id = null; try { const f = STATE.fighters.find(q => q && q.state === 'super'); id = f && f.def.id; } catch (e) {}
+    play(id && ready('su_' + id) ? 'su_' + id : 'su_shon', { why: 'super:' + id });
+  };
+  SFX.superWave = function () { if (!anyReady()) return fallback('superWave', arguments); play(pick('spHit', ['special_hit1','special_hit2','special_hit3','special_hit4']), { why: 'superWave', gain: 0.9 }); };
+  SFX.superHit = function (isFinal) { if (!anyReady()) return fallback('superHit', arguments); play(isFinal ? 'strong4' : pick('spHit', ['special_hit2','special_hit3']), { why: 'superHit' }); };
+  SFX.meteorBoom = function (big) {
+    if (!anyReady()) return fallback('meteorBoom', arguments);
+    const s = stk();
+    if (HC && HC.def && HC.def.state === 'guardBreak') return; /* guardbreak sound played by applyHit wrapper */
+    if (/guardBreak/.test(s)) { play('guardbreak', { why: 'guardbreak2' }); return; }
+    play(big ? 'ko' : 'knockdown', { why: 'meteorBoom' });
+  };
+  SFX.kbMeteorHit = function () { if (!anyReady()) return fallback('kbMeteorHit', arguments); play('meteor', { why: 'meteorHit' }); };
+  SFX.kbChase = function () { if (!anyReady()) return fallback('kbChase', arguments); play('chase', { why: 'chase' }); };
+  SFX.kbEmpty = function () { if (!anyReady()) return fallback('kbEmpty', arguments); /* keep silent-ish muted tap: skip */ };
+  SFX.ko = function () { if (!anyReady()) return fallback('ko', arguments); play('ko', { why: 'ko', gap: 300 }); };
+  SFX.blip = function () { if (!anyReady()) return fallback('blip', arguments); play('menu_blip', { why: 'blip', gain: 0.7 }); };
+  SFX.boot = function () { if (!anyReady()) return fallback('boot', arguments); play('boot', { why: 'boot' }); };
+
+  /* landing thud */
+  const _uf = updateFighter;
+  updateFighter = function (f, foe, ctrl, dt) {
+    const wasAir = f && !f.onGround;
+    const r = _uf.apply(this, arguments);
+    try { if (wasAir && f.onGround && STATE.screen === 'fight' && anyReady()) play('land', { why: 'land', gain: 0.6, gap: 120 }); } catch (e) {}
+    return r;
+  };
+
+  /* dizzy chirp shortly after a guard break */
+  let gbSeen = new WeakMap();
+
+  /* ---------- round start / win jingles ---------- */
+  const _sm = startMatch;
+  startMatch = function (resetRounds) {
+    const r = _sm.apply(this, arguments);
+    try {
+      loadMode(mode());
+      {
+        const r1 = (STATE.round | 0) <= 1;
+        const fire = (tries) => {
+          if (!anyReady()) { if (tries < 20) setTimeout(() => fire(tries + 1), 150); return; }
+          if (STATE.screen !== 'fight') return;
+          if (r1) { play('round_jingle', { why: 'round', gain: 0.8 }); play('fight_jingle', { why: 'fight', delay: 1.25, gain: 0.8 }); }
+          else play('fight_jingle', { why: 'fight', gain: 0.8 });
+        };
+        fire(0);
+      }
+      if (false) {
+        if ((STATE.round | 0) <= 1) { play('round_jingle', { why: 'round', gain: 0.8 }); play('fight_jingle', { why: 'fight', delay: 1.25, gain: 0.8 }); }
+        else play('fight_jingle', { why: 'fight', gain: 0.8 });
+      }
+      musicWant();
+    } catch (e) {}
+    return r;
+  };
+
+  /* ---------- stage music ---------- */
+  let mus = null; /* { src, g, stage, mode } */
+  let winPlayed = false;
+  function stageId() { try { const s = V10_STAGES[(V8.stage | 0) % 6]; return s ? s.id : STAGES[0]; } catch (e) { return STAGES[0]; } }
+  function stopMusic(fade) {
+    if (!mus) return;
+    const M = mus; mus = null;
+    try { const t = M.c.currentTime; M.g.gain.cancelScheduledValues(t); M.g.gain.setValueAtTime(M.g.gain.value, t); M.g.gain.linearRampToValueAtTime(0, t + (fade || 0.25)); M.src.stop(t + (fade || 0.25) + 0.02); } catch (e) { try { M.src.stop(); } catch (e2) {} }
+    note({ ev: 'music-stop', stage: M.stage });
+  }
+  function startMusic(stage, m) {
+    const c = ensureCtx(); if (!c) return;
+    const b = musicBufs[m][stage];
+    if (!b) { loadMode(m); return; }
+    if (mus && mus.stage === stage && mus.mode === m && mus.c === c) return;
+    stopMusic(0.15);
+    try {
+      const src = c.createBufferSource(), g = c.createGain();
+      src.buffer = b; src.loop = true; src.loopStart = 0; src.loopEnd = b.duration;
+      g.gain.value = 0; g.gain.linearRampToValueAtTime(GAIN.music, c.currentTime + 0.3);
+      src.connect(g); g.connect(c.destination);
+      src.start();
+      mus = { src, g, stage, mode: m, c };
+      note({ ev: 'music', stage, mode: m });
+    } catch (e) {}
+  }
+  function musicWant() {
+    try {
+      const open = window.FFF_KBC && window.FFF_KBC.isOpen && window.FFF_KBC.isOpen();
+      const scr = STATE.screen;
+      const inMatch = scr === 'fight' || scr === 'ko' || scr === 'pause' || scr === 'confirm';
+      if (!open || !inMatch || musicOff() || document.hidden) { if (mus) stopMusic(0.2); }
+      else startMusic(stageId(), mode());
+      if (scr === 'ko' && !winPlayed && anyReady()) {
+        winPlayed = true;
+        const p1won = !/^CPU /.test(String(STATE.winner || ''));
+        if (p1won) { if (mus) { try { mus.g.gain.setTargetAtTime(GAIN.music * 0.35, mus.c.currentTime, 0.1); } catch (e) {} } play('win_jingle', { why: 'win' }); }
+      }
+      if (scr !== 'ko') winPlayed = false;
+      /* dizzy chirp */
+      (STATE.fighters || []).forEach(f => {
+        if (f && f.state === 'guardBreak') { if (!gbSeen.get(f)) { gbSeen.set(f, performance.now()); } else if (gbSeen.get(f) > 0 && performance.now() - gbSeen.get(f) > 450) { gbSeen.set(f, -1); play('dizzy', { why: 'dizzy', gain: 0.6 }); } }
+        else if (f) gbSeen.set(f, 0);
+      });
+    } catch (e) {}
+  }
+  setInterval(musicWant, 150);
+
+  if (window.FFF_KBC && typeof window.FFF_KBC.close === 'function') {
+    const _cl = window.FFF_KBC.close;
+    window.FFF_KBC.close = function () { try { stopMusic(0.05); } catch (e) {} return _cl.apply(this, arguments); };
+  }
+  if (window.FFF_KBC && typeof window.FFF_KBC.open === 'function') {
+    const _op = window.FFF_KBC.open;
+    window.FFF_KBC.open = function () { const r = _op.apply(this, arguments); try { loadMode(mode()); } catch (e) {} return r; };
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { try { stopMusic(0.05); } catch (e) {} } else { try { SFX.recover(); musicWant(); } catch (e) {} } });
+
+  window.FFF_SSAUD = {
+    play, load: () => loadMode(mode()), mode, stageId,
+    state: () => ({ mode: mode(), stage: stageId(), loaded: { gba: Object.keys(bufs.gba).length, arc: Object.keys(bufs.arc).length },
+      musicLoaded: { gba: Object.keys(musicBufs.gba).length, arc: Object.keys(musicBufs.arc).length },
+      failed: Object.keys(failed).filter(k => failed[k] === 1), music: mus ? { stage: mus.stage, mode: mus.mode, loop: mus.src.loop } : null, log: log.slice(-120) })
+  };
+})();
+
 /* ======================= GBA / DRAGON BALL ADVANCED ADVENTURE v2 COMBAT SANDBOX (bot2/kitsune-gba-combat-sandbox) =======================
    Erik, Dec 28 2026:
    - Accelerating Ground A string (a1 -> a2 -> a3 -> strictly grounded heavy a4 finisher) with 0.44-0.48s readable hit-stun
@@ -12352,6 +12714,29 @@ root.FFF_KBC = {
     const inAtk = f.state === 'attack';
     const mvKey = f.curMove;
     const basic = inAtk && BASIC_A.includes(mvKey) && !f.kbBMove;
+
+    /* v6.7.49: Unified A+B chord resolver (simultaneous, bridge tap, A<->B slide, or 140ms near-simultaneous A->B / B->A).
+       Strict Super priority at >=100 meter; otherwise Fighter Special. Promotes cleanly even if the first tap just started a1/upA/B within 0.18s. */
+    const isP1 = !!(STATE.fighters && f === STATE.fighters[0]);
+    const chordFired = isP1 && (!!STATE.gbaV14ChordAB || (c.aEdge && c.bEdge));
+    if (chordFired && f.hitstun <= 0 && f.state !== 'ko' && f.state !== 'super' && f.state !== 'guardBreak' && f.state !== 'roll') {
+      const canPromote = ['idle', 'walk', 'guard', 'jump', 'dash', 'parry'].includes(f.state) ||
+        ((f.state === 'attack' || f.state === 'special') && (f.atkT || 0) <= 0.18);
+      if (canPromote) {
+        STATE.gbaV14ChordAB = false;
+        f.gbaChainBuf = false; f.bufferedAtk = false; f.bufferedSp = false; f.v7Aq = 0; f.v7LinkT = 0; f.kbBMove = false;
+        faceOpponent(f, foe);
+        if (f.specialMeter >= 100 && f.onGround) {
+          startSuper(f, foe);
+          return;
+        }
+        const holdingFwd = (f.facing > 0 && c.r) || (f.facing < 0 && c.l);
+        f.kbBMove = true;
+        startSpecial(f, foe, holdingFwd);
+        return;
+      }
+      STATE.gbaV14ChordAB = false;
+    }
 
     /* Timed Back or Timed Down = Sekiro Active Block / Deflect in neutral */
     if ((backEdge || c.dEdge) && f.onGround && f.hitstun <= 0 && ['idle', 'walk', 'guard'].includes(f.state) && threatSoon(f, foe) && (f.gbaDeflectCd || 0) <= 0) {
@@ -15188,6 +15573,7 @@ root.FFF_KBC = {
 
 
 })();
+
 
 
 

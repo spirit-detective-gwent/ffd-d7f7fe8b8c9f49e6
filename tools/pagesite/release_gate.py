@@ -433,6 +433,18 @@ def parse_mix_spec(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_door_seam_pixel(text, rc):
+    match = _last_match(r'DOOR_SEAM_PIXEL_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+        status = 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_door_integrity(text, rc):
     match = _last_match(r'DOOR INTEGRITY CHECK: issues=(\d+)', text)
     if not match:
@@ -721,15 +733,79 @@ def run_build_checks(root, args):
         rows.append(run_checker('control_lock_check', [py, clc, '--site', root], root, 900, parse_control_lock))
     else:
         rows.append(Row('FAIL', 'control_lock_check', 'tools/scene_check/control_lock_check.py missing', 0, 0, 1))
+    kgc = os.path.join(root, 'tools', 'scene_check', 'ko_grounded_check.py')
+    if os.path.exists(kgc):
+        rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 900, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'ko_grounded_check', 'tools/scene_check/ko_grounded_check.py missing', 0, 0, 1))
+    mzc = os.path.join(root, 'tools', 'scene_check', 'mizuno_progress_check.py')
+    if os.path.exists(mzc):
+        rows.append(run_checker('mizuno_progress_check', [py, mzc, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'mizuno_progress_check', 'tools/scene_check/mizuno_progress_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'pickup_prop_check', 'tools/scene_check/pickup_prop_check.py missing', 0, 0, 1))
+    ebac = os.path.join(root, 'tools', 'scene_check', 'event_bully_ambush_check.py')
+    if os.path.exists(ebac):
+        rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'event_bully_ambush_check', 'tools/scene_check/event_bully_ambush_check.py missing', 0, 0, 1))
+    ngns = os.path.join(root, 'tools', 'scene_check', 'new_game_no_skip_check.py')
+    if os.path.exists(ngns):
+        rows.append(run_checker('new_game_no_skip_check', [py, ngns, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'new_game_no_skip_check', 'tools/scene_check/new_game_no_skip_check.py missing', 0, 0, 1))
+    lchk = os.path.join(root, 'tools', 'regression_check', 'ledger_check.py')
+    for cname, relpath, tout in [
+        ('overworld_sheet_size_check', os.path.join('tools', 'sprite_check', 'overworld_sheet_size_check.py'), 120),
+        ('ambush_silhouette_check', os.path.join('tools', 'scene_check', 'ambush_silhouette_check.py'), 300),
+        ('collector_card_check', os.path.join('tools', 'scene_check', 'collector_card_check.py'), 300),
+        ('no_rect_glow_check', os.path.join('tools', 'scene_check', 'no_rect_glow_check.py'), 300),
+        ('zhi_closeup_check', os.path.join('tools', 'zhi_check', 'zhi_closeup_check.py'), 300),
+        ('kbc_chord_raven_check', os.path.join('tools', 'kbc_check', 'kbc_chord_raven_check.py'), 240),
+    ]:
+        cpath = os.path.join(root, relpath)
+        if os.path.exists(cpath):
+            rows.append(run_checker(cname, [py, cpath], root, tout, lambda out, rc: (
+                'PASS' if rc == 0 else 'FAIL',
+                1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+                (out.strip().splitlines()[-1] if out.strip() else 'no output')
+            )))
+        else:
+            rows.append(Row('FAIL', cname, relpath + ' missing', 0, 0, 1))
+    if os.path.exists(lchk):
+        rows.append(run_checker('ledger_check', [py, lchk, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'ledger_check', 'tools/regression_check/ledger_check.py missing', 0, 0, 1))
     slc = os.path.join(root, 'tools', 'slot_check', 'slot_check.py')
     if os.path.exists(slc):
         rows.append(run_checker('slot_check', [py, slc, '--site', root], root, 900, parse_slot_check))
@@ -811,6 +887,14 @@ def run_build_checks(root, args):
         rows.append(run_checker('mix_spec_check', [py, msc, '--site', root], root, 900, parse_mix_spec))
     else:
         rows.append(Row('FAIL', 'mix_spec_check', 'tools/audio_check/mix_spec_check.py missing', 0, 0, 1))
+    # Permanent pixel-level door repaint seam check (Erik, Dec 28 2026): 5 named detectors
+    # (discoloring, leftover_door_parts, extra_wall_piece, broken_wall_border, floor_strip_in_wall)
+    # + wkitbg mirror sync across all 73 interior rooms & historical door footprints.
+    dsp = os.path.join(root, 'tools', 'scene_check', 'door_seam_pixel_check.py')
+    if os.path.exists(dsp):
+        rows.append(run_checker('door_seam_pixel_check', [py, dsp, '--root', root], root, 300, parse_door_seam_pixel))
+    else:
+        rows.append(Row('FAIL', 'door_seam_pixel_check', 'tools/scene_check/door_seam_pixel_check.py missing', 0, 0, 1))
     dic = os.path.join(root, 'tools', 'door_check', 'door_integrity_check.py')
     if os.path.exists(dic):
         rows.append(run_checker('door_integrity_check', [py, dic], root, 900, parse_door_integrity))
@@ -822,11 +906,22 @@ def run_build_checks(root, args):
     if os.path.exists(isc):
         rows.append(run_checker('indoor_smog_check', [py, isc, '--site', root], root, 300, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
-            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
-            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
         )))
     else:
         rows.append(Row('FAIL', 'indoor_smog_check', 'tools/smog_check/indoor_smog_check.py missing', 0, 0, 1))
+    # v6.7.49 permanent battle-ambient guardrail (Erik, Dec 29 2026): every redrawn Ch1 battle backdrop in
+    # window.BFX.AMBIENT must animate every declared layer in real-input battle while staying behind fighters and on budget.
+    bac = os.path.join(root, 'tools', 'scene_check', 'battle_ambient_check.py')
+    if os.path.exists(bac):
+        rows.append(run_checker('battle_ambient_check', [py, bac, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'battle_ambient_check', 'tools/scene_check/battle_ambient_check.py missing', 0, 0, 1))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)

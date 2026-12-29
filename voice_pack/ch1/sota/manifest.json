@@ -361,6 +361,20 @@
         "bytes": 69164
       },
       "mp3_bytes": 4700
+    },
+    {
+      "id": "sota_freed_thanks",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "H-hey—thanks! Arai Sōta, Class 1-B. Wait—",
+      "mp3": "sota_freed_thanks.mp3"
+    },
+    {
+      "id": "sota_freed_handheld",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "My handheld—my Kitsune BOY! They must’ve grabbed it when they dragged me in here—I’ll slip out the back stacks, find me at the Gate Plaza scooter rack after!",
+      "mp3": "sota_freed_handheld.mp3"
     }
   ],
   "by_text": {

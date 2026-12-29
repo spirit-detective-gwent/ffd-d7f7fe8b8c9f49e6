@@ -72,6 +72,10 @@ def main():
 
     if "glintReg('ss_card_spots'" not in html:
         fails.append("glintReg('ss_card_spots') missing")
+    elif "'card', 'sscard:' + s.card" not in html:
+        fails.append("ss_card_spots must register bright 'card' glint kind (not dim 'look' speck)")
+    elif "card: 5" not in html or "GLINT_KSC = [0.34, 0.34, 0.34, 0.32, 0.78, 0.78]" not in html:
+        fails.append("FFF_GLINT missing phone-readable 'card' kind (ksc >= 0.78)")
     else:
         passes += 1
 

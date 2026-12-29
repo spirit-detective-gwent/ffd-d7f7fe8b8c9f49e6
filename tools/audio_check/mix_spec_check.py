@@ -122,7 +122,7 @@ def static_checks():
     v2_dir = ROOT / 'voice_pack' / 'battle_v2'
     v2_mp3 = len(list(v2_dir.rglob('*.mp3'))) if v2_dir.is_dir() else 0
     v2_wav = len(list(v2_dir.rglob('*.wav'))) if v2_dir.is_dir() else 0
-    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 369 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed
+    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 375 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed + v6.7.49 six Big Daigo battle clips
     v2_pool_lens = {}
     v2_pools_ok = True
     for who in ('ryo', 'aoi'):

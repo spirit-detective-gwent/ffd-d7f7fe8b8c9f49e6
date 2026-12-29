@@ -1048,6 +1048,34 @@
       "tts_text": "And the ones he’s still got?",
       "mp3": "ryo_line_01.mp3",
       "category": "story"
+    },
+    {
+      "id": "ryo_cart_shortcut",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "There. Shortcut to the front door.",
+      "mp3": "ryo_cart_shortcut.mp3"
+    },
+    {
+      "id": "ryo_stop_slow",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "{slow}Then we stop being slow.{/slow}",
+      "mp3": "ryo_stop_slow.mp3"
+    },
+    {
+      "id": "ryo_no_hiding",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "{slow}No more hiding.{/slow}",
+      "mp3": "ryo_no_hiding.mp3"
+    },
+    {
+      "id": "ryo_drop_book",
+      "kind": "line",
+      "source": "gg401_library_missing_lines",
+      "text": "Drop the book, Mizuno. Let them go.",
+      "mp3": "ryo_drop_book.mp3"
     }
   ],
   "by_text": {

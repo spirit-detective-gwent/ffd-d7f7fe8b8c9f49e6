@@ -294,8 +294,9 @@ def static_checks(site):
             spots.append({'card': mm.group(1), 'room': mm.group(2), 'r': [float(v) for v in mm.group(3).split(',')], 'at': [float(v) for v in mm.group(4).split(',')]})
     STATIC_SPOTS.extend(spots)
     want_spots = {
-        'ss_55': 'train', 'ss_56': 'out', 'ss_57': 'hall', 'ss_58': 'cf_dining', 'ss_59': 'cmus', 'ss_60': 'dl_stacks',
-        'ss_07': 'room', 'ss_08': 'c1a', 'ss_09': 'sf_coach', 'ss_10': 'c1b', 'ss_11': 'mainhall', 'ss_12': 'hstaff',
+        'ss_07': 'train', 'ss_11': 'mainhall', 'ss_08': 'dl_office', 'ss_10': 'dl_carrels',
+        'ss_09': 'sf_coach', 'ss_12': 'hstaff', 'ss_55': 'dl_foyer', 'ss_56': 'c1a',
+        'ss_57': 'cmus', 'ss_58': 'cf_dining', 'ss_59': 'out', 'ss_60': 'gy_foyer',
         'ss_21': 'c2_j6_gc', 'ss_22': 'c2_gekko', 'ss_23': 'c2_arcade', 'ss_24': 'c2_nq_mina'}
     got_spots = {s.get('card'): s.get('room') for s in spots}
     ids = [s.get('card') for s in spots]
@@ -389,7 +390,7 @@ def static_checks(site):
     blk = ''
     if '/* SS_CARD_SPOTS_BEGIN' in src:
         blk = src[src.index('/* SS_CARD_SPOTS_BEGIN'):src.index('/* SS_CARD_SPOTS_END */')]
-    rec(bool(blk) and 'giveCard(s.card, true)' in blk and 'if (!had)' in blk and "glintAt(" in blk and "'look'" in blk and 'sscTaken()[s.id] = 1' in blk, 'static.c2cards.one_time_exact_pickup_light_look_glint')
+    rec(bool(blk) and 'giveCard(s.card, true)' in blk and 'if (!had)' in blk and "glintAt(" in blk and ("'look'" in blk or 'sscKneelPlay' in blk) and 'sscTaken()[s.id] = 1' in blk, 'static.c2cards.one_time_exact_pickup_light_look_glint')
     try:
         base = subprocess.run(['git', '-C', site, 'show', 'origin/main:index.html'], capture_output=True, timeout=60).stdout.decode('utf-8', 'replace')
         def gk_lines(t):
