@@ -341,6 +341,40 @@ Erik, Dec 14, 2026 (3:08 PM ET): "The food games look beautiful, I love it. You 
 
 ---
 
+## 7c. Voice acting rule: the Final Fantasy X standard (Erik canon, Dec 29, 2026)
+
+Erik, Dec 29, 2026 (t6278u, t6279u, t6280u): the game follows Final Fantasy X's voicing style. Voice is for scripted scenes that move the story forward. Everyday interaction stays as silent text. This rule applies to every chapter and to every bot that adds or voices lines.
+
+**Voiced (story):**
+- Scripted story cutscenes and story dialogue, including the intro, the narrator's story telling, chapter openings and endings.
+- Boss and sub-boss scenes and their in-fight lines, battle barks (grunts, callouts, taunts, victory lines) and enemy barks.
+- Taken-student cutscenes (the 5-card `#takenCut` scenes) and rescue scenes.
+- Gōki's intercom (PA) lines and other scripted villain broadcasts.
+- Nurse's Office scenes and chapter debriefs.
+
+**Silent text (FFX leaves these unvoiced):**
+- Optional object, clue and note looks: notices, boards, journals, ledgers, rosters, files, letters, menus, signs. This includes Ryo's and Aoi's reactions to an optional look.
+- Repeat talks with an NPC or student after their scene is done (for example a rescued student you walk back up to).
+- Optional NPC or student chats you start by walking up and talking.
+- Optional shortcuts and flavor comments.
+- System text, choice prompts, item pickups, idle or ambient chat bubbles, and hint or tip text that isn't a scripted scene.
+
+**Borderline cases that get a pass (keep voiced):**
+- Ryo's and Aoi's reactions at a REQUIRED key-item or puzzle step that moves the story forward. Ch1 examples: pulling the back-room key from the tape shelf ("So your Big Daigo hid it with the tapes."), turning the gallery crank ("That was the gallery…"), and the required Cafeteria crate, Storehouse hurdle and lever, and Gym trophy steps.
+- Automatic first-entry narration and hints when you first walk into an area (gallery arrival, "There'll be a crank somewhere.", safe-room arrivals).
+- Scripted scene bubbles that are part of a staged scene, not idle chatter (the Art hall-monitor Saeki scene).
+- Staged side-quest cutscenes (the Kitsune Boy side-quest scene).
+- Forced reward scenes (the Ch1 training-room reward scene).
+- A clip shared between a story scene and an optional look keeps its voice in the story scene. Only the optional use is silent (Ch1: Sota's "Deal.", Aoi's "Kazan.").
+
+**Tutorial exception:**
+- A tutorial battle where someone teaches Ryo to fight, or where Ryo is learning to fight, is voiced. Ch1 example: Fight B, where Aoi coaches Ryo (all coaching lines and wrong-move nudges). If a later chapter adds another scene like that, voice it too. As of Dec 29, 2026, Fight B is the only one in the game.
+- Plain tutorial tips and hint text outside such a scene stay silent.
+
+**When in doubt:** if the player can skip the interaction and still finish the story, keep it silent. If the scene is scripted and required, or it's on the list above, voice it. Ask Erik before voicing anything new that isn't covered here.
+
+Ch1 application (Dec 29, 2026): an audit of v6.7.49 found 895 playable voice clips. 53 optional extras were silenced (their text and audio files stay, so they can be turned back on), the 6 Fight B coaching clips and 26 borderline clips stay voiced, and the rest are story lines. The full table is in `/workspace/ffx_voice_audit/audit.md` on the shared box.
+
 ## 8. Open threads and foreshadowing
 - What the dark released from the broken school seal is doing in later chapters (Erik's open question, Dec 6, 2026).
 - The warm spare Kitsune BOY from "LAST SPRING" sent a pulse up Ryo's arm (L90750–90752). It isn't paid off yet.
@@ -411,3 +445,4 @@ All dialogue and player-facing UI text uses clear, everyday words. **Old-fashion
 - 2026-12-14: GGD-380 text pass: contradictions 2, 3, 4, 5, 6 and 10 fixed in the game text; 7 checked (not reachable); 11 (Riders teal #1f7a72) resolved.
 - 2026-12-14: §7b: Erik approved the eating games (3:08 PM ET); they are recorded as the model for food and drink minigames (GGD-378).
 - 2026-12-14: Plain language rule (t2466u, t2467u): old or obscure words banned, modern terms and slang allowed, Genji exempt; tools/story_check/jargon_check.py added; Nails "chit" became "clean win".
+- 2026-12-29: §7c: Final Fantasy X voice acting rule (t6278u–t6280u): story scenes voiced, optional looks, repeat talks and chatter silent; borderline passes and the tutorial exception (Fight B) listed.
