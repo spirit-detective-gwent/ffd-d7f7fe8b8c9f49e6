@@ -24473,7 +24473,7 @@ function host() { var n = document.getElementById('wenh'); if (!n) { n = documen
 function flameStop() { var n = document.getElementById('wenh'); if (n && n._flameStop) { n._flameStop(); n._flameStop = null; } }
 function close() { flameStop(); var n = document.getElementById('wenh'); if (n) { n.className = ''; n.innerHTML = ''; } M.step = 0; M.result = null; UI.ev('enh:close'); if (V.onClose) V.onClose(); }
 var V = { S: null, save: function () {}, onSwitch: null, onClose: null, deck: null, spar: null };
-function save() { try { V.save(); } catch (e) {} }
+function save() { try { if (typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2 && SAVE.sc && SAVE.sc.aoi_dull_pending && typeof aoiDullExpire === 'function') aoiDullExpire(); } catch (eA) {} try { V.save(); } catch (e) {} }
 function face(ch) { try { return '<i class="uface" style="' + ST.faceCss(ch, 36) + '"></i>'; } catch (e) { return ''; } }
 function statRows(c) {
   var rows = [];
@@ -28717,16 +28717,157 @@ function settle(win, st) {
   if (res.seal) res.lines.unshift('1x Gouki\u2019s Medallion');
   W.dropCh = res.cardCh || {}; save(); ev('world:settle:win:' + res.cards.join(',')); return res;
 }
-/* v4.70 Hold #5: Aoi's dull-side-of-the-sword talk, once per playthrough (SAVE.sc.aoi_dull; New Game / NG+ reset sc), right after a
- * plain story win where Aoi really swung her sword. Never on tutorials, mini-boss / boss fights, Bond / scripted / side-quest fights,
- * or when another scene is queued on this same win. */
-var AOI_DULL = [['ryo', 'Wait. You only hit them with the back of your sword.'], ['aoi', 'The dull side. Mineuchi. Students get the dull side.'],
+/* v6.7.49: Aoi's dull-side-of-the-sword talk, once per playthrough (SAVE.sc.aoi_dull; New Game / NG+ reset sc).
+ * Armed by a plain Chapter 1 story win where Aoi really swung her sword. Never on tutorials, mini-boss / boss fights,
+ * or Bond / scripted / side-quest fights. Plays on the next entry into a safe room or hallway; discarded in Chapter 2. */
+var AOI_DULL = [['ryo', 'Wait. You only hit them with the back of your sword.'], ['aoi', 'The dull side. These students get the dull side.'],
   ['ryo', 'And who gets the sharp side?'], ['aoi', 'Things that aren\u2019t students. Let\u2019s hope we never meet one.']];
-function aoiDullOk(st) { var c = (st && st.ctx) || {}; if (!st || !(st.aoiSword > 0) || (SAVE.sc && SAVE.sc.aoi_dull)) return false;
+var AD = { visit: null, active: null };
+function aoiDullInterrupt() {
+  AD.visit = null;
+  if (AD.active && AD.active.phase === 'stage') AD.active.interrupted = true;
+}
+function aoiDullCh1() { return typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter == null || (SAVE.chapter | 0) <= 1); }
+function aoiDullOk(st) { var c = (st && st.ctx) || {}; if (!aoiDullCh1() || !st || !(st.aoiSword > 0) || (SAVE.sc && (SAVE.sc.aoi_dull || SAVE.sc.aoi_dull_pending))) return false;
   if (st.tut || st.mini || st.boss || st.escaped) return false;
   if (c.artev || c.libev || c.sqItem || c.ruT || c.nurse || c.rematch || c.gkCall || c.gkLoop || c.gkFin || c.gkPhase || c.scr || /(_ev|^hallb|^sq_|bond)/i.test(c.dgk || '')) return false;
-  if (W.libPend || W.dlg || W.cut || (STORY && STORY.isOpen && STORY.isOpen())) return false; return true; }
-function aoiDull() { SAVE.sc.aoi_dull = 1; save(); ev('world:aoi:dull'); scene(null, AOI_DULL); }
+  if (c.bond || c.gkBond || c.sq || c.side || c.matspar || c.c2spar || c.c2boss || c.dragEv) return false;
+  return true; }
+function aoiDull() { SAVE.sc = SAVE.sc || {}; SAVE.sc.aoi_dull_pending = 1; AD.visit = null; save(); ev('world:aoi:dull:armed'); }
+function aoiDullExpire() {
+  AD.visit = null;
+  if (typeof SAVE !== 'undefined' && SAVE && SAVE.sc && SAVE.sc.aoi_dull_pending) {
+    delete SAVE.sc.aoi_dull_pending; SAVE.sc.aoi_dull = 1; ev('world:aoi:dull:expired');
+    if (AD.active && AD.active.phase === 'stage') aoiDullEnd(AD.active);
+  }
+}
+function aoiDullEntered() {
+  AD.visit = null;
+  if (!aoiDullCh1() || !SAVE.sc || !SAVE.sc.aoi_dull_pending || SAVE.sc.aoi_dull || !W.inside || AD.active) return;
+  var now = performance.now();
+  AD.visit = { room: W.inside, save: SAVE, gen: W.scGen | 0, start: now, quiet: now };
+}
+function aoiDullVisible(e) {
+  if (!e || !e.isConnected) return false;
+  var cs = getComputedStyle(e);
+  return cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.05;
+}
+function aoiDullHostile() {
+  var live = function (f) {
+    if (!f) return false;
+    if (f.dead || f.st === 'dead' || f.st === 'ko' || f.st === 'down') return false;
+    var sp = f.s || f;
+    return !sp.el || aoiDullVisible(sp.el);
+  };
+  var lists = [W.dgF, W.foes, W.artStash, W.cafStash, W.raceStash, W.gkStash, W.intBul];
+  if (lists.some(function (L) { return Array.isArray(L) && L.some(live); })) return true;
+  if (W.dgRelay && live(W.dgRelay)) return true;
+  if (W.ambOn || W.ambT || W.dgFight || W.waveQ) return true;
+  if (typeof layer !== 'undefined' && layer) {
+    if ([].some.call(layer.querySelectorAll('.foe,.dgfoe,.dgrelay,.rbully'), aoiDullVisible)) return true;
+  }
+  return false;
+}
+function aoiDullTalk(staging) {
+  if (W.dlg || W.libPend || W.cut || W._libBossPend || W._artBossPend || W._cafBossPend || W.opnPend) return true;
+  if (!staging && W.scr > 0) return true;
+  if (document.querySelector('#wdlg.on,#wcomment.on,#dlg.on,#cf-tut-modal,#wchT,#c2slide,#wcrawl.on')) return true;
+  if (typeof STORY !== 'undefined' && STORY && STORY.isOpen && STORY.isOpen()) return true;
+  try { var c = root._commentState && root._commentState(); if (c && (c.showing || c.queue)) return true; } catch (e) {}
+  try { var v = root.CH1_VOICE && root.CH1_VOICE.storyVoiceStatus && root.CH1_VOICE.storyVoiceStatus(); if (v && (v.playing || v.pending)) return true; } catch (e) {}
+  return false;
+}
+function aoiDullMovingGate() {
+  return !W.on || W.busy || W.runUp || W.fading || W.paused || W.pan || W.forced || W.lying || W.sscGuard ||
+    document.hidden || (root.FFF && root.FFF.inGame) ||
+    !!document.querySelector('#wpause.on,#title.on,#wspot.on,#wlvc.on,#wcards.on,#wchap.on,#wifade.on,#game.on,#result.on');
+}
+function aoiDullFace(A) {
+  var r = W.ryo, a = W.aoi;
+  W.path = []; W.arrive = null; W.goal = null; W.run = false;
+  [r, a].forEach(function (s) { s.v = 0; s.moving = false; s.run = false; });
+  var rd = dirTo(r, a.x, a.y), ad = dirTo(a, r.x, r.y);
+  if (A) { rd = A.rd; ad = A.ad; }
+  if (r.dir !== rd || a.dir !== ad || !A) {
+    r.dir = rd; a.dir = ad;
+    animWalk(r, 0); animWalk(a, 0); place(r, 0); place(a, 0);
+  }
+}
+function aoiDullEnd(A) {
+  if (!A || A.ended) return;
+  A.ended = true;
+  if (AD.active === A) AD.active = null;
+  if (scOk(A.gen)) sLock(0, 'aoi_dull');
+  ev('world:aoi:dull:end');
+}
+function aoiDullBlock(staging) {
+  if (!aoiDullCh1()) return 'chapter';
+  if (!W.inside || !INT[W.inside.id] || INT[W.inside.id].c2 || INT[W.inside.id].c3) return 'area';
+  if (aoiDullHostile()) return 'hostile';
+  if (aoiDullTalk(staging)) return 'conversation';
+  return '';
+}
+function aoiDullPlay() {
+  var V = AD.visit;
+  if (!V || !aoiDullCh1() || !SAVE.sc || !SAVE.sc.aoi_dull_pending || SAVE.sc.aoi_dull || AD.active) return false;
+  if (aoiDullBlock(false) || aoiDullMovingGate()) return false;
+  var r = W.ryo, a = W.aoi;
+  if (!r || !a || !a.el || !r.el || !aoiDullVisible(a.el) || a.el.style.display === 'none') return false;
+  AD.visit = null;
+  var A = AD.active = { phase: 'stage', room: W.inside, save: SAVE, gen: W.scGen | 0 };
+  sLock(1, 'aoi_dull');
+  W.path = []; W.arrive = null; W.goal = null; W.run = false; W.stv = null;
+  try { stickEnd(); Object.keys(KEYS).forEach(function (k) { KEYS[k] = 0; }); } catch (e) {}
+  var d = Math.hypot(a.x - r.x, a.y - r.y);
+  /* Stand side by side when the pair overlapped or the follower is far away. */
+  if (d < 24 || d > 130 || Math.abs(a.x - r.x) <= Math.abs(a.y - r.y)) {
+    var spots = [[-62, 0], [62, 0], [0, -54], [0, 54]];
+    for (var i = 0; i < spots.length; i++) {
+      var x = r.x + spots[i][0], y = r.y + spots[i][1];
+      if (okAt(x, y)) { a.x = x; a.y = y; resetTrail(r.x, r.y, r.dir); break; }
+    }
+  }
+  aoiDullFace(null);
+  A.rd = r.dir; A.ad = a.dir;
+  ev('world:aoi:dull:stage');
+  setTimeout(function () {
+    if (A.ended) return;
+    var why = A.interrupted ? 'conversation' : aoiDullBlock(true);
+    if (A.save !== SAVE || !scOk(A.gen) || W.inside !== A.room || why) {
+      aoiDullEnd(A); return;
+    }
+    A.phase = 'talk';
+    delete SAVE.sc.aoi_dull_pending; SAVE.sc.aoi_dull = 1; save();
+    ev('world:aoi:dull');
+    aoiDullFace(A);
+    scene(null, AOI_DULL, function () { aoiDullEnd(A); });
+  }, 800);
+  return true;
+}
+function aoiDullTick() {
+  if (typeof SAVE === 'undefined' || !SAVE || typeof W === 'undefined' || !W) return;
+  if (!aoiDullCh1()) {
+    if ((SAVE.sc && SAVE.sc.aoi_dull_pending) || AD.visit) { aoiDullExpire(); save(); }
+    return;
+  }
+  if (AD.active) {
+    var A = AD.active;
+    if (!scOk(A.gen) || A.save !== SAVE) { A.ended = true; AD.active = null; return; }
+    aoiDullFace(A);
+    return;
+  }
+  var V = AD.visit; if (!V) return;
+  if (!SAVE.sc || !SAVE.sc.aoi_dull_pending || V.save !== SAVE || V.room !== W.inside || !scOk(V.gen)) { AD.visit = null; return; }
+  var now = performance.now();
+  var why = aoiDullBlock(false);
+  if (why) {
+    /* This visit already belongs to enemies or another conversation. Keep the flag for the next safe area. */
+    AD.visit = null; ev('world:aoi:dull:defer:' + why); return;
+  }
+  if (aoiDullMovingGate()) { V.quiet = now; return; }
+  if (now - V.start >= 1600 && now - V.quiet >= 1000) aoiDullPlay();
+}
+setInterval(function () { try { aoiDullTick(); } catch (e) { ev('world:aoi:dull:err:' + (e && e.message)); } }, 100);
 function back(win, st) { rdyOff(W.ryo); rdyOff(W.aoi); var bb = $('#wbub'); if (bb) bb.classList.remove('go'); document.querySelectorAll('.wbub2,.wsay').forEach(function (e) { e.remove(); });
   if (st && st.ctx && st.ctx.gkBond) { clearFoes(); W.busy = false; W.forced = null; W.cool = SP.bossCool; if (st.endHp != null) SAVE.hp = Math.max(1, Math.min(MAXHP, st.endHp)); SAVE.hp = Math.min(SAVE.hp, Math.max(8, Math.floor(MAXHP * 0.28))); keepPartnerSp(st); if (typeof encCamRestore === 'function') encCamRestore(); save(); enter(true); syncVend(); hud(); ev('world:back:gkbond'); gkFinaleBond(); return; }
   if (st && st.ctx && st.ctx.c2spar) { clearFoes(); W.busy = false; W.forced = null; W.cool = 2; settle(win, st); if (typeof c2SparBack === 'function') c2SparBack(win, st); if (typeof encCamRestore === 'function') encCamRestore(); save(); enter(true); syncVend(); hud(); ev('world:back:spar:' + (win ? 'win' : 'lose')); if (typeof c2SparAfter === 'function') c2SparAfter(win, st); return; } /* v5.3: the sparring round restores its snapshot (no penalty, no wake) */
@@ -28749,6 +28890,7 @@ function back(win, st) { rdyOff(W.ryo); rdyOff(W.aoi); var bb = $('#wbub'); if (
   if (typeof encCamRestore === 'function') encCamRestore(); /* v6564-gangcam */
   save(); enter(true);
   syncVend();
+  if (win && aoiDullOk(st)) aoiDull();
   var CARDS = root.ENGINE.cards(), newC = res.cards || []; if (typeof waveBack === 'function') { var _wv = waveBack(win, st, newC, cxu); if (_wv === 1) return; if (_wv && _wv.cards) { newC = _wv.cards; cxu = _wv.cx; } } /* v6.5.30 chain battles */
   var sqN = W.sqNote || ''; W.sqNote = ''; if (sqN) ev('world:sq:note:' + sqN.replace(/^ \u00b7 /, ''));
   if (win) { bumpItems(); ev('world:reward:quiet:' + (st.drop | 0) + ':' + (res.ess | 0)); }
@@ -28768,14 +28910,13 @@ function back(win, st) { rdyOff(W.ryo); rdyOff(W.aoi); var bb = $('#wbub'); if (
   if (!win && !(st.ctx && st.ctx.nurse) && !(st.ctx && st.ctx.matspar)) after = c2On() && C2W ? function () { c2GymWake(); } : function () { roomOpen({ wake: 1 }); }; // Chapter 1: the nurse's cot, same HP floor as before. Chapter 2 on: Genji's gym, no spirit bonus. A mat spar stays in the room.
   if (win && st.ctx && st.ctx.nurse) after = function () { roomOpen({ post: 1 }); };
   if (st && st.ctx && st.ctx.dragEv && typeof ch1DragAfterFight === 'function') { var _drPrev = after; after = function () { ch1DragAfterFight(win, st, _drPrev); }; }
-  var then = function () { if (after) after(); else if (win && aoiDullOk(st)) aoiDull(); }; /* v4.70: after a card drop too */
+  var then = function () { if (after) after(); }; /* v4.70: after a card drop too */
   var from = st.boss ? 'Gouki' : mb ? CD.chars[mb.id].name : dropFrom(st), spotC = newC.filter(function (id) { return !(root.FFF_SPOTTED || {})[id] && CARDS[id]; }); root.FFF_SPOTTED = {}; // v4.13: cards the victory screen already spotlighted are not shown twice
   if (win && st.boss && res.first && res.sig2) { ev('world:gouki:reward'); dropSpot(spotC, from, function () { dialog('<b>Gouki dropped something</b><p>A heavy card slid out of his jacket: ' + newC.map(rn).join(', ') + '.</p><p>And the fire answers differently now: <b>Detention Slip</b> unlocked as your second signature (same level as Ember Breaker).</p><p class="dim">Swap the new card into your deck in the Training Room.</p>', [['Nice', then, 'hot']], 'gouki_fig'); }); }
   else if (win && newC.length) { ev('world:newcard:' + newC.join(',')); dropSpot(spotC, from, then); } // v4.13: the dropped card itself, big (was a text box)
   else if (after) after();
   else if (win && !SAVE.sc.why) scene('why'); // v4.5: after the first win, why grinding and the club bosses matter
   else if (win && SAVE.hp <= MAXHP * 0.5 && !SAVE.hint) { SAVE.hint = 1; save(); ev('world:hint:infirmary'); scene('hurt', [[other(SAVE.act), 'You\u2019re at ' + SAVE.hp + '/' + MAXHP + ', ' + SURNAME[SAVE.act] + '. The nurse\u2019s office is the building with the <b>glowing red cross</b>, south past the pool.'], ['@tip', 'heal', { t: 'Healing', h: '<p>The nurse will bandage you for +12 HP, free, once every 90 seconds.</p>' }]]); }
-  else if (win && aoiDullOk(st)) aoiDull(); /* v4.70 Hold #5: lowest priority; any other scene on this win = wait for the next eligible fight */
 }
 /* v4.30 (Ernest): a random card of that rarity from Ryo's AND Aoi's pools together (a card owned ownMax times never drops); it goes
  * to whoever owns that pool, active fighter or partner (the partner's cards live parked in SAVE.chars, viewOf / parkView). */
@@ -30058,8 +30199,9 @@ function dlgPtUrl(key, mood) {
   return I[key] || '';
 }
 function dialog(html, btns, portrait, opt) {
+  if (typeof AD !== 'undefined') aoiDullInterrupt();
   if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
-  var d = $('#wdlg'); W.dlg = true; W.path = []; W.arrive = null; W.run = false; W.stv = null; stickEnd(); save();
+  var d = $('#wdlg'); if (d) d._ffxSilent = (opt && opt.ffxSilent) || 0; W.dlg = true; W.path = []; W.arrive = null; W.run = false; W.stv = null; stickEnd(); save();
   /* only arm when a real touch/click just opened this box, so the same gesture cannot press a new button (iPhone). Programmatic opens stay immediately tappable. */
   if (!root._fffPtrArm) {
     root._fffPtrArm = 1;
@@ -31224,7 +31366,7 @@ function scene(id, pre, done, i) {
   var html = (who ? '<div class="sh' + (hype ? ' hype' : '') + (paint ? ' pt-hang' : '') + '">' + (ptUrl ? '<i class="pt2' + (who === 'gouki' && kn ? ' kneel' : '') + '"' + ((paint && typeof ptDecoded === 'function' && ptDecoded(paint)) || !paint ? ' style="background-image:url(' + ptUrl + ')"' : '') + '></i>' : '') + (pt && (who === 'ryo' || who === 'aoi') && GEAR ? gearPt(who) : '') + '<b class="snm">' + nm + '</b></div>' : '') +
     '<div class="tw' + (who ? '' : ' nar') + '">' + (who ? '<p class="q">' + (/^<(p|div|strong)\b/.test(txt) ? txt : '\u201c' + txt + '\u201d') + '</p>' : txt) + '</div>';
   var nxd = 0, nx = function () { if (nxd++) return; if (!last) scene(id, pre, done, i + 1); else { ev('world:scene:end:' + id); if (done) done(); } };
-  dialog(html, [[last ? 'OK' : 'Next \u25b8', nx, 'hot']], null, { noPlace: 1 }); // v4.7: no "1 / 4" line counter
+  dialog(html, [[last ? 'OK' : 'Next \u25b8', nx, 'hot']], null, ln[2] && ln[2].ffxSilent ? { noPlace: 1, ffxSilent: ln[2].ffxSilent } : { noPlace: 1 }); // v4.7: no "1 / 4" line counter
   var d = $('#wdlg'); d.classList.add('scene'); if (paint) { d.classList.add('pt-up'); var slam = (mood === 'angry' || mood === 'rage' || (paL && mood === 'glare')) && !(mood === 'angry' && !(ln[2] && (ln[2].mood === 'angry' || ln[2].shout)) && !/\{shout\}/.test(String(ln[1]))); var pEl = d.querySelector('.pt2'); if (typeof ptDecoded === 'function' && !ptDecoded(paint) && typeof ptSetBust === 'function') ptSetBust(pEl, paint, slam ? function () { ptSlam(mood); } : null); else if (slam) ptSlam(mood); /* v6.5.64 angry: table-only angry lines swap the face without the slam; cold busts decode off the frame */ } else d.classList.remove('pt-up'); d.querySelectorAll('.wardens i').forEach(function (e, j) { var k = 'warden' + (j + 1) + '_fig'; e.style.backgroundImage = 'url(' + (IMG[k] || IMG.aoi_blade_fig) + ')'; e.classList.add('wd'); }); /* v4.10.1: the Wardens, three of Aoi's family */ d.dataset.ln = (i + 1) + ' / ' + L.length; /* tests read the line index here (nothing on screen) */ var tok = W.autoTok = (W.autoTok | 0) + 1, twb = d.querySelector('.tw'), alen = (twb.textContent || '').length; /* v6.5.4 t2218: the hold starts after typing and every pause, and the last line closes too. Choices, bond picks and prompts still wait. */
   var arm = function () { clearTimeout(W.autoT); if (!autoOn()) return; var ms = autoMs(alen); ev('world:auto:arm:' + ms + (last ? ':last' : ''));
     var go = function (why) { if (W.autoTok !== tok || !d.classList.contains('on') || !autoOn()) return; ev('world:auto:next:' + (i + 1) + (last ? ':last' : '') + (why || '')); close(); nx(); };
@@ -34064,7 +34206,7 @@ function intGo(id, o) { o = o || {}; if (typeof helpBannerOff === 'function') he
   m.style.width = D.w + 'px'; m.style.height = D.h + 'px'; m.style.backgroundImage = D.tiles ? 'none' : 'url(' + D.src + '?v=' + BUILD + ')'; m.dataset.int = id; nsignSync(m, id); if (!D.c2) $('#world').classList.remove('c2', 'c2town');
   map = m; layer = sp; [W.ryo.el, W.aoi.el, W.ryo.ovEl, W.aoi.ovEl].filter(Boolean).forEach(function (e) { sp.appendChild(e); }); try { W._imgPin = []; var _pks = ['ryo_walk', 'aoi_walk', 'ryo_jog', 'aoi_jog']; if (id === 'room' || id === 'nurse' || id === 'infirmary' || id === 'hall') _pks = _pks.concat(['nurse_walk', 'nurse_idle', 'ota_sit', 'ota_walk']); _pks.forEach(function (k) { var u = IMG[k]; if (u) { var im = new Image(); im.decoding = 'async'; im.src = u; if (im.decode) im.decode().catch(function () {}); W._imgPin.push(im); } }); setTimeout(function () { try { if (!W.inside || W.inside.id !== id) return; var seen = {}; W._imgPin.forEach(function (im) { seen[im.src] = 1; }); (sp ? sp.querySelectorAll('.sp, .wsp, [style*="world/"]') : []).forEach(function (el) { var bg = el.style && el.style.backgroundImage || ''; var m = bg.match(/url\(["']?([^"')]+)["']?\)/); if (m && m[1] && !seen[m[1]]) { seen[m[1]] = 1; var im2 = new Image(); im2.decoding = 'async'; im2.src = m[1]; if (im2.decode) im2.decode().catch(function () {}); W._imgPin.push(im2); } }); } catch (eP2) {} }, 60); } catch (eW) {} m.appendChild($('#wmark')); m.appendChild($('#wbub'));
   $('#world').classList.add('inside'); $('#world').classList.toggle('inroom', id === 'room'); intClear();
-  W.inside = { id: id, mode: o.mode || {} }; W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.forced = null; W.cut = false;
+  W.inside = { id: id, mode: o.mode || {} }; if (typeof aoiDullEntered === 'function') aoiDullEntered(); W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.forced = null; W.cut = false;
   var at = o.at || D['in']; W.ryo.x = at[0]; W.ryo.y = at[1]; W.ryo.dir = at[2] != null ? at[2] : 3; var bx = at[2] === 2 ? -54 : at[2] === 1 ? 54 : 0, by = at[2] === 3 ? 54 : at[2] === 0 ? -54 : 0;
   W.aoi.v = 0; W.aoi.moving = false; W.aoi.run = false; W.aoi.lean = 0; W.aoi.opnMv = 0; W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* v6.7.40: Aoi lands cleanly on a walkable floor tile with zero leftover chase velocity in Ch1 & Ch2 */ W.aoi.dir = W.ryo.dir; resetTrail(at[0], at[1], W.ryo.dir); if (bx || by) { W.trail = []; var _adx = W.aoi.x - at[0], _ady = W.aoi.y - at[1]; for (var i = 0; i < 20; i++) W.trail.push([at[0] + _adx * (20 - i) / 20, at[1] + _ady * (20 - i) / 20]); W.trail.push([at[0], at[1]]); }
   W.loc = D.n; var lc0 = $('#wloc'); lc0.textContent = D.n; lc0.classList.toggle('long', D.n.length > 15); lc0.classList.toggle('xlong', D.n.length > 24); layout(); camera(true); place(W.ryo); place(W.aoi); hud();
@@ -34663,7 +34805,8 @@ function exitAt(d) { var od = d[2] != null ? d[2] : 0, C = od === 3 ? [[0, -20],
 function dgRestK(id) { var m = /^d[hr]_(\w+)$/.exec(id || ''); return m && DGS[m[1]] && m[1] !== 'lib' && m[1] !== 'art' && DGS[m[1]].mb ? m[1] : null; }
 function intSaveAt() { var I = W.inside; if (!I || !INT[I.id] || W.dgFight || W.intBul || W.intDown || W.lying || (I.mode && (I.mode.wake || I.mode.post) && W.dlg)) return null;
   return { id: I.id, x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), d: W.ryo.dir | 0 }; }
-function intRestore() { var s = SAVE.int; if ((SAVE.chapter === 2 || SAVE.chapter === 3 && WD.c3) && C2W) return c2Restore(s); if (!s || !s.id || W.inside) return false; if (!INT[s.id]) { ev('world:int:restore:miss:' + s.id); return false; } var at = [s.x, s.y, s.d], D = INT[s.id];
+function intRestore() { try { return intRestoreInner(); } finally { if (typeof AD !== 'undefined') AD.visit = null; } }
+function intRestoreInner() { var s = SAVE.int; if ((SAVE.chapter === 2 || SAVE.chapter === 3 && WD.c3) && C2W) return c2Restore(s); if (!s || !s.id || W.inside) return false; if (!INT[s.id]) { ev('world:int:restore:miss:' + s.id); return false; } var at = [s.x, s.y, s.d], D = INT[s.id];
   try {
     var gk = dgRestK(s.id); if (gk) { intGo(s.id, { at: at }); W.inRet = dgDoor(MINIS.find(function (m) { return m.id === DGS[gk].mb; })); dgPop(); }
     else if (s.id === 'room') roomIn({ restore: 1, at: at }); else if (D.lib) libGo(D.lib, at); else if (D.art) artGo(D.art, at); else if (D.cafe) cafGo(D.cafe, at); else if (D.field) fldGo(D.field, at); else if (D.gym && typeof gymGo === 'function') gymGo(D.gym, at); else intGo(s.id, { at: at });
@@ -36167,7 +36310,7 @@ function libFadeN(ids) { var N = W.libN || {}; ids.forEach(function (id) { libFa
 function libBond(k) { if (!STORY || !STORY.bond) return []; var B = STORY.bond(SAVE), p = B.path, S0 = LIB_BOND[k], T = S0 && S0[p]; if (!T) return [];
   if (p === 'fierce' && bondStage(B) >= 2) T = T.filter(function (l) { return !(l[2] && l[2].obj); }).concat(S0.late);
   ev('world:lib:bond:' + k + ':' + p); return T.slice(); }
-function libPend(fn) { var p = W.libPend; W.libPend = p ? function () { p(); libPend(fn); } : fn; } /* stakes: a queue (each runs when the last has closed) */
+function libPend(fn) { if (typeof aoiDullInterrupt === 'function') aoiDullInterrupt(); var p = W.libPend; W.libPend = p ? function () { p(); libPend(fn); } : fn; } /* stakes: a queue (each runs when the last has closed) */
 /* every frame inside the library (from dgFrame): pending scenes, story triggers near people */
 /* v4.37a (Ernest t897u): the seated students (earbuds in) turn to a FRONT seated frame (*_sitf, cel, same box) when you are in front of
  * them (below on screen, within SITF.dx), and back to the side frame otherwise */
@@ -38422,7 +38565,7 @@ function raceSheetHtml() { var h = raceH(), on = RACE_ROLL.filter(function (id) 
   return '<div class="atb"><div><b>STILL ON THE SHEET</b>' + col(on, 'saved') + '</div><div><b>SENT UP</b>' + col(gone, 'lost') + '</div></div><p class="dim">Fouls ' + raceCards() + '/3 \u00b7 Whistles ' + h.bells + '/3. At three Fouls, a name is scratched. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function raceSheetCard() { ev('world:race:sheet:card'); W.dlg = true; scene(null, [['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]], function () { W.dlg = false; }); }
 function raceSheetIntro() { var h = raceH(); if (h.seen || !raceLive()) { raceHud(); return; } h.seen = 1; save(); ev('world:race:sheet:intro'); W.dlg = true; scene(null, RACE_HS.board.concat([['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]], RACE_HS.sheet), function () { W.dlg = false; raceHud(); }); }
-function raceBoardAct() { if (!raceLive()) { scene(null, RACE_HS.board_done); return true; } W.dlg = true; var L = RACE_HS.board.slice(); if (raceSeen()) L = L.concat([['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]]);
+function raceBoardAct() { if (!raceLive()) { scene(null, RACE_HS.board_done); return true; } W.dlg = true; var L = root.CH1_VOICE && root.CH1_VOICE.ffxSilence ? root.CH1_VOICE.ffxSilence(RACE_HS.board) : RACE_HS.board.slice(); if (raceSeen()) L = L.concat([['', lnote('THE HEAT SHEET \u00b7 tonight', raceSheetHtml())]]);
   scene(null, L, function () { W.dlg = false; if (!raceSeen()) raceSheetIntro(); }); return true; }
 /* ---- Event 1 "Roll Call": the Bay pair gets a sentence before the fight ---- */
 function raceRollCall(F, r, short, go) { if (!F || !F.length) { go(); return; } ev('world:race:rollcall:' + (short ? 's' : 'l')); W.dlg = true; scene(null, short ? RACE_HS.roll_short : RACE_HS.roll, function () { W.dlg = false; go(); }); }
@@ -40881,9 +41024,9 @@ function c2Preset() { /* a fresh, balanced Chapter Two start (Title > Chapter Tw
   SAVE.items = 30; SAVE.ess = 24; SAVE.soda = { ramune: 2 }; SAVE.heal = ['dress', 'dress']; SAVE.craft = { dress: 1 }; SAVE.sc.dress = 'learned'; /* v6564-healstyle: real dressings, so they convert at the Kampo lesson */ if (STORY) { STORY.ensure(SAVE); if (STORY.bond) { var B = STORY.bond(SAVE); B.path = 'balanced'; B.picks = B.picks || {}; B.picks.first = 'balanced'; B.lock = 1; B.ask = 1; if (STORY.bondTot) B.px = Math.max(B.px | 0, STORY.bondTot(4)); } }
   ev('world:c2:preset'); return keepSet; }
 function c2AbortTalk() { W.scGen = (W.scGen | 0) + 1; try { if (typeof scKill === 'function') scKill(); } catch (eK) {} var d = document.getElementById('wdlg'); if (d) d.className = ''; try { document.body.classList.remove('fff-dlg-on'); } catch (eB) {} W.dlg = false; W.cut = false; W.scr = 0; }
-function c2Begin(freshStart) { if (!C2W) return; ev('world:c2:begin:' + (freshStart ? 'fresh' : 'carry'));
+function c2Begin(freshStart) { if (!C2W) return; if (typeof aoiDullExpire === 'function') { aoiDullExpire(); save(); } ev('world:c2:begin:' + (freshStart ? 'fresh' : 'carry'));
   c2AbortTalk();
-  var go = function (noMus) { if (freshStart) { var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode; c2Preset(); SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.c2pre = 1; } SAVE.chapter = 2; var S = c2S(); S.on = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); save();
+  var go = function (noMus) { if (freshStart) { var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode; c2Preset(); SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.c2pre = 1; } SAVE.chapter = 2; if (typeof aoiDullExpire === 'function') aoiDullExpire(); var S = c2S(); S.on = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); save();
     if (W.inside && !INT[W.inside.id].c2) intExit(true); clearRoam(); W.crowdL = {}; leaderSprites(); hud(); W.ckQuietGo = 1; c2HibCh1(true); c2Go('town', [C2W.start[0], C2W.start[1], 3]); if (noMus) W.cut = true; else AU.music(wTrack()); };
   /* relc (Ch2 memory, Ernest t4090u): the town is built right after the crane pan's first frames, behind its opaque cover (#c2trans, z 9000,
    * solid background), instead of at 80 % of the shot; its first paint/decode then no longer lands on top of the shot's own build-up, which
@@ -40903,7 +41046,7 @@ function c2Reset() { W.scGen = (W.scGen | 0) + 1; scKill(); if ($('#wpause').cla
   if (W.inside) intExit(true); $('#world').classList.remove('inside', 'inroom', 'c2', 'c2town'); var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode, pre = !!SAVE.c2pre;
   if (pre) c2Preset(); else { SAVE.dg = SAVE.dg && typeof SAVE.dg === 'object' ? SAVE.dg : {}; delete SAVE.dg.c2; var sk = SAVE.shops || {}; SAVE.shops = {}; ['shop_surplus', 'fence_pier', 'fence_moku'].forEach(function (k) { if (sk[k]) SAVE.shops[k] = sk[k]; }); SAVE.books = { common: 0, uncommon: 0 }; var hk = SAVE.herbs || {}; SAVE.herbs = { leaf: 0, ginger: 0, gauze: 0 }; ['kelp', 'bonito', 'pearl'].forEach(function (k) { if (hk[k]) SAVE.herbs[k] = hk[k]; }); /* v6.0: scoped to Chapter Two (harbor stock stays) */
     Object.keys(SAVE.qs || {}).forEach(function (k) { if (/^(cq2_|sq_c2_)/.test(k)) delete SAVE.qs[k]; }); SAVE.qa = ''; if (SAVE.qOff) Object.keys(SAVE.qOff).forEach(function (k) { if (/^(cq2_|sq_c2_)/.test(k)) delete SAVE.qOff[k]; }); if (typeof sqWipe === 'function') sqWipe('c2'); }
-  SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; try { pcApply(); } catch (e) {} /* v6.0.1: the kept Text size / scale / buttons are applied */ SAVE.c2pre = pre ? 1 : 0; SAVE.hp = MAXHP; SAVE.sp = 0; SAVE.chapter = 2; W.lvHud = null; save(); ev('world:c2:reset:' + (pre ? 'preset' : 'carry'));
+  SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; try { pcApply(); } catch (e) {} /* v6.0.1: the kept Text size / scale / buttons are applied */ SAVE.c2pre = pre ? 1 : 0; SAVE.hp = MAXHP; SAVE.sp = 0; SAVE.chapter = 2; if (typeof aoiDullExpire === 'function') aoiDullExpire(); W.lvHud = null; save(); ev('world:c2:reset:' + (pre ? 'preset' : 'carry'));
   clearRoam(); W.crowdL = {}; leaderSprites(); hud(); c2Begin(false); }
 function c2Restore(s) { if (!C2W) return false; if (SAVE.bond && SAVE.bond.path && SAVE.bond.ask) delete SAVE.bond.ask; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); var at = s && INT[s.id] && INT[s.id].c2 ? [s.x, s.y, s.d] : null, k = at ? INT[s.id].c2 : 'town';
   if (W.inside && !INT[W.inside.id].c2) intExit(true); W.ckQuietGo = 1; c2HibCh1(true); c2Go(k, at || [C2W.start[0], C2W.start[1], 3]); ev('world:c2:restore:' + k); if (!c2S().e.arrive) setTimeout(c2Cine, 600); return true; }
@@ -42602,9 +42745,9 @@ function c3Preset() { c2Preset(); SAVE.ch2 = 1; SAVE.items = 40; SAVE.ess = 30; 
 function c3Keep() { return { binds: SAVE.binds, pcScale: SAVE.pcScale, padBinds: SAVE.padBinds, padRev: SAVE.padRev, rumble: SAVE.rumble, autoRun: SAVE.autoRun, audioMode: SAVE.audioMode, txtSize: SAVE.txtSize }; }
 function c3Put(k) { SAVE.binds = k.binds; SAVE.pcScale = k.pcScale; SAVE.padBinds = k.padBinds; SAVE.padRev = k.padRev || 611; SAVE.rumble = k.rumble; SAVE.autoRun = k.autoRun; SAVE.audioMode = k.audioMode || 'auto'; SAVE.txtSize = k.txtSize || 'md'; try { pcApply(); } catch (e) {} }
 function c3TransVars() { chSync(); if (!CH3T) return; C2TRANS_CAP = CH3T.C2TRANS_CAP; C2TRANS_GATE = CH3T.C2TRANS_GATE; C2TRANS_SG = CH3T.C2TRANS_SG; }
-function c3Begin(freshStart) { if (!C3W) return; ev('world:c3:begin:' + (freshStart ? 'fresh' : 'carry'));
+function c3Begin(freshStart) { if (!C3W) return; if (typeof aoiDullExpire === 'function') { aoiDullExpire(); save(); } ev('world:c3:begin:' + (freshStart ? 'fresh' : 'carry'));
   var go = function () { if (freshStart) { var kp = c3Keep(); c3Preset(); c3Put(kp); SAVE.c3pre = 1; }
-    if (W.inside) intExit(true); $('#world').classList.remove('c2', 'c2town', 'c3'); SAVE.chapter = 3; chSync(); var S = c2S(); S.on = 1; S.f = S.f || {}; S.e = S.e || {}; S.f.bouncer1 = 1; S.f.punk1 = 1; S.e.punkGone = 1; S.e.arrive = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; c2QSync(); save();
+    if (W.inside) intExit(true); $('#world').classList.remove('c2', 'c2town', 'c3'); SAVE.chapter = 3; if (typeof aoiDullExpire === 'function') aoiDullExpire(); chSync(); var S = c2S(); S.on = 1; S.f = S.f || {}; S.e = S.e || {}; S.f.bouncer1 = 1; S.f.punk1 = 1; S.e.punkGone = 1; S.e.arrive = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; c2QSync(); save();
     clearRoam(); W.crowdL = {}; leaderSprites(); hud(); c2Go('town', [C3W.start[0], C3W.start[1], 3]); AU.music(wTrack()); ev('world:c3:in'); };
   var e3 = SAVE.dg && SAVE.dg.c3 && SAVE.dg.c3.e, arrived = !freshStart && !!(e3 && e3.arrive);
   if (!root.FFF_SKIP_C2_TRANS && !arrived) { c3TransVars(); W.dlg = true; c2Trans(function () { W.dlg = false; go(); }, function () { toast('Kitsune Bay \u00b7 Chapter Three'); }); return; }
@@ -42614,7 +42757,7 @@ function c3Reset() { if (!C3W) return; W.scGen = (W.scGen | 0) + 1; scKill(); if
   if (pre) c3Preset(); else { SAVE.dg = SAVE.dg && typeof SAVE.dg === 'object' ? SAVE.dg : {};
     delete SAVE.dg.c3;
     Object.keys(SAVE.qs || {}).forEach(function (k) { if (/^(cq3_|sq_c3_)/.test(k)) delete SAVE.qs[k]; }); SAVE.qa = ''; if (SAVE.qOff) Object.keys(SAVE.qOff).forEach(function (k) { if (/^(cq3_|sq_c3_)/.test(k)) delete SAVE.qOff[k]; }); if (typeof sqWipe === 'function') sqWipe('c3'); }
-  c3Put(kp); SAVE.c3pre = pre ? 1 : 0; SAVE.hp = MAXHP; SAVE.sp = 0; SAVE.chapter = 3; W.lvHud = null; chSync(); save(); ev('world:c3:reset:' + (pre ? 'preset' : 'carry'));
+  c3Put(kp); SAVE.c3pre = pre ? 1 : 0; SAVE.hp = MAXHP; SAVE.sp = 0; SAVE.chapter = 3; if (typeof aoiDullExpire === 'function') aoiDullExpire(); W.lvHud = null; chSync(); save(); ev('world:c3:reset:' + (pre ? 'preset' : 'carry'));
   clearRoam(); W.crowdL = {}; leaderSprites(); hud(); c3Begin(false); }
 function c3Title() { enter(true); if (chN() === 3) return; setTimeout(function () { c3Ask(); }, 350); }
 function c3Ask() { var has = !!SAVE.ch2;
@@ -42622,7 +42765,7 @@ function c3Ask() { var has = !!SAVE.ch2;
     [['Not now', function () { if (!SAVE.intro) leave(); }]].concat(has ? [['Fresh preset', function () { c3Begin(true); }], ['Continue my save', function () { c3Begin(false); }, 'hot']] : [['Start Chapter Three', function () { c3Begin(true); }, 'hot']])); }
 function c3Station() { var b = [['Stay', null]]; if (SAVE.ch2 || (SAVE.dg && SAVE.dg.c2)) b.push(['Kitsune-Ch\u016b\u014d (Ch. 2)', function () { c3Leave(2); }]); b.push(['Kitsune Ridge (Ch. 1)', function () { c3Leave(1); }, 'hot']);
   dialog0('<b>Kitsune Bay Station \u00b7 Platform 2</b><p>Ride the Kitsune line inland? Cards, Bond, Essence, yen, gear and sodas come with you. Come back any time from <b>Menu \u203a Journal</b>.</p>', b); }
-function c3Leave(n) { ev('world:c3:leave:' + n); if (n === 2) { SAVE.chapter = 2; SAVE.qa = ''; chSync(); $('#world').classList.remove('c3'); save(); c2Begin(false); return; }
+function c3Leave(n) { ev('world:c3:leave:' + n); if (n === 2) { SAVE.chapter = 2; if (typeof aoiDullExpire === 'function') aoiDullExpire(); SAVE.qa = ''; chSync(); $('#world').classList.remove('c3'); save(); c2Begin(false); return; }
   SAVE.chapter = 1; SAVE.qa = ''; W.dlg = true; fadeBlack(function () { W.dlg = false; intExit(true); chSync(); $('#world').classList.remove('c2', 'c2town', 'c3'); W.inRet = null; camera(true); save(); AU.music(wTrack()); toast('Back at Kitsune Ridge Academy.'); }); }
 function c3Api() { return { on: chN() === 3, room: c2Room(), qa: '', seals: 0, S: chN() === 3 ? c2S() : null, w: C3W ? [C3W.w, C3W.h] : null, start: C3W ? C3W.start.slice() : null,
   cover: C3COVER.map(function (c) { return { id: c.id, k: c.k, at: c.at.slice() }; }), hides: C3W ? (C3W.hides || []).length : 0, crews: 0, sq: [], shops: [], krec: [], herbs: null,
@@ -43917,7 +44060,7 @@ function sotaRecap() { var o = sotaS(), h = sotaHH(), p = sotaPend(); if (sotaGo
   if (!o.aoiAsk) { o.aoiAsk = 1; L.push(['aoi', 'Arai-kun. Who else have you told?'], ['s_boy', 'Nobody. Who\u2019d believe me?'], ['aoi', 'Keep it that way. Please.']); }
   ev('world:sota:recap:' + p.join(',')); return L; }
 function sotaVisit(k, P, first, next) { var o = sotaS(), h = sotaHH(), bk = SOTA_BK[k], due = !!(bk && sotaBriefDue(bk)), rc = sotaRecap(), L = [];
-  if (first) L = L.concat(P.first); else if (!due && !rc.length) L = L.concat(P.again);
+  if (first) L = L.concat(root.CH1_VOICE && root.CH1_VOICE.ffxSilence ? root.CH1_VOICE.ffxSilence(P.first) : P.first); else if (!due && !rc.length) L = L.concat(P.again);
   L = L.concat(rc);
   if (due) { o.br[bk] = 1; L = L.concat(sotaBrief(bk)); ev('world:sota:brief:' + bk); }
   if (h.taught) { var okB = due || o.br[bk] === 1;
@@ -48000,7 +48143,7 @@ root.V640 = {
   check: function () {
     var out = { fee: (C2SQ.sq_c2_neo_2.fight || []).join(',') };
     try { if (!W.ryo) build(); } catch (e0) { out.build = String(e0 && e0.message || e0); }
-    SAVE.chapter = 2; SAVE.craft = { potion: 1 }; SAVE.sc = { pot: 'learned' }; SAVE.hp = 40; SAVE.items = 20;
+    SAVE.chapter = 2; if (typeof aoiDullExpire === 'function') aoiDullExpire(); SAVE.craft = { potion: 1 }; SAVE.sc = { pot: 'learned' }; SAVE.hp = 40; SAVE.items = 20;
     var S = c2S(); S.e.sumire = 1; S.on = 1;
     try { c2Sumire(); var dlg = document.getElementById('wdlg'); out.herb = { on: !!(dlg && dlg.classList.contains('on')), labels: [].map.call(dlg ? dlg.querySelectorAll('button') : [], function (b) { return b.textContent; }).slice(0, 4) }; }
     catch (e) { out.herb = { threw: String(e && e.message || e) }; }
@@ -77801,7 +77944,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     react(it); ev('world:mdep:look:' + it.sid);
     var L = it.ins.say || []; if (sealed() && it.ins.sayS) L = it.ins.sayS;
     if (!first && it.ins.again) L = [['', it.ins.again]];
-    if (L.length) later(260, function () { talk(L); }); }
+    if (L.length) later(260, function () { talk(it.ins.id === 'fork' && root.CH1_VOICE && root.CH1_VOICE.ffxSilence ? root.CH1_VOICE.ffxSilence(L) : L); }); }
 
   /* ---------- crew: living posts (max 3 per fight group), off-duty men that talk ----------
    * Every man is doing something natural for a freight depot, painted on the mdc_D pose sheet (tools/masadepot/crewart.py; the old purple bowler-hat Rider pose sheet was deleted, Issue #54:

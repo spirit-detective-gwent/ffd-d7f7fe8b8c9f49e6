@@ -16,25 +16,11 @@
       "mp3": "hina_cards.mp3"
     },
     {
-      "id": "hina_crank",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "The Silent Study is behind the gallery, on the east side. The gallery stacks get rolled shut sometimes. There's a crank in the copy room.",
-      "mp3": "hina_crank.mp3"
-    },
-    {
       "id": "hina_mio",
       "kind": "line",
       "source": "dec28_locked_batch",
       "text": "My friend Mio went to find him. She went into the Silent Study room, past the gallery, and she never came out.",
       "mp3": "hina_mio.mp3"
-    },
-    {
-      "id": "hina_mio_ok",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Mio's all right? Thank you. I'm going to sit right here and read about cats until my hands stop shaking.",
-      "mp3": "hina_mio_ok.mp3"
     },
     {
       "id": "hina_peri_bag",
@@ -56,13 +42,6 @@
       "source": "dec28_locked_batch",
       "text": "Thank you... I'm Nishino Hina, first year. They've been walking the stacks for days.",
       "mp3": "hina_thanks.mp3"
-    },
-    {
-      "id": "kenta_after",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "He pulled me out of a locker once. I keep trying to make that the same person. It won't fit. I'll tell everyone he was sick.",
-      "mp3": "kenta_after.mp3"
     },
     {
       "id": "kenta_council",
@@ -93,46 +72,11 @@
       "mp3": "kenta_key.mp3"
     },
     {
-      "id": "kenta_lamp",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "A lamp that drains people... that's why everyone in here is so tired. Go on. I'll keep the first-years out.",
-      "mp3": "kenta_lamp.mp3"
-    },
-    {
-      "id": "kenta_office",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "The office is the door in the north-west corner of these stacks. His journal is in the desk. He writes in it every lunch.",
-      "mp3": "kenta_office.mp3"
-    },
-    {
-      "id": "mio_glad",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "He walked past the committee room door and didn't look in. I keep thinking I should feel glad.",
-      "mp3": "mio_glad.mp3"
-    },
-    {
-      "id": "mio_please",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "He sat me down himself. He said ten minutes. Please don't let him do it to anyone else.",
-      "mp3": "mio_please.mp3"
-    },
-    {
       "id": "mio_study",
       "kind": "line",
       "source": "dec28_locked_batch",
       "text": "Mizuno-senpai said it would help me study... He put them on me himself. He didn't look up.",
       "mp3": "mio_study.mp3"
-    },
-    {
-      "id": "mio_wait",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "I'll wait here. The machines work, and there's a first-aid box on the cabinet. Take what you need.",
-      "mp3": "mio_wait.mp3"
     },
     {
       "id": "rin_lunch",
@@ -156,13 +100,6 @@
       "mp3": "yuto_hand.mp3"
     },
     {
-      "id": "yuto_homework",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "I'm going to finish my homework in here. Quietly. By choice.",
-      "mp3": "yuto_homework.mp3"
-    },
-    {
       "id": "yuto_list",
       "kind": "line",
       "source": "dec28_locked_batch",
@@ -177,25 +114,11 @@
       "mp3": "yuto_petition.mp3"
     },
     {
-      "id": "yuto_repeat",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "...I will be quiet. I will be quiet.",
-      "mp3": "yuto_repeat.mp3"
-    },
-    {
       "id": "yuto_thanks",
       "kind": "line",
       "source": "dec28_locked_batch",
       "text": "Sakai Yuto. Thanks. He made everyone who signed the sheet write lines.",
       "mp3": "yuto_thanks.mp3"
-    },
-    {
-      "id": "yuto_tuesday",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "The prefect woke up and asked me what day it was. I said Tuesday. It's Thursday. He believed me.",
-      "mp3": "yuto_tuesday.mp3"
     },
     {
       "id": "kenta_intro",

@@ -101,69 +101,6 @@
       "mp3_bytes": 28604
     },
     {
-      "id": "ota_line_05",
-      "kind": "line",
-      "source": "OTA_NPC.lines",
-      "source_kind": "dlg",
-      "text": "I… I’m okay. Thanks. For carrying me.",
-      "tts_text": "I… I’m okay. Thanks. For carrying me.",
-      "wav": "ota_line_05.wav",
-      "mp3": "ota_line_05.mp3",
-      "credits": 18,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.486,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -20.2,
-        "clipped_samples": 0,
-        "bytes": 334706
-      },
-      "mp3_bytes": 21404
-    },
-    {
-      "id": "ota_line_06",
-      "kind": "line",
-      "source": "OTA_NPC.lines",
-      "source_kind": "dlg",
-      "text": "Don’t go near Gouki. Not after what I saw.",
-      "tts_text": "Don’t go near Gouki. Not after what I saw.",
-      "wav": "ota_line_06.wav",
-      "mp3": "ota_line_06.mp3",
-      "credits": 21,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.564,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -22.14,
-        "clipped_samples": 0,
-        "bytes": 342200
-      },
-      "mp3_bytes": 21836
-    },
-    {
-      "id": "ota_line_07",
-      "kind": "line",
-      "source": "OTA_NPC.lines",
-      "source_kind": "dlg",
-      "text": "I’ll stay here. Just… give me a minute.",
-      "tts_text": "I’ll stay here. Just… give me a minute.",
-      "wav": "ota_line_07.wav",
-      "mp3": "ota_line_07.mp3",
-      "credits": 20,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.063,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -18.68,
-        "clipped_samples": 0,
-        "bytes": 390138
-      },
-      "mp3_bytes": 24860
-    },
-    {
       "id": "ota_bark_01",
       "kind": "bark",
       "source": "mood_bark",
@@ -293,24 +230,6 @@
       "mp3": "ota_line_04.mp3",
       "kind": "line",
       "id": "ota_line_04"
-    },
-    "I… I’m okay. Thanks. For carrying me.": {
-      "wav": "ota_line_05.wav",
-      "mp3": "ota_line_05.mp3",
-      "kind": "line",
-      "id": "ota_line_05"
-    },
-    "Don’t go near Gouki. Not after what I saw.": {
-      "wav": "ota_line_06.wav",
-      "mp3": "ota_line_06.mp3",
-      "kind": "line",
-      "id": "ota_line_06"
-    },
-    "I’ll stay here. Just… give me a minute.": {
-      "wav": "ota_line_07.wav",
-      "mp3": "ota_line_07.mp3",
-      "kind": "line",
-      "id": "ota_line_07"
     },
     "H-hey...": {
       "wav": "ota_bark_01.wav",
