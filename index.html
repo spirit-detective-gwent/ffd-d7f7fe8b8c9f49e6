@@ -12628,9 +12628,15 @@ async function mizHeavySurge() {
   await sleep(520);
   if (ST.b !== b) return;
   mizSetPose('corrupt');
-  ST.busy = false; ST.anim = false;
-  if (me.hp <= 0) { endMatch(1); return; }
-  endTurn();
+  if (me.hp <= 0) { ST.busy = false; ST.anim = false; endMatch(1); return; }
+  /* Return control exactly as Corrupted Spirit Hand Blast does; endTurn() does not exist. */
+  b.s[1].turns = (b.s[1].turns | 0) + 1;
+  b.n = (b.n | 0) + 1;
+  b.turn = 0;
+  await sleep(200);
+  if (ST.b !== b) return;
+  ST.shown = null; ST.view = null; ST.anim = false; ST.ff = false; ST.busy = false;
+  afterTurn();
 }
 async function mizCorruptedBlast() {
   var b = ST.b, foe = b.s[1], me = b.s[0];

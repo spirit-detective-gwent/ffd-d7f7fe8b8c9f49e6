@@ -743,6 +743,16 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'ko_grounded_check', 'tools/scene_check/ko_grounded_check.py missing', 0, 0, 1))
+    mzc = os.path.join(root, 'tools', 'scene_check', 'mizuno_progress_check.py')
+    if os.path.exists(mzc):
+        rows.append(run_checker('mizuno_progress_check', [py, mzc, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'mizuno_progress_check', 'tools/scene_check/mizuno_progress_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
