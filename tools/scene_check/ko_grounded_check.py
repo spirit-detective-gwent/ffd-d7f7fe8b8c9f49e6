@@ -381,7 +381,12 @@ async def run(site, make_ref, do_ch2, stages=None):
             s = await hp(pg)
             if s and (await cards(pg)) and not s['busy']:
                 break
-            await tap(pg, 195, 300); await pg.wait_for_timeout(400)
+            keep = await pg.evaluate("""()=>{var box=document.getElementById('ngskip'); if(!box) return null; var cs=getComputedStyle(box); if(cs.display==='none'||cs.visibility==='hidden') return null; var b=[...box.querySelectorAll('*')].find(e=>/^keep watching$/i.test((e.textContent||'').trim()) && e.getBoundingClientRect().width>2); if(!b) return null; var r=b.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}""")
+            if keep:
+                await tap(pg, keep[0], keep[1])
+            else:
+                await tap(pg, 195, 300)
+            await pg.wait_for_timeout(400)
 
     async def walk_yard(pg, foes):
         f = foes[0]
