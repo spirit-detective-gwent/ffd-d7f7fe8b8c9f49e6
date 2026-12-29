@@ -970,6 +970,24 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'battle_ambient_check', 'tools/scene_check/battle_ambient_check.py missing', 0, 0, 1))
+    bkc = os.path.join(root, 'tools', 'scene_check', 'bully_kn_design_check.py')
+    if os.path.exists(bkc):
+        rows.append(run_checker('bully_kn_design_check', [py, bkc], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'bully_kn_design_check', 'tools/scene_check/bully_kn_design_check.py missing', 0, 0, 1))
+    cfc = os.path.join(root, 'tools', 'scene_check', 'ch1_face_check.py')
+    if os.path.exists(cfc):
+        rows.append(run_checker('ch1_face_check', [py, cfc], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'ch1_face_check', 'tools/scene_check/ch1_face_check.py missing', 0, 0, 1))
 
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.
