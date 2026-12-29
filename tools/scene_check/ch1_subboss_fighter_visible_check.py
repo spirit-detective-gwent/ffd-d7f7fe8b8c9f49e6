@@ -197,6 +197,21 @@ async def run(site, only, aoi=False):
                 if AOI[0] and bt != 'aoi':
                     raise Exception('Aoi is not the fighter (me=%s)' % bt)
 
+                REC = os.environ.get('FV_REC') if stage == 'mizuno' else None
+                if REC:
+                    import base64
+                    os.makedirs(REC, exist_ok=True)
+                    cdp = await pg.context.new_cdp_session(pg)
+                    frames = []
+                    async def on_frame(e):
+                        frames.append((e['metadata']['timestamp'], base64.b64decode(e['data'])))
+                        try:
+                            await cdp.send('Page.screencastFrameAck', {'sessionId': e['sessionId']})
+                        except Exception:
+                            pass
+                    cdp.on('Page.screencastFrame', lambda e: asyncio.ensure_future(on_frame(e)))
+                    await pg.evaluate("()=>{window.__mk={};var A=FFF_UI.ST.events;if(A&&!A.__mk){var p=A.push;A.__mk=1;A.push=function(s){s=String(s);if(/mizuno:blast:fire|hit:0:/.test(s)&&window.__mk[s.split(':').slice(0,2).join(':')+':'+Object.keys(window.__mk).length]===undefined){window.__mk[performance.timeOrigin+performance.now()]=s;}return p.apply(this,arguments)};}}")
+                    await cdp.send('Page.startScreencast', {'format': 'jpeg', 'quality': 70, 'everyNthFrame': 1, 'maxWidth': 390, 'maxHeight': 844})
                 # in-page sampler: every animation frame-ish 50 ms, keeps a compact trace
                 await pg.evaluate("""()=>{window.__fv=[];window.__fvOn=true;(function f(){if(!window.__fvOn)return;try{var v=(%s);if(v)window.__fv.push(v);}catch(e){window.__fv.push({err:String(e)})}setTimeout(f,50)})()}""" % VIS)
 
@@ -259,6 +274,12 @@ async def run(site, only, aoi=False):
                     if stage == 'mizuno' and sum(1 for x in lg if 'Hand Blast' in x and ('chips' in x or 'blocked' in x)) >= 2 and any('Spirit Surge' in x for x in lg) and turns >= 6:
                         break
                 await pg.wait_for_timeout(500)
+                if REC:
+                    await cdp.send('Page.stopScreencast')
+                    for i, (t, jb) in enumerate(frames):
+                        open(os.path.join(REC, '%05d.jpg' % i), 'wb').write(jb)
+                    json.dump({'ts': [f[0] for f in frames], 'marks': await pg.evaluate('()=>window.__mk')}, open(os.path.join(REC, 'meta.json'), 'w'))
+                    log('recorded', len(frames), 'frames')
                 trace = await pg.evaluate("()=>{window.__fvOn=false;return window.__fv}")
                 lg = await evj(pg, LOG) or []
                 res['log'] = lg
