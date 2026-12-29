@@ -433,6 +433,18 @@ def parse_mix_spec(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_door_seam_pixel(text, rc):
+    match = _last_match(r'DOOR_SEAM_PIXEL_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
+    if not match:
+        return None
+    pas, warn, fail = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    status = 'PASS' if fail == 0 and rc == 0 else 'FAIL'
+    if rc != 0 and fail == 0:
+        fail = 1
+        status = 'FAIL'
+    return status, pas, warn, fail, match.group(0)
+
+
 def parse_door_integrity(text, rc):
     match = _last_match(r'DOOR INTEGRITY CHECK: issues=(\d+)', text)
     if not match:
@@ -855,6 +867,14 @@ def run_build_checks(root, args):
         rows.append(run_checker('mix_spec_check', [py, msc, '--site', root], root, 900, parse_mix_spec))
     else:
         rows.append(Row('FAIL', 'mix_spec_check', 'tools/audio_check/mix_spec_check.py missing', 0, 0, 1))
+    # Permanent pixel-level door repaint seam check (Erik, Dec 28 2026): 5 named detectors
+    # (discoloring, leftover_door_parts, extra_wall_piece, broken_wall_border, floor_strip_in_wall)
+    # + wkitbg mirror sync across all 73 interior rooms & historical door footprints.
+    dsp = os.path.join(root, 'tools', 'scene_check', 'door_seam_pixel_check.py')
+    if os.path.exists(dsp):
+        rows.append(run_checker('door_seam_pixel_check', [py, dsp, '--root', root], root, 300, parse_door_seam_pixel))
+    else:
+        rows.append(Row('FAIL', 'door_seam_pixel_check', 'tools/scene_check/door_seam_pixel_check.py missing', 0, 0, 1))
     dic = os.path.join(root, 'tools', 'door_check', 'door_integrity_check.py')
     if os.path.exists(dic):
         rows.append(run_checker('door_integrity_check', [py, dic], root, 900, parse_door_integrity))

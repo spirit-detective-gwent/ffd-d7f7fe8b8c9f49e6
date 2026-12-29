@@ -1,0 +1,3280 @@
+{
+  "_rule": "Permanent door-footprint manifest. Whenever any interior room door is moved, resized, replaced, or removed, record the old door footprint [x0, y0, x1, y1] in historical_footprints before repainting the room .webp. tools/scene_check/door_seam_pixel_check.py enforces all 5 named detectors on every historical footprint AND scans full wall edges of every interior room.",
+  "rooms": {
+    "am_band": {
+      "webp": "world/am_band.webp",
+      "wkit_mirror": "assets/img/ab71e8a01eb666c9.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            35,
+            400,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            525,
+            881,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            323,
+            116,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "am_clay": {
+      "webp": "world/am_clay.webp",
+      "wkit_mirror": "assets/img/d86a551a3bddca13.webp",
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            912,
+            358,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            419,
+            23,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            27,
+            358,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            928,
+            330,
+            963,
+            559
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            422,
+            28,
+            601,
+            176
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "am_hall": {
+      "webp": "world/am_hall.webp",
+      "wkit_mirror": "assets/img/317a98dcf764d543.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            336,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1462,
+            340,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            705,
+            846,
+            120,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            698,
+            43,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            61,
+            256,
+            99,
+            411
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            1181,
+            256,
+            1219,
+            418
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            548,
+            33,
+            734,
+            175
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "N",
+          "x": [
+            540,
+            745
+          ],
+          "reason": "current N wall lilac panel under MUSIC HALL sign (verified clean in audit_36063e54_rooms.png)"
+        }
+      ]
+    },
+    "am_kiln": {
+      "webp": "world/am_kiln.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            376,
+            847,
+            120,
+            10
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            824,
+            313,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            793,
+            202,
+            973,
+            559
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "am_lobby": {
+      "webp": "world/am_lobby.webp",
+      "wkit_mirror": "assets/img/1ae051751a27dd6e.webp",
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            39,
+            350,
+            561
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            1033,
+            330,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "am_print": {
+      "webp": "world/am_print.webp",
+      "wkit_mirror": "assets/img/c1ba986a3f004e71.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            224,
+            313,
+            675
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "am_stage": {
+      "webp": "world/am_stage.webp",
+      "wkit_mirror": "assets/img/7b3939c798040437.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            673,
+            810,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c1a": {
+      "webp": "world/int_c1a.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            420,
+            626,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c1b": {
+      "webp": "world/int_c1b.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            420,
+            626,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_arcade": {
+      "webp": "world/c2_arcade.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            575,
+            938,
+            130,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_ckback": {
+      "webp": "assets/img/9bd0a1f1659bf40c.webp",
+      "wkit_mirror": null,
+      "current_doors": [],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_clinic": {
+      "webp": "world/c2_clinic.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            515,
+            838,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_club": {
+      "webp": "assets/img/d01f4ce7628ef2c4.webp",
+      "wkit_mirror": null,
+      "current_doors": [],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_depot": {
+      "webp": "world/c2_depot.webp",
+      "wkit_mirror": null,
+      "current_doors": [],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_game": {
+      "webp": "world/c2_game.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            575,
+            938,
+            130,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_gekko": {
+      "webp": "assets/img/36ea1853c395203a.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            515,
+            838,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            0,
+            960
+          ],
+          "reason": "tall west lounge windows"
+        }
+      ]
+    },
+    "c2_gym": {
+      "webp": "world/c2_gym_hq.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            580,
+            938,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_roof": {
+      "webp": "world/c2_roof.webp",
+      "wkit_mirror": null,
+      "current_doors": [],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "c2_sento": {
+      "webp": "world/c2_sento.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            365,
+            1386,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "nq_w_staff",
+          "side": "N",
+          "box": [
+            1423,
+            146,
+            126,
+            154
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": [
+        {
+          "side": "E",
+          "y": [
+            115,
+            175
+          ],
+          "reason": "curved bath glass arch"
+        }
+      ]
+    },
+    "cf_bakery": {
+      "webp": "world/cf_bakery.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "cf_cooler": {
+      "webp": "world/cf_cooler.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            749,
+            13,
+            1122,
+            848
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            231,
+            1,
+            863,
+            204
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "cf_dining": {
+      "webp": "world/cf_dining.webp",
+      "wkit_mirror": "assets/img/0a2b851cd8e50ed6.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            705,
+            846,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "cf_dish": {
+      "webp": "world/cf_dish.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            80,
+            322,
+            119,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "cf_dock": {
+      "webp": "world/cf_dock.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            1032,
+            322,
+            1071,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "cf_kitchen": {
+      "webp": "world/cf_kitchen.webp",
+      "wkit_mirror": "assets/img/6253def0ecf72712.webp",
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            698,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            322,
+            117,
+            560
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            1033,
+            330,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "cf_line": {
+      "webp": "world/cf_line.webp",
+      "wkit_mirror": "assets/img/5f2c61f0ba7f8907.webp",
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            88,
+            325,
+            562
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            761,
+            61,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "cf_staff": {
+      "webp": "world/cf_staff.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            323,
+            119,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "cmus": {
+      "webp": "world/int_cmus.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            420,
+            626,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "dh_art": {
+      "webp": "world/dh_art.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "deep",
+          "side": "N",
+          "box": [
+            1864,
+            83,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "exit",
+          "side": "W",
+          "box": [
+            2,
+            270,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "d1",
+          "side": "N",
+          "box": [
+            404,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d2",
+          "side": "N",
+          "box": [
+            654,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d3",
+          "side": "N",
+          "box": [
+            904,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d4",
+          "side": "N",
+          "box": [
+            1155,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d5",
+          "side": "N",
+          "box": [
+            1405,
+            70,
+            88,
+            144
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            0,
+            72,
+            215,
+            870
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dh_cafe": {
+      "webp": "world/dh_cafe.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "deep",
+          "side": "N",
+          "box": [
+            1864,
+            83,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "exit",
+          "side": "W",
+          "box": [
+            2,
+            270,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "d1",
+          "side": "N",
+          "box": [
+            404,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d2",
+          "side": "N",
+          "box": [
+            654,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d3",
+          "side": "N",
+          "box": [
+            904,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d4",
+          "side": "N",
+          "box": [
+            1155,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d5",
+          "side": "N",
+          "box": [
+            1405,
+            70,
+            88,
+            144
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            0,
+            72,
+            215,
+            869
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dh_field": {
+      "webp": "world/dh_field.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "deep",
+          "side": "N",
+          "box": [
+            1864,
+            83,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "exit",
+          "side": "W",
+          "box": [
+            2,
+            270,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "d1",
+          "side": "N",
+          "box": [
+            404,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d2",
+          "side": "N",
+          "box": [
+            654,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d3",
+          "side": "N",
+          "box": [
+            904,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d4",
+          "side": "N",
+          "box": [
+            1155,
+            70,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "d5",
+          "side": "N",
+          "box": [
+            1405,
+            70,
+            88,
+            144
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            0,
+            72,
+            215,
+            869
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dl_ante": {
+      "webp": "world/dl_ante.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            124,
+            393,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1006,
+            307,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            498,
+            850,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "dl_archive": {
+      "webp": "world/dl_archive.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1240,
+            388,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            583,
+            902,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "dl_av": {
+      "webp": "world/dl_av.webp",
+      "wkit_mirror": "assets/img/53e3ef88fe7b8b65.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            2,
+            239,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "exit2",
+          "side": "S",
+          "box": [
+            317,
+            1023,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            0,
+            8,
+            302,
+            1151
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            562,
+            4,
+            806,
+            1150
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            173,
+            4,
+            691,
+            368
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "S",
+          "box": [
+            175,
+            865,
+            691,
+            1062
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            925,
+            1050
+          ],
+          "reason": "bottom-left AV chair/prop"
+        }
+      ]
+    },
+    "dl_carrels": {
+      "webp": "world/dl_carrels.webp",
+      "wkit_mirror": "assets/img/d082739ad8a0c91e.webp",
+      "current_doors": [
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            352,
+            0,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1261,
+            276,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            327,
+            21,
+            426,
+            140
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            327,
+            21,
+            426,
+            140
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dl_copy": {
+      "webp": "world/dl_copy.webp",
+      "wkit_mirror": "assets/img/ed5707c62c227c8d.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            25,
+            349,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            385,
+            888,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            86,
+            48,
+            332,
+            683
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dl_foyer": {
+      "webp": "world/dl_foyer.webp",
+      "wkit_mirror": "assets/img/0a3165f011a34099.webp",
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            439,
+            753,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            450,
+            0,
+            134,
+            135
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            25,
+            334,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            975,
+            337,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            25,
+            1,
+            403,
+            807
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            788,
+            12,
+            1123,
+            806
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            231,
+            10,
+            916,
+            276
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dl_gallery": {
+      "webp": "world/dl_gallery.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            336,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1462,
+            340,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            705,
+            846,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            0,
+            0,
+            445,
+            672
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            834,
+            0,
+            1279,
+            719
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            256,
+            0,
+            1024,
+            228
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            535,
+            660
+          ],
+          "reason": "display case edge"
+        },
+        {
+          "side": "E",
+          "y": [
+            535,
+            660
+          ],
+          "reason": "display case edge"
+        }
+      ]
+    },
+    "dl_hall": {
+      "webp": "world/dl_hall.webp",
+      "wkit_mirror": "assets/img/18ab6d89281afe53.webp",
+      "current_doors": [
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            574,
+            3,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            545,
+            923,
+            120,
+            10
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            10,
+            344,
+            104,
+            178
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1198,
+            365,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            0,
+            0,
+            403,
+            863
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            749,
+            0,
+            1147,
+            863
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            232,
+            4,
+            920,
+            276
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "S",
+          "box": [
+            244,
+            649,
+            919,
+            863
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dl_office": {
+      "webp": "world/dl_office.webp",
+      "wkit_mirror": "assets/img/8fb7d174cb2da51f.webp",
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            867,
+            309,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            386,
+            884,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            20,
+            0,
+            358,
+            939
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            666,
+            0,
+            1022,
+            994
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            233,
+            4,
+            819,
+            324
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            30,
+            600
+          ],
+          "reason": "west wall plaque, filing cabinet, and potted plant (not a moved door)"
+        }
+      ]
+    },
+    "dl_peri": {
+      "webp": "world/dl_peri.webp",
+      "wkit_mirror": "assets/img/3f96fcf0fb49e29c.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            25,
+            370,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            962,
+            363,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            19,
+            0,
+            358,
+            1022
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            666,
+            3,
+            999,
+            967
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            205,
+            0,
+            819,
+            324
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            55,
+            200
+          ],
+          "reason": "top-left bookcase"
+        }
+      ]
+    },
+    "dl_safeA": {
+      "webp": "world/dl_safeA.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            41,
+            315,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            45,
+            18,
+            358,
+            963
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            668,
+            30,
+            1008,
+            963
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            214,
+            27,
+            814,
+            315
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "S",
+          "box": [
+            253,
+            771,
+            817,
+            963
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            552,
+            646
+          ],
+          "reason": "floor lamp shade, pole, and base inside room"
+        }
+      ]
+    },
+    "dl_safeB": {
+      "webp": "world/dl_safeB.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            13,
+            324,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            15,
+            64,
+            358,
+            961
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            666,
+            67,
+            991,
+            903
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            207,
+            72,
+            819,
+            319
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            820,
+            910
+          ],
+          "reason": "bottom-left potted plant"
+        },
+        {
+          "side": "E",
+          "y": [
+            760,
+            850
+          ],
+          "reason": "bottom-right potted plant"
+        }
+      ]
+    },
+    "dl_stacks": {
+      "webp": "world/dl_stacks.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            138,
+            11,
+            88,
+            144
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            782,
+            426,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            385,
+            1060,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            128,
+            37,
+            276,
+            156
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            173,
+            37,
+            276,
+            156
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "dr_art": {
+      "webp": "world/dr_art.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            211,
+            688,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "dr_cafe": {
+      "webp": "world/dr_cafe.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            211,
+            688,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "dr_field": {
+      "webp": "world/dr_field.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            211,
+            688,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "dr_gym": {
+      "webp": "world/dr_gym.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            211,
+            688,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "gy_annex": {
+      "webp": "world/gy_annex.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            83,
+            362,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "gy_arena": {
+      "webp": "world/gy_arena.webp",
+      "wkit_mirror": "assets/img/4b8e50909446a8a4.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            261,
+            846,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            26,
+            367,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            46,
+            30,
+            397,
+            715
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            281,
+            37,
+            1009,
+            183
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "gy_concourse": {
+      "webp": "world/gy_concourse.webp",
+      "wkit_mirror": "assets/img/4e61bb0fd424c6d1.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            673,
+            810,
+            120,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            669,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            23,
+            349,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1411,
+            349,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            46,
+            4,
+            428,
+            677
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            859,
+            16,
+            1271,
+            717
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            417,
+            4,
+            732,
+            200
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "gy_foyer": {
+      "webp": "world/gy_foyer.webp",
+      "wkit_mirror": "assets/img/45afceeb0c73708e.webp",
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            323,
+            119,
+            561
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            794,
+            62,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            794,
+            62,
+            905,
+            95
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "N",
+          "x": [
+            785,
+            920
+          ],
+          "reason": "blue GYM CLOSED wall banner (verified clean in audit_36063e54_rooms.png)"
+        }
+      ]
+    },
+    "gy_lockers": {
+      "webp": "world/gy_lockers.webp",
+      "wkit_mirror": "assets/img/9502d0897b324aac.webp",
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            815,
+            330,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "gy_side": {
+      "webp": "world/gy_side.webp",
+      "wkit_mirror": "assets/img/3f1c6ee8a7270b1d.webp",
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            27,
+            15,
+            383,
+            800
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            764,
+            12,
+            1123,
+            851
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            236,
+            9,
+            914,
+            268
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "gy_trophy": {
+      "webp": "world/gy_trophy.webp",
+      "wkit_mirror": "assets/img/0b18913fd3d409b2.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            1032,
+            330,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "gy_weight": {
+      "webp": "world/gy_weight.webp",
+      "wkit_mirror": "assets/img/90f2f3ca7ed26975.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            895,
+            330,
+            1067,
+            590
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "hall": {
+      "webp": "world/int_hall.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "ndoor",
+          "side": "N",
+          "box": [
+            1864,
+            83,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "exit",
+          "side": "W",
+          "box": [
+            2,
+            270,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "d1",
+          "side": "N",
+          "box": [
+            404,
+            83,
+            88,
+            149
+          ]
+        },
+        {
+          "id": "d2",
+          "side": "N",
+          "box": [
+            654,
+            83,
+            88,
+            149
+          ]
+        },
+        {
+          "id": "d3",
+          "side": "N",
+          "box": [
+            904,
+            83,
+            88,
+            149
+          ]
+        },
+        {
+          "id": "d4",
+          "side": "N",
+          "box": [
+            1155,
+            83,
+            88,
+            149
+          ]
+        },
+        {
+          "id": "tdoor",
+          "side": "N",
+          "box": [
+            1405,
+            83,
+            88,
+            149
+          ]
+        },
+        {
+          "id": "sdoor",
+          "side": "N",
+          "box": [
+            1601,
+            83,
+            88,
+            149
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            2,
+            0,
+            1357,
+            939
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            2999,
+            87,
+            4024,
+            466
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            857,
+            159,
+            3192,
+            451
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "E",
+          "y": [
+            100,
+            950
+          ],
+          "reason": "wide school hallway east double-door alcove"
+        }
+      ]
+    },
+    "hstaff": {
+      "webp": "world/int_staff.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            420,
+            626,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "mainhall": {
+      "webp": "world/mh_hall.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            205,
+            1546,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "mh_door",
+          "side": "W",
+          "box": [
+            4,
+            1043,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": []
+    },
+    "room": {
+      "webp": "world/int_room.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            207,
+            700,
+            120,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            634,
+            702,
+            706,
+            837
+          ],
+          "since": "fdc7212c~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "E",
+          "y": [
+            540,
+            590
+          ],
+          "reason": "Nurse's Office east window/bed frame"
+        }
+      ]
+    },
+    "sf_bay": {
+      "webp": "world/sf_bay.webp",
+      "wkit_mirror": "assets/img/de1b6d8feffc7459.webp",
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            323,
+            120,
+            560
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            1033,
+            330,
+            1068,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sf_booth": {
+      "webp": "world/sf_booth.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            204,
+            395,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sf_cage": {
+      "webp": "world/sf_cage.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            870,
+            217,
+            1071,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sf_coach": {
+      "webp": "world/sf_coach.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            323,
+            119,
+            561
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sf_lockers": {
+      "webp": "world/sf_lockers.webp",
+      "wkit_mirror": "assets/img/7534bab261f52eb7.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            506,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            80,
+            322,
+            117,
+            560
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            1035,
+            323,
+            1071,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sf_showers": {
+      "webp": "world/sf_showers.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            381,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            1032,
+            322,
+            1071,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sf_track": {
+      "webp": "world/sf_track.webp",
+      "wkit_mirror": "assets/img/8b955bb3da216997.webp",
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            705,
+            846,
+            120,
+            10
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1472,
+            469,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": [
+        {
+          "side": "E",
+          "y": [
+            370,
+            520
+          ],
+          "reason": "outdoor track fence gate"
+        }
+      ]
+    },
+    "sf_trainer": {
+      "webp": "world/sf_trainer.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            497,
+            838,
+            150,
+            10
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            320,
+            120,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": []
+    },
+    "sr_ent": {
+      "webp": "world/sr_ent.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "exit",
+          "side": "W",
+          "box": [
+            30,
+            244,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "gN",
+          "side": "N",
+          "box": [
+            708,
+            7,
+            134,
+            143
+          ]
+        },
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            1082,
+            247,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            26,
+            16,
+            403,
+            515
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "E",
+          "box": [
+            749,
+            4,
+            1134,
+            516
+          ],
+          "since": "36063e54~1"
+        },
+        {
+          "side": "N",
+          "box": [
+            231,
+            4,
+            917,
+            184
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            150,
+            185
+          ],
+          "reason": "EXIT wall sign"
+        }
+      ]
+    },
+    "sr_prin": {
+      "webp": "world/sr_prin.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gE",
+          "side": "E",
+          "box": [
+            794,
+            277,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "E",
+          "box": [
+            744,
+            215,
+            783,
+            456
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "E",
+          "y": [
+            180,
+            215
+          ],
+          "reason": "STAFF ROOM wall sign"
+        }
+      ]
+    },
+    "sr_print": {
+      "webp": "world/sr_print.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            244,
+            38,
+            130
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            180,
+            118,
+            440
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            150,
+            185
+          ],
+          "reason": "ENTRANCE wall sign"
+        }
+      ]
+    },
+    "sr_staff": {
+      "webp": "world/sr_staff.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "gS",
+          "side": "S",
+          "box": [
+            699,
+            838,
+            150,
+            10
+          ]
+        },
+        {
+          "id": "gW",
+          "side": "W",
+          "box": [
+            30,
+            378,
+            38,
+            130
+          ]
+        },
+        {
+          "id": "exit2",
+          "side": "N",
+          "box": [
+            1058,
+            7,
+            134,
+            143
+          ]
+        }
+      ],
+      "historical_footprints": [
+        {
+          "side": "W",
+          "box": [
+            81,
+            323,
+            120,
+            560
+          ],
+          "since": "36063e54~1"
+        }
+      ],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            285,
+            320
+          ],
+          "reason": "PRINCIPAL wall sign"
+        }
+      ]
+    },
+    "train": {
+      "webp": "world/int_train_tr.webp",
+      "wkit_mirror": null,
+      "current_doors": [
+        {
+          "id": "door",
+          "side": "S",
+          "box": [
+            212,
+            700,
+            120,
+            10
+          ]
+        },
+        {
+          "id": "odoor",
+          "side": "N",
+          "box": [
+            354,
+            6,
+            76,
+            88
+          ]
+        }
+      ],
+      "historical_footprints": [],
+      "wall_features": [
+        {
+          "side": "W",
+          "y": [
+            300,
+            760
+          ],
+          "reason": "west wall punching bag and 3 blue training pads"
+        }
+      ]
+    }
+  }
+}
