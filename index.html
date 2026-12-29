@@ -1140,6 +1140,10 @@ body.wshake #world{animation:wshk .3s steps(2) 2}
 .kopose.battleko{filter:grayscale(.35) saturate(.8)}
 .koshadow{position:fixed;z-index:30;height:14px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,0) 72%)}
 .koshadow.on{opacity:1}
+.koshadow.ch1g{height:auto;border-radius:50%;background:radial-gradient(ellipse 50% 74% at 50% 26%,rgba(0,0,0,.7) 0%,rgba(0,0,0,.58) 40%,rgba(0,0,0,.32) 68%,rgba(0,0,0,0) 100%)} /* v6.7.49 ko-ground: Ch1 lying bodies get a readable contact shadow on light floors */
+/* ko-ground: the thin inner occlusion line is hidden; the footprint ellipse itself carries the contact. Explicit 74% vertical radius: closest-side would stop the fade 26% below the centre, leaving the lower half of the ellipse empty. */
+.kodust{position:fixed;z-index:29;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse closest-side,rgba(112,96,78,.78),rgba(128,112,92,.46) 60%,rgba(128,112,92,0) 100%);opacity:0;animation:kodust .55s ease-out forwards}
+@keyframes kodust{0%{opacity:0;transform:scale(.4)}18%{opacity:.85}100%{opacity:0;transform:scale(1.7) translateY(-4px)}}
 .kopose.on{opacity:1}body.hlko-p #p2Stand,body.hlko-p #p2aStand{visibility:hidden !important}.kopose.on.out{opacity:0}
 /* v4.10.1 map poses (Gouki kneeling / lying in the ending), Wardens, spirit rematches */
 .wsp.posed{background-image:none!important}
@@ -16787,13 +16791,16 @@ function paintedKo(lose, src, r, fig) {
   el.style.objectFit = 'fill'; el.style.transform = 'none';
   var rr = (row && row.getBoundingClientRect()) || r, floor = koFloorFix(rr.bottom - 6 + (lose === 1 ? koSeatDy() : 0), lose, hs), cx = rr.left + rr.width / 2;
   el.style.width = Math.round(w) + 'px'; el.style.height = Math.round(h) + 'px';
+  var g1 = lose === 1 && koCh1Ground(), sq = g1 ? koSquash() : 1;
+  if (g1) floor += koGroundDy(stand, rr, floor, G, s); /* v6.7.49 ko-ground: contact row onto / just below the standing foot line */
   el.style.left = Math.round(cx - 124 * s) + 'px'; el.style.top = Math.round(floor - G.yb * s) + 'px';
+  if (sq !== 1) { el.style.transformOrigin = '50% ' + (G.yb / 224 * 100).toFixed(2) + '%'; el.style.transform = 'scaleY(' + sq + ')'; el.dataset.sq = sq; }
   whenDownReady(el, stand);
   var shadow = document.createElement('i'); shadow.className = 'koshadow'; shadow.setAttribute('aria-hidden', 'true');
   function seat() { koShadowHug(shadow, cx - 124 * s, floor, s, G); }
   var host = $('#game') || document.body; host.appendChild(shadow); host.appendChild(el);
   el.onload = function () { requestAnimationFrame(seat); };
-  requestAnimationFrame(function () { seat(); el.classList.add('on'); shadow.classList.add('on'); });
+  requestAnimationFrame(function () { seat(); el.classList.add('on'); shadow.classList.add('on'); if (g1 && !el.classList.contains('acdown')) koLandBeat(el, shadow, cx, floor, s, G, sq); });
   ev('fin:pose:down:painted:' + fig); return el;
 }
 /* downsz: a contact shadow that hugs the lying body: as long as the body (x0..x1), centred under it, flattened, its middle on the floor line
@@ -16807,8 +16814,54 @@ var KO_SEAT_DY = { art_stage: 30, c2_street: 20, c2_udon: 8, c2_depot: 8, c2_arc
 /* bfloor (Ernest t4215u): a downed foe rests on clear floor below the room's painted floor seam (never on a counter / table / wall); BFX FFF_BTKOFLOOR. */
 function koFloorFix(floor, lose, figH) { if (lose !== 1 || !window.FFF_BTKOFLOOR) return floor; var f = null; try { f = window.FFF_BTKOFLOOR(figH); } catch (e) {} return (f != null && f > floor) ? f : floor; }
 function koSeatDy() { var g = document.getElementById('game'), k = g && g.getAttribute('data-bfx'); return (k && KO_SEAT_DY[k]) || 0; }
+/* v6.7.49 ko-ground (Erik, Dec 29 2026): on the Chapter 1 battle stages a knocked-out foe's painted lying body read as floating: its contact
+ * row sat a few px above the standing foot line and its contact shadow (a 9 px ellipse centred on the floor line, hidden under the body) was
+ * practically invisible on the light floors. Chapter 1 only: every Ch2 stage (c2_*, gekko_cafe, or SAVE.chapter >= 2) keeps the old seat,
+ * shadow and pose exactly. KO_GROUND_DY = extra px (un-zoomed) the lying body drops on that stage, on top of KO_SEAT_DY. */
+var KO_GROUND_DY = { lib_hall: 10, lib_archive: 10 };
+var KO_SQUASH = { lib_hall: 0.88, lib_archive: 0.88 }; /* steep high-angle floors: slight vertical squash about the contact row, width unchanged */
+function koCh1Ground() { try { if (typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2) return false; } catch (e) {} var g = document.getElementById('game'), k = String((g && g.getAttribute('data-bfx')) || '0'); return !(/^c2_/.test(k) || k === 'gekko_cafe'); }
+function koStageKey() { var g = document.getElementById('game'); return String((g && g.getAttribute('data-bfx')) || '0'); }
+function koSquash() { var v = KO_SQUASH[koStageKey()]; return v || 1; }
+function koGroundDy(stand, rr, floor, G, s) {
+  var k = koStageKey(), extra = KO_GROUND_DY[k] || 0;
+  try {
+    var cv = stand && stand.querySelector('canvas'); if (!cv || !cv.width) return extra;
+    var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; var x = c.getContext('2d'); x.drawImage(cv, 0, 0);
+    var d = x.getImageData(0, 0, c.width, c.height).data, y1 = -1;
+    for (var y = 0; y < c.height; y++) for (var xx = 0; xx < c.width; xx++) if (d[(y * c.width + xx) * 4 + 3] >= 40) y1 = y;
+    if (y1 < 0) return extra;
+    var cr = cv.getBoundingClientRect(), foot = cr.top + (y1 + 1) * cr.height / c.height;
+    var target = foot + 5; /* contact row 5 px below the standing foot line */
+    var dy = target - floor;
+    if (dy > extra) extra = dy;
+  } catch (e) {}
+  return Math.max(0, Math.min(40, Math.round(extra)));
+}
+function koLandBeat(el, sh, cx, floor, s, G, sq) {
+  try {
+    if (el.dataset.land) return; el.dataset.land = '1';
+    var base = sq !== 1 ? 'scaleY(' + sq + ')' : '';
+    var rm = false; try { rm = wispRM(); } catch (e0) {}
+    if (el.animate && !rm) {
+      el.animate([{ transform: 'translateY(-7px) ' + base }, { transform: 'translateY(0px) ' + base, offset: 0.55 }, { transform: 'translateY(2px) ' + base, offset: 0.78 }, { transform: 'translateY(0px) ' + base }], { duration: 260, easing: 'ease-out', fill: 'none' });
+      if (sh && sh.animate) sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+    }
+    var host = $('#game') || document.body, L = (G.x1 - G.x0) * s;
+    if (!rm) [-0.42, -0.15, 0.16, 0.43].forEach(function (f, i) {
+      var d = document.createElement('i'); d.className = 'kodust'; d.setAttribute('aria-hidden', 'true');
+      var w = Math.max(14, L * 0.30), hh = Math.max(5, w * 0.34); /* warm grey-brown, low and wide */
+      d.style.left = Math.round(cx + f * L - w / 2) + 'px'; d.style.top = Math.round(floor - hh * 0.55) + 'px'; d.style.width = Math.round(w) + 'px'; d.style.height = Math.round(hh) + 'px'; d.style.animationDelay = (i * 30) + 'ms';
+      host.appendChild(d); setTimeout(function () { d.remove(); }, 1100);
+    });
+    ev('ko:land:ch1:' + koStageKey());
+  } catch (e) {}
+}
 function koFigH(stand, fb) { var cv = stand && stand.querySelector('canvas'), r = cv && cv.getBoundingClientRect(); return (r && r.height > 20) ? r.height : fb; }
 function koShadowHug(sh, left0, floor, s, G) { if (!sh) return; var L = (G.x1 - G.x0) * s, ht = Math.max(8, Math.round(26 * s));
+  if (koCh1Ground() && sh.classList.contains('koshadow') && !sh.classList.contains('hlkosh')) { /* v6.7.49 ko-ground: Ch1 contact shadow, wider and taller, reaching below the body */
+    var h1 = Math.max(26, Math.round(87 * s)), w1 = Math.round(L * 1.14); sh.classList.add('ch1g'); /* shadow E: footprint ellipse ~32 px tall, ~80 px wide, its 26% line on the contact row, reaching well below the body */
+    sh.style.left = Math.round(left0 + (G.x0 + (G.x1 - G.x0) * 0.5) * s - w1 / 2) + 'px'; sh.style.width = w1 + 'px'; sh.style.height = h1 + 'px'; sh.style.top = Math.round(floor - h1 * 0.26) + 'px'; return; }
   sh.style.left = Math.round(left0 + (G.x0 + (G.x1 - G.x0) * 0.03) * s) + 'px'; sh.style.width = Math.round(L * 0.94) + 'px'; sh.style.height = ht + 'px'; sh.style.top = Math.round(floor - ht * 0.62) + 'px'; }
 /* v6.5.65 (Erik t497u) Alley Cat: the fight opens with the man you dropped still on the floor (his own painted lying pose, seated on
  * his row like the KO pose, so the GGD-73 ground line holds); he gets up as you make your first move (a play, a Double, a tag, a run
