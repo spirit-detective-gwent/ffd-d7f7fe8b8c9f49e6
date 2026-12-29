@@ -1562,6 +1562,18 @@
           ],
           "reason": "display case edge"
         }
+      ],
+      "repaint_details": [
+        {
+          "kind": "inner_wall_protrusion",
+          "side": "E",
+          "box": [
+            1190,
+            176,
+            1206,
+            541
+          ]
+        }
       ]
     },
     "dl_hall": {
@@ -1854,6 +1866,160 @@
             646
           ],
           "reason": "floor lamp shade, pole, and base inside room"
+        }
+      ],
+      "repaint_details": [
+        {
+          "kind": "floor_lamp",
+          "side": "W",
+          "center_x": 138.5,
+          "wall_inner_x": 119,
+          "pole_x": [
+            136,
+            141
+          ],
+          "pole_y": [
+            586,
+            623
+          ],
+          "shade": {
+            "y": [
+              566,
+              582
+            ],
+            "half_width": 18
+          },
+          "base": {
+            "y": [
+              627,
+              633
+            ],
+            "half_width": 14
+          }
+        },
+        {
+          "kind": "radial_glow",
+          "side": "W",
+          "center": [
+            139,
+            595
+          ],
+          "box": [
+            120,
+            510,
+            220,
+            680
+          ],
+          "strips": [
+            {
+              "x": [
+                126,
+                131
+              ],
+              "direction": -1,
+              "y": [
+                556,
+                512
+              ]
+            },
+            {
+              "x": [
+                156,
+                164
+              ],
+              "direction": -1,
+              "y": [
+                556,
+                512
+              ]
+            },
+            {
+              "x": [
+                170,
+                177
+              ],
+              "direction": -1,
+              "y": [
+                560,
+                512
+              ]
+            },
+            {
+              "x": [
+                126,
+                131
+              ],
+              "direction": 1,
+              "y": [
+                640,
+                680
+              ]
+            },
+            {
+              "x": [
+                156,
+                164
+              ],
+              "direction": 1,
+              "y": [
+                630,
+                680
+              ]
+            },
+            {
+              "x": [
+                170,
+                177
+              ],
+              "direction": 1,
+              "y": [
+                630,
+                680
+              ]
+            },
+            {
+              "x": [
+                190,
+                196
+              ],
+              "direction": 1,
+              "y": [
+                595,
+                670
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "floor_patch",
+          "side": "W",
+          "box": [
+            120,
+            316,
+            150,
+            330
+          ],
+          "shadow_x": [
+            141,
+            150
+          ],
+          "reference_x": [
+            155,
+            170
+          ]
+        },
+        {
+          "kind": "vertical_outline",
+          "side": "W",
+          "name": "dresser left outline",
+          "x": [
+            136,
+            138
+          ],
+          "y": [
+            230,
+            315
+          ]
         }
       ]
     },

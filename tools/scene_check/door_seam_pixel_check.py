@@ -9,6 +9,8 @@ Named detectors (run on every historical door footprint AND full wall edges of e
   (d) broken_wall_border   - wall trim / white border / dark outline band breaking across wall span
   (e) floor_strip_in_wall  - floor-colored vertical/horizontal strip protruding inside the wall border
   (+) wkitbg_mirror_sync   - byte-identical sync between world/<room>.webp and assets/img/<hash>.webp
+  (+) repaint_details      - continuous thin furniture, symmetrical complete parts, smooth radial glows,
+                             clean floor below furniture and clear inner walls (manifest "repaint_details")
 
 Exit 0 = PASS, Exit 1 = FAIL.
 """
@@ -355,6 +357,158 @@ def scan_room(rid, entry, root):
     return hits
 
 
+def scan_repaint_details(rid, entry, root):
+    """Verify thin furniture, complete symmetrical bases/shades, smooth glows and floor seams."""
+    specs=entry.get("repaint_details", [])
+    if not specs:
+        return 0, []
+    rel=entry["webp"]
+    wp=os.path.join(root,rel)
+    if not os.path.exists(wp):
+        return len(specs), [{"room":rid,"webp":rel,"detector":"manifest_error","side":"-","box":[0,0,0,0],"detail":f"missing {rel}"}]
+    arr=np.array(Image.open(wp).convert("RGB"),dtype=np.float32)
+    lum=arr.mean(axis=2)
+    H,W=lum.shape
+    hits=[]
+
+    def fail(det,box,detail):
+        hits.append({"room":rid,"webp":rel,"detector":det,"side":spec.get("side","W"),"box":[int(v) for v in box],"detail":detail})
+
+    for spec in specs:
+        kind=spec["kind"]
+        if kind=="floor_lamp":
+            x0,x1=spec["pole_x"]
+            y0,y1=spec["pole_y"]
+            # A continuous pole is a narrow vertical line, clearly darker than the floor on both sides.
+            missing=[]
+            for y in range(y0,y1+1):
+                ok=False
+                for x in range(x0,x1+1):
+                    left=float(np.median(lum[y,x-6:x-3]))
+                    right=float(np.median(lum[y,x+4:x+7]))
+                    if min(left,right)-float(lum[y,x]) >= 40 and lum[y,x] < 110:
+                        ok=True
+                        break
+                if not ok:
+                    missing.append(y)
+            if len(missing)>1:
+                fail("furniture_line_continuity",[x0,y0,x1,y1],
+                     f"floor lamp pole is faint or broken on {len(missing)} rows (first y={missing[0]})")
+
+            # Left and right halves of the shade and base must mirror each other and stay clear of the wall.
+            cx=float(spec["center_x"])
+            wall=int(spec["wall_inner_x"])
+            for name in ("shade","base"):
+                part=spec[name]
+                a,b=part["y"]
+                half=int(part["half_width"])
+                asym=[]
+                wall_touch=False
+                for y in range(a,b+1):
+                    # Detect dark outline pixels on either side.
+                    row=lum[y]
+                    lpos=[x for x in range(int(cx)-half,int(cx)-2) if row[x]<125]
+                    rpos=[x for x in range(int(cx)+3,int(cx)+half+1) if row[x]<125]
+                    if name=="shade":
+                        lpos=[x for x in lpos if row[x]<100]
+                        rpos=[x for x in rpos if row[x]<100]
+                    else:
+                        # Use the dark outer rim of the base, excluding neighbouring floor plank lines.
+                        lpos=[x for x in lpos if row[x]<90]
+                        rpos=[x for x in rpos if row[x]<90]
+                    if not lpos or not rpos:
+                        asym.append(99.0)
+                        continue
+                    ld=cx-min(lpos); rd=max(rpos)-cx
+                    asym.append(abs(ld-rd))
+                    if min(lpos)<=wall+2:
+                        wall_touch=True
+                bad=sum(v>3.0 for v in asym)
+                if bad>max(1,len(asym)//5) or wall_touch:
+                    fail("furniture_symmetry",[int(cx)-half,a,int(cx)+half,b],
+                         f"floor lamp {name} is clipped or asymmetric on {bad}/{len(asym)} rows"+(" and touches the wall" if wall_touch else ""))
+
+        elif kind=="vertical_outline":
+            x0,x1=spec["x"]
+            y0,y1=spec["y"]
+            missing=[y for y in range(y0,y1+1) if float(lum[y,x0:x1+1].min())>spec.get("max_luminance",70)]
+            if len(missing)>1:
+                fail("furniture_line_continuity",[x0,y0,x1+1,y1+1],
+                     f"{spec['name']} is broken on {len(missing)} rows (first y={missing[0]})")
+
+        elif kind=="radial_glow":
+            # Scan vertical strips inside individual floor planks, outward from the glow centre.
+            # Each strip avoids furniture and vertical plank boundaries.
+            cx,cy=spec["center"]
+            bad=[]
+            present=[]
+            for strip in spec["strips"]:
+                xa,xb=strip["x"]
+                direction=strip["direction"]
+                ya,yb=sorted(strip["y"])
+                profile=np.median(lum[ya:yb+1,xa:xb+1],axis=1)
+                # Bridge short horizontal plank joints with linear interpolation.
+                for ja,jb in strip.get("ignore_y",[]):
+                    if ya < ja and jb < yb:
+                        v0=profile[ja-1-ya]; v1=profile[jb+1-ya]
+                        for y in range(ja,jb+1):
+                            profile[y-ya]=v0+(v1-v0)*(y-ja+1)/(jb-ja+2)
+                smooth=profile.copy()
+                for i in range(1,len(profile)-1):
+                    smooth[i]=np.median(profile[i-1:i+2])
+                if direction<0:
+                    smooth=smooth[::-1]
+                end=float(np.median(smooth[-4:]))
+                start=float(np.median(smooth[:4]))
+                present.append(start-end)
+                rebound=float(np.max(smooth-np.minimum.accumulate(smooth)))
+                drop=float(np.max(smooth[:-4]-smooth[4:]))
+                # Require a gradual transition: several intermediate brightness levels.
+                transition=int(np.sum((smooth > end+3.0) & (smooth < start-3.0)))
+                if rebound>6.0 or drop>9.0 or transition<6:
+                    bad.append(f"x={xa}..{xb} {'up' if direction<0 else 'down'}: rebound={rebound:.1f}, drop={drop:.1f}, transition={transition}px")
+            if bad:
+                fail("glow_banding",spec["box"],"lamp glow has a hard edge or uneven band: "+"; ".join(bad))
+            elif min(present)<6.0:
+                fail("glow_banding",spec["box"],f"lamp glow is missing or too faint (brightness difference {min(present):.1f})")
+
+        elif kind=="floor_patch":
+            x0,y0,x1,y1=spec["box"]
+            # Below the left part of the furniture, the contact shadow must continue the same
+            # vertical profile as the untouched shadow farther to the right.
+            rx0,rx1=spec["reference_x"]
+            fx0,fx1=spec["shadow_x"]
+            reference=np.median(lum[y0:y1,rx0:rx1],axis=1)
+            shadow=np.median(lum[y0:y1,fx0:fx1],axis=1)
+            # Compare row-to-row changes so a slight difference in floor tone is tolerated.
+            delta=np.abs(np.diff(shadow)-np.diff(reference))
+            seam=np.where(delta>spec.get("max_row_jump",9.0))[0]
+            region=lum[y0:y1,x0:x1]
+            expected=np.median(lum[y1:y1+5,x0:x1],axis=0)[None,:].repeat(y1-y0,axis=0)
+            # Expected shadow darkening for columns underneath the furniture.
+            ref_floor=float(np.median(lum[y1:y1+5,rx0:rx1]))
+            expected[:,fx0-x0:fx1-x0]+= (reference-ref_floor)[:,None]
+            dark=(expected-region)>spec.get("max_darkness",22.0)
+            cols=np.where(dark.sum(axis=0)>=4)[0]
+            if len(seam) or len(cols):
+                fail("furniture_floor_seam",[x0,y0,x1,y1],
+                     f"floor patch below furniture has seams at rows {[int(y0+v+1) for v in seam[:6]]} and fragments in columns {[int(x0+v) for v in cols[:8]]}")
+
+        elif kind=="inner_wall_protrusion":
+            x0,y0,x1,y1=spec["box"]
+            region=lum[y0:y1,x0:x1]
+            # Compare against pixels farther into the room on the same row.
+            ref=np.median(lum[y0:y1,x0-20:x0-8],axis=1)
+            diff=np.abs(region-ref[:,None])
+            bad=diff>35
+            if int(bad.sum())>=8:
+                fail("leftover_door_parts",[x0,y0,x1,y1],
+                     f"fragment protruding from inner wall ({int(bad.sum())} pixels)")
+        else:
+            fail("manifest_error",[0,0,0,0],f"unknown repaint detail check {kind}")
+    return len(specs),hits
+
+
 def check_wkitbg_sync(root):
     issues = []
     checked = 0
@@ -442,6 +596,17 @@ def main():
         rooms_checked += 1
         all_hits.extend(scan_room(rid, entry, args.root))
 
+    detail_checked, detail_hits = 0, []
+    detail_seen = set()
+    for rid, entry in sorted(rooms.items()):
+        if entry["webp"] in detail_seen:
+            continue
+        detail_seen.add(entry["webp"])
+        n, h = scan_repaint_details(rid, entry, args.root)
+        detail_checked += n
+        detail_hits.extend(h)
+    all_hits.extend(detail_hits)
+
     wkit_checked, sync_hits = check_wkitbg_sync(args.root)
     all_hits.extend(sync_hits)
 
@@ -455,10 +620,10 @@ def main():
     else:
         for h in all_hits:
             print(f"[FAIL] {h['room']} ({h['webp']}) [{h['side']}] {h['detector']}: {h['detail']}")
-        pas = rooms_checked * 5 + wkit_checked - len(all_hits)
+        pas = rooms_checked * 5 + wkit_checked + detail_checked - len(all_hits)
         pas = max(0, pas)
         fail = len(all_hits)
-        print(f"DOOR_SEAM_PIXEL_CHECK: {pas} PASS / 0 WARN / {fail} FAIL ({rooms_checked} rooms x 5 detectors, {wkit_checked} wkitbg mirrors)")
+        print(f"DOOR_SEAM_PIXEL_CHECK: {pas} PASS / 0 WARN / {fail} FAIL ({rooms_checked} rooms x 5 detectors, {wkit_checked} wkitbg mirrors, {detail_checked} repaint detail checks)")
 
     return 0 if not all_hits else 1
 
