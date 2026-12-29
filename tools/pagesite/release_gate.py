@@ -816,6 +816,17 @@ def run_build_checks(root, args):
         rows.append(run_checker('door_integrity_check', [py, dic], root, 900, parse_door_integrity))
     else:
         rows.append(Row('FAIL', 'door_integrity_check', 'tools/door_check/door_integrity_check.py missing', 0, 0, 1))
+    # v6.7.48 permanent indoor-smog guardrail (Ernest, Dec 28 2026): outdoor Ch1 purple smog (#smogCv / smogRender)
+    # must never render or run per-frame inside any building/interior room (Ch1 or Ch2), while staying active outdoors.
+    isc = os.path.join(root, 'tools', 'smog_check', 'indoor_smog_check.py')
+    if os.path.exists(isc):
+        rows.append(run_checker('indoor_smog_check', [py, isc, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1
+        )))
+    else:
+        rows.append(Row('FAIL', 'indoor_smog_check', 'tools/smog_check/indoor_smog_check.py missing', 0, 0, 1))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)
