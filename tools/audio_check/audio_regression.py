@@ -9,6 +9,8 @@ Verifies live in Playwright:
      and verifies 2x HP, enemy SS_MODS, and clean host-seam return.
   5. Real overworld NPC challenger launch -> win AND loss -> overworld return verifying return dialogue,
      star/record update, and bet payout on both win and loss paths.
+  6. GG-415: long-background audio loss (context 'interrupted' with hanging resume, or 'closed') rebuilds on the Resume tap;
+     BGM, SFX, story voice and battle voice are audible again, and mute stays muted.
 """
 import asyncio, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -398,6 +400,145 @@ async def main():
                 and npc_res["c"].get("rec", {}).get("l") == 1
             )
             rec("npc_challenger_win_and_loss_host_seam", npc_ok, str(npc_res))
+
+
+            # 6. GG-415 long-background audio loss (Ernest, Dec 30 2026): after ~3-5+ min away iOS leaves the context
+            #    'interrupted' with a resume() that never settles, or 'closed'. On return + the Resume tap the game must
+            #    rebuild the context; BGM, an SFX, a story voice and a battle voice must be audible again (analyser on A.out).
+            LB_SETUP = r"""async () => {
+              var A = AUDIO.st;
+              AUDIO.music('ch1_act1:explore');
+              for (var i = 0; i < 60 && !(A.lay && !A.lay.dead); i++) await new Promise(r => setTimeout(r, 100));
+              window.__lbOld = A.ctx;
+              return { want: A.want, lay: !!(A.lay && !A.lay.dead) };
+            }"""
+            LB_HIDE = r"""(mode) => {
+              Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+              document.dispatchEvent(new Event('visibilitychange'));
+              var A = AUDIO.st, c = A.ctx;
+              try { c.suspend(); } catch (e) {}
+              if (mode === 'interrupted') {
+                Object.defineProperty(c, 'state', { configurable: true, get: () => 'interrupted' });
+                c.resume = function () { return new Promise(function () {}); };
+              } else { try { c.close(); } catch (e) {} }
+              A._awayMs = 300000; A._hidWall = 0;
+            }"""
+            LB_SHOW = r"""() => {
+              Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+              document.dispatchEvent(new Event('visibilitychange'));
+              window.dispatchEvent(new Event('pageshow'));
+            }"""
+            LB_MEASURE = r"""async (kind) => {
+              var A = AUDIO.st, c = A.ctx;
+              var sleep = (ms) => new Promise(r => (window.FFF_NATIVE_TO || setTimeout)(r, ms));
+              if (!window.__lbAn || window.__lbAn.context !== c) { var an = c.createAnalyser(); an.fftSize = 2048; A.out.connect(an); window.__lbAn = an; }
+              if (kind === 'sfx') AUDIO.play('hit');
+              if (kind === 'story') { try { await CH1_VOICE.playLine('narrator', 'The Silent Study room. Three students sit perfectly still at the desks, headphones on, eyes open and glazed purple. The cables run across the floor and under the west door.', { source: 'gate' }); } catch (e) {} }
+              var bv0 = 0; try { bv0 = FFF_BATTLE_VOICE.state().plays | 0; } catch (e) {}
+              if (kind === 'battle') { try { FFF_BATTLE_VOICE.say('ryo', 'hurt', null, { force: true }); } catch (e) {} }
+              var buf = new Float32Array(2048), pk = 0, t1 = c.currentTime, end = performance.now() + (kind === 'bgm' ? 700 : 900);
+              while (performance.now() < end) { window.__lbAn.getFloatTimeDomainData(buf); for (var i = 0; i < buf.length; i++) pk = Math.max(pk, Math.abs(buf[i])); await sleep(40); }
+              var r = { peak: +pk.toFixed(4), clock: +(c.currentTime - t1).toFixed(3), state: c.state, replaced: c !== window.__lbOld,
+                        out: +A.out.gain.value.toFixed(3), want: A.want, track: A.track, lay: !!(A.lay && !A.lay.dead), held: !!window.FFF_HELD,
+                        rebuilds: AUDIO.rebuilds ? AUDIO.rebuilds().n : -1, waking: !!A._waking, sfxOn: A.sfxOn };
+              if (kind === 'story') { try { r.voicePlaying = FFF_STORY_VOICE.state().playing; } catch (e) {} }
+              if (kind === 'battle') { try { var bs = FFF_BATTLE_VOICE.state(); r.voicePlaying = !!bs.playing || (bs.plays | 0) > bv0; r.bvPlays = [bv0, bs.plays]; } catch (e) {} } /* a hurt grunt can end inside the 900 ms window: count a started play */
+              return r;
+            }"""
+            for lb_mode in ('interrupted', 'closed'):
+                lb_ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+                lb_pg = await lb_ctx.new_page()
+                lb_errs = []
+                lb_pg.on('pageerror', lambda e, L=lb_errs: L.append(str(e)[:160]))
+                lb_html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+                lb_needle = 'var W = { guards: [], paused: false'
+                lb_html = lb_html.replace(lb_needle, 'root.__ev=function(s){return eval(s)};' + lb_needle, 1)
+                async def lb_rt(route, request=None, _h=lb_html):
+                    await route.fulfill(body=_h, content_type='text/html')
+                await lb_pg.route('**/index.html**', lb_rt)
+                await lb_pg.goto(f'http://127.0.0.1:{port}/index.html')
+                await lb_pg.wait_for_timeout(2500)
+                await lb_pg.touchscreen.tap(195, 420)
+                await lb_pg.wait_for_timeout(800)
+                await lb_pg.evaluate('WORLD_API.enter(true)')
+                await lb_pg.wait_for_timeout(1500)
+                await bclib.skipall(lb_pg, 10)
+                await bclib.J(lb_pg, bclib.HUSH)
+                await bclib.J(lb_pg, 'root.FFF_NO_TUT=1; W.cut=false; W.dlg=false; W.busy=false; W.fading=false;')
+                lb_setup = await lb_pg.evaluate(LB_SETUP)
+                await lb_pg.evaluate(LB_HIDE, lb_mode)
+                await lb_pg.wait_for_timeout(500)
+                await lb_pg.evaluate(LB_SHOW)
+                await lb_pg.wait_for_timeout(300)
+                lb_btn = lb_pg.locator('#holdResume')
+                if await lb_btn.count() and await lb_btn.is_visible():
+                    await lb_btn.tap()
+                else:
+                    await lb_pg.touchscreen.tap(195, 420)
+                await lb_pg.wait_for_timeout(1800)
+                if await lb_pg.evaluate('() => !!window.FFF_HELD'):
+                    await lb_pg.touchscreen.tap(195, 420)
+                    await lb_pg.wait_for_timeout(1500)
+                lb = {}
+                for lb_kind in ('bgm', 'sfx', 'story', 'battle'):
+                    lb[lb_kind] = await lb_pg.evaluate(LB_MEASURE, lb_kind)
+                    await lb_pg.wait_for_timeout(250)
+                lb_ok = bool(
+                    lb_setup.get('lay')
+                    and all(lb[k]['state'] == 'running' and lb[k]['replaced'] and lb[k]['clock'] > 0.05 and lb[k]['out'] >= 0.85
+                            and not lb[k]['held'] and not lb[k]['waking'] and lb[k]['rebuilds'] >= 1 for k in lb)
+                    and lb['bgm']['lay'] and lb['bgm']['track'] == lb['bgm']['want'] == 'ch1_act1:explore' and lb['bgm']['peak'] > 0.01
+                    and lb['sfx']['peak'] > 0.05
+                    and lb['story'].get('voicePlaying') is True and lb['story']['peak'] > 0.01
+                    and lb['battle'].get('voicePlaying') is True and lb['battle']['peak'] > 0.01
+                    and not lb_errs
+                )
+                rec('long_background_rebuild_' + lb_mode, lb_ok, str({'setup': lb_setup, 'res': lb, 'pageErrors': lb_errs}))
+                await lb_ctx.close()
+
+            # 6b. Mute stays muted across a long-background rebuild
+            m_ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+            m_pg = await m_ctx.new_page()
+            m_html = open(os.path.join(site, 'index.html'), encoding='utf-8').read()
+            m_needle = 'var W = { guards: [], paused: false'
+            m_html = m_html.replace(m_needle, 'root.__ev=function(s){return eval(s)};' + m_needle, 1)
+            async def m_rt(route, request=None, _h=m_html):
+                await route.fulfill(body=_h, content_type='text/html')
+            await m_pg.route('**/index.html**', m_rt)
+            await m_pg.goto(f'http://127.0.0.1:{port}/index.html')
+            await m_pg.wait_for_timeout(2500)
+            await m_pg.touchscreen.tap(195, 420)
+            await m_pg.wait_for_timeout(800)
+            await m_pg.evaluate('WORLD_API.enter(true)')
+            await m_pg.wait_for_timeout(1500)
+            await bclib.skipall(m_pg, 10)
+            await bclib.J(m_pg, bclib.HUSH)
+            await bclib.J(m_pg, 'root.FFF_NO_TUT=1; W.cut=false; W.dlg=false; W.busy=false; W.fading=false;')
+            await m_pg.evaluate(LB_SETUP)
+            m_before = await m_pg.evaluate("() => { var S = window.__ev('ST'); S.set.sfx = false; AUDIO.setSfx(false); return { sfxOn: AUDIO.st.sfxOn }; }")
+            await m_pg.wait_for_timeout(300)
+            await m_pg.evaluate(LB_HIDE, 'closed')
+            await m_pg.wait_for_timeout(500)
+            await m_pg.evaluate(LB_SHOW)
+            await m_pg.wait_for_timeout(300)
+            m_btn = m_pg.locator('#holdResume')
+            if await m_btn.count() and await m_btn.is_visible():
+                await m_btn.tap()
+            else:
+                await m_pg.touchscreen.tap(195, 420)
+            await m_pg.wait_for_timeout(1800)
+            m_after = await m_pg.evaluate(r"""async () => {
+              var A = AUDIO.st; AUDIO.play('hit');
+              var an = A.ctx.createAnalyser(); an.fftSize = 2048; A.out.connect(an);
+              var buf = new Float32Array(2048), pk = 0, end = performance.now() + 700;
+              while (performance.now() < end) { an.getFloatTimeDomainData(buf); for (var i = 0; i < buf.length; i++) pk = Math.max(pk, Math.abs(buf[i])); await new Promise(r => setTimeout(r, 40)); }
+              return { sfxOn: A.sfxOn, master: +A.master.gain.value.toFixed(3), mGain: A.hf ? +A.hf.mGain.gain.value.toFixed(3) : null,
+                       peak: +pk.toFixed(4), replaced: A.ctx !== window.__lbOld, state: A.ctx.state, rebuilds: AUDIO.rebuilds().n };
+            }""")
+            m_ok = bool(m_before.get('sfxOn') is False and m_after.get('sfxOn') is False and m_after.get('master') == 0
+                        and (m_after.get('mGain') in (0, None)) and m_after.get('peak', 1) < 0.001 and m_after.get('replaced') and m_after.get('rebuilds', 0) >= 1)
+            rec('long_background_rebuild_keeps_mute', m_ok, str({'before': m_before, 'after': m_after}))
+            await m_ctx.close()
 
             await b.close()
     finally:

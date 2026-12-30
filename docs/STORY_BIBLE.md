@@ -17,6 +17,7 @@ Source tags used below:
 4. **Characters are permanent by default.** A named character who has appeared keeps the same name, look, voice and history in later chapters unless Erik says otherwise. Dead characters stay dead (Ota, Sota).
 5. **Checking order** before you commit any story text: names (section 3), voice (section 4), knowledge (what has this character seen yet?), faction and corruption state for that street or chapter (section 5), then whether it touches section 9 or 10.
 6. Pair this with `docs/PEOPLE_STANDARD.md` (art, portraits, the people checker) and `docs/QUEST_MINIGAME_STANDARD.md` (quests).
+   - Before adding or changing any sound, follow `docs/AUDIO_STANDARD.md` (every sound goes through `window.AUDIO`; levels, voice endings and voice behavior).
 7. **This bible is locked canon. `docs/STORY_NOTES.md` is the working draft** that Erik and the bots keep editing: chapter beats as built, Ch3+ planning, questions for Erik, and the decision log. Ideas start in the notes and move here only once Erik settles them.
 
 ---

@@ -426,6 +426,16 @@ def parse_slot_check(text, rc):
 
 
 
+def parse_audio_hygiene(text, rc):
+    match = _last_match(r'audio_hygiene: (PASS|FAIL) \((\d+) violation',
+                        text)
+    if not match:
+        return None
+    fail = int(match.group(2))
+    status = 'PASS' if match.group(1) == 'PASS' and rc == 0 else 'FAIL'
+    return status, 1 if status == 'PASS' else 0, 0, fail, match.group(0)
+
+
 def parse_audio_regression(text, rc):
     match = _last_match(r'audio_regression: (\d+) PASS, (\d+) FAIL', text)
     if not match:
@@ -939,6 +949,12 @@ def run_build_checks(root, args):
         rows.append(run_checker('audio_regression', [py, arc], root, 900, parse_audio_regression))
     else:
         rows.append(Row('FAIL', 'audio_regression', 'tools/audio_check/audio_regression.py missing', 0, 0, 1))
+    # GG-415 (Ernest, Dec 30 2026): static audio hygiene, every sound goes through window.AUDIO (docs/AUDIO_STANDARD.md).
+    ahc = os.path.join(root, 'tools', 'audio_check', 'audio_hygiene.py')
+    if os.path.exists(ahc):
+        rows.append(run_checker('audio_hygiene', [py, ahc, '--site', root], root, 120, parse_audio_hygiene))
+    else:
+        rows.append(Row('FAIL', 'audio_hygiene', 'tools/audio_check/audio_hygiene.py missing', 0, 0, 1))
     msc = os.path.join(root, 'tools', 'audio_check', 'mix_spec_check.py')
     if os.path.exists(msc):
         rows.append(run_checker('mix_spec_check', [py, msc, '--site', root], root, 900, parse_mix_spec))
