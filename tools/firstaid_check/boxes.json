@@ -1,0 +1,340 @@
+{
+ "am_band": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   1048,
+   358,
+   1064,
+   403
+  ],
+  "separate": true
+ },
+ "am_clay": {
+  "size": [
+   1024,
+   1024
+  ],
+  "box": [
+   85,
+   244,
+   103,
+   293
+  ],
+  "separate": true
+ },
+ "am_hall": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   1171,
+   100,
+   1195,
+   134
+  ],
+  "separate": true
+ },
+ "am_lobby": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   685,
+   93,
+   715,
+   135
+  ],
+  "separate": true
+ },
+ "am_print": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   685,
+   93,
+   715,
+   135
+  ],
+  "separate": true
+ },
+ "am_stage": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   76,
+   395,
+   90,
+   434
+  ],
+  "separate": true
+ },
+ "cf_dining": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   188,
+   100,
+   212,
+   134
+  ],
+  "separate": true
+ },
+ "cf_kitchen": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   110,
+   93,
+   140,
+   135
+  ],
+  "separate": true
+ },
+ "cf_line": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   140,
+   93,
+   170,
+   135
+  ],
+  "separate": true
+ },
+ "dl_av": {
+  "size": [
+   864,
+   1152
+  ],
+  "box": [
+   64,
+   572,
+   84,
+   624
+  ],
+  "separate": true
+ },
+ "dl_carrels": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   910,
+   67,
+   938,
+   107
+  ],
+  "separate": true
+ },
+ "dl_copy": {
+  "size": [
+   1024,
+   1024
+  ],
+  "box": [
+   572,
+   97,
+   607,
+   143
+  ],
+  "separate": true
+ },
+ "dl_foyer": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   701,
+   89,
+   734,
+   135
+  ],
+  "separate": true
+ },
+ "dl_hall": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   165,
+   81,
+   192,
+   119
+  ],
+  "separate": true
+ },
+ "dl_office": {
+  "size": [
+   1024,
+   1024
+  ],
+  "box": [
+   933,
+   601,
+   953,
+   653
+  ],
+  "separate": true
+ },
+ "dl_peri": {
+  "size": [
+   1024,
+   1024
+  ],
+  "box": [
+   931,
+   216,
+   948,
+   263
+  ],
+  "separate": true
+ },
+ "gy_arena": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   288,
+   70,
+   312,
+   104
+  ],
+  "separate": true
+ },
+ "gy_concourse": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   487,
+   69,
+   513,
+   105
+  ],
+  "separate": true
+ },
+ "gy_foyer": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   185,
+   93,
+   215,
+   135
+  ],
+  "separate": true
+ },
+ "gy_lockers": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   94,
+   457,
+   111,
+   503
+  ],
+  "separate": true
+ },
+ "gy_side": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   185,
+   93,
+   215,
+   135
+  ],
+  "separate": true
+ },
+ "gy_trophy": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   115,
+   93,
+   145,
+   131
+  ],
+  "separate": false
+ },
+ "gy_weight": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   95,
+   428,
+   111,
+   473
+  ],
+  "separate": true
+ },
+ "sf_bay": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   185,
+   93,
+   215,
+   135
+  ],
+  "separate": true
+ },
+ "sf_lockers": {
+  "size": [
+   1152,
+   864
+  ],
+  "box": [
+   742,
+   42,
+   823,
+   146
+  ],
+  "separate": true
+ },
+ "sf_track": {
+  "size": [
+   1280,
+   720
+  ],
+  "box": [
+   1206,
+   296,
+   1220,
+   336
+  ],
+  "separate": true
+ }
+}
