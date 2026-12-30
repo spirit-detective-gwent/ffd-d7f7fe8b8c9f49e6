@@ -4,7 +4,7 @@
   "model_id": "eleven_v3",
   "note": "v6.7.41: ONLY locked Ryo Kazan v2 (R3) story clips, including 59 Library lines; all legacy Ryo v1 story lines past Nurse Office remain removed.",
   "counts": {
-    "lines": 107,
+    "lines": 108,
     "mood_barks": 0
   },
   "lines": [
@@ -999,6 +999,16 @@
       "tts_text": "And who gets the sharp side?",
       "mp3": "ryo_dull_3.mp3",
       "category": "story"
+    },
+    {
+      "id": "ryo_why_keephitting",
+      "kind": "line",
+      "source": "SCENES.why",
+      "source_kind": "dlg",
+      "text": "Then I keep hitting. Faster.",
+      "tts_text": "Then I keep hitting. Faster.",
+      "mp3": "ryo_why_keephitting.mp3",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -1406,6 +1416,11 @@
       "id": "ryo_dull_3",
       "kind": "line",
       "mp3": "ryo_dull_3.mp3"
+    },
+    "Then I keep hitting. Faster.": {
+      "id": "ryo_why_keephitting",
+      "kind": "line",
+      "mp3": "ryo_why_keephitting.mp3"
     }
   }
 }
