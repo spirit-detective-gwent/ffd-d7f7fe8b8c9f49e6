@@ -7667,7 +7667,7 @@ if (root.document && _to) {
    * cards such as "Lunch, earlier" never advance. App-switch is already covered
    * by visibilitychange, pagehide, and freeze. */
   root.addEventListener('pagehide', _freezeTimers);
-  root.addEventListener('pagehide', function () { if (!A._hidWall) A._hidWall = Date.now(); });
+  root.addEventListener('pagehide', function () { var GA = root.AUDIO && root.AUDIO.st; if (GA && !GA._hidWall) GA._hidWall = Date.now(); });
   root.document.addEventListener('freeze', _freezeTimers);
   /* v6.5.22: do not freeze on touchcancel. iOS fires this when an overlay
    * (the check-up bar, fight UI, the comment box) appears mid-touch, which
@@ -9732,6 +9732,7 @@ function rebuildContext(why) {
   CLIENTS.forEach(function (cl) { try { if (cl.onRebuild) cl.onRebuild(c, old); } catch (eC) {} });
   try { root.dispatchEvent(new CustomEvent('fff-audio-rebuilt', { detail: { why: why } })); } catch (eD) { try { root.dispatchEvent(new Event('fff-audio-rebuilt')); } catch (eE) {} }
   if (A.stormOn && A.sfxOn && A.musicOn) { try { stormBed(true, 0.4); } catch (eF) {} }
+  Object.keys(FILELOOP).forEach(function (k) { var h = FILELOOP[k]; if (h && !h.dead && h.url) { h.stop(); FILELOOP[k] = null; loopFile(k, h.url, h.opt); } });
   if (held) { A._rebuiltNeedMusic = 1; return true; } /* the PAUSED card's Resume (holdIn 'thaw') starts the song */
   restartWanted();
   holdIn('rebuild');
@@ -9780,7 +9781,7 @@ function playFile(url, opt) {
 function loopFile(key, url, opt) {
   opt = opt || {}; opt.loop = true;
   if (FILELOOP[key] || !A.ctx || fileMuted()) return;
-  var h = playFile(url, opt); FILELOOP[key] = h;
+  var h = playFile(url, opt); if (h) { h.url = url; h.opt = opt; } FILELOOP[key] = h;
 }
 function stopFile(key) { var h = FILELOOP[key]; if (!h) return; h.stop(); FILELOOP[key] = null; }
 root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, getBus: getBus, registerClient: registerClient, rebuildContext: rebuildContext, playFile: playFile, loopFile: loopFile, stopFile: stopFile, rebuilds: function () { return { n: RB.n, log: RB.log.slice(), needRebuild: !!A._needRebuild, awayMs: A._awayMs | 0 }; }, holdLayeredForKo: function () {

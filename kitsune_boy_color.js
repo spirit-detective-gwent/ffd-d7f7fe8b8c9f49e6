@@ -15587,6 +15587,6 @@ root.FFF_KBC = {
 
 /* GG-415: Kitsune BOY's two synth contexts are an AUDIO client, so a host audio rebuild / resume also recovers them (its own recovery is unchanged). */
 try { if (window.AUDIO && window.AUDIO.registerClient) window.AUDIO.registerClient({ id: 'kitsune-boy',
-  onResume: function () { try { window.FFF_KBC && window.FFF_KBC.recoverAudio && window.FFF_KBC.recoverAudio(); } catch (e) {} },
-  onRebuild: function () { try { window.FFF_KBC && window.FFF_KBC.recoverAudio && window.FFF_KBC.recoverAudio(); } catch (e) {} } }); } catch (eK) {}
+  onResume: function () { try { var K = window.FFF_KBC, S = K && K.audioState && K.audioState(); if (S && (S.baseCtx || S.v14Ctx)) K.recoverAudio(); } catch (e) {} },
+  onRebuild: function () { try { var K = window.FFF_KBC, S = K && K.audioState && K.audioState(); if (S && (S.baseCtx || S.v14Ctx)) K.recoverAudio(); } catch (e) {} } }); } catch (eK) {}
 })(window);
