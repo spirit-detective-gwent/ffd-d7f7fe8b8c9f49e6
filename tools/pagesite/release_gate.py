@@ -1034,6 +1034,17 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'life_state_check', 'tools/people_check/life_state_check.py missing', 0, 0, 1))
+    # Ernest, Dec 30 2026: Chapter 1 first-aid boxes must stay in the game. Static, no browser.
+    fac = os.path.join(root, 'tools', 'firstaid_check', 'firstaid_boxes_check.py')
+    if os.path.exists(fac):
+        rows.append(run_checker('firstaid_boxes_check', [py, fac, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS firstaid_boxes ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL firstaid_boxes ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'firstaid_boxes_check', 'tools/firstaid_check/firstaid_boxes_check.py missing', 0, 0, 1))
     # GG-422 (Ernest, Dec 30 2026): Chapter 1 v6.7.52 FPS / smoothness baseline (docs/PERF_STANDARD.md).
     # Re-measures outdoor Ch1 overworld, Library Reading Hall, and Nurse's Office at 390x844 DPR 3.
     pbc = os.path.join(root, 'tools', 'perf_check', 'perf_baseline_check.py')
