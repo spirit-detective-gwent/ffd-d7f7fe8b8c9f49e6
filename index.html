@@ -11605,7 +11605,7 @@ root.FFF_BRUISE = (function () {
   var ALIAS = { mb_lib: "mizuno", mb_art: "mai", mb_cafe: "kurata", bando: "mb_field", tut1: "stu_tanaka", tut2: "stu_mori", tut3: "stu_kimura" };
   var OW_SEVERE = { bando: 1, bully1: 1, bully2: 1, bully3: 1, bully4: 1, drum: 1, gouki: 1, hall_mon: 1, kurata: 1, mai: 1, mizuno: 1, paint: 1, stu_kimura: 1, stu_mori: 1, stu_tanaka: 1 };
   var TOK = "br1";
-  var cache = {}, cacheCid = "", curTok = -1, curKey = "", curLvl = 0, flinchLog = [];
+  var cache = {}, cacheCid = "", curTok = -1, curKey = "", curLvl = 0, preHit = null, flinchLog = [];
   var lastUrls = { stand: "", hi: "", s1: "", hurt: "", subboss: "" };
 
   function cidOf(key) {
@@ -11659,7 +11659,7 @@ root.FFF_BRUISE = (function () {
       Object.keys(ZHI_C).forEach(function (k) { if (ZHI_C[k]) ZHI_C[k].src = ""; delete ZHI_C[k]; });
       ZHI_C = {}; ZHI_B = "";
     } catch (e) {}
-    curTok = -1; curKey = ""; curLvl = 0;
+    curTok = -1; curKey = ""; curLvl = 0; preHit = null;
   }
 
   function triggerFlinch(cid, fromL, toL) {
@@ -11684,7 +11684,7 @@ root.FFF_BRUISE = (function () {
     if (!cid) return 0;
     var tok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0;
     var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
-    var foeIdx = (b && b.grp) ? (b.fi | 0) : 0;
+    var foeIdx = foeIdxOf(b);
     var fk = tok + ":" + foeIdx + ":" + cid;
     if (fk !== curKey) {
       curKey = fk; curTok = tok; curLvl = 0;
@@ -11692,6 +11692,7 @@ root.FFF_BRUISE = (function () {
     }
     var viewSide = (typeof ST !== "undefined" && ST && ST.view && ST.view[1]) ? ST.view[1] : null;
     var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
+    viewSide = liveView(viewSide, realSide);
     var hp = viewSide ? viewSide.hp : (realSide ? realSide.hp : 1);
     var max = (realSide && realSide.max) || (viewSide && viewSide.max) || 1;
     var raw = levelFor(hp, max);
@@ -11714,17 +11715,57 @@ root.FFF_BRUISE = (function () {
     return null;
   }
 
+  /* group fights: b.fi does not exist, so key the bruise level by the foe actually on the board (b.grp.indexOf(b.s[1])) */
+  function foeIdxOf(b) { if (!b || !b.grp || !b.s) return 0; var i = b.grp.indexOf(b.s[1]); return i < 0 ? 0 : i; }
+  /* between group foes ST.view can still hold the previous foe's KO snapshot (0 HP) while the new foe stands at full HP: ignore it */
+  function liveView(viewSide, realSide) { return (viewSide && realSide && realSide.hp > 0 && !(viewSide.hp > 0)) ? null : viewSide; }
+
+  function curFoeKey(cid) {
+    var tok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0;
+    var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
+    var foeIdx = foeIdxOf(b);
+    return tok + ":" + foeIdx + ":" + cid;
+  }
+
+  function beginStrike() {
+    var f = (typeof figOf === "function") ? figOf(1) : null;
+    var cid = f ? cidOf(f.key) : null;
+    if (!cid) { preHit = null; return; }
+    var fk = curFoeKey(cid);
+    if (fk !== curKey) {
+      curKey = fk; curTok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0; curLvl = 0;
+      warm(cid);
+    }
+    var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
+    var viewSide = (typeof ST !== "undefined" && ST && ST.view && ST.view[1]) ? ST.view[1] : null;
+    var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
+    var side = liveView(viewSide, realSide) || realSide;
+    var lvl = curLvl;
+    if (side && side.max > 0) lvl = Math.max(curLvl, levelFor(side.hp, side.max));
+    preHit = { key: fk, lvl: lvl };
+  }
+
+  function endStrike() { preHit = null; }
+
   function closeupImg(key) {
     var isHurt = /_hurt$/.test(key || "");
     var isS1 = /_s1$/.test(key || "");
     var cid = cidOf(key);
     if (!cid) return null;
     warm(cid);
+    var fk = curFoeKey(cid);
+    if (fk !== curKey) {
+      curKey = fk; curTok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0; curLvl = 0; preHit = null;
+    }
     var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
+    var viewSide = (typeof ST !== "undefined" && ST && ST.view && ST.view[1]) ? ST.view[1] : null;
     var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
-    var lvl = curLvl;
+    var baseLvl = (preHit && preHit.key === fk)
+      ? preHit.lvl
+      : (liveView(viewSide, realSide) && viewSide.max > 0 ? levelFor(viewSide.hp, viewSide.max) : curLvl);
+    var lvl = baseLvl;
     if (isHurt && realSide && realSide.max > 0) {
-      lvl = Math.max(curLvl, levelFor(realSide.hp, realSide.max));
+      lvl = Math.max(baseLvl, levelFor(realSide.hp, realSide.max));
     }
     if (isHurt) {
       var him = cache["hurt_" + lvl];
@@ -11769,6 +11810,7 @@ root.FFF_BRUISE = (function () {
     return {
       cid: cacheCid,
       level: curLvl,
+      preHit: preHit ? preHit.lvl : null,
       cacheKeys: Object.keys(cache),
       zhiKeys: Object.keys(ZHI_C),
       flinchCount: flinchLog.length,
@@ -11782,6 +11824,7 @@ root.FFF_BRUISE = (function () {
   return {
     cidOf: cidOf, levelFor: levelFor, warm: warm, release: release,
     sync: sync, standImg: standImg, closeupImg: closeupImg,
+    beginStrike: beginStrike, endStrike: endStrike,
     subbossUrl: subbossUrl, owKneelSwap: owKneelSwap,
     state: state, clearLog: clearLog
   };
@@ -16539,6 +16582,7 @@ function tapDbl() {
 async function doDouble() {
   if (ST.acDown) { ST.busy = true; await acDownWait('dbl'); }
   var b = ST.b; ST.busy = true; ST.ff = false; ST.anim = true; $('#btnDbl').hidden = true; if (root.BFX) try { root.BFX.flare(); } catch (e) {} /* v6.5.14 */
+  if (root.FFF_BRUISE && root.FFF_BRUISE.beginStrike) root.FFF_BRUISE.beginStrike();
   var before = snap(b), gpre = ST.gs ? E.gSnap(b, 0) : null, useful = gpre ? E.gradeUseful(b.s[0], gpre.foe) : true, fx = E.dblMove(b); if (!fx) { ST.busy = false; ST.anim = false; afterTurn(); return; }
   ST.lastFx = fx; if (gpre) E.gTrack(ST.gs, gpre, E.gSnap(b, 0), fx, useful);
   var after = snap(b); after[0].spirit = 0; ev('play:0:' + fx.card.id); rbl('dblCharge'); ev('dbl:move:' + fx.dbl + ':' + fx.blows.map(function (q) { return q.who + '=' + q.n; }).join(','));
@@ -16564,6 +16608,7 @@ async function doDouble() {
   if (b.over) { ST.shown = null; await koPhase(); return; }
   if (fx.hold) { ev('fight:hold'); var hb = $('#banner'); hb.innerHTML = '<em class="hold">' + 'Gouki won\u2019t go down while his crew stands!</em>'; hb.className = 'on'; await wait(1100); hb.className = ''; }
   if (fx.foeKO) await downPhase();
+  if (root.FFF_BRUISE && root.FFF_BRUISE.endStrike) root.FFF_BRUISE.endStrike();
   await wait(200); ST.shown = null; ST.view = null; ST.anim = false; ST.ff = false; ST.busy = false; afterTurn();
 }
 /* ---- sun3-specials v3b: Detention Slip as a COUNTER (Ernest t3240u / t3241u). Engine: applyMove arms it (b.arm); the foe's next attack is cancelled and the slip lands. ---- */
@@ -16626,6 +16671,7 @@ async function doPlay(si, mv) {
   var gpre = si === 0 && ST.gs ? E.gSnap(b, 0) : null;
   var useful = gpre ? E.gradeUseful(me, gpre.foe) : true;
   if (si === 0 && mv.sig && card && card.id === 'r_ds' && chId === 'ryo' && !root.DS_NOCOUNTER) mv.arm = 1; /* v3b: Detention Slip is a counter: it arms */
+  if (si === 0 && root.FFF_BRUISE && root.FFF_BRUISE.beginStrike) root.FFF_BRUISE.beginStrike();
   var fx = E.applyMove(b, si, mv); ST.lastFx = fx; if (mv && mv._rs) { try { mv._rs(); } catch (eRs) {} } /* GGD-362 elite: the boss's own signature and Spirit come back */
   if (gpre) E.gTrack(ST.gs, gpre, E.gSnap(b, 0), fx, useful); // v4.9 grade; a blank hand is not wasted
   var after = snap(b); if (fx.refresh) { after[si].spirit -= fx.rg; after[si].hand = 0; after[si].deck = RU.deck; if (si === 0) ST.handHold = true; }
@@ -16714,6 +16760,7 @@ async function doPlay(si, mv) {
   if (si === 0 && banIsOn() && BAN.vuln > 0 && b.s[1].hp > 0) { BAN.vuln--; if (BAN.vuln > 0) { b.s[1].stun = 1; banSetPose('kneel'); banSync(); } else if (!BAN.p2 && b.s[1].hp <= 43) { await banPhase2(); } else { await banReformSprint(); } } else if (banIsOn() && !BAN.p2 && BAN.vuln <= 0 && b.s[1].hp > 0 && b.s[1].hp <= 43) { await banPhase2(); }
   if (fx.hold) { ev('fight:hold'); var hb = $('#banner'); hb.innerHTML = '<em class="hold">' + 'Gouki won\u2019t go down while his crew stands!</em>'; hb.className = 'on'; await wait(1100); hb.className = ''; }
   if (fx.foeKO || fx.selfKO) await downPhase();
+  if (root.FFF_BRUISE && root.FFF_BRUISE.endStrike) root.FFF_BRUISE.endStrike();
   if (fx.refresh) await refreshPhase(si); else await wait(si === 1 ? 380 : 200);
   ST.shown = null; ST.view = null; ST.anim = false; ST.ff = false; ST.busy = false; afterTurn();
 }
@@ -18719,7 +18766,8 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var eFeet = Lb.P(B, [en.x, 0, en.z + (en.back || 0)]), cPel = Lb.P(B, J.pel), faceP = Lb.P(B, [en.x, 1.6, en.z]);
     if (ln > 0.01) speedLines(g, faceP.x, faceP.y, ln, W, H, 11 + Math.floor(t / 70), s.whip && t > s.whip[0]);
     var glow = s.glow ? { side: 'R', a: sample(s.glow, t), t: tReal } : null, ER = null;
-    function drawE() { ER = CH.drawEnemy(g, B, en, imgs); }
+    var _shxIm = (!s.bgFn && imgs && imgs.zhi && s.hits && s.hits.length) ? (t >= s.hits[0].t && imgs.hurt ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1 } : { fig: imgs.fig, hurt: null, zhi: 1 }) : imgs;
+    function drawE() { ER = CH.drawEnemy(g, B, en, _shxIm); }
     function drawC() { if (s.who === 'aoi') CH.drawAoi(g, B, J, { drawn: drawn, swing: s.swing ? sample(s.swing, t) : 0.05, flare: s.flare ? sample(s.flare, t) : 0 }); else { var _sm0 = root.P2.smearK; if (s.noSmear) root.P2.smearK = 0; try { CH.drawRyo(g, B, J, glow); } finally { if (s.noSmear) root.P2.smearK = _sm0; } } }
     if (eFeet.z > cPel.z) { drawE(); drawC(); } else { drawC(); drawE(); }
     /* blade trail */
@@ -20887,7 +20935,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     P2.hairLift = hairLift(r); P2.hairT = r; X.r = r;
     var lb = 0.065 + 0.045 * (r >= T.GUT && r < T.REL ? EO(seg(r, T.GUT, T.GUT + 200)) : r >= T.REL ? 1 - EO(seg(r, T.REL, T.REL + 300)) : 0); S.lb = lb;
     g.save(); g.translate(W / 2 + sx, H / 2 + sy); var zs = 1 + Math.min(0.08, Math.abs(a) / W * 2.6); g.scale(zs, zs); g.translate(-W / 2, -H / 2);
-    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (!imgs.zhi && !imgs.hi) { var _z1 = zImgs(); if (_z1 && _z1.zhi) imgs = X.imgs = _z1; } if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.HIT) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.zhi && imgs.hurt && r >= T.HIT) imgs = { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 }; else if (sh.mode === 'face' && imgs.pain && imgs.pain.face) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* celfoe phase 2: the worried face at 4x in the face shot before contact */
+    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (!imgs.zhi && !imgs.hi) { var _z1 = zImgs(); if (_z1 && _z1.zhi) imgs = X.imgs = _z1; } if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.HIT) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.zhi) imgs = (imgs.hurt && r >= T.HIT) ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 } : { fig: imgs.fig, hurt: null, zhi: 1 }; else if (sh.mode === 'face' && imgs.pain && imgs.pain.face) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* celfoe phase 2: the worried face at 4x in the face shot before contact */
     P2.forceRear = true; P2.shadowRot = true; P2.richBack = !root.FFF_PLAINBACK && !isLo(); P2.front = !root.FFF_NOFRONT; /* v5 (Erik): specials may show his front */ P2.faceExp = 'grit'; P2.lookAt = [en.x, 1.55, en.z + (en.back || 0)]; /* v6: angry, eyes on the foe */ /* Ryo is back-turned in every shot: always the back-of-head + spring hair painter (never a stump) */
     var pR = Lb.P(B, J.pel), pE = Lb.P(B, [en.x, 1.0, en.z + (en.back || 0)]); P2.foldDir = pR.x < pE.x ? -1 : 1; P2.noFold = sh.mode === 'face';
     try {
@@ -21846,7 +21894,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     P2.hairLift = hairLift(r); P2.hairT = r; X.r = r;
     var lb = 0.065 + 0.045 * (r >= T.HIT + 200 && r < T.REL ? EO(seg(r, T.HIT + 200, T.HIT + 400)) : r >= T.REL ? 1 - EO(seg(r, T.REL, T.REL + 300)) : 0); if (sh.tag === 'eyes') lb = lerp(0.1, 0.2, EO(seg(r, T.EYES, T.EYES + 120))); S.lb = lb;
     g.save(); g.translate(W / 2 + sx, H / 2 + sy); var zs = 1 + Math.min(0.08, Math.abs(a) / W * 2.6); g.scale(zs, zs); g.translate(-W / 2, -H / 2);
-    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (!imgs.zhi && !imgs.hi) { var _z2 = zImgs(); if (_z2 && _z2.zhi) imgs = X.imgs = _z2; } if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.REL) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.zhi && imgs.hurt && r >= T.REL) imgs = { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 }; else if (imgs.pain && imgs.pain.face && r >= T.HIT) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* live-rework: keep scared/worried face inside force field until exact detonation at T.REL */
+    Lb.setWH(W, H); var B = Lb.cam(sh.cam), imgs = X.imgs, R = fire(), info = X.info; if (!imgs.zhi && !imgs.hi) { var _z2 = zImgs(); if (_z2 && _z2.zhi) imgs = X.imgs = _z2; } if (imgs.hi && !imgs.pain) imgs.pain = painNow(); /* decoded after the shot began */ if (imgs.pain && r >= T.REL) imgs = { hi: sh.mode === 'face' ? imgs.pain.big : imgs.pain.small, neck: imgs.neck, pain: 1 }; else if (imgs.zhi) imgs = (imgs.hurt && r >= T.REL) ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 } : { fig: imgs.fig, hurt: null, zhi: 1 }; else if (imgs.pain && imgs.pain.face && r >= T.HIT) imgs = Object.assign({}, imgs, { hi: imgs.pain.face }); /* live-rework: keep scared/worried face inside force field until exact detonation at T.REL */
     P2.forceRear = true; P2.shadowRot = true; P2.richBack = !root.FFF_PLAINBACK; P2.front = !root.FFF_NOFRONT; /* v5 (Erik): specials may show his front */ var away = r >= T.HIT; P2.faceExp = sh.tag === 'clench' || sh.tag === 'det' ? 'grit' : 'cold'; /* Final Bell (DBL) uses the same serious face as the Detention Slip single: cold on the flick / splits, grit on the clench */ P2.lookAt = away ? [J.pel[0] * 0.5, 1.45, J.pel[2] + 3] : [en.x, 1.55, en.z + (en.back || 0)]; /* v3: cold + focused (no smirk); grit on the clench; eyes ahead once he is behind him */
     var pR = Lb.P(B, J.pel), pE = Lb.P(B, [en.x, 1.0, en.z + (en.back || 0)]); P2.foldDir = pR.x < pE.x ? -1 : 1; P2.noFold = sh.mode === 'face';
     if (sh.tag === 'swing') { var pS0 = Lb.P(B, [XF, 1, ZF]), pS1 = Lb.P(B, [XF, 1, ZC]); P2.foldDir = pS1.x < pS0.x ? -1 : 1; } /* the haymaker leans the way he charges */
@@ -22352,7 +22400,8 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   var HFBW = false; /* celfoe phase 2: the foe winces from the launcher's contact on (HFB carries its red in en.red / en.white, honoured by p2_ryo hitTint) */
   function drawFoe(g, B, en, imgs, info) {
     var prevS = P2.s; P2.inShot = true; P2.s = null; P2.tw = 0; P2.tr = 0; en = Object.assign({}, en, { wince: HFBW });
-    try { CH.drawEnemy(g, B, en, imgs); } finally { P2.s = prevS; P2.inShot = false; }
+    var useIm = (imgs && imgs.zhi) ? (HFBW && imgs.hurt ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 } : { fig: imgs.fig, hurt: null, zhi: 1 }) : imgs;
+    try { CH.drawEnemy(g, B, en, useIm); } finally { P2.s = prevS; P2.inShot = false; }
   }
   function ryoSolver(r) { return function (t) { return solveRyo(t); }; }
 
@@ -22788,7 +22837,9 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   var FIR = null; function fireR() { var R0 = root.P2_ENGX && root.P2_ENGX.R; if (R0 && R0.fire1 && R0.fire1.naturalWidth) return R0; if (!FIR) { FIR = {}; for (var i = 1; i < 4; i++) { var im = new Image(); im.decoding = 'async'; im.src = 'fire/phase' + i + '.webp'; FIR['fire' + i] = im; } } return FIR; }
   (root.requestIdleCallback || function (f) { return setTimeout(f, 1500); })(function () { fireR(); });
   function drawFoe(g, B, en, s, hitsS, imgs) { var pS = P2.s, pTw = P2.tw, pTr = P2.tr, pIn = P2.inShot, pSR = P2.shadowRot; P2.inShot = false; P2.shadowRot = true; P2.s = { hits: hitsS || [], who: 'aoi' }; P2.tw = s; P2.tr = s;
-    try { CH.drawEnemy(g, B, Object.assign({ h: FOEH }, en), imgs || X.imgs); } finally { P2.s = pS; P2.tw = pTw; P2.tr = pTr; P2.inShot = pIn; P2.shadowRot = pSR; } }
+    var useIm = imgs || X.imgs;
+    if (useIm && useIm.zhi && !useIm.pain) { var hitNow = (hitsS || []).some(function (h) { return s >= h.t; }); useIm = (hitNow && useIm.hurt) ? { fig: useIm.hurt, hurt: useIm.hurt, zhi: 1, pain: 1 } : { fig: useIm.fig, hurt: null, zhi: 1 }; }
+    try { CH.drawEnemy(g, B, Object.assign({ h: FOEH }, en), useIm); } finally { P2.s = pS; P2.tw = pTw; P2.tr = pTr; P2.inShot = pIn; P2.shadowRot = pSR; } }
   function drawAoi(g, B, J, o) { AF.draw(g, B, J, { t: o.t || 0, hairV: o.hv || [0, 0], drawn: !!o.drawn, glow: 1, bglow: o.bglow || 0, flare: o.flare || 0, swing: o.swing || 0 }); }
   /* the ponytail: the head's world velocity over 20 ms (damped, clamped, blinks ignored) + a whip on every cut (p2_aoi hairOff) */
   function hairV(B, J, Jp, s, hitsS) { var v = mul(sub(J.head, Jp.head), 1000 / 20), m = Math.hypot(v[0], v[1], v[2]); if (m > 9) v = [0, 0, 0]; else if (m > 3) v = mul(v, 3 / m); var off = mul(v, -0.028), wh = 0;
@@ -22813,7 +22864,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var cr = sh.face === 'crumple', t0 = sh.t0 || 0, ep = r - t0, heat = cr ? 0.55 : 0.4 + 0.3 * seg(ep, 0, 300) + (sh.face === 'realise2' ? 0.25 : 0), lc = sh.light || '120,225,255';
     en = Object.assign({}, en, { snap: Math.min(en.snap || 0, cr ? 0 : 0.2), rot: cr ? (en.rot || 0) * 0.3 : en.rot });
     g.fillStyle = '#0a0d14'; g.fillRect(-20, -20, W + 40, H + 40); bgDraw(g, B, W, H, true);
-    if (!X.pain) X.pain = painNow(); var hitP = cr || (hitsS || []).some(function (h) { return s >= h.t; }), imgs = X.imgs; if (!imgs.zhi && !imgs.hi && typeof zImgs === 'function') { var _z3 = zImgs(); if (_z3 && _z3.zhi) imgs = X.imgs = _z3; } var pain = (imgs.zhi && imgs.hurt && hitP) ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 } : (imgs.zhi ? imgs : (X.pain && hitP ? { hi: X.pain.big, neck: imgs.neck, pain: 1 } : (X.pain && X.pain.face ? Object.assign({}, imgs, { hi: X.pain.face }) : imgs))), /* celfoe phase 2: the wince from her first contact, not only the crumple */ im = pain.hi || pain.fig, A = faceAnchor(B, en, im, X.info), fc = A.face, hs = A.hs;
+    if (!X.pain) X.pain = painNow(); var hitP = cr || (hitsS || []).some(function (h) { return s >= h.t; }), imgs = X.imgs; if (!imgs.zhi && !imgs.hi && typeof zImgs === 'function') { var _z3 = zImgs(); if (_z3 && _z3.zhi) imgs = X.imgs = _z3; } var pain = (imgs.zhi && imgs.hurt && hitP) ? { fig: imgs.hurt, hurt: imgs.hurt, zhi: 1, pain: 1 } : (imgs.zhi ? { fig: imgs.fig, hurt: null, zhi: 1 } : (X.pain && hitP ? { hi: X.pain.big, neck: imgs.neck, pain: 1 } : (X.pain && X.pain.face ? Object.assign({}, imgs, { hi: X.pain.face }) : imgs))), /* celfoe phase 2: the wince from her first contact, not only the crumple */ im = pain.hi || pain.fig, A = faceAnchor(B, en, im, X.info), fc = A.face, hs = A.hs;
     g.save(); g.globalCompositeOperation = 'lighter'; var lg = g.createRadialGradient(-W * 0.1, H * 1.05, 10, -W * 0.1, H * 1.05, H * 0.95); lg.addColorStop(0, 'rgba(' + lc + ',' + (0.45 * heat) + ')'); lg.addColorStop(1, 'rgba(' + lc + ',0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); g.restore();
     g.save(); g.translate((W * 0.5 - fc.x) * 0.85, (H * 0.42 - fc.y) * 0.85);
     if (cr) focusLines(g, W, H, fc.x, fc.y, 0.85, 'rgba(240,252,255,.95)', 70, 5 + Math.floor(r / 90), 0.24);
