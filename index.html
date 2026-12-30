@@ -11555,7 +11555,7 @@ root.FFF_BRUISE = (function () {
     if (!cid) return 0;
     var tok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0;
     var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
-    var foeIdx = (b && b.grp) ? (b.fi | 0) : 0;
+    var foeIdx = foeIdxOf(b);
     var fk = tok + ":" + foeIdx + ":" + cid;
     if (fk !== curKey) {
       curKey = fk; curTok = tok; curLvl = 0;
@@ -11563,6 +11563,7 @@ root.FFF_BRUISE = (function () {
     }
     var viewSide = (typeof ST !== "undefined" && ST && ST.view && ST.view[1]) ? ST.view[1] : null;
     var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
+    viewSide = liveView(viewSide, realSide);
     var hp = viewSide ? viewSide.hp : (realSide ? realSide.hp : 1);
     var max = (realSide && realSide.max) || (viewSide && viewSide.max) || 1;
     var raw = levelFor(hp, max);
@@ -11585,10 +11586,15 @@ root.FFF_BRUISE = (function () {
     return null;
   }
 
+  /* group fights: b.fi does not exist, so key the bruise level by the foe actually on the board (b.grp.indexOf(b.s[1])) */
+  function foeIdxOf(b) { if (!b || !b.grp || !b.s) return 0; var i = b.grp.indexOf(b.s[1]); return i < 0 ? 0 : i; }
+  /* between group foes ST.view can still hold the previous foe's KO snapshot (0 HP) while the new foe stands at full HP: ignore it */
+  function liveView(viewSide, realSide) { return (viewSide && realSide && realSide.hp > 0 && !(viewSide.hp > 0)) ? null : viewSide; }
+
   function curFoeKey(cid) {
     var tok = (typeof ST !== "undefined" && ST) ? (ST._matchTok | 0) : 0;
     var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
-    var foeIdx = (b && b.grp) ? (b.fi | 0) : 0;
+    var foeIdx = foeIdxOf(b);
     return tok + ":" + foeIdx + ":" + cid;
   }
 
@@ -11604,7 +11610,7 @@ root.FFF_BRUISE = (function () {
     var b = (typeof ST !== "undefined" && ST && ST.b) ? ST.b : null;
     var viewSide = (typeof ST !== "undefined" && ST && ST.view && ST.view[1]) ? ST.view[1] : null;
     var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
-    var side = viewSide || realSide;
+    var side = liveView(viewSide, realSide) || realSide;
     var lvl = curLvl;
     if (side && side.max > 0) lvl = Math.max(curLvl, levelFor(side.hp, side.max));
     preHit = { key: fk, lvl: lvl };
@@ -11627,7 +11633,7 @@ root.FFF_BRUISE = (function () {
     var realSide = (b && b.s && b.s[1]) ? b.s[1] : null;
     var baseLvl = (preHit && preHit.key === fk)
       ? preHit.lvl
-      : (viewSide && viewSide.max > 0 ? levelFor(viewSide.hp, viewSide.max) : curLvl);
+      : (liveView(viewSide, realSide) && viewSide.max > 0 ? levelFor(viewSide.hp, viewSide.max) : curLvl);
     var lvl = baseLvl;
     if (isHurt && realSide && realSide.max > 0) {
       lvl = Math.max(baseLvl, levelFor(realSide.hp, realSide.max));
