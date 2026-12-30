@@ -636,19 +636,19 @@
       "source_kind": "dlg",
       "text": "Feel that? The air went a little lighter when that bully dropped.",
       "tts_text": "Feel that? The air went a little lighter when that bully dropped.",
-      "wav": "aoi_line_41.wav",
-      "mp3": "aoi_line_41.mp3",
+      "wav": "aoi_line_41_v2.wav",
+      "mp3": "aoi_line_41_v2.mp3",
       "credits": 32,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.92,
-        "peak_dbfs": -1,
-        "rms_dbfs": -17.65,
+        "duration_sec": 3.8,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -19.7,
         "clipped_samples": 0,
-        "bytes": 376364
+        "bytes": 364844
       },
-      "mp3_bytes": 23996,
+      "mp3_bytes": 61868,
       "category": "story"
     },
     {
@@ -9163,8 +9163,8 @@
       "id": "aoi_line_40"
     },
     "Feel that? The air went a little lighter when that bully dropped.": {
-      "wav": "aoi_line_41.wav",
-      "mp3": "aoi_line_41.mp3",
+      "wav": "aoi_line_41_v2.wav",
+      "mp3": "aoi_line_41_v2.mp3",
       "kind": "line",
       "id": "aoi_line_41"
     },
