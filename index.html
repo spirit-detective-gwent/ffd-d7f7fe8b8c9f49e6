@@ -26828,7 +26828,21 @@ function aoiFaceUnified(a, r, dt) {
      diagonal leg or a one-frame nudge does not turn her and turn back. */
   if (a._ufDir == null) a._ufDir = a.dir;
   var tr = a._ftr || (a._ftr = []);
-  if (dist > 0.05) {
+  var _rAligned = false;
+  if (r.moving && !a._lane && dist >= 0.2 && Math.hypot(a.x - r.x, a.y - r.y) <= 240) {
+    /* GG-410: while following a moving leader, face his travel direction unless Aoi's own motion this frame opposes it
+       (e.g. perpendicular trail-corner catch-up or lane rejoin stays aligned with the leader's travel, while genuine backward travel still uses the RL-20 history). */
+    var _rv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
+    var _fv2 = a._ufDir === 2 ? [1, 0] : a._ufDir === 1 ? [-1, 0] : a._ufDir === 0 ? [0, 1] : [0, -1];
+    var _keepCur = r.dir !== a._ufDir && r.dir === a._ufPrev && a._ufChgT != null && (W.t - a._ufChgT) < 1.05 && !(dist >= 0.3 && dx * _fv2[0] + dy * _fv2[1] < -0.25 * dist);
+    if (_keepCur) {
+      _rAligned = true; a._ftr = [];
+    } else if (!(dist >= 0.3 && dx * _rv[0] + dy * _rv[1] < -0.25 * dist)) {
+      if (r.dir !== a._ufDir) { a._ufPrev = a._ufDir; a._ufChgT = W.t; }
+      a._ufDir = r.dir; a._ftr = []; a._rFaceT = W.t; _rAligned = true;
+    }
+  }
+  if (!_rAligned && dist > 0.05) {
     var _fv = a._ufDir === 2 ? [1, 0] : a._ufDir === 1 ? [-1, 0] : a._ufDir === 0 ? [0, 1] : [0, -1];
     /* GG-410 reversal flush: if this frame's movement clearly opposes her facing, drop stale history pointing the old way,
        then turn once cumulative opposing travel reaches 1.9 px (while leader moves) or 2.0 px across >= 2 frames (while
@@ -26850,19 +26864,8 @@ function aoiFaceUnified(a, r, dt) {
       var want = wantHz ? (sx < 0 ? 1 : 2) : (sy < 0 ? 3 : 0);
       if (want !== a._ufDir) { a._ufPrev = a._ufDir; a._ufChgT = W.t; a._ufDir = want; a._ftr = [[dx, dy]]; }
     }
-  } else {
+  } else if (!_rAligned) {
     if (tr.length) a._ftr = [];
-  }
-  if (r.moving && !a._lane && dist >= 0.2 && Math.hypot(a.x - r.x, a.y - r.y) <= 240) {
-    /* GG-410: while following a moving leader, face his travel direction unless Aoi's own motion this frame opposes it
-       (e.g. perpendicular trail-corner catch-up or lane rejoin stays aligned with the leader's travel, while genuine backward travel still uses the RL-20 history). */
-    var _rv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
-    var _fv2 = a._ufDir === 2 ? [1, 0] : a._ufDir === 1 ? [-1, 0] : a._ufDir === 0 ? [0, 1] : [0, -1];
-    var _keepCur = r.dir !== a._ufDir && r.dir === a._ufPrev && a._ufChgT != null && (W.t - a._ufChgT) < 1.05 && !(dist >= 0.3 && dx * _fv2[0] + dy * _fv2[1] < -0.25 * dist);
-    if (!_keepCur && !(dist >= 0.3 && dx * _rv[0] + dy * _rv[1] < -0.25 * dist)) {
-      if (r.dir !== a._ufDir) { a._ufPrev = a._ufDir; a._ufChgT = W.t; }
-      a._ufDir = r.dir; a._ftr = []; a._rFaceT = W.t;
-    }
   }
   if (a._lane && a._laneFace != null && dist >= 0.2) {
     var _lv = a._laneFace === 2 ? [1, 0] : a._laneFace === 1 ? [-1, 0] : a._laneFace === 0 ? [0, 1] : [0, -1];
