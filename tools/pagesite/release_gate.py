@@ -1014,6 +1014,28 @@ def run_build_checks(root, args):
     else:
         rows.append(Row('FAIL', 'ch1_face_check', 'tools/scene_check/ch1_face_check.py missing', 0, 0, 1))
 
+    # GG-419 (Ernest, Dec 30 2026): life-state rule. A character taken or killed in the story (Ota, drained in Gouki's
+    # Nurse's Office raid) must never spawn alive afterwards (the Class 1-A OTA_NPC ghost). Static, no browser.
+    lsc = os.path.join(root, 'tools', 'people_check', 'life_state_check.py')
+    if os.path.exists(lsc):
+        rows.append(run_checker('life_state_check', [py, lsc, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'life_state_check', 'tools/people_check/life_state_check.py missing', 0, 0, 1))
+    # GG-419 (Ernest, Dec 30 2026): scene-door rule. During a scripted scene the door-hold never re-places actors. Static.
+    sdc = os.path.join(root, 'tools', 'scene_check', 'scene_door_rule_check.py')
+    if os.path.exists(sdc):
+        rows.append(run_checker('scene_door_rule_check', [py, sdc, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'scene_door_rule_check', 'tools/scene_check/scene_door_rule_check.py missing', 0, 0, 1))
+
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.
     ffx = os.path.join(root, 'tools', 'voice_check', 'ffx_silence_check.py')

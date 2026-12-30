@@ -30674,7 +30674,7 @@ function toast(t) { if (typeof commentHide === 'function') commentHide(); var f 
 
     nurse: {
       curtain: [A("Behind the drawn curtain: an empty cot and a blanket on the floor. This is where she hid.")],
-      cot: [A('The other cot. If you get knocked out, this is where you wake up.')],
+      get cot() { /* GG-419 (Ernest, Dec 30 2026): Aoi's lower-cot look lines while Ota rests there, and after Gouki's raid */ var sc = (typeof SAVE !== 'undefined' && SAVE && SAVE.sc) || {}; var gone = !!(sc.raid || sc.rdDead); if (sc.otaBed && !gone) return [A('Ota\u2019s still gray. But he\u2019s breathing steady now. Let him rest.')]; if (sc.otaBed && gone) return [A('This was Ota\u2019s cot. He was getting better\u2026 he never stood a chance.')]; return [A('The other cot. If you get knocked out, this is where you wake up.')]; },
       stool: [A('You set the stool upright. It wobbles and tips over again.')],
       cabinet: [A('Medicine cabinet. Bandages, ice packs. Labels in very neat handwriting.')]
     },
@@ -33994,15 +33994,15 @@ function opnOtaGo(next) { var O = opnS(), o = O.ota; if (!o) { next(); return; }
  *    down the school hallway to the nurse's door, talking on the walk (BOND_HALL). opnHallEnd waits for the arrival.
  *    NG+ skip (no staging): the same walk without Ota. */
 var OPN_HALL = { x0: 150, y: 334, d: 22, sp: 190, x1: 1846 };/* patch7g (t3276u): sit just inside, left of the door against the chalkboard wall; bed is the lower cot */var OPN_OTA = { sit: [108, 575], bed: [448, 500], lieAt: [482, 445], lieW: 28, lieH: 84 /* ch1-script #5: Ryo-sized, head on the pillow (was [482, 520] 36x108) */, nKneel: [10, 0], walk: 160, talkN: [378, 505], talkR: [408, 548], talkA: [358, 558] };
-function opnHall(next) { var gen = W.scGen | 0, O = W.opn, had = !!(O && O.ota && O.ota.el.parentNode); ev('world:open:hall'); W.opnHallOk = 0; W.opnHallCb = null;
+function opnHall(next) { W.sceneDoor = 1; /* GG-419: the scene places everyone; the door-hold must not move Aoi */ var gen = W.scGen | 0, O = W.opn, had = !!(O && O.ota && O.ota.el.parentNode); ev('world:open:hall'); W.opnHallOk = 0; W.opnHallCb = null;
   intFade(function () { if (!scOk(gen)) return; if (had) { O.ota.el.remove(); O.ota = null; } opnPrintsOff(O);
     var om = W.opMus; W.opMus = 1; /* the opening's music carries on into the hall */ intGo('hall', { at: [OPN_HALL.x0, OPN_HALL.y - OPN_HALL.d, 2] }); W.opMus = om; W.cut = 1; cinBars(1);
     var r = W.ryo, a = W.aoi, y = OPN_HALL.y, x0 = OPN_HALL.x0, x1 = OPN_HALL.x1, o = null, dd; dd = OPN_HALL.d; r.x = x0; r.y = y - dd; a.x = x0 + 4; a.y = y + dd; r.v = a.v = 0; r.moving = a.moving = false; r.run = a.run = false; r.lean = a.lean = 0; r.dir = a.dir = 2; animWalk(r, 0); animWalk(a, 0); place(r, 0); place(a, 0); resetTrail(r.x, r.y, 2);
     if (had && IMG[OGM.ota + '_map']) { o = intSprite(OGM.ota + '_map', SPH, 'opnota'); o.el.classList.add('cut', 'ohol'); o.x = x0; o.y = y; o.lean = -8; o.run = false; o.runK = 0; place(o, 0); O.ota = o; ev('world:open:hall:carry'); }
     camera(true); ev('world:open:hall:in');
-    var L = [{ s: r, to: [x1, y - dd], sp: OPN_HALL.sp, run: 0, delay: 380 }, { s: a, to: [x1 + 4, y + dd], sp: OPN_HALL.sp, run: 0, delay: 380 }];
+    var L = [{ s: r, to: [x1, y - dd], sp: OPN_HALL.sp, run: 0, delay: 0 }, { s: a, to: [x1 + 4, y + dd], sp: OPN_HALL.sp, run: 0, delay: 0 }];
     if (o) { L[0].carry = o; L[0].cdx = 0; L[0].cdy = dd; }
-    if (o && osupOk()) { var T3 = osupMake(r, a, o, 0, 'ota_sup'); ev('world:open:sup:hall'); osupGo(T3, [[x1, y]], OSUP.hall, { delay: 380 }, function () { if (!scOk(gen)) return; osupStand(T3); resetTrail(r.x, r.y, 2);
+    if (o && osupOk()) { var T3 = osupMake(r, a, o, 0, 'ota_sup'); ev('world:open:sup:hall'); osupGo(T3, [[x1, y]], OSUP.hall, { delay: 0 }, function () { if (!scOk(gen)) return; osupStand(T3); resetTrail(r.x, r.y, 2);
       ev('world:open:hall:door'); W.opnHallOk = 1; var cb = W.opnHallCb; W.opnHallCb = null; if (cb) cb(); }); return; } /* intro-run */
     opnMove(L, function () { if (!scOk(gen)) return; if (o) { o.x = r.x; o.y = r.y + dd; o.run = false; o.runK = 0; place(o, 0); } r.dir = a.dir = 3; animWalk(r, 0); animWalk(a, 0); place(r, 0); place(a, 0); resetTrail(r.x, r.y, 3);
       ev('world:open:hall:door'); W.opnHallOk = 1; var cb = W.opnHallCb; W.opnHallCb = null; if (cb) cb(); }); },
@@ -34010,7 +34010,7 @@ function opnHall(next) { var gen = W.scGen | 0, O = W.opn, had = !!(O && O.ota &
 function opnHallEnd(next) { ev('world:open:hall:end'); if (W.opnHallOk) { next(); return; } W.opnHallCb = function () { opnT(next, 250); }; }
 /* patch7g (t3276u): the hall carry continues through the door. Fade into the office still holding Ota,
  * set him down just inside (seated, gray), then walk to the bullies; nurse1 starts after that. */
-function opnIntoNurse(next) { ev('world:open:office'); W.cut = 1; W.dlg = true; W.opnAfterCb = next;
+function opnIntoNurse(next) { W.sceneDoor = 1; /* GG-419 */ ev('world:open:office'); W.cut = 1; W.dlg = true; W.opnAfterCb = next;
   var O = W.opn; W.opnCarryIn = !!(O && O.ota && O.ota.el && O.ota.el.parentNode);
   if (O && O.ota) { var oel = O.ota.el; O.ota = null; if (oel) { if (W.osupT && W.osupT.o && W.osupT.o.el === oel) W.osupOel = oel; else oel.remove(); } } opnPrintsOff(O); /* review r2: with the trio he stays on screen until the fade is black */
   var om = W.opMus; W.opMus = 1; intFade(function () { if (om != null) W.opMus = om; if (W.osupOel) { W.osupOel.remove(); W.osupOel = null; } if (W.osupT) osupEnd(W.osupT); /* intro-run: the hall trio lets go behind the fade; the office walk-in makes its own */ ev('world:open:office:in'); roomIn(); });
@@ -34028,13 +34028,13 @@ function opnOfficeIn() { var gen = W.scGen | 0, D = INT.room, r = W.ryo, a = W.a
   if (o && osupOk()) { osupOffice(o, r, a, [ix, midY], sit, D, gen); return; } /* intro-run */
   if (o) { L0[0].carry = o; L0[0].cdx = dd; L0[0].cdy = 0; }
   opnMove(L0, function () { if (!scOk(gen)) return;
-    if (!o) { ev('world:open:office:tofoes'); opnMove([{ s: r, to: [D.stage[0] - 20, D.stage[1]], sp: sp, run: 0 }, { s: a, to: [D.stage[0] + 24, D.stage[1] + 4], sp: sp, run: 0, delay: 80 }], function () { if (!scOk(gen)) return; opnFace(r, D.nurseFirst[0], D.nurseFirst[1]); opnFace(a, D.nurseFirst[0], D.nurseFirst[1]); resetTrail(r.x, r.y, 3); cinBars(0); W.cut = 0; ev('world:open:office:ready'); firstScene(false); }); return; }
+    if (!o) { ev('world:open:office:tofoes'); opnMove([{ s: r, to: [D.stage[0] - 20, D.stage[1]], sp: sp, run: 0 }, { s: a, to: [D.stage[0] + 24, D.stage[1] + 4], sp: sp, run: 0, delay: 80 }], function () { if (!scOk(gen)) return; opnFace(r, D.nurseFirst[0], D.nurseFirst[1]); opnFace(a, D.nurseFirst[0], D.nurseFirst[1]); resetTrail(r.x, r.y, 3); cinBars(0); W.cut = 0; W.sceneDoor = 0; /* GG-419: scene over, doors own placement again */ ev('world:open:office:ready'); firstScene(false); }); return; }
     /* set him down just inside, seated against the wall, legs on the floor */
     var L1 = [{ s: r, to: [sit[0] + dd, sit[1]], sp: sp, run: 0, carry: o, cdx: -dd, cdy: 0 }, { s: a, to: [sit[0] + dd + 28, sit[1] + 4], sp: sp, run: 0, delay: 60 }];
     opnMove(L1, function () { if (!scOk(gen)) return; o.x = sit[0]; o.y = sit[1]; o.lean = 0; opnSit(o, 1); ev('world:open:ota:set'); SAVE.sc = SAVE.sc || {}; SAVE.sc.otaIn = 1; save();
       opnT(function () { if (!scOk(gen)) return; ev('world:open:office:tofoes');
         opnMove([{ s: r, to: [D.stage[0] - 20, D.stage[1]], sp: sp, run: 0 }, { s: a, to: [D.stage[0] + 24, D.stage[1] + 4], sp: sp, run: 0, delay: 80 }], function () { if (!scOk(gen)) return;
-          opnFace(r, D.nurseFirst[0], D.nurseFirst[1]); opnFace(a, D.nurseFirst[0], D.nurseFirst[1]); resetTrail(r.x, r.y, 3); cinBars(0); W.cut = 0; ev('world:open:office:ready'); firstScene(false); }); }, 280); }); }); }
+          opnFace(r, D.nurseFirst[0], D.nurseFirst[1]); opnFace(a, D.nurseFirst[0], D.nurseFirst[1]); resetTrail(r.x, r.y, 3); cinBars(0); W.cut = 0; W.sceneDoor = 0; /* GG-419: scene over, doors own placement again */ ev('world:open:office:ready'); firstScene(false); }); }, 280); }); }); }
 function roomOtaSeat() { if (W.intOta && W.intOta.el && W.intOta.el.parentNode) return W.intOta;
   if (!(SAVE.sc && (SAVE.sc.otaIn || SAVE.sc.otaBed))) return null;
   if (!IMG[OGM.ota + '_map']) return null;
@@ -34247,10 +34247,10 @@ function osupTrio(r, a, o) { var T = W.osupT && W.osupT.o === o ? W.osupT : null
   T.r = r; osupSet(r, 1); osupSet(o, 1, 'ota_sup'); osupLay(T); ev('world:open:sup:make:3'); return T; }
 /* the office: in through the door, over to the seat by the wall; set him down there, and Ryo and Aoi let go */
 function osupOffice(o, r, a, mid, sit, D, gen) { var sp = OSUP.room, T = osupMake(r, a, o, -Math.PI / 2, 'ota_sup'); ev('world:open:sup:office');
-  osupGo(T, [mid, sit], sp, { delay: 120 }, function () { if (!scOk(gen)) return; osupTurn(T, Math.PI / 2, function () { opnT(function () { if (!scOk(gen)) return; osupEnd(T); o.x = sit[0]; o.y = sit[1]; o.lean = 0; opnSit(o, 1); ev('world:open:ota:set'); SAVE.sc = SAVE.sc || {}; SAVE.sc.otaIn = 1; save();
+  osupGo(T, [mid, sit], sp, { delay: 0 }, function () { if (!scOk(gen)) return; osupTurn(T, Math.PI / 2, function () { opnT(function () { if (!scOk(gen)) return; osupEnd(T); o.x = sit[0]; o.y = sit[1]; o.lean = 0; opnSit(o, 1); ev('world:open:ota:set'); SAVE.sc = SAVE.sc || {}; SAVE.sc.otaIn = 1; save();
     opnT(function () { if (!scOk(gen)) return; ev('world:open:office:tofoes');
       opnMove([{ s: r, to: [D.stage[0] - 20, D.stage[1]], sp: OPN_OTA.walk, run: 0 }, { s: a, to: [D.stage[0] + 24, D.stage[1] + 4], sp: OPN_OTA.walk, run: 0, delay: 80 }], function () { if (!scOk(gen)) return;
-        opnFace(r, D.nurseFirst[0], D.nurseFirst[1]); opnFace(a, D.nurseFirst[0], D.nurseFirst[1]); resetTrail(r.x, r.y, 3); cinBars(0); W.cut = 0; ev('world:open:office:ready'); firstScene(false); }); }, 280); }, 250); }); }); }
+        opnFace(r, D.nurseFirst[0], D.nurseFirst[1]); opnFace(a, D.nurseFirst[0], D.nurseFirst[1]); resetTrail(r.x, r.y, 3); cinBars(0); W.cut = 0; W.sceneDoor = 0; /* GG-419: scene over, doors own placement again */ ev('world:open:office:ready'); firstScene(false); }); }, 280); }, 250); }); }); }
 /* @@INTRO_RUN_END */
 /* the fights */
 function tutorial(k) { // sun3-ch1: 0 = Fight A, 1 = the cut + Fight B, 2 = the aftermath + the Bond choice + the escape
@@ -34430,7 +34430,7 @@ var NURSE_TXT = {
     ['bully1', 'Door\u2019s open now, Sensei. You\u2019re coming up to the gym.', { mood: 'angry' }],
     ['nurse', 'Let go of me! I kept the clinic shut\u2014I\u2019m not going up there!', { mood: 'sad' }],
     ['bully2', 'Nobody stays behind closed doors. G\u014dki wants everyone on the court.', { mood: 'neutral' }],
-    ['bully4', 'Look who walked in. The delinquent and the new girl who wouldn\u2019t bend.', { mood: 'neutral' }],
+    ['bully4', 'Look who walked in. The delinquent and a new girl.', { mood: 'neutral' }], /* GG-412 (Ernest approved) */
     ['ryo', 'Hands off the nurse! Three of you dragging her out? That\u2019s low, even for this school.', { hype: 1, mood: 'neutral' }],
     ['aoi', 'Sensei, get behind the desk. We\u2019ll handle this.', { mood: 'neutral' }],
     ['bully1', 'Wrong office, Kazan. You\u2019re both coming up to the gym too.', { mood: 'neutral' }],
@@ -34479,7 +34479,7 @@ var NURSE_TXT = {
   spot: { cabinet: 'Medicine cabinet. Bandages, ice packs, a lot of labels in very neat handwriting.',
     vend: 'The drink machine in the corner is sold out. Every single slot.',
     curtain: 'The top cot, behind the folding rail. If you get knocked out, this is where you wake up.',
-    get cot() { return (SAVE.sc && SAVE.sc.otaBed && !(typeof otaLeftBed === 'function' && otaLeftBed())) ? 'Ota is awake, pale, propped on the pillow. The nurse wants him left to rest.' : (SAVE.sc && SAVE.sc.otaBed) ? 'The lower cot is stripped. The sheet is folded at the foot, and nobody says his name.' : 'The lower cot. Empty.'; },
+    get cot() { return (SAVE.sc && SAVE.sc.otaBed && !(typeof otaLeftBed === 'function' && otaLeftBed())) ? 'Ota\u2019s still gray. But he\u2019s breathing steady now. Let him rest.' : (SAVE.sc && SAVE.sc.otaBed) ? 'This was Ota\u2019s cot. He was getting better\u2026 he never stood a chance.' : 'The lower cot. Empty.'; },
     stool: 'You set the stool upright. It wobbles and tips over again.' }
 };
 SCENES.drift = NURSE_TXT.drift; SCENES.nurse1 = NURSE_TXT.enter1; SCENES.nurse2 = NURSE_TXT.after1; SCENES.nurse3 = NURSE_TXT.after1b; SCENES.nurse4 = []; /* v4.14: the lines come from healedLines() */ SCENES.reveal = NURSE_TXT.reveal;
@@ -35038,7 +35038,8 @@ function doorSettle() { try { doorAoiSnap(); [W.ryo, W.aoi].forEach(function (s)
 function doorPinAoi() { /* CH2-PLAYTEST-FIX #3 (Chained Echoes) + Release 3B: hold Aoi's revealed spot during fade lift, and cancel immediately if the active room changes so old-room coordinates can never pull her back */
   var a = W.aoi; if (!a || !a.el) return; var x = a.x, y = a.y, t0 = performance.now(), rid = W.inside ? W.inside.id : '';
   (function hold() { var curRid = W.inside ? W.inside.id : ''; if (!W.aoi || W.aoi !== a || curRid !== rid || W.g38Ring || performance.now() - t0 > 480 || (W.ryo && W.ryo.moving) || W.ambOn || (W.c2a || []).some(function (q) { return q.s === a; })) return; if (a.x !== x || a.y !== y) { a.x = x; a.y = y; a.v = 0; a.moving = false; try { animWalk(a, 0); place(a, 0); } catch (e) {} } requestAnimationFrame(hold); })(); }
-function doorHold(reveal) { var n = 0, go = function () { if (n++) return; doorSettle(); requestAnimationFrame(function () { doorSettle(); ev('world:door:reveal'); reveal(); doorPinAoi(); }); };
+function sceneOwnsDoor() { return !!W.sceneDoor; } /* GG-419 scene-door rule (Ernest, Dec 30 2026): while a scripted scene owns placement, the door-hold never re-places Ryo / Aoi; normal doors keep the door-hold */
+function doorHold(reveal) { var n = 0, go = function () { if (n++) return; if (sceneOwnsDoor()) { try { if (typeof camera === 'function') camera(true); } catch (eO) {} ev('world:door:scene:owns'); } else doorSettle(); requestAnimationFrame(function () { if (!sceneOwnsDoor()) doorSettle(); ev('world:door:reveal'); reveal(); if (!sceneOwnsDoor()) doorPinAoi(); }); };
   requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(go, root.FFF_HALL_MS != null ? Math.min(DOOR_HOLD, 40) : DOOR_HOLD); }); }); setTimeout(go, 700); /* hidden tab: rAF may not run; never strand the black */ }
 /* switch the engine onto interior map id; o: { at: [x, y, dir], mode } */
 /* v4.42 #3 (Ernest): no more students lined up outside the doors. Classrooms 1-A, 1-B and the Music room open into small drawn
@@ -35076,7 +35077,7 @@ var OTA_NPC = { room: 'c1a', x: 400, y: 500, fa: Math.PI / 2, lines: [
   ['ota', 'Don\u2019t go near Gouki. Not after what I saw.'],
   ['ota', 'I\u2019ll stay here. Just\u2026 give me a minute.']
 ] };
-function otaNpcSpawn() { var id = W.inside && W.inside.id; if (id !== OTA_NPC.room || !otaLeftBed()) return null;
+function otaNpcSpawn() { return null; /* GG-419 (Ernest, Dec 30 2026): Ota is drained by Gouki in the raid; he never stands alive in Class 1-A afterwards (life-state rule, docs/PEOPLE_STANDARD.md) */ var id = W.inside && W.inside.id; if (id !== OTA_NPC.room || !otaLeftBed()) return null;
   if ((W.intStu || []).some(function (s) { return s.el && s.el.dataset.npc === 'ota'; })) return null;
   var s = typeof stuSprite0 === 'function' ? stuSprite0('art_stu', 1) : null; if (!s) return null;
   s.el.dataset.npc = 'ota'; s.el.classList.add('hstu'); s.lines = OTA_NPC.lines; s.x = OTA_NPC.x; s.y = OTA_NPC.y;
