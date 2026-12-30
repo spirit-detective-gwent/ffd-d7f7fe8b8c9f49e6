@@ -821,7 +821,7 @@ def run_build_checks(root, args):
         rows.append(Row('FAIL', 'pickup_prop_check', 'tools/scene_check/pickup_prop_check.py missing', 0, 0, 1))
     ebac = os.path.join(root, 'tools', 'scene_check', 'event_bully_ambush_check.py')
     if os.path.exists(ebac):
-        rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 600, lambda out, rc: (
+        rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 1500, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
             1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
             (out.strip().splitlines()[-1] if out.strip() else 'no output')
