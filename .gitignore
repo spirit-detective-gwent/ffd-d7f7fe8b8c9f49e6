@@ -6,3 +6,4 @@ tools/cheapshot/bodytypes.json
 # never-commit (release cleanup)
 /AGENTS.md
 /review/props/
+__pycache__/
