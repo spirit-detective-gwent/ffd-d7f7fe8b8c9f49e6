@@ -17,6 +17,7 @@ Source tags used below:
 4. **Characters are permanent by default.** A named character who has appeared keeps the same name, look, voice and history in later chapters unless Erik says otherwise. Dead characters stay dead (Ota, Sota).
 5. **Checking order** before you commit any story text: names (section 3), voice (section 4), knowledge (what has this character seen yet?), faction and corruption state for that street or chapter (section 5), then whether it touches section 9 or 10.
 6. Pair this with `docs/PEOPLE_STANDARD.md` (art, portraits, the people checker) and `docs/QUEST_MINIGAME_STANDARD.md` (quests).
+   - Before adding or changing any sound, follow `docs/AUDIO_STANDARD.md` (every sound goes through `window.AUDIO`; levels, voice endings and voice behavior).
 7. **This bible is locked canon. `docs/STORY_NOTES.md` is the working draft** that Erik and the bots keep editing: chapter beats as built, Ch3+ planning, questions for Erik, and the decision log. Ideas start in the notes and move here only once Erik settles them.
 
 ---
@@ -438,6 +439,13 @@ All dialogue and player-facing UI text uses clear, everyday words. **Old-fashion
 - Kaneda's and Tsuge's Tower roles in detail.
 - ~~Confirm "Minato" as a character~~ Closed: Minato is a place name only (Erik canon, Dec 14, 2026).
 
+## Death / taken list (GG-419, Ernest, Dec 30, 2026)
+Characters who are taken or die in the story. After the listed event they must never appear alive anywhere (People Standard, life-state rule). Checked by `tools/people_check/life_state_check.py`.
+
+| Character | Event | Story flag after the event | Must not appear alive after |
+|---|---|---|---|
+| Ota | Gouki's raid on the Nurse's Office: Gouki drains him in the lower cot | `SAVE.sc.raid` set; `SAVE.sc.rdDead === 'ota'` | The raid. He stays in the lower cot until then; afterwards the cot is empty and the Class 1-A `OTA_NPC` no longer spawns. |
+
 ## Changelog
 - 2026-12-14: first draft (GGD-373).
 - 2026-12-14: added Erik's t2404u answers: the tone rule, Jin over Tetsu, Arai Sota. Contradictions 1 and 4 are resolved; open questions trimmed.
@@ -448,3 +456,4 @@ All dialogue and player-facing UI text uses clear, everyday words. **Old-fashion
 - 2026-12-14: §7b: Erik approved the eating games (3:08 PM ET); they are recorded as the model for food and drink minigames (GGD-378).
 - 2026-12-14: Plain language rule (t2466u, t2467u): old or obscure words banned, modern terms and slang allowed, Genji exempt; tools/story_check/jargon_check.py added; Nails "chit" became "clean win".
 - 2026-12-29: §7c: Final Fantasy X voice acting rule (t6278u–t6280u): story scenes voiced, optional looks, repeat talks and chatter silent; borderline passes and the tutorial exception (Fight B) listed.
+- 2026-12-30: Death / taken list added (GG-419): Ota, drained in Gouki's Nurse's Office raid, never appears alive afterwards.

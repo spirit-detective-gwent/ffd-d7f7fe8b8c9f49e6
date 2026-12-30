@@ -174,10 +174,17 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 ---
 
+## Life-state rule (GG-419, Ernest, Dec 30, 2026)
+- **A character who is taken or killed in the story must never render alive after that point.** No spawn, NPC, hallway student, crowd walker, cot body or cameo may show them alive once their story event has happened. Only story-approved remains (for example a sheet-covered body during the event itself) or mentions in dialogue are allowed.
+- The death / taken list lives in `docs/STORY_BIBLE.md` ("Death / taken list"). Add every newly taken or killed character there with the story flag that marks the event.
+- Ota: drained by Gouki in the Nurse's Office raid (`SAVE.sc.raid` / `SAVE.sc.rdDead === 'ota'`). The old Class 1-A talkable `OTA_NPC` spawned only once `otaLeftBed()` was true, so he stood alive in Class 1-A after the raid. It no longer spawns.
+- [auto] `python3 tools/people_check/life_state_check.py` (in the release gate) fails if `otaNpcSpawn()` can spawn, or if any other code marks a live NPC as Ota.
+
 ## Lessons
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Dec 30, 2026: Close-up faces: worried face during wind-up uses the bruise level before the hit; on the contact flash it swaps to the hurt face at the post-hit bruise level.** The hurt face must never appear before the contact/flash frame. `FFF_BRUISE.beginStrike()` snapshots the pre-hit bruise level before damage is applied, `SHX.render` / `P2FFF` / `P2DS` / `P2HFB` / `P2AOI` mask `imgs.hurt` until the contact frame, and `tools/zhi_check/zhi_closeup_check.py` verifies both the pre-hit bruise level and exact contact-frame swap.
 - **Dec 29, 2026: Ryo vanished after Mizuno's Hand Blast.** Mizuno's Hand Blast restarted Ryo's hurt pose on the fighter record instead of the painted hero drawn on stage, and Ryo disappeared for the rest of the fight; Mai and Kurata had the same bug. Dedicated boss and sub-boss attacks now play the hero hurt through `bossHeroHurt()`, while ordinary card hits use the shared hit handler, and `tools/scene_check/ch1_subboss_fighter_visible_check.py` fails on any direct hero hurt start, on any unregistered boss, or if the player's fighter disappears. Role: sub-bosses and lieutenants (RL-23).
 - **Dec 16, 2026: Ch2 adult fight faces read as boys; possessed busts kept their irises.** Ch2 grown men (Jin, Kagerō, Sabu, Door Man and others) had chibi fight faces: big eyes, round heads, no jaw. GGD-409 redraws them to the Flip/Gouki bar (head about 1/5 of the body, square jaw, real nose, thick neck, small irises). Erik approved (t2643u) A9 (FAIL) for the eye/iris/face-width measure, with the `grown_ok` allowlist for faces he signs off that it can't read, and a C1 iris WARN for possessed portraits that show an iris instead of an empty glow (it catches Gray Coat's possessed bust). Role: enemies (A9), Core 7 (C1 iris).
 - **Dec 16, 2026: sprite_check now warns on tube limbs.** Erik approved adding the GGD-405 tube-limb detector to C15 as a WARN. It flags an arm that is the same width all the way, with no taper, no elbow bend and ruler-straight edges, and it gives the four measurements. Tested on all 1,035 shipped 4-row sheets, it gives no WARNs. It catches the rejected pass-2 Gōda reach and Kagerō brace arms. It can't tell the rejected 3010f0dd Gray Coat punch arms from the shipped Gray Coat's own arms, which are drawn the same way, so those stay with C14 and the style tripwire. A WARN never blocks. Clear it by eye (item 16). Sprite frame quality item 15.

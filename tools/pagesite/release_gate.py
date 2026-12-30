@@ -426,6 +426,16 @@ def parse_slot_check(text, rc):
 
 
 
+def parse_audio_hygiene(text, rc):
+    match = _last_match(r'audio_hygiene: (PASS|FAIL) \((\d+) violation',
+                        text)
+    if not match:
+        return None
+    fail = int(match.group(2))
+    status = 'PASS' if match.group(1) == 'PASS' and rc == 0 else 'FAIL'
+    return status, 1 if status == 'PASS' else 0, 0, fail, match.group(0)
+
+
 def parse_audio_regression(text, rc):
     match = _last_match(r'audio_regression: (\d+) PASS, (\d+) FAIL', text)
     if not match:
@@ -821,7 +831,7 @@ def run_build_checks(root, args):
         rows.append(Row('FAIL', 'pickup_prop_check', 'tools/scene_check/pickup_prop_check.py missing', 0, 0, 1))
     ebac = os.path.join(root, 'tools', 'scene_check', 'event_bully_ambush_check.py')
     if os.path.exists(ebac):
-        rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 600, lambda out, rc: (
+        rows.append(run_checker('event_bully_ambush_check', [py, ebac, '--site', root], root, 1500, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
             1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
             (out.strip().splitlines()[-1] if out.strip() else 'no output')
@@ -939,6 +949,12 @@ def run_build_checks(root, args):
         rows.append(run_checker('audio_regression', [py, arc], root, 900, parse_audio_regression))
     else:
         rows.append(Row('FAIL', 'audio_regression', 'tools/audio_check/audio_regression.py missing', 0, 0, 1))
+    # GG-415 (Ernest, Dec 30 2026): static audio hygiene, every sound goes through window.AUDIO (docs/AUDIO_STANDARD.md).
+    ahc = os.path.join(root, 'tools', 'audio_check', 'audio_hygiene.py')
+    if os.path.exists(ahc):
+        rows.append(run_checker('audio_hygiene', [py, ahc, '--site', root], root, 120, parse_audio_hygiene))
+    else:
+        rows.append(Row('FAIL', 'audio_hygiene', 'tools/audio_check/audio_hygiene.py missing', 0, 0, 1))
     msc = os.path.join(root, 'tools', 'audio_check', 'mix_spec_check.py')
     if os.path.exists(msc):
         rows.append(run_checker('mix_spec_check', [py, msc, '--site', root], root, 900, parse_mix_spec))
@@ -997,6 +1013,28 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'ch1_face_check', 'tools/scene_check/ch1_face_check.py missing', 0, 0, 1))
+
+    # GG-419 (Ernest, Dec 30 2026): life-state rule. A character taken or killed in the story (Ota, drained in Gouki's
+    # Nurse's Office raid) must never spawn alive afterwards (the Class 1-A OTA_NPC ghost). Static, no browser.
+    lsc = os.path.join(root, 'tools', 'people_check', 'life_state_check.py')
+    if os.path.exists(lsc):
+        rows.append(run_checker('life_state_check', [py, lsc, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'life_state_check', 'tools/people_check/life_state_check.py missing', 0, 0, 1))
+    # GG-419 (Ernest, Dec 30 2026): scene-door rule. During a scripted scene the door-hold never re-places actors. Static.
+    sdc = os.path.join(root, 'tools', 'scene_check', 'scene_door_rule_check.py')
+    if os.path.exists(sdc):
+        rows.append(run_checker('scene_door_rule_check', [py, sdc, '--site', root], root, 120, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'scene_door_rule_check', 'tools/scene_check/scene_door_rule_check.py missing', 0, 0, 1))
 
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.

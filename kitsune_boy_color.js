@@ -123,6 +123,7 @@ paintShellBase(shg);
 const SFX = (() => {
   let ac = null, muted = false, _v14Recover = null, _v14GetCtx = null;
   function ensureBase() {
+    if (ac && ac.state === 'closed') ac = null; /* GG-415 */
     if (!ac) {
       const C = window.AudioContext || window.webkitAudioContext;
       if (C) {
@@ -9320,6 +9321,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     let AC = null, NB = null;
     function ensureV14() {
       try {
+        if (AC && AC.state === 'closed') AC = null; /* GG-415 */
         if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) { AC = new C(); window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || []; if (window.FFF_AUDIO_CTXS.indexOf(AC) < 0) window.FFF_AUDIO_CTXS.push(AC); } }
         if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) { try { AC.resume().catch(() => {}); } catch (e) {} }
         return AC;
@@ -11589,7 +11591,7 @@ root.FFF_KBC = {
    Replaces the synthesized combat SFX and the legacy 8-bit combat hits while loaded; fighter voices and the
    announcer from the v6.7.29 pack keep playing. Falls back to the old sounds if a new file is missing. */
 (function () {
-  const VER = 'v6751';
+  const VER = 'v6752';
   const KEYS = ['punch1','punch2','punch3','punch4','kick1','kick2','kick3','strong4','strong4_kick','launch_g','meteor','air_hit',
     'parry','counter','counter_hit','block','block2','guardbreak','dizzy','knockdown','bounce','techroll','dash','backdash','jump','land',
     'swing','chase','slash','spear','gun','steam','ko','round_jingle','fight_jingle','win_jingle','menu_blip','menu_confirm','boot',
@@ -15582,4 +15584,9 @@ root.FFF_KBC = {
 
 
 
+
+/* GG-415: Kitsune BOY's two synth contexts are an AUDIO client, so a host audio rebuild / resume also recovers them (its own recovery is unchanged). */
+try { if (window.AUDIO && window.AUDIO.registerClient) window.AUDIO.registerClient({ id: 'kitsune-boy',
+  onResume: function () { try { var K = window.FFF_KBC, S = K && K.audioState && K.audioState(); if (S && (S.baseCtx || S.v14Ctx)) K.recoverAudio(); } catch (e) {} },
+  onRebuild: function () { try { var K = window.FFF_KBC, S = K && K.audioState && K.audioState(); if (S && (S.baseCtx || S.v14Ctx)) K.recoverAudio(); } catch (e) {} } }); } catch (eK) {}
 })(window);

@@ -186,6 +186,77 @@ async def record_1x_clip(p, label, hero, foe_id, stem):
     print(f"CLIP: {mp4} ({os.path.getsize(mp4) if os.path.exists(mp4) else 0} bytes)")
 
 
+
+async def check_prehit_bruise_and_swap(pg):
+    """Verify pre-hit worried bruise level and exact contact-frame swap (never hurt before contact/flash)."""
+    for _ in range(60):
+        idle = await pg.evaluate("() => { var ui = window.FFF_UI; return !ui || !ui.ST || !ui.ST.busy; }")
+        if idle:
+            break
+        await pg.wait_for_timeout(120)
+    await pg.evaluate("""() => {
+        var ui = window.FFF_UI, W = window.FFF_NGS_WORLD && window.FFF_NGS_WORLD.W;
+        if (ui && ui.ST && ui.ST.b) { ui.ST.b.over = true; ui.ST.b._ended = true; ui.ST.busy = false; }
+        var g = document.getElementById('game'); if (g) g.classList.remove('on');
+        if (W) { W.busy = false; W.dlg = false; W.cut = false; }
+        var S = window.WORLD_API.saveX();
+        S.intro = 1; S.chapter = 1; S.act = 'ryo';
+        window.WORLD_API.fightX(['bully3'], null, {});
+    }""")
+    for _ in range(50):
+        await pg.wait_for_timeout(100)
+        rdy = await pg.evaluate("() => !!(window.FFF_UI && window.FFF_UI.ST && window.FFF_UI.ST.b && !window.FFF_UI.ST.b.over && window.FFF_UI.ST.foe === 'bully3' && document.getElementById('game').classList.contains('on') && !window.FFF_UI.ST.busy)")
+        if rdy:
+            break
+    await pg.evaluate("""() => {
+        var ui = window.FFF_UI, S = ui.ST, b = S.b;
+        b.s[1].hp = 15; b.s[1].max = 15; S.view = null;
+        ui.render(false);
+    }""")
+    await pg.wait_for_timeout(250)
+    res = await pg.evaluate("""() => {
+        var ui = window.FFF_UI, S = ui.ST, b = S.b, cv = document.getElementById('cutCv');
+        var log = [];
+        var de0 = window.OTS_CH.drawEnemy;
+        window.OTS_CH.drawEnemy = function(g, B, E, imgs) {
+            var im = (E.hurt > 0.5 && imgs.hurt) ? imgs.hurt : imgs.fig;
+            if (im && im.src && im.src.indexOf('world/zhi/') >= 0) {
+                log.push(im.src.split('/').pop().split('?')[0]);
+            }
+            return de0.apply(this, arguments);
+        };
+        try {
+            // 1. Full-HP Ember Breaker (15/15 -> 3/15, L0 -> L3), even with ST.view = null
+            window.FFF_BRUISE.beginStrike();
+            b.s[1].hp = 3; S.view = null;
+            var ebPre = [], ebPost = [];
+            for (var r = 4420; r <= 4450; r += 10) { log = []; window.P2FFF.still(cv, r); ebPre.push(log[log.length - 1] || ''); }
+            for (var r2 = 4460; r2 <= 4490; r2 += 10) { log = []; window.P2FFF.still(cv, r2); ebPost.push(log[log.length - 1] || ''); }
+            window.FFF_BRUISE.endStrike();
+
+            // 2. Threshold normal strike (80/100 -> 45/100, L0 -> L2): SH.single (tc=640) & SH.hb1 (tc=420)
+            b.s[1].hp = 80; b.s[1].max = 100; S.view = null;
+            window.FFF_BRUISE.beginStrike();
+            b.s[1].hp = 45;
+            var sPre = [], sPost = [], hPre = [], hPost = [];
+            for (var t = 610; t <= 630; t += 10) { log = []; window.P2FFF.ref(cv, 'single', t); sPre.push(log[log.length - 1] || ''); }
+            for (var t2 = 640; t2 <= 660; t2 += 10) { log = []; window.P2FFF.ref(cv, 'single', t2); sPost.push(log[log.length - 1] || ''); }
+            for (var t3 = 360; t3 <= 405; t3 += 15) { log = []; window.P2FFF.ref(cv, 'hb1', t3); hPre.push(log[log.length - 1] || ''); }
+            for (var t4 = 420; t4 <= 450; t4 += 15) { log = []; window.P2FFF.ref(cv, 'hb1', t4); hPost.push(log[log.length - 1] || ''); }
+            window.FFF_BRUISE.endStrike();
+            return { ebPre: ebPre, ebPost: ebPost, sPre: sPre, sPost: sPost, hPre: hPre, hPost: hPost };
+        } finally {
+            window.OTS_CH.drawEnemy = de0;
+        }
+    }""")
+    check(all(x == "bully3_hi.webp" for x in res["ebPre"]) and all(x == "bully3_hurt_hi_L3.webp" for x in res["ebPost"]),
+          f"pre-hit bruise & T.HIT swap (Ember Breaker 15/15->3/15): pre={res['ebPre']} post={res['ebPost']}")
+    check(all(x == "bully3_hi.webp" for x in res["sPre"]) and all(x == "bully3_hurt_hi_L2.webp" for x in res["sPost"]),
+          f"pre-hit bruise & contact swap (SH.single 80/100->45/100): pre={res['sPre']} post={res['sPost']}")
+    check(all(x == "bully3_hi.webp" for x in res["hPre"]) and all(x == "bully3_hurt_hi_L2.webp" for x in res["hPost"]),
+          f"pre-hit bruise & contact swap (SH.hb1 80/100->45/100): pre={res['hPre']} post={res['hPost']}")
+
+
 async def main():
     html = open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8").read()
     missing = []
@@ -196,8 +267,8 @@ async def main():
                 missing.append(f"{f}_{suf}.webp")
     check(len(missing) == 0, f"All 16 Ch1 ZHI foes (incl. gouki) have _hi/_hurt_hi/_s1 bakes on disk (missing={missing})")
     check("E.wince === true) && imgs.hurt" in html, "CH.drawEnemy honors E.wince === true for ZHI hurt swap (Hellfire)")
-    check("else if (imgs.zhi && imgs.hurt && r >= T.HIT)" in html, "Ember Breaker swaps ZHI _hi -> _hurt_hi at r >= T.HIT")
-    check("else if (imgs.zhi && imgs.hurt && r >= T.REL)" in html, "Detention Slip / Final Bell swaps ZHI _hi -> _hurt_hi at r >= T.REL")
+    check("else if (imgs.zhi) imgs = (imgs.hurt && r >= T.HIT)" in html, "Ember Breaker swaps ZHI _hi -> _hurt_hi at r >= T.HIT")
+    check("else if (imgs.zhi) imgs = (imgs.hurt && r >= T.REL)" in html, "Detention Slip / Final Bell swaps ZHI _hi -> _hurt_hi at r >= T.REL")
     check("(imgs.zhi && imgs.hurt && hitP) ? { fig: imgs.hurt" in html, "Aoi Specials drawFace swaps ZHI _hi -> _hurt_hi on hitP")
 
     # Real card-play tests covering Ch1 regulars + Ch1 sub-bosses + Goki across Ryo & Aoi specials
@@ -229,6 +300,7 @@ async def main():
             }""")
             for label, hero, foe_id, stem, save_proof in cases:
                 await run_one_special(pg, label, hero, foe_id, stem, save_proof=save_proof)
+            await check_prehit_bruise_and_swap(pg)
         finally:
             await br.close()
             srv.shutdown()
