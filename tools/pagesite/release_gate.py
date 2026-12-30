@@ -838,6 +838,15 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'event_bully_ambush_check', 'tools/scene_check/event_bully_ambush_check.py missing', 0, 0, 1))
+    cbo = os.path.join(root, 'tools', 'scene_check', 'ch1_bully_oneshot_check.py')
+    if os.path.exists(cbo):
+        rows.append(run_checker('ch1_bully_oneshot_check', [py, cbo, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'ch1_bully_oneshot_check', 'tools/scene_check/ch1_bully_oneshot_check.py missing', 0, 0, 1))
     ngns = os.path.join(root, 'tools', 'scene_check', 'new_game_no_skip_check.py')
     if os.path.exists(ngns):
         rows.append(run_checker('new_game_no_skip_check', [py, ngns, '--site', root], root, 300, lambda out, rc: (
