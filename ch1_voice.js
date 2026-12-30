@@ -87,6 +87,7 @@
   var state = {
     loaded: false, error: null, readyPromise: null,
     chars: Object.create(null),
+    bigDaigo: Object.create(null),
     all: [],
     totalClips: 0,
     tok: 0,
@@ -126,6 +127,11 @@
       idx.count++; state.totalClips++;
       if (clip.kind === 'bark') { idx.barks.push(clip); continue; }
       var nt = normText(clip.text);
+      /* Big Daigo's own readings of shared collector lines never enter the shared text index. */
+      if (ln.speaker === 'Big Daigo' && (clip.id === 'big_daigo_sheet' || clip.id === 'big_daigo_seat')) {
+        state.bigDaigo[nt] = clip;
+        continue;
+      }
       if (clip.text && !idx.byExact[clip.text]) idx.byExact[clip.text] = clip;
       if (PH.test(nt)) {
         var re = '^' + nt.split(/\{(?:name|ME|P|LEAD|PARTNER)\}/).map(escRe).join('(.{1,40}?)') + '$';
@@ -188,6 +194,11 @@
     var ck = canonSpeaker(who);
     if (label !== '') {
       if (!ck) return null; /* unvoiced speaker */
+      var spk = label.toLowerCase().replace(/\s+/g, ' ');
+      if (spk === 'big daigo' || spk === 'daigo') {
+        var own = state.bigDaigo[normText(raw)];
+        if (own) return own;
+      }
       return lookupIn(state.chars[ck], raw);
     }
     /* narrator slot, or speaker unknown: narrator first, then an unambiguous match in any character */
@@ -350,7 +361,8 @@
       if (!ln || typeof ln[0] !== 'string' || ln[0].charAt(0) === '@' || typeof ln[1] !== 'string') return null;
       var who = ln[0], text = ln[1];
       if (ln[2] && ln[2].pa === 1 && who) { /* PA rows still resolve by text */ }
-      var clip = resolve(who ? who : 'narrator', text);
+      var shown = ln[2] && typeof ln[2].nm === 'string' ? ln[2].nm.trim().toLowerCase() : '';
+      var clip = resolve(shown === 'big daigo' || shown === 'daigo' ? shown : (who ? who : 'narrator'), text);
       if (!clip && who) clip = null;
       if (!clip || clip.kind === 'bark') return null;
       if (ln[2] && ffxIsSilent(clip, ln[2].ffxSilent)) return null;
