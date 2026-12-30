@@ -420,11 +420,20 @@ async def live(site):
                 except Exception as e:
                     check('optional: '+name,False,repr(e))
 
+            # GG-419: Ota no longer appears alive in Class 1-A after the raid, so his three optional lines are retired.
+            # Verify that he does not spawn, that no one still says those lines, and that the deleted clips stay deleted.
             try:
-                for n,i in enumerate(['ota_line_05','ota_line_06','ota_line_07']):
-                    await enter('c1a',"SAVE.sc.raid=1;otaNpcSpawn();SAVE.stuT=SAVE.stuT||{};SAVE.stuT.h_ota="+str(n)+";")
-                    await interact('c1a','stu:ota',"stuTalk(W.intStu.find(function(s){return s.el.dataset.npc==='ota';}))")
-                    await verify_silent('optional: Ota '+i,[i])
+                await enter('c1a',"SAVE.sc.raid=1;otaNpcSpawn();")
+                retired=['ota_line_05','ota_line_06','ota_line_07']
+                info=await ev("(function(){return {inside:W.inside&&W.inside.id,spawn:otaNpcSpawn()?1:0,otas:(W.intStu||[]).filter(function(s){return s&&s.el&&s.el.dataset.npc==='ota';}).length};})()")
+                await asyncio.sleep(.3)
+                st=await state()
+                played=[i for i in voice_ids(st) if i in DELETED]
+                files=[i for i in retired if os.path.exists(os.path.join(site,DELETED[i]['file']))]
+                others=[i for i in retired if any(norm(DELETED[i]['text'])==norm(x.get('text','')) for x in st['shown'])]
+                ok=isinstance(info,dict) and info.get('inside')=='c1a' and not info.get('spawn') and not info.get('otas') and not played and not files and not others
+                check('optional: Ota retired from Class 1-A',ok,{'info':info,'played':played,'files':files,'shown':others})
+                if ok: covered.update(retired)
             except Exception as e:
                 check('optional: Ota',False,repr(e))
 

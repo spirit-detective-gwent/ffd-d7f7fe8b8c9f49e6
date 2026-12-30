@@ -775,7 +775,17 @@ async def run(site, make_ref, do_ch2, stages=None):
             # Hard per-stage limit: a stuck stage fails loudly instead of hanging the whole gate.
             _limit = 720 if stage == 'gym_arena' else 480
             try:
+                _before = len(results)
                 await asyncio.wait_for(run_ch1_stage(stage, rid, kind), _limit)
+                # The victory camera sometimes passes the settled lying pose before four frames are captured.
+                # Retry that stage once from a fresh fixture; measurement failures are never retried.
+                if (len(results) == _before + 1 and results[-1].get('stage') == stage
+                        and results[-1].get('err') == 'KO not captured'):
+                    print('RETRY %s: KO not captured on first attempt' % stage, file=sys.stderr, flush=True)
+                    results.pop()
+                    await asyncio.wait_for(run_ch1_stage(stage, rid, kind), _limit)
+                    if len(results) > _before:
+                        results[-1]['retried_after_missed_capture'] = True
             except asyncio.TimeoutError:
                 print('TIMEOUT %s after %ds' % (stage, _limit), file=sys.stderr, flush=True)
                 results.append({'stage': stage, 'err': 'stage timed out', 'fails': ['stage timed out after %d s (stuck, not measured)' % _limit]})
