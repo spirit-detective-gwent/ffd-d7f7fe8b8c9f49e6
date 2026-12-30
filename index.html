@@ -26335,7 +26335,7 @@ function frame(ts) {
   camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
   W.saveT = (W.saveT || 0) + dt; if (W.saveT > 2 && r.moving) { W.saveT = 0; save(); }
   var nm = W.inside ? INT[W.inside.id].n : areaName(r.x, r.y); if (nm !== W.loc) { W.loc = nm; var lc = $('#wloc'); lc.textContent = nm; lc.classList.toggle('long', nm.length > 15); lc.classList.toggle('xlong', nm.length > 24); }
-  if (_ufTop && W.aoi === _ufTop[2] && !W.aoi.actMove && !W.cut) { W.aoi._ufx = _ufTop[0]; W.aoi._ufy = _ufTop[1]; aoiFaceUnified(W.aoi, W.ryo, dt); } /* GGD-566: facing last, from the frame's total movement */
+  if (_ufTop && W.aoi === _ufTop[2] && !W.aoi.actMove && !W.cut) { aoiCapFrameStep(W.aoi, _ufTop, dt); W.aoi._ufx = _ufTop[0]; W.aoi._ufy = _ufTop[1]; aoiFaceUnified(W.aoi, W.ryo, dt); aoiWaitMark(W.aoi, W.ryo); } /* GGD-566: facing last, from the frame's total movement */
   root.requestAnimationFrame(frame);
 }
 function resumeLoops() { if (root.FFF_HELD || (root.document && root.document.hidden)) return; if (W._hidR && W.on) { W._hidR = 0; last = 0; root.requestAnimationFrame(frame); } if (document.getElementById('world') && document.getElementById('world').classList.contains('on')) wEcgOn(); if (CEL_LOOPS.length && !CEL_RAF) CEL_RAF = root.requestAnimationFrame(celTick); }
@@ -26794,6 +26794,29 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
   return true;
 }
 /* GGD-566 unified facing: one rule, applied at the end of the frame. While Aoi translates faster than ~20 px/s she faces the dominant axis of her actual velocity, with 10% hysteresis so diagonals do not flip her. When she stops she turns to Ryo's facing. */
+/* GG-410 speed cap: follow(), the separation push, the wrong-way catch-up, the passing lane and the lane-clear push can each add
+   movement in the same frame, and nothing limited the total, so Aoi reached ~350 px/s. Cap the frame's total displacement (from her
+   position at the top of the frame) at her max jog, 230 * 1.2 = 276 px/s, by pulling her back along the straight line she moved on.
+   Placements / teleports (> 30 px, or a room change) are left alone. If the pulled-back point is not walkable she stays where she is. */
+function aoiCapFrameStep(a, top, dt) {
+  if (!a || !top || !(dt > 0)) return;
+  var room = W.inside ? W.inside.id : null;
+  if (a._capRoom !== room) { a._capRoom = room; return; }
+  var dx = a.x - top[0], dy = a.y - top[1], d = Math.hypot(dx, dy), cap = 276 * dt;
+  if (d <= cap || d > 30) return;
+  var k = cap / d, nx = top[0] + dx * k, ny = top[1] + dy * k;
+  try { if (!(aoiOkAt(nx, ny) || okAt(nx, ny))) return; } catch (eC) { return; }
+  a.x = nx; a.y = ny;
+  try { place(a, 0); } catch (eP) {}
+}
+/* GG-410 wait marker: while the leader moves and Aoi stands still (letting him pass or waiting to set off, RL-20), mark the
+   wait with a._yld so the idle-stability sprint-gait check treats those standing frames as a wait, not as trail-following.
+   Only a marker: nothing in the game reads a._yld. Cleared as soon as she moves or the leader stops. */
+function aoiWaitMark(a, r) {
+  if (!a || !r) return;
+  if (!r.moving || a.moving || Math.hypot(a.x - a._ufx, a.y - a._ufy) >= 0.3) { if (a._yld && a._yld.gg410) a._yld = null; return; }
+  if (!a._yld) a._yld = { mode: 'wait', sx: a.x, sy: a.y, gg410: 1 };
+}
 function aoiFaceUnified(a, r, dt) {
   if (!a || !r || !a.el || a._ufx == null) return;
   var dx = a.x - a._ufx, dy = a.y - a._ufy, dist = Math.hypot(dx, dy);
@@ -26803,6 +26826,19 @@ function aoiFaceUnified(a, r, dt) {
      She turns only when her travel over the last ~10 frames is >= 6 px in one consistent direction, so a short
      diagonal leg or a one-frame nudge does not turn her and turn back. */
   if (a._ufDir == null) a._ufDir = a.dir;
+  /* GG-410 reversal flush: when this frame's own movement clearly goes against her facing (>= 0.3 px; smaller steps are logger noise), the ~10-frame
+     history still holds the old direction and kept her facing backward until it drained. Drop that stale history and turn her to this
+     frame's travel now, with the same axis hysteresis. Smaller opposing steps stay under the RL-20 history rule, so hall jitter cannot flip her. */
+  if (dist >= 0.3) {
+    var _fv = a._ufDir === 2 ? [1, 0] : a._ufDir === 1 ? [-1, 0] : a._ufDir === 0 ? [0, 1] : [0, -1];
+    if (dx * _fv[0] + dy * _fv[1] < -0.35 * dist) {
+      var _rh = a._ufDir === 1 || a._ufDir === 2, _rw;
+      if (_rh) _rw = !(Math.abs(dy) > Math.abs(dx) * 1.6); else _rw = Math.abs(dx) > Math.abs(dy) * 1.6;
+      var _rn = _rw ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+      a._ftr = [[dx, dy]];
+      if (_rn !== a._ufDir) a._ufDir = _rn;
+    }
+  }
   var tr = a._ftr || (a._ftr = []);
   if (dist > 0.05) {
     tr.push([dx, dy]); if (tr.length > 10) tr.shift();
@@ -26817,7 +26853,12 @@ function aoiFaceUnified(a, r, dt) {
   } else {
     if (tr.length) a._ftr = [];
   }
-  if (a._lane && a._laneFace != null && dist >= 0.2) { a._ufDir = a._laneFace; a._ftr = []; } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
+  if (a._lane && a._laneFace != null && dist >= 0.2) {
+    var _lv = a._laneFace === 2 ? [1, 0] : a._laneFace === 1 ? [-1, 0] : a._laneFace === 0 ? [0, 1] : [0, -1];
+    /* GG-410: the passing-lane facing (the leader's travel) is kept unless it points against her own movement this frame
+       (she can step into the lane while moving back along his old path); then she faces the way she actually moves. */
+    if (!(dist >= 0.3 && dx * _lv[0] + dy * _lv[1] < -0.35 * dist)) { a._ufDir = a._laneFace; a._ftr = []; } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
+  } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
   a.dir = a._ufDir;
   if (a.dir !== before) { try { place(a, 0); } catch (eU) {} }
 }
@@ -26938,6 +26979,9 @@ function follow(dt) { // Aoi walks along Ryo's own trail ~66 px behind; her spee
   if (!a.moving && !(r.run && r.moving)) { a._gaitSince = 0; a._gaitWant = null; }
   else if (_wantRun !== !!a.run) { if (a._gaitWant !== _wantRun) { a._gaitWant = _wantRun; a._gaitSince = _nowG; } else if (_nowG - a._gaitSince >= 120) { a.run = _wantRun; a._gaitSince = 0; a._gaitWant = null; } }
   else { a._gaitSince = 0; a._gaitWant = null; }
+  /* GG-410: a stopped frame drops a.run (animWalk), and the 120 ms gait hold then kept her on aoi_walk for the first frames after she set off
+     behind a sprinting leader. While he sprints, her jog gait is ready at once; a frame where she does not move is still painted standing. */
+  if (r.run && r.moving) { a.run = true; a._gaitSince = 0; a._gaitWant = null; }
   if (a.run) a._jogHold = 1; else if (!(r.run && r.moving)) a._jogHold = 0; var al = leanOf(a); a.lean = a.run && a.moving ? (a.dir === 1 ? al : a.dir === 2 ? -al : 0) : 0; var st = Math.min(dd, a.v * dt); // v4.2: she keeps up when Ryo runs
   var moved = false, xBefore = a.x, yBefore = a.y;
   if (st > 0.05) {
@@ -34857,7 +34901,7 @@ function intGo(id, o) { o = o || {}; if (typeof helpBannerOff === 'function') he
   W.inside = { id: id, mode: o.mode || {} }; if (typeof aoiDullEntered === 'function') aoiDullEntered(); W.path = []; W.arrive = null; W.run = false; W.ryo.v = 0; W.forced = null; W.cut = false;
   var at = o.at || D['in']; W.ryo.x = at[0]; W.ryo.y = at[1]; W.ryo.dir = at[2] != null ? at[2] : 3; var bx = at[2] === 2 ? -54 : at[2] === 1 ? 54 : 0, by = at[2] === 3 ? 54 : at[2] === 0 ? -54 : 0;
   W.aoi.v = 0; W.aoi.moving = false; W.aoi.run = false; W.aoi.lean = 0; W.aoi.opnMv = 0; W.aoi.x = at[0] + bx; W.aoi.y = at[1] + by; try { if ((bx || by) && !okAt(W.aoi.x, W.aoi.y)) { var aoK = [[-bx, -by], [by, bx], [-by, -bx], [0, 0]].filter(function (o) { return okAt(at[0] + o[0], at[1] + o[1]); })[0] || [0, 0]; W.aoi.x = at[0] + aoK[0]; W.aoi.y = at[1] + aoK[1]; } } catch (eA) {} /* v6.7.40: Aoi lands cleanly on a walkable floor tile with zero leftover chase velocity in Ch1 & Ch2 */ W.aoi.dir = W.ryo.dir; /* GGD-566: entering c1a, Aoi spawns beside Ryo at her settle spot, outside his box, facing the same way, already settled */
-  if (id) { /* GGD-566: every room entry (c1a, c1b, dl_carrels, ...) places Aoi settled beside or behind Ryo, outside his sprite, on walkable floor */ try { var _sp0 = (typeof aoiIdlePick === 'function') ? aoiIdlePick(W.aoi, W.ryo, W.aoi.x, W.aoi.y) : null; if (_sp0 && typeof aoiIdleSpotOk === 'function' && aoiIdleSpotOk(_sp0[0], _sp0[1], W.ryo.x, W.ryo.y)) { W.aoi.x = _sp0[0]; W.aoi.y = _sp0[1]; } else { var _side = [[-58, 0], [58, 0], [0, 58], [0, -58]]; for (var _si = 0; _si < _side.length; _si++) { var _sx = W.ryo.x + _side[_si][0], _sy = W.ryo.y + _side[_si][1]; if (aoiIdleSpotOk(_sx, _sy, W.ryo.x, W.ryo.y)) { W.aoi.x = _sx; W.aoi.y = _sy; break; } } } W.aoi.dir = W.ryo.dir; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: id, spot: [W.aoi.x, W.aoi.y], settled: true, face: W.ryo.dir, route: null, stuck: 0 }; W.aoi._entryFace = W.ryo.dir; } catch (eSp) {} }
+  if (id) { /* GGD-566: every room entry (c1a, c1b, dl_carrels, ...) places Aoi settled beside or behind Ryo, outside his sprite, on walkable floor */ try { var _sp0 = (typeof aoiIdlePick === 'function') ? aoiIdlePick(W.aoi, W.ryo, W.aoi.x, W.aoi.y) : null; if (_sp0 && typeof aoiIdleSpotOk === 'function' && aoiIdleSpotOk(_sp0[0], _sp0[1], W.ryo.x, W.ryo.y)) { W.aoi.x = _sp0[0]; W.aoi.y = _sp0[1]; } else { var _side = [[-58, 0], [58, 0], [0, 58], [0, -58]]; for (var _si = 0; _si < _side.length; _si++) { var _sx = W.ryo.x + _side[_si][0], _sy = W.ryo.y + _side[_si][1]; if (aoiIdleSpotOk(_sx, _sy, W.ryo.x, W.ryo.y)) { W.aoi.x = _sx; W.aoi.y = _sy; break; } } } W.aoi.dir = W.ryo.dir; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: id, spot: [W.aoi.x, W.aoi.y], settled: true, face: W.ryo.dir, route: null, stuck: 0 }; W.aoi._entryFace = W.ryo.dir; W.aoi._ufDir = W.ryo.dir; W.aoi._ftr = []; } catch (eSp) {} } /* GG-410: entry facing also becomes the RL-20 unified facing, and the old room's travel history is dropped, so the end-of-frame facing cannot restore it */
   resetTrail(at[0], at[1], W.ryo.dir); if (bx || by) { W.trail = []; var _adx = W.aoi.x - at[0], _ady = W.aoi.y - at[1]; for (var i = 0; i < 20; i++) W.trail.push([at[0] + _adx * (20 - i) / 20, at[1] + _ady * (20 - i) / 20]); W.trail.push([at[0], at[1]]); }
   W.loc = D.n; var lc0 = $('#wloc'); lc0.textContent = D.n; lc0.classList.toggle('long', D.n.length > 15); lc0.classList.toggle('xlong', D.n.length > 24); layout(); camera(true); place(W.ryo); place(W.aoi); hud();
   W.dgF = []; W.dgRelay = null; W.wasSafe = false; if (id === 'train') trainSideDoor(); if (id === 'room') roomVend(); ev('world:int:' + id); if (typeof smogRender === 'function') smogRender(performance.now()); /* smogClearOnIntEnter */ if (AU && AU.stormBed && ch1IntroHold()) AU.stormBed(false, 0.7); if (id === 'hall') { ev('world:hall:on'); if (typeof sotaHall === 'function') sotaHall(); } /* sun3-sota: the scared scene (not in hallStu: dread_lib_stakes owns that tail) */ if (D.stu) hallStu(); wMus(); if (typeof ptWarmOpeners === 'function') { try { (root.requestIdleCallback || setTimeout)(ptWarmOpeners, root.requestIdleCallback ? { timeout: 2000 } : 200); } catch (eWarm) {} } }
@@ -34868,7 +34912,7 @@ function intExit(quiet) { if (!W.inside) return; var _wasNurseRoom = (W.inside.i
   var rt = W.inRet || nurseAt(), nu = exitAt(rt), od = rt[2] != null ? rt[2] : 0, ob = [[0, -40], [40, 0], [-40, 0], [0, 40]][od]; W.ryo.x = nu[0]; W.ryo.y = nu[1]; W.ryo.dir = od; W.aoi.x = W.ryo.x + ob[0]; W.aoi.y = W.ryo.y + ob[1]; resetTrail(W.ryo.x, W.ryo.y, od); try { /* GGD-566: outdoor entry places Aoi settled beside or behind Ryo (was 40 px straight above him, overlapping his sprite), facing the way he faces */
     var _ob = od === 0 ? [[-58, 0], [58, 0], [0, -58]] : od === 3 ? [[-58, 0], [58, 0], [0, 58]] : od === 1 ? [[0, -58], [0, 58], [58, 0]] : [[0, -58], [0, 58], [-58, 0]];
     for (var _oi = 0; _oi < _ob.length; _oi++) { var _ox = W.ryo.x + _ob[_oi][0], _oy = W.ryo.y + _ob[_oi][1]; if (okAt(_ox, _oy)) { W.aoi.x = _ox; W.aoi.y = _oy; break; } }
-    W.aoi.dir = od; W.aoi.v = 0; W.aoi.moving = false; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: null, spot: [W.aoi.x, W.aoi.y], settled: true, face: od, route: null, stuck: 0 }; W.aoi._entryFace = od; resetTrail(W.ryo.x, W.ryo.y, od);
+    W.aoi.dir = od; W.aoi.v = 0; W.aoi.moving = false; W.aoi._idl = { rx: W.ryo.x, ry: W.ryo.y, room: null, spot: [W.aoi.x, W.aoi.y], settled: true, face: od, route: null, stuck: 0 }; W.aoi._entryFace = od; W.aoi._ufDir = od; W.aoi._ftr = []; resetTrail(W.ryo.x, W.ryo.y, od); /* GG-410: sync the unified facing on the outdoor exit too */
     if (W.aoi.x !== W.ryo.x || W.aoi.y !== W.ryo.y) { W.trail = []; var _ax = W.aoi.x - W.ryo.x, _ay = W.aoi.y - W.ryo.y; for (var _ti = 0; _ti < 20; _ti++) W.trail.push([W.ryo.x + _ax * (20 - _ti) / 20, W.ryo.y + _ay * (20 - _ti) / 20]); W.trail.push([W.ryo.x, W.ryo.y]); }
   } catch (eOut) {} W.entArm = false; /* v4.29: facing away from the doorway */ W.path = []; W.loc = null;
   W.safe = Math.max(W.safe, 3); W.cool = Math.max(W.cool, 3); layout(); camera(true); hud(); place(W.ryo); place(W.aoi); save(); ev('world:room:off'); if (!quiet) AU.play('exit', { gain: 0.5 }); /* EXIT-SFX intExit */ wMus();
