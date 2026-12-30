@@ -26728,14 +26728,15 @@ function aoiIdleSettle(a, r, dt, tx, ty) {
     var _sameD1 = Math.abs(a.x + _ux * 10 - r.x) < 36 && Math.abs(a.y + _uy * 10 - r.y) < 24;
     var _sameD0 = Math.abs(a.x - r.x) < 36 && Math.abs(a.y - r.y) < 24;
     if ((_fd1 < _fd0 && (_fd1 < 36 || _fd0 < 36)) || _sameD1 || (_sameD0 && _fd1 < _fd0)) {
-      var _best = null, _bd = 1e9;
+      var _best = null, _bd = 1e9, _bSg = 0;
       for (var _sg = -1; _sg <= 1; _sg += 2) {
         var _cx = a.x - _uy * _sg * 12, _cy = a.y + _ux * _sg * 12;
         if (!okAt(_cx, _cy)) continue;
         if (Math.hypot(_cx - r.x, _cy - r.y) < Math.min(_fd0, 36) || (Math.abs(_cx - r.x) < 35 && Math.abs(_cy - r.y) < 23)) continue;
-        var _toS = Math.hypot(gx - _cx, gy - _cy);
-        if (_toS < _bd) { _bd = _toS; _best = [_cx, _cy]; }
+        var _toS = Math.hypot(gx - _cx, gy - _cy) + (S._sdSg === _sg ? -8 : 0); /* GG-410: keep chosen side around Ryo so symmetric spots do not oscillate +-0.4 px */
+        if (_toS < _bd) { _bd = _toS; _best = [_cx, _cy]; _bSg = _sg; }
       }
+      if (_bSg) S._sdSg = _bSg;
       if (!_best) { /* no open side step around Ryo */
         if (okAt(a.x, a.y) && (!aoiBoxOverlap(a.x, a.y, r.x, r.y) || (!(Math.abs(a.x - r.x) < 35 && Math.abs(a.y - r.y) < 23) && Math.hypot(a.x - r.x, a.y - r.y) <= 105))) { /* Aoi settle creep: she is already standing clear of Ryo, so this is her settle spot; she stops here for good instead of waiting un-settled for a later route refresh */
           S.spot = [a.x, a.y]; S.route = null; S.settled = true; S.dead = 1; S.stuck = 0;
@@ -26829,17 +26830,19 @@ function aoiFaceUnified(a, r, dt) {
   var tr = a._ftr || (a._ftr = []);
   if (dist > 0.05) {
     var _fv = a._ufDir === 2 ? [1, 0] : a._ufDir === 1 ? [-1, 0] : a._ufDir === 0 ? [0, 1] : [0, -1];
-    /* GG-410 reversal flush: while the leader moves, if this frame's movement clearly opposes her facing, drop stale history
-       pointing the old way and turn once cumulative opposing travel reaches 1.9 px (catches full-speed reversals on frame 1
-       and accelerating starts before 2 px, while leaving RL-20's 6 px idle-settle smoothing and small jitter nudges intact). */
-    if (r.moving && dist >= 0.3 && dx * _fv[0] + dy * _fv[1] < -0.35 * dist && tr.length) {
+    /* GG-410 reversal flush: if this frame's movement clearly opposes her facing, drop stale history pointing the old way,
+       then turn once cumulative opposing travel reaches 1.9 px (while leader moves) or 2.0 px across >= 2 frames (while
+       idle-settling, so 1-frame settle side-steps never flip-flop while real multi-frame settle walks turn promptly). */
+    var _fromStill = !tr.length;
+    if (dist >= 0.3 && dx * _fv[0] + dy * _fv[1] < -0.35 * dist && tr.length) {
       var _ox = 0, _oy = 0; for (var _oi = 0; _oi < tr.length; _oi++) { _ox += tr[_oi][0]; _oy += tr[_oi][1]; }
       if (_ox * _fv[0] + _oy * _fv[1] > 0) tr = a._ftr = [];
     }
     tr.push([dx, dy]); if (tr.length > 10) tr.shift();
     var sx = 0, sy = 0; for (var i = 0; i < tr.length; i++) { sx += tr[i][0]; sy += tr[i][1]; }
     var ax = Math.abs(sx), ay = Math.abs(sy), sm = Math.hypot(sx, sy);
-    var _opp = r.moving && sm >= 1.9 && (sx * _fv[0] + sy * _fv[1]) < -0.35 * sm;
+    var _dot = sx * _fv[0] + sy * _fv[1];
+    var _opp = (r.moving ? (sm >= 1.9 && _dot < -0.35 * sm) : ((tr.length >= 2 && sm >= 1.5 && _dot < -0.35 * sm) || (_fromStill && sm >= 2.0 && _dot < -0.70 * sm)));
     if ((sm >= 6 || _opp) && (dx * sx + dy * sy) > 0) {
       var hz = a._ufDir === 1 || a._ufDir === 2, wantHz;
       if (hz) wantHz = !(ay > ax * 1.6); else wantHz = ax > ay * 1.6;
