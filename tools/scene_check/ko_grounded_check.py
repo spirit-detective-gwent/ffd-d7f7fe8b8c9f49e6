@@ -124,8 +124,9 @@ def isolated_shadow_shape(L, hidden_img, restored_img, bb, subboss=False):
     bcy = float(yy[bodypix].mean()) if bodypix.any() else (yt + yb) / 2
     cy = float((w * yy).sum() / w.sum())
     cols = np.where(w.sum(axis=0) > max(4.0, 0.08 * w.sum(axis=0).max()))[0]
-    if subboss and len(cols):
-        # Ignore disconnected, faint changes away from the body (for example Mai's moving stage rings).
+    if len(cols):
+        # Ignore disconnected changes away from the body (for example Mai's moving stage rings, or a rain petal
+        # on the yard that drifts between the shadow-hidden and restored screenshots and made yard_rain flaky).
         # An unusually wide shadow attached to or directly beside the body is still measured.
         nearby = (cols >= x0 - 0.25 * bw) & (cols <= x1 + 0.25 * bw)
         if nearby.any():
@@ -672,6 +673,87 @@ async def run(site, make_ref, do_ch2, stages=None):
             k['src'] = (frames[0][1]['kos'] or [{}])[0].get('src')
         return ref, frames, k
 
+    async def run_ch1_stage(stage, rid, kind):
+        nonlocal b, pg, started_stage
+        # Each stage starts from the same fixture. Otherwise a previous fight or its victory
+        # screen can leak into the next stage and the check fights or records the wrong enemy.
+        if started_stage:
+            await pg.context.close()
+            b, pg = await boot(p, save, browser=b)
+        started_stage = True
+        foes = await enter_stage(pg, rid, kind)
+        if not foes:
+            os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+            diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+            try:
+                await pg.screenshot(path=diag)
+            except Exception:
+                diag = None
+            results.append({'stage': stage, 'err': 'no foe to fight', 'fails': ['KO not captured: no foe to fight'], 'diag': diag}); return
+        if kind == 'gouki':
+            await evj(pg, "SAVE.dbl=1;SAVE.gkPh=1;gkFight();1")
+            await pg.wait_for_timeout(1800)
+            for _ in range(28):
+                ready = await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)")
+                cards_up = await pg.evaluate("()=>[...document.querySelectorAll('#hand .card, .card.hand')].some(e=>e.getBoundingClientRect().width>2)")
+                if ready and cards_up:
+                    break
+                keep = await pg.evaluate("""()=>{var box=document.getElementById('ngskip'); if(!box) return null; var cs=getComputedStyle(box); if(cs.display==='none'||cs.visibility==='hidden') return null; var b=[...box.querySelectorAll('*')].find(e=>/^keep watching$/i.test((e.textContent||'').trim()) && e.getBoundingClientRect().width>2); if(!b) return null; var r=b.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}""")
+                if keep:
+                    await tap(pg, keep[0], keep[1])
+                else:
+                    await tap(pg, 195, 620)
+                await pg.wait_for_timeout(500)
+            await evj(pg, "(function(){ if(window.__keep) return 1; window.__keep=setInterval(function(){try{var b=FFF_UI.ST.b; if(b&&b.s&&b.s[0]&&!b.over){b.s[0].hp=b.s[0].max;}}catch(e){}},120); return 1})()")
+        elif kind == 'yard':
+            await walk_yard(pg, foes)
+        elif kind == 'boss':
+            await walk_boss(pg, foes)
+        else:
+            await walk_in(pg, foes)
+            if kind == 'boss' and not await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
+                await walk_boss(pg, foes)
+        here = await evj(pg, "(W.inside&&W.inside.id)||''")
+        if kind in ('yard', 'boss') and not await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
+            os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+            diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+            await pg.screenshot(path=diag)
+            state = await evj(pg, "({inside:(W.inside&&W.inside.id)||'',x:W.ryo.x,y:W.ryo.y,busy:!!W.busy,text:(document.getElementById('wdlg')||{}).innerText||''})")
+            results.append({'stage': stage, 'err': 'fight did not start', 'fails': ['KO not captured: fight did not start'], 'state': state, 'diag': diag})
+            return
+        stand, frames, k = await fight_ko(pg, stage)
+        if not frames or stand is None:
+            os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+            diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+            try:
+                await pg.screenshot(path=diag)
+            except Exception:
+                diag = None
+            results.append({'stage': stage, 'err': 'KO not captured', 'fails': ['KO not captured'], 'k': k, 'diag': diag}); return
+        r = analyse(stand, frames, stage)
+        r['room'] = k['room']; r['src'] = k['src']; r['inside'] = here
+        if k['room'] != ('1' if stage == 'yard_rain' else stage):
+            r.setdefault('fails', []).append('wrong stage: expected %s, got %s' % (stage, k['room']))
+        if r.get('fails'):
+            os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+            diag = '/tmp/ko_grounded_out/%s_fail.png' % stage
+            try:
+                frames[0][0].save(diag)
+            except Exception:
+                await pg.screenshot(path=diag)
+            r['diag'] = diag
+        results.append(r)
+        os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
+        frames[0][0].save('/tmp/ko_grounded_out/%s_ko.png' % stage)
+        if frames[0][1].get('shadow_hidden') is not None:
+            frames[0][1]['shadow_hidden'].save('/tmp/ko_grounded_out/%s_shadow_hidden.png' % stage)
+            frames[0][1]['shadow_restored'].save('/tmp/ko_grounded_out/%s_shadow_restored.png' % stage)
+            json.dump({key: val for key, val in frames[0][1].items() if not key.startswith('shadow_')},
+                      open('/tmp/ko_grounded_out/%s_capture_meta.json' % stage, 'w'))
+            json.dump(stand[1], open('/tmp/ko_grounded_out/%s_stand_meta.json' % stage, 'w'))
+        for _i, _f in enumerate(frames): _f[0].save('/tmp/ko_grounded_out/%s_f%d.png' % (stage, _i))
+        stand[0].save('/tmp/ko_grounded_out/%s_stand.png' % stage)
+
     async with async_playwright() as p:
         save = json.load(open(os.path.join(site, 'tools/testenv/hhtools/save_c1.json')))
         b, pg = await boot(p, save)
@@ -690,84 +772,22 @@ async def run(site, make_ref, do_ch2, stages=None):
                 results.append({'stage': stage, 'fails': ['missing stage file world/bt_ch1_%s.webp' % stage]})
                 continue
             print('START '+stage, file=sys.stderr, flush=True)
-            # Each stage starts from the same fixture. Otherwise a previous fight or its victory
-            # screen can leak into the next stage and the check fights or records the wrong enemy.
-            if started_stage:
-                await pg.context.close()
-                b, pg = await boot(p, save, browser=b)
-            started_stage = True
-            foes = await enter_stage(pg, rid, kind)
-            if not foes:
-                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
-                diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+            # Hard per-stage limit: a stuck stage fails loudly instead of hanging the whole gate.
+            _limit = 720 if stage == 'gym_arena' else 480
+            try:
+                await asyncio.wait_for(run_ch1_stage(stage, rid, kind), _limit)
+            except asyncio.TimeoutError:
+                print('TIMEOUT %s after %ds' % (stage, _limit), file=sys.stderr, flush=True)
+                results.append({'stage': stage, 'err': 'stage timed out', 'fails': ['stage timed out after %d s (stuck, not measured)' % _limit]})
                 try:
-                    await pg.screenshot(path=diag)
+                    await pg.context.close()
                 except Exception:
-                    diag = None
-                results.append({'stage': stage, 'err': 'no foe to fight', 'fails': ['KO not captured: no foe to fight'], 'diag': diag}); continue
-            if kind == 'gouki':
-                await evj(pg, "SAVE.dbl=1;SAVE.gkPh=1;gkFight();1")
-                await pg.wait_for_timeout(1800)
-                for _ in range(28):
-                    ready = await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)")
-                    cards_up = await pg.evaluate("()=>[...document.querySelectorAll('#hand .card, .card.hand')].some(e=>e.getBoundingClientRect().width>2)")
-                    if ready and cards_up:
-                        break
-                    keep = await pg.evaluate("""()=>{var box=document.getElementById('ngskip'); if(!box) return null; var cs=getComputedStyle(box); if(cs.display==='none'||cs.visibility==='hidden') return null; var b=[...box.querySelectorAll('*')].find(e=>/^keep watching$/i.test((e.textContent||'').trim()) && e.getBoundingClientRect().width>2); if(!b) return null; var r=b.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}""")
-                    if keep:
-                        await tap(pg, keep[0], keep[1])
-                    else:
-                        await tap(pg, 195, 620)
-                    await pg.wait_for_timeout(500)
-                await evj(pg, "(function(){ if(window.__keep) return 1; window.__keep=setInterval(function(){try{var b=FFF_UI.ST.b; if(b&&b.s&&b.s[0]&&!b.over){b.s[0].hp=b.s[0].max;}}catch(e){}},120); return 1})()")
-            elif kind == 'yard':
-                await walk_yard(pg, foes)
-            elif kind == 'boss':
-                await walk_boss(pg, foes)
-            else:
-                await walk_in(pg, foes)
-                if kind == 'boss' and not await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
-                    await walk_boss(pg, foes)
-            here = await evj(pg, "(W.inside&&W.inside.id)||''")
-            if kind in ('yard', 'boss') and not await evj(pg, "!!(FFF_UI.ST&&FFF_UI.ST.inGame)"):
-                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
-                diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
-                await pg.screenshot(path=diag)
-                state = await evj(pg, "({inside:(W.inside&&W.inside.id)||'',x:W.ryo.x,y:W.ryo.y,busy:!!W.busy,text:(document.getElementById('wdlg')||{}).innerText||''})")
-                results.append({'stage': stage, 'err': 'fight did not start', 'fails': ['KO not captured: fight did not start'], 'state': state, 'diag': diag})
-                continue
-            stand, frames, k = await fight_ko(pg, stage)
-            if not frames or stand is None:
-                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
-                diag = '/tmp/ko_grounded_out/%s_missing.png' % stage
+                    pass
                 try:
-                    await pg.screenshot(path=diag)
-                except Exception:
-                    diag = None
-                results.append({'stage': stage, 'err': 'KO not captured', 'fails': ['KO not captured'], 'k': k, 'diag': diag}); continue
-            r = analyse(stand, frames, stage)
-            r['room'] = k['room']; r['src'] = k['src']; r['inside'] = here
-            if k['room'] != ('1' if stage == 'yard_rain' else stage):
-                r.setdefault('fails', []).append('wrong stage: expected %s, got %s' % (stage, k['room']))
-            if r.get('fails'):
-                os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
-                diag = '/tmp/ko_grounded_out/%s_fail.png' % stage
-                try:
-                    frames[0][0].save(diag)
-                except Exception:
-                    await pg.screenshot(path=diag)
-                r['diag'] = diag
-            results.append(r)
-            os.makedirs('/tmp/ko_grounded_out', exist_ok=True)
-            frames[0][0].save('/tmp/ko_grounded_out/%s_ko.png' % stage)
-            if frames[0][1].get('shadow_hidden') is not None:
-                frames[0][1]['shadow_hidden'].save('/tmp/ko_grounded_out/%s_shadow_hidden.png' % stage)
-                frames[0][1]['shadow_restored'].save('/tmp/ko_grounded_out/%s_shadow_restored.png' % stage)
-                json.dump({key: val for key, val in frames[0][1].items() if not key.startswith('shadow_')},
-                          open('/tmp/ko_grounded_out/%s_capture_meta.json' % stage, 'w'))
-                json.dump(stand[1], open('/tmp/ko_grounded_out/%s_stand_meta.json' % stage, 'w'))
-            for _i, _f in enumerate(frames): _f[0].save('/tmp/ko_grounded_out/%s_f%d.png' % (stage, _i))
-            stand[0].save('/tmp/ko_grounded_out/%s_stand.png' % stage)
+                    b, pg = await boot(p, save, browser=b)
+                except Exception as eB:
+                    results.append({'stage': stage, 'fails': ['could not reboot after timeout: %s' % eB]})
+                started_stage = False
         await b.close()
 
         if do_ch2:
