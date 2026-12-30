@@ -28273,6 +28273,7 @@ function openAway(x, y) {
 }
 function routeOn(q, ok0, toward) {
   if (q && q.lrOnly) { libEntryRoute(q, ok0); return; } /* Library Reading Hall blond: left-right patrol only */
+  if (q && q.udOnly) { libEntryVertRoute(q, ok0); return; } /* Library Reading Hall girl: up-down the right aisle only */
   var baseOk0 = ok0;
   if (W.inside && W.inside.id === 'dl_carrels' && q && W.dgF && W.dgF.indexOf(q) >= 0) ok0 = function (x, y) { return baseOk0(x, y) && !carrelPatrolReserved(x, y); }; /* CH12-POLISH: a depot ring keeps its authored loop and its phase, so a scan never piles the room onto one spot */
   if (q && q.dpLoop && q.dpRoute && q.dpRoute.length >= 2) { q.route = q.dpRoute; q.ri = q.dpPhase != null ? q.dpPhase : 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = []; q.lk0 = q.fa || 0; try { ev('world:aware:route:' + (q.id || q.key) + ':dploop:' + q.route.length); } catch (eR) {} return; }
@@ -35751,10 +35752,10 @@ function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) retu
     else if (f.st === 'patrol') { to = f.goal; if (Math.hypot(f.goal[0] - s.x, f.goal[1] - s.y) < 3) { f.st = 'look'; f.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); f.lk0 = f.fa; to = null; } }
     else if (f.st === 'look') { f.wait -= dt; f.fa = f.lk0 + Math.sin(f.t * 2.4) * 0.8; if (f.wait <= 0) { var nx = routeNext(f); if (nx) { f.goal = nx; f.st = 'patrol'; } else { f.wait = 1.5; f.lk0 += Math.PI / 2; } } }
     } else { if (f.st === 'g38') { to = g38tTo(f, dt); if (f.g38sp) sp = f.g38sp; } else if (f.st === 'ret') to = grdRetTo(f); else if (f.st === 'patrol') to = f.goal; else if (f.st === 'search') to = [f.lx, f.ly]; else if (f.st === 'look' || f.st === 'scan') f.wait -= dt; }
-    if (f.post != null && f.st !== 'alert' && f.st !== 'chase') to = null; else if (f.lrOnly && to && f.st !== 'alert' && f.st !== 'chase') to = [to[0], f.hy];
+    if (f.post != null && f.st !== 'alert' && f.st !== 'chase') to = null; else if (f.lrOnly && to && f.st !== 'alert' && f.st !== 'chase') to = [to[0], f.hy]; else if (f.udOnly && to && f.st !== 'alert' && f.st !== 'chase') to = [f.hx, to[1]];
     if (to && !(f.hrW > 0)) { var dx = to[0] - s.x, dy = to[1] - s.y, dd = Math.hypot(dx, dy), st = sp * dt; if (dd > 0.5) { var nx2 = s.x + dx / dd * Math.min(st, dd), ny2 = s.y + dy / dd * Math.min(st, dd);
       if (okIn(nx2, ny2) && (!carrelPatrolReserved(nx2, ny2) || carrelPatrolReserved(s.x, s.y))) { s.x = nx2; s.y = ny2; mv = Math.min(st, dd); if (Math.abs(dx) > 2) s.flip = dx < 0; } else if (f.st === 'patrol' || f.st === 'search') { f.st = 'scan'; f.wait = AW.lookT * 0.6; f.lk0 = f.fa; } else if (f.st === 'ret') { f.rp = null; } } } // blocked: stop and look (the next beat starts from here)
-    if (mv > 0.3) f.fa = Math.atan2(s.y - py, s.x - px); if ((f.hrW > 0 || (f.hrLock && f.st === 'scan')) && !f.grd) hearFace(f, dt); if (f.hrW > 0 && !f.grd) hearFace(f, dt); if ((f.post != null || f.lrOnly) && libEntryFace(f, dt, on)) { /* GG-417: posted Library bully drawn at his post */ } else if (on && !(f.grd && f.st === 'grd')) waddle(s, mv, f.fa); /* v6.5.18: offscreen town crews skip the blit */
+    if (mv > 0.3) f.fa = Math.atan2(s.y - py, s.x - px); if ((f.hrW > 0 || (f.hrLock && f.st === 'scan')) && !f.grd) hearFace(f, dt); if (f.hrW > 0 && !f.grd) hearFace(f, dt); if ((f.post != null || f.lrOnly || f.udOnly) && libEntryFace(f, dt, on)) { /* GG-417: posted Library bully drawn at his post */ } else if (on && !(f.grd && f.st === 'grd')) waddle(s, mv, f.fa); /* v6.5.18: offscreen town crews skip the blit */
     if (peace) { /* disguised: they do not start a fight by touching you. A Fight tag does. */ }
     else if (can && d < 34 && !W.dgFight && !(f.c2 && W.hid && f.st !== 'chase' && f.st !== 'alert')) {
       if (typeof ambCtxOk === 'function' && ambCtxOk() && typeof ambOkFoe === 'function' && ambOkFoe(f) && typeof ambSide === 'function' && ambSide(f) === 'back') { ambStrike(f, 'sneak', 'back'); return; }
@@ -36512,6 +36513,7 @@ function libEntryPost(k, f) { var P = LIB_ENTRY_POST[f.key], face;
   if (P) { if (P.at) { var a = lw(LIBG[k], P.at); f.s.x = a[0]; f.s.y = a[1]; f.hx = a[0]; f.hy = a[1]; }
     f.post = P.fa; face = P.fa; f.route = [[f.hx, f.hy]]; f.ri = 0; f.st = 'look'; f.wait = 1e9; }
   else if (k === 'hall' && f.key === 'hall0') { f.lrOnly = 1; face = 0; }
+  else if (k === 'hall' && f.key === 'hall2') { f.udOnly = 1; var ax = lw(LIBG.hall, [760, 0])[0]; f.s.x = ax; f.hx = ax; face = Math.PI / 2; f.udFace = face; f.s.el.classList.add('actor'); }
   if (face != null) { f.fa = face; f.lk0 = face; f.s.flip = Math.cos(face) < 0; f.s.el.classList.add('actor'); /* actor: a stopped bully keeps his directional frame instead of the front stand */ waddle(f.s, 0, face); } }
 /* the blond's horizontal beat: from his own spot, out to the right and to the left along the aisle, then back and forth */
 function libEntryRoute(q, ok) { var x = q.s.x, y = q.hy;
@@ -36521,6 +36523,14 @@ function libEntryRoute(q, ok) { var x = q.s.x, y = q.hy;
   order.forEach(function (i) { if (ends[i] >= 20) R.push([x + (i ? 1 : -1) * ends[i], y]); });
   q.route = R; q.ri = 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = [];
   q.fa = q.lrFace != null ? q.lrFace : 0; q.lk0 = q.fa; q.goal = null; ev('world:aware:route:' + q.id + ':' + R.length); }
+/* the girl's vertical beat: up and down the aisle on the right side of the desk column beside the middle aisle */
+function libEntryVertRoute(q, ok) { var x = q.hx, y = q.s.y;
+  var ends = [-1, 1].map(function (dir) { var reach = 0; for (var d = 10; d <= 380; d += 10) { var ny = y + dir * d; if (!ok(x, ny) || (dir > 0 && ny > 640)) break; reach = d; } return reach; }); /* south end stays in the upper right aisle, clear of the entrance */
+  var R = [[x, y]];
+  var order = q.udFace === -Math.PI / 2 ? [1, 0] : [0, 1];
+  order.forEach(function (i) { if (ends[i] >= 20) R.push([x, y + (i ? 1 : -1) * ends[i]]); });
+  q.route = R; q.ri = 0; q.dirR = 1; q.st = 'look'; q.wait = AW.pause[0] + Math.random() * (AW.pause[1] - AW.pause[0]); q.path = [];
+  q.fa = q.udFace != null ? q.udFace : Math.PI / 2; q.lk0 = q.fa; q.goal = null; ev('world:aware:route:' + q.id + ':' + R.length); }
 /* before the sprite is drawn each frame: posted bullies hold their post and facing; the blond faces left or right only.
  * Alert and chase are untouched, so the player can still fight or ambush them. */
 function libEntryFace(f, dt, on) { var s = f.s;
@@ -36533,6 +36543,17 @@ function libEntryFace(f, dt, on) { var s = f.s;
     s.x = f.hx; s.y = f.hy; f.fa = f.post; f.lk0 = f.post; s.flip = Math.cos(f.post) < 0;
     if (!f.route || f.route.length !== 1) { f.route = [[f.hx, f.hy]]; f.ri = 0; }
     if (on) waddle(s, 0, f.fa); return true;
+  }
+  if (f.udOnly && f.st !== 'alert' && f.st !== 'chase') {
+    var dxu = f.hx - s.x;
+    if (Math.abs(dxu) > 3) { var mvu = Math.min(Math.abs(dxu), 90 * dt); s.x += dxu > 0 ? mvu : -mvu; f.fa = dxu > 0 ? 0 : Math.PI; if (on) waddle(s, mvu, f.fa); return true; }
+    s.x = f.hx;
+    var vert;
+    if (f.st === 'patrol' && f.goal && Math.abs(f.goal[1] - s.y) > 2.9) vert = f.goal[1] < s.y ? -Math.PI / 2 : Math.PI / 2;
+    else vert = f.udFace != null ? f.udFace : Math.PI / 2;
+    f.fa = vert; f.udFace = vert; f.lk0 = vert;
+    if (f.st === 'search') { f.st = 'scan'; f.wait = 0.4; }
+    return false;
   }
   if (f.lrOnly && f.st !== 'alert' && f.st !== 'chase') {
     var side;
