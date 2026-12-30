@@ -1323,29 +1323,6 @@
       "category": "story"
     },
     {
-      "id": "goki_line_56",
-      "kind": "line",
-      "source": "GYM_SC.letter",
-      "source_kind": "dlg",
-      "text": "I said yes.{p} {slow}I meant yes.{/slow}",
-      "tts_text": "I said yes. ... I meant yes.",
-      "wav": "goki_line_56.wav",
-      "mp3": "goki_line_56.mp3",
-      "credits": 14,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 2.72,
-        "peak_dbfs": -1,
-        "rms_dbfs": -16.4,
-        "clipped_samples": 0,
-        "bytes": 261164
-      },
-      "mp3_bytes": 16796,
-      "credits_note": "estimated at 0.5 credits/character; generation succeeded but the credit field was not returned when the session was recovered from the flow",
-      "category": "story"
-    },
-    {
       "id": "goki_line_57",
       "kind": "line",
       "source": "GYM_SC.boss",
@@ -2067,12 +2044,6 @@
       "mp3": "goki_line_55.mp3",
       "kind": "line",
       "id": "goki_line_55"
-    },
-    "I said yes.{p} {slow}I meant yes.{/slow}": {
-      "wav": "goki_line_56.wav",
-      "mp3": "goki_line_56.mp3",
-      "kind": "line",
-      "id": "goki_line_56"
     },
     "You walked my halls. Good.{p} {slow}Now earn the rest.{/slow}": {
       "wav": "goki_line_57.wav",

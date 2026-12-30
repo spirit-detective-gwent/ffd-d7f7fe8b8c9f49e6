@@ -1,0 +1,530 @@
+{
+  "deleted": [
+    {
+      "id": "ryo_line_237",
+      "who": "ryo",
+      "text": "Twelve.",
+      "file": "voice_pack/ch1/ryo/ryo_line_237.mp3"
+    },
+    {
+      "id": "ota_line_05",
+      "who": "ota",
+      "text": "I… I’m okay. Thanks. For carrying me.",
+      "file": "voice_pack/ch1/ota/ota_line_05.mp3"
+    },
+    {
+      "id": "ota_line_06",
+      "who": "ota",
+      "text": "Don’t go near Gouki. Not after what I saw.",
+      "file": "voice_pack/ch1/ota/ota_line_06.mp3"
+    },
+    {
+      "id": "ota_line_07",
+      "who": "ota",
+      "text": "I’ll stay here. Just… give me a minute.",
+      "file": "voice_pack/ch1/ota/ota_line_07.mp3"
+    },
+    {
+      "id": "nar_cart_unjam",
+      "who": "",
+      "text": "A library cart is jammed under the handle, wheels kicked sideways. Ryo drags it clear.",
+      "file": "voice_pack/ch1/narrator/nar_cart_unjam.mp3"
+    },
+    {
+      "id": "ryo_cart_shortcut",
+      "who": "ryo",
+      "text": "There. Shortcut to the front door.",
+      "file": "voice_pack/ch1/ryo/ryo_cart_shortcut.mp3"
+    },
+    {
+      "id": "yuto_repeat",
+      "who": "yuto",
+      "text": "…I will be quiet. I will be quiet.",
+      "file": "voice_pack/ch1/lib_students/yuto_repeat.mp3"
+    },
+    {
+      "id": "aoi_line_235",
+      "who": "aoi",
+      "text": "He can’t hear us. Not until the lamp breaks.",
+      "file": "voice_pack/ch1/aoi/aoi_line_235.mp3"
+    },
+    {
+      "id": "nar_mz_cold_glint",
+      "who": "",
+      "text": "Mizuno is out cold on the Archive floor. Something glints by the east wall.",
+      "file": "voice_pack/ch1/narrator/nar_mz_cold_glint.mp3"
+    },
+    {
+      "id": "nar_mz_cold",
+      "who": "",
+      "text": "Mizuno is out cold on the Archive floor.",
+      "file": "voice_pack/ch1/narrator/nar_mz_cold.mp3"
+    },
+    {
+      "id": "ryo_line_222",
+      "who": "ryo",
+      "text": "Daimon. Gouki signs library notices now?",
+      "file": "voice_pack/ch1/ryo/ryo_line_222.mp3"
+    },
+    {
+      "id": "aoi_line_237",
+      "who": "aoi",
+      "text": "And that pencil is the same hand as every return slip in this building. Mizuno’s. The last line is pressed harder.",
+      "file": "voice_pack/ch1/aoi/aoi_line_237.mp3"
+    },
+    {
+      "id": "hina_crank",
+      "who": "hina",
+      "text": "The Silent Study is behind the gallery, on the east side. The gallery stacks get rolled shut sometimes. There’s a crank in the copy room.",
+      "file": "voice_pack/ch1/lib_students/hina_crank.mp3"
+    },
+    {
+      "id": "hina_mio_ok",
+      "who": "hina",
+      "text": "Mio’s all right? Thank you. I’m going to sit right here and read about cats until my hands stop shaking.",
+      "file": "voice_pack/ch1/lib_students/hina_mio_ok.mp3"
+    },
+    {
+      "id": "kenta_office",
+      "who": "kenta",
+      "text": "The office is the door in the north-west corner of these stacks. His journal is in the desk. He writes in it every lunch.",
+      "file": "voice_pack/ch1/lib_students/kenta_office.mp3"
+    },
+    {
+      "id": "kenta_lamp",
+      "who": "kenta",
+      "text": "A lamp that drains people… that’s why everyone in here is so tired. Go on. I’ll keep the first-years out.",
+      "file": "voice_pack/ch1/lib_students/kenta_lamp.mp3"
+    },
+    {
+      "id": "kenta_after",
+      "who": "kenta",
+      "text": "He pulled me out of a locker once. I keep trying to make that the same person. It won’t fit. I’ll tell everyone he was sick.",
+      "file": "voice_pack/ch1/lib_students/kenta_after.mp3"
+    },
+    {
+      "id": "yuto_homework",
+      "who": "yuto",
+      "text": "I’m going to finish my homework in here. Quietly. By choice.",
+      "file": "voice_pack/ch1/lib_students/yuto_homework.mp3"
+    },
+    {
+      "id": "yuto_tuesday",
+      "who": "yuto",
+      "text": "The prefect woke up and asked me what day it was. I said Tuesday. It’s Thursday. He believed me.",
+      "file": "voice_pack/ch1/lib_students/yuto_tuesday.mp3"
+    },
+    {
+      "id": "aoi_line_244",
+      "who": "aoi",
+      "text": "Copies to D. Daimon. Every name on this went straight to the council.",
+      "file": "voice_pack/ch1/aoi/aoi_line_244.mp3"
+    },
+    {
+      "id": "ryo_line_228",
+      "who": "ryo",
+      "text": "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.",
+      "file": "voice_pack/ch1/ryo/ryo_line_228.mp3"
+    },
+    {
+      "id": "aoi_line_245",
+      "who": "aoi",
+      "text": "Oct 14 is today. That’s when the nurse ran into him.",
+      "file": "voice_pack/ch1/aoi/aoi_line_245.mp3"
+    },
+    {
+      "id": "ryo_line_229",
+      "who": "ryo",
+      "text": "He gave Gouki the names. Then he gave him students.",
+      "file": "voice_pack/ch1/ryo/ryo_line_229.mp3"
+    },
+    {
+      "id": "aoi_line_246",
+      "who": "aoi",
+      "text": "Gouki cut that crack. It runs from here to his gym.",
+      "file": "voice_pack/ch1/aoi/aoi_line_246.mp3"
+    },
+    {
+      "id": "aoi_line_247",
+      "who": "aoi",
+      "text": "The crack whispered to him. Gouki’s crack. He’d keep the back-room key in the key cabinet.",
+      "file": "voice_pack/ch1/aoi/aoi_line_247.mp3"
+    },
+    {
+      "id": "aoi_line_248",
+      "who": "aoi",
+      "text": "Someone called Big Daigo has the back-room key. Who’s that?",
+      "file": "voice_pack/ch1/aoi/aoi_line_248.mp3"
+    },
+    {
+      "id": "ryo_line_230",
+      "who": "ryo",
+      "text": "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.",
+      "file": "voice_pack/ch1/ryo/ryo_line_230.mp3"
+    },
+    {
+      "id": "ryo_line_231",
+      "who": "ryo",
+      "text": "The AV Room’s right next door. Let’s go find him, and those tapes.",
+      "file": "voice_pack/ch1/ryo/ryo_line_231.mp3"
+    },
+    {
+      "id": "ryo_line_233",
+      "who": "ryo",
+      "text": "“Not while I’m here.” He put that up to protect them. It used to hang by the shoe lockers.",
+      "file": "voice_pack/ch1/ryo/ryo_line_233.mp3"
+    },
+    {
+      "id": "ryo_line_236",
+      "who": "ryo",
+      "text": "Tonight.",
+      "file": "voice_pack/ch1/ryo/ryo_line_236.mp3"
+    },
+    {
+      "id": "aoi_line_257",
+      "who": "aoi",
+      "text": "Then we’re not too late. Not yet.",
+      "file": "voice_pack/ch1/aoi/aoi_line_257.mp3"
+    },
+    {
+      "id": "aoi_line_258",
+      "who": "aoi",
+      "text": "And no one tonight.",
+      "file": "voice_pack/ch1/aoi/aoi_line_258.mp3"
+    },
+    {
+      "id": "aoi_line_262",
+      "who": "aoi",
+      "text": "The only room he can’t hear.",
+      "file": "voice_pack/ch1/aoi/aoi_line_262.mp3"
+    },
+    {
+      "id": "ryo_line_241",
+      "who": "ryo",
+      "text": "Not for long.",
+      "file": "voice_pack/ch1/ryo/ryo_line_241.mp3"
+    },
+    {
+      "id": "mio_wait",
+      "who": "mio",
+      "text": "I’ll wait here. The machines work, and there’s a first-aid box on the cabinet. Take what you need.",
+      "file": "voice_pack/ch1/lib_students/mio_wait.mp3"
+    },
+    {
+      "id": "mio_please",
+      "who": "mio",
+      "text": "He sat me down himself. He said ten minutes. Please don’t let him do it to anyone else.",
+      "file": "voice_pack/ch1/lib_students/mio_please.mp3"
+    },
+    {
+      "id": "mio_glad",
+      "who": "mio",
+      "text": "He walked past the committee room door and didn’t look in. I keep thinking I should feel glad.",
+      "file": "voice_pack/ch1/lib_students/mio_glad.mp3"
+    },
+    {
+      "id": "aoi_line_281",
+      "who": "aoi",
+      "text": "Three students, three studios. She’s using their work to hold the beat.",
+      "file": "voice_pack/ch1/aoi/aoi_line_281.mp3"
+    },
+    {
+      "id": "aoi_line_290",
+      "who": "aoi",
+      "text": "Hold still, Kazan. You want me to do this or not?",
+      "file": "voice_pack/ch1/aoi/aoi_line_290.mp3"
+    },
+    {
+      "id": "aoi_line_291",
+      "who": "aoi",
+      "text": "I’m drawing what’s in front of me.",
+      "file": "voice_pack/ch1/aoi/aoi_line_291.mp3"
+    },
+    {
+      "id": "aoi_line_292",
+      "who": "aoi",
+      "text": "No. I’m trying. You could try holding still.",
+      "file": "voice_pack/ch1/aoi/aoi_line_292.mp3"
+    },
+    {
+      "id": "aoi_line_293",
+      "who": "aoi",
+      "text": "…I can see that. Doesn’t mean I’m done being angry with you.",
+      "file": "voice_pack/ch1/aoi/aoi_line_293.mp3"
+    },
+    {
+      "id": "aoi_line_319",
+      "who": "aoi",
+      "text": "Every one of these has an owner.",
+      "file": "voice_pack/ch1/aoi/aoi_line_319.mp3"
+    },
+    {
+      "id": "aoi_line_320",
+      "who": "aoi",
+      "text": "Not the whole school’s bread. The whole school’s seats.",
+      "file": "voice_pack/ch1/aoi/aoi_line_320.mp3"
+    },
+    {
+      "id": "aoi_line_323",
+      "who": "aoi",
+      "text": "This is what he dropped off. He wants the whole school eating it.",
+      "file": "voice_pack/ch1/aoi/aoi_line_323.mp3"
+    },
+    {
+      "id": "aoi_line_360",
+      "who": "aoi",
+      "text": "Days. He has been running for Gouki for days.",
+      "file": "voice_pack/ch1/aoi/aoi_line_360.mp3"
+    },
+    {
+      "id": "aoi_line_361",
+      "who": "aoi",
+      "text": "Gouki writes the orders. Bando signs them.",
+      "file": "voice_pack/ch1/aoi/aoi_line_361.mp3"
+    },
+    {
+      "id": "aoi_line_378",
+      "who": "aoi",
+      "text": "Student council enforcer. He likes signing things.",
+      "file": "voice_pack/ch1/aoi/aoi_line_378.mp3"
+    },
+    {
+      "id": "aoi_line_380",
+      "who": "aoi",
+      "text": "Bring his trophies here. He left a trail on purpose.",
+      "file": "voice_pack/ch1/aoi/aoi_line_380.mp3"
+    },
+    {
+      "id": "aoi_line_382",
+      "who": "aoi",
+      "text": "He was never taken. He asked for this.",
+      "file": "voice_pack/ch1/aoi/aoi_line_382.mp3"
+    },
+    {
+      "id": "goki_line_56",
+      "who": "gouki",
+      "text": "I said yes. I meant yes.",
+      "file": "voice_pack/ch1/goki/goki_line_56.mp3"
+    },
+    {
+      "id": "aoi_line_387",
+      "who": "aoi",
+      "text": "He’s proud of it. On the Main Court.",
+      "file": "voice_pack/ch1/aoi/aoi_line_387.mp3"
+    }
+  ],
+  "keep": [
+    {
+      "id": "aoi_tut_nudge_jab",
+      "who": "aoi",
+      "text": "The Street Jab . Tap it, then tap the big card.",
+      "group": "tutorial"
+    },
+    {
+      "id": "aoi_tut_nudge_double",
+      "who": "aoi",
+      "text": "Two Street Jabs : tap one, then the other so both glow, then tap the big card.",
+      "group": "tutorial"
+    },
+    {
+      "id": "aoi_tut_nudge_sig",
+      "who": "aoi",
+      "text": "Your special. Tap the glowing Ember Breaker button, then the big card.",
+      "group": "tutorial"
+    },
+    {
+      "id": "aoi_tut_coach_01_jab",
+      "who": "aoi",
+      "text": "Do that again. Tanaka first. The Street Jab . Tap it, then tap the big card.",
+      "group": "tutorial"
+    },
+    {
+      "id": "aoi_tut_coach_02_double",
+      "who": "aoi",
+      "text": "Together, on my count. Tap a Street Jab , tap the other one, then tap the big card. A double costs a little spirit.",
+      "group": "tutorial"
+    },
+    {
+      "id": "aoi_tut_coach_03_ember",
+      "who": "aoi",
+      "text": "Now. Everything into one fist. Spirit full. Tap the glowing Ember Breaker button, then the big card. Let it out.",
+      "group": "tutorial"
+    },
+    {
+      "id": "nar_safe_lounge",
+      "who": "",
+      "text": "The staff lounge. Warm light, a kettle, two vending machines humming. Whatever walks the stacks never comes in here.",
+      "group": "B"
+    },
+    {
+      "id": "nar_safe_committee",
+      "who": "",
+      "text": "The library committee’s room. Fairy lights, beanbags, a first-aid box. The purple hum stops at the door.",
+      "group": "B"
+    },
+    {
+      "id": "nar_gallery_arrive",
+      "who": "",
+      "text": "Compact shelving on rails. One whole run has been rolled out across the room and locked in place: the east door is on the far side of it.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_gallery_crank",
+      "who": "aoi",
+      "text": "There’ll be a crank somewhere. Libraries keep the controls where the staff work.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_249",
+      "who": "aoi",
+      "text": "So your Big Daigo hid it with the tapes.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_250",
+      "who": "aoi",
+      "text": "The Silent Study is in front of the Archive, east of the gallery.",
+      "group": "B"
+    },
+    {
+      "id": "nar_crank",
+      "who": "",
+      "text": "Ryo leans on the big wheel. Somewhere south, steel groans and a whole run of shelving rumbles back along its rails.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_252",
+      "who": "aoi",
+      "text": "That was the gallery. Its east door should be clear now.",
+      "group": "B"
+    },
+    {
+      "id": "saeki_line_01",
+      "who": "hall_mon",
+      "text": "Quiet, first-year.",
+      "group": "B"
+    },
+    {
+      "id": "saeki_line_02",
+      "who": "hall_mon",
+      "text": "Tch. Who’s there?",
+      "group": "B"
+    },
+    {
+      "id": "saeki_line_03",
+      "who": "hall_mon",
+      "text": "You want trouble?",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_324",
+      "who": "aoi",
+      "text": "The Kitchen has a disposal chute. Walk, Kazan. Don’t drop it.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_355",
+      "who": "aoi",
+      "text": "He stays slow until a hurdle trips him. Set one, Kazan.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_359",
+      "who": "aoi",
+      "text": "Outdoor Track. Lane marks. Walk it there, Kazan.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_384",
+      "who": "aoi",
+      "text": "Place them in the Annex. He left three.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_385",
+      "who": "aoi",
+      "text": "Then the arena gate. Then we see what he hid.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_386",
+      "who": "aoi",
+      "text": "Trophy Hall to the Main Court. He wanted someone to find this.",
+      "group": "B"
+    },
+    {
+      "id": "ch1_tr_reward_1",
+      "who": "aoi",
+      "text": "Hold on, Ryo. Step inside the training room with me for a second.",
+      "group": "B"
+    },
+    {
+      "id": "ch1_tr_reward_2",
+      "who": "aoi",
+      "text": "You didn’t leave a single one of those students behind out there. Even when we were running out of time.",
+      "group": "B"
+    },
+    {
+      "id": "ch1_tr_reward_3",
+      "who": "ryo",
+      "text": "Wasn’t gonna watch them get dragged to the Gym. That’s all.",
+      "group": "B"
+    },
+    {
+      "id": "ch1_tr_reward_4",
+      "who": "aoi",
+      "text": "I figured you’d say that. Here — twenty Spirit Essence. Take it.",
+      "group": "B"
+    },
+    {
+      "id": "ch1_tr_reward_5",
+      "who": "aoi",
+      "text": "For the battle coming ahead, this’ll give us an edge. Put it into your cards before we face Gouki.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_406",
+      "who": "aoi",
+      "text": "That’s every room, Kazan. Nobody in any of them.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_407",
+      "who": "aoi",
+      "text": "He was too scared to go in alone. So he made sure somebody would.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_408",
+      "who": "aoi",
+      "text": "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.",
+      "group": "B"
+    },
+    {
+      "id": "aoi_line_409",
+      "who": "aoi",
+      "text": "Every room. Nobody here but the ones who came after us.",
+      "group": "B"
+    }
+  ],
+  "shared": [
+    {
+      "id": "sota_line_06",
+      "file": "voice_pack/ch1/sota/sota_line_06.mp3",
+      "who": "s_boy",
+      "text": "Deal."
+    },
+    {
+      "id": "aoi_line_259",
+      "file": "voice_pack/ch1/aoi/aoi_line_259.mp3",
+      "who": "aoi",
+      "text": "Kazan."
+    },
+    {
+      "id": "aoi_line_334",
+      "file": "voice_pack/ch1/aoi/aoi_line_334.mp3",
+      "who": "aoi",
+      "text": "Scratched means pulled from the race. Nobody here left on their own."
+    }
+  ]
+}

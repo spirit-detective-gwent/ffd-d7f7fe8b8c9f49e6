@@ -390,6 +390,17 @@ def parse_ngplus_coverage(text, rc):
     return status, pas, warn, fail, match.group(0)
 
 
+def parse_aoi_idle(text, rc):
+    # Each Aoi check prints its own summary label (settle-restart and follower share this parser).
+    for label in ('AOI_IDLE_STABILITY_CHECK:', 'AOI_SETTLE_RESTART_CHECK:', 'AOI_FOLLOWER_REGRESSION_CHECK:'):
+        text = text.replace(label, 'CONTROL_LOCK_CHECK:')
+    return parse_control_lock(text, rc)
+
+
+def parse_idle_pose(text, rc):
+    return parse_control_lock(text.replace('IDLE_POSE_CHECK:', 'CONTROL_LOCK_CHECK:'), rc)
+
+
 def parse_control_lock(text, rc):
     match = _last_match(r'CONTROL_LOCK_CHECK: (\d+) PASS / (\d+) WARN / (\d+) FAIL', text)
     if not match:
@@ -498,8 +509,14 @@ def parse_gg289_3c(text, code):
     if m:
         ok, fail = int(m.group(1)), int(m.group(2))
         lines = [ln for ln in (text or '').splitlines() if ln.startswith('[FAIL]')][:8]
-        return ok, 0, fail, f'{ok} pass, {fail} fail', lines
-    return 0, 0, 1, f'unexpected output (exit {code})', (text or '').splitlines()[-8:]
+        status = 'PASS' if fail == 0 and code == 0 else 'FAIL'
+        if code != 0 and fail == 0:
+            fail = 1
+        detail = f'{ok} pass, {fail} fail'
+        if lines:
+            detail += '; ' + '; '.join(lines)
+        return status, ok, 0, fail, detail
+    return 'FAIL', 0, 0, 1, f'unexpected output (exit {code}): ' + ' | '.join((text or '').splitlines()[-8:])
 
 
 def parse_gg279_bath_cat(text, rc):
@@ -735,7 +752,7 @@ def run_build_checks(root, args):
         rows.append(Row('FAIL', 'control_lock_check', 'tools/scene_check/control_lock_check.py missing', 0, 0, 1))
     kgc = os.path.join(root, 'tools', 'scene_check', 'ko_grounded_check.py')
     if os.path.exists(kgc):
-        rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 900, lambda out, rc: (
+        rows.append(run_checker('ko_grounded_check', [py, kgc, '--site', root], root, 1500, lambda out, rc: (
             'PASS' if rc == 0 else 'FAIL',
             sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
             max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
@@ -753,6 +770,46 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'mizuno_progress_check', 'tools/scene_check/mizuno_progress_check.py missing', 0, 0, 1))
+    # GGD-566 permanent Aoi idle-stability guardrail (Erik, Dec 28-29, 2026): once Ryo stands still, Aoi must settle
+    # outside his sprite box and never change facing, overlap him, move again, or stand on a blocked tile.
+    aic = os.path.join(root, 'tools', 'scene_check', 'aoi_idle_stability_check.py')
+    if os.path.exists(aic):
+        rows.append(run_checker('aoi_idle_stability_check', [py, aic, '--site', root], root, 900, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_idle_stability_check', 'tools/scene_check/aoi_idle_stability_check.py missing', 0, 0, 1))
+    # GGD-566 permanent game-wide idle-pose guardrail (Erik, Dec 29, 2026): 2 s after Ryo stops (after a walk and after a sprint),
+    # every visible stopped character (Ryo, Aoi, companions, nearby NPCs and bullies) must be painted on its standing / idle sheet
+    # at a standing frame, never mid-stride or mid-run and never on a _jog / _run sheet.
+    # Aoi core: while Ryo stands still, Aoi must not stop and then start moving again (settle creep), including the
+    # placement repro and random real-input stops in c1a, c1b and dl_stacks.
+    arc = os.path.join(root, 'tools', 'scene_check', 'aoi_settle_restart_check.py')
+    if os.path.exists(arc):
+        rows.append(run_checker('aoi_settle_restart_check', [py, arc, '--site', root], root, 900, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_settle_restart_check', 'tools/scene_check/aoi_settle_restart_check.py missing', 0, 0, 1))
+    # RL-20 permanent follower guardrail (Aoi core): real touch, Aoi following Ryo and Ryo following Aoi via #wSwap.
+    # Fails on reroute reversals, unnatural facing flip-flops, a stopped follower not on its standing frame,
+    # settle creep, and standing-frame slide.
+    afr = os.path.join(root, 'tools', 'scene_check', 'aoi_follower_regression_check.py')
+    if os.path.exists(afr):
+        rows.append(run_checker('aoi_follower_regression_check', [py, afr, '--site', root], root, 1200, parse_aoi_idle))
+    else:
+        rows.append(Row('FAIL', 'aoi_follower_regression_check', 'tools/scene_check/aoi_follower_regression_check.py missing', 0, 0, 1))
+    ipc = os.path.join(root, 'tools', 'scene_check', 'idle_pose_check.py')
+    if os.path.exists(ipc):
+        rows.append(run_checker('idle_pose_check', [py, ipc, '--site', root], root, 900, parse_idle_pose))
+    else:
+        rows.append(Row('FAIL', 'idle_pose_check', 'tools/scene_check/idle_pose_check.py missing', 0, 0, 1))
+    fvc = os.path.join(root, 'tools', 'scene_check', 'ch1_subboss_fighter_visible_check.py')
+    if os.path.exists(fvc):
+        rows.append(run_checker('ch1_subboss_fighter_visible_check', [py, fvc, '--site', root], root, 1200, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ch1_subboss_fighter_visible_check ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ch1_subboss_fighter_visible_check ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'ch1_subboss_fighter_visible_check', 'tools/scene_check/ch1_subboss_fighter_visible_check.py missing', 0, 0, 1))
     ppc = os.path.join(root, 'tools', 'scene_check', 'pickup_prop_check.py')
     if os.path.exists(ppc):
         rows.append(run_checker('pickup_prop_check', [py, ppc, '--site', root], root, 300, lambda out, rc: (
@@ -922,6 +979,46 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'battle_ambient_check', 'tools/scene_check/battle_ambient_check.py missing', 0, 0, 1))
+    bkc = os.path.join(root, 'tools', 'scene_check', 'bully_kn_design_check.py')
+    if os.path.exists(bkc):
+        rows.append(run_checker('bully_kn_design_check', [py, bkc], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'bully_kn_design_check', 'tools/scene_check/bully_kn_design_check.py missing', 0, 0, 1))
+    cfc = os.path.join(root, 'tools', 'scene_check', 'ch1_face_check.py')
+    if os.path.exists(cfc):
+        rows.append(run_checker('ch1_face_check', [py, cfc], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'ch1_face_check', 'tools/scene_check/ch1_face_check.py missing', 0, 0, 1))
+
+    # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
+    # shared story uses, Fight B coaching and retained story lines remain voiced.
+    ffx = os.path.join(root, 'tools', 'voice_check', 'ffx_silence_check.py')
+    if os.path.exists(ffx):
+        rows.append(run_checker('ffx_silence_check', [py, ffx, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'ffx_silence_check', 'tools/voice_check/ffx_silence_check.py missing', 0, 0, 1))
+
+    dull = os.path.join(root, 'tools', 'voice_check', 'aoi_dull_scene_check.py')
+    if os.path.exists(dull):
+        rows.append(run_checker('aoi_dull_scene_check', [py, dull, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'aoi_dull_scene_check', 'tools/voice_check/aoi_dull_scene_check.py missing', 0, 0, 1))
 
     try:
         buildings = building_ids(root, args.buildings, args.full)

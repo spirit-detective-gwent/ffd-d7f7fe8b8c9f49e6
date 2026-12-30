@@ -2024,13 +2024,6 @@
       "mp3": "nar_safe_committee.mp3"
     },
     {
-      "id": "nar_cart_unjam",
-      "kind": "line",
-      "source": "gg401_library_missing_lines",
-      "text": "<p class=\"dim\">A library cart is jammed under the handle, wheels kicked sideways. Ryo drags it clear.</p>",
-      "mp3": "nar_cart_unjam.mp3"
-    },
-    {
       "id": "nar_empty_hina",
       "kind": "line",
       "source": "gg401_library_missing_lines",
@@ -2057,20 +2050,6 @@
       "source": "gg401_library_missing_lines",
       "text": "<p class=\"dim\">The bell rings a third time. No name is read tonight.</p>",
       "mp3": "nar_bell_none.mp3"
-    },
-    {
-      "id": "nar_mz_cold",
-      "kind": "line",
-      "source": "gg401_library_missing_lines",
-      "text": "<p class=\"dim\">Mizuno is out cold on the Archive floor.</p>",
-      "mp3": "nar_mz_cold.mp3"
-    },
-    {
-      "id": "nar_mz_cold_glint",
-      "kind": "line",
-      "source": "gg401_library_missing_lines",
-      "text": "<p class=\"dim\">Mizuno is out cold on the Archive floor. Something glints by the east wall.</p>",
-      "mp3": "nar_mz_cold_glint.mp3"
     },
     {
       "id": "nar_hall_hina",

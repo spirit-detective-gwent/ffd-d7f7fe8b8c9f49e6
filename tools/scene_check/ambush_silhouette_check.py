@@ -31,6 +31,74 @@ def check(cond, msg):
         print(f"FAIL: {msg}")
 
 
+async def bend_head_audit():
+    import no_rect_glow_check as ng
+    async with async_playwright() as p:
+        srv, br, ctx, pg = await sclib.boot_ch1(p, ROOT, [])
+        try:
+            await sclib.J(pg, ng.STAGE); await pg.wait_for_timeout(1000)
+            L = await sclib.J(pg, ng.VISIBLE_WORLD)
+            cand = sorted([(i, q) for i, q in enumerate(L) if q['on'] and q['id'] == 'bully2'], key=lambda t: abs(t[1]['r'][0] + t[1]['r'][2] / 2 - 195))[:1]
+            if not cand:
+                return {"err": "bully2 not visible for the real-tap ambush"}
+            i, q = cand[0]
+            await sclib.J(pg, f"(function(){{var q=__glowList[{i}];q.st='alert';q.fa=Math.atan2(W.ryo.y-q.s.y,W.ryo.x-q.s.x);return 1}})()")
+            await pg.wait_for_timeout(150)
+            L = await sclib.J(pg, ng.VISIBLE_WORLD); x, y, w, h = L[i]['r']
+            await sclib.J(pg, "clearInterval(window.__glowHold);W.cool=0;1")
+            await pg.touchscreen.tap(x + w / 2, y + h / 2)
+            ready = False
+            for _ in range(40):
+                await pg.wait_for_timeout(250)
+                ready = await sclib.J(pg, "(function(){var F=window.FFF_TD3&&FFF_TD3.rig&&FFF_TD3.rig();return !!(F&&F.AMB2&&F.AMB2.RYOF)})()")
+                if ready:
+                    break
+            if not ready:
+                return {"err": "real front ambush did not load AMB2"}
+            await pg.wait_for_timeout(5000)
+            return await pg.evaluate(AUDIT_JS)
+        finally:
+            await br.close()
+            srv.shutdown()
+
+
+AUDIT_JS = r"""() => {
+  var F = window.FFF_TD3.rig();
+  function topOf(cv) { var w = cv.width, h = cv.height, d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] >= 60) return y; return -1; }
+  var cv = document.createElement('canvas'); cv.width = 680; cv.height = 600; var g = cv.getContext('2d', { willReadFrequently: true });
+  var f0 = F.figure, R2 = F.AMB2.ryo2 && F.AMB2.ryo2(), r0 = R2 && R2.figure, nosh0 = window.FFF_SPV_NOSH, out = [];
+  window.FFF_SPV_NOSH = 1;
+  try {
+    ['bully1', 'bully2', 'bully3', 'bully4'].forEach(function (b) {
+      var vic0 = window.FFF_TD3.vicOf(b), fq = { id: b, s: { k: 1, el: { dataset: { bw: b + '_walk' } } } }, M = F.AMB2.RYOF;
+      var bad = [], worst = 0, checked = 0;
+      for (var f = 16; f <= 36; f += 1) {
+        var vic = window.FFF_SPV.begin(F, fq, vic0, 'front', 'side', false);
+        var SO = { vx: 190, gy: 286, view: 'side', gap: 70, fly: 1 };
+        var S = M.state(f, vic, SO, 0.35, false);
+        window.FFF_SPV.tick(f, S, M.mood ? M.mood(f) : null);
+        var v = S.list[1];
+        g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 340, 300);
+        F.use(v.who); F.figure(g, v.P, v.o);
+        var tRef = topOf(cv);
+        g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 340, 300);
+        F.figure = function (gg, P, o) { if (F.spvCur === 'SPV_VIC') return f0.apply(this, arguments); };
+        if (R2) R2.figure = function () {};
+        try { F.AMB2.paint(g, S, 0.35); } finally { F.figure = f0; if (R2) R2.figure = r0; }
+        var tP = topOf(cv);
+        checked++;
+        var drop = (tRef < 0 || tP < 0) ? 999 : tP - tRef;
+        if (drop > worst) worst = drop;
+        if (drop > 2) bad.push({ f: f, unclippedTop: tRef, paintedTop: tP });
+      }
+      out.push({ foe: b, checked: checked, worst: worst, bad: bad });
+    });
+  } catch (e) { out = { err: String(e && e.message || e) }; }
+  finally { F.figure = f0; if (R2) R2.figure = r0; window.FFF_SPV_NOSH = nosh0; }
+  return out;
+}"""
+
 async def main():
     # 1. Static source check: FFF_SPV cell() must scale SHC source rects by naturalWidth / (c * 208)
     html = open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8").read()
@@ -206,6 +274,24 @@ async def main():
         finally:
             await br.close()
             srv.shutdown()
+
+    # 4. RL-12 repeat (GGD-572): RYOF front ambush bend frames. The victim is painted through rimFig, which
+    #    clips him to figBox (measured on the skeleton joints + 40 K). Before the fix the drawn hair / cap top stood
+    #    above that box and was sliced flat. Start a REAL front ambush (rec_hi tap setup) so AMB2 is loaded, then for
+    #    bully1-4 render the victim alone through F.AMB2.paint (Ryo hidden) and compare his top opaque row with a
+    #    direct F.figure draw of the same pose (the unclipped art). Painted top must not be > 2 px lower.
+    head = await bend_head_audit()
+    if isinstance(head, dict):
+        check(False, f"RYOF bend head audit error: {head}")
+    else:
+        for r in head:
+            check(not r["bad"], f"{r['foe']} RYOF bend: painted top row vs unclipped art top on {r['checked']} frames f=16..36 (worst drop {r['worst']} px, bad={r['bad'][:3]})")
+    #    Static guard (covers looks the replay does not reproduce, e.g. bully4 in the Library stacks): the victim
+    #    figBox must reach a full drawn sprite height (SPH 86 x his sprite scale) past the joints.
+    html2 = open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8").read()
+    mf = re.search(r"function figBox\(who, P, o, K\) \{.*?\n(?=\s*var DARK)", html2, re.S)
+    check(bool(mf) and "who !== 'RYO' && who !== 'AOI'" in mf.group(0) and "SPH * spk" in mf.group(0),
+          "RYOF victim figBox pads by a full sprite height (SPH x sprite scale) so rimFig never clips the drawn head")
 
     print(f"\nSUMMARY: {PASS} PASS / {FAIL} FAIL")
     sys.exit(0 if FAIL == 0 else 1)
