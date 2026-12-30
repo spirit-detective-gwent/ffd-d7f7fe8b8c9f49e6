@@ -117203,6 +117203,8 @@ function ccClean(d, w, h) { /* @@AMBREDO v4: take the thin near-white earpiece w
   if (typeof LIE_FIT !== "undefined") delete LIE_FIT.drum_lie; /* the new drum_lie is drawn at his standing height already (a downsz LIE_FIT row for the old file would shrink it) */
 } catch (eC12) { try { ev("world:cast12:err:" + (eC12 && eC12.message)); } catch (e2) {} } })();
 /* @@FFF_CAST12_END */
+/* lib-walker: the freed Silent Study Mio (s_mio) copies Mio's sheets at L33820, before the cast redraw (FFF_CASTR) points mio_* at her new world/ sheets, so she stood up and walked out on the old embedded mio_walk. Re-copy after every redraw so she uses Mio's current sheets. Seated art (lshp_mio_sit / mio_sit) is untouched. */
+['map', 'walk', 'idle', 'run'].forEach(function (sh) { if (IMG['mio_' + sh]) IMG['s_mio_' + sh] = IMG['mio_' + sh]; });
 /* @@FFF_RBG_BEGIN roombg-fix: leftover room canvases.
  * Each Ch2 room painter (Minato-s\u014d / Hase s2P2Room_*, Funayado s2P3Room_boat, Quay garage s2P4Room_gar,
  * depot s2P5Room_*, Chiyo Wagashi s2Room, j6 rooms j6Room_*) only cleans up while its own room is painting,
