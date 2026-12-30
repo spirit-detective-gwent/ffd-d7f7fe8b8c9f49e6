@@ -5147,19 +5147,19 @@
       "source_kind": "dlg",
       "text": "Slowly. I think it comes back. Go home, Ueda-san, the long way round through the gallery.",
       "tts_text": "Slowly. I think it comes back. Go home, Ueda-san, the long way round through the gallery.",
-      "wav": "aoi_line_254.wav",
-      "mp3": "aoi_line_254.mp3",
+      "wav": "aoi_line_254_v2.wav",
+      "mp3": "aoi_line_254_v2.mp3",
       "credits": 44,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 6.8,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.57,
+        "duration_sec": 6.75,
+        "peak_dbfs": -0.93,
+        "rms_dbfs": -20.8,
         "clipped_samples": 0,
-        "bytes": 652844
+        "bytes": 648044
       },
-      "mp3_bytes": 41276,
+      "mp3_bytes": 109100,
       "category": "story"
     },
     {
@@ -5169,19 +5169,19 @@
       "source_kind": "dlg",
       "text": "Long enough. Talk as loud as you like, Arai-kun. Outside.",
       "tts_text": "Long enough. Talk as loud as you like, Arai-kun. Outside.",
-      "wav": "aoi_line_255.wav",
-      "mp3": "aoi_line_255.mp3",
+      "wav": "aoi_line_255_v2.wav",
+      "mp3": "aoi_line_255_v2.mp3",
       "credits": 29,
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.48,
-        "peak_dbfs": -1,
-        "rms_dbfs": -18.78,
+        "duration_sec": 4.33,
+        "peak_dbfs": -1.03,
+        "rms_dbfs": -19.86,
         "clipped_samples": 0,
-        "bytes": 430124
+        "bytes": 415724
       },
-      "mp3_bytes": 27308,
+      "mp3_bytes": 70316,
       "category": "story"
     },
     {
@@ -10393,14 +10393,14 @@
       "id": "aoi_line_253"
     },
     "Slowly. I think it comes back. Go home, Ueda-san, the long way round through the gallery.": {
-      "wav": "aoi_line_254.wav",
-      "mp3": "aoi_line_254.mp3",
+      "wav": "aoi_line_254_v2.wav",
+      "mp3": "aoi_line_254_v2.mp3",
       "kind": "line",
       "id": "aoi_line_254"
     },
     "Long enough. Talk as loud as you like, Arai-kun. Outside.": {
-      "wav": "aoi_line_255.wav",
-      "mp3": "aoi_line_255.mp3",
+      "wav": "aoi_line_255_v2.wav",
+      "mp3": "aoi_line_255_v2.mp3",
       "kind": "line",
       "id": "aoi_line_255"
     },
