@@ -4,7 +4,7 @@
   "model_id": "eleven_v3",
   "note": "v6.7.41: ONLY locked Ryo Kazan v2 (R3) story clips, including 59 Library lines; all legacy Ryo v1 story lines past Nurse Office remain removed.",
   "counts": {
-    "lines": 88,
+    "lines": 107,
     "mood_barks": 0
   },
   "lines": [
@@ -470,16 +470,6 @@
       "category": "story"
     },
     {
-      "id": "ryo_line_222",
-      "kind": "line",
-      "source": "LIB_SC.notice",
-      "source_kind": "dlg",
-      "text": "Daimon. Gouki signs library notices now?",
-      "tts_text": "Daimon. Gouki signs library notices now?",
-      "mp3": "ryo_line_222.mp3",
-      "category": "story"
-    },
-    {
       "id": "ryo_line_214",
       "kind": "line",
       "source": "LIB_HS.hush_board",
@@ -610,46 +600,6 @@
       "category": "story"
     },
     {
-      "id": "ryo_line_228",
-      "kind": "line",
-      "source": "LIB_SC.easel",
-      "source_kind": "dlg",
-      "text": "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.",
-      "tts_text": "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.",
-      "mp3": "ryo_line_228.mp3",
-      "category": "story"
-    },
-    {
-      "id": "ryo_line_229",
-      "kind": "line",
-      "source": "LIB_SC.journal",
-      "source_kind": "dlg",
-      "text": "He gave Gouki the names. {slow}Then he gave him students.{/slow}",
-      "tts_text": "He gave Gouki the names. {slow}Then he gave him students.{/slow}",
-      "mp3": "ryo_line_229.mp3",
-      "category": "story"
-    },
-    {
-      "id": "ryo_line_230",
-      "kind": "line",
-      "source": "LIB_SC.keybox",
-      "source_kind": "dlg",
-      "text": "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.",
-      "tts_text": "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.",
-      "mp3": "ryo_line_230.mp3",
-      "category": "story"
-    },
-    {
-      "id": "ryo_line_231",
-      "kind": "line",
-      "source": "LIB_SC.keybox",
-      "source_kind": "dlg",
-      "text": "The AV Room’s right next door. Let’s go find him, and those tapes.",
-      "tts_text": "The AV Room’s right next door. Let’s go find him, and those tapes.",
-      "mp3": "ryo_line_231.mp3",
-      "category": "story"
-    },
-    {
       "id": "ryo_line_232",
       "kind": "line",
       "source": "LIB_SC.tapes",
@@ -657,16 +607,6 @@
       "text": "Later. First the lamp. Then Mizuno.",
       "tts_text": "Later. First the lamp. Then Mizuno.",
       "mp3": "ryo_line_232.mp3",
-      "category": "story"
-    },
-    {
-      "id": "ryo_line_233",
-      "kind": "line",
-      "source": "LIB_SC.copier",
-      "source_kind": "dlg",
-      "text": "{slow}“Not while I’m here.”{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.",
-      "tts_text": "{slow}“Not while I’m here.”{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.",
-      "mp3": "ryo_line_233.mp3",
       "category": "story"
     },
     {
@@ -760,26 +700,6 @@
       "category": "story"
     },
     {
-      "id": "ryo_line_236",
-      "kind": "line",
-      "source": "LIB_SC.ledger",
-      "source_kind": "dlg",
-      "text": "Tonight.",
-      "tts_text": "Tonight.",
-      "mp3": "ryo_line_236.mp3",
-      "category": "story"
-    },
-    {
-      "id": "ryo_line_237",
-      "kind": "line",
-      "source": "LIB_SC.ledger2",
-      "source_kind": "dlg",
-      "text": "Twelve.",
-      "tts_text": "Twelve.",
-      "mp3": "ryo_line_237.mp3",
-      "category": "story"
-    },
-    {
       "id": "ryo_line_238",
       "kind": "line",
       "source": "LIB_SC.collect",
@@ -827,16 +747,6 @@
       "text": "Then we find what’s on the other end.",
       "tts_text": "Then we find what’s on the other end.",
       "mp3": "ryo_line_240.mp3",
-      "category": "story"
-    },
-    {
-      "id": "ryo_line_241",
-      "kind": "line",
-      "source": "LIB_SC.roster",
-      "source_kind": "dlg",
-      "text": "Not for long.",
-      "tts_text": "Not for long.",
-      "mp3": "ryo_line_241.mp3",
       "category": "story"
     },
     {
@@ -1050,13 +960,6 @@
       "category": "story"
     },
     {
-      "id": "ryo_cart_shortcut",
-      "kind": "line",
-      "source": "gg401_library_missing_lines",
-      "text": "There. Shortcut to the front door.",
-      "mp3": "ryo_cart_shortcut.mp3"
-    },
-    {
       "id": "ryo_stop_slow",
       "kind": "line",
       "source": "gg401_library_missing_lines",
@@ -1076,6 +979,26 @@
       "source": "gg401_library_missing_lines",
       "text": "Drop the book, Mizuno. Let them go.",
       "mp3": "ryo_drop_book.mp3"
+    },
+    {
+      "id": "ryo_dull_1",
+      "kind": "line",
+      "source": "AOI_DULL",
+      "source_kind": "dlg",
+      "text": "Wait. You only hit them with the back of your sword.",
+      "tts_text": "Wait. You only hit them with the back of your sword.",
+      "mp3": "ryo_dull_1.mp3",
+      "category": "story"
+    },
+    {
+      "id": "ryo_dull_3",
+      "kind": "line",
+      "source": "AOI_DULL",
+      "source_kind": "dlg",
+      "text": "And who gets the sharp side?",
+      "tts_text": "And who gets the sharp side?",
+      "mp3": "ryo_dull_3.mp3",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -1229,11 +1152,6 @@
       "kind": "line",
       "mp3": "ryo_line_221.mp3"
     },
-    "Daimon. Gouki signs library notices now?": {
-      "id": "ryo_line_222",
-      "kind": "line",
-      "mp3": "ryo_line_222.mp3"
-    },
     "So if we’re loud, somebody else pays for it.": {
       "id": "ryo_line_214",
       "kind": "line",
@@ -1299,35 +1217,10 @@
       "kind": "line",
       "mp3": "ryo_line_227.mp3"
     },
-    "And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.": {
-      "id": "ryo_line_228",
-      "kind": "line",
-      "mp3": "ryo_line_228.mp3"
-    },
-    "He gave Gouki the names. {slow}Then he gave him students.{/slow}": {
-      "id": "ryo_line_229",
-      "kind": "line",
-      "mp3": "ryo_line_229.mp3"
-    },
-    "I remember him. Big guy, bigger mouth. He hangs around the Periodicals.": {
-      "id": "ryo_line_230",
-      "kind": "line",
-      "mp3": "ryo_line_230.mp3"
-    },
-    "The AV Room’s right next door. Let’s go find him, and those tapes.": {
-      "id": "ryo_line_231",
-      "kind": "line",
-      "mp3": "ryo_line_231.mp3"
-    },
     "Later. First the lamp. Then Mizuno.": {
       "id": "ryo_line_232",
       "kind": "line",
       "mp3": "ryo_line_232.mp3"
-    },
-    "{slow}“Not while I’m here.”{/slow}{p} He put that up to protect them. It used to hang by the shoe lockers.": {
-      "id": "ryo_line_233",
-      "kind": "line",
-      "mp3": "ryo_line_233.mp3"
     },
     "Then we unplug them. Stop looking at me like I’m about to break them.": {
       "id": "ryo_line_234",
@@ -1374,16 +1267,6 @@
       "kind": "line",
       "mp3": "ryo_lib_coll_obey.mp3"
     },
-    "Tonight.": {
-      "id": "ryo_line_236",
-      "kind": "line",
-      "mp3": "ryo_line_236.mp3"
-    },
-    "Twelve.": {
-      "id": "ryo_line_237",
-      "kind": "line",
-      "mp3": "ryo_line_237.mp3"
-    },
     "Leave them. Walk out. Now.": {
       "id": "ryo_line_238",
       "kind": "line",
@@ -1408,11 +1291,6 @@
       "id": "ryo_line_240",
       "kind": "line",
       "mp3": "ryo_line_240.mp3"
-    },
-    "Not for long.": {
-      "id": "ryo_line_241",
-      "kind": "line",
-      "mp3": "ryo_line_241.mp3"
     },
     "{quiet}Quiet ones always snap the hardest.{/quiet}": {
       "id": "ryo_line_180",
@@ -1518,6 +1396,16 @@
       "id": "ryo_line_01",
       "kind": "line",
       "mp3": "ryo_line_01.mp3"
+    },
+    "Wait. You only hit them with the back of your sword.": {
+      "id": "ryo_dull_1",
+      "kind": "line",
+      "mp3": "ryo_dull_1.mp3"
+    },
+    "And who gets the sharp side?": {
+      "id": "ryo_dull_3",
+      "kind": "line",
+      "mp3": "ryo_dull_3.mp3"
     }
   }
 }

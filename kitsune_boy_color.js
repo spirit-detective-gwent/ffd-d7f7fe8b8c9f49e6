@@ -11589,7 +11589,7 @@ root.FFF_KBC = {
    Replaces the synthesized combat SFX and the legacy 8-bit combat hits while loaded; fighter voices and the
    announcer from the v6.7.29 pack keep playing. Falls back to the old sounds if a new file is missing. */
 (function () {
-  const VER = 'v6749';
+  const VER = 'v6751';
   const KEYS = ['punch1','punch2','punch3','punch4','kick1','kick2','kick3','strong4','strong4_kick','launch_g','meteor','air_hit',
     'parry','counter','counter_hit','block','block2','guardbreak','dizzy','knockdown','bounce','techroll','dash','backdash','jump','land',
     'swing','chase','slash','spear','gun','steam','ko','round_jingle','fight_jingle','win_jingle','menu_blip','menu_confirm','boot',
