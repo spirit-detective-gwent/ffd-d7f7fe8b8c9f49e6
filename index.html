@@ -26843,11 +26843,12 @@ function aoiFaceUnified(a, r, dt) {
     var ax = Math.abs(sx), ay = Math.abs(sy), sm = Math.hypot(sx, sy);
     var _dot = sx * _fv[0] + sy * _fv[1];
     var _opp = (r.moving ? (sm >= 1.9 && _dot < -0.35 * sm) : ((tr.length >= 2 && sm >= 1.5 && _dot < -0.35 * sm) || (_fromStill && sm >= 2.0 && _dot < -0.70 * sm)));
-    if ((sm >= 6 || _opp) && (dx * sx + dy * sy) > 0) {
+    var _rHold = !r.moving && a._rFaceT != null && (W.t - a._rFaceT) < 1.2 && a._ufDir === r.dir;
+    if (((sm >= 6 && !_rHold) || _opp) && (dx * sx + dy * sy) > 0) {
       var hz = a._ufDir === 1 || a._ufDir === 2, wantHz;
       if (hz) wantHz = !(ay > ax * 1.6); else wantHz = ax > ay * 1.6;
       var want = wantHz ? (sx < 0 ? 1 : 2) : (sy < 0 ? 3 : 0);
-      if (want !== a._ufDir) { a._ufDir = want; a._ftr = [[dx, dy]]; }
+      if (want !== a._ufDir) { a._ufPrev = a._ufDir; a._ufChgT = W.t; a._ufDir = want; a._ftr = [[dx, dy]]; }
     }
   } else {
     if (tr.length) a._ftr = [];
@@ -26856,13 +26857,18 @@ function aoiFaceUnified(a, r, dt) {
     /* GG-410: while following a moving leader, face his travel direction unless Aoi's own motion this frame opposes it
        (e.g. perpendicular trail-corner catch-up or lane rejoin stays aligned with the leader's travel, while genuine backward travel still uses the RL-20 history). */
     var _rv = r.dir === 2 ? [1, 0] : r.dir === 1 ? [-1, 0] : r.dir === 0 ? [0, 1] : [0, -1];
-    if (!(dist >= 0.3 && dx * _rv[0] + dy * _rv[1] < -0.25 * dist)) { a._ufDir = r.dir; a._ftr = []; }
+    var _fv2 = a._ufDir === 2 ? [1, 0] : a._ufDir === 1 ? [-1, 0] : a._ufDir === 0 ? [0, 1] : [0, -1];
+    var _keepCur = r.dir !== a._ufDir && r.dir === a._ufPrev && a._ufChgT != null && (W.t - a._ufChgT) < 1.05 && !(dist >= 0.3 && dx * _fv2[0] + dy * _fv2[1] < -0.25 * dist);
+    if (!_keepCur && !(dist >= 0.3 && dx * _rv[0] + dy * _rv[1] < -0.25 * dist)) {
+      if (r.dir !== a._ufDir) { a._ufPrev = a._ufDir; a._ufChgT = W.t; }
+      a._ufDir = r.dir; a._ftr = []; a._rFaceT = W.t;
+    }
   }
   if (a._lane && a._laneFace != null && dist >= 0.2) {
     var _lv = a._laneFace === 2 ? [1, 0] : a._laneFace === 1 ? [-1, 0] : a._laneFace === 0 ? [0, 1] : [0, -1];
     /* GG-410: the passing-lane facing (the leader's travel) is kept unless it points against her own movement this frame
        (she can step into the lane while moving back along his old path); then she faces the way she actually moves. */
-    if (!(dist >= 0.3 && dx * _lv[0] + dy * _lv[1] < -0.35 * dist)) { a._ufDir = a._laneFace; a._ftr = []; } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
+    if (!(dist >= 0.3 && dx * _lv[0] + dy * _lv[1] < -0.35 * dist)) { if (a._laneFace !== a._ufDir) { a._ufPrev = a._ufDir; a._ufChgT = W.t; } a._ufDir = a._laneFace; a._ftr = []; } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
   } /* passing lane: she faces the leader's travel while stepping into the parallel lane (never changes facing while stopped) */
   a.dir = a._ufDir;
   if (a.dir !== before) { try { place(a, 0); } catch (eU) {} }
