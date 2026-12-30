@@ -120,7 +120,7 @@
       "id": "nar_foyer",
       "kind": "line",
       "source": "dec28_locked_batch",
-      "text": "The library foyer. Every lamp is off but one, and that one burns a faint purple. Somewhere deeper in, a voice is reading names aloud, too softly to make out. After each one, a pause.",
+      "text": "The library foyer. Somewhere deeper in, a voice is reading names aloud, too softly to make out. After each one, a pause.",
       "mp3": "nar_foyer.mp3"
     },
     {
@@ -2141,6 +2141,16 @@
       "source": "gg401_lookup_alias",
       "text": "<p class=\"dim\">Out in the gallery, a chain clatters—the gate is open. Overhead, the ceiling speaker clicks on.</p>",
       "mp3": "nar_post_gate.mp3"
+    },
+    {
+      "id": "nar_why_old_wing",
+      "kind": "line",
+      "source": "SCENES.why",
+      "source_kind": "dlg",
+      "text": "<p class=\"dim\">Out by the old wing, cold air seeps from the stone someone broke open, {slow}like something on the other side just exhaled.{/slow}</p>",
+      "tts_text": "Out by the old wing, cold air seeps from the stone someone broke open, like something on the other side just exhaled.",
+      "mp3": "nar_why_old_wing.mp3",
+      "category": "story"
     }
   ],
   "by_text": {
@@ -2562,6 +2572,11 @@
       "mp3": "narrator_nurse_look.mp3",
       "kind": "line",
       "id": "narrator_nurse_look"
+    },
+    "<p class=\"dim\">Out by the old wing, cold air seeps from the stone someone broke open, {slow}like something on the other side just exhaled.{/slow}</p>": {
+      "id": "nar_why_old_wing",
+      "kind": "line",
+      "mp3": "nar_why_old_wing.mp3"
     }
   },
   "scope": "Full opening intro narration: 40 silhouette-intro narrator lines (default opening), 9 fallback crawl lines, and 10 opening gym-scene narration lines (SCENES.intro, openCut, after, afterSkip). Later chapter narration is not included."
