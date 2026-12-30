@@ -1025,6 +1025,18 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'life_state_check', 'tools/people_check/life_state_check.py missing', 0, 0, 1))
+    # GG-422 (Ernest, Dec 30 2026): Chapter 1 v6.7.52 FPS / smoothness baseline (docs/PERF_STANDARD.md).
+    # Re-measures outdoor Ch1 overworld, Library Reading Hall, and Nurse's Office at 390x844 DPR 3.
+    pbc = os.path.join(root, 'tools', 'perf_check', 'perf_baseline_check.py')
+    if os.path.exists(pbc):
+        rows.append(run_checker('perf_baseline_check', [py, pbc, '--site', root], root, 420, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS perf_baseline ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL perf_baseline ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'perf_baseline_check', 'tools/perf_check/perf_baseline_check.py missing', 0, 0, 1))
     # GG-419 (Ernest, Dec 30 2026): scene-door rule. During a scripted scene the door-hold never re-places actors. Static.
     sdc = os.path.join(root, 'tools', 'scene_check', 'scene_door_rule_check.py')
     if os.path.exists(sdc):
