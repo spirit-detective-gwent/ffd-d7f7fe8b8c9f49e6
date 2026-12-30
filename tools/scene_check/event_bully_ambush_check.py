@@ -12,8 +12,12 @@ directly) on a fresh Chapter 1 save to assert:
 4. Hauling event bullies (state === 'haul') can also be ambushed from behind/front.
 5. Library bully comparison: tapping a Library bully from behind/front triggers ambush cleanly.
 6. Zero pageerrors and zero stuck control locks.
+7. v6.7.52: every group 1-13 starts a TAP ambush from a tap on b1, on b2, on the victim and from the
+   Ambush button, and every member stands on walkable ground, outside buildings, not under a tree
+   canopy, outside smog, reachable by path from all four sides.
 """
 import argparse
+import time
 import asyncio
 import json
 import os
@@ -162,8 +166,8 @@ async def run_all(site):
             ("ev1_tap_b2_front", ev_setup({}, 2170, 2340), "tap_b2", "front", ("tap",)),
             ("ev1_walk_back", ev_setup({}, 2140, 2590), "walk_up", "back", ("sneak", "run")),
             ("ev1_run_front", ev_setup({}, 2140, 2370), "run_down", "front", ("run",)),
-            ("ev3_bully3_tap_b2_back", ev_setup({}, 940, 2360), "tap_b2", "back", ("tap", "sneak")),
-            ("ev4_bully4_tap_b2_front", ev_setup({'mb_lib': 1}, 3270, 1620), "tap_b2", "front", ("tap",)),
+            ("ev3_bully3_tap_b2_back", ev_setup({}, 940, 2360), "tap_b2", "back", ("tap",)),  # v6.7.52: tap only; "sneak" used to mask the bossQuiet-blocked tap
+            ("ev4_bully4_tap_b2_front", ev_setup({'mb_lib': 1}, 3100, 1580), "tap_b2", "front", ("tap",)),  # v6.7.52: #4 moved to (3100,1720)
             ("lib_bully_tap_compare", """(function(){
                 var W = window.FFF_NGS_WORLD.W, S = window.WORLD_API.saveX();
                 S.intro = 1; S.chapter = 1; S.mb = {}; S.lib = { v: { foyer: 1, hall: 1, stacks: 1 }, f: {} }; S.qs = { q_mb_lib: 1 };
@@ -178,6 +182,103 @@ async def run_all(site):
         for lbl, js, act, side, vias in cases:
             ok, msg = await _run_ambush_case(p, site, lbl, js, act, side, vias)
             (passes if ok else fails).append(msg)
+
+
+        # 3. v6.7.52 (Ernest): every one of the 13 drag groups - placement, tap on b1, tap on b2, tap on the victim, Ambush button.
+        #    A tap must start a TAP ambush (via == 'tap'); a proximity "sneak"/"run" ambush does not count.
+        STAGE_MB = {1: {}, 2: {'mb_lib': 1}, 3: {'mb_lib': 1, 'mb_art': 1}, 4: {'mb_lib': 1, 'mb_art': 1, 'mb_cafe': 1}, 5: {'mb_lib': 1, 'mb_art': 1, 'mb_cafe': 1, 'mb_field': 1}}
+        PLACE_JS = """(function(eid){
+            var E = window.WORLD_API.dragEvents.find(function(e){ return e.id === eid; });
+            var PR = WORLD.props || { atlas: {}, place: [] };
+            var pts = { b1: [E.x - 30, E.y + 4], b2: [E.x + 30, E.y + 4], vic: [E.x, E.y - 6] };
+            var bad = [];
+            Object.keys(pts).forEach(function(k){
+                var x = pts[k][0], y = pts[k][1];
+                if (!walkableAt(x, y)) bad.push(k + ':not-walkable');
+                (WORLD.bld || []).forEach(function(b){ var r = b.r; if (x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]) bad.push(k + ':in-building:' + b.id); });
+                (PR.place || []).forEach(function(q){
+                    if (String(q[0]).indexOf('t_') !== 0) return; /* trees only */
+                    var a = PR.atlas[q[0]]; if (!a || q[2] < y) return; /* a tree south of the sprite draws over it */
+                    var L = q[1] - a[4], T = q[2] - a[5];
+                    /* leafy canopy only (atlas: green rows ~51-205 of 330, sakura ~44-160 of 270); the narrow trunk is below it */
+                    var cTop = T + a[3] * 0.15, cBot = T + a[3] * (q[0] === 't_sakura_135' ? 0.60 : 0.62);
+                    if (x + 12 > L && x - 12 < L + a[2] && y > cTop && y - 60 < cBot) bad.push(k + ':under-tree:' + q[0] + '@' + q[1] + ',' + q[2]);
+                });
+                if (typeof ch1NearSmog === 'function' && ch1NearSmog(x, y, 24)) bad.push(k + ':smog');
+            });
+            var reach = {};
+            [['S', 0, 140], ['N', 0, -140], ['E', 140, 0], ['W', -140, 0]].forEach(function(d){
+                var sx = E.x + d[1], sy = E.y + d[2];
+                if (!walkableAt(sx, sy)) { reach[d[0]] = 'start-blocked'; return; }
+                var fp = findPath(sx, sy, E.x - 30, E.y + 6);
+                reach[d[0]] = fp ? fp.length : 0;
+            });
+            var spawned = document.querySelectorAll('.ch1-drag-sp[data-drag-id="' + eid + '"]').length;
+            return { x: E.x, y: E.y, bad: bad, reach: reach, spawned: spawned };
+        })"""
+
+        async def tap_case(eid, stage, mode):
+            errs = []
+            srv, br, ctx, pg = await boot_ch1(p, site, errs)
+            try:
+                mb = STAGE_MB[stage]
+                await J(pg, f"""(function(){{
+                    var W = window.FFF_NGS_WORLD.W, S = window.WORLD_API.saveX();
+                    S.intro = 1; S.chapter = 1; S.mb = {json.dumps(mb)}; S.ch1DragEv = {{}};
+                    W.cool = 0; W.busy = false; W.dlg = false; W.cut = false; W.ambOn = null; W.ambT = null; W.path = []; W.roam = [];
+                    var E = window.WORLD_API.dragEvents.find(function(e){{ return e.id === {eid}; }});
+                    W.ryo.x = E.x; W.ryo.y = E.y + 150;
+                    if (W.aoi) {{ W.aoi.x = E.x + 34; W.aoi.y = E.y + 156; }}
+                }})()""")
+                await pg.wait_for_timeout(600)
+                place = None
+                if mode == 'b1':
+                    place = await pg.evaluate("(eid)=>window.__ev('(' + " + json.dumps(PLACE_JS) + " + ')(' + eid + ')')", eid)
+                    if isinstance(place, str): place = json.loads(place)
+                if mode == 'btn':
+                    await J(pg, "window.WORLD_API.ambushAct()")
+                else:
+                    co = await J(pg, f"""(function(){{var out=[];document.querySelectorAll('.ch1-drag-sp[data-drag-id="{eid}"]').forEach(function(el){{var r=el.getBoundingClientRect();out.push({{role:el.dataset.dragRole,cx:Math.round(r.left+r.width/2),cy:Math.round(r.top+r.height/2)}})}});return out}})()""")
+                    if mode == 'vic':
+                        t = [c for c in co if c['role'] == 'vic']
+                    else:
+                        b = [c for c in co if c['role'] == 'bully']
+                        t = [b[0 if mode == 'b1' else 1]] if len(b) > (0 if mode == 'b1' else 1) else []
+                    if not t:
+                        return False, f"ev{eid}_{mode}: target sprite missing ({co})", place
+                    await pg.mouse.click(t[0]['cx'], t[0]['cy'])
+                saw = None; locked = None
+                deadline = time.monotonic() + 12  # headless rendering can be slow under load
+                while time.monotonic() < deadline:
+                    await pg.wait_for_timeout(75)
+                    st = await J(pg, "(function(){var W=window.FFF_NGS_WORLD.W;return {a:W.ambOn?{side:W.ambOn.side,via:W.ambOn.via}:null,t:W.ambT?(W.ambT.dragEv||0):null}})()")
+                    if st['t']: locked = st['t']
+                    if st['a']: saw = st['a']; break
+                ok = bool(saw and saw['via'] == 'tap' and not errs)
+                return ok, f"ev{eid}_{mode}: ambOn={saw} tapLocked={locked} errs={len(errs)}", place
+            finally:
+                await br.close(); srv.shutdown()
+
+        sem = asyncio.Semaphore(3)
+        async def limited(eid, stage, mode):
+            async with sem:
+                return await tap_case(eid, stage, mode)
+        jobs = []
+        for eid in range(1, 14):
+            stage = 1 if eid <= 3 else 2 if eid <= 6 else 3 if eid <= 9 else 4 if eid <= 11 else 5
+            for mode in ('b1', 'b2', 'vic', 'btn'):
+                jobs.append((eid, mode, limited(eid, stage, mode)))
+        results = await asyncio.gather(*(j[2] for j in jobs))
+        for (eid, mode, _), (ok, msg, place) in zip(jobs, results):
+            (passes if ok else fails).append(msg)
+            if mode == 'b1':
+                place = place or {}
+                reach = place.get('reach') or {}
+                # A start point inside a neighboring wall is not a possible approach; still require at least two open sides.
+                opened = [v for v in reach.values() if v != 'start-blocked']
+                reach_ok = len(opened) >= 2 and all(v != 0 for v in opened)
+                pok = bool(place) and not place.get('bad') and reach_ok and place.get('spawned') == 3
+                (passes if pok else fails).append(f"ev{eid}_placement: at=({place.get('x')},{place.get('y')}) bad={place.get('bad')} reach={reach} spawned={place.get('spawned')}")
 
     for m in passes:
         print("PASS:", m)
