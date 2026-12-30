@@ -174,6 +174,12 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 ---
 
+## Life-state rule (GG-419, Ernest, Dec 30, 2026)
+- **A character who is taken or killed in the story must never render alive after that point.** No spawn, NPC, hallway student, crowd walker, cot body or cameo may show them alive once their story event has happened. Only story-approved remains (for example a sheet-covered body during the event itself) or mentions in dialogue are allowed.
+- The death / taken list lives in `docs/STORY_BIBLE.md` ("Death / taken list"). Add every newly taken or killed character there with the story flag that marks the event.
+- Ota: drained by Gouki in the Nurse's Office raid (`SAVE.sc.raid` / `SAVE.sc.rdDead === 'ota'`). The old Class 1-A talkable `OTA_NPC` spawned only once `otaLeftBed()` was true, so he stood alive in Class 1-A after the raid. It no longer spawns.
+- [auto] `python3 tools/people_check/life_state_check.py` (in the release gate) fails if `otaNpcSpawn()` can spawn, or if any other code marks a live NPC as Ota.
+
 ## Lessons
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
