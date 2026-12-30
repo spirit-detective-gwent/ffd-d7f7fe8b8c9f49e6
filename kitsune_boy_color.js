@@ -123,6 +123,7 @@ paintShellBase(shg);
 const SFX = (() => {
   let ac = null, muted = false, _v14Recover = null, _v14GetCtx = null;
   function ensureBase() {
+    if (ac && ac.state === 'closed') ac = null; /* GG-415 */
     if (!ac) {
       const C = window.AudioContext || window.webkitAudioContext;
       if (C) {
@@ -9320,6 +9321,7 @@ const KB_B_CD = 0.16; /* short re-use delay after a B move fully recovers, so ma
     let AC = null, NB = null;
     function ensureV14() {
       try {
+        if (AC && AC.state === 'closed') AC = null; /* GG-415 */
         if (!AC) { const C = window.AudioContext || window.webkitAudioContext; if (C) { AC = new C(); window.FFF_AUDIO_CTXS = window.FFF_AUDIO_CTXS || []; if (window.FFF_AUDIO_CTXS.indexOf(AC) < 0) window.FFF_AUDIO_CTXS.push(AC); } }
         if (AC && (AC.state === 'suspended' || AC.state === 'interrupted')) { try { AC.resume().catch(() => {}); } catch (e) {} }
         return AC;
@@ -15582,4 +15584,9 @@ root.FFF_KBC = {
 
 
 
+
+/* GG-415: Kitsune BOY's two synth contexts are an AUDIO client, so a host audio rebuild / resume also recovers them (its own recovery is unchanged). */
+try { if (window.AUDIO && window.AUDIO.registerClient) window.AUDIO.registerClient({ id: 'kitsune-boy',
+  onResume: function () { try { var K = window.FFF_KBC, S = K && K.audioState && K.audioState(); if (S && (S.baseCtx || S.v14Ctx)) K.recoverAudio(); } catch (e) {} },
+  onRebuild: function () { try { var K = window.FFF_KBC, S = K && K.audioState && K.audioState(); if (S && (S.baseCtx || S.v14Ctx)) K.recoverAudio(); } catch (e) {} } }); } catch (eK) {}
 })(window);

@@ -257,7 +257,7 @@
       return r.arrayBuffer();
     }).then(function (ab) {
       if (!ab) return null;
-      return decodeAB(ctx, ab).then(function (buf) { if (!buf) state.absent[url] = 1; return buf; });
+      return decodeAB(ctx, ab).then(function (buf) { if (!buf && ctx.state === 'running') state.absent[url] = 1; /* GG-415: a decode that failed while the context was dead/interrupted is not a missing clip */ return buf; });
     }).then(function (buf) {
       delete state.inflight[url];
       if (buf) {
@@ -658,6 +658,7 @@
 
   function cancelPending(why) { if (state.pending) { state.tok++; state.pending = null; record('cancel_pending', { why: why }); } }
   document.addEventListener('visibilitychange', function () { if (document.hidden) { state.tok++; state.pending = null; state.current = null; } });
+  root.addEventListener('fff-audio-rebuilt', function () { state.absent = Object.create(null); state.inflight = Object.create(null); }); /* GG-415: retry clips that failed on the dead context (decoded buffers stay usable) */
 
   function boot() {
     try { installWraps(); } catch (e) {}

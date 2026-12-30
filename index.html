@@ -7613,7 +7613,7 @@ function _silNto(fn, ms) { return (root.FFF_NATIVE_TO || root.setTimeout)(fn, ms
 function _silHoldOut(au) { var c = au.ctx, g = au.master && au.master.gain; au._heldSus = 1; au._holdGen = (au._holdGen | 0) + 1; var gen = au._holdGen;
   if (!g) { try { c.suspend(); } catch (e) {} return; }
   try { var t = c.currentTime, v = g.value; if (au._heldG == null) au._heldG = v; g.cancelScheduledValues(t); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + 0.2); } catch (e1) {}
-  _silNto(function () { if (au._holdGen !== gen || !au._heldSus) return; try { c.suspend(); } catch (e2) {} }, 240); }
+  _silNto(function () { if (au._holdGen !== gen || !au._heldSus || c.state === 'closed') return; try { var ps = c.suspend(); if (ps && ps.catch) ps.catch(function () {}); } catch (e2) {} }, 240); } /* GG-415 */
 function _silHoldIn(au) { var c = au.ctx, g = au.master && au.master.gain, to = au._heldG == null ? 0.9 : au._heldG; au._heldSus = 0; au._heldG = null; au._holdGen = (au._holdGen | 0) + 1; var gen = au._holdGen;
   if (!g) { try { c.resume(); } catch (e) {} return; }
   try { g.cancelScheduledValues(0); g.value = 0; } catch (e0) {}
@@ -7647,7 +7647,7 @@ function _thawTimers(menu) {
   if (!_frozen && !root.FFF_HELD) return; _frozen = false; root.FFF_HELD = 0; _menuHold = false; _animHold(false);
   var n = _pn(); if (_hidAt) { _hidAcc += n - _hidAt; _hidAt = 0; }
   Object.keys(_pend).forEach(function (id) { try { var rec = _pend[id]; if (!rec) return; rec.mn = 0; if (rec.tid) return; if (rec.iv) { rec.tid = _si(rec.fn, rec.ms); return; } rec.t = _gnow(); rec.ms = rec.left; rec.tid = _to(function () { delete _pend[id]; try { rec.fn(); } catch (e) {} }, rec.left); } catch (eT) {} }); /* frz: one bad timer record must not stop the thaw half way */
-  try { if (root.AUDIO && root.AUDIO.holdIn) root.AUDIO.holdIn('thaw'); else { var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); } } catch (e3) {} /* MUSICFULL: resume silent, ease in once the music really plays */
+  try { if (root.AUDIO && root.AUDIO.holdIn) root.AUDIO.holdIn('thaw'); else { var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state !== 'running' && A.ctx.state !== 'closed') A.ctx.resume(); } } catch (e3) {} /* MUSICFULL: resume silent, ease in once the music really plays */
   try { if (root.FFF_UI && root.FFF_UI.holdHide) root.FFF_UI.holdHide(); } catch (e4) {}
   try { root.dispatchEvent(new Event('fff-resume')); } catch (e5) {}
   if (menu !== true && root.FFF_MENU_OPEN) _freezeTimers(true); /* the app hold ended while the Menu is still open: hold again */
@@ -7667,6 +7667,7 @@ if (root.document && _to) {
    * cards such as "Lunch, earlier" never advance. App-switch is already covered
    * by visibilitychange, pagehide, and freeze. */
   root.addEventListener('pagehide', _freezeTimers);
+  root.addEventListener('pagehide', function () { var GA = root.AUDIO && root.AUDIO.st; if (GA && !GA._hidWall) GA._hidWall = Date.now(); });
   root.document.addEventListener('freeze', _freezeTimers);
   /* v6.5.22: do not freeze on touchcancel. iOS fires this when an overlay
    * (the check-up bar, fight UI, the comment box) appears mid-touch, which
@@ -8662,6 +8663,7 @@ function holdOut(why) {
 }
 function holdIn(why) {
   if (!A.ctx) return; var c = A.ctx;
+  if (A._rebuiltNeedMusic && !root.FFF_HELD) restartWanted(); /* GG-415 */
   if (!A.out) { if (c.state !== 'running') { try { var rp0 = c.resume(); if (rp0 && rp0.catch) rp0.catch(function () { A._needGesture = 1; }); } catch (e) { A._needGesture = 1; } } return; }
   var gainLow = A.out.gain.value < 0.85;
   if (!A._held && !A._needFadeIn && !gainLow && why !== 'wake' && why !== 'gesture' && c.state === 'running') return; /* e.g. the Menu closing: nothing was held, no dip */
@@ -8699,6 +8701,7 @@ function wake() {
   if (!A._needGesture && !broken && !A._needFadeIn && !gainLow) return;
   if ((broken || A._needFadeIn || gainLow) && A.out) { try { A.out.gain.cancelScheduledValues(0); A.out.gain.value = 0; } catch (e0) {} A._wakeIn = 1; A._needFadeIn = 1; }
   A._waking = 1; var was = A.ctx.state; pokeSession();
+  var wTok = A._wakeTok = (A._wakeTok | 0) + 1; nto(function () { if (A._waking && A._wakeTok === wTok) { A._waking = 0; if (!A.ctx || A.ctx.state !== 'running') A._needGesture = 1; } }, 900); /* GG-415: a resume() that never settles must not wedge _waking (it blinds onstatechange and the BGM watchdog) */
   var finish = function () {
     A._waking = 0;
     if (!A.ctx || A.ctx.state !== 'running') { A._needGesture = 1; return; }
@@ -8713,10 +8716,9 @@ function wake() {
   if (A.ctx.state === 'running') finish();
   else { try { var p = A.ctx.resume(); if (p && p.then) p.then(finish, function () { A._waking = 0; A._needGesture = 1; }); else finish(); } catch (e) { A._waking = 0; A._needGesture = 1; } }
 }
-function init() {
-  if (A.ctx) return true;
-  var C = root.AudioContext || root.webkitAudioContext; if (!C) return false;
-  var c; try { c = A.ctx = new C({ latencyHint: 'interactive' }); } catch (e) { try { c = A.ctx = new C(); } catch (e2) { return false; } } // v5.3.1: interactive latency (older Safari: no options)
+function newCtx() { var C = root.AudioContext || root.webkitAudioContext; if (!C) return null; var c = null; try { c = new C({ latencyHint: 'interactive' }); } catch (e) { try { c = new C(); } catch (e2) { c = null; } } return c; } // v5.3.1: interactive latency (older Safari: no options)
+/* GG-415: the master graph, built once per AudioContext (init, and rebuildContext after iOS tore the audio session down) */
+function buildGraph(c) {
   /* v5.3.1 (Ernest): device-aware mastering. Phone profile = the old single bus (everything -> master -> -12 dB / 5:1 speaker limiter).
    * Hi-Fi profile (PC / Mac / iPad): music on its own unpumped stereo bus (warm low shelf + air + a transparent safety limiter);
    * SFX through punch / de-box / air EQ and gentle glue; voices through a presence EQ and gentle levelling; an 11% procedural
@@ -8730,6 +8732,11 @@ function init() {
   A.mus = c.createGain(); A.mus.gain.value = 0;
   try { buildHiFi(c); } catch (e) { A.hf = null; }
   setProfile(A.mode);
+}
+function init() {
+  if (A.ctx) return true;
+  var c = A.ctx = newCtx(); if (!c) return false;
+  buildGraph(c);
   // iOS unlock: play a silent buffer inside the gesture
   var s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0);
   if (c.state !== 'running') c.resume().catch(function () {});
@@ -8782,11 +8789,16 @@ function init() {
   }
   root.FFF_AUDIO_RECOVER = iosRecover;
   if (root.document) root.document.addEventListener('visibilitychange', function () {
-    if (root.document.hidden || root.FFF_HELD) { A._pageHid = 1; holdOut('hide'); return; }
-    iosRecover('vis');
+    if (root.document.hidden || root.FFF_HELD) { A._pageHid = 1; if (root.document.hidden && !A._hidWall) A._hidWall = Date.now(); holdOut('hide'); notifyClients('onSuspend'); return; }
+    if (A._hidWall) { A._awayMs = Date.now() - A._hidWall; A._hidWall = 0; }
+    iosRecover('vis'); notifyClients('onResume');
+    if (A.ctx && A.ctx.state === 'closed') A._needRebuild = 1;
   });
   root.addEventListener('fff-resume', function () { A._pageHid = 0; if (!root.FFF_HELD && (A._held || A._needFadeIn || (A.out && A.out.gain.value < 0.85))) holdIn('fff'); else iosRecover('fff'); });
-  c.onstatechange = function () {
+  bindState(c);
+  A._bindState = bindState;
+  function bindState(c) { c.onstatechange = function () {
+    if (c !== A.ctx) return;
     if (A._waking) return;
     if (c.state === 'interrupted' || c.state === 'suspended') {
       noteBreak();
@@ -8795,12 +8807,13 @@ function init() {
       resumeStreamIfWanted();
       if (A._held || A._needFadeIn || (A.out && A.out.gain.value < 0.85)) holdIn('state');
     }
-  };
+  }; }
   if (root.addEventListener) {
-    root.addEventListener('pageshow', function () { noteBreak(); iosRecover('pageshow'); });
+    root.addEventListener('pageshow', function () { noteBreak(); if (A._hidWall) { A._awayMs = Date.now() - A._hidWall; A._hidWall = 0; } iosRecover('pageshow'); if (A.ctx && A.ctx.state === 'closed') A._needRebuild = 1; });
     root.addEventListener('focus', function () { iosRecover('focus'); });
     var onGestureWake = function () {
       if (root.document && root.document.hidden) return;
+      try { gestureHeal(); } catch (eGH) {} /* GG-415 */
       nci(A._houtT); A._houtT = 0;
       var anyNotRunning = (A.ctx && A.ctx.state !== 'running') || (root.FFF_AUDIO_CTXS || []).some(function (x) { return x && x.state !== 'closed' && x.state !== 'running'; });
       if (anyNotRunning) resumeAllCtxs();
@@ -9655,7 +9668,123 @@ function stormState() {
 }
 function setMusic(on) { A.musicOn = on; if (!A.ctx) return; duck(A.ducked); if (on && A.sfxOn) { if (A.want) music(A.want); if (A.stormOn) stormBed(true, 0.4); } else { stopLayered(0.2); stopTrack(0.2); stormBed(false, 0.2); } }
 function setSfx(on) { A.sfxOn = on; if (A.ctx) { A.master.gain.setTargetAtTime(on ? 0.9 : 0, now(), 0.02); if (A.hf) A.hf.mGain.gain.setTargetAtTime(on ? 1 : 0, now(), 0.02); } setMusic(A.musicOn); }
-root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, holdLayeredForKo: function () {
+
+/* GG-415 (Ernest, Dec 30 2026): iOS long-background audio loss. After ~3-5+ min in the background iOS tears the audio session down:
+ * A.ctx comes back 'interrupted' with a resume() that never settles, or 'closed'. resume() can never revive it, and every tap's
+ * holdIn() pinned A.out at 0, so music, voices and SFX stayed silent until the app was closed. Fix: inside a user gesture, detect a
+ * dead context and rebuild it (new AudioContext + master graph + fresh <audio> stream pool), keeping every volume / mute / duck /
+ * profile setting, then restart the wanted song (streamed or Chapter 1 layered) and the storm bed. Clients re-attach on 'fff-audio-rebuilt'. */
+var CLIENTS = [], RB = { n: 0, log: [] };
+var LONG_AWAY = 90000; /* ms in the background after which a context that is not running is treated as torn down */
+function gestureHeal() {
+  if (!A.ctx) return;
+  var c = A.ctx, dead = c.state === 'closed' || !!A._needRebuild;
+  if (!dead && c.state !== 'running' && (A._awayMs | 0) >= LONG_AWAY) dead = true;
+  if (dead) { rebuildContext(c.state === 'closed' ? 'closed' : A._needRebuild ? 'stuck' : 'long-away'); return; }
+  if (c.state !== 'running' || A._needGesture) healthCheck(c, 1);
+}
+function healthCheck(c, gesture) {
+  var t0 = c.currentTime, tok = A._hcTok = (A._hcTok | 0) + 1;
+  nto(function () {
+    if (tok !== A._hcTok || c !== A.ctx) return;
+    if (root.document && root.document.hidden) return;
+    if (root.FFF_HELD || A._held) return; /* deliberately suspended under the PAUSED card */
+    var bad = c.state !== 'running' || c.currentTime <= t0 + 0.01;
+    if (!bad) return;
+    A._needRebuild = 1; A._needGesture = 1; evMus('rebuild:stuck:' + c.state);
+    if (gesture && c.state === 'closed') rebuildContext('closed');
+  }, 600);
+}
+function dropStreamPool() {
+  (A.pool || []).forEach(function (v) { try { v.el.pause(); } catch (e) {} try { v.n && v.n.disconnect(); v.g && v.g.disconnect(); } catch (e2) {} try { v.el.removeAttribute('src'); v.el.load(); } catch (e3) {} });
+  A.pool = []; A.strm = 0; A.noStrm = 0;
+}
+function rebuildContext(why) {
+  var old = A.ctx; if (!old && !A.ready) return false;
+  var held = !!(root.FFF_HELD || A._held);
+  /* tear down everything bound to the old context */
+  try { if (A.src && A.strm && A.src.a) { A.src.dead = 1; clearTimeout(A.src.tm); if (A.src.pl) { (root.FFF_NATIVE_CI || clearTimeout)(A.src.pl); A.src.pl = 0; } } } catch (e0) {}
+  try { if (A.lay) { var L = A.lay; A.lay = null; L.dead = 1; Object.keys(L.nodes || {}).forEach(function (k) { try { L.nodes[k].src.stop(); } catch (e) {} }); } } catch (e1) {}
+  try { if (A._storm) { A._storm.src.stop(); A._storm.lfo.stop(); } } catch (e2) {}
+  dropStreamPool();
+  A.src = null; A.sg = null; A.el = null; A.stream = null; A.track = null; A.live = []; A.mono = {}; A.lv = [];
+  A._storm = null; A._poke = null; A.susStart = false;
+  nci(A._houtT); A._houtT = 0; nci(A._hinT); A._hinT = 0; A._hinGen = (A._hinGen | 0) + 1;
+  A._waking = 0; A._wakeTok = (A._wakeTok | 0) + 1;
+  try { old.onstatechange = null; } catch (e3) {}
+  try { if (old.state !== 'closed') { var pc = old.close(); if (pc && pc.catch) pc.catch(function () {}); } } catch (e4) {}
+  var list = root.FFF_AUDIO_CTXS || []; var ix = list.indexOf(old); if (ix >= 0) list.splice(ix, 1);
+  var c = newCtx(); if (!c) { A.ctx = old; return false; }
+  A.ctx = c;
+  buildGraph(c); /* master gain = A.sfxOn ? 0.9 : 0, profile A.mode, bus levels as at init: mute and volumes preserved */
+  if (list.indexOf(c) < 0) list.push(c);
+  if (A._bindState) A._bindState(c);
+  try { var s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e5) {}
+  try { if (c.state !== 'running') { var rp = c.resume(); if (rp && rp.catch) rp.catch(function () { A._needGesture = 1; }); } } catch (e6) { A._needGesture = 1; }
+  try { if (root.navigator && root.navigator.audioSession) root.navigator.audioSession.type = 'playback'; } catch (e7) {}
+  try { streamInit(); } catch (e8) {} /* fresh <audio> pool, primed inside this gesture */
+  try { A.mus.gain.setTargetAtTime(musLevel(), c.currentTime, 0.02); } catch (e9) {}
+  if (held) { try { A.out.gain.value = 0; } catch (eA) {} A._held = 1; A._needFadeIn = 1; }
+  else { try { A.out.gain.cancelScheduledValues(0); A.out.gain.value = 0; } catch (eB) {} A._needFadeIn = 1; A._wakeIn = 1; }
+  A._needRebuild = 0; A._awayMs = 0; A._needGesture = 1;
+  RB.n++; RB.log.push({ why: why, at: Math.round(performance.now()), held: held, want: A.want }); if (RB.log.length > 20) RB.log.shift();
+  evMus('rebuild:' + why);
+  CLIENTS.forEach(function (cl) { try { if (cl.onRebuild) cl.onRebuild(c, old); } catch (eC) {} });
+  try { root.dispatchEvent(new CustomEvent('fff-audio-rebuilt', { detail: { why: why } })); } catch (eD) { try { root.dispatchEvent(new Event('fff-audio-rebuilt')); } catch (eE) {} }
+  if (A.stormOn && A.sfxOn && A.musicOn) { try { stormBed(true, 0.4); } catch (eF) {} }
+  Object.keys(FILELOOP).forEach(function (k) { var h = FILELOOP[k]; if (h && !h.dead && h.url) { h.stop(); FILELOOP[k] = null; loopFile(k, h.url, h.opt); } });
+  if (held) { A._rebuiltNeedMusic = 1; return true; } /* the PAUSED card's Resume (holdIn 'thaw') starts the song */
+  restartWanted();
+  holdIn('rebuild');
+  return true;
+}
+function restartWanted() {
+  A._rebuiltNeedMusic = 0;
+  if (!A.want || !A.musicOn || !A.sfxOn) return;
+  try { A.track = null; A.src = null; music(A.want, { slow: 0 }); evMus('rebuild:music:' + A.want); } catch (e) {}
+}
+function getBus(name) {
+  if (!A.ctx) { try { init(); } catch (e) {} }
+  if (!A.ctx) return null;
+  if (name === 'master') return A.master; if (name === 'out') return A.out; if (name === 'vox' || name === 'story' || name === 'voice') return A.vox;
+  if (name === 'mus' || name === 'music') return A.mus; if (name === 'ui') return A.ui;
+  return A.fx || A.master;
+}
+function registerClient(cl) { if (!cl || !cl.id) return false; CLIENTS = CLIENTS.filter(function (x) { return x.id !== cl.id; }); CLIENTS.push(cl); return true; }
+function notifyClients(k) { CLIENTS.forEach(function (cl) { try { if (cl[k]) cl[k](); } catch (e) {} }); }
+/* GG-415: file-based effects (Club Kitsune etc.) decoded and played on the game context through the fx bus, so they obey mute, the hold and rebuilds */
+var FILEBUF = {}, FILEPEND = {}, FILELOOP = {};
+function fileMuted() { try { return !A.sfxOn || (typeof ST !== 'undefined' && ST.set && ST.set.fx === false); } catch (e) { return !A.sfxOn; } }
+function fileLoad(url, cb) {
+  if (FILEBUF[url]) { cb(FILEBUF[url]); return; }
+  if (FILEPEND[url]) { FILEPEND[url].push(cb); return; }
+  FILEPEND[url] = [cb];
+  root.fetch(url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
+    .then(function (ab) { decodeAB(ab, function (b) { FILEBUF[url] = b; var q = FILEPEND[url] || []; delete FILEPEND[url]; q.forEach(function (fn) { fn(b); }); }, function () { var q = FILEPEND[url] || []; delete FILEPEND[url]; q.forEach(function (fn) { fn(null); }); }); },
+      function () { var q = FILEPEND[url] || []; delete FILEPEND[url]; q.forEach(function (fn) { fn(null); }); });
+}
+function fileStart(buf, opt) {
+  var c = A.ctx; if (!buf || !c || c.state === 'closed') return null;
+  var s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.loop = !!opt.loop; if (opt.rate) s.playbackRate.value = opt.rate;
+  g.gain.value = (opt.gain == null ? 1 : opt.gain) * (A.sfxVol == null ? 1 : A.sfxVol);
+  s.connect(g); g.connect(A.fx || A.master); s.start(0);
+  return { s: s, g: g, ctx: c };
+}
+function playFile(url, opt) {
+  opt = opt || {};
+  if (!A.ctx) { try { init(); } catch (e) {} }
+  if (!A.ctx || fileMuted()) return null;
+  var h = { stop: function () { h.dead = 1; try { h.n && h.n.s.stop(); } catch (e) {} } };
+  fileLoad(url, function (b) { if (!h.dead && !fileMuted()) h.n = fileStart(b, opt); });
+  return h;
+}
+function loopFile(key, url, opt) {
+  opt = opt || {}; opt.loop = true;
+  if (FILELOOP[key] || !A.ctx || fileMuted()) return;
+  var h = playFile(url, opt); if (h) { h.url = url; h.opt = opt; } FILELOOP[key] = h;
+}
+function stopFile(key) { var h = FILELOOP[key]; if (!h) return; h.stop(); FILELOOP[key] = null; }
+root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, getBus: getBus, registerClient: registerClient, rebuildContext: rebuildContext, playFile: playFile, loopFile: loopFile, stopFile: stopFile, rebuilds: function () { return { n: RB.n, log: RB.log.slice(), needRebuild: !!A._needRebuild, awayMs: A._awayMs | 0 }; }, holdLayeredForKo: function () {
   var L = ch1Lay();
   if (!L) return false;
   if (ch1CampusPack(L.packId)) {
@@ -45776,7 +45905,9 @@ function bubbles(V) { var g = V.g, D = V.D; DZ.bub.forEach(function (b) { if (!b
 DZ.anim = function () {};
 /* ------------------------------------------------------------------ sound: ambience, WebAudio, tiny ------------------------------------------------------------------ */
 var snd = { X: null, nodes: {}, init: function (get) { snd.get = get || null; snd.X = null; snd.next = 0; snd.bed = null; },
-  ctx: function () { if (snd.X) return snd.X; var X = snd.get ? snd.get() : null; if (!X) { if (!root.__dzAC) { try { var c = new (root.AudioContext || root.webkitAudioContext)(); root.__dzAC = { c: c, o: c.destination, v: 1 }; } catch (e) { return null; } } X = root.__dzAC; } snd.X = X; return X; },
+  ctx: function () { var GA = root.AUDIO && root.AUDIO.st; if (snd.X && GA && GA.ctx && snd.X.c !== GA.ctx) { snd.X = null; snd.bed = null; snd.nb = null; } /* GG-415: context rebuilt */
+    if (snd.X) return snd.X; var X = snd.get ? snd.get() : null; if (!X) { if (!GA || !GA.ctx) return null; if (!GA.sfxOn) return null; X = { c: GA.ctx, o: (root.AUDIO.getBus && root.AUDIO.getBus('fx')) || GA.fx || GA.master, v: GA.sfxVol == null ? 1 : GA.sfxVol }; } snd.X = X; return X; },
+  hook: function () { if (snd.hooked || !root.AUDIO || !root.AUDIO.registerClient) return; snd.hooked = 1; root.AUDIO.registerClient({ id: 'dz-ambience', onRebuild: function () { snd.bed = null; snd.nb = null; snd.X = null; } }); },
   noise: function (X) { if (snd.nb) return snd.nb; var c = X.c, b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (snd.nb = b); },
   /* the beds: arcade chatter (band-passed noise with a slow random swell), train rumble (low noise) - two looping sources, their gains follow the beats */
   beds: function () { var X = snd.ctx(); if (!X || snd.bed) return; var c = X.c, mk = function (f, q, type) { var s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = snd.noise(X); s.loop = true; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(X.o); s.start(); return g; };
@@ -45787,7 +45918,7 @@ var snd = { X: null, nodes: {}, init: function (get) { snd.get = get || null; sn
   meow: function () { var X = snd.ctx(); if (!X) return; var c = X.c, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(700, t); o.frequency.linearRampToValueAtTime(1100, t + 0.12); o.frequency.linearRampToValueAtTime(600, t + 0.35); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38); var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200; o.connect(f); f.connect(g); g.connect(X.o); o.start(t); o.stop(t + 0.4); },
   bark: function () { var X = snd.ctx(); if (!X) return; var t = X.c.currentTime; [0, 0.18].forEach(function (d) { snd.tone(420, t + d, 0.09, 0.05, 'sawtooth'); snd.tone(300, t + d + 0.03, 0.08, 0.04, 'square'); }); },
   /* scheduled every ~0.25 s from update(): bed gains by beat + distance, shop jingles near their shops, the crossing bell */
-  tick: function (V) { var X = snd.ctx(); if (!X) return; snd.beds(); if (!snd.bed) return; var c = X.c, now = c.currentTime, s = V.riders && V.riders[0] ? V.riders[0].s : V.s0, B = DZ.beats;
+  tick: function (V) { snd.hook(); var X = snd.ctx(); if (!X) return; snd.beds(); if (!snd.bed) return; var c = X.c, now = c.currentTime, s = V.riders && V.riders[0] ? V.riders[0].s : V.s0, B = DZ.beats;
     var inA = s > B.arcade[0] - 300 && s < B.arcade[1] + 300 ? 1 - Math.max(0, Math.max(B.arcade[0] - s, s - B.arcade[1])) / 300 : 0, inV = s > B.viaduct[0] - 400 ? Math.min(1, (s - B.viaduct[0] + 400) / 600) : 0, inL = s < B.lane[1] + 200 ? 1 : 0;
     var chat = 0.05 * inA * (0.75 + 0.25 * Math.sin(now * 0.9) * Math.sin(now * 2.3)), rum = 0.09 * inV * (0.6 + 0.4 * Math.max(0, Math.sin(now * 0.35))) + (DZ.rumbleT && DZ.t - DZ.rumbleT < 6 ? 0.08 : 0);
     snd.bed.chat.gain.setTargetAtTime(chat * (X.v || 1), now, 0.3); snd.bed.rum.gain.setTargetAtTime(rum * (X.v || 1), now, 0.4); snd.bed.wind.gain.setTargetAtTime(0.012 * inL * (X.v || 1), now, 0.5);
@@ -49540,7 +49671,7 @@ function ckFoxDown() {
   save(); ev('world:ck:fox:' + S.fox); ckDoorSync(); ckFoxMark();
 }
 function ckGuardOn() { return !!(ckSt().guard && (ckSt().fox | 0) >= 3); }
-function ckSnd(name, vol) { try { if (ST.set && ST.set.fx === false) return; var a = new Audio('ck/snd/' + name + '.mp3'); a.volume = vol == null ? 0.9 : vol; var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+function ckSnd(name, vol) { try { if (ST.set && ST.set.fx === false) return; if (root.AUDIO && root.AUDIO.playFile) root.AUDIO.playFile('ck/snd/' + name + '.mp3', { gain: vol == null ? 0.9 : vol }); /* GG-415: through AUDIO */ } catch (e) {} }
 function ckChar(id, name, base) {
   var CH = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; if (!CH) return;
   var b = CH[base] || CH.c2_hustler || CH.bouncer || {}; var g = CH[base + 'g'] || b;
@@ -50086,21 +50217,15 @@ var CLUB_AUDIO = (function () {
   function play(name, vol, rate) {
     if (quiet()) return null;
     try {
-      var a = new Audio('ck/mg/' + name);
-      a.volume = vol == null ? 1 : vol;
-      if (rate) a.playbackRate = rate;
-      var p = a.play(); if (p && p.catch) p.catch(function () {});
-      return a;
+      return root.AUDIO && root.AUDIO.playFile ? root.AUDIO.playFile('ck/mg/' + name, { gain: vol == null ? 1 : vol, rate: rate }) : null; /* GG-415 */
     } catch (e) { return null; }
   }
   function loop(key, name, vol) {
     if (loops[key] || quiet()) return;
-    var a = new Audio('ck/mg/' + name);
-    a.loop = true; a.volume = vol == null ? 0.9 : vol;
-    loops[key] = a;
-    var p = a.play(); if (p && p.catch) p.catch(function () {});
+    loops[key] = 1; /* GG-415: loop on the game context through AUDIO */
+    if (root.AUDIO && root.AUDIO.loopFile) root.AUDIO.loopFile('ck:' + key, 'ck/mg/' + name, { gain: vol == null ? 0.9 : vol });
   }
-  function stop(key) { if (!loops[key]) return; try { loops[key].pause(); } catch (e) {} loops[key] = null; }
+  function stop(key) { if (!loops[key]) return; try { if (root.AUDIO && root.AUDIO.stopFile) root.AUDIO.stopFile('ck:' + key); } catch (e) {} loops[key] = null; }
   return {
     bootSlot: function () { play('coin_in.mp3', 1); play('latch.mp3', 0.95); setTimeout(function () { play('latch.mp3', 0.9, 1.18); }, 160); setTimeout(function () { play('bell.mp3', 0.8, 1.15); }, 420); },
     voice: function () { play('latch.mp3', 0.95); play('tick.mp3', 0.55); },
@@ -51978,12 +52103,7 @@ function playHinaTakenCutscene(done, opt) {
   function tcAudioCtx() {
     try {
       if (AU && AU.wake) AU.wake();
-      if (AU && AU.ctx) return AU.ctx;
-      if (root.AudioContext || root.webkitAudioContext) {
-        if (!root.__tcAc) root.__tcAc = new (root.AudioContext || root.webkitAudioContext)();
-        if (root.__tcAc.state === 'suspended') root.__tcAc.resume().catch(function () {});
-        return root.__tcAc;
-      }
+      if (AU && AU.st && AU.st.ctx) return AU.st.ctx; /* GG-415: the game context (AU.ctx never existed, so this always fell back to a private __tcAc) */
     } catch (e) {}
     return null;
   }
@@ -52033,7 +52153,7 @@ function playHinaTakenCutscene(done, opt) {
     var master = (AU && typeof AU.sfxVol === 'function') ? AU.sfxVol() : 1;
     var peak = gainVal * Math.max(0, Math.min(1, master));
     g.gain.value = peak;
-    var dest = (AU && typeof AU.bus === 'function' && AU.bus('story')) || (AU && (AU.vox || AU.master)) || ac.destination;
+    var dest = (AU && typeof AU.getBus === 'function' && AU.getBus('vox')) || (AU && AU.st && (AU.st.vox || AU.st.master)) || ac.destination; /* GG-415: route through the voice bus so it obeys mute / hold */
     s.connect(g); g.connect(dest);
     var t0 = ac.currentTime + Math.max(0, delaySec || 0);
     s.start(t0);
@@ -98133,7 +98253,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
     document.head.appendChild(s); }
   /* the felt helpers shared by the card-room table (kabuTable) and Jin’s story table (kabuStory) */
     function ktYen(n) { return '\u00a5' + Math.round(n).toLocaleString('en-US'); }
-    function ktAu(n, v, r) { try { if (typeof ST !== 'undefined' && ST.set && ST.set.fx === false) return; var a = new Audio('ck/mg/' + n); a.volume = v == null ? 1 : v; if (r) a.playbackRate = r; var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
+    function ktAu(n, v, r) { try { if (typeof ST !== 'undefined' && ST.set && ST.set.fx === false) return; if (root.AUDIO && root.AUDIO.playFile) root.AUDIO.playFile('ck/mg/' + n, { gain: v == null ? 1 : v, rate: r }); /* GG-415 */ } catch (e) {} }
     function ktChipSnd(n) { if (n >= 20) ktAu('chip_stack.mp3'); else if (n >= 10) { ktAu('chip_two.mp3'); setTimeout(function () { ktAu('chip_one.mp3', 0.95); }, 90); } else ktAu('chip_one.mp3'); }
     function ktCardH(c, i, down) { var fly = c.fly ? ' fly' : '', fl = c.flip ? ' flip' : ''; if (down) return '<div class="c2 back' + fly + '" style="--i:' + i + '"></div>';
       return '<div class="c2' + (c.s === '\u2665' || c.s === '\u2666' ? ' red' : '') + fly + fl + (c.slv ? ' slv' : '') + (c.glow ? ' glow' : '') + '" style="--i:' + i + '"><b>' + (c.v === 10 ? 0 : c.v) + '</b><em>' + c.s + '</em></div>'; }
@@ -121721,15 +121841,15 @@ root.c2TerrOwner = c2TerrOwner;
   var aCtx = null, aOsc = null, aGain = null, aLfo = null, aOn = false;
   function alarmAudio(onFlag, h) { try {
     if (!onFlag || h < 2) { if (aGain && aCtx) { aGain.gain.setTargetAtTime(0, aCtx.currentTime, 0.08); } aOn = false; return; }
-    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    if (!aCtx) aCtx = (typeof AU !== 'undefined' && AU && AU.ctx) || new AC();
-    if (aCtx.state === 'suspended') return; /* wait for user gesture */
+    var GA = root.AUDIO && root.AUDIO.st; if (!GA || !GA.ctx) return; /* GG-415: game context + fx bus, so the alarm obeys mute, the hold and rebuilds */
+    if (aCtx !== GA.ctx) { aCtx = GA.ctx; aOsc = null; aLfo = null; aGain = null; }
+    if (aCtx.state !== 'running') return; /* wait for user gesture */
     if (!aOsc) {
       aOsc = aCtx.createOscillator(); var flt = aCtx.createBiquadFilter(); aGain = aCtx.createGain();
       aOsc.type = 'triangle'; aOsc.frequency.value = 196;
       flt.type = 'lowpass'; flt.frequency.value = 420;
       aGain.gain.value = 0;
-      aOsc.connect(flt); flt.connect(aGain); aGain.connect(aCtx.destination); aOsc.start();
+      aOsc.connect(flt); flt.connect(aGain); aGain.connect((root.AUDIO.getBus && root.AUDIO.getBus('fx')) || GA.fx || aCtx.destination); aOsc.start();
       aLfo = aCtx.createOscillator(); var lg = aCtx.createGain(); aLfo.frequency.value = 0.85; lg.gain.value = 18;
       aLfo.connect(lg); lg.connect(aOsc.frequency); aLfo.start();
     }
@@ -132044,7 +132164,7 @@ function open(o) {
   OV.addEventListener('pointerdown', pDown); OV.addEventListener('pointerup', pUp); OV.addEventListener('pointercancel', pUp); OV.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   window.addEventListener('keydown', kDown, true); window.addEventListener('keyup', kUp, true); window.addEventListener('resize', fit);
   try { if (root.INPUT) { HOOKP = root.INPUT.keyHook || null; root.INPUT.keyHook = kHook; } } catch (eK) {} document.addEventListener('visibilitychange', onVis);
-  try { if (root.AUDIO && root.AUDIO.wake) root.AUDIO.wake(); var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); } catch (eA) {}
+  try { if (root.AUDIO && root.AUDIO.wake) root.AUDIO.wake(); var A = root.AUDIO && root.AUDIO.st; if (A && A.ctx && A.ctx.state !== 'running' && A.ctx.state !== 'closed') A.ctx.resume(); } catch (eA) {}
   /* the run starts at once (background, header, intro card); the intro holds until the portraits are decoded */
   newRun(o.item, who, o.seed || ((Math.random() * 1e6) | 0), (o.bot && root.FFF_EATG_TEST === true) ? makeBot(o.item, o.bot) : null /* GGD-378: a bot only plays in a test build */); S.wait = true;
   if (o.jp || o.en) S.CT = { jp: o.jp || C.jp, en: o.en || C.en, tag: C.tag };
@@ -133519,6 +133639,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
       return;
     }
     V.loading[k] = 1;
+    var tok0 = V.rbTok | 0;
     function finish(ok) {
       delete V.loading[k];
       var list = V.cbs[k]; delete V.cbs[k];
@@ -133527,7 +133648,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
     root.fetch(u, { credentials: 'same-origin' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
       .then(function (ab) { return new Promise(function (res, rej) { var p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); }); })
-      .then(function (b) { V.buf[k] = b; V.loads++; finish(true); }, function () { V.failed[k] = 1; finish(false); });
+      .then(function (b) { V.buf[k] = b; V.loads++; finish(true); }, function () { if ((V.rbTok | 0) === tok0 && c.state === 'running') V.failed[k] = 1; /* GG-415: don't blacklist a clip whose decode failed on a dead / replaced context */ finish(false); });
   }
   function preloadForEnemy(eid) {
     var e = normEnemy(eid); if (!e) return;
@@ -134159,6 +134280,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   }, true);
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop('hidden'); });
   root.addEventListener('pagehide', function () { stop('pagehide'); });
+  root.addEventListener('fff-audio-rebuilt', function () { V.rbTok = (V.rbTok | 0) + 1; V.failed = {}; V.loading = {}; V.buses = {}; V.cur = null; V.eCur = null; }); /* GG-415: buses belonged to the old context */
 
   /* ---- Story / narrator bus and overworld bark bus ---- */
   function makeLane(name, levelKey, duckK0, duckSec, cooldownMs) {
