@@ -2049,3 +2049,23 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Checks (on the branch):** aoi_idle_stability 95/0, aoi_follower_regression 16/0, aoi_settle_restart 28/0, aoi_dull_scene 27/0, control_lock 13/0, AOI_FACE PASS. Full release gate on `bc0e0aaa`: every check passed except one flaky `ko_grounded` row (yard_rain: rain skews the shadow-spread measurement; 2 reruns went 1 fail, 1 pass). AOI_FACE passed in the gate.
 - **Publish:** Ernest told Gwent Game at 2:33 AM ET to force the publish rather than rerun the whole gate a third time. gh-pages `2d3f7c9d` was built with publish_site.sh's exact build steps, without the gate. verify_live: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.51".
 - **Follow-ups:** make `ko_grounded_check` yard_rain robust to rain (shadow-spread measurement). Bot 2 rebases `bot2/v6751-followup` on main and uses v6.7.52.
+
+### v6.7.52 (Dec 30, 2026, PR #113)
+- **Contents (PR #113, merge `cd5c58e2`):**
+  - GG-413: beaten faces on lying bully sprites.
+  - GG-414: Chapter 1 bully group ambush and placement, with silent speech bubbles.
+  - GG-415: iOS audio recovery after a long time in the background; every sound goes through `window.AUDIO` (`docs/AUDIO_STANDARD.md`).
+  - GG-411: close-up worried and hurt face timing and bruise level before a hit.
+  - GG-416: voices for Ryo's "Then I keep hitting. Faster." and the old-wing narration.
+  - GG-417: Library entry narration, bully placements and right-side patrol.
+  - GG-419: Nurse's Office flow for Ota, cot lines, removal of Ota from Class 1-A after the raid, and Shun's line.
+  - GG-418: 52 new voiced enemy hurt reactions plus Saeki's three existing grunts; fixed the battle hit-event regex; retired the old Chapter 1 stock enemy hurt sounds. Deleted `bx_pomp_hurt1-3`, `bx_daigo_hurt1-3` and `bx_shun_hurt1-3`; kept the old sounds still used by Ryo, Aoi, Gōki's stagger scene and Chapter 2+.
+  - GG-421: Mizuno's monster-filtered attack grunts (deeper on Spirit Surge) and Spirit Crack hit and shatter sounds.
+- **Version:** Title screen and Settings `v6.7.52` / `v6752`.
+- **Gate:** Full `release_gate.py --full` on `b4ee9a97`: 46 of 64 rows passed. `audio_hygiene` and `audio_regression` (including long-background recovery) passed. Real tap on Ota's lower cot opened Aoi's line.
+- **Three check fixes (`dea59998`), each rerun and passed:** `mix_spec_check` now expects 427 battle voice MP3s (375 + 52); `ffx_silence_check` now verifies that Ota no longer appears in Class 1-A and that his three retired clips stay deleted; `ko_grounded_check` retries a stage once only if the KO pose was not captured.
+- **ko_grounded_check (`f0df57cb`):** Shadow-spread measurement ignores disconnected stray pixels, such as rain petals, on every stage, and each stage has a hard time limit that fails loudly (480 s; 720 s for gym_arena).
+- **Known gaps:** `people_check` reported the same 11 pre-existing Chapter 2 failures recorded for v6.7.49 (five missing possessed portraits, a shop with no fixed regulars, duplicate characters, and Nao's placement).
+- **Publish:** Ernest approved skipping the repeat of the release gate during publishing. Published `main` `cd5c58e2` → `gh-pages` `ba7fb8f3`, using the same exclusions as `publish_site.sh`. verify_live: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.52".
+- **Buildings:** Ernest approved publishing at 2:24 PM ET and running the 14 town building checks after the release. This is a one-time exception; normal releases still run them.
+- **Follow-ups:** Old Chapter 2 hurt sounds and the remaining stock attack yells stay until those characters' sounds are replaced. Bot 2 rebases onto the new main and uses v6.7.53 next.
