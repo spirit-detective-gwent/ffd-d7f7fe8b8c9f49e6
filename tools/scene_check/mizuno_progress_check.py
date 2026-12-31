@@ -206,7 +206,7 @@ async def run(site, make_ref, do_ch2):
                     raise Exception('Mizuno fight did not return control to Ryo: '+json.dumps(brief)+'; page errors: '+json.dumps(errors))
                 def art(s,pose):
                     files={'corrupt':'mizuno_corrupted_sprite.webp','kneel':'mizuno_kneeling_vulnerable.webp','blast':'mizuno_corrupted_blast_pose.webp'}
-                    check(s['visible'] and s['pose']=='pose-'+pose and s['src'].endswith(files[pose]),
+                    check(s['visible'] and s['pose']=='pose-'+pose and (s['src'].endswith(files[pose]) or (pose=='kneel' and s['src'].split('?')[0] in ['world/bruise/subboss/%d/mizuno_kneeling_vulnerable.webp'%lvl for lvl in (1,2,3)])),
                           'expected visible %s sprite, got %s %s'%(pose,s['pose'],s['src']))
                 def immune(s):
                     art(s,'corrupt')
@@ -345,6 +345,13 @@ async def run(site, make_ref, do_ch2):
                 allowed={'pose-corrupt|assets/ch1-bosses/mizuno/mizuno_corrupted_sprite.webp',
                          'pose-blast|assets/ch1-bosses/mizuno/mizuno_corrupted_blast_pose.webp',
                          'pose-kneel|assets/ch1-bosses/mizuno/mizuno_kneeling_vulnerable.webp'}
+                # Approved HP-dependent bruising on Mizuno's kneeling pose.
+                bruised={'world/bruise/subboss/%d/mizuno_kneeling_vulnerable.webp'%lvl for lvl in (1,2,3)}
+                for x in seen or []:
+                    pose,_,src=x.partition('|')
+                    if pose=='pose-kneel' and src.split('?')[0] in bruised:
+                        check(os.path.isfile(os.path.join(site,src.split('?')[0])),'missing bruised Mizuno sprite: '+src)
+                        allowed.add(x)
                 check(seen and all(x in allowed for x in seen),'unexpected Mizuno sprite frames: '+json.dumps(seen))
                 check(not errors,'browser errors during Mizuno fight')
                 res['summary']={'surges':surge_results,'sprites':seen}
