@@ -34817,22 +34817,14 @@ BOND_TXT.dg_gouki = { _mx: 1,
     ['aoi', 'Right door\u2019s hinges are fresh. Left one\u2019s warped.', { mood: 'neutral' }],
     ['ryo', '{brisk}Saw a kid kick it this morning. Right door.{/brisk}', { mood: 'neutral' }]] } };
 BOND_Q.mini_mb_lib = { q: '<b>Mizuno’s choice</b><p>Mizuno wasn’t forced—he chose Gouki. How do you answer?</p>',
-  a: ['fierce', 'Fierce', 'Anyone who sells out their own classmates goes through the floor.'],
-  b: ['strategic', 'Strategic', 'Gouki is giving them what they want. Cut off his leverage.'],
-  c: ['compassionate', 'Compassionate', 'Leave him. Twelve classmates are still in that gym.'] };
-BOND_TXT.mini_mb_lib = { _mx: 1,
-  fierce: {
-    fierce: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]],
-    balanced: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]],
-    strategic: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]] },
-  strategic: {
-    fierce: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]],
-    balanced: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]],
-    strategic: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]] },
-  compassionate: {
-    fierce: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]],
-    balanced: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]],
-    strategic: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]] } };
+  o: {
+    fierce: ['Anyone who sells out their own classmates goes through the floor', 'Fierce'],
+    strategic: ['Gouki is giving them what they want. Cut off his leverage', 'Strategic'],
+    balanced: ['Leave him. Twelve classmates are still in that gym', 'Compassionate'] } };
+BOND_TXT.mini_mb_lib = {
+  fierce: [['ryo', 'I don’t care why he did it. Anyone who sells out their own classmates goes through the floor.', { hype: 1, mood: 'rage' }], ['aoi', 'Keep that fire aimed at Gouki, Kazan. There are more wings left.', { mood: 'neutral' }]],
+  strategic: [['ryo', 'Gouki isn’t just breaking people—he’s giving them what they want. That’s how he holds the other wings.', { mood: 'neutral' }], ['aoi', 'Then we cut off his leverage one wing at a time.', { mood: 'neutral' }]],
+  balanced: [['ryo', 'Leave him. Twelve classmates are still in that gym—we’re bringing every last one of them out.', { mood: 'neutral' }], ['aoi', 'Agreed. Not one of them stays behind tonight.', { mood: 'neutral' }]] };
 /* ---- v4.24 the first choice's path effects around Ryo (no fox, no animal shapes): Fierce = flame (red-orange), Balanced =
  * a rolling sea (sea green), Strategic = a calm, glowing river (bright blue). Procedural canvas drawing on #wbfx, under the
  * dialogue box; reduced motion = a still glow in the same colour. Preview (hover / focus / first tap) at k 1, the pick
