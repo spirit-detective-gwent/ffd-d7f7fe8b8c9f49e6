@@ -30505,7 +30505,7 @@ function nurseNext() { if (!dgOn() || !nurseDone() || SAVE.ch1) return ''; var m
  * supplies (bandages, never past the shared 3-slot health bag) and party XP (BOND.XP.QUEST); no rare cards in the main story.
  * Saved students go to the nurse's office and stay there (SAVE.saved). The texts stay short (Chained Echoes style). */
 var QSHORT = { mb_lib: 'Library', mb_art: 'Art & Music Wing', mb_cafe: 'Cafeteria', mb_field: 'Sports Storehouse' };
-function qDef(id) { if (/^cq[23]_/.test(id)) return (typeof C2Q !== 'undefined' && C2Q[id]) || null; if (id === 'q_mb_lib') return { n: 'Stop Mizuno', steps: ['Go to the library (the red-brick building, west: up Gate Avenue, left on the ring road, north at the corner)', 'Free the students and stop Mizuno', 'Back to the Nurse\u2019s Office'] };
+function qDef(id) { if (/^cq[23]_/.test(id)) return (typeof C2Q !== 'undefined' && C2Q[id]) || null; if (id === 'q_mb_lib') return { n: 'Against the Clock', steps: ['Go to the library (the red-brick building, west: up Gate Avenue, left on the ring road, north at the corner)', 'Save the students', 'Back to the Nurse\u2019s Office'] };
   if (id === 'q_mb_art') return { n: 'Free the Art & Music Wing', steps: ['Get into the Art & Music Wing (north-east)', 'Free the three studio students: play their Tempo Murals', 'Defeat Kurosawa Mai on the Music Hall stage', 'Back to the Nurse\u2019s Office'] };
   if (id === 'q_gouki') return { n: 'Take Down Gouki', steps: ['Defeat Gouki at the gym (north)'] };
   var m = MINIS.find(function (q) { return 'q_' + q.id === id; }); if (!m) return null;
@@ -33834,7 +33834,7 @@ function storyGoals(nb) { // v4.11: only what someone has actually told you so f
   if (told('nurse')) h += li(nurseDone(), 'Get patched up at the nurse\u2019s office <small>(east along the front plaza, past the pool)</small>', 'nurse');
   if (told('gouki')) h += li(goukiDown(), 'Take down Gouki <small>' + (told('relays') ? 'Finish each corner in turn to thin the pull. When only the gym\u2019s pull is left, it\u2019s time for Gouki.' : 'He\u2019s at the gym, north. Everything pulls toward him. You can\u2019t walk it yet.') + '</small>', 'gouki');
   if (told('relays')) h += li(nb >= MINIS.length, 'Relays beaten: <b>' + nb + '/' + MINIS.length + '</b> <small>' + MINIS.map(function (m) { return known(m.id) ? (beaten(m.id) ? '\u2713 ' : '') + mbName(m) + ' (' + m.b + ')' : '??? (ask ' + NURSE_NAME + ')'; }).join(' \u00b7 ') + '</small>', 'relays');
-  else if (nurseDone() && SAVE.sc.k_mb_lib) h += li(beaten('mb_lib'), 'Stop Mizuno in the library <small>(west: up Gate Avenue, left on the ring road, north at its corner: the red-brick library)</small>', 'relays'); // v4.14: the one the nurse told you about
+  else if (nurseDone() && SAVE.sc.k_mb_lib) h += li(beaten('mb_lib'), 'Save the students in the library <small>(west: up Gate Avenue, left on the ring road, north at its corner: the red-brick library)</small>', 'relays'); // v4.14: the one the nurse told you about
   if (told('fox')) h += li(SAVE.ch1, 'The broken shrine', 'fox');
   return h; }
 /* v4.13 Bond tab: one ring meter per path (RDR2-style: the outer ring fills toward the next level, the inner core shows the
