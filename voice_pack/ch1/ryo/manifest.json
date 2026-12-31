@@ -1139,17 +1139,17 @@
       "source_kind": "dlg",
       "text": "Here. Sota’s game.",
       "tts_text": "Here. Sota's game.",
-      "mp3": "ryo_sota_kb2_006.mp3",
+      "mp3": "ryo_sota_kb2_006_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.73,
-        "peak_dbfs": -0.96,
-        "rms_dbfs": -20.9,
+        "duration_sec": 1.63,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.03,
         "clipped_samples": 0,
-        "bytes": 166124
+        "bytes": 156524
       },
-      "mp3_bytes": 28844,
+      "mp3_bytes": 26924,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1161,17 +1161,17 @@
       "source_kind": "dlg",
       "text": "…Two?",
       "tts_text": "...Two?",
-      "mp3": "ryo_sota_kb2_007.mp3",
+      "mp3": "ryo_sota_kb2_007_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.02,
-        "peak_dbfs": -0.93,
-        "rms_dbfs": -14.1,
+        "duration_sec": 0.94,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -15.21,
         "clipped_samples": 0,
-        "bytes": 97964
+        "bytes": 90284
       },
-      "mp3_bytes": 17324,
+      "mp3_bytes": 16172,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1183,17 +1183,17 @@
       "source_kind": "dlg",
       "text": "It’s a game.",
       "tts_text": "It's a game.",
-      "mp3": "ryo_sota_kb2_008.mp3",
+      "mp3": "ryo_sota_kb2_008_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.53,
-        "peak_dbfs": -0.93,
-        "rms_dbfs": -15.69,
+        "duration_sec": 1.4,
+        "peak_dbfs": -1.05,
+        "rms_dbfs": -15.33,
         "clipped_samples": 0,
-        "bytes": 146924
+        "bytes": 134444
       },
-      "mp3_bytes": 25388,
+      "mp3_bytes": 23468,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1249,17 +1249,17 @@
       "source_kind": "dlg",
       "text": "Nobody in there. Not in one room.",
       "tts_text": "Nobody in there. Not in one room.",
-      "mp3": "ryo_sota_kb2_011.mp3",
+      "mp3": "ryo_sota_kb2_011_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.52,
-        "peak_dbfs": -1.04,
-        "rms_dbfs": -15.76,
+        "duration_sec": 2.82,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -14.62,
         "clipped_samples": 0,
-        "bytes": 241964
+        "bytes": 270764
       },
-      "mp3_bytes": 41132,
+      "mp3_bytes": 46124,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1337,17 +1337,17 @@
       "source_kind": "dlg",
       "text": "Sunday, you tell him you got it back.",
       "tts_text": "Sunday, you tell him you got it back.",
-      "mp3": "ryo_sota_kb2_015.mp3",
+      "mp3": "ryo_sota_kb2_015_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.54,
-        "peak_dbfs": -0.96,
-        "rms_dbfs": -15.04,
+        "duration_sec": 2.71,
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -17.56,
         "clipped_samples": 0,
-        "bytes": 243884
+        "bytes": 260204
       },
-      "mp3_bytes": 41516,
+      "mp3_bytes": 44204,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1403,17 +1403,17 @@
       "source_kind": "dlg",
       "text": "Wouldn’t expect you to.",
       "tts_text": "Wouldn't expect you to.",
-      "mp3": "ryo_sota_kb2_018.mp3",
+      "mp3": "ryo_sota_kb2_018_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.5,
+        "duration_sec": 1.54,
         "peak_dbfs": -1.06,
-        "rms_dbfs": -16.39,
+        "rms_dbfs": -15.89,
         "clipped_samples": 0,
-        "bytes": 144044
+        "bytes": 147884
       },
-      "mp3_bytes": 25004,
+      "mp3_bytes": 25772,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1425,17 +1425,17 @@
       "source_kind": "dlg",
       "text": "Gouki’s got kids in the bleachers.",
       "tts_text": "Gouki's got kids in the bleachers.",
-      "mp3": "ryo_sota_kb2_019.mp3",
+      "mp3": "ryo_sota_kb2_019_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.05,
-        "peak_dbfs": -1.02,
-        "rms_dbfs": -18.26,
+        "duration_sec": 2.23,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.67,
         "clipped_samples": 0,
-        "bytes": 196844
+        "bytes": 214124
       },
-      "mp3_bytes": 33836,
+      "mp3_bytes": 36524,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1513,17 +1513,17 @@
       "source_kind": "dlg",
       "text": "It’s your brother’s game.",
       "tts_text": "It's your brother's game.",
-      "mp3": "ryo_sota_kb2_023.mp3",
+      "mp3": "ryo_sota_kb2_023_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.53,
-        "peak_dbfs": -1.08,
-        "rms_dbfs": -16.6,
+        "duration_sec": 1.54,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -16.84,
         "clipped_samples": 0,
-        "bytes": 146924
+        "bytes": 147884
       },
-      "mp3_bytes": 25388,
+      "mp3_bytes": 25772,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -1557,17 +1557,17 @@
       "source_kind": "dlg",
       "text": "Works how?",
       "tts_text": "Works how?",
-      "mp3": "ryo_sota_kb2_025.mp3",
+      "mp3": "ryo_sota_kb2_025_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.57,
-        "peak_dbfs": -1.02,
-        "rms_dbfs": -18.45,
+        "duration_sec": 1.33,
+        "peak_dbfs": -1.06,
+        "rms_dbfs": -16.73,
         "clipped_samples": 0,
-        "bytes": 150764
+        "bytes": 127724
       },
-      "mp3_bytes": 26156,
+      "mp3_bytes": 22316,
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
@@ -2056,17 +2056,17 @@
     "Here. Sota’s game.": {
       "id": "ryo_sota_kb2_006",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_006.mp3"
+      "mp3": "ryo_sota_kb2_006_v2.mp3"
     },
     "…Two?": {
       "id": "ryo_sota_kb2_007",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_007.mp3"
+      "mp3": "ryo_sota_kb2_007_v2.mp3"
     },
     "It’s a game.": {
       "id": "ryo_sota_kb2_008",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_008.mp3"
+      "mp3": "ryo_sota_kb2_008_v2.mp3"
     },
     "Fast.": {
       "id": "ryo_sota_kb2_009",
@@ -2081,7 +2081,7 @@
     "Nobody in there. Not in one room.": {
       "id": "ryo_sota_kb2_011",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_011.mp3"
+      "mp3": "ryo_sota_kb2_011_v2.mp3"
     },
     "Two handhelds. The taped one’s yours.": {
       "id": "ryo_sota_kb2_012",
@@ -2101,7 +2101,7 @@
     "Sunday, you tell him you got it back.": {
       "id": "ryo_sota_kb2_015",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_015.mp3"
+      "mp3": "ryo_sota_kb2_015_v2.mp3"
     },
     "When I switched it on, my hands went orange.": {
       "id": "ryo_sota_kb2_016",
@@ -2116,12 +2116,12 @@
     "Wouldn’t expect you to.": {
       "id": "ryo_sota_kb2_018",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_018.mp3"
+      "mp3": "ryo_sota_kb2_018_v2.mp3"
     },
     "Gouki’s got kids in the bleachers.": {
       "id": "ryo_sota_kb2_019",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_019.mp3"
+      "mp3": "ryo_sota_kb2_019_v2.mp3"
     },
     "…Between fights.": {
       "id": "ryo_sota_kb2_020",
@@ -2141,7 +2141,7 @@
     "It’s your brother’s game.": {
       "id": "ryo_sota_kb2_023",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_023.mp3"
+      "mp3": "ryo_sota_kb2_023_v2.mp3"
     },
     "…When there’s a gap.": {
       "id": "ryo_sota_kb2_024",
@@ -2151,7 +2151,7 @@
     "Works how?": {
       "id": "ryo_sota_kb2_025",
       "kind": "line",
-      "mp3": "ryo_sota_kb2_025.mp3"
+      "mp3": "ryo_sota_kb2_025_v2.mp3"
     },
     "Same hits?": {
       "id": "ryo_sota_kb2_026",
