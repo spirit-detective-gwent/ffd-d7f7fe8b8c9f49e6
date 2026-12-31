@@ -37798,7 +37798,7 @@ function libStakeBack(win, st) { var c = st.ctx || {}, ok = win && !st.escaped, 
   if (c.libev === 'car_ev_old') { delete h.pend.yuto; if (ok) { h.def.yuto = 'fight'; save(); libSave('yuto', 'fight'); return false; } h.def.yuto = 'fled'; if (libYutoCanLose()) { save(); libFadeN(['pf']); libLose('yuto', 'fled'); } else { h.pages = 1; save(); ev('world:lib:pages'); libFadeN(['pf']); } return true; }
   if (c.libev === 'collect') { delete h.pend.coll; if (ok) { h.def.coll = 'fight'; save(); return false; } h.def.coll = 'fled'; save(); libFadeN(['pb3', 'pb4']); libWiredRisk().forEach(function (id) { libLose(id, 'collfled'); }); return true; }
   return false; }
-function libStakeAfter(k, L) { if (k === 'car_ev') return L; if (!libHushLive() || !libS().hush) return L; var pre = k === 'peri_ev' ? LIB_HS.peri_win : k === 'car_ev' ? LIB_HS.car_win : k === 'collect' ? LIB_HS.coll_win : [];
+function libStakeAfter(k, L) { if (k === 'car_ev') return L; if (!libHushLive() || !libS().hush) return L; var pre = k === 'peri_ev' ? LIB_HS.peri_win : k === 'car_ev' ? LIB_HS.car_win : [];
   if (k === 'collect') L = L.map(function (l) { return l[0] === 'ryo' && /Free the last one/.test(l[1] || '') ? ['ryo', libWiredRisk().length > 1 ? 'Then tonight he\u2019s short. Free the rest.' : 'Then tonight he\u2019s short. Free the last one.', l[2]] : l; });
   return (pre || []).concat(L); }
 /* ---- arrivals: the notice board, empty places, lying low ---- */
@@ -37887,7 +37887,6 @@ var LIB_HS = {
     ['aoi', 'Mizuno gets the pages. And Yuto.', { mood: 'sad' }], ['ryo', '{slow}Yuto.{/slow}', { mood: 'neutral' }]],
   car_win: [['', '<p class="dim">The box splits on the floor. The pages smoke and go dark.</p>']],
   coll_f: [['ryo', 'Not one more. Not tonight.', { hype: 1, mood: 'angry' }], ['bully2', 'Then you wear the card.', { mood: 'neutral', nm: 'Big Daigo' }]],
-  coll_win: [['', '<p class="dim">Daigo goes down hard. His crew drags him back out through the gallery.</p>']],
   yutoH: [['yuto', '{quiet}\u2026I will be quiet. I will be quiet.{/quiet}', { mood: 'sad' }], ['aoi', 'He can\u2019t hear us. Not until the lamp breaks.', { mood: 'sad' }]] };
 function libPeriF() { return LIB_SC.peri.slice(-1).concat([['bully2', 'That\u2019s a card, Kazan. {slow}You wear it now.{/slow}', { mood: 'neutral', nm: 'Big Daigo' }]]); }
 function libCarF() { return LIB_SC.carrels.slice(-1).concat([['bully4', 'Card for you, then.', { mood: 'neutral' }]]); }
