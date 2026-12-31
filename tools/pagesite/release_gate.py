@@ -1080,6 +1080,18 @@ def run_build_checks(root, args):
     else:
         rows.append(Row('FAIL', 'scene_door_rule_check', 'tools/scene_check/scene_door_rule_check.py missing', 0, 0, 1))
 
+    # Dec 30 2026: Boss Phase 1 overworld effects (Spirit Crack, aura, sigil, props) must stay in their allowlisted boss room and never leak into #wisp across rooms.
+    bpl = os.path.join(root, 'tools', 'scene_check', 'boss_p1_scene_leak_check.py')
+    if os.path.exists(bpl):
+        rows.append(run_checker('boss_p1_scene_leak_check', [py, bpl, '--site', root], root, 180, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'boss_p1_scene_leak_check', 'tools/scene_check/boss_p1_scene_leak_check.py missing', 0, 0, 1))
+
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.
     ffx = os.path.join(root, 'tools', 'voice_check', 'ffx_silence_check.py')
