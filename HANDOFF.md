@@ -2092,3 +2092,19 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Known pre-existing Ch2 gaps (untouched by v6.7.53):** `people_check` reported the same 11 pre-existing Chapter 2 failures recorded since v6.7.49; 13 Chapter 2 town building checks reported only pre-existing baseline failures / cross-run `stages_seen.json` hash collision between Club Kitsune and its own casino back rooms.
 - **Publish:** Published `main` `f0954fb6` → `gh-pages` `3be05cfe` (6578 files, 721.0 MB), skipping the redundant gate repeat per Ernest's recheck rule. `verify_live.sh`: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.53".
 - **Follow-ups:** Bot 2 rebases onto the new `main` and uses `v6.7.54` next.
+
+
+### v6.7.54 (Dec 31, 2026, PR #116)
+- **Contents (PR #116, merge `4f01e765`):**
+  - Quest rename: first Library quest is "Against the Clock"; step 2 "Save the students"; journal line updated. Mizuno's name stays hidden in map, journal, Codex and help text until the player meets him.
+  - Overworld bully lying sprites restored to the plain original art; painted beaten faces stay on battle knockdowns only (`tools/scene_check/bully_lie_split_check.py`).
+  - Deleted the narrator line "Daigo goes down hard. His crew drags him back out through the gallery." and its clip.
+  - Mizuno fight rebalance: no Phase 2 HP floor; Punish bonus only on a last-second Crack break while the banner says "NEXT TURN!"; Guard-Break on the Detention Slam; recovery turns after Silence or a landed Slam; truthful Slam and FIRING banners.
+  - Mizuno polish: hit-stop and screen shake on Punish and guard-break, slow motion and flash on the final blow, bigger gold Punish number, darker Phase 2 room and larger Crack.
+  - Aoi's three take-2 battle callouts, first time only per fight, unskippable, not cut by taps, battle volume, no ducking.
+- **Version:** Title screen and Settings `v6.7.54` / `v6754` (`kitsune_boy_color.js?v=v6754`, `ch1_voice.js?v=v6754`).
+- **Gate:** Full `release_gate.py --full --allow-open-prs` on `8b6819d0`: 57 of 71 rows passed, including every non-building/non-people check, `chiyo_wagashi`, `perf_baseline_check`, `bully_lie_split_check`, `boss_p1_scene_leak_check` and `mizuno_phase2_rules_check`.
+- **Known pre-existing Ch2 gaps (untouched by v6.7.54):** `people_check` reported the same 11 Chapter 2 failures recorded since v6.7.49. The 13 failing Chapter 2 town building checks reported the same pre-existing findings, including the bathhouse sento `nq_lore_crate` / `nq_lore_valve` line check already recorded after v6.7.52, and the Club Kitsune / casino back-room `stages_seen.json` stage-reuse collision noted for v6.7.53. No building or people-check code changed on this branch.
+- **Perf, back-to-back under the same load (2 runs each):** live v6.7.53 outdoor 56.84 / 56.43, Library 59.87 / 59.96, Nurse's Office 58.18 / 58.51. v6.7.54 outdoor 56.52 / 56.73, Library 59.96 / 59.92, Nurse's Office 59.03 / 59.77. Outdoor is equal within noise; the live build is also under the 58.48 outdoor baseline on this box today.
+- **Publish:** Published `main` `4f01e765` → `gh-pages` `2340f939` (6580 files, 721.1 MB), skipping the redundant gate repeat per the recheck rule. `verify_live.sh`: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.54".
+- **Follow-ups:** Bot 2 rebases onto the new `main` and uses `v6.7.55` next.
