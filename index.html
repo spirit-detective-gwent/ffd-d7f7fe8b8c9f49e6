@@ -26994,6 +26994,12 @@ function crowdZone(x, y) { var z = zoneOf(x, y); return z === 'gouki' || (!!mini
 MINIS.forEach(function (m) { PLACES.push({ id: m.id, n: (CD.chars && CD.chars[m.id] ? CD.chars[m.id].name : m.id), x: m.x, y: m.y + 40, r: 64, mini: m.id }); });
 function miniOf(id) { return MINIS.find(function (m) { return m.id === id; }); }
 function beaten(id) { return !!(SAVE.mb && SAVE.mb[id]); }
+function mzMet() { /* GG-440: the earliest encounter is entering Mizuno's Archive; k_mb_lib is only the nurse's initial lead */
+  if (typeof SAVE === 'undefined' || !SAVE) return false;
+  var L = SAVE.dg && SAVE.dg.lib;
+  return !!((SAVE.mb && SAVE.mb.mb_lib) || (L && L.e && L.e.archive) || (SAVE.icard && SAVE.icard.mb_lib));
+}
+function mzUi(after, before) { return mzMet() ? after : before; }
 function spawnK(x, y) { var z = zoneOf(x, y); if (z === 'gouki') return goukiK(); if (z === 'mid') return GZ.mid; return beaten(z) ? ZK.beaten : ZK.live; } // v4.5 zones, v4.6 Gouki's ground + middle
 function vmTap(x, y) { for (var i = 0; i < VMS.length; i++) { var v = VMS[i]; if (Math.abs(x - v.x) < 40 && y > v.y - 112 && y < v.y + 70) return PLACES.find(function (p) { return p.vm === v.id; }); } return null; } // v4.9: the machine's whole body is the tap target
 function placeAt(x, y, slack) { var best = null, bd = 1e9; PLACES.forEach(function (p) { if (p.mini && beaten(p.mini)) return; var d = Math.hypot(p.x - x, p.y - y); if (d < p.r + (slack || 0) && d < bd) { bd = d; best = p; } }); return best; }
@@ -30011,7 +30017,7 @@ function koBust(id, tier) { /* the winner's current painted bust: the id, its gr
   var c = koChar(id), base = String(id || '').replace(/(_spar|_j|g)$/, ''), cs = [id, base, String(c.fig || '').replace(/_fig$/, ''), String(c.art || '').replace(/_fig$/, '')], mood = tier ? 'calm' : 'neutral', u = '';
   for (var i = 0; i < cs.length && !u; i++) if (cs[i]) u = ptPaintUrl(cs[i], mood) || '';
   return u; }
-var KO_WAIT = { mb_lib: 'Mizuno is still in the library.', mb_art: 'Kurosawa is still on the Music Hall stage.', mb_cafe: 'Kurata is still holding the Cafeteria.', mb_field: 'Bando is still at the Sports Storehouse.',
+var KO_WAIT = { get mb_lib() { return mzUi('Mizuno is still in the library.', 'Students are still trapped in the library.'); }, mb_art: 'Kurosawa is still on the Music Hall stage.', mb_cafe: 'Kurata is still holding the Cafeteria.', mb_field: 'Bando is still at the Sports Storehouse.',
   hall_mon: 'Saeki is still walking the halls of the Art & Music Wing.', gouki: 'Gouki is still standing at the gym doors.', mb2_arcade: 'Nails is still working the Ginko Sh\u014dtengai arcade.', mb2_game: 'Jin is still at the Neon Game Center.',
   mb2_sento: 'G\u014dda is still guarding the Lantern Alley bathhouse.', mb2_depot: 'Masa is still running the Subway Freight Depot.', c2_doorman: 'Kaneda is still on the door at Kitsune-no-Yu.', c2_boss: 'Someone is still waiting atop Central Tower.', enforcer: 'Ban Shigure is still holding the lane.' };
 var KO_TAUNT = { mb_lib: 'Silence, please.', mb_art: 'Off the beat. Again.', mb_cafe: 'Wait your turn.', mb_field: 'Lane fee is due.', hall_mon: 'No running in the halls.', gouki: 'The gym doors stay shut.', mb2_arcade: 'Toll is due, kid.', mb2_game: 'Continue? 10\u2026 9\u2026',
@@ -33833,7 +33839,7 @@ function storyGoals(nb) { // v4.11: only what someone has actually told you so f
   var li = function (ok, t, id) { return '<li class="' + (ok ? 'ok' : '') + '" data-g="' + id + '">' + t + '</li>'; }, h = li(SAVE.intro, 'The front gate', 'gate');
   if (told('nurse')) h += li(nurseDone(), 'Get patched up at the nurse\u2019s office <small>(east along the front plaza, past the pool)</small>', 'nurse');
   if (told('gouki')) h += li(goukiDown(), 'Take down Gouki <small>' + (told('relays') ? 'Finish each corner in turn to thin the pull. When only the gym\u2019s pull is left, it\u2019s time for Gouki.' : 'He\u2019s at the gym, north. Everything pulls toward him. You can\u2019t walk it yet.') + '</small>', 'gouki');
-  if (told('relays')) h += li(nb >= MINIS.length, 'Relays beaten: <b>' + nb + '/' + MINIS.length + '</b> <small>' + MINIS.map(function (m) { return known(m.id) ? (beaten(m.id) ? '\u2713 ' : '') + mbName(m) + ' (' + m.b + ')' : '??? (ask ' + NURSE_NAME + ')'; }).join(' \u00b7 ') + '</small>', 'relays');
+  if (told('relays')) h += li(nb >= MINIS.length, 'Relays beaten: <b>' + nb + '/' + MINIS.length + '</b> <small>' + MINIS.map(function (m) { if (m.id === 'mb_lib' && known(m.id) && !mzMet()) return 'Library'; return known(m.id) ? (beaten(m.id) ? '\u2713 ' : '') + mbName(m) + ' (' + m.b + ')' : '??? (ask ' + NURSE_NAME + ')'; }).join(' \u00b7 ') + '</small>', 'relays');
   else if (nurseDone() && SAVE.sc.k_mb_lib) h += li(beaten('mb_lib'), 'Save the students in the library <small>(west: up Gate Avenue, left on the ring road, north at its corner: the red-brick library)</small>', 'relays'); // v4.14: the one the nurse told you about
   if (told('fox')) h += li(SAVE.ch1, 'The broken shrine', 'fox');
   return h; }
@@ -33902,7 +33908,7 @@ function pause(tab) {
     else if (W.inside && INT[W.inside.id].lib) h += withPlanPings(libMap());
     else {
       h += '<div class="pmap"><img alt="school map" src="' + (IMG.map_mid || IMG.map_lo) + '">';
-      MARKS.forEach(function (m) { var p = PLACES.find(function (q) { return q.id === m[0]; }); if (!p) return; if (p.mini && !known(p.mini)) m = [m[0], '', m[2].split('|')[0]]; /* v4.11: no relay names / marks before the nurse (v4.14: before she names them) */ var cls = 'mk ' + m[0] + (m[1] ? ' big' : '') + (p.mini ? ' mini' + (beaten(p.mini) ? ' done' : '') : '') + (p.vm ? ' vm' + (SAVE.vm[p.vm] ? ' ok' : ' off') : '');
+      MARKS.forEach(function (m) { var p = PLACES.find(function (q) { return q.id === m[0]; }); if (!p) return; if (p.mini && !known(p.mini)) m = [m[0], '', m[2].split('|')[0]]; else if (m[0] === 'mb_lib' && !mzMet()) m = [m[0], m[1], 'Library']; /* v4.11: no relay names / marks before the nurse (v4.14: before she names them) */ var cls = 'mk ' + m[0] + (m[1] ? ' big' : '') + (p.mini ? ' mini' + (beaten(p.mini) ? ' done' : '') : '') + (p.vm ? ' vm' + (SAVE.vm[p.vm] ? ' ok' : ' off') : '');
         h += '<button class="' + cls + '" data-id="' + m[0] + '" style="left:' + (p.x / MW * 100).toFixed(2) + '%;top:' + (p.y / MH * 100).toFixed(2) + '%">' + (m[1] ? '<i>' + (p.mini && beaten(p.mini) ? '\u2713' : m[1]) + '</i>' : '<i></i>') + '<span>' + m[2].replace('|', '<em>') + (m[2].indexOf('|') >= 0 ? '</em>' : '') + '</span></button>'; });
       var omw = W.inside && W.out ? W.out.mw : MW, omh = W.inside && W.out ? W.out.mh : MH; /* v4.13.1: the next destination pulses on the Map itself (no on-screen arrow) */
       h += campusPings(omw, omh); /* v4.69 (Ernest #7): every Active quest pulses at once (gold Main, cyan Side); Inactive ones hide */
@@ -34186,7 +34192,7 @@ var CXD = {
   gym: { k: 'Place', n: 'The Gym', a: 'North. Energy pours off the gym. It pulls students in. It overwhelms Ryo and Aoi if they walk it too early.' },
   vend: { k: 'Place', n: 'Vending Machines', a: 'Campus machines sell soda for \u00a53. Every flavour restores +5 Spirit on the map. No next-fight buff. Most machines stock 2. The training-room machine does not run out. Food from a machine is eaten on the spot.' },
   oldwing: { k: 'Place', n: 'The Old Wing', a: 'Locked tight. Something cold seeps out from under the door. The shrine sits beside it.' },
-  library: { k: 'Place', n: 'Library', a: 'A light flickers on the second floor. Mizuno holds the Archive at the back of a maze of rooms: foyer, reading hall, stacks, carrels, office, copy room, the compact-stacks gallery and two safe rooms. Find the keys, free the students, then face Mizuno in the back room.' },
+  library: { k: 'Place', n: 'Library', get a() { return mzUi('A light flickers on the second floor. Mizuno holds the Archive at the back of a maze of rooms: foyer, reading hall, stacks, carrels, office, copy room, the compact-stacks gallery and two safe rooms. Find the keys, free the students, then face Mizuno in the back room.', 'A light flickers on the second floor. The Archive is at the back of a maze of rooms: foyer, reading hall, stacks, carrels, office, copy room, the compact-stacks gallery and two safe rooms. Find the keys, free the students, then head to the back room.'); } },
   science: { k: 'Place', n: 'Science Building', a: 'Locked. The greenhouse lights are on, and the plants all lean toward the old wing.' },
   artwing: { k: 'Place', n: 'Art & Music Wing', a: 'Locked. A snare drum keeps rattling somewhere inside.' },
   storehouse: { k: 'Place', n: 'Old Storehouse', a: 'Locked with a rusty padlock. Paper charms are peeling off the door.' },
@@ -35070,7 +35076,7 @@ var NURSE_TXT = {
   /* v6.5.37: energy blackout at the cot. Aoi/Ryo only; do not reuse wake2 fight-KO words. */
   wakeEnergy: [['aoi', 'Kazan. Hey. Stay with me. I got you back to the office.', { mood: 'neutral' }], ['ryo', 'That pull. It all came down at once.', { mood: 'neutral' }], ['aoi', 'We walked too far in. Next time we stay on the open path.', { mood: 'neutral' }]],
   // 6) the chalkboard (later visits): one line per relay still standing, then Gouki
-  board: { mb_lib: 'Library (west): Mizuno. Heavy books, quiet tricks. Don\u2019t let him read your next move.',
+  board: { get mb_lib() { return mzUi('Library (west): Mizuno. Heavy books, quiet tricks. Don\u2019t let him read your next move.', 'Library (west): save the students.'); },
     mb_art: 'Art & Music Wing (north-east): Kurosawa Mai. She fights to a beat. Break the rhythm.',
     mb_cafe: 'Cafeteria (south-west): Kurata. Hit his tray every turn, or he eats it.',
     mb_field: 'Sports Storehouse (south-east): Bando. Hit him every turn or he takes the lane fee.',
@@ -35970,7 +35976,7 @@ function roomEnter() { if (W.inside || W.fading) return; ev('world:room:enter');
 function roomOpen(mode) { roomIn(mode); }
 function roomLeave() { intExit(); }
 function rmAct(a) { intAct(a); }
-CXD.nurse = { k: 'Ally', n: (typeof nurseLabel === 'function' ? nurseLabel() : 'Nurse'), img: 'nurse_fig', a: 'The school nurse. Sharp, careful, and braver than she thinks. She ran into Mizuno at lunch and sent you after him; each time you come back, she tells you what she has heard since. Come back after your battles and tap her in the Nurse\u2019s Office for a heal; her chalkboard lists what she knows. The training room is next door.' };
+CXD.nurse = { k: 'Ally', n: (typeof nurseLabel === 'function' ? nurseLabel() : 'Nurse'), img: 'nurse_fig', get a() { return mzUi('The school nurse. Sharp, careful, and braver than she thinks. She ran into Mizuno at lunch and sent you after him; each time you come back, she tells you what she has heard since. Come back after your battles and tap her in the Nurse\u2019s Office for a heal; her chalkboard lists what she knows. The training room is next door.', 'The school nurse. Sharp, careful, and braver than she thinks. She sent you to the Library to save the students; each time you come back, she tells you what she has heard since. Come back after your battles and tap her in the Nurse\u2019s Office for a heal; her chalkboard lists what she knows. The training room is next door.'); } };
 CX_ORDER.splice(CX_ORDER.indexOf('infirmary'), 0, 'nurse');
 /* v4.13 dropped cards: the card itself, big in the won-card spotlight, "Card dropped from <name>", Next (locked for the first
  * second, as on the victory screen); several drops one after another. */
@@ -36256,9 +36262,9 @@ function pingTarget() {
   /* v4.37b / v4.68: marker follows the ACTIVE main quest step, then an active side quest building / nurse turn-in */
   qEnsure(); var q = qCur(), nu = function () { var n3 = PLACES.find(function (z) { return z.id === 'infirmary'; }); return n3 ? { id: 'nurse', x: n3.x, y: n3.y - 30, lab: 'Nurse' } : null; };
   if (q && q.d) { if (qReady()) return nu(); if (q.id === 'q_gouki') return SAVE.gouki ? null : { id: 'gouki', x: GYM.x, y: GYM.y - 120, lab: 'Gouki' };
-    var mq = MINIS.find(function (z) { return 'q_' + z.id === q.id; }); if (mq) return beaten(mq.id) ? nu() : { id: mq.id, x: mq.x, y: mq.y - 70, lab: CD.chars[mq.id] ? CD.chars[mq.id].name.split(' ')[0] : 'Relay' }; }
+    var mq = MINIS.find(function (z) { return 'q_' + z.id === q.id; }); if (mq) return beaten(mq.id) ? nu() : { id: mq.id, x: mq.x, y: mq.y - 70, lab: (mq.id === 'mb_lib' && !mzMet()) ? 'Library' : CD.chars[mq.id] ? CD.chars[mq.id].name.split(' ')[0] : 'Relay' }; }
   var m = nextRelay(); if (m && !known(m.id)) { var n2 = PLACES.find(function (q) { return q.id === 'infirmary'; }); return n2 ? { id: 'nurse', x: n2.x, y: n2.y - 30, lab: 'Nurse' } : null; } /* v4.14: she tells you who is next */
-  if (m) return { id: m.id, x: m.x, y: m.y - 70, lab: CD.chars[m.id] ? CD.chars[m.id].name.split(' ')[0] : 'Relay' };
+  if (m) return { id: m.id, x: m.x, y: m.y - 70, lab: (m.id === 'mb_lib' && !mzMet()) ? 'Library' : CD.chars[m.id] ? CD.chars[m.id].name.split(' ')[0] : 'Relay' };
   /* v4.68: if main is idle/cleared, ping the best active side quest (ready \u2192 nurse hallway; else its base on campus) */
   if (typeof SQDEF !== 'undefined' && typeof sqState === 'function') {
     var SQ_DG = { lib: 'library', art: 'artwing', cafe: 'cafeteria', field: 'storehouse' }, SQ_LAB = { lib: 'Library', art: 'Art & Music', cafe: 'Cafeteria', field: 'Storehouse' };
@@ -37071,7 +37077,7 @@ function gearPane(inPl) { var g = gearS(), ch = W.gch === 'aoi' || W.gch === 'ry
     h += '<div class="glist"><h4>' + (sel === 'head' ? 'Headwear' : 'Accessories') + ' <small>' + mine.length + ' owned</small></h4>' + (mine.length ? mine.map(function (id) { var G = GEAR[id], on = cur === id, oth = gearEq(sel, other(ch)) === id;
       /* v4.43 #13 (Ernest): one compact row per piece: small icon, a one-line short effect, Equip/Unequip + Details on the same row */
       return '<div class="gitem grow' + (on ? ' worn' : '') + '" data-g="' + id + '">' + (gearImg(id) || '<i class="gnoimg">' + (sel === 'head' ? '\ud83c\udf80' : '\u2728') + '</i>') + '<div class="gl1"><b>' + G.n + '</b><span>' + G.sh + (oth ? ' <em class="warn">\u00b7 on ' + CNAME[other(ch)] + '</em>' : '') + '</span></div><button class="' + (on ? '' : 'hot') + '" data-a="geq" data-s="' + sel + '" data-g="' + (on ? '' : id) + '">' + (on ? 'Unequip' : 'Equip') + '</button><button class="gdbt" data-a="gdet" data-g="' + id + '">Details</button></div>'; }).join('')
-      : '<p class="dim">' + (sel === 'head' ? 'No headwear yet. Two pieces are out there in Chapter One.' : 'No accessories yet. Beat Mizuno in the library and search his back room.') + '</p>') + '</div>'; }
+      : '<p class="dim">' + (sel === 'head' ? 'No headwear yet. Two pieces are out there in Chapter One.' : mzUi('No accessories yet. Beat Mizuno in the library and search his back room.', 'No accessories yet. Save the students in the library and search the back room.')) + '</p>') + '</div>'; }
   return h + '<p class="dim gnote">Found ' + own.filter(function (id) { return !GEAR[id].ch2; }).length + '/' + GEAR_N + ' this chapter. One relay building hides each piece, and Gouki\u2019s gym one more. Gear is never upgraded in Chapter One. It works for whoever is playing; the partner keeps theirs on.</p></div>'; }
 /* v4.43 #13: Details = a full-screen item view (like the card-drop screen): big picture, full lore, the effect, who wears it */
 function gearDet(id) { var G = GEAR[id]; if (!G) return; var o = document.getElementById('gdet'); if (o) o.remove(); var w = ['ryo', 'aoi'].filter(function (k) { return gearEq(G.slot, k) === id; });
@@ -37101,9 +37107,15 @@ function slotLoad(i) { var o = slotRead(i), s = slotSum(o); if (!s || s.bad) ret
   toast('Loaded slot ' + i + '.'); if (GK_RESUME && root.__chResume && root.__chResume(true, true)) GK_RESUME = false; /* CHH */ if (GK_RESUME) { GK_RESUME = false; setTimeout(function () { gkStuckResume(); }, 450); } return keep !== SAVE; }
 function slotDel(i) { try { localStorage.removeItem(slotKey(i)); } catch (e) {} ev('world:slot:del:' + i); }
 function savesMenu() { pause('saves'); } // v4.31: the Saves tab (was a dialog)
-CXD.quietlamp = { k: 'Lore', n: 'The Quiet Lamp', a: 'Mizuno\u2019s committee journal, in the library office. Sept 3: a petition against the shoving, 214 signatures. Sept 20: it came back from the council unopened. Oct 2: a crack opened in the archive floor overnight; the council said it was old wiring. Oct 9: the crack started talking: make them listen. Daimon\u2019s people brought him a lamp, carried in by a girl from the Arts and Crafts studio, a gift from G., and when it was lit nobody shouted. Oct 14, today, 12:40: he handed over the sign-up sheets in the infirmary corridor, and the nurse saw him.', more: 'The rest is in the Archive.', b: 'The lamp burst in sparks when Mizuno fell, the light drained out of the crack and the three students it held woke up. He gave the council the names of everyone who signed, then sent twelve of the quiet ones to the gym. He told himself he only wanted somebody to finally hear him. The line was Gouki\u2019s. The choice was his.' };
+CXD.quietlamp = { k: 'Lore', n: 'The Quiet Lamp', get a() { return mzUi('Mizuno\u2019s committee journal, in the library office. Sept 3: a petition against the shoving, 214 signatures. Sept 20: it came back from the council unopened. Oct 2: a crack opened in the archive floor overnight; the council said it was old wiring. Oct 9: the crack started talking: make them listen. Daimon\u2019s people brought him a lamp, carried in by a girl from the Arts and Crafts studio, a gift from G., and when it was lit nobody shouted. Oct 14, today, 12:40: he handed over the sign-up sheets in the infirmary corridor, and the nurse saw him.', 'The committee journal, in the library office. Sept 3: a petition against the shoving, 214 signatures. Sept 20: it came back from the council unopened. Oct 2: a crack opened in the archive floor overnight; the council said it was old wiring. Oct 9: the crack started talking: make them listen. Daimon\u2019s people brought him a lamp, carried in by a girl from the Arts and Crafts studio, a gift from G., and when it was lit nobody shouted. Oct 14, today, 12:40: he handed over the sign-up sheets in the infirmary corridor, and the nurse saw him.'); }, more: 'The rest is in the Archive.', get b() { return mzUi('The lamp burst in sparks when Mizuno fell, the light drained out of the crack and the three students it held woke up. He gave the council the names of everyone who signed, then sent twelve of the quiet ones to the gym. He told himself he only wanted somebody to finally hear him. The line was Gouki\u2019s. The choice was his.', 'The lamp burst in sparks at the end, the light drained out of the crack and the three students it held woke up. He gave the council the names of everyone who signed, then sent twelve of the quiet ones to the gym. He told himself he only wanted somebody to finally hear him. The line was Gouki\u2019s. The choice was his.'); } };
 CXD.gear = { k: 'Tip', n: 'Gear', a: 'Each piece of gear you find is listed in <b>Codex \u2192 Items \u2192 Gear</b>, with what it does. Wear, swap and hide them in Menu \u203a Player \u203a Equipment: hidden gear still works. Each piece is one object, so equipping it on one moves it off the other.', b: 'Gear: small once-a-fight bonuses for whoever wears it.' }; /* v4.37b Codex: the enemy accessory marker; v6.5.24 text */
 Object.keys(HELP).forEach(function (k) { var H = HELP[k]; if (!CXD['tip_' + k] && !CXD[k] && H && H[0] && H[1]) CXD['tip_' + k] = { k: 'Tip', n: H[0].replace(/<[^>]*>/g, ''), a: H[1].replace(/<\/?p>/g, ' ').trim() }; }); /* v4.37d: every tip has a Codex entry */
+(function () { /* GG-440: Library help is copied into the Codex at startup */
+  function bind(o, k) { var old = o[k]; if (typeof old !== 'string') return; var before = old.replace(/Mizuno(?:’|')s library/, 'The library');
+    Object.defineProperty(o, k, { configurable: true, enumerable: true, get: function () { return mzUi(old, before); }, set: function (v) { old = v; } }); }
+  if (HELP.libdg) bind(HELP.libdg, 1);
+  if (CXD.tip_libdg) bind(CXD.tip_libdg, 'a');
+})();
 CX_ORDER.push('dungeon', 'quietlamp', 'gear');
 function dgSig() { var I = W.inside; if (!I || !INT[I.id].dg) return ''; if (INT[I.id].c2) return c2Sig(); if (INT[I.id].lib) return libSig(); if (INT[I.id].art) return artSig(); if (INT[I.id].cafe) return cafSig(); if (INT[I.id].field) return fldSig(); if (INT[I.id].gym) return gymSig(); var D = INT[I.id], se = D.spots.find(function (q) { return q.id === 'search'; }), g = se && (D.dg === 'gym' ? DGYM : DGS[D.dg]).item;
   return ':dg' + (W.dgRelay ? 'r' : '') + (se && gearOpen(g) && Math.hypot(W.ryo.x - se.at[0], W.ryo.y - se.at[1]) < 110 ? 's' : ''); }
@@ -37502,7 +37514,7 @@ function libBossCamOff(hard) { if (W._bossCamOff) return; var fin = function () 
   var a0 = [W.cam.x, W.cam.y], S0 = W.S, S1 = W._libCamS != null ? W._libCamS : W.S, t = 0, end = camAt(W.ryo ? W.ryo.x : a0[0], W.ryo ? W.ryo.y : a0[1]);
   W._bossCamOff = 1; W.pan = { scr: 1, run: function (dt) { t += dt; var e = ease(Math.min(1, t / 0.7)); W.S = S0 + (S1 - S0) * e; W.cam.x = a0[0] + (end[0] - a0[0]) * e; W.cam.y = a0[1] + (end[1] - a0[1]) * e; if (e >= 1) { W._bossCamOff = 0; fin(); } } }; }
 function libArrive(k) { var S = libS(), b = beaten('mb_lib'); if (k === 'archive' && !b) { libBoss(); return; } if (S.e[k]) return; var L = null, after = null;
-  if (k === 'foyer') { L = LIB_SC.foyer; after = function () { helpTip('libdg', { t: 'The Library', h: '<p>Mizuno\u2019s library is a maze of rooms. <b>Walk into a doorway</b> to go through. Some doors are locked: look for keys and switches.</p><p>Rooms with a green <b>SAFE ROOM</b> plaque are safe: no patrols, two vending machines (3 buys each) and a first-aid kit. The <b>Map</b> tab draws every room you have seen.</p>' }); }; }
+  if (k === 'foyer') { L = LIB_SC.foyer; after = function () { helpTip('libdg', { t: 'The Library', h: mzUi('<p>Mizuno\u2019s library is a maze of rooms. <b>Walk into a doorway</b> to go through. Some doors are locked: look for keys and switches.</p><p>Rooms with a green <b>SAFE ROOM</b> plaque are safe: no patrols, two vending machines (3 buys each) and a first-aid kit. The <b>Map</b> tab draws every room you have seen.</p>', '<p>The library is a maze of rooms. <b>Walk into a doorway</b> to go through. Some doors are locked: look for keys and switches.</p><p>Rooms with a green <b>SAFE ROOM</b> plaque are safe: no patrols, two vending machines (3 buys each) and a first-aid kit. The <b>Map</b> tab draws every room you have seen.</p>') }); }; }
   else if (k === 'hall') L = LIB_SC.hall.concat(libBond('hall')); else if (k === 'ante' && !b) L = LIB_SC.ante.slice(0, -1).concat(libBond('ante'), LIB_SC.ante.slice(-1)); else if (k === 'archive' && !b) { libBoss(); return; }
   else if (k === 'av') L = LIB_SC.av; else if (k === 'safeA' || k === 'safeB') L = [['', '<p class="dim">' + (k === 'safeA' ? 'The staff lounge. Warm light, a kettle, two vending machines humming. Whatever walks the stacks never comes in here.' : 'The library committee\u2019s room. Fairy lights, beanbags, a first-aid box. The purple hum stops at the door.') + '</p>'], ['@tip', 'libsafe', { t: 'Safe room', h: '<p>Nobody follows you in here. Each machine sells <b>3</b> items in all, paid in yen (\u00a5). The first-aid kit fills your health items once.</p>' }]];
   else if (k === 'gallery' && !S.roll) L = [['', '<p class="dim">Compact shelving on rails. One whole run has been rolled out across the room and locked in place: the east door is on the far side of it.</p>'], ['aoi', 'There\u2019ll be a crank somewhere. Libraries keep the controls where the staff work.', { mood: 'neutral' }]];
@@ -37856,7 +37868,7 @@ function libTallyNurse() { var T = SAVE.libTally; if (!T || !T.lost) return null
 /* stakes lines (all spoken lines <= 16 words; Ryo serious) */
 var LIB_HS = {
   ask_dim: { hina: 'Walk away: Hina is taken to Gouki. The patrol here leaves. Take her Card: it goes on you. Stop Daigo: you get a Card, and a fight.',
-    yuto: 'Walk away: Yuto is taken to Gouki, and Mizuno gets his pages (+2 HP). The patrol here leaves. Stop the prefect: you get a Card, and a fight.',
+    get yuto() { return mzUi('Walk away: Yuto is taken to Gouki, and Mizuno gets his pages (+2 HP). The patrol here leaves. Stop the prefect: you get a Card, and a fight.', 'Walk away: Yuto is taken to Gouki, and the Librarian gets his pages (+2 HP). The patrol here leaves. Stop the prefect: you get a Card, and a fight.'); },
     coll: 'Stand aside: every student still held is taken to Gouki. The gallery patrol leaves. Stop them: you get a Card, and a fight.' },
   hush_board: [['', lnote('LIBRARY RULES', '<p>Quiet.</p><p>Be seen by my patrols and don\u2019t put them down in the first round, you get a <b>Card</b>. Run out after they see you, still a Card. Three Cards and I read a name. <b>That student goes to Gouki.</b></p><p class="sig">\u2014 Big Daigo, Floor Prefect</p>')],
     ['ryo', 'So if we\u2019re loud, somebody else pays for it.', { mood: 'neutral' }], ['aoi', 'Then we hit them from behind. Quietly.', { mood: 'neutral' }],
@@ -41714,10 +41726,10 @@ function qtMain() {
     if (mq) { if (beaten(mq.id)) { var n2 = qtNurse(); return n2 ? { qid: q.id, kind: 'main', lab: 'Nurse', x: n2.x, y: n2.y, loc: "Infirmary \u00b7 Nurse's Office", rooms: [] } : null; }
       var dg = QT_DG[mq.id], rooms = [QT_BOSS[dg]];
       if (dg === 'art' && typeof artMurN === 'function' && artMurN() < 3) { var S = artS(); rooms = ['clay', 'print', 'band'].filter(function (k) { var m = (ARTP[k] || [])[0]; return m && m.m && !(S.mur && S.mur[m.m]); }); if (!rooms.length) rooms = ['stage']; }
-      return { qid: q.id, kind: 'main', lab: CD.chars[mq.id] ? CD.chars[mq.id].name.split(' ')[0] : 'Relay', x: mq.x, y: mq.y - 70, dg: dg, rooms: rooms, loc: qtRoomN(dg, rooms[0]) }; }
+      return { qid: q.id, kind: 'main', lab: (mq.id === 'mb_lib' && !mzMet()) ? 'Library' : CD.chars[mq.id] ? CD.chars[mq.id].name.split(' ')[0] : 'Relay', x: mq.x, y: mq.y - 70, dg: dg, rooms: rooms, loc: qtRoomN(dg, rooms[0]) }; }
   }
   var m = nextRelay(); if (m && !known(m.id)) { var n3 = qtNurse(); return n3 ? { qid: 'main', kind: 'main', lab: 'Nurse', x: n3.x, y: n3.y, loc: "Infirmary \u00b7 Nurse's Office", rooms: [] } : null; }
-  if (m) { var dg2 = QT_DG[m.id]; return { qid: 'main', kind: 'main', lab: CD.chars[m.id] ? CD.chars[m.id].name.split(' ')[0] : 'Relay', x: m.x, y: m.y - 70, dg: dg2, rooms: [QT_BOSS[dg2]], loc: qtRoomN(dg2, QT_BOSS[dg2]) }; }
+  if (m) { var dg2 = QT_DG[m.id]; return { qid: 'main', kind: 'main', lab: (m.id === 'mb_lib' && !mzMet()) ? 'Library' : CD.chars[m.id] ? CD.chars[m.id].name.split(' ')[0] : 'Relay', x: m.x, y: m.y - 70, dg: dg2, rooms: [QT_BOSS[dg2]], loc: qtRoomN(dg2, QT_BOSS[dg2]) }; }
   if (!SAVE.gouki && !goukiDown()) return { qid: 'main', kind: 'main', lab: 'Gouki', x: GYM.x, y: GYM.y - 120, dg: 'gym', rooms: ['arena'], loc: qtRoomN('gym', 'arena') };
   return r; }
 /* side quest: active (2) or ready (3) */
@@ -48050,7 +48062,7 @@ function n9GearArticle() {
     if (!G || !own[id] || G.soon) return;
     slot = G.slot === 'head' ? 'Headwear' : 'Accessory';
     fx = G.fx || '';
-    where = id === 'lampglass' ? 'Found in the library after Mizuno.' :
+    where = id === 'lampglass' ? mzUi('Found in the library after Mizuno.', 'Found in the library.') :
       id === 'phones' ? 'Found in the Art &amp; Music Wing, after the murals are kept at the right tempo.' :
       id === 'spork' ? 'Found in the Cafeteria.' :
       id === 'hachimaki' ? 'Found in the Sports Storehouse, after Bando.' :
@@ -123758,7 +123770,7 @@ var CODEX2 = {
   kenta: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', blurb: 'Ishida Kenta, held in the Library stacks. He has a side job for you once he is free.', hint: 'Search the Library stacks.' },
   yuto: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Track team runner', blurb: 'Sakai Yuto keeps walking because standing still lets the hum back in. He plays Kaze Tenma to see who plays the hero better.', hint: 'Free the Library.' },
   hina: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', blurb: 'Nishino Hina, one of the students the Library held. She remembers the quiet rules too well.', hint: 'Free the Library.' },
-  mio: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', blurb: 'Takeda Mio, a regular of the Library reading rooms, freed when Mizuno falls.', hint: 'Free the Library.' },
+  mio: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Library student', get blurb() { return mzUi('Takeda Mio, a regular of the Library reading rooms, freed when Mizuno falls.', 'Takeda Mio, a regular of the Library reading rooms, freed along with the other Library students.'); }, hint: 'Free the Library.' },
   kaede: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art & Music Wing potter', blurb: 'Hoshino Kaede works the Ceramics Studio. The drum held her until Ryo and Aoi broke the beat.', hint: 'Free the Art & Music Wing.' },
   riku: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art & Music Wing student', blurb: 'Ono Riku, one of the studio students held by the Wall of Sound. He has a side job once he is free.', hint: 'Free the Art & Music Wing.' },
   aya: { tab: 'people', ch: 1, group: 'Students', unlock: 'talk', role: 'Art & Music Wing student', blurb: 'Kimura Aya, a studio student from the Art & Music Wing. She asks for help once the murals are back on tempo.', hint: 'Free the Art & Music Wing.' },
@@ -123857,7 +123869,7 @@ var CODEX2 = {
 
   /* =============================== ENEMIES · Chapter 1 =============================== */
   gouki: { tab: 'enemies', ch: 1, group: 'Chapter boss', unlock: 'fight', role: 'Student Council President', blurb: 'Gouki Daimon was never possessed. He made a deal, broke the shrine seal stone for a medallion, and drains the students in the bleachers to keep getting back up.', hint: 'Face the council president in his gym.' },
-  mb_lib: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Mizuno the Librarian · the Library', blurb: 'The library committee head, held by a crack Gouki cut under the archive. Quiet, or he reads your name.', hint: 'Reach the heart of the Library.' },
+  mb_lib: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', get role() { return mzUi('Mizuno the Librarian · the Library', 'The Librarian · the Library'); }, blurb: 'The library committee head, held by a crack Gouki cut under the archive. Quiet, or he reads your name.', hint: 'Reach the heart of the Library.' },
   mb_art: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Mai the Drum Captain · Art & Music Wing', blurb: 'Kurosawa Mai leads the drumline. Get on the beat, or get out.', hint: 'Break the Wall of Sound.' },
   mb_cafe: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Kurata the Cafe King · the Cafeteria', blurb: 'Kurata Tetsu, head server and Gouki’s oldest friend, the first one he fed to it. Nobody leaves hungry.', hint: 'Get into the Dining Hall.' },
   mb_field: { tab: 'enemies', ch: 1, group: 'Relay sub-bosses', unlock: 'fight', role: 'Bando the Track Captain · Sports Storehouse', blurb: 'Bando Rikiya sets the lap toll and pays it with other kids. Lane fee is due.', hint: 'Win the heats in the Sports Storehouse.' },
@@ -123910,7 +123922,7 @@ var CODEX2 = {
   oldwing: { tab: 'places', ch: 1, group: 'Locked', unlock: 'chapter', role: 'Locked', blurb: 'Locked tight. Something cold seeps out from under the door. The shrine sits beside it.', hint: 'Walk the campus grounds.' },
   science: { tab: 'places', ch: 1, group: 'Locked', unlock: 'chapter', role: 'Locked', blurb: 'Locked. The greenhouse lights are on, and the plants all lean toward the old wing.', hint: 'Walk the campus grounds.' },
   pool: { tab: 'places', ch: 1, group: 'Locked', unlock: 'chapter', role: 'Locked', blurb: 'Locked behind the fence. The water ripples with no wind.', hint: 'Walk the campus grounds.' },
-  library: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dl_foyer', 'dl_hall', 'dl_peri', 'dl_av', 'dl_stacks', 'dl_carrels', 'dl_office', 'dl_copy', 'dl_gallery', 'dl_ante', 'dl_archive', 'dl_safeA', 'dl_safeB'], role: 'Mizuno’s relay', blurb: 'A maze of reading rooms and stacks. Doors lock behind keys and switches, and two staff rooms are safe to rest in.', hint: 'Follow the nurse’s lead to the Library.' },
+  library: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dl_foyer', 'dl_hall', 'dl_peri', 'dl_av', 'dl_stacks', 'dl_carrels', 'dl_office', 'dl_copy', 'dl_gallery', 'dl_ante', 'dl_archive', 'dl_safeA', 'dl_safeB'], get role() { return mzUi('Mizuno’s relay', 'West relay'); }, blurb: 'A maze of reading rooms and stacks. Doors lock behind keys and switches, and two staff rooms are safe to rest in.', hint: 'Follow the nurse’s lead to the Library.' },
   artwing: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dh_art', 'dr_art', 'am_lobby', 'am_clay', 'am_kiln', 'am_hall', 'am_band', 'am_print', 'am_stage'], people: ['iori', 'daichi'], name: 'Art & Music Wing', role: 'Mai’s relay', blurb: 'Studios, a band room and the Music Hall stage behind a Wall of Sound. Free the studio students by playing their beat back.', hint: 'Free the Library first.' },
   cafeteria: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dh_cafe', 'dr_cafe', 'cf_line', 'cf_kitchen', 'cf_staff', 'cf_dining', 'cf_cooler', 'cf_dock', 'cf_dish', 'cf_bakery'], people: ['nao', 'yuma', 'rui', 'itsuki'], role: 'Kurata’s relay', blurb: 'The lunch shutter is down. Carry the possessed bread crates to the disposal chute to reach the Dining Hall.', hint: 'Follow the trail to the Cafeteria.' },
   storehouse: { tab: 'places', ch: 1, group: 'Relay buildings', unlock: 'room', rooms: ['dh_field', 'dr_field', 'sf_bay', 'sf_lockers', 'sf_coach', 'sf_track', 'sf_cage', 'sf_showers', 'sf_trainer', 'sf_booth'], people: ['rc_kota', 'rc_yuma', 'rc_rei', 'rc_shin', 'rc_taichi'], name: 'Sports Storehouse', role: 'Bando’s relay', blurb: 'Lockers, the equipment cage and the outdoor track. Bando runs heats here, and losing first-years pay the toll.', hint: 'Follow the trail to the Storehouse.' },
@@ -124015,7 +124027,7 @@ var CODEX2 = {
   outfit_suit: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Syndicate colours', blurb: 'Wear it in Chapter 2 and the Syndicate will not start a fight. Pick one yourself and your first turn is free.', hint: 'Buy it from the station’s fence rack.' },
   outfit_hoodie: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Hustler colours', blurb: 'Wear it in Chapter 2 and the Hustlers will not start a fight. Pick one yourself and your first turn is free.', hint: 'Buy it from the Bath Row stall.' },
   outfit_rider: { tab: 'items', ch: 2, group: 'Outfits', unlock: 'item', role: 'Rider colours', blurb: 'Wear it in Chapter 2 and the Riders will not start a fight. Pick one yourself and your first turn is free.', hint: 'Buy it from the old man on the North-East Blocks.' },
-  gear_lampglass: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Accessory · the Library', blurb: 'A drop of the quiet lamp’s violet glass. Each fight it reads one enemy card and rewards you when they play it.', hint: 'Search the Library after Mizuno.' },
+  gear_lampglass: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Accessory · the Library', blurb: 'A drop of the quiet lamp’s violet glass. Each fight it reads one enemy card and rewards you when they play it.', get hint() { return mzUi('Search the Library after Mizuno.', 'Search the Library after saving its students.'); } },
   gear_phones: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Headwear · Art & Music Wing', blurb: 'The drumline’s headphones. Your first attack in every fight hits harder.', hint: 'Keep the murals on tempo.' },
   gear_hachimaki: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Headwear · Sports Storehouse', blurb: 'Bando’s cap, still warm, with a lap tally stitched inside. Dodge, then hit harder.', hint: 'Search the Storehouse after Bando.' },
   gear_spork: { tab: 'items', ch: 1, group: 'Gear', unlock: 'item', role: 'Accessory · Cafeteria', blurb: 'Kurata’s server pin. Your first hit after a special lands harder and heals a little.', hint: 'Search the Cafeteria.' },
@@ -124080,7 +124092,7 @@ var CODEX2 = {
   gsk_redline: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'Rider upgrade', blurb: 'The upgrade to Kamikaze Line.', hint: 'Back Masa’s crew.' },
   gsk_house: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Jin · core', blurb: 'Jin’s opener: the house sets the rules of the fight.', hint: 'Back Jin’s crew.' },
   gsk_ace: { tab: 'skills', ch: 2, group: 'Street Skills', unlock: 'learn', role: 'From Jin · upgrade', blurb: 'The upgrade to House Rules.', hint: 'Back Jin’s crew.' },
-  lore_quietlamp: { tab: 'tutorials', ch: 1, group: 'Lore', unlock: 'tip', name: 'The Quiet Lamp', role: 'Mizuno’s committee journal', blurb: 'A petition with hundreds of signatures came back from the council unopened. Then a crack opened in the archive floor overnight.', hint: 'Search the librarian’s office.' }
+  lore_quietlamp: { tab: 'tutorials', ch: 1, group: 'Lore', unlock: 'tip', name: 'The Quiet Lamp', get role() { return mzUi('Mizuno’s committee journal', 'Committee journal'); }, blurb: 'A petition with hundreds of signatures came back from the council unopened. Then a crack opened in the archive floor overnight.', hint: 'Search the librarian’s office.' }
 };
 
 /* Registry ids that are not their own row: they fold into the row named here (duplicates, variants, sprite twins). */
@@ -125637,7 +125649,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'The Library',
         pages: [{ diag: diagramLibrary(), h3: 'Maze of rooms',
-          p: 'Mizuno’s library is a maze of rooms—walk straight into a doorway to go through. Some doors are locked behind keys or switches, and the <b>Map</b> tab draws every room you have seen.' }]
+          get p() { return mzUi('Mizuno’s library is a maze of rooms—walk straight into a doorway to go through. Some doors are locked behind keys or switches, and the <b>Map</b> tab draws every room you have seen.', 'The library is a maze of rooms—walk straight into a doorway to go through. Some doors are locked behind keys or switches, and the <b>Map</b> tab draws every room you have seen.'); } }]
       };
     }
     if (id === 'tip_librest') {
