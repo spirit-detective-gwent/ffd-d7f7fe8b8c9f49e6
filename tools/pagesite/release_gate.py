@@ -861,6 +861,7 @@ def run_build_checks(root, args):
         ('overworld_sheet_size_check', os.path.join('tools', 'sprite_check', 'overworld_sheet_size_check.py'), 120),
         ('ambush_silhouette_check', os.path.join('tools', 'scene_check', 'ambush_silhouette_check.py'), 300),
         ('collector_card_check', os.path.join('tools', 'scene_check', 'collector_card_check.py'), 300),
+        ('mizuno_gouki_pa_check', os.path.join('tools', 'scene_check', 'mizuno_gouki_pa_check.py'), 300),
         ('no_rect_glow_check', os.path.join('tools', 'scene_check', 'no_rect_glow_check.py'), 300),
         ('zhi_closeup_check', os.path.join('tools', 'zhi_check', 'zhi_closeup_check.py'), 300),
         ('kbc_chord_raven_check', os.path.join('tools', 'kbc_check', 'kbc_chord_raven_check.py'), 240),
