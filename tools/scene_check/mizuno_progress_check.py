@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Real-tap Mizuno progress check: enter the archive fight through libBoss(), play cards
-through two Corrupted Spirit Surges, break the shield, punish the two-turn kneel, and verify immunity returns.
+through Silence in the Stacks and Detention Slam, break the shield, punish the two-turn kneel, and verify immunity returns.
 Does not set boss HP or shield."""
 import argparse, asyncio, io, json, os, re, sys, time
 from PIL import Image
@@ -263,57 +263,39 @@ async def run(site, make_ref, do_ch2):
                 immune(s)
                 check(s['hp'][1]==68 and s['shield']==12,'unexpected starting Mizuno HP or shield')
                 surge_results=[];guard_checked=False;ung_checked=False;immune_checked=False
+                seen_sil=seen_slam=False; enemy_turns=0
                 for step in range(24):
-                    if len(surge_results)>=2 and guard_checked and ung_checked and immune_checked:
+                    if seen_sil and seen_slam and immune_checked:
                         break
                     s=await settle()
                     immune(s)
-                    upcoming=(s['mizTurns']+1)%3==0
                     at,gu,ne=attacks(s),guards(s),neutrals(s)
                     want='boss';c=None
-                    if upcoming:
-                        if not guard_checked and len(surge_results)>=1 and gu:
-                            c=gu[0]
-                        elif not ung_checked:
-                            c=(ne or at or gu)[0]
-                        elif not guard_checked and gu:
-                            c=gu[0]
-                        else:
-                            c=(ne or at or gu)[0]
+                    if not immune_checked and at:
+                        c=at[0]
                     else:
-                        if not immune_checked and at:
-                            c=at[0]
-                        elif ne:c=ne[0]
-                        elif at:c=at[0]
-                        elif gu:c=gu[0]
+                        c=(ne or gu or at)[0]
                     check(c is not None,'no card to play')
                     before,a,evs,logs=await play(c,want)
                     immune(a)
                     check(a['hp'][1]==68 and a['shield']==12,'immune Mizuno or Spirit Crack changed unexpectedly')
                     if 'mizuno:immune:block' in evs:
                         immune_checked=True
-                    if upcoming:
-                        check(evs.count('mizuno:heavy:fire')==1,'expected one heavy Spirit Surge: '+json.dumps(evs))
-                        sl=[x for x in logs if 'Spirit Surge' in x and ('hits Ryo' in x or 'blocked cleanly' in x)]
-                        check(len(sl)==1,'missing Spirit Surge combat log: '+json.dumps(logs))
-                        line=sl[0]
-                        mt=re.search(r'Spirit Surge hits Ryo for (\d+)(?: \((\d+) blocked\))?',line)
-                        if mt:
-                            dmg=int(mt.group(1));blk=int(mt.group(2) or 0)
-                        else:
-                            dmg=0;blk=5
-                        check(dmg+blk==5,'Spirit Surge must be 5 damage including blocked damage: '+line)
-                        check(a['hp'][0]==before['hp'][0]-dmg,'Ryo HP loss does not match Spirit Surge: '+line)
-                        check(a['n']==before['n']+2,'Spirit Surge did not advance exactly one player and one enemy turn')
-                        if blk:
-                            guard_checked=True
-                        else:
-                            ung_checked=True
-                        surge_results.append({'damage':dmg,'blocked':blk,'card':c['n'],'turn':a['round']})
-                    else:
-                        check('mizuno:heavy:fire' not in evs,'Spirit Surge occurred on the wrong turn')
-                check(len(surge_results)>=2,'did not complete two heavy surges')
-                check(ung_checked and guard_checked,'did not cover both unguarded and guarded Spirit Surge')
+                    check('mizuno:heavy:fire' not in evs and not any('Spirit Surge' in x for x in logs),'removed Spirit Surge still happens')
+                    enemy_turns+=1
+                    if any(e.startswith('mizuno:turn:p1:silence') for e in evs):
+                        seen_sil=True
+                        check(enemy_turns==4,'Silence in the Stacks must fire on the 4th enemy turn with the Crack up, got %d'%enemy_turns)
+                        check(any('Silence in the Stacks hits Ryo' in x for x in logs),'missing Silence combat log: '+json.dumps(logs))
+                        surge_results.append({'silence':a['round']})
+                    if any(e.startswith('mizuno:turn:p1:slam') for e in evs):
+                        seen_slam=True
+                        surge_results.append({'slam':a['round']})
+                    if any(e.startswith('mizuno:turn:p1:chip') for e in evs):
+                        if c['t']=='guard': guard_checked=True
+                        else: ung_checked=True
+                check(seen_sil,'Silence in the Stacks never fired')
+                check(seen_slam,'Detention Slam never fired')
                 check(immune_checked,'did not test a direct attack on immune Mizuno')
 
                 broken=False

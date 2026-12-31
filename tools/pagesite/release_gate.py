@@ -780,6 +780,17 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'mizuno_progress_check', 'tools/scene_check/mizuno_progress_check.py missing', 0, 0, 1))
+    # GG-431: Mizuno final rules (Silence timer, Detention Ledger, Guard mitigation, combo on Crack, floor, Phase 2 red attacks)
+    mzr = os.path.join(root, 'tools', 'scene_check', 'mizuno_phase2_rules_check.py')
+    if os.path.exists(mzr):
+        rows.append(run_checker('mizuno_phase2_rules_check', [py, mzr, '--site', root], root, 1200, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'mizuno_phase2_rules_check', 'tools/scene_check/mizuno_phase2_rules_check.py missing', 0, 0, 1))
     # GGD-566 permanent Aoi idle-stability guardrail (Erik, Dec 28-29, 2026): once Ryo stands still, Aoi must settle
     # outside his sprite box and never change facing, overlap him, move again, or stand on a blocked tile.
     aic = os.path.join(root, 'tools', 'scene_check', 'aoi_idle_stability_check.py')
