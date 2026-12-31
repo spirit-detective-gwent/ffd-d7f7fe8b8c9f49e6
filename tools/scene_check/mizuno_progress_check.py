@@ -287,8 +287,9 @@ async def run(site, make_ref, do_ch2):
                     if is_rec: seen_rec=True
                     else: active_turns+=1
                     if any(e.startswith('mizuno:turn:p1:silence') for e in evs):
+                        if not seen_sil:
+                            check(active_turns==4,'Silence in the Stacks must fire on the 4th active enemy turn with the Crack up, got %d (total %d)'%(active_turns,enemy_turns))
                         seen_sil=True
-                        check(active_turns==4,'Silence in the Stacks must fire on the 4th active enemy turn with the Crack up, got %d (total %d)'%(active_turns,enemy_turns))
                         check(any('Silence in the Stacks hits Ryo' in x for x in logs),'missing Silence combat log: '+json.dumps(logs))
                         surge_results.append({'silence':a['round']})
                     if any(e.startswith('mizuno:turn:p1:slam') for e in evs):

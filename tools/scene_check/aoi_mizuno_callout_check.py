@@ -44,6 +44,34 @@ async def main():
         b, ctx, pg, F = await M.boot(p)
         try:
             await F.evj(SPY)
+            await pg.evaluate("""()=>{
+              window.__uiAudit = { turnTrunc: [], tellOverlap: [], recovDuringDmg: [] };
+              const sample = () => {
+                const tl = document.getElementById('turnLab');
+                if (tl && tl.textContent && tl.textContent.trim() && tl.clientWidth > 0 && tl.scrollWidth > tl.clientWidth + 1) {
+                  window.__uiAudit.turnTrunc.push({ txt: tl.textContent.trim(), sw: tl.scrollWidth, cw: tl.clientWidth });
+                }
+                const mt = document.getElementById('mizTell');
+                const bn = document.getElementById('banner');
+                if (mt && mt.classList.contains('on')) {
+                  const mr = mt.getBoundingClientRect();
+                  if (bn && bn.classList.contains('on')) {
+                    const br = bn.getBoundingClientRect();
+                    if (mr.bottom > br.top && mr.top < br.bottom) window.__uiAudit.tellOverlap.push({ kind: 'banner', mr: [mr.top, mr.bottom], br: [br.top, br.bottom] });
+                  }
+                  const kids = [...mt.querySelectorAll('.tl')];
+                  for (let i = 1; i < kids.length; i++) {
+                    const a = kids[i-1].getBoundingClientRect(), b = kids[i].getBoundingClientRect();
+                    if (a.bottom > b.top + 1) window.__uiAudit.tellOverlap.push({ kind: 'tl', a: a.bottom, b: b.top });
+                  }
+                  if (/RECOVERING/i.test(mt.textContent || '')) {
+                    const dmgs = [...document.querySelectorAll('.float.dmg')].filter(el => getComputedStyle(el).opacity !== '0');
+                    if (dmgs.length) window.__uiAudit.recovDuringDmg.push({ tell: mt.textContent.trim().slice(0, 60), dmg: dmgs.map(x => x.textContent) });
+                  }
+                }
+              };
+              window.__uiAuditTimer = setInterval(sample, 80);
+            }""")
             # files exist and peak -1 dBFS checked outside; here durations via decode not needed
             # Drive until slam banner and silence next turn
             seen = []
@@ -107,6 +135,7 @@ async def main():
                 pun = await pg.evaluate("()=>window.__punFloats||[]")
                 print('punish floats', pun)
                 check(any('mizpun' in (x.get('cls') or '') and x.get('fs') == '36px' for x in pun), 'Punish damage number is bigger (36px vs 24px) and gold/orange: %s' % pun)
+                check(not any('PUNISH' in (x.get('t') or '') for x in pun), 'no leftover white PUNISH +6! / -6! float alongside the gold total: %s' % pun)
             # guard break hitstop: get to slam next turn
             for _ in range(10):
                 s = await F.settle()
@@ -128,6 +157,10 @@ async def main():
             check(names.count('aoi_miz_callout_1.mp3') <= 1 and names.count('aoi_miz_callout_2.mp3') <= 1 and names.count('aoi_miz_callout_3.mp3') <= 1,
                   'each callout plays at most once per fight (%s)' % names)
             check(all(not c['stopped'] for c in callouts(sp)), 'no callout was cut')
+            aud = await pg.evaluate("()=>{clearInterval(window.__uiAuditTimer);return window.__uiAudit;}")
+            check(not aud['turnTrunc'], 'no truncated #turnLab on 390px phone: %s' % aud['turnTrunc'][:3])
+            check(not aud['tellOverlap'], 'no overlapping tells or #mizTell/#banner collision: %s' % aud['tellOverlap'][:3])
+            check(not aud['recovDuringDmg'], 'RECOVERING banner never shown while damage float is on screen: %s' % aud['recovDuringDmg'][:3])
         except Exception as e:
             import traceback; traceback.print_exc(); FAILS.append('exception ' + repr(e))
         if F.errors: FAILS.append('page errors ' + json.dumps(F.errors)[:300])

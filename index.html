@@ -234,9 +234,9 @@ footer{font-size:10px;color:#778;margin-top:auto;padding:8px;text-align:center}
 .ghost{background:#4a1a1a!important}
 /* game board (v3: two fighters facing each other in the centre, HP bars above them) */
 #game{background:linear-gradient(180deg,#14182e 0,#0b0d18 40%,#120f14 70%,#1a1410 100%)}
-.topbar{flex:0 0 36px;display:flex;align-items:center;gap:8px;padding:0 8px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);font-size:calc(11px * var(--ts, 1));font-weight:800}
-#roundLab{color:#ffcf40;letter-spacing:1px;text-transform:uppercase;min-width:52px}#turnLab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ccd;text-align:center}
-#furyLab{min-width:52px;text-align:right;color:#ff9a6a;font-size:calc(10px * var(--ts, 1))}#furyLab:empty{min-width:0}#furyLab.on{color:#fff;background:linear-gradient(180deg,#ff4a3a,#a1100a);padding:3px 7px;border-radius:8px;box-shadow:0 0 10px rgba(255,60,40,.7);animation:pulse .7s infinite alternate}
+.topbar{flex:0 0 36px;display:flex;align-items:center;gap:3px;padding:0 4px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);font-size:calc(10.5px * var(--ts, 1));font-weight:800}
+#roundLab{color:#ffcf40;letter-spacing:.6px;text-transform:uppercase;flex-shrink:0;white-space:nowrap}#turnLab{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ccd;text-align:center}
+#furyLab{flex-shrink:0;white-space:nowrap;text-align:right;color:#ff9a6a;font-size:calc(10px * var(--ts, 1))}#furyLab:empty{display:none}#furyLab.on{color:#fff;background:linear-gradient(180deg,#ff4a3a,#a1100a);padding:3px 7px;border-radius:8px;box-shadow:0 0 10px rgba(255,60,40,.7);animation:pulse .7s infinite alternate}
 #gMenu{border:0;background:none;font-size:18px;padding:0 4px}
 #stage{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;position:relative}
 #stage .topbar{flex-basis:34px}
@@ -1713,7 +1713,7 @@ body.sigtop .float,body.sigtop .sparks{z-index:53}
 /* v4.24 tag-in button + the swap (a short fade/slide, no flash) */
 .run.sw{margin-left:auto;margin-right:4px}.run.sw+.run{margin-left:0}.run.sw.ch-aoi{box-shadow:inset 0 0 0 1.5px #4fb4b0;color:#cffff6}.run.sw.ch-ryo{box-shadow:inset 0 0 0 1.5px #c8743a;color:#ffe2c8}
 #stage .topbar #btnSw,#stage .topbar #btnRun{padding-left:5px;padding-right:5px}
-#stage .topbar #btnRun{margin-left:6px}
+#stage .topbar #btnRun{margin-left:2px}
 #fP.swout .fbody{transition:transform .24s ease-in,opacity .24s ease-in;transform:translateX(-30%);opacity:0}#fP.swin .fbody{animation:swin .3s ease-out}
 @keyframes swin{from{transform:translateX(-30%);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#fP.swout .fbody{transform:none}#fP.swin .fbody{animation:none}}
@@ -2532,7 +2532,7 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 @keyframes p1RingPulse{0%{transform:scale(.95);opacity:.85}100%{transform:scale(1.08);opacity:1}}
 /* PHASE1_INTRO_CSS_END */
 /* GG-431 Mizuno telegraphed specials + Phase 2 (mb_lib only) */
-#mizTell{position:fixed;left:10px;z-index:58;pointer-events:none;max-width:196px;padding:5px 10px 6px;border-radius:6px;background:rgba(8,6,10,.8);border-left:3px solid #b86bff;opacity:0;transform:translateY(-4px);transition:opacity .22s ease-out,transform .22s ease-out;font:600 12px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4ece4;text-shadow:0 1px 2px #000}
+#mizTell{position:fixed;left:10px;z-index:58;pointer-events:none;max-width:204px;padding:4px 9px 5px;border-radius:6px;background:rgba(8,6,10,.84);border-left:3px solid #b86bff;opacity:0;transform:translateY(-4px);transition:opacity .22s ease-out,transform .22s ease-out;font:600 11px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4ece4;text-shadow:0 1px 2px #000}
 #mizTell.on{opacity:1;transform:none}
 #mizTell .tl + .tl{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.18)}
 #mizTell b{display:block;color:#d9b3ff;font-weight:800;font-size:11px;letter-spacing:.06em}
@@ -2547,7 +2547,7 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 #mizCrack.p2big #mizCrackImg{filter:drop-shadow(0 0 14px rgba(255,60,110,.85)) drop-shadow(0 2px 8px rgba(145,75,235,.6))}
 #game.miz-p2 #mizP2 .dk{background:radial-gradient(ellipse at 50% 22%,rgba(30,4,56,.62) 0%,rgba(16,3,36,.8) 55%,rgba(6,1,16,.92) 100%)}
 .miz-ko-flash{position:absolute;inset:0;pointer-events:none;z-index:60;background:#fff;opacity:0;animation:mizKoFlash .7s ease-out forwards}
-@keyframes mizKoFlash{0%{opacity:0}12%{opacity:.92}100%{opacity:0}}
+@keyframes mizKoFlash{0%{opacity:0}12%{opacity:.62}100%{opacity:0}}
 #mizAoiCap{position:fixed;left:50%;transform:translateX(-50%);bottom:196px;z-index:59;pointer-events:none;max-width:340px;padding:5px 12px 6px;border-radius:8px;background:rgba(6,8,16,.82);border:1px solid rgba(150,200,255,.55);font:700 13px/1.3 system-ui,-apple-system,sans-serif;color:#eaf4ff;text-align:center;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s}
 #mizAoiCap.on{opacity:1}
 #mizAoiCap b{color:#9fd0ff;margin-right:5px}
@@ -3195,7 +3195,7 @@ html[data-pcscale="150"] #game .card.hand{width:112px}
 #game .spirit b{font-size:calc(30px * var(--ts, 1))}
 #game .act{font-size:calc(14px * var(--ts, 1));min-height:44px;padding:8px 16px}
 #game .disc{font-size:calc(13px * var(--ts, 1));min-height:44px;padding:4px 14px}
-#game #btnSw,#game #btnRun,#game #fSw{font-size:calc(13px * var(--ts, 1));padding:6px 12px}#game .topbar #btnSw,#game .topbar #btnRun{padding:3px 7px;font-size:calc(11px * var(--ts, 1))}
+#game #btnSw,#game #btnRun,#game #fSw{font-size:calc(13px * var(--ts, 1));padding:6px 12px}#game .topbar #btnSw,#game .topbar #btnRun{padding:2px 5px;font-size:calc(10px * var(--ts, 1))}
 #game #hint{font-size:calc(14px * var(--ts, 1))}
 #game .ctrl{flex:0 0 50px}
 #game .card.big{width:calc(168px * max(1, var(--ts, 1)));height:calc(236px * max(1, var(--ts, 1)))}
@@ -13329,8 +13329,14 @@ function mizAoiCalloutCheck() {
 }
 function mizTellSync() {
   if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) { mizTellHide(); return; }
+  var bnOn = document.getElementById('banner');
+  if (bnOn && bnOn.classList.contains('on')) { var e0 = document.getElementById('mizTell'); if (e0) e0.classList.remove('on'); return; }
   var e = mizTellEl(), lines = [];
-  if ((MZB.vuln | 0) > 0 && MZB.crackHp <= 0) {
+  if (MZB.acting === 'silence') {
+    lines.push({ t: 'SILENCE IN THE STACKS', when: 'FIRING!', hint: MIZ_CFG.silence.counter, next: true });
+  } else if (MZB.acting === 'slam') {
+    lines.push({ t: 'DETENTION SLAM', when: 'FIRING!', hint: MIZ_CFG.ledger.slamCounter, next: true });
+  } else if ((MZB.vuln | 0) > 0 && MZB.crackHp <= 0) {
     var tl = MZB.vuln + (MZB.vuln === 1 ? ' TURN LEFT' : ' TURNS LEFT');
     if (MZB.punish) lines.push({ cls: 'pun', t: 'VULNERABLE \u2014 PUNISH!', when: '+' + MIZ_CFG.punishBonus + ' DMG (' + tl + ')', hint: 'Last-second Crack break bonus' });
     else lines.push({ cls: 'kneel', t: 'MIZUNO KNEELING', when: tl, hint: 'Normal damage; break on NEXT TURN! for Punish' });
@@ -13338,7 +13344,8 @@ function mizTellSync() {
     if ((MZB.guardBroken | 0) > 0) {
       lines.push({ cls: 'gb', t: 'GUARD BREAK!', when: 'FREE TURN', hint: 'Mizuno skips his next turn' });
     } else if ((MZB.recover | 0) > 0) {
-      lines.push({ cls: 'rec', t: 'RECOVERING\u2026', when: 'NEXT ENEMY TURN', hint: 'No attack, no mark' });
+      if (document.querySelector('.float.dmg')) { clearTimeout(MZB._recT); MZB._recT = setTimeout(function () { try { mizTellSync(); } catch (eRt) {} }, 160); }
+      else lines.push({ cls: 'rec', t: 'RECOVERING\u2026', when: 'NEXT ENEMY TURN', hint: 'No attack, no mark' });
     }
     var sbs = mizSilenceBannerState();
     if (sbs.text) lines.push({ t: 'SILENCE IN THE STACKS', when: sbs.text, hint: MIZ_CFG.silence.counter, next: sbs.dueNext });
@@ -13744,13 +13751,14 @@ async function mizEndEnemyTurn(b, me) {
   await sleep(200);
   if (ST.b !== b) return;
   ST.shown = null; ST.view = null; ST.anim = false; ST.ff = false; ST.busy = false;
+  if (MZB) MZB.acting = null;
   mizTellSync();
   afterTurn();
 }
 async function mizSilence(step) {
   var b = ST.b, me = b.s[0];
   var red = !!step.red, dmgWant = step.dmg || 8;
-  ST.busy = true; ST.anim = true;
+  ST.busy = true; ST.anim = true; MZB.acting = 'silence';
   var cancelled = false; /* GG-431 final: combos on Mizuno no longer cancel or halve Silence */
   ev('mizuno:silence:start' + (red ? ':p2' : ''));
   if (cancelled) {
@@ -13797,12 +13805,13 @@ async function mizSilence(step) {
   addLog('<b class="e">Mizuno:</b> ' + (dmg > 0 ? ('Silence in the Stacks hits Ryo for ' + dmg + (blk ? ' (' + blk + ' blocked)' : '') + '.') : 'Silence in the Stacks blocked cleanly!'));
   MZB.recover = 1; ev('mizuno:recover:queued:silence');
   mizSetPose('corrupt');
-  mizAfterAction(step);
+  await sleep(500);
+  if (ST.b !== b) return;
   await mizEndEnemyTurn(b, me);
 }
 async function mizDetentionSlam(step) {
   var b = ST.b, me = b.s[0];
-  ST.busy = true; ST.anim = true;
+  ST.busy = true; ST.anim = true; MZB.acting = 'slam';
   ev('mizuno:slam:start');
   addLog('<b class="e">Mizuno:</b> <b>Detention Slam!</b>' + (step.red ? ' (Empowered)' : ''));
   mizSetPose('blast');
@@ -13834,7 +13843,8 @@ async function mizDetentionSlam(step) {
   MZB.marks = 0; ev('mizuno:marks:clear:slam'); /* marks clear after the Slam */
   MZB.recover = 1; ev('mizuno:recover:queued:slam');
   mizSetPose('corrupt');
-  mizAfterAction(step);
+  await sleep(500);
+  if (ST.b !== b) return;
   await mizEndEnemyTurn(b, me);
 }
 async function mizPhase2Transition(b) {
@@ -16328,7 +16338,7 @@ function render(dealAll) { syncBossPhaseMusic(); srvChip(); laneChip(); otaChip(
   var mine = b.turn === 0;
   $('#roundLab').textContent = b.over ? '' : (ST.swapOpen && mine) ? 'Ready' : 'Turn ' + turnNo;
   var crowd = !!(b.sync && b.bench && ST.story);
-  $('#turnLab').textContent = b.over ? '' : (ST.swapOpen && mine) ? 'Play, or free-swap ' + ((ST.mark && ST.mark.length) || 0) + '/' + mullN() : (mine || crowd) ? '' : foeName(ST.foe) + '\u2019s turn';
+  $('#turnLab').textContent = b.over ? '' : (ST.swapOpen && mine) ? 'Play, or free-swap ' + ((ST.mark && ST.mark.length) || 0) + '/' + mullN() : (mine || crowd) ? '' : foeName(ST.foe).split(' ')[0] + '\u2019s turn';
   $('#furyLab').textContent = (typeof gkIsOn === 'function' && gkIsOn()) ? '' : (fu > 0 ? 'FURY +' + fu : left > 0 && left <= 3 && ST.phase !== 'mull' ? 'Fury in ' + left : '');
   $('#furyLab').classList.toggle('on', fu > 0);
   renderHand(dealAll); renderSel(); renderAct(); renderDisc(); renderFree(); renderRun(); renderCrack(); renderSw(); renderDbl(); renderLog(); renderFoeRow(); renderSync(); try { DMCA.apply(); } catch (eDMC) {} if (!(root.FFF_LOFX && root.FFF_LOFX('clog')) || innerWidth >= innerHeight || ($('#clog') && $('#clog').classList.contains('on'))) clogPlace(); /*LOFX clog*/
@@ -17487,7 +17497,7 @@ async function doPlay(si, mv) {
   AU.duck(false);
   addLog((si === 0 ? '' : '<b class="e">' + foeName(chId).split(' ')[0] + ':</b> ') + fx.text.replace(/ \u00b7 new hand, \+\d+ spirit/, ''));
   ev('board:' + card.id); if (si === 0) sbEchoFx(fx, si); if (fx.sb) await sbBreakFx(fx.sb); /* v6.5.16 */
-  if (si === 0 && mizIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { mizFlashSprite(); if (MZB.crackHp <= 0 && !MZB.ko && b.s[1].hp >= 0) mizMonsterHurt(!!(mv.combo && mv.combo.length > 1) || !!mv.sig || !!_mizPunish); /* GG-431: kneeling / open monster body hit */ if (MZB.crackHp <= 0 && mv.combo && mv.combo.length > 1) mizClearMarks(mv.combo.length, false); /* GG-431 final: kneeling Double/Triple: full damage + ledger clear */ if (_mizPunish) { ev('mizuno:punish:hit'); try { hitStopMs(100); stageShake(); ev('mizuno:punish:hitstop'); } catch (ePh) {}  try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +' + MIZ_CFG.punishBonus + '!', 'sbecho', -48); } catch (eMp) {} } else if (MZB.crackHp <= 0 && MZB.vuln > 0) { ev('mizuno:kneel:normal:hit'); } }
+  if (si === 0 && mizIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { mizFlashSprite(); if (MZB.crackHp <= 0 && !MZB.ko && b.s[1].hp >= 0) mizMonsterHurt(!!(mv.combo && mv.combo.length > 1) || !!mv.sig || !!_mizPunish); /* GG-431: kneeling / open monster body hit */ if (MZB.crackHp <= 0 && mv.combo && mv.combo.length > 1) mizClearMarks(mv.combo.length, false); /* GG-431 final: kneeling Double/Triple: full damage + ledger clear */ if (_mizPunish) { ev('mizuno:punish:hit'); try { hitStopMs(100); stageShake(); ev('mizuno:punish:hitstop'); } catch (ePh) {} } else if (MZB.crackHp <= 0 && MZB.vuln > 0) { ev('mizuno:kneel:normal:hit'); } }
   if (gkIsOn() && GKB.phase === 1 && b.s[1].hp <= 160) { b.s[1].hp = 160; b.over = false; b.winner = null; }
   if (gkIsOn() && GKB.phase === 2 && b.s[1].hp <= 85) { b.s[1].hp = 85; b.over = false; b.winner = null; }
   if (b.over) { if (mizIsOn() && b.winner === 0) { MZB.ko = true; mizSync(); try { mizFinalBlowFx(); } catch (eFb) {} } if (maiIsOn() && b.winner === 0) { MAB.ko = true; maiSync(); } if (kurIsOn() && b.winner === 0) { KUB.ko = true; kurSync(); } if (banIsOn() && b.winner === 0) { BAN.ko = true; banSync(); } if (gkIsOn() && b.winner === 0) { GKB.ko = true; gkSync(); } ST.shown = null; await koPhase(); return; }
@@ -19294,7 +19304,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     g.drawImage(src, 0, neck, iw, ih - neck, -iw / 2, -ih + neck, iw, ih - neck);
     g.save(); g.translate(0, -ih + neck); g.rotate(-snap * 0.32 * (E.snapDir || 1)); g.translate(snap * 4 * (E.snapDir || 1), -snap * ih * 0.035); g.scale(1, 1 - snap * 0.12);
     g.drawImage(src, 0, 0, iw, neck + 2, -iw / 2, -neck, iw, neck + 2); g.restore();
-    if (E.white > 0) { g.globalAlpha = E.white; g.drawImage(tinted(im, '#ffffff'), -iw / 2, -ih); g.globalAlpha = 1; }
+    if (E.white > 0) { g.globalAlpha = Math.min(0.25, E.white * 0.25); g.drawImage(tinted(im, '#ffffff'), -iw / 2, -ih); g.globalAlpha = 1; }
     if (E.red > 0) { g.globalAlpha = E.red; g.drawImage(tinted(im, '#ff3a3a'), -iw / 2, -ih); g.globalAlpha = 1; }
     g.restore();
     return { face: P(B, add(base, [0, Hm * 0.86, 0])), body: P(B, add(base, [0, Hm * 0.55, 0])), feet: F, s: s };
@@ -19631,7 +19641,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     c.drawImage(im, 0, nk, w, h - nk, -w * s / 2, -hp + nk * s, w * s, (h - nk) * s);
     var hx = (info.fx - 0.5) * w * s, hy = -hp + nk * s; c.translate(hx, hy); c.rotate(-(o.snap || 0) * 0.5 * (o.dir || 1)); c.translate((o.dir || 1) * (o.snap || 0) * hp * 0.03, -(o.snap || 0) * hp * 0.03);
     c.drawImage(im, 0, 0, w, nk + 2, -w * s / 2 - hx, -nk * s, w * s, (nk + 2) * s);
-    var wt = Math.min(0.9, (o.white || 0) * 0.85), rt = Math.min(0.32, (o.red || 0) * 0.4); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
+    var wt = Math.min(0.25, (o.white || 0) * 0.25), rt = Math.min(0.32, (o.red || 0) * 0.4); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop';
     if (rt > 0.01) { c.globalAlpha = rt; c.fillStyle = '#ff2a22'; c.fillRect(0, 0, ow, oh); } if (wt > 0.01) { c.globalAlpha = wt; c.fillStyle = '#ffffff'; c.fillRect(0, 0, ow, oh); }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     var k = hpx / hp; g.save(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(o.rot || 0); g.scale(k / (o.sq || 1), k * (o.sq || 1)); g.drawImage(FOC, -ox, -oy); g.restore();
@@ -20027,10 +20037,10 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
   /* the crisp high-res enemy painting in the close-up: neck split tuned per source */
   /* hi-res enemy: posed (body + snapped head) on an OPAQUE offscreen copy, hit tint composited source-atop, then blitted at alpha 1 (no ghosting) */
   var EOC = null;
-  function hitTint(E) { var s = P2.s, tw = P2.tw || 0, w = Math.min(0.9, (E && E.white) || 0), r = Math.min(0.4, (E && E.red) || 0); /* celfoe phase 2: an explicit E.red / E.white (HFB, the DS eye strip) tints too */
+  function hitTint(E) { var s = P2.s, tw = P2.tw || 0, w = Math.min(0.25, ((E && E.white) || 0) * 0.25), r = Math.min(0.4, (E && E.red) || 0); /* celfoe phase 2: subtle hit highlight, never a blank white silhouette */
     ((s && s.hits) || []).forEach(function (h) { var dt = tw - h.t; if (dt < 0 || dt > 260) return; var big = (h.big || 0) >= 1 ? 1 : 0;
-      if (dt < 55) w = Math.max(w, (0.8 + 0.1 * big) * (1 - dt / 70)); else r = Math.max(r, (0.26 + 0.06 * big) * Math.max(0, 1 - (dt - 55) / 150)); });
-    return { w: Math.min(0.9, w), r: Math.min(0.32, r) }; }
+      if (dt < 55) w = Math.max(w, (0.22 + 0.03 * big) * (1 - dt / 70)); else r = Math.max(r, (0.26 + 0.06 * big) * Math.max(0, 1 - (dt - 55) / 150)); });
+    return { w: Math.min(0.25, w), r: Math.min(0.32, r) }; }
   function drawEnemyHi(g, B, E, im) {
     var Hm = E.h || 1.86, base = [E.x, E.lift || 0, E.z + (E.back || 0)], F = P(B, base), T = P(B, add(base, [0, Hm, 0])), ph = Math.hypot(T.x - F.x, T.y - F.y) * (E.sq || 1);
     if (E._pk) im = E._pk.s || im; /* celfoe faces: the standing-size copy (the 4x art stays in the specials' face shots: per-frame cost) */
