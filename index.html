@@ -11805,7 +11805,7 @@ root.FFF_BRUISE = (function () {
       IMG.cafe_stu_cower = "world/bruise/ow_kn/cafe_stu_cower.webp?v=" + TOK;
     }
     if (OW_SEVERE[who] && IMG[who + "_kn"]) {
-      IMG[who + "_kn"] = "world/bruise/ow_kn/" + who + "_kn.webp?v=" + TOK;
+      IMG[who + "_kn"] = "world/bruise/ow_kn/" + who + "_kn.webp?v=" + (who === "mizuno" ? "mzbeat1" : TOK); /* GG-435: Mizuno post-fight kneel severe knockout face */
     }
   }
 
@@ -28750,7 +28750,7 @@ var HURT_MS = [120, 150, 150, 170], LIEC = { w: 320, h: 112, cw: 336, ch: 128, g
  * Flip-family gangs ~8% short). LIE_FIT[sheet stem] scales the lying cel so head-to-feet = the walk sheet's standing height (both at SPH*k/256), about the
  * same anchor (centre, LIEC.base on the floor). From tools/downsz/check.py (RULE.md); a sheet not listed draws as before. */
 var LIE_FIT = {'aoi_lie': 1, 'bando_lie': 0.9427, 'bouncerK_lie': 0.9522, 'bouncerN_lie': 1.0583, 'bully1_lie': 0.9484, 'bully2_lie': 0.9544, 'bully3_lie': 0.9614, 'bully4_lie': 0.9447, 'c2_bosoK2_lie': 1.0646, 'c2_doormanY_lie': 1.0686, 'c2_hustlerY_lie': 1.0735, 'c2_punkY1_lie': 1.1022, 'c2_punkY2_lie': 1.081, 'c2_punkY3_lie': 1.0734, 'c2_suitK1_lie': 0.9315, 'c2_suitK2_lie': 0.9514, 'chinpira1B_lie': 1.0837, 'ck_cashierK_lie': 1.0664, 'ck_dealerK_lie': 0.9514, 'drum_lie': 0.9524, 'gouki_lie': 0.9542, 'hall_mon_lie': 0.9409, 'kurata_lie': 0.9615, 'mai_lie': 0.9614, 'mb2_arcadeB_lie': 1.0818, 'mb2_gameKB_lie': 1.0731, 'ns_hire_hiro_lie': 0.7484, 'ns_hire_jun_lie': 0.7206, 'ns_hire_taki_lie': 0.7492, 'ns_kenta_lie': 0.7079, 'paint_lie': 0.9614, 'ryo_lie': 1, 's_boy_lie': 1.2798, 'c2_bosoK1_lie': 1.0691, 'mb2_depotK_lie': 1.073, 'mb2_sentoY_lie': 1.0713, 'n13sbK_lie': 1.0743, 'c2_boss_lie': 1.0681, 'mizuno_lie': 0.9435};
-if (typeof IMG !== 'undefined' && !IMG.mizuno_lie) IMG.mizuno_lie = 'world/mizuno_lie.webp';
+if (typeof IMG !== 'undefined' && !IMG.mizuno_lie) IMG.mizuno_lie = 'world/mizuno_lie.webp?v=mzbeat1';
 function lieFit(url) { var m = /([^\/?#]+)\.\w+(?:[?#].*)?$/.exec(String(url || '')); return (m && LIE_FIT[m[1]]) || 1; }
 function hurtPlay(s, id, dir, hk) { var sh = id + '_hurt'; if (!IMG[sh] || !s || !s.el) return; if (s.loop) celLoopOff(s); /* v4.72 */ var k = s.k || 1, w = SPW * k, h = SPH * k, d = dir != null ? dir : +(s.el.dataset.dir || 0), bw = s.el.dataset.bw, a = s.hurtA = { fr: 0 };
   s.el.style.backgroundImage = 'url(' + IMG[sh] + ')'; s.el.dataset.hurt = '1'; ev('world:hurt:' + id + ':' + d);
