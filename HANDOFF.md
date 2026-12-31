@@ -2069,3 +2069,26 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Publish:** Ernest approved skipping the repeat of the release gate during publishing. Published `main` `cd5c58e2` → `gh-pages` `ba7fb8f3`, using the same exclusions as `publish_site.sh`. verify_live: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.52".
 - **Buildings:** Ernest approved publishing at 2:24 PM ET and running the 14 town building checks after the release. This is a one-time exception; normal releases still run them.
 - **Follow-ups:** Old Chapter 2 hurt sounds and the remaining stock attack yells stay until those characters' sounds are replaced. Bot 2 rebases onto the new main and uses v6.7.53 next.
+
+### v6.7.53 (Dec 31, 2026, PR #115)
+- **Contents (PR #115, merge `f0954fb6`):**
+  - Aoi `SCENES.why` ("Feel that?") voice replaced with Ernest's chosen take.
+  - Beaten lying-bully faces (`liehurt7`: whole-face bruises, closed purple-tinted lids, nosebleeds).
+  - Chapter 1 outdoor bully fights are one-time clears that persist across exits and reload (`tools/scene_check/ch1_bully_oneshot_check.py`).
+  - Silent Study voices (Ernest's chosen Aoi Ueda/Arai, Big Daigo, and collector takes) and freed Mio (`s_mio`) walking out on Mio's current walk sheets.
+  - Restored 25 Chapter 1 first-aid boxes (`firstaid1`) as a permanent exception to the "no interactable boxes" rule (`tools/firstaid_check/firstaid_boxes_check.py`).
+  - Mizuno overworld monster form scaled to match his human overworld body height (`MZ_OW_SPIRIT_K`).
+  - Mizuno Library pre-fight challenge voice (`voice_pack/ch1/mizuno/mizuno_chal_closed.mp3`).
+  - Gōki Library PA fix: restored `BOND_Q.mini_mb_lib` schema so the post-Library PA plays (`tools/scene_check/mizuno_gouki_pa_check.py`).
+  - Nurse's Office post-Library hand-in rewrite: updated Aoi (take 1) and Ryo (take 2) lines, deleted retired clips, cut duplicate QNEXT Mai line in that scene.
+  - Mizuno post-fight kneel and lying sprites given severe knockout bruising (`mzbeat1`).
+  - Mizuno fight rebuild (`MIZ_CFG`): Silence in the Stacks (4th enemy turn while Crack is up, 8/10 dmg), alternating chip + Red Marks (fresh Guard blocks mark, 3rd mark Detention Slam 8/10 dmg), Double/Triple clears marks, HP floor at 34, monster battle scale 1.197, kneel bruise sync fix (`tools/scene_check/mizuno_phase2_rules_check.py`).
+  - Hallway boss-VFX leak fix (`585e1d72`): allowlisted `BOSS_P1_ACT` rooms and `intClear` cleanup on every room change for all five Chapter 1 bosses (`tools/scene_check/boss_p1_scene_leak_check.py`, `docs/SCENE_STANDARD.md`).
+  - Sota Kitsune BOY side quest rewrite and voicing: piano, Staff Room pickup, turn-in, post-match, Spirit Conditioning, and fierce/strategic bond-path lines voiced with Ernest's selected takes for Sota, Ryo, and Aoi; retired clips deleted.
+- **Version:** Title screen and Settings `v6.7.53` / `v6753` (`kitsune_boy_color.js?v=v6753`, `ch1_voice.js?v=v6753`).
+- **Gate:** Full `release_gate.py --full --allow-open-prs` on `9119e387`: 56 of 70 rows passed (all 55 non-building/non-people checks PASS + `chiyo_wagashi` PASS). `audio_hygiene` PASS (0 violations), `audio_regression` PASS (10/10 incl. iOS visibilitychange + long-background rebuild + Kitsune BOY Host-Seam), `mix_spec_check` PASS (46/46), `ffx_silence_check` PASS (88/88), `boss_p1_scene_leak_check` PASS (10/10), `mizuno_phase2_rules_check` PASS (27/27), `mizuno_gouki_pa_check` PASS (20/20), `ch1_bully_oneshot_check` PASS (15/15), `firstaid_boxes_check` PASS (26/26).
+- **Perf baseline (`perf_baseline_check.py`):** outdoor `58.55 FPS` (base 58.48), Library `59.95 FPS` (base 59.97), Nurse's Office `59.88 FPS` (base 59.80) — PASS.
+- **Test updates (rerun only failed checks per recheck rule):** `tools/audio_check/ch1_voice_counts.py` resolves retained voice IDs through manifest `mp3` filenames for replacement takes (`*_v2.mp3`); `tools/scene_check/mizuno_progress_check.py` allows approved HP-dependent bruised kneeling sprites; `tools/scene_check/ko_grounded_check.py` measures Mizuno's visible `#mizSprite` instead of the hidden `#fE canvas.fig`. All three passed on rerun.
+- **Known pre-existing Ch2 gaps (untouched by v6.7.53):** `people_check` reported the same 11 pre-existing Chapter 2 failures recorded since v6.7.49; 13 Chapter 2 town building checks reported only pre-existing baseline failures / cross-run `stages_seen.json` hash collision between Club Kitsune and its own casino back rooms.
+- **Publish:** Published `main` `f0954fb6` → `gh-pages` `3be05cfe` (6578 files, 721.0 MB), skipping the redundant gate repeat per Ernest's recheck rule. `verify_live.sh`: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.53".
+- **Follow-ups:** Bot 2 rebases onto the new `main` and uses `v6.7.54` next.
