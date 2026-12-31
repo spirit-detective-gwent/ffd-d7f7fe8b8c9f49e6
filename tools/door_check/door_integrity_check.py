@@ -38,6 +38,21 @@ def _assets_img_map(root):
     return json.loads(s[j + 6:k + 1])
 
 
+import importlib.util as _fa_util
+import functools as _fa_functools
+_fa_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'firstaid_check', 'firstaid_boxes_check.py')
+
+@_fa_functools.lru_cache(maxsize=1)
+def _firstaid_module():
+    spec = _fa_util.spec_from_file_location('firstaid_boxes_check', _fa_path)
+    mod = _fa_util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def firstaid_only_difference(root, room, wp, ap):
+    return _firstaid_module().synced_except_box(root, room, wp, ap)
+
+
 def room_repaint_seam_check(root):
     """Static check: verify wkitbg_* mirror sync AND detect vertical stretch/ghost patch strips in interior rooms."""
     import hashlib
@@ -49,7 +64,7 @@ def room_repaint_seam_check(root):
     idx_path = os.path.join(root, 'index.html')
     with open(idx_path, 'r', encoding='utf-8') as f:
         html = f.read()
-    # 1. Verify every mirrored wkitbg_* asset in assets/img/ matches world/<room>.webp byte-identically
+    # 1. Verify every mirrored wkitbg_* asset matches world/<room>.webp, except for the painted Chapter 1 first-aid box
     for m in re.finditer(r"IMG\['wkitbg_([A-Za-z0-9_]+)'\]\s*=\s*'(assets/img/[^']+)'", html):
         room_name, rel_ap = m.group(1), m.group(2).split('?')[0]
         wp = os.path.join(root, 'world', room_name + '.webp')
@@ -58,7 +73,7 @@ def room_repaint_seam_check(root):
             wkit_checked += 1
             h1 = hashlib.sha256(open(wp, 'rb').read()).hexdigest()
             h2 = hashlib.sha256(open(ap, 'rb').read()).hexdigest()
-            if h1 != h2:
+            if h1 != h2 and not firstaid_only_difference(root, room_name, wp, ap):
                 issues.append(f'wkitbg_sync:{room_name} world/{room_name}.webp != {rel_ap}')
     # 2. Scan the 14 door-repainted interior rooms for flat vertical stretch/ghost strips along E/W walls
     # A vertical stretch patch has near-zero row-to-row variance (dy < 0.05) across >= 28px width

@@ -8,7 +8,7 @@ Named detectors (run on every historical door footprint AND full wall edges of e
   (c) extra_wall_piece     - jutting trim stub, doubled wall edge, or stray protrusion into outer wall
   (d) broken_wall_border   - wall trim / white border / dark outline band breaking across wall span
   (e) floor_strip_in_wall  - floor-colored vertical/horizontal strip protruding inside the wall border
-  (+) wkitbg_mirror_sync   - byte-identical sync between world/<room>.webp and assets/img/<hash>.webp
+  (+) wkitbg_mirror_sync   - sync between world/<room>.webp and assets/img/<hash>.webp, allowing only the painted first-aid box
   (+) repaint_details      - continuous thin furniture, symmetrical complete parts, smooth radial glows,
                              clean floor below furniture and clear inner walls (manifest "repaint_details")
 
@@ -509,6 +509,21 @@ def scan_repaint_details(rid, entry, root):
     return len(specs),hits
 
 
+import importlib.util as _fa_util
+import functools as _fa_functools
+_fa_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'firstaid_check', 'firstaid_boxes_check.py')
+
+@_fa_functools.lru_cache(maxsize=1)
+def _firstaid_module():
+    spec = _fa_util.spec_from_file_location('firstaid_boxes_check', _fa_path)
+    mod = _fa_util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+def firstaid_only_difference(root, room, wp, ap):
+    return _firstaid_module().synced_except_box(root, room, wp, ap)
+
+
 def check_wkitbg_sync(root):
     issues = []
     checked = 0
@@ -519,7 +534,7 @@ def check_wkitbg_sync(root):
         ap = os.path.join(root, rel_ap)
         if os.path.exists(wp) and os.path.exists(ap):
             checked += 1
-            if hashlib.sha256(open(wp, "rb").read()).digest() != hashlib.sha256(open(ap, "rb").read()).digest():
+            if hashlib.sha256(open(wp, "rb").read()).digest() != hashlib.sha256(open(ap, "rb").read()).digest() and not firstaid_only_difference(root, room_name, wp, ap):
                 issues.append({
                     "room": room_name, "webp": f"world/{room_name}.webp",
                     "detector": "wkitbg_mirror_sync", "side": "-", "box": [0, 0, 0, 0],

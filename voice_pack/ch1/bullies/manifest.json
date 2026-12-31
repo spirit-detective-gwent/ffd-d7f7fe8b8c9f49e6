@@ -34,7 +34,7 @@
       "kind": "line",
       "source": "dec28_locked_batch",
       "text": "Gouki wants three. Mizuno said three. Pack the rest.",
-      "mp3": "bully3_pack_rest.mp3"
+      "mp3": "bully3_pack_rest_v2.mp3"
     },
     {
       "id": "bully3_quieter",
@@ -161,6 +161,22 @@
       "source": "gg401_library_missing_lines",
       "text": "Stand aside, Kazan. Gouki wants three. We take what’s still wired.",
       "mp3": "daigo_ask_coll.mp3"
+    },
+    {
+      "id": "big_daigo_sheet",
+      "kind": "line",
+      "source": "libCollIntro",
+      "speaker": "Big Daigo",
+      "text": "Three on the sheet. Why is it two?",
+      "mp3": "big_daigo_sheet.mp3"
+    },
+    {
+      "id": "big_daigo_seat",
+      "kind": "line",
+      "source": "libCollIntro",
+      "speaker": "Big Daigo",
+      "text": "Gouki said you'd come, Kazan. He's kept you a seat.",
+      "mp3": "big_daigo_seat.mp3"
     }
   ]
 }

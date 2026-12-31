@@ -263,7 +263,13 @@ MEAS = r"""() => {
  function bodyOf(e){ if(!e) return null; const r=e.getBoundingClientRect(); const b=(e.tagName==='IMG'||e.tagName==='CANVAS')?bb(e):null;
    return {rect:R(r), op:+getComputedStyle(e).opacity, tr:getComputedStyle(e).transform, bb:b,
      body:b&&b.n?[r.left+b.x0*r.width/b.w, r.top+b.y0*r.height/b.h, r.left+(b.x1+1)*r.width/b.w, r.top+(b.y1+1)*r.height/b.h]:null}; }
- const cv=document.querySelector('#fE canvas.fig') || document.querySelector('#fE canvas');
+ let cv=document.querySelector('#fE canvas.fig') || document.querySelector('#fE canvas');
+ // Mizuno's visible fight sprite replaces the hidden generic enemy canvas.
+ const miz=document.getElementById('mizSprite');
+ if(miz && miz.complete && miz.naturalWidth>0){
+   const cs=getComputedStyle(miz), mr=miz.getBoundingClientRect();
+   if(mr.width>0 && mr.height>0 && cs.display!=='none' && cs.visibility!=='hidden' && +cs.opacity>0)cv=miz;
+ }
  const kos=[...document.querySelectorAll('.kopose.down')].filter(e=>!e.classList.contains('hlko')).map(e=>{const o=bodyOf(e); o.cls=String(e.className); o.src=(e.currentSrc||'').split('/').pop(); o.anims=e.getAnimations().filter(a=>a.playState==='running').length; return o;});
  const b=window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b;
  return {room:g.getAttribute('data-bfx'), z:z, game:R(gr), stand:bodyOf(cv), standVis: cv?getComputedStyle(cv).visibility:null,

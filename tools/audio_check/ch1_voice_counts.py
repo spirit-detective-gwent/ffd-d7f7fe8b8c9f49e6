@@ -19,6 +19,7 @@ def check_ch1_voice_counts(root):
     base = root / 'voice_pack' / 'ch1'
     fx = json.loads((Path(__file__).resolve().parents[1] / 'voice_check' / 'ffx_silence_lines.json').read_text(encoding='utf-8'))
     ids, lines, missing = set(), 0, []
+    mapped = set()
     master = json.loads((base / 'master_manifest.json').read_text(encoding='utf-8'))
     for key, block in master.items():
         if not isinstance(block, dict) or not (key.lower().startswith('phase') or key == 'characters'):
@@ -32,6 +33,9 @@ def check_ch1_voice_counts(root):
                         ids.add(l['id'])
                     if l.get('mp3') and not (p.parent / l['mp3']).is_file():
                         missing.append(l.get('id'))
+                    elif l.get('id') and l.get('mp3'):
+                        # Approved replacement takes can use a new cache-busting filename.
+                        mapped.add(l['id'])
     mp3 = list(base.rglob('*.mp3'))
     deleted = {x['id'] for x in fx['deleted']}
     returned = sorted((deleted & ids) | {p.stem for p in base.rglob('*') if p.is_file() and p.stem in deleted}
@@ -39,7 +43,7 @@ def check_ch1_voice_counts(root):
     kept = [x for x in fx['shared'] + fx['keep']]
     kept_ids = {x['id'] for x in kept}
     present = {p.stem for p in mp3}
-    lost = sorted(i for i in kept_ids if i not in ids or i not in present)
+    lost = sorted(i for i in kept_ids if i not in ids or (i not in present and i not in mapped))
     ok = (not returned and not lost and not missing and
           len(mp3) >= CH1_MP3_AFTER_FFX_CLEANUP and lines >= CH1_LINES_AFTER_FFX_CLEANUP)
     detail = {'ch1_mp3': len(mp3), 'manifest_lines': lines,

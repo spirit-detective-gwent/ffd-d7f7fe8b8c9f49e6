@@ -84,7 +84,7 @@ MECHANICS = {
 }
 # Signature attacks that must occur during real card play: (name, log text or event: prefix).
 ATTACKS = {
-    'mizuno': [('Hand Blast', 'Hand Blast'), ('Spirit Surge', 'Spirit Surge')],
+    'mizuno': [('Hand Blast', 'Hand Blast'), ('Silence in the Stacks', 'Silence in the Stacks'), ('Detention Slam', 'Detention Slam')],
     'mai': [('Brushstroke Sweep', 'Brushstroke Sweep')],
     'kurata': [('tray counter', 'Serving Tray counter'), ('AYCE', 'All-You-Can-Eat')],
     'bando': [('regular tackle', 'event:bando:regular:tackle'), ('anchor blitz', 'event:bando:blitz:hit:')],
@@ -1457,7 +1457,7 @@ async def run(site, only, aoi=False):
                             fail('player control did not return after turn %d: %s' % (step, json.dumps(a2)))
                             break
                     lg = await evj(pg, LOG) or []
-                    if stage == 'mizuno' and sum(1 for x in lg if 'Hand Blast' in x and ('chips' in x or 'blocked' in x)) >= 2 and any('Spirit Surge' in x for x in lg) and turns >= 6:
+                    if stage == 'mizuno' and sum(1 for x in lg if 'Hand Blast' in x and ('chips' in x or 'blocked' in x)) >= 2 and any('Silence in the Stacks' in x for x in lg) and any('Detention Slam' in x for x in lg) and turns >= 6:
                         break
                     if stage in GENERIC and turns >= 3 and not os.environ.get('FV_TURNS'):
                         evs = await pg.evaluate("()=>window.__fvEvents||[]")
@@ -1545,7 +1545,7 @@ async def run(site, only, aoi=False):
                 if stage == 'mizuno':
                     if len(hb) < 2:
                         fail('fewer than 2 Hand Blasts landed/blocked: %d' % len(hb))
-                    res['attacks'] = ['Hand Blast x%d' % len(hb), 'Spirit Surge x%d' % sum(1 for x in lg if 'Spirit Surge' in x and ('hits' in x or 'blocked' in x))]
+                    res['attacks'] = ['Hand Blast x%d' % len(hb), 'Silence in the Stacks x%d' % sum(1 for x in lg if 'Silence in the Stacks' in x and 'hits Ryo' in x), 'Detention Slam x%d' % sum(1 for x in lg if 'Detention Slam' in x and ('hits Ryo' in x or 'absorbed' in x))]
                 else:
                     res['attacks'] = []
                     for name, key in ATTACKS[stage]:
