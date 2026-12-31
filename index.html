@@ -29613,8 +29613,10 @@ function heavyLabel(id, ctx) {
 }
 /* PHASE1_INTRO_WORLD_JS_BEGIN */
 var MZ_OW_SPIRIT_K = (240 / 256) / (889 / 1135); /* GG-433: Mizuno overworld monster form: body (crown..feet) = his human overworld body height */
+var P1_WORLD_SEL = '#world .p1-dim, #world .p1-flash, #world .p1-speedlines, #world .p1-sigil, #world .p1-crack, #world .p1-wave, #world .p1-aura, #world .p1-prop, #world .p1-dust, #world .p1-ghost';
 var BOSS_P1_ACT = {
   mb_lib: {
+    rooms: ['dl_archive'],
     rgb: '155,75,255', hi: '215,155,255',
     spr: function () { return (W.libN && W.libN.mizuno) || (typeof bentSpr === 'function' && bentSpr('mb_lib')); },
     corruptUrl: 'assets/ch1-bosses/mizuno/mizuno_corrupted_sprite.webp',
@@ -29623,6 +29625,7 @@ var BOSS_P1_ACT = {
     ms: 2350
   },
   mb_art: {
+    rooms: ['am_stage'],
     rgb: '235,68,140', hi: '255,148,198',
     spr: function () { return (W.libN && W.libN.mai) || (typeof bentSpr === 'function' && bentSpr('mb_art')); },
     corruptUrl: 'assets/ch1-bosses/mai/mai_seated_painting.webp',
@@ -29631,6 +29634,7 @@ var BOSS_P1_ACT = {
     ms: 2400
   },
   mb_cafe: {
+    rooms: ['cf_dining'],
     rgb: '255,122,42', hi: '255,198,112',
     spr: function () { return (W.libN && W.libN.kurata) || (typeof bentSpr === 'function' && bentSpr('mb_cafe')); },
     cartUrl: 'assets/ch1-bosses/kurata/serving_cart.webp',
@@ -29638,11 +29642,13 @@ var BOSS_P1_ACT = {
     ms: 2400
   },
   mb_field: {
+    rooms: ['sf_track'],
     rgb: '176,92,255', hi: '232,165,255',
     spr: function () { return (W.libN && W.libN.bando) || (typeof bentSpr === 'function' && bentSpr('mb_field')); },
     ms: 2350
   },
   gouki: {
+    rooms: ['gy_arena'],
     rgb: '238,44,122', hi: '255,132,196',
     spr: function () { return (typeof gkSpr === 'function' && gkSpr()) || (typeof bentSpr === 'function' && bentSpr('gouki')); },
     armLUrl: 'assets/ch1-bosses/gouki/gouki_arm_shield_l.webp',
@@ -29652,8 +29658,10 @@ var BOSS_P1_ACT = {
   }
 };
 function bossPhase1CleanWorld() {
+  W._p1ActGen = (W._p1ActGen || 0) + 1;
+  if (W._p1Timers && W._p1Timers.length) { W._p1Timers.forEach(function (t) { clearTimeout(t); }); W._p1Timers = []; }
   if (W._p1LapRaf) { cancelAnimationFrame(W._p1LapRaf); W._p1LapRaf = 0; }
-  document.querySelectorAll('#world .p1-dim, #world .p1-flash, #world .p1-speedlines, #wsp .p1-sigil, #wsp .p1-crack, #wsp .p1-wave, #wsp .p1-aura, #wsp .p1-prop, #wsp .p1-dust, #wsp .p1-ghost').forEach(function (n) { n.remove(); });
+  document.querySelectorAll(P1_WORLD_SEL).forEach(function (n) { n.remove(); });
   var wEl = document.getElementById('world');
   if (wEl) { wEl.classList.remove('p1-shake', 'p1-shake-heavy'); wEl.style.removeProperty('--p1-rgb'); wEl.style.removeProperty('--p1-hi'); }
   try { if (AU && AU.sceneMus) AU.sceneMus(1, 0.2); } catch (eM) {}
@@ -29693,6 +29701,8 @@ function p1RecoilParty(boss, distPx) {
 }
 function bossPhase1Act(id, done) {
   var cfg = BOSS_P1_ACT[id]; if (!cfg) return false;
+  var curRoom = W.inside ? W.inside.id : 'out';
+  if (cfg.rooms && cfg.rooms.indexOf(curRoom) < 0) { ev('world:p1act:blocked:' + id + ':' + curRoom); return false; }
   var bs = cfg.spr && cfg.spr(); if (!bs || !bs.el) return false;
   var wEl = document.getElementById('world');
   W.runUp = true; W.path = []; KEYS = {}; stickEnd();
@@ -29703,6 +29713,17 @@ function bossPhase1Act(id, done) {
   });
   // Clean previous overlays & set theme colors
   bossPhase1CleanWorld();
+  var _p1Gen = W._p1ActGen || 0;
+  W._p1Timers = W._p1Timers || [];
+  function p1Later(fn, ms) {
+    var tid = setTimeout(function () {
+      if ((W._p1ActGen || 0) !== _p1Gen) return;
+      if ((W.inside ? W.inside.id : 'out') !== curRoom) { bossPhase1CleanWorld(); return; }
+      fn();
+    }, ms);
+    W._p1Timers.push(tid);
+    return tid;
+  }
   if (wEl) {
     wEl.style.setProperty('--p1-rgb', cfg.rgb);
     wEl.style.setProperty('--p1-hi', cfg.hi);
@@ -29765,10 +29786,11 @@ function bossPhase1Act(id, done) {
 
   if (id === 'mb_lib') {
     var crk = document.createElement('div'); crk.className = 'p1-crack';
+    crk.dataset.p1Boss = id; crk.dataset.p1Room = curRoom;
     crk.style.backgroundImage = 'url(' + cfg.crackUrl + ')';
     crk.style.left = bs.x + 'px'; crk.style.top = (bs.y + 4) + 'px'; crk.style.zIndex = bsZ - 3;
     layer.appendChild(crk);
-    setTimeout(function () {
+    p1Later(function () {
       if (!bs || !bs.el) return;
       ev('world:p1act:transform:' + id);
       triggerImpact(false);
@@ -29786,7 +29808,7 @@ function bossPhase1Act(id, done) {
       bs.el.classList.add('p1-corrupt');
     }, 520);
   } else if (id === 'mb_art') {
-    setTimeout(function () {
+    p1Later(function () {
       if (!bs || !bs.el) return;
       ev('world:p1act:transform:' + id);
       triggerImpact(false);
@@ -29801,7 +29823,7 @@ function bossPhase1Act(id, done) {
       setTimeout(function () { waveAt(bs.x + 54, bs.y + 4, bsZ + 6); }, 140);
     }, 520);
   } else if (id === 'mb_cafe') {
-    setTimeout(function () {
+    p1Later(function () {
       if (!bs || !bs.el) return;
       ev('world:p1act:transform:' + id);
       triggerImpact(false);
@@ -29825,7 +29847,7 @@ function bossPhase1Act(id, done) {
     if (typeof waddle === 'function') waddle(bs, 0, Math.PI / 2);
     else place(bs, 0);
     // 520ms: Full-sprint spirit aura eruption (speedlines + purple aura + double track shockwave + Ryo & Aoi recoil) while staying front-facing
-    setTimeout(function () {
+    p1Later(function () {
       if (!bs || !bs.el) return;
       ev('world:p1act:transform:' + id);
       triggerImpact(false);
@@ -29843,7 +29865,7 @@ function bossPhase1Act(id, done) {
     }, 520);
   } else if (id === 'gouki') {
     // Extra-heavy Chapter 1 finale eruption: twin Spirit Construct Arms tear out beside Gouki!
-    setTimeout(function () {
+    p1Later(function () {
       if (!bs || !bs.el) return;
       ev('world:p1act:transform:' + id);
       triggerImpact(true);
@@ -35581,7 +35603,7 @@ function easeDoorLanes(D, g, gw, gh) { var cell = D.cell, spots = D.spots || [],
     if (g[y * gw + x - 1] && g[y * gw + x + 1]) { if (furn(x - 1, y)) cut(x - 1, y); else cut(x + 1, y); }
     if (g[(y - 1) * gw + x] && g[(y + 1) * gw + x]) { if (furn(x, y - 1)) cut(x, y - 1); else cut(x, y + 1); } }
   if (n) ev('world:lane:ease:' + (D.id || '') + ':' + n); }
-function intClear() { (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
+function intClear() { if (typeof bossPhase1CleanWorld === 'function') bossPhase1CleanWorld(); (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
 /* CH2-PLAYTEST-FIX #10 (Erik's Ch2 playtest: after a street flipped to Nails' aura, street enemies warped and spun around the map; one stood in the middle of the map).
  * Every frame, before a Ch2 street enemy moves: a position that is not a number, or that jumped > 60 px since the last frame without a scripted reason
  * (fight, ambush, takedown, cutscene, stun, join, a fresh spawn), is put back where he stood; an enemy left on a blocked cell is moved to the nearest open
