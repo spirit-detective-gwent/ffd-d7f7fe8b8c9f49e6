@@ -2542,6 +2542,15 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 #mizTell.red b{color:#ff8a9c}
 #mizTell.red small{color:#ffd3da}
 #mizTell .next em{color:#ffe08a}
+.float.neg.big.mizpun{font-size:36px;color:#ffb02e;text-shadow:0 0 12px rgba(255,140,20,.95),0 0 3px #fff3c4,0 2px 0 #000}
+#mizCrack.p2big{transform:scale(1.32);transform-origin:50% 45%;transition:transform .8s cubic-bezier(.2,.8,.3,1)}
+#mizCrack.p2big #mizCrackImg{filter:drop-shadow(0 0 14px rgba(255,60,110,.85)) drop-shadow(0 2px 8px rgba(145,75,235,.6))}
+#game.miz-p2 #mizP2 .dk{background:radial-gradient(ellipse at 50% 22%,rgba(30,4,56,.62) 0%,rgba(16,3,36,.8) 55%,rgba(6,1,16,.92) 100%)}
+.miz-ko-flash{position:absolute;inset:0;pointer-events:none;z-index:60;background:#fff;opacity:0;animation:mizKoFlash .7s ease-out forwards}
+@keyframes mizKoFlash{0%{opacity:0}12%{opacity:.92}100%{opacity:0}}
+#mizAoiCap{position:fixed;left:50%;transform:translateX(-50%);bottom:196px;z-index:59;pointer-events:none;max-width:340px;padding:5px 12px 6px;border-radius:8px;background:rgba(6,8,16,.82);border:1px solid rgba(150,200,255,.55);font:700 13px/1.3 system-ui,-apple-system,sans-serif;color:#eaf4ff;text-align:center;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .18s}
+#mizAoiCap.on{opacity:1}
+#mizAoiCap b{color:#9fd0ff;margin-right:5px}
 #mizTell .pun em{color:#ffdf6e}#mizTell .gb em{color:#7fefff}#mizTell .rec em{color:#b8d4ff}#mizTell .kneel em{color:#e6d9ff}
 #mizMarks{position:fixed;z-index:58;pointer-events:none;display:flex;align-items:center;gap:3px;padding:2px 7px 3px;border-radius:6px;background:rgba(20,6,24,.82);border:1px solid rgba(235,70,130,.75);font:800 10px/1.1 system-ui,sans-serif;color:#ffd0dc;letter-spacing:.04em;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .2s}
 #mizMarks.on{opacity:1}
@@ -12776,7 +12785,7 @@ var MIZ_ART = {
 function mizIsOn() { return !!(MZB && ST.b && ST.foe === 'mb_lib' && !ST.b._ended); }
 function mizCleanup() {
   var old = $('#mizStage'); if (old) old.remove();
-  var g = $('#game'); if (g) g.classList.remove('miz-on');
+  var g = $('#game'); if (g) { g.classList.remove('miz-on'); g.classList.remove('miz-p2'); }
   try { mizFxCleanup(); } catch (eFx) {} /* GG-431 */
   MZB = null;
 }
@@ -12795,10 +12804,12 @@ function mizSetPose(pose) {
 function mizSync() {
   if (!mizIsOn()) return;
   try { mizTellSync(); mizP2KneelSync(); } catch (eTs) {}
+  try { mizAoiCalloutCheck(); } catch (eAc2) {}
   var cr = $('#mizCrack'), ci = $('#mizCrackImg'), ct = $('#mizCrackHp .mct'), cf = $('#mizCrackHp .mcf'), br = $('#mizBossRing'), ib = $('#mizImmBadge');
   var alive = MZB.crackHp > 0;
   if (cr) {
     cr.classList.toggle('shattered', !alive);
+    cr.classList.toggle('p2big', !!MZB.p2); /* GG-443: Phase 2 Spirit Crack is visibly larger */
     cr.classList.toggle('dmg', alive && MZB.crackHp <= 6);
     cr.classList.toggle('targeted', alive && MZB.target === 'crack');
     if (ci) {
@@ -12982,6 +12993,7 @@ async function mizHitCrack(card, mv) {
       try { floatAt(sideEl(1).querySelector('.fbody'), 'VULNERABLE! PUNISH!', 'sbecho', -46); } catch (eFl2) {}
       addLog('<b>Last-second Crack shatter!</b> Mizuno drops to his knees — <b>VULNERABLE!</b> 2 turns to <b>PUNISH (+' + MIZ_CFG.punishBonus + ' dmg)</b>!');
       ev('mizuno:crack:shatter:punish');
+      try { mizAoiCallout(3); } catch (eA3) {}
     } else {
       try { floatAt(sideEl(1).querySelector('.fbody'), 'CRACK SHATTERED!', 'sbecho', -42); } catch (eFl2) {}
       addLog('<b>Spirit Crack shattered!</b> Mizuno drops to his knees for 2 turns (normal damage — break on NEXT TURN! for Punish).');
@@ -13156,6 +13168,7 @@ async function mizPhase2() {
   if (!mizIsOn() || MZB.p2) return;
   var b = ST.b;
   MZB.p2 = true;
+  try { var _g2 = $('#game'); if (_g2) _g2.classList.add('miz-p2'); } catch (eP2c) {}
   MZB.vuln = 0;
   MZB.punish = false;
   MZB.recover = 0;
@@ -13268,11 +13281,52 @@ function mizSilenceBannerState() {
 function mizSilenceDue() { return !!MZB && MZB.crackHp > 0 && !MZB.silStopped && !((MZB.recover | 0) > 0) && !((MZB.guardBroken | 0) > 0) && ((MZB.silN | 0) + 1) >= MIZ_CFG.silence.firesOnEnemyTurn; }
 function mizSlamDue() { return !!MZB && MZB.crackHp > 0 && !((MZB.recover | 0) > 0) && !((MZB.guardBroken | 0) > 0) && (MZB.marks | 0) >= MIZ_CFG.ledger.marksToSlam - 1; }
 function mizResetSilenceTimer() { if (!MZB) return; MZB.silN = 0; MZB.silStopped = false; mizTellSyncSafe(); }
-function mizTellSyncSafe() { try { if (typeof mizTellSync === 'function') mizTellSync(); } catch (e) {} }
+function mizTellSyncSafe() { try { if (typeof mizTellSync === 'function') mizTellSync(); } catch (e) {} try { mizAoiCalloutCheck(); } catch (eAc) {} }
 function mizSilenceTelegraphed() { return !!(MZB && (MZB.warn === 'sil2' || MZB.warn === 'sil1' || MZB.warn === 'both') && !MZB.silCancel); }
 /* ---------- warning UI (native tell style) ---------- */
 function mizTellEl() { var e = document.getElementById('mizTell'); if (!e) { e = document.createElement('div'); e.id = 'mizTell'; document.body.appendChild(e); } return e; }
 function mizMarksEl() { var e = document.getElementById('mizMarks'); if (!e) { e = document.createElement('div'); e.id = 'mizMarks'; e.innerHTML = '<span>DETENTION LEDGER</span><i></i><i></i><i></i><b></b>'; document.body.appendChild(e); } return e; }
+
+/* ===== GG-443: Mizuno fight polish + Aoi battle callouts (Ernest picked take 2 for all three) ===== */
+function mizFinalBlowFx() {
+  var g = $('#game'); if (!g) return;
+  var fl = document.createElement('div'); fl.className = 'miz-ko-flash'; g.appendChild(fl);
+  setTimeout(function () { if (fl.parentNode) fl.remove(); }, 760);
+  var slowed = [];
+  try { slowed = (document.getAnimations ? document.getAnimations() : []).filter(function (a) { return a.playState === 'running'; }); slowed.forEach(function (a) { try { a.playbackRate = 0.35; } catch (e) {} }); } catch (eA) {}
+  ev('mizuno:finalblow:slowmo');
+  setTimeout(function () { slowed.forEach(function (a) { try { a.playbackRate = 1; } catch (e) {} }); ev('mizuno:finalblow:slowmo:end'); }, 700);
+}
+var MIZ_AOI_CALLOUT = {
+  1: { file: 'voice_pack/ch1/aoi/aoi_miz_callout_1.mp3', text: 'Kazan, it\u2019s about to go off. Break it, now!' },
+  2: { file: 'voice_pack/ch1/aoi/aoi_miz_callout_2.mp3', text: 'He\u2019s winding up. Guard, Kazan!' },
+  3: { file: 'voice_pack/ch1/aoi/aoi_miz_callout_3.mp3', text: 'He\u2019s open. Hit him!' }
+};
+var MIZ_AOI_GAIN = 0.58; /* battle callout range 0.55-0.60; no BGM ducking */
+function mizAoiCallout(n) {
+  if (!mizIsOn() || !MZB) return false;
+  MZB.aoiCalled = MZB.aoiCalled || {};
+  if (MZB.aoiCalled[n]) return false;
+  MZB.aoiCalled[n] = true;
+  var c = MIZ_AOI_CALLOUT[n];
+  try { if (root.AUDIO && root.AUDIO.playFile) root.AUDIO.playFile(c.file, { gain: MIZ_AOI_GAIN }); } catch (eP) {}
+  try { var _te = document.getElementById('mizTell'); ev('mizuno:aoi:callout:' + n + ':tell:' + ((_te && _te.textContent) || '').replace(/\s+/g, ' ').slice(0, 90)); } catch (eT) { ev('mizuno:aoi:callout:' + n); }
+  try {
+    var cap = document.getElementById('mizAoiCap');
+    if (!cap) { cap = document.createElement('div'); cap.id = 'mizAoiCap'; document.body.appendChild(cap); }
+    cap.innerHTML = '<b>Aoi</b>' + c.text; cap.classList.add('on');
+    clearTimeout(cap._t); cap._t = setTimeout(function () { cap.classList.remove('on'); }, n === 1 ? 3600 : n === 2 ? 3000 : 1900);
+  } catch (eC) {}
+  return true;
+}
+function mizAoiCalloutCheck() {
+  if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) return;
+  var e = document.getElementById('mizTell');
+  if (!e || !e.classList.contains('on')) return;
+  var txt = e.textContent || '';
+  if (txt.indexOf('SILENCE IN THE STACKS \u2014 NEXT TURN!') >= 0) mizAoiCallout(1);
+  if (txt.indexOf('SLAM NEXT TURN!') >= 0) mizAoiCallout(2);
+}
 function mizTellSync() {
   if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) { mizTellHide(); return; }
   var e = mizTellEl(), lines = [];
@@ -13318,6 +13372,7 @@ function mizTellSync() {
     else { m.style.top = Math.round(top) + 'px'; m.style.left = '8px'; }
     m.classList.add('on');
   } else m.classList.remove('on');
+  try { mizAoiCalloutCheck(); } catch (eAc3) {}
 }
 function mizTellHide() { var e = document.getElementById('mizTell'); if (e) e.classList.remove('on'); var m = document.getElementById('mizMarks'); if (m) m.classList.remove('on'); }
 /* ---------- fx helpers ---------- */
@@ -13533,7 +13588,7 @@ function mizP2AmbientOn() {
 }
 function mizP2KneelSync() { var l = document.getElementById('mizP2'); if (l && MZB) l.classList.toggle('kneel', !(MZB.crackHp > 0)); }
 function mizFxCleanup() {
-  ['mizFx', 'mizFxTop', 'mizP2', 'mizTell', 'mizMarks'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
+  ['mizFx', 'mizFxTop', 'mizP2', 'mizTell', 'mizMarks', 'mizAoiCap'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
   var st = $('#stage'); if (st) { st.style.transform = ''; st.style.translate = ''; st.style.transformOrigin = ''; st.classList.remove('miz-push'); }
 }
 /* ---------- combo spending on the Mizuno handlers (every combo card consumed, normal combo cost paid) ---------- */
@@ -13633,6 +13688,7 @@ async function mizGuardBreak(step) {
   try { AU.play('guard', { gain: 0.95 }); AU.play('cutin', { gain: 0.65, rate: 1.15 }); } catch (eGb) {}
   try { sparks(195, 520, '#7fefff', 22); sparks(195, 160, '#ffe08a', 18); } catch (eSp) {}
   stageShake();
+  try { hitStopMs(110); ev('mizuno:guardbreak:hitstop'); } catch (eGh) {}
   me.guard = 0;
   ev('hit:0:0');
   ev('mizuno:guardbreak');
@@ -17138,7 +17194,7 @@ async function impactPhase(fx, after) {
     if (e.t === 'hit') {
       if (e.blocked) { floatAt(fe, 'BLOCK ' + e.blocked, 'blk', dy - 18); playGuard(e.side, 0.7); }
       if (e.side === 1 && e.n > 0) rbl('hitEnemy', e.gb || e.brk ? 'gb' : e.n); else if (e.side === 0 && e.n > 0) rbl('takeHit', e.n); else if (e.side === 0 && e.blocked) rbl('guardBlock'); /* v5.3.1 */
-      if (e.n > 0) { floatAt(fe, '\u2212' + e.n, 'neg big', dy); if (!fx.noHurt || fx.sigEnd) figOf(e.side).hurtLock = 0; figOf(e.side).hit = 1; hpRun[e.side] -= e.n; hitPop(e.side, hpRun[e.side] <= 0 && from[e.side] > 0 && !!(after && after[e.side] && after[e.side].hp <= 0)); shakeEl(f, 'hit'); if (e.side === 0 && e.n >= 5 && c2Fight()) heavyHit(e.n); /* v5.1 adult heavy strike */ if (!hurt) { hurt = 1; if (!(fx.card && fx.card.id === 'r_ds') && !fx.noHurt) AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.05 }); } } dy += 22;
+      if (e.n > 0) { var _mzp = !!(ST._mizPunFloat && e.side === 1); floatAt(fe, '\u2212' + e.n, _mzp ? 'neg big mizpun' : 'neg big', dy); if (_mzp) { ST._mizPunFloat = false; try { var _pl = document.querySelectorAll('.float.mizpun'); if (_pl.length) _pl[_pl.length - 1].setAttribute('data-mizpun', '1'); } catch (ePz) {} } if (!fx.noHurt || fx.sigEnd) figOf(e.side).hurtLock = 0; figOf(e.side).hit = 1; hpRun[e.side] -= e.n; hitPop(e.side, hpRun[e.side] <= 0 && from[e.side] > 0 && !!(after && after[e.side] && after[e.side].hp <= 0)); shakeEl(f, 'hit'); if (e.side === 0 && e.n >= 5 && c2Fight()) heavyHit(e.n); /* v5.1 adult heavy strike */ if (!hurt) { hurt = 1; if (!(fx.card && fx.card.id === 'r_ds') && !fx.noHurt) AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.05 }); } } dy += 22;
       ev('hit:' + e.side + ':' + e.n);
     } else if (e.t === 'counter') { floatAt(fe, 'COUNTER \u2212' + e.n, 'neg', -10); figOf(e.side).hit = 1; hpRun[e.side] -= e.n; hitPop(e.side, hpRun[e.side] <= 0 && from[e.side] > 0 && !!(after && after[e.side] && after[e.side].hp <= 0)); shakeEl(f, 'hit'); recoil(e.side, 'slash'); AU.play('clash'); AU.play(hurtOf(e.side), { gain: 0.8, delay: 0.12 }); ev('hit:' + e.side + ':' + e.n); }
     else if (e.t === 'tray') { floatAt(fe, 'TRAY KNOCKED AWAY', 'buf', -44); AU.play('clash', { gain: 0.6 }); ev('match:serve:knock'); }
@@ -17342,6 +17398,7 @@ async function doPlay(si, mv) {
   if (si === 0 && mizIsOn() && MZB.crackHp > 0 && card && (card.t === 'atk' || card.t === 'sig')) { if (MZB.target === 'crack') { await mizHitCrack(card, mv); return; } await mizHitImmune(card, mv); return; }
   var _mizPunish = !!(si === 0 && mizIsOn() && MZB.vuln > 0 && MZB.punish && card && (card.t === 'atk' || card.t === 'sig'));
   if (_mizPunish) { me.buff = (me.buff | 0) + MIZ_CFG.punishBonus; }
+  ST._mizPunFloat = !!_mizPunish;
   if (si === 0 && maiIsOn() && MAB.canvasHp > 0 && card && (card.t === 'atk' || card.t === 'sig')) { if (MAB.target === 'canvas') { await maiHitCanvas(card, mv); return; } await maiHitImmune(card, mv); return; }
   if (si === 0 && kurIsOn() && KUB.mit > 0 && card && (card.t === 'atk' || card.t === 'sig')) { await kurHitMitigation(card, mv); return; }
   if (si === 0 && banIsOn() && BAN.guard > 0 && card && (card.t === 'atk' || card.t === 'sig')) { await banHitSprintGuard(card, mv); return; }
@@ -17430,10 +17487,10 @@ async function doPlay(si, mv) {
   AU.duck(false);
   addLog((si === 0 ? '' : '<b class="e">' + foeName(chId).split(' ')[0] + ':</b> ') + fx.text.replace(/ \u00b7 new hand, \+\d+ spirit/, ''));
   ev('board:' + card.id); if (si === 0) sbEchoFx(fx, si); if (fx.sb) await sbBreakFx(fx.sb); /* v6.5.16 */
-  if (si === 0 && mizIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { mizFlashSprite(); if (MZB.crackHp <= 0 && !MZB.ko && b.s[1].hp >= 0) mizMonsterHurt(!!(mv.combo && mv.combo.length > 1) || !!mv.sig || !!_mizPunish); /* GG-431: kneeling / open monster body hit */ if (MZB.crackHp <= 0 && mv.combo && mv.combo.length > 1) mizClearMarks(mv.combo.length, false); /* GG-431 final: kneeling Double/Triple: full damage + ledger clear */ if (_mizPunish) { ev('mizuno:punish:hit'); try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +' + MIZ_CFG.punishBonus + '!', 'sbecho', -48); } catch (eMp) {} } else if (MZB.crackHp <= 0 && MZB.vuln > 0) { ev('mizuno:kneel:normal:hit'); } }
+  if (si === 0 && mizIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { mizFlashSprite(); if (MZB.crackHp <= 0 && !MZB.ko && b.s[1].hp >= 0) mizMonsterHurt(!!(mv.combo && mv.combo.length > 1) || !!mv.sig || !!_mizPunish); /* GG-431: kneeling / open monster body hit */ if (MZB.crackHp <= 0 && mv.combo && mv.combo.length > 1) mizClearMarks(mv.combo.length, false); /* GG-431 final: kneeling Double/Triple: full damage + ledger clear */ if (_mizPunish) { ev('mizuno:punish:hit'); try { hitStopMs(100); stageShake(); ev('mizuno:punish:hitstop'); } catch (ePh) {}  try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +' + MIZ_CFG.punishBonus + '!', 'sbecho', -48); } catch (eMp) {} } else if (MZB.crackHp <= 0 && MZB.vuln > 0) { ev('mizuno:kneel:normal:hit'); } }
   if (gkIsOn() && GKB.phase === 1 && b.s[1].hp <= 160) { b.s[1].hp = 160; b.over = false; b.winner = null; }
   if (gkIsOn() && GKB.phase === 2 && b.s[1].hp <= 85) { b.s[1].hp = 85; b.over = false; b.winner = null; }
-  if (b.over) { if (mizIsOn() && b.winner === 0) { MZB.ko = true; mizSync(); } if (maiIsOn() && b.winner === 0) { MAB.ko = true; maiSync(); } if (kurIsOn() && b.winner === 0) { KUB.ko = true; kurSync(); } if (banIsOn() && b.winner === 0) { BAN.ko = true; banSync(); } if (gkIsOn() && b.winner === 0) { GKB.ko = true; gkSync(); } ST.shown = null; await koPhase(); return; }
+  if (b.over) { if (mizIsOn() && b.winner === 0) { MZB.ko = true; mizSync(); try { mizFinalBlowFx(); } catch (eFb) {} } if (maiIsOn() && b.winner === 0) { MAB.ko = true; maiSync(); } if (kurIsOn() && b.winner === 0) { KUB.ko = true; kurSync(); } if (banIsOn() && b.winner === 0) { BAN.ko = true; banSync(); } if (gkIsOn() && b.winner === 0) { GKB.ko = true; gkSync(); } ST.shown = null; await koPhase(); return; }
   if (si === 0 && mizIsOn() && MZB.vuln > 0 && b.s[1].hp > 0) { MZB.vuln--; mizSetPose('kneel'); if (!MZB.p2 && b.s[1].hp <= MIZ_CFG.p2Threshold) { await mizPhase2(); } else if (MZB.vuln > 0) { b.s[1].stun = 1; mizTellSyncSafe(); } else { MZB.punish = false; await mizReformCrack(); } } else if (mizIsOn() && !MZB.p2 && b.s[1].hp > 0 && b.s[1].hp <= MIZ_CFG.p2Threshold) { await mizPhase2(); }
   if (_kurHpPre >= 0 && kurIsOn() && b.s[1].hp > _kurHpPre) { b.s[1].hp = _kurHpPre; render(false); }
   if (si === 0 && maiIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { maiFlashSprite(); if (_maiPunish) { try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +6!', 'sbecho', -48); } catch (eMp) {} } }
