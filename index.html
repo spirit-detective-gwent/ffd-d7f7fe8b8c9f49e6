@@ -12810,6 +12810,7 @@ function mizSync() {
   if (br) br.classList.toggle('on', !alive || MZB.target === 'boss');
   if (ib) ib.classList.toggle('off', !alive || !!MZB.ko);
   var sp = $('#mizSprite');
+  if (sp && MZB.pose === 'kneel' && root.FFF_BRUISE) { var ksrc = root.FFF_BRUISE.subbossUrl(MIZ_ART.kneel, 'mizuno_kneeling_vulnerable.webp'); if (sp.getAttribute('src') !== ksrc) sp.setAttribute('src', ksrc); }
   if (sp && MZB.ko) sp.classList.add('ko');
 }
 function mizInit() {
@@ -17320,7 +17321,7 @@ async function doPlay(si, mv) {
   if (gkIsOn() && GKB.phase === 2 && b.s[1].hp <= 85) { b.s[1].hp = 85; b.over = false; b.winner = null; }
   if (si === 0 && mizIsOn() && !MZB.p2 && b.s[1].hp <= MIZ_FLOOR) { if (b.s[1].hp < MIZ_FLOOR) b.s[1].hp = MIZ_FLOOR; if (b.over && b.winner === 0) { b.over = false; b.winner = null; } } /* GG-431: HP floor at 34 in Phase 1 */
   if (b.over) { if (mizIsOn() && b.winner === 0) { MZB.ko = true; mizSync(); } if (maiIsOn() && b.winner === 0) { MAB.ko = true; maiSync(); } if (kurIsOn() && b.winner === 0) { KUB.ko = true; kurSync(); } if (banIsOn() && b.winner === 0) { BAN.ko = true; banSync(); } if (gkIsOn() && b.winner === 0) { GKB.ko = true; gkSync(); } ST.shown = null; await koPhase(); return; }
-  if (si === 0 && mizIsOn() && MZB.vuln > 0 && b.s[1].hp > 0) { MZB.vuln--; if (!MZB.p2 && b.s[1].hp <= 34) { await mizPhase2(); } else if (MZB.vuln > 0) { b.s[1].stun = 1; mizSetPose('kneel'); } else { await mizReformCrack(); } } else if (mizIsOn() && !MZB.p2 && b.s[1].hp > 0 && b.s[1].hp <= 34) { await mizPhase2(); }
+  if (si === 0 && mizIsOn() && MZB.vuln > 0 && b.s[1].hp > 0) { MZB.vuln--; mizSetPose('kneel'); if (!MZB.p2 && b.s[1].hp <= 34) { await mizPhase2(); } else if (MZB.vuln > 0) { b.s[1].stun = 1; } else { await mizReformCrack(); } } else if (mizIsOn() && !MZB.p2 && b.s[1].hp > 0 && b.s[1].hp <= 34) { await mizPhase2(); }
   if (_kurHpPre >= 0 && kurIsOn() && b.s[1].hp > _kurHpPre) { b.s[1].hp = _kurHpPre; render(false); }
   if (si === 0 && maiIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { maiFlashSprite(); if (_maiPunish) { try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +6!', 'sbecho', -48); } catch (eMp) {} } }
   if (si === 0 && kurIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { kurFlashSprite(); if (_kurPunish) { try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +6!', 'sbecho', -48); } catch (eMp) {} } }
