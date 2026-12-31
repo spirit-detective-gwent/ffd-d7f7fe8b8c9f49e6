@@ -29043,6 +29043,7 @@ function heavyLabel(id, ctx) {
   return null;
 }
 /* PHASE1_INTRO_WORLD_JS_BEGIN */
+var MZ_OW_SPIRIT_K = (240 / 256) / (889 / 1135); /* GG-433: Mizuno overworld monster form: body (crown..feet) = his human overworld body height */
 var BOSS_P1_ACT = {
   mb_lib: {
     rgb: '155,75,255', hi: '215,155,255',
@@ -29203,8 +29204,13 @@ function bossPhase1Act(id, done) {
       ev('world:p1act:transform:' + id);
       triggerImpact(false);
       addAura();
-      var h = SPH, w = Math.round(h * cfg.aspect);
+      /* GG-433 (Ernest, Dec 30 2026): the corrupted art carries spirit energy above the hair and below the feet, so drawing the whole image at SPH left the BODY (hair crown y118 to feet y1006 of 1135) at ~67 world px, under Mizuno's human body (240/256 of SPH = 80.6). Scale the whole image so the body matches his human body height; the aura scales with it. Keep the body's feet and centre where the SPH-sized image put them. */
+      var h = SPH * MZ_OW_SPIRIT_K, w = Math.round(h * cfg.aspect), h0 = SPH, w0 = Math.round(h0 * cfg.aspect);
       bs.el.style.width = w + 'px'; bs.el.style.height = h + 'px';
+      (function () { var m = /translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec(bs.el.style.transform || ''); if (!m) return;
+        var footFrac = (1135 - 1007) / 1135; /* image rows below the body's feet */
+        var nx = parseFloat(m[1]) - (w - w0) / 2, ny = parseFloat(m[2]) - (h - h0) * (1 - footFrac);
+        bs.el.style.transform = (bs.el.style.transform || '').replace(/translate3d\([^)]*\)/, 'translate3d(' + nx.toFixed(1) + 'px,' + ny.toFixed(1) + 'px,0)'); bs._tf = bs.el.style.transform; })();
       bs.el.style.backgroundImage = 'url(' + cfg.corruptUrl + ')';
       bs.el.style.backgroundSize = '100% 100%'; bs.el.style.backgroundPosition = '50% 100%';
       delete bs.el.dataset.bw; delete bs.el.dataset.cel;
