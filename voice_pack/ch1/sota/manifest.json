@@ -375,6 +375,996 @@
       "source": "gg401_library_missing_lines",
       "text": "My handheld—my Kitsune BOY! They must’ve grabbed it when they dragged me in here—I’ll slip out the back stacks, find me at the Gate Plaza scooter rack after!",
       "mp3": "sota_freed_handheld.mp3"
+    },
+    {
+      "id": "sota_sota_kb2_001",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Don’t— Oh. It’s you. From the library.",
+      "tts_text": "Don't- Oh. It's you. From the library.",
+      "mp3": "sota_sota_kb2_001.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.92,
+        "peak_dbfs": -0.96,
+        "rms_dbfs": -19.17,
+        "clipped_samples": 0,
+        "bytes": 568364
+      },
+      "mp3_bytes": 95660,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_002",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Piano’s cold. That’s all.",
+      "tts_text": "Piano's cold. That's all.",
+      "mp3": "sota_sota_kb2_002.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.36,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.07,
+        "clipped_samples": 0,
+        "bytes": 226604
+      },
+      "mp3_bytes": 38828,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_003",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Six from my class are gone. Every time, the gym gets louder.",
+      "tts_text": "Six from my class are gone. Every time, the gym gets louder.",
+      "mp3": "sota_sota_kb2_003.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.65,
+        "peak_dbfs": -0.93,
+        "rms_dbfs": -18.33,
+        "clipped_samples": 0,
+        "bytes": 446444
+      },
+      "mp3_bytes": 75308,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_004",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "These four notes are Shōnen Showdown’s start-up tune.",
+      "tts_text": "These four notes are Shōnen Showdown's start-up tune.",
+      "mp3": "sota_sota_kb2_004.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.96,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -14.22,
+        "clipped_samples": 0,
+        "bytes": 284204
+      },
+      "mp3_bytes": 48428,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_005",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "My brother and I played it every night. It’s the only thing that still sounds normal.",
+      "tts_text": "My brother and I played it every night. It's the only thing that still sounds normal.",
+      "mp3": "sota_sota_kb2_005.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.82,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -16.76,
+        "clipped_samples": 0,
+        "bytes": 462764
+      },
+      "mp3_bytes": 77996,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_006",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "I saw you fight in the library. Your hands went orange. Like a pilot light.",
+      "tts_text": "I saw you fight in the library. Your hands went orange. Like a pilot light.",
+      "mp3": "sota_sota_kb2_006.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.97,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -17.39,
+        "clipped_samples": 0,
+        "bytes": 477164
+      },
+      "mp3_bytes": 80684,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_007",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "It flared up, then died. Like a beginner in Shōnen Showdown.",
+      "tts_text": "It flared up, then died. Like a beginner in Shōnen Showdown.",
+      "mp3": "sota_sota_kb2_007.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.82,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -16.99,
+        "clipped_samples": 0,
+        "bytes": 462764
+      },
+      "mp3_bytes": 77996,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_008",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Yeah. Clear as day.",
+      "tts_text": "Yeah. Clear as day.",
+      "mp3": "sota_sota_kb2_008.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.84,
+        "peak_dbfs": -0.92,
+        "rms_dbfs": -15.51,
+        "clipped_samples": 0,
+        "bytes": 176684
+      },
+      "mp3_bytes": 30380,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_009",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Beginners blow their whole SUPER meter in one rush. Then they’ve got nothing left.",
+      "tts_text": "Beginners blow their whole SUPER meter in one rush. Then they've got nothing left.",
+      "mp3": "sota_sota_kb2_009.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.5,
+        "peak_dbfs": -0.91,
+        "rms_dbfs": -13.93,
+        "clipped_samples": 0,
+        "bytes": 432044
+      },
+      "mp3_bytes": 73004,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_010",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "My brother says the good fighters hold it. Steady. Till the hit that matters.",
+      "tts_text": "My brother says the good fighters hold it. Steady. Till the hit that matters.",
+      "mp3": "sota_sota_kb2_010.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.38,
+        "peak_dbfs": -0.96,
+        "rms_dbfs": -17.75,
+        "clipped_samples": 0,
+        "bytes": 516524
+      },
+      "mp3_bytes": 87212,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_011",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "…Can you beat whatever’s doing this?",
+      "tts_text": "...Can you beat whatever's doing this?",
+      "mp3": "sota_sota_kb2_011.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.28,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -14.68,
+        "clipped_samples": 0,
+        "bytes": 218924
+      },
+      "mp3_bytes": 37292,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_012",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "My brother’s Kitsune BOY. The Shōnen Showdown edition.",
+      "tts_text": "My brother's Kitsune BOY. The Shōnen Showdown edition.",
+      "mp3": "sota_sota_kb2_012.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.35,
+        "peak_dbfs": -0.94,
+        "rms_dbfs": -17.71,
+        "clipped_samples": 0,
+        "bytes": 513644
+      },
+      "mp3_bytes": 86444,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_013",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "The teachers took it. It’s in the Staff Room confiscation box.",
+      "tts_text": "The teachers took it. It's in the Staff Room confiscation box.",
+      "mp3": "sota_sota_kb2_013.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.8,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -18.01,
+        "clipped_samples": 0,
+        "bytes": 364844
+      },
+      "mp3_bytes": 61868,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_014",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Could you get it back? Please?",
+      "tts_text": "Could you get it back? Please?",
+      "mp3": "sota_sota_kb2_014.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.24,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -17.16,
+        "clipped_samples": 0,
+        "bytes": 215084
+      },
+      "mp3_bytes": 36908,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_015",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "He made me promise to keep it safe. I tried to go in. Twice. My legs wouldn’t.",
+      "tts_text": "He made me promise to keep it safe. I tried to go in. Twice. My legs wouldn't.",
+      "mp3": "sota_sota_kb2_015.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.12,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -18.89,
+        "clipped_samples": 0,
+        "bytes": 587564
+      },
+      "mp3_bytes": 98732,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_016",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Janitor’s key. I borrowed it. And bring yourselves back too. Okay?",
+      "tts_text": "Janitor's key. I borrowed it. And bring yourselves back too. Okay?",
+      "mp3": "sota_sota_kb2_016.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.47,
+        "peak_dbfs": -0.96,
+        "rms_dbfs": -17.1,
+        "clipped_samples": 0,
+        "bytes": 525164
+      },
+      "mp3_bytes": 88364,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_017",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Okay. …Thanks for sitting with me.",
+      "tts_text": "Okay. ...Thanks for sitting with me.",
+      "mp3": "sota_sota_kb2_017.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.81,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -17.56,
+        "clipped_samples": 0,
+        "bytes": 269804
+      },
+      "mp3_bytes": 46124,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_018",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "You’re back. Both of you. …Good.",
+      "tts_text": "You're back. Both of you. ...Good.",
+      "mp3": "sota_sota_kb2_018.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.01,
+        "peak_dbfs": -1.08,
+        "rms_dbfs": -21.22,
+        "clipped_samples": 0,
+        "bytes": 385004
+      },
+      "mp3_bytes": 65324,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_019",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "And the box?",
+      "tts_text": "And the box?",
+      "mp3": "sota_sota_kb2_019.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.58,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -17.35,
+        "clipped_samples": 0,
+        "bytes": 151724
+      },
+      "mp3_bytes": 26156,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_020",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "The tape’s mine. I dropped it my first week. He didn’t even yell.",
+      "tts_text": "The tape's mine. I dropped it my first week. He didn't even yell.",
+      "mp3": "sota_sota_kb2_020.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.39,
+        "peak_dbfs": -1.05,
+        "rms_dbfs": -18.29,
+        "clipped_samples": 0,
+        "bytes": 421484
+      },
+      "mp3_bytes": 71084,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_021",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "My brother taught me on this. Every night, till he got sick.",
+      "tts_text": "My brother taught me on this. Every night, till he got sick.",
+      "mp3": "sota_sota_kb2_021.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.23,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -19.34,
+        "clipped_samples": 0,
+        "bytes": 406124
+      },
+      "mp3_bytes": 68780,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_022",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Sundays I visit. I tell him I’m winning.",
+      "tts_text": "Sundays I visit. I tell him I'm winning.",
+      "mp3": "sota_sota_kb2_022.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.98,
+        "peak_dbfs": -0.94,
+        "rms_dbfs": -14.73,
+        "clipped_samples": 0,
+        "bytes": 286124
+      },
+      "mp3_bytes": 48812,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_023",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "…I wasn’t. Not till now.",
+      "tts_text": "...I wasn't. Not till now.",
+      "mp3": "sota_sota_kb2_023.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.68,
+        "peak_dbfs": -1.06,
+        "rms_dbfs": -18.5,
+        "clipped_samples": 0,
+        "bytes": 257324
+      },
+      "mp3_bytes": 43820,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_024",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "I’ll tell him someone brave got it back.",
+      "tts_text": "I'll tell him someone brave got it back.",
+      "mp3": "sota_sota_kb2_024.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.8,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -15.5,
+        "clipped_samples": 0,
+        "bytes": 268844
+      },
+      "mp3_bytes": 45740,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_025",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Keep the other one, Ryo. You’ve earned it. Now we can link up.",
+      "tts_text": "Keep the other one, Ryo. You've earned it. Now we can link up.",
+      "mp3": "sota_sota_kb2_025.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.01,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -15.77,
+        "clipped_samples": 0,
+        "bytes": 385004
+      },
+      "mp3_bytes": 65324,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_026",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Did it flare?",
+      "tts_text": "Did it flare?",
+      "mp3": "sota_sota_kb2_026.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.0,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -14.52,
+        "clipped_samples": 0,
+        "bytes": 96044
+      },
+      "mp3_bytes": 16940,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_027",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "My brother says Shōnen Showdown reads the player, not the buttons.",
+      "tts_text": "My brother says Shōnen Showdown reads the player, not the buttons.",
+      "mp3": "sota_sota_kb2_027.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.96,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -14.93,
+        "clipped_samples": 0,
+        "bytes": 380204
+      },
+      "mp3_bytes": 64172,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_028",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Win, and that fire learns to hold. Like a meter you don’t waste.",
+      "tts_text": "Win, and that fire learns to hold. Like a meter you don't waste.",
+      "mp3": "sota_sota_kb2_028.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.35,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -17.95,
+        "clipped_samples": 0,
+        "bytes": 609644
+      },
+      "mp3_bytes": 102572,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_029",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "I’ll be watching every match.",
+      "tts_text": "I'll be watching every match.",
+      "mp3": "sota_sota_kb2_029.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.29,
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -15.14,
+        "clipped_samples": 0,
+        "bytes": 219884
+      },
+      "mp3_bytes": 37676,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_030",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Okay. Shake it awake, B and A on the title. Pick a fighter.",
+      "tts_text": "Okay. Shake it awake, B and A on the title. Pick a fighter.",
+      "mp3": "sota_sota_kb2_030.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.23,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.67,
+        "clipped_samples": 0,
+        "bytes": 406124
+      },
+      "mp3_bytes": 68780,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_031",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "My brother taught me this. Left side moves, A hits, B guards.",
+      "tts_text": "My brother taught me this. Left side moves, A hits, B guards.",
+      "mp3": "sota_sota_kb2_031.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.17,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -16.27,
+        "clipped_samples": 0,
+        "bytes": 496364
+      },
+      "mp3_bytes": 83756,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_032",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "My brother says guard eats the hit, then you punish. Fill the meter and your SUPER goes off.",
+      "tts_text": "My brother says guard eats the hit, then you punish. Fill the meter and your SUPER goes off.",
+      "mp3": "sota_sota_kb2_032.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.78,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -16.51,
+        "clipped_samples": 0,
+        "bytes": 650924
+      },
+      "mp3_bytes": 109484,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_033",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "He says that’s the whole game. The rest is reading people.",
+      "tts_text": "He says that's the whole game. The rest is reading people.",
+      "mp3": "sota_sota_kb2_033.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.34,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -17.23,
+        "clipped_samples": 0,
+        "bytes": 416684
+      },
+      "mp3_bytes": 70316,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_034",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Anyone who plays has a gold ring on their chat bubble now. Beat them. I’ll tell you what I see.",
+      "tts_text": "Anyone who plays has a gold ring on their chat bubble now. Beat them. I'll tell you what I see.",
+      "mp3": "sota_sota_kb2_034.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.96,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -15.12,
+        "clipped_samples": 0,
+        "bytes": 572204
+      },
+      "mp3_bytes": 96428,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_035",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "But first, me. And don’t think I’m going easy on you.",
+      "tts_text": "But first, me. And don't think I'm going easy on you.",
+      "mp3": "sota_sota_kb2_035.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.2,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -16.72,
+        "clipped_samples": 0,
+        "bytes": 403244
+      },
+      "mp3_bytes": 68012,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_036",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Loser buys my soda.",
+      "tts_text": "Loser buys my soda.",
+      "mp3": "sota_sota_kb2_036.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.94,
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -14.99,
+        "clipped_samples": 0,
+        "bytes": 186284
+      },
+      "mp3_bytes": 31916,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_037",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "I saw the glow, Ryo. It showed up while you were playing.",
+      "tts_text": "I saw the glow, Ryo. It showed up while you were playing.",
+      "mp3": "sota_sota_kb2_037.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.71,
+        "peak_dbfs": -0.93,
+        "rms_dbfs": -15.6,
+        "clipped_samples": 0,
+        "bytes": 356204
+      },
+      "mp3_bytes": 60332,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_038",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "Play it whenever you can.",
+      "tts_text": "Play it whenever you can.",
+      "mp3": "sota_sota_kb2_038.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.05,
+        "peak_dbfs": -0.92,
+        "rms_dbfs": -15.02,
+        "clipped_samples": 0,
+        "bytes": 196844
+      },
+      "mp3_bytes": 33836,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_039",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "Then use it. You’ll hit harder if you practice. I saw that much.",
+      "tts_text": "Then use it. You'll hit harder if you practice. I saw that much.",
+      "mp3": "sota_sota_kb2_039.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.68,
+        "peak_dbfs": -1.09,
+        "rms_dbfs": -16.29,
+        "clipped_samples": 0,
+        "bytes": 449324
+      },
+      "mp3_bytes": 75692,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_040",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "I saw it, Ryo. The glow lasted longer than a pulse.",
+      "tts_text": "I saw it, Ryo. The glow lasted longer than a pulse.",
+      "mp3": "sota_sota_kb2_040.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.0,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -14.84,
+        "clipped_samples": 0,
+        "bytes": 384044
+      },
+      "mp3_bytes": 64940,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_041",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "Play it in the gaps.",
+      "tts_text": "Play it in the gaps.",
+      "mp3": "sota_sota_kb2_041.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.62,
+        "peak_dbfs": -1.03,
+        "rms_dbfs": -16.89,
+        "clipped_samples": 0,
+        "bytes": 155564
+      },
+      "mp3_bytes": 26924,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_042",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "Five minutes is enough to see what changes.",
+      "tts_text": "Five minutes is enough to see what changes.",
+      "mp3": "sota_sota_kb2_042.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.42,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -15.42,
+        "clipped_samples": 0,
+        "bytes": 232364
+      },
+      "mp3_bytes": 39596,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_043",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "I saw the glow, Ryo.",
+      "tts_text": "I saw the glow, Ryo.",
+      "mp3": "sota_sota_kb2_043.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.82,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -17.01,
+        "clipped_samples": 0,
+        "bytes": 174764
+      },
+      "mp3_bytes": 29996,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_044",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "When you can, play it.",
+      "tts_text": "When you can, play it.",
+      "mp3": "sota_sota_kb2_044.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.65,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -15.79,
+        "clipped_samples": 0,
+        "bytes": 158444
+      },
+      "mp3_bytes": 27308,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "sota_sota_kb2_045",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.after",
+      "source_kind": "dlg",
+      "text": "I know. That’s why it matters.",
+      "tts_text": "I know. That's why it matters.",
+      "mp3": "sota_sota_kb2_045.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.46,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -18.59,
+        "clipped_samples": 0,
+        "bytes": 332204
+      },
+      "mp3_bytes": 56492,
+      "category": "story",
+      "voice_id": "w3mBHLyYangSOFW2UxS1",
+      "model_id": "eleven_v3"
     }
   ],
   "by_text": {
@@ -467,6 +1457,231 @@
       "mp3": "sota_bark_07.mp3",
       "kind": "bark",
       "id": "sota_bark_07"
+    },
+    "Don’t— Oh. It’s you. From the library.": {
+      "id": "sota_sota_kb2_001",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_001.mp3"
+    },
+    "Piano’s cold. That’s all.": {
+      "id": "sota_sota_kb2_002",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_002.mp3"
+    },
+    "Six from my class are gone. Every time, the gym gets louder.": {
+      "id": "sota_sota_kb2_003",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_003.mp3"
+    },
+    "These four notes are Shōnen Showdown’s start-up tune.": {
+      "id": "sota_sota_kb2_004",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_004.mp3"
+    },
+    "My brother and I played it every night. It’s the only thing that still sounds normal.": {
+      "id": "sota_sota_kb2_005",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_005.mp3"
+    },
+    "I saw you fight in the library. Your hands went orange. Like a pilot light.": {
+      "id": "sota_sota_kb2_006",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_006.mp3"
+    },
+    "It flared up, then died. Like a beginner in Shōnen Showdown.": {
+      "id": "sota_sota_kb2_007",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_007.mp3"
+    },
+    "Yeah. Clear as day.": {
+      "id": "sota_sota_kb2_008",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_008.mp3"
+    },
+    "Beginners blow their whole SUPER meter in one rush. Then they’ve got nothing left.": {
+      "id": "sota_sota_kb2_009",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_009.mp3"
+    },
+    "My brother says the good fighters hold it. Steady. Till the hit that matters.": {
+      "id": "sota_sota_kb2_010",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_010.mp3"
+    },
+    "…Can you beat whatever’s doing this?": {
+      "id": "sota_sota_kb2_011",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_011.mp3"
+    },
+    "My brother’s Kitsune BOY. The Shōnen Showdown edition.": {
+      "id": "sota_sota_kb2_012",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_012.mp3"
+    },
+    "The teachers took it. It’s in the Staff Room confiscation box.": {
+      "id": "sota_sota_kb2_013",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_013.mp3"
+    },
+    "Could you get it back? Please?": {
+      "id": "sota_sota_kb2_014",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_014.mp3"
+    },
+    "He made me promise to keep it safe. I tried to go in. Twice. My legs wouldn’t.": {
+      "id": "sota_sota_kb2_015",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_015.mp3"
+    },
+    "Janitor’s key. I borrowed it. And bring yourselves back too. Okay?": {
+      "id": "sota_sota_kb2_016",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_016.mp3"
+    },
+    "Okay. …Thanks for sitting with me.": {
+      "id": "sota_sota_kb2_017",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_017.mp3"
+    },
+    "You’re back. Both of you. …Good.": {
+      "id": "sota_sota_kb2_018",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_018.mp3"
+    },
+    "And the box?": {
+      "id": "sota_sota_kb2_019",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_019.mp3"
+    },
+    "The tape’s mine. I dropped it my first week. He didn’t even yell.": {
+      "id": "sota_sota_kb2_020",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_020.mp3"
+    },
+    "My brother taught me on this. Every night, till he got sick.": {
+      "id": "sota_sota_kb2_021",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_021.mp3"
+    },
+    "Sundays I visit. I tell him I’m winning.": {
+      "id": "sota_sota_kb2_022",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_022.mp3"
+    },
+    "…I wasn’t. Not till now.": {
+      "id": "sota_sota_kb2_023",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_023.mp3"
+    },
+    "I’ll tell him someone brave got it back.": {
+      "id": "sota_sota_kb2_024",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_024.mp3"
+    },
+    "Keep the other one, Ryo. You’ve earned it. Now we can link up.": {
+      "id": "sota_sota_kb2_025",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_025.mp3"
+    },
+    "Did it flare?": {
+      "id": "sota_sota_kb2_026",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_026.mp3"
+    },
+    "My brother says Shōnen Showdown reads the player, not the buttons.": {
+      "id": "sota_sota_kb2_027",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_027.mp3"
+    },
+    "Win, and that fire learns to hold. Like a meter you don’t waste.": {
+      "id": "sota_sota_kb2_028",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_028.mp3"
+    },
+    "I’ll be watching every match.": {
+      "id": "sota_sota_kb2_029",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_029.mp3"
+    },
+    "Okay. Shake it awake, B and A on the title. Pick a fighter.": {
+      "id": "sota_sota_kb2_030",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_030.mp3"
+    },
+    "My brother taught me this. Left side moves, A hits, B guards.": {
+      "id": "sota_sota_kb2_031",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_031.mp3"
+    },
+    "My brother says guard eats the hit, then you punish. Fill the meter and your SUPER goes off.": {
+      "id": "sota_sota_kb2_032",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_032.mp3"
+    },
+    "He says that’s the whole game. The rest is reading people.": {
+      "id": "sota_sota_kb2_033",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_033.mp3"
+    },
+    "Anyone who plays has a gold ring on their chat bubble now. Beat them. I’ll tell you what I see.": {
+      "id": "sota_sota_kb2_034",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_034.mp3"
+    },
+    "But first, me. And don’t think I’m going easy on you.": {
+      "id": "sota_sota_kb2_035",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_035.mp3"
+    },
+    "Loser buys my soda.": {
+      "id": "sota_sota_kb2_036",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_036.mp3"
+    },
+    "I saw the glow, Ryo. It showed up while you were playing.": {
+      "id": "sota_sota_kb2_037",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_037.mp3"
+    },
+    "Play it whenever you can.": {
+      "id": "sota_sota_kb2_038",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_038.mp3"
+    },
+    "Then use it. You’ll hit harder if you practice. I saw that much.": {
+      "id": "sota_sota_kb2_039",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_039.mp3"
+    },
+    "I saw it, Ryo. The glow lasted longer than a pulse.": {
+      "id": "sota_sota_kb2_040",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_040.mp3"
+    },
+    "Play it in the gaps.": {
+      "id": "sota_sota_kb2_041",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_041.mp3"
+    },
+    "Five minutes is enough to see what changes.": {
+      "id": "sota_sota_kb2_042",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_042.mp3"
+    },
+    "I saw the glow, Ryo.": {
+      "id": "sota_sota_kb2_043",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_043.mp3"
+    },
+    "When you can, play it.": {
+      "id": "sota_sota_kb2_044",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_044.mp3"
+    },
+    "I know. That’s why it matters.": {
+      "id": "sota_sota_kb2_045",
+      "kind": "line",
+      "mp3": "sota_sota_kb2_045.mp3"
     }
   },
   "scope": "Chapter 1 story lines only. Optional handheld/tipster exploration thread is not fully voiced; mood barks cover optional talks."

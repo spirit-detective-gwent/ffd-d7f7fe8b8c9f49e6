@@ -32028,7 +32028,7 @@ var PT_ANGRY_SC = {}, PT_VS_CALM = { genji: 1, nurse: 1, tsukikage: 1 };
 ['haru', 'tome', 'gekko', 'fc_kame', 'endo', 'ns_hire_hiro', 'gshirata', 'gsueda', 'gssaito', 'gsnaka', 'gachakid', 'fence', 'moku', 'fence3', 'ckhostess', 'graycoat', 'j6_prize', 'izp_fish', 'izp_net', 'izp_hat', 'npc3_kid'].forEach(function (k) { PT_POSS[k] = 'portraits/' + k + '_possessed_hi.webp'; });
 (function () { var M = { j6_sayo: 'ckhostess', izp_dock: 'fence', izp_old: 'hon', izp_sal: 'ono', izp_gray: 'graycoat', j6_prize: 'j6_prize', izp_fish: 'izp_fish', izp_net: 'izp_net', izp_hat: 'izp_hat', npc3_kid: 'npc3_kid' }; Object.keys(M).forEach(function (id) { PT_PAINT[id] = M[id]; PT_HAS[M[id] + '_neutral'] = 1; }); })();
 function ptLK(s) { return String(s == null ? '' : s).replace(/\{[^}]*\}/g, '').replace(/<[^>]*>/g, '').replace(/[^A-Za-z0-9]+/g, ' ').trim(); }
-var PT_LINE_MOOD = { sota: [["I signed the petition", "worried"], ["Oh. It", "scared"], ["People keep getting taken", "worried"], ["I keep playing these four notes", "sad"], ["Can you beat it?", "worried"], ["Thanks for sitting with me", "smile"], ["That s the start-up tune", "sheepish"], ["Could you get it back?", "worried"], ["It s not just the game", "worried"], ["I was too scared to go in", "scared"], ["the janitor", "sheepish"], ["Staff Walk, the Staff Room building. You", "smile"], ["get them out. Please.", "worried"], ["Did you check every room?", "worried"], ["Okay. Okay. Go ahead.", "worried"], ["Did you get it? Was anybody", "worried"], ["=Oh", "sad"], ["I lied. I", "sad"], ["I couldn", "sad"], ["You d have said no", "sad"], ["It was my brother", "sad"], ["He s in the hospital", "sad"], ["I didn t want to tell him", "sad"], ["A Kitsune BOY. With the cartridge in.", "smile"], ["Play one with me", "sheepish"], ["Just a minute. Take your mind off things.", "smile"], ["Shake it awake", "happy"], ["Left side moves", "happy"], ["Guard eats the hit", "fired"], ["That s the whole game", "smile"], ["gold ring on their chat bubble", "happy"], ["But first", "happy"], ["One match. Just one.", "sheepish"], ["pick who you", "smile"], ["you promised me a quick match", "sheepish"], ["You came back. The nurse said stay", "smile"], ["Gossip, or a match?", "happy"], ["Back already?", "smile"], ["circled her own name", "worried"], ["The tea s still warm", "worried"], ["Mio counts the hums", "sheepish"], ["Which is worse", "sad"], ["counting the cots", "sad"], ["The teachers took my Kitsune BOY", "sad"], ["Staff Room building, on Staff Walk", "smile"], ["Rematch? Loser buys the soda.", "happy"], ["You found one too?", "happy"], ["Back for another round?", "happy"], ["broke. Play for fun?", "sheepish"], ["Lunch money on it", "happy"], ["=Hey", "smile"], ["Close one.", "smile"], ["I taught you this game like an hour ago", "sheepish"], ["Quick pokes, never overreach", "happy"], ["I can t beat him. Not once.", "worried"], ["using a cheat or something", "fired"], ["Sorry again about the trapped thing", "sheepish"], ["Too quiet on my own", "smile"], ["=Deal", "smile"], ["=Deal Rematch", "fired"], ["Still practicing", "fired"], ["The drum stopped", "worried"], ["I kept tapping the four notes", "sheepish"], ["quiet by the Music Room now", "smile"], ["He said thirteen", "scared"], ["extra bread once", "sad"], ["=I ate it", "sad"], ["Vending machine onigiri", "sheepish"], ["Everybody says the gym", "worried"], ["You still owe me a rematch", "fired"], ["Come back after the gym", "fired"], ["I gave her my bread", "smile"], ["Before you go back out", "smile"], ["I was saving it for after I beat you", "smile"], ["Drink it when it gets bad", "worried"], ["My brother", "smile"], ["=Don t lose", "happy"], ["Can I see it?", "smile"], ["You kept it safe", "smile"], ["I got my handheld back", "sheepish"], ["Heavy. Looks like", "happy"], ["Gouki s moveset", "happy"], ["Rematch tomorrow", "fired"], ["=Deal", "happy"], ["he won t believe it", "smile"], ["Who are y", "surprised"], ["=It s gone", "sad"], ["not even mine", "sad"], ["Doesn t matter", "sad"]].map(function (r) { var ex = r[0].charAt(0) === '='; return [ptLK(ex ? r[0].slice(1) : r[0]), r[1], ex]; }) };
+var PT_LINE_MOOD = { sota: [["Don t Oh It s you From the library", "scared", 1], ["Piano s cold That s all", "scared", 1], ["Six from my class are gone Every time the gym gets louder", "worried", 1], ["These four notes are Sh nen Showdown s start up tune", "sad", 1], ["My brother and I played it every night It s the only thing that still sounds normal", "sad", 1], ["I saw you fight in the library Your hands went orange Like a pilot light", "surprised", 1], ["It flared up then died Like a beginner in Sh nen Showdown", "smile", 1], ["Yeah Clear as day", "smile", 1], ["Beginners blow their whole SUPER meter in one rush Then they ve got nothing left", "smile", 1], ["My brother says the good fighters hold it Steady Till the hit that matters", "smile", 1], ["Can you beat whatever s doing this", "worried", 1], ["My brother s Kitsune BOY The Sh nen Showdown edition", "sad", 1], ["The teachers took it It s in the Staff Room confiscation box", "worried", 1], ["Could you get it back Please", "worried", 1], ["He made me promise to keep it safe I tried to go in Twice My legs wouldn t", "sad", 1], ["Janitor s key I borrowed it And bring yourselves back too Okay", "sheepish", 1], ["Okay Thanks for sitting with me", "smile", 1], ["You re back Both of you Good", "smile", 1], ["And the box", "worried", 1], ["The tape s mine I dropped it my first week He didn t even yell", "smile", 1], ["My brother taught me on this Every night till he got sick", "sad", 1], ["Sundays I visit I tell him I m winning", "sad", 1], ["I wasn t Not till now", "sad", 1], ["I ll tell him someone brave got it back", "smile", 1], ["Keep the other one Ryo You ve earned it Now we can link up", "smile", 1], ["Did it flare", "surprised", 1], ["My brother says Sh nen Showdown reads the player not the buttons", "smile", 1], ["Win and that fire learns to hold Like a meter you don t waste", "smile", 1], ["I ll be watching every match", "smile", 1], ["Okay Shake it awake B and A on the title Pick a fighter", "happy", 1], ["My brother taught me this Left side moves A hits B guards", "happy", 1], ["My brother says guard eats the hit then you punish Fill the meter and your SUPER goes off", "fired", 1], ["He says that s the whole game The rest is reading people", "smile", 1], ["Anyone who plays has a gold ring on their chat bubble now Beat them I ll tell you what I see", "happy", 1], ["But first me And don t think I m going easy on you", "happy", 1], ["Loser buys my soda", "happy", 1], ["I saw the glow Ryo It showed up while you were playing", "surprised", 1], ["Play it whenever you can", "smile", 1], ["Then use it You ll hit harder if you practice I saw that much", "smile", 1], ["I saw it Ryo The glow lasted longer than a pulse", "surprised", 1], ["Play it in the gaps", "smile", 1], ["Five minutes is enough to see what changes", "smile", 1], ["I saw the glow Ryo", "surprised", 1], ["When you can play it", "smile", 1], ["I know That s why it matters", "smile", 1], ["I signed the petition", "worried"], ["Oh. It", "scared"], ["Thanks for sitting with me", "smile"], ["Could you get it back?", "worried"], ["Staff Walk, the Staff Room building. You", "smile"], ["Did you check every room?", "worried"], ["Okay. Okay. Go ahead.", "worried"], ["Shake it awake", "happy"], ["Left side moves", "happy"], ["Guard eats the hit", "fired"], ["That s the whole game", "smile"], ["gold ring on their chat bubble", "happy"], ["pick who you", "smile"], ["you promised me a quick match", "sheepish"], ["You came back. The nurse said stay", "smile"], ["Gossip, or a match?", "happy"], ["Back already?", "smile"], ["circled her own name", "worried"], ["The tea s still warm", "worried"], ["Mio counts the hums", "sheepish"], ["Which is worse", "sad"], ["counting the cots", "sad"], ["The teachers took my Kitsune BOY", "sad"], ["Staff Room building, on Staff Walk", "smile"], ["Rematch? Loser buys the soda.", "happy"], ["You found one too?", "happy"], ["Back for another round?", "happy"], ["broke. Play for fun?", "sheepish"], ["Lunch money on it", "happy"], ["=Hey", "smile"], ["Close one.", "smile"], ["I taught you this game like an hour ago", "sheepish"], ["Quick pokes, never overreach", "happy"], ["I can t beat him. Not once.", "worried"], ["using a cheat or something", "fired"], ["Sorry again about the trapped thing", "sheepish"], ["Too quiet on my own", "smile"], ["=Deal", "smile"], ["=Deal Rematch", "fired"], ["Still practicing", "fired"], ["The drum stopped", "worried"], ["I kept tapping the four notes", "sheepish"], ["quiet by the Music Room now", "smile"], ["He said thirteen", "scared"], ["extra bread once", "sad"], ["=I ate it", "sad"], ["Vending machine onigiri", "sheepish"], ["Everybody says the gym", "worried"], ["You still owe me a rematch", "fired"], ["Come back after the gym", "fired"], ["I gave her my bread", "smile"], ["Before you go back out", "smile"], ["I was saving it for after I beat you", "smile"], ["Drink it when it gets bad", "worried"], ["My brother", "smile"], ["=Don t lose", "happy"], ["Can I see it?", "smile"], ["You kept it safe", "smile"], ["I got my handheld back", "sheepish"], ["Heavy. Looks like", "happy"], ["Gouki s moveset", "happy"], ["Rematch tomorrow", "fired"], ["=Deal", "happy"], ["he won t believe it", "smile"], ["Who are y", "surprised"], ["=It s gone", "sad"], ["not even mine", "sad"], ["Doesn t matter", "sad"]].map(function (r) { var ex = r[0].charAt(0) === '='; return [ptLK(ex ? r[0].slice(1) : r[0]), r[1], ex]; }) };
 function ptLineMood(who, txt) {
   if (txt == null || typeof ptPaintId !== 'function') return '';
   var id = ptPaintId(who), L = id && PT_LINE_MOOD[id]; if (!L) return '';
@@ -45502,14 +45502,27 @@ var SOTA_X = {
   matchL: [['s_boy', 'Close one. You\u2019ve got good hands, though.'], ['s_boy', '{quiet}It\u2019s brighter when you play. I knew it.{/quiet}']],
   match: [],
   hall: [['', '<p class="dim">From the Music Room, four piano notes. A pause. The same four again.</p>'], ['aoi', 'Someone\u2019s in there.']],
-  scared1: [['', '<p class="dim">Sota sits at the piano, back to the door. He taps four keys. Again.</p>', { keys: 'once' }],
-    ['s_boy', 'Don\u2019t\u2014 Oh. It\u2019s you. From the library.'], ['ryo', 'Arai. You\u2019re shaking.']],
-  scared2: [['', '<p class="dim">Ryo sits down on the floor beside him.</p>'],
-    ['s_boy', 'People keep getting taken. Every time, the gym hums louder.'],
-    ['s_boy', 'I keep playing these four notes. It\u2019s the only thing that still sounds normal.', { keys: 'loop' }],
-    ['s_boy', 'Can you beat it? Whatever\u2019s doing this?'], ['ryo', 'I will.'],
-    ['', '<p class="dim">Sota breathes out. The four notes come again, softer. A game\u2019s start-up tune.</p>', { keys: 'soft' }],
-  ],
+  scared1: [
+      ['', "<p class=\"dim\">Sota sits at the piano, back to the door. He taps four keys. Again.</p>", { keys: "once" }],
+      ["s_boy", "Don’t— Oh. It’s you. From the library."],
+      ["aoi", "Arai. You’re shaking."],
+      ["s_boy", "Piano’s cold. That’s all."]],
+  scared2: [
+      ['', "<p class=\"dim\">Ryo sits down on the floor beside him.</p>"],
+      ["s_boy", "Six from my class are gone. Every time, the gym gets louder."],
+      ["s_boy", "These four notes are Shōnen Showdown’s start-up tune.", { keys: "loop" }],
+      ["s_boy", "My brother and I played it every night. It’s the only thing that still sounds normal."],
+      ["s_boy", "I saw you fight in the library. Your hands went orange. Like a pilot light."],
+      ["s_boy", "It flared up, then died. Like a beginner in Shōnen Showdown."],
+      ["aoi", "You saw that?"],
+      ["s_boy", "Yeah. Clear as day."],
+      ["aoi", "It flares. I keep telling him to keep it under control."],
+      ["s_boy", "Beginners blow their whole SUPER meter in one rush. Then they’ve got nothing left."],
+      ["s_boy", "My brother says the good fighters hold it. Steady. Till the hit that matters."],
+      ["aoi", "…Till the hit that matters."],
+      ["s_boy", "…Can you beat whatever’s doing this?"],
+      ["ryo", "I will."],
+      ['', "<p class=\"dim\">Sota breathes out. The four notes come again, softer. A game’s start-up tune.</p>", { keys: "soft" }]],
   scared3: [['aoi', 'Wait by the nurse, Arai-kun.'], ['s_boy', 'Okay. \u2026Thanks for sitting with me.'], ['', '<p class="dim">He walks out toward the nurse\u2019s hallway.</p>']],
   help: [['s_boy', 'Wait. Before you go back out.'], ['', '<p class="dim">Sota presses a cold Ramune into Ryo\u2019s hand.</p>'], ['@fn', function (nx) { sotaSodaShow('d'); setTimeout(nx, 500); }],
     ['s_boy', 'I was saving it for after I beat you. You\u2019ll need this more than me.'], ['ryo', 'Keep it.'],
@@ -109617,7 +109630,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     haru: [['cafe_stu', 'Vending machine by the nurse ate two of my coins. Bad day for coins.'], ['cafe_stu', 'Class 1-B. Nobody\u2019s taking attendance, so I\u2019m always on time.']],
     yuto: [['yuto', 'Bag work. If I keep my hands busy, I don\u2019t hear the hum.'], ['yuto', 'The mat\u2019s free if you want to train. I\u2019m just warming up.']],
     glitch: [['glitch', '...'], ['glitch', 'You\u2019re standing in my light.']],
-    sota: [['s_boy', 'Sorry again about the trapped thing. Thanks for the game.']] };
+    sota: [['s_boy', 'Thanks for getting my brother’s Kitsune BOY back.']] };
   function hhTaught() { var h = SAVE.hh; return !!(h && h.taught); }
   /* ======================= v6568-hhch2: town customers, second chapter (Erik pt688u) =======================
    * Five regulars in the town shops of the second chapter, real talkable NPCs exactly like the Chapter One challengers: walk-up, name plate, their own portrait, the money
@@ -109744,21 +109757,21 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     accept: { fierce: [['ryo', 'No. Gouki\u2019s still out there. I\u2019m not detouring for a game.'], ['aoi', 'Wait.'], ['ryo', 'People are still getting dragged into that gym, and you want me to fetch a toy?'], ['aoi', 'I said wait. We take the key. I\u2019ll tell you why when I know why.'], ['ryo', 'Tch. Fast, then. I\u2019m not playing once we have it.']],
       strategic: [['ryo', 'We have a trail. I\u2019m not detouring for a game while he\u2019s feeding.'], ['aoi', 'Wait.'], ['ryo', 'Give me one reason that isn\u2019t \u201cbecause he asked.\u201d'], ['aoi', 'I don\u2019t have one yet. That\u2019s why I want to look. We take the key and keep it short.'], ['ryo', 'Your count. We don\u2019t linger.']],
       balanced: [['ryo', 'A game. People are still getting hurt, and you want me to go play one?'], ['aoi', 'Wait. Kazan\u2014'], ['ryo', 'We don\u2019t have time for this.'], ['aoi', 'I know we don\u2019t. I\u2019m asking you to get it anyway. Please.'], ['ryo', '\u2026Fast. The people who need us come first.']] },
-    pick: { fierce: [['aoi', 'Hold on. Give me that.'], ['', '<p class="dim">She turns it over in her hands. Something inside answers Ryo: a faint warm pulse, then quiet.</p>'], ['aoi', 'Your fire just answered it. A little.'], ['ryo', 'It\u2019s a toy.'], ['aoi', 'Maybe. Or maybe it can help you refine that fire. I hate saying that. Take it to Sota by the nurse. Then we move.']],
-      strategic: [['aoi', 'Hold on. Let me see it.'], ['', '<p class="dim">She turns it over in her hands. Something inside answers Ryo: a faint warm pulse, then quiet.</p>'], ['aoi', 'Your fire just answered it. Same rhythm, only faint.'], ['ryo', 'It\u2019s a toy. Explain.'], ['aoi', 'I can\u2019t, yet. Maybe it steadies your fire. Take it to Sota by the nurse. Short stop, then back on the trail.']],
-      balanced: [['aoi', 'Wait. Let me hold it.'], ['', '<p class="dim">She turns it over in her hands. Something inside answers Ryo: a faint warm pulse, then quiet.</p>'], ['aoi', 'Your fire just answered it. A little. I felt it.'], ['ryo', 'A toy answered me?'], ['aoi', 'Maybe it\u2019s more than a toy. It might steady your fire. I\u2019m not sure yet. Let\u2019s take it to Sota by the nurse, and I\u2019ll try not to talk myself out of it on the way.']] },
-    teach: { fierce: [['ryo', 'He taught me a game. Gouki\u2019s still walking.'], ['aoi', 'I know. I don\u2019t like the detour either.'], ['ryo', 'Then say it.'], ['aoi', 'When you play, your fire runs cleaner. I felt it, and I wish I hadn\u2019t. It might keep you from burning yourself out when it counts.'], ['ryo', 'So I play now, and waste less later.'], ['aoi', 'Same hits, less waste. Don\u2019t call it a win for games. Play the matches. Then we go.']],
-      strategic: [['ryo', 'That was his game. Now what\u2019s yours?'], ['aoi', 'Same read as at the pickup. When you play, your energy settles into a rhythm. The more you win, the cleaner the rhythm gets.'], ['ryo', 'And that helps us how?'], ['aoi', 'It should let you chain moves for less. I\u2019ll watch the results. Play the students, I\u2019ll log it, we keep the clock short.']],
-      balanced: [['ryo', 'He taught me. It was\u2026 not nothing.'], ['aoi', 'I felt your energy settle when I touched it. If this helps you reach them without burning out\u2026'], ['ryo', 'Then it\u2019s for them. Not for fun.'], ['aoi', 'For them. I\u2019m only halfway sure. But I\u2019m coming around. We play the matches we can. Then we keep moving.']] },
-    up: { 1: { fierce: [['aoi', 'Don\u2019t look so pleased. I still hate that this works.'], ['ryo', 'Works how?'], ['aoi', '{slow}Your combos should cost you less.{/slow} Doubles {dbl}, triples {tri}. Try not to waste what that saves.']],
-        strategic: [['aoi', 'There. The fire\u2019s tighter. Doubles {dbl}, triples {tri}.'], ['ryo', 'Same hits?'], ['aoi', 'Same hits, cheaper chain. Use it.']],
-        balanced: [['aoi', 'I wasn\u2019t sure. I am now. Your energy\u2019s running cleaner.'], ['ryo', 'So it did help.'], ['aoi', 'Combos cost less: doubles {dbl}, triples {tri}. Spend it like it matters. For them.']] },
-      2: { fierce: [['aoi', 'Again. {slow}Fine.{/slow} Triples {tri} now. Don\u2019t waste what it saves.']],
-        strategic: [['aoi', 'Second step. Triples {tri}. The chain gets cheaper, so your bar goes further.']],
-        balanced: [['aoi', 'It keeps helping. Triples {tri}. I\u2019m further along than I was.']] },
-      3: { fierce: [['aoi', 'Third. {slow}Fine.{/slow} Four-hit chains cost {quad} now, whenever you can use them.']],
-        strategic: [['aoi', 'Third step. Four-hit chains drop to {quad}, whenever we can use them. Same read.']],
-        balanced: [['aoi', 'Third. Four-hit chains cost {quad} now, whenever you can use them. I\u2019m on board. Mostly.']] } } };
+    /* The pickup and first-match scenes carry these conversations; kept empty to avoid duplicate explanations. */
+    pick: { fierce: [], strategic: [], balanced: [] },
+    teach: { fierce: [], strategic: [], balanced: [] },
+    up: { 1: {
+      fierce: [["aoi", "It’s holding longer."], ["ryo", "Works how?"], ["aoi", "Doubles cost less now: {dbl}. Triples cost {tri}. Don’t waste what that saves."]],
+      strategic: [["aoi", "It’s holding longer. Doubles cost less now: {dbl}. Triples cost {tri}."], ["ryo", "Same hits?"], ["aoi", "Same hits, cheaper chain. Use it."]],
+      balanced: [["aoi", "It’s holding longer."], ["ryo", "So it did help."], ["aoi", "Doubles cost less now: {dbl}. Triples cost {tri}. Spend it like it matters. For them."]] },
+      2: {
+      fierce: [["aoi", "Again. It’s holding longer. Triples {tri} now. Don’t waste what it saves."]],
+      strategic: [["aoi", "Second step. It’s holding longer. Triples {tri}. The chain gets cheaper, so your bar goes further."]],
+      balanced: [["aoi", "It’s holding longer. Triples cost less now: {tri}."]] },
+      3: {
+      fierce: [["aoi", "Third. It’s still holding. Four-hit chains cost {quad} now, whenever you can use them."]],
+      strategic: [["aoi", "Third step. It’s still holding. Four-hit chains drop to {quad}, whenever we can use them."]],
+      balanced: [["aoi", "Third. It’s still holding. Four-hit chains cost {quad} now, whenever you can use them."]] } } };
   function hhCl(ex) { return ex.map(function (l) { return l[0] ? [l[0], l[1], { mood: 'neutral' }] : [l[0], l[1]]; }); }
   function hhCondLines(l) { var p = hhPath(), U = COND_L.up[Math.min(3, l)] || COND_L.up[1], a = (U[p] || U.balanced); return hhCl(a.map(function (x) { return [x[0], hhCondFmt(x[1], l)]; })); }
   function hhBoost(st) { var k = Math.max(0, st - 1), a = Math.min(k, 4), b = Math.max(0, k - 4); return { k: 1 + 0.06 * a + 0.03 * b, h: 1 + 0.06 * a + 0.03 * b, s: 1 + 0.04 * a + 0.02 * b }; }
@@ -110336,68 +110349,79 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function kbRsN() { var h = hhS(), r = h.rs || {}; return ['ent', 'staff', 'prin', 'print'].filter(function (k) { return r[k]; }).length; }
   /* Scene 1: "Tell me about the game" (steps 1-2) */
   function kbGive() {
-    var L = [['s_boy', 'That\u2019s the start-up tune. Kitsune BOY. The teachers took mine. It\u2019s in the confiscation box in the Staff Room building.', KB_N],
-      ['s_boy', 'Could you get it back? Please?', KB_N],
-      ['ryo', 'People are getting dragged into that gym. I\u2019m not making a toy run.', KB_N],
-      ['aoi', kbP({ fierce: 'He\u2019s right. Gouki\u2019s still out there.', strategic: 'He\u2019s right. We\u2019re on a trail and it\u2019s still warm.', balanced: 'I\u2019m sorry, Arai-kun. We can\u2019t. Not right now.' }), KB_N],
-      ['s_boy', 'Wait. It\u2019s not just the game. I heard someone calling through the wall in there.', KB_N],
-      ['s_boy', 'I was too scared to go in.', KB_N],
-      ['ryo', 'Heard? Or think you heard?', KB_N]];
-    var X = kbP({
-      fierce: [['ryo', 'He wants it back. He\u2019d say anything.'], ['aoi', 'Maybe. But if he\u2019s not lying, somebody\u2019s stuck behind a door. I can\u2019t walk past that.'], ['ryo', '\u2026Tch. Fast. We don\u2019t stay.']],
-      strategic: [['ryo', 'That\u2019s a guess, not a fact.'], ['aoi', 'It is. But a locked annex full of possessed students could hide someone.'], ['aoi', 'We check every room. Fast.'], ['ryo', 'Fast. Then we\u2019re gone.']],
-      balanced: [['ryo', 'He says that to get what he wants.'], ['aoi', 'Maybe. But what if he\u2019s right? I couldn\u2019t live with it, Kazan. Please.'], ['ryo', '\u2026Fine. We check. Fast.']] });
-    X.forEach(function (x) { L.push([x[0], x[1], KB_N]); });
-    L.push(['s_boy', 'Thank you. Here, the janitor\u2019s key. I borrowed it. Bring it back before he notices.', KB_H]);
-    return L; }
-  function kbRemind() { return [['s_boy', 'Staff Walk, the Staff Room building. You\u2019ve got the key.', KB_N], ['s_boy', 'If you hear anybody in there, get them out. Please.', KB_N]]; }
+    return [
+      ["s_boy", "My brother’s Kitsune BOY. The Shōnen Showdown edition.", KB_N],
+      ["s_boy", "The teachers took it. It’s in the Staff Room confiscation box.", KB_N],
+      ["s_boy", "Could you get it back? Please?", KB_N],
+      ["ryo", "People are getting dragged into that gym. I’m not making a toy run.", KB_N],
+      ["s_boy", "He made me promise to keep it safe. I tried to go in. Twice. My legs wouldn’t.", KB_N],
+      ["aoi", kbP({ fierce: "Kazan. It’s on the way. In and out. Five minutes.", strategic: "Kazan. It’s on our route. Five minutes.", balanced: "Kazan. It’s on the way. Five minutes." }), KB_N],
+      ["ryo", kbP({ fierce: "…Fine. Fast. We don’t stay.", strategic: "…Fine. Five minutes. Then we go.", balanced: "…Fine. Fast." }), KB_N],
+      ["s_boy", "Janitor’s key. I borrowed it. And bring yourselves back too. Okay?", KB_H]]; }
+  function kbRemind() { return [["s_boy", "Staff Walk, the Staff Room building. You’ve got the key.", {"mood": "neutral"}]]; }
   /* Scene 1c: handheld in the bag, rooms not all searched */
   function kbEarly() { return [['s_boy', 'You got it? Did you check every room? Anyone in there?', KB_N], ['ryo', 'Not all of them yet.', KB_N], ['s_boy', '\u2026Okay. Okay. Go ahead.', KB_N]]; }
   /* Scene 2: the pickup (step 3) */
   function kbPickup() {
-    var L = [kbDim('Under the reams of A4, in a shoebox marked \u6ca1\u53ce: a cream handheld, scuffed, taped at the corners.'), kbDim('KITSUNE BOY on the front. A Sh\u014dnen Showdown cartridge still in it.'),
-      ['ryo', 'Here. Sota\u2019s game.', KB_N],
-      kbDim('Under it, a second shoebox. Another cream handheld, clean, no tape. A confiscation slip stapled to the lid: LAST SPRING.'), ['ryo', '\u2026Two?', KB_N],
-      ['aoi', 'The slip\u2019s from last spring. Nobody ever came for that one.', KB_N], kbDim('Only the clean one is warm. A pulse runs up Ryo\u2019s arm, then quiet.'),
-      ['aoi', '\u2026Kazan. Did you feel that?', KB_N], ['ryo', 'It\u2019s a toy.', KB_N], ['aoi', 'Maybe. The spare\u2019s the warm one. Keep hold of both.', KB_N]];
-    if (kbRsN() < 4) L.push(['aoi', 'We said we\u2019d look for anyone trapped. Every room, Kazan.', KB_N], ['ryo', 'Fast.', KB_N]);
+    var L = [
+      kbDim("Under the reams of A4, in a shoebox marked 没収: a cream handheld, scuffed, taped at the corners."),
+      kbDim("KITSUNE BOY, Shōnen Showdown Edition. The cartridge still in it."),
+      ["ryo", "Here. Sota’s game.", KB_N],
+      kbDim("Under it, a second shoebox. Another cream handheld, clean, no tape. A confiscation slip stapled to the lid: LAST SPRING."),
+      ["ryo", "…Two?", KB_N],
+      ["aoi", "Last spring. Nobody ever came back for that one.", KB_N],
+      kbDim("Ryo’s thumb catches the power switch. Four notes. His knuckles glow orange, and for once, it doesn’t flare."),
+      ["aoi", "…Kazan. Did you feel that?", KB_N],
+      ["ryo", "It’s a game.", KB_N],
+      ["aoi", "It didn’t flare. Arai-kun said a real fighter holds it.", KB_N],
+      ["aoi", kbP({ fierce: "Bring both. Let’s ask him now.", strategic: "Bring both. Ask him what it means.", balanced: "Bring both. Ask him." }), KB_N]];
+    if (kbRsN() < 4) L = L.concat([
+      ["aoi", "We still need to search every room, Kazan.", KB_N],
+      ["ryo", "Fast.", KB_N]]);
     return L; }
   /* Scene 3: the "he lied" cutscene lines (step 4); staged by sr.js (kbCine) */
   function kbCine() {
-    var T = { fierce: [['aoi', 'That\u2019s every room, Kazan. Nobody in any of them.'], ['ryo', 'He lied.', 1], ['aoi', 'He was too scared to go in alone. So he made sure somebody would.']],
-      strategic: [['aoi', 'Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.'], ['ryo', 'He lied.', 1], ['aoi', 'He was too scared to go in alone. So he made sure somebody would.']],
-      balanced: [['aoi', 'Every room. Nobody here but the ones who came after us.'], ['ryo', 'He lied.', 1], ['aoi', 'He was too scared to go in alone. So he made sure somebody would.']] };
-    return kbP(T).map(function (x) { return [x[0], x[1], x[2] ? KB_A : KB_N]; }); }
+    var T = {
+      fierce: [["aoi", "That’s every room, Kazan. Nobody in any of them."], ["ryo", "…Not a sound in here."], ["aoi", "Arai-kun couldn’t make himself come in here. Let’s get these back to him."]],
+      strategic: [["aoi", "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us."], ["ryo", "…Not a sound in here."], ["aoi", "Arai-kun couldn’t make himself come in here. Let’s get these back to him."]],
+      balanced: [["aoi", "Every room. Nobody here but the ones who came after us."], ["ryo", "…Not a sound in here."], ["aoi", "Arai-kun couldn’t make himself come in here. Let’s get these back to him."]] };
+    return kbP(T).map(function (x) { return [x[0], x[1], KB_N]; }); }
   /* Scene 4: the turn-in (step 5), first time only; hhSota appends "Go on, pick who you're bringing." */
   function kbTurnIn() {
-    var L = [['s_boy', 'You\u2019re back! Did you get it? Was anybody\u2026', KB_N], ['ryo', 'Nobody. Not in one room.', KB_A], ['s_boy', '\u2026Oh.', KB_N]];
-    kbP({ fierce: [['ryo', 'You sent us in on a lie. People are getting dragged into that gym.', 1], ['ryo', 'And you spent our time on a game.', 1]],
-      strategic: [['ryo', 'You said someone was trapped. You knew no one was.', 1], ['aoi', 'You wanted the door open. That was all.']],
-      balanced: [['ryo', 'You lied about someone\u2019s life to get us in there.', 1], ['aoi', 'We said no because we\u2019re short on time, Arai-kun. You didn\u2019t have to lie.']] }).forEach(function (x) { L.push([x[0], x[1], x[2] ? KB_A : KB_N]); });
-    L.push(['s_boy', 'There was nobody in there. I made it up. I\u2019m sorry.', KB_N], ['s_boy', 'But I saw you in the hall, Ryo. Fighting. Your hands went orange. Like a pilot light.', KB_N], ['s_boy', 'I couldn\u2019t go in by myself. I tried. Twice. So I thought: if anyone comes back out of there, it\u2019s him.', KB_N], ['ryo', 'Tch. Next time, just ask.', KB_N], ['s_boy', '\u2026You\u2019d have said no.', KB_N], ['ryo', 'Yeah. Ask anyway.', KB_N],
-      ['s_boy', 'It was my brother\u2019s. He taught me every night, till he got sick.', KB_N],
-      ['s_boy', 'He\u2019s in the hospital. Sundays I visit. The rest of the week, I\u2019ve got this.', KB_N], ['s_boy', '{quiet}I didn\u2019t want to tell him they took it.{/quiet}', KB_N],
-      ['aoi', kbP({ fierce: 'Then you should have said so.', strategic: 'That reason, you could have given us.', balanced: 'Oh, Arai-kun.' }), KB_N], kbDim('Ryo looks at the tape on its corners. He holds it out without a word.'), ['ryo', '{quiet}Here. Sunday, you tell him you got it back.{/quiet}', KB_N],
-      ['s_boy', 'A Kitsune BOY. With the cartridge in.', KB_H],
-      ['ryo', 'There was a second one in the box. Clean. The slip says last spring.', KB_N], ['s_boy', 'Hold it again\u2026 THAT\u2019s it. That\u2019s the orange. It\u2019s coming off that one.', KB_H], kbDim('A faint orange light rides Ryo\u2019s knuckles, then fades.'), ['ryo', '\u2026You can really see that?', KB_N], ['s_boy', 'That one\u2019s nobody\u2019s. It was waiting. Keep it. Now we can link up.', KB_H],
-      ['s_boy', kbP({ fierce: 'Hey. I know you\u2019re angry. Play one with me?', strategic: 'Hey. Play one with me? You\u2019ve been wound tight since you got here.', balanced: 'Hey. Play one with me? Please. It\u2019s the least I can do.' }), KB_N],
-      ['s_boy', 'Just a minute. Take your mind off things.', KB_N],
-      ['s_boy', 'Okay. Shake it awake, B and A on the title. Pick a fighter.', KB_N],
-      ['s_boy', 'My brother taught me this. Left side moves, A hits, B guards.', KB_N],
-      ['s_boy', 'My brother says guard eats the hit, then you punish. Fill the meter and your SUPER goes off.', KB_N],
-      ['s_boy', 'He says that\u2019s the whole game. The rest is reading people.', KB_N],
-      ['s_boy', 'Everyone who plays has a gold ring on their chat bubble now. Find them.', KB_H], ['s_boy', '{quiet}The more you win, the more it lights up. I\u2019ll tell you who\u2019s next.{/quiet}', KB_N], ['s_boy', 'But first\u2014me. Quick match. Loser buys my soda.', KB_H],
-      ['ryo', 'Every minute here, somebody\u2019s in that gym.', KB_N], ['s_boy', 'One match. Just one.', KB_N], ['aoi', 'Ryo. Wait.', KB_N],
-      kbDim('Aoi draws Ryo a few steps aside, out of Sota\u2019s earshot.'), ['@fn', kbAside]);
-    kbP({ fierce: [['aoi', 'It answered you at the cabinet. If it steadies that fire, I want it steadier.'], ['aoi', 'Try it.'], ['ryo', 'It\u2019s a toy.'], ['aoi', 'Then it costs you a few minutes. Try it.'], ['ryo', '\u2026One match.']],
-      strategic: [['aoi', 'It reacted to you in the Print Room. I want to see what it does.'], ['aoi', 'One round.'], ['ryo', 'And if it does nothing?'], ['aoi', 'Then we lost five minutes, and we know.'], ['ryo', 'One.']],
-      balanced: [['aoi', 'Please, Kazan. Just try it. It answered you. I think it could help.'], ['ryo', '\u2026One match.']] }).forEach(function (x) { L.push([x[0], x[1], KB_N]); });
-    return L; }
+    return [
+      ["s_boy", "You’re back. Both of you. …Good.", KB_N],
+      ["ryo", "Nobody in there. Not in one room.", KB_N],
+      ["s_boy", "And the box?", KB_N],
+      ["ryo", "Two handhelds. The taped one’s yours.", KB_N],
+      ["s_boy", "The tape’s mine. I dropped it my first week. He didn’t even yell.", KB_N],
+      ["s_boy", "My brother taught me on this. Every night, till he got sick.", KB_N],
+      ["s_boy", "Sundays I visit. I tell him I’m winning.", KB_N],
+      ["s_boy", "…I wasn’t. Not till now.", KB_N],
+      ["aoi", kbP({ fierce: "Arai-kun… you didn’t have to carry that alone.", strategic: "Oh, Arai-kun. That was a lot to carry.", balanced: "Oh, Arai-kun." }), KB_N],
+      ["ryo", kbP({ fierce: "Sunday, you tell him straight. You got it back.", strategic: "On Sunday, you tell him you got it back.", balanced: "Sunday, you tell him you got it back." }), KB_N],
+      ["s_boy", "I’ll tell him someone brave got it back.", KB_N],
+      ["s_boy", "Keep the other one, Ryo. You’ve earned it. Now we can link up.", KB_N],
+      ["ryo", "When I switched it on, my hands went orange.", KB_N],
+      ["s_boy", "Did it flare?", KB_N],
+      ["ryo", "…No. For a second, it held.", KB_N],
+      ["aoi", "It held. I’ve never seen it hold.", KB_N],
+      ["s_boy", "My brother says Shōnen Showdown reads the player, not the buttons.", KB_N],
+      ["s_boy", "Win, and that fire learns to hold. Like a meter you don’t waste.", KB_N],
+      ["s_boy", "I’ll be watching every match.", KB_N],
+      ["s_boy", "Okay. Shake it awake, B and A on the title. Pick a fighter.", KB_N],
+      ["s_boy", "My brother taught me this. Left side moves, A hits, B guards.", KB_N],
+      ["s_boy", "My brother says guard eats the hit, then you punish. Fill the meter and your SUPER goes off.", KB_N],
+      ["s_boy", "He says that’s the whole game. The rest is reading people.", KB_N],
+      ["s_boy", "Anyone who plays has a gold ring on their chat bubble now. Beat them. I’ll tell you what I see.", KB_N],
+      ["s_boy", "But first, me. And don’t think I’m going easy on you.", KB_N],
+      ["ryo", "Wouldn’t expect you to.", KB_N],
+      ["s_boy", "Loser buys my soda.", KB_N]]; }
   /* Scene 5: after the FIRST Sota match, win or lose (step 6). hhAfter adds the "step away" narration line first. */
   function kbTeach() {
-    return kbP({ fierce: [['aoi', 'He saw it, Kazan. The glow. Nobody should be able to.'], ['aoi', 'Play it when you can.'], ['ryo', 'Gouki\u2019s got kids in the bleachers.'], ['aoi', 'And you\u2019ll hit him harder for it. Use it.'], ['ryo', '\u2026Between fights.']],
-      strategic: [['aoi', 'He saw it. Which means it\u2019s more than a pulse.'], ['aoi', 'Play it in the gaps.'], ['ryo', 'Five minutes. Not one more.'], ['aoi', 'Five minutes that keep you steady.'], ['ryo', 'When there\u2019s a gap.']],
-      balanced: [['aoi', 'Kazan. He saw it. I only felt it.'], ['aoi', 'When you can, play it. Please.'], ['ryo', '{quiet}It\u2019s his brother\u2019s game, Hayase.{/quiet}'], ['aoi', 'I know. That\u2019s why it matters.'], ['ryo', '\u2026When there\u2019s a gap.']] }); }
+    return kbP({
+      fierce: [["s_boy", "I saw the glow, Ryo. It showed up while you were playing."], ["s_boy", "Play it whenever you can."], ["ryo", "Gouki’s got kids in the bleachers."], ["s_boy", "Then use it. You’ll hit harder if you practice. I saw that much."], ["ryo", "…Between fights."]],
+      strategic: [["s_boy", "I saw it, Ryo. The glow lasted longer than a pulse."], ["s_boy", "Play it in the gaps."], ["ryo", "Five minutes. Not one more."], ["s_boy", "Five minutes is enough to see what changes."], ["ryo", "When there’s a gap."]],
+      balanced: [["s_boy", "I saw the glow, Ryo."], ["s_boy", "When you can, play it."], ["ryo", "{quiet}It’s your brother’s game.{/quiet}"], ["s_boy", "I know. That’s why it matters."], ["ryo", "…When there’s a gap."]] }); }
   /* Scene 6 (step 7): new Ch1 opponents, first meeting. walk = before the match, first = after the first win (quarter-star win: Aoi never says "quarter star", t3392u) */
   var KB_GROW = {
     fierce: {
@@ -110511,7 +110535,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     if (won && first && id === 'glitch') L.push(['glitch', 'Fine. It\u2019s yours. The whole debug build, always on, nothing to type. Heard there\u2019s a tournament at an arcade across town. Real players only.', { mood: 'neutral' }]);
     if (C.ch === 2) L = L.concat(hhC2After(id, won, first)); else if (ex) L = L.concat(hhLines(ex));
     if (id === 'sota' && !h.ci && typeof sotaMatchLines === 'function') L = L.concat(sotaMatchLines(won)); /* sun3-sota: a short win / loss reaction, first match only */
-    if (id === 'sota' && !h.ci) { h.ci = 1; L.push(['', '<p class="dim">They step away from the sofa, out of Sota\u2019s earshot.</p>']); L = L.concat(hhCl(kbTeach())); /* kboyscript */ } /* sun3-kboy: Aoi\u2019s angle, once, after the first match */
+    if (id === 'sota' && !h.ci) { h.ci = 1; L = L.concat(hhCl(kbTeach())); /* kboyscript */ } /* Sota's feedback, once, after the first match */
     if (won && first && h.condNew) { L = L.concat(hhCondLines(h.condNew)); }
     if (won && first && id !== 'glitch' && !C.ch && hhFive() === 5 && !h.hint) { h.hint = id; L = L.concat(hhHint(C)); } /* v6568-cheats: fifth student in their own voice */
     save(); var fin = function () { W.dlg = false; tagsRebuild(); if (won && first) { if (id === 'glitch') { hhCheatCard('dbg', function () { toast('Cheat pocket: DEBUG MODE'); }); } else if (C.ch === 2 && h.rumT) toast(h.rumT + (h.newF ? ' \u00b7 New fighter: ' + HH_FIG[h.newF] : '')); else if (h.newF) toast('New fighter: ' + HH_FIG[h.newF]); }
@@ -110582,10 +110606,6 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     go.forEach(function (g, i) { var pts = null; try { pts = findPath(g[0].x, g[0].y, g[1][0], g[1][1]); } catch (e1) {} if (!pts || !pts.length) pts = [g[1]]; else pts = pts.concat([g[1]]);
       opnPath(g[0], pts, 175, { delay: i ? 140 : 0 }, fin); }); }
   function kbRelease() { var a = W.aoi; if (a && a.kbHold) { a.kbHold = 0; a.actMove = 0; } }
-  function kbAside(nx) { var r = W.ryo, a = W.aoi, q = (W.hhS || []).filter(function (o) { return o.id === 'sota'; })[0], s = q && q.s; if (!s || !a || !a.el) { nx(); return; } /* hhbroke: the "few steps aside" actually happens, still in Sota's sight */
-    var side = r.x < s.x ? -1 : 1, P = [r.x + side * 92, r.y + 8], A = [P[0] + side * 46, P[1] + 4];
-    if (!kbFreeAt(P[0], P[1]) || !kbFreeAt(A[0], A[1])) { P = [r.x + side * 50, r.y + 30]; A = [P[0] + side * 44, P[1]]; }
-    kbWalkUp(P, A, s.x, s.y, function () { try { opnFace(r, a.x, a.y); opnFace(a, r.x, r.y); } catch (e) {} nx(); }); }
   function kbCabStage(done) { var I = W.inside, D = I && INT[I.id], sp = D && (D.spots || []).filter(function (s) { return s.id === 'sr_pcab'; })[0]; if (!sp) { done(); return; }
     var R = sp.r, y = sp.at ? sp.at[1] : (R[1] + R[3]) / 2, P = [R[0] - 24, y], A = [R[0] - 76, y + 16], cx = (R[0] + R[2]) / 2; /* his own interaction row: beside the cabinet, level with the shoebox shelf */
     if (!kbFreeAt(A[0], A[1])) A = [R[0] - 72, y - 18];
@@ -110668,7 +110688,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   var hhQD0 = questDetail; questDetail = function (id) { if (id === 'hh_q') { var st = hhQSteps(), h = hhS(), done = !!h.taught, cur = 0; while (cur < st.length && st[cur][1]) cur++;
       var loc = !st[0][1] || h.clr ? 'Nurse\u2019s Hallway' : h.clue ? 'Staff Walk \u00b7 Staff Room \u00b7 Print Room' : 'Staff Walk \u00b7 Staff Room';
       return { id: id, kind: 'side', n: 'A Game in the Staff Room', giver: 'Arai Sota', reward: 'The Kitsune BOY handheld', steps: st, prog: done ? 'Completed \u2014 the handheld is yours.' : ((h.key && !h.own ? 'Key item: \ud83d\udd11 Staff Room Key \u00b7 ' : '') + 'Step ' + (cur + 1) + ' / ' + st.length + ' \u2014 ' + st[Math.min(cur, st.length - 1)][0] + '.'), loc: loc,
-        story: 'Sota\u2019s Kitsune BOY was confiscated and locked somewhere in the Staff Room building. He says he heard someone calling through the wall in there and was too scared to go in. He gave us the janitor\u2019s key. Search every room.' + (h.clr ? ' Every room was empty. He lied.' : '') + (h.own ? ' Found in the Print Room. It pulsed warm in Ryo\u2019s hand.' : ''), canTrack: !!(h.tip && !h.taught), off: (typeof qIsOff === 'function' && qIsOff('hh_q')), status: done ? 'done' : 'on' }; }
+        story: 'Sota’s brother’s Kitsune BOY was confiscated in the Staff Room building. He tried to get it back, but he was too scared to go in. He gave us the janitor’s key. Search every room.' + (h.clr ? ' Every room was empty.' : '') + (h.own ? ' Found in the Print Room. When Ryo switched it on, his knuckles glowed orange, and it didn’t flare.' : ''), canTrack: !!(h.tip && !h.taught), off: (typeof qIsOff === 'function' && qIsOff('hh_q')), status: done ? 'done' : 'on' }; }
     if (id === 'hh_tour') { var h = hhS(); return { id: id, kind: 'side', n: 'The Arcade Tournament', giver: 'The Regular (Neon Game Center)', reward: 'A cheat code nobody has seen (rumor)', steps: [['Hear the tournament rumor from town regulars (' + hhC2Rum() + '/5)', hhC2Rum() >= 3], ['Ask the Regular at the Neon Game Center', !!h.tq], ['The tournament bracket \u2014 coming soon', false]], prog: 'Coming soon: the Regular is still putting the bracket together.', loc: 'Neon Game Center', story: 'Handhelds only, real players. Three regulars vouched for you.' }; }
     if (id === 'hh_lead') return { id: id, kind: 'side', n: 'Lead: The Arcade Tournament', giver: 'Glitch K\u014dno', reward: '', steps: [['Beat Glitch K\u014dno', true], ['Find the arcade tournament, later, on real cabinets', false]], prog: '', loc: 'Somewhere in town \u00b7 later', story: 'K\u014dno says real players settle it at an arcade tournament.' };
     return hhQD0.apply(this, arguments); };
@@ -111362,7 +111382,7 @@ var KB_SP = { staff: 'sr_cbox', prin: 'sr_vdesk', ent: 'sr_lockers', print: 'sr_
 function kbRsN() { var h = SAVE.hh || {}, r = h.rs || {}; return KB_RN.filter(function (k) { return r[k]; }).length; }
 function kbOn() { var h = SAVE.hh; return !!(h && h.key && !h.taught && !h.clr && !h.lost); }
 function kbSearched(a) { var k = srRoom(), h = SAVE.hh; if (!k || KB_SP[k] !== a || !kbOn()) return false; if (srChased()) return false; h.rs = h.rs || {}; if (h.rs[k]) return false;
-  h.rs[k] = 1; save(); ev('world:sr:searched:' + k); W.tagSig = ''; try { toast('Searched: ' + SRG.rooms[k].n + ' (' + kbRsN() + '/4)'); } catch (e) {} var rn = kbRsN(); setTimeout(function () { try { if (typeof comment === 'function') comment([['ryo', rn >= 4 ? '{quiet}Nobody at all.{/quiet}' : 'Nobody. He said he heard someone.']]); } catch (e) {} }, 700); /* W2C K-9a */ kbClear(0); return true; }
+  h.rs[k] = 1; save(); ev('world:sr:searched:' + k); W.tagSig = ''; try { toast('Searched: ' + SRG.rooms[k].n + ' (' + kbRsN() + '/4)'); } catch (e) {} var rn = kbRsN(); setTimeout(function () { try { if (typeof comment === 'function') comment([['ryo', rn >= 4 ? '{quiet}Nobody at all.{/quiet}' : 'Nobody in this room.']]); } catch (e) {} }, 700); /* W2C K-9a */ kbClear(0); return true; }
 function kbBanner() { try { if (typeof qBanner === 'function') qBanner('QUEST UPDATED', 'A Game in the Staff Room', 'Bring them back to Sota'); } catch (e) {} W.tagSig = ''; try { if (root.FFF_HH && root.FFF_HH.rebuild) root.FFF_HH.rebuild(); } catch (e2) {} }
 function kbClear(delay) { var h = SAVE.hh; if (!h || h.clr || h.taught || !h.own || kbRsN() < 4) return false; h.clr = 1; save(); ev('world:sr:clear'); setTimeout(function () { kbCineWait(0); }, delay | 0); return true; }
 function kbCineWait(n) { var h = SAVE.hh; if (!h || h.cine) return; if (!srRoom()) { h.cine = 1; save(); kbBanner(); return; } /* they left the annex first: the turn-in covers it */

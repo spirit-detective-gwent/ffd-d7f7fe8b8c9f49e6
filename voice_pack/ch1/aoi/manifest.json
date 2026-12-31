@@ -8030,28 +8030,6 @@
       "category": "story"
     },
     {
-      "id": "aoi_line_407",
-      "kind": "line",
-      "source": "T.fierce",
-      "source_kind": "dlg",
-      "text": "He was too scared to go in alone. So he made sure somebody would.",
-      "tts_text": "He was too scared to go in alone. So he made sure somebody would.",
-      "wav": "aoi_line_407.wav",
-      "mp3": "aoi_line_407.mp3",
-      "credits": 32.5,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.4,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.12,
-        "clipped_samples": 0,
-        "bytes": 422444
-      },
-      "mp3_bytes": 26876,
-      "category": "story"
-    },
-    {
       "id": "aoi_line_408",
       "kind": "line",
       "source": "T.strategic",
@@ -9021,6 +8999,666 @@
       "tts_text": "Things that aren’t students. Let’s hope we never meet one.",
       "mp3": "aoi_dull_4.mp3",
       "category": "story"
+    },
+    {
+      "id": "aoi_sota_kb2_001",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Arai. You’re shaking.",
+      "tts_text": "Arai. You're shaking.",
+      "mp3": "aoi_sota_kb2_001.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.83,
+        "peak_dbfs": -1.06,
+        "rms_dbfs": -19.11,
+        "clipped_samples": 0,
+        "bytes": 175724
+      },
+      "mp3_bytes": 30380,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_002",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "You saw that?",
+      "tts_text": "You saw that?",
+      "mp3": "aoi_sota_kb2_002.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.01,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -16.23,
+        "clipped_samples": 0,
+        "bytes": 97004
+      },
+      "mp3_bytes": 17324,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_003",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "It flares. I keep telling him to keep it under control.",
+      "tts_text": "It flares. I keep telling him to keep it under control.",
+      "mp3": "aoi_sota_kb2_003.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.65,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.32,
+        "clipped_samples": 0,
+        "bytes": 350444
+      },
+      "mp3_bytes": 59564,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_004",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "…Till the hit that matters.",
+      "tts_text": "...Till the hit that matters.",
+      "mp3": "aoi_sota_kb2_004.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.94,
+        "peak_dbfs": -1.08,
+        "rms_dbfs": -19.38,
+        "clipped_samples": 0,
+        "bytes": 186284
+      },
+      "mp3_bytes": 31916,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_005",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Kazan. It’s on the way. In and out. Five minutes.",
+      "tts_text": "Kazan. It's on the way. In and out. Five minutes.",
+      "mp3": "aoi_sota_kb2_005.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.44,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -18.93,
+        "clipped_samples": 0,
+        "bytes": 330284
+      },
+      "mp3_bytes": 56108,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_006",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Kazan. It’s on our route. Five minutes.",
+      "tts_text": "Kazan. It's on our route. Five minutes.",
+      "mp3": "aoi_sota_kb2_006.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.72,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -18.7,
+        "clipped_samples": 0,
+        "bytes": 261164
+      },
+      "mp3_bytes": 44588,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_007",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Kazan. It’s on the way. Five minutes.",
+      "tts_text": "Kazan. It's on the way. Five minutes.",
+      "mp3": "aoi_sota_kb2_007.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.97,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -19.66,
+        "clipped_samples": 0,
+        "bytes": 285164
+      },
+      "mp3_bytes": 48428,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_008",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.piano",
+      "source_kind": "dlg",
+      "text": "Wait by the nurse, Arai-kun.",
+      "tts_text": "Wait by the nurse, Arai-kun.",
+      "mp3": "aoi_sota_kb2_008.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.08,
+        "peak_dbfs": -1.03,
+        "rms_dbfs": -16.7,
+        "clipped_samples": 0,
+        "bytes": 199724
+      },
+      "mp3_bytes": 34220,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_009",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "Last spring. Nobody ever came back for that one.",
+      "tts_text": "Last spring. Nobody ever came back for that one.",
+      "mp3": "aoi_sota_kb2_009.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.05,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.04,
+        "clipped_samples": 0,
+        "bytes": 292844
+      },
+      "mp3_bytes": 49964,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_010",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "…Kazan. Did you feel that?",
+      "tts_text": "...Kazan. Did you feel that?",
+      "mp3": "aoi_sota_kb2_010.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.88,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -22.1,
+        "clipped_samples": 0,
+        "bytes": 276524
+      },
+      "mp3_bytes": 46892,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_011",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "It didn’t flare. Arai-kun said a real fighter holds it.",
+      "tts_text": "It didn't flare. Arai-kun said a real fighter holds it.",
+      "mp3": "aoi_sota_kb2_011.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.95,
+        "peak_dbfs": -1.03,
+        "rms_dbfs": -19.24,
+        "clipped_samples": 0,
+        "bytes": 379244
+      },
+      "mp3_bytes": 64172,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_012",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "Bring both. Let’s ask him now.",
+      "tts_text": "Bring both. Let's ask him now.",
+      "mp3": "aoi_sota_kb2_012.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.14,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -18.2,
+        "clipped_samples": 0,
+        "bytes": 205484
+      },
+      "mp3_bytes": 35372,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_013",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "Bring both. Ask him what it means.",
+      "tts_text": "Bring both. Ask him what it means.",
+      "mp3": "aoi_sota_kb2_013.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.38,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -17.25,
+        "clipped_samples": 0,
+        "bytes": 228524
+      },
+      "mp3_bytes": 39212,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_014",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "Bring both. Ask him.",
+      "tts_text": "Bring both. Ask him.",
+      "mp3": "aoi_sota_kb2_014.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.7,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -18.39,
+        "clipped_samples": 0,
+        "bytes": 163244
+      },
+      "mp3_bytes": 28076,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_015",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.pickup",
+      "source_kind": "dlg",
+      "text": "We still need to search every room, Kazan.",
+      "tts_text": "We still need to search every room, Kazan.",
+      "mp3": "aoi_sota_kb2_015.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.24,
+        "peak_dbfs": -1.05,
+        "rms_dbfs": -19.53,
+        "clipped_samples": 0,
+        "bytes": 311084
+      },
+      "mp3_bytes": 52652,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_016",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.search",
+      "source_kind": "dlg",
+      "text": "Arai-kun couldn’t make himself come in here. Let’s get these back to him.",
+      "tts_text": "Arai-kun couldn't make himself come in here. Let's get these back to him.",
+      "mp3": "aoi_sota_kb2_016.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 4.25,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -19.55,
+        "clipped_samples": 0,
+        "bytes": 408044
+      },
+      "mp3_bytes": 69164,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_017",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Arai-kun… you didn’t have to carry that alone.",
+      "tts_text": "Arai-kun... you didn't have to carry that alone.",
+      "mp3": "aoi_sota_kb2_017.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.52,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -15.35,
+        "clipped_samples": 0,
+        "bytes": 337964
+      },
+      "mp3_bytes": 57260,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_018",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Oh, Arai-kun. That was a lot to carry.",
+      "tts_text": "Oh, Arai-kun. That was a lot to carry.",
+      "mp3": "aoi_sota_kb2_018.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.39,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -16.62,
+        "clipped_samples": 0,
+        "bytes": 325484
+      },
+      "mp3_bytes": 55340,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_019",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "Oh, Arai-kun.",
+      "tts_text": "Oh, Arai-kun.",
+      "mp3": "aoi_sota_kb2_019.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.17,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -23.96,
+        "clipped_samples": 0,
+        "bytes": 208364
+      },
+      "mp3_bytes": 35756,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_020",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.turnin",
+      "source_kind": "dlg",
+      "text": "It held. I’ve never seen it hold.",
+      "tts_text": "It held. I've never seen it hold.",
+      "mp3": "aoi_sota_kb2_020.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 2.83,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -18.15,
+        "clipped_samples": 0,
+        "bytes": 271724
+      },
+      "mp3_bytes": 46124,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_021",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "It’s holding longer.",
+      "tts_text": "It's holding longer.",
+      "mp3": "aoi_sota_kb2_021.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 1.95,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -14.97,
+        "clipped_samples": 0,
+        "bytes": 187244
+      },
+      "mp3_bytes": 32300,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_022",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Doubles cost less now: 5. Triples cost 15. Don’t waste what that saves.",
+      "tts_text": "Doubles cost less now: 5. Triples cost 15. Don't waste what that saves.",
+      "mp3": "aoi_sota_kb2_022.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.94,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -21.7,
+        "clipped_samples": 0,
+        "bytes": 666284
+      },
+      "mp3_bytes": 112172,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_023",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "It’s holding longer. Doubles cost less now: 5. Triples cost 15.",
+      "tts_text": "It's holding longer. Doubles cost less now: 5. Triples cost 15.",
+      "mp3": "aoi_sota_kb2_023.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.15,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -19.99,
+        "clipped_samples": 0,
+        "bytes": 590444
+      },
+      "mp3_bytes": 99500,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_024",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Same hits, cheaper chain. Use it.",
+      "tts_text": "Same hits, cheaper chain. Use it.",
+      "mp3": "aoi_sota_kb2_024.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.04,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -14.76,
+        "clipped_samples": 0,
+        "bytes": 291884
+      },
+      "mp3_bytes": 49580,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_025",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Doubles cost less now: 5. Triples cost 15. Spend it like it matters. For them.",
+      "tts_text": "Doubles cost less now: 5. Triples cost 15. Spend it like it matters. For them.",
+      "mp3": "aoi_sota_kb2_025.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 8.11,
+        "peak_dbfs": -0.96,
+        "rms_dbfs": -20.93,
+        "clipped_samples": 0,
+        "bytes": 778604
+      },
+      "mp3_bytes": 130604,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_026",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Again. It’s holding longer. Triples 10 now. Don’t waste what it saves.",
+      "tts_text": "Again. It's holding longer. Triples 10 now. Don't waste what it saves.",
+      "mp3": "aoi_sota_kb2_026.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 5.98,
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -20.01,
+        "clipped_samples": 0,
+        "bytes": 574124
+      },
+      "mp3_bytes": 96812,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_027",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Second step. It’s holding longer. Triples 10. The chain gets cheaper, so your bar goes further.",
+      "tts_text": "Second step. It's holding longer. Triples 10. The chain gets cheaper, so your bar goes further.",
+      "mp3": "aoi_sota_kb2_027.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.64,
+        "peak_dbfs": -1.02,
+        "rms_dbfs": -18.85,
+        "clipped_samples": 0,
+        "bytes": 637484
+      },
+      "mp3_bytes": 107180,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_028",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "It’s holding longer. Triples cost less now: 10.",
+      "tts_text": "It's holding longer. Triples cost less now: 10.",
+      "mp3": "aoi_sota_kb2_028.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.71,
+        "peak_dbfs": -1.07,
+        "rms_dbfs": -19.87,
+        "clipped_samples": 0,
+        "bytes": 356204
+      },
+      "mp3_bytes": 60332,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_029",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Third. It’s still holding. Four-hit chains cost 15 now, whenever you can use them.",
+      "tts_text": "Third. It's still holding. Four-hit chains cost 15 now, whenever you can use them.",
+      "mp3": "aoi_sota_kb2_029.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.69,
+        "peak_dbfs": -0.95,
+        "rms_dbfs": -19.71,
+        "clipped_samples": 0,
+        "bytes": 642284
+      },
+      "mp3_bytes": 107948,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
+    },
+    {
+      "id": "aoi_sota_kb2_030",
+      "kind": "line",
+      "source": "sota_kitsune_boy_v2.up",
+      "source_kind": "dlg",
+      "text": "Third step. It’s still holding. Four-hit chains drop to 15, whenever we can use them.",
+      "tts_text": "Third step. It's still holding. Four-hit chains drop to 15, whenever we can use them.",
+      "mp3": "aoi_sota_kb2_030.mp3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 6.32,
+        "peak_dbfs": -0.91,
+        "rms_dbfs": -19.32,
+        "clipped_samples": 0,
+        "bytes": 606764
+      },
+      "mp3_bytes": 102188,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
     }
   ],
   "by_text": {
@@ -11177,12 +11815,6 @@
       "kind": "line",
       "id": "aoi_line_406"
     },
-    "He was too scared to go in alone. So he made sure somebody would.": {
-      "wav": "aoi_line_407.wav",
-      "mp3": "aoi_line_407.mp3",
-      "kind": "line",
-      "id": "aoi_line_407"
-    },
     "Four rooms. Nobody locked in, nobody hurt. Only the ones who came at us.": {
       "wav": "aoi_line_408.wav",
       "mp3": "aoi_line_408.mp3",
@@ -11447,6 +12079,156 @@
       "id": "aoi_dull_4",
       "kind": "line",
       "mp3": "aoi_dull_4.mp3"
+    },
+    "Arai. You’re shaking.": {
+      "id": "aoi_sota_kb2_001",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_001.mp3"
+    },
+    "You saw that?": {
+      "id": "aoi_sota_kb2_002",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_002.mp3"
+    },
+    "It flares. I keep telling him to keep it under control.": {
+      "id": "aoi_sota_kb2_003",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_003.mp3"
+    },
+    "…Till the hit that matters.": {
+      "id": "aoi_sota_kb2_004",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_004.mp3"
+    },
+    "Kazan. It’s on the way. In and out. Five minutes.": {
+      "id": "aoi_sota_kb2_005",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_005.mp3"
+    },
+    "Kazan. It’s on our route. Five minutes.": {
+      "id": "aoi_sota_kb2_006",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_006.mp3"
+    },
+    "Kazan. It’s on the way. Five minutes.": {
+      "id": "aoi_sota_kb2_007",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_007.mp3"
+    },
+    "Wait by the nurse, Arai-kun.": {
+      "id": "aoi_sota_kb2_008",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_008.mp3"
+    },
+    "Last spring. Nobody ever came back for that one.": {
+      "id": "aoi_sota_kb2_009",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_009.mp3"
+    },
+    "…Kazan. Did you feel that?": {
+      "id": "aoi_sota_kb2_010",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_010.mp3"
+    },
+    "It didn’t flare. Arai-kun said a real fighter holds it.": {
+      "id": "aoi_sota_kb2_011",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_011.mp3"
+    },
+    "Bring both. Let’s ask him now.": {
+      "id": "aoi_sota_kb2_012",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_012.mp3"
+    },
+    "Bring both. Ask him what it means.": {
+      "id": "aoi_sota_kb2_013",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_013.mp3"
+    },
+    "Bring both. Ask him.": {
+      "id": "aoi_sota_kb2_014",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_014.mp3"
+    },
+    "We still need to search every room, Kazan.": {
+      "id": "aoi_sota_kb2_015",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_015.mp3"
+    },
+    "Arai-kun couldn’t make himself come in here. Let’s get these back to him.": {
+      "id": "aoi_sota_kb2_016",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_016.mp3"
+    },
+    "Arai-kun… you didn’t have to carry that alone.": {
+      "id": "aoi_sota_kb2_017",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_017.mp3"
+    },
+    "Oh, Arai-kun. That was a lot to carry.": {
+      "id": "aoi_sota_kb2_018",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_018.mp3"
+    },
+    "Oh, Arai-kun.": {
+      "id": "aoi_sota_kb2_019",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_019.mp3"
+    },
+    "It held. I’ve never seen it hold.": {
+      "id": "aoi_sota_kb2_020",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_020.mp3"
+    },
+    "It’s holding longer.": {
+      "id": "aoi_sota_kb2_021",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_021.mp3"
+    },
+    "Doubles cost less now: 5. Triples cost 15. Don’t waste what that saves.": {
+      "id": "aoi_sota_kb2_022",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_022.mp3"
+    },
+    "It’s holding longer. Doubles cost less now: 5. Triples cost 15.": {
+      "id": "aoi_sota_kb2_023",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_023.mp3"
+    },
+    "Same hits, cheaper chain. Use it.": {
+      "id": "aoi_sota_kb2_024",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_024.mp3"
+    },
+    "Doubles cost less now: 5. Triples cost 15. Spend it like it matters. For them.": {
+      "id": "aoi_sota_kb2_025",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_025.mp3"
+    },
+    "Again. It’s holding longer. Triples 10 now. Don’t waste what it saves.": {
+      "id": "aoi_sota_kb2_026",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_026.mp3"
+    },
+    "Second step. It’s holding longer. Triples 10. The chain gets cheaper, so your bar goes further.": {
+      "id": "aoi_sota_kb2_027",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_027.mp3"
+    },
+    "It’s holding longer. Triples cost less now: 10.": {
+      "id": "aoi_sota_kb2_028",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_028.mp3"
+    },
+    "Third. It’s still holding. Four-hit chains cost 15 now, whenever you can use them.": {
+      "id": "aoi_sota_kb2_029",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_029.mp3"
+    },
+    "Third step. It’s still holding. Four-hit chains drop to 15, whenever we can use them.": {
+      "id": "aoi_sota_kb2_030",
+      "kind": "line",
+      "mp3": "aoi_sota_kb2_030.mp3"
     }
   }
 }
