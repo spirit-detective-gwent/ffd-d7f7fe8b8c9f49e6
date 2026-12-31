@@ -405,17 +405,17 @@
       "source_kind": "dlg",
       "text": "Piano’s cold. That’s all.",
       "tts_text": "Piano's cold. That's all.",
-      "mp3": "sota_sota_kb2_002.mp3",
+      "mp3": "sota_sota_kb2_002_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.36,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -19.07,
+        "duration_sec": 2.43,
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -16.52,
         "clipped_samples": 0,
-        "bytes": 226604
+        "bytes": 233324
       },
-      "mp3_bytes": 38828,
+      "mp3_bytes": 39980,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -427,17 +427,17 @@
       "source_kind": "dlg",
       "text": "Six from my class are gone. Every time, the gym gets louder.",
       "tts_text": "Six from my class are gone. Every time, the gym gets louder.",
-      "mp3": "sota_sota_kb2_003.mp3",
+      "mp3": "sota_sota_kb2_003_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.65,
-        "peak_dbfs": -0.93,
-        "rms_dbfs": -18.33,
+        "duration_sec": 4.72,
+        "peak_dbfs": -1.05,
+        "rms_dbfs": -16.3,
         "clipped_samples": 0,
-        "bytes": 446444
+        "bytes": 453164
       },
-      "mp3_bytes": 75308,
+      "mp3_bytes": 76460,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -471,17 +471,17 @@
       "source_kind": "dlg",
       "text": "My brother and I played it every night. It’s the only thing that still sounds normal.",
       "tts_text": "My brother and I played it every night. It's the only thing that still sounds normal.",
-      "mp3": "sota_sota_kb2_005.mp3",
+      "mp3": "sota_sota_kb2_005_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.82,
-        "peak_dbfs": -0.98,
-        "rms_dbfs": -16.76,
+        "duration_sec": 5.87,
+        "peak_dbfs": -0.96,
+        "rms_dbfs": -17.37,
         "clipped_samples": 0,
-        "bytes": 462764
+        "bytes": 563564
       },
-      "mp3_bytes": 77996,
+      "mp3_bytes": 94892,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -559,17 +559,17 @@
       "source_kind": "dlg",
       "text": "Beginners blow their whole SUPER meter in one rush. Then they’ve got nothing left.",
       "tts_text": "Beginners blow their whole SUPER meter in one rush. Then they've got nothing left.",
-      "mp3": "sota_sota_kb2_009.mp3",
+      "mp3": "sota_sota_kb2_009_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.5,
-        "peak_dbfs": -0.91,
-        "rms_dbfs": -13.93,
+        "duration_sec": 4.71,
+        "peak_dbfs": -0.99,
+        "rms_dbfs": -14.54,
         "clipped_samples": 0,
-        "bytes": 432044
+        "bytes": 452204
       },
-      "mp3_bytes": 73004,
+      "mp3_bytes": 76460,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -647,17 +647,17 @@
       "source_kind": "dlg",
       "text": "The teachers took it. It’s in the Staff Room confiscation box.",
       "tts_text": "The teachers took it. It's in the Staff Room confiscation box.",
-      "mp3": "sota_sota_kb2_013.mp3",
+      "mp3": "sota_sota_kb2_013_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 3.8,
-        "peak_dbfs": -0.97,
-        "rms_dbfs": -18.01,
+        "duration_sec": 4.05,
+        "peak_dbfs": -1.04,
+        "rms_dbfs": -18.6,
         "clipped_samples": 0,
-        "bytes": 364844
+        "bytes": 388844
       },
-      "mp3_bytes": 61868,
+      "mp3_bytes": 65708,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -713,17 +713,17 @@
       "source_kind": "dlg",
       "text": "Janitor’s key. I borrowed it. And bring yourselves back too. Okay?",
       "tts_text": "Janitor's key. I borrowed it. And bring yourselves back too. Okay?",
-      "mp3": "sota_sota_kb2_016.mp3",
+      "mp3": "sota_sota_kb2_016_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 5.47,
-        "peak_dbfs": -0.96,
-        "rms_dbfs": -17.1,
+        "duration_sec": 5.15,
+        "peak_dbfs": -0.98,
+        "rms_dbfs": -15.99,
         "clipped_samples": 0,
-        "bytes": 525164
+        "bytes": 494444
       },
-      "mp3_bytes": 88364,
+      "mp3_bytes": 83372,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -735,17 +735,17 @@
       "source_kind": "dlg",
       "text": "Okay. …Thanks for sitting with me.",
       "tts_text": "Okay. ...Thanks for sitting with me.",
-      "mp3": "sota_sota_kb2_017.mp3",
+      "mp3": "sota_sota_kb2_017_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.81,
-        "peak_dbfs": -0.95,
-        "rms_dbfs": -17.56,
+        "duration_sec": 2.88,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.22,
         "clipped_samples": 0,
-        "bytes": 269804
+        "bytes": 276524
       },
-      "mp3_bytes": 46124,
+      "mp3_bytes": 46892,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -845,17 +845,17 @@
       "source_kind": "dlg",
       "text": "Sundays I visit. I tell him I’m winning.",
       "tts_text": "Sundays I visit. I tell him I'm winning.",
-      "mp3": "sota_sota_kb2_022.mp3",
+      "mp3": "sota_sota_kb2_022_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 2.98,
-        "peak_dbfs": -0.94,
-        "rms_dbfs": -14.73,
+        "duration_sec": 3.14,
+        "peak_dbfs": -1.01,
+        "rms_dbfs": -17.89,
         "clipped_samples": 0,
-        "bytes": 286124
+        "bytes": 301484
       },
-      "mp3_bytes": 48812,
+      "mp3_bytes": 51116,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -977,17 +977,17 @@
       "source_kind": "dlg",
       "text": "Win, and that fire learns to hold. Like a meter you don’t waste.",
       "tts_text": "Win, and that fire learns to hold. Like a meter you don't waste.",
-      "mp3": "sota_sota_kb2_028.mp3",
+      "mp3": "sota_sota_kb2_028_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 6.35,
-        "peak_dbfs": -1.02,
-        "rms_dbfs": -17.95,
+        "duration_sec": 5.08,
+        "peak_dbfs": -1.0,
+        "rms_dbfs": -16.26,
         "clipped_samples": 0,
-        "bytes": 609644
+        "bytes": 487724
       },
-      "mp3_bytes": 102572,
+      "mp3_bytes": 82220,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -1087,17 +1087,17 @@
       "source_kind": "dlg",
       "text": "He says that’s the whole game. The rest is reading people.",
       "tts_text": "He says that's the whole game. The rest is reading people.",
-      "mp3": "sota_sota_kb2_033.mp3",
+      "mp3": "sota_sota_kb2_033_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 4.34,
-        "peak_dbfs": -0.99,
-        "rms_dbfs": -17.23,
+        "duration_sec": 4.25,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -18.25,
         "clipped_samples": 0,
-        "bytes": 416684
+        "bytes": 408044
       },
-      "mp3_bytes": 70316,
+      "mp3_bytes": 69164,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -1109,17 +1109,17 @@
       "source_kind": "dlg",
       "text": "Anyone who plays has a gold ring on their chat bubble now. Beat them. I’ll tell you what I see.",
       "tts_text": "Anyone who plays has a gold ring on their chat bubble now. Beat them. I'll tell you what I see.",
-      "mp3": "sota_sota_kb2_034.mp3",
+      "mp3": "sota_sota_kb2_034_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 5.96,
-        "peak_dbfs": -1.01,
-        "rms_dbfs": -15.12,
+        "duration_sec": 6.4,
+        "peak_dbfs": -1.03,
+        "rms_dbfs": -16.97,
         "clipped_samples": 0,
-        "bytes": 572204
+        "bytes": 614444
       },
-      "mp3_bytes": 96428,
+      "mp3_bytes": 103340,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -1263,17 +1263,17 @@
       "source_kind": "dlg",
       "text": "Play it in the gaps.",
       "tts_text": "Play it in the gaps.",
-      "mp3": "sota_sota_kb2_041.mp3",
+      "mp3": "sota_sota_kb2_041_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 1.62,
-        "peak_dbfs": -1.03,
-        "rms_dbfs": -16.89,
+        "duration_sec": 1.47,
+        "peak_dbfs": -1.07,
+        "rms_dbfs": -15.48,
         "clipped_samples": 0,
-        "bytes": 155564
+        "bytes": 141164
       },
-      "mp3_bytes": 26924,
+      "mp3_bytes": 24620,
       "category": "story",
       "voice_id": "w3mBHLyYangSOFW2UxS1",
       "model_id": "eleven_v3"
@@ -1466,12 +1466,12 @@
     "Piano’s cold. That’s all.": {
       "id": "sota_sota_kb2_002",
       "kind": "line",
-      "mp3": "sota_sota_kb2_002.mp3"
+      "mp3": "sota_sota_kb2_002_v2.mp3"
     },
     "Six from my class are gone. Every time, the gym gets louder.": {
       "id": "sota_sota_kb2_003",
       "kind": "line",
-      "mp3": "sota_sota_kb2_003.mp3"
+      "mp3": "sota_sota_kb2_003_v2.mp3"
     },
     "These four notes are Shōnen Showdown’s start-up tune.": {
       "id": "sota_sota_kb2_004",
@@ -1481,7 +1481,7 @@
     "My brother and I played it every night. It’s the only thing that still sounds normal.": {
       "id": "sota_sota_kb2_005",
       "kind": "line",
-      "mp3": "sota_sota_kb2_005.mp3"
+      "mp3": "sota_sota_kb2_005_v2.mp3"
     },
     "I saw you fight in the library. Your hands went orange. Like a pilot light.": {
       "id": "sota_sota_kb2_006",
@@ -1501,7 +1501,7 @@
     "Beginners blow their whole SUPER meter in one rush. Then they’ve got nothing left.": {
       "id": "sota_sota_kb2_009",
       "kind": "line",
-      "mp3": "sota_sota_kb2_009.mp3"
+      "mp3": "sota_sota_kb2_009_v2.mp3"
     },
     "My brother says the good fighters hold it. Steady. Till the hit that matters.": {
       "id": "sota_sota_kb2_010",
@@ -1521,7 +1521,7 @@
     "The teachers took it. It’s in the Staff Room confiscation box.": {
       "id": "sota_sota_kb2_013",
       "kind": "line",
-      "mp3": "sota_sota_kb2_013.mp3"
+      "mp3": "sota_sota_kb2_013_v2.mp3"
     },
     "Could you get it back? Please?": {
       "id": "sota_sota_kb2_014",
@@ -1536,12 +1536,12 @@
     "Janitor’s key. I borrowed it. And bring yourselves back too. Okay?": {
       "id": "sota_sota_kb2_016",
       "kind": "line",
-      "mp3": "sota_sota_kb2_016.mp3"
+      "mp3": "sota_sota_kb2_016_v2.mp3"
     },
     "Okay. …Thanks for sitting with me.": {
       "id": "sota_sota_kb2_017",
       "kind": "line",
-      "mp3": "sota_sota_kb2_017.mp3"
+      "mp3": "sota_sota_kb2_017_v2.mp3"
     },
     "You’re back. Both of you. …Good.": {
       "id": "sota_sota_kb2_018",
@@ -1566,7 +1566,7 @@
     "Sundays I visit. I tell him I’m winning.": {
       "id": "sota_sota_kb2_022",
       "kind": "line",
-      "mp3": "sota_sota_kb2_022.mp3"
+      "mp3": "sota_sota_kb2_022_v2.mp3"
     },
     "…I wasn’t. Not till now.": {
       "id": "sota_sota_kb2_023",
@@ -1596,7 +1596,7 @@
     "Win, and that fire learns to hold. Like a meter you don’t waste.": {
       "id": "sota_sota_kb2_028",
       "kind": "line",
-      "mp3": "sota_sota_kb2_028.mp3"
+      "mp3": "sota_sota_kb2_028_v2.mp3"
     },
     "I’ll be watching every match.": {
       "id": "sota_sota_kb2_029",
@@ -1621,12 +1621,12 @@
     "He says that’s the whole game. The rest is reading people.": {
       "id": "sota_sota_kb2_033",
       "kind": "line",
-      "mp3": "sota_sota_kb2_033.mp3"
+      "mp3": "sota_sota_kb2_033_v2.mp3"
     },
     "Anyone who plays has a gold ring on their chat bubble now. Beat them. I’ll tell you what I see.": {
       "id": "sota_sota_kb2_034",
       "kind": "line",
-      "mp3": "sota_sota_kb2_034.mp3"
+      "mp3": "sota_sota_kb2_034_v2.mp3"
     },
     "But first, me. And don’t think I’m going easy on you.": {
       "id": "sota_sota_kb2_035",
@@ -1661,7 +1661,7 @@
     "Play it in the gaps.": {
       "id": "sota_sota_kb2_041",
       "kind": "line",
-      "mp3": "sota_sota_kb2_041.mp3"
+      "mp3": "sota_sota_kb2_041_v2.mp3"
     },
     "Five minutes is enough to see what changes.": {
       "id": "sota_sota_kb2_042",
