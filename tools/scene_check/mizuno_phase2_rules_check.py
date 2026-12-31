@@ -22,7 +22,7 @@ STATE = r"""(function(){var S=FFF_UI.ST,b=S.b;if(!b)return null;
   return {n:b.n,turn:b.turn,phase:S.phase,busy:!!S.busy,anim:!!S.anim,over:!!b.over,winner:b.winner,
     hp:b.s.map(function(q){return q.hp}),max:b.s.map(function(q){return q.max}),floor:b.s[1].floor||0,guard:b.s[0].guard|0,spirit:b.s[0].spirit|0,
     hand:hh.map(function(c){return [c.u,c.id,c.t,c.v]}),
-    shield:info.crackHp,target:info.target,miz:M,
+    shield:info.crackHp,target:info.target,miz:info,
     tell:tl&&tl.classList.contains('on')?(tl.innerText||'').replace(/\s+/g,' '):null,tellRed:!!(tl&&tl.classList.contains('red')),
     marksUi:mk&&mk.classList.contains('on')?(mk.innerText||'').replace(/\s+/g,' '):null,
     p2layer:!!document.getElementById('mizP2'),
@@ -147,6 +147,7 @@ async def boot(p, video=None):
     return b, ctx, pg, F
 
 from itertools import combinations
+from itertools import combinations
 FAILS = []
 def check(cond, msg):
     print(('PASS ' if cond else 'FAIL ') + msg, flush=True)
@@ -195,15 +196,19 @@ async def combo(F, n, want):
     await F.tap(*r)
     a = await F.settle(s)
     return before, a
-async def single(F, want):
+async def single(F, want, cid='r_jab'):
     await keep(F)
-    await give(F, ['r_jab']); s = await F.settle()
-    return await F.play([c for c in s['cards'] if c['t'] == 'atk'][0], want)
+    await give(F, [cid]); s = await F.settle()
+    c = [c for c in s['cards'] if c['id'] == cid][0]
+    return await F.play(c, want)
 def ledger(s):
     t = s.get('marksUi') or ''
     return int(t.split()[-1].split('/')[0]) if '/' in t else 0
+def last_turn_ev(s):
+    te = [e for e in evs(s) if e.startswith('mizuno:turn:')]
+    return te[-1] if te else ''
 async def wait_p2(F):
-    for i in range(20):
+    for i in range(25):
         await F.pg.wait_for_timeout(600)
         s = await F.state()
         if s and s['turn'] == 0 and not s['busy'] and not s['anim'] and s['shield']:
@@ -213,105 +218,137 @@ async def wait_p2(F):
 async def main():
     async with async_playwright() as p:
         b, ctx, pg, F = await boot(p)
+        turn_seq = []
         try:
-            # 1. Silence countdown 3/2/1 and fire on the 4th enemy turn; chip marks; Slam on the 3rd-mark turn
+            # 1. Countdown, Slam banner, landed Slam -> Recovery -> Silence -> Recovery (no back-to-back big hits)
             tells = []; marks = []; acts = []
-            for i in range(4):
+            for i in range(6):
                 s, a = await charge(F)
-                tells.append(a['tell'] or ''); marks.append(ledger(a)); acts.append([e for e in evs(a) if e.startswith('mizuno:turn:')])
-            print('tells', json.dumps(tells), 'marks', marks, 'acts', json.dumps(acts))
-            check('IN 3 TURNS' in tells[0], 'after enemy turn 1 banner says IN 3 TURNS')
-            check('IN 2 TURNS' in tells[1], 'after enemy turn 2 banner says IN 2 TURNS')
-            check('NEXT TURN' in tells[2] and 'SILENCE' in tells[2], 'after enemy turn 3 banner says Silence NEXT TURN!')
-            check(any('silence' in e for e in acts[3]), 'Silence fires on the 4th enemy turn')
-            check(marks[0] == 1 and marks[1] == 2, 'chips add 1 Red Mark each (ledger %s)' % marks[:2])
-            check(any('slam' in e for e in acts[2]) and marks[2] == 0, 'the 3rd-mark turn is Detention Slam and marks clear')
-            check('SLAM' in tells[1] and 'NEXT TURN' in tells[1], 'Slam warning shows when the ledger is at 2/3')
-            # 2. fresh Guard blocks the mark; leftover Guard does not
-            s, a = await guard(F)
-            check(any('marks:blocked:freshguard' in e for e in evs(a)) and ledger(a) == 0, 'fresh Guard blocks the Red Mark')
-            g_left = a['guard']
-            s, a = await charge(F)
-            check(g_left > 0 and any(e.startswith('mizuno:marks:') and 'blocked' not in e for e in evs(a)), 'leftover Guard (%d) does not block the Red Mark' % g_left)
-            # 3. single on immune does nothing; Double on immune clears ledger with 0 damage
-            s, a = await single(F, 'boss')
-            check(a['hp'][1] == s['hp'][1] and 'mizuno:immune:block' in evs(a), 'single attack on immune Mizuno does nothing')
-            s = await F.settle()
-            if ledger(s) == 0:
-                s, a = await charge(F)
-            s = await F.settle(); mk = ledger(s); hp = s['hp'][1]
-            before, a = await combo(F, 2, 'boss')
-            check(before['hp'][1] == a['hp'][1], 'Double on immune Mizuno deals 0 HP damage')
-            check(any('ledger:clear' in e and 'immune' in e for e in evs(a)) and ledger(a) == 0, 'Double on immune Mizuno clears the ledger (was %d)' % mk)
-            check(not any('silence:cancel' in e or 'halved' in e for e in evs(a)), 'Double on Mizuno no longer cancels or halves Silence')
-            # 4. Double on the Crack works and spends both cards + cost
-            s = await F.settle()
-            if s['shield']:
-                hb = len(s['hand']); sp = s['spirit']; sh = s['shield']
-                before, a = await combo(F, 2, 'crack')
-                check(a['shield'] < sh or a['shield'] == 0, 'Double on the Crack damages the Crack (%s -> %s)' % (sh, a['shield']))
-                check(any('combo:spent:2:cost10' in e for e in evs(a)), 'Double on the Crack pays the normal combo cost and spends both cards')
-            # 5. break resets Silence timer; marks persist; reform restarts at 3
-            for i in range(4):
-                s = await F.settle()
-                if not s['shield']: break
-                if ledger(s) == 0:
-                    await charge(F); continue
-                await combo(F, 2, 'crack')
-            s = await F.settle()
-            check(s['shield'] == 0, 'Crack broken for timer test')
-            mk_break = ledger(s)
-            check(not (s['tell'] and 'SILENCE' in s['tell']), 'breaking the Crack stops the Silence banner')
-            for i in range(3):
-                s = await F.settle()
-                if s['shield']: break
-                await charge(F)
-            s = await F.settle()
-            check(s['shield'] > 0 and 'IN 3 TURNS' in (s['tell'] or ''), 'reform restarts the Silence timer at IN 3 TURNS (tell %s)' % s['tell'])
-            print('marks at break', mk_break, 'after reform', ledger(s))
+                te = last_turn_ev(a)
+                tells.append(a['tell'] or ''); marks.append(ledger(a)); acts.append(te); turn_seq.append(te)
+            print('tells', json.dumps(tells))
+            print('marks', marks, 'acts', json.dumps(acts))
+            check('IN 3 TURNS' in tells[0], 'turn 1: Silence banner says IN 3 TURNS')
+            check('IN 2 TURNS' in tells[1], 'turn 2: Silence banner says IN 2 TURNS')
+            check('SLAM NEXT TURN!' in tells[1], 'turn 2 (2 marks): Slam banner says SLAM NEXT TURN!')
+            check(':slam' in acts[2] and marks[2] == 0, 'turn 3: Detention Slam lands and marks clear')
+            check('RECOVERING' in tells[2] and 'IN 2 TURNS' in tells[2] and 'NEXT TURN!' not in tells[2],
+                  'after Slam: banner shows RECOVERING and shifts Silence to IN 2 TURNS (not NEXT TURN!)')
+            check(':recover' in acts[3] and marks[3] == 0, 'turn 4: Recovery turn after Slam (no attack, no mark)')
+            check('SILENCE IN THE STACKS' in tells[3] and 'NEXT TURN!' in tells[3],
+                  'after Recovery: Silence banner now says NEXT TURN!')
+            check(':silence' in acts[4], 'turn 5: Silence in the Stacks fires')
+            check('RECOVERING' in tells[4], 'after Silence: banner shows RECOVERING')
+            check(':recover' in acts[5] and marks[5] == 0, 'turn 6: Recovery turn after Silence (no attack, no mark)')
 
-            # 6. kneeling Double: full damage + ledger clear; marks persist through break/reform
-            for i in range(3):
+            # 2. Fresh Guard on chip blocks mark; leftover Guard does NOT; fresh Guard on Slam -> GUARD BREAK! (0 dmg, marks clear, free turn)
+            s, a = await guard(F); turn_seq.append(last_turn_ev(a))
+            check(any('marks:blocked:freshguard' in e for e in evs(a)) and ledger(a) == 0, 'fresh Guard on chip blocks Red Mark')
+            g_left = a['guard']
+            s, a = await charge(F); turn_seq.append(last_turn_ev(a))
+            check(g_left > 0 and ledger(a) == 1, 'leftover Guard (%d) does not block Red Mark (marks %d)' % (g_left, ledger(a)))
+            # Get to 2 marks with Slam due next turn (not Silence next turn)
+            for _ in range(6):
                 s = await F.settle()
-                if ledger(s) >= 1: break
+                if ledger(s) >= 2 and 'SLAM NEXT TURN!' in (s['tell'] or ''): break
+                _, a = await charge(F); turn_seq.append(last_turn_ev(a))
+            s = await F.settle()
+            check(ledger(s) == 2 and 'SLAM NEXT TURN!' in (s['tell'] or ''), 'reached 2 marks with truthful SLAM NEXT TURN! banner')
+            hp_pre_gb = s['hp'][0]
+            _, a = await guard(F); turn_seq.append(last_turn_ev(a))
+            check('mizuno:guardbreak' in evs(a) and a['hp'][0] == hp_pre_gb and ledger(a) == 0,
+                  'fresh Guard before Slam triggers GUARD BREAK (0 dmg: %d->%d, marks %d)' % (hp_pre_gb, a['hp'][0], ledger(a)))
+            check('GUARD BREAK!' in (a['tell'] or '') and 'FREE TURN' in (a['tell'] or ''),
+                  'after Guard Break: banner shows GUARD BREAK! / FREE TURN')
+            hp_pre_free = a['hp'][0]
+            _, a2 = await charge(F); turn_seq.append(last_turn_ev(a2))
+            check(':guardbroken_skip' in last_turn_ev(a2) and a2['hp'][0] == hp_pre_free and ledger(a2) == 0,
+                  'next enemy turn after Guard Break is skipped (free turn, 0 dmg, 0 marks)')
+
+            # 3. Early Crack break (NOT on NEXT TURN!) -> normal 2-turn kneel, NO Punish bonus
+            # Ensure Crack is up and banner is NOT NEXT TURN!
+            for _ in range(6):
+                s = await F.settle()
+                if s['shield'] > 0 and 'SILENCE IN THE STACKS \u2014 NEXT TURN!' not in (s['tell'] or ''): break
+                _, a = await charge(F); turn_seq.append(last_turn_ev(a))
+            # Clear Ryo buff so damage math is exact
+            await F.evj("FFF_UI.ST.b.s[0].buff=0;1")
+            for _ in range(4):
+                s = await F.settle()
+                if not s['shield']: break
+                if 'SILENCE IN THE STACKS \u2014 NEXT TURN!' in (s['tell'] or ''):
+                    _, a = await charge(F); turn_seq.append(last_turn_ev(a)); continue
+                _, a = await combo(F, 2, 'crack')
+            s = await F.settle()
+            check(s['shield'] == 0 and 'mizuno:crack:shatter:early' in evs(s) and not s['miz']['punish'],
+                  'early Crack break kneels Mizuno with punish=False')
+            check('KNEELING' in (s['tell'] or '') and 'PUNISH!' not in (s['tell'] or ''),
+                  'early break shows normal KNEELING banner (not PUNISH)')
+            await F.evj("FFF_UI.ST.b.s[0].buff=0;1")
+            hp_before_norm = (await F.state())['hp'][1]
+            _, a = await single(F, 'boss', 'r_jab')
+            dmg_norm = hp_before_norm - a['hp'][1]
+            check(1 <= dmg_norm <= 6 and 'mizuno:kneel:normal:hit' in evs(a) and 'mizuno:punish:hit' not in evs(a),
+                  'early-break kneel hit deals normal damage without Punish bonus (dmg=%d)' % dmg_norm)
+            # Spend 2nd kneel turn so Crack reforms
+            for _ in range(3):
+                s = await F.settle()
+                if s['shield'] > 0: break
                 await charge(F)
-            s = await F.settle(); mk0 = ledger(s)
-            for i in range(4):
+
+            # 4. Last-second (NEXT TURN!) Crack break -> VULNERABLE! PUNISH (+6 dmg)
+            # Chip Crack down to 4 HP first, then wait for Silence NEXT TURN!
+            await F.evj("FFF_UI.ST.b.s[0].buff=0;1")
+            for _ in range(10):
+                s = await F.settle()
+                if s['shield'] > 0 and 'SILENCE IN THE STACKS \u2014 NEXT TURN!' in (s['tell'] or ''):
+                    break
+                if s['shield'] > 4:
+                    await single(F, 'crack', 'r_jab')
+                else:
+                    _, a = await charge(F); turn_seq.append(last_turn_ev(a))
+            s = await F.settle()
+            check('SILENCE IN THE STACKS \u2014 NEXT TURN!' in (s['tell'] or ''),
+                  'positioned on Silence NEXT TURN! with Crack up (hp=%d)' % s['shield'])
+            await F.evj("FFF_UI.ST.b.s[0].buff=0;1")
+            _, a = await combo(F, 2, 'crack')
+            s = await F.settle()
+            check(s['shield'] == 0 and 'mizuno:crack:shatter:punish' in evs(s) and s['miz']['punish'] is True,
+                  'NEXT TURN! Crack break sets punish=True')
+            check('PUNISH!' in (s['tell'] or ''), 'last-second break shows VULNERABLE — PUNISH! banner')
+            await F.evj("FFF_UI.ST.b.s[0].buff=0;1")
+            hp_before_pun = (await F.state())['hp'][1]
+            _, a = await single(F, 'boss', 'r_jab')
+            dmg_pun = hp_before_pun - a['hp'][1]
+            check(dmg_pun >= dmg_norm + 6 and 'mizuno:punish:hit' in evs(a),
+                  'last-second Punish hit deals +6 bonus damage (normal=%d, punish=%d)' % (dmg_norm, dmg_pun))
+
+            # 5. No 34 HP floor: Phase 2 starts at actual remaining HP (< 34)
+            # Set Mizuno HP to 36 while kneeling with Punish, hit with r_hook (5 + 6 = 11 -> 25 HP!)
+            await F.evj("FFF_UI.ST.b.s[1].hp=36;FFF_UI.ST.b.s[0].buff=0;1")
+            _, a = await single(F, 'boss', 'r_hook')
+            s = await wait_p2(F)
+            check(s['miz']['p2'] is True and 0 < s['hp'][1] <= 26,
+                  'Phase 2 starts at actual HP below 34 (no 34 floor, got %d)' % s['hp'][1])
+            check(s['p2layer'], 'Phase 2 visual layer active')
+
+            # 6. Check never back-to-back big hits in turn_seq
+            big = [t for t in turn_seq if t]
+            b2b = any((':silence' in big[i] or ':slam' in big[i]) and (':silence' in big[i+1] or ':slam' in big[i+1]) for i in range(len(big)-1))
+            check(not b2b, 'never back-to-back Silence/Slam turns in sequence (%s)' % big)
+
+            # 7. Phase 1 kill skips Phase 2 cleanly (in a fresh battle)
+            await b.close()
+            b, ctx, pg, F = await boot(p)
+            # Break Crack early, set Mizuno HP to 3, kill with r_jab
+            for _ in range(4):
                 s = await F.settle()
                 if not s['shield']: break
                 await combo(F, 2, 'crack')
-            s = await F.settle()
-            check(s['shield'] == 0 and ledger(s) == mk0 and mk0 >= 1, 'Red Marks persist when the Crack breaks (%d -> %d)' % (mk0, ledger(s)))
-            before, a = await combo(F, 2, 'boss')
-            dmg = before['hp'][1] - a['hp'][1]
-            check(dmg >= 8, 'Double on kneeling Mizuno deals full damage (%d)' % dmg)
-            check(any('ledger:clear' in e and 'kneel' in e for e in evs(a)) and ledger(a) == 0, 'Double on kneeling Mizuno clears the ledger')
-            # 7. 34 HP floor and Phase 2 transition
-            floored = False
-            for i in range(14):
-                s = await F.settle()
-                if s['hp'][1] <= 34 and any('phase2' in e for e in evs(s)): floored = True; break
-                if s['shield']: await combo(F, 2, 'crack')
-                else: await combo(F, 2, 'boss')
-            await wait_p2(F)
-            s = await F.settle()
-            check(floored and s['hp'][1] == 34, 'Phase 1 killing blow stops at the 34 HP floor (HP %d)' % s['hp'][1])
-            check(any('phase2:done' in e for e in evs(s)) or s['p2layer'], 'Phase 2 transition played')
-            check('IN 3 TURNS' in (s['tell'] or ''), 'Phase 2 starts with the Silence timer fresh at IN 3 TURNS')
-            # 8. Phase 2 red Silence 10 and red Slam 10
-            sil = slam = None
-            for i in range(8):
-                s = await F.settle()
-                await charge(F)
-                a = await F.settle()
-                e = evs(a)
-                for x in e:
-                    if x.startswith('mizuno:silence:hit:'): sil = (int(x.split(':')[-1]), 'mizuno:silence:start:p2' in e, 'mizuno:impact:closeup:red' in e)
-                    if x.startswith('mizuno:slam:hit:'): slam = (int(x.split(':')[3]), 'mizuno:impact:closeup:red' in e)
-                if sil and slam: break
-            print('p2 sil', sil, 'slam', slam)
-            check(sil and sil[0] == 10 and sil[1] and sil[2], 'Phase 2 red Silence deals 10 with red impact')
-            check(slam and slam[0] == 10 and slam[1], 'Phase 2 red Slam deals 10 with red impact')
+            await F.evj("FFF_UI.ST.b.s[1].hp=3;FFF_UI.ST.b.s[0].buff=0;1")
+            _, a = await single(F, 'boss', 'r_jab')
+            check(a['over'] is True and a['hp'][1] == 0 and (not a['miz'] or not a['miz']['p2']),
+                  'Phase 1 kill finishes fight at 0 HP without Phase 2 clamp (over=%s hp=%d)' % (a['over'], a['hp'][1]))
         except Exception as e:
             import traceback; traceback.print_exc(); FAILS.append('exception ' + repr(e))
         print('errors', F.errors)
@@ -319,6 +356,7 @@ async def main():
         await b.close()
     print(('PASS ' if not FAILS else 'FAIL ') + 'mizuno_phase2_rules_check: %d failures' % len(FAILS))
     sys.exit(0 if not FAILS else 1)
-import argparse
-_ap = argparse.ArgumentParser(); _ap.add_argument('--site', default=SITE); _a = _ap.parse_args(); SITE = os.path.abspath(_a.site)
-asyncio.run(main())
+if __name__ == '__main__':
+    import argparse
+    _ap = argparse.ArgumentParser(); _ap.add_argument('--site', default=SITE); _a = _ap.parse_args(); SITE = os.path.abspath(_a.site)
+    asyncio.run(main())

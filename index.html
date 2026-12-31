@@ -2542,6 +2542,7 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 #mizTell.red b{color:#ff8a9c}
 #mizTell.red small{color:#ffd3da}
 #mizTell .next em{color:#ffe08a}
+#mizTell .pun em{color:#ffdf6e}#mizTell .gb em{color:#7fefff}#mizTell .rec em{color:#b8d4ff}#mizTell .kneel em{color:#e6d9ff}
 #mizMarks{position:fixed;z-index:58;pointer-events:none;display:flex;align-items:center;gap:3px;padding:2px 7px 3px;border-radius:6px;background:rgba(20,6,24,.82);border:1px solid rgba(235,70,130,.75);font:800 10px/1.1 system-ui,sans-serif;color:#ffd0dc;letter-spacing:.04em;text-shadow:0 1px 2px #000;opacity:0;transition:opacity .2s}
 #mizMarks.on{opacity:1}
 #mizMarks i{display:inline-block;width:9px;height:9px;border-radius:2px;border:1.5px solid rgba(255,150,180,.8);transform:rotate(45deg);margin:0 1px}
@@ -12818,8 +12819,7 @@ function mizInit() {
   if (!ST.b || ST.foe !== 'mb_lib') return;
   var stg = $('#stage'); if (!stg) return;
   Object.keys(MIZ_ART).forEach(function (k) { var im = new Image(); im.src = MIZ_ART[k]; });
-  MZB = { crackHp: 12, crackMax: 12, target: 'crack', pose: 'corrupt', p2: false, vuln: 0, turns: 0, ko: false, cyc: 0, marks: 0, warn: null, silCancel: false, hold: false }; /* GG-431 */
-  if (ST.b.s[1] && ST.b.s[1].hp > 34) ST.b.s[1].floor = 34; /* GG-431: Phase 1 HP floor at 34 so Phase 2 always plays */
+  MZB = { crackHp: 12, crackMax: 12, target: 'crack', pose: 'corrupt', p2: false, vuln: 0, punish: false, recover: 0, guardBroken: 0, silN: 0, silStopped: false, freshGuard: false, turns: 0, ko: false, cyc: 0, marks: 0, warn: null, silCancel: false, hold: false }; /* GG-442: no Phase 1 HP floor */
   var g = $('#game'); if (g) g.classList.add('miz-on');
   var wrap = document.createElement('div');
   wrap.id = 'mizStage';
@@ -12950,6 +12950,7 @@ async function mizHitCrack(card, mv) {
   try { AU.play('whoosh', { gain: 0.65 }); } catch (eW) {}
   await sleep(140);
   if (ST.b !== b) return;
+  var _wasLastSec = mizSilenceBannerState().dueNext; /* GG-442: Punish only on NEXT TURN! break */
   MZB.crackHp = Math.max(0, MZB.crackHp - dmg);
   var cr = $('#mizCrack');
   if (cr) { cr.classList.add('hit'); setTimeout(function () { if (cr) cr.classList.remove('hit'); }, 180); }
@@ -12971,12 +12972,22 @@ async function mizHitCrack(card, mv) {
     hitStopMs(90);
     b.s[1].stun = 1;
     MZB.vuln = 2;
+    MZB.punish = !!_wasLastSec;
+    MZB.recover = 0;
+    MZB.guardBroken = 0;
     MZB.target = 'boss';
     mizSetPose('kneel');
     mizSync();
-    try { floatAt(sideEl(1).querySelector('.fbody'), 'CRACK SHATTERED!', 'sbecho', -42); } catch (eFl2) {}
-    addLog('<b>Spirit Crack shattered!</b> Mizuno drops to his knees — 2 vulnerable turns to punish!');
-    MZB.silN = 0; MZB.silStopped = true; ev('mizuno:silence:timer:reset'); /* GG-431 final: breaking the Crack stops and resets the Silence timer; Red Marks persist */
+    if (MZB.punish) {
+      try { floatAt(sideEl(1).querySelector('.fbody'), 'VULNERABLE! PUNISH!', 'sbecho', -46); } catch (eFl2) {}
+      addLog('<b>Last-second Crack shatter!</b> Mizuno drops to his knees — <b>VULNERABLE!</b> 2 turns to <b>PUNISH (+' + MIZ_CFG.punishBonus + ' dmg)</b>!');
+      ev('mizuno:crack:shatter:punish');
+    } else {
+      try { floatAt(sideEl(1).querySelector('.fbody'), 'CRACK SHATTERED!', 'sbecho', -42); } catch (eFl2) {}
+      addLog('<b>Spirit Crack shattered!</b> Mizuno drops to his knees for 2 turns (normal damage — break on NEXT TURN! for Punish).');
+      ev('mizuno:crack:shatter:early');
+    }
+    MZB.silN = 0; MZB.silStopped = true; ev('mizuno:silence:timer:reset'); /* breaking the Crack stops and resets the Silence timer; Red Marks persist */
     mizTellSyncSafe();
     ev('mizuno:crack:shatter');
     await sleep(740);
@@ -12992,6 +13003,9 @@ async function mizReformCrack() {
   if (!mizIsOn() || ST.b.s[1].hp <= 0) return;
   var b = ST.b;
   MZB.vuln = 0;
+  MZB.punish = false;
+  MZB.recover = 0;
+  MZB.guardBroken = 0;
   b.s[1].stun = 0;
   MZB.crackHp = MZB.crackMax;
   MZB.target = 'crack';
@@ -13143,6 +13157,9 @@ async function mizPhase2() {
   var b = ST.b;
   MZB.p2 = true;
   MZB.vuln = 0;
+  MZB.punish = false;
+  MZB.recover = 0;
+  MZB.guardBroken = 0;
   b.s[1].stun = 0;
   ST.busy = true; ST.anim = true;
   ev('mizuno:phase2:start');
@@ -13184,7 +13201,7 @@ root.FFF_MIZUNO = function () {
     hp: ST.b.s[1].hp, max: ST.b.s[1].max,
     ryoHp: ST.b.s[0].hp, ryoMax: ST.b.s[0].max,
     crackHp: MZB.crackHp, crackMax: MZB.crackMax,
-    target: MZB.target, pose: MZB.pose, p2: MZB.p2, vuln: MZB.vuln, turns: MZB.turns, immune: MZB.crackHp > 0
+    target: MZB.target, pose: MZB.pose, p2: MZB.p2, vuln: MZB.vuln, punish: !!MZB.punish, recover: MZB.recover | 0, guardBroken: MZB.guardBroken | 0, silN: MZB.silN | 0, marks: MZB.marks | 0, freshGuard: !!MZB.freshGuard, turns: MZB.turns, immune: MZB.crackHp > 0
   };
 };
 
@@ -13226,19 +13243,30 @@ var MIZ_CFG = {
     markPerChip: 1,
     freshGuardBlocksMark: true,
     slamWarnAt: 2,
-    slamWarn: 'NEXT TURN!',
-    slamCounter: 'Counter: Guard',
+    slamWarn: 'SLAM NEXT TURN!',
+    slamCounter: 'Counter: fresh Guard to Guard Break',
     persistThroughCrackBreak: true,
     persistIntoPhase2: true
   },
   chip: { p1: 2, p2: 3 },
   slam: { p1: 8, p2: 10 },
-  floor: 34
+  p2Threshold: 34,
+  punishBonus: 6
 };
-var MIZ_FLOOR = 34;
 function mizPhaseKey() { return MZB && MZB.p2 ? 'p2' : 'p1'; }
-function mizSilenceDue() { return !!MZB && MZB.crackHp > 0 && !MZB.silStopped && ((MZB.silN | 0) + 1) >= MIZ_CFG.silence.firesOnEnemyTurn; }
-function mizSlamDue() { return !!MZB && (MZB.marks | 0) >= MIZ_CFG.ledger.marksToSlam - 1 && !(MIZ_CFG.ledger.freshGuardBlocksMark && MZB.freshGuard); }
+function mizSilenceBannerState() {
+  if (!MZB || MZB.crackHp <= 0 || MZB.silStopped) return { dueNext: false, text: null };
+  var silN = MZB.silN | 0;
+  if (silN <= 0) return { dueNext: false, text: null };
+  var delay = ((MZB.recover | 0) > 0 ? 1 : 0) + ((MZB.guardBroken | 0) > 0 ? 1 : 0);
+  var rem = (MIZ_CFG.silence.firesOnEnemyTurn - silN) + delay;
+  if (rem <= 1) return { dueNext: true, text: 'NEXT TURN!' };
+  if (rem === 2) return { dueNext: false, text: 'IN 2 TURNS' };
+  if (rem === 3) return { dueNext: false, text: 'IN 3 TURNS' };
+  return { dueNext: false, text: null };
+}
+function mizSilenceDue() { return !!MZB && MZB.crackHp > 0 && !MZB.silStopped && !((MZB.recover | 0) > 0) && !((MZB.guardBroken | 0) > 0) && ((MZB.silN | 0) + 1) >= MIZ_CFG.silence.firesOnEnemyTurn; }
+function mizSlamDue() { return !!MZB && MZB.crackHp > 0 && !((MZB.recover | 0) > 0) && !((MZB.guardBroken | 0) > 0) && (MZB.marks | 0) >= MIZ_CFG.ledger.marksToSlam - 1; }
 function mizResetSilenceTimer() { if (!MZB) return; MZB.silN = 0; MZB.silStopped = false; mizTellSyncSafe(); }
 function mizTellSyncSafe() { try { if (typeof mizTellSync === 'function') mizTellSync(); } catch (e) {} }
 function mizSilenceTelegraphed() { return !!(MZB && (MZB.warn === 'sil2' || MZB.warn === 'sil1' || MZB.warn === 'both') && !MZB.silCancel); }
@@ -13248,14 +13276,30 @@ function mizMarksEl() { var e = document.getElementById('mizMarks'); if (!e) { e
 function mizTellSync() {
   if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) { mizTellHide(); return; }
   var e = mizTellEl(), lines = [];
-  var crackUp = MZB.crackHp > 0 && !MZB.silStopped;
-  var sb = crackUp ? MIZ_CFG.silence.banners[MZB.silN | 0] : null;
-  if (sb) lines.push({ t: 'SILENCE IN THE STACKS', when: sb, hint: MIZ_CFG.silence.counter, next: sb === 'NEXT TURN!' });
-  if ((MZB.marks | 0) >= MIZ_CFG.ledger.slamWarnAt) lines.push({ t: 'DETENTION SLAM', when: MIZ_CFG.ledger.slamWarn, hint: MIZ_CFG.ledger.slamCounter, next: true });
+  if ((MZB.vuln | 0) > 0 && MZB.crackHp <= 0) {
+    var tl = MZB.vuln + (MZB.vuln === 1 ? ' TURN LEFT' : ' TURNS LEFT');
+    if (MZB.punish) lines.push({ cls: 'pun', t: 'VULNERABLE \u2014 PUNISH!', when: '+' + MIZ_CFG.punishBonus + ' DMG (' + tl + ')', hint: 'Last-second Crack break bonus' });
+    else lines.push({ cls: 'kneel', t: 'MIZUNO KNEELING', when: tl, hint: 'Normal damage; break on NEXT TURN! for Punish' });
+  } else {
+    if ((MZB.guardBroken | 0) > 0) {
+      lines.push({ cls: 'gb', t: 'GUARD BREAK!', when: 'FREE TURN', hint: 'Mizuno skips his next turn' });
+    } else if ((MZB.recover | 0) > 0) {
+      lines.push({ cls: 'rec', t: 'RECOVERING\u2026', when: 'NEXT ENEMY TURN', hint: 'No attack, no mark' });
+    }
+    var sbs = mizSilenceBannerState();
+    if (sbs.text) lines.push({ t: 'SILENCE IN THE STACKS', when: sbs.text, hint: MIZ_CFG.silence.counter, next: sbs.dueNext });
+    if ((MZB.marks | 0) >= MIZ_CFG.ledger.slamWarnAt) {
+      if ((MZB.guardBroken | 0) > 0) { /* marks cleared */ }
+      else if ((MZB.recover | 0) > 0) lines.push({ t: 'DETENTION SLAM', when: 'AFTER RECOVERY', hint: MIZ_CFG.ledger.slamCounter, next: false });
+      else if (mizSilenceDue()) lines.push({ t: 'DETENTION SLAM', when: 'AFTER SILENCE', hint: MIZ_CFG.ledger.slamCounter, next: false });
+      else lines.push({ t: 'DETENTION SLAM', when: MIZ_CFG.ledger.slamWarn, hint: MIZ_CFG.ledger.slamCounter, next: true });
+    }
+  }
   if (!lines.length) { e.classList.remove('on'); }
   else {
     e.innerHTML = lines.map(function (q) {
-      return '<div class="tl' + (q.next ? ' next' : '') + '">' + q.t + ' \u2014 <em>' + q.when + '</em><small>(' + q.hint + ')</small></div>';
+      var cls = 'tl' + (q.next ? ' next' : '') + (q.cls ? ' ' + q.cls : '');
+      return '<div class="' + cls + '">' + q.t + ' \u2014 <em>' + q.when + '</em><small>(' + q.hint + ')</small></div>';
     }).join('');
     e.classList.toggle('red', !!MZB.p2); /* Phase 2: red versions of both big moves, red warning banner */
     e.classList.add('on');
@@ -13540,8 +13584,22 @@ async function mizEnemyTurn() {
   if (!mizIsOn()) return;
   MZB.turns = (MZB.turns | 0) + 1;
   var pk = mizPhaseKey();
+  if ((MZB.guardBroken | 0) > 0) {
+    MZB.guardBroken = 0;
+    MZB.freshGuard = false;
+    ev('mizuno:turn:' + pk + ':guardbroken_skip');
+    await mizGuardBrokenSkip();
+    return;
+  }
+  if ((MZB.recover | 0) > 0) {
+    MZB.recover = 0;
+    MZB.freshGuard = false;
+    ev('mizuno:turn:' + pk + ':recover');
+    await mizRecoverTurn();
+    return;
+  }
   if (mizSilenceDue()) {
-    /* Silence takes priority: one move per enemy turn. A Slam that was due waits for the next non-Silence turn. */
+    /* Silence takes priority: one move per enemy turn. A Slam that was due waits until after Silence + Recovery. */
     MZB.silN = 0;
     ev('mizuno:turn:' + pk + ':silence');
     MZB.freshGuard = false;
@@ -13550,6 +13608,12 @@ async function mizEnemyTurn() {
   }
   MZB.silN = (MZB.silN | 0) + 1;
   if (mizSlamDue()) {
+    if (MZB.freshGuard) {
+      ev('mizuno:turn:' + pk + ':guardbreak');
+      MZB.freshGuard = false;
+      await mizGuardBreak({ act: 'guardbreak', red: !!MZB.p2 });
+      return;
+    }
     ev('mizuno:turn:' + pk + ':slam');
     MZB.freshGuard = false;
     await mizDetentionSlam({ act: 'slam', dmg: MIZ_CFG.slam[pk], red: !!MZB.p2 });
@@ -13557,6 +13621,54 @@ async function mizEnemyTurn() {
   }
   ev('mizuno:turn:' + pk + ':chip:sil' + MZB.silN);
   await mizCorruptedBlast({ act: 'chip' });
+}
+async function mizGuardBreak(step) {
+  var b = ST.b, me = b.s[0];
+  ST.busy = true; ST.anim = true;
+  ev('mizuno:guardbreak:start');
+  addLog('<b>GUARD BREAK!</b> Ryo\u2019s fresh Guard shatters Detention Slam (0 damage, Ledger cleared) \u2014 Mizuno loses his next turn!');
+  mizSetPose('blast');
+  var bn = $('#banner');
+  if (bn) { bn.innerHTML = '<em>GUARD BREAK!</em>'; bn.className = 'on'; }
+  try { AU.play('guard', { gain: 0.95 }); AU.play('cutin', { gain: 0.65, rate: 1.15 }); } catch (eGb) {}
+  try { sparks(195, 520, '#7fefff', 22); sparks(195, 160, '#ffe08a', 18); } catch (eSp) {}
+  stageShake();
+  me.guard = 0;
+  ev('hit:0:0');
+  ev('mizuno:guardbreak');
+  try { floatAt(sideEl(0).querySelector('.fbody'), 'GUARD BREAK!', 'blk', -24); } catch (eFl0) {}
+  try { floatAt(sideEl(1).querySelector('.fbody'), 'GUARD BREAK!', 'sbecho', -48); } catch (eFl1) {}
+  MZB.marks = 0; ev('mizuno:marks:clear:guardbreak');
+  MZB.guardBroken = 1; ev('mizuno:guardbroken:queued');
+  ST.view = null; render(false);
+  await sleep(680);
+  if (ST.b !== b) return;
+  if (bn) bn.className = '';
+  mizSetPose('corrupt');
+  mizAfterAction(step);
+  await mizEndEnemyTurn(b, me);
+}
+async function mizGuardBrokenSkip() {
+  var b = ST.b, me = b.s[0];
+  ST.busy = true; ST.anim = true;
+  try { floatAt(sideEl(1).querySelector('.fbody'), 'BROKEN!', 'sbecho', -42); } catch (eFl) {}
+  addLog('<b class="e">Mizuno:</b> reels from the Guard Break and loses his turn!');
+  await sleep(520);
+  if (ST.b !== b) return;
+  mizSetPose('corrupt');
+  mizTellSync();
+  await mizEndEnemyTurn(b, me);
+}
+async function mizRecoverTurn() {
+  var b = ST.b, me = b.s[0];
+  ST.busy = true; ST.anim = true;
+  try { floatAt(sideEl(1).querySelector('.fbody'), 'RECOVERING\u2026', 'sbecho', -42); } catch (eFl) {}
+  addLog('<b class="e">Mizuno:</b> catches his breath (Recovering\u2026 \u2014 no attack, no mark).');
+  await sleep(520);
+  if (ST.b !== b) return;
+  mizSetPose('corrupt');
+  mizTellSync();
+  await mizEndEnemyTurn(b, me);
 }
 function mizAfterAction(step) { /* kept for callers: refresh banners */
   mizTellSync();
@@ -13627,6 +13739,7 @@ async function mizSilence(step) {
   }
   if (ST.b !== b) return;
   addLog('<b class="e">Mizuno:</b> ' + (dmg > 0 ? ('Silence in the Stacks hits Ryo for ' + dmg + (blk ? ' (' + blk + ' blocked)' : '') + '.') : 'Silence in the Stacks blocked cleanly!'));
+  MZB.recover = 1; ev('mizuno:recover:queued:silence');
   mizSetPose('corrupt');
   mizAfterAction(step);
   await mizEndEnemyTurn(b, me);
@@ -13663,6 +13776,7 @@ async function mizDetentionSlam(step) {
   if (ST.b !== b) return;
   addLog('<b class="e">Mizuno:</b> ' + (dmg > 0 ? ('Detention Slam hits Ryo for ' + dmg + (blk ? ' (' + blk + ' blocked by Guard)' : '') + '.') : 'Detention Slam fully absorbed by Guard!'));
   MZB.marks = 0; ev('mizuno:marks:clear:slam'); /* marks clear after the Slam */
+  MZB.recover = 1; ev('mizuno:recover:queued:slam');
   mizSetPose('corrupt');
   mizAfterAction(step);
   await mizEndEnemyTurn(b, me);
@@ -17226,8 +17340,8 @@ async function doPlay(si, mv) {
   var me = b.s[si], card = mv.sig ? (mv.alt && me.sig2 ? me.sig2 : me.sig) : me.hand.find(function (c) { return c.u === mv.u; }), chId = si === 0 ? ST.me : ST.foe;
   if (si === 0 && mizIsOn() && card) { var _mg = mv.combo && mv.combo.length > 1 ? mv.combo.map(function (u) { return me.hand.find(function (h) { return h.u === u; }); }) : [card]; MZB.freshGuard = _mg.some(function (c) { return c && c.t === 'guard'; }); if (MZB.freshGuard) ev('mizuno:freshguard'); } /* GG-431: a Guard played THIS player turn blocks the Red Mark */
   if (si === 0 && mizIsOn() && MZB.crackHp > 0 && card && (card.t === 'atk' || card.t === 'sig')) { if (MZB.target === 'crack') { await mizHitCrack(card, mv); return; } await mizHitImmune(card, mv); return; }
-  var _mizPunish = !!(si === 0 && mizIsOn() && MZB.vuln > 0 && card && (card.t === 'atk' || card.t === 'sig'));
-  if (_mizPunish) { me.buff = (me.buff | 0) + 6; }
+  var _mizPunish = !!(si === 0 && mizIsOn() && MZB.vuln > 0 && MZB.punish && card && (card.t === 'atk' || card.t === 'sig'));
+  if (_mizPunish) { me.buff = (me.buff | 0) + MIZ_CFG.punishBonus; }
   if (si === 0 && maiIsOn() && MAB.canvasHp > 0 && card && (card.t === 'atk' || card.t === 'sig')) { if (MAB.target === 'canvas') { await maiHitCanvas(card, mv); return; } await maiHitImmune(card, mv); return; }
   if (si === 0 && kurIsOn() && KUB.mit > 0 && card && (card.t === 'atk' || card.t === 'sig')) { await kurHitMitigation(card, mv); return; }
   if (si === 0 && banIsOn() && BAN.guard > 0 && card && (card.t === 'atk' || card.t === 'sig')) { await banHitSprintGuard(card, mv); return; }
@@ -17316,12 +17430,11 @@ async function doPlay(si, mv) {
   AU.duck(false);
   addLog((si === 0 ? '' : '<b class="e">' + foeName(chId).split(' ')[0] + ':</b> ') + fx.text.replace(/ \u00b7 new hand, \+\d+ spirit/, ''));
   ev('board:' + card.id); if (si === 0) sbEchoFx(fx, si); if (fx.sb) await sbBreakFx(fx.sb); /* v6.5.16 */
-  if (si === 0 && mizIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { mizFlashSprite(); if (MZB.crackHp <= 0 && !MZB.ko && b.s[1].hp >= 0) mizMonsterHurt(!!(mv.combo && mv.combo.length > 1) || !!mv.sig || !!_mizPunish); /* GG-431: kneeling / open monster body hit */ if (MZB.crackHp <= 0 && mv.combo && mv.combo.length > 1) mizClearMarks(mv.combo.length, false); /* GG-431 final: kneeling Double/Triple: full damage + ledger clear */ if (_mizPunish) { try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +6!', 'sbecho', -48); } catch (eMp) {} } }
+  if (si === 0 && mizIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { mizFlashSprite(); if (MZB.crackHp <= 0 && !MZB.ko && b.s[1].hp >= 0) mizMonsterHurt(!!(mv.combo && mv.combo.length > 1) || !!mv.sig || !!_mizPunish); /* GG-431: kneeling / open monster body hit */ if (MZB.crackHp <= 0 && mv.combo && mv.combo.length > 1) mizClearMarks(mv.combo.length, false); /* GG-431 final: kneeling Double/Triple: full damage + ledger clear */ if (_mizPunish) { ev('mizuno:punish:hit'); try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +' + MIZ_CFG.punishBonus + '!', 'sbecho', -48); } catch (eMp) {} } else if (MZB.crackHp <= 0 && MZB.vuln > 0) { ev('mizuno:kneel:normal:hit'); } }
   if (gkIsOn() && GKB.phase === 1 && b.s[1].hp <= 160) { b.s[1].hp = 160; b.over = false; b.winner = null; }
   if (gkIsOn() && GKB.phase === 2 && b.s[1].hp <= 85) { b.s[1].hp = 85; b.over = false; b.winner = null; }
-  if (si === 0 && mizIsOn() && !MZB.p2 && b.s[1].hp <= MIZ_FLOOR) { if (b.s[1].hp < MIZ_FLOOR) b.s[1].hp = MIZ_FLOOR; if (b.over && b.winner === 0) { b.over = false; b.winner = null; } } /* GG-431: HP floor at 34 in Phase 1 */
   if (b.over) { if (mizIsOn() && b.winner === 0) { MZB.ko = true; mizSync(); } if (maiIsOn() && b.winner === 0) { MAB.ko = true; maiSync(); } if (kurIsOn() && b.winner === 0) { KUB.ko = true; kurSync(); } if (banIsOn() && b.winner === 0) { BAN.ko = true; banSync(); } if (gkIsOn() && b.winner === 0) { GKB.ko = true; gkSync(); } ST.shown = null; await koPhase(); return; }
-  if (si === 0 && mizIsOn() && MZB.vuln > 0 && b.s[1].hp > 0) { MZB.vuln--; mizSetPose('kneel'); if (!MZB.p2 && b.s[1].hp <= 34) { await mizPhase2(); } else if (MZB.vuln > 0) { b.s[1].stun = 1; } else { await mizReformCrack(); } } else if (mizIsOn() && !MZB.p2 && b.s[1].hp > 0 && b.s[1].hp <= 34) { await mizPhase2(); }
+  if (si === 0 && mizIsOn() && MZB.vuln > 0 && b.s[1].hp > 0) { MZB.vuln--; mizSetPose('kneel'); if (!MZB.p2 && b.s[1].hp <= MIZ_CFG.p2Threshold) { await mizPhase2(); } else if (MZB.vuln > 0) { b.s[1].stun = 1; mizTellSyncSafe(); } else { MZB.punish = false; await mizReformCrack(); } } else if (mizIsOn() && !MZB.p2 && b.s[1].hp > 0 && b.s[1].hp <= MIZ_CFG.p2Threshold) { await mizPhase2(); }
   if (_kurHpPre >= 0 && kurIsOn() && b.s[1].hp > _kurHpPre) { b.s[1].hp = _kurHpPre; render(false); }
   if (si === 0 && maiIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { maiFlashSprite(); if (_maiPunish) { try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +6!', 'sbecho', -48); } catch (eMp) {} } }
   if (si === 0 && kurIsOn() && card && (card.t === 'atk' || card.t === 'sig')) { kurFlashSprite(); if (_kurPunish) { try { floatAt(sideEl(1).querySelector('.fbody'), 'PUNISH +6!', 'sbecho', -48); } catch (eMp) {} } }
