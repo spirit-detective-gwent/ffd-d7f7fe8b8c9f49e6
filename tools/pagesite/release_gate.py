@@ -1034,6 +1034,16 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'ch1_face_check', 'tools/scene_check/ch1_face_check.py missing', 0, 0, 1))
+    # GG-439 (Ernest, Dec 31 2026): overworld bully*_lie uses plain face; battle-KO bf_bully*_fig_down uses painted beaten face.
+    bls = os.path.join(root, 'tools', 'scene_check', 'bully_lie_split_check.py')
+    if os.path.exists(bls):
+        rows.append(run_checker('bully_lie_split_check', [py, bls, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            1 if rc == 0 else 0, 0, 0 if rc == 0 else 1,
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'bully_lie_split_check', 'tools/scene_check/bully_lie_split_check.py missing', 0, 0, 1))
 
     # GG-419 (Ernest, Dec 30 2026): life-state rule. A character taken or killed in the story (Ota, drained in Gouki's
     # Nurse's Office raid) must never spawn alive afterwards (the Class 1-A OTA_NPC ghost). Static, no browser.
