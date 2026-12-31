@@ -950,14 +950,26 @@
       "category": "story"
     },
     {
-      "id": "ryo_line_01",
+      "id": "ryo_line_01_v2",
       "kind": "line",
       "source": "QTALK.q_mb_lib",
       "source_kind": "dlg",
-      "text": "And the ones he’s still got?",
-      "tts_text": "And the ones he’s still got?",
-      "mp3": "ryo_line_01.mp3",
-      "category": "story"
+      "text": "It’s another game to him. What happens to them if we don’t play?",
+      "tts_text": "It’s another game to him. What happens to them if we don’t play?",
+      "mp3": "ryo_line_01_v2.mp3",
+      "category": "story",
+      "voice_id": "nNvFLPXa8pmj1z2Di3nq",
+      "model_id": "eleven_v3",
+      "audio": {
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_sec": 3.85,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -19.99,
+        "clipped_samples": 0,
+        "bytes": 369644
+      },
+      "mp3_bytes": 62636
     },
     {
       "id": "ryo_stop_slow",
@@ -1402,10 +1414,10 @@
       "kind": "line",
       "mp3": "ryo_line_245.mp3"
     },
-    "And the ones he’s still got?": {
-      "id": "ryo_line_01",
+    "It’s another game to him. What happens to them if we don’t play?": {
+      "id": "ryo_line_01_v2",
       "kind": "line",
-      "mp3": "ryo_line_01.mp3"
+      "mp3": "ryo_line_01_v2.mp3"
     },
     "Wait. You only hit them with the back of your sword.": {
       "id": "ryo_dull_1",

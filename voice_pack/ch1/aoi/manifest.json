@@ -124,26 +124,26 @@
       "mp3": "ch1_tr_reward_5.mp3"
     },
     {
-      "id": "aoi_line_01",
+      "id": "aoi_line_01_v2",
       "kind": "line",
       "source": "QTALK.q_mb_lib",
       "source_kind": "dlg",
-      "text": "The Stacks were fog and noise. Nobody in there was being drained. Not yet.",
-      "tts_text": "The Stacks were fog and noise. Nobody in there was being drained. Not yet.",
-      "wav": "aoi_line_01.wav",
-      "mp3": "aoi_line_01.mp3",
-      "credits": 37,
+      "text": "You heard Gouki. Mai’s wing is next, and her students won’t last long.",
+      "tts_text": "You heard Gouki. Mai’s wing is next, and her students won’t last long.",
+      "mp3": "aoi_line_01_v2.mp3",
       "audio": {
         "sample_rate": 48000,
         "channels": 1,
-        "duration_sec": 5.194,
-        "peak_dbfs": -1,
-        "rms_dbfs": -19.57,
+        "duration_sec": 4.81,
+        "peak_dbfs": -0.97,
+        "rms_dbfs": -17.58,
         "clipped_samples": 0,
-        "bytes": 498650
+        "bytes": 461804
       },
-      "mp3_bytes": 31628,
-      "category": "story"
+      "mp3_bytes": 77996,
+      "category": "story",
+      "voice_id": "FpLdNPPIrUFNXILOTksG",
+      "model_id": "eleven_v3"
     },
     {
       "id": "aoi_line_02",
@@ -9024,11 +9024,10 @@
     }
   ],
   "by_text": {
-    "The Stacks were fog and noise. Nobody in there was being drained. Not yet.": {
-      "wav": "aoi_line_01.wav",
-      "mp3": "aoi_line_01.mp3",
+    "You heard Gouki. Mai’s wing is next, and her students won’t last long.": {
+      "id": "aoi_line_01_v2",
       "kind": "line",
-      "id": "aoi_line_01"
+      "mp3": "aoi_line_01_v2.mp3"
     },
     "{quiet}Kazan. The door.{/quiet}": {
       "wav": "aoi_line_02.wav",
