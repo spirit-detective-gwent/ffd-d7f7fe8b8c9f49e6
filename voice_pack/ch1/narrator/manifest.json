@@ -68,13 +68,6 @@
       "mp3": "nar_coll_obey.mp3"
     },
     {
-      "id": "nar_coll_win",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Daigo goes down hard. His crew drags him back out through the gallery.",
-      "mp3": "nar_coll_win.mp3"
-    },
-    {
       "id": "nar_collect",
       "kind": "line",
       "source": "dec28_locked_batch",

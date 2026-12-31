@@ -263,7 +263,7 @@ async def run(site, make_ref, do_ch2):
                 immune(s)
                 check(s['hp'][1]==68 and s['shield']==12,'unexpected starting Mizuno HP or shield')
                 surge_results=[];guard_checked=False;ung_checked=False;immune_checked=False
-                seen_sil=seen_slam=False; enemy_turns=0
+                seen_sil=seen_slam=seen_rec=False; enemy_turns=0; active_turns=0
                 for step in range(24):
                     if seen_sil and seen_slam and immune_checked:
                         break
@@ -283,9 +283,13 @@ async def run(site, make_ref, do_ch2):
                         immune_checked=True
                     check('mizuno:heavy:fire' not in evs and not any('Spirit Surge' in x for x in logs),'removed Spirit Surge still happens')
                     enemy_turns+=1
+                    is_rec=any(e.endswith(':recover') or e.endswith(':guardbroken_skip') for e in evs)
+                    if is_rec: seen_rec=True
+                    else: active_turns+=1
                     if any(e.startswith('mizuno:turn:p1:silence') for e in evs):
+                        if not seen_sil:
+                            check(active_turns==4,'Silence in the Stacks must fire on the 4th active enemy turn with the Crack up, got %d (total %d)'%(active_turns,enemy_turns))
                         seen_sil=True
-                        check(enemy_turns==4,'Silence in the Stacks must fire on the 4th enemy turn with the Crack up, got %d'%enemy_turns)
                         check(any('Silence in the Stacks hits Ryo' in x for x in logs),'missing Silence combat log: '+json.dumps(logs))
                         surge_results.append({'silence':a['round']})
                     if any(e.startswith('mizuno:turn:p1:slam') for e in evs):

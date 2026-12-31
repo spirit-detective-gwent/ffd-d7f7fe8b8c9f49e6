@@ -114,6 +114,14 @@ What they share, and what the rules below turn into checks:
 - Cause: on the Ota carry, the door-hold moved Aoi to a stale trail spot under the black in the Hallway, and `doorPinAoi` held her at the door spot in the Nurse's Office while the carry walked off, so she snapped into place a moment after the fade lifted.
 - [auto] `python3 tools/scene_check/scene_door_rule_check.py` checks that `doorHold` consults `sceneOwnsDoor()`, that both `doorSettle()` calls and `doorPinAoi()` are skipped while a scene owns placement, that `opnHall` and `opnIntoNurse` claim ownership before their fade, that the carry walks start under the black, and that ownership is released at the end of the office carry.
 
+
+### S18. Mizuno Library Boss Fight Mechanics (`MIZ_CFG`, Dec 31, 2026)  [auto: `tools/scene_check/mizuno_phase2_rules_check.py`]
+- **No Phase 1 HP floor:** Mizuno (`mb_lib`, 68 HP) triggers Phase 2 when his HP drops to `<= 34` (`MIZ_CFG.p2Threshold`), starting Phase 2 at his actual remaining HP (no clamp). If Phase 1 damage reduces him to `0`, Phase 2 is skipped and victory / post-fight flow runs normally.
+- **Last-second Punish only:** Breaking the Spirit Crack on the player turn while the Silence banner shows `NEXT TURN!` (`mizSilenceBannerState().dueNext`) sets `MZB.punish = true` and shows `VULNERABLE — PUNISH! (+6 DMG)` for his 2 kneel turns. Breaking it earlier (`IN 3 TURNS` / `IN 2 TURNS`) still kneels him for 2 turns with normal damage and no Punish bonus.
+- **Guard-Break on Detention Slam:** Playing a **fresh Guard** on the player turn immediately before Detention Slam (at 2 Red Marks, when Slam is due next enemy turn) triggers **GUARD BREAK!** — 0 HP damage, Red Marks clear to 0, and Mizuno skips his next enemy turn (free turn; Silence timer pauses during the skipped turn). Leftover Guard from an earlier turn does not trigger Guard-Break.
+- **Recovery turn:** After Silence in the Stacks or a landed Detention Slam (not a guard-broken Slam), Mizuno spends his next enemy turn **Recovering…** (no attack, no Red Mark, Silence timer pauses during Recovery). This guarantees Silence and Slam never land back to back.
+- **Truthful banners:** `#mizTell` always reflects the exact next enemy turn: `SLAM NEXT TURN!` only appears when Detention Slam will actually fire on the next enemy turn (switching to `AFTER RECOVERY` or `AFTER SILENCE` when delayed, and hiding while kneeling). `SILENCE IN THE STACKS` shifts its countdown by +1 while Recovery or Guard-Break is queued.
+
 ## 3. Declaring a scene
 
 See `tools/scene_check/README.md` for the full schema. In short:
