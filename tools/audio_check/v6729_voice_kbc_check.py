@@ -2,7 +2,7 @@
 """v6.7.29 live check: Pure Voice & SFX checklist, Live Combat Gate, Kitsune BOY host seam.
 usage: /workspace/pwenv/bin/python3 tools/audio_check/v6729_voice_kbc_check.py [tree] [outdir]
 """
-import asyncio, functools, http.server, socketserver, threading, json, sys, socket
+import re, asyncio, functools, http.server, socketserver, threading, json, sys, socket
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -127,8 +127,8 @@ def cu_active(evs):
     fb = [e for e in evs if e.startswith(('p2', 'p2a')) and ('fallback' in e or ':board' in e)]
     return bool(ins) and not fb, ins[:6], fb[:6]
 
-ALL18 = ['ryo_battle_start_1', 'ryo_battle_start_2', 'ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3', 'ryo_ember_breaker', 'ryo_taunt_eat_this', 'ryo_hurt_cheap_shot', 'ryo_victory_stay_down',
-         'aoi_battle_start_1', 'aoi_battle_start_2', 'aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3', 'aoi_special_strike', 'aoi_counter_open', 'aoi_hurt', 'aoi_victory']
+ALL18 = ['ryo_battle_start_1', 'ryo_battle_start_2', 'ryo_kiai_1', 'ryo_kiai_2', 'ryo_kiai_3', 'ryo_ember_breaker', 'ryo_taunt_eat_this', 'ryo_hurt_cheap_shot',
+         'aoi_battle_start_1', 'aoi_battle_start_2', 'aoi_kiai_1', 'aoi_kiai_2', 'aoi_kiai_3', 'aoi_special_strike', 'aoi_counter_open', 'aoi_hurt']
 SEEN = set()
 STARTS = {'ryo': [], 'aoi': []}
 ENEMY = {}
@@ -263,12 +263,12 @@ async def battle_section(pg, hero, tag):
     await pg.wait_for_timeout(1400)
     lg = [e for e in (await vstate(pg))['log'] if e.get('t', 0) >= t0]
     got = plays(lg)
-    vw = 'ryo_victory_stay_down' if hero == 'ryo' else 'aoi_victory'
+    old_victory = [k for k in got if k and re.match(r'(ryo|aoi)_victory', k)]
     cu, ins, fb = cu_active(evs)
     ko_label = 'KO' if hero == 'aoi' else 'KO finisher'
     if hero == 'ryo':
         cu = cu or any(e.startswith('p2fff:in') for e in evs)
-    check(f'{tag}:{ko_label} -> {vw}, match end, close-up active', vw in got and (end or '').startswith('match:end:0') and cu, {'plays': got, 'end': end, 'closeup': cu, 'in': ins, 'fb': fb, 'r': r})
+    check(f'{tag}:{ko_label} -> no removed victory-pool line, match end, close-up active', not old_victory and (end or '').startswith('match:end:0') and cu, {'plays': got, 'end': end, 'closeup': cu, 'in': ins, 'fb': fb, 'r': r})
     if hero == 'ryo':
         pin = [e for e in evs if e == 'p2fff:in' or e.startswith('p2fff:in')]
         board = [e for e in evs if e == 'board:r_fff' or e.startswith('board:r_fff')]
@@ -318,9 +318,9 @@ async def cutoff_section(pg):
     after = (await vstate(pg))['playing']
     check('cutoff:Skip / fast-forward tap cuts the active line', bool(before) and not after, {'before': before, 'after': after})
 
-    res = await pg.evaluate("""async ()=>{var V=FFF_BATTLE_VOICE; V.stop('reset'); V.say('ryo','special'); await new Promise(r=>setTimeout(r,140)); V.say('ryo','taunt'); await new Promise(r=>setTimeout(r,140)); var mid=V.state().playing; V.say('ryo','victory'); var lg=V.state().log.slice(-10); return {mid:mid, playing:V.state().playing, log:lg}}""")
+    res = await pg.evaluate("""async ()=>{var V=FFF_BATTLE_VOICE; V.stop('reset'); V.say('ryo','special'); await new Promise(r=>setTimeout(r,140)); V.say('ryo','taunt',null,{force:true}); await new Promise(r=>setTimeout(r,140)); var mid=V.state().playing; V.say('ryo','hurt',null,{force:true}); var lg=V.state().log.slice(-10); return {mid:mid, playing:V.state().playing, log:lg}}""")
     stops = [e for e in res.get('log', []) if e.get('ev') == 'stop' and e.get('why') == 'replace']
-    check('cutoff:rapid successive lines replace the previous line (one voice channel)', len(stops) >= 1 and res.get('playing') == 'ryo_victory_stay_down', res)
+    check('cutoff:rapid successive lines replace the previous line (one voice channel)', len(stops) >= 1 and str(res.get('playing') or '').startswith('ryo_hurt'), res)
 
     await pg.evaluate("()=>{var m=document.getElementById('gMenu'); if(m){m.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})); m.click();}}")
     await pg.wait_for_timeout(350)
@@ -594,8 +594,8 @@ async def main():
         missing = [k for k in ALL18 if k not in SEEN]
         # force-load remaining clips through the voice API if rotation missed one, but still require they decoded
         loaded = await pg.evaluate("()=>FFF_BATTLE_VOICE.state()")
-        check('voices:all 18 Ryo+Aoi clips decoded', loaded.get('loaded') == 18 and not loaded.get('failed'), {'loaded': loaded.get('loaded'), 'failed': loaded.get('failed'), 'heard': sorted(SEEN), 'not_heard_in_play': missing})
-        check('voices:all 18 Ryo+Aoi clips actually played', not missing, {'heard': sorted(k for k in SEEN if k in ALL18), 'missing': missing})
+        check('voices:all 16 Ryo+Aoi clips decoded', loaded.get('loaded') == 16 and not loaded.get('failed'), {'loaded': loaded.get('loaded'), 'failed': loaded.get('failed'), 'heard': sorted(SEEN), 'not_heard_in_play': missing})
+        check('voices:all 16 Ryo+Aoi clips actually played', not missing, {'heard': sorted(k for k in SEEN if k in ALL18), 'missing': missing})
 
         await cutoff_section(pg)
         slot_voice, heard = await kb_section(pg)
