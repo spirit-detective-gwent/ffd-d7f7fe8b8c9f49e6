@@ -122,7 +122,7 @@ def static_checks():
     v2_dir = ROOT / 'voice_pack' / 'battle_v2'
     v2_mp3 = len(list(v2_dir.rglob('*.mp3'))) if v2_dir.is_dir() else 0
     v2_wav = len(list(v2_dir.rglob('*.wav'))) if v2_dir.is_dir() else 0
-    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 407 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed + v6.7.49 six Big Daigo battle clips + v6.7.52 52 approved enemy hurt clips + Dec 31 2026 20 old random victory clips removed
+    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 403 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed + v6.7.49 six Big Daigo battle clips + v6.7.52 52 approved enemy hurt clips + Dec 31 2026 20 old random victory clips removed + Dec 31 four unused Mizuno grunts deleted
     # Dec 29, 2026: 52 optional-interaction Chapter 1 voice clips deleted under the FFX voicing standard.
     # Previously this check only counted battle audio; see ch1_voice_counts.py for the before/after counts.
     sys.path.insert(0, str(HERE))

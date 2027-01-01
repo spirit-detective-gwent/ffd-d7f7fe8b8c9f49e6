@@ -28,10 +28,10 @@
       "voice_id": "BYzTEILvCsISDSYNoDAk",
       "manifest": "mizuno/manifest.json",
       "counts": {
-        "lines": 24,
-        "mood_barks": 6,
-        "wav": 30,
-        "mp3": 30
+        "lines": 31,
+        "mood_barks": 0,
+        "wav": 14,
+        "mp3": 31
       },
       "credits_spent": 549,
       "library_saved": false,

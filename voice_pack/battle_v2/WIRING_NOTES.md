@@ -19,7 +19,7 @@ Shipped audio is the 48 kbps mono 48 kHz MP3 of every clip. The 48 kHz mono WAV 
 | `enemy/trash_talk/` | 22 | Regular enemy battle trash-talk, 2 each: bully1–4, tut1–3, hollow, drum, paint, hall_mon (Saeki) |
 | `enemy/defeat/` | 44 | Regular enemy defeat lines, 4 each (LW.<enemy>[0..3]) for the same 11 enemies |
 | `enemy/hero_reply/` | 64 | Ryo/Aoi KO replies: `{hero}_reply_{kind}_{rank}`, kind = threat, excuse, plea, insult, callout, daze, pride, surrender; rank = C, B, A, S |
-| `enemy/grunts/` | 28 | Enemy grunts `{enemy}_grunt_attack_NN` / `{enemy}_grunt_hurt_NN`: hall_mon and gouki 3+3 each; mb_cafe, mb_art, mb_field, mb_lib 2+2 each |
+| `enemy/grunts/` | 24 | Enemy grunts `{enemy}_grunt_attack_NN` / `{enemy}_grunt_hurt_NN`: hall_mon and gouki 3+3 each; mb_cafe, mb_art, mb_field 2+2 each; mb_lib old grunts removed Dec 31 |
 | `subboss/defeat/` | 8 | `{mb}_defeat_vs_{lead}` for mb_field (Bandō), mb_cafe (Kurata), mb_art (Mai), mb_lib (Mizuno); lead = ryo or aoi (MKO) |
 | `subboss/hero_reply/` | 32 | `{mb}_reply_{hero}_{rank}` (KOMKO) |
 | `subboss_boss/trash_talk/` | 11 | Sub-boss/boss battle trash-talk: 2 each for mb_field, mb_cafe, mb_art, mb_lib; 3 for gouki |
@@ -28,6 +28,8 @@ Shipped audio is the 48 kbps mono 48 kHz MP3 of every clip. The 48 kHz mono WAV 
 Enemy ids: `mb_field` = Bandō Rikiya, `mb_lib` = Mizuno Sho, `mb_cafe` = Kurata Tetsu, `mb_art` = Kurosawa Mai, `hall_mon` = Hall Monitor Saeki, `gouki` = Gōki Daimon.
 
 Mizuno and Bandō voices: Ernest approved close stock voices because their locked custom voices were rotated out. Mizuno = **Daniel - Steady Broadcaster** (`onwK4e9ZLuTAKqWW03F9`); Bandō = **Roger - Laid-Back, Casual, Resonant** (`CwhRBWXzGAHq8TQ4Fs17`). Any of these files can be swapped later without touching the rest.
+
+Dec 31 2026 update: Mizuno now uses **Mizuno Sho Voice Design** (PSormmknL8D1u39uN8sl) for mb_lib_defeat_vs_ryo, mb_lib_defeat_vs_aoi, mb_lib_trash_01 and mb_lib_trash_02. These spoken lines are unfiltered, like his Chapter 1 dialogue. The two defeat lines were re-recorded with a tired, defeated delivery and use ?v=mizvo2; the two trash-talk lines use ?v=mizvo1. The four unused stock mb_lib_grunt files were deleted. His approved monster-filtered attack grunts and mizuno_hurt_01..06 are unchanged. Bandō is unchanged.
 
 ## 2. Signature timing (Ernest)
 
