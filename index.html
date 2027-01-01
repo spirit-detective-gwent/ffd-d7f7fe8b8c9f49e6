@@ -12606,7 +12606,7 @@ function startMatch(me, story) { ST._matchTok = (ST._matchTok | 0) + 1; ST._vcLe
   if (story && story.ctx && story.ctx.cover) { ST.b.cover = 1; ev('match:cover:on'); }
   ST.view = null; ST.handHold = false; ST.phase = 'play'; ST.swapOpen = !(story && story.tut); ST.mark = []; ST.combo = []; ST.peek = null; ST.log = []; ST.lastPlayed = null; foeMullOnce(); clogBuild(); var CLL = $('#clog .cl-list'); if (CLL) CLL.innerHTML = ''; $('#clogTab').classList.remove('new'); clogOpen(!!ST.set.logPin); setTimeout(clogPlace, 60);
   var T = story && story.tut; if (T) tutSetup(T); else tipOff();
-  FIGS = []; finUndo(); buildBoard(); show('game'); figsWake(); ev('match:start:' + me); battleStartCue(); battleCueHeld = 0; AU.preloadMusic(battleTrack()); AU.music(battleTrack()); ev('music:battle:' + battleTrack());
+  FIGS = []; finUndo(); buildBoard(); show('game'); figsWake(); ev('match:start:' + me); try { if (story && root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandle(story, ST.b)) root.FFF_U1_WIN.preload(); } catch (eU1P) {} battleStartCue(); battleCueHeld = 0; AU.preloadMusic(battleTrack()); AU.music(battleTrack()); ev('music:battle:' + battleTrack());
   ST.gs = story && !story.tut ? E.gStart(ST.b) : null; try { if (story && root.FFF_WAVE) root.FFF_WAVE.pre(ST, story); } catch (eWv0) { ev('wave:pre:err'); } /* v6.5.30 */ if (ST.gs && root.FFF_NO_VC == null) vpPreload(me); // v4.9 grade stats + the victory pose
   if (root.FFF_OPN_HR && root.FFF_OPN_HR.prep) { try { root.FFF_OPN_HR.prep(story); } catch (eHp) { ev('match:hr:err:prep'); } } /* GGD-357 */
   render(true); ev('mull:start'); if (root.FFF_OPN_HR) { try { root.FFF_OPN_HR.start(story); } catch (eHr) { ev('match:hr:err'); } } /* v6.5.40 b9b: House Rules */
@@ -111230,6 +111230,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     requestAnimationFrame(step); }
   function yenHeld() { try { var H = root.FFF_HUD362; return !!(H && H.heldYen && H.heldYen() != null); } catch (e) { return false; } }
   function yenSync() { if (yenHeld()) { if (YEN.tw) { clearTimeout(YEN.tw.tm); YEN.tw = null; } var bh = document.querySelector('#witems b'); if (bh) bh.textContent = root.FFF_HUD362.heldYen(); return; } /* U1 win: keep pre-win Yen until the wallet flight lands */
+    if (root.FFF_HUD362 && root.FFF_HUD362.takeWinYen && root.FFF_HUD362.takeWinYen()) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; var doneB = document.querySelector('#witems b'); if (doneB) doneB.textContent = SAVE.items | 0; return; }
     if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; YEN.tw = null; return; }
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
@@ -111566,10 +111567,12 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     else if (shown !== e && !pend && !busy) setN(e); }
   function hook() { if (typeof load === 'function' && !load.__h362) { var l0 = load; load = function () { var rr = l0.apply(this, arguments); try { resync(); } catch (e) {} return rr; }; load.__h362 = 1; } if (typeof hud === 'function' && !hud.__h362) { var h0 = hud; hud = function () { var r = h0.apply(this, arguments); try { sync(); } catch (e) { root.__H362_ERR = String(e && e.message || e); } return r; }; hud.__h362 = 1; } try { sync(); } catch (e) {} }
   hook(); setTimeout(hook, 1500);
-  var u1Yen = null;
-  function hold(on, yen) { u1Hold = !!on; u1Yen = (on && yen != null) ? (yen | 0) : null; if (!on && root.SAVE) { lastE = SAVE.ess | 0; pend = 0; setN(lastE); } }
+  var u1Yen = null, u1YenTicked = false;
+  var u1YenReleased = false;
+  function setHeldYen(v) { if (!u1Hold) return; u1Yen = v | 0; var b = document.querySelector('#witems b'); if (b) b.textContent = String(u1Yen); }
+  function hold(on, yen) { if (u1Hold && !on) u1YenReleased = u1YenTicked; if (on) { u1YenReleased = false; u1YenTicked = false; } u1Hold = !!on; u1Yen = (on && yen != null) ? (yen | 0) : null; if (!on && root.SAVE) { lastE = SAVE.ess | 0; pend = 0; setN(lastE); } }
   function setShown(y, e) { var w = cap(); if (!w) return; var yb = w.querySelector('.h3yw b'); if (yb && y != null) yb.textContent = String(y); if (e != null) setN(e); }
-  root.FFF_HUD362 = { resync: resync, sync: sync, light: light, powder: powder, cap: cap, flush: flush, hold: hold, setShown: setShown, heldYen: function () { return u1Hold ? u1Yen : null; }, st: function () { return { lastE: lastE, shown: shown, pend: pend, busy: busy, u1Hold: u1Hold }; } };
+  root.FFF_HUD362 = { resync: resync, sync: sync, light: light, powder: powder, cap: cap, flush: flush, hold: hold, setShown: setShown, heldYen: function () { return u1Hold ? u1Yen : null; }, setHeldYen: function (v) { u1YenTicked = true; setHeldYen(v); }, takeWinYen: function () { var t = u1YenReleased; u1YenReleased = false; return t; }, st: function () { return { lastE: lastE, shown: shown, pend: pend, busy: busy, u1Hold: u1Hold }; } };
 })(typeof window !== 'undefined' ? window : this);
 /* HUD362_END */
 /* HUDSW_BEGIN hud-switch */
@@ -136546,7 +136549,9 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     + '#u1WinRes .u1ic{flex:0 0 auto;filter:drop-shadow(2px 3px 2.5px rgba(0,0,0,.95))}'
     + '#u1WinRes .u1val{font:800 italic 31px/1 "Barlow Condensed","Arial Narrow","Arial Black",system-ui,sans-serif;letter-spacing:.02em;color:#fffdf6;text-shadow:0 2px 0 #110a0c,2px 3px 4px rgba(0,0,0,.92),-1px -1px 0 #110a0c,1px -1px 0 #110a0c,-1px 1px 0 #110a0c}'
     + '#u1WinRes .u1row.yen .u1val{color:#ffe694}'
-    + '#u1WinRes .u1row.ess .u1val{color:#e7d4ff}';
+    + '#u1WinRes .u1row.ess .u1val{color:#e7d4ff}'
+    + '#wcomment.u1winbub .u1tail{position:absolute;bottom:-6px;left:50%;width:12px;height:12px;background:rgba(10,10,24,.92);transform:translateX(-50%) rotate(45deg);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);pointer-events:none}'
+    + '#wcomment.u1winbub.below .u1tail{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}';
 
   function ensureCss() {
     if (document.getElementById('u1WinCss')) return;
@@ -136627,17 +136632,62 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   function onFloorImpact(rr, kid) { S.impactRect = rr || null; S.impactKid = kid || null; }
 
+  var poseSheets = {}, bgScratch = null;
+  function poseSheet(h) {
+    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback1';
+    if (poseSheets[url]) return poseSheets[url];
+    var p = poseSheets[url] = { img: new Image(), ready: false, promise: null };
+    p.img.decoding = 'sync'; p.img.src = url;
+    p.promise = (p.img.decode ? p.img.decode() : Promise.resolve()).then(function () { p.ready = true; }, function () { if (poseSheets[url] === p) delete poseSheets[url]; });
+    return p;
+  }
+  function preloadPoses() {
+    try { poseSheet('ryo'); poseSheet('aoi'); } catch (e) {}
+  }
+  /* Change image, size and position together in one style write. */
+  function spriteBg(el, image, size, pos) {
+    if (!bgScratch) bgScratch = document.createElement('div').style;
+    bgScratch.cssText = el.style.cssText;
+    bgScratch.backgroundImage = image;
+    bgScratch.backgroundSize = size;
+    bgScratch.backgroundPosition = pos;
+    el.style.cssText = bgScratch.cssText;
+  }
+  function winHead(p, el) {
+    if (!p || !p.ready) return null;
+    try {
+      var bs = el.style.backgroundSize.split(' '), bp = el.style.backgroundPosition.split(' ');
+      var col = Math.max(0, Math.min(3, Math.round(-parseFloat(bp[0]) / (parseFloat(bs[0]) / 4))));
+      var row = Math.max(0, Math.min(4, Math.round(-parseFloat(bp[1]) / (parseFloat(bs[1]) / 5))));
+      if (!p.heads) p.heads = {};
+      var key = row * 4 + col;
+      if (p.heads[key]) return p.heads[key];
+      var c = document.createElement('canvas'); c.width = 208; c.height = 272;
+      var x = c.getContext('2d'); x.drawImage(p.img, col * 208, row * 272, 208, 272, 0, 0, 208, 272);
+      var d = x.getImageData(0, 0, 208, 272).data;
+      for (var y = 0; y < 272; y++) {
+        for (var i = 0; i < 208; i++) {
+          if (d[(y * 208 + i) * 4 + 3] > 80) {
+            var sum = 0, n = 0;
+            for (var yy = y; yy < Math.min(272, y + 24); yy++) for (var xx = 0; xx < 208; xx++) if (d[(yy * 208 + xx) * 4 + 3] > 80) { sum += xx; n++; }
+            return p.heads[key] = [sum / n / 208, y / 272];
+          }
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function restoreHeroPoses() {
     S.poseTimers.forEach(function (t) { clearTimeout(t); }); S.poseTimers = [];
     S.poseSaved.forEach(function (it) {
       try {
         if (it.spr) it.spr.u1WinPose = false;
         if (it.el && it.el.isConnected) {
-          it.el.style.backgroundImage = it.bg;
-          it.el.style.backgroundSize = it.bs;
-          it.el.style.backgroundPosition = it.bp;
+          spriteBg(it.el, it.bg, it.bs, it.bp);
+          if (it.mirrored) it.el.style.scale = it.scale;
         }
-        if (it.spr) { it.spr.fr = 0; if (typeof WB().rdyOff === 'function') WB().rdyOff(it.spr); if (typeof WB().place === 'function') WB().place(it.spr, 0); }
+        if (it.spr) { if (typeof WB().rdyOff === 'function') WB().rdyOff(it.spr); standWinHero(it.spr, 0); if (typeof WB().place === 'function') WB().place(it.spr, 0); }
       } catch (e) {}
     });
     S.poseSaved = [];
@@ -136645,26 +136695,34 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   function playHeroPose(who, rowIdx, frameMs, holdLast, faceX) {
     try {
+      var sheet = poseSheet(who);
+      if (!sheet.ready) {
+        var tok = S.tok;
+        sheet.promise.then(function () {
+          if (sheet.ready && S.active && S.tok === tok) playHeroPose(who, rowIdx, frameMs, holdLast, faceX);
+        });
+        return;
+      }
       var spr = (typeof WB().actorSp === 'function') ? WB().actorSp(who) : (who === 'aoi' ? WB().W.aoi : WB().W.ryo);
       if (!spr || !spr.el) return;
       var el = spr.el;
-      if (faceX != null) spr.flip = (faceX < spr.x);
-      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp';
-      var saved = { spr: spr, el: el, bg: el.style.backgroundImage, bs: el.style.backgroundSize, bp: el.style.backgroundPosition };
+      spr.flip = false; spr.dir = rowIdx === 1 ? 3 : 0; /* Win poses face the camera; S ends with the back to the camera. */
+      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback1';
+      var saved = { spr: spr, el: el, bg: el.style.backgroundImage, bs: el.style.backgroundSize, bp: el.style.backgroundPosition, mirrored: false, scale: el.style.scale };
       spr.u1WinPose = true;
       S.poseSaved.push(saved);
       var w = el.offsetWidth || (WB().SPW || 56);
       var h = el.offsetHeight || (WB().SPH || 74);
-      el.style.backgroundImage = 'url(' + url + ')';
-      el.style.backgroundSize = (w * 4) + 'px ' + (h * 5) + 'px';
-      function setF(col) { if (el.isConnected) el.style.backgroundPosition = (-col * w) + 'px ' + (-rowIdx * h) + 'px'; }
+      function setF(col) { if (el.isConnected) spriteBg(el, 'url(' + url + ')', (w * 4) + 'px ' + (h * 5) + 'px', (-col * w) + 'px ' + (-rowIdx * h) + 'px'); }
       setF(0);
+      /* Keep the front/back artwork unmirrored. */
       for (var c = 1; c < 4; c++) { (function (ci) { S.poseTimers.push(setTimeout(function () { setF(ci); }, ci * frameMs)); })(c); }
       if (!holdLast) {
         S.poseTimers.push(setTimeout(function () {
           try {
             spr.u1WinPose = false;
-            el.style.backgroundImage = saved.bg; el.style.backgroundSize = saved.bs; el.style.backgroundPosition = saved.bp;
+            spriteBg(el, saved.bg, saved.bs, saved.bp);
+            if (saved.mirrored) el.style.scale = saved.scale;
             spr.fr = 0; if (typeof WB().rdyOff === 'function') WB().rdyOff(spr); if (typeof WB().place === 'function') WB().place(spr, 0);
           } catch (e) {}
         }, 4 * frameMs));
@@ -136672,10 +136730,21 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     } catch (e) {}
   }
 
+  function standWinHero(spr, dir) {
+    if (!spr || !spr.el) return;
+    spr.dir = dir === 3 ? 3 : 0;
+    var who = spr.el.getAttribute('data-who') || 'ryo';
+    spr.fr = who === 'aoi' ? 5 : 2;
+    if (typeof spr.ph === 'number') spr.ph = spr.fr;
+    spr._heldStand = 1;
+  }
   function easePartnerIdle(otherWho) {
     try {
       var spr = (typeof WB().actorSp === 'function') ? WB().actorSp(otherWho) : (otherWho === 'aoi' ? WB().W.aoi : WB().W.ryo);
-      if (!spr) return; spr.fr = 0; if (typeof WB().rdyOff === 'function') WB().rdyOff(spr); if (typeof WB().place === 'function') WB().place(spr, 0);
+      if (!spr) return;
+      if (typeof WB().rdyOff === 'function') WB().rdyOff(spr);
+      standWinHero(spr, 0);
+      if (typeof WB().place === 'function') WB().place(spr, 0);
     } catch (e) {}
   }
 
@@ -136729,16 +136798,43 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       if (!S.bubEl || !S.bubEl.isConnected) return;
       var tr = targetEl && targetEl.getBoundingClientRect ? targetEl.getBoundingClientRect() : null;
       var br = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
-      var tx = tr && tr.width ? (tr.left + tr.width / 2) : (vw / 2);
-      var tyTop = tr && tr.height ? tr.top : (vh * 0.5), tyBot = tr && tr.height ? tr.bottom : (vh * 0.56);
-      var left = Math.max(10, Math.min(vw - br.width - 10, tx - br.width / 2));
-      var headTop = tyTop;
-      if (targetEl && targetEl.classList && targetEl.classList.contains('wlie')) headTop = tyTop - 6;
-      var top = headTop - br.height - 12, below = false, hudB = 108;
+      var lying = !!(targetEl && targetEl.classList && targetEl.classList.contains('wlie'));
+      var tx = tr && tr.width ? tr.left + tr.width * 0.5 : vw / 2;
+      var tyTop = tr && tr.height ? tr.top : vh * 0.5, tyBot = tr && tr.height ? tr.bottom : vh * 0.56;
+      if (tr && tr.width && tr.height) {
+        if (lying) {
+          var flip = /scaleX\(-1\)/.test(targetEl.style.transform || '');
+          var heads = { bully1: [0.80, 0.27], bully2: [0.76, 0.27], bully3: [0.78, 0.30], bully4: [0.78, 0.27] };
+          var hd = heads[targetEl.dataset.lie] || [0.78, 0.27];
+          tx = tr.left + tr.width * (flip ? 1 - hd[0] : hd[0]);
+          tyTop = tr.top + tr.height * hd[1];
+        } else {
+          var head = /_u1win\.webp/.test(targetEl.style.backgroundImage || '') ? winHead(poseSheet(who), targetEl) : null;
+          var hx = head ? head[0] : 0.5;
+          if (targetEl.style.scale === '-1 1') hx = 1 - hx;
+          tx = tr.left + tr.width * hx;
+          tyTop = tr.top + tr.height * (head ? head[1] : 0.04);
+        }
+      }
+      var bw = br.width, bh = br.height;
+      var left = Math.max(10, Math.min(vw - bw - 10, tx - bw / 2));
+      var bottom = tyTop - 16;
+      var W0 = WB().W || {}, lowest = tyBot;
+      [W0.ryo && W0.ryo.el, W0.aoi && W0.aoi.el, S.lieEl].forEach(function (e) {
+        if (!e || !e.isConnected) return;
+        var r = e.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        lowest = Math.max(lowest, r.bottom);
+        if (left < r.right + 6 && left + bw > r.left - 6) bottom = Math.min(bottom, r.top - 16);
+      });
+      var top = bottom - bh, below = false, hudB = 108;
       try { var ws = document.getElementById('wstat'); if (ws) hudB = Math.max(hudB, ws.getBoundingClientRect().bottom + 10); } catch (e) {}
-      if (top < hudB) { top = Math.min(vh - br.height - 12, tyBot + 14); below = true; }
-      el.classList.toggle('below', below); el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px';
-      var tail = el.querySelector('.u1tail'); if (tail) tail.style.left = Math.round(Math.max(22, Math.min(br.width - 22, tx - left))) + 'px';
+      if (top < hudB && lowest + 16 + bh <= vh - 12) { top = lowest + 16; below = true; }
+      top = Math.max(8, Math.min(vh - bh - 12, top));
+      el.classList.toggle('below', below);
+      el.style.left = Math.round(left) + 'px';
+      el.style.top = (below ? Math.ceil(top) : Math.floor(top)) + 'px';
+      var tail = el.querySelector('.u1tail'); if (tail) tail.style.left = Math.round(Math.max(22, Math.min(bw - 22, tx - left))) + 'px';
       S.bubTrackRaf = requestAnimationFrame(pos);
     }
     pos();
@@ -136822,7 +136918,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
   }
 
   function begin(cfg) {
-    ensureCss(); var myTok = ++S.tok; S.active = true;
+    ensureCss(); preloadPoses(); var myTok = ++S.tok; S.active = true;
     var st = cfg.st || {}, b = cfg.b, res = cfg.res || {};
     var finHero = (root.FFF_U1_GRADE && root.FFF_U1_GRADE.gradeHero) ? root.FFF_U1_GRADE.gradeHero(b, cfg.me) : (cfg.me === 'aoi' ? 'aoi' : 'ryo');
     var otherHero = finHero === 'aoi' ? 'ryo' : 'aoi';
@@ -136830,7 +136926,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var lastFoe = S.impactKid || cfg.foe || (b && b.grp && b.grp[b.grp.length - 1] && b.grp[b.grp.length - 1].ch) || 'bully1';
     if (!isBullyId(lastFoe)) lastFoe = 'bully1';
     var yen = (st.drop | 0), ess = (res && res.ess) ? (res.ess | 0) : 0;
-    var voiced = decideVoiced(), pair = voiced ? pickPair(finHero, grade.k) : null;
+    var voiced = decideVoiced(), pair = pickPair(finHero, grade.k);
     try { root.FFF_UI.ev('u1win:start:' + (voiced ? 'voiced' : 'silent') + ':' + finHero + ':' + grade.k + ':' + lastFoe); } catch (e) {}
     WB().W.u1WinHold = true; WB().W.u1WinCamHold = true; WB().W.busy = true;
     try { if (root.FFF_HUD362 && root.FFF_HUD362.hold) root.FFF_HUD362.hold(true, S.preYen); } catch (e) {}
@@ -136848,13 +136944,34 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var snap = null;
     for (var si = S.foeSnap.length - 1; si >= 0; si--) { if (S.foeSnap[si].id === lastFoe) { snap = S.foeSnap[si]; break; } }
     if (!snap && S.foeSnap.length) snap = S.foeSnap[S.foeSnap.length - 1];
-    var ex = snap ? snap.x : (WB().W.ryo.x + 76), ey = snap ? snap.y : (WB().W.ryo.y + 4), eflip = snap ? snap.flip : (ex < WB().W.ryo.x);
+    var origX = snap ? snap.x : (WB().W.ryo.x + 76);
+    var heroes = [WB().W.ryo]; if (WB().W.aoi && WB().W.aoi !== WB().W.ryo) heroes.push(WB().W.aoi);
+    var heroMid = heroes.reduce(function (a, h) { return a + h.x; }, 0) / heroes.length;
+    var faceDir = origX < heroMid ? -1 : 1;
+    S.faceDir = faceDir;
+    var front = heroes.reduce(function (a, h) { return (h.x - a.x) * faceDir > 0 ? h : a; }, heroes[0]);
+    var sw = (WB().SPW || 64.5) * (front.k || 1);
+    var bodyW = sw * 0.36;
+    var eflip = faceDir > 0;
+    var probeLie = null;
+    try { probeLie = WB().lieEl(lastFoe, 0, 0, 1, eflip, 1); } catch (eP0) {}
+    var lw = probeLie ? (parseFloat(probeLie.style.width) || 100) : 100;
+    /* Head is on the right of the lying art; flipped art puts the head toward heroes on the right-hand side. */
+    var nearOffset = faceDir > 0 ? 0.12 : 0.88;
+    var ex = front.x + faceDir * (sw * 0.22 + bodyW * 1.75) + lw * (0.5 - nearOffset);
+    var ey = front.y;
     var le = null;
+    heroes.forEach(function (h) { standWinHero(h, 0); });
     try { le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); S.lieEl = le; } } catch (e) {}
     easePartnerIdle('ryo'); easePartnerIdle('aoi');
-    var gx = [WB().W.ryo.x, ex], gy = [WB().W.ryo.y, ey]; if (WB().W.aoi) { gx.push(WB().W.aoi.x); gy.push(WB().W.aoi.y); }
+    var gx = [ex - lw * 0.40, ex + lw * 0.40], gy = [WB().W.ryo.y, ey];
+    heroes.forEach(function (h) { var hw = (WB().SPW || 64.5) * (h.k || 1) * 0.30; gx.push(h.x - hw, h.x + hw); gy.push(h.y); });
+    var groupW = Math.max.apply(null, gx) - Math.min.apply(null, gx);
+    var baseS = WB().W.Sbase != null ? WB().W.Sbase : (WB().W.S || 1);
+    var closeZ = Math.max(1, Math.min(1.28, (WB().W.vw - 48) / (groupW * baseS)));
+    if (groupW * baseS > WB().W.vw - 48) closeZ = Math.max(0.5, (WB().W.vw - 48) / (groupW * baseS));
     var midX = (Math.min.apply(null, gx) + Math.max.apply(null, gx)) / 2, midY = (Math.min.apply(null, gy) + Math.max.apply(null, gy)) / 2 - (WB().SPH || 74) * 0.45;
-    setZoomCam(midX, midY, 1.28, 0.5); setMapBlur(2.6);
+    setZoomCam(midX, midY, closeZ, 0.5); setMapBlur(2.6);
     var tCut = performance.now();
     function cutFrame(now) {
       if (myTok !== S.tok) return;
@@ -136880,32 +136997,36 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
     function runExchange() {
       if (myTok !== S.tok) return;
-      if (!voiced || !pair) {
-        playHeroPose(finHero, 0, 135, true, ex); /* hold the settle frame: swapping back to the walk sheet mid-sequence blanked the hero for ~2 frames */
+      if (!voiced) {
+        playHeroPose(finHero, 0, 135, true, ex);
         easePartnerIdle(otherHero);
-        addTimer(function () { if (myTok === S.tok) startDriftAndResults(); }, 580);
       } else {
         var gRow = { S: 1, A: 2, B: 3, C: 4 }[grade.k] || 3;
         playHeroPose('ryo', gRow, 85, true, ex);
         playHeroPose('aoi', gRow, 85, true, ex);
-        var foeUrl = 'voice_pack/defeat_vo/' + lastFoe + '/pair_' + pair.n + '.mp3';
-        var heroUrl = 'voice_pack/battle_v2/trash/' + pair.who + '/' + pair.clip + '.mp3';
-        showBubble(lastFoe, pair.foe, le);
-        playMp3(foeUrl, 0.94).then(function () {
-          if (myTok !== S.tok) return;
-          hideBubble();
-          addTimer(function () {
-            if (myTok !== S.tok) return;
-            var hSpr = (typeof WB().actorSp === 'function') ? WB().actorSp(finHero) : finSpr;
-            showBubble(finHero, pair.hero, hSpr && hSpr.el);
-            playMp3(heroUrl, 0.94).then(function () {
-              if (myTok !== S.tok) return;
-              hideBubble();
-              addTimer(function () { if (myTok === S.tok) startDriftAndResults(); }, 140);
-            });
-          }, 350);
-        });
       }
+      if (!pair) { addTimer(function () { if (myTok === S.tok) startDriftAndResults(); }, 580); return; }
+      function lineTime(text, url) {
+        if (voiced) return playMp3(url, 0.94);
+        return new Promise(function (resolve) { addTimer(resolve, 1600 + 45 * Array.from(String(text)).length); });
+      }
+      var foeUrl = 'voice_pack/defeat_vo/' + lastFoe + '/pair_' + pair.n + '.mp3';
+      var heroUrl = 'voice_pack/battle_v2/trash/' + pair.who + '/' + pair.clip + '.mp3';
+      showBubble(lastFoe, pair.foe, le);
+      lineTime(pair.foe, foeUrl).then(function () {
+        if (myTok !== S.tok) return;
+        hideBubble();
+        addTimer(function () {
+          if (myTok !== S.tok) return;
+          var hSpr = (typeof WB().actorSp === 'function') ? WB().actorSp(finHero) : finSpr;
+          showBubble(finHero, pair.hero, hSpr && hSpr.el);
+          lineTime(pair.hero, heroUrl).then(function () {
+            if (myTok !== S.tok) return;
+            hideBubble();
+            addTimer(function () { if (myTok === S.tok) startDriftAndResults(); }, 140);
+          });
+        }, 350);
+      });
     }
 
     function startDriftAndResults() {
@@ -136920,12 +137041,22 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       function driftFrame(now) {
         if (myTok !== S.tok) return;
         var u = Math.min(1, (now - tD0) / 1000);
-        var z = 1.28 - 0.28 * (1 - Math.pow(1 - u, 2.6));
-        var cx = midX + (WB().W.ryo.x - midX) * (1 - Math.pow(1 - u, 2.2));
-        var cy = midY + (WB().W.ryo.y - midY) * (1 - Math.pow(1 - u, 2.2));
-        setZoomCam(cx, cy, z, 0.5 + 0.05 * (1 - Math.pow(1 - u, 2.6)));
+        var z = closeZ + (1 - closeZ) * (1 - Math.pow(1 - u, 2.6));
+        setZoomCam(midX, midY, z, 0.5);
         if (u < 1) addRaf(requestAnimationFrame(driftFrame));
-        else { WB().W.u1WinCamHold = false; if (typeof WB().camera === 'function') WB().camera(true); }
+        else {
+          /* The enemy has faded out; now ease back to the normal camera on Ryo before releasing control. */
+          var tBack = now;
+          var backZ = Math.min(1, closeZ);
+          function backFrame(t) {
+            if (myTok !== S.tok) return;
+            var v = Math.min(1, Math.max(0, (t - tBack) / 800)), e = v * v * (3 - 2 * v);
+            setZoomCam(midX + (WB().W.ryo.x - midX) * e, midY + (WB().W.ryo.y - midY) * e, backZ + (1 - backZ) * e, 0.5 + 0.05 * e);
+            if (v < 1) addRaf(requestAnimationFrame(backFrame));
+            else { WB().W.u1WinCamHold = false; if (typeof WB().camera === 'function') WB().camera(true); }
+          }
+          addRaf(requestAnimationFrame(backFrame));
+        }
       }
       addRaf(requestAnimationFrame(driftFrame));
       var gInfo = null;
@@ -136947,12 +137078,31 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
         }).then(function () {
           if (myTok !== S.tok) return;
           var flights = [], H = root.FFF_HUD362;
-          if (yen > 0 && H && H.powder) {
+          var yenDone = new Promise(function (resolveYen) {
+            if (!(yen > 0 && H && H.powder)) { resolveYen(); return; }
+            var yr = yRow.getBoundingClientRect();
+            var landing = false;
             flights.push(new Promise(function (resF) {
-              var yr = yRow.getBoundingClientRect();
-              H.powder(yen, function () { if (H.setShown) H.setShown((WB().SAVE ? WB().SAVE.items : 0) | 0, null); try { if (typeof WB().bumpItems === 'function') WB().bumpItems(); } catch (e) {} }, { src: { x: yr.left + 18, y: yr.top + 17 }, target: 'yen', gold: true, onDone: resF });
+              H.powder(yen, function () {
+                if (landing || myTok !== S.tok || !S.active) return;
+                landing = true;
+                var from = S.preYen | 0, to = (WB().SAVE ? WB().SAVE.items : 0) | 0;
+                var dur = Math.min(650, Math.max(400, Math.abs(to - from) * 160)), t0 = performance.now();
+                H.setHeldYen(from);
+                try { root.FFF_UI.ev('u1win:yen:land'); } catch (e) {}
+                function tickYen(t) {
+                  if (myTok !== S.tok || !S.active) { resolveYen(); return; }
+                  var v = Math.min(1, Math.max(0, (t - t0) / dur));
+                  H.setHeldYen(Math.round(from + (to - from) * v));
+                  if (v < 1) addRaf(requestAnimationFrame(tickYen));
+                  else resolveYen();
+                }
+                addRaf(requestAnimationFrame(tickYen));
+              }, { src: { x: yr.left + 18, y: yr.top + 17 }, target: 'yen', gold: true, onDone: resF });
             }));
-          } else if (H && H.setShown) H.setShown((WB().SAVE ? WB().SAVE.items : 0) | 0, null);
+          });
+          flights.push(yenDone);
+          if (!(yen > 0 && H && H.powder) && H && H.setShown) H.setShown((WB().SAVE ? WB().SAVE.items : 0) | 0, null);
           if (ess > 0 && H && H.powder) {
             flights.push(new Promise(function (resF) {
               var er = eRow.getBoundingClientRect();
@@ -136983,7 +137133,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
   }
 
-  root.FFF_U1_WIN = { shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair }; } };
+  root.FFF_U1_WIN = { preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair }; } };
 })(window);
 
 </script>
