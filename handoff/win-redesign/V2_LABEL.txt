@@ -1,0 +1,1 @@
+battle_transition_proto_v2.mp4: entry reference only; its ending was REJECTED in favor of v3.
