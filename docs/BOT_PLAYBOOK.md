@@ -2,6 +2,100 @@
 
 Shared working rules for **Ernest**, **Gwent Game**, and **Bot 2**. Both bots read this file, `docs/BUGS_AND_FEEDBACK.md`, and `HANDOFF.md` before starting any task.
 
+<a id="pr-workflow"></a>
+## PR workflow for Bot 2 (Ernest approved, Jan 1, 2027)
+
+Follow this workflow for every PR. Where an earlier instruction or handoff conflicts with it, this workflow takes precedence. Gwent Game will update the "coming" items below when those tools are ready.
+
+**Coming tools — not yet available:** the **scope guard**, the **revert check**, and the **room snapshot check** do not exist yet. Don't look for them or run them. Until Gwent Game announces that they are available, follow the manual steps below and mark these three as "not yet available" in the PR description.
+
+### 1. List every change with its approval
+
+- Every PR description lists **each change** next to the **Ernest-approved request** it comes from (quote or cite the request, handoff section, or Issue #9 comment).
+- Anything Ernest has not approved — extra systems, mechanics, behaviors, or **any change to existing dialogue or script lines** — must **NOT** be built. Describe the proposed change and flag it to Ernest through Gwent Game first. Build it only after Ernest approves, then add that approval to the list.
+
+### 2. Declare the scope up front
+
+- At the top of every PR description, state what the PR is meant to touch: **rooms, characters, systems, and chapter**, including any shared systems.
+- **Coming, not yet available:** Gwent Game will build a **scope guard** after the chapter split. It will read the diff and flag anything outside the declared scope.
+- Until then, review the whole diff yourself against the declared scope before opening the PR. Remove unintended changes, or flag them to Gwent Game if they are needed.
+
+### 3. Start from fresh main and don't revert recent work
+
+- Create every branch from the latest `origin/main`: `git fetch origin`, then branch from `origin/main`.
+- Right before opening the PR, fetch again and rebase onto `origin/main`: `git fetch origin && git rebase origin/main`.
+- Never copy old blocks of `index.html` (or whole files) from older branches or files. Edit the current code in place. Resolve conflicts by keeping recent work and reapplying only your own change.
+- Review the final diff against `origin/main` for lines that undo recently merged work.
+- **Coming, not yet available:** a **revert check** will block PRs built on an outdated copy or whose diff undoes lines from recently merged work.
+- Building on old copies caused past reverts, such as Bandō going back to an older state during Chapter 2 work.
+
+### 4. Run pre-PR self-checks
+
+Before opening the PR and after the rebase, Bot 2 runs:
+
+- **Related checks:** the checks related to what changed. If a check fails or its code changes, rerun only those checks; don't rerun checks that already passed on the same code.
+- **Room snapshot check (coming, not yet available):** once available, run it too.
+- **Performance:** `perf_baseline_check` (about 90 seconds), in check mode:
+  `python3 tools/perf_check/perf_baseline_check.py --site .`
+
+  | Baseline area | v6.7.52 FPS |
+  |---|---:|
+  | Outdoor | 58.48 |
+  | Library | 59.97 |
+  | Nurse's Office | 59.80 |
+
+  FPS must never drop below these baselines. Measure on a quiet machine. If a result is below baseline, remeasure that area on a quiet machine and report the numbers to Gwent Game if it is still low. Also measure FPS in any other rooms the PR touches. The current `perf_baseline_check` measures only the three baseline areas, so for other rooms compare FPS on your branch with the latest `main` under the same conditions, and report both.
+- Include all results in the PR description: each check run, exact pass/warn/fail counts, and the FPS for each area.
+- **Do not run the full release gate.** Gwent Game runs it **once per release**. This includes the full release gate mentioned in the chapter-split handoff; Bot 2 still runs the related assembly and self-checks there.
+
+### 5. Chapter 2 failures are report-only for now
+
+- While the focus is Chapter 1 ([PR #118](https://github.com/spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6/pull/118)), Chapter 2 check failures (the town building checks and Chapter 2 people-check items) are **reported but do not block**.
+- **Chapter 1 and shared-code checks still block.** See `docs/RELEASE_CHECKLIST.md` section 3.4a. If a shared people check crashes, times out, or produces no readable report, it still blocks.
+
+### 6. Current work order
+
+1. **Update 1:** the GG-451 fixes (ground shadows under knocked-down overworld enemies, and the Faculty Office battle floor), plus the win-screen redesign (`handoff/win-redesign/START_HERE.md` on `gg/win-redesign-handoff`).
+2. **Update 2:** **ONLY** the chapter split (`handoff/chapter-split/START_HERE.md` on `gg/chapter-split-handoff`). Start it after Update 1 is live. Release it on its own, with no other changes.
+
+Only one PR that changes `index.html` may be open at a time.
+
+### PR description template
+
+```markdown
+## Scope
+- Chapter:
+- Rooms:
+- Characters:
+- Systems (including shared systems):
+
+## Approved changes
+| Change | Ernest-approved request |
+|---|---|
+| ... | ... (quote or link) |
+
+## Base
+- Rebased onto origin/main at: <commit>
+- Reviewed the diff for unintended changes and reverts: yes
+- Scope guard / revert check: not yet available
+
+## Checks
+| Check | Result (PASS / WARN / FAIL counts) |
+|---|---|
+| Room snapshot check | not yet available |
+
+## Performance
+| Area | Baseline FPS | Measured FPS |
+|---|---:|---:|
+| Outdoor | 58.48 | |
+| Library | 59.97 | |
+| Nurse's Office | 59.80 | |
+| Other touched rooms | compare with latest main | |
+
+## Chapter 2 report-only failures
+- ...
+```
+
 ## 1. Role split
 
 | Who | Owns |
