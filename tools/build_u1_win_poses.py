@@ -795,123 +795,83 @@ def rev_snap_colors(svg, hero, palette):
         return memo[col]
     return re.sub(r'#[0-9a-fA-F]{6}\b', sub, svg)
 
-def rev_ryo_forward_point(elbow, wrist, point=True, angle=0):
-    """Back view of Ryo reaching away from the camera; local -y goes up-screen."""
-    ink = RYO['ink']
-    wx, wy = wrist
-    if point:
-        # View from behind the hand: curled knuckles around a short, receding index finger.
-        hand = (
-            'M -4 4 C -6.5 2 -7 -1.5 -5.8 -4 '
-            'C -5.3 -6.6 -3.4 -7.2 -2.1 -6.2 '
-            'L -1.9 -12.4 C -1.7 -14.5 .8 -14.6 1.2 -12.4 L 1.8 -6.3 '
-            'C 3.6 -7.3 5.5 -5.8 5.6 -3.8 '
-            'C 7.3 -2.5 6.7 .8 5.1 2.5 C 3.8 4.5 -2.2 5.2 -4 4 Z')
-        detail = (
-            'M -5.4 -1.3 Q -4.4 -3.8 -2.7 -3.1 '
-            'M -2.5 -2.8 Q -1.6 -4.7 .1 -3.2 '
-            'M 1.9 -2.8 Q 3.4 -4.6 5.1 -2.5 '
-            'M -4.8 1.4 Q -1.8 .1 .2 1.5 L 3.4 .5 '
-            'M -1.4 -.8 L -1.5 1 M 1.8 -1 L 2 1.2')
+def rev_ryo_clap_arm(clap=False, second=False):
+    """Ryo's viewer-right arm, drawn behind his back as he dusts off his hands."""
+    ink, base, hi, dark = RYO['ink'], RYO['j_base'], RYO['j_hi'], RYO['j_dark']
+    if clap:
+        dy=2 if second else 0
+        sleeve=(
+            f'M 109 66 C 116 63 121 68 125 74 '
+            f'L 139 {90+dy} '
+            f'C 145 {96+dy} 143 {105+dy} 136 {106+dy} '
+            f'C 130 {107+dy} 125 100 116 90 '
+            f'L 119 80 L 127 74 '
+            f'L 136 {88+dy} '
+            f'C 123 88 116 82 109 80 Z')
+        hand=f'''<g transform="translate(127 {75+dy}) rotate(-18)">
+          <path d="M -5 5 C -6.5 2 -6.5 -2 -5.5 -5
+            C -5 -7.2 -3.3 -7.3 -2.7 -5.4 L -2.5 -9
+            C -2.2 -11.2 -.2 -11.3 .2 -9.2 L .7 -5.8
+            L 1.5 -8.7 C 2.1 -10.6 4 -10.2 4.2 -8.2 L 4.3 -4.7
+            L 5.3 -6 C 6.7 -7.3 8 -5.8 7.2 -3.8
+            L 5.4 1.7 C 4.2 4.7 2.5 6.2 -1 6.2
+            C -1.5 4 -3.5 2.8 -5 2.8 Z"
+            fill="{RYO['skin']}" stroke="{ink}" stroke-width="2.5"/>
+          <path d="M -2.2 -4 L -2 -.2 M 1 -4.5 L 1.1 -.2 M 4.1 -3.5 L 3.5 .5" fill="none" stroke="{RYO['skin_sh']}" stroke-width="1.2"/>
+        </g>'''
+        shade=f'M 137 {94+dy} Q 140 {101+dy} 134 {102+dy} Q 128 99 119 88'
+        light=f'M 120 71 Q 128 82 136 {92+dy}'
+        folds=f'M 128 {99+dy} Q 133 {98+dy} 136 {95+dy} M 132 {93+dy} L 135 {91+dy}'
     else:
-        hand = (
-            'M -4 4 C -6.5 2 -7 -1 -5.8 -3.5 '
-            'C -5.6 -6.5 -3.8 -7.5 -2.5 -6 '
-            'C -2 -8.6 .1 -8.8 .7 -6.3 '
-            'C 2.4 -8 4.3 -6.8 4.3 -4.8 '
-            'C 6.5 -4.8 6.8 -2.2 5.7 -1 '
-            'C 6.8 1.5 4.5 4.5 2.5 4.5 Z')
-        detail = 'M -2.5 -5.5 L -2.3 -1.8 M .8 -5.8 L .9 -2 M 4 -4.5 L 3.7 -1.5 M -4.8 0 Q -1 -1.5 1.5 1.2'
-    hx, hy = wx, wy - 2
-    hand_svg = f'''<g transform="translate({hx:.2f} {hy:.2f}) rotate({angle:.2f})">
-        <path d="{hand}" fill="{RYO['skin']}" stroke="{ink}" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="{detail}" fill="none" stroke="{RYO['skin_sh']}" stroke-width="1.25" stroke-linecap="round"/>
-      </g>'''
-    if elbow[1] > 90:
-        return rev_sleeve((114,73),elbow,wrist,'ryo') + hand_svg
-
-    ex, ey = elbow
-    base, hi, dark = RYO['j_base'], RYO['j_hi'], RYO['j_dark']
-    outer = (
-        f'M 107 66 C 112 64 118 64 121 65 '
-        f'C 125 65 {wx-5:.1f} {wy+4:.1f} {wx-4.5:.1f} {wy:.1f} '
-        f'Q {wx:.1f} {wy-2:.1f} {wx+4.5:.1f} {wy:.1f} '
-        f'C {wx+6:.1f} {wy+10:.1f} {ex+8:.1f} {ey-2:.1f} {ex+7:.1f} {ey+4:.1f} '
-        f'C {ex+6:.1f} {ey+11:.1f} {ex-1:.1f} {ey+14:.1f} 121 {min(91,ey+14):.1f} '
-        f'L 118 {min(91,ey+15):.1f}')
+        # Hands open apart beside the upper torso, ready to come together again.
+        sleeve=(
+            'M 109 66 C 116 63 121 68 125 74 '
+            'L 134 95 '
+            'C 138 94 141 91 144 88 '
+            'L 151 96 '
+            'C 145 104 138 111 132 111 '
+            'C 126 111 123 105 119 98 '
+            'C 116 91 113 85 109 81 Z')
+        hand=f'''<g transform="translate(150 90) rotate(28)">
+          <path d="M -5 6 C -6.4 3 -7 0 -8 -2
+            C -9 -4.3 -7 -5.6 -5.6 -3.7 L -4.2 -1.6
+            L -5.2 -8.2 C -5.4 -10.5 -3.2 -10.8 -2.6 -8.6
+            L -1.6 -3.5 L -1.6 -10.4 C -1.5 -12.5 .8 -12.6 1.2 -10.4
+            L 1.8 -3.7 L 3 -9 C 3.6 -11 5.7 -10.5 5.4 -8.4
+            L 4.5 -2.5 L 6.4 -6 C 7.6 -7.7 9.3 -6.4 8.4 -4.4
+            L 5.8 2.4 C 4.7 5.5 3 7 0 7 Z"
+            fill="{RYO['skin']}" stroke="{ink}" stroke-width="2.5"/>
+          <path d="M -2.5 1 Q 0 3 3.4 .8 M -1.4 -3 L -1 -.8 M 1.8 -3 L 2 -.8" fill="none" stroke="{RYO['skin_sh']}" stroke-width="1.2"/>
+        </g>'''
+        shade='M 148 97 C 142 105 136 108 131 107 Q 126 105 122 97'
+        light='M 120 71 Q 127 83 130 96'
+        folds='M 145 92 L 150 98 M 126 101 Q 131 105 135 101'
     return f'''<g stroke-linejoin="round" stroke-linecap="round">
-      <path d="{outer} L 107 84 Z" fill="{base}"/>
-      <path d="M 110 69 L 121 70 Q 125 {ey:.1f} 124 {min(89,ey+8):.1f} L 117 {min(91,ey+13):.1f} L 110 84 Z" fill="{base}"/>
-      <path d="{outer}" fill="none" stroke="{ink}" stroke-width="2.5"/>
-      <path d="M 116 72 Q {ex-1:.1f} {ey+7:.1f} {wx+2:.1f} {wy+6:.1f}" fill="none" stroke="{dark}" stroke-width="2.4"/>
-      <path d="M 111 68 Q 117 67 122 72" fill="none" stroke="{hi}" stroke-width="2.3"/>
-      <path d="M {ex-4:.1f} {ey+9:.1f} Q {ex+2:.1f} {ey+8:.1f} {ex+4:.1f} {ey+3:.1f} M {ex-2:.1f} {ey+2:.1f} Q {ex+1:.1f} {ey:.1f} {ex+2:.1f} {ey-2:.1f}" fill="none" stroke="{dark}" stroke-width="1.5"/>
-      <path d="M 114 {min(86,ey+11):.1f} Q 119 {min(84,ey+8):.1f} 121 {min(80,ey+5):.1f}" fill="none" stroke="{dark}" stroke-width="1.8"/>
-      <path d="M {wx-4.5:.1f} {wy+3.5:.1f} Q {wx:.1f} {wy+5.5:.1f} {wx+4.7:.1f} {wy+3.5:.1f}" fill="none" stroke="{ink}" stroke-width="1.8"/>
-      {hand_svg}
+      <path d="{sleeve}" fill="{base}"/>
+      <path d="{shade}" fill="none" stroke="{dark}" stroke-width="3"/>
+      <path d="{light}" fill="none" stroke="{hi}" stroke-width="2.6"/>
+      <path d="{folds}" fill="none" stroke="{dark}" stroke-width="1.7"/>
+      <path d="{sleeve}" fill="none" stroke="{ink}" stroke-width="2.5"/>
+      {hand}
     </g>'''
 
 
-def rev_ryo_down_point(i):
-    """Back view: the foreshortened forearm ends below shoulder height and points down ahead."""
-    ink, base, hi, dark = RYO['ink'], RYO['j_base'], RYO['j_hi'], RYO['j_dark']
-    # Wrist, finger angle, and elbow position for each forward-reaching frame.
-    wx, wy, angle, ex, ey = {
-        1: (130.0, 82.0, 45, 125.0, 85.0),
-        2: (138.0, 73.5, 35, 126.0, 75.0),
-        3: (137.0, 75.0, 40, 125.5, 76.0),
-    }[i]
-    rad = math.radians(angle)
-    ux, uy = math.cos(rad), math.sin(rad)
-    nx, ny = -uy, ux
-    a = (wx-nx*4.6, wy-ny*4.6)
-    b = (wx+nx*4.6, wy+ny*4.6)
-    bottom_y = ey+9
-    outer = (
-        f'M 104 66 C 110 64 117 64 121 66 '
-        f'C {a[0]-5:.1f} {a[1]-3:.1f} {a[0]-3:.1f} {a[1]-1:.1f} {a[0]:.1f} {a[1]:.1f} '
-        f'Q {wx+ux*1.8:.1f} {wy+uy*1.8:.1f} {b[0]:.1f} {b[1]:.1f} '
-        f'C {b[0]-3:.1f} {b[1]+3:.1f} {ex+1:.1f} {ey+8:.1f} {ex-4:.1f} {ey+9:.1f} '
-        f'Q 118 {bottom_y:.1f} 116 {bottom_y+1:.1f}')
-    if i > 1:
-        # Index finger extends from the top of the hand; three fingers curl below.
-        shape = (
-            'M -5 -3.8 C -2.8 -6.1 1.5 -6.4 4 -5.1 '
-            'L 12.8 -4.8 C 15.1 -4.7 15.3 -1.6 13 -1.1 '
-            'L 5.4 -.5 C 7.2 .5 6.8 2.7 5.1 3.2 '
-            'C 6.3 4.4 5.3 6.1 3.5 6.2 '
-            'C 3.6 8 1.2 8.5 -.3 7.4 '
-            'C -3.7 6.8 -5.8 4.5 -5.6 1.7 Z')
-        fingers = 'M 1.7 3.0 Q 3.5 3.4 5.1 3.2 M .8 6.0 Q 2.2 6.4 3.5 6.2'
-    else:
-        shape = (
-            'M -5 -3.8 C -2.8 -6 2 -6.1 4.5 -4.5 '
-            'C 7 -3.5 7.2 -.5 5.8 .8 '
-            'C 7 2 6.3 3.8 4.8 4.2 '
-            'C 5.3 5.8 3.7 7 2.2 6.7 '
-            'C .7 8.3 -2 7.4 -3.5 6 '
-            'C -5.8 4.4 -6.2 -.8 -5 -3.8 Z')
-        fingers = 'M 2.8 .7 L 5.8 .8 M 2.8 4 L 4.8 4.2'
-    thumb = (
-        'M -4.5 -1.8 C -2.5 -2.8 -.8 -1.4 1.2 -.4 '
-        'C 3.4 .7 4.5 1.3 3.5 2.7 '
-        'C 2.7 3.8 .6 3 -1.1 2.5 '
-        'C -3.2 2.2 -4.8 1.2 -5 .1 Z')
-    return f'''<g stroke-linejoin="round" stroke-linecap="round">
-      <defs><clipPath id="ryo-down-{i}"><path d="{outer} L 104 86 Z"/></clipPath></defs>
-      <path d="{outer} L 104 86 Z" fill="{base}"/>
-      <g clip-path="url(#ryo-down-{i})">
-        <path d="M 111 {bottom_y-2:.1f} Q {ex-1:.1f} {ey+7:.1f} {b[0]:.1f} {b[1]+1:.1f}" fill="none" stroke="{dark}" stroke-width="4"/>
-        <path d="M 111 67 Q 119 66 {a[0]-3:.1f} {a[1]+2:.1f}" fill="none" stroke="{hi}" stroke-width="2.4"/>
-        <path d="M 114 76 Q 117 {ey+1:.1f} 121 {ey+3:.1f} M {ex-5:.1f} {ey+4:.1f} Q {ex-1:.1f} {ey+1:.1f} {ex:.1f} {ey-1:.1f}" fill="none" stroke="{dark}" stroke-width="1.6"/>
-        <path d="M {a[0]-ux*2.5:.1f} {a[1]-uy*2.5:.1f} Q {wx-ux*1:.1f} {wy-uy*1:.1f} {b[0]-ux*2.5:.1f} {b[1]-uy*2.5:.1f}" fill="none" stroke="{ink}" stroke-width="1.5"/>
-      </g>
-      <path d="{outer}" fill="none" stroke="{ink}" stroke-width="2.5"/>
-      <g transform="translate({wx+ux*2:.2f} {wy+uy*2:.2f}) rotate({angle}) scale(1.08)">
-        <path d="{shape}" fill="{RYO['skin']}" stroke="{ink}" stroke-width="2.5"/>
-        <path d="{fingers}" fill="none" stroke="{ink}" stroke-width="1.15"/>
-        <path d="{thumb}" fill="{RYO['skin']}" stroke="{ink}" stroke-width="1.25"/>
-      </g>
+def rev_ryo_clap_dust(second=False):
+    dy=-3 if second else 0
+    dx=3 if second else 0
+    return f'''<g transform="translate({dx+7} {dy-2})" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 130 77
+        C 127 76 127 71 131 70
+        C 131 65 137 63 140 66
+        C 144 62 150 65 150 69
+        C 155 69 157 74 153 77
+        C 151 79 147 78 145 78
+        C 140 81 135 80 130 77 Z"
+        fill="#e8eee9" stroke="{RYO['j_hi']}" stroke-width="2.2"/>
+      <path d="M 133 75 Q 140 77 146 74" fill="none" stroke="#c8c5b9" stroke-width="1.5"/>
+      <circle cx="157" cy="63" r="2.8" fill="#e8eee9" stroke="{RYO['j_hi']}" stroke-width="1.5"/>
+      <circle cx="124" cy="61" r="2.2" fill="#e8eee9" stroke="{RYO['j_hi']}" stroke-width="1.3"/>
+      <path d="M 153 84 L 160 86 M 147 86 L 150 89" fill="none" stroke="#e8eee9" stroke-width="2.5"/>
     </g>'''
 
 
@@ -972,47 +932,46 @@ def revise_poses(ryo_specs, aoi_specs):
     s_frames.append((empty,frame))
     ryo_specs[1].update(src='Turns back, rolls neck, then slides both hands into pockets', frames=s_frames)
 
-    # Ryo A: from his real back sprite. Point straight ahead, up-screen,
-    # toward the enemy lying on the ground in front of him.
-    back_right=np.array(rb).copy()
-    back_right[61:137,110:]=0
-    back_right[137:153,121:]=0
-    # Clear the lower end of the original hanging sleeve, keeping the coat edge.
-    right_patch=f'''<g stroke-linejoin="round" stroke-linecap="round">
-      <path d="M 108 66 Q 116 66 119 73 L 119 138 L 108 138 Z" fill="{RYO['j_base']}"/>
-      <path d="M 108 66 Q 116 66 119 73 L 119 138" fill="none" stroke="{RYO['ink']}" stroke-width="2.5"/>
-    </g>'''
-    rback=render_svgs([(Image.fromarray(back_right),right_patch)])[0].crop((8,8,200,264))
-    ah0,ab0=rev_parts(rback,'ryo',True)
+    # Ryo A: back to camera, dusting his hands off with two quick claps.
+    # The arms are drawn behind the torso because the hands meet in front of him.
+    clap_body=rbp.copy()
+    # Blend the rebuilt coat into the original coat below, removing the flat patch seam.
+    cb=np.array(clap_body).copy()
+    source=np.array(rb).copy()
+    for y in range(108,143):
+        for x in list(range(69,84))+list(range(108,120)):
+            if cb[y,x,3]>200:
+                # Continue each coat column upward from its original color near the hem.
+                ref=source[144,x].copy()
+                if ref[3]>200:
+                    t=min(1.0,(y-108)/22.0)
+                    cb[y,x,:3]=np.rint(cb[y,x,:3]*(1-t)+ref[:3]*t).astype(np.uint8)
+    # Preserve the original outer coat edges on both sides.
+    for y in range(132,153):
+        for x in [66,67,68,69,70,118,119,120,121]:
+            if y>=137:
+                cb[y,x]=source[y,x]
+    clap_body=Image.fromarray(cb)
+    clap_head,clap_torso=rev_parts(clap_body,'ryo',True)
     a_frames=[]
-    # The real back arm is about 34 px shoulder-to-elbow and 31 px elbow-to-wrist.
-    # These projected segments are shorter because the arm extends into the scene.
-    configs=[
-        dict(dy=0,elbow=(123,99),wrist=(128,124),point=False,angle=170),
-        dict(dy=1,elbow=(128,76),wrist=(132,61),point=False,angle=5),
-        dict(dy=3,elbow=(128,68),wrist=(130,55),point=True,angle=-10),
-        dict(dy=4,elbow=(128,70),wrist=(129,58),point=True,angle=-12),
-    ]
-    for i,c in enumerate(configs):
-        dy=c['dy']
-        # Nod toward the floor ahead: the top of the head moves down a little
-        # more than its base, keeping the head level rather than tilting sideways.
-        if dy:
-            sy=1-dy/340.0
-            head=ah0.transform(ah0.size,Image.Transform.AFFINE,
-                (1,0,0,0,1/sy,59-(59+dy)/sy),resample=Image.Resampling.BICUBIC)
-        else:
-            head=ah0.copy()
-        # Draw the receding arm before the head, and let its near shoulder
-        # overlap the coat so the shoulder stays joined to the body.
-        frame=(rev_neck('ryo',94,52+dy,69,True)
-               +rev_img(ab0)
-               +(rev_ryo_down_point(i) if i>0 else rev_ryo_forward_point(c['elbow'],c['wrist'],c['point'],c['angle']))
+    for i in range(3):
+        clap=i in (0,2)
+        arm=rev_ryo_clap_arm(clap,second=(i==2))
+        mirror=lambda svg:'<g transform="translate(188 0) scale(-1 1)">'+svg+'</g>'
+        dust=rev_ryo_clap_dust(i==2) if clap else (
+            '<path d="M 160 81 Q 164 88 161 94 M 165 90 L 167 89" fill="none" stroke="#e8eee9" stroke-width="2.5" stroke-linecap="round"/>')
+        head=rev_move_head(clap_head,'ryo',True,dy=2 if clap else 1)
+        frame=(mirror(arm)+arm
+               +rev_neck('ryo',94,52,69,True)
+               +rev_img(clap_torso)
+               +dust+mirror(dust)
                +rev_img(head))
         a_frames.append((empty,frame))
+    # Settle into the real back sprite's relaxed standing pose and hold it.
+    a_frames.append((empty,rev_img(rb)))
     ryo_specs[2].update(
         facing='BACK (away from camera)',
-        src='Back to camera, head lowered slightly; foreshortened arm points forward and down at the enemy lying up-screen',
+        src='Back to camera; dusts off his hands with two quick claps, then stands relaxed',
         frames=a_frames)
 
     # Aoi B: consistent saya at her side; align, insert tip, slide halfway, seat and click.
@@ -1255,7 +1214,7 @@ def rev_write_sheet(ryo_cells,aoi_cells):
     bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     font=lambda n,b=False: ImageFont.truetype(bold if b else reg,n)
     selected=[
-        ('Ryo - A (BACK)',ryo_cells,2,['1  Back to camera','2  Brings arm forward','3  Points down at enemy ahead','4  Holds forward point (HOLD)']),
+        ('Ryo - A (BACK)',ryo_cells,2,['1  First clap, dust puffs','2  Hands apart','3  Second clap, dust puffs','4  Relaxed stand (HOLD)']),
     ]
     cw,ch=360,430
     game_h=94
@@ -1284,7 +1243,7 @@ def rev_write_sheet(ryo_cells,aoi_cells):
             d.text((x+12,y+ch+43),'scale',font=font(13,True),fill=(245,245,245))
         y+=ch+game_h+10
     canvas=canvas.crop((0,0,canvas.width,y))
-    canvas.save(ROOT/'proof'/'win'/'early'/'pose_sheet_rev4.png')
+    canvas.save(ROOT/'proof'/'win'/'early'/'pose_sheet_rev5.png')
 
 def render_svgs(jobs):
     html_items = [(idx, to_data_uri(base_im), svg_inner) for idx, (base_im, svg_inner) in enumerate(jobs)]

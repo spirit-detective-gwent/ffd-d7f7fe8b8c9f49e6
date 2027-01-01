@@ -185,6 +185,10 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Jan 1, 2027: Keep a fixed gap between Ryo and every defeated enemy (Erik).** The defeated enemy must always lie at least 360 world units ahead of the heroes, on open connected floor. If that spot is blocked, move the enemy sideways or further up the field, never closer to Ryo. Frame the heroes, enemy, shadow and speech bubble together, and hold that camera during the win scene. [auto] python3 tools/check_u1_win_gap.py
+
+- **Jan 1, 2027: Ryo dusts off his hands in the A win pose (Erik).** Ryo faces away from the camera and dusts off his hands with two quick claps over four frames, holding the fourth. Keep his hands and forearms visible at the sides of his torso so the action reads at game scale. This replaces the pointing animation.
+
 - **Jan 1, 2027: Point down toward the defeated enemy.** When Ryo points at an enemy lying ahead of him, keep the forearm and hand at or below shoulder height and aim the index finger forward and down, 30–45° below horizontal. Curl the other fingers and show the thumb. A raised hand with a finger pointing straight up reads as the wrong gesture.
 
 - **Jan 1, 2027: Ryo points forward in the A win pose (Erik).** The defeated enemy lies on the ground ahead of the heroes, up-screen. Ryo, seen from behind, points forward with a foreshortened arm and lowers his head slightly toward the enemy. The pointing hand stays visible beside his head at game scale; this pose is not mirrored.

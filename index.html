@@ -27333,6 +27333,14 @@ function camAt(x, y) { var S = W.S, cw = W.vw / S, chh = W.vh / S;
     var tp = I.hb / S, room = chh - tp; ty = room >= MH ? -tp - (room - MH) / 2 : Math.max(-tp, Math.min(MH - chh + (W.lbPad | 0) / S, y - tp - room * 0.55)); }
   return [tx, ty]; }
 function camera(force) {
+  /* Keep both heroes and the defeated enemy framed until the win scene releases the camera. */
+  if (W.u1WinCamHold && W.u1WinCamFrame) {
+    var wf = W.u1WinCamFrame;
+    W.S = wf.s; W.cam.x = wf.x; W.cam.y = wf.y; W.camRest = 0;
+    map.style.transform = 'translate3d(' + (-W.cam.x * W.S).toFixed(1) + 'px,' + (-W.cam.y * W.S).toFixed(1) + 'px,0) scale(' + W.S + ')';
+    tiles(W.vw / W.S, W.vh / W.S);
+    return;
+  }
   applyCamS();
   var S = W.S, cw = W.vw / S, chh = W.vh / S, ct = (W.camFocus && g38CamAt()) || camAt(W.ryo.x, W.ryo.y), tx = ct[0], ty = ct[1]; /* v6.5.38: W.camFocus frames a group */
   if (W.pan) { tx = W.cam.x; ty = W.cam.y; force = true; } // v4.8: the aftermath camera pan drives the view itself
@@ -136634,7 +136642,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   var poseSheets = {}, bgScratch = null;
   function poseSheet(h) {
-    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback6';
+    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback7';
     if (poseSheets[url]) return poseSheets[url];
     var p = poseSheets[url] = { img: new Image(), ready: false, promise: null };
     p.img.decoding = 'sync'; p.img.src = url;
@@ -136706,8 +136714,8 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var spr = (typeof WB().actorSp === 'function') ? WB().actorSp(who) : (who === 'aoi' ? WB().W.aoi : WB().W.ryo);
       if (!spr || !spr.el) return;
       var el = spr.el;
-      spr.flip = false; spr.dir = (rowIdx === 1 || (who === 'ryo' && rowIdx === 2)) ? 3 : 0; /* S ends with the back to the camera; Ryo A points with his back to the camera. */
-      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback6';
+      spr.flip = false; spr.dir = (rowIdx === 1 || (who === 'ryo' && rowIdx === 2)) ? 3 : 0; /* S ends with the back to the camera; Ryo A dusts off his hands with his back to the camera. */
+      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback7';
       var saved = { spr: spr, el: el, bg: el.style.backgroundImage, bs: el.style.backgroundSize, bp: el.style.backgroundPosition, mirrored: false, scale: el.style.scale };
       spr.u1WinPose = true;
       S.poseSaved.push(saved);
@@ -136769,6 +136777,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var an = anchor == null ? 0.55 : anchor;
       var cw = Ww.vw / sc, chh = Ww.vh / sc;
       Ww.cam.x = t[0]; Ww.cam.y = (an === 0.55) ? t[1] : (t[1] + chh * (0.55 - an)); Ww.camRest = 0;
+      Ww.u1WinCamFrame = { x: Ww.cam.x, y: Ww.cam.y, s: sc };
       if (m) m.style.transform = 'translate3d(' + (-Ww.cam.x * sc).toFixed(1) + 'px,' + (-Ww.cam.y * sc).toFixed(1) + 'px,0) scale(' + sc + ')';
       if (typeof WB().tiles === 'function') WB().tiles(Ww.vw / sc, Ww.vh / sc);
     } catch (e) {}
@@ -136917,6 +136926,8 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     try { if (WB().W) { WB().W.u1WinHold = false; WB().W.u1WinCamHold = false; WB().W.busy = false; if (typeof WB().camera === 'function') WB().camera(true); if (typeof WB().hud === 'function') WB().hud(); } } catch (e) {}
   }
 
+  var WIN_FOE_MIN_DIST = 360; /* world units, independent of camera zoom */
+
   function begin(cfg) {
     ensureCss(); preloadPoses(); var myTok = ++S.tok; S.active = true;
     var st = cfg.st || {}, b = cfg.b, res = cfg.res || {};
@@ -136928,7 +136939,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var yen = (st.drop | 0), ess = (res && res.ess) ? (res.ess | 0) : 0;
     var voiced = decideVoiced(), pair = pickPair(finHero, grade.k);
     try { root.FFF_UI.ev('u1win:start:' + (voiced ? 'voiced' : 'silent') + ':' + finHero + ':' + grade.k + ':' + lastFoe); } catch (e) {}
-    WB().W.u1WinHold = true; WB().W.u1WinCamHold = true; WB().W.busy = true;
+    WB().W.u1WinHold = true; WB().W.u1WinCamHold = true; WB().W.u1WinCamFrame = null; WB().W.busy = true;
     try { if (root.FFF_HUD362 && root.FFF_HUD362.hold) root.FFF_HUD362.hold(true, S.preYen); } catch (e) {}
     var g = document.getElementById('game'), ir = S.impactRect;
     var ox = ir ? Math.round(ir.left + ir.width / 2) : Math.round(innerWidth * 0.5);
@@ -136963,72 +136974,159 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var foeFloor = function (x, y) {
       try { return typeof WB().floorFree !== 'function' || WB().floorFree(x, y); } catch (eFloor) { return false; }
     };
-    /* The defeated enemy lies ahead of the heroes, up-screen. Prefer a spot
-       beyond their heads, slightly toward the side the enemy came from. */
-    var foeDist = [1.22, 1.12, 1.32, 1.02, 0.92, 0.82, 0.72, 0.62];
+    /* Fixed world-unit distance ahead of the heroes: several yards up the field.
+       Never place the defeated enemy closer if the preferred spot is blocked. */
     var foeSide = faceDir * Math.min(10 * foeK, Math.max(0, Math.abs(origX - heroMid) * 0.12));
-    var foeOff = [foeSide, 0, faceDir * 20 * foeK, -faceDir * 20 * foeK, faceDir * 36 * foeK, -faceDir * 36 * foeK];
-    var ex = heroMid + foeSide, ey = heroTopY - foeH * foeDist[0], foeFound = false;
-    for (var fdi = 0; fdi < foeDist.length && !foeFound; fdi++) {
-      for (var foi = 0; foi < foeOff.length && !foeFound; foi++) {
-        var cx0 = heroMid + foeOff[foi], cy0 = heroTopY - foeH * foeDist[fdi], open = true;
-        /* Check the whole body footprint and the shadow below it. */
-        for (var fxi = -2; fxi <= 2 && open; fxi++) {
-          for (var fyi = 0; fyi <= 3 && open; fyi++) {
-            if (!foeFloor(cx0 + fxi * lw * 0.21, cy0 - lh * (fyi * 0.25) + 2)) open = false;
-          }
-        }
-        /* Do not place the body across a wall or other obstacle. */
-        if (open) {
-          var nearHero = heroes.reduce(function (best, h) {
-            return Math.hypot(h.x - cx0, h.y - cy0) < Math.hypot(best.x - cx0, best.y - cy0) ? h : best;
-          }, heroes[0]);
-          for (var fti = 1; fti < 8 && open; fti++) {
-            var ft = fti / 8;
-            if (!foeFloor(nearHero.x + (cx0 - nearHero.x) * ft, nearHero.y + (cy0 - nearHero.y) * ft)) {
-              /* Heroes can stand on a blocked cell at some spawn points. */
-              if (foeFloor(nearHero.x, nearHero.y)) open = false;
-            }
-          }
-        }
-        if (open) { ex = cx0; ey = cy0; foeFound = true; }
+    var foeMinDist = WIN_FOE_MIN_DIST;
+    var foeTargetX = heroMid + foeSide, foeTargetY = heroTopY - foeMinDist;
+    var ex = foeTargetX, ey = foeTargetY, foeFound = false;
+    var foeProps = [];
+    try {
+      var foeLayer = WB().layer;
+      var foePropEls = foeLayer ? foeLayer.querySelectorAll('.wtall, .wvend, .p1-prop, .wlie') : [];
+      Array.prototype.forEach.call(foePropEls, function (pe) {
+        if (pe === S.lieEl || !pe.isConnected) return;
+        var pst = pe.style, px0, py0;
+        var pm = /translate3d\(\s*([-\d.]+)px,\s*([-\d.]+)px/.exec(pst.transform || '');
+        if (pm) { px0 = parseFloat(pm[1]); py0 = parseFloat(pm[2]); }
+        else { px0 = parseFloat(pst.left) + (parseFloat(pst.marginLeft) || 0); py0 = parseFloat(pst.top) + (parseFloat(pst.marginTop) || 0); }
+        var pw0 = parseFloat(pst.width), ph0 = parseFloat(pst.height);
+        if (!isFinite(px0) || !isFinite(py0) || !pw0 || !ph0) return;
+        if (pst.display === 'none' || pst.visibility === 'hidden') return;
+        if (px0 + pw0 < heroMid - 1000 || px0 > heroMid + 1000 || py0 > heroTopY || py0 + ph0 < heroTopY - 1500) return;
+        foeProps.push([px0 + pw0 * .12, py0 + ph0 * .12, px0 + pw0 * .88, py0 + ph0]);
+      });
+    } catch (eProps) {}
+
+    /* Only use floor connected to the heroes, so the enemy cannot end up behind a wall. */
+    var fStep = 15, fReach = {}, fQueue = [];
+    var fLeft = heroMid - 900, fRight = heroMid + 900;
+    var fTop = heroTopY - foeMinDist - 900, fBottom = Math.max.apply(null, heroes.map(function (h) { return h.y; })) + 60;
+    var fCache = {};
+    var fFree = function (gx0, gy0) {
+      var key = gx0 + ',' + gy0;
+      if (!(key in fCache)) {
+        var wx0 = heroMid + gx0 * fStep, wy0 = heroTopY + gy0 * fStep;
+        fCache[key] = wx0 >= fLeft && wx0 <= fRight && wy0 >= fTop && wy0 <= fBottom && foeFloor(wx0, wy0);
+      }
+      return fCache[key];
+    };
+    heroes.forEach(function (h) {
+      var hx0 = Math.round((h.x - heroMid) / fStep), hy0 = Math.round((h.y - heroTopY) / fStep);
+      for (var sx0 = -2; sx0 <= 2; sx0++) for (var sy0 = -2; sy0 <= 2; sy0++) {
+        var qx = hx0 + sx0, qy = hy0 + sy0, qk = qx + ',' + qy;
+        if (!fReach[qk] && fFree(qx, qy)) { fReach[qk] = true; fQueue.push([qx, qy]); }
+      }
+    });
+    for (var fq = 0; fq < fQueue.length; fq++) {
+      var cur = fQueue[fq];
+      for (var fd = 0; fd < 4; fd++) {
+        var nx0 = cur[0] + (fd === 0 ? 1 : fd === 1 ? -1 : 0);
+        var ny0 = cur[1] + (fd === 2 ? 1 : fd === 3 ? -1 : 0);
+        var nk = nx0 + ',' + ny0;
+        if (!fReach[nk] && fFree(nx0, ny0)) { fReach[nk] = true; fQueue.push([nx0, ny0]); }
       }
     }
-    if (!foeFound) {
-      /* Crowded floor: choose the up-screen candidate with the most open floor. */
-      var bestOpen = -1;
-      for (var fdi2 = 0; fdi2 < foeDist.length; fdi2++) {
-        for (var foi2 = 0; foi2 < foeOff.length; foi2++) {
-          var cx2 = heroMid + foeOff[foi2], cy2 = heroTopY - foeH * foeDist[fdi2], count = 0;
-          for (var fx2 = -2; fx2 <= 2; fx2++) for (var fy2 = 0; fy2 <= 2; fy2++)
-            if (foeFloor(cx2 + fx2 * lw * 0.21, cy2 - lh * fy2 * 0.35)) count++;
-          if (count > bestOpen) { bestOpen = count; ex = cx2; ey = cy2; }
+    var foeSpotOpen = function (x, y, requireReach) {
+      if (WB().W.ryo.y - y < foeMinDist || heroTopY - y < foeMinDist) return false;
+      var half = lw * .46;
+      for (var xi = 0; xi <= 8; xi++) {
+        for (var yi = 0; yi <= 4; yi++) {
+          var xx = x - half + (2 * half) * xi / 8;
+          var yy = y - lh * .9 + (lh * .9 + 4) * yi / 4;
+          if (!foeFloor(xx, yy)) return false;
+        }
+      }
+      if (requireReach) {
+        var rk = Math.round((x - heroMid) / fStep) + ',' + Math.round((y - lh * .35 - heroTopY) / fStep);
+        if (!fReach[rk]) return false;
+      }
+      for (var pi = 0; pi < foeProps.length; pi++) {
+        var pp = foeProps[pi];
+        if (x + half > pp[0] && x - half < pp[2] && y + 4 > pp[1] && y - lh * .9 < pp[3]) return false;
+      }
+      return true;
+    };
+    if (foeSpotOpen(ex, ey, true)) foeFound = true;
+    else {
+      var foeCandidates = [];
+      for (var up = 0; up <= 840; up += 15) {
+        for (var sideN = -60; sideN <= 60; sideN++) {
+          if (!up && !sideN) continue;
+          var off = sideN * 12;
+          foeCandidates.push({ x: sideN === 0 ? foeTargetX : heroMid + foeSide + off,
+            y: foeTargetY - up,
+            cost: Math.hypot(off, up) + (off * faceDir < 0 ? 2 : 0) });
+        }
+      }
+      foeCandidates.sort(function (a, b) { return a.cost - b.cost; });
+      for (var pass = 0; pass < 2 && !foeFound; pass++) {
+        for (var ci = 0; ci < foeCandidates.length; ci++) {
+          var cand = foeCandidates[ci];
+          if (!foeFloor(cand.x, cand.y)) continue;
+          if (foeSpotOpen(cand.x, cand.y, pass === 0)) {
+            ex = cand.x; ey = cand.y; foeFound = true; break;
+          }
         }
       }
     }
+    /* Final guard: the rendered enemy always remains at least the minimum distance ahead. */
+    ey = Math.min(ey, WB().W.ryo.y - WIN_FOE_MIN_DIST, heroTopY - WIN_FOE_MIN_DIST);
     var le = null;
     heroes.forEach(function (h) { standWinHero(h, 0); });
-    try { le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); S.lieEl = le; } } catch (e) {}
+    try { le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); le.dataset.winFloorX = String(ex); le.dataset.winFloorY = String(ey); le.dataset.winMinDist = String(WIN_FOE_MIN_DIST); le.dataset.winOpen = foeFound ? '1' : '0'; S.lieEl = le; } } catch (e) {}
     easePartnerIdle('ryo'); easePartnerIdle('aoi');
     var gx = [ex - lw * 0.5, ex + lw * 0.5];
     var groupTop = ey - lh - 4, groupBottom = ey + 5;
     heroes.forEach(function (h) {
-      var hw = (WB().SPW || 64.5) * (h.k || 1) * 0.38;
+      var hw = (WB().SPW || 64.5) * (h.k || 1) * 0.42;
       gx.push(h.x - hw, h.x + hw);
       groupTop = Math.min(groupTop, h.y - (WB().SPH || 86) * (h.k || 1));
       groupBottom = Math.max(groupBottom, h.y + 5);
     });
-    var groupW = Math.max.apply(null, gx) - Math.min.apply(null, gx);
-    var groupH = groupBottom - groupTop;
+    var groupLeft = Math.min.apply(null, gx), groupRight = Math.max.apply(null, gx);
+    var groupW = groupRight - groupLeft, groupH = groupBottom - groupTop;
     var baseS = WB().W.Sbase != null ? WB().W.Sbase : (WB().W.S || 1);
     var frameVw = WB().W.vw || innerWidth, frameVh = WB().W.vh || innerHeight;
-    var frameTop = Math.min(frameVh * 0.25, 150), frameBottom = Math.min(frameVh * 0.20, 130);
-    var frameAvailableH = Math.max(120, frameVh - frameTop - frameBottom);
+    var frameHud = 108;
+    try {
+      var frameStat = document.getElementById('wstat');
+      if (frameStat) frameHud = Math.max(frameHud, Math.min(frameVh * .25, frameStat.getBoundingClientRect().bottom + 10));
+    } catch (eHud) {}
+    frameHud = Math.min(frameHud, frameVh * .25);
+    /* Reserve screen space for the speech bubble above the enemy and the shadows below. */
+    var frameBubble = Math.min(112, frameVh * .18);
+    var frameTop = frameHud + frameBubble, frameBottom = Math.min(frameVh * .12, 70);
+    var frameAvailableH = Math.max(100, frameVh - frameTop - frameBottom);
     var closeZ = Math.min(1.28, (frameVw - 48) / (groupW * baseS), frameAvailableH / (groupH * baseS));
-    closeZ = Math.max(0.35, closeZ);
-    var midX = (Math.min.apply(null, gx) + Math.max.apply(null, gx)) / 2;
+    closeZ = Math.max(.25, closeZ);
+    var midX = (groupLeft + groupRight) / 2;
     var frameCenter = frameTop + frameAvailableH / 2;
-    var midY = (groupTop + groupBottom) / 2 + (frameVh * 0.5 - frameCenter) / (baseS * closeZ);
+    var frameCenterY = (groupTop + groupBottom) / 2;
+    var frameVisible = function (z) {
+      var sc0 = baseS * z;
+      var t0 = WB().camAtS(midX, frameCenterY + (frameVh * .5 - frameCenter) / sc0, sc0);
+      var cy0 = t0[1] + frameVh / sc0 * .05;
+      return (groupTop - cy0) * sc0 >= frameTop &&
+        (groupBottom - cy0) * sc0 <= frameVh - frameBottom &&
+        (groupLeft - t0[0]) * sc0 >= 8 && (groupRight - t0[0]) * sc0 <= frameVw - 8;
+    };
+    try {
+      if (!frameVisible(closeZ)) {
+        var initialZ = closeZ, fitted = false;
+        for (var fzi2 = 1; fzi2 <= 20; fzi2++) {
+          var zOut = initialZ * (1 - fzi2 * .035);
+          if (zOut >= .25 && frameVisible(zOut)) { closeZ = zOut; fitted = true; break; }
+        }
+        if (!fitted) {
+          for (var fzj = 1; fzj <= 16; fzj++) {
+            var zIn = initialZ + fzj * .1;
+            if (frameVisible(zIn)) { closeZ = zIn; fitted = true; break; }
+          }
+        }
+      }
+    } catch (eFrame) {}
+    var midY = frameCenterY + (frameVh * 0.5 - frameCenter) / (baseS * closeZ);
     setZoomCam(midX, midY, closeZ, 0.5); setMapBlur(2.6);
     var tCut = performance.now();
     function cutFrame(now) {
@@ -137099,7 +137197,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       function driftFrame(now) {
         if (myTok !== S.tok) return;
         var u = Math.min(1, (now - tD0) / 1000);
-        var z = closeZ + (1 - closeZ) * (1 - Math.pow(1 - u, 2.6));
+        var z = closeZ + (Math.min(1, closeZ) - closeZ) * (1 - Math.pow(1 - u, 2.6));
         setZoomCam(midX, midY, z, 0.5);
         if (u < 1) addRaf(requestAnimationFrame(driftFrame));
         else {
@@ -137191,7 +137289,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
   }
 
-  root.FFF_U1_WIN = { preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair }; } };
+  root.FFF_U1_WIN = { preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST }; } };
 })(window);
 
 </script>
