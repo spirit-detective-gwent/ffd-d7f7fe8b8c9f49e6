@@ -125,7 +125,6 @@ async def overlays(F, label):
 async def layout(F, name, w, h):
     await F.pg.set_viewport_size({'width': w, 'height': h})
     await F.pg.wait_for_timeout(700)
-    await F.evj("render(false);1")
     await F.pg.wait_for_timeout(200)
 
 async def shatter(F, want_chip=False):
