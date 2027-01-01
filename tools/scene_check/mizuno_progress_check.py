@@ -175,7 +175,7 @@ async def run(site, make_ref, do_ch2):
                       if(t&&(t===e||e.contains(t))){cs.push({n:c.n,t:c.t,v:c.v|0,g:c.g|0,dmg:(c.t==='atk')?Math.max(1,(c.v|0)*Math.max(1,c.hits|0)):0,x:x,y:y});found=true;}}});
                   return {n:b.n,turn:b.turn,phase:S.phase,busy:!!S.busy,anim:!!S.anim,over:!!b.over,
                     hp:b.s.map(function(q){return q.hp}),guard:b.s[0].guard|0,buff:b.s[0].buff|0,
-                    shield:info.crackHp,shieldText:cr?(cr.dataset.hp||'').trim():null,mizTurns:info.turns,
+                    shield:info.crackHp,shieldText:cr?(((cr.querySelector('.mch-hp b')||{}).textContent||cr.dataset.hp||'').trim()):null,mizTurns:info.turns,
                     p2:info.p2,vuln:info.vuln,target:info.target,immune:info.immune,
                     immuneShown:vis(ib)&&(ib.innerText||'').trim()==='IMMUNE',
                     events:(S.events||[]).slice(),log:(S.log||[]).map(function(x){return String(x).replace(/<[^>]*>/g,'')}),
@@ -184,6 +184,26 @@ async def run(site, make_ref, do_ch2):
                     visible:vis(m)&&!!(m&&m.complete&&m.naturalWidth>0),cards:cs,speed:S.speed};})()"""
                 def check(cond,msg):
                     if not cond: raise Exception(msg+'; page errors: '+json.dumps(errors))
+                plate=await evj(pg,"""(function(){
+                  function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+                    for(var q=e;q&&q.nodeType===1;q=q.parentElement){var c=getComputedStyle(q);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.05)return false;}return true;}
+                  var hud=document.querySelector('#fE > .fhud');
+                  var b=document.querySelector('#foeRow [data-miz="boss"]');
+                  var num=b&&b.querySelector('.mch-hp b');
+                  var v=FFF_UI.ST.view&&FFF_UI.ST.view[1]?FFF_UI.ST.view[1]:FFF_UI.ST.b.s[1];
+                  var cr=document.querySelector('#foeRow [data-miz="crack"] .mch-hp b');
+                  var plate=b&&b.querySelector('.bch-plate');
+                  return {leftHidden:!!hud&&getComputedStyle(hud).visibility==='hidden',
+                    hpText:num?(num.textContent||'').trim():'', hp:v.hp, max:v.max,
+                    crackText:cr?(cr.textContent||'').trim():'',
+                    clip:plate?getComputedStyle(plate).clipPath:'',
+                    hand:b&&b.querySelector('.mch-hand')?(b.querySelector('.mch-hand').textContent||'').trim():''};
+                })()""")
+                check(plate['leftHidden'],'left enemy HP panel is still visible in Mizuno fight: '+json.dumps(plate))
+                check(plate['hpText'].replace(' ','')=='%d/%d'%(plate['hp'],plate['max']),'Mizuno plate HP numbers do not track HP: '+json.dumps(plate))
+                check(plate['crackText'].replace(' ','')=='12/12','Spirit Crack plate numbers missing at start: '+json.dumps(plate))
+                check('polygon(' in plate['clip'],'Mizuno plate is not the slanted nameplate: '+json.dumps(plate))
+                check(plate['hand'].startswith('Hand'),'Hand count missing from Mizuno plate: '+json.dumps(plate))
                 async def state():
                     s=await evj(pg,STATE)
                     check(bool(s),'battle state missing')
