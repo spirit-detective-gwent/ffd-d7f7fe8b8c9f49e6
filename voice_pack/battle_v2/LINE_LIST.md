@@ -2,6 +2,8 @@
 
 Status: complete, 354 of 354 clips mastered and checked. The 16 Mizuno Sho and Bandō Rikiya clips use close stock ElevenLabs voices approved by Ernest: Mizuno = Daniel - Steady Broadcaster (`onwK4e9ZLuTAKqWW03F9`), Bandō = Roger - Laid-Back, Casual, Resonant (`CwhRBWXzGAHq8TQ4Fs17`). Wiring rules are in `WIRING_NOTES.md`.
 
+Dec 31 2026 update: Mizuno's two defeat lines and two trash-talk lines now use his real voice, Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl). His four unused Dec 26 stock grunts were deleted. The initial status above describes the original Dec 26 pack.
+
 Drafted = new wording written for this pack and not yet reviewed by Ernest. Existing = wording already in the game or in an approved battle clip.
 
 
@@ -318,8 +320,8 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `mb_cafe_defeat_vs_aoi` | kurata | …Hayase. He used to sit across from me. Tell me he didn’t forget. | existing game text | generated |
 | `mb_art_defeat_vs_ryo` | mai | The beat won’t stop. He promised the school would hear me. It hears me now. | existing game text | generated |
 | `mb_art_defeat_vs_aoi` | mai | …Hayase. Gouki gave me a reason. Take it from me and I have nothing. | existing game text | generated |
-| `mb_lib_defeat_vs_ryo` | mizuno | Quiet is all I wanted. Gouki gave it to me. Now you’ve broken it. | existing game text | generated — Daniel - Steady Broadcaster (stock) |
-| `mb_lib_defeat_vs_aoi` | mizuno | Hayase… the library was shut on Gouki’s word. Not mine. | existing game text | generated — Daniel - Steady Broadcaster (stock) |
+| `mb_lib_defeat_vs_ryo` | mizuno | Quiet is all I wanted. Gouki gave it to me. Now you’ve broken it. | existing game text | generated — Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl, Dec 31 2026) |
+| `mb_lib_defeat_vs_aoi` | mizuno | Hayase… the library was shut on Gouki’s word. Not mine. | existing game text | generated — Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl, Dec 31 2026) |
 
 ## Ryo/Aoi replies to sub-bosses (existing KOMKO wording)
 
@@ -377,8 +379,8 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `mb_cafe_trash_02` | kurata | Kitchen’s closed. For you. | drafted | generated |
 | `mb_art_trash_01` | mai | Count it in. One, two— | drafted | generated |
 | `mb_art_trash_02` | mai | Stay on the beat. | drafted | generated |
-| `mb_lib_trash_01` | mizuno | Quiet. | drafted | generated — Daniel - Steady Broadcaster (stock) |
-| `mb_lib_trash_02` | mizuno | Overdue. | drafted | generated — Daniel - Steady Broadcaster (stock) |
+| `mb_lib_trash_01` | mizuno | Quiet. | drafted | generated — Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl, Dec 31 2026) |
+| `mb_lib_trash_02` | mizuno | Overdue. | drafted | generated — Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl, Dec 31 2026) |
 | `gouki_trash_01` | goki | Order. | drafted | generated |
 | `gouki_trash_02` | goki | Nobody passes. | drafted | generated |
 | `gouki_trash_03` | goki | The gym doors stay shut. | drafted | generated |
@@ -411,10 +413,6 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `mb_field_grunt_attack_02` | bando | Hah! | drafted | generated — Roger - Laid-Back, Casual, Resonant (stock) |
 | `mb_field_grunt_hurt_01` | bando | Ugh... | drafted | generated — Roger - Laid-Back, Casual, Resonant (stock) |
 | `mb_field_grunt_hurt_02` | bando | Agh! | drafted | generated — Roger - Laid-Back, Casual, Resonant (stock) |
-| `mb_lib_grunt_attack_01` | mizuno | Hah! | drafted | generated — Daniel - Steady Broadcaster (stock) |
-| `mb_lib_grunt_attack_02` | mizuno | Hyah! | drafted | generated — Daniel - Steady Broadcaster (stock) |
-| `mb_lib_grunt_hurt_01` | mizuno | Ngh! | drafted | generated — Daniel - Steady Broadcaster (stock) |
-| `mb_lib_grunt_hurt_02` | mizuno | Tch! | drafted | generated — Daniel - Steady Broadcaster (stock) |
 
 ## Older special clips kept for reference
 
