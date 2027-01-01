@@ -27265,7 +27265,7 @@ function sprite(sheet, walker, k) {
 }
 function place(s, bob, extra) {
   if (s.act && s.act.mat) bob = s.act.bob || 0;
-  var k = s.k || 1, pw = (s.lieOn && s.lieW) ? s.lieW : SPW * k, ph = (s.lieOn && s.lieH) ? s.lieH : SPH * k, y = s.y - ph + 4 - (bob || 0); if (s.sq) extra = (extra || '') + ' ' + s.sq; /* v6.5.66: a squash stance rides the same transform (the CSS scale/translate properties compose OUTSIDE it and fling the sprite across the map) */ if (s.lean) extra = (extra || '') + ' translateX(' + (-Math.tan(s.lean * Math.PI / 180) * SPH * k / 2).toFixed(1) + 'px) skewX(' + s.lean.toFixed(1) + 'deg)'; /* v4.13: feet stay put, the body leans */ if (s.el.classList.contains('lying')) extra = (extra || '') + ' rotate(-90deg)'; if ((s.el.classList.contains('cinL') || s.el.classList.contains('lflip')) !== s.el.classList.contains('u1pointleft')) extra = (extra || '') + ' scaleX(-1)'; /* v4.30: the side-view fire-out sheet, mirrored when Aoi stands on his left */ /* v4.12: on the cot (the CSS rotate property spun the translate too) */
+  var k = s.k || 1, pw = (s.lieOn && s.lieW) ? s.lieW : SPW * k, ph = (s.lieOn && s.lieH) ? s.lieH : SPH * k, y = s.y - ph + 4 - (bob || 0); if (s.sq) extra = (extra || '') + ' ' + s.sq; /* v6.5.66: a squash stance rides the same transform (the CSS scale/translate properties compose OUTSIDE it and fling the sprite across the map) */ if (s.lean) extra = (extra || '') + ' translateX(' + (-Math.tan(s.lean * Math.PI / 180) * SPH * k / 2).toFixed(1) + 'px) skewX(' + s.lean.toFixed(1) + 'deg)'; /* v4.13: feet stay put, the body leans */ if (s.el.classList.contains('lying')) extra = (extra || '') + ' rotate(-90deg)'; if (s.el.classList.contains('cinL') || s.el.classList.contains('lflip')) extra = (extra || '') + ' scaleX(-1)'; /* v4.30: the side-view fire-out sheet, mirrored when Aoi stands on his left */ /* v4.12: on the cot (the CSS rotate property spun the translate too) */
   var tf = 'translate3d(' + (s.x - pw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' + (extra || ''), zi = s.zTop || (100 + Math.round(s.y)); /* GGD-320: a roster resident under the shotengai's overhead banners draws above them (s.zTop) */
   if (s._lz !== zi) { s._lz = zi; s.el.style.zIndex = zi; } var _pwS = pw + 'px', _phS = ph + 'px'; if (s._lw !== _pwS) { s._lw = _pwS; if (s.el.style.width !== _pwS) s.el.style.width = _pwS; } if (s._lh !== _phS) { s._lh = _phS; if (s.el.style.height !== _phS) s.el.style.height = _phS; }
   if (s.walker && s.amb) { var ax = ambPaint(s); if (ax) tf += ax; }
@@ -136634,7 +136634,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   var poseSheets = {}, bgScratch = null;
   function poseSheet(h) {
-    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback4';
+    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback5';
     if (poseSheets[url]) return poseSheets[url];
     var p = poseSheets[url] = { img: new Image(), ready: false, promise: null };
     p.img.decoding = 'sync'; p.img.src = url;
@@ -136678,16 +136678,6 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     return null;
   }
 
-  /* Mirror inside the positioning transform; a standalone CSS scale would also move the translated sprite. */
-  function setWinPointMirror(el, on) {
-    if (!el || el.classList.contains('u1pointleft') === on) return;
-    el.classList.toggle('u1pointleft', on);
-    var tf = el.style.transform || '';
-    var suffix = ' scaleX(-1)';
-    if (tf.slice(-suffix.length) === suffix) el.style.transform = tf.slice(0, -suffix.length);
-    else el.style.transform = tf + suffix;
-  }
-
   function restoreHeroPoses() {
     S.poseTimers.forEach(function (t) { clearTimeout(t); }); S.poseTimers = [];
     S.poseSaved.forEach(function (it) {
@@ -136696,7 +136686,6 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
         if (it.el && it.el.isConnected) {
           spriteBg(it.el, it.bg, it.bs, it.bp);
           if (it.mirrored) it.el.style.scale = it.scale;
-          if (it.pointMirror) setWinPointMirror(it.el, !!it.pointMirrorPrevious);
         }
         if (it.spr) { if (typeof WB().rdyOff === 'function') WB().rdyOff(it.spr); standWinHero(it.spr, 0); if (typeof WB().place === 'function') WB().place(it.spr, 0); }
       } catch (e) {}
@@ -136718,19 +136707,12 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       if (!spr || !spr.el) return;
       var el = spr.el;
       spr.flip = false; spr.dir = (rowIdx === 1 || (who === 'ryo' && rowIdx === 2)) ? 3 : 0; /* S ends with the back to the camera; Ryo A points with his back to the camera. */
-      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback4';
+      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback5';
       var saved = { spr: spr, el: el, bg: el.style.backgroundImage, bs: el.style.backgroundSize, bp: el.style.backgroundPosition, mirrored: false, scale: el.style.scale };
       spr.u1WinPose = true;
       S.poseSaved.push(saved);
       var w = el.offsetWidth || (WB().SPW || 56);
       var h = el.offsetHeight || (WB().SPH || 74);
-      var pointLeft = who === 'ryo' && rowIdx === 2 &&
-        (typeof S.faceDir === 'number' ? S.faceDir < 0 : (typeof faceX === 'number' && faceX < spr.x));
-      if (pointLeft !== el.classList.contains('u1pointleft')) {
-        saved.pointMirror = true;
-        saved.pointMirrorPrevious = el.classList.contains('u1pointleft');
-        setWinPointMirror(el, pointLeft);
-      }
       function setF(col) { if (el.isConnected) spriteBg(el, 'url(' + url + ')', (w * 4) + 'px ' + (h * 5) + 'px', (-col * w) + 'px ' + (-rowIdx * h) + 'px'); }
       setF(0);
       /* Keep the front/back artwork unmirrored. */
@@ -136741,7 +136723,6 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
             spr.u1WinPose = false;
             spriteBg(el, saved.bg, saved.bs, saved.bp);
             if (saved.mirrored) el.style.scale = saved.scale;
-            if (saved.pointMirror) setWinPointMirror(el, !!saved.pointMirrorPrevious);
             spr.fr = 0; if (typeof WB().rdyOff === 'function') WB().rdyOff(spr); if (typeof WB().place === 'function') WB().place(spr, 0);
           } catch (e) {}
         }, 4 * frameMs));
@@ -136830,7 +136811,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
         } else {
           var head = /_u1win\.webp/.test(targetEl.style.backgroundImage || '') ? winHead(poseSheet(who), targetEl) : null;
           var hx = head ? head[0] : 0.5;
-          if ((targetEl.style.scale === '-1 1') !== targetEl.classList.contains('u1pointleft')) hx = 1 - hx;
+          if (targetEl.style.scale === '-1 1') hx = 1 - hx;
           tx = tr.left + tr.width * hx;
           tyTop = tr.top + tr.height * (head ? head[1] : 0.04);
         }
