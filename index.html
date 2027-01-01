@@ -87023,13 +87023,8 @@ ROOMS.faculty = { name: 'Staff room · faculty', feet: 60, boxes: FAC_BOX, paint
     for (i = 0; i < F.m.length; i++) { p = F.m[i]; p.a += (0.012 + p.sp * 0.02) * dt; p.b += Math.sin(t * 0.8 + p.ph) * 0.05 * dt; if (p.a > 1) { p.a = 0; p.b = Math.random(); } p.b = Math.min(1, Math.max(0, p.b));
       var yy = 240 + p.a * 350, xl = 416 - p.a * 100, xr = 524 - p.a * 24, xx = xl + (xr - xl) * p.b; x.globalAlpha = Math.min(1, (0.8 * Math.sin(p.a * 3.14) + 0.2) * (0.55 + 0.45 * Math.sin(t * 1.7 + p.ph)) * (1 - dip * 0.8)); x.drawImage(spr('255,244,214', 16), xx - p.r, yy - p.r, p.r * 2, p.r * 2); }
     x.globalCompositeOperation = 'source-over';
-    /* kettle steam: a thin, slow plume from the spout, drifting right with the air */
-    for (i = 0; i < F.s.length; i++) { p = F.s[i]; p.l += dt; if (p.l > p.mx) { p.l = 0; p.mx = 1.8 + Math.random() * 1.2; p.x = 574 + Math.random() * 4; p.y = 176; } var q = p.l / p.mx;
-      x.globalAlpha = Math.min(1, q * 5) * (1 - q) * 0.62; var rad = 8 + q * 24; x.drawImage(spr('196,212,226', 32), p.x + q * 26 + Math.sin(t * 1.6 + i) * 5 * q - rad, p.y - q * 74 - rad, rad * 2, rad * 2); }
-    /* wall clock: a ticking second hand, a slow minute hand, the hour hand barely moves */
-    x.globalAlpha = 1; var sec = Math.floor(t), fr = Math.min(1, (t - sec) / 0.18), sA = (sec - 1 + (1 - Math.pow(1 - fr, 3))) * Math.PI / 30, mA = (22 + t / 60) * Math.PI / 30, hA = (3 * 5 + 22 / 12 + t / 720) * Math.PI / 30;
-    x.lineCap = 'round'; function hand(a, L, w, c) { x.beginPath(); x.moveTo(360 - Math.sin(a) * L * 0.14, 88 + Math.cos(a) * L * 0.14); x.lineTo(360 + Math.sin(a) * L, 88 - Math.cos(a) * L); x.strokeStyle = c; x.lineWidth = w; x.stroke(); }
-    hand(hA, 15, 3.4, '#1f2126'); hand(mA, 22, 2.6, '#1f2126'); hand(sA, 24, 1.3, '#c4332a'); x.beginPath(); x.arc(360, 88, 2.4, 0, 6.28); x.fillStyle = '#1f2126'; x.fill();
+    /* kettle steam and clock hands: drawn by the shared Ch1 Ambient Life layer (BFX.AMBIENT.fac_staff) */
+    x.globalAlpha = 1;
     x.restore(); } };
 function facInit() { var F = { m: [], s: [] }, i, c = document.createElement('canvas'), g; c.width = 210; c.height = 370; g = c.getContext('2d');
   var lgf = g.createLinearGradient(0, 0, 0, 368); lgf.addColorStop(0, 'rgba(255,246,220,.2)'); lgf.addColorStop(1, 'rgba(255,246,220,0)'); g.fillStyle = lgf; g.beginPath(); g.moveTo(100, 0); g.lineTo(208, 0); g.lineTo(184, 368); g.lineTo(0, 368); g.closePath(); g.fill(); F.sh = c; /* the shaft, painted once */ for (i = 0; i < 12; i++) F.m.push({ a: Math.random(), b: Math.random(), sp: Math.random(), ph: Math.random() * 6.28, r: 4 + Math.random() * 5 });
@@ -129922,6 +129917,83 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
   function resetAmbient() { ambLeaves.length = 0; ambMotes.length = 0; ambRoom = ''; }
 
   var AMBIENT = {
+    /* Faculty Office (fac_staff): staff room, principal's office, entrance and print room share this stage.
+       Image-space coordinates; PX/PY already include the Faculty backdrop lift. */
+    fac_staff: {
+      stage: 'fac_staff',
+      layers: [
+        {
+          id: 'win_tree',
+          type: 'window_trees',
+          rect: [417, 97, 523, 229],
+          panes: [[417, 97, 466, 142], [474, 97, 523, 142], [417, 150, 466, 229], [474, 150, 523, 229]],
+          eachPane: true,
+          exclude: [[420, 208, 442, 230]], /* sill plant stays still */
+          period: 5.6,
+          amp: 3.0,
+          leaves: 4,
+          phase: 0.6
+        },
+        {
+          id: 'notice_papers',
+          type: 'desk_papers',
+          rect: [187, 79, 301, 207],
+          occasional: true,
+          items: [
+            { x: 212, y: 133, w: 34, h: 13, dir: 1, period: 4.6, phase: 0.3, pinned: true, color: '#fbfaf2' },
+            { x: 282, y: 127, w: 27, h: 11, dir: -1, period: 5.3, phase: 2.1, pinned: true, color: '#f6c9d0' },
+            { x: 266, y: 186, w: 37, h: 14, dir: 1, period: 4.1, phase: 3.6, pinned: true, color: '#d6ecf6' },
+            { x: 214, y: 201, w: 34, h: 10, dir: -1, period: 5.7, phase: 5.0, pinned: true, color: '#fff0a0' }
+          ],
+          period: 4.6,
+          amp: 1.0
+        },
+        {
+          id: 'desk_pages',
+          type: 'desk_papers',
+          rect: [108, 390, 612, 626],
+          occasional: true,
+          flap: true,
+          items: [
+            { x: 192.8, y: 401, w: 18, h: 7, dir: 1, period: 3.8, phase: 0.8, color: '#fbfaf3' },
+            { x: 513.4, y: 412, w: 18, h: 7, dir: -1, period: 4.4, phase: 2.4, color: '#fbfaf3' },
+            { x: 138.5, y: 623, w: 24, h: 9, dir: 1, period: 4.2, phase: 4.1, color: '#fbfaf3' },
+            { x: 599.4, y: 609, w: 24, h: 9, dir: -1, period: 3.6, phase: 5.6, color: '#fbfaf3' }
+          ],
+          period: 4.0,
+          amp: 1.0
+        },
+        {
+          id: 'kettle_steam',
+          type: 'steam',
+          rect: [552, 96, 626, 180],
+          at: [575, 177],
+          count: 8,
+          period: 3.0,
+          amp: 0.62
+        },
+        {
+          id: 'wall_clock',
+          type: 'wall_clock',
+          rect: [330, 58, 390, 118],
+          at: [360, 88],
+          period: 1.0,
+          amp: 1.0
+        },
+        {
+          id: 'floor_glint',
+          type: 'floor_glint',
+          rect: [20, 331, 700, 1260],
+          period: 7.2,
+          duration: 3.4,
+          amp: 0.18,
+          sparkles: [
+            [300, 455], [455, 480], [280, 560], [470, 640],
+            [215, 760], [520, 790], [300, 900], [450, 960]
+          ]
+        }
+      ]
+    },
     lib_hall: {
       stage: 'lib_hall',
       layers: [
@@ -130015,9 +130087,28 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
       cx.rect(PX(p[0]), PY(p[1]), (p[2] - p[0]) * S, (p[3] - p[1]) * S);
     }
     cx.clip();
+    if (L.exclude) { /* keep painted objects in front of the window untouched */
+      cx.beginPath();
+      cx.rect(PX(rx0), PY(ry0), rw * S, rh * S);
+      for (i = 0; i < L.exclude.length; i++) { var ex = L.exclude[i]; cx.moveTo(PX(ex[0]), PY(ex[1])); cx.lineTo(PX(ex[0]), PY(ex[3])); cx.lineTo(PX(ex[2]), PY(ex[3])); cx.lineTo(PX(ex[2]), PY(ex[1])); cx.closePath(); }
+      cx.clip('evenodd');
+    }
     /* Sway painted tree foliage in horizontal strips, anchored at the bottom sill */
     var spd = 6.2832 / (L.period || 5.5), ph = L.phase || 0;
-    for (yy = 0; yy < rh; yy += step) {
+    if (L.eachPane) {
+      for (i = 0; i < panes.length; i++) {
+        var pn = panes[i];
+        cx.save(); cx.beginPath(); cx.rect(PX(pn[0]), PY(pn[1]), (pn[2] - pn[0]) * S, (pn[3] - pn[1]) * S); cx.clip();
+        for (yy = pn[1]; yy < pn[3]; yy += step) {
+          var pk = 1 - (yy - ry0) / rh;
+          var pd = (L.amp || 3.2) * (0.25 + 0.75 * pk * pk) * (Math.sin(t * spd + ph + pk * 1.4) * 0.72 + Math.sin(t * spd * 2.25 + ph * 1.9 + pk * 2.6) * 0.28);
+          var pih = Math.min(step, pn[3] - yy);
+          cx.drawImage(pic, pn[0], yy, pn[2] - pn[0], pih, PX(pn[0] + pd), PY(yy), (pn[2] - pn[0]) * S, (pih + 0.35) * S);
+        }
+        cx.restore();
+      }
+    }
+    for (yy = 0; !L.eachPane && yy < rh; yy += step) {
       var k = 1 - yy / rh;
       var k2 = k * k;
       var dx = (L.amp || 3.2) * (0.25 + 0.75 * k2) * (Math.sin(t * spd + ph + k * 1.4) * 0.72 + Math.sin(t * spd * 2.25 + ph * 1.9 + k * 2.6) * 0.28);
@@ -130060,6 +130151,7 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
     var items = L.items, i;
     for (i = 0; i < items.length; i++) {
       var it = items[i];
+      if (L.occasional) { drawOccasionalPaper(it, t); continue; }
       var w = (t * (6.2832 / it.period)) + it.phase;
       /* Periodic gentle breeze gust lifting the page corner */
       var gust = Math.max(0, Math.sin(w)) * (0.55 + 0.45 * Math.sin(w * 2.7 + 0.4));
@@ -130088,6 +130180,65 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
       cx.stroke();
       cx.restore();
     }
+  }
+
+  /* Occasional corner lift: pinned notices swing about their pin; desk sheets lift a corner and settle flat. */
+  function drawOccasionalPaper(it, t) {
+    var cyc = ((t / it.period) + it.phase / 6.2832) % 1, gustLen = 0.30;
+    if (cyc > gustLen) return;
+    var u = cyc / gustLen, env = Math.sin(u * Math.PI);
+    var lift = env * (0.72 + 0.28 * Math.sin(u * 6.2832 * 2.2));
+    if (lift < 0.03) return;
+    /* corner of the sheet; dir 1 lifts the right-hand bottom corner, -1 the left */
+    var cxn = it.x + it.dir * it.w * 0.5, cyn = it.y;
+    var size = Math.min(it.w * 0.55, it.h + 5) * (0.35 + 0.65 * lift);
+    var ax = cxn - it.dir * size, ay = cyn;
+    var bx2 = cxn, by2 = cyn - size * (it.pinned ? 1.05 : 0.62);
+    var fx2 = cxn - it.dir * size * 0.78, fy2 = cyn - size * (it.pinned ? 0.82 : 0.95) - (it.pinned ? 0 : 2.2 * lift);
+    cx.save();
+    cx.fillStyle = it.pinned ? '#b98a52' : 'rgba(92,96,102,.72)';
+    cx.beginPath(); cx.moveTo(PX(ax), PY(ay)); cx.lineTo(PX(cxn), PY(cyn)); cx.lineTo(PX(bx2), PY(by2)); cx.closePath(); cx.fill();
+    cx.fillStyle = 'rgba(42,30,18,.16)'; cx.beginPath();
+    cx.moveTo(PX(ax), PY(ay + 1)); cx.lineTo(PX(fx2 - it.dir), PY(fy2 + 2)); cx.lineTo(PX(bx2), PY(by2 + 1)); cx.closePath(); cx.fill();
+    cx.fillStyle = it.color || '#f6f0de'; cx.strokeStyle = 'rgba(110,96,76,.65)'; cx.lineWidth = Math.max(0.8, 0.9 * S);
+    cx.beginPath(); cx.moveTo(PX(ax), PY(ay));
+    cx.quadraticCurveTo(PX((ax + fx2) * 0.5), PY((ay + fy2) * 0.5 + 1.5), PX(fx2), PY(fy2));
+    cx.lineTo(PX(bx2), PY(by2)); cx.closePath(); cx.fill(); cx.stroke();
+    cx.restore();
+  }
+
+  var ambSteamCv = null;
+  function drawAmbientSteam(L, t) {
+    if (!ambSteamCv) {
+      ambSteamCv = document.createElement('canvas'); ambSteamCv.width = ambSteamCv.height = 64;
+      var g = ambSteamCv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(226,234,240,.95)'); gr.addColorStop(0.45, 'rgba(220,230,237,.55)'); gr.addColorStop(1, 'rgba(220,230,237,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    }
+    var n = PN(L.count || 8), per = L.period || 3.0, i;
+    for (i = 0; i < n; i++) {
+      var q = (t / per + i / n) % 1;
+      var rad = 3.5 + q * 17;
+      var x = L.at[0] + q * 22 + Math.sin(t * 1.6 + i * 1.3) * 5 * q;
+      var y = L.at[1] - q * 72;
+      cx.globalAlpha = Math.sin(q * Math.PI) * (1 - q * 0.35) * (L.amp || 0.6);
+      cx.drawImage(ambSteamCv, PX(x - rad), PY(y - rad), rad * 2 * S, rad * 2 * S);
+    }
+    cx.globalAlpha = 1;
+  }
+
+  function drawWallClock(L, t) {
+    var sec = Math.floor(t), fr = Math.min(1, (t - sec) / 0.18);
+    var sA = (sec - 1 + (1 - Math.pow(1 - fr, 3))) * Math.PI / 30;
+    var mA = (22 + t / 60) * Math.PI / 30, hA = (15 + 22 / 12 + t / 720) * Math.PI / 30;
+    var x = L.at[0], y = L.at[1];
+    cx.save(); cx.translate(PX(x), PY(y)); cx.scale(S, S); cx.lineCap = 'round';
+    [[hA, 15, 3.4, '#1f2126'], [mA, 22, 2.6, '#1f2126'], [sA, 24, 1.6, '#c4332a']].forEach(function (h) {
+      cx.beginPath(); cx.moveTo(-Math.sin(h[0]) * h[1] * 0.14, Math.cos(h[0]) * h[1] * 0.14); cx.lineTo(Math.sin(h[0]) * h[1], -Math.cos(h[0]) * h[1]);
+      cx.strokeStyle = h[3]; cx.lineWidth = h[2]; cx.stroke();
+    });
+    cx.beginPath(); cx.arc(0, 0, 2.4, 0, 6.28); cx.fillStyle = '#1f2126'; cx.fill();
+    cx.restore();
   }
 
   function drawSunbeamMotes(L, t, sim) {
@@ -130253,6 +130404,8 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
       else if (L.type === 'sunbeam_motes') drawSunbeamMotes(L, t, sim);
       else if (L.type === 'floor_glint') drawFloorGlint(L, t);
       else if (L.type === 'desk_lamps') lampBreathe(t, L.lamps, L.color || '255,214,132');
+      else if (L.type === 'steam') drawAmbientSteam(L, t);
+      else if (L.type === 'wall_clock') drawWallClock(L, t);
     }
   }
 
@@ -130268,6 +130421,7 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
       cx.scale(S, S);
       FFF_C2BT.fx(cx, k, t, sim);
       cx.restore();
+      if (AMBIENT[k]) drawAmbient(k, t, sim); /* fac_staff: shared Ch1 Ambient Life, same lifted coordinates */
       return;
     }
     contactShadow();
