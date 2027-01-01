@@ -178,6 +178,7 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 - **A character who is taken or killed in the story must never render alive after that point.** No spawn, NPC, hallway student, crowd walker, cot body or cameo may show them alive once their story event has happened. Only story-approved remains (for example a sheet-covered body during the event itself) or mentions in dialogue are allowed.
 - The death / taken list lives in `docs/STORY_BIBLE.md` ("Death / taken list"). Add every newly taken or killed character there with the story flag that marks the event.
 - Ota: drained by Gouki in the Nurse's Office raid (`SAVE.sc.raid` / `SAVE.sc.rdDead === 'ota'`). The old Class 1-A talkable `OTA_NPC` spawned only once `otaLeftBed()` was true, so he stood alive in Class 1-A after the raid. It no longer spawns.
+- Sota (Arai-kun): absent from the Chapter 1 School Hallway before and during his Music Room piano scene. His hallway sprite, Talk prompt and bubbles appear only after he walks out of the Music Room (`SAVE.sota.hallOut`, set under the black before the party returns to the Hallway). `SAVE.sota.s2` is saved when that scene starts, while Aoi says her hallway line, and only prevents a replay. Older saves from after the scene keep Sota in the Hallway, where he follows his existing story spots. [auto] `python3 tools/scene_check/sota_hall_presence_check.py`
 - [auto] `python3 tools/people_check/life_state_check.py` (in the release gate) fails if `otaNpcSpawn()` can spawn, or if any other code marks a live NPC as Ota.
 
 ## Lessons

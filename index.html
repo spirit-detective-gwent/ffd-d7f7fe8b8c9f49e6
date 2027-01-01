@@ -29367,7 +29367,7 @@ function ryoSprite() { return actorSp('ryo'); }
 function ryoBark(force) { var now = performance.now(); if (!SAVE.intro || W.cut || (!force && (now - (W.barkT || -1e9) < 25000 || Math.random() > 0.5))) return false; W.barkT = now;
   var s = ryoSprite(), t = RYO_BARK[(W.barkI = ((W.barkI | 0) + 1 + Math.floor(Math.random() * 2)) % RYO_BARK.length)], b = document.createElement('div'); b.className = 'wsay'; b.innerHTML = '<span>' + nobr(t) + '</span>';
   b.style.left = s.x + 'px'; b.style.top = (s.y - SPH - 10) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 2200); ev('world:ryo:bark:' + t); return t; }
-function bubbleOn(s, t) { var b = document.createElement('div'); b.className = 'wbub2' + (t && t.length > 2 ? ' owwide' : ''); /* ch1-script #9: a word never wraps one per line */ b.textContent = t; b.style.left = s.x + 'px'; b.style.top = (s.y - SPH - 4) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 1300); }
+function bubbleOn(s, t) { if (s && s.el && s.el.dataset && s.el.dataset.hh === 'sota' && typeof sotaPianoPending === 'function' && sotaPianoPending()) return; var b = document.createElement('div'); b.className = 'wbub2' + (t && t.length > 2 ? ' owwide' : ''); /* ch1-script #9: a word never wraps one per line */ b.textContent = t; b.style.left = s.x + 'px'; b.style.top = (s.y - SPH - 4) + 'px'; layer.parentNode.appendChild(b); setTimeout(function () { b.remove(); }, 1300); }
 function clearRoam() { W.roam.forEach(function (q) { q.s.el.remove(); }); W.roam = []; W.forced = null; W.crowdI = {}; W.crowdD = {}; }
 function engage(q) { // a roaming bully reached Ryo: it (plus any roamers close by) are the group
   /* v4.24 (Ernest, phone): a bully you TAPPED is ambushed even if he (or his partner charging in) touches you first: while a tap
@@ -45794,7 +45794,11 @@ function sotaS() { if (!SAVE.sota || typeof SAVE.sota !== 'object') SAVE.sota = 
 function sotaGone() { return !!(SAVE.sota && SAVE.sota.dead); }
 function sotaHH() { try { return root.FFF_HH && root.FFF_HH.S ? root.FFF_HH.S() : (SAVE.hh || {}); } catch (e) { return SAVE.hh || {}; } }
 function sotaN(L) { return L.map(function (l) { return l[0] && l[0][0] !== '@' ? [l[0], l[1], Object.assign({ mood: 'neutral' }, l[2] || {})] : l; }); }
-function sotaSpotKey(h) { h = h || sotaHH(); if (sotaGone() || !h) return null; if (!h.taught) return (sotaS().s2 || h.tip) ? 'a0' : null; /* ch1-script #11 */
+/* GG-448 (Ernest, Dec 31 2026): SAVE.sota.s2 only marks the piano scene as started and prevents a replay.
+   SAVE.sota.hallOut is set once Sota has walked out of the Music Room, under the black, before the Hallway is revealed. */
+function sotaPianoPending() { var o = SAVE.sota; return !!(o && o.hallOut === 0 && W.sotaPianoScene === o); }
+function sotaPianoOut() { var o = sotaS(); W.sotaPianoScene = null; if (o.hallOut !== 1) { o.hallOut = 1; save(); } }
+function sotaSpotKey(h) { h = h || sotaHH(); if (sotaGone() || !h) return null; if (sotaPianoPending()) return null; if (!h.taught) return (sotaS().s2 || h.tip) ? 'a0' : null; /* ch1-script #11 */
   return beaten('mb_field') ? 'd' : beaten('mb_cafe') ? 'c' : beaten('mb_art') ? 'b' : 'a'; }
 /* 4. where Sota stands (ch1-script #11): nowhere until the piano scene, then the Nurse's Hallway spots (a0 until the turn-in) */
 function sotaPlace(C, h) { if (!C) return; if (!C._d) C._d = { id: C.id, room: C.room, at: C.at.slice(), where: C.where, pace: C.pace };
@@ -45910,7 +45914,7 @@ function sotaRyoRise(kid, I) { var r = actorSp('ryo'); if (!r || !r.el) return; 
   place(r, 0); ev('world:sota:piano:ryo:stand');
   setTimeout(function () { var rr = actorSp('ryo'); if (!rr || !rr.el || rr.act) return; var k = document.querySelector('.sotakid'); if (!k || k.style.visibility === 'hidden' || !kid) return;
     rr.dir = sotaRyoFace(rr, (kid.x + I.in[0]) / 2, (kid.y + I.in[1]) / 2); animWalk(rr, 0); place(rr, 0); }, 900); }
-function sotaScared(done) { var o = sotaS(); o.s2 = 1; save(); ev('world:sota:scared'); var I = INT.cmus, kid = null;
+function sotaScared(done) { var o = sotaS(); o.s2 = 1; o.hallOut = 0; W.sotaPianoScene = o; save(); ev('world:sota:scared'); var I = INT.cmus, kid = null;
   W.dlg = true; W.path = [];
   var L = sotaN(SOTA_X.hall).concat([['@fn', function (nx) { intFade(function () { intGo('cmus', { at: [I.in[0], I.in[1], 0] }); W.cut = true;
       kid = stuSprite0('s_boy', 1); if (kid) { kid.el.classList.add('sotakid'); kid.el.dataset.npc = 's_boy'; kid.x = 372; kid.y = 318; kid.dir = 2; place(kid, 0); if (typeof waddle === 'function') waddle(kid, 0, 0); } /* ch1-script #11: the real standing s_boy sprite */ sotaPianoOn(kid); /* W2B-PIANO: seated at the keys until he leaves */ /* back to us: he is at the piano */
@@ -45919,9 +45923,9 @@ function sotaScared(done) { var o = sotaS(); o.s2 = 1; save(); ev('world:sota:sc
     sotaKeysL(sotaN(SOTA_X.scared1)), [['@fn', function (nx) { sotaVia(W.ryo, sotaLane(W.ryo, 352).concat([[SOTA_PNO.bx + 50, SOTA_PNO.fy + 4]]), 140, function () { W.ryo.dir = 1; animWalk(W.ryo, 0); sotaRyoKneelSide(); setTimeout(nx, 200); }); sotaVia(W.aoi, sotaLane(W.aoi, 374).concat([[SOTA_PNO.bx + 122, SOTA_PNO.fy + 44]]), 120, function () { W.aoi.dir = 1; animWalk(W.aoi, 0); }); }]],
     sotaKeysL(sotaN(SOTA_X.scared2)), sotaN(root.FFF_HH && root.FFF_HH.kbGive ? root.FFF_HH.kbGive() : []), [['@fn', function (nx) { try { if (root.FFF_HH && root.FFF_HH.kbPop) root.FFF_HH.kbPop(); } catch (eQ) {} ev('world:sota:scared:quest'); setTimeout(nx, 700); }]],
     sotaN(SOTA_X.scared3), [['@fn', function (nx) { var dn = 0, go = function () { if (dn++) return; nx(); }; ev('world:sota:scared:walkout'); sotaTuneLoop(0); ev('world:sota:keys:off:stand:' + (W.sotaTL ? 'timer' : '-') + ':' + (W.sotaKey ? 'osc' : '-')); sotaPianoStand(kid); sotaRyoRise(kid, I); if (kid && kid.el && typeof actTo === 'function') { kid.dir = 0; actTo(kid, I.in[0], I.in[1], 120, function () { if (kid.el) kid.el.style.visibility = 'hidden'; go(); }); setTimeout(go, 3200); } else go(); }],
-      ['@fn', function (nx) { var nxd = 0, rel = function () { if (nxd++) return; nx(); }; intFade(function () { if (typeof v640MapStand === 'function') v640MapStand(W.ryo, 0); if (kid && kid.el) kid.el.remove(); sotaPianoOff(); sotaTuneLoop(0); var b = INT.cmus.back; intGo('hall', { at: [b[0], b[1], 0] }); ev('world:sota:scared:back'); }, rel, rel); }]]);
+      ['@fn', function (nx) { var nxd = 0, rel = function () { if (nxd++) return; nx(); }; intFade(function () { if (typeof v640MapStand === 'function') v640MapStand(W.ryo, 0); if (kid && kid.el) kid.el.remove(); sotaPianoOff(); sotaTuneLoop(0); var b = INT.cmus.back; sotaPianoOut(); intGo('hall', { at: [b[0], b[1], 0] }); ev('world:sota:scared:back'); }, rel, rel); }]]);
   L = [].concat.apply([], L.map(function (x) { return Array.isArray(x[0]) ? x : [x]; }));
-  scene(null, L, function () { sotaTuneLoop(0); sotaPianoOff(); W.cut = false; W.dlg = false; try { W.tagSig = ''; if (typeof tagsBuild === 'function') tagsBuild(); } catch (eT) {} ev('world:sota:scared:end'); if (done) done(); }); }
+  scene(null, L, function () { if (W.sotaPianoScene === o) sotaPianoOut(); sotaTuneLoop(0); sotaPianoOff(); W.cut = false; W.dlg = false; try { W.tagSig = ''; if (typeof tagsBuild === 'function') tagsBuild(); } catch (eT) {} ev('world:sota:scared:end'); if (done) done(); }); }
 
 /* ---------- sounds: one-shot WebAudio cues on the sfx bus (no files, no loops) ---------- */
 function sotaAC() { var A = root.AUDIO && root.AUDIO.st; if (!A || !A.ctx || !A.sfxOn) return null; return { A: A, c: A.ctx, o: A.fx || A.master, v: A.sfxVol == null ? 1 : A.sfxVol }; }
@@ -110445,7 +110449,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   function hhWarmDrop() { var w = HH_WARM; HH_WARM = null; if (!w) return; hhUnfreeze(w.hid); hhSpeaker(false); try { if (root.FFF_MENU_OPEN && root.FFF_FREEZE) root.FFF_FREEZE(true); } catch (eMF) {} try { w.plate.width = w.plate.height = 0; } catch (e) {} W.paused = w.prev.paused; W.dlg = w.prev.dlg; try { var A = HHA(); if (A && A.fgMusOff) A.fgMusOff(); } catch (e2) {} try { wMus(); } catch (e3) {} hhEv('warm:drop'); }
 
   /* ======================= challengers in the world ======================= */
-  function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (id === 'sota' && typeof sotaGone === 'function' && sotaGone()) return false; /* sun3-sota: Ban, at the shrine */ if (C.ch === 2) { if (!h.own) return false; try { return !!C.cond(); } catch (e) { return false; } }
+  function hhSpawnable(id) { var C = HH_CH[id], h = hhS(); if (id === 'sota' && ((typeof sotaGone === 'function' && sotaGone()) || (typeof sotaPianoPending === 'function' && sotaPianoPending()))) return false; /* sun3-sota: Ban, at the shrine */ if (C.ch === 2) { if (!h.own) return false; try { return !!C.cond(); } catch (e) { return false; } }
     if (!beaten(C.mb)) return false;
     if (typeof libLostId === 'function' && libLostId(C.npc)) return false; /* t3446u: a Lost Rin / Yuto is one match fewer */
     return true; /* v6568-staffroom: they live in their rooms once their base is clear and just talk until Sota's quest is done */ }
@@ -110511,7 +110515,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
       else { s = stuSprite0(C.npc, 1); if (!s) return; s.el.classList.add('hhstu'); s.x = at[0]; s.y = at[1]; place(s, 0); waddle(s, 0, C.fa || 0); if (C.pace && typeof stuPace === 'function') stuPace(s, C.pace); }
       s.el.dataset.hh = id; if (id === 'glitch') { s.el.classList.add('hhglitch'); talk = [at[0] + 56, at[1] + 20]; }
       W.hhS.push({ id: id, s: s, talk: talk, th: C.seat ? 84 : 96 }); hhEv('spawn:' + id); }); try { hhPaintMarks(); } catch (eP) {} try { hhBrokeSync(); } catch (eB) {} }
-  function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var open = hhGiveOpen(q.id) || (q.id === 'yuto' && yutoQuestMark()), mk = !open && hhMarked(q.id); /* kbhome: Yuto's ! / ? reads like the v6.5.86 hall quest giver (no talk bubble over it) */
+  function hhTags() { var I = W.inside; if (!I || !W.hhS || !W.hhS.length) return []; return W.hhS.filter(function (q) { return !(q.id === 'sota' && typeof sotaPianoPending === 'function' && sotaPianoPending()) && q.s.el && q.s.el.parentNode && HH_CH[q.id].id === I.id; }).map(function (q) { var open = hhGiveOpen(q.id) || (q.id === 'yuto' && yutoQuestMark()), mk = !open && hhMarked(q.id); /* kbhome: Yuto's ! / ? reads like the v6.5.86 hall quest giver (no talk bubble over it) */
       return { key: I.id + ':hh:' + q.id, lab: 'Talk', x: q.s.x, y: q.s.y - q.th, below: false, ax: q.talk[0], ay: q.talk[1], R: HH_CH[q.id].ch === 2 ? 84 : 78 /* v6568-hhch2: live town-NPC size */, vm: false, cls: mk ? (hhBroke(q.id) ? ' vs hhbk' : ' vs') : (open ? ' hhq' : ''), hhIcon: mk, hhBk: mk && hhBroke(q.id), hhQuest: open, fn: function () { hhTalk(q.id, q); } }; }); }
   /* hhbroke (Erik t4155u / t4156u): the broke idle. tools/hhbroke/make_broke.py bakes a small slump (head and shoulders sag, head tips forward) into each player's CURRENT idle sheet
    * (same 4x4 cel layout, feet fixed) as world/hhb_<sheet>_idle.webp; Rin's seat sheet gets the same (hhb_pony_sit). It swaps in through celIdleOf / celLoop only when a player is
@@ -110529,7 +110533,7 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
     hhEv('broke:' + q.id + ':' + want); }); }
   function hhSig() { var h = SAVE.hh, n = (W.hhS || []).length; return ':hh' + (h && h.own ? 1 : 0) + (h && h.tip ? 1 : 0) + (h && h.taught ? 't' : '') + Object.keys((h && h.beat) || {}).join('') + n + (W.cut || W.intBul ? 'c' : '') + hhBkSig() + (typeof sotaNewsSig === 'function' ? sotaNewsSig() : ''); }
   function hhFace(q) { if (!q || !q.s || HH_CH[q.id].seat || HH_CH[q.id].sit || HH_CH[q.id].sitSheet) return; try { waddle(q.s, 0, Math.atan2(W.ryo.y - q.s.y, W.ryo.x - q.s.x)); } catch (e) {} }
-  function hhTalk(id, q) { try { hhGfindStash('talk'); } catch (eT) {} var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
+  function hhTalk(id, q) { if (id === 'sota' && typeof sotaSpotKey === 'function' && !sotaGone() && !sotaSpotKey(hhS())) return; try { hhGfindStash('talk'); } catch (eT) {} var h = hhS(), C = HH_CH[id]; hhEv('talk:' + id); hhFace(q);
     if (id === 'yuto' && yutoQuestOpen()) { var fq = { pause: 0, el: q && q.s && q.s.el }; try { if (sqTalk('yuto', fq)) { if (typeof sqPaintMarks === 'function') sqPaintMarks(); hhPaintMarks(); return; } } catch (eQ) {} } /* kbspread: his side quest travels with him */ if (!h.met) h.met = {}; if (!h.met[id]) { h.met[id] = 1; save(); } /* v6568-challengers: met = talked to (Codex Challengers tab unlocks the entry) */
     if (id === 'sota' && !h.taught) { if (typeof sotaGiftPre === 'function' && sotaGiftPre(function () { hhSota(q); })) return; hhSota(q); return; } /* sodagift a0 */
     if (id === 'sota' && typeof sotaTalk === 'function' && sotaTalk(function () { hhAsk(id); })) return; /* sun3-sota: the Ramune, the hallway spots */
