@@ -1,5 +1,5 @@
 {
- "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+ "approved_commit": "a1233ea42318524563fd8621846a7bb7d053d469",
  "chapter2_door_quests": [
   "cq2_arrive",
   "cq2_ask",
@@ -9536,7 +9536,7 @@
   },
   "dl_safeA": {
    "actual": "dl_safeA",
-   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "approved_commit": "a1233ea42318524563fd8621846a7bb7d053d469",
    "chapter": 1,
    "entry": {
     "aoi": [
@@ -9597,7 +9597,7 @@
      2
     ]
    },
-   "sha256": "5fb5808b36efb23606805222f44f45574ed2f25b20fe4abf6dfe79684b8c89b9",
+   "sha256": "b7baff2824ec6af70a839ec10f4533575fd401dea25833d45f6a4acc9499c7cf",
    "world": [
     870,
     870
