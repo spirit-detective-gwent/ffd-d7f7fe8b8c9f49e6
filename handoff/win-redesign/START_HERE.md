@@ -28,7 +28,8 @@
 | `fonts/` | The three fonts used by the approved results mockup: Metal Mania, Racing Sans One, and Barlow Condensed ExtraBold Italic. |
 | [results_dmc_plain.png](results_dmc_plain.png) | Superseded v3 results image: the final v3 frame, with ACE under the A. |
 | [battle_transition_proto_v2.mp4](battle_transition_proto_v2.mp4) | **Entry reference only; its ending was REJECTED in favor of v3.** Use v2 only for frames 0–154. |
-| [pairings_draft.md](pairings_draft.md) | **Unapproved** draft dialogue. See section F. |
+| [pairings_draft.md](pairings_draft.md) | Drafting notes only; the FINAL approved lines are in [defeat_vo/LINES.md](defeat_vo/LINES.md). See section F. |
+| [defeat_vo/](defeat_vo/) | **96 APPROVED recorded clips**: 24 enemy defeat lines × bully1–4. See section F. |
 
 All videos are silent. Their bracketed captions (`[impact]`, `[whoosh]`, `[final blow]`, `[floor thud carries over the cut]`, `[battle music rings out into map music]`) and the placeholder bubbles (`[enemy defeat line]`, `[Ryo comeback]`) are annotations. **Do not render any of these captions or placeholder texts in the game.** The original `results_dmc_plain` mockup had no grade word; the copy here is the v3 version with ACE.
 
@@ -696,9 +697,17 @@ Exclude `assets/archive/victory_card/` from the published runtime build and its 
 - The `onEvent()` handler in `gg/victory-voice-one` currently returns early for story wins at the `vc:pose` step. Add the spar quip path explicitly without restoring random victory lines for normal fights.
 - Keep the existing Gōki finale and duo lines.
 
-## F. 24 NEW ENEMY DEFEAT LINES — NOT APPROVED
+## F. 24 NEW ENEMY DEFEAT LINES — APPROVED AND RECORDED (Ernest, Dec 31 10:34 PM and 11:02 PM)
 
-[pairings_draft.md](pairings_draft.md) contains 24 draft enemy defeat lines, each with options, paired with the 24 existing hero win quips in `VLINE`. **Ernest must approve each line before any recording. Do not record or ship any of them.** Build and test with the existing approved voice clips. The draft file is a reference only; do not copy its lines into `index.html` or the voice packs.
+Ernest approved all 24 lines and listened to all 96 recordings ("everything is great"). **Ship them exactly as recorded. Don't re-record, re-master, time-stretch or pitch-shift them, and don't change any wording.**
+
+- Files: `defeat_vo/bully{1-4}/pair_{01-24}.mp3` (48 kHz mono MP3 at 192 kbps, peaks at -1 dBFS, about 210 ms decay plus a 50 ms fade). The text and mood of each pair is in [defeat_vo/LINES.md](defeat_vo/LINES.md).
+- Voices: bully1 `SOYHLrjzK2X1ezoPC6cr`, bully2 `PRG5DlU2tqgu0bv6BuuL`, bully3 `FGY2WhTYpPnrIDTdsKH5`, bully4 `IKne3meq5aSn9XLyUdCD`. Each clip must only ever play from an enemy who uses THAT voice. Find the enemy-type-to-voice mapping the game already uses for ENEMY_DEFEAT and route by it. Enemies whose voice isn't bully1–4 don't get these 24 pairs; they keep their existing lines.
+- Move them into the voice pack (e.g. `voice_pack/battle_v2/defeat_pair/bully{1-4}/pair_NN.mp3`), add them to `voice_pack/battle_v2/manifest.json` with text, voice and source, and play them through `window.AUDIO` at the existing battle defeat-line volume.
+- **Pairing is fixed:** pair N's enemy line is always answered by the matching existing hero quip. Pairs 1–6 = `VLINE.ryo.hi[0–5]` (`ryo_trash_hi_01–06`), 7–12 = `VLINE.ryo.lo[0–5]` (`ryo_trash_lo_01–06`), 13–18 = `VLINE.aoi.hi[0–5]`, 19–24 = `VLINE.aoi.lo[0–5]`. So hi pairs are only eligible on S/A grades, lo pairs on B/C, and Ryo pairs only when Ryo is the finisher, Aoi pairs only when Aoi is.
+- These pairs join the existing 30% exchange pool (they don't add a second roll): when the 30% exchange fires, pick from the existing ENEMY_DEFEAT→HERO_REPLY pairs plus these pairs that are eligible for the speaker, finisher and grade. The 120 s cooldown applies. Sub-bosses and bosses keep their own 100% sets and don't use these.
+- About 0.35 s gap between the enemy line and the hero answer (as in the listening reels).
+- The hero quip files stay where they are and are still also used for spar wins (section E).
 
 ## G. OPEN — needs Ernest's decision
 
@@ -707,7 +716,7 @@ Don't add undecided options until Ernest decides:
 1. **Victory music:** drop the separate victory music, or use a short sting.
 2. **Entry whoosh/impact sounds:** whether the entry should have a whoosh or an impact sound. Only the **floor thud** and the **music crossfade on exit** are approved new sound behavior. The [impact] and [whoosh] captions in the entry are annotations, not approval. Don't add new entry sounds; leave existing entry audio unchanged for now.
 3. **Slam and count sounds:** not approved. Do not add them until Ernest decides.
-4. **24 new enemy defeat lines:** each line in [pairings_draft.md](pairings_draft.md) needs Ernest's approval before recording (section F).
+4. ~~24 new enemy defeat lines~~ — RESOLVED: approved and recorded (section F).
 
 Separately, the real victory pose frames that Bot 2 draws must still be shown to Ernest and approved before they are wired into the game (section C).
 
