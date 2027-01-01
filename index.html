@@ -107111,7 +107111,11 @@ var SITR = {
 function sitRoom() { var I = W.inside; return I && SITR[I.id] || null; }
 function sitKey() { var I = W.inside; return I ? ((SAVE.chapter | 0) + ':' + I.id) : ''; }
 function sitWho(s) { return (s && s.el && s.el.dataset.who) || (s === W.ryo ? (SAVE.act || 'ryo') : other(SAVE.act || 'ryo')); }
+/* Placeholder for the sit/stand frames still under review. Null keeps the current sit and stand art. */
+function couchSitStandFrame(who, phase) { return null; }
 function sitArtKey(who, mid) {
+  var hooked = couchSitStandFrame(who, mid ? 'mid' : 'sit');
+  if (hooked) return hooked;
   if (mid) return who === 'aoi' ? 'aoi_midsit' : 'ryo_midsit';
   if (who === 'aoi' && W.sit && W.sit.annex) return 'aoi_sit_annex';
   return who === 'aoi' ? 'aoi_sit' : 'ryo_sit';
@@ -107353,13 +107357,17 @@ function couchRunConfirmedRest(st) {
   var healedAmt = 0;
   ev('world:couch:rest:start:' + info.base + ':' + avail.mode);
   fadeBlack(function () {
+    /* Order: full heal, then active-base Card/Bell, then regular-guard respawn. */
+    var h0 = SAVE.hp;
+    SAVE.hp = MAXHP;
+    healedAmt = Math.max(0, MAXHP - h0);
+    save();
+    if (typeof hud === 'function') hud();
+    try { if (typeof AU !== 'undefined' && AU.play) AU.play('pl_heal', { gain: 0.5 }); } catch (eA) {}
     var didCost = true;
     if (avail.mode === 'active') didCost = !!info.rest();
-    if (avail.mode === 'free' || didCost) {
-      var res = restRespawnHeal(info.base);
-      healedAmt = res.healed;
-      try { if (typeof AU !== 'undefined' && AU.play) AU.play('pl_heal', { gain: 0.5 }); } catch (eA) {}
-    }
+    if (avail.mode === 'free' || didCost) restRespawnHeal(info.base, { skipHeal: 1 });
+    else { SAVE.hp = h0; healedAmt = 0; save(); if (typeof hud === 'function') hud(); }
   }, function () {
     if (W.sit) W.sit.resting = 0;
     if (healedAmt > 0 && typeof vitFlo === 'function') { try { vitFlo('hp', healedAmt); } catch (eV) {} }
