@@ -42867,7 +42867,7 @@ function c2Act(a) { var k = c2Room(); if (!k) return; ev('world:c2:act:' + k + '
   if (a === 'board') { c2Intel(true); return; }
   if (a === 'ring') { scene(null, C2SC.ring); return; } if (a === 'cooler') { scene(null, C2SC.cooler); return; }
   if (a === 'cot') { scene(null, C2SC.cot); return; } if (a === 'kettle') { return; } if (a === 'drawers') { scene(null, C2SC.drawers); return; }
-  if (a === 'couch') { if (W.sit && W.sit.phase) return; if (typeof sitBeginWalk === 'function') sitBeginWalk(false); return; }
+  if (a === 'couch') { if (W.sit && W.sit.phase) return; if (typeof couchRestPrompt === 'function') couchRestPrompt(false); return; }
   if (typeof comment === 'function') comment(SAY.hint.nothing); else toast('Nothing useful.'); }
 /* ---------- the two hubs ---------- */
 var C2_SEAL_TALK = [
@@ -82437,6 +82437,17 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       [['Rest \u00b7 \u00a5' + REST_PRICE + why, function () { doRest(where); }, 'hot', !left || full || poor], ['Later', null]]);
     return true;
   }
+  function hotelRestVisual(where, finished, couch) {
+    var o = $('#wrest'), rs = 2.8;
+    if (!o) { finished(); return; }
+    o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
+    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
+    if (b && couch) { b.textContent = ''; b.dataset.couchLabel = '1'; b.style.display = 'none'; }
+    if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
+    try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
+    var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) { b.innerHTML = b0; if (b.dataset.couchLabel) { b.style.display = ''; delete b.dataset.couchLabel; } } finished(); };
+    if (typeof restFinishArm === 'function') restFinishArm(o, (root.FFF_REST_MS || rs * 1000), done); else later(root.FFF_REST_MS || rs * 1000, done);
+  }
   function doRest(where) {
     if (!restLeft() || (SAVE.items | 0) < REST_PRICE) return;
     var S0 = restS(); S0.rest6 = S0.cyc | 0; SAVE.items = Math.max(0, (SAVE.items | 0) - REST_PRICE); try { save(); hud(); bumpItems(); } catch (e) {}
@@ -82444,19 +82455,45 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var h0 = SAVE.hp | 0;
     W.busy = true; W.path = []; var o = $('#wrest'), rs = 2.8;
     function fin() {
-      SAVE.hp = MAXHP; SAVE.sp = SPMAX; try { var oc = other(SAVE.act); SAVE.chars = SAVE.chars || {}; var pc = SAVE.chars[oc] || (SAVE.chars[oc] = {}); pc.sp = SPMAX; if (pc.hp != null) pc.hp = MAXHP; } catch (eO) {}
+      SAVE.sp = SPMAX; try { var oc = other(SAVE.act); SAVE.chars = SAVE.chars || {}; var pc = SAVE.chars[oc] || (SAVE.chars[oc] = {}); pc.sp = SPMAX; } catch (eO) {}
+      P6.hotelFullHeal();
       save(); try { hud(); } catch (e) {} W.busy = false; W.cool = Math.max(W.cool || 0, 2);
       try { AU.play('pl_heal'); } catch (e1) {} try { if (typeof vitFlo === 'function') vitFlo('hp', MAXHP - h0); } catch (e2) {}
       ev('world:s2p6:rest:done'); later(500, function () { toastS('Rested. HP and SP full for both.'); });
     }
-    if (!o) { fin(); return; }
-    o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
-    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
-    if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
-    try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
-    var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) b.innerHTML = b0; fin(); };
-    if (typeof restFinishArm === 'function') restFinishArm(o, (root.FFF_REST_MS || rs * 1000), done); else later(root.FFF_REST_MS || rs * 1000, done);
+    hotelRestVisual(where, fin, false);
   }
+  /* Couch and beanbag rests use the hotel's black fade, moon and filling meter, without the hotel charge. */
+  P6.couchRest = function (apply, done) {
+    var f = document.createElement('div'); f.id = 'hrfade';
+    f.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:all;transition:opacity .6s';
+    (document.getElementById('world') || document.body).appendChild(f);
+    ev('world:fade');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = '1'; }); });
+    setTimeout(function () {
+      var o = document.getElementById('wrest');
+      var oldZ = o ? o.style.zIndex : '';
+      if (o) { o.style.zIndex = '91'; }
+      hotelRestVisual('couch', function () {
+        if (o) { o.style.zIndex = oldZ; o.classList.remove('hrdark'); }
+        try { apply(); }
+        finally {
+          f.style.transitionDuration = '900ms';
+          f.style.opacity = '0';
+          setTimeout(function () { f.remove(); if (done) done(); }, 960);
+        }
+      }, true);
+      if (o && o.classList.contains('on')) o.classList.add('hrdark');
+    }, 750);
+  };
+  P6.hotelFullHeal = function () {
+    SAVE.hp = MAXHP;
+    try {
+      var oc = other(SAVE.act);
+      var pc = SAVE.chars && SAVE.chars[oc];
+      if (pc && pc.hp != null) pc.hp = MAXHP;
+    } catch (eO) {}
+  };
   P6.hotelRest = hotelRest; P6.doRest = doRest;
   /* GGD-51: Full Heal Tea is gone on every Chapter 2 route (restaurants already give full heals). Seeds/herbs and free story heals stay. restReach still means a ¥40 hotel rest is available. */
   function restReach() { try { if (!on()) return false; var NQ = root.FFF_NQ; if (NQ && typeof NQ.roomOpen === 'function' && NQ.roomOpen('hotel')) return true; return stripOpen(); } catch (e) { return false; } }
@@ -107462,15 +107499,15 @@ function couchRestPrompt(run) {
   var R = sitRoom(); if (!R) return false;
   var rid = W.inside && W.inside.id;
   var info = couchBaseInfo(rid);
-  if (!info) return sitBeginWalk(run);
   if (W.dlg || W._couchPromptOpen || (W.sit && W.sit.phase)) return true;
   var lead = W.ryo ? sitWho(W.ryo) : 'ryo';
   var partner = lead === 'aoi' ? 'ryo' : 'aoi';
   var pName = partner === 'aoi' ? 'Aoi' : 'Ryo';
-  var cleared = info.cleared();
+  var cleared = info ? info.cleared() : true;
   var line = partner === 'aoi'
     ? (cleared ? "It's quiet now. We can rest, but the guards will return. Are you sure?" : "If we rest, time passes. They'll sense someone was here, and the guards will return. Are you sure?")
     : (cleared ? "Place is quiet. We can sit a while, but the guards'll come back. You sure?" : "Rest here? Time'll pass, and they'll figure out somebody stopped. Guards come back too. Your call.");
+  if (!info) line = partner === 'aoi' ? 'Ryo, do you want to rest here?' : 'Do you want to rest here?';
   W._couchPromptOpen = 1;
   ev('world:couch:prompt:' + rid + ':' + partner + ':' + (cleared ? 'cleared' : 'active'));
   dialog('<b>' + pName + '</b><p>' + line + '</p>', [
@@ -107482,34 +107519,39 @@ function couchRestPrompt(run) {
 function couchRunConfirmedRest(st) {
   if (!st || st.restDone) return;
   var info = couchBaseInfo(st.room);
-  var avail = couchCanRest(info);
+  var avail = info ? couchCanRest(info) : (SITR[st.room] ? { ok: true, mode: 'free' } : { ok: false, mode: 'none' });
   st.restPending = 0;
   if (!avail.ok) return;
+  if (!info) info = { base: st.room, rid: st.room, chapter2: true };
   st.restDone = 1;
   st.resting = 1;
   var healedAmt = 0;
   ev('world:couch:rest:start:' + info.base + ':' + avail.mode);
-  fadeBlack(function () {
+  root.FFF_S2P6.couchRest(function () {
     /* Order: full heal, then active-base Card/Bell, then regular-guard respawn. */
     var h0 = SAVE.hp;
-    SAVE.hp = MAXHP;
+    root.FFF_S2P6.hotelFullHeal();
     healedAmt = Math.max(0, MAXHP - h0);
     save();
     if (typeof hud === 'function') hud();
     try { if (typeof AU !== 'undefined' && AU.play) AU.play('pl_heal', { gain: 0.5 }); } catch (eA) {}
     var didCost = true;
     if (avail.mode === 'active') didCost = !!info.rest();
-    if (avail.mode === 'free' || didCost) restRespawnHeal(info.base, { skipHeal: 1 });
+    if (info.chapter2) { /* No base respawn or Card cost on Chapter 2 couches. */ }
+    else if (avail.mode === 'free' || didCost) restRespawnHeal(info.base, { skipHeal: 1 });
     else { SAVE.hp = h0; healedAmt = 0; save(); if (typeof hud === 'function') hud(); }
   }, function () {
-    if (W.sit) W.sit.resting = 0;
+    st.resting = 0;
     if (healedAmt > 0 && typeof vitFlo === 'function') { try { vitFlo('hp', healedAmt); } catch (eV) {} }
     ev('world:couch:rest:done:' + info.base + ':' + avail.mode);
   });
 }
+
 function sitBeginWalk(run, opt) {
-  preloadCouchSitFrames();
   var R = sitRoom(); if (!R) return false;
+  if (!(opt && opt.confirmedRest)) return couchRestPrompt(run);
+  preloadCouchSitFrames();
+  if (W.sit && (W.sit.chatting || W.sit.restPending || W.sit.resting)) return true;
   if (W.sit && W.sit.phase && W.sit.phase !== 'seated') return true;
   var lead = sitWho(W.ryo), ap = R.approach[lead];
   W.sit = { phase: 'walk', room: W.inside.id, annex: !!R.annex, run: !!run, holdFollow: 0, t: 0, chatting: 0, granted: 0, confirmedRest: !!(opt && opt.confirmedRest), restPending: 0, resting: 0, restDone: 0 };
@@ -107618,6 +107660,13 @@ function sitTick(dt) {
     if (W.aoi && W.aoi.sitKey) sitPlace(W.aoi);
     if (st.chatting) {
       st.chatWait = (st.chatWait || 0) - dt;
+      if (st.chatWaiting) {
+        if (typeof root.commentBusy === 'function' && root.commentBusy()) return;
+        st.chatWaiting = 0;
+        comment(R.chat);
+        st.chatWait = 0.45;
+        return;
+      }
       var cs = root._commentState && root._commentState();
       var busy = cs && (cs.showing || (cs.queue && cs.queue.length) || cs.timer);
       if (!busy && st.chatWait <= 0) { st.chatting = 0; ev('world:sit:chat:done:' + st.room); if (st.restPending) couchRunConfirmedRest(st); }
@@ -107644,8 +107693,14 @@ function sitFinishAnim() {
   ev('world:sit:seated:' + st.room);
   var info = couchBaseInfo(st.room);
   sitMaybeGrant(R);
-  if (info && st.confirmedRest) {
-    var avail = couchCanRest(info);
+  if (st.confirmedRest && R.chat && !st.chatting && typeof comment === 'function') {
+    /* Play the seat's existing bond conversation; bond XP is still awarded only once. */
+    st.chatting = 1; st.chatWait = 0.45;
+    try { comment(R.chat); } catch (eC) { st.chatting = 0; }
+  }
+  if (st.confirmedRest && st.chatting && typeof root.commentBusy === 'function' && root.commentBusy()) st.chatWaiting = 1;
+  if (st.confirmedRest) {
+    var avail = info ? couchCanRest(info) : { ok: !!SITR[st.room] };
     if (avail.ok) {
       if (st.chatting) st.restPending = 1;
       else couchRunConfirmedRest(st);
@@ -122339,7 +122394,7 @@ root.c2TerrOwner = c2TerrOwner;
   function act(k, a) {
     if (gateShut(k, a)) { if (busy()) return true; snd('clash', 0.3); dv('gate:locked:' + a); talk(GATES[a].line); return true; }
     if (a === 'dp_yrest') { dv('yrest'); var fullY = SAVE.hp >= MAXHP; talk(fullY ? [['aoi', 'You\u2019re fine. Sit a second anyway.'], ['', 'Ryo sits on the bench by the burn barrel. The heat comes off it in waves.']] : [['', 'Ryo drops onto the bench by the burn barrel. Aoi hands him a can of warm coffee from the truck cab.'], ['aoi', 'Drink. Then we go.']], function () { if (fullY) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Warm coffee\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } dv('yrest:heal'); }); return true; }
-    if (a === 'dp_rest') { dv('rest'); if (W.sit && W.sit.phase) return true; if (typeof sitBeginWalk === 'function') { sitBeginWalk(false); return true; } talk([['', 'Ryo and Aoi sit on the gray couch for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
+    if (a === 'dp_rest') { dv('rest'); if (W.sit && W.sit.phase) return true; if (typeof couchRestPrompt === 'function') { couchRestPrompt(false); return true; } talk([['', 'Ryo and Aoi sit on the gray couch for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
     if (a === 'dp_vsoda') { dv('vsoda'); var c = (typeof SODA !== 'undefined' && SODA.cost) || 10, it = SAVE.items | 0;
       dialog('<b>Depot Soda Machine</b><p>Cold ramune cans. Refills your battle sodas.</p>', [['Close', null], [it < c ? 'Buy 1 \u00b7 need \u00a5' + c : 'Buy 1 \u00b7 \u00a5' + c, function () { if (typeof buyTrainSoda === 'function') buyTrainSoda(1); }, 'hot buy', it < c]]); return true; }
     if (a === 'dp_vfood') { dv('vfood'); var fc = 12, it2 = SAVE.items | 0;
