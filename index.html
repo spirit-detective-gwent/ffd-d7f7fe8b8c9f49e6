@@ -27531,7 +27531,7 @@ function tiles(cw, chh) { // lazily add the 720 px map tiles around the view
     var k = r + '_' + c; if (W.tiles[k]) continue;
     if (c * T > W.cam.x + cw + m || (c + 1) * T < W.cam.x - m || r * T > W.cam.y + chh + m || (r + 1) * T < W.cam.y - m) continue;
     var im = new Image(); im.className = 'wtile'; im.decoding = 'async'; im.style.left = c * T + 'px'; im.style.top = r * T + 'px'; im.style.width = (T + 1) + 'px'; im.style.height = (T + 1) + 'px';
-    im.onload = function () { this.classList.add('in'); ev('world:tile'); }; im.src = 'world/map_r' + r + 'c' + c + '.webp?v=' + BUILD; map.insertBefore(im, layer); W.tiles[k] = im;
+    im.onload = function () { this.classList.add('in'); ev('world:tile'); }; im.src = 'world/map_r' + r + 'c' + c + '.webp?v=' + BUILD; var _wm = $('#wmap'), _ws = $('#wsp'); (_wm || map).insertBefore(im, _ws || layer); W.tiles[k] = im;
   }
 }
 /* ---------- places ---------- */
@@ -31470,7 +31470,7 @@ var HELP = {
   bond: ['The Bond', '<p>Ryo and Aoi share one <b>Bond</b>. Your courtyard answer locked Ryo\u2019s <b>path</b> for the whole game: it decides both specials, Ryo\u2019s and Aoi\u2019s.</p><p>Every win and every one of Aoi\u2019s calls adds <b>Bond XP</b> to the whole party. Answers that fit your path give the most. Enemies weaker than you give less.</p><p>Your level and XP bar: <b>Menu \u2192 Player \u2192 Bond</b>.</p>'] };
 /* v4.37d (Ernest): every tip shows ONCE (saved in SAVE.tips), and every tip has a Codex entry to re-read it */
 Object.assign(HELP, {
-  safe: ['Safe Room', '<p>A <b>safe room</b> has a green SAFE ROOM plaque or a quiet first bay. <b>Nobody follows you in.</b> Patrols stop at the door.</p><p>Most have two vending machines (<b>3 buys</b> each) and a first-aid kit that refills your health items once. Rest, heal and plan here.</p>'],
+  safe: ['Safe Room', '<p>Nobody follows you in here.</p><p>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.</p><p>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.</p>'],
   libdg: ['The Library', '<p>Mizuno\u2019s library is a maze of rooms. <b>Walk into a doorway</b> to go through. Some doors are locked: look for keys and switches.</p><p>The <b>Map</b> tab draws every room you have seen.</p>'],
   artdg: ['The Art & Music Wing', '<p>A <b>Wall of Sound</b> seals the Music Hall. Free the three studio students: tap their <b>mural</b> and play the beat back.</p>'],
   fielddg: ['Sports Storehouse', '<p><b>Bando</b> laps a crack on the Outdoor Track. Lift three <b>hurdles</b>, set them on lane marks. Do not chase him.</p>'],
@@ -31483,7 +31483,7 @@ Object.assign(HELP, {
 var TIP_ALIAS = { dgsafe: 'safe' };
 function tipKey(id) { return TIP_ALIAS[id] || id; }
 function tipSeen(id) { return !!(SAVE.tips && SAVE.tips[tipKey(id)]); }
-function tipMark(id) { var k = tipKey(id); SAVE.tips = SAVE.tips || {}; if (!SAVE.tips[k]) { SAVE.tips[k] = 1; save(); } if (CXD['tip_' + k]) cxAdd('tip_' + k, 1); else if (CXD[k] && CXD[k].k === 'Tip') cxAdd(k, 1); if (typeof cxSeen === 'function') cxSeen('tip_' + k, true); }
+function tipMark(id) { var k = tipKey(id); SAVE.tips = SAVE.tips || {}; if (!SAVE.tips[k]) { SAVE.tips[k] = 1; save(); } var ck = k === 'safe_rest' ? 'safe' : k; if (CXD['tip_' + ck]) cxAdd('tip_' + ck, 1); else if (CXD[ck] && CXD[ck].k === 'Tip') cxAdd(ck, 1); if (typeof cxSeen === 'function') cxSeen('tip_' + ck, true); }
 /* old saves: tips the player has clearly already seen are marked, so nobody sees them again */
 function tipMigrate() { if (SAVE.tipsV) return; SAVE.tipsV = 1; SAVE.tips = SAVE.tips || {}; var T = SAVE.tips;
   if (SAVE.intro) T.howto = 1; var dg = SAVE.dg || {}; if (Object.keys(dg).some(function (k) { return dg[k] && dg[k].seen; })) T.safe = 1;
@@ -37132,7 +37132,7 @@ function sscAoiStep(a, r, g, dt) {
 
 function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) return; if (INT[I.id].c2) { c2Frame(dt); if (!(INT[I.id].c2 === 'town' || INT[I.id].c2lm) || !W.dgF.length || !W.inside) { trailRec(dt); return; } } /* v5.2: the landmark crews too */ /* v5.1: the town's street crews run the same awareness loop below */ if (INT[I.id].lib) libFrame(); if (INT[I.id].art) artFrame(dt); if (INT[I.id].cafe) cafFrame(dt); if (INT[I.id].field) fldFrame(dt); if (INT[I.id].gym) gymFrame(dt); var live = tagsLive() && W.cool <= 0, r = W.ryo, safe = inSafe(), D = INT[I.id];
   var _aiN = performance.now(), tickAI = !dgFrame._aiT || (_aiN - dgFrame._aiT >= 80); if (tickAI) dgFrame._aiT = _aiN; /* v6.5.18: town / interior NPC AI at ~12 Hz */
-  if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe', { t: 'Safe room', h: '<p>Nobody follows you in here.</p>' }); }
+  if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !D.c2 && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe_rest', { t: 'Safe room', h: '<p>Nobody follows you in here.</p><p>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.</p><p>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.</p>' }); }
   /* v4.22: the same awareness as outside (vision cones, "?" then "!", straight beats with corner looks, group aggro) */
   var okIn = function (x, y) { return okAt(x, y) && (D.deep || x > DSAFE + 20) && !(D.c2 === 'town' && typeof g38tNoGo === 'function' && g38tNoGo(x, y)); }, can = live && !safe && !finHold() && !(D.c2 === 'town' && typeof g38tSafeAt === 'function' && g38tSafeAt(r.x, r.y)); /* v6.5.38 b4: gangs never enter the neutral zones; nothing sees, chases or fights on the safe lane */
   trailRec(dt); if (W.u1WinHold) return; hearSweep();
@@ -37268,7 +37268,7 @@ function hearHookAmb() { if (HEAR.hooked || typeof ambSees !== 'function' || typ
 hearHookAmb();
 /* ==== FFF_HEAR END ==== */
 function dgAfter(win, st) { var c = st && st.ctx; if (!c || !c.dg) return; if (win && c.dg === 'art' && c.amb && c.amb.ko && typeof artQuiet === 'function') artQuiet('ko'); /* sun3-dread-art: a quiet knockout wipes a Mark */ if (win && c.dg === 'cafe' && c.amb && c.amb.ko && typeof cafQuiet === 'function') cafQuiet('ko'); /* sun3-dread-cafe */ if (win && c.dg === 'gym' && c.amb && c.amb.ko && typeof gkQuiet === 'function') gkQuiet('ko'); /* sun3-dread-gouki */ var ks = c.dgks || [c.dgk], fs = (W.dgF || []).filter(function (q) { return ks.indexOf(q.key) >= 0; }); W.dgFight = null;
-  if (win && !st.escaped) { ks.forEach(function (k) { if (typeof dgRefilled === 'function' && dgRefilled(c.dg) && typeof dgRfDown === 'function') dgRfDown(c.dg, k); else dgS(c.dg).f[k] = 1; }); save(); fs.forEach(function (f) { if (typeof grdConeOff === 'function') grdConeOff(f); f.s.el.classList.add('out'); setTimeout(function () { f.s.el.remove(); }, 600); W.dgF.splice(W.dgF.indexOf(f), 1); }); ks.forEach(function (k) { ev('world:dg:down:' + c.dg + ':' + k); }); if (typeof sqAfterFight === 'function') sqAfterFight(win, st); }
+  if (win && !st.escaped) { ks.forEach(function (k) { if (c.dg === 'cafe' && /^g(cooler|dock|bakery)$/.test(k)) { var cs = dgS('cafe'); if (cs.crGrd) delete cs.crGrd[k.slice(1)]; } if (c.dg === 'gym' && SAVE.gouki && typeof gymS === 'function' && gymS().postRf) { var gs = gymS(); gs.rf = gs.rf && typeof gs.rf === 'object' ? gs.rf : {}; gs.rf[k] = 1; } else if (typeof dgRefilled === 'function' && dgRefilled(c.dg) && typeof dgRfDown === 'function') dgRfDown(c.dg, k); else dgS(c.dg).f[k] = 1; }); save(); fs.forEach(function (f) { if (typeof grdConeOff === 'function') grdConeOff(f); f.s.el.classList.add('out'); setTimeout(function () { f.s.el.remove(); }, 600); W.dgF.splice(W.dgF.indexOf(f), 1); }); ks.forEach(function (k) { ev('world:dg:down:' + c.dg + ':' + k); }); if (typeof sqAfterFight === 'function') sqAfterFight(win, st); }
   else fs.forEach(function (f) { f.stun = 3; f.st = 'scan'; f.wait = AW.lookT; f.lk0 = f.fa || 0; f.sus = 0; }); if (W.inside && c.dg === 'c2' && W.ryo && typeof ambSafeSpot === 'function') { var _rs = ambSafeSpot(W.ryo.x, W.ryo.y, W.ryo.x, W.ryo.y); if (_rs[0] !== W.ryo.x || _rs[1] !== W.ryo.y) { W.ryo.x = _rs[0]; W.ryo.y = _rs[1]; place(W.ryo, 0); } } } // v4.22 / v4.66 refill visit flags + side-quest kills + GG-269 #3
 /* the indoor soda + food machines (two per building: soda + food). Food: \u00a57, heals 30% at once, 3 per machine, 4 foods */
 var FOODS = { melon: { n: 'Melon bread', ic: '\ud83c\udf48' }, onigiri: { n: 'Onigiri', ic: '\ud83c\udf59' }, yakisoba: { n: 'Yakisoba bread', ic: '\ud83e\udd56' }, pudding: { n: 'Custard pudding', ic: '\ud83c\udf6e' } }, FOOD = { cost: 7, pct: 0.3, uses: 3 }, DSODA = 2;
@@ -37795,7 +37795,7 @@ var LIBG = {
     doors: { gE: { r: [1020, 302, 1111, 485], at: [985, 425], to: 'ante:gW' }, gS: { r: [457, 696, 687, 795], at: [572, 718], to: 'gallery:gN', lock: 'gate' } },
     spots: [{ id: 'search', r: [950, 570, 1015, 705], at: [925, 640], face: 2 }, { id: 'crack', r: [500, 400, 640, 510], at: [570, 540], face: 3 }], foes: [] },
   safeA: { n: 'Library \u00b7 Staff Lounge (safe room)', pic: [1024, 1024], s: 0.85, plan: [2.6, 3.4, 3.4, 4.2], safe: 1,
-    open: [[130, 235, 905, 960], [80, 520, 960, 960]], block: [[137, 162, 298, 315], [746, 131, 852, 303], [106, 537, 162, 637], [447, 631, 556, 785], [587, 650, 747, 785], [559, 806, 800, 931], [835, 487, 927, 600], [875, 612, 1000, 893]],
+    open: [[130, 235, 905, 960], [80, 520, 960, 960]], block: [[137, 162, 298, 315], [746, 131, 852, 303], [106, 537, 162, 637], [446, 630, 557, 786], [582, 612, 825, 740], [598, 793, 760, 935], [835, 487, 927, 600], [875, 612, 1000, 893]],
     doors: { gW: { r: [44, 293, 112, 600], at: [140, 455], to: 'foyer:gE' } },
     vend: [['a1', 'soda', 400, 300], ['a2', 'food', 485, 300]], kit: { id: 'kitA', r: [746, 131, 852, 303], at: [800, 335], give: ['gauze'] }, foes: [] },
   safeB: { n: 'Library \u00b7 Committee Room (safe room)', pic: [1024, 1024], s: 0.85, plan: [4.0, 0.7, 4.8, 1.5], safe: 1,
@@ -39690,7 +39690,7 @@ function grdStep(f, dt) { if (f.hold) return 0; var P = f.pts, s = f.s;
 function grdRetTo(f) { var s = f.s; if (!f.rp) { var bi = 0, bd = 1e9; f.pts.forEach(function (q, i) { var d = Math.hypot(q[0] - s.x, q[1] - s.y); if (d < bd) { bd = d; bi = i; } }); f.pi = bi;
     f.rp = (typeof findPath === 'function' && findPath(s.x, s.y, f.pts[bi][0], f.pts[bi][1])) || [f.pts[bi]]; }
   while (f.rp.length && Math.hypot(f.rp[0][0] - s.x, f.rp[0][1] - s.y) < 4) f.rp.shift(); if (!f.rp.length) { grdHome(f); return null; } return f.rp[0]; }
-function cafGuard(k, R, S, b) { var G = CAF_GRD[k]; if (!G || b || S.cr[k] === 2 || S.f['g' + k]) return null;
+function cafGuard(k, R, S, b) { var G = CAF_GRD[k]; if (!G) return null; var _resp = !!(S.crGrd && S.crGrd[k]); var _down = (typeof dgRefilled === 'function' && dgRefilled('cafe')) ? !!(S.rf && S.rf['g' + k]) : !!S.f['g' + k]; if (_resp) { if (_down) return null; } else if (b || S.cr[k] === 2 || S.f['g' + k]) return null;
   var gs = intSprite(G.id + '_map', SPH, 'dgfoe'); gs.el.classList.add('foe', 'wguard'); var pts = G.pts.map(function (q) { return lw(R, q); }); gs.x = pts[0][0]; gs.y = pts[0][1]; place(gs, 0);
   var peek = Object.keys(R.doors || {}).map(function (d) { var D = R.doors[d]; return lw(R, D.land || D.at); });
   var f = { key: 'g' + k, id: G.id, s: gs, hx: pts[0][0], hy: pts[0][1], tx: null, ty: null, st: 'grd', route: 1, stun: 0, wait: 0, grd: G, pts: pts, pi: 1, ph: 'walk', gT: 0, peek: peek,
@@ -41051,7 +41051,7 @@ function gymEnter() { if (typeof gymEnergyOpen === 'function' && !gymEnergyOpen(
   var er = W.entRet; intFade(function () { W.dlg = false; gymGo('foyer'); if (er) W.inRet = er; AU.play('door', { gain: 0.6 });
     if (first) setTimeout(function () { scene(null, GYM_SC.arrive, function () { ev('world:gym:arrive:end'); helpTip('gymdg', { t: 'Gouki\u2019s Gym', h: '<p>Eight rooms. Find Gouki\u2019s three <b>trophies</b> and place them on the Annex board.</p><p>The Annex is a <b>safe room</b>. Gouki waits on the <b>Main Court</b> \u2014 not outside.</p>' }); }); ev('world:gym:arrive'); }, 500); }); }
 function gymPop() { var I = W.inside, D = INT[I.id], k = D.gym, R = GYMG[k], S = gymS(), b = !!SAVE.gouki; W.dgF = []; W.dgRelay = null; W.libN = {}; W.artW = []; W.gymSeal = null;
-  (R.foes || []).forEach(function (p, i) { var key = 'g' + k + i; if (S.f[key] || b) return; /* after Gouki outdoor win, gym empties */ if (k === 'arena' && !gymOpen()) return;
+  var _postOn = b && !!S.postRf; (R.foes || []).forEach(function (p, i) { var key = 'g' + k + i; if (b && !_postOn) return; var _gdown = _postOn ? !!(S.rf && S.rf[key]) : !!S.f[key]; if (_gdown) return; /* after Gouki outdoor win, gym empties unless post-boss respawn enabled */ if (k === 'arena' && !b && !gymOpen()) return;
     var id = GYM_FOES[(i + k.length + i * 2) % GYM_FOES.length], s = intSprite(id + '_map', SPH, 'dgfoe'); s.el.classList.add('foe'); s.el.dataset.cel = 1; /* v4.61: full cel bully sheets */
     var a = lw(R, p); s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, Math.PI / 2); W.dgF.push({ key: key, id: id, s: s, hx: a[0], hy: a[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0 }); });
   if (R.spots && R.spots.some(function (q) { return q.id === 'seal'; }) && !S.sl[k] && !b) { var sp = R.spots.find(function (q) { return q.id === 'seal'; }), c = lw(R, [(sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2]);
@@ -43014,7 +43014,7 @@ function c2Act(a) { var k = c2Room(); if (!k) return; ev('world:c2:act:' + k + '
   if (a === 'board') { c2Intel(true); return; }
   if (a === 'ring') { scene(null, C2SC.ring); return; } if (a === 'cooler') { scene(null, C2SC.cooler); return; }
   if (a === 'cot') { scene(null, C2SC.cot); return; } if (a === 'kettle') { return; } if (a === 'drawers') { scene(null, C2SC.drawers); return; }
-  if (a === 'couch') { if (W.sit && W.sit.phase) return; if (typeof sitBeginWalk === 'function') sitBeginWalk(false); return; }
+  if (a === 'couch') { if (W.sit && W.sit.phase) return; if (typeof couchRestPrompt === 'function') couchRestPrompt(false); return; }
   if (typeof comment === 'function') comment(SAY.hint.nothing); else toast('Nothing useful.'); }
 /* ---------- the two hubs ---------- */
 var C2_SEAL_TALK = [
@@ -43243,7 +43243,7 @@ function c2Preset() { /* a fresh, balanced Chapter Two start (Title > Chapter Tw
 function c2AbortTalk() { W.scGen = (W.scGen | 0) + 1; try { if (typeof scKill === 'function') scKill(); } catch (eK) {} var d = document.getElementById('wdlg'); if (d) d.className = ''; try { document.body.classList.remove('fff-dlg-on'); } catch (eB) {} W.dlg = false; W.cut = false; W.scr = 0; }
 function c2Begin(freshStart) { if (!C2W) return; if (typeof aoiDullExpire === 'function') { aoiDullExpire(); save(); } ev('world:c2:begin:' + (freshStart ? 'fresh' : 'carry'));
   c2AbortTalk();
-  var go = function (noMus) { if (freshStart) { var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode; c2Preset(); SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.c2pre = 1; } SAVE.chapter = 2; if (typeof aoiDullExpire === 'function') aoiDullExpire(); var S = c2S(); S.on = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); save();
+  var go = function (noMus) { var _prevCh = SAVE.chapter | 0; if (freshStart) { var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode; c2Preset(); SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.c2pre = 1; } SAVE.chapter = 2; if (!freshStart && _prevCh <= 1 && SAVE.gouki && typeof gymPostRespawn === 'function') { gymPostRespawn(); ev('world:gym:ch2refresh'); } if (typeof aoiDullExpire === 'function') aoiDullExpire(); var S = c2S(); S.on = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); save();
     if (W.inside && !INT[W.inside.id].c2) intExit(true); clearRoam(); W.crowdL = {}; leaderSprites(); hud(); W.ckQuietGo = 1; c2HibCh1(true); c2Go('town', [C2W.start[0], C2W.start[1], 3]); if (noMus) W.cut = true; else AU.music(wTrack()); };
   /* relc (Ch2 memory, Ernest t4090u): the town is built right after the crane pan's first frames, behind its opaque cover (#c2trans, z 9000,
    * solid background), instead of at 80 % of the shot; its first paint/decode then no longer lands on top of the shot's own build-up, which
@@ -49285,7 +49285,7 @@ function v630HowList() {
     gear: function () { return typeof gearS === 'function' && Object.keys(gearS().own || {}).length > 0; },
     tip_heal: function () { return cxLv('tip_heal') > 0 || (SAVE.tips && SAVE.tips.heal); },
     tip_money: function () { return cxLv('tip_money') > 0 || (SAVE.tips && SAVE.tips.money); },
-    tip_safe: function () { return cxLv('tip_safe') > 0 || (SAVE.tips && SAVE.tips.safe); },
+    tip_safe: function () { return cxLv('tip_safe') > 0 || (SAVE.tips && (SAVE.tips.safe || SAVE.tips.safe_rest)); },
     tip_libdg: function () { return cxLv('tip_libdg') > 0 || (SAVE.tips && SAVE.tips.libdg); },
     tip_artdg: function () { return cxLv('tip_artdg') > 0 || (SAVE.tips && SAVE.tips.artdg); },
     tip_fielddg: function () { return cxLv('tip_fielddg') > 0 || (SAVE.tips && SAVE.tips.fielddg); },
@@ -66302,7 +66302,7 @@ var GINKO = (function () {
   }
 
   function popHelpLoc(id) {
-    if (id === 'safe' || id === 'dgsafe') return { safe: 1 };
+    if (id === 'safe' || id === 'dgsafe' || id === 'safe_rest') return { safe: 1 };
     if (id === 'libdg') return { insideId: 'lib' };
     if (id === 'artdg') return { insideId: 'art' };
     if (id === 'cafedg') return { insideId: 'caf' };
@@ -82585,6 +82585,17 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       [['Rest \u00b7 \u00a5' + REST_PRICE + why, function () { doRest(where); }, 'hot', !left || full || poor], ['Later', null]]);
     return true;
   }
+  function hotelRestVisual(where, finished, couch) {
+    var o = $('#wrest'), rs = 2.8;
+    if (!o) { finished(); return; }
+    o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
+    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
+    if (b && couch) { b.textContent = ''; b.dataset.couchLabel = '1'; b.style.display = 'none'; }
+    if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
+    try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
+    var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) { b.innerHTML = b0; if (b.dataset.couchLabel) { b.style.display = ''; delete b.dataset.couchLabel; } } finished(); };
+    if (typeof restFinishArm === 'function') restFinishArm(o, (root.FFF_REST_MS || rs * 1000), done); else later(root.FFF_REST_MS || rs * 1000, done);
+  }
   function doRest(where) {
     if (!restLeft() || (SAVE.items | 0) < REST_PRICE) return;
     var S0 = restS(); S0.rest6 = S0.cyc | 0; SAVE.items = Math.max(0, (SAVE.items | 0) - REST_PRICE); try { save(); hud(); bumpItems(); } catch (e) {}
@@ -82592,19 +82603,45 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var h0 = SAVE.hp | 0;
     W.busy = true; W.path = []; var o = $('#wrest'), rs = 2.8;
     function fin() {
-      SAVE.hp = MAXHP; SAVE.sp = SPMAX; try { var oc = other(SAVE.act); SAVE.chars = SAVE.chars || {}; var pc = SAVE.chars[oc] || (SAVE.chars[oc] = {}); pc.sp = SPMAX; if (pc.hp != null) pc.hp = MAXHP; } catch (eO) {}
+      SAVE.sp = SPMAX; try { var oc = other(SAVE.act); SAVE.chars = SAVE.chars || {}; var pc = SAVE.chars[oc] || (SAVE.chars[oc] = {}); pc.sp = SPMAX; } catch (eO) {}
+      P6.hotelFullHeal();
       save(); try { hud(); } catch (e) {} W.busy = false; W.cool = Math.max(W.cool || 0, 2);
       try { AU.play('pl_heal'); } catch (e1) {} try { if (typeof vitFlo === 'function') vitFlo('hp', MAXHP - h0); } catch (e2) {}
       ev('world:s2p6:rest:done'); later(500, function () { toastS('Rested. HP and SP full for both.'); });
     }
-    if (!o) { fin(); return; }
-    o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
-    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
-    if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
-    try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
-    var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) b.innerHTML = b0; fin(); };
-    if (typeof restFinishArm === 'function') restFinishArm(o, (root.FFF_REST_MS || rs * 1000), done); else later(root.FFF_REST_MS || rs * 1000, done);
+    hotelRestVisual(where, fin, false);
   }
+  /* Couch and beanbag rests use the hotel's black fade, moon and filling meter, without the hotel charge. */
+  P6.couchRest = function (apply, done) {
+    var f = document.createElement('div'); f.id = 'hrfade';
+    f.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:all;transition:opacity .6s';
+    (document.getElementById('world') || document.body).appendChild(f);
+    ev('world:fade');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = '1'; }); });
+    setTimeout(function () {
+      var o = document.getElementById('wrest');
+      var oldZ = o ? o.style.zIndex : '';
+      if (o) { o.style.zIndex = '91'; }
+      hotelRestVisual('couch', function () {
+        if (o) { o.style.zIndex = oldZ; o.classList.remove('hrdark'); }
+        try { apply(); }
+        finally {
+          f.style.transitionDuration = '900ms';
+          f.style.opacity = '0';
+          setTimeout(function () { f.remove(); if (done) done(); }, 960);
+        }
+      }, true);
+      if (o && o.classList.contains('on')) o.classList.add('hrdark');
+    }, 750);
+  };
+  P6.hotelFullHeal = function () {
+    SAVE.hp = MAXHP;
+    try {
+      var oc = other(SAVE.act);
+      var pc = SAVE.chars && SAVE.chars[oc];
+      if (pc && pc.hp != null) pc.hp = MAXHP;
+    } catch (eO) {}
+  };
   P6.hotelRest = hotelRest; P6.doRest = doRest;
   /* GGD-51: Full Heal Tea is gone on every Chapter 2 route (restaurants already give full heals). Seeds/herbs and free story heals stay. restReach still means a ¥40 hotel rest is available. */
   function restReach() { try { if (!on()) return false; var NQ = root.FFF_NQ; if (NQ && typeof NQ.roomOpen === 'function' && NQ.roomOpen('hotel')) return true; return stripOpen(); } catch (e) { return false; } }
@@ -107229,7 +107266,7 @@ CKP.safeSpot = ckSafeSpot; CKP.danger = ckDanger; CKP.lock = ckLock;
 /* @@FFF_SAVESOLID_END */
 
 /* v6.5.31 sit art (generated) */
-var SIT_ART = {"ryo_sit": {"file": "ryo_sit.png", "px": [141, 246], "world": [39.01, 68.06], "anchor": [-0.902, -4.081], "scale": 3, "ear": [37.91, 16.82], "ofuda": [22.89, 57.45], "spork": [47.01, 57.45]}, "aoi_sit": {"file": "aoi_sit.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}, "ryo_midsit": {"file": "ryo_midsit.png", "px": [140, 229], "world": [41.534, 67.936], "anchor": [16.928, -0.585], "scale": 3, "ear": [35.4, 16.47], "ofuda": [22.22, 56.59], "spork": [44.83, 56.59]}, "aoi_midsit": {"file": "aoi_midsit.png", "px": [185, 213], "world": [37.925, 43.665], "anchor": [15.089, -11.684], "scale": 3, "ear": [80.67, 19.41], "ofuda": [50.33, 83.82], "spork": [76.9, 83.82]}, "aoi_sit_annex": {"file": "aoi_sit_annex.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}};
+var SIT_ART = {"ryo_sit": {"file": "ryo_sit.png", "px": [141, 246], "world": [42.784, 74.645], "anchor": [0.851, 2.504], "scale": 3, "ear": [37.91, 16.82], "ofuda": [22.89, 57.45], "spork": [47.01, 57.45]}, "aoi_sit": {"file": "aoi_sit.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}, "ryo_midsit": {"file": "ryo_midsit.png", "px": [140, 229], "world": [41.534, 67.936], "anchor": [16.928, -0.585], "scale": 3, "ear": [35.4, 16.47], "ofuda": [22.22, 56.59], "spork": [44.83, 56.59]}, "aoi_midsit": {"file": "aoi_midsit.png", "px": [185, 213], "world": [37.925, 43.665], "anchor": [15.089, -11.684], "scale": 3, "ear": [80.67, 19.41], "ofuda": [50.33, 83.82], "spork": [76.9, 83.82]}, "aoi_sit_annex": {"file": "aoi_sit_annex.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}};
 root.SIT_ART = SIT_ART;
 IMG['ryo_sit'] = 'world/ryo_sit.webp?v=v6742';
 if (root.IMG) root.IMG['ryo_sit'] = IMG['ryo_sit'];
@@ -107343,9 +107380,9 @@ var SITR = {
   },
   dl_safeA: {
     go: function (at) { libGo('safeA', at); },
-    sofa: [475.15, 685.1, 680, 791.35],
-    seat: { ryo: [493, 699], aoi: [536, 702] },
-    approach: { ryo: [493, 806], aoi: [536, 806] },
+    sofa: [494.7, 520.2, 701.25, 629],
+    seat: { ryo: [513.4, 534.95], aoi: [556.4, 537.95] },
+    approach: { ryo: [548, 652], aoi: [604, 652] },
     chat: [['aoi', "Quiet in here. I can't remember the last time that felt real."], ['ryo', '\u2026Take it. Five minutes, then we go back in.'], ['aoi', "Five. I'm counting."]],
     annex: 0
   },
@@ -107388,7 +107425,127 @@ var SITR = {
 function sitRoom() { var I = W.inside; return I && SITR[I.id] || null; }
 function sitKey() { var I = W.inside; return I ? ((SAVE.chapter | 0) + ':' + I.id) : ''; }
 function sitWho(s) { return (s && s.el && s.el.dataset.who) || (s === W.ryo ? (SAVE.act || 'ryo') : other(SAVE.act || 'ryo')); }
-function sitArtKey(who, mid) {
+/* Placeholder for the sit/stand frames still under review. Null keeps the current sit and stand art. */
+
+/* Couch sit/stand frames, sized to the standing sprite world scale. */
+SIT_ART['ryo_sit_S1'] = {file: 'ryo_S1.webp', px: [72, 248], world: [24.188, 83.312], anchor: [11.758, 80.32], scale: 1, stand: 1};
+IMG['ryo_sit_S1'] = 'world/sitframes/ryo_S1.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S1'] = IMG['ryo_sit_S1'];
+SIT_ART['ryo_sit_S2'] = {file: 'ryo_S2.webp', px: [73, 255], world: [24.523, 85.664], anchor: [12.43, 82.672], scale: 1, stand: 1};
+IMG['ryo_sit_S2'] = 'world/sitframes/ryo_S2.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S2'] = IMG['ryo_sit_S2'];
+SIT_ART['ryo_sit_S3'] = {file: 'ryo_S3.webp', px: [72, 246], world: [24.188, 82.641], anchor: [12.43, 79.648], scale: 1, stand: 1};
+IMG['ryo_sit_S3'] = 'world/sitframes/ryo_S3.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S3'] = IMG['ryo_sit_S3'];
+SIT_ART['ryo_sit_S4'] = {file: 'ryo_S4.webp', px: [130, 262], world: [39.447, 79.5], anchor: [1.155, 2.932], scale: 1};
+IMG['ryo_sit_S4'] = 'world/sitframes/ryo_S4.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S4'] = IMG['ryo_sit_S4'];
+SIT_ART['ryo_sit_U1'] = {file: 'ryo_U1.webp', px: [128, 238], world: [38.839, 72.217], anchor: [2.207, 2.289], scale: 1};
+IMG['ryo_sit_U1'] = 'world/sitframes/ryo_U1.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U1'] = IMG['ryo_sit_U1'];
+SIT_ART['ryo_sit_U2'] = {file: 'ryo_U2.webp', px: [130, 262], world: [39.447, 79.5], anchor: [1.155, 2.932], scale: 1};
+IMG['ryo_sit_U2'] = 'world/sitframes/ryo_U2.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U2'] = IMG['ryo_sit_U2'];
+SIT_ART['ryo_sit_U3'] = {file: 'ryo_U3.webp', px: [72, 246], world: [24.188, 82.641], anchor: [12.43, 79.648], scale: 1, stand: 1};
+IMG['ryo_sit_U3'] = 'world/sitframes/ryo_U3.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U3'] = IMG['ryo_sit_U3'];
+SIT_ART['ryo_sit_U4'] = {file: 'ryo_U4.webp', px: [72, 248], world: [24.188, 83.312], anchor: [11.758, 80.32], scale: 1, stand: 1};
+IMG['ryo_sit_U4'] = 'world/sitframes/ryo_U4.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U4'] = IMG['ryo_sit_U4'];
+SIT_ART['aoi_sit_S1'] = {file: 'aoi_S1.webp', px: [68, 235], world: [22.844, 78.945], anchor: [10.75, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_S1'] = 'world/sitframes/aoi_S1.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S1'] = IMG['aoi_sit_S1'];
+SIT_ART['aoi_sit_S2'] = {file: 'aoi_S2.webp', px: [66, 213], world: [22.172, 71.555], anchor: [8.734, 67.555], scale: 1, stand: 1};
+IMG['aoi_sit_S2'] = 'world/sitframes/aoi_S2.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S2'] = IMG['aoi_sit_S2'];
+SIT_ART['aoi_sit_S3'] = {file: 'aoi_S3.webp', px: [70, 235], world: [23.516, 78.945], anchor: [12.094, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_S3'] = 'world/sitframes/aoi_S3.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S3'] = IMG['aoi_sit_S3'];
+SIT_ART['aoi_sit_S4'] = {file: 'aoi_S4.webp', px: [183, 201], world: [42.395, 46.565], anchor: [-10.7, -7.497], scale: 1};
+IMG['aoi_sit_S4'] = 'world/sitframes/aoi_S4.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S4'] = IMG['aoi_sit_S4'];
+SIT_ART['aoi_sit_U1'] = {file: 'aoi_U1.webp', px: [181, 183], world: [41.932, 42.395], anchor: [-11.627, -7.497], scale: 1};
+IMG['aoi_sit_U1'] = 'world/sitframes/aoi_U1.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U1'] = IMG['aoi_sit_U1'];
+SIT_ART['aoi_sit_U2'] = {file: 'aoi_U2.webp', px: [183, 201], world: [42.395, 46.565], anchor: [-10.7, -7.497], scale: 1};
+IMG['aoi_sit_U2'] = 'world/sitframes/aoi_U2.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U2'] = IMG['aoi_sit_U2'];
+SIT_ART['aoi_sit_U3'] = {file: 'aoi_U3.webp', px: [70, 235], world: [23.516, 78.945], anchor: [12.094, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_U3'] = 'world/sitframes/aoi_U3.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U3'] = IMG['aoi_sit_U3'];
+SIT_ART['aoi_sit_U4'] = {file: 'aoi_U4.webp', px: [68, 235], world: [22.844, 78.945], anchor: [10.75, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_U4'] = 'world/sitframes/aoi_U4.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U4'] = IMG['aoi_sit_U4'];
+/* CSS backgrounds can paint an empty frame while the browser decodes a newly swapped image.
+   Retain decoded images, and leave the currently displayed pose intact until the next image is ready. */
+var couchSitDecoded = {};
+function couchSitDecode(key) {
+  var src = IMG[key];
+  if (!src || typeof Image === 'undefined') return null;
+  var entry = couchSitDecoded[src];
+  if (entry) return entry;
+  entry = couchSitDecoded[src] = { im: new Image(), ready: false, failed: false, waiting: [] };
+  function done(ok) {
+    if (entry.ready || entry.failed) return;
+    if (ok) {
+      /* Touch the decoded pixels so the browser has a decoded bitmap before the CSS swap. */
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = entry.im.naturalWidth || 1; cv.height = entry.im.naturalHeight || 1;
+        var cx = cv.getContext('2d');
+        if (cx) cx.drawImage(entry.im, 0, 0);
+      } catch (eD) {}
+      entry.ready = true;
+    } else entry.failed = true;
+    var waiting = entry.waiting; entry.waiting = [];
+    waiting.forEach(function (s) {
+      if (s && s.sitKey && s.el) sitPlace(s);
+    });
+  }
+  entry.im.src = src;
+  try {
+    if (entry.im.decode) entry.im.decode().then(function () { done(true); }, function () {
+      if (entry.im.complete && entry.im.naturalWidth) done(true); else done(false);
+    });
+    else if (entry.im.complete && entry.im.naturalWidth) done(true);
+    else {
+      entry.im.onload = function () { done(true); };
+      entry.im.onerror = function () { done(false); };
+    }
+  } catch (eDec) { done(false); }
+  return entry;
+}
+function preloadCouchSitFrames() {
+  try {
+    var keys = ['ryo_walk', 'aoi_walk', 'ryo_midsit', 'aoi_midsit', 'aoi_sit_annex'];
+    ['ryo', 'aoi'].forEach(function (who) {
+      keys.push(who + '_sit');
+      ['S1', 'S2', 'S3', 'S4', 'U1', 'U2', 'U3', 'U4'].forEach(function (fr) { keys.push(who + '_sit_' + fr); });
+    });
+    keys.forEach(couchSitDecode);
+  } catch (eP) {}
+}
+preloadCouchSitFrames();
+function couchSitStandFrame(who, phase, s) {
+  var st = W.sit;
+  if (!st || (who !== 'ryo' && who !== 'aoi')) return null;
+  var key = null;
+  if (st.phase === 'anim') {
+    var t = (s && s === W.aoi) ? st.partT : st.leadT;
+    if (!(t >= 0)) return null;
+    var k = t / 0.32;
+    var idx = Math.max(0, Math.min(3, Math.floor(k * 4)));
+    key = who + '_sit_' + ['S1', 'S2', 'S3', 'S4'][idx];
+  } else if (st.phase === 'stand') {
+    var ks = (st.standT || 0) / 0.28;
+    var j = Math.max(0, Math.min(3, Math.floor(ks * 4)));
+    key = who + '_sit_' + ['U1', 'U2', 'U3', 'U4'][j];
+  }
+  return key && IMG[key] ? key : null;
+}
+function sitArtKey(who, mid, s) {
+  var hooked = couchSitStandFrame(who, mid ? 'mid' : 'sit', s);
+  if (hooked) return hooked;
   if (mid) return who === 'aoi' ? 'aoi_midsit' : 'ryo_midsit';
   if (who === 'aoi' && W.sit && W.sit.annex) return 'aoi_sit_annex';
   return who === 'aoi' ? 'aoi_sit' : 'ryo_sit';
@@ -107398,6 +107555,13 @@ function sitDisplayedMeta(s) { return s && sitMeta(s.sitKey); }
 
 function sitPlace(s) {
   var key = s.sitKey, el = s.el; if (!el || !IMG[key]) return;
+  if (/^(ryo|aoi)_(sit|midsit)(_|$)/.test(key)) {
+    var decoded = couchSitDecode(key);
+    if (decoded && !decoded.ready && !decoded.failed) {
+      if (decoded.waiting.indexOf(s) < 0) decoded.waiting.push(s);
+      return; /* Keep the previous frame, size and position until this image is decoded. */
+    }
+  }
   var meta = sitDisplayedMeta(s) || sitMeta(key);
   var k = s.k || 1;
   var ww = (meta ? meta.world[0] : SPW) * k, hh = (meta ? meta.world[1] : SPH) * k;
@@ -107412,7 +107576,16 @@ function sitPlace(s) {
     el.classList.add('sitting');
     el.dataset.gait = 'sit';
   }
-  var tf = 'translate3d(' + (s.x - ax).toFixed(1) + 'px,' + (s.y - ay).toFixed(1) + 'px,0)';
+  var px = s.x, py = s.y;
+  if (meta && meta.stand) {
+    var Rst = sitRoom(), whoSt = sitWho(s);
+    if (Rst && Rst.approach && Rst.approach[whoSt]) { px = Rst.approach[whoSt][0]; py = Rst.approach[whoSt][1]; }
+  } else if (W.sit && W.sit.phase === 'stand' && meta) {
+    /* Keep the lowered get-up frames on the seat. The stand lerp would otherwise slide them onto the floor or table. */
+    var Rseat = sitRoom(), whoSeat = sitWho(s);
+    if (Rseat && Rseat.seat && Rseat.seat[whoSeat]) { px = Rseat.seat[whoSeat][0]; py = Rseat.seat[whoSeat][1]; }
+  }
+  var tf = 'translate3d(' + (px - ax).toFixed(1) + 'px,' + (py - ay).toFixed(1) + 'px,0)';
   var zi = 100 + Math.round(s.y);
   s.el.style.zIndex = zi;
   if (s._tf !== tf) { s._tf = tf; el.style.transform = tf; }
@@ -107501,11 +107674,163 @@ function sitFeetOf(room, who) {
   return [a[0], a[1]];
 }
 
-function sitBeginWalk(run) {
+
+/* ---- Update 1: Ch1 Couch Rest (prompt, shared restRespawnHeal, post-boss free rest, Gym refresh) ---- */
+function couchRegularKey(baseKey, key) {
+  if (!key) return false;
+  if (baseKey === 'lib') {
+    var m = /^([a-zA-Z]+)(\d+)$/.exec(key);
+    return !!(m && typeof LIBG === 'object' && LIBG[m[1]]);
+  }
+  if (baseKey === 'art') {
+    var m1 = /^a([a-zA-Z]+)(\d+)$/.exec(key), m2 = /^ah([a-zA-Z]+)(\d+)$/.exec(key);
+    return !!((m1 && typeof ARTG === 'object' && ARTG[m1[1]]) || (m2 && typeof ART_HV === 'object' && ART_HV[m2[1]]));
+  }
+  if (baseKey === 'cafe') {
+    if (key === 'gcooler' || key === 'gdock' || key === 'gbakery') return true;
+    var m1 = /^c([a-zA-Z]+)(\d+)$/.exec(key), m2 = /^ch([a-zA-Z]+)(\d+)$/.exec(key);
+    return !!((m1 && typeof CAFG === 'object' && CAFG[m1[1]]) || (m2 && typeof CAF_HV === 'object' && CAF_HV[m2[1]]));
+  }
+  if (baseKey === 'field') {
+    var m1 = /^f([a-zA-Z]+)(\d+)$/.exec(key), m2 = /^rh([a-zA-Z]+)(\d+)$/.exec(key);
+    return !!((m1 && typeof FLDG === 'object' && FLDG[m1[1]]) || (m2 && typeof RACE_HV === 'object' && RACE_HV[m2[1]]));
+  }
+  if (baseKey === 'gym') {
+    var m1 = /^g([a-zA-Z]+)(\d+)$/.exec(key), m2 = /^gh([a-zA-Z]+)(\d+)$/.exec(key);
+    return !!((m1 && typeof GYMG === 'object' && GYMG[m1[1]]) || (m2 && typeof GK_HV === 'object' && GK_HV[m2[1]]));
+  }
+  return false;
+}
+function gymPostRespawn() {
+  if (typeof gymS !== 'function') return [];
+  var S = gymS(), cleared = [];
+  if (S.f) Object.keys(S.f).forEach(function (k) { if (couchRegularKey('gym', k)) { delete S.f[k]; cleared.push(k); } });
+  if (SAVE.gouki) {
+    S.postRf = 1;
+    S.rf = S.rf && typeof S.rf === 'object' ? S.rf : {};
+    Object.keys(S.rf).forEach(function (k) { if (couchRegularKey('gym', k)) { delete S.rf[k]; cleared.push(k); } });
+  }
+  save();
+  return cleared;
+}
+function restRespawnHeal(baseKey, opts) {
+  opts = opts || {};
+  var cleared = [];
+  var clearMap = function (obj) {
+    if (!obj || typeof obj !== 'object') return;
+    Object.keys(obj).forEach(function (k) {
+      if (couchRegularKey(baseKey, k)) { delete obj[k]; cleared.push(k); }
+    });
+  };
+  if (baseKey === 'gym') {
+    cleared = gymPostRespawn();
+  } else {
+    var S = dgS(baseKey);
+    var mb = { lib: 'mb_lib', art: 'mb_art', cafe: 'mb_cafe', field: 'mb_field' }[baseKey];
+    var isCleared = !!(mb && typeof beaten === 'function' && beaten(mb));
+    clearMap(S.f);
+    if (isCleared) {
+      SAVE.dgRf = SAVE.dgRf || {};
+      SAVE.dgRf[baseKey] = 1;
+      if (typeof dgRfVisit === 'function') clearMap(dgRfVisit(baseKey));
+      else clearMap(S.rf);
+    } else if (S.rf) {
+      clearMap(S.rf);
+    }
+    if (baseKey === 'cafe') {
+      S.crGrd = S.crGrd && typeof S.crGrd === 'object' ? S.crGrd : {};
+      S.crGrd.cooler = 1; S.crGrd.dock = 1; S.crGrd.bakery = 1;
+    }
+  }
+  var healed = 0;
+  if (!opts.skipHeal) {
+    var h0 = SAVE.hp;
+    SAVE.hp = MAXHP;
+    healed = Math.max(0, MAXHP - h0);
+  }
+  save();
+  if (!opts.skipHud && typeof hud === 'function') hud();
+  ev('world:couch:respawn:' + baseKey + ':' + cleared.length);
+  return { healed: healed, cleared: cleared };
+}
+function couchBaseInfo(rid) {
+  rid = String(rid || '');
+  if (rid === 'dl_safeA' || rid === 'dl_safeB') {
+    var rk = rid === 'dl_safeA' ? 'safeA' : 'safeB';
+    return { base: 'lib', rid: rid, cleared: function () { return typeof beaten === 'function' && beaten('mb_lib'); }, live: function () { return typeof libHushLive === 'function' && libHushLive(); }, armed: function () { return W.libRestArm === rk; }, cards: function () { return typeof libCards === 'function' ? libCards() : 0; }, rest: function () { return typeof libRestUse === 'function' ? libRestUse('sit') : false; } };
+  }
+  if (rid === 'am_kiln') return { base: 'art', rid: rid, cleared: function () { return typeof beaten === 'function' && beaten('mb_art'); }, live: function () { return typeof artHushLive === 'function' && artHushLive(); }, armed: function () { return W.artRestArm === 'kiln'; }, cards: function () { return typeof artCards === 'function' ? artCards() : 0; }, rest: function () { return typeof artRestUse === 'function' ? artRestUse('sit') : false; } };
+  if (rid === 'cf_staff') return { base: 'cafe', rid: rid, cleared: function () { return typeof beaten === 'function' && beaten('mb_cafe'); }, live: function () { return typeof cafHushLive === 'function' && cafHushLive(); }, armed: function () { return W.cafRestArm === 'staff'; }, cards: function () { return typeof cafCards === 'function' ? cafCards() : 0; }, rest: function () { return typeof cafRestUse === 'function' ? cafRestUse('sit') : false; } };
+  if (rid === 'sf_coach') return { base: 'field', rid: rid, cleared: function () { return typeof beaten === 'function' && beaten('mb_field'); }, live: function () { return typeof raceLive === 'function' && raceLive(); }, armed: function () { return W.raceRestArm === 'coach'; }, cards: function () { return typeof raceCards === 'function' ? raceCards() : 0; }, rest: function () { return typeof raceRestUse === 'function' ? raceRestUse('sit') : false; } };
+  if (rid === 'gy_annex') return { base: 'gym', rid: rid, cleared: function () { return !!SAVE.gouki; }, live: function () { return typeof gkLive === 'function' && gkLive(); }, armed: function () { return W.gkRestArm === 'annex'; }, cards: function () { return typeof gkCards === 'function' ? gkCards() : 0; }, rest: function () { return typeof gymRestUse === 'function' ? gymRestUse('sit') : false; } };
+  return null;
+}
+function couchCanRest(info) {
+  if (!info) return { ok: false, mode: 'none' };
+  if (info.cleared()) return { ok: true, mode: 'free' };
+  if (info.live() && info.armed() && info.cards() > 0) return { ok: true, mode: 'active' };
+  return { ok: false, mode: 'blocked' };
+}
+function couchRestPrompt(run) {
   var R = sitRoom(); if (!R) return false;
+  var rid = W.inside && W.inside.id;
+  var info = couchBaseInfo(rid);
+  if (W.dlg || W._couchPromptOpen || (W.sit && W.sit.phase)) return true;
+  var lead = W.ryo ? sitWho(W.ryo) : 'ryo';
+  var partner = lead === 'aoi' ? 'ryo' : 'aoi';
+  var pName = partner === 'aoi' ? 'Aoi' : 'Ryo';
+  var cleared = info ? info.cleared() : true;
+  var line = partner === 'aoi'
+    ? (cleared ? "It's quiet now. We can rest, but the guards will return. Are you sure?" : "If we rest, time passes. They'll sense someone was here, and the guards will return. Are you sure?")
+    : (cleared ? "Place is quiet. We can sit a while, but the guards'll come back. You sure?" : "Rest here? Time'll pass, and they'll figure out somebody stopped. Guards come back too. Your call.");
+  if (!info) line = partner === 'aoi' ? 'Ryo, do you want to rest here?' : 'Do you want to rest here?';
+  W._couchPromptOpen = 1;
+  ev('world:couch:prompt:' + rid + ':' + partner + ':' + (cleared ? 'cleared' : 'active'));
+  dialog('<b>' + pName + '</b><p>' + line + '</p>', [
+    ['Rest', function () { W._couchPromptOpen = 0; sitBeginWalk(run, { confirmedRest: 1 }); }, 'hot'],
+    ['Not now', function () { W._couchPromptOpen = 0; ev('world:couch:prompt:cancel:' + rid); }]
+  ], partner, { choice: 1, who: partner, mood: 'neutral' });
+  return true;
+}
+function couchRunConfirmedRest(st) {
+  if (!st || st.restDone) return;
+  var info = couchBaseInfo(st.room);
+  var avail = info ? couchCanRest(info) : (SITR[st.room] ? { ok: true, mode: 'free' } : { ok: false, mode: 'none' });
+  st.restPending = 0;
+  if (!avail.ok) return;
+  if (!info) info = { base: st.room, rid: st.room, chapter2: true };
+  st.restDone = 1;
+  st.resting = 1;
+  var healedAmt = 0;
+  ev('world:couch:rest:start:' + info.base + ':' + avail.mode);
+  root.FFF_S2P6.couchRest(function () {
+    /* Order: full heal, then active-base Card/Bell, then regular-guard respawn. */
+    var h0 = SAVE.hp;
+    root.FFF_S2P6.hotelFullHeal();
+    healedAmt = Math.max(0, MAXHP - h0);
+    save();
+    if (typeof hud === 'function') hud();
+    try { if (typeof AU !== 'undefined' && AU.play) AU.play('pl_heal', { gain: 0.5 }); } catch (eA) {}
+    var didCost = true;
+    if (avail.mode === 'active') didCost = !!info.rest();
+    if (info.chapter2) { /* No base respawn or Card cost on Chapter 2 couches. */ }
+    else if (avail.mode === 'free' || didCost) restRespawnHeal(info.base, { skipHeal: 1 });
+    else { SAVE.hp = h0; healedAmt = 0; save(); if (typeof hud === 'function') hud(); }
+  }, function () {
+    st.resting = 0;
+    if (healedAmt > 0 && typeof vitFlo === 'function') { try { vitFlo('hp', healedAmt); } catch (eV) {} }
+    ev('world:couch:rest:done:' + info.base + ':' + avail.mode);
+  });
+}
+
+function sitBeginWalk(run, opt) {
+  var R = sitRoom(); if (!R) return false;
+  if (!(opt && opt.confirmedRest)) return couchRestPrompt(run);
+  preloadCouchSitFrames();
+  if (W.sit && (W.sit.chatting || W.sit.restPending || W.sit.resting)) return true;
   if (W.sit && W.sit.phase && W.sit.phase !== 'seated') return true;
   var lead = sitWho(W.ryo), ap = R.approach[lead];
-  W.sit = { phase: 'walk', room: W.inside.id, annex: !!R.annex, run: !!run, holdFollow: 0, t: 0, chatting: 0, granted: 0 };
+  W.sit = { phase: 'walk', room: W.inside.id, annex: !!R.annex, run: !!run, holdFollow: 0, t: 0, chatting: 0, granted: 0, confirmedRest: !!(opt && opt.confirmedRest), restPending: 0, resting: 0, restDone: 0 };
   sitHookPlace(true);
   ev('world:sit:walk:' + W.inside.id + ':' + lead);
   var d = Math.hypot((W.ryo.x || 0) - ap[0], (W.ryo.y || 0) - ap[1]);
@@ -107533,7 +107858,7 @@ function sitStartAnim() {
 }
 
 function sitSetPose(s, mid) {
-  var who = sitWho(s), key = sitArtKey(who, mid);
+  var who = sitWho(s), key = sitArtKey(who, mid, s);
   s.dir = 0; s.moving = false; s.run = false; s.v = 0; s.lean = 0;
   s.sitKey = key;
   sitPlace(s);
@@ -107584,14 +107909,8 @@ function sitTick(dt) {
       if (st.leadT < 0) { W.ryo.dir = 3; place(W.ryo, 0); }
       else {
         var k = st.leadT / ld;
-        if (R.bag && k < 0.66) {
-          var ox = W.ryo.x, oy = W.ryo.y;
-          sitLerp(W.ryo, la, ls, k);
-          W.ryo.dir = 3; W.ryo.moving = true;
-          animWalk(W.ryo, Math.hypot(W.ryo.x - ox, W.ryo.y - oy) || 1);
-        } else {
-          sitLerpTo(W.ryo, la, ls, k, R.bag ? k < 0.90 : k < 0.62);
-        }
+        /* Beanbags use the same sit frames as the couches, so do not keep the walk sprite through the drop. */
+        sitLerpTo(W.ryo, la, ls, k, R.bag ? k < 0.90 : k < 0.62);
       }
     }
     if (W.aoi) {
@@ -107606,14 +107925,7 @@ function sitTick(dt) {
         } else { W.aoi.x = pa[0]; W.aoi.y = pa[1]; W.aoi.dir = 3; W.aoi.moving = false; place(W.aoi, 0); }
       } else {
         var k2 = st.partT / pd;
-        if (R.bag && k2 < 0.66) {
-          var px = W.aoi.x, py = W.aoi.y;
-          sitLerp(W.aoi, pa, ps, k2);
-          W.aoi.dir = 3; W.aoi.moving = true;
-          animWalk(W.aoi, Math.hypot(W.aoi.x - px, W.aoi.y - py) || 1);
-        } else {
-          sitLerpTo(W.aoi, pa, ps, k2, R.bag ? k2 < 0.90 : k2 < 0.62);
-        }
+        sitLerpTo(W.aoi, pa, ps, k2, R.bag ? k2 < 0.90 : k2 < 0.62);
       }
     }
     if (st.leadT >= ld && st.partT >= pd) sitFinishAnim();
@@ -107624,9 +107936,16 @@ function sitTick(dt) {
     if (W.aoi && W.aoi.sitKey) sitPlace(W.aoi);
     if (st.chatting) {
       st.chatWait = (st.chatWait || 0) - dt;
+      if (st.chatWaiting) {
+        if (typeof root.commentBusy === 'function' && root.commentBusy()) return;
+        st.chatWaiting = 0;
+        comment(couchBondChat(st, R));
+        st.chatWait = 0.45;
+        return;
+      }
       var cs = root._commentState && root._commentState();
       var busy = cs && (cs.showing || (cs.queue && cs.queue.length) || cs.timer);
-      if (!busy && st.chatWait <= 0) { st.chatting = 0; ev('world:sit:chat:done:' + st.room); }
+      if (!busy && st.chatWait <= 0) { st.chatting = 0; ev('world:sit:chat:done:' + st.room); if (st.restPending) couchRunConfirmedRest(st); }
     }
     return;
   }
@@ -107644,17 +107963,34 @@ function sitTick(dt) {
 
 function sitFinishAnim() {
   var st = W.sit, R = sitRoom(); if (!st || !R) return;
+  st.phase = 'seated'; st.holdFollow = 1;
   if (W.ryo) { var lw = sitWho(W.ryo); W.ryo.x = R.seat[lw][0]; W.ryo.y = R.seat[lw][1]; sitSetPose(W.ryo, 0); }
   if (W.aoi) { var pw = sitWho(W.aoi); W.aoi.x = R.seat[pw][0]; W.aoi.y = R.seat[pw][1]; sitSetPose(W.aoi, 0); }
-  st.phase = 'seated'; st.holdFollow = 1;
   ev('world:sit:seated:' + st.room);
-  if (typeof libRestUse === 'function' && /^dl_safe/.test(String(st.room || ''))) libRestUse('sit'); /* sun3-dread-lib stakes: a rest */
+  var info = couchBaseInfo(st.room);
   sitMaybeGrant(R);
-  if (typeof artRestUse === 'function' && String(st.room || '') === 'am_kiln') artRestUse('sit'); /* sun3-dread-art: a rest */
-  if (typeof cafRestUse === 'function' && String(st.room || '') === 'cf_staff') cafRestUse('sit'); /* sun3-dread-cafe: a rest */
-  if (typeof raceRestUse === 'function' && String(st.room || '') === 'sf_coach') raceRestUse('sit'); /* sun3-dread-race: a rest */
+  if (st.confirmedRest && R.chat && !st.chatting && typeof comment === 'function') {
+    /* Play the seat's existing bond conversation; bond XP is still awarded only once. */
+    st.chatting = 1; st.chatWait = 0.45;
+    try { comment(couchBondChat(st, R)); } catch (eC) { st.chatting = 0; }
+  }
+  if (st.confirmedRest && st.chatting && typeof root.commentBusy === 'function' && root.commentBusy()) st.chatWaiting = 1;
+  if (st.confirmedRest) {
+    var avail = info ? couchCanRest(info) : { ok: !!SITR[st.room] };
+    if (avail.ok) {
+      if (st.chatting) st.restPending = 1;
+      else couchRunConfirmedRest(st);
+    }
+  }
 }
 
+function couchBondChat(st, R) {
+  var info = couchBaseInfo(st.room);
+  if (!info || !info.cleared()) return R.chat;
+  /* The Sports Storehouse calls its bells Whistles, and the Gym calls them Buzzers. */
+  var re = info.base === 'field' ? /\b(bells?|whistles?)\b/i : info.base === 'gym' ? /\b(bells?|buzzers?)\b/i : /\bbells?\b/i;
+  return R.chat.filter(function (line) { return !re.test(String(line[1] || '')); });
+}
 function sitMaybeGrant(R) {
   var st = W.sit; if (!st || st.granted) return;
   SAVE.sit = SAVE.sit || {};
@@ -107675,12 +108011,12 @@ function sitMaybeGrant(R) {
   }
   if (R.chat && typeof comment === 'function') {
     st.chatting = 1; st.chatWait = 0.45;
-    try { comment(R.chat); } catch (eC) { st.chatting = 0; }
+    try { comment(couchBondChat(st, R)); } catch (eC) { st.chatting = 0; }
   }
 }
 
 function sitStartStand(dest, run) {
-  var st = W.sit, R = sitRoom(); if (!st || st.phase !== 'seated' || st.chatting) return false;
+  var st = W.sit, R = sitRoom(); if (!st || st.phase !== 'seated' || st.chatting || st.restPending || st.resting) return false;
   var lead = sitWho(W.ryo), part = W.aoi ? sitWho(W.aoi) : null;
   st.phase = 'stand'; st.standT = 0; st.holdFollow = 1;
   st.leadFrom = W.ryo ? [W.ryo.x, W.ryo.y] : null;
@@ -107693,7 +108029,7 @@ function sitStartStand(dest, run) {
 }
 
 function sitStandThen(e) {
-  var st = W.sit, R = sitRoom(); if (!st || st.phase !== 'seated' || st.chatting) return;
+  var st = W.sit, R = sitRoom(); if (!st || st.phase !== 'seated' || st.chatting || st.restPending || st.resting) return;
   var dest = null, run = false;
   try {
     var p = toWorld(e);
@@ -107719,7 +108055,7 @@ function sitOnTap(e) {
     run = !!(lt && now - lt.t < 320 && Math.hypot(e.clientX - lt.x, e.clientY - lt.y) < 56);
     W.lastTap = run ? null : { t: now, x: e.clientX, y: e.clientY };
   } catch (e1) {}
-  return sitBeginWalk(run);
+  return couchRestPrompt(run);
 }
 
 /* wraps \u2014 place() is only replaced while a sit is in progress, so overworld walking keeps the original hot path. */
@@ -107740,7 +108076,7 @@ follow = function (dt) {
 var onTap31 = onTap;
 onTap = function (e) {
   if (W.sit && W.sit.phase) {
-    if (W.sit.phase === 'seated' && !W.sit.chatting) sitStandThen(e);
+    if (W.sit.phase === 'seated' && !W.sit.chatting && !W.sit.restPending && !W.sit.resting) sitStandThen(e);
     return;
   }
   if (sitOnTap(e)) return;
@@ -107756,7 +108092,7 @@ stickVec = function (dt) {
     return sv;
   }
   if (W.sit.phase === 'seated') {
-    if (W.sit.chatting) { W.stv = null; return null; }
+    if (W.sit.chatting || W.sit.restPending || W.sit.resting) { W.stv = null; return null; }
     if (sv && Math.hypot(sv[0], sv[1]) > 0.04) {
       sitStartStand(null, false);
       W.stv = null;
@@ -107828,9 +108164,12 @@ if (root.WORLD_API) {
   root.WORLD_API.sitTapX = function () {
     var R = sitRoom(); if (!R) return false;
     var c = { x: (R.sofa[0] + R.sofa[2]) / 2, y: (R.sofa[1] + R.sofa[3]) / 2 };
-    /* synthesize a client point via the inverse of toWorld, then reuse sitBeginWalk */
-    return sitBeginWalk(false);
+    /* synthesize a client point via the inverse of toWorld, then reuse couchRestPrompt */
+    return couchRestPrompt(false);
   };
+  root.WORLD_API.restRespawnHeal = restRespawnHeal;
+  root.WORLD_API.gymPostRespawn = gymPostRespawn;
+  root.WORLD_API.couchTestX = { W: function () { return W; }, SAVE: function () { return SAVE; }, MAXHP: function () { return MAXHP; }, SITR: SITR, HELP: HELP, CXD: CXD, libS: libS, artS: artS, cafS: cafS, fldS: fldS, gymS: gymS, cafGo: cafGo, gymGo: gymGo, dgAfter: dgAfter, okAt: okAt, leaderSprites: leaderSprites, dgFrame: dgFrame, c2Begin: c2Begin, c2Leave: c2Leave, c2Restore: c2Restore, save: save, hud: hud, couchBaseInfo: couchBaseInfo, couchCanRest: couchCanRest };
   root.WORLD_API.sitStateX = function () {
     var st = W.sit || null, B = STORY && STORY.bond ? STORY.bond(SAVE) : {};
     return {
@@ -122659,7 +122998,7 @@ root.c2TerrOwner = c2TerrOwner;
   function act(k, a) {
     if (gateShut(k, a)) { if (busy()) return true; snd('clash', 0.3); dv('gate:locked:' + a); talk(GATES[a].line); return true; }
     if (a === 'dp_yrest') { dv('yrest'); var fullY = SAVE.hp >= MAXHP; talk(fullY ? [['aoi', 'You\u2019re fine. Sit a second anyway.'], ['', 'Ryo sits on the bench by the burn barrel. The heat comes off it in waves.']] : [['', 'Ryo drops onto the bench by the burn barrel. Aoi hands him a can of warm coffee from the truck cab.'], ['aoi', 'Drink. Then we go.']], function () { if (fullY) return; var L1 = C2_HEAL_LBL; C2_HEAL_LBL = 'Warm coffee\u2026'; try { c2Heal(0); } finally { C2_HEAL_LBL = L1; } dv('yrest:heal'); }); return true; }
-    if (a === 'dp_rest') { dv('rest'); if (W.sit && W.sit.phase) return true; if (typeof sitBeginWalk === 'function') { sitBeginWalk(false); return true; } talk([['', 'Ryo and Aoi sit on the gray couch for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
+    if (a === 'dp_rest') { dv('rest'); if (W.sit && W.sit.phase) return true; if (typeof couchRestPrompt === 'function') { couchRestPrompt(false); return true; } talk([['', 'Ryo and Aoi sit on the gray couch for a minute. Nobody comes in. The kettle ticks quietly.'], ['aoi', 'Catch your breath. Then we finish this.']]); return true; }
     if (a === 'dp_vsoda') { dv('vsoda'); var c = (typeof SODA !== 'undefined' && SODA.cost) || 10, it = SAVE.items | 0;
       dialog('<b>Depot Soda Machine</b><p>Cold ramune cans. Refills your battle sodas.</p>', [['Close', null], [it < c ? 'Buy 1 \u00b7 need \u00a5' + c : 'Buy 1 \u00b7 \u00a5' + c, function () { if (typeof buyTrainSoda === 'function') buyTrainSoda(1); }, 'hot buy', it < c]]); return true; }
     if (a === 'dp_vfood') { dv('vfood'); var fc = 12, it2 = SAVE.items | 0;
@@ -125207,7 +125546,7 @@ var CODEX2 = {
   tip_gear: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Gear', role: 'Tip', blurb: 'Every piece of gear you find is listed in Codex → Items → Gear. Wear and swap Headwear and Accessories in Menu → Player → Equipment.', hint: 'Find your first piece of gear.' },
   tip_vend: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Vending machines', role: 'Tip', blurb: 'Campus machines sell soda and snacks. Most stock a few of each; the training room machine never runs out.', hint: 'Use a vending machine.' },
   tip_howto: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Tap to walk, double-tap to run. Everything else is in the menu: Codex → Tutorials.', hint: 'Start the game.' },
-  tip_safe: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A safe room has a green plaque or a quiet first bay. Nobody follows you in, so rest, heal and plan.', hint: 'Find a safe room.' },
+  tip_safe: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Nobody follows you in here. Sit on the couch to rest: time passes, you recover to full health, and the regular guards return to their posts.', hint: 'Find a safe room.' },
   tip_libdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The Library is a maze of rooms. Walk into a doorway to go through; some doors need keys or switches.', hint: 'Enter the Library.' },
   tip_librest: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Library)', role: 'Tip', blurb: 'Resting in the Library rings a Bell. Too many Bells and the patrol comes early to take students.', hint: 'Rest in the Library.' },
   tip_artdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A Wall of Sound seals the Music Hall. Free the three studio students by tapping their mural and playing the beat back.', hint: 'Enter the Art & Music Wing.' },
@@ -125253,7 +125592,7 @@ var CODEX2_ALIAS = {
   /* street ids that the old Four Corners table and the roster spell differently */
   soda_can: 'soda',
   /* guide duplicates: the HELP card and the technique / article are one row */
-  tip_bond: 'bond', tip_c2sneak: 'tech_sneak', tip_c2assist: 'tech_assist', tip_c2cover: 'tech_cover', tip_dgsafe: 'tip_safe', how_portrait_menu: 'how_switch_menu', tip_soda: 'how_sodas', tip_sodabtn: 'how_sodas'
+  tip_bond: 'bond', tip_c2sneak: 'tech_sneak', tip_c2assist: 'tech_assist', tip_c2cover: 'tech_cover', tip_dgsafe: 'tip_safe', tip_safe_rest: 'tip_safe', how_portrait_menu: 'how_switch_menu', tip_soda: 'how_sodas', tip_sodabtn: 'how_sodas'
 };
 
 /* Registry ids that never get a row, each with the reason (generic crowd labels, unnamed staff, art-less crowd students). */
@@ -126936,7 +127275,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Safe Room',
         pages: [{ diag: diagramSafeRoom(), h3: 'Safe inside',
-          p: 'Enemies stop at the door. The couch is a Bond moment. Vending machines sell food and drinks, 3 buys each, and the first-aid kit refills once.' }]
+          p: 'Nobody follows you in here.<br><br>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.<br><br>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.' }]
       };
     }
     if (id === 'tip_c2counter') {
@@ -127883,6 +128222,7 @@ var CODEX2_ICONS = {
 
     /* Non-modal #whelp banner reskinned to Collector's Folio charcoal-slate + bronze + Warm Parchment */
     '#whelp{background:linear-gradient(180deg,#1d1a16,#13110f)!important;border:1px solid #8C7350!important;border-radius:0!important;color:#f0e8da!important;box-shadow:0 8px 24px rgba(0,0,0,.75)!important}',
+    '#whelp .hxb p{color:#f0e8da!important}',
     '#whelp b,#whelp strong{color:#E6D3AD!important}',
 
     /* Paginated Tutorial Card Modal (#cf-tut-modal, Mockups 11 & 12) */

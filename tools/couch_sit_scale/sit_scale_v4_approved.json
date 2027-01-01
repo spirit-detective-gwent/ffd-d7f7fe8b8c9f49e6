@@ -1,0 +1,77 @@
+{
+  "source": "v4 couch and beanbag animations approved by Erik; commit 92af97a1",
+  "frames": {
+    "ryo_S1": {
+      "head": 18.812,
+      "shoulder": 23.515
+    },
+    "ryo_S2": {
+      "head": 18.477,
+      "shoulder": 22.172
+    },
+    "ryo_S3": {
+      "head": 18.141,
+      "shoulder": 23.516
+    },
+    "ryo_S4": {
+      "head": 18.813,
+      "shoulder": 21.544
+    },
+    "ryo_SEAT": {
+      "head": 18.813,
+      "shoulder": 20.027
+    },
+    "ryo_U1": {
+      "head": 18.813,
+      "shoulder": 21.544
+    },
+    "ryo_U2": {
+      "head": 18.813,
+      "shoulder": 21.544
+    },
+    "ryo_U3": {
+      "head": 18.141,
+      "shoulder": 23.516
+    },
+    "ryo_U4": {
+      "head": 18.812,
+      "shoulder": 23.515
+    },
+    "aoi_S1": {
+      "head": 14.781,
+      "shoulder": 19.82
+    },
+    "aoi_S2": {
+      "head": 14.445,
+      "shoulder": 18.141
+    },
+    "aoi_S3": {
+      "head": 16.461,
+      "shoulder": 20.156
+    },
+    "aoi_S4": {
+      "head": 14.132,
+      "shoulder": 17.607
+    },
+    "aoi_SEAT": {
+      "head": 14.132,
+      "shoulder": 17.607
+    },
+    "aoi_U1": {
+      "head": 14.132,
+      "shoulder": 17.607
+    },
+    "aoi_U2": {
+      "head": 14.132,
+      "shoulder": 17.607
+    },
+    "aoi_U3": {
+      "head": 16.461,
+      "shoulder": 20.156
+    },
+    "aoi_U4": {
+      "head": 14.781,
+      "shoulder": 19.82
+    }
+  }
+}
