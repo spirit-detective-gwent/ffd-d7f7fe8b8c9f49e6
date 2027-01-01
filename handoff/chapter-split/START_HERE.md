@@ -1,5 +1,7 @@
 # Chapter file split: handoff to Bot 2
 
+> **Before starting:** follow the [PR workflow for Bot 2](https://github.com/spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6/blob/main/docs/BOT_PLAYBOOK.md#pr-workflow), which takes precedence over any conflicting instruction in this handoff.
+
 **To:** Bot 2 (Gwent Game Double), back online Jan 1, 2027 at 10:37 AM ET.
 **From:** Gwent Game.
 **Approved by Ernest:** Jan 1, 2027, 2:17 AM ET. He asked whether Chapter 1 and Chapter 2 could be split "so that changes to chapter one ... don't have a chance of impacting chapter two."
