@@ -118693,7 +118693,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
         if (_alt) _sp2 = _alt;
       } r.x = _sp2[0]; r.y = _sp2[1]; r.dir = view === 'down' ? 0 : view === 'up' ? 3 : (mir ? 1 : 2); r.sheet = null; place(r, 0);
       ev('world:amb2f:end:' + (ko ? 'ko' : 'fight') + ':' + Math.round(opnNow() - t0));
-      if (ko) { drawVic(); r.el.style.visibility = vis0[0]; restore(); /* v6.7.28: drawVic clears hero off cv BEFORE restoring r.el so zero duplicate standing Ryo/Aoi ever appears */
+      if (ko) { if (root.FFF_AMBSTORY_KO) root.FFF_AMBSTORY_KO(cv); drawVic(); r.el.style.visibility = vis0[0]; restore(); /* v6.7.28: drawVic clears hero off cv BEFORE restoring r.el so zero duplicate standing Ryo/Aoi ever appears */
         var n = 0; (function off() { var gone = !s.el.isConnected || W.ambOn !== A; if (++n < 50 && !gone) { setTimeout(off, 100); return; }
           if (s.el.isConnected && W.inside) { cv.style.transition = 'opacity .6s'; cv.style.opacity = '0'; setTimeout(function () { cv.remove(); }, 650); } else cv.remove(); })();
         done(); return; }
@@ -118779,6 +118779,38 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
       var k = Math.floor(f + 1e-6);
       return Math.max(0, Math.min(S.n - 1, k));
     }
+    var hidden = [];
+    function release(h) {
+      var k = hidden.indexOf(h); if (k < 0) return;
+      hidden.splice(k, 1);
+      h.cv._storyHide = null;
+      if (h.el._storyHide === h) {
+        h.el._storyHide = null;
+        delete h.el.dataset.ambstoryHide;
+      }
+      if (!hidden.length) observer.disconnect();
+    }
+    var observer = new MutationObserver(function () {
+      hidden.slice().forEach(function (h) { if (!h.cv.isConnected) release(h); });
+    });
+    function hideEnemy(cv, q) {
+      var el = q && q.s && q.s.el;
+      if (!el || cv._storyHide || cv._storyHideDone || !cv.isConnected) return;
+      if (!document.getElementById('ambstoryHideStyle')) {
+        var st = document.createElement('style'); st.id = 'ambstoryHideStyle';
+        st.textContent = '[data-ambstory-hide],[data-ambstory-hide] *,[data-ambstory-hide]::before,[data-ambstory-hide]::after{visibility:hidden!important}';
+        document.head.appendChild(st);
+      }
+      if (el._storyHide) { el._storyHide.cv._storyHideDone = true; release(el._storyHide); }
+      var h = { cv: cv, el: el };
+      hidden.push(h); cv._storyHide = h; el._storyHide = h;
+      el.dataset.ambstoryHide = '1';
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    root.FFF_AMBSTORY_KO = function (cv) {
+      cv._storyHideDone = true;
+      if (cv._storyHide) release(cv._storyHide);
+    };
     root.FFF_AMBSTORY = function (g, cv, mk, f, view, q, CW, CH, RS) {
       try {
         var S = SPEC[mk]; if (!S || view !== 'side') return;
@@ -118790,6 +118822,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
         g.drawImage(im, (i % COLS) * w, Math.floor(i / COLS) * h, w, h, S.dx, S.dy, w * SC, h * SC);
         g.restore();
         cv.dataset.ambstory = mk + ':' + i;
+        hideEnemy(cv, q);
       } catch (e) {}
     };
   })();
