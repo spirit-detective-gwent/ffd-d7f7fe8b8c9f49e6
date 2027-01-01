@@ -5,7 +5,7 @@ Static checks on index.html:
   (a) card-battle voice gains <= 0.60 (kiai/hurt 0.45, callouts 0.55-0.60)
   (b) zero battle-BGM ducking on card-battle voices
   (c) separate story / narrator and overworld bark bus levels
-  (d) all 6 FFF_BATTLE_VOICE categories are rotating no-repeat array pools with the exact
+  (d) all 5 FFF_BATTLE_VOICE categories are rotating no-repeat array pools with the exact
       chances / cooldowns, ryo_ember_breaker disabled, special only on c.t === 'sig',
       8000 ms global spoken spacing, force hook present
 Live Playwright:
@@ -87,17 +87,17 @@ def static_checks():
     for who in ('ryo', 'aoi'):
         wm = re.search(who + r'\s*:\s*\{([^}]*(?:\][^}]*)*)\}', line_src)
         body = wm.group(1) if wm else ''
-        for cat in ('start', 'kiai', 'special', 'taunt', 'hurt', 'victory'):
+        for cat in ('start', 'kiai', 'special', 'taunt', 'hurt'):
             cm = re.search(r'\b' + cat + r'\s*:\s*(\[[^\]]*\])', body)
             is_arr = bool(cm)
             pool_detail[who + '.' + cat] = cm.group(1) if cm else None
             pools_ok = pools_ok and is_arr
-    rec('all_6_categories_rotating_array_pools', pools_ok, pool_detail)
+    rec('all_5_categories_rotating_array_pools', pools_ok, pool_detail)
     rec('no_repeat_rotation', 'function shuffleBag(' in BV and 'V.bags[key]' in BV and 'function pick(' in BV)  # v6.7.37 shuffle bags
     ch = obj_after(BV, 'var CHANCE =')
-    want_ch = {'start': 0.35, 'kiai': 0.35, 'special': 1.0, 'taunt': 0.30, 'hurt': 0.30, 'victory': 0.40}
+    want_ch = {'start': 0.35, 'kiai': 0.35, 'special': 1.0, 'taunt': 0.30, 'hurt': 0.30}
     got_ch = {k: num(ch, k) for k in want_ch}
-    rec('exact_chances', got_ch == want_ch, got_ch)
+    rec('exact_chances', got_ch == want_ch and set(re.findall(r'(\w+)\s*:', ch)) == set(want_ch), got_ch)
     cd = obj_after(BV, 'var CD =')
     want_cd = {'kiai': 2500, 'special': 25000, 'taunt': 25000, 'hurt': 25000}
     got_cd = {k: num(cd, k) for k in want_cd}
@@ -117,12 +117,12 @@ def static_checks():
     # audio files stay on disk untouched (present)
     missing = [str(p) for w in ('ryo', 'aoi') for p in [ROOT / 'voice_pack' / 'battle' / w] if not p.is_dir()]
     n = len(list((ROOT / 'voice_pack' / 'battle').glob('*/*.wav')))
-    rec('battle_voice_files_present_18', n == 18 and not missing, n)
-    # Battle Voice Pack v2 checks (354 MP3s, 0 WAVs, 10-clip hero pools, 3-clip sig pools, exchanges)
+    rec('battle_voice_files_present_16', n == 16 and not missing, n)
+    # Battle Voice Pack v2 checks (battle MP3s, 0 WAVs, 10-clip hero pools, 3-clip sig pools, exchanges)
     v2_dir = ROOT / 'voice_pack' / 'battle_v2'
     v2_mp3 = len(list(v2_dir.rglob('*.mp3'))) if v2_dir.is_dir() else 0
     v2_wav = len(list(v2_dir.rglob('*.wav'))) if v2_dir.is_dir() else 0
-    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 427 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed + v6.7.49 six Big Daigo battle clips + v6.7.52 52 approved enemy hurt clips
+    rec('battle_v2_mp3_353_zero_wav', v2_mp3 == 407 and v2_wav == 0, {'mp3': v2_mp3, 'wav': v2_wav})  # v6.7.37 tut3_trash_01 removed + v6.7.49 six Big Daigo battle clips + v6.7.52 52 approved enemy hurt clips + Dec 31 2026 20 old random victory clips removed
     # Dec 29, 2026: 52 optional-interaction Chapter 1 voice clips deleted under the FFX voicing standard.
     # Previously this check only counted battle audio; see ch1_voice_counts.py for the before/after counts.
     sys.path.insert(0, str(HERE))
@@ -132,14 +132,21 @@ def static_checks():
     v2_pool_lens = {}
     v2_pools_ok = True
     for who in ('ryo', 'aoi'):
-        for cat in ('start', 'kiai', 'special', 'taunt', 'hurt', 'victory'):
+        for cat in ('start', 'kiai', 'special', 'taunt', 'hurt'):
             arr = json.loads(pool_detail[who + '.' + cat]) if pool_detail.get(who + '.' + cat) else []
             v2_pool_lens[who + '.' + cat] = len(arr)
             want_n = 3 if cat == 'special' else 10
             v2_pools_ok = v2_pools_ok and len(arr) == want_n
     rec('battle_v2_hero_pool_sizes_10_and_3', v2_pools_ok, v2_pool_lens)
+    removed = [f for f in (v2_dir / 'battle').rglob('*') if re.match(r'(ryo|aoi)_victory', f.name)]
+    rec('battle_v2_random_victory_pool_removed',
+        not removed and 'victory' not in re.findall(r'(\w+)\s*:', line_src)
+        and not re.search(r'(ryo|aoi)_victory', BV)
+        and not re.search(r"say\(\s*\w+\s*,\s*'victory'", BV)
+        and not any(c.get('category') == 'victory' for c in json.loads((v2_dir / 'manifest.json').read_text(encoding='utf-8'))['clips']),
+        [str(f) for f in removed])
     rec('battle_v2_legacy_specials_disabled', 'ryo_ember_breaker: 1' in dis and 'aoi_special_strike: 1' in dis, dis)
-    rec('battle_v2_exchange_rules_20pct_120s_and_100pct_boss', 'var EXCHANGE_CHANCE = 0.20;' in BV and 'var EXCHANGE_CD = 120000;' in BV and 'subbossBossChance: 1.0' in BV)
+    rec('battle_v2_exchange_rules_30pct_120s_and_100pct_boss', 'var EXCHANGE_CHANCE = 0.30;' in BV and 'var EXCHANGE_CD = 120000;' in BV and 'subbossBossChance: 1.0' in BV)
 
 def freeport():
     k = socket.socket(); k.bind(('127.0.0.1', 0)); p = k.getsockname()[1]; k.close(); return p
@@ -196,8 +203,8 @@ DUCK_HOOK = """(function(){var AU=window.AUDIO; if(!AU||AU.__mixhook) return 1; 
   return 1})()"""
 
 KINDS = {
-    'ryo': {'start': 'ryo_battle_start', 'kiai': 'ryo_kiai', 'special': 'ryo_sig_', 'taunt': 'ryo_taunt', 'hurt': 'ryo_hurt', 'victory': 'ryo_victory'},
-    'aoi': {'start': 'aoi_battle_start', 'kiai': 'aoi_kiai', 'special': 'aoi_sig_', 'taunt': 'aoi_counter', 'hurt': 'aoi_hurt', 'victory': 'aoi_victory'},
+    'ryo': {'start': 'ryo_battle_start', 'kiai': 'ryo_kiai', 'special': 'ryo_sig_', 'taunt': 'ryo_taunt', 'hurt': 'ryo_hurt'},
+    'aoi': {'start': 'aoi_battle_start', 'kiai': 'aoi_kiai', 'special': 'aoi_sig_', 'taunt': 'aoi_counter', 'hurt': 'aoi_hurt'},
 }
 
 async def live_checks():
@@ -231,11 +238,11 @@ async def live_checks():
                 await pg.evaluate("()=>{window.__ducks=[]; FFF_BATTLE_VOICE.force(true); FFF_BATTLE_VOICE.preload();}")
                 for _ in range(80):
                     st = await pg.evaluate("()=>FFF_BATTLE_VOICE.state()")
-                    if st['loaded'] >= 106:
+                    if st['loaded'] >= 86:
                         break
                     await pg.wait_for_timeout(250)
                 st = await pg.evaluate("()=>FFF_BATTLE_VOICE.state()")
-                rec(hero + ':battle_v2_core_clips_loaded', st['loaded'] >= 106 and not st['failed'], {'loaded': st['loaded'], 'failed': st['failed']})
+                rec(hero + ':battle_v2_core_clips_loaded', st['loaded'] >= 86 and not st['failed'], {'loaded': st['loaded'], 'failed': st['failed']})
                 played = {}
                 for kind, prefix in KINDS[hero].items():
                     await pg.evaluate("()=>FFF_BATTLE_VOICE.stop('test')")

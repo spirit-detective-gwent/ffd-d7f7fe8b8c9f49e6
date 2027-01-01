@@ -1,6 +1,6 @@
 # Battle voice expansion — line list (Dec 26, 2026)
 
-Status: complete, 354 of 354 clips mastered and checked. The 16 Mizuno Sho and Bandō Rikiya clips use close stock ElevenLabs voices approved by Ernest: Mizuno = Daniel - Steady Broadcaster (`onwK4e9ZLuTAKqWW03F9`), Bandō = Roger - Laid-Back, Casual, Resonant (`CwhRBWXzGAHq8TQ4Fs17`). Wiring rules are in `WIRING_NOTES.md`.
+Status: complete. 334 clips remain from the original 354 mastered and checked clips; the 20 random victory-pool clips were removed on Dec 31, 2026. The 16 Mizuno Sho and Bandō Rikiya clips use close stock ElevenLabs voices approved by Ernest: Mizuno = Daniel - Steady Broadcaster (`onwK4e9ZLuTAKqWW03F9`), Bandō = Roger - Laid-Back, Casual, Resonant (`CwhRBWXzGAHq8TQ4Fs17`). Wiring rules are in `WIRING_NOTES.md`.
 
 Drafted = new wording written for this pack and not yet reviewed by Ernest. Existing = wording already in the game or in an approved battle clip.
 
@@ -50,16 +50,6 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `ryo_hurt_08` | ryo | Kh... I'm still standing. | drafted | generated |
 | `ryo_hurt_09` | ryo | Nngh—cheap! | drafted | generated |
 | `ryo_hurt_10` | ryo | Urgh... okay, now I'm mad. | drafted | generated |
-| `ryo_victory_stay_down` | ryo | Heh. Stay down. | kept approved | generated |
-| `ryo_victory_02` | ryo | That's it? Next. | drafted | generated |
-| `ryo_victory_03` | ryo | Told you. | drafted | generated |
-| `ryo_victory_04` | ryo | Don't get back up. | drafted | generated |
-| `ryo_victory_05` | ryo | And stay down. | drafted | generated |
-| `ryo_victory_06` | ryo | Heh. Too easy. | drafted | generated |
-| `ryo_victory_07` | ryo | Out of my way. | drafted | generated |
-| `ryo_victory_08` | ryo | Done. Who's next? | drafted | generated |
-| `ryo_victory_09` | ryo | Should've walked away. | drafted | generated |
-| `ryo_victory_10` | ryo | That's what you get. | drafted | generated |
 | `ryo_kiai_1` | ryo | Hah! | kept approved | generated |
 | `ryo_kiai_2` | ryo | Huh! | kept approved | generated |
 | `ryo_kiai_3` | ryo | Hah! | kept approved | generated |
@@ -100,16 +90,6 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `aoi_hurt_08` | aoi | Tch. A scratch. | drafted | generated |
 | `aoi_hurt_09` | aoi | Ghh... not again. | drafted | generated |
 | `aoi_hurt_10` | aoi | Ngh... I'm not finished. | drafted | generated |
-| `aoi_victory` | aoi | Formless. Stand down—it's over. | kept approved | generated |
-| `aoi_victory_02` | aoi | Stay down. It's over. | drafted | generated |
-| `aoi_victory_03` | aoi | Finished. | drafted | generated |
-| `aoi_victory_04` | aoi | Clean. Don't rise. | drafted | generated |
-| `aoi_victory_05` | aoi | You lost. Accept it. | drafted | generated |
-| `aoi_victory_06` | aoi | Stand down. | drafted | generated |
-| `aoi_victory_07` | aoi | Enough. It's done. | drafted | generated |
-| `aoi_victory_08` | aoi | The fight is finished. | drafted | generated |
-| `aoi_victory_09` | aoi | Don't make me repeat myself. | drafted | generated |
-| `aoi_victory_10` | aoi | Rest. It's over. | drafted | generated |
 | `aoi_kiai_1` | aoi | Ha! | kept approved | generated |
 | `aoi_kiai_2` | aoi | Hya! | kept approved | generated |
 | `aoi_kiai_3` | aoi | Tch! | kept approved | generated |
