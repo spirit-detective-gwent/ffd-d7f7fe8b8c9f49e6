@@ -136387,8 +136387,8 @@ function start(opt){
     cv.style.transition='none'; cv.style.opacity='1';
     cv.style.display='block';
     var t0=performance.now();
-    try{ AU.play(snd,{gain:0.28}); }catch(e){}
-    try{ ev('u1grade:'+hero+':'+g); }catch(e){}
+    try{ root.AUDIO.play(snd,{gain:0.28}); }catch(e){}
+    try{ root.FFF_UI.ev('u1grade:'+hero+':'+g); }catch(e){}
     run={spec:spec};
     function frame(now){
       if(!run || run.hold) return;
