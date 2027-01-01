@@ -185,6 +185,8 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Jan 1, 2027: Win-scene bubbles, input lock and synchronized stamp (Erik).** Silent wins show no speech bubbles. Voiced wins show the spoken exchange over each speaker's own head while both heroes stand neutrally. Bubble avoidance is limited to a small local nudge. Keep input locked until the drift-out and win scene end. The grade stamp must not cover the enemy or speech bubbles. Each pose's key frame lands on the grade-stamp impact, with hit-stop, a small shake, the stamp sound and a brief camera push-in.
+
 - **Jan 1, 2027: Keep a fixed gap between Ryo and every defeated enemy (Erik).** The defeated enemy must always lie at least 360 world units ahead of the heroes, on open connected floor. If that spot is blocked, move the enemy sideways or further up the field, never closer to Ryo. Frame the heroes, enemy, shadow and speech bubble together, and hold that camera during the win scene. [auto] python3 tools/check_u1_win_gap.py
 
 - **Jan 1, 2027: Ryo dusts off his hands in the A win pose (Erik).** Ryo faces away from the camera and dusts off his hands with two quick claps over four frames, holding the fourth. Keep his hands and forearms visible at the sides of his torso so the action reads at game scale. This replaces the pointing animation.
