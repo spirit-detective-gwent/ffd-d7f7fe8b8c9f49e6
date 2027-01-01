@@ -852,6 +852,69 @@ def rev_ryo_forward_point(elbow, wrist, point=True, angle=0):
     </g>'''
 
 
+def rev_ryo_down_point(i):
+    """Back view: the foreshortened forearm ends below shoulder height and points down ahead."""
+    ink, base, hi, dark = RYO['ink'], RYO['j_base'], RYO['j_hi'], RYO['j_dark']
+    # Wrist, finger angle, and elbow position for each forward-reaching frame.
+    wx, wy, angle, ex, ey = {
+        1: (130.0, 82.0, 45, 125.0, 85.0),
+        2: (138.0, 73.5, 35, 126.0, 75.0),
+        3: (137.0, 75.0, 40, 125.5, 76.0),
+    }[i]
+    rad = math.radians(angle)
+    ux, uy = math.cos(rad), math.sin(rad)
+    nx, ny = -uy, ux
+    a = (wx-nx*4.6, wy-ny*4.6)
+    b = (wx+nx*4.6, wy+ny*4.6)
+    bottom_y = ey+9
+    outer = (
+        f'M 104 66 C 110 64 117 64 121 66 '
+        f'C {a[0]-5:.1f} {a[1]-3:.1f} {a[0]-3:.1f} {a[1]-1:.1f} {a[0]:.1f} {a[1]:.1f} '
+        f'Q {wx+ux*1.8:.1f} {wy+uy*1.8:.1f} {b[0]:.1f} {b[1]:.1f} '
+        f'C {b[0]-3:.1f} {b[1]+3:.1f} {ex+1:.1f} {ey+8:.1f} {ex-4:.1f} {ey+9:.1f} '
+        f'Q 118 {bottom_y:.1f} 116 {bottom_y+1:.1f}')
+    if i > 1:
+        # Index finger extends from the top of the hand; three fingers curl below.
+        shape = (
+            'M -5 -3.8 C -2.8 -6.1 1.5 -6.4 4 -5.1 '
+            'L 12.8 -4.8 C 15.1 -4.7 15.3 -1.6 13 -1.1 '
+            'L 5.4 -.5 C 7.2 .5 6.8 2.7 5.1 3.2 '
+            'C 6.3 4.4 5.3 6.1 3.5 6.2 '
+            'C 3.6 8 1.2 8.5 -.3 7.4 '
+            'C -3.7 6.8 -5.8 4.5 -5.6 1.7 Z')
+        fingers = 'M 1.7 3.0 Q 3.5 3.4 5.1 3.2 M .8 6.0 Q 2.2 6.4 3.5 6.2'
+    else:
+        shape = (
+            'M -5 -3.8 C -2.8 -6 2 -6.1 4.5 -4.5 '
+            'C 7 -3.5 7.2 -.5 5.8 .8 '
+            'C 7 2 6.3 3.8 4.8 4.2 '
+            'C 5.3 5.8 3.7 7 2.2 6.7 '
+            'C .7 8.3 -2 7.4 -3.5 6 '
+            'C -5.8 4.4 -6.2 -.8 -5 -3.8 Z')
+        fingers = 'M 2.8 .7 L 5.8 .8 M 2.8 4 L 4.8 4.2'
+    thumb = (
+        'M -4.5 -1.8 C -2.5 -2.8 -.8 -1.4 1.2 -.4 '
+        'C 3.4 .7 4.5 1.3 3.5 2.7 '
+        'C 2.7 3.8 .6 3 -1.1 2.5 '
+        'C -3.2 2.2 -4.8 1.2 -5 .1 Z')
+    return f'''<g stroke-linejoin="round" stroke-linecap="round">
+      <defs><clipPath id="ryo-down-{i}"><path d="{outer} L 104 86 Z"/></clipPath></defs>
+      <path d="{outer} L 104 86 Z" fill="{base}"/>
+      <g clip-path="url(#ryo-down-{i})">
+        <path d="M 111 {bottom_y-2:.1f} Q {ex-1:.1f} {ey+7:.1f} {b[0]:.1f} {b[1]+1:.1f}" fill="none" stroke="{dark}" stroke-width="4"/>
+        <path d="M 111 67 Q 119 66 {a[0]-3:.1f} {a[1]+2:.1f}" fill="none" stroke="{hi}" stroke-width="2.4"/>
+        <path d="M 114 76 Q 117 {ey+1:.1f} 121 {ey+3:.1f} M {ex-5:.1f} {ey+4:.1f} Q {ex-1:.1f} {ey+1:.1f} {ex:.1f} {ey-1:.1f}" fill="none" stroke="{dark}" stroke-width="1.6"/>
+        <path d="M {a[0]-ux*2.5:.1f} {a[1]-uy*2.5:.1f} Q {wx-ux*1:.1f} {wy-uy*1:.1f} {b[0]-ux*2.5:.1f} {b[1]-uy*2.5:.1f}" fill="none" stroke="{ink}" stroke-width="1.5"/>
+      </g>
+      <path d="{outer}" fill="none" stroke="{ink}" stroke-width="2.5"/>
+      <g transform="translate({wx+ux*2:.2f} {wy+uy*2:.2f}) rotate({angle}) scale(1.08)">
+        <path d="{shape}" fill="{RYO['skin']}" stroke="{ink}" stroke-width="2.5"/>
+        <path d="{fingers}" fill="none" stroke="{ink}" stroke-width="1.15"/>
+        <path d="{thumb}" fill="{RYO['skin']}" stroke="{ink}" stroke-width="1.25"/>
+      </g>
+    </g>'''
+
+
 def revise_poses(ryo_specs, aoi_specs):
     rf = crop_inner('ryo','walk',0,2)
     rb = crop_inner('ryo','walk',3,2)
@@ -944,12 +1007,12 @@ def revise_poses(ryo_specs, aoi_specs):
         # overlap the coat so the shoulder stays joined to the body.
         frame=(rev_neck('ryo',94,52+dy,69,True)
                +rev_img(ab0)
-               +rev_ryo_forward_point(c['elbow'],c['wrist'],c['point'],c['angle'])
+               +(rev_ryo_down_point(i) if i>0 else rev_ryo_forward_point(c['elbow'],c['wrist'],c['point'],c['angle']))
                +rev_img(head))
         a_frames.append((empty,frame))
     ryo_specs[2].update(
         facing='BACK (away from camera)',
-        src='Back to camera, head lowered slightly; foreshortened arm points straight ahead at the enemy lying up-screen',
+        src='Back to camera, head lowered slightly; foreshortened arm points forward and down at the enemy lying up-screen',
         frames=a_frames)
 
     # Aoi B: consistent saya at her side; align, insert tip, slide halfway, seat and click.
@@ -1192,7 +1255,7 @@ def rev_write_sheet(ryo_cells,aoi_cells):
     bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
     font=lambda n,b=False: ImageFont.truetype(bold if b else reg,n)
     selected=[
-        ('Ryo - A (BACK)',ryo_cells,2,['1  Back to camera','2  Raises arm forward','3  Points ahead, up-screen','4  Holds forward point (HOLD)']),
+        ('Ryo - A (BACK)',ryo_cells,2,['1  Back to camera','2  Brings arm forward','3  Points down at enemy ahead','4  Holds forward point (HOLD)']),
     ]
     cw,ch=360,430
     game_h=94
@@ -1221,7 +1284,7 @@ def rev_write_sheet(ryo_cells,aoi_cells):
             d.text((x+12,y+ch+43),'scale',font=font(13,True),fill=(245,245,245))
         y+=ch+game_h+10
     canvas=canvas.crop((0,0,canvas.width,y))
-    canvas.save(ROOT/'proof'/'win'/'early'/'pose_sheet_rev3.png')
+    canvas.save(ROOT/'proof'/'win'/'early'/'pose_sheet_rev4.png')
 
 def render_svgs(jobs):
     html_items = [(idx, to_data_uri(base_im), svg_inner) for idx, (base_im, svg_inner) in enumerate(jobs)]

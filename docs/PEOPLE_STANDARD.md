@@ -185,6 +185,8 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Jan 1, 2027: Point down toward the defeated enemy.** When Ryo points at an enemy lying ahead of him, keep the forearm and hand at or below shoulder height and aim the index finger forward and down, 30–45° below horizontal. Curl the other fingers and show the thumb. A raised hand with a finger pointing straight up reads as the wrong gesture.
+
 - **Jan 1, 2027: Ryo points forward in the A win pose (Erik).** The defeated enemy lies on the ground ahead of the heroes, up-screen. Ryo, seen from behind, points forward with a foreshortened arm and lowers his head slightly toward the enemy. The pointing hand stays visible beside his head at game scale; this pose is not mirrored.
 
 - **Jan 1, 2027: Match each drawn arm to the real sprite, and use the intended facing.** Measure shoulder-to-elbow and elbow-to-wrist on the character's real arm before drawing a new arm. Ryo's A win pose is drawn from behind, pointing at the enemy, and is mirrored when the enemy lies on the left.
