@@ -134559,7 +134559,7 @@ body.c2-lb-hidehud :is(#whud,#uiBadge,#uiRow,#witems,#wloc,#wstat,#wbag,#wdrink)
   function A() { return root.AUDIO && root.AUDIO.st; }
   function ctx() { var a = A(); return a && a.ctx; }
   function log(o) { o.t = Math.round(performance.now()); V.log.push(o); if (V.log.length > 260) V.log.splice(0, 120); }
-  function clipUrl(k) { var p = CLIPS[k]; if (p && /^(?:mb_lib_defeat_vs_(?:ryo|aoi)|mb_lib_trash_0[12])$/.test(k)) return DIR + p + '?v=mizvo1'; return p ? (DIR + p + (/^(?:bully2_(?:defeat|trash)_|bully4_|daigo_(?:defeat|trash)_)/.test(k) ? '?v=v6748' : VER)) : null; }
+  function clipUrl(k) { var p = CLIPS[k]; if (p && /^mb_lib_defeat_vs_(?:ryo|aoi)$/.test(k)) return DIR + p + '?v=mizvo2'; if (p && /^mb_lib_trash_0[12]$/.test(k)) return DIR + p + '?v=mizvo1'; return p ? (DIR + p + (/^(?:bully2_(?:defeat|trash)_|bully4_|daigo_(?:defeat|trash)_)/.test(k) ? '?v=v6748' : VER)) : null; }
   function loadClip(k, cb) {
     if (!k || !CLIPS[k]) { if (cb) cb(false); return; }
     if (V.buf[k]) { if (cb) cb(true); return; }

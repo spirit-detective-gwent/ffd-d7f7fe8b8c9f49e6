@@ -29,7 +29,7 @@ Enemy ids: `mb_field` = Bandō Rikiya, `mb_lib` = Mizuno Sho, `mb_cafe` = Kurata
 
 Mizuno and Bandō voices: Ernest approved close stock voices because their locked custom voices were rotated out. Mizuno = **Daniel - Steady Broadcaster** (`onwK4e9ZLuTAKqWW03F9`); Bandō = **Roger - Laid-Back, Casual, Resonant** (`CwhRBWXzGAHq8TQ4Fs17`). Any of these files can be swapped later without touching the rest.
 
-Dec 31 2026 update: Mizuno now uses **Mizuno Sho Voice Design** (PSormmknL8D1u39uN8sl) for mb_lib_defeat_vs_ryo, mb_lib_defeat_vs_aoi, mb_lib_trash_01 and mb_lib_trash_02. These spoken lines are unfiltered, like his Chapter 1 dialogue. Their URLs use ?v=mizvo1. The four unused stock mb_lib_grunt files were deleted. His approved monster-filtered attack grunts and mizuno_hurt_01..06 are unchanged. Bandō is unchanged.
+Dec 31 2026 update: Mizuno now uses **Mizuno Sho Voice Design** (PSormmknL8D1u39uN8sl) for mb_lib_defeat_vs_ryo, mb_lib_defeat_vs_aoi, mb_lib_trash_01 and mb_lib_trash_02. These spoken lines are unfiltered, like his Chapter 1 dialogue. The two defeat lines were re-recorded with a tired, defeated delivery and use ?v=mizvo2; the two trash-talk lines use ?v=mizvo1. The four unused stock mb_lib_grunt files were deleted. His approved monster-filtered attack grunts and mizuno_hurt_01..06 are unchanged. Bandō is unchanged.
 
 ## 2. Signature timing (Ernest)
 
