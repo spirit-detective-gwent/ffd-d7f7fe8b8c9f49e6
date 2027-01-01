@@ -2108,3 +2108,19 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Perf, back-to-back under the same load (2 runs each):** live v6.7.53 outdoor 56.84 / 56.43, Library 59.87 / 59.96, Nurse's Office 58.18 / 58.51. v6.7.54 outdoor 56.52 / 56.73, Library 59.96 / 59.92, Nurse's Office 59.03 / 59.77. Outdoor is equal within noise; the live build is also under the 58.48 outdoor baseline on this box today.
 - **Publish:** Published `main` `4f01e765` → `gh-pages` `2340f939` (6580 files, 721.1 MB), skipping the redundant gate repeat per the recheck rule. `verify_live.sh`: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.54".
 - **Follow-ups:** Bot 2 rebases onto the new `main` and uses `v6.7.55` next.
+
+### v6.7.55 (Jan 1, 2027, PR #117)
+- **Contents (PR #117, merge `d874642a`):**
+  - Mizuno v3 boss plates, Mizuno fight only: HP numbers, Hand count and blue bar on the slanted plates, crack stages, shatter and red phase-2 re-form.
+  - Mizuno re-recorded defeat lines and trash talk.
+  - Aoi's post-Mizuno Nurse's Office lines.
+  - Single win-voice system: 30% enemy-defeat exchange for regular enemies, 100% for sub-bosses and bosses. Old 40% random victory pool removed. The 24 hero quip clips are kept.
+  - Sota hall gate: hallway Sota stays hidden until after the Music Room piano scene. `SAVE.sota.hallOut` recorded as always reset in New Game+.
+  - `docs/BOSS_STANDARD.md`, with Mizuno as the minimum strategy bar.
+  - Restored 35 unrelated white-highlight opacities that a global replace had dimmed, including the Shonen Showdown arcade block. Mizuno HP-bar crack stripes stay toned down.
+- **Version:** Title screen and Settings `v6.7.55` / `v6755` (`kitsune_boy_color.js?v=v6755`, `ch1_voice.js?v=v6755`).
+- **Gate:** Full gate on `cb195b34`, then recheck on `44b9a585` of the failed Chapter 1 checks. `ngplus_coverage`, `ch1_subboss_fighter_visible_check`, `gg259_shonen_showdown --static` and `victory_voice_single_check` passed on the recheck.
+- **Perf (`perf_baseline_check.py` on the recheck):** outdoor `57.83 FPS` (base 58.48), Library `59.98 FPS` (base 59.97), Nurse's Office `59.62 FPS` (base 59.80). The check passed its own thresholds. Outdoor and Nurse's Office were under the numeric baseline on this loaded box.
+- **Skipped:** At Ernest's request (Jan 1, 2027, 2:09 AM ET), the Chapter 2 building checks and `people_check` were skipped for this release. One-time exception.
+- **Publish:** Published `main` `d874642a` → `gh-pages` `0ee69d90` (6540 files, 719.3 MB), without repeating the gate. `verify_live.sh`: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.55".
+- **Follow-ups:** Bot 2 rebases onto the new `main` and uses `v6.7.56` next.
