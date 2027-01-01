@@ -166,7 +166,7 @@ async def run(site, make_ref, do_ch2):
                 STATE="""(function(){var S=FFF_UI.ST,b=S.b;if(!b)return null;
                   function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)return false;
                     for(var q=e;q&&q.nodeType===1;q=q.parentElement){var c=getComputedStyle(q);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<0.05)return false;}return true;}
-                  var m=document.getElementById('mizSprite'),ib=document.getElementById('mizImmBadge'),cr=document.getElementById('mizCrackHp'),rc=document.getElementById('roundLab'),tl=document.getElementById('turnLab');
+                  var m=document.getElementById('mizSprite'),ib=document.getElementById('mizImmBadge'),cr=document.querySelector('#foeRow [data-miz="crack"]'),rc=document.getElementById('roundLab'),tl=document.getElementById('turnLab');
                   var info=window.FFF_MIZUNO&&FFF_MIZUNO()||{};
                   var h=FFF_UI.ST.b.s[0].hand||[],cs=[];
                   document.querySelectorAll('#hand .card').forEach(function(e){var c=h.find(function(c){return String(c.u)===String(e.dataset.u)});var r=e.getBoundingClientRect();if(!c||r.width<=2)return;
@@ -175,7 +175,7 @@ async def run(site, make_ref, do_ch2):
                       if(t&&(t===e||e.contains(t))){cs.push({n:c.n,t:c.t,v:c.v|0,g:c.g|0,dmg:(c.t==='atk')?Math.max(1,(c.v|0)*Math.max(1,c.hits|0)):0,x:x,y:y});found=true;}}});
                   return {n:b.n,turn:b.turn,phase:S.phase,busy:!!S.busy,anim:!!S.anim,over:!!b.over,
                     hp:b.s.map(function(q){return q.hp}),guard:b.s[0].guard|0,buff:b.s[0].buff|0,
-                    shield:info.crackHp,shieldText:cr?(cr.innerText||'').trim():null,mizTurns:info.turns,
+                    shield:info.crackHp,shieldText:cr?(cr.dataset.hp||'').trim():null,mizTurns:info.turns,
                     p2:info.p2,vuln:info.vuln,target:info.target,immune:info.immune,
                     immuneShown:vis(ib)&&(ib.innerText||'').trim()==='IMMUNE',
                     events:(S.events||[]).slice(),log:(S.log||[]).map(function(x){return String(x).replace(/<[^>]*>/g,'')}),

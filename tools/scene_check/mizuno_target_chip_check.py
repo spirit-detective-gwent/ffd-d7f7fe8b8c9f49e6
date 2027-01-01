@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """GG-444: Mizuno / Spirit Crack boss-tier target chips, form-dependent portraits, brackets, HP bar, glow and layout (real taps)."""
-import argparse, asyncio, json, os, sys, traceback
+import argparse, asyncio, json, os, re, sys, traceback
 
 _ap = argparse.ArgumentParser()
 _ap.add_argument('--site', default=os.environ.get('SITE', os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))))
@@ -46,6 +46,9 @@ document.querySelectorAll('#foeRow .miz-chip').forEach(function(c){
   hpData:c.dataset.hp||'',hpTitle:c.title||'',hpAria:c.getAttribute('aria-label')||'',
   hpNow:hpBar?hpBar.getAttribute('aria-valuenow'):'',hpMax:hpBar?hpBar.getAttribute('aria-valuemax'):'',
   hpText:hpText,hpStyleW:hpStyleW,hpH:hpBar?hpBar.getBoundingClientRect().height:0,
+  hpBar:!!hpBar,bars:[...c.querySelectorAll('.mch-hp,.mch-hp u,u,[role=progressbar],.hp')].filter(vis).length,
+  opacity:+getComputedStyle(c).opacity,filter:getComputedStyle(c).filter,disabled:c.disabled,pointer:getComputedStyle(c).pointerEvents,
+  hpRendered:hpBar&&hpFill&&vis(c)&&hpBar.getBoundingClientRect().width>0?hpFill.getBoundingClientRect().width/Math.max(1,hpBar.getBoundingClientRect().width-2*parseFloat(getComputedStyle(hpBar).borderLeftWidth||0))*100:null,
   on:c.classList.contains('on'),form:c.dataset.form,img:getComputedStyle(c.querySelector('i')).backgroundImage,
   plateClip:plate?getComputedStyle(plate).clipPath:'',
   tap:tap.content,brkVis:brkVis,brkAnim:brkAnim,brkCorners:brkCorners,
@@ -56,26 +59,58 @@ document.querySelectorAll('#foeRow .miz-chip').forEach(function(c){
   others.forEach(function(q){var e=document.querySelector(q);if(vis(e)&&hit(rc(c),rc(e)))out.overlaps.push(k+'/'+q);});
  }
 });
+var mainBar=document.querySelector('#fE .fhud .hp'),notch=document.getElementById('mizP2Notch');
+out.sceneCrackHp=vis(document.getElementById('mizCrackHp'));
+out.main={vis:vis(mainBar),text:mainBar?(mainBar.querySelector('.hpn')||{}).textContent:''};
+
+out.notch={vis:vis(notch)};
+if(notch&&mainBar){var nb=notch.getBoundingClientRect(),mb=mainBar.getBoundingClientRect();
+ out.notch.pct=(nb.left+nb.width/2-mb.left)/mb.width*100;out.notch.w=nb.width;out.notch.h=nb.height;
+ out.notch.inside=mainBar.contains(notch)&&nb.top>=mb.top-5&&nb.bottom<=mb.bottom+5;}
 out.bossFilter=getComputedStyle(document.getElementById('mizSprite')||document.body).filter;
 out.crackFilter=getComputedStyle(document.getElementById('mizCrackImg')||document.body).filter;
 return out;}"""
 
-async def ui(F): return await F.pg.evaluate(UI)
+async def ui(F):
+    d = await F.pg.evaluate(UI)
+    if getattr(F, '_p2_threshold', None) is None:
+        with open(os.path.join(SITE, 'index.html'), encoding='utf-8') as f:
+            html = f.read()
+        cfg = html[html.index('var MIZ_CFG = {'):]
+        F._p2_threshold = float(re.search(r'p2Threshold:\s*([0-9.]+)', cfg).group(1))
+    d['threshold'] = F._p2_threshold
+    return d
 
 async def tap_chip(F, kind):
     d = await ui(F)
     c = d['chips'].get(kind)
     if not c or not c['vis']: raise Exception('chip not visible: ' + kind)
     r = c['rect']
+    await start_sound(F)
     await F.tap((r['l'] + r['r']) / 2, (r['t'] + r['b']) / 2)
     await F.pg.wait_for_timeout(350)
+    await end_sound(F, 'plate ' + kind)
+
+async def start_sound(F):
+    await F.evj("""(function(){var a=window.AUDIO;if(!a.__v2orig){a.__v2orig=a.play;a.play=function(n){window.__v2snd.push(n);return a.__v2orig.apply(this,arguments);};}window.__v2snd=[];return 1})()""")
+
+async def end_sound(F, label):
+    sounds = await F.evj("window.__v2snd")
+    check(isinstance(sounds, list) and sounds.count('ui_sel') == 1, label + f': tap plays ui_sel once ({sounds})')
+
+async def field_tap(F, kind):
+    await start_sound(F)
+    await F.target(kind)
+    await end_sound(F, 'field ' + kind)
 
 def gold(f): return '255, 207, 64' in (f or '') or '255, 229, 138' in (f or '')
 
 def hp_bar_matches(chip, hp, mx):
     want = max(0.0, min(100.0, hp / (mx or 1) * 100.0))
     got = float((chip['hpStyleW'] or '0').rstrip('%') or 0)
-    return abs(got - want) <= 0.6 and chip['hpData'] == f'{int(hp)}/{int(mx)}' and f'{int(hp)}/{int(mx)}' in chip['hpTitle'] and f'{int(hp)}/{int(mx)}' in chip['hpAria'] and chip['hpText'] == ''
+    rendered = chip.get('hpRendered')
+    if chip['vis'] and (rendered is None or abs(rendered - want) > 2): return False
+    return abs(got - want) <= 0.6 and str(chip['hpNow']) == str(int(hp)) and str(chip['hpMax']) == str(int(mx)) and chip['hpData'] == f'{int(hp)}/{int(mx)}' and f'{int(hp)}/{int(mx)}' in chip['hpTitle'] and f'{int(hp)}/{int(mx)}' in chip['hpAria'] and chip['hpText'] == ''
 
 async def verify(F, label, target=None, layouts=True):
     await F.pg.wait_for_timeout(250)
@@ -88,7 +123,26 @@ async def verify(F, label, target=None, layouts=True):
     alive = info['crackHp'] > 0
     want = target or ('crack' if alive and info['target'] == 'crack' else 'boss')
     check(b['vis'] and b['name'] == 'Mizuno', label + ': Mizuno chip visible and named Mizuno')
-    check(hp_bar_matches(b, info['hp'], info['max']), label + f": Mizuno slim HP bar tracks {info['hp']}/{info['max']} (w={b['hpStyleW']}, text={b['hpText']!r})")
+    check(not b['hpBar'] and b['bars'] == 0, label + ': Mizuno plate has no HP bar')
+    main_want = f"{int(info['hp'])} / {int(info['max'])}"
+    check(d['main']['vis'] and d['main']['text'] == main_want, label + f": main Mizuno HP bar shows numbers ({d['main']['text']})")
+    check(not d['sceneCrackHp'], label + ': in-scene Crack HP bar is gone or hidden')
+    n = d['notch']; nwant = max(0, min(100, d['threshold'] / (info['max'] or 1) * 100))
+    if info['p2']:
+        check(not n['vis'], label + ': Phase 2 notch hidden in Phase 2')
+    else:
+        check(n['vis'] and n.get('inside') and abs(n['pct'] - nwant) <= 1.0 and n['w'] <= 4 and n['h'] > 2 * n['w'],
+              label + f": Phase 2 notch at {d['threshold']}/{info['max']} ({n})")
+    faded_ok = True
+    for k, v in ch.items():
+        if not v['vis']: continue
+        if k == want:
+            faded_ok = faded_ok and abs(v['opacity'] - 1) < .01 and v['filter'] == 'none'
+        else:
+            faded_ok = faded_ok and .70 <= v['opacity'] <= .75 and v['tappable'] and not v['disabled'] and v['pointer'] != 'none'
+        faded_ok = faded_ok and abs(v['rect']['w'] - 124) <= 1 and abs(v['rect']['h'] - 54) <= 1
+    check(faded_ok, label + f": {want} plate full brightness; other plate faded but clickable; same footprint " +
+          str({k: (v['opacity'], v['filter'], v['tappable'], round(v['rect']['w']), round(v['rect']['h'])) for k, v in ch.items()}))
     check('polygon(' in b['plateClip'] and b['rect']['w'] <= 125 and b['rect']['h'] <= 55, label + f": angled plate same footprint ({b['rect']['w']:.0f}x{b['rect']['h']:.0f})")
     if alive:
         check(c['vis'] and c['name'] == 'Spirit Crack', label + ': Spirit Crack chip visible')
@@ -177,13 +231,28 @@ async def main():
             await tap_chip(F, 'crack')
             await verify(F, 'portrait Crack chip', 'crack')
 
-            await F.target('boss')
+            await field_tap(F, 'boss')
             await verify(F, 'portrait tap Mizuno sprite', 'boss')
-            await F.target('crack')
+            await field_tap(F, 'crack')
             await verify(F, 'portrait tap Crack', 'crack')
             await overlays(F, 'portrait')
 
+            bonus = await F.evj("""(function(){var had=Object.prototype.hasOwnProperty.call(SAVE,'libTally'),old=SAVE.libTally,e=FFF_UI.ST.b.s[1];
+              window.__v2hp={max:e.max,threshold:__bev('MIZ_CFG.p2Threshold')};
+              try{SAVE.libTally={lost:['v2a','v2b'],pages:0};var f=hushBossFeed('lib');
+                FFF_UI.pv.hp(window.__v2hp.max+f.hp);return {bonus:f.hp,max:e.max};}
+              finally{if(had)SAVE.libTally=old;else delete SAVE.libTally;}
+              })()""")
+            check(isinstance(bonus, dict) and bonus.get('bonus', 0) > 0, f'lost-student bonus available ({bonus})')
+            await verify(F, 'portrait lost-student bonus', 'crack')
+            original_threshold = F._p2_threshold
+            await F.evj("__bev('MIZ_CFG.p2Threshold=30;mizSync();1')")
+            F._p2_threshold = 30
+            await verify(F, 'portrait changed threshold config', 'crack')
             await layout(F, 'landscape', 844, 390)
+            await verify(F, 'landscape changed max and threshold', 'crack')
+            await F.evj("(function(){__bev('MIZ_CFG.p2Threshold='+window.__v2hp.threshold);FFF_UI.pv.hp(window.__v2hp.max);return 1})()")
+            F._p2_threshold = original_threshold
             await verify(F, 'landscape Crack', 'crack')
             await shot(F, 'landscape_crack')
             await tap_chip(F, 'boss')

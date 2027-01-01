@@ -2468,12 +2468,6 @@ svg.opntrail.st polyline.sa{--d:-8px}svg.opntrail.st polyline.sb{--d:8px}svg.opn
 #mizCrackImg{position:absolute;left:0;top:0;width:110px;height:48px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 8px rgba(145,75,235,.6));transition:transform .12s ease,filter .14s ease}
 #mizCrack.shattered #mizCrackImg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));opacity:.78}
 #mizCrack.hit #mizCrackImg{filter:brightness(2.6) drop-shadow(0 0 12px #f0d8ff);transform:scale(1.08)}
-#mizCrackHp{position:absolute;left:50%;top:49px;transform:translateX(-50%);min-width:62px;padding:2px 6px 3px;border-radius:7px;background:rgba(16,11,28,.88);border:1px solid rgba(182,126,255,.65);box-shadow:0 2px 6px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
-#mizCrack.shattered #mizCrackHp{opacity:0;transition:opacity .3s ease}
-#mizCrackHp .mct{font:700 10px/1 system-ui,-apple-system,sans-serif;color:#efe2ff;letter-spacing:.3px;text-shadow:0 1px 2px #000}
-#mizCrackHp .mcb{width:50px;height:4px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
-#mizCrackHp .mcf{height:100%;width:100%;background:linear-gradient(90deg,#9b5cff,#d6a4ff);transition:width .18s ease}
-#mizCrack.dmg #mizCrackHp .mcf{background:linear-gradient(90deg,#e066ff,#ffb870)}
 .miz-wave{position:absolute;left:195px;top:148px;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid rgba(205,145,255,.95);box-shadow:0 0 18px rgba(155,75,255,.9);pointer-events:none;z-index:9;animation:mizWave .62s cubic-bezier(.15,.7,.25,1) forwards}
 .miz-beam{position:absolute;left:181px;top:144px;width:28px;height:376px;border-radius:14px;background:linear-gradient(90deg,rgba(98,28,185,.2),rgba(175,92,255,.95) 28%,#f6eaff 50%,rgba(175,92,255,.95) 72%,rgba(98,28,185,.2));box-shadow:0 0 22px rgba(162,74,255,.95),0 0 42px rgba(110,32,200,.7);transform-origin:50% 0;pointer-events:none;z-index:10;animation:mizBeam .46s ease-out forwards}
 .miz-orb{position:absolute;left:177px;top:134px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#e6c2ff 30%,#9640ff 65%,rgba(70,15,150,0) 100%);box-shadow:0 0 22px #c57bff,0 0 38px rgba(135,45,235,.9);pointer-events:none;z-index:11;animation:mizOrb .34s cubic-bezier(.25,.6,.35,1) forwards}
@@ -7328,6 +7322,16 @@ html #game #stage #foeRow.boss-chips .boss-chip.down{opacity:.35;filter:grayscal
 html #game.foe-mb_lib.miz-on #stage #foeRow.boss-chips .boss-chip.mch-hidden{display:none!important}
 html #game.p1-lock #foeRow .boss-chip,html #game.vfinal #foeRow .boss-chip{pointer-events:none!important}
 html #game.cucam #stage #foeRow.boss-chips{filter:blur(3px) brightness(.6)}
+html #game #stage #foeRow.miz-chips .boss-chip.mch-boss .mch-name{top:20px}
+html #game.foe-mb_lib.miz-on #stage #foeRow.miz-chips .boss-chip{opacity:1;transition:opacity .15s ease}
+html #game.foe-mb_lib.miz-on #stage #foeRow.miz-chips .boss-chip.mch-faded:not(.down){opacity:.72}
+html #game.foe-mb_lib.miz-on #fE .fhud .hp{overflow:visible}
+html #game.foe-mb_lib.miz-on #fE .hp #mizP2Notch{position:absolute;top:-3px;bottom:-3px;width:2px;transform:translateX(-50%);background:linear-gradient(to bottom,#fff 0,#fff 9px,rgba(255,255,255,.45) 9px,rgba(255,255,255,.45) calc(100% - 9px),#fff calc(100% - 9px),#fff 100%);filter:drop-shadow(0 0 1px #12051f) drop-shadow(0 0 1px #12051f);z-index:1;pointer-events:none}
+html #game.foe-mb_lib.miz-on #fE .hp .hpn{z-index:2}
+html #game.miz-p2 #mizP2Notch,html #game:not(.miz-on) #mizP2Notch{display:none!important}
+@media (max-width:340px) and (orientation:portrait), (max-width:600px) and (orientation:landscape){
+ html #game #stage #foeRow.miz-chips .boss-chip.mch-boss .mch-name{top:17px}
+}
 #mizStage.tgt-boss #mizSprite:not(.ko){filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 14px rgba(255,207,64,.8)) drop-shadow(0 0 6px rgba(255,207,64,.95))}
 #mizCrack.targeted:not(.shattered) #mizCrackImg{filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 14px rgba(255,207,64,.8)) drop-shadow(0 0 6px rgba(255,207,64,.95))}
 #mizCrack.p2big.targeted:not(.shattered) #mizCrackImg{filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 14px rgba(255,207,64,.8)) drop-shadow(0 0 6px rgba(255,207,64,.95)) drop-shadow(0 0 10px rgba(255,60,110,.65))}
@@ -12850,6 +12854,7 @@ function mizSetPose(pose) {
 }
 /* GG-444: visual target indicators only; chip taps reuse the existing sprite and Crack handlers. */
 function mizChipsClear() {
+  var notch = $('#mizP2Notch'); if (notch) notch.remove();
   var row = $('#foeRow'); if (!row || (!row.classList.contains('miz-chips') && !row.classList.contains('boss-chips'))) return;
   if (row._mizSwapT) { clearTimeout(row._mizSwapT); row._mizSwapT = 0; }
   row._mizAlive = undefined; row._mizPlace = '';
@@ -12904,7 +12909,7 @@ function mizChipsSync() {
         '<span class="bch-plate" aria-hidden="true"></span><i></i>' +
         (kind === 'boss' ? '<em class="mch-imm-badge">IMMUNE</em>' : '') +
         '<b class="mch-name">' + name + '</b>' +
-        '<span class="mch-hp" role="progressbar" aria-valuemin="0"><u></u></span>' +
+        (kind === 'crack' ? '<span class="mch-hp" role="progressbar" aria-valuemin="0"><u></u></span>' : '') +
         '<span class="bch-brk" aria-hidden="true"><s class="tl"></s><s class="tr"></s><s class="bl"></s><s class="br"></s></span>');
       c.type = 'button'; c.dataset.miz = kind;
       c.onclick = function (e) {
@@ -12936,14 +12941,17 @@ function mizChipsSync() {
     var imm = kind === 'boss' && alive && !MZB.ko;
     var name = kind === 'boss' ? 'Mizuno' : 'Spirit Crack';
     var key = [hp, max, down, on, imm, human].join('|');
+    c.classList.toggle('mch-faded', alive && !MZB.ko && !on);
     if (c._mizKey === key) return;
     c._mizKey = key;
     var pct = Math.max(0, Math.min(100, hp / (max || 1) * 100));
     var hpEl = c.querySelector('.mch-hp');
-    hpEl.querySelector('u').style.width = pct + '%';
-    hpEl.setAttribute('aria-valuenow', String(hp));
-    hpEl.setAttribute('aria-valuemax', String(max));
-    hpEl.setAttribute('aria-label', name + ' HP ' + hp + ' of ' + max);
+    if (hpEl) {
+      hpEl.querySelector('u').style.width = pct + '%';
+      hpEl.setAttribute('aria-valuenow', String(hp));
+      hpEl.setAttribute('aria-valuemax', String(max));
+      hpEl.setAttribute('aria-label', name + ' HP ' + hp + ' of ' + max);
+    }
     c.dataset.hp = hp + '/' + max;
     c.title = name + ' (' + hp + '/' + max + ' HP' + (imm ? ', IMMUNE' : down && kind === 'crack' ? ', shattered' : '') + ')';
     c.classList.toggle('on', on); c.classList.toggle('down', down); c.classList.toggle('mch-imm', imm);
@@ -12957,11 +12965,27 @@ function mizChipsSync() {
   var pk = [innerWidth, innerHeight, stg ? stg.clientWidth : 0, stg ? stg.clientHeight : 0, alive].join('|');
   if (row._mizPlace !== pk) { row._mizPlace = mizChipsPlace() === false ? '' : pk; }
 }
+function mizNotchSync() {
+  if (!mizIsOn()) return;
+  var bar = $('#fE .fhud .hp'); if (!bar) return;
+  var n = $('#mizP2Notch');
+  if (MZB.p2) { if (n) n.remove(); return; }
+  var v = ST.view && ST.view[1] ? ST.view[1] : ST.b.s[1];
+  if (!v || !v.max) return;
+  if (!n) {
+    n = document.createElement('span'); n.id = 'mizP2Notch';
+    n.setAttribute('role', 'img');
+    n.setAttribute('aria-label', 'Phase 2 at ' + MIZ_CFG.p2Threshold + ' HP');
+    bar.insertBefore(n, bar.querySelector('.hpn'));
+  }
+  var left = Math.max(0, Math.min(100, MIZ_CFG.p2Threshold / v.max * 100)) + '%';
+  if (n.style.left !== left) n.style.left = left;
+}
 function mizSync() {
   if (!mizIsOn()) return;
   try { mizTellSync(); mizP2KneelSync(); } catch (eTs) {}
   try { mizAoiCalloutCheck(); } catch (eAc2) {}
-  var cr = $('#mizCrack'), ci = $('#mizCrackImg'), ct = $('#mizCrackHp .mct'), cf = $('#mizCrackHp .mcf'), br = $('#mizBossRing'), ib = $('#mizImmBadge');
+  var cr = $('#mizCrack'), ci = $('#mizCrackImg'), br = $('#mizBossRing'), ib = $('#mizImmBadge');
   var alive = MZB.crackHp > 0;
   if (cr) {
     cr.classList.toggle('shattered', !alive);
@@ -12972,14 +12996,13 @@ function mizSync() {
       var csrc = !alive ? MIZ_ART.cShat : MZB.crackHp <= 6 ? MIZ_ART.cDmg : MIZ_ART.cIdle;
       if (ci.getAttribute('src') !== csrc) ci.setAttribute('src', csrc);
     }
-    if (ct) ct.textContent = MZB.crackHp + '/' + MZB.crackMax;
-    if (cf) cf.style.width = Math.max(0, Math.round(MZB.crackHp / MZB.crackMax * 100)) + '%';
   }
   if (br) br.classList.toggle('on', !MZB.ko && (!alive || MZB.target === 'boss'));
   if (ib) ib.classList.toggle('off', !alive || !!MZB.ko);
   var sp = $('#mizSprite');
   if (sp && MZB.pose === 'kneel' && root.FFF_BRUISE) { var ksrc = root.FFF_BRUISE.subbossUrl(MIZ_ART.kneel, 'mizuno_kneeling_vulnerable.webp'); if (sp.getAttribute('src') !== ksrc) sp.setAttribute('src', ksrc); }
   if (sp && MZB.ko) sp.classList.add('ko');
+  mizNotchSync();
   mizChipsSync();
 }
 function mizInit() {
@@ -13000,7 +13023,6 @@ function mizInit() {
     '<button id="mizCrack" type="button" aria-label="Target Spirit Crack">' +
       '<div id="mizCrackRing"></div>' +
       '<img id="mizCrackImg" src="' + MIZ_ART.cIdle + '" alt="">' +
-      '<div id="mizCrackHp"><span class="mct">12/12</span><span class="mcb"><i class="mcf"></i></span></div>' +
     '</button>';
   stg.appendChild(wrap);
   $('#mizCrack').onclick = function (e) {
@@ -13326,6 +13348,7 @@ async function mizPhase2() {
   var b = ST.b;
   MZB.p2 = true;
   try { var _g2 = $('#game'); if (_g2) _g2.classList.add('miz-p2'); } catch (eP2c) {}
+  mizNotchSync();
   MZB.vuln = 0;
   MZB.punish = false;
   MZB.recover = 0;
@@ -13753,6 +13776,7 @@ function mizP2AmbientOn() {
 function mizP2KneelSync() { var l = document.getElementById('mizP2'); if (l && MZB) l.classList.toggle('kneel', !(MZB.crackHp > 0)); }
 function mizFxCleanup() {
   mizChipsClear();
+  var oldNotch = $('#mizP2Notch'); if (oldNotch) oldNotch.remove();
   ['mizFx', 'mizFxTop', 'mizP2', 'mizTell', 'mizMarks', 'mizAoiCap'].forEach(function (id) { var e = document.getElementById(id); if (e) e.remove(); });
   var st = $('#stage'); if (st) { st.style.transform = ''; st.style.translate = ''; st.style.transformOrigin = ''; st.classList.remove('miz-push'); }
 }
