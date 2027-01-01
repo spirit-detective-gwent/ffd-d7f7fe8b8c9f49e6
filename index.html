@@ -7298,37 +7298,40 @@ body:has(#wenh.gg291.on) > #toast{z-index:90;}
 #wenh.gg291 .g291-ecard{margin:5px 0}
 @container (max-width:58px){.card.smi .smi-badge small{display:none}.card.smi .smi-badge b{font-size:17cqw;margin-top:0}}
 /* GG-444: Mizuno and Spirit Crack use the standard foe profile row */
-html #game.foe-mb_lib.miz-on #fE .fside{z-index:10;pointer-events:none}
-html #game.foe-mb_lib.miz-on #fE #foeRow.miz-chips{display:flex;align-items:flex-start;justify-content:flex-end;gap:5px;padding-top:12px;margin-right:0;pointer-events:none;box-sizing:border-box}
-html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{position:relative;flex:0 0 auto;width:60px;height:66px;min-width:0;margin:0;padding:0;overflow:visible;pointer-events:auto;cursor:pointer;touch-action:manipulation;box-sizing:border-box;color:#fff;background:#3a2758}
-html #game #fE #foeRow .miz-chip>i{inset:2px 2px 24px;background-size:contain;background-position:50% 50%;border-radius:8px 8px 0 0}
-html #game #fE #foeRow .miz-chip.mch-boss>i{background-image:url('assets/ch1-bosses/mizuno/mizuno_corrupted_sprite.webp');background-size:auto 185%;background-position:50% 0}
-html #game #fE #foeRow .miz-chip.mch-crack>i{background-image:url('assets/ch1-bosses/mizuno/crack_idle.webp')}
-html #game #fE #foeRow .miz-chip .mch-name{position:absolute;left:2px;right:2px;bottom:13px;height:11px;font:800 8px/11px system-ui,-apple-system,sans-serif;text-align:center;white-space:nowrap;color:#fff;background:rgba(16,11,28,.92);pointer-events:none;letter-spacing:-.15px}
-html #game #fE #foeRow .miz-chip .mch-hp{position:absolute;left:4px;right:4px;bottom:3px;height:10px;border-radius:3px;background:#3a0d14;overflow:hidden;text-align:center;pointer-events:none}
+html #game.foe-mb_lib.miz-on #fE{z-index:10}
+html #game.foe-mb_lib.miz-on #fE #foeRow.miz-chips{position:absolute;display:flex;align-items:flex-start;justify-content:flex-end;gap:6px;width:max-content;margin:0;padding:0;z-index:10;pointer-events:none;box-sizing:border-box;right:auto;bottom:auto}
+html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{position:relative;flex:0 0 auto;width:116px;height:52px;min-width:0;margin:0;padding:0;overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation;box-sizing:border-box;color:#fff;background:#1a1530;border-radius:10px}
+html #game #fE #foeRow .miz-chip>i{inset:2px auto 2px 2px;width:38px;background-repeat:no-repeat;border-radius:8px 0 0 8px;background-color:#684393}
+html #game #fE #foeRow .miz-chip.mch-boss>i{background-image:url('assets/ch1-bosses/mizuno/mizuno_corrupted_sprite.webp');background-size:78px auto;background-position:50% 3%}
+html #game #fE #foeRow .miz-chip.mch-boss.mch-human>i{background-image:url('assets/ch1-bosses/mizuno/mizuno_kneeling_vulnerable.webp');background-size:72px auto;background-position:30% 0}
+html #game #fE #foeRow .miz-chip.mch-crack>i{background-image:url('assets/ch1-bosses/mizuno/crack_idle.webp');background-size:auto 54px;background-position:50% 50%}
+html #game #fE #foeRow .miz-chip .mch-name{position:absolute;left:41px;right:2px;top:14px;height:13px;font:800 10px/13px system-ui,-apple-system,sans-serif;text-align:center;white-space:nowrap;color:#fff;pointer-events:none;letter-spacing:-.2px}
+html #game #fE #foeRow .miz-chip .mch-hp{position:absolute;left:43px;right:5px;top:31px;bottom:auto;height:13px;border-radius:3px;background:#3a0d14;overflow:hidden;text-align:center;pointer-events:none}
 html #game #fE #foeRow .miz-chip .mch-hp u{position:absolute;inset:0 auto 0 0;height:100%;background:linear-gradient(90deg,#c93645,#d97735);text-decoration:none}
-html #game #fE #foeRow .miz-chip .mch-hp b{position:relative;display:block;font:800 8px/10px system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
-html #game #fE #foeRow .miz-chip.mch-imm>i{box-shadow:inset 0 -1px 0 rgba(188,132,255,.8)}
-html #game #fE #foeRow .miz-chip .mch-imm-badge{display:none;position:absolute;left:3px;top:3px;padding:1px 3px;border-radius:4px;background:rgba(28,14,48,.92);border:1px solid rgba(188,132,255,.75);color:#e6ccff;font:700 7px/1 system-ui,sans-serif;letter-spacing:.2px;pointer-events:none;z-index:2}
+html #game #fE #foeRow .miz-chip .mch-hp b{position:relative;display:block;font:800 9px/13px system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
+html #game #fE #foeRow .miz-chip .mch-imm-badge{display:none;position:absolute;left:57px;top:2px;padding:0 4px;border-radius:4px;background:rgba(28,14,48,.92);border:1px solid rgba(188,132,255,.75);color:#e6ccff;font:700 7px/9px system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none;z-index:2}
 html #game #fE #foeRow .miz-chip.mch-imm .mch-imm-badge{display:block}
-html #game #fE #foeRow .miz-chip.on{box-shadow:inset 0 0 0 2px #ffcf40,0 0 0 1px #ffcf40,0 0 12px rgba(255,200,60,.7);background:#4c382e}
-html #game #fE #foeRow .miz-chip.on::before{content:"TAP";position:absolute;top:-12px;left:50%;transform:translateX(-50%);font:900 9px/10px system-ui;letter-spacing:1.5px;color:#1a0d00;background:#ffcf40;padding:0 6px;border-radius:8px;z-index:5;pointer-events:none}
+html #game #fE #foeRow .miz-chip.on{box-shadow:inset 0 0 0 2px #ffcf40,0 0 12px rgba(255,200,60,.7);background:#3b2b2b}
+html #game #fE #foeRow .miz-chip{overflow:visible}
+html #game #fE #foeRow .miz-chip.on::before{content:"TAP";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font:900 9px/11px system-ui;letter-spacing:1.5px;color:#1a0d00;background:#ffcf40;padding:0 7px;border-radius:8px;z-index:5;pointer-events:none}
+html #game #fE #foeRow .miz-chip.mch-imm.on .mch-imm-badge{left:43px}
 html #game #fE #foeRow .miz-chip.down{opacity:.35;filter:grayscale(1);pointer-events:none;cursor:default}
 html #game #fE #foeRow .miz-chip.down::after{content:none}
-#game.p1-lock #foeRow .miz-chip,#game.vfinal #foeRow .miz-chip{pointer-events:none!important}
+html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip.mch-hidden{display:none!important}
+html #game.p1-lock #foeRow .miz-chip,html #game.vfinal #foeRow .miz-chip{pointer-events:none!important}
 #mizStage.tgt-boss #mizSprite:not(.ko){filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 14px rgba(255,207,64,.8)) drop-shadow(0 0 6px rgba(255,207,64,.95))}
 #mizCrack.targeted:not(.shattered) #mizCrackImg{filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 14px rgba(255,207,64,.8)) drop-shadow(0 0 6px rgba(255,207,64,.95))}
 #mizCrack.p2big.targeted:not(.shattered) #mizCrackImg{filter:drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 14px rgba(255,207,64,.8)) drop-shadow(0 0 6px rgba(255,207,64,.95)) drop-shadow(0 0 10px rgba(255,60,110,.65))}
 #mizCrack.targeted.hit #mizCrackImg,#mizCrack.p2big.targeted.hit #mizCrackImg{filter:brightness(1.8) drop-shadow(0 0 12px rgba(255,207,64,.9))}
 #mizBossRing.on{background:radial-gradient(closest-side,rgba(255,215,90,.65),rgba(255,140,40,.25) 60%,transparent);box-shadow:0 0 18px #ffcf40,inset 0 0 6px rgba(255,212,110,.45)}
 #mizCrack.targeted #mizCrackRing{border-color:rgba(255,207,64,.96);background:radial-gradient(closest-side,rgba(255,215,90,.35),transparent);box-shadow:0 0 18px rgba(255,207,64,.8),inset 0 0 8px rgba(255,207,64,.4)}
-@media (orientation:landscape) and (max-height:500px){
- html #game.foe-mb_lib.miz-on #fE #foeRow.miz-chips{padding-top:12px;margin-right:0}
- html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{width:62px;height:57px}
-}
-@media (max-width:340px) and (orientation:portrait){
- html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{width:49px;height:60px}
- html #game #fE #foeRow .miz-chip .mch-name{font-size:7px}
+@media (max-width:340px) and (orientation:portrait), (max-width:600px) and (orientation:landscape){
+ html #game.foe-mb_lib.miz-on #fE #foeRow.miz-chips{gap:4px}
+ html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{width:104px;height:48px}
+ html #game #fE #foeRow .miz-chip>i{width:30px}
+ html #game #fE #foeRow .miz-chip .mch-name{left:32px;font-size:9px}
+ html #game #fE #foeRow .miz-chip .mch-hp{left:34px;top:29px}
+ html #game #fE #foeRow .miz-chip .mch-imm-badge{left:48px}
 }
 </style>
 
@@ -12834,12 +12837,41 @@ function mizSetPose(pose) {
     if (sp.getAttribute('src') !== src) sp.setAttribute('src', src);
   }
   if (au) au.classList.toggle('on', pose === 'corrupt' || pose === 'blast');
+  if ($('#foeRow.miz-chips') && mizIsOn()) mizChipsSync();
 }
 /* GG-444: visual target indicators only; chip taps reuse the existing sprite and Crack handlers. */
 function mizChipsClear() {
   var row = $('#foeRow'); if (!row || !row.classList.contains('miz-chips')) return;
-  row.innerHTML = ''; row.classList.remove('miz-chips'); row.style.display = 'none';
+  row.innerHTML = ''; row.classList.remove('miz-chips'); row.style.display = 'none'; row.style.left = ''; row.style.top = '';
 }
+function mizChipsPlace() {
+  if (!mizIsOn()) return;
+  var row = $('#foeRow'), stage = $('#stage');
+  if (!row || !stage || !row.classList.contains('miz-chips')) return;
+  var op = row.offsetParent; if (!op) return;
+  var sr = stage.getBoundingClientRect(), or = op.getBoundingClientRect();
+  if (!sr.width || !or.width) return;
+  var sc = or.width / (op.offsetWidth || or.width) || 1;
+  var w = row.offsetWidth, land = innerWidth > innerHeight && innerHeight <= 500;
+  var x, y;
+  if (land) {
+    var ph = $('#fP .fhud'), eh = $('#fE .fhud');
+    var pr = ph ? ph.getBoundingClientRect() : sr, er = eh ? eh.getBoundingClientRect() : sr;
+    x = (pr.right + er.left) / 2 - w * sc / 2;
+    y = sr.top + 14 * sc;
+  } else if (innerWidth > innerHeight) {
+    x = sr.right - (w + 34) * sc;
+    y = sr.top + 14 * sc;
+  } else {
+    x = sr.right - (w + 12) * sc;
+    y = sr.top + 14 * sc;
+  }
+  var left = Math.round((x - or.left) / sc - op.clientLeft + op.scrollLeft) + 'px';
+  var top = Math.round((y - or.top) / sc - op.clientTop + op.scrollTop) + 'px';
+  if (row.style.left !== left) row.style.left = left;
+  if (row.style.top !== top) row.style.top = top;
+}
+window.addEventListener('resize', function () { if (mizIsOn()) { mizChipsPlace(); requestAnimationFrame(mizChipsPlace); } });
 function mizChipsSync() {
   if (!mizIsOn()) return;
   var alive = MZB.crackHp > 0;
@@ -12873,18 +12905,25 @@ function mizChipsSync() {
     var hp = Math.max(0, kind === 'boss' ? view.hp : MZB.crackHp);
     var max = kind === 'boss' ? view.max : MZB.crackMax;
     var down = kind === 'boss' ? !!MZB.ko : !alive;
+    var human = kind === 'boss' && (MZB.pose === 'kneel' || !alive);
     var on = target === kind;
     var imm = kind === 'boss' && alive && !MZB.ko;
     var name = kind === 'boss' ? 'Mizuno' : 'Spirit Crack';
-    var key = [hp, max, down, on, imm].join('|');
+    var key = [hp, max, down, on, imm, human].join('|');
     if (c._mizKey === key) return;
     c._mizKey = key;
     c.querySelector('.mch-hp u').style.width = Math.max(0, Math.min(100, hp / (max || 1) * 100)) + '%';
     c.querySelector('.mch-hp b').textContent = hp + '/' + max;
     c.classList.toggle('on', on); c.classList.toggle('down', down); c.classList.toggle('mch-imm', imm);
+    c.classList.toggle('mch-human', human);
+    c.classList.toggle('mch-hidden', kind === 'crack' && !alive);
+    c.dataset.form = kind === 'crack' ? 'crack' : human ? 'human' : 'monster';
     c.setAttribute('aria-pressed', on ? 'true' : 'false');
     c.setAttribute('aria-label', 'Target ' + name + ', ' + hp + '/' + max + ' HP' + (imm ? ', IMMUNE' : down && kind === 'crack' ? ', shattered' : ''));
   });
+  var stg = $('#stage');
+  var pk = [innerWidth, innerHeight, stg ? stg.clientWidth : 0, stg ? stg.clientHeight : 0, alive].join('|');
+  if (row._mizPlace !== pk) { row._mizPlace = pk; mizChipsPlace(); }
 }
 function mizSync() {
   if (!mizIsOn()) return;
