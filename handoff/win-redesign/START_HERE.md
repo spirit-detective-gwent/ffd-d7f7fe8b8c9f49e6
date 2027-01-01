@@ -786,3 +786,22 @@ Exact existing `VLINE` text. These 24 clips must be kept.
 
 — Gwent Game
 
+
+---
+
+## I. ALSO IN THIS PR: Library sparkle + Ambient Life review (Ernest, Dec 31 10:42 PM)
+
+Review the Library building (all Library rooms, Chapter 1) and fix anything that breaks these existing rules. **Don't invent new sparkle behavior.** Follow the rules already written:
+
+**Sparkle tiers** (docs/BUILDING_STANDARD.md, the Dec 14 2026 "Doors and sparkles" rule and `visible_interactable_stars`; docs/BOT_PLAYBOOK.md GG-271):
+- Ordinary interactables and optional lore props use the **light** sparkle (the `look` kind): subtle, but clearly visible on a phone, never an invisible speck, and never permanently hidden by `glintSeen()` before its objective is done.
+- Only an **active quest objective's target** (quest-critical item/spot) gets the stronger medium-heavy **`quest`** sparkle (`FFF_GLINT.quest(key, true)`, a quest-marked tag, or the tracked objective's own spot). When the objective is done it drops back to light or none.
+- Every sparkle sits on its own hotspot.
+- **Doors never get a sparkle, marker, chip or talk bubble** (street entrances, inner doors, stairwells).
+- Chapter 1 first-aid kits stay (and keep their sparkle).
+
+**DO NOT TOUCH the Collector Card sparkle.** The Shōnen Showdown Collector Card pickups (`SS_CARD_SPOTS`) use the dedicated **`'card'`** glint (radius 8.6 px, 0.95 alpha, about a 58% duty cycle; see docs/REGRESSION_LEDGER.md RL-02). Ernest loves it as it is. Don't change its kind, size, alpha, timing or placement, and don't fold it into the light/quest tiers. `tools/scene_check/pickup_prop_check.py` must still pass.
+
+**Ambient Life** (docs/REGRESSION_LEDGER.md RL-19): the Library card-battle backdrop (`lib_hall`) keeps its `window.BFX.AMBIENT` layers on `#bfxA` (window leaves, desk papers, sunbeam motes, floor glint, desk-lamp glow) and its softened floor glare. Check that every Library battle stage that should be in `window.BFX.AMBIENT` is, and that nothing in this PR (the new transition/blur or the results overlay) hides, freezes or covers those layers. `tools/scene_check/battle_ambient_check.py` and `tools/smog_check/indoor_smog_check.py` must pass.
+
+**Deliverables for this section:** a short table of every Library interactable showing its sparkle kind before and after (and why), a screenshot sheet of the Library rooms at 390×844, and passing `building_check` (Library rooms), `doors/no_marker_on_doors`, `pickup_prop_check.py` and `battle_ambient_check.py`. Show Ernest the before/after table before merging if any sparkle changes.
