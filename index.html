@@ -38214,11 +38214,33 @@ function libUnplug(id) { var S = libS(), s = W.libN[id]; W.dlg = true; AU.play('
     var n = libUnp(); W.dlg = false; if (libCollectDue()) { libCollectStart(); return; } /* stakes: the Collection comes at the FIRST unplug */ /* sun3-dread-lib E4 */ if (n < 3) { if (typeof comment === 'function') comment(sayFill(SAY.hint.unplug_n, { n: n })); else toast('Unplugged ' + n + '/3.'); return; }
     scene(null, LIB_SC.unp_all, /* v4.37: the library's one decision is the Mizuno one, after the fight */ function () { if (typeof sayKey === 'function') sayKey('hint', 'unplug_done'); else toast('The west door\u2019s clear. Mizuno\u2019s back there.'); }); }); }
 /* after the Mizuno fight (from back(), before the relay scene): the lamp shatters, the gates unchain, he kneels */
+/* Post-Mizuno: Hina, Mio and Rin get out before the fight or when the lamp breaks, unless Lost.
+   Kenta must have been rescued; Yuto is in the Storehouse unless he was rescued. Sota does not count here. */
+function libPostNurseStudents() {
+  var S = libS(), h = S.hush && S.hush.roll || {}, T = SAVE.libTally;
+  return ['hina', 'mio', 'kenta', 'yuto', 's_pony'].filter(function (id) {
+    var k = id === 'mio' ? 's_mio' : id;
+    if (libLostId(id) || h[k] === 'lost' || (T && T.lost && T.lost.indexOf(k) >= 0)) return false;
+    if (id === 'kenta') return !!S.kenta;
+    if (id === 'yuto') {
+      var field = SAVE.dg && SAVE.dg.field && SAVE.dg.field.hush;
+      return !!(h.yuto === 'saved' || (T && T.saved && T.saved.indexOf('yuto') >= 0) ||
+                (field && field.roll && field.roll.yuto === 'saved'));
+    }
+    return true;
+  });
+}
 function libLampLines(kind) {
   if (kind === 'post') {
     var L = LIB_SC.post.map(function (q) { return q.slice(); }).filter(function (q) {
       return !(q[0] === '' && /An earring, old glass\./.test(q[1] || '') && !gearLampHint());
     });
+    if (!libPostNurseStudents().length) {
+      L = L.map(function (q) {
+        if (q[0] === 'aoi' && q[1] === 'Not yet. The students we freed have nowhere safe but the Nurse\u2019s Office. We make sure they get there first.') q[1] = 'Not yet. Arai-kun\u2019s the only one who made it out. We get him to the Nurse\u2019s Office first.';
+        return q;
+      });
+    }
     return libPostTally(L);
   }
   return [['', '<p class="dim">' + (gearLampHint() ? 'Mizuno is out cold on the Archive floor. Something glints by the east wall.' : 'Mizuno is out cold on the Archive floor.') + '</p>']];
@@ -38338,6 +38360,7 @@ var LIB_SC = {
     ['gouki', 'Hurry on over, Kazan. I get hungry when I wait.', { pa: 1, mood: 'glare' }],
     ['aoi', 'He\u2019s leading us straight into her hall.', { mood: 'neutral' }],
     ['ryo', 'Good. Then we shut her drum off next.', { mood: 'angry' }],
+    ['aoi', 'Not yet. The students we freed have nowhere safe but the Nurse\u2019s Office. We make sure they get there first.', { mood: 'neutral' }],
     ['', '<p class="dim">The speaker clicks off. The stacks go quiet.</p>', { pa: 'off' }]],
   mizuno2: [['', '<p class="dim">Mizuno is out cold on the Archive floor.</p>']],
   mizuno3: [['mb_lib', 'The gallery gate is open now. It\u2019s the quick way out. {slow}\u2026Quiet, at last.{/slow}', { mood: 'calm' }]],
