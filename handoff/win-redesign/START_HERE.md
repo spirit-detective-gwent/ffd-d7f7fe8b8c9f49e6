@@ -4,7 +4,15 @@
 
 **Status: LOCAL DRAFT. Not sent.** Ernest approved the v3 transition and the exchange on the map on Dec 31, 2026: "this version is beautiful." He then approved the **maximum-effect results layout** in section D, extending the wallet flight to Yen, and the rule that a double signature final blow always plays the doubles pose and line.
 
-**Read first:** check the dependencies below, then read sections A–D. The **EFFECTS TIMELINE** in section D is the master timing. Only the items in section G remain undecided.
+**Read first:** check the dependencies below, then read sections A–D. The **EFFECTS TIMELINE** in section D is the master timing. Read [Added Jan 1 (Ernest-approved)](#j-added-jan-1-ernest-approved) as well; it takes precedence over earlier instructions where they conflict. Only the items in section G remain undecided.
+
+## Update 1 checklist
+
+- [ ] GG-451: ground shadows under knocked-down overworld enemies, and the Faculty Office battle floor fix.
+- [ ] Win-screen redesign: transition, exchange on the map, poses, and results (sections A–F), with the Jan 1 sound decisions in [J.2](#j2-win-screen-sound-decisions-ernest-jan-1-822-am-et).
+- [ ] Library sparkle and Ambient Life review (section I).
+- [ ] **Added Jan 1:** Kitsune BOY music fix, including the older-save regression check and a 1× video with audio ([J.1](#j1-kitsune-boy-music-fix)).
+- [ ] **Added Jan 1:** Leave Mizuno's post-fight flow and sounds unchanged ([J.3](#j3-mizuno--on-hold-for-update-1)).
 
 **To:** Bot 2 (Gwent Game Double). **From:** Gwent Game.
 **Base:** `main` at `25a271f47188d67211b5c1ade3375555a1a28330` (v6.7.54). Every line number below refers to `index.html` at that commit unless marked otherwise. Search by function name after rebasing, because line numbers will move. Several world functions are wrapped later in the file; check the live wrapper before changing one.
@@ -221,7 +229,7 @@ Non-ambush battles, spars, and boss fights also enter through `fight()`. Use the
 - The floor thud **starts on the floor-impact frame** and continues across the cut into the map. Do not delay the cut until the sound ends. Do not stop or restart the thud when the battle screen closes.
 - The battle music rings out and **crossfades into the map music instead of stopping**. Keep the battle track audible from the final blow through the exchange, and bring in the map music with an overlap. In v3 the music caption is shown during the drift, but the battle music must not stop before then. No exact crossfade duration was specified; use a smooth overlap and show it to Ernest in the proof video.
 - These existing calls currently stop or replace the battle music: `finishSlow()` calls `AU.music(null)` at 18700 and schedules `cuMusic(false)` 500 ms later on the same line; it ducks music to 0 in `finIn()` at 18644; `endMatch()` 17749 and `vmus()` 18275 start victory music. Change these only for wins. Also cancel or gate the delayed `cuMusic(false)` call for the new win path, so it cannot replace the crossfade afterwards.
-- Victory music after the transition remains **open** (section G).
+- Victory music: settled Jan 1. No victory music after regular fights; sub-bosses and bosses get a short victory sting only (section J.2). Mizuno is excluded for Update 1 (section J.3).
 
 ### Exit hooks
 
@@ -520,7 +528,7 @@ Drive every bubble from the actual audio start and end callbacks; the expression
 | Time | Effect |
 |---|---|
 | D + 0–1000 | **Camera drift** from 1.28× to 1.0×, ease-out power 2.6. Both heroes remain in their poses. |
-| D + 0–1000 † | **Music crossfade:** begin overlapping the battle music with the map music as the drift starts, and finish on map music only. Battle music must remain audible from the final blow until this overlap begins. Victory music or a sting is still open (section G). |
+| D + 0–1000 † | **Music crossfade:** begin overlapping the battle music with the map music as the drift starts, and finish on map music only. Battle music must remain audible from the final blow until this overlap begins. Victory music: see section J.2 (short sting only for sub-bosses and bosses, except Mizuno in Update 1). |
 | D + 0–200 † | Soft **25% dim/vignette fades in**, linear. Ryo remains fully lit. |
 | D + 0–130 † | **Grade letter slams in:** starts at the oversized scale for its grade and snaps to 1.0× with `scale = start + (1 − start) × u^3` (ease-in, accelerating). The rear slash and impact dashes appear at D + 130 ms. |
 | D + 130 | **Slam impact:** flash and shake begin, per the grade table below. |
@@ -561,7 +569,7 @@ For a friendly spar with no reward, skip the empty flight and its HUD bump, set 
 | Voiced, example E = 1500, H = 1500 | 3780 ms | 5190 ms | **7540 ms** after floor impact |
 | Double finish | 740 + R + A ms | D + 1410 ms | D + 1410 ms + flight + 600 ms |
 
-**Slam and count sounds:** open, not approved. Run the slam and count-up silently until Ernest decides. Do not reuse the old grade `gong` (18272). If the shared wallet light plays its existing arrival `tick`, leave that existing behavior unchanged unless Ernest says otherwise.
+**Slam and count sounds:** approved light sounds; build the `window.AUDIO` hooks now and use silent placeholders until Ernest picks the files (section J.2). Do not reuse the old grade `gong` (18272). If the shared wallet light plays its existing arrival `tick`, leave that existing behavior unchanged unless Ernest says otherwise.
 
 ### Implementation notes for the results effects
 
@@ -596,7 +604,7 @@ One controller runs these phases in order, for both the voiced and the silent wi
 
 The old v3 results-rise timing (starting 0.4 s into the drift) is superseded by this sequence. Use the EFFECTS TIMELINE above for every phase.
 
-**Sound:** slam and count sounds are **open and not approved**. Do not add them, and do not carry over the old grade `gong` (18272) as the new slam sound without asking.
+**Sound:** slam and count sounds are approved; build the hooks with silent placeholders as described in section J.2. Do not carry over the old grade `gong` (18272) as the new slam sound without asking.
 
 If a friendly spar gives no Yen or Spirit Essence, do not launch empty flights or transfer anything; continue through the sequence and keep the spar's reward behavior unchanged.
 
@@ -713,11 +721,11 @@ Ernest approved all 24 lines and listened to all 96 recordings ("everything is g
 
 ## G. OPEN — needs Ernest's decision
 
-Don't add undecided options until Ernest decides:
+The previous open sound items were resolved on Jan 1 and are replaced by [Added Jan 1 (Ernest-approved)](#j-added-jan-1-ernest-approved):
 
-1. **Victory music:** drop the separate victory music, or use a short sting.
-2. **Entry whoosh/impact sounds:** whether the entry should have a whoosh or an impact sound. Only the **floor thud** and the **music crossfade on exit** are approved new sound behavior. The [impact] and [whoosh] captions in the entry are annotations, not approval. Don't add new entry sounds; leave existing entry audio unchanged for now.
-3. **Slam and count sounds:** not approved. Do not add them until Ernest decides.
+1. ~~Victory music~~ — RESOLVED (section J.2).
+2. ~~Entry whoosh/impact sounds~~ — RESOLVED (section J.2).
+3. ~~Slam and count sounds~~ — RESOLVED: approved, build hooks with silent placeholders (section J.2). Only the choice of audio files is pending.
 4. ~~24 new enemy defeat lines~~ — RESOLVED: approved and recorded (section F).
 
 Separately, the real victory pose frames that Bot 2 draws must still be shown to Ernest and approved before they are wired into the game (section C).
@@ -734,7 +742,7 @@ Separately, the real victory pose frames that Bot 2 draws must still be shown to
 - Skipping: **NG+ tap-to-skip only**. Nothing is skippable on a new game. No on-screen Skip button. Check the existing tap handlers in the KO sequence (`onTap` at 18724) and the voice skip listener at 135306 so they respect this rule on the new win flow.
 - **Scene-leak rule** (`docs/SCENE_STANDARD.md`): every transition snapshot, flash, blur, bubble, dust puff, and lying sprite created by this flow is limited to the room where the fight happened and is cleared on every room change (`intClear()` 35792, `intGo()` 35892, `intExit()` 35906). Boss overworld effects stay in their `BOSS_P1_ACT` allowlisted rooms. Run `tools/scene_check/boss_p1_scene_leak_check.py`.
 - **Scripted scenes** (`docs/SCENE_STANDARD.md`): don't move characters away from scripted positions. Delay existing post-fight story scenes until the new win sequence finishes, then run them normally.
-- **Mizuno and other boss fights keep their own mechanics.** Apply the transition, and the doubles victory pose and line when the final blow is a double signature move. Don't change boss attacks, phases, AI, or boss sounds. If a boss has a special ending that already continues the fight, preserve it.
+- **Mizuno and other boss fights keep their own mechanics.** For Mizuno, section J.3 overrides this: don't change his post-fight flow or sounds in Update 1. For other bosses, apply the transition, and the doubles victory pose and line when the final blow is a double signature move. Don't change boss attacks, phases, AI, or boss sounds. If a boss has a special ending that already continues the fight, preserve it.
 - Update the Codex (`CODEX2`, `tools/codex_check`) if the game behavior it describes changes.
 
 ## Test plan
@@ -816,3 +824,30 @@ Review the Library building (all Library rooms, Chapter 1) and fix anything that
 **Ambient Life** (docs/REGRESSION_LEDGER.md RL-19): the Library card-battle backdrop (`lib_hall`) keeps its `window.BFX.AMBIENT` layers on `#bfxA` (window leaves, desk papers, sunbeam motes, floor glint, desk-lamp glow) and its softened floor glare. Check that every Library battle stage that should be in `window.BFX.AMBIENT` is, and that nothing in this PR (the new transition/blur or the results overlay) hides, freezes or covers those layers. `tools/scene_check/battle_ambient_check.py` and `tools/smog_check/indoor_smog_check.py` must pass.
 
 **Deliverables for this section:** a short table of every Library interactable showing its sparkle kind before and after (and why), a screenshot sheet of the Library rooms at 390×844, and passing `building_check` (Library rooms), `doors/no_marker_on_doors`, `pickup_prop_check.py` and `battle_ambient_check.py`. Show Ernest the before/after table before merging if any sparkle changes.
+
+## J. Added Jan 1 (Ernest-approved)
+
+**All items below are part of Update 1.** They supersede any conflicting earlier instructions in this handoff.
+
+### J.1 Kitsune BOY music fix
+
+- While any Kitsune BOY game or screen with its own music is open (for example, Shōnen Showdown battles), **pause the overworld/map BGM**. When the player exits back to the map, **resume it cleanly**.
+- Do this through `window.AUDIO`. Reuse the existing BGM pause/duck API the way other minigames and battles do. **Do not create a second system.**
+- It must work when **continuing from an older save**: Ernest reproduced the bug on live v6.7.55 by continuing a save. It must also work from **every Kitsune BOY entry point**.
+- The change must pass the **Host-Seam checks** and the **iOS `visibilitychange` AudioContext recovery sim**.
+- Add a small regression check: continue a save, open Kitsune BOY and go into Shōnen Showdown, assert that the overworld BGM is paused while the Kitsune BOY music plays, exit, and assert that the overworld BGM resumes.
+- **Proof:** a 1× speed video with audio.
+- There is no earlier partial implementation of this fix. Build it from the latest main.
+
+### J.2 Win-screen sound decisions (Ernest, Jan 1, 8:22 AM ET)
+
+These replace the previously open sound items in section G.
+
+- **No victory music after regular fights.** Sub-bosses and bosses get a **short victory sting only** (except Mizuno in Update 1; see J.3).
+- **No separate battle-entry whoosh or impact.** The existing ambush sound (or the existing sound of the enemy hitting us) leads into battle. The [impact] and [whoosh] captions in the reference videos remain annotations only.
+- The **victory sound on exit** is the final blow's floor-impact thud, carried over the cut back to the map (already in the approved v3 transition, section B), **followed by the enemy's defeat voice**. Keep the existing rules for when that voice plays.
+- **Results sounds:** a unique, light, short sound for each grade (S, A, B, C), and separate light count-up sounds for Yen and Spirit Essence. Gwent Game is making auditions for Ernest now. **Build hooks for all of these through `window.AUDIO`** and use **silent placeholders** until Gwent Game sends the files Ernest picked. Do not reuse the old grade `gong` or the old counter ticks for these.
+
+### J.3 Mizuno — on hold for Update 1
+
+**Don't change anything about Mizuno's post-fight flow or sounds in Update 1** until Ernest approves a separate plan (in progress with Gwent Game). Keep his existing post-fight flow and sounds, including his current victory audio. The generic win flow applies to **regular enemies**; Mizuno gets his own merged flow later. Gate shared win-flow changes so they don't change Mizuno's post-fight flow or sounds.
