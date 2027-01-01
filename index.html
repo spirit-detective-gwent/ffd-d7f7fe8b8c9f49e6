@@ -107989,7 +107989,15 @@ function couchBondChat(st, R) {
   if (!info || !info.cleared()) return R.chat;
   /* The Sports Storehouse calls its bells Whistles, and the Gym calls them Buzzers. */
   var re = info.base === 'field' ? /\b(bells?|whistles?)\b/i : info.base === 'gym' ? /\b(bells?|buzzers?)\b/i : /\bbells?\b/i;
-  return R.chat.filter(function (line) { return !re.test(String(line[1] || '')); });
+  /* Erik (Jan 1, 2027): after Bandō, Aoi's whistle line AND Ryo's "Yeah." reply to it are both cut. */
+  var out = [], drop = 0;
+  R.chat.forEach(function (line) {
+    var txt = String(line[1] || '');
+    if (re.test(txt)) { drop = 1; return; }
+    if (drop && line[0] === 'ryo' && txt === 'Yeah.') { drop = 0; return; }
+    drop = 0; out.push(line);
+  });
+  return out;
 }
 function sitMaybeGrant(R) {
   var st = W.sit; if (!st || st.granted) return;

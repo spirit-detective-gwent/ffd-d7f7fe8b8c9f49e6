@@ -187,7 +187,7 @@ def run():
                         if post and mentions:
                             problems.append('post-boss bell text: '+json.dumps(mentions,ensure_ascii=False))
                         expected_chat=page.evaluate("""c => WORLD_API.couchTestX.SITR[c.room].chat.map(x=>x[1])
-                          .filter(x=>!(c.post && /\\b(bells?|whistles?|buzzers?)\\b/i.test(x)))""",dict(room=room,post=post))
+                          .filter((x,i,a)=>!(c.post && (/\\b(bells?|whistles?|buzzers?)\\b/i.test(x) || (x==='Yeah.' && i>0 && /\\b(bells?|whistles?|buzzers?)\\b/i.test(a[i-1]))))) /* Erik: Ryo's reply is cut with the whistle line */""",dict(room=room,post=post))
                         shown=' | '.join(t['text'] for t in texts if t['source']=='wcomment')
                         for line in expected_chat:
                             if line not in shown:problems.append('bond line missing: '+line)
