@@ -1,3 +1,5 @@
+> **PR workflow (Ernest, Jan 1, 2027):** every PR must follow the [PR workflow for Bot 2](docs/BOT_PLAYBOOK.md#pr-workflow).
+
 **Audio rule (Ernest, Dec 30, 2026):** every sound (BGM, voices, SFX, ambience, minigames) goes through `window.AUDIO`. Read `docs/AUDIO_STANDARD.md` before adding or changing any sound.
 
 ## v6.7.26 (build `v6726`) — Five Quick Fixes (Nails's Arcade Back Room Door Hitbox, Kitsune BOY Story Fighter Selection, Son Genzō Diagonal Kamehameha, Saves Screen Confirmation Modal, Lucien Diagonal Auto-Aim Bullets + Magenta Gunpowder Residue & Smoke)
