@@ -106953,7 +106953,7 @@ CKP.safeSpot = ckSafeSpot; CKP.danger = ckDanger; CKP.lock = ckLock;
 /* @@FFF_SAVESOLID_END */
 
 /* v6.5.31 sit art (generated) */
-var SIT_ART = {"ryo_sit": {"file": "ryo_sit.png", "px": [141, 246], "world": [39.01, 68.06], "anchor": [-0.902, -4.081], "scale": 3, "ear": [37.91, 16.82], "ofuda": [22.89, 57.45], "spork": [47.01, 57.45]}, "aoi_sit": {"file": "aoi_sit.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}, "ryo_midsit": {"file": "ryo_midsit.png", "px": [140, 229], "world": [41.534, 67.936], "anchor": [16.928, -0.585], "scale": 3, "ear": [35.4, 16.47], "ofuda": [22.22, 56.59], "spork": [44.83, 56.59]}, "aoi_midsit": {"file": "aoi_midsit.png", "px": [185, 213], "world": [37.925, 43.665], "anchor": [15.089, -11.684], "scale": 3, "ear": [80.67, 19.41], "ofuda": [50.33, 83.82], "spork": [76.9, 83.82]}, "aoi_sit_annex": {"file": "aoi_sit_annex.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}};
+var SIT_ART = {"ryo_sit": {"file": "ryo_sit.png", "px": [141, 246], "world": [42.784, 74.645], "anchor": [0.851, 2.504], "scale": 3, "ear": [37.91, 16.82], "ofuda": [22.89, 57.45], "spork": [47.01, 57.45]}, "aoi_sit": {"file": "aoi_sit.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}, "ryo_midsit": {"file": "ryo_midsit.png", "px": [140, 229], "world": [41.534, 67.936], "anchor": [16.928, -0.585], "scale": 3, "ear": [35.4, 16.47], "ofuda": [22.22, 56.59], "spork": [44.83, 56.59]}, "aoi_midsit": {"file": "aoi_midsit.png", "px": [185, 213], "world": [37.925, 43.665], "anchor": [15.089, -11.684], "scale": 3, "ear": [80.67, 19.41], "ofuda": [50.33, 83.82], "spork": [76.9, 83.82]}, "aoi_sit_annex": {"file": "aoi_sit_annex.png", "px": [185, 198], "world": [42.859, 45.87], "anchor": [-10.237, -6.339], "scale": 3, "ear": [81.33, 20.7], "ofuda": [51.75, 83.62], "spork": [75.87, 83.62]}};
 root.SIT_ART = SIT_ART;
 IMG['ryo_sit'] = 'world/ryo_sit.webp?v=v6742';
 if (root.IMG) root.IMG['ryo_sit'] = IMG['ryo_sit'];
@@ -107113,9 +107113,88 @@ function sitRoom() { var I = W.inside; return I && SITR[I.id] || null; }
 function sitKey() { var I = W.inside; return I ? ((SAVE.chapter | 0) + ':' + I.id) : ''; }
 function sitWho(s) { return (s && s.el && s.el.dataset.who) || (s === W.ryo ? (SAVE.act || 'ryo') : other(SAVE.act || 'ryo')); }
 /* Placeholder for the sit/stand frames still under review. Null keeps the current sit and stand art. */
-function couchSitStandFrame(who, phase) { return null; }
-function sitArtKey(who, mid) {
-  var hooked = couchSitStandFrame(who, mid ? 'mid' : 'sit');
+
+/* Couch sit/stand frames, sized to the standing sprite world scale. */
+SIT_ART['ryo_sit_S1'] = {file: 'ryo_S1.webp', px: [72, 248], world: [24.188, 83.312], anchor: [11.758, 80.32], scale: 1, stand: 1};
+IMG['ryo_sit_S1'] = 'world/sitframes/ryo_S1.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S1'] = IMG['ryo_sit_S1'];
+SIT_ART['ryo_sit_S2'] = {file: 'ryo_S2.webp', px: [73, 255], world: [24.523, 85.664], anchor: [12.43, 82.672], scale: 1, stand: 1};
+IMG['ryo_sit_S2'] = 'world/sitframes/ryo_S2.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S2'] = IMG['ryo_sit_S2'];
+SIT_ART['ryo_sit_S3'] = {file: 'ryo_S3.webp', px: [72, 246], world: [24.188, 82.641], anchor: [12.43, 79.648], scale: 1, stand: 1};
+IMG['ryo_sit_S3'] = 'world/sitframes/ryo_S3.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S3'] = IMG['ryo_sit_S3'];
+SIT_ART['ryo_sit_S4'] = {file: 'ryo_S4.webp', px: [130, 262], world: [39.447, 79.5], anchor: [1.155, 2.932], scale: 1};
+IMG['ryo_sit_S4'] = 'world/sitframes/ryo_S4.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_S4'] = IMG['ryo_sit_S4'];
+SIT_ART['ryo_sit_U1'] = {file: 'ryo_U1.webp', px: [128, 238], world: [38.839, 72.217], anchor: [2.207, 2.289], scale: 1};
+IMG['ryo_sit_U1'] = 'world/sitframes/ryo_U1.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U1'] = IMG['ryo_sit_U1'];
+SIT_ART['ryo_sit_U2'] = {file: 'ryo_U2.webp', px: [130, 262], world: [39.447, 79.5], anchor: [1.155, 2.932], scale: 1};
+IMG['ryo_sit_U2'] = 'world/sitframes/ryo_U2.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U2'] = IMG['ryo_sit_U2'];
+SIT_ART['ryo_sit_U3'] = {file: 'ryo_U3.webp', px: [72, 246], world: [24.188, 82.641], anchor: [12.43, 79.648], scale: 1, stand: 1};
+IMG['ryo_sit_U3'] = 'world/sitframes/ryo_U3.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U3'] = IMG['ryo_sit_U3'];
+SIT_ART['ryo_sit_U4'] = {file: 'ryo_U4.webp', px: [72, 248], world: [24.188, 83.312], anchor: [11.758, 80.32], scale: 1, stand: 1};
+IMG['ryo_sit_U4'] = 'world/sitframes/ryo_U4.webp?v=sit4';
+if (root.IMG) root.IMG['ryo_sit_U4'] = IMG['ryo_sit_U4'];
+SIT_ART['aoi_sit_S1'] = {file: 'aoi_S1.webp', px: [68, 235], world: [22.844, 78.945], anchor: [10.75, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_S1'] = 'world/sitframes/aoi_S1.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S1'] = IMG['aoi_sit_S1'];
+SIT_ART['aoi_sit_S2'] = {file: 'aoi_S2.webp', px: [66, 213], world: [22.172, 71.555], anchor: [8.734, 67.555], scale: 1, stand: 1};
+IMG['aoi_sit_S2'] = 'world/sitframes/aoi_S2.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S2'] = IMG['aoi_sit_S2'];
+SIT_ART['aoi_sit_S3'] = {file: 'aoi_S3.webp', px: [70, 235], world: [23.516, 78.945], anchor: [12.094, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_S3'] = 'world/sitframes/aoi_S3.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S3'] = IMG['aoi_sit_S3'];
+SIT_ART['aoi_sit_S4'] = {file: 'aoi_S4.webp', px: [183, 201], world: [42.395, 46.565], anchor: [-10.7, -7.497], scale: 1};
+IMG['aoi_sit_S4'] = 'world/sitframes/aoi_S4.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_S4'] = IMG['aoi_sit_S4'];
+SIT_ART['aoi_sit_U1'] = {file: 'aoi_U1.webp', px: [181, 183], world: [41.932, 42.395], anchor: [-11.627, -7.497], scale: 1};
+IMG['aoi_sit_U1'] = 'world/sitframes/aoi_U1.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U1'] = IMG['aoi_sit_U1'];
+SIT_ART['aoi_sit_U2'] = {file: 'aoi_U2.webp', px: [183, 201], world: [42.395, 46.565], anchor: [-10.7, -7.497], scale: 1};
+IMG['aoi_sit_U2'] = 'world/sitframes/aoi_U2.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U2'] = IMG['aoi_sit_U2'];
+SIT_ART['aoi_sit_U3'] = {file: 'aoi_U3.webp', px: [70, 235], world: [23.516, 78.945], anchor: [12.094, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_U3'] = 'world/sitframes/aoi_U3.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U3'] = IMG['aoi_sit_U3'];
+SIT_ART['aoi_sit_U4'] = {file: 'aoi_U4.webp', px: [68, 235], world: [22.844, 78.945], anchor: [10.75, 74.945], scale: 1, stand: 1};
+IMG['aoi_sit_U4'] = 'world/sitframes/aoi_U4.webp?v=sit4';
+if (root.IMG) root.IMG['aoi_sit_U4'] = IMG['aoi_sit_U4'];
+(function preloadCouchSitFrames() {
+  try {
+    ['ryo', 'aoi'].forEach(function (who) {
+      ['S1', 'S2', 'S3', 'S4', 'U1', 'U2', 'U3', 'U4'].forEach(function (fr) {
+        var im = new Image();
+        im.src = 'world/sitframes/' + who + '_' + fr + '.webp?v=sit4';
+      });
+    });
+    ['world/ryo_sit.webp?v=v6742', 'world/aoi_sit.webp?v=ra3'].forEach(function (src) {
+      var im = new Image(); im.src = src;
+    });
+  } catch (eP) {}
+})();
+function couchSitStandFrame(who, phase, s) {
+  var st = W.sit;
+  if (!st || (who !== 'ryo' && who !== 'aoi')) return null;
+  var key = null;
+  if (st.phase === 'anim') {
+    var t = (s && s === W.aoi) ? st.partT : st.leadT;
+    if (!(t >= 0)) return null;
+    var k = t / 0.32;
+    var idx = Math.max(0, Math.min(3, Math.floor(k * 4)));
+    key = who + '_sit_' + ['S1', 'S2', 'S3', 'S4'][idx];
+  } else if (st.phase === 'stand') {
+    var ks = (st.standT || 0) / 0.28;
+    var j = Math.max(0, Math.min(3, Math.floor(ks * 4)));
+    key = who + '_sit_' + ['U1', 'U2', 'U3', 'U4'][j];
+  }
+  return key && IMG[key] ? key : null;
+}
+function sitArtKey(who, mid, s) {
+  var hooked = couchSitStandFrame(who, mid ? 'mid' : 'sit', s);
   if (hooked) return hooked;
   if (mid) return who === 'aoi' ? 'aoi_midsit' : 'ryo_midsit';
   if (who === 'aoi' && W.sit && W.sit.annex) return 'aoi_sit_annex';
@@ -107140,7 +107219,16 @@ function sitPlace(s) {
     el.classList.add('sitting');
     el.dataset.gait = 'sit';
   }
-  var tf = 'translate3d(' + (s.x - ax).toFixed(1) + 'px,' + (s.y - ay).toFixed(1) + 'px,0)';
+  var px = s.x, py = s.y;
+  if (meta && meta.stand) {
+    var Rst = sitRoom(), whoSt = sitWho(s);
+    if (Rst && Rst.approach && Rst.approach[whoSt]) { px = Rst.approach[whoSt][0]; py = Rst.approach[whoSt][1]; }
+  } else if (W.sit && W.sit.phase === 'stand' && meta) {
+    /* Keep the lowered get-up frames on the seat. The stand lerp would otherwise slide them onto the floor or table. */
+    var Rseat = sitRoom(), whoSeat = sitWho(s);
+    if (Rseat && Rseat.seat && Rseat.seat[whoSeat]) { px = Rseat.seat[whoSeat][0]; py = Rseat.seat[whoSeat][1]; }
+  }
+  var tf = 'translate3d(' + (px - ax).toFixed(1) + 'px,' + (py - ay).toFixed(1) + 'px,0)';
   var zi = 100 + Math.round(s.y);
   s.el.style.zIndex = zi;
   if (s._tf !== tf) { s._tf = tf; el.style.transform = tf; }
@@ -107407,7 +107495,7 @@ function sitStartAnim() {
 }
 
 function sitSetPose(s, mid) {
-  var who = sitWho(s), key = sitArtKey(who, mid);
+  var who = sitWho(s), key = sitArtKey(who, mid, s);
   s.dir = 0; s.moving = false; s.run = false; s.v = 0; s.lean = 0;
   s.sitKey = key;
   sitPlace(s);
@@ -107458,14 +107546,8 @@ function sitTick(dt) {
       if (st.leadT < 0) { W.ryo.dir = 3; place(W.ryo, 0); }
       else {
         var k = st.leadT / ld;
-        if (R.bag && k < 0.66) {
-          var ox = W.ryo.x, oy = W.ryo.y;
-          sitLerp(W.ryo, la, ls, k);
-          W.ryo.dir = 3; W.ryo.moving = true;
-          animWalk(W.ryo, Math.hypot(W.ryo.x - ox, W.ryo.y - oy) || 1);
-        } else {
-          sitLerpTo(W.ryo, la, ls, k, R.bag ? k < 0.90 : k < 0.62);
-        }
+        /* Beanbags use the same sit frames as the couches, so do not keep the walk sprite through the drop. */
+        sitLerpTo(W.ryo, la, ls, k, R.bag ? k < 0.90 : k < 0.62);
       }
     }
     if (W.aoi) {
@@ -107480,14 +107562,7 @@ function sitTick(dt) {
         } else { W.aoi.x = pa[0]; W.aoi.y = pa[1]; W.aoi.dir = 3; W.aoi.moving = false; place(W.aoi, 0); }
       } else {
         var k2 = st.partT / pd;
-        if (R.bag && k2 < 0.66) {
-          var px = W.aoi.x, py = W.aoi.y;
-          sitLerp(W.aoi, pa, ps, k2);
-          W.aoi.dir = 3; W.aoi.moving = true;
-          animWalk(W.aoi, Math.hypot(W.aoi.x - px, W.aoi.y - py) || 1);
-        } else {
-          sitLerpTo(W.aoi, pa, ps, k2, R.bag ? k2 < 0.90 : k2 < 0.62);
-        }
+        sitLerpTo(W.aoi, pa, ps, k2, R.bag ? k2 < 0.90 : k2 < 0.62);
       }
     }
     if (st.leadT >= ld && st.partT >= pd) sitFinishAnim();
@@ -107518,9 +107593,9 @@ function sitTick(dt) {
 
 function sitFinishAnim() {
   var st = W.sit, R = sitRoom(); if (!st || !R) return;
+  st.phase = 'seated'; st.holdFollow = 1;
   if (W.ryo) { var lw = sitWho(W.ryo); W.ryo.x = R.seat[lw][0]; W.ryo.y = R.seat[lw][1]; sitSetPose(W.ryo, 0); }
   if (W.aoi) { var pw = sitWho(W.aoi); W.aoi.x = R.seat[pw][0]; W.aoi.y = R.seat[pw][1]; sitSetPose(W.aoi, 0); }
-  st.phase = 'seated'; st.holdFollow = 1;
   ev('world:sit:seated:' + st.room);
   var info = couchBaseInfo(st.room);
   sitMaybeGrant(R);
