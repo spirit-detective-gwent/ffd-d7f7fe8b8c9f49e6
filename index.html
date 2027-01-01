@@ -136634,7 +136634,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   var poseSheets = {}, bgScratch = null;
   function poseSheet(h) {
-    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback1';
+    var url = 'world/' + (h === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback2';
     if (poseSheets[url]) return poseSheets[url];
     var p = poseSheets[url] = { img: new Image(), ready: false, promise: null };
     p.img.decoding = 'sync'; p.img.src = url;
@@ -136707,7 +136707,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       if (!spr || !spr.el) return;
       var el = spr.el;
       spr.flip = false; spr.dir = rowIdx === 1 ? 3 : 0; /* Win poses face the camera; S ends with the back to the camera. */
-      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback1';
+      var url = 'world/' + (who === 'aoi' ? 'aoi' : 'ryo') + '_u1win.webp?v=frontback2';
       var saved = { spr: spr, el: el, bg: el.style.backgroundImage, bs: el.style.backgroundSize, bp: el.style.backgroundPosition, mirrored: false, scale: el.style.scale };
       spr.u1WinPose = true;
       S.poseSaved.push(saved);
