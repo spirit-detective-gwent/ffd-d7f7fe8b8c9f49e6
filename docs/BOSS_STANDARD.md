@@ -1,20 +1,22 @@
 # Boss Standard: The Blade and the Flame
 
-The reference for building and revising boss fights, alongside [PEOPLE_STANDARD.md](PEOPLE_STANDARD.md) and [SCENE_STANDARD.md](SCENE_STANDARD.md). Ernest asked for it on Dec 31, 2026. The reference boss is **Mizuno Sho**, the Library boss (`mb_lib`, fought in the Library Archive, `dl_archive`).
+The reference for building and revising boss fights, alongside [PEOPLE_STANDARD.md](PEOPLE_STANDARD.md) and [SCENE_STANDARD.md](SCENE_STANDARD.md). Ernest asked for it on Dec 31, 2026. Every boss is different. **Mizuno Sho**, the Library boss (`mb_lib`, fought in the Library Archive, `dl_archive`), is the reference for the **minimum level of strategy** a boss fight must have.
 
 Values below are from live **v6.7.54** (`25a271f4`). If the code and this document disagree, the current code wins; update this document when an approved change ships. **Pending** marks anything not yet approved or not yet live.
 
 ## 1. Purpose and how to use it
 
+**Each boss gets its own unique mechanics, designed with Ernest.** Mizuno is not a template to copy. His breakdown in section 3 is there for review and sets the **minimum strategic-depth bar**: every new boss must meet or beat that bar in its own way.
+
 1. **Build one boss at a time.** Order: Mizuno (done), **Mai** (Art & Music Wing, `mb_art`), **Kurata** (Cafeteria, `mb_cafe`), **Bandō** (Sports Storehouse, `mb_field`). Use the same document later for Chapter 2 bosses.
-2. Copy the blank sheet in section 11 and fill it in with Ernest. Mizuno is the comparison point, not a fight to copy move for move. Give each boss his or her own theme.
+2. Design the boss's own unique mechanics with Ernest. Copy the blank sheet in section 11 and fill it in together, writing down how this boss meets or beats each item of the minimum strategy bar in section 4.
 3. **Ernest approves each boss's design before it is built.** Build only the approved design.
 4. **No extra systems, mechanics or behaviors without his approval.** Propose ideas; don't add them.
 5. Record proof clips and show them to Ernest (section 10). Fix what he or the review finds before moving to the next boss.
 6. Carry a change to later bosses only after Ernest has seen and approved it on the current boss, and only when he reaches those bosses.
 7. Keep the approved numbers in one config object, like `MIZ_CFG`, and update this document and the boss's sheet when the values change.
 
-Anything marked as a template or tuning suggestion in sections 4 and 5 is a starting point for the design conversation. It still needs Ernest's approval for each boss.
+The minimum strategy bar in section 4 describes how much strategy a fight needs, not which mechanics to use. Every mechanic still needs Ernest's approval for each boss. Any tuning suggestion in section 5 is a starting point for the design conversation. It still needs Ernest's approval for each boss.
 
 ## 2. Difficulty philosophy
 
@@ -30,6 +32,8 @@ Rejected: the "students as the clock" idea for Mizuno. Don't reuse it.
 
 ## 3. Mizuno reference breakdown
 
+This section records Mizuno's own fight, for review and to judge the minimum strategic depth of later bosses. Don't reuse these mechanics for other bosses.
+
 Code: `index.html`. Main pieces are `MIZ_CFG`, `mizInit`, `mizSync`, `mizHitCrack`, `mizTellSync`, `mizEnemyTurn`, `mizSilence`, `mizDetentionSlam`, `mizGuardBreak`, `mizReformCrack` and `mizPhase2`. Some older comments above `MIZ_CFG` describe an earlier cycle; the code and the table below are current.
 
 ### 3.1 Stats and phases
@@ -37,7 +41,7 @@ Code: `index.html`. Main pieces are `MIZ_CFG`, `mizInit`, `mizSync`, `mizHitCrac
 | Item | Value |
 |---|---|
 | HP | 68 base (`CARD_DATA.chars.mb_lib.hp`) |
-| Boss level | **Pending check.** Mizuno is considered level 4, but neither `MIZ_CFG` nor his character data has a level. In v6.7.54 the Library is level 1 in `LV.zone.mb_lib` and `LV.dg.lib`, and his Codex entry (`cxLvInfo`) shows `LV.zone.mb_lib`. |
+| Boss level | **Pending check.** Values from the current v6.7.54 code: the Library is level 1 in `LV.zone.mb_lib` and `LV.dg.lib`, and his Codex entry (`cxLvInfo`) shows `LV.zone.mb_lib`. Neither `MIZ_CFG` nor his character data defines a separate boss level. |
 | Story effects on entry | +5 HP per lost student and Yuto's pages, no cap (`HUSH_BOSS`, `hushBossFeed`). At 2 or more lost, Mizuno takes one free opening move. Each saved student gives Ryo +2 starting Spirit, up to +10; 3 or more saved gives a free redraw (`LIB_HUSH`, `libMzPst`). |
 | Forms | **Corrupted Spirit** while the Spirit Crack is up. **Human, kneeling** after the Crack breaks. He does not attack in human form. |
 | Phase 1 | Starts the fight. |
@@ -151,22 +155,25 @@ Example with no Guard and no Crack break, starting from the beginning (the seque
 
 The intended strategy: chip the Crack down, wait for **SILENCE IN THE STACKS — NEXT TURN!**, break it, and use both kneel turns to Punish. Use a fresh Guard when **SLAM NEXT TURN!** appears, or clear marks with a Double or Triple on Mizuno. Breaking the Crack early is the safe option if the player can't risk waiting, at the cost of the +6 bonus.
 
-## 4. Strategy-system template for new bosses
+## 4. Minimum strategy bar
 
-Use these as design questions with Ernest. Include only what he approves.
+**Each boss gets its own unique mechanics, designed with Ernest.** The checklist below draws on Mizuno to describe the minimum strategic depth. It does not give a set of mechanics to reuse. **Each new boss must meet or beat every item, in its own way**, with mechanics that belong to that boss.
 
-| Part | What to define | How to tune it |
-|---|---|---|
-| **Core mechanic** | One idea the player must learn, tied to the boss's character, plus the basic attack that keeps pressure on. | Explain it in the fight's opening exchange or through the first tell. The basic attack should hurt a little, not decide the fight (Mizuno: 2 / 3). |
-| **Readable tells** | For each big move: name, countdown, counter hint, and what happens if two moves overlap. | Warn **at least one full player turn ahead**. Show the exact timing after any delay. Keep the tell readable at 390×844 and clear of other HUD. |
-| **Counter-play window (Punish)** | What the player does to interrupt the boss, how long the boss stays open, and the reward. | Reward good timing more than the safe early play (Mizuno: +6 only on the last-second break; early break still opens 2 turns of normal damage). Make the safe play possible at the intended level with normal card draws. |
-| **Defensive counter (Guard Break)** | The second big threat and the defensive answer, including timing, reward and what doesn't count. | Require a deliberate, fresh action (Mizuno: fresh Guard, not leftover Guard). Give a real payoff, such as 0 damage and a free turn, without making every turn defensive. |
-| **Recovery beats** | When the boss stops attacking and what the player can do then. | Put a breather after each landed big move. Never stack two big moves back to back. Define priorities when two tells collide. |
-| **Phase shift** | HP threshold, banner name, what changes, and what carries over. | Default to Mizuno's rule: keep actual remaining HP, no floor, and allow a Phase 1 kill, unless Ernest approves otherwise. Mizuno shifts at half HP (34/68). Raise pressure moderately (Mizuno: 2→3 and 8→10) while keeping the learned rules. |
-| **Separate entity (optional)** | Name, HP, how it protects the boss, how it returns, and its own sounds. | Size its HP so the intended player can break it before the big move, with a little room for poor draws (Mizuno: 12 HP, 4 counted enemy turns before Silence). It must have its own target and its own audio. |
-| **Profile / nameplate chips** | Which chips show in each form and which one is targeted by default. | Same footprint as the standard chips. See section 6. |
+- [ ] **A core mechanic to learn.** The fight turns on an idea tied to this boss that the player can understand and get better at using.
+- [ ] **A readable tell before big hits.** Every big hit is warned at least one full player turn ahead, clearly enough to read on a phone, with an accurate sign of when it will land.
+- [ ] **A reason to pick targets.** Where the player aims matters, and the player can always tell who or what is currently targeted.
+- [ ] **A meaningful choice between offense and defense.** The player has to decide how to spend turns, and neither choice is always right.
+- [ ] **A punish window the player earns.** Good play opens a limited chance to deal extra damage or gain an advantage.
+- [ ] **A defensive answer.** The player can deliberately respond to danger, and timing that response correctly pays off.
+- [ ] **Fair pacing.** The player gets chances to recover or regroup, and big threats don't pile up unfairly.
+- [ ] **A phase change that changes the fight.** The fight shifts in a clear way and asks the player to adapt, raising the pressure without making the fight unreadable.
+- [ ] **Counterplay the partner points out.** The partner draws attention to what the player can do, at the moment it matters.
+- [ ] **Story choices that change the fight.** What the player did before the fight, or chooses in the story, has a noticeable effect on it.
+- [ ] **Strategy decides the outcome.** A prepared player who uses the strategy can win; an underprepared player, or one who ignores the strategy, should lose or struggle (section 2).
 
-Put all numbers in a single config object. Write down which counters persist across breaks, phase changes and a retry, and test collisions between the two big moves.
+Ernest and the builder go through this checklist on each boss's sheet before the boss is built, and again during playtesting.
+
+Put the approved numbers in a single config object. Write down what persists across phases and retries, and test what happens when two threats overlap.
 
 ## 5. Balance procedure
 
@@ -323,31 +330,38 @@ Copy this sheet for each boss. Leave unknown fields blank or mark them pending.
 - Saved voice ID:
 - Boss color / forms:
 
-#### Core mechanic
+#### This boss's unique mechanics
+- What makes this fight different from every other boss:
 - What the fight teaches:
-- Basic attack (Phase 1 / Phase 2 damage):
+- Main moves and their damage in each phase:
 
-#### Separate entity (optional)
-- Name / HP / what it does:
-- Damage rules / immunity:
-- When and how it returns:
-- Its own sounds:
+#### Minimum strategy bar (section 4)
+For each item, describe this boss's own mechanic and how it meets or beats the bar.
 
-#### Big moves and tells
-| Move | Trigger / timing | Tell text and counter hint | Phase 1 dmg | Phase 2 dmg | Counter |
-|---|---|---|---|---|---|
-| | | | | | |
+| Minimum strategy bar | How this boss meets or beats it, with its own mechanic | Approved |
+|---|---|---|
+| A core mechanic to learn | | pending |
+| A readable tell before big hits | | pending |
+| A reason to pick targets | | pending |
+| A meaningful choice between offense and defense | | pending |
+| A punish window the player earns | | pending |
+| A defensive answer | | pending |
+| Fair pacing | | pending |
+| A phase change that changes the fight | | pending |
+| Counterplay the partner points out | | pending |
+| Story choices that change the fight | | pending |
+| Strategy decides the outcome | | pending |
 
-#### Counters and cycle
-- Punish condition, bonus and window length:
-- Defensive counter (Guard Break) condition and reward:
-- Recovery beats:
-- Turn priority; what persists across breaks and phases:
+#### Moves
+| Move | Trigger / timing | Tell and counter | Damage per phase | Counter |
+|---|---|---|---|---|
+| | | | | |
 
-#### Phase shift
-- Threshold and banner name:
-- What changes:
-- HP floor (default none) / Phase 1 kill (default allowed):
+#### Rules to record
+- Exact values for this boss's unique mechanics:
+- What triggers each phase change, and its banner:
+- What happens if the boss is defeated before a phase change:
+- Turn priority; what persists across phases and retries:
 
 #### Presentation
 - Chips in each form / default target:
