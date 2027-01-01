@@ -107663,7 +107663,7 @@ function sitTick(dt) {
       if (st.chatWaiting) {
         if (typeof root.commentBusy === 'function' && root.commentBusy()) return;
         st.chatWaiting = 0;
-        comment(R.chat);
+        comment(couchBondChat(st, R));
         st.chatWait = 0.45;
         return;
       }
@@ -107696,7 +107696,7 @@ function sitFinishAnim() {
   if (st.confirmedRest && R.chat && !st.chatting && typeof comment === 'function') {
     /* Play the seat's existing bond conversation; bond XP is still awarded only once. */
     st.chatting = 1; st.chatWait = 0.45;
-    try { comment(R.chat); } catch (eC) { st.chatting = 0; }
+    try { comment(couchBondChat(st, R)); } catch (eC) { st.chatting = 0; }
   }
   if (st.confirmedRest && st.chatting && typeof root.commentBusy === 'function' && root.commentBusy()) st.chatWaiting = 1;
   if (st.confirmedRest) {
@@ -107708,6 +107708,13 @@ function sitFinishAnim() {
   }
 }
 
+function couchBondChat(st, R) {
+  var info = couchBaseInfo(st.room);
+  if (!info || !info.cleared()) return R.chat;
+  /* The Sports Storehouse calls its bells Whistles, and the Gym calls them Buzzers. */
+  var re = info.base === 'field' ? /\b(bells?|whistles?)\b/i : info.base === 'gym' ? /\b(bells?|buzzers?)\b/i : /\bbells?\b/i;
+  return R.chat.filter(function (line) { return !re.test(String(line[1] || '')); });
+}
 function sitMaybeGrant(R) {
   var st = W.sit; if (!st || st.granted) return;
   SAVE.sit = SAVE.sit || {};
@@ -107728,7 +107735,7 @@ function sitMaybeGrant(R) {
   }
   if (R.chat && typeof comment === 'function') {
     st.chatting = 1; st.chatWait = 0.45;
-    try { comment(R.chat); } catch (eC) { st.chatting = 0; }
+    try { comment(couchBondChat(st, R)); } catch (eC) { st.chatting = 0; }
   }
 }
 
