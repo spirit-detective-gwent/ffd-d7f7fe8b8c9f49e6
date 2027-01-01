@@ -7300,21 +7300,19 @@ body:has(#wenh.gg291.on) > #toast{z-index:90;}
 /* GG-444: Mizuno and Spirit Crack use the standard foe profile row */
 html #game.foe-mb_lib.miz-on #fE{z-index:10}
 html #game.foe-mb_lib.miz-on #fE #foeRow.miz-chips{position:absolute;display:flex;align-items:flex-start;justify-content:flex-end;gap:6px;width:max-content;margin:0;padding:0;z-index:10;pointer-events:none;box-sizing:border-box;right:auto;bottom:auto}
-html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{position:relative;flex:0 0 auto;width:116px;height:52px;min-width:0;margin:0;padding:0;overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation;box-sizing:border-box;color:#fff;background:#1a1530;border-radius:10px}
-html #game #fE #foeRow .miz-chip>i{inset:2px auto 2px 2px;width:38px;background-repeat:no-repeat;border-radius:8px 0 0 8px;background-color:#684393}
-html #game #fE #foeRow .miz-chip.mch-boss>i{background-image:url('assets/ch1-bosses/mizuno/mizuno_corrupted_sprite.webp');background-size:78px auto;background-position:50% 3%}
-html #game #fE #foeRow .miz-chip.mch-boss.mch-human>i{background-image:url('assets/ch1-bosses/mizuno/mizuno_kneeling_vulnerable.webp');background-size:72px auto;background-position:30% 0}
-html #game #fE #foeRow .miz-chip.mch-crack>i{background-image:url('assets/ch1-bosses/mizuno/crack_idle.webp');background-size:auto 54px;background-position:50% 50%}
-html #game #fE #foeRow .miz-chip .mch-name{position:absolute;left:41px;right:2px;top:14px;height:13px;font:800 10px/13px system-ui,-apple-system,sans-serif;text-align:center;white-space:nowrap;color:#fff;pointer-events:none;letter-spacing:-.2px}
-html #game #fE #foeRow .miz-chip .mch-hp{position:absolute;left:43px;right:5px;top:31px;bottom:auto;height:13px;border-radius:3px;background:#3a0d14;overflow:hidden;text-align:center;pointer-events:none}
+html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip{position:relative;flex:0 0 auto;width:124px;height:54px;min-width:0;margin:0;padding:0;overflow:hidden;pointer-events:auto;cursor:pointer;touch-action:manipulation;box-sizing:border-box;color:#fff;background:#1a1530;border-radius:10px}
+html #game #fE #foeRow .miz-chip>i{inset:2px auto 2px 2px;width:44px;background-repeat:no-repeat;border-radius:8px 0 0 8px;background-color:#684393}
+html #game #fE #foeRow .miz-chip.mch-boss>i{background:url('assets/ch1-bosses/mizuno/mizuno_corrupted_sprite.webp') 50% 3%/78px auto no-repeat,radial-gradient(circle at 50% 40%,#8c68b5,#4b326c)}
+html #game #fE #foeRow .miz-chip.mch-boss.mch-human>i{background:url('assets/ch1-bosses/mizuno/mizuno_kneeling_vulnerable.webp') 35% 0/68px auto no-repeat,radial-gradient(circle at 50% 40%,#8c68b5,#4b326c)}
+html #game #fE #foeRow .miz-chip.mch-crack>i{background:url('assets/ch1-bosses/mizuno/crack_idle.webp') 50% 50%/80px auto no-repeat,#a58bbd}
+html #game #fE #foeRow .miz-chip .mch-name{position:absolute;left:47px;right:2px;top:15px;height:13px;font:800 10px/13px system-ui,-apple-system,sans-serif;text-align:center;white-space:nowrap;color:#fff;pointer-events:none;letter-spacing:-.2px}
+html #game #fE #foeRow .miz-chip .mch-hp{position:absolute;left:49px;right:5px;top:32px;bottom:auto;height:13px;border-radius:3px;background:#3a0d14;overflow:hidden;text-align:center;pointer-events:none}
 html #game #fE #foeRow .miz-chip .mch-hp u{position:absolute;inset:0 auto 0 0;height:100%;background:linear-gradient(90deg,#c93645,#d97735);text-decoration:none}
 html #game #fE #foeRow .miz-chip .mch-hp b{position:relative;display:block;font:800 9px/13px system-ui,-apple-system,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000}
-html #game #fE #foeRow .miz-chip .mch-imm-badge{display:none;position:absolute;left:57px;top:2px;padding:0 4px;border-radius:4px;background:rgba(28,14,48,.92);border:1px solid rgba(188,132,255,.75);color:#e6ccff;font:700 7px/9px system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none;z-index:2}
+html #game #fE #foeRow .miz-chip .mch-imm-badge{display:none;position:absolute;left:2px;bottom:2px;width:44px;padding:0;border-radius:0 0 0 7px;background:rgba(28,14,48,.92);color:#f0ddff;font:700 7px/10px system-ui,sans-serif;font-style:normal;text-align:center;pointer-events:none;z-index:2}
 html #game #fE #foeRow .miz-chip.mch-imm .mch-imm-badge{display:block}
 html #game #fE #foeRow .miz-chip.on{box-shadow:inset 0 0 0 2px #ffcf40,0 0 12px rgba(255,200,60,.7);background:#3b2b2b}
-html #game #fE #foeRow .miz-chip{overflow:visible}
-html #game #fE #foeRow .miz-chip.on::before{content:"TAP";position:absolute;top:-11px;left:50%;transform:translateX(-50%);font:900 9px/11px system-ui;letter-spacing:1.5px;color:#1a0d00;background:#ffcf40;padding:0 7px;border-radius:8px;z-index:5;pointer-events:none}
-html #game #fE #foeRow .miz-chip.mch-imm.on .mch-imm-badge{left:43px}
+html #game #fE #foeRow .miz-chip.on::before{content:"TAP";position:absolute;top:2px;left:64px;transform:none;font:900 8px/10px system-ui;letter-spacing:1.5px;color:#1a0d00;background:#ffcf40;padding:0 8px;border-radius:0 0 6px 6px;z-index:5;pointer-events:none}
 html #game #fE #foeRow .miz-chip.down{opacity:.35;filter:grayscale(1);pointer-events:none;cursor:default}
 html #game #fE #foeRow .miz-chip.down::after{content:none}
 html #game.foe-mb_lib.miz-on #fE #foeRow .miz-chip.mch-hidden{display:none!important}
@@ -7331,7 +7329,7 @@ html #game.p1-lock #foeRow .miz-chip,html #game.vfinal #foeRow .miz-chip{pointer
  html #game #fE #foeRow .miz-chip>i{width:30px}
  html #game #fE #foeRow .miz-chip .mch-name{left:32px;font-size:9px}
  html #game #fE #foeRow .miz-chip .mch-hp{left:34px;top:29px}
- html #game #fE #foeRow .miz-chip .mch-imm-badge{left:48px}
+ html #game #fE #foeRow .miz-chip .mch-imm-badge{width:30px;font-size:5.5px;letter-spacing:-.2px}
 }
 </style>
 
@@ -12858,13 +12856,13 @@ function mizChipsPlace() {
     var ph = $('#fP .fhud'), eh = $('#fE .fhud');
     var pr = ph ? ph.getBoundingClientRect() : sr, er = eh ? eh.getBoundingClientRect() : sr;
     x = (pr.right + er.left) / 2 - w * sc / 2;
-    y = sr.top + 14 * sc;
+    y = sr.top + 10 * sc;
   } else if (innerWidth > innerHeight) {
     x = sr.right - (w + 34) * sc;
-    y = sr.top + 14 * sc;
+    y = sr.top + 10 * sc;
   } else {
     x = sr.right - (w + 12) * sc;
-    y = sr.top + 14 * sc;
+    y = sr.top + 10 * sc;
   }
   var left = Math.round((x - or.left) / sc - op.clientLeft + op.scrollLeft) + 'px';
   var top = Math.round((y - or.top) / sc - op.clientTop + op.scrollTop) + 'px';
