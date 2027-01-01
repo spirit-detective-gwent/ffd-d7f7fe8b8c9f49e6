@@ -693,6 +693,12 @@
    "status": "recorded",
    "where": "runtime SAVE"
   },
+  "loreHints": {
+   "decision": "always_reset",
+   "reason": "Walk-past lore hints and examined lore: start clean in a new run.",
+   "status": "recorded",
+   "where": "fresh()"
+  },
   "losses": {
    "decision": "row",
    "rows": [

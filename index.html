@@ -27205,7 +27205,7 @@ var HITEM = { candy: { n: 'Candy bar', pct: 0.1, ic: '\ud83c\udf6b', rank: 1 }, 
 var W = { guards: [], paused: false, run: false, lastTap: null, dust: 0, on: false, S: 0.7, cam: { x: 0, y: 0 }, vw: 0, vh: 0, tiles: {}, path: [], trail: [], walked: 0, rollAcc: 0, cool: 0, busy: false, foes: [], roam: [], roamT: SP.roamFirst, dlg: null, t: 0, safe: 0 };
 function freshBinds() { try { return ST.set.binds ? JSON.parse(JSON.stringify(ST.set.binds)) : null; } catch (e) { return null; } }
 function freshPad() { try { return ST.set.padBinds ? JSON.parse(JSON.stringify(ST.set.padBinds)) : null; } catch (e) { return null; } }
-function fresh() { return { ssCards: null /* GG-287: Collector Card binder ownership; listed so load() keeps it (was dropped on every reload / Continue) */, ssCardSpots: null /* GG-259: one-time floor card pickups; listed so load() keeps them */, ssMods: null /* NG+ Folio: Shonen Shogun fighter mods; listed so load() keeps them */, chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, ch1DragEv: {} /* GG-427: cleared Ch1 outdoor drag events persist across reload / Continue */, gndTaken: 0, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, hhCon: 'normal' /* Kitsune BOY screen contrast (a setting): listed so load() keeps it; always kept in NG+ */, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, bagUp: 0, /* bag upgrades: listed so load() keeps them (was dropped on every reload / Continue, so NG+ started at 0); always kept in NG+ */ intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
+function fresh() { return { loreHints: null, ssCards: null /* GG-287: Collector Card binder ownership; listed so load() keeps it (was dropped on every reload / Continue) */, ssCardSpots: null /* GG-259: one-time floor card pickups; listed so load() keeps them */, ssMods: null /* NG+ Folio: Shonen Shogun fighter mods; listed so load() keeps them */, chase: 0, chk: null /* CHH: chase-handoff, listed so load() keeps them */, bike: null /* scooter chase record (runs, paid, best, grade): was dropped on every reload */, ch1end: null /* the end-of-Ch1 snapshot for Settings > Reset game > Bike ride; listed so load() keeps it; not carried into NG+ */, arcTok: null /* v6568-tourney: arcade tokens, listed so load() keeps them; NG+ via ngKeep */, crewDown: {} /* fix: beaten Ch1 crews stay down */, ch1DragEv: {} /* GG-427: cleared Ch1 outdoor drag events persist across reload / Continue */, gndTaken: 0, binds: freshBinds() /* v5.3.1 mouse + keyboard layout, per save */, padBinds: freshPad() /* v5.3.1 controller layout, per save */, padRev: (ST.set && ST.set.padRev) || 611, rumble: (ST.set && ST.set.rumble) || 'normal', autoRun: !!(ST.set && ST.set.autoRun) /* v5.3.1 */, audioMode: (ST.set && ST.set.audioMode) || 'auto' /* v5.3.1 Hi-Fi on PC / iPad */, pcScale: (ST.set && ST.set.pcScale) || '150' /* v5.3.1 PC scale, per save */, txtSize: (ST.set && ST.set.txtSize) || 'md' /* v6.0.1 Text size, per save */, musVol: (ST.set && ST.set.musVol) || 100, sfxVol: (ST.set && ST.set.sfxVol) || 100, shake: (ST.set && ST.set.shake) || 'normal', flash: (ST.set && ST.set.flash) || 'normal', deadz: (ST.set && ST.set.deadz) || 'normal' /* v6.1 comfort */, c2pre: 0, ngp: 0, journalLog: null, hhCon: 'normal' /* Kitsune BOY screen contrast (a setting): listed so load() keeps it; always kept in NG+ */, crewRep: null, qTrack: '', qTrackPick: 0 /* v6.5.13: listed so load() keeps them. New Game Plus, its journal and crew rep, and the tracked quest were dropped on every reload */, mealEdge: null /* v6563 GGD-50: Clean plate / sip after a counter meal; listed so load() keeps it; fresh in NG+ */, bond: null /* v4.13 Bond (global, both fighters) */, x: WD.start[0], y: WD.start[1], items: 0, wins: 0, losses: 0, bagUp: 0, /* bag upgrades: listed so load() keeps them (was dropped on every reload / Continue, so NG+ started at 0); always kept in NG+ */ intro: 0, gouki: 0, dbl: 0, gkPh: 0, gkRevives: 0, gkPhp: null, gkPsp: null, hp: MAXHP, sp: 0,
   deck: null, own: null, cards: null, nk: 0, lv: {}, lp: {}, sigLv: 0, chapter: 1, ch1: 0, ds: 0, sort: 'rarity', freeT: 0, patchT: 0, patchMig: 0, autoAdv: 0, hint: 0, soda: {}, sodaOn: 0, sodaK: '', heal: [], fights: 0, vm: vmFull(),
   act: 'ryo', chars: {}, mb: {}, sc: {}, cx: {}, int: null, dg: {}, gear: null, gseen: null, shops: {}, ntCrew: {} /* NTI */, ch2: 0 /* v5.2 vendors' stock, Chapter Two cleared */, qs: null, qa: undefined, saved: null, sq: null, dgRf: null, qOff: null, stuT: null /* v5.3 (t1179u / t1180u / t1185u): listed here so load() / slotLoad() keep them (null / undefined = same meaning as missing) */, books: { common: 0, uncommon: 0 }, herbs: { leaf: 0, ginger: 0, gauze: 0 } /* v5.3 Skill Books, the herb pouch */, svV: 413, ess: 0, cur: 431, carry: '', seal: 0, evoLesson: 0, genjiTeach: 0 /* v6563: Genji's shadow lesson has been shown once; listed here so load() / slotLoad() keep it */, enhIntro: 0, c2hp: 0, c2acc: '', c2own: null, c2les: null, c2kos: 0, n9craft: 0, phBag: 0, foeStr: (ST.set && (ST.set.foeStr === 'weak' || ST.set.foeStr === 'strong' || ST.set.foeStr === 'max')) ? ST.set.foeStr : 'normal', ambRate: (ST.set && (ST.set.ambRate === 'few' || ST.set.ambRate === 'more')) ? ST.set.ambRate : 'normal', xpMode: 'normal' /* v6.5.15; GGD-362: Grinder removed, always Normal */, craft: {}, find: {}, cxNew: {}, cxItem: {}, cxFood: {}, bx: {}, sit: {}, wkit: {}, supLay: null /* v6565-supplyrooms: Ch1 cabinet layout, rolled once per save */, gsk: null /* v6.5.40 gang opener moves (batch 9) */, sota: null /* sun3-sota: Sota's scenes, spots, and the shrine (tools/sota/sota.js) */, hh: null /* v6566-handheld: the Kitsune BOY (tools/hh/hh.js) */ }; } /* v6.5.32: wkit looted flags kept on load */ // v4.31 ess = Spirit Essence (save key stays ess); items = yen; seal = Gouki's Medallions held; evoLesson = Genji's Common\u2192Uncommon technique, unlocked once
 /* v4.3: per-character save fields. The top-level ones always belong to the ACTIVE fighter; switching parks them in SAVE.chars. */
@@ -27218,7 +27218,7 @@ function ev(s) { UI.ev(s); }
 function booksToEss() { var b = SAVE.books && typeof SAVE.books === 'object' ? SAVE.books : null, c = b ? Math.max(0, b.common | 0) : 0, u = b ? Math.max(0, b.uncommon | 0) : 0, n = c + u * 3;
   SAVE.books = { common: 0, uncommon: 0 }; if (!n) return 0; SAVE.ess = (SAVE.ess | 0) + n; ev('world:books:ess:' + c + ':' + u + ':' + n); return n; }
 var GK_RESUME = false;
-function load() { try { var o = JSON.parse(localStorage.getItem('fff_world') || 'null'); if (o && typeof o.x === 'number') { for (var k in SAVE) if (o[k] != null) SAVE[k] = o[k]; try { if (typeof gearSeenRestore === 'function') gearSeenRestore(); else if (o.gseen && typeof o.gseen === 'object') { SAVE.gseen = o.gseen; SAVE.gear = SAVE.gear && typeof SAVE.gear === 'object' ? SAVE.gear : {}; SAVE.gear.seen = SAVE.gear.seen || o.gseen; } } catch (eGs) {} SAVE.xpMode = 'normal'; /* v6.5.15: older saves play Normal. GGD-362: Grinder removed; a Grinder save migrates to Normal and keeps its banked XP */
+function load() { try { var o = JSON.parse(localStorage.getItem('fff_world') || 'null'); if (o && typeof o.x === 'number') { SAVE.loreHints = o.loreHints && typeof o.loreHints === 'object' && !Array.isArray(o.loreHints) ? o.loreHints : null; if (typeof loreHintClear === 'function') { loreHintClear(); LH.inside = null; LH.used = false; } for (var k in SAVE) if (o[k] != null) SAVE[k] = o[k]; try { if (typeof gearSeenRestore === 'function') gearSeenRestore(); else if (o.gseen && typeof o.gseen === 'object') { SAVE.gseen = o.gseen; SAVE.gear = SAVE.gear && typeof SAVE.gear === 'object' ? SAVE.gear : {}; SAVE.gear.seen = SAVE.gear.seen || o.gseen; } } catch (eGs) {} SAVE.xpMode = 'normal'; /* v6.5.15: older saves play Normal. GGD-362: Grinder removed; a Grinder save migrates to Normal and keeps its banked XP */
     if (o.cur == null) SAVE.cur = 0; /* v4.31: a save from before yen / Essence: items stay as yen 1:1, upgrades stay, a one-time note */
     if (o.drink != null && o.soda == null) { SAVE.soda = { ramune: Math.max(0, o.drink | 0) }; if (o.drinkOn) { SAVE.sodaOn = 1; SAVE.sodaK = 'ramune'; } }
     try { if (o.autoAdv != null) localStorage.setItem('fff_auto', o.autoAdv ? '1' : '0'); else { var av = localStorage.getItem('fff_auto'); if (av != null) SAVE.autoAdv = av === '1' ? 1 : 0; } } catch (eA) {} } /* v6.5.4: Auto follows the save on load, and an older save keeps the browser toggle */ } catch (e) {} if ((SAVE.x | 0) === 0 && (SAVE.y | 0) === 0) { var gx = 1800, gy = 2880; if (!walkableAt(gx, gy)) { var gc = nearestFree.apply(null, cellOf(gx, gy)); if (gc) { gx = gc[0] * CELL + CELL / 2; gy = gc[1] * CELL + CELL / 2; } else { gx = WD.start[0]; gy = WD.start[1]; } } SAVE.x = Math.round(gx); SAVE.y = Math.round(gy); }
@@ -27682,7 +27682,7 @@ function frame(ts) {
   W.foes.forEach(function (f) { var mv = 0; if (f.tx != null) { var dx = f.tx - f.s.x, dy = f.ty - f.s.y, d = Math.hypot(dx, dy), st = 150 * dt; if (d <= st) { f.s.x = f.tx; f.s.y = f.ty; f.tx = null; mv = d; } else { f.s.x += dx / d * st; f.s.y += dy / d * st; mv = st; } if (Math.abs(dx) > 2) f.s.flip = dx < 0; if (mv > 0) f.fa = Math.atan2(dy, dx); } waddle(f.s, mv, f.fa); }); // v4.26: the jumping-in bullies walk with their directional cycle too
   hideFrame(); if (!W.inside) { entFrame(); if (!W.u1WinHold) { roam(dt); if (!W.hid) ambCheck(); miniNear(); } if (typeof energyTick === 'function') energyTick(); } /* v4.29: doorways, hiding; v6.5.37 energy */
   ambFrame(dt); // v4.23 (v4.24: the level markers over enemies are gone; levels are in the Codex)
-  camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
+  camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); if (typeof loreHintTick === 'function') loreHintTick(moved); dlgGuard(dt); padUse();
   W.saveT = (W.saveT || 0) + dt; if (W.saveT > 2 && r.moving) { W.saveT = 0; save(); }
   var nm = W.inside ? INT[W.inside.id].n : areaName(r.x, r.y); if (nm !== W.loc) { W.loc = nm; var lc = $('#wloc'); lc.textContent = nm; lc.classList.toggle('long', nm.length > 15); lc.classList.toggle('xlong', nm.length > 24); }
   if (_ufTop && W.aoi === _ufTop[2] && !W.aoi.actMove && !W.cut) { aoiCapFrameStep(W.aoi, _ufTop, dt); W.aoi._ufx = _ufTop[0]; W.aoi._ufy = _ufTop[1]; aoiFaceUnified(W.aoi, W.ryo, dt); aoiWaitMark(W.aoi, W.ryo); } /* GGD-566: facing last, from the frame's total movement */
@@ -36208,7 +36208,7 @@ function easeDoorLanes(D, g, gw, gh) { var cell = D.cell, spots = D.spots || [],
     if (g[y * gw + x - 1] && g[y * gw + x + 1]) { if (furn(x - 1, y)) cut(x - 1, y); else cut(x + 1, y); }
     if (g[(y - 1) * gw + x] && g[(y + 1) * gw + x]) { if (furn(x, y - 1)) cut(x, y - 1); else cut(x, y + 1); } }
   if (n) ev('world:lane:ease:' + (D.id || '') + ':' + n); }
-function intClear() { if (typeof bossPhase1CleanWorld === 'function') bossPhase1CleanWorld(); try { if (root.FFF_U1_WIN && root.FFF_U1_WIN.cleanup) root.FFF_U1_WIN.cleanup(true); } catch (eU1C) {} (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
+function intClear() { if (typeof LH !== 'undefined') { loreHintClear(); LH.inside = null; LH.used = false; } if (typeof bossPhase1CleanWorld === 'function') bossPhase1CleanWorld(); try { if (root.FFF_U1_WIN && root.FFF_U1_WIN.cleanup) root.FFF_U1_WIN.cleanup(true); } catch (eU1C) {} (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
 /* CH2-PLAYTEST-FIX #10 (Erik's Ch2 playtest: after a street flipped to Nails' aura, street enemies warped and spun around the map; one stood in the middle of the map).
  * Every frame, before a Ch2 street enemy moves: a position that is not a number, or that jumped > 60 px since the last frame without a scripted reason
  * (fight, ambush, takedown, cutscene, stun, join, a fresh spawn), is put back where he stood; an enemy left on a blocked cell is moved to the nearest open
@@ -36391,7 +36391,7 @@ var BX = { 'hall:fountain': [2, [
     ['aoi', 'I\u2019d rather you listened before I needed the extinguisher.', { mood: 'neutral' }]]] };
 function bxMoment(I, a) { var k = I.id + ':' + a, B = BX[k]; SAVE.bx = SAVE.bx || {}; W.bxMem = W.bxMem || {}; if (!B || SAVE.bx[k] || W.bxMem[k] || W.dlg) return false; W.bxMem[k] = 1; ev('world:bx:start:' + k);
   scene(null, B[1], function () { W.dlg = false; var g = STORY && STORY.bondGain ? STORY.bondGain(SAVE, B[0], 'banter') : null; ev('world:bx:' + k + ':' + (g ? B[0] : 0)); if (g) { SAVE.bx[k] = 1; save(); bxpPop(B[0], g.up); } else { W.bxMem[k] = 0; } hud(); }); return true; }
-function intAct(a) { var I = W.inside; if (!I) return; ev('world:int:act:' + I.id + ':' + a); if (bxMoment(I, a)) return; if (I.id === 'room') ev('world:room:act:' + a);
+function intAct(a) { var I = W.inside; if (!I) return; if (typeof loreHintExamine === 'function') loreHintExamine(I.id, a); ev('world:int:act:' + I.id + ':' + a); if (bxMoment(I, a)) return; if (I.id === 'room') ev('world:room:act:' + a);
   if (INT[I.id].dg) { dgAct(a); return; }
   if (I.id === 'train') { if (a === 'odoor') { W.dlg = true; ev('world:train:odoor'); intFade(function () { W.dlg = false; var ne = entOf('infirmary_n'); if (ne) W.inRet = ne.out.slice(); intExit(); /* EXIT-SFX train: intExit plays it */ }); return; } /* v4.29: the side door straight outside */ if (a === 'door') { W.dlg = true; intFade(function () { W.dlg = false; intGo('hall', { at: [1449, 262, 3] }); }); return; } // v4.13.1: the training room
     if (a === 'mat' || a === 'table') { trainMat(); return; }
@@ -36907,7 +36907,7 @@ function tagTap(t) { var wasGuard = W.sscGuard; var res = tagTapInner(t); if (t 
 function tagTapInner(t) { if (!tagsLive()) return false; AU.init && UI.unlock(); if (t && !t.no && t.key === 'dl_carrels:ssc_ss_10' && W.inside && W.inside.id === 'dl_carrels' && !W.forced && Math.hypot(W.ryo.x - t.ax, W.ryo.y - t.ay) >= 12) { if (walkTo(t.ax, t.ay, true)) { W.arrive = { tagFn: t.fn, id: 'tag:' + t.key }; sscGuardSet(W.arrive); ev('world:tag:walkup:' + t.key); return true; } }
   if (t.no) { toast('Not yet'); ev('world:tag:no:' + t.key); return false; } // a relay before the nurse has explained them
   if (!tagIn(t)) { var sp360 = isTalkTag(t) ? tagNpcSprite(t) : null, open360 = !!(sp360 && !isBehindCounter(sp360, t.key)); var dest = t.wk ? t.wk() : t.obj ? (reachSide(t.obj, W.ryo.x, W.ryo.y) || [t.ax, t.ay]) : open360 ? talkWalkDest(sp360, t) : [t.ax, t.ay]; var wa = t.fn ? { tagFn: t.fn, id: 'tag:' + t.key } : t.act; if ((t.obj || t.walkUp || open360) && !W.forced && walkTo(dest[0], dest[1], true)) { W.arrive = wa; ev('world:tag:walkup:' + t.key); return true; } toast('Move closer'); ev('world:tag:far:' + t.key); return false; } return tagUse(t); } /* v6.1: a glowing prop click uses it when you are beside the rectangle, otherwise walks to a reachable edge */
-function tagUse(t) { ev('world:tag:use:' + t.key); W.dlgArm = performance.now() + 380; stickEnd(); W.stv = null; W.path = []; W.run = false; W.ryo.v = 0; AU.play('tap');
+function tagUse(t) { if (typeof loreHintHasTable === 'function' && loreHintHasTable() && t && t.fn && W.inside) { var lhPrefix = W.inside.id + ':'; if (String(t.key || '').indexOf(lhPrefix) === 0) loreHintExamine(W.inside.id, String(t.key).slice(lhPrefix.length)); } ev('world:tag:use:' + t.key); W.dlgArm = performance.now() + 380; stickEnd(); W.stv = null; W.path = []; W.run = false; W.ryo.v = 0; AU.play('tap');
   if (isTalkTag(t)) { var spT = tagNpcSprite(t); if (spT) { if (W.ryo && W.ryo.walker) { var rdx = spT.x - W.ryo.x, rdy = spT.y - W.ryo.y; W.ryo.dir = Math.abs(rdx) > Math.abs(rdy) ? (rdx < 0 ? 1 : 2) : (rdy < 0 ? 3 : 0); place(W.ryo, 0); } if (!isBehindCounter(spT, t.key)) faceNpcToRyo(spT); } }
   if (t.fn) { W.arrive = null; t.fn(); return true; }
   if (!t.act.int) { W.ryo.dir = 3; place(W.ryo, 0); } W.arrive = t.act; arrived(); return true; }
@@ -38543,7 +38543,7 @@ function libAct(a) { var k = libRoom(); if (!k) return; if (LIBG[k].doors[a]) { 
   if (a === 'search') { if (!gearOpen('lampglass') || gearGate('lampglass')) { if (typeof comment === 'function') comment([['ryo', 'It\u2019s empty.', { mood: 'neutral' }]]); else toast('It\u2019s empty.'); return; } gearTry('lampglass', DGS.lib.spot); return; }
   if (/^v_/.test(a)) { libVend(a.slice(2)); return; } if (/^kit/.test(a)) { libKit(a); return; }
   libLook(k, a); }
-function libLook(k, a) { var S = libS(), b = beaten('mb_lib'); ev('world:lib:look:' + k + ':' + a);
+function libLook(k, a) { if (typeof loreHintExamine === 'function' && W.inside) loreHintExamine(W.inside.id, a); var S = libS(), b = beaten('mb_lib'); ev('world:lib:look:' + k + ':' + a);
   if (a === 'notice') { scene(null, LIB_SC.notice); return; }
   if (a === 'ledger') { S.e.ledger = 1; save(); scene(null, b ? LIB_SC.ledger2 : LIB_SC.ledger); return; } if (a === 'roster') { scene(null, LIB_SC.roster); return; } /* sun3-dread-lib */
   if (a === 'journal') { S.e.journal = 1; save(); cxAdd('quietlamp', 1); scene(null, LIB_SC.journal); return; }
@@ -112338,7 +112338,7 @@ function glintIsQuest(x, y, key) { /* GGD-385: an active quest objective's targe
   return false;
 }
 function glintReg(name, fn) { for (var i = 0; i < GL.prov.length; i++) if (GL.prov[i][0] === name) { GL.prov[i][1] = fn; return; } GL.prov.push([name, fn]); GL.syncT = -9999; }
-function glintSeen(key) { if (!key) return; var m = glintMap(); if (!m[key]) { m[key] = 1; try { save(); } catch (e) {} } GL.syncT = -9999; }
+function glintSeen(key) { if (!key) return; if (typeof LORE_HINTS !== 'undefined' && loreHintHasTable()) { if (String(key).indexOf('look:') === 0) { var ls = String(key).slice(5), li = ls.indexOf(':'); if (li > 0) loreHintExamine(ls.slice(0, li), ls.slice(li + 1)); } else if (String(key).indexOf('mh:') === 0) loreHintExamine('mainhall', String(key).slice(3)); } var m = glintMap(); if (!m[key]) { m[key] = 1; try { save(); } catch (e) {} } GL.syncT = -9999; }
 /* story-only spots of a room: tags with no chip and no box, glint only (the old Look / Search / Read pill is gone) */
 function glintQuiet(room, ids) { GL.quiet[room] = GL.quiet[room] || {}; var L = (TAGS_IN[room] = TAGS_IN[room] || {}); ids.forEach(function (id) { GL.quiet[room][id] = 1; OBJ[id] = 1; if (!L[id]) L[id] = 1; }); }
 function glintPathOn() { try { return !!(STORY && STORY.bond && STORY.bond(SAVE).path); } catch (e) { return false; } }
@@ -112506,6 +112506,129 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
 try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRoom() !== 'side' || !gkLive() || gymS().e.sidebolt) return; var e = W.gkSideEl; if (!e || !e.parentNode) return;
   var x = parseFloat(e.style.left), y = parseFloat(e.style.top); glintAt(x + 31, y + 92, 'look', 'gkbar:grip'); glintAt(x - 6, y + 104, 'look', 'gkbar:end'); }); } catch (eGB) {} /* gym-sidebar (Erik t1284u) */
 /* GLINT_END */
+/* LORE_HINTS_BEGIN */
+/* Shared walk-past lore hints. Keyed by room id, then object id. */
+/* LORE_HINTS_DATA_BEGIN */
+var LORE_HINTS = {};
+/* LORE_HINTS_DATA_END */
+var LH = { inside: null, save: null, used: false, bubble: null, timer: 0 };
+function loreHintHasTable() { for (var k in LORE_HINTS) if (Object.prototype.hasOwnProperty.call(LORE_HINTS, k)) return true; return false; }
+function loreHintState(create) {
+  var h = SAVE.loreHints;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) {
+    if (!create) return { shown: {}, seen: {} };
+    h = SAVE.loreHints = {};
+  }
+  if (!h.shown || typeof h.shown !== 'object' || Array.isArray(h.shown)) h.shown = {};
+  if (!h.seen || typeof h.seen !== 'object' || Array.isArray(h.seen)) h.seen = {};
+  return h;
+}
+function loreHintClear() {
+  if (LH.timer) clearTimeout(LH.timer);
+  if (LH.watch) clearInterval(LH.watch);
+  LH.watch = 0;
+  if (LH.bubble) LH.bubble.remove();
+  LH.timer = 0; LH.bubble = null;
+}
+function loreHintVisit() {
+  if (LH.inside !== W.inside || LH.save !== SAVE) {
+    loreHintClear(); LH.inside = W.inside; LH.save = SAVE; LH.used = false;
+  }
+}
+function loreHintExamine(room, id) {
+  if (!LORE_HINTS[room] || !Object.prototype.hasOwnProperty.call(LORE_HINTS[room], id)) return;
+  var h = loreHintState(true), key = room + ':' + id;
+  if (!h.seen[key]) { h.seen[key] = 1; try { save(); } catch (e) {} }
+  if (LH.bubble && LH.bubble.dataset.loreHint === key) loreHintClear();
+}
+function loreHintExamined(room, id) {
+  var h = loreHintState(false), key = room + ':' + id, g = SAVE.glint || {};
+  if (h.seen[key] || g['look:' + key] || (room === 'mainhall' && g['mh:' + id])) return true;
+  var D = INT[room], dg = D && D.dg, old = dg && SAVE.dg && SAVE.dg[dg];
+  return !!(old && old.e && typeof old.e === 'object' && old.e[id]);
+}
+function loreHintEnemyNear(r) {
+  var L = (W.dgF || []).concat(W.roam || [], W.foes || []);
+  if (W.intBul) L.push(W.intBul);
+  if (W.dgRelay) L.push(W.dgRelay);
+  if (typeof _ch1DragLive !== 'undefined' && _ch1DragLive) Object.keys(_ch1DragLive).forEach(function (k) {
+    var d = _ch1DragLive[k]; if (d) { if (d.b1) L.push(d.b1); if (d.b2) L.push(d.b2); }
+  });
+  for (var i = 0; i < L.length; i++) {
+    var q = L[i]; if (!q || q.dead || q.gone || q.lie || q.down || q.st === 'dead' || q.st === 'down' || q.st === 'ko') continue;
+    var p = q.s || q;
+    if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
+    if (p.el && (!p.el.isConnected || (p.el.classList && (p.el.classList.contains('out') || p.el.classList.contains('wlie') || p.el.classList.contains('wdown'))))) continue;
+    if (Math.hypot(p.x - r.x, p.y - r.y) <= 180) return true;
+  }
+  return false;
+}
+function loreHintBlocked() {
+  if (typeof aoiDullTalk === 'function' && aoiDullTalk()) return true;
+  if (typeof finHold === 'function' && finHold()) return true;
+  var game = document.getElementById('game');
+  if (!W.on || W.dlg || W.busy || W.cut || W.cutRun || W.scr || W.pan || W.paused || W.fading || W.forced || W.runUp || W.lying || W.sit || W.u1WinHold || W.dgFight || W.ambOn || W.gymGouki || W.gkfx || W.bossBusy || W.gymBossBusy) return true;
+  if ((game && game.classList.contains('on')) || (root.FFF_KBC && root.FFF_KBC.isOpen && root.FFF_KBC.isOpen())) return true;
+  if (typeof bossHoldStill === 'function' && bossHoldStill()) return true;
+  var c = document.getElementById('wcomment');
+  if (c && c.classList.contains('on')) return true;
+  if (document.querySelector('.wsay:not([data-lore-hint])')) return true;
+  return !!(W.ryo && loreHintEnemyNear(W.ryo));
+}
+function loreHintTick(moved) {
+  if (!loreHintHasTable()) { if (LH.bubble) loreHintClear(); return false; }
+  loreHintVisit();
+  if (!W.inside) return false;
+  if (LH.bubble) {
+    /* An existing line ends when a scene, battle or enemy interrupts it. */
+    if (loreHintBlocked()) loreHintClear();
+    if (LH.bubble && LH.speaker !== (W.aoi && spWho(W.aoi))) loreHintClear();
+    return false;
+  }
+  if (LH.used || !moved || !W.ryo || !W.aoi || !W.aoi.el || !W.aoi.el.isConnected) return false;
+  var room = W.inside.id, entries = LORE_HINTS[room], D = INT[room];
+  if (!entries || !D) return false;
+  var pc = getComputedStyle(W.aoi.el);
+  if (pc.display === 'none' || pc.visibility === 'hidden' || +pc.opacity === 0) return false;
+  if (loreHintBlocked()) return false;
+  var r = W.ryo, h = loreHintState(false), best = null, bestD = 121;
+  Object.keys(entries).forEach(function (id) {
+    var key = room + ':' + id, sp = (D.spots || []).find(function (q) { return q.id === id; });
+    if (!sp || h.shown[key] || loreHintExamined(room, id)) return;
+    var dist;
+    if (sp.r) {
+      var dx = Math.max(sp.r[0] - r.x, 0, r.x - sp.r[2]), dy = Math.max(sp.r[1] - r.y, 0, r.y - sp.r[3]);
+      dist = Math.hypot(dx, dy);
+    } else if (sp.at) dist = Math.hypot(sp.at[0] - r.x, sp.at[1] - r.y);
+    else return;
+    if (sp.at) dist = Math.min(dist, Math.hypot(sp.at[0] - r.x, sp.at[1] - r.y));
+    if (dist <= 120 && dist < bestD) { best = { id: id, entry: entries[id] }; bestD = dist; }
+  });
+  if (!best) return false;
+  var who = spWho(W.aoi), line = best.entry && best.entry[who];
+  if (!line) return false;
+  var partner = W.aoi, b = document.createElement('div'), text = document.createElement('span');
+  b.className = 'wsay'; b.dataset.loreHint = room + ':' + best.id; b.dataset.speaker = who;
+  text.textContent = line;
+  b.appendChild(text);
+  b.style.animationDuration = '2500ms';
+  b.style.left = partner.x + 'px'; b.style.top = (partner.y - SPH - 10) + 'px';
+  layer.parentNode.appendChild(b);
+  if (root.FFF_BUB_TRACK) root.FFF_BUB_TRACK(b, partner, SPH + 10);
+  LH.bubble = b; LH.speaker = who; LH.used = true;
+  loreHintState(true).shown[b.dataset.loreHint] = 1;
+  try { save(); } catch (e) {}
+  LH.timer = setTimeout(function () { LH.timer = 0; if (LH.bubble === b) loreHintClear(); else b.remove(); }, 2500);
+  /* Battles stop the world loop, so watch an active bubble separately. */
+  LH.watch = setInterval(function () {
+    if (LH.bubble !== b || !b.isConnected || W.inside !== LH.inside || loreHintBlocked() || LH.speaker !== (W.aoi && spWho(W.aoi))) {
+      if (LH.bubble === b) loreHintClear();
+    }
+  }, 100);
+  return true;
+}
+root.FFF_LORE_HINTS = { table: LORE_HINTS, tick: loreHintTick, examine: loreHintExamine, clear: loreHintClear, state: LH };
+/* LORE_HINTS_END */
 /* LOOKGL_BEGIN */
 /* LOOKGL sun3-ch1-candidate (Ernest t3592u): NO generic 'Look' word tags anywhere in Chapter One. The glint pass (GLINT block above) only cued tags tied to a
  * room spot (t.act.int); scripted tags with their own fn kept the text pill ('Look' on the Rail runners, Gouki's honors sheet, the Side Court circle, Saki,
