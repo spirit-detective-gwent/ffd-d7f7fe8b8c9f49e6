@@ -185,6 +185,8 @@ Game px, as drawn (sheet px x 86 x k / 272). The exact bands, feet gap and every
 
 Newest first. Add a dated rule here every time Erik catches a people problem.
 
+- **Jan 1, 2027: Match each drawn arm to the real sprite, and use the intended facing.** Measure shoulder-to-elbow and elbow-to-wrist on the character's real arm before drawing a new arm. Ryo's A win pose is drawn from behind, pointing at the enemy, and is mirrored when the enemy lies on the left.
+
 - **Jan 1, 2027: Win poses must read at game scale (Erik).** Every frame must show a distinct, readable action, and held weapons must stay continuous: show a sword entering its scabbard instead of letting it disappear. Keep poses Erik has approved unchanged. Review each frame zoomed and at game scale.
 
 - **Dec 31, 2026: Overworld lying sprites use the plain face; painted beaten lying faces are battle-KO only (GG-439).** Overworld lying sheets (`world/bully1..4_lie.webp`, drawn by `lieEl()` after ambushes or overworld knockdowns) keep the plain/calm face with no painted bruises or nosebleed. Battle-KO down sprites (`world/bf_bully1..4_fig_down.webp`, drawn by `koPose()` / `paintedKo()` when an enemy is knocked down in card battle) carry the painted beaten face (whole-face bruises, closed purple-tinted eyelids, tapered nosebleeds). Approved boss story post-fight art (e.g. Mizuno's `world/mizuno_lie.webp` and overworld kneel) is kept as approved. Enforced by `tools/scene_check/bully_lie_split_check.py` (in the release gate).
