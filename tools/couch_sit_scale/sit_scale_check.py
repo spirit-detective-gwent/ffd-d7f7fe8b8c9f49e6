@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Compare couch sit/stand frame head height and shoulder width to the standing sprite.
+"""Compare couch sit/stand frame head height and shoulder width to the approved v4 art.
 
 Both seat types (Staff Lounge couch dl_safeA and Committee Room beanbags dl_safeB)
 use the same SIT_ART scale, so the comparison is on the shared art at its world size.
-Tolerance is 5%.
+Tolerance is 5% from the v4 sizes Erik approved. Standing-sprite ratios are still reported for information.
 
 Head height is hair-top to chin on front/side faces, and hair-top to the neck pinch
 on back views. Back frames are compared with the standing back sprite; other frames
@@ -107,6 +107,7 @@ def art_world(html, key):
 def main():
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     rows = []
+    approved = json.load(open(os.path.join(os.path.dirname(__file__), 'sit_scale_v4_approved.json'), encoding='utf-8'))['frames']
     fails = []
     frames = ['S1', 'S2', 'S3', 'S4', 'SEAT', 'U1', 'U2', 'U3', 'U4']
     for who, cols, col in [('ryo', 8, 2), ('aoi', 12, 5)]:
@@ -137,14 +138,15 @@ def main():
             href, sref = ref[face_ref]
             hr = head_w / href
             sr = sh_w / sref
-            head_ok = abs(hr - 1) <= TOL
-            sh_ok = abs(sr - 1) <= TOL
+            v4 = approved[who + '_' + fr]
+            head_ok = abs(round(head_w, 3) / v4['head'] - 1) <= TOL
+            sh_ok = abs(round(sh_w, 3) / v4['shoulder'] - 1) <= TOL
             rec = {
                 'who': who, 'frame': fr, 'face': face, 'ref': face_ref,
                 'head': round(head_w, 3), 'head_ref': round(href, 3), 'head_ratio': round(hr, 3),
                 'shoulder': round(sh_w, 3), 'shoulder_ref': round(sref, 3), 'shoulder_ratio': round(sr, 3),
                 'head_ok': head_ok, 'shoulder_ok': sh_ok,
-                'seats': SEATS,
+                'seats': SEATS, 'head_v4': v4['head'], 'shoulder_v4': v4['shoulder'],
             }
             rows.append(rec)
             if not head_ok or not sh_ok:
@@ -155,7 +157,7 @@ def main():
         ok = rec['head_ok'] and rec['shoulder_ok']
         print(f"{rec['who']:4} {rec['frame']:5} {rec['face']:5} {rec['head']:7.3f} {rec['head_ref']:7.3f} {rec['head_ratio']:7.3f} {rec['shoulder']:7.3f} {rec['shoulder_ref']:7.3f} {rec['shoulder_ratio']:7.3f} {'PASS' if ok else 'FAIL'}")
     out = os.path.join(os.path.dirname(__file__), 'sit_scale_check.json')
-    json.dump({'tolerance': TOL, 'rows': rows, 'fail': len(fails)}, open(out, 'w'), indent=2)
+    json.dump({'tolerance': TOL, 'baseline': 'sit_scale_v4_approved.json', 'rows': rows, 'fail': len(fails)}, open(out, 'w'), indent=2)
     print('fails', len(fails), 'of', len(rows))
     return 1 if fails else 0
 

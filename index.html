@@ -107163,19 +107163,56 @@ if (root.IMG) root.IMG['aoi_sit_U3'] = IMG['aoi_sit_U3'];
 SIT_ART['aoi_sit_U4'] = {file: 'aoi_U4.webp', px: [68, 235], world: [22.844, 78.945], anchor: [10.75, 74.945], scale: 1, stand: 1};
 IMG['aoi_sit_U4'] = 'world/sitframes/aoi_U4.webp?v=sit4';
 if (root.IMG) root.IMG['aoi_sit_U4'] = IMG['aoi_sit_U4'];
-(function preloadCouchSitFrames() {
+/* CSS backgrounds can paint an empty frame while the browser decodes a newly swapped image.
+   Retain decoded images, and leave the currently displayed pose intact until the next image is ready. */
+var couchSitDecoded = {};
+function couchSitDecode(key) {
+  var src = IMG[key];
+  if (!src || typeof Image === 'undefined') return null;
+  var entry = couchSitDecoded[src];
+  if (entry) return entry;
+  entry = couchSitDecoded[src] = { im: new Image(), ready: false, failed: false, waiting: [] };
+  function done(ok) {
+    if (entry.ready || entry.failed) return;
+    if (ok) {
+      /* Touch the decoded pixels so the browser has a decoded bitmap before the CSS swap. */
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = entry.im.naturalWidth || 1; cv.height = entry.im.naturalHeight || 1;
+        var cx = cv.getContext('2d');
+        if (cx) cx.drawImage(entry.im, 0, 0);
+      } catch (eD) {}
+      entry.ready = true;
+    } else entry.failed = true;
+    var waiting = entry.waiting; entry.waiting = [];
+    waiting.forEach(function (s) {
+      if (s && s.sitKey && s.el) sitPlace(s);
+    });
+  }
+  entry.im.src = src;
   try {
+    if (entry.im.decode) entry.im.decode().then(function () { done(true); }, function () {
+      if (entry.im.complete && entry.im.naturalWidth) done(true); else done(false);
+    });
+    else if (entry.im.complete && entry.im.naturalWidth) done(true);
+    else {
+      entry.im.onload = function () { done(true); };
+      entry.im.onerror = function () { done(false); };
+    }
+  } catch (eDec) { done(false); }
+  return entry;
+}
+function preloadCouchSitFrames() {
+  try {
+    var keys = ['ryo_walk', 'aoi_walk', 'ryo_midsit', 'aoi_midsit', 'aoi_sit_annex'];
     ['ryo', 'aoi'].forEach(function (who) {
-      ['S1', 'S2', 'S3', 'S4', 'U1', 'U2', 'U3', 'U4'].forEach(function (fr) {
-        var im = new Image();
-        im.src = 'world/sitframes/' + who + '_' + fr + '.webp?v=sit4';
-      });
+      keys.push(who + '_sit');
+      ['S1', 'S2', 'S3', 'S4', 'U1', 'U2', 'U3', 'U4'].forEach(function (fr) { keys.push(who + '_sit_' + fr); });
     });
-    ['world/ryo_sit.webp?v=v6742', 'world/aoi_sit.webp?v=ra3'].forEach(function (src) {
-      var im = new Image(); im.src = src;
-    });
+    keys.forEach(couchSitDecode);
   } catch (eP) {}
-})();
+}
+preloadCouchSitFrames();
 function couchSitStandFrame(who, phase, s) {
   var st = W.sit;
   if (!st || (who !== 'ryo' && who !== 'aoi')) return null;
@@ -107205,6 +107242,13 @@ function sitDisplayedMeta(s) { return s && sitMeta(s.sitKey); }
 
 function sitPlace(s) {
   var key = s.sitKey, el = s.el; if (!el || !IMG[key]) return;
+  if (/^(ryo|aoi)_(sit|midsit)(_|$)/.test(key)) {
+    var decoded = couchSitDecode(key);
+    if (decoded && !decoded.ready && !decoded.failed) {
+      if (decoded.waiting.indexOf(s) < 0) decoded.waiting.push(s);
+      return; /* Keep the previous frame, size and position until this image is decoded. */
+    }
+  }
   var meta = sitDisplayedMeta(s) || sitMeta(key);
   var k = s.k || 1;
   var ww = (meta ? meta.world[0] : SPW) * k, hh = (meta ? meta.world[1] : SPH) * k;
@@ -107464,6 +107508,7 @@ function couchRunConfirmedRest(st) {
   });
 }
 function sitBeginWalk(run, opt) {
+  preloadCouchSitFrames();
   var R = sitRoom(); if (!R) return false;
   if (W.sit && W.sit.phase && W.sit.phase !== 'seated') return true;
   var lead = sitWho(W.ryo), ap = R.approach[lead];
