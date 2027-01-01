@@ -1695,7 +1695,7 @@ body.sigtop .float,body.sigtop .sparks{z-index:53}
 .wsp.ambko{filter:brightness(2) saturate(.2)}
 .wsp.wdown{transition:opacity .6s}.wsp.wdown.out{opacity:0}
 .wliesh{pointer-events:none} /* GG-451: ambush down-frame ground shadow, the Ch1 KO contact shadow (silhouette copy, blurred, darkened) on the overworld */
-.wliesh.kocontact{filter:brightness(0) blur(2px);opacity:.78}.wliesh.koambient{filter:brightness(0) blur(5px);opacity:.22}
+.wliesh.kocontact{filter:brightness(0) blur(0.8px);opacity:.62;transform-origin:50% 100%}.wliesh.koambient{transform-origin:50% 100%}.ambliedust{pointer-events:none}.ambliedust i{position:absolute;width:40%;height:80%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(236,230,216,.95) 0%,rgba(222,214,198,.7) 45%,rgba(214,208,196,0) 75%)}.wliesh.koambient{filter:brightness(0) blur(5px);opacity:.22}
 .wslash{position:absolute;pointer-events:none;animation:wslash .38s ease-out both}
 @keyframes wslash{0%{opacity:0;transform:scale(.8)}25%{opacity:1}100%{opacity:0;transform:scale(1.08)}}
 /* v4.24 the locking first choice: each answer in its path's colour (Fierce red-orange, Balanced sea green, Strategic blue),
@@ -29776,7 +29776,7 @@ function lieEl(id, x, y, k, flip, fr) { var im = id + '_lie'; if (!IMG[im]) retu
  * Copies of the down element sit right behind it, follow its frame changes, and fade out with it (same .wdown transition). The lying art itself is unchanged; no bruises. */
 function ambLieShadow(le) { try { if (!le || !le.parentNode) return; if (typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2) return;
   var shs = ['koambient', 'kocontact'].map(function (c) { var sh = le.cloneNode(false); sh.className = 'wsp wdown wliesh ' + c; sh.removeAttribute('data-lie'); sh.removeAttribute('data-lfr');
-    sh.style.transform = (le.style.transform || '') + ' translateY(' + (c === 'kocontact' ? 1.5 : 0) + 'px)'; sh.style.zIndex = String((parseInt(le.style.zIndex, 10) || 100) - 1); le.parentNode.insertBefore(sh, le); return sh; });
+    sh.style.transform = (le.style.transform || '') + (c === 'kocontact' ? ' translateY(1.6px) scaleY(0.62)' : ' translateY(1px) scaleY(0.8)'); /* contact: darkened, squashed copy offset down ~1.6px, hugging the underside with no gap */ sh.style.zIndex = String((parseInt(le.style.zIndex, 10) || 100) - 1); le.parentNode.insertBefore(sh, le); return sh; });
   le.ambSh = shs;
   if (le.lieFr) { var f0 = le.lieFr; le.lieFr = function (f) { f0(f); shs.forEach(function (sh) { sh.style.backgroundPosition = le.style.backgroundPosition; }); }; }
   var sync = function () { var out = le.classList.contains('out'); shs.forEach(function (sh) { sh.classList.toggle('out', out); }); };
@@ -117636,7 +117636,60 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     function ringFx(k) { if (!root.FFF_AMB_GHOST) return; /* @@AMBREDO v2 (Ernest: no decorative FX): no white pulse rings on the snap */ if (!FXo || !FXo.ov.isConnected) return; var e = document.createElement('i'); e.style.cssText = 'position:absolute;pointer-events:none;left:' + (FXo.x - 30) + 'px;top:' + (FXo.y - 30) + 'px;width:60px;height:60px;border-radius:50%;box-sizing:border-box;border:' + (k ? 4 : 6) + 'px solid rgba(255,248,230,.98);box-shadow:0 0 16px rgba(255,214,150,.9),inset 0 0 12px rgba(255,214,150,.6)';
       FXo.ov.appendChild(e); e.animate([{ opacity: [1, 0.6, 0.36, 0.2, 0.12][k] || 0.1, transform: 'scale(.35)' }, { opacity: 0, transform: 'scale(' + (3.2 + 0.3 * k) + ')' }], { duration: 480, easing: 'ease-out', fill: 'both' }); }
     function snapStart(stopMs) { if (snapOn || (ko && !M.cqc)) return; snapOn = true; bu = 0; sl = -1; fz = Math.max(fz, 0.08); ghostSpawn(); gsp = 1; if (!M.cqc) { /* @@AMBREDO v3: no whole-figure brightness pop */ /* @@AMBREDO: capped (was a 1.9x white-out) */ } /* RYOF CQC: no whole-figure flash (eye-friendly hit 4) */ ev('world:amb2f:snap:' + who + ':' + side + ':' + f.toFixed(1)); try { ev('world:amb2f:gruntkind:' + GRUNT_KIND); ambGrunt(gruntBuf()); } catch (eG) {} fxIn(); }
-    function drawVic() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var v = S.list[1]; F.use(v.who); /* GG-451: ground shadow under the final KO frame drawn on this canvas (drag groups, indoor ambushes): same silhouette contact shadow as the Ch1 battle KO */ if (!(typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2)) { try { [[5, 0.22, 0], [2, 0.78, 1.5]].forEach(function (q) { g.save(); g.filter = 'brightness(0) blur(' + (q[0] * RS).toFixed(1) + 'px)'; g.globalAlpha = q[1]; g.translate(0, q[2]); F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); g.restore(); }); } catch (eSh) { g.restore(); } } F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
+    /* GG-451 follow-up (Erik pt3845u): the final ambush KO frame shows the EXISTING approved lying sprite (world/bully1-4_lie.webp, the same art, frame and scale ambDown/lieEl use for patrol / roam knockouts), not the procedural down pose. Ch1 bullies only; the lying art itself is unchanged, no bruises. */
+    var LIEIMG = {};
+    function lieImage(id) { var u = IMG[id + '_lie']; if (!u) return null; var im = LIEIMG[u]; if (!im) { im = new Image(); im.src = u; LIEIMG[u] = im; } return im; }
+    function lieBox(im, fr) { /* opaque bounds of one lie frame, in frame pixels (frame content starts at LIEC.g) */
+      if (im._lb && im._lb[fr]) return im._lb[fr];
+      var C = LIEC, c = document.createElement('canvas'); c.width = C.cw; c.height = C.ch; var x = c.getContext('2d');
+      x.drawImage(im, fr * C.cw, 0, C.cw, C.ch, 0, 0, C.cw, C.ch); var d = x.getImageData(0, 0, C.cw, C.ch).data, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+      for (var yy = 0; yy < C.ch; yy++) for (var xx = 0; xx < C.cw; xx++) if (d[(yy * C.cw + xx) * 4 + 3] > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      c.width = c.height = 0; var b = { x0: x0 - C.g, x1: x1 - C.g, y0: y0 - C.g, y1: y1 - C.g }; im._lb = im._lb || {}; im._lb[fr] = b; return b; }
+    function ambLieSprite() { /* returns true when it painted the lying sprite */
+      try {
+        var id = String(q.id || ''); if (!/^bully[1-4]$/.test(id)) return false;
+        var im = lieImage(id); if (!im || !im.complete || !im.naturalWidth) return false;
+        var v = S.list[1], C = LIEC, fr = 1, sc = SPH * (s.k || 1) / 256 * lieFit(IMG[id + '_lie']);
+        /* where the animated body landed: its own silhouette bounds on this canvas (canvas px) */
+        var oc = document.createElement('canvas'); oc.width = cv.width; oc.height = cv.height; var og = oc.getContext('2d'); og.setTransform(RS, 0, 0, RS, 0, 0);
+        F.use(v.who); F.figure(og, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 });
+        var d = og.getImageData(0, 0, oc.width, oc.height).data, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+        for (var yy = 0; yy < oc.height; yy++) for (var xx = 0; xx < oc.width; xx++) if (d[(yy * oc.width + xx) * 4 + 3] > 60) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+        oc.width = oc.height = 0; if (x1 < 0) return false;
+        var bcx = (x0 + x1 + 1) / 2 / RS, bbot = (y1 + 1) / RS; /* CSS px on the canvas */
+        /* the lying sprite is drawn unmirrored here; the canvas itself is mirrored (scaleX(-1)) exactly when the victim faces left, the same facing rule ambDown uses */
+        var lb = lieBox(im, fr), lw = C.w * sc, lh = C.h * sc;
+        var lcx = (lb.x0 + lb.x1 + 1) / 2 * sc, lbot = (lb.y1 + 1) * sc;
+        var dx = bcx - lcx, dy = bbot - lbot;
+        var sx0 = fr * C.cw + C.g, sy0 = C.g;
+        g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH);
+        var ch1 = !(typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2);
+        if (ch1) { /* grounding: wider soft shadow, then a dark contact shadow: a squashed copy of the sprite offset down ~1.6px so it shows along the body's underside with no gap */
+          var sbase = dy + lh;
+          [[7, 0.3, 0.8, 1.0], [0.8, 0.62, 0.62, 1.6]].forEach(function (qq) { g.save(); g.translate(0, sbase + qq[3]); g.scale(1, qq[2]); g.translate(0, -sbase); g.filter = 'brightness(0) blur(' + (qq[0] * RS).toFixed(1) + 'px)'; g.globalAlpha = qq[1]; g.drawImage(im, sx0, sy0, C.w, C.h, dx, dy, lw, lh); g.restore(); });
+        }
+        g.drawImage(im, sx0, sy0, C.w, C.h, dx, dy, lw, lh);
+        cv.dataset.amblie = id + ':' + fr;
+        ambLieDust(bcx, bbot, (x1 - x0 + 1) / RS);
+        ev('world:amb2f:lie:' + id + ':' + fr);
+        return true;
+      } catch (eL) { try { ev('world:amb2f:lieerr:' + (eL && eL.message)); } catch (e2) {} return false; }
+    }
+    function ambLieDust(bcx, bbot, blen) { /* small dust puff at the landing, fades out within ~0.4 s */
+      try {
+        if (typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2) return;
+        if (cv._dust) return; cv._dust = 1;
+        var m = /translate3d\(([-\d.]+)px,\s*([-\d.]+)px/.exec(cv.style.transform || ''); if (!m) return;
+        var ox = parseFloat(m[1]), oy = parseFloat(m[2]), wx = mir ? ox + CW - bcx : ox + bcx, wy = oy + bbot;
+        var dw = Math.max(60, blen * 1.15), dh = 30, el = document.createElement('div'); el.className = 'ambliedust';
+        el.style.cssText = 'position:absolute;left:0;top:0;width:' + dw.toFixed(1) + 'px;height:' + dh + 'px;pointer-events:none;z-index:' + (103 + Math.round(s.y)) + ';transform:translate3d(' + (wx - dw / 2).toFixed(1) + 'px,' + (wy - dh * 0.62).toFixed(1) + 'px,0)';
+        el.innerHTML = '<i style="left:8%;bottom:10%"></i><i style="left:38%;bottom:30%"></i><i style="right:8%;bottom:10%"></i>';
+        layer.appendChild(el);
+        var an = el.animate([{ opacity: 0, transform: el.style.transform + ' scale(.6)' }, { opacity: 0.85, offset: 0.2 }, { opacity: 0, transform: el.style.transform + ' scale(1.25)' }], { duration: 400, easing: 'ease-out', fill: 'both' });
+        an.onfinish = function () { el.remove(); }; setTimeout(function () { if (el.isConnected) el.remove(); }, 700);
+      } catch (eD) {}
+    }
+    function drawVic() { if (ko && ambLieSprite()) return; g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var v = S.list[1]; F.use(v.who); /* GG-451: ground shadow under the final KO frame drawn on this canvas (drag groups, indoor ambushes): same silhouette contact shadow as the Ch1 battle KO */ if (!(typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2)) { try { [[5, 0.22, 0], [2, 0.78, 1.5]].forEach(function (q) { g.save(); g.filter = 'brightness(0) blur(' + (q[0] * RS).toFixed(1) + 'px)'; g.globalAlpha = q[1]; g.translate(0, q[2]); F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); g.restore(); }); } catch (eSh) { g.restore(); } } F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
     function restore() { F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); }
     function finish() { if (ended) return; ended = true; if (ambPan && W.pan === ambPan) W.pan = null; camBack(); /* camera back to Ryo (eased by the game's own follow), world scale eased back */ var a = S.list[0], v = S.list[1];
       var wx = s.x + sx * (a.o.cx - vxC), ex = s.x + sx * (v.o.cx - vxC), wy = s.y + (a.o.gy - gyC), ey = s.y + (v.o.gy - gyC);
