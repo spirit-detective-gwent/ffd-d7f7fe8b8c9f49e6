@@ -105,11 +105,27 @@ Also in the suite: `geo:*:no_obj_near_border` (no glowing proximity border on Ch
   ```
 - [ ] Every FAIL is fixed or has a dated waiver from Erik. Send the contact sheets along with the screenshots.
 
-### 3.4a Chapter 2 checks are report-only for now (Ernest, Jan 1, 2027)
-- While the focus is Chapter 1 (the game is out of beta), Chapter 2 release-check failures are **reported but do not block** a release. Chapter 1 and shared-code checks still block exactly as before.
-- The 14 Chapter 2 town `building_check` items (`goda_bathhouse`, `masa_depot`, `casino_back`, `gc_back`, `kissa_gekko`, `nails_arcade`, `izakaya_tanuki`, `coin_laundry`, `minato_hase`, `kitsune_udon`, `ramen_kitsuneya`, `quay_garage`, `club_kitsune`, `chiyo_wagashi`) still run. They are listed in the gate summary under `CHAPTER 2 CHECKS`, and a FAIL there is marked `report-only, does not block`.
-- `people_check`: each FAIL finding is split by chapter. A finding whose person or room is Chapter 1 still fails the gate; Chapter 2 findings are report-only and listed under the same heading. If the findings can't be read (crash, timeout, missing report), the failure still blocks.
-- The list is the single constant `CHAPTER2_REPORT_ONLY_BUILDINGS` in `tools/pagesite/release_gate.py` (with `CHAPTER2_PEOPLE_REPORT_ONLY`). **Temporary until Chapter 2 work resumes:** then empty the set and set `CHAPTER2_PEOPLE_REPORT_ONLY = False`.
+### 3.4a Conditional Chapter 2 checks (Ernest, Jan 1, 2027)
+
+`docs/CH2_FAILURES.md` is a **report-only log, not a publish gate**. Record Chapter 2 failures there for tracking; the log itself never blocks publishing.
+
+- **Before the chapter split:** Chapter 2 checks run and block only when the change touches shared room/world code. Otherwise they are skipped or report-only.
+  - **Run and block:** the change touches shared room, world, collision, door, or room-loading code, or save/world state that Chapter 2 uses. The 14 Chapter 2 town building checks run automatically, along with Chapter 2 room snapshots and door traversal.
+  - **Run, report-only:** the change touches only Chapter 2 content and no shared room/world code. Changes to the snapshot checker itself also run this way.
+  - **Skip:** Chapter 1-only changes, non-world changes, or tooling/docs-only changes. Chapter 2 building checks, snapshots, and door traversal are skipped.
+- **After the chapter split:** the **scope guard** (coming after the split) decides: Chapter 2 checks run and block only when a PR touches **core** or **ch2**. A PR touching only Chapter 1 skips them.
+- Chapter 1 and shared-code checks always block. The shared `people_check`, when requested, still runs for Chapter 1; its Chapter 2 findings block only under the same rule. If a shared people check crashes, times out, or produces no readable report, it still blocks.
+- The gate compares the working tree with both the last live release and the merge-base with `origin/main`, inspecting old and new lines. It prints the decision and reasons under **CHAPTER 2 CHECKS** in the gate summary. Preview it with `python3 tools/pagesite/chapter2_policy.py`.
+
+- The 14 Chapter 2 town `building_check` items are `goda_bathhouse`, `masa_depot`, `casino_back`, `gc_back`, `kissa_gekko`, `nails_arcade`, `izakaya_tanuki`, `coin_laundry`, `minato_hase`, `kitsune_udon`, `ramen_kitsuneya`, `quay_garage`, `club_kitsune`, `chiyo_wagashi`, listed in `CHAPTER2_REPORT_ONLY_BUILDINGS` in `tools/pagesite/release_gate.py`. An explicitly requested `--buildings` subset still runs and follows the same blocking decision.
+- Shared functions (defined in `SHARED_FUNCTIONS`, `tools/pagesite/chapter2_policy.py`): `applyCamS`, `arrived`, `c2Act`, `c2ActC`, `c2ActD`, `c2DoorOf`, `c2Enter`, `c2Frame`, `c2Go`, `c2On`, `c2Out`, `c2Pop`, `c2Preset`, `c2QSync`, `c2Regrid`, `c2Ret`, `c2Room`, `c2S`, `c2StepOut`, `c2Tags`, `camera`, `cellOf`, `chN`, `ckDoorStep`, `ckEnter`, `ckLeave`, `clearRoam`, `dgS`, `doorHold`, `doorNear`, `entOf`, `enter`, `frame`, `free`, `fresh`, `intAct`, `intClear`, `intDom`, `intExit`, `intFade`, `intGo`, `intGrid`, `intSprite`, `interact`, `layout`, `load`, `loop`, `los`, `move`, `ngBuild`, `okAt`, `pause`, `place`, `resetTrail`, `sLock`, `save`, `sceneOwnsDoor`, `sprite`, `step`, `stickEnd`, `tagDefs`, `tagNear`, `tagTap`, `tagTapInner`, `tagUse`, `tagsBuild`, `tagsLive`, `update`, `useDoor`, `wUpdate`, `walkTo`, `walkableAt`, `worldUpdate`.
+- Shared data and regions: `C2R`, `C2W`, `CELL`, `GH`, `GRID`, `GW`, `INT`, `MH`, `MW`, `ROOM`, `SAVE`, `SPEED`, `TRANS`, `W`, `WD`, `layer`, `map`; writes to `SAVE`, `localStorage`, world collision grids, door transitions, and interior-prop state; overrides of shared room functions; and CSS for `#wmap`, `#wimap`, `#wisp`, `#world`, `#wv`, `#wifade`, and world props and sprites.
+- Changes inside other functions or named sections are also shared when those names indicate rooms, world, doors, collision, walking, or saving/loading, including Chapter 2 room-loading code. Targeted edits to a known Chapter 1 or Chapter 2 room definition stay with that chapter.
+- If a changed runtime line cannot be classified, or the classifier fails, the gate treats it as shared and blocks. After the split, `src/game/manifest.json` activates the scope-guard handoff in `chapter2_policy.post_split`; the scope guard must provide `classify(root, base=None)` returning `scopes` from `core`, `ch1`, and `ch2`.
+- Emptying `CHAPTER2_REPORT_ONLY_BUILDINGS` and setting `CHAPTER2_PEOPLE_REPORT_ONLY = False` disables the conditional policy.
+
+### 3.4b Revert and room snapshot checks
+- [ ] Every release gate runs `tools/pagesite/revert_check.py` and `tools/scene_check/room_snapshot_check.py`. See `docs/BOT_PLAYBOOK.md` for commands. Chapter 1 and shared room snapshot changes block. Room snapshot comparisons are internal; never send Ernest pixel-diff images.
 
 ### 3.5 People checker: being built (GGD-372)
 - [ ] `tools/people_check` checks every character added or changed against `docs/PEOPLE_STANDARD.md`. Today only `tools/people_check/pclib.py` exists. **TODO: add the entry-point command once it lands.**

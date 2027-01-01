@@ -1,0 +1,12117 @@
+{
+ "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+ "chapter2_door_quests": [
+  "cq2_arrive",
+  "cq2_ask",
+  "cq2_ca_casino",
+  "cq2_ca_heist",
+  "cq2_ca_lesson",
+  "cq2_call",
+  "cq2_clash",
+  "cq2_dig",
+  "cq2_fifth",
+  "cq2_hq",
+  "cq2_hunt",
+  "cq2_j_bath",
+  "cq2_j_cup",
+  "cq2_j_goda",
+  "cq2_j_meet",
+  "cq2_j_report",
+  "cq2_j_table",
+  "cq2_locks",
+  "cq2_n_",
+  "cq2_n_look",
+  "cq2_n_meet",
+  "cq2_n_tin",
+  "cq2_nq_cold",
+  "cq2_nq_door",
+  "cq2_nq_paint",
+  "cq2_nq_seal",
+  "cq2_nq_west",
+  "cq2_onestop",
+  "cq2_s2_",
+  "cq2_s2_boat",
+  "cq2_s2_depot",
+  "cq2_s2_gar",
+  "cq2_s2_jin",
+  "cq2_s2_runs",
+  "cq2_s2_waga",
+  "cq2_scout",
+  "cq2_tk_dep",
+  "cq2_tk_syn",
+  "cq2_tk_toll",
+  "cq2_turf",
+  "cq2_word"
+ ],
+ "chapter2_doors": {
+  "c2cli": [
+   "c2_clinic"
+  ],
+  "c2gym": [
+   "c2_gym"
+  ],
+  "ckdoor": [
+   "c2_club"
+  ],
+  "j6_e_hchuo": [
+   "c2_j6_hchuo"
+  ],
+  "j6_e_izak": [
+   "c2_j6_izak"
+  ],
+  "j6_e_kara": [
+   "c2_j6_kara"
+  ],
+  "j6_e_ramen": [
+   "c2_j6_ramen"
+  ],
+  "lk_depot": [
+   "c2_nq_dyard"
+  ],
+  "lk_tower": [
+   "c2_gw_lob",
+   "c2_roof"
+  ],
+  "lm_arcade": [
+   "c2_arcade"
+  ],
+  "lm_game": [
+   "c2_j6_gc",
+   "c2_game"
+  ],
+  "lm_sento": [
+   "c2_sento"
+  ],
+  "ln_e_door": [
+   "c2_nq_laundry"
+  ],
+  "n13gekko": [
+   "c2_gekko"
+  ],
+  "nq_e_hotel": [
+   "c2_nq_hotel"
+  ],
+  "nq_e_motors": [
+   "c2_nq_motors"
+  ],
+  "nq_e_udon": [
+   "c2_nq_udon"
+  ],
+  "s2_e_mina": [
+   "c2_nq_mina"
+  ],
+  "s2_e_mshop": [
+   "c2_nq_mshop"
+  ]
+ },
+ "extra_masks": {},
+ "rooms": {
+  "am_band": {
+   "actual": "am_band",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     121.5,
+     472.5,
+     2
+    ],
+    "ryo": [
+     175.5,
+     472.5,
+     2
+    ]
+   },
+   "file": "am_band.jpg",
+   "masks": [],
+   "name": "Art & Music · Band Room",
+   "objects": [
+    {
+     "b": [
+      85,
+      232,
+      124,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      53,
+      232,
+      92,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      21,
+      238,
+      43,
+      315
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      312,
+      524,
+      402,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     121.5,
+     472.5,
+     2
+    ],
+    "ryo": [
+     175.5,
+     472.5,
+     2
+    ]
+   },
+   "sha256": "3a6f0acc9daad38f27b6b7d7cfaeb10eeec0fc2590dd2a957b7b972b36d0e0d6",
+   "world": [
+    1210,
+    907
+   ]
+  },
+  "am_clay": {
+   "actual": "am_clay",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     869.9,
+     422.75,
+     1
+    ],
+    "ryo": [
+     815.9,
+     422.75,
+     1
+    ]
+   },
+   "file": "am_clay.jpg",
+   "masks": [],
+   "name": "Art & Music · Ceramics Studio",
+   "objects": [
+    {
+     "b": [
+      580,
+      252,
+      628,
+      316
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      620,
+      252,
+      668,
+      316
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      675,
+      265,
+      703,
+      361
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      310,
+      17,
+      409,
+      123
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      20,
+      265,
+      48,
+      361
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     869.9,
+     422.75,
+     1
+    ],
+    "ryo": [
+     815.9,
+     422.75,
+     1
+    ]
+   },
+   "sha256": "3af36de9b67a6b8b9caf1ddbde8a43dc5e802444ec251d996607f3dcc173e687",
+   "world": [
+    973,
+    973
+   ]
+  },
+  "am_hall": {
+   "actual": "am_hall",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     123.6,
+     408,
+     2
+    ],
+    "ryo": [
+     177.6,
+     408,
+     2
+    ]
+   },
+   "file": "am_hall.jpg",
+   "masks": [],
+   "name": "Art & Music · Practice Hall",
+   "objects": [
+    {
+     "b": [
+      68,
+      153,
+      98,
+      193
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      43,
+      153,
+      73,
+      193
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      158,
+      32,
+      218
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      685,
+      159,
+      703,
+      220
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      330,
+      397,
+      387,
+      401
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      327,
+      20,
+      390,
+      87
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     123.6,
+     408,
+     2
+    ],
+    "ryo": [
+     177.6,
+     408,
+     2
+    ]
+   },
+   "sha256": "4a0d29e6600d7712cf8bd8e579a41eff697f4f90776dd443bb34d4128bb852bb",
+   "world": [
+    1536,
+    864
+   ]
+  },
+  "am_kiln": {
+   "actual": "am_kiln",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     493.2,
+     748,
+     3
+    ],
+    "ryo": [
+     435.2,
+     748,
+     3
+    ]
+   },
+   "file": "am_kiln.jpg",
+   "masks": [],
+   "name": "Art & Music · Kiln Lounge (safe room)",
+   "objects": [
+    {
+     "b": [
+      333,
+      551,
+      387,
+      622
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      381,
+      551,
+      435,
+      622
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      701,
+      410,
+      709
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      682,
+      259,
+      713,
+      367
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     493.2,
+     748,
+     3
+    ],
+    "ryo": [
+     435.2,
+     748,
+     3
+    ]
+   },
+   "sha256": "ad450fd743f9668803e32f7de885b6e9b75da492f421d16a7e8736789c16a26e",
+   "world": [
+    870,
+    870
+   ]
+  },
+  "am_lobby": {
+   "actual": "am_lobby",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "file": "am_lobby.jpg",
+   "masks": [],
+   "name": "Art & Music · Entrance Gallery",
+   "objects": [
+    {
+     "b": [
+      337,
+      389,
+      377,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      389,
+      413,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "sha256": "ccd70cdbd9b131dfa842565e3f34d217179161bacca7f87c873e88965228df8e",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "am_print": {
+   "actual": "am_print",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "am_print.jpg",
+   "masks": [],
+   "name": "Art & Music · Print Studio",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "d53743c4fc3c5db73095da360fdfa0230d67a5ca63e090d0dd77f9e0e7d43f36",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "am_stage": {
+   "actual": "am_stage",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     790.55,
+     672.75,
+     3
+    ],
+    "ryo": [
+     732.55,
+     672.75,
+     3
+    ]
+   },
+   "file": "am_stage.jpg",
+   "masks": [],
+   "name": "Art & Music · Music Hall Stage",
+   "objects": [
+    {
+     "b": [
+      343,
+      289,
+      374,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      371,
+      289,
+      402,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      329,
+      396,
+      388,
+      401
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     790.55,
+     672.75,
+     3
+    ],
+    "ryo": [
+     732.55,
+     672.75,
+     3
+    ]
+   },
+   "sha256": "7aea39450de40f3f88e2766f1aa43dda9dd0d35f6c6f87dfde221b17d2711f73",
+   "world": [
+    1472,
+    828
+   ]
+  },
+  "c1a": {
+   "actual": "c1a",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "file": "c1a.jpg",
+   "masks": [],
+   "name": "Class 1-A",
+   "objects": [
+    {
+     "b": [
+      336,
+      350,
+      384,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      292,
+      350,
+      341,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      315,
+      470,
+      405,
+      477
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "sha256": "47ef9a568866146c88b8485385884c6ba0a93a9c7a8c58360ced9e9ee6c379f0",
+   "world": [
+    960,
+    640
+   ]
+  },
+  "c1b": {
+   "actual": "c1b",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "file": "c1b.jpg",
+   "masks": [],
+   "name": "Class 1-B",
+   "objects": [
+    {
+     "b": [
+      336,
+      350,
+      384,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      292,
+      350,
+      341,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      315,
+      470,
+      405,
+      477
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "sha256": "d79759487b01bfbfb4b44910e1a70ced6354f7093c70645a4b29c3258a36f2f0",
+   "world": [
+    960,
+    640
+   ]
+  },
+  "c2_arcade": {
+   "actual": "c2_arcade",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     740,
+     3
+    ],
+    "ryo": [
+     640,
+     740,
+     3
+    ]
+   },
+   "file": "c2_arcade.jpg",
+   "masks": [],
+   "name": "Ginko Shōtengai Arcade",
+   "objects": [
+    {
+     "b": [
+      173,
+      604,
+      218,
+      664
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      604,
+      258,
+      664
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      799,
+      240,
+      806
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     740,
+     3
+    ],
+    "ryo": [
+     640,
+     740,
+     3
+    ]
+   },
+   "sha256": "3bf87a07762598be750ece54c96cd5c8928891bb961ae438caada252a7393b34",
+   "world": [
+    3600,
+    960
+   ]
+  },
+  "c2_ckback": {
+   "actual": "c2_ckback",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     462,
+     1360,
+     3
+    ],
+    "ryo": [
+     520,
+     1360,
+     3
+    ]
+   },
+   "file": "c2_ckback.jpg",
+   "masks": [],
+   "name": "Club Kitsune · back",
+   "objects": [
+    {
+     "b": [
+      231,
+      605,
+      262,
+      646
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      204,
+      605,
+      234,
+      646
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      187,
+      572,
+      223,
+      621
+     ],
+     "k": "div.wsp c2npc",
+     "who": "c2_suit"
+    },
+    {
+     "b": [
+      55,
+      551,
+      88,
+      595
+     ],
+     "k": "div.wsp c2npc",
+     "who": "ck_hostess"
+    },
+    {
+     "b": [
+      164,
+      537,
+      197,
+      581
+     ],
+     "k": "div.wsp c2npc",
+     "who": "ck_hostess"
+    },
+    {
+     "b": [
+      223,
+      477,
+      258,
+      523
+     ],
+     "k": "div.wsp c2npc",
+     "who": "ck_dealer"
+    },
+    {
+     "b": [
+      178,
+      456,
+      214,
+      504
+     ],
+     "k": "div.wsp c2npc",
+     "who": "c2_suit"
+    },
+    {
+     "b": [
+      75,
+      378,
+      111,
+      426
+     ],
+     "k": "div.wsp c2npc",
+     "who": "c2_suit"
+    },
+    {
+     "b": [
+      193,
+      382,
+      229,
+      430
+     ],
+     "k": "div.wsp c2npc",
+     "who": "c2_suit"
+    },
+    {
+     "b": [
+      143,
+      215,
+      179,
+      263
+     ],
+     "k": "div.wsp c2npc",
+     "who": "bouncer"
+    },
+    {
+     "b": [
+      198,
+      66,
+      234,
+      114
+     ],
+     "k": "div.wsp c2npc",
+     "who": "chinpira1"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     462,
+     1360,
+     3
+    ],
+    "ryo": [
+     520,
+     1360,
+     3
+    ]
+   },
+   "sha256": "1bd155427109fe8c4dc37888330cadf5af5b2f9cdafbecced8b0379079d1433c",
+   "world": [
+    640,
+    1520
+   ]
+  },
+  "c2_clinic": {
+   "actual": "c2_clinic",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     633,
+     735,
+     3
+    ],
+    "ryo": [
+     575,
+     735,
+     3
+    ]
+   },
+   "file": "c2_clinic.jpg",
+   "masks": [],
+   "name": "Tsukikage Herbal Apothecary",
+   "objects": [
+    {
+     "b": [
+      339,
+      408,
+      380,
+      462
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      376,
+      408,
+      416,
+      462
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      472,
+      183,
+      515,
+      240
+     ],
+     "k": "div.wsp c2npc",
+     "who": "tsukikage"
+    },
+    {
+     "b": [
+      322,
+      524,
+      397,
+      530
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     633,
+     735,
+     3
+    ],
+    "ryo": [
+     575,
+     735,
+     3
+    ]
+   },
+   "sha256": "6c90a0f9972491fbc216dbba4a039beb52919fa17b0c78bf4244a399f9f7ff08",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "c2_club": {
+   "actual": "c2_club",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     2140,
+     3
+    ],
+    "ryo": [
+     300,
+     2140,
+     3
+    ]
+   },
+   "file": "c2_club.jpg",
+   "masks": [],
+   "name": "Club Kitsune",
+   "objects": [
+    {
+     "b": [
+      88,
+      674,
+      109,
+      702
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      107,
+      674,
+      128,
+      702
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     2140,
+     3
+    ],
+    "ryo": [
+     300,
+     2140,
+     3
+    ]
+   },
+   "sha256": "a95738f23e40cf7b53c3b35047d59f4b3a3469e3b60b0fa0a8f197f138cf0a39",
+   "world": [
+    600,
+    2200
+   ]
+  },
+  "c2_depot": {
+   "actual": "c2_depot",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_depot.jpg",
+   "masks": [],
+   "name": "Subway Freight Depot",
+   "objects": [
+    {
+     "b": [
+      342,
+      415,
+      378,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      375,
+      415,
+      411,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      439,
+      185,
+      483,
+      243
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      214,
+      377,
+      258,
+      435
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      169,
+      359,
+      227
+     ],
+     "k": "div.wsp c2npc foe c2lmboss",
+     "who": "mb2_depot"
+    },
+    {
+     "b": [
+      338,
+      338,
+      382,
+      396
+     ],
+     "k": "div.wsp c2npc foe c2foe dgfoe c2doorin",
+     "who": "c2_boso"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "bbab9390006041fc9805fbaf843a17b82c55705cd8a4ffb65d77872ca36ce6aa",
+   "world": [
+    1280,
+    960
+   ]
+  },
+  "c2_game": {
+   "actual": "c2_game",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_game.jpg",
+   "masks": [],
+   "name": "Neon Game Center",
+   "objects": [
+    {
+     "b": [
+      342,
+      415,
+      378,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      375,
+      415,
+      411,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      192,
+      238,
+      235,
+      295
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      485,
+      226,
+      528,
+      283
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      103,
+      397,
+      145,
+      452
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      340,
+      117,
+      380,
+      171
+     ],
+     "k": "div.wsp c2npc foe c2lmboss",
+     "who": "mb2_game"
+    },
+    {
+     "b": [
+      339,
+      339,
+      381,
+      396
+     ],
+     "k": "div.wsp c2npc foe c2foe dgfoe c2doorin",
+     "who": "c2_suit"
+    },
+    {
+     "b": [
+      323,
+      528,
+      397,
+      533
+     ],
+     "k": "i.wprop bsill t-arcade",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "3147c3ae11d16d839dc7979ba04a688e02e729c8bc618897ba74c3b5dc371559",
+   "world": [
+    1280,
+    960
+   ]
+  },
+  "c2_gekko": {
+   "actual": "c2_gekko",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     633,
+     735,
+     3
+    ],
+    "ryo": [
+     575,
+     735,
+     3
+    ]
+   },
+   "file": "c2_gekko.jpg",
+   "masks": [],
+   "name": "Kissa Gekko",
+   "objects": [
+    {
+     "b": [
+      339,
+      408,
+      380,
+      462
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      376,
+      408,
+      416,
+      462
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      337,
+      66,
+      382,
+      126
+     ],
+     "k": "div.wsp c2npc n13 c2tw c2tb",
+     "who": "n13gk"
+    },
+    {
+     "b": [
+      322,
+      524,
+      397,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     633,
+     735,
+     3
+    ],
+    "ryo": [
+     575,
+     735,
+     3
+    ]
+   },
+   "sha256": "2d1168741db58c0acd52f6da5e1e1cab42018f3adf4742c013b75bea662cb945",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "c2_gs_hotel": {
+   "actual": "c2_gs_hotel",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1650,
+     3
+    ],
+    "ryo": [
+     300,
+     1650,
+     3
+    ]
+   },
+   "file": "c2_gs_hotel.jpg",
+   "masks": [],
+   "name": "Kitsune Hotel",
+   "objects": [
+    {
+     "b": [
+      173,
+      708,
+      218,
+      768
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      708,
+      258,
+      768
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      159,
+      574,
+      194,
+      622
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      240,
+      435,
+      276,
+      482
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      128,
+      253,
+      164,
+      301
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      243,
+      100,
+      279,
+      148
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1650,
+     3
+    ],
+    "ryo": [
+     300,
+     1650,
+     3
+    ]
+   },
+   "sha256": "b0b7e9e1f86162f374aed656ae125320872775beab47fe9ff134a5b9c9a18274",
+   "world": [
+    600,
+    1700
+   ]
+  },
+  "c2_gs_udon": {
+   "actual": "c2_gs_udon",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1160,
+     3
+    ],
+    "ryo": [
+     300,
+     1160,
+     3
+    ]
+   },
+   "file": "c2_gs_udon.jpg",
+   "masks": [],
+   "name": "Udon Corner",
+   "objects": [
+    {
+     "b": [
+      173,
+      715,
+      218,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      715,
+      258,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      249,
+      554,
+      285,
+      602
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      151,
+      518,
+      187,
+      566
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      177,
+      128,
+      213,
+      176
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1160,
+     3
+    ],
+    "ryo": [
+     300,
+     1160,
+     3
+    ]
+   },
+   "sha256": "e6cdc6b953f340e9db8356bfa20b5b9cbe55fa347a5e17bba67773d50b47fc11",
+   "world": [
+    600,
+    1200
+   ]
+  },
+  "c2_gs_wall": {
+   "actual": "c2_gs_wall",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     378,
+     1750,
+     3
+    ],
+    "ryo": [
+     320,
+     1750,
+     3
+    ]
+   },
+   "file": "c2_gs_wall.jpg",
+   "masks": [],
+   "name": "The West Wall",
+   "objects": [
+    {
+     "b": [
+      173,
+      708,
+      217,
+      768
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      708,
+      258,
+      768
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      67,
+      574,
+      103,
+      622
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      215,
+      504,
+      251,
+      552
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      67,
+      323,
+      103,
+      371
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      215,
+      239,
+      251,
+      287
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      67,
+      86,
+      103,
+      134
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      239,
+      -11,
+      274,
+      37
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     378,
+     1750,
+     3
+    ],
+    "ryo": [
+     320,
+     1750,
+     3
+    ]
+   },
+   "sha256": "8cc7fccedd85ed08daa9efe6015ca541c59bc6aff1a2585f9701b894157263c9",
+   "world": [
+    600,
+    1800
+   ]
+  },
+  "c2_gs_west": {
+   "actual": "c2_gs_west",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1710,
+     3
+    ],
+    "ryo": [
+     300,
+     1710,
+     3
+    ]
+   },
+   "file": "c2_gs_west.jpg",
+   "masks": [],
+   "name": "West Side Street",
+   "objects": [
+    {
+     "b": [
+      173,
+      708,
+      218,
+      768
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      708,
+      258,
+      768
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      152,
+      588,
+      188,
+      636
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      222,
+      480,
+      258,
+      528
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      177,
+      309,
+      213,
+      357
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      261,
+      215,
+      297,
+      263
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      93,
+      38,
+      129,
+      85
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      99,
+      354,
+      135,
+      402
+     ],
+     "k": "div.wsp c2npc wsnpc gsown gsshutkeeper c2tw c2tb",
+     "who": "gs_ueda"
+    },
+    {
+     "b": [
+      255,
+      435,
+      291,
+      482
+     ],
+     "k": "div.wsp c2npc wsnpc gsown gsshutkeeper c2tw c2tb",
+     "who": "gs_saito"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1710,
+     3
+    ],
+    "ryo": [
+     300,
+     1710,
+     3
+    ]
+   },
+   "sha256": "0dc20d69ac068e0796b9f13407c78b5b0b5c938ff85b7a11024b041601a9499d",
+   "world": [
+    600,
+    1760
+   ]
+  },
+  "c2_gw_assay": {
+   "actual": "c2_gw_assay",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     902,
+     500,
+     1
+    ],
+    "ryo": [
+     860,
+     500,
+     1
+    ]
+   },
+   "file": "c2_gw_assay.jpg",
+   "masks": [],
+   "name": "Central Tower · Assay Room",
+   "objects": [
+    {
+     "b": [
+      270,
+      458,
+      315,
+      518
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      299,
+      458,
+      344,
+      518
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      323,
+      458,
+      376,
+      564
+     ],
+     "k": "i.wprop bdoor t-steel sE",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     902,
+     500,
+     1
+    ],
+    "ryo": [
+     860,
+     500,
+     1
+    ]
+   },
+   "sha256": "e15995516207687a256d7f8d0b3d13a3e607230bdfa9683d93444d53c61c258a",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gw_brk": {
+   "actual": "c2_gw_brk",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     194,
+     500,
+     2
+    ],
+    "ryo": [
+     140,
+     500,
+     2
+    ]
+   },
+   "file": "c2_gw_brk.jpg",
+   "masks": [],
+   "name": "Central Tower · Break Room",
+   "objects": [
+    {
+     "b": [
+      75,
+      458,
+      120,
+      518
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      113,
+      458,
+      158,
+      518
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      458,
+      67,
+      564
+     ],
+     "k": "i.wprop bdoor t-steel sW",
+     "who": ""
+    },
+    {
+     "b": [
+      166,
+      372,
+      203,
+      446
+     ],
+     "k": "i.wvend in",
+     "who": ""
+    },
+    {
+     "b": [
+      222,
+      372,
+      258,
+      446
+     ],
+     "k": "i.wvend in food",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     194,
+     500,
+     2
+    ],
+    "ryo": [
+     140,
+     500,
+     2
+    ]
+   },
+   "sha256": "220b5e78ebb0a5ee2429f5e442da799ef77d614b1544611389eba4031f1733ba",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gw_chamb": {
+   "actual": "c2_gw_chamb",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     810,
+     3
+    ],
+    "ryo": [
+     640,
+     810,
+     3
+    ]
+   },
+   "file": "c2_gw_chamb.jpg",
+   "masks": [],
+   "name": "Central Tower · Crack Chamber",
+   "objects": [
+    {
+     "b": [
+      173,
+      674,
+      218,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      674,
+      258,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     810,
+     3
+    ],
+    "ryo": [
+     640,
+     810,
+     3
+    ]
+   },
+   "sha256": "ca0bbd4ba9e537820c7f84e08c1d60caeb622114b3d064d861bb9cb1bc9e110a",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_gw_dock": {
+   "actual": "c2_gw_dock",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     182,
+     470,
+     2
+    ],
+    "ryo": [
+     140,
+     470,
+     2
+    ]
+   },
+   "file": "c2_gw_dock.jpg",
+   "masks": [],
+   "name": "Central Tower · Loading Dock",
+   "objects": [
+    {
+     "b": [
+      75,
+      437,
+      120,
+      497
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      104,
+      437,
+      149,
+      497
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      437,
+      67,
+      543
+     ],
+     "k": "i.wprop bdoor t-steel sW",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     182,
+     470,
+     2
+    ],
+    "ryo": [
+     140,
+     470,
+     2
+    ]
+   },
+   "sha256": "651e1393110f2a56446418cd4576b5535f6a86e924a52438b696f00b9cd071b6",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_gw_elev": {
+   "actual": "c2_gw_elev",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     558,
+     810,
+     3
+    ],
+    "ryo": [
+     500,
+     810,
+     3
+    ]
+   },
+   "file": "c2_gw_elev.jpg",
+   "masks": [],
+   "name": "Central Tower · Elevator Hall",
+   "objects": [
+    {
+     "b": [
+      173,
+      674,
+      218,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      674,
+      258,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     558,
+     810,
+     3
+    ],
+    "ryo": [
+     500,
+     810,
+     3
+    ]
+   },
+   "sha256": "4fe2b1590e80e61ba2c383ab2819dfd77f8474766b6e6f9f6602c23c0ef99608",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gw_gal": {
+   "actual": "c2_gw_gal",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     194,
+     480,
+     2
+    ],
+    "ryo": [
+     140,
+     480,
+     2
+    ]
+   },
+   "file": "c2_gw_gal.jpg",
+   "masks": [],
+   "name": "Central Tower · Crack Gallery",
+   "objects": [
+    {
+     "b": [
+      75,
+      444,
+      120,
+      504
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      113,
+      444,
+      158,
+      504
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      444,
+      67,
+      550
+     ],
+     "k": "i.wprop bdoor t-steel sW",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     194,
+     480,
+     2
+    ],
+    "ryo": [
+     140,
+     480,
+     2
+    ]
+   },
+   "sha256": "f5d829c1c480e208ee12f74cadc698ed4516852fe2939cabc75173505393657a",
+   "world": [
+    1400,
+    900
+   ]
+  },
+  "c2_gw_ledg": {
+   "actual": "c2_gw_ledg",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     438,
+     810,
+     3
+    ],
+    "ryo": [
+     380,
+     810,
+     3
+    ]
+   },
+   "file": "c2_gw_ledg.jpg",
+   "masks": [],
+   "name": "Central Tower · Ledger Hall",
+   "objects": [
+    {
+     "b": [
+      173,
+      674,
+      218,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      674,
+      258,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     438,
+     810,
+     3
+    ],
+    "ryo": [
+     380,
+     810,
+     3
+    ]
+   },
+   "sha256": "fe115301d8264afbe2db6d4782e10bd0c6f92af7e3bb2c050c6f210e50914f4f",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_gw_lob": {
+   "actual": "c2_gw_lob",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     810,
+     3
+    ],
+    "ryo": [
+     640,
+     810,
+     3
+    ]
+   },
+   "file": "c2_gw_lob.jpg",
+   "masks": [],
+   "name": "Central Tower · Lobby",
+   "objects": [
+    {
+     "b": [
+      173,
+      674,
+      218,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      674,
+      258,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     810,
+     3
+    ],
+    "ryo": [
+     640,
+     810,
+     3
+    ]
+   },
+   "sha256": "2ab7b38235a5012b18b04b9620f5bf48cc330bbfce6c94f8252cee0ff06ce9f2",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_gw_mail": {
+   "actual": "c2_gw_mail",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     194,
+     470,
+     2
+    ],
+    "ryo": [
+     140,
+     470,
+     2
+    ]
+   },
+   "file": "c2_gw_mail.jpg",
+   "masks": [],
+   "name": "Central Tower · Mail & Sorting",
+   "objects": [
+    {
+     "b": [
+      75,
+      437,
+      120,
+      497
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      113,
+      437,
+      158,
+      497
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      437,
+      67,
+      543
+     ],
+     "k": "i.wprop bdoor t-steel sW",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     194,
+     470,
+     2
+    ],
+    "ryo": [
+     140,
+     470,
+     2
+    ]
+   },
+   "sha256": "7ce11ea15273ce01a6b7a9a34a8ebf069a688d0018a11881b8e17fc4c30c2299",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gw_meet": {
+   "actual": "c2_gw_meet",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     194,
+     500,
+     2
+    ],
+    "ryo": [
+     140,
+     500,
+     2
+    ]
+   },
+   "file": "c2_gw_meet.jpg",
+   "masks": [],
+   "name": "Central Tower · Meeting Room",
+   "objects": [
+    {
+     "b": [
+      75,
+      458,
+      120,
+      518
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      113,
+      458,
+      158,
+      518
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      458,
+      67,
+      564
+     ],
+     "k": "i.wprop bdoor t-steel sW",
+     "who": ""
+    },
+    {
+     "b": [
+      166,
+      372,
+      203,
+      446
+     ],
+     "k": "i.wvend in",
+     "who": ""
+    },
+    {
+     "b": [
+      222,
+      372,
+      258,
+      446
+     ],
+     "k": "i.wvend in food",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     194,
+     500,
+     2
+    ],
+    "ryo": [
+     140,
+     500,
+     2
+    ]
+   },
+   "sha256": "8f3540520ab0c9ef849ff5ad26d6338c809f5606daf05986fec5cbc9da627bd3",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gw_sec": {
+   "actual": "c2_gw_sec",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     900,
+     568,
+     1
+    ],
+    "ryo": [
+     900,
+     470,
+     1
+    ]
+   },
+   "file": "c2_gw_sec.jpg",
+   "masks": [],
+   "name": "Central Tower · Security Office",
+   "objects": [
+    {
+     "b": [
+      298,
+      437,
+      343,
+      497
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      298,
+      506,
+      343,
+      565
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      323,
+      437,
+      376,
+      543
+     ],
+     "k": "i.wprop bdoor t-steel sE",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     900,
+     568,
+     1
+    ],
+    "ryo": [
+     900,
+     470,
+     1
+    ]
+   },
+   "sha256": "c8fe37fc495a633fd3aa656cec8d8a49b747d24be51874a65e41861de93128f2",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gw_teth": {
+   "actual": "c2_gw_teth",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     810,
+     3
+    ],
+    "ryo": [
+     640,
+     810,
+     3
+    ]
+   },
+   "file": "c2_gw_teth.jpg",
+   "masks": [],
+   "name": "Central Tower · Tether Hall",
+   "objects": [
+    {
+     "b": [
+      173,
+      674,
+      218,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      674,
+      258,
+      734
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     810,
+     3
+    ],
+    "ryo": [
+     640,
+     810,
+     3
+    ]
+   },
+   "sha256": "32a941538f03f2ce5bf6674c1307d9247585fd5f7e1db8f73183ffab5c77a591",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_gw_trade": {
+   "actual": "c2_gw_trade",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     194,
+     480,
+     2
+    ],
+    "ryo": [
+     140,
+     480,
+     2
+    ]
+   },
+   "file": "c2_gw_trade.jpg",
+   "masks": [],
+   "name": "Central Tower · Trade Counter",
+   "objects": [
+    {
+     "b": [
+      75,
+      444,
+      120,
+      504
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      113,
+      444,
+      158,
+      504
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      444,
+      67,
+      550
+     ],
+     "k": "i.wprop bdoor t-steel sW",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     194,
+     480,
+     2
+    ],
+    "ryo": [
+     140,
+     480,
+     2
+    ]
+   },
+   "sha256": "b8ec7ea277e81c3b1c6b3fc26660bfd4e25ee12655e98663f644c03ef72aa6e3",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_gym": {
+   "actual": "c2_gym",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_gym.jpg",
+   "masks": [],
+   "name": "Kurogane Boxing Gym",
+   "objects": [
+    {
+     "b": [
+      342,
+      415,
+      378,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      375,
+      415,
+      411,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      395,
+      363,
+      437,
+      418
+     ],
+     "k": "div.wsp c2npc",
+     "who": "kurogane"
+    },
+    {
+     "b": [
+      326,
+      528,
+      394,
+      533
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "416f78c033afc3efb08944794d922b583c885d2f85e0025f64605ead09810abd",
+   "world": [
+    1280,
+    960
+   ]
+  },
+  "c2_j6_cacage": {
+   "actual": "c2_j6_cacage",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     508,
+     820,
+     3
+    ],
+    "ryo": [
+     450,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_cacage.jpg",
+   "masks": [],
+   "name": "Club Kitsune · the cash cage",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      217,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      85,
+      554,
+      138,
+      623
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      301,
+      427,
+      354,
+      497
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     508,
+     820,
+     3
+    ],
+    "ryo": [
+     450,
+     820,
+     3
+    ]
+   },
+   "sha256": "639935e8d05be4ef0bac1c280072bfb42c1fbfd2272cffd1afdeab2ce99d59dd",
+   "world": [
+    900,
+    900
+   ]
+  },
+  "c2_j6_cacam": {
+   "actual": "c2_j6_cacam",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     508,
+     820,
+     3
+    ],
+    "ryo": [
+     450,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_cacam.jpg",
+   "masks": [],
+   "name": "Club Kitsune · the camera room",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      217,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      85,
+      492,
+      138,
+      560
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      266,
+      464,
+      319,
+      532
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     508,
+     820,
+     3
+    ],
+    "ryo": [
+     450,
+     820,
+     3
+    ]
+   },
+   "sha256": "a9d1fd7b97d1d5bd3c9edc61f54926ec14c9589d84efa0d0e756aec033572823",
+   "world": [
+    900,
+    900
+   ]
+  },
+  "c2_j6_cadoor": {
+   "actual": "c2_j6_cadoor",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     508,
+     1020,
+     3
+    ],
+    "ryo": [
+     450,
+     1020,
+     3
+    ]
+   },
+   "file": "c2_j6_cadoor.jpg",
+   "masks": [],
+   "name": "Club Kitsune · service corridor",
+   "objects": [
+    {
+     "b": [
+      173,
+      731,
+      217,
+      791
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      731,
+      258,
+      791
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      834,
+      240,
+      841
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      153,
+      155,
+      237,
+      252
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     508,
+     1020,
+     3
+    ],
+    "ryo": [
+     450,
+     1020,
+     3
+    ]
+   },
+   "sha256": "dfcc0cf94a8b9e5558da24efe961130b774e37a772d36c29b815f7e401aa8b87",
+   "world": [
+    900,
+    1100
+   ]
+  },
+  "c2_j6_cahold": {
+   "actual": "c2_j6_cahold",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     508,
+     1020,
+     3
+    ],
+    "ryo": [
+     450,
+     1020,
+     3
+    ]
+   },
+   "file": "c2_j6_cahold.jpg",
+   "masks": [],
+   "name": "Nails’ back rooms · the Hold",
+   "objects": [
+    {
+     "b": [
+      173,
+      731,
+      217,
+      791
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      731,
+      258,
+      791
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      834,
+      240,
+      841
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      153,
+      155,
+      237,
+      252
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     508,
+     1020,
+     3
+    ],
+    "ryo": [
+     450,
+     1020,
+     3
+    ]
+   },
+   "sha256": "c23ff8a3449dac86f48451e1a6db11bb6bdc3994c54878ecd14d3e39138c7fbf",
+   "world": [
+    900,
+    1100
+   ]
+  },
+  "c2_j6_castock": {
+   "actual": "c2_j6_castock",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     508,
+     1020,
+     3
+    ],
+    "ryo": [
+     450,
+     1020,
+     3
+    ]
+   },
+   "file": "c2_j6_castock.jpg",
+   "masks": [],
+   "name": "Ginko arcade · prize stock room",
+   "objects": [
+    {
+     "b": [
+      173,
+      731,
+      217,
+      791
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      731,
+      258,
+      791
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      834,
+      240,
+      841
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      153,
+      155,
+      237,
+      252
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     508,
+     1020,
+     3
+    ],
+    "ryo": [
+     450,
+     1020,
+     3
+    ]
+   },
+   "sha256": "0e9102e25cbee45ffc87cf2ebfc37bda2ec4912ceee5ceacf431fd06fc6d32bf",
+   "world": [
+    900,
+    1100
+   ]
+  },
+  "c2_j6_ckoff": {
+   "actual": "c2_j6_ckoff",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_ckoff.jpg",
+   "masks": [],
+   "name": "Club Kitsune · back office",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      169,
+      288,
+      221,
+      358
+     ],
+     "k": "div.wsp c2npc s2",
+     "who": "j6_tetsu"
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "sha256": "907573848adb5b96a4788b067fa6a5d99f0c62770caa829de2bad6676fc28726",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_j6_gc": {
+   "actual": "c2_j6_gc",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_gc.jpg",
+   "masks": [],
+   "name": "Neon Game Center · ゲームセンター",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      180,
+      319,
+      224,
+      379
+     ],
+     "k": "div.wsp c2npc s2",
+     "who": "j6_gamer"
+    },
+    {
+     "b": [
+      15,
+      399,
+      68,
+      469
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      330,
+      672,
+      389,
+      741
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-arcade",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "f6b3f92a51a52f178c7320306f95aee55e2dd9fecfaacdec98e8d97964f7b7c8",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_j6_gcback": {
+   "actual": "c2_j6_gcback",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_gcback.jpg",
+   "masks": [],
+   "name": "Neon Game Center · prize room",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-arcade",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "sha256": "db2cd14ad1e95b343778c73efb8cbd4c170a680841043f55aeb80050dc5a5b6c",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_j6_gccam": {
+   "actual": "c2_j6_gccam",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     458,
+     820,
+     3
+    ],
+    "ryo": [
+     400,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_gccam.jpg",
+   "masks": [],
+   "name": "Neon Game Center · camera room",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      217,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      168,
+      385,
+      221,
+      455
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-arcade",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     458,
+     820,
+     3
+    ],
+    "ryo": [
+     400,
+     820,
+     3
+    ]
+   },
+   "sha256": "84999a25da75ba6c18a0d869b697b938cf4107d8e9cc3eb9746f05c8322bd8be",
+   "world": [
+    800,
+    900
+   ]
+  },
+  "c2_j6_gccard": {
+   "actual": "c2_j6_gccard",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_gccard.jpg",
+   "masks": [],
+   "name": "Neon Game Center · card room",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      15,
+      601,
+      68,
+      671
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      350,
+      492,
+      403,
+      560
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      150,
+      784,
+      240,
+      791
+     ],
+     "k": "i.wprop bsill t-arcade",
+     "who": ""
+    },
+    {
+     "b": [
+      153,
+      251,
+      237,
+      341
+     ],
+     "k": "i.wprop bdoor t-arcade t-steel two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "sha256": "bfe2e6ef34c8ece23ef7c3f1458dc60647d18fed4a86acf9089f1c5962db86ad",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_j6_hchuo": {
+   "actual": "c2_j6_hchuo",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_hchuo.jpg",
+   "masks": [],
+   "name": "Hotel Chūō · ホテル中央",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "7416cb9fe7a0d770ed16982030dfc21bd89c7d7ef4b07c80d34a81a67363c4d6",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_j6_hhall": {
+   "actual": "c2_j6_hhall",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_hhall.jpg",
+   "masks": [],
+   "name": "Hotel Chūō · 7F",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      274,
+      225,
+      367,
+      324
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      16,
+      225,
+      109,
+      324
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "7efba2fa122a19268bfefedd0babba826a3ca560922c1914f3b21ce89fa3e56c",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_j6_izak": {
+   "actual": "c2_j6_izak",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_izak.jpg",
+   "masks": [],
+   "name": "Izakaya Tanuki · 居酒屋たぬき",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      169,
+      250,
+      221,
+      319
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "j6_ponta"
+    },
+    {
+     "b": [
+      24,
+      418,
+      74,
+      485
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "izp_dock"
+    },
+    {
+     "b": [
+      324,
+      419,
+      373,
+      485
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "izp_sal"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "00e4946e098dad851c3a2e6a6cf67b45a40258a7788fabec869aad604a6117db",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_j6_kara": {
+   "actual": "c2_j6_kara",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_kara.jpg",
+   "masks": [],
+   "name": "Karaoke Kitsune · カラオケ狐",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      82,
+      206,
+      169,
+      316
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      249,
+      206,
+      336,
+      316
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "57aca608cf2de7bdcb0e9b4b1f2aaf3b59473c2b427f2581b03008d0349deba8",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_j6_karaB": {
+   "actual": "c2_j6_karaB",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_karaB.jpg",
+   "masks": [],
+   "name": "Booth 2 · カラオケ",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     558,
+     820,
+     3
+    ],
+    "ryo": [
+     500,
+     820,
+     3
+    ]
+   },
+   "sha256": "27982d623f6c78567e6982c236b6221a728b18854d049613ccde3020ec3d38ac",
+   "world": [
+    1000,
+    900
+   ]
+  },
+  "c2_j6_karaV": {
+   "actual": "c2_j6_karaV",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     608,
+     820,
+     3
+    ],
+    "ryo": [
+     550,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_karaV.jpg",
+   "masks": [],
+   "name": "Booth 4 · VIP",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     608,
+     820,
+     3
+    ],
+    "ryo": [
+     550,
+     820,
+     3
+    ]
+   },
+   "sha256": "574162a0e6c3c9bad0423117845bc97afd3fc115da1fcd03a74fdabb11a08cbe",
+   "world": [
+    1100,
+    900
+   ]
+  },
+  "c2_j6_ramen": {
+   "actual": "c2_j6_ramen",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_j6_ramen.jpg",
+   "masks": [],
+   "name": "Ramen Kitsuneya · 狐屋",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      169,
+      250,
+      221,
+      319
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "j6_tetsuo"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "2697bd31d13c0053ac3ea35b4fbba69da9a94215d82ea78db2c4af9e4ae5e93c",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_jr_hr": {
+   "actual": "c2_jr_hr",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1650,
+     3
+    ],
+    "ryo": [
+     300,
+     1650,
+     3
+    ]
+   },
+   "file": "c2_jr_hr.jpg",
+   "masks": [],
+   "name": "Hotel Row",
+   "objects": [
+    {
+     "b": [
+      173,
+      752,
+      218,
+      812
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      752,
+      258,
+      812
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1650,
+     3
+    ],
+    "ryo": [
+     300,
+     1650,
+     3
+    ]
+   },
+   "sha256": "4b07d8662aad71ff526a038e0772322fa7d0595eb3622bf6336a43fbee5427ed",
+   "world": [
+    600,
+    1700
+   ]
+  },
+  "c2_jr_ud": {
+   "actual": "c2_jr_ud",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1160,
+     3
+    ],
+    "ryo": [
+     300,
+     1160,
+     3
+    ]
+   },
+   "file": "c2_jr_ud.jpg",
+   "masks": [],
+   "name": "Udon Corner",
+   "objects": [
+    {
+     "b": [
+      173,
+      759,
+      218,
+      819
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      759,
+      258,
+      819
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1160,
+     3
+    ],
+    "ryo": [
+     300,
+     1160,
+     3
+    ]
+   },
+   "sha256": "fa294dfbee30fad44ab313437357ffa6e4bdd39aefbc5ec12313ca69c29d19c5",
+   "world": [
+    600,
+    1200
+   ]
+  },
+  "c2_jr_wc": {
+   "actual": "c2_jr_wc",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1710,
+     3
+    ],
+    "ryo": [
+     300,
+     1710,
+     3
+    ]
+   },
+   "file": "c2_jr_wc.jpg",
+   "masks": [],
+   "name": "West Side Street",
+   "objects": [
+    {
+     "b": [
+      173,
+      752,
+      218,
+      812
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      752,
+      258,
+      812
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1710,
+     3
+    ],
+    "ryo": [
+     300,
+     1710,
+     3
+    ]
+   },
+   "sha256": "050e4180b072b21cd4b06d73fabd62c8a0f5be04df70c37e73a060030a22e9ba",
+   "world": [
+    600,
+    1760
+   ]
+  },
+  "c2_jr_ww": {
+   "actual": "c2_jr_ww",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     378,
+     1750,
+     3
+    ],
+    "ryo": [
+     320,
+     1750,
+     3
+    ]
+   },
+   "file": "c2_jr_ww.jpg",
+   "masks": [],
+   "name": "The West Wall",
+   "objects": [
+    {
+     "b": [
+      173,
+      752,
+      217,
+      812
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      752,
+      258,
+      812
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     378,
+     1750,
+     3
+    ],
+    "ryo": [
+     320,
+     1750,
+     3
+    ]
+   },
+   "sha256": "6ac8ce46753f8e2e310aef5cc4edb2a7b64140e545b3e831f14eee24a3f292ec",
+   "world": [
+    600,
+    1800
+   ]
+  },
+  "c2_js_chuo": {
+   "actual": "c2_js_chuo",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     139.43111529585912,
+     1549.1296001056942,
+     3
+    ],
+    "ryo": [
+     180,
+     1560,
+     3
+    ]
+   },
+   "file": "c2_js_chuo.jpg",
+   "masks": [],
+   "name": "Chūō-dōri",
+   "objects": [
+    {
+     "b": [
+      103,
+      715,
+      148,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      75,
+      707,
+      120,
+      767
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      344,
+      462,
+      380,
+      510
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      125,
+      128,
+      161,
+      176
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      344,
+      177,
+      380,
+      225
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     139.43111529585912,
+     1549.1296001056942,
+     3
+    ],
+    "ryo": [
+     180,
+     1560,
+     3
+    ]
+   },
+   "sha256": "bf811a2a5903ac2e689763f10c45fd02ae0e07e0419550c71f14a1b278efdb13",
+   "world": [
+    600,
+    1600
+   ]
+  },
+  "c2_js_eside": {
+   "actual": "c2_js_eside",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1260,
+     3
+    ],
+    "ryo": [
+     300,
+     1260,
+     3
+    ]
+   },
+   "file": "c2_js_eside.jpg",
+   "masks": [],
+   "name": "East Side Street",
+   "objects": [
+    {
+     "b": [
+      173,
+      715,
+      218,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      715,
+      258,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      190,
+      462,
+      226,
+      510
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      177,
+      114,
+      213,
+      162
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1260,
+     3
+    ],
+    "ryo": [
+     300,
+     1260,
+     3
+    ]
+   },
+   "sha256": "446f2e098fda77cac4bd02f978392875c7365cd4a17cb06def1cf0b4179db15d",
+   "world": [
+    600,
+    1300
+   ]
+  },
+  "c2_js_neblk": {
+   "actual": "c2_js_neblk",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1360,
+     3
+    ],
+    "ryo": [
+     300,
+     1360,
+     3
+    ]
+   },
+   "file": "c2_js_neblk.jpg",
+   "masks": [],
+   "name": "North-East Blocks",
+   "objects": [
+    {
+     "b": [
+      173,
+      715,
+      218,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      715,
+      258,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      261,
+      504,
+      297,
+      552
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      114,
+      142,
+      150,
+      190
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      240,
+      107,
+      276,
+      155
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1360,
+     3
+    ],
+    "ryo": [
+     300,
+     1360,
+     3
+    ]
+   },
+   "sha256": "34c1e93d63791b71c1c814e0eeeb4e4df94f9efc426e224d672425d4436810b4",
+   "world": [
+    600,
+    1400
+   ]
+  },
+  "c2_js_strip": {
+   "actual": "c2_js_strip",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     438,
+     1360,
+     3
+    ],
+    "ryo": [
+     380,
+     1360,
+     3
+    ]
+   },
+   "file": "c2_js_strip.jpg",
+   "masks": [],
+   "name": "The Neon Strip",
+   "objects": [
+    {
+     "b": [
+      214,
+      715,
+      259,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      255,
+      715,
+      300,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      82,
+      504,
+      118,
+      552
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      82,
+      267,
+      118,
+      315
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      128,
+      10,
+      164,
+      58
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      118,
+      72,
+      154,
+      120
+     ],
+     "k": "div.wsp c2npc wsnpc jsq",
+     "who": "j6_gamer"
+    },
+    {
+     "b": [
+      118,
+      142,
+      154,
+      190
+     ],
+     "k": "div.wsp c2npc wsnpc jsq",
+     "who": "s_boy"
+    },
+    {
+     "b": [
+      118,
+      246,
+      154,
+      294
+     ],
+     "k": "div.wsp c2npc wsnpc jsq c2tw c2tb",
+     "who": "npc_fence2"
+    },
+    {
+     "b": [
+      118,
+      281,
+      154,
+      329
+     ],
+     "k": "div.wsp c2npc wsnpc jsq",
+     "who": "npc_attendant"
+    },
+    {
+     "b": [
+      118,
+      386,
+      154,
+      434
+     ],
+     "k": "div.wsp c2npc wsnpc jsq c2tw c2tb",
+     "who": "npc_fence3"
+    },
+    {
+     "b": [
+      118,
+      490,
+      154,
+      538
+     ],
+     "k": "div.wsp c2npc wsnpc jsq c2tw c2tb",
+     "who": "npc_fence"
+    },
+    {
+     "b": [
+      118,
+      525,
+      154,
+      573
+     ],
+     "k": "div.wsp c2npc wsnpc jsq",
+     "who": "j6_gamer"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     438,
+     1360,
+     3
+    ],
+    "ryo": [
+     380,
+     1360,
+     3
+    ]
+   },
+   "sha256": "5a123bc9e943828936d581137fb694c06c302fefdd166d4c3c0051e00e84d5ef",
+   "world": [
+    600,
+    1400
+   ]
+  },
+  "c2_ms_approach": {
+   "actual": "c2_ms_approach",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     354,
+     1770,
+     3
+    ],
+    "ryo": [
+     300,
+     1770,
+     3
+    ]
+   },
+   "file": "c2_ms_approach.jpg",
+   "masks": [],
+   "name": "Depot Approach",
+   "objects": [
+    {
+     "b": [
+      173,
+      722,
+      218,
+      782
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      210,
+      722,
+      255,
+      782
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      102,
+      546,
+      135,
+      591
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      178,
+      534,
+      212,
+      579
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      228,
+      490,
+      262,
+      535
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      290,
+      263,
+      323,
+      308
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      308,
+      187,
+      341,
+      232
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      122,
+      131,
+      156,
+      176
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     354,
+     1770,
+     3
+    ],
+    "ryo": [
+     300,
+     1770,
+     3
+    ]
+   },
+   "sha256": "03b901e35e3e7d3479a06af24376f8266a3b74b6cfebe88e540813f605808d88",
+   "world": [
+    600,
+    1800
+   ]
+  },
+  "c2_ms_bridge": {
+   "actual": "c2_ms_bridge",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1460,
+     3
+    ],
+    "ryo": [
+     300,
+     1460,
+     3
+    ]
+   },
+   "file": "c2_ms_bridge.jpg",
+   "masks": [],
+   "name": "East Canal Bridge",
+   "objects": [
+    {
+     "b": [
+      173,
+      715,
+      218,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      715,
+      258,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      75,
+      545,
+      106,
+      587
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      256,
+      370,
+      287,
+      412
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1460,
+     3
+    ],
+    "ryo": [
+     300,
+     1460,
+     3
+    ]
+   },
+   "sha256": "d3e1159687c04c08f13b7cbbd34c65bc0e3ec37ca40bdd266853ced702665574",
+   "world": [
+    600,
+    1500
+   ]
+  },
+  "c2_ms_minato": {
+   "actual": "c2_ms_minato",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1770,
+     3
+    ],
+    "ryo": [
+     300,
+     1770,
+     3
+    ]
+   },
+   "file": "c2_ms_minato.jpg",
+   "masks": [],
+   "name": "Minato-sō Street",
+   "objects": [
+    {
+     "b": [
+      173,
+      722,
+      218,
+      782
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      722,
+      258,
+      782
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      123,
+      525,
+      159,
+      573
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      237,
+      536,
+      273,
+      584
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      127,
+      400,
+      163,
+      448
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      200,
+      196,
+      236,
+      244
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      233,
+      79,
+      269,
+      127
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1770,
+     3
+    ],
+    "ryo": [
+     300,
+     1770,
+     3
+    ]
+   },
+   "sha256": "8492420ad52d2488fd7b14a94fb6016cbb4875a87512785ee29b46998a74a9a8",
+   "world": [
+    600,
+    1800
+   ]
+  },
+  "c2_ms_quay": {
+   "actual": "c2_ms_quay",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1770,
+     3
+    ],
+    "ryo": [
+     300,
+     1770,
+     3
+    ]
+   },
+   "file": "c2_ms_quay.jpg",
+   "masks": [],
+   "name": "South Quay",
+   "objects": [
+    {
+     "b": [
+      173,
+      722,
+      218,
+      782
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      722,
+      258,
+      782
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      656,
+      184,
+      698
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      75,
+      598,
+      106,
+      640
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      153,
+      552,
+      184,
+      594
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      274,
+      217,
+      305,
+      258
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      103,
+      245,
+      134,
+      287
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1770,
+     3
+    ],
+    "ryo": [
+     300,
+     1770,
+     3
+    ]
+   },
+   "sha256": "15b16fa39273c46c5bbc4d1cf0d240ef23728cc5b8a9ad0ca700f7b383975191",
+   "world": [
+    600,
+    1800
+   ]
+  },
+  "c2_nq_boat": {
+   "actual": "c2_nq_boat",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_boat.jpg",
+   "masks": [],
+   "name": "Funayado · Lookout",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      227,
+      498,
+      274,
+      560
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "nq_kaji"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "63cdcde45813292b582398a40a3692ada1a0b9564ed53cd25b660f2c6b572612",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_dant": {
+   "actual": "c2_nq_dant",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     54,
+     480,
+     2
+    ],
+    "ryo": [
+     108,
+     480,
+     2
+    ]
+   },
+   "file": "c2_nq_dant.jpg",
+   "masks": [],
+   "name": "Lift anteroom · 昇降機前",
+   "objects": [
+    {
+     "b": [
+      53,
+      507,
+      98,
+      567
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      15,
+      507,
+      60,
+      567
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      1,
+      460,
+      44,
+      571
+     ],
+     "k": "i.wprop bdoor k-steel2 two sW",
+     "who": ""
+    },
+    {
+     "b": [
+      240,
+      286,
+      345,
+      390
+     ],
+     "k": "i.wprop bdoor k-steel2 two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     54,
+     480,
+     2
+    ],
+    "ryo": [
+     108,
+     480,
+     2
+    ]
+   },
+   "sha256": "0bf7a5fcfaac66d62a11204e99c700d60ad7fc725233503bd91965b7c1221059",
+   "world": [
+    960,
+    720
+   ]
+  },
+  "c2_nq_dbay": {
+   "actual": "c2_nq_dbay",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     614,
+     928,
+     0
+    ],
+    "ryo": [
+     672,
+     928,
+     0
+    ]
+   },
+   "file": "c2_nq_dbay.jpg",
+   "masks": [],
+   "name": "Loading bay · 荷役",
+   "objects": [
+    {
+     "b": [
+      173,
+      719,
+      217,
+      779
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      132,
+      719,
+      177,
+      779
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      51,
+      458,
+      99,
+      522
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_boso"
+    },
+    {
+     "b": [
+      304,
+      462,
+      348,
+      522
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_loader"
+    },
+    {
+     "b": [
+      206,
+      560,
+      251,
+      620
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_mechanic"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     614,
+     928,
+     0
+    ],
+    "ryo": [
+     672,
+     928,
+     0
+    ]
+   },
+   "sha256": "5be98afb73188fa52c043451dba6760ae4996446778460369b03269032560eae",
+   "world": [
+    1344,
+    1008
+   ]
+  },
+  "c2_nq_dbike": {
+   "actual": "c2_nq_dbike",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     54,
+     560,
+     2
+    ],
+    "ryo": [
+     108,
+     560,
+     2
+    ]
+   },
+   "file": "c2_nq_dbike.jpg",
+   "masks": [],
+   "name": "Bike bay · 駐輪",
+   "objects": [
+    {
+     "b": [
+      53,
+      496,
+      98,
+      556
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      15,
+      496,
+      60,
+      556
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      254,
+      491,
+      303,
+      556
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_boso"
+    },
+    {
+     "b": [
+      344,
+      666,
+      389,
+      726
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_mechanic"
+    },
+    {
+     "b": [
+      1,
+      449,
+      44,
+      560
+     ],
+     "k": "i.wprop bdoor k-door sW",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     54,
+     560,
+     2
+    ],
+    "ryo": [
+     108,
+     560,
+     2
+    ]
+   },
+   "sha256": "0ca2f137004274d41af6445d8dfb443e31e987f9d196be99f7417de135f2872b",
+   "world": [
+    1216,
+    912
+   ]
+  },
+  "c2_nq_dclock": {
+   "actual": "c2_nq_dclock",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     486,
+     736,
+     0
+    ],
+    "ryo": [
+     544,
+     736,
+     0
+    ]
+   },
+   "file": "c2_nq_dclock.jpg",
+   "masks": [],
+   "name": "Time clock · 打刻",
+   "objects": [
+    {
+     "b": [
+      173,
+      652,
+      217,
+      712
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      132,
+      652,
+      177,
+      712
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      71,
+      361,
+      107,
+      435
+     ],
+     "k": "i.wvend in dpsafe",
+     "who": ""
+    },
+    {
+     "b": [
+      125,
+      361,
+      162,
+      435
+     ],
+     "k": "i.wvend in dpsafe food",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     486,
+     736,
+     0
+    ],
+    "ryo": [
+     544,
+     736,
+     0
+    ]
+   },
+   "sha256": "e8fa32154668ca6e68c6f3d9a8f88838e5a63f66150d6aaf2c8d58e846a31ac3",
+   "world": [
+    1088,
+    816
+   ]
+  },
+  "c2_nq_dcold": {
+   "actual": "c2_nq_dcold",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     422,
+     640,
+     0
+    ],
+    "ryo": [
+     480,
+     640,
+     0
+    ]
+   },
+   "file": "c2_nq_dcold.jpg",
+   "masks": [],
+   "name": "Cold store · 冷凍",
+   "objects": [
+    {
+     "b": [
+      173,
+      618,
+      217,
+      678
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      132,
+      618,
+      177,
+      678
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      31,
+      460,
+      80,
+      525
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_boso"
+    },
+    {
+     "b": [
+      251,
+      618,
+      296,
+      678
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_mechanic"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     422,
+     640,
+     0
+    ],
+    "ryo": [
+     480,
+     640,
+     0
+    ]
+   },
+   "sha256": "6d1b55322ea46f98d86fe6cfd989405924dc908ab1557b2934477c2d4df8d4df",
+   "world": [
+    960,
+    720
+   ]
+  },
+  "c2_nq_dloft": {
+   "actual": "c2_nq_dloft",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     550,
+     832,
+     0
+    ],
+    "ryo": [
+     608,
+     832,
+     0
+    ]
+   },
+   "file": "c2_nq_dloft.jpg",
+   "masks": [],
+   "name": "Dispatch loft · 配車",
+   "objects": [
+    {
+     "b": [
+      173,
+      685,
+      218,
+      745
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      132,
+      685,
+      177,
+      745
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      68,
+      380,
+      116,
+      444
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_boso"
+    },
+    {
+     "b": [
+      278,
+      649,
+      323,
+      709
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_mechanic"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     550,
+     832,
+     0
+    ],
+    "ryo": [
+     608,
+     832,
+     0
+    ]
+   },
+   "sha256": "0a76a97b94d603ecc0c1763b5640e16f36214744fdd9e0d888237d9f3c878b51",
+   "world": [
+    1216,
+    912
+   ]
+  },
+  "c2_nq_dshut": {
+   "actual": "c2_nq_dshut",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     742,
+     1038,
+     0
+    ],
+    "ryo": [
+     800,
+     1038,
+     0
+    ]
+   },
+   "file": "c2_nq_dshut.jpg",
+   "masks": [],
+   "name": "Lift shutter · シャッター",
+   "objects": [
+    {
+     "b": [
+      173,
+      726,
+      218,
+      786
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      132,
+      726,
+      177,
+      786
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     742,
+     1038,
+     0
+    ],
+    "ryo": [
+     800,
+     1038,
+     0
+    ]
+   },
+   "sha256": "ec2a5b5fb583d35e947d3684e675c16a7ef815ba1efd7b37a184000657bdb8c6",
+   "world": [
+    1600,
+    1125
+   ]
+  },
+  "c2_nq_dyard": {
+   "actual": "c2_nq_dyard",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     614,
+     928,
+     0
+    ],
+    "ryo": [
+     672,
+     928,
+     0
+    ]
+   },
+   "file": "c2_nq_dyard.jpg",
+   "masks": [],
+   "name": "Yard gate · 門",
+   "objects": [
+    {
+     "b": [
+      183,
+      711,
+      231,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      140,
+      711,
+      188,
+      775
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      39,
+      405,
+      91,
+      473
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_boso"
+    },
+    {
+     "b": [
+      336,
+      410,
+      384,
+      473
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_loader"
+    },
+    {
+     "b": [
+      277,
+      469,
+      325,
+      533
+     ],
+     "k": "div.wsp dgfoe foe c2foe dp356",
+     "who": "c2_rider_mechanic"
+    },
+    {
+     "b": [
+      -61,
+      160,
+      13,
+      271
+     ],
+     "k": "i.wprop bdoor k-door",
+     "who": ""
+    },
+    {
+     "b": [
+      341,
+      160,
+      409,
+      271
+     ],
+     "k": "i.wprop bdoor k-wicket",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     614,
+     928,
+     0
+    ],
+    "ryo": [
+     672,
+     928,
+     0
+    ]
+   },
+   "sha256": "d6d35140678373b8311ddc9cc8447c973e9413c916db24de657c09c6595faed1",
+   "world": [
+    1344,
+    1008
+   ]
+  },
+  "c2_nq_gar": {
+   "actual": "c2_nq_gar",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_gar.jpg",
+   "masks": [],
+   "name": "Quay garage · Dispatch",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      74,
+      595,
+      121,
+      657
+     ],
+     "k": "div.wsp c2npc s2",
+     "who": "nq_sada"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "d96dedcdc779e8fca92df014607d37aba882df0e4e0389251a3cc14fb742387c",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_hotel": {
+   "actual": "c2_nq_hotel",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_hotel.jpg",
+   "masks": [],
+   "name": "Kitsune Hotel · Lobby",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      172,
+      295,
+      218,
+      357
+     ],
+     "k": "div.wsp c2npc nq c2tw c2tb",
+     "who": "nq_clerk"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "3c6ba555844feb57701acc1e2461636e0579659f71fd45acce2538f2a658f188",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_hup": {
+   "actual": "c2_nq_hup",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     942,
+     296,
+     0
+    ],
+    "ryo": [
+     1000,
+     296,
+     0
+    ]
+   },
+   "file": "c2_nq_hup.jpg",
+   "masks": [],
+   "name": "Kitsune Hotel · Upper floor",
+   "objects": [
+    {
+     "b": [
+      173,
+      316,
+      218,
+      376
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      132,
+      316,
+      177,
+      376
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     942,
+     296,
+     0
+    ],
+    "ryo": [
+     1000,
+     296,
+     0
+    ]
+   },
+   "sha256": "60004eb03fe9f07a2b83a195d62c3438a148299a03a60e905b9aea6adb8f4724",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_laundry": {
+   "actual": "c2_nq_laundry",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_laundry.jpg",
+   "masks": [],
+   "name": "Coin Laundry",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "71a86b6c86968f55950cdc33f0c9072f199f784059f8689b4a10a9e39e20663c",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_mina": {
+   "actual": "c2_nq_mina",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_mina.jpg",
+   "masks": [],
+   "name": "Minato-sō · Lobby",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      213,
+      335,
+      260,
+      397
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "nq_mori"
+    },
+    {
+     "b": [
+      120,
+      629,
+      167,
+      691
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "nq_nao"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "99c18e17ffd81f6a75c7a25f2abf3154da30093c31bb72e473d5debcfd3f902a",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_motors": {
+   "actual": "c2_nq_motors",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_motors.jpg",
+   "masks": [],
+   "name": "Machi Motors",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "f2ae7049b9a7a80fef1ef656e844b2fa5ae51438f5bb70210ce388e18ca93a1f",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_mshop": {
+   "actual": "c2_nq_mshop",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_mshop.jpg",
+   "masks": [],
+   "name": "Hase Repair",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      325,
+      386,
+      372,
+      448
+     ],
+     "k": "div.wsp c2npc s2 c2tw c2tb",
+     "who": "nq_hase"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "57a0ae0dc23959f66b5d5a4842b4cdbc841bd09bbeea4bcc02f66acfbea10b36",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_sentoK": {
+   "actual": "c2_nq_sentoK",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     498,
+     1215,
+     3
+    ],
+    "ryo": [
+     440,
+     1215,
+     3
+    ]
+   },
+   "file": "c2_nq_sentoK.jpg",
+   "masks": [],
+   "name": "Kitsune-no-Yu · Upstairs",
+   "objects": [
+    {
+     "b": [
+      173,
+      658,
+      218,
+      718
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      658,
+      258,
+      718
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      153,
+      834,
+      237,
+      841
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     498,
+     1215,
+     3
+    ],
+    "ryo": [
+     440,
+     1215,
+     3
+    ]
+   },
+   "sha256": "a41ac1c14e7d06524f25f611b5d423af4967d6beb5358199617e49a3e2feaffb",
+   "world": [
+    2400,
+    1400
+   ]
+  },
+  "c2_nq_sentoU": {
+   "actual": "c2_nq_sentoU",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     498,
+     1215,
+     3
+    ],
+    "ryo": [
+     440,
+     1215,
+     3
+    ]
+   },
+   "file": "c2_nq_sentoU.jpg",
+   "masks": [],
+   "name": "Kitsune-no-Yu · Staff Side",
+   "objects": [
+    {
+     "b": [
+      173,
+      658,
+      218,
+      718
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      658,
+      258,
+      718
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      16,
+      578,
+      67,
+      646
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      153,
+      834,
+      237,
+      841
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    },
+    {
+     "b": [
+      -45,
+      8,
+      73,
+      78
+     ],
+     "k": "i.wprop bdoor t-shoji hikido two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     498,
+     1215,
+     3
+    ],
+    "ryo": [
+     440,
+     1215,
+     3
+    ]
+   },
+   "sha256": "ebd490c8c0702716d1492a9abc8a45bda1d1e8f5cf7e9f2cfebf257f79ee8bed",
+   "world": [
+    2400,
+    1400
+   ]
+  },
+  "c2_nq_udon": {
+   "actual": "c2_nq_udon",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_udon.jpg",
+   "masks": [],
+   "name": "Kitsune Udon",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      170,
+      296,
+      220,
+      363
+     ],
+     "k": "div.wsp c2npc nq c2tw c2tb",
+     "who": "nq_udon"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "8f28bb58e036020695d129de26dfc9215db80500e2223b2648996ca8ac4bce04",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_nq_waga": {
+   "actual": "c2_nq_waga",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_nq_waga.jpg",
+   "masks": [],
+   "name": "Chiyo Wagashi",
+   "objects": [
+    {
+     "b": [
+      173,
+      681,
+      218,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      681,
+      258,
+      741
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      172,
+      425,
+      218,
+      487
+     ],
+     "k": "div.wsp c2npc s2 walker c2tw c2tb",
+     "who": "nq_chiyo"
+    },
+    {
+     "b": [
+      153,
+      784,
+      237,
+      791
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "72f2cf8643ab6b2a61f0ed379d9ac7c909de0907292aa823eb61d5ec1cce6dff",
+   "world": [
+    1280,
+    900
+   ]
+  },
+  "c2_ns_nback": {
+   "actual": "c2_ns_nback",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     858,
+     1010,
+     3
+    ],
+    "ryo": [
+     800,
+     1010,
+     3
+    ]
+   },
+   "file": "c2_ns_nback.jpg",
+   "masks": [],
+   "name": "Nails’ back room",
+   "objects": [
+    {
+     "b": [
+      173,
+      707,
+      218,
+      767
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      707,
+      258,
+      767
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      143,
+      834,
+      247,
+      841
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     858,
+     1010,
+     3
+    ],
+    "ryo": [
+     800,
+     1010,
+     3
+    ]
+   },
+   "sha256": "108cea4a7eaec9ff517eb8e95ea916582d09b987bcf1f88720e4ca97207e5376",
+   "world": [
+    1600,
+    1125
+   ]
+  },
+  "c2_roof": {
+   "actual": "c2_roof",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "file": "c2_roof.jpg",
+   "masks": [],
+   "name": "Central Tower · Rooftop Shrine",
+   "objects": [
+    {
+     "b": [
+      342,
+      415,
+      378,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      375,
+      415,
+      411,
+      464
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      338,
+      157,
+      382,
+      216
+     ],
+     "k": "div.wsp c2npc foe c2lmboss",
+     "who": "c2_boss"
+    },
+    {
+     "b": [
+      289,
+      185,
+      329,
+      238
+     ],
+     "k": "div.wsp c2npc nq",
+     "who": "c2_gray"
+    },
+    {
+     "b": [
+      391,
+      185,
+      431,
+      238
+     ],
+     "k": "div.wsp c2npc nq",
+     "who": "c2_gray"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     698,
+     820,
+     3
+    ],
+    "ryo": [
+     640,
+     820,
+     3
+    ]
+   },
+   "sha256": "58068e9cb7af737b31cd9e12632d3af51684a17aff2cbde16ced27bd392adcfe",
+   "world": [
+    1280,
+    960
+   ]
+  },
+  "c2_sento": {
+   "actual": "c2_sento",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     498,
+     1300,
+     3
+    ],
+    "ryo": [
+     440,
+     1300,
+     3
+    ]
+   },
+   "file": "c2_sento.jpg",
+   "masks": [],
+   "name": "Kitsune-no-Yu Bathhouse",
+   "objects": [
+    {
+     "b": [
+      173,
+      717,
+      218,
+      777
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      717,
+      258,
+      777
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      253,
+      606,
+      304,
+      673
+     ],
+     "k": "div.wsp dgfoe foe c2foe",
+     "who": ""
+    },
+    {
+     "b": [
+      169,
+      625,
+      221,
+      694
+     ],
+     "k": "div.wsp c2npc foe c2foe dgfoe c2doorin",
+     "who": "c2_hustler"
+    },
+    {
+     "b": [
+      143,
+      834,
+      247,
+      841
+     ],
+     "k": "i.wprop bsill t-shoji",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     498,
+     1300,
+     3
+    ],
+    "ryo": [
+     440,
+     1300,
+     3
+    ]
+   },
+   "sha256": "b51902f607121838b914aa37cbd119fbbe0d348f6d4e9956a6827618625b0bba",
+   "world": [
+    2400,
+    1400
+   ]
+  },
+  "c2_town": {
+   "actual": "c2_town",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     1138,
+     900,
+     3
+    ],
+    "ryo": [
+     1080,
+     900,
+     3
+    ]
+   },
+   "file": "c2_town.jpg",
+   "masks": [],
+   "name": "Kitsune-Chūō",
+   "objects": [
+    {
+     "b": [
+      173,
+      460,
+      218,
+      520
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      460,
+      258,
+      520
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      -35,
+      821,
+      28,
+      1009
+     ],
+     "k": "i.c2prop",
+     "who": ""
+    },
+    {
+     "b": [
+      -115,
+      667,
+      4,
+      841
+     ],
+     "k": "i.c2prop",
+     "who": ""
+    },
+    {
+     "b": [
+      327,
+      528,
+      390,
+      716
+     ],
+     "k": "i.c2prop",
+     "who": ""
+    },
+    {
+     "b": [
+      21,
+      528,
+      84,
+      716
+     ],
+     "k": "i.c2prop",
+     "who": ""
+    },
+    {
+     "b": [
+      337,
+      437,
+      388,
+      506
+     ],
+     "k": "div.wsp c2npc c2cit",
+     "who": "npc_attendant"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1138,
+     900,
+     3
+    ],
+    "ryo": [
+     1080,
+     900,
+     3
+    ]
+   },
+   "sha256": "707a41ce8293f778d85af5136d73585f7ca5b38f9f3d323b40f0de94c372b001",
+   "world": [
+    5040,
+    4032
+   ]
+  },
+  "c2_waga_st": {
+   "actual": "c2_waga_st",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 2,
+   "entry": {
+    "aoi": [
+     358,
+     1772,
+     3
+    ],
+    "ryo": [
+     300,
+     1772,
+     3
+    ]
+   },
+   "file": "c2_waga_st.jpg",
+   "masks": [],
+   "name": "Wagashi Row",
+   "objects": [
+    {
+     "b": [
+      173,
+      709,
+      218,
+      769
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      709,
+      258,
+      769
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      113,
+      520,
+      158,
+      580
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      193,
+      402,
+      238,
+      462
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      193,
+      76,
+      238,
+      136
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      291,
+      5,
+      336,
+      65
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    },
+    {
+     "b": [
+      171,
+      172,
+      216,
+      232
+     ],
+     "k": "div.wsp dgfoe foe actor wsfoe",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     358,
+     1772,
+     3
+    ],
+    "ryo": [
+     300,
+     1772,
+     3
+    ]
+   },
+   "sha256": "b8c6e0381917479fdc3ed9171e3ec5119d444ec68aec86b1a693bac2eec6e555",
+   "world": [
+    600,
+    1820
+   ]
+  },
+  "c3_town": {
+   "actual": "c3_town",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 3,
+   "entry": {
+    "aoi": [
+     758,
+     830,
+     3
+    ],
+    "ryo": [
+     700,
+     830,
+     3
+    ]
+   },
+   "file": "c3_town.jpg",
+   "masks": [],
+   "name": "Kitsune Bay",
+   "objects": [
+    {
+     "b": [
+      173,
+      460,
+      217,
+      520
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      213,
+      460,
+      258,
+      520
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    }
+   ],
+   "positions": {
+    "aoi": [
+     758,
+     830,
+     3
+    ],
+    "ryo": [
+     700,
+     830,
+     3
+    ]
+   },
+   "sha256": "ee6bceb5e02349c99c1dac2ff93407523ff0f67fa998bbbf3fc15cfb43da8050",
+   "world": [
+    4320,
+    3360
+   ]
+  },
+  "cf_bakery": {
+   "actual": "cf_bakery",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "file": "cf_bakery.jpg",
+   "masks": [],
+   "name": "Cafeteria · Bakery",
+   "objects": [
+    {
+     "b": [
+      337,
+      386,
+      377,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      386,
+      413,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "sha256": "fb1fc0a477a19b30f39a81c67970b4844dbf7e3baac59a0d28374fb0cdcd6b3c",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "cf_cooler": {
+   "actual": "cf_cooler",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "file": "cf_cooler.jpg",
+   "masks": [],
+   "name": "Cafeteria · Walk-in Cooler",
+   "objects": [
+    {
+     "b": [
+      587,
+      230,
+      628,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      621,
+      230,
+      661,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "sha256": "b8fcd3144840e1bb54e8a4f9ba2c14562595d22235993614b414b7c0e6b49468",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "cf_dining": {
+   "actual": "cf_dining",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     822.4,
+     702,
+     3
+    ],
+    "ryo": [
+     764.4,
+     702,
+     3
+    ]
+   },
+   "file": "cf_dining.jpg",
+   "masks": [],
+   "name": "Cafeteria · Dining Hall",
+   "objects": [
+    {
+     "b": [
+      343,
+      291,
+      373,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      370,
+      291,
+      401,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      330,
+      397,
+      387,
+      401
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     822.4,
+     702,
+     3
+    ],
+    "ryo": [
+     764.4,
+     702,
+     3
+    ]
+   },
+   "sha256": "fa1bb71c523fcc38839300918c882e4dc6673ff424cd47fa6e813721ddedc952",
+   "world": [
+    1536,
+    864
+   ]
+  },
+  "cf_dish": {
+   "actual": "cf_dish",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "file": "cf_dish.jpg",
+   "masks": [],
+   "name": "Cafeteria · Dish Room",
+   "objects": [
+    {
+     "b": [
+      337,
+      386,
+      377,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      386,
+      413,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "sha256": "c83b7e9398c47a1da229fc87d87401383f12eed06561fd17c8beefd9a1f3a01c",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "cf_dock": {
+   "actual": "cf_dock",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "file": "cf_dock.jpg",
+   "masks": [],
+   "name": "Cafeteria · Loading Dock",
+   "objects": [
+    {
+     "b": [
+      337,
+      386,
+      377,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      386,
+      413,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "sha256": "60a61cfa5f6d484a4b57d3ea7e05c86e4cbecfcc2252f26bb736a94a17f3485f",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "cf_kitchen": {
+   "actual": "cf_kitchen",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "file": "cf_kitchen.jpg",
+   "masks": [],
+   "name": "Cafeteria · Kitchen",
+   "objects": [
+    {
+     "b": [
+      587,
+      230,
+      628,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      621,
+      230,
+      661,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      436,
+      4,
+      520,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "sha256": "8bd1e31904ff9fe4a9dc480a19b1b8d9534a43898caac2412ab05f5add07f19a",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "cf_line": {
+   "actual": "cf_line",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "file": "cf_line.jpg",
+   "masks": [],
+   "name": "Cafeteria · Lunch Line",
+   "objects": [
+    {
+     "b": [
+      337,
+      389,
+      377,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      389,
+      413,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "sha256": "94dab57bad0da5bb9a7a0d531577afe69c3da3cb7e84198edae2907eefa293af",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "cf_staff": {
+   "actual": "cf_staff",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "cf_staff.jpg",
+   "masks": [],
+   "name": "Cafeteria · Break Room (safe room)",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "ec4da619e63917f17636cb8372fbaa0c0254b182dff6c89e259d6f799da86405",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "ch1_outdoor": {
+   "actual": "ch1_outdoor",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1440,
+     3360,
+     3
+    ],
+    "ryo": [
+     1440,
+     3300,
+     3
+    ]
+   },
+   "file": "ch1_outdoor.jpg",
+   "masks": [],
+   "name": "Chapter 1 outdoors",
+   "objects": [
+    {
+     "b": [
+      173,
+      407,
+      217,
+      467
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      173,
+      449,
+      217,
+      509
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      -12,
+      308,
+      74,
+      384
+     ],
+     "k": "i.wtall hidef",
+     "who": ""
+    },
+    {
+     "b": [
+      315,
+      218,
+      402,
+      294
+     ],
+     "k": "i.wtall hidef",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1440,
+     3360,
+     3
+    ],
+    "ryo": [
+     1440,
+     3300,
+     3
+    ]
+   },
+   "sha256": "90adbf75ad14136a084fc5c1cc72f7d2d0bdcd749f976e8ed4a9d13ceaff7d3e",
+   "world": [
+    5040,
+    4032
+   ]
+  },
+  "cmus": {
+   "actual": "cmus",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "file": "cmus.jpg",
+   "masks": [],
+   "name": "Music Room",
+   "objects": [
+    {
+     "b": [
+      336,
+      350,
+      384,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      292,
+      350,
+      341,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      315,
+      470,
+      405,
+      477
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "sha256": "9b4292869667c0648e9086ac236279f4a257293386a2e74c1cd1b741c40f7df3",
+   "world": [
+    960,
+    640
+   ]
+  },
+  "dh_art": {
+   "actual": "dh_art",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "file": "dh_art.jpg",
+   "masks": [],
+   "name": "Art & Music Wing",
+   "objects": [
+    {
+     "b": [
+      64,
+      113,
+      87,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      45,
+      113,
+      68,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      661,
+      29,
+      709,
+      80
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      1,
+      96,
+      14,
+      142
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      143,
+      25,
+      175,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      232,
+      25,
+      263,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      321,
+      25,
+      352,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      410,
+      25,
+      441,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      498,
+      25,
+      530,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "sha256": "2081e19dd76f797ce247b5b2f1cf02502b4bb452b2cf9e7a9950a3a6bf1a7467",
+   "world": [
+    2030,
+    720
+   ]
+  },
+  "dh_cafe": {
+   "actual": "dh_cafe",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "file": "dh_cafe.jpg",
+   "masks": [],
+   "name": "Cafeteria",
+   "objects": [
+    {
+     "b": [
+      64,
+      113,
+      87,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      45,
+      113,
+      68,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      661,
+      29,
+      709,
+      80
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      1,
+      96,
+      14,
+      142
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      143,
+      25,
+      175,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      232,
+      25,
+      263,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      321,
+      25,
+      352,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      410,
+      25,
+      441,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      498,
+      25,
+      530,
+      76
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "sha256": "24fbc37c88400a1cb49b5989040245c30b889a262e514547c5f60afd120d6319",
+   "world": [
+    2030,
+    720
+   ]
+  },
+  "dh_field": {
+   "actual": "dh_field",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "file": "dh_field.jpg",
+   "masks": [],
+   "name": "Sports Storehouse",
+   "objects": [
+    {
+     "b": [
+      64,
+      113,
+      87,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      45,
+      113,
+      68,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      661,
+      29,
+      709,
+      80
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    },
+    {
+     "b": [
+      1,
+      96,
+      14,
+      142
+     ],
+     "k": "i.wprop bdoor t-steel sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      143,
+      25,
+      175,
+      76
+     ],
+     "k": "i.wprop bdoor t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      232,
+      25,
+      263,
+      76
+     ],
+     "k": "i.wprop bdoor t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      321,
+      25,
+      352,
+      76
+     ],
+     "k": "i.wprop bdoor t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      410,
+      25,
+      441,
+      76
+     ],
+     "k": "i.wprop bdoor t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      498,
+      25,
+      530,
+      76
+     ],
+     "k": "i.wprop bdoor t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "sha256": "124b4b0a1051a6761be42f23d02d681b0812b2af815d176a02ce1bc1939b4f6d",
+   "world": [
+    2030,
+    720
+   ]
+  },
+  "dl_ante": {
+   "actual": "dl_ante",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     242,
+     433,
+     2
+    ],
+    "ryo": [
+     188,
+     433,
+     2
+    ]
+   },
+   "file": "dl_ante.jpg",
+   "masks": [],
+   "name": "Library · Silent Study Room",
+   "objects": [
+    {
+     "b": [
+      97,
+      219,
+      138,
+      273
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      131,
+      219,
+      171,
+      273
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      78,
+      246,
+      101,
+      327
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      629,
+      192,
+      653,
+      273
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      311,
+      531,
+      405,
+      538
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     242,
+     433,
+     2
+    ],
+    "ryo": [
+     188,
+     433,
+     2
+    ]
+   },
+   "sha256": "e1d2c3ac913569ba40880935535a0e533d03a3fe44cfeb57164c5a7ad5c3cd67",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "dl_archive": {
+   "actual": "dl_archive",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1126.75,
+     488.74999999999994,
+     1
+    ],
+    "ryo": [
+     1072.75,
+     488.74999999999994,
+     1
+    ]
+   },
+   "file": "dl_archive.jpg",
+   "masks": [],
+   "name": "Library · Archive",
+   "objects": [
+    {
+     "b": [
+      565,
+      221,
+      600,
+      268
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      595,
+      221,
+      630,
+      268
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      674,
+      211,
+      694,
+      281
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      317,
+      490,
+      398,
+      496
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1126.75,
+     488.74999999999994,
+     1
+    ],
+    "ryo": [
+     1072.75,
+     488.74999999999994,
+     1
+    ]
+   },
+   "sha256": "870d63fefe2d86efd82d3f4e53fea961c2a9465e8d92ac4aede646ef184f7287",
+   "world": [
+    1325,
+    994
+   ]
+  },
+  "dl_av": {
+   "actual": "dl_av",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     94.5,
+     396,
+     2
+    ],
+    "ryo": [
+     148.5,
+     396,
+     2
+    ]
+   },
+   "file": "dl_av.jpg",
+   "masks": [],
+   "name": "Library · AV Room",
+   "objects": [
+    {
+     "b": [
+      81,
+      218,
+      126,
+      278
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      43,
+      218,
+      88,
+      278
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      1,
+      166,
+      28,
+      256
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      220,
+      710,
+      324,
+      717
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     94.5,
+     396,
+     2
+    ],
+    "ryo": [
+     148.5,
+     396,
+     2
+    ]
+   },
+   "sha256": "2c1db32f2e62f6e5528564bca231af8abd1251a245df0fc00abbaf2e6609fcbd",
+   "world": [
+    778,
+    1037
+   ]
+  },
+  "dl_carrels": {
+   "actual": "dl_carrels",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     330.5,
+     304.5,
+     0
+    ],
+    "ryo": [
+     388.5,
+     304.5,
+     0
+    ]
+   },
+   "file": "dl_carrels.jpg",
+   "masks": [],
+   "name": "Library · Study Carrels",
+   "objects": [
+    {
+     "b": [
+      191,
+      119,
+      225,
+      165
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      160,
+      119,
+      194,
+      165
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      189,
+      0,
+      236,
+      77
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      148,
+      696,
+      218
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     330.5,
+     304.5,
+     0
+    ],
+    "ryo": [
+     388.5,
+     304.5,
+     0
+    ]
+   },
+   "sha256": "f7edfcac0a0d7e15f137ab308b897cc05422e5f99524a53e30b66e1b5a10ad67",
+   "world": [
+    1344,
+    756
+   ]
+  },
+  "dl_copy": {
+   "actual": "dl_copy",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     194.4,
+     280.8,
+     2
+    ],
+    "ryo": [
+     140.4,
+     280.8,
+     2
+    ]
+   },
+   "file": "dl_copy.jpg",
+   "masks": [],
+   "name": "Library · Copy Room",
+   "objects": [
+    {
+     "b": [
+      84,
+      155,
+      135,
+      222
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      127,
+      155,
+      177,
+      222
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      20,
+      273,
+      49,
+      374
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      301,
+      693,
+      418,
+      701
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     194.4,
+     280.8,
+     2
+    ],
+    "ryo": [
+     140.4,
+     280.8,
+     2
+    ]
+   },
+   "sha256": "100698e0ad56cfbd78ecb9262eb580653a90784d1e182b041ef1e2c36cd128c6",
+   "world": [
+    922,
+    922
+   ]
+  },
+  "dl_foyer": {
+   "actual": "dl_foyer",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     571.9,
+     628.5,
+     3
+    ],
+    "ryo": [
+     513.9,
+     628.5,
+     3
+    ]
+   },
+   "file": "dl_foyer.jpg",
+   "masks": [],
+   "name": "Library · Foyer",
+   "objects": [
+    {
+     "b": [
+      334,
+      379,
+      379,
+      439
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      375,
+      379,
+      419,
+      439
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      305,
+      523,
+      409,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      312,
+      0,
+      405,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      17,
+      232,
+      44,
+      322
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      677,
+      234,
+      703,
+      324
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     571.9,
+     628.5,
+     3
+    ],
+    "ryo": [
+     513.9,
+     628.5,
+     3
+    ]
+   },
+   "sha256": "39c27c6659aa1e0ccc93f69567b887a26dc8f25994f6137b79abc22303c801d2",
+   "world": [
+    1037,
+    778
+   ]
+  },
+  "dl_gallery": {
+   "actual": "dl_gallery",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     706.4,
+     290.4,
+     0
+    ],
+    "ryo": [
+     764.4,
+     290.4,
+     0
+    ]
+   },
+   "file": "dl_gallery.jpg",
+   "masks": [],
+   "name": "Library · Compact Stacks Gallery",
+   "objects": [
+    {
+     "b": [
+      343,
+      98,
+      373,
+      138
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      316,
+      98,
+      346,
+      138
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      14,
+      158,
+      32,
+      218
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      685,
+      159,
+      703,
+      220
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      330,
+      397,
+      387,
+      401
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     706.4,
+     290.4,
+     0
+    ],
+    "ryo": [
+     764.4,
+     290.4,
+     0
+    ]
+   },
+   "sha256": "ba8486633dde4e3edf4bf8b0a14e6018bbc4118bc2e8d724dbd0df5463fea586",
+   "world": [
+    1536,
+    864
+   ]
+  },
+  "dl_hall": {
+   "actual": "dl_hall",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     558,
+     241.50000000000003,
+     0
+    ],
+    "ryo": [
+     616,
+     241.50000000000003,
+     0
+    ]
+   },
+   "file": "dl_hall.jpg",
+   "masks": [],
+   "name": "Library · Reading Hall",
+   "objects": [
+    {
+     "b": [
+      332,
+      91,
+      368,
+      140
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      299,
+      91,
+      335,
+      140
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      326,
+      2,
+      376,
+      84
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      310,
+      525,
+      378,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      6,
+      195,
+      65,
+      297
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      681,
+      207,
+      702,
+      281
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     558,
+     241.50000000000003,
+     0
+    ],
+    "ryo": [
+     616,
+     241.50000000000003,
+     0
+    ]
+   },
+   "sha256": "983122f2de02b3b58adcd0d165dc9d78330651213a5f90aabd7ce48ca51e9139",
+   "world": [
+    1267,
+    950
+   ]
+  },
+  "dl_office": {
+   "actual": "dl_office",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     808.5,
+     378,
+     1
+    ],
+    "ryo": [
+     754.5,
+     378,
+     1
+    ]
+   },
+   "file": "dl_office.jpg",
+   "masks": [],
+   "name": "Library · Librarian’s Office",
+   "objects": [
+    {
+     "b": [
+      564,
+      231,
+      614,
+      298
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      606,
+      231,
+      657,
+      298
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      677,
+      241,
+      707,
+      343
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      301,
+      690,
+      419,
+      698
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     808.5,
+     378,
+     1
+    ],
+    "ryo": [
+     754.5,
+     378,
+     1
+    ]
+   },
+   "sha256": "b06237af2ca57cd8c64fc2e3ac6a34aa080525fe6ba9f5a8f071041b0b2a957f",
+   "world": [
+    922,
+    922
+   ]
+  },
+  "dl_peri": {
+   "actual": "dl_peri",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     108,
+     440,
+     2
+    ],
+    "ryo": [
+     162,
+     440,
+     2
+    ]
+   },
+   "file": "dl_peri.jpg",
+   "masks": [],
+   "name": "Library · Periodicals",
+   "objects": [
+    {
+     "b": [
+      91,
+      252,
+      137,
+      312
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      53,
+      252,
+      99,
+      312
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      18,
+      260,
+      44,
+      352
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      255,
+      703,
+      347
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     108,
+     440,
+     2
+    ],
+    "ryo": [
+     162,
+     440,
+     2
+    ]
+   },
+   "sha256": "480ba0626431ef385d9fef076443010d94cbb3e8613dc67b840f9986e4c18723",
+   "world": [
+    1024,
+    1024
+   ]
+  },
+  "dl_safeA": {
+   "actual": "dl_safeA",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     125,
+     386.75,
+     2
+    ],
+    "ryo": [
+     179,
+     386.75,
+     2
+    ]
+   },
+   "file": "dl_safeA.jpg",
+   "masks": [],
+   "name": "Library · Staff Lounge (safe room)",
+   "objects": [
+    {
+     "b": [
+      121,
+      252,
+      175,
+      323
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      77,
+      252,
+      130,
+      323
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      34,
+      261,
+      65,
+      368
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     125,
+     386.75,
+     2
+    ],
+    "ryo": [
+     179,
+     386.75,
+     2
+    ]
+   },
+   "sha256": "5fb5808b36efb23606805222f44f45574ed2f25b20fe4abf6dfe79684b8c89b9",
+   "world": [
+    870,
+    870
+   ]
+  },
+  "dl_safeB": {
+   "actual": "dl_safeB",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     106.30000000000001,
+     386.75,
+     2
+    ],
+    "ryo": [
+     160.3,
+     386.75,
+     2
+    ]
+   },
+   "file": "dl_safeB.jpg",
+   "masks": [],
+   "name": "Library · Committee Room (safe room)",
+   "objects": [
+    {
+     "b": [
+      106,
+      252,
+      159,
+      323
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      61,
+      252,
+      115,
+      323
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      11,
+      268,
+      42,
+      376
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     106.30000000000001,
+     386.75,
+     2
+    ],
+    "ryo": [
+     160.3,
+     386.75,
+     2
+    ]
+   },
+   "sha256": "9ee1585c8bd35f0cad8fc13590f24f4e8446452c9c9346532fae88725a02fe37",
+   "world": [
+    870,
+    870
+   ]
+  },
+  "dl_stacks": {
+   "actual": "dl_stacks",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     229,
+     250,
+     0
+    ],
+    "ryo": [
+     287,
+     250,
+     0
+    ]
+   },
+   "file": "dl_stacks.jpg",
+   "masks": [],
+   "name": "Library · West Stacks",
+   "objects": [
+    {
+     "b": [
+      159,
+      105,
+      200,
+      159
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      123,
+      105,
+      163,
+      159
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      86,
+      7,
+      141,
+      97
+     ],
+     "k": "i.wprop bdoor t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      489,
+      266,
+      513,
+      348
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      241,
+      663,
+      316,
+      669
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     229,
+     250,
+     0
+    ],
+    "ryo": [
+     287,
+     250,
+     0
+    ]
+   },
+   "sha256": "1b6420b9cc239e686647a00a860a02851c31eef98b93fc1d7d1e9117c5b34e28",
+   "world": [
+    864,
+    1152
+   ]
+  },
+  "dr_art": {
+   "actual": "dr_art",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "file": "dr_art.jpg",
+   "masks": [],
+   "name": "Art & Music Wing · deep room",
+   "objects": [
+    {
+     "b": [
+      237,
+      548,
+      301,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      295,
+      548,
+      359,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      211,
+      688,
+      331,
+      698
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "sha256": "ae28a219a08f31ea418ef93c9d822b394948d166df41805a2024d9889783469c",
+   "world": [
+    538,
+    717
+   ]
+  },
+  "dr_cafe": {
+   "actual": "dr_cafe",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "file": "dr_cafe.jpg",
+   "masks": [],
+   "name": "Cafeteria · deep room",
+   "objects": [
+    {
+     "b": [
+      237,
+      548,
+      301,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      295,
+      548,
+      359,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      211,
+      688,
+      331,
+      698
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "sha256": "167653fef05074500c72a7f7a8cf2aec2826f423c2fcbd472c778ba32d285461",
+   "world": [
+    538,
+    717
+   ]
+  },
+  "dr_field": {
+   "actual": "dr_field",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "file": "dr_field.jpg",
+   "masks": [],
+   "name": "Sports Storehouse · deep room",
+   "objects": [
+    {
+     "b": [
+      237,
+      548,
+      301,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      295,
+      548,
+      359,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      211,
+      688,
+      331,
+      698
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "sha256": "816db745826cab233e67d15e9d50185d775bf410b081a0faf625c49e6014713e",
+   "world": [
+    538,
+    717
+   ]
+  },
+  "dr_gym": {
+   "actual": "dr_gym",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "file": "dr_gym.jpg",
+   "masks": [],
+   "name": "Gym (inside)",
+   "objects": [
+    {
+     "b": [
+      237,
+      548,
+      301,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      295,
+      548,
+      359,
+      634
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      211,
+      688,
+      331,
+      698
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     327,
+     630,
+     3
+    ],
+    "ryo": [
+     269,
+     630,
+     3
+    ]
+   },
+   "sha256": "c6576b94820dc63f9fc10eb4c69b858fab2a72a17867fd9ca5a5729647e5f38e",
+   "world": [
+    538,
+    717
+   ]
+  },
+  "gy_annex": {
+   "actual": "gy_annex",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "gy_annex.jpg",
+   "masks": [],
+   "name": "Gym · Council Annex (safe room)",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "a344f9d8f697bb56043d77ef29be2a4b826afff78dbd5d1ba459267f69fa6e5a",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "gy_arena": {
+   "actual": "gy_arena",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     394,
+     702,
+     3
+    ],
+    "ryo": [
+     336,
+     702,
+     3
+    ]
+   },
+   "file": "gy_arena.jpg",
+   "masks": [],
+   "name": "Gym · Main Court",
+   "objects": [
+    {
+     "b": [
+      142,
+      291,
+      173,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      170,
+      291,
+      200,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      122,
+      397,
+      193,
+      401
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      12,
+      172,
+      30,
+      233
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     394,
+     702,
+     3
+    ],
+    "ryo": [
+     336,
+     702,
+     3
+    ]
+   },
+   "sha256": "98417f70693ad5ed10ed9e9c84170bd16b625df657939a79618ff8089404f99f",
+   "world": [
+    1536,
+    864
+   ]
+  },
+  "gy_concourse": {
+   "actual": "gy_concourse",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     790.55,
+     672.75,
+     3
+    ],
+    "ryo": [
+     732.55,
+     672.75,
+     3
+    ]
+   },
+   "file": "gy_concourse.jpg",
+   "masks": [],
+   "name": "Gym · Bleacher Concourse",
+   "objects": [
+    {
+     "b": [
+      343,
+      289,
+      374,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      371,
+      289,
+      402,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      329,
+      396,
+      388,
+      401
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      327,
+      3,
+      393,
+      73
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      11,
+      171,
+      30,
+      234
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      690,
+      171,
+      709,
+      234
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     790.55,
+     672.75,
+     3
+    ],
+    "ryo": [
+     732.55,
+     672.75,
+     3
+    ]
+   },
+   "sha256": "78494986514e69a30fb23fbdba964ae2a1bdb4705e91b86579a5dd55eaf3ee9d",
+   "world": [
+    1472,
+    828
+   ]
+  },
+  "gy_foyer": {
+   "actual": "gy_foyer",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "file": "gy_foyer.jpg",
+   "masks": [],
+   "name": "Gym · Foyer",
+   "objects": [
+    {
+     "b": [
+      337,
+      389,
+      377,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      389,
+      413,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "sha256": "1ffb2bd3799466e83ac7f78b543570339849c06f473945cfa37df0c40a0121ed",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "gy_lockers": {
+   "actual": "gy_lockers",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "file": "gy_lockers.jpg",
+   "masks": [],
+   "name": "Gym · Athlete Lockers",
+   "objects": [
+    {
+     "b": [
+      587,
+      230,
+      628,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      621,
+      230,
+      661,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "sha256": "460db825c1a585bfc5866404f1515fb84b6208c2bebf81940cb7d64d554c1c54",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "gy_side": {
+   "actual": "gy_side",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "gy_side.jpg",
+   "masks": [],
+   "name": "Gym · Side Court",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "a65f0a47449a9fa7dbd65a1f86cb04cfdf5c7a422a1c96a573ca4898871b01c5",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "gy_trophy": {
+   "actual": "gy_trophy",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "file": "gy_trophy.jpg",
+   "masks": [],
+   "name": "Gym · Trophy Hall",
+   "objects": [
+    {
+     "b": [
+      337,
+      389,
+      377,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      389,
+      413,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "sha256": "9c03c7fbdb0951928f302583c707b29e4d4b1550cc642ffd7c62d1e89c0de53d",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "gy_weight": {
+   "actual": "gy_weight",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "file": "gy_weight.jpg",
+   "masks": [],
+   "name": "Gym · Weight Room",
+   "objects": [
+    {
+     "b": [
+      337,
+      389,
+      377,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      389,
+      413,
+      443
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     705,
+     3
+    ],
+    "ryo": [
+     571,
+     705,
+     3
+    ]
+   },
+   "sha256": "04ed85ca9b7336152645ad8a217d08f63643324f9906f861caad921533e66cde",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "hall": {
+   "actual": "hall",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "file": "hall.jpg",
+   "masks": [],
+   "name": "School Hallway",
+   "objects": [
+    {
+     "b": [
+      64,
+      113,
+      87,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      45,
+      113,
+      68,
+      143
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      661,
+      29,
+      709,
+      80
+     ],
+     "k": "i.wprop bdoor t-wood hikido two",
+     "who": ""
+    },
+    {
+     "b": [
+      1,
+      96,
+      14,
+      142
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      143,
+      29,
+      175,
+      82
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    },
+    {
+     "b": [
+      232,
+      29,
+      263,
+      82
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    },
+    {
+     "b": [
+      321,
+      29,
+      352,
+      82
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    },
+    {
+     "b": [
+      410,
+      29,
+      441,
+      82
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    },
+    {
+     "b": [
+      498,
+      29,
+      530,
+      82
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    },
+    {
+     "b": [
+      568,
+      29,
+      599,
+      82
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     160,
+     400,
+     2
+    ],
+    "ryo": [
+     214,
+     400,
+     2
+    ]
+   },
+   "sha256": "fc374a77ba498214497635a46e45f41e2f8c3709352d6b24cd54690e9ba7d6b1",
+   "world": [
+    2030,
+    720
+   ]
+  },
+  "hstaff": {
+   "actual": "hstaff",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "file": "hstaff.jpg",
+   "masks": [],
+   "name": "On-Call Room",
+   "objects": [
+    {
+     "b": [
+      336,
+      350,
+      384,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      292,
+      350,
+      341,
+      414
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      315,
+      470,
+      405,
+      477
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     422,
+     548,
+     0
+    ],
+    "ryo": [
+     480,
+     548,
+     0
+    ]
+   },
+   "sha256": "6f8771c97218f599324a110bad6d37879d9d2d1eb57fa7d2fbf916f787df9f53",
+   "world": [
+    960,
+    640
+   ]
+  },
+  "mainhall": {
+   "actual": "mainhall",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     338,
+     1392,
+     3
+    ],
+    "ryo": [
+     280,
+     1392,
+     3
+    ]
+   },
+   "file": "mainhall.jpg",
+   "masks": [],
+   "name": "Main Building · Entrance Hall",
+   "objects": [
+    {
+     "b": [
+      114,
+      605,
+      144,
+      644
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      141,
+      605,
+      171,
+      644
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      95,
+      714,
+      164,
+      718
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      2,
+      481,
+      19,
+      541
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     338,
+     1392,
+     3
+    ],
+    "ryo": [
+     280,
+     1392,
+     3
+    ]
+   },
+   "sha256": "11696035d71f93c8de76d862211b40360a82310c9b3185d055984255bf8c6c74",
+   "world": [
+    560,
+    1560
+   ]
+  },
+  "room": {
+   "actual": "room",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     325,
+     639,
+     3
+    ],
+    "ryo": [
+     267,
+     639,
+     3
+    ]
+   },
+   "file": "room.jpg",
+   "masks": [],
+   "name": "Nurse’s Office",
+   "objects": [
+    {
+     "b": [
+      235,
+      557,
+      299,
+      643
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      293,
+      557,
+      357,
+      643
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      160,
+      21,
+      212,
+      127
+     ],
+     "k": "i.wvend in tvend aid",
+     "who": ""
+    },
+    {
+     "b": [
+      354,
+      21,
+      406,
+      127
+     ],
+     "k": "i.wvend in tvend",
+     "who": ""
+    },
+    {
+     "b": [
+      207,
+      700,
+      327,
+      710
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     325,
+     639,
+     3
+    ],
+    "ryo": [
+     267,
+     639,
+     3
+    ]
+   },
+   "sha256": "308f738a186889fd4d511079c4a267bc9a869761d17fd1694f961896629dd774",
+   "world": [
+    536,
+    714
+   ]
+  },
+  "sf_bay": {
+   "actual": "sf_bay",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     720,
+     3
+    ],
+    "ryo": [
+     571,
+     720,
+     3
+    ]
+   },
+   "file": "sf_bay.jpg",
+   "masks": [],
+   "name": "Storehouse · Equipment Bay",
+   "objects": [
+    {
+     "b": [
+      337,
+      399,
+      377,
+      453
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      399,
+      413,
+      453
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-steel sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     720,
+     3
+    ],
+    "ryo": [
+     571,
+     720,
+     3
+    ]
+   },
+   "sha256": "916b65d5781610ab899472061cae6f3bd5f81696c8b387e8eff72f28e1bc4dbc",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sf_booth": {
+   "actual": "sf_booth",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "sf_booth.jpg",
+   "masks": [],
+   "name": "Storehouse · Timing Booth",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-steel sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "dbcabdf72f630c48861caaeecbd5afcf650e63df3c294ec62c86adf7d5365223",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sf_cage": {
+   "actual": "sf_cage",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "file": "sf_cage.jpg",
+   "masks": [],
+   "name": "Storehouse · Equipment Cage",
+   "objects": [
+    {
+     "b": [
+      587,
+      230,
+      628,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      621,
+      230,
+      661,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "sha256": "c81f0247ec73455b51c3bfc0122b0fee0677bc23045f1c5b3a304d241ab203b7",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sf_coach": {
+   "actual": "sf_coach",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "sf_coach.jpg",
+   "masks": [],
+   "name": "Storehouse · Coach’s Office (safe room)",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-steel sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "e4d7daa9518ac70b843c66cac5b7d35628cf730b13498788b9070a9e680e31cc",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sf_lockers": {
+   "actual": "sf_lockers",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "file": "sf_lockers.jpg",
+   "masks": [],
+   "name": "Storehouse · Locker Corridor",
+   "objects": [
+    {
+     "b": [
+      337,
+      386,
+      377,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      373,
+      386,
+      413,
+      440
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      316,
+      4,
+      400,
+      94
+     ],
+     "k": "i.wprop bdoor t-steel two",
+     "who": ""
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-steel sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     629,
+     700,
+     3
+    ],
+    "ryo": [
+     571,
+     700,
+     3
+    ]
+   },
+   "sha256": "79d9ecd5aef7c72ef924c4c5b16bf6804cb6da70c287c7ac74fb006d3666cfe4",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sf_showers": {
+   "actual": "sf_showers",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "file": "sf_showers.jpg",
+   "masks": [],
+   "name": "Storehouse · Showers",
+   "objects": [
+    {
+     "b": [
+      587,
+      230,
+      628,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      621,
+      230,
+      661,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      676,
+      238,
+      700,
+      319
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     1026,
+     450,
+     1
+    ],
+    "ryo": [
+     972,
+     450,
+     1
+    ]
+   },
+   "sha256": "1270048b5c376e28db182ca246d073cc5dbbebff26ea11f6c98d9986bf315fd2",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sf_track": {
+   "actual": "sf_track",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     822.4,
+     702,
+     3
+    ],
+    "ryo": [
+     764.4,
+     702,
+     3
+    ]
+   },
+   "file": "sf_track.jpg",
+   "masks": [],
+   "name": "Storehouse · Outdoor Track",
+   "objects": [
+    {
+     "b": [
+      343,
+      291,
+      373,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      370,
+      291,
+      401,
+      331
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      330,
+      397,
+      387,
+      401
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    },
+    {
+     "b": [
+      690,
+      220,
+      708,
+      281
+     ],
+     "k": "i.wprop bdoor t-steel sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     822.4,
+     702,
+     3
+    ],
+    "ryo": [
+     764.4,
+     702,
+     3
+    ]
+   },
+   "sha256": "b42055562c25073945e41ea1a1c6a69257c3214c3324666ae3516d81d5987ab9",
+   "world": [
+    1536,
+    864
+   ]
+  },
+  "sf_trainer": {
+   "actual": "sf_trainer",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "file": "sf_trainer.jpg",
+   "masks": [],
+   "name": "Storehouse · Trainer’s Room",
+   "objects": [
+    {
+     "b": [
+      86,
+      230,
+      126,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      230,
+      93,
+      284
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      236,
+      43,
+      318
+     ],
+     "k": "i.wprop bdoor t-steel sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      311,
+      524,
+      404,
+      530
+     ],
+     "k": "i.wprop bsill t-steel",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     450,
+     2
+    ],
+    "ryo": [
+     170,
+     450,
+     2
+    ]
+   },
+   "sha256": "9cfc9915c139e1f7b123c17f33af1948cf20a1d6ffafe830370b61c3633b59f2",
+   "world": [
+    1152,
+    864
+   ]
+  },
+  "sr_ent": {
+   "actual": "sr_ent",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     316,
+     2
+    ],
+    "ryo": [
+     170,
+     316,
+     2
+    ]
+   },
+   "file": "sr_ent.jpg",
+   "masks": [],
+   "name": "Entrance",
+   "objects": [
+    {
+     "b": [
+      86,
+      146,
+      126,
+      200
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      52,
+      146,
+      93,
+      200
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      19,
+      153,
+      43,
+      234
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      443,
+      4,
+      526,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    },
+    {
+     "b": [
+      676,
+      154,
+      700,
+      236
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     316,
+     2
+    ],
+    "ryo": [
+     170,
+     316,
+     2
+    ]
+   },
+   "sha256": "4e7b3c2a8d5a8a538c9368ecc342c6da2aa353d7bc09f783984e0fefe4fb2292",
+   "world": [
+    1152,
+    576
+   ]
+  },
+  "sr_prin": {
+   "actual": "sr_prin",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     738,
+     346,
+     1
+    ],
+    "ryo": [
+     684,
+     346,
+     1
+    ]
+   },
+   "file": "sr_prin.jpg",
+   "masks": [],
+   "name": "Principal",
+   "objects": [
+    {
+     "b": [
+      543,
+      220,
+      597,
+      292
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      588,
+      220,
+      642,
+      292
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      662,
+      231,
+      693,
+      339
+     ],
+     "k": "i.wprop bdoor t-wood sE vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     738,
+     346,
+     1
+    ],
+    "ryo": [
+     684,
+     346,
+     1
+    ]
+   },
+   "sha256": "c93eb922b9b75eabf7c86824b1995760f80c5a9bc45c9a84231113ec594edeed",
+   "world": [
+    864,
+    640
+   ]
+  },
+  "sr_print": {
+   "actual": "sr_print",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     116,
+     316,
+     2
+    ],
+    "ryo": [
+     170,
+     316,
+     2
+    ]
+   },
+   "file": "sr_print.jpg",
+   "masks": [],
+   "name": "Print Room",
+   "objects": [
+    {
+     "b": [
+      129,
+      219,
+      190,
+      300
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      79,
+      219,
+      139,
+      300
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      28,
+      229,
+      64,
+      351
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     116,
+     316,
+     2
+    ],
+    "ryo": [
+     170,
+     316,
+     2
+    ]
+   },
+   "sha256": "c2ea2116b400bc942c66fff5f967ae7b5cff0459e4ee596b2f85b1094c8eaa82",
+   "world": [
+    768,
+    576
+   ]
+  },
+  "sr_staff": {
+   "actual": "sr_staff",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     831,
+     700,
+     3
+    ],
+    "ryo": [
+     773,
+     700,
+     3
+    ]
+   },
+   "file": "sr_staff.jpg",
+   "masks": [],
+   "name": "Staff Room",
+   "objects": [
+    {
+     "b": [
+      347,
+      290,
+      377,
+      330
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      374,
+      290,
+      405,
+      330
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      328,
+      393,
+      398,
+      398
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      14,
+      177,
+      32,
+      238
+     ],
+     "k": "i.wprop bdoor t-wood sW vside",
+     "who": ""
+    },
+    {
+     "b": [
+      496,
+      3,
+      559,
+      70
+     ],
+     "k": "i.wprop bdoor t-wood two",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     831,
+     700,
+     3
+    ],
+    "ryo": [
+     773,
+     700,
+     3
+    ]
+   },
+   "sha256": "bce06a174ce6448cf7580b3d8c6d4b95568ebafcd8f5ced29d72457ee62d6c96",
+   "world": [
+    1536,
+    864
+   ]
+  },
+  "train": {
+   "actual": "train",
+   "approved_commit": "fccca7801689a25ed02e59032a3b260e4d15d78c",
+   "chapter": 1,
+   "entry": {
+    "aoi": [
+     212,
+     645,
+     0
+    ],
+    "ryo": [
+     270,
+     645,
+     0
+    ]
+   },
+   "file": "train.jpg",
+   "masks": [],
+   "name": "Training Room",
+   "objects": [
+    {
+     "b": [
+      238,
+      563,
+      302,
+      649
+     ],
+     "k": "div.wsp walker",
+     "who": "ryo"
+    },
+    {
+     "b": [
+      180,
+      563,
+      244,
+      649
+     ],
+     "k": "div.wsp walker",
+     "who": "aoi"
+    },
+    {
+     "b": [
+      212,
+      700,
+      332,
+      710
+     ],
+     "k": "i.wprop bsill t-wood",
+     "who": ""
+    },
+    {
+     "b": [
+      354,
+      6,
+      430,
+      94
+     ],
+     "k": "i.wprop bdoor t-wood hikido",
+     "who": ""
+    }
+   ],
+   "positions": {
+    "aoi": [
+     212,
+     645,
+     0
+    ],
+    "ryo": [
+     270,
+     645,
+     0
+    ]
+   },
+   "sha256": "0d497e9263e7ab534bccec0995def2f8c69414064fd0c3b6a0389b486927727c",
+   "world": [
+    536,
+    714
+   ]
+  }
+ },
+ "schema": 1
+}
