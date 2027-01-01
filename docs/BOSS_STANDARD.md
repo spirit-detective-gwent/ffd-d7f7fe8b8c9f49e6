@@ -41,7 +41,7 @@ Code: `index.html`. Main pieces are `MIZ_CFG`, `mizInit`, `mizSync`, `mizHitCrac
 | Item | Value |
 |---|---|
 | HP | 68 base (`CARD_DATA.chars.mb_lib.hp`) |
-| Boss level | **Pending check.** Values from the current v6.7.54 code: the Library is level 1 in `LV.zone.mb_lib` and `LV.dg.lib`, and his Codex entry (`cxLvInfo`) shows `LV.zone.mb_lib`. Neither `MIZ_CFG` nor his character data defines a separate boss level. |
+| Boss level | **The first boss the player meets** (confirmed by Ernest, Dec 31, 2026), not level 4. The game sets no separate boss level: the Library zone is level 1 (`LV.zone.mb_lib`, `LV.dg.lib`), and his Codex entry (`cxLvInfo`) shows that zone level. |
 | Story effects on entry | +5 HP per lost student and Yuto's pages, no cap (`HUSH_BOSS`, `hushBossFeed`). At 2 or more lost, Mizuno takes one free opening move. Each saved student gives Ryo +2 starting Spirit, up to +10; 3 or more saved gives a free redraw (`LIB_HUSH`, `libMzPst`). |
 | Forms | **Corrupted Spirit** while the Spirit Crack is up. **Human, kneeling** after the Crack breaks. He does not attack in human form. |
 | Phase 1 | Starts the fight. |
