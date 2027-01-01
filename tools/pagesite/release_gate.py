@@ -69,6 +69,31 @@ BALANCE_TIMEOUT = 900
 MUSIC_TIMEOUT = 900
 MUSIC_RUNTIME_TIMEOUT = 1200
 
+# Chapter 2 report-only scope (Ernest, Jan 1 2027, 2:13 AM): while the focus is
+# Chapter 1, the Chapter 2 town building checks still run and are listed in the
+# summary, but their FAILs do not fail the gate. TEMPORARY until Chapter 2 work
+# resumes: then empty this set (and set CHAPTER2_PEOPLE_REPORT_ONLY = False).
+CHAPTER2_REPORT_ONLY_BUILDINGS = frozenset([
+    'goda_bathhouse', 'masa_depot', 'casino_back', 'gc_back', 'kissa_gekko',
+    'nails_arcade', 'izakaya_tanuki', 'coin_laundry', 'minato_hase', 'kitsune_udon',
+    'ramen_kitsuneya', 'quay_garage', 'club_kitsune', 'chiyo_wagashi',
+])
+CHAPTER2_PEOPLE_REPORT_ONLY = True  # same temporary Chapter 2 scope, for people_check
+
+# people_check findings that involve a Chapter 1 character or room still fail the
+# gate. A finding is Chapter 1 when its person id or room is listed here (or the
+# room starts with a Chapter 1 building prefix); anything else is Chapter 2.
+CHAPTER1_PEOPLE_IDS = frozenset([
+    'ryo', 'aoi', 'sota', 'hc_sota', 'ota', 'shun', 'mizuno', 'mai', 'kurata',
+    'bando', 'gouki', 'goki', 'hina', 'kenta', 'mio', 'yuto', 'rin', 's_pony',
+    'nurse', 'shiraishi', 'saeki',
+])
+CHAPTER1_PEOPLE_ROOMS = frozenset([
+    'hall', 'room', 'train', 'mainhall', 'c1a', 'c1b', 'cmus', 'ota',
+])
+CHAPTER1_ROOM_PREFIXES = ('dl_', 'am_', 'gy_', 'cf_', 'sf_', 'lib_', 'art_')
+CHAPTER2_REPORT_ONLY_NOTE = 'Chapter 2 report-only (temporary until Chapter 2 work resumes)'
+
 
 class Row(object):
     def __init__(self, status, name, detail='', pas=None, warn=None, fail=None, lines=None):
@@ -79,6 +104,7 @@ class Row(object):
         self.warn = warn
         self.fail = fail
         self.lines = list(lines or [])
+        self.report_only = False
 
     def as_dict(self):
         return {
@@ -689,6 +715,46 @@ def run_checker(name, cmd, root, timeout, parser):
     return row
 
 
+def _people_tokens(value):
+    return [part for part in re.split(r'[,/\s]+', str(value or '')) if part]
+
+
+def people_finding_is_chapter1(finding):
+    """True when a people_check finding involves a Chapter 1 character or room."""
+    for token in _people_tokens(finding.get('who')):
+        if token.lower() in CHAPTER1_PEOPLE_IDS:
+            return True
+    for token in _people_tokens(finding.get('where')):
+        low = token.lower()
+        if low in CHAPTER1_PEOPLE_ROOMS or low.startswith(CHAPTER1_ROOM_PREFIXES):
+            return True
+    return False
+
+
+def classify_people_row(row, outdir):
+    """Split a failed people_check row into Chapter 1 (blocking) and Chapter 2 findings.
+
+    Returns (chapter1_findings, chapter2_findings). When the findings cannot be
+    read, or the failure is a crash/timeout rather than reported findings, the
+    row stays blocking (treated as Chapter 1 / shared).
+    """
+    report = os.path.join(outdir, 'people_report.json')
+    try:
+        data = json.loads(open(report, encoding='utf-8').read())
+        findings = [f for f in (data.get('findings') or []) if isinstance(f, dict) and f.get('sev') == 'fail']
+    except (OSError, ValueError, AttributeError):
+        return None, None
+    if not findings or not row.fail or len(findings) < row.fail:
+        return None, None
+    ch1 = [f for f in findings if people_finding_is_chapter1(f)]
+    ch2 = [f for f in findings if not people_finding_is_chapter1(f)]
+    return ch1, ch2
+
+
+def _finding_text(f):
+    return '%s | %s | %s' % (f.get('rule', ''), f.get('who', ''), f.get('where', ''))
+
+
 def building_ids(root, explicit, full):
     if explicit is not None:
         return [part.strip() for part in explicit.split(',') if part.strip()]
@@ -1182,6 +1248,8 @@ def run_build_checks(root, args):
                 shutil.rmtree(bout, ignore_errors=True)
             else:
                 row.detail = (row.detail + '\nout ' + bout).strip()
+            if bid in CHAPTER2_REPORT_ONLY_BUILDINGS and row.status == 'FAIL':
+                row.report_only = True
             rows.append(row)
     elif not args.full and args.buildings is None:
         rows.append(Row('SKIP', 'buildings', 'not requested'))
@@ -1204,6 +1272,14 @@ def run_build_checks(root, args):
             shutil.rmtree(pout, ignore_errors=True)
         else:
             row.detail = (row.detail + '\nout ' + pout).strip()
+        if CHAPTER2_PEOPLE_REPORT_ONLY and row.status == 'FAIL':
+            ch1, ch2 = classify_people_row(row, pout)
+            if ch1 is None:
+                row.lines.append('people_check findings could not be split by chapter; failure still blocks')
+            else:
+                row.people_split = (ch1, ch2)
+                if not ch1:
+                    row.report_only = True
         rows.append(row)
     else:
         rows.append(Row('SKIP', 'people_check', 'not requested'))
@@ -1589,6 +1665,35 @@ def emit_row(row):
         print('      %s' % extra)
 
 
+def emit_chapter2_report_only(checks):
+    """List the Chapter 2 checks and whether each failure blocks the gate."""
+    listed = []
+    for row in checks:
+        if row.name.startswith('building_check ') and row.name.split(' ', 1)[1] in CHAPTER2_REPORT_ONLY_BUILDINGS:
+            listed.append(row)
+        elif row.name == 'people_check' and CHAPTER2_PEOPLE_REPORT_ONLY and row.status != 'SKIP':
+            listed.append(row)
+    if not listed:
+        return
+    print('CHAPTER 2 CHECKS (%s)' % CHAPTER2_REPORT_ONLY_NOTE)
+    for row in listed:
+        if row.status != 'FAIL':
+            tag = row.status
+        elif row.report_only:
+            tag = 'FAIL (report-only, does not block)'
+        else:
+            tag = 'FAIL (blocks)'
+        counts = count_text(row)
+        print('  %s  %s%s' % (tag, row.name, ('  ' + counts) if counts else ''))
+        split = getattr(row, 'people_split', None)
+        if split is not None:
+            ch1, ch2 = split
+            for f in ch1:
+                print('      Chapter 1 (blocks): %s' % _finding_text(f))
+            for f in ch2:
+                print('      Chapter 2 (report-only): %s' % _finding_text(f))
+
+
 def emit_report(head, manifest_path, manifest_rows, work_row, checks, pr_row=None):
     print('MANIFEST %s' % (manifest_path or 'none'))
     for row in manifest_rows:
@@ -1615,10 +1720,11 @@ def emit_report(head, manifest_path, manifest_rows, work_row, checks, pr_row=Non
         print('OPEN PRS / UNMERGED BRANCHES')
         for extra in pr_row.lines:
             print('  - %s' % extra)
+    emit_chapter2_report_only(checks)
     failed = (
         any(row.status == 'FAIL' for row in manifest_rows)
         or work_row.status == 'FAIL'
-        or any(row.status == 'FAIL' for row in checks)
+        or any(row.status == 'FAIL' and not row.report_only for row in checks)
         or (pr_row is not None and pr_row.status == 'FAIL')
     )
     verdict = 'FAIL' if failed else 'PASS'

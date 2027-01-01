@@ -105,6 +105,12 @@ Also in the suite: `geo:*:no_obj_near_border` (no glowing proximity border on Ch
   ```
 - [ ] Every FAIL is fixed or has a dated waiver from Erik. Send the contact sheets along with the screenshots.
 
+### 3.4a Chapter 2 checks are report-only for now (Ernest, Jan 1, 2027)
+- While the focus is Chapter 1 (the game is out of beta), Chapter 2 release-check failures are **reported but do not block** a release. Chapter 1 and shared-code checks still block exactly as before.
+- The 14 Chapter 2 town `building_check` items (`goda_bathhouse`, `masa_depot`, `casino_back`, `gc_back`, `kissa_gekko`, `nails_arcade`, `izakaya_tanuki`, `coin_laundry`, `minato_hase`, `kitsune_udon`, `ramen_kitsuneya`, `quay_garage`, `club_kitsune`, `chiyo_wagashi`) still run. They are listed in the gate summary under `CHAPTER 2 CHECKS`, and a FAIL there is marked `report-only, does not block`.
+- `people_check`: each FAIL finding is split by chapter. A finding whose person or room is Chapter 1 still fails the gate; Chapter 2 findings are report-only and listed under the same heading. If the findings can't be read (crash, timeout, missing report), the failure still blocks.
+- The list is the single constant `CHAPTER2_REPORT_ONLY_BUILDINGS` in `tools/pagesite/release_gate.py` (with `CHAPTER2_PEOPLE_REPORT_ONLY`). **Temporary until Chapter 2 work resumes:** then empty the set and set `CHAPTER2_PEOPLE_REPORT_ONLY = False`.
+
 ### 3.5 People checker: being built (GGD-372)
 - [ ] `tools/people_check` checks every character added or changed against `docs/PEOPLE_STANDARD.md`. Today only `tools/people_check/pclib.py` exists. **TODO: add the entry-point command once it lands.**
 
