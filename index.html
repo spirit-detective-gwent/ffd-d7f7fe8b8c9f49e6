@@ -111217,18 +111217,20 @@ var HH_BANTER = {"fierce":{"walk":[[["ryo","They've got a handheld out. I'm taki
   var YEN = { sv: null, n: 0, act: [] };
   function yenFloat(d) { var host = document.getElementById('world') || document.body, it = document.getElementById('witems'); if (!it) return null;
     var cs = getComputedStyle(it), r = it.getBoundingClientRect(); if (!r.width || cs.visibility === 'hidden' || cs.display === 'none') return null; var wr = host.getBoundingClientRect();
-    var el = document.createElement('div'); el.className = 'wvitflo yen' + (d < 0 ? ' neg' : ''); el.textContent = (d > 0 ? '+' : '\u2212') + '\u00a5' + Math.abs(d);
+    if (yenHeld()) return null; var el = document.createElement('div'); el.className = 'wvitflo yen' + (d < 0 ? ' neg' : ''); el.textContent = (d > 0 ? '+' : '\u2212') + '\u00a5' + Math.abs(d);
     el.style.left = Math.round(r.left - wr.left + 2 + YEN.act.length * 52) + 'px'; el.style.top = Math.round(r.bottom - wr.top + 1) + 'px'; /* tucked under the counter, clear of the HP numerals; extra pops line up to the right */ host.appendChild(el); YEN.act.push(el);
     var gone = function () { var i = YEN.act.indexOf(el); if (i >= 0) YEN.act.splice(i, 1); if (el.parentNode) el.parentNode.removeChild(el); }; el.addEventListener('animationend', gone); setTimeout(gone, 1900); return el; }
   /* the HUD \u00a5 number ticks to its new value one yen at a time (Erik t673u). One rAF chain that ends itself (plus a timer so a hidden tab can never leave a stale number). */
-  function yenShow() { var tw = YEN.tw; if (!tw) return; var b = document.querySelector('#witems b'); if (b) b.textContent = tw.cur; }
+  function yenShow() { if (yenHeld()) { var b0 = document.querySelector('#witems b'); if (b0) b0.textContent = root.FFF_HUD362.heldYen(); return; } var tw = YEN.tw; if (!tw) return; var b = document.querySelector('#witems b'); if (b) b.textContent = tw.cur; }
   function yenTickEnd() { var tw = YEN.tw; if (!tw) return; YEN.tw = null; clearTimeout(tw.tm); var it = document.getElementById('witems'), b = it && it.querySelector('b'); if (b) b.textContent = SAVE.items | 0; if (it) it.classList.remove('hhup', 'hhdn'); }
   function yenTick(from, to) { var it = document.getElementById('witems'), b = it && it.querySelector('b'); if (!b || from === to) return; if (YEN.tw) clearTimeout(YEN.tw.tm);
     var n = Math.abs(to - from), sg = to > from ? 1 : -1, dur = Math.min(1100, 360 + n * 150), tw = YEN.tw = { from: from, end: to, cur: from, t0: performance.now(), dur: dur, tm: 0 }; b.textContent = from;
     it.classList.remove('hhup', 'hhdn'); it.classList.add(sg > 0 ? 'hhup' : 'hhdn'); tw.tm = setTimeout(function () { if (YEN.tw === tw) yenTickEnd(); }, dur + 400);
     function step(now) { if (YEN.tw !== tw) return; var k = (now - tw.t0) / tw.dur; if (k >= 1) { yenTickEnd(); return; } tw.cur = from + sg * Math.min(n, Math.floor(k * (n + 1))); b.textContent = tw.cur; requestAnimationFrame(step); }
     requestAnimationFrame(step); }
-  function yenSync() { if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; YEN.tw = null; return; }
+  function yenHeld() { try { var H = root.FFF_HUD362; return !!(H && H.heldYen && H.heldYen() != null); } catch (e) { return false; } }
+  function yenSync() { if (yenHeld()) { if (YEN.tw) { clearTimeout(YEN.tw.tm); YEN.tw = null; } var bh = document.querySelector('#witems b'); if (bh) bh.textContent = root.FFF_HUD362.heldYen(); return; } /* U1 win: keep pre-win Yen until the wallet flight lands */
+    if (YEN.sv !== SAVE) { YEN.sv = SAVE; YEN.n = SAVE.items | 0; YEN.tw = null; return; }
     var n = SAVE.items | 0, d = n - YEN.n; if (!d) return; if (document.getElementById('j6hh')) return; /* handheld open: the change waits until it closes */
     var wp = document.getElementById('wpause'); YEN.n = n; if (!W.on || (wp && /\bon\b/.test(wp.className))) return; var shown = YEN.tw ? YEN.tw.cur : n - d; yenFloat(d); yenTick(shown, n); }
   var hhHud0 = hud; hud = function () { var r = hhHud0.apply(this, arguments); try { yenSync(); yenShow(); } catch (e) {} return r; };
@@ -136325,7 +136327,7 @@ function renderClip(c,tReal){
     }
   }
   ctx.restore();
-  if(g==='S'){ if(tReal>=last && tReal<last+1/60){ ctx.save(); ctx.globalAlpha=0.85; ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H); ctx.restore(); } }
+  /* U1: the full-screen white flash on the S slam drew one fully white frame; removed */
 }
 
 
@@ -136714,13 +136716,15 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   function showBubble(who, text, targetEl) {
     ensureCss(); hideBubble();
-    var el = document.createElement('div'); el.id = 'u1WinBub'; el.className = 'u1wcomment';
+    var el = document.getElementById('wcomment'); if (!el) return; /* the game's existing portrait speech bubble */
+    if (!S.bubSaved) S.bubSaved = { css: el.getAttribute('style'), html: el.innerHTML, cls: el.className };
+    el.className = 'on u1winbub'; el.style.cssText = 'position:fixed;left:0;top:0;right:auto;transform:none;animation:none;z-index:96;width:max-content;max-width:min(300px,calc(100vw - 20px));';
     el.style.setProperty('--u1c', speakerCol(who));
     var ptUrl = ''; try { if (typeof WB().dlgPtUrl === 'function') ptUrl = WB().dlgPtUrl(who) || ''; } catch (e) {}
     el.style.setProperty('--col', speakerCol(who));
     el.innerHTML = '<div class="face" data-who="' + who + '"' + (ptUrl ? ' style="background-image:url(' + ptUrl + ')"' : '') + '></div><div class="body"><div class="name">' + speakerName(who) + '</div><div class="line"></div></div><i class="u1tail"></i>';
     el.querySelector('.line').textContent = text;
-    document.body.appendChild(el); el.classList.add('on'); S.bubEl = el;
+    S.bubEl = el;
     function pos() {
       if (!S.bubEl || !S.bubEl.isConnected) return;
       var tr = targetEl && targetEl.getBoundingClientRect ? targetEl.getBoundingClientRect() : null;
@@ -136728,7 +136732,9 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var tx = tr && tr.width ? (tr.left + tr.width / 2) : (vw / 2);
       var tyTop = tr && tr.height ? tr.top : (vh * 0.5), tyBot = tr && tr.height ? tr.bottom : (vh * 0.56);
       var left = Math.max(10, Math.min(vw - br.width - 10, tx - br.width / 2));
-      var top = tyTop - br.height - 14, below = false, hudB = 108;
+      var headTop = tyTop;
+      if (targetEl && targetEl.classList && targetEl.classList.contains('wlie')) headTop = tyTop - 6;
+      var top = headTop - br.height - 12, below = false, hudB = 108;
       try { var ws = document.getElementById('wstat'); if (ws) hudB = Math.max(hudB, ws.getBoundingClientRect().bottom + 10); } catch (e) {}
       if (top < hudB) { top = Math.min(vh - br.height - 12, tyBot + 14); below = true; }
       el.classList.toggle('below', below); el.style.left = Math.round(left) + 'px'; el.style.top = Math.round(top) + 'px';
@@ -136737,7 +136743,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
     pos();
   }
-  function hideBubble() { if (S.bubTrackRaf) { cancelAnimationFrame(S.bubTrackRaf); S.bubTrackRaf = 0; } if (S.bubEl) { S.bubEl.remove(); S.bubEl = null; } }
+  function hideBubble() { if (S.bubTrackRaf) { cancelAnimationFrame(S.bubTrackRaf); S.bubTrackRaf = 0; } if (S.bubEl) { var el = S.bubEl; S.bubEl = null; var sv = S.bubSaved; S.bubSaved = null; if (sv) { if (sv.css == null) el.removeAttribute('style'); else el.setAttribute('style', sv.css); el.innerHTML = sv.html; el.className = sv.cls; } else { el.classList.remove('on', 'u1winbub'); } } }
 
   function playMp3(url, gainVal) {
     return new Promise(function (resolve) {
@@ -136875,7 +136881,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     function runExchange() {
       if (myTok !== S.tok) return;
       if (!voiced || !pair) {
-        playHeroPose(finHero, 0, 135, false, ex);
+        playHeroPose(finHero, 0, 135, true, ex); /* hold the settle frame: swapping back to the walk sheet mid-sequence blanked the hero for ~2 frames */
         easePartnerIdle(otherHero);
         addTimer(function () { if (myTok === S.tok) startDriftAndResults(); }, 580);
       } else {
