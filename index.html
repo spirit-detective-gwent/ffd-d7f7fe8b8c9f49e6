@@ -9346,7 +9346,7 @@ function stopTrack(fade, lin) { // lin: slow linear fade-out over lin seconds. T
     else { g.gain.setTargetAtTime(0, t, fade || 0.25); s.stop(t + (fade || 0.25) * 4); } } catch (e) {}
   setTimeout(function () { if (A.fading === prev) A.fading = null; trimMusic(); }, hold * 1000 + 40);
 }
-function startTrack(name, slow) {
+function startTrack(name, slow) { if (A.kbcHold) return;
   if (!bufMus(name)) return startTrackS(name, slow); /* CRASHFIX v2 */
   var had = !!A.src, prev = A.track, wait = slow && had ? SLOW.out : 0, fin = slow ? SLOW['in'] : 0.6;
   if (prev && prev !== name) A.fading = prev;
@@ -9511,7 +9511,7 @@ function stopTrackS(fade, lin) {
     else { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t); g.gain.linearRampToValueAtTime(0, t + (fade || 0.25) * 3); } } catch (e) {}
   setTimeout(function () { T.dead = 1; clearTimeout(T.tm); stFree(T.a); stFree(T.b); try { g.disconnect(); } catch (e) {} if (A.fading === prev) A.fading = null; }, hold * 1000 + 40);
 }
-function startTrackS(name, slow) {
+function startTrackS(name, slow) { if (A.kbcHold) return;
   var had = !!A.src, prev = A.track, wait = slow && had ? SLOW.out : 0, fin = slow ? SLOW['in'] : 0.6;
   if (prev && prev !== name) A.fading = prev;
   stopTrack(0.3, wait); /* MUSFIX: the outgoing track may be a buffer (stopTrack picks the path) */ oneSong(); /* ONESONG */ if (!A.ctx) return;
@@ -9679,7 +9679,7 @@ function loadLayeredPack(packId, cb) {
     });
   });
 }
-function startLayered(name, opt) {
+function startLayered(name, opt) { if (A.kbcHold) { A.kbcPrev = name; return; }
   opt = opt || {};
   var info = parseLayered(name);
   if (!info || !A.ctx) return;
@@ -9782,7 +9782,23 @@ function ch1Lay() {
 function ch1CampusPack(id) { return id === 'ch1_act1' || id === 'ch1_act2'; }
 function ch1BossPack(id) { return id === 'boss_mizuno' || id === 'boss_mai' || id === 'boss_kurata' || id === 'boss_bando' || id === 'boss_gouki'; }
 /* music(name): switch to a track (or null for silence). Safe to call any time. */
-function music(name, opt) { name = MALIAS[name] || name; if (parseLayered(name)) { startLayered(name, opt); return; } if (!name || !A.musicOn || !A.sfxOn) stopLayered(0.3); else if (A.lay) stopLayered(0.3); // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
+function kbcHandheldHold(on) {
+  if (on) {
+    if (A.kbcHold) return true;
+    A.kbcPrev = A.want || A.track || null;
+    A.kbcHold = true;
+    stopLayered(0.03);
+    stopTrack(0.02);
+    A.want = null; A._ldn = null; A.sync = null;
+    return true;
+  }
+  if (!A.kbcHold) return false;
+  A.kbcHold = false;
+  var prev = A.kbcPrev || null;
+  A.kbcPrev = null;
+  return { previous: prev };
+}
+function music(name, opt) { if (A.kbcHold) { if (name) A.kbcPrev = MALIAS[name] || name; return; } name = MALIAS[name] || name; if (parseLayered(name)) { startLayered(name, opt); return; } if (!name || !A.musicOn || !A.sfxOn) stopLayered(0.3); else if (A.lay) stopLayered(0.3); // opt.slow: slow fade-out of the playing track, then a slow fade-in of this one
   opt = opt || {};
   if (name && A._ldn === name && A.want === name && !opt.sync && Date.now() - (A._ldt | 0) < 1500) return; /* MUSDROP: this very song is already queued to start (a room change calls wMus twice, the second call with slow:0 used to overwrite the first); one start only */
   A.want = name || null; A.slow = !!opt.slow; if (opt.sync && A.ctx) A.sync = { name: name, t: now() + opt.sync.inS, pos: opt.sync.pos }; if (!A.ctx) return;
@@ -9816,7 +9832,7 @@ function preloadMusic(name) {
   loadTrack(name, function () { trimMusic(); });
 }
 function preloadAllMusic() { A.warm = 1; /* do not decode the catalogue. A track is decoded when it is about to play, and dropped when it stops. */ }
-function ensureMusic(force) {
+function ensureMusic(force) { if (A.kbcHold) return;
   if (!A.ctx || !A.musicOn || !A.sfxOn || !A.want) return; if (A._held && root.FFF_HELD) return;
   if (parseLayered(A.want)) { if (A.ctx.state !== 'running') { try { var rpl = A.ctx.resume(); if (rpl && rpl.then) rpl.then(function () { ensureMusic(force); }, function () {}); } catch (e) {} return; } var pi = parseLayered(A.want); if (A.lay && !A.lay.dead && A.lay.packId === pi.packId) { if (A.lay.layer !== pi.layer) setLayeredGain(A.lay, pi.layer); return; } startLayered(A.want); return; } /* MUSICFULL: held under the PAUSED card */
   if (A.ctx.state !== 'running') { try { var rp = A.ctx.resume(); if (rp && rp.then) rp.then(function () { ensureMusic(force); }, function () {}); } catch (e) {} return; }
@@ -10034,7 +10050,7 @@ function loopFile(key, url, opt) {
   var h = playFile(url, opt); if (h) { h.url = url; h.opt = opt; } FILELOOP[key] = h;
 }
 function stopFile(key) { var h = FILELOOP[key]; if (!h) return; h.stop(); FILELOOP[key] = null; }
-root.AUDIO = { stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, getBus: getBus, registerClient: registerClient, rebuildContext: rebuildContext, playFile: playFile, loopFile: loopFile, stopFile: stopFile, rebuilds: function () { return { n: RB.n, log: RB.log.slice(), needRebuild: !!A._needRebuild, awayMs: A._awayMs | 0 }; }, holdLayeredForKo: function () {
+root.AUDIO = { handheldHold: kbcHandheldHold, stormBed: stormBed, stormState: stormState, predecodeC2: function () { predecodeC2(); }, isHiFi: function (m) { return isHiFi(m); }, setProfile: setProfile, profile: function () { return { mode: A.mode, hifi: !!A.hi, graph: A.ctx ? (A.hi ? 'hifi' : 'phone') : null, reverb: !!(A.hi && A.hf && A.hf.conv), musOn: A.hi ? MUS_ON_HI : MUS_ON }; }, init: init, wake: wake, holdOut: holdOut, holdIn: holdIn, play: play, duckK: duckK, sceneMus: sceneMus, whenSnd: whenSnd, ensure: function (n, cb) { takeSfx(n, cb); }, stopAll: stopAll, partyChime: partyChime, interactSfx: interactSfx, duck: duck, setMusic: setMusic, setSfx: setSfx, setVol: setVol, music: music, preloadMusic: preloadMusic, preloadAllMusic: preloadAllMusic, ensureMusic: ensureMusic, now: function () { return A.ctx ? now() : 0; }, st: A, setShout: function (on) { SHOUT = !!on; }, has: function (n) { if (!A.buf[n] && A.ctx) takeSfx(n); /* CRASHFIX v2: warm it for next time */ return !!A.buf[n]; }, pool: function (n) { return (VAR[n] || [n]).slice(); }, pick: pick, TRACKS: TRACKS, TRACK_GAIN: TRACK_GAIN, LAYERED_PACKS: LAYERED_PACKS, layeredState: layeredState, getBus: getBus, registerClient: registerClient, rebuildContext: rebuildContext, playFile: playFile, loopFile: loopFile, stopFile: stopFile, rebuilds: function () { return { n: RB.n, log: RB.log.slice(), needRebuild: !!A._needRebuild, awayMs: A._awayMs | 0 }; }, holdLayeredForKo: function () {
   var L = ch1Lay();
   if (!L) return false;
   if (ch1CampusPack(L.packId)) {
@@ -27664,7 +27680,7 @@ function frame(ts) {
   if (W.cut) { if (W.cutRun) W.cutRun(dt); } else if (!(W.aoi && W.aoi.actMove)) follow(dt); if (W.pan) W.pan.run(dt); // v4.7 the opening picture holds Aoi until she runs in
   if (W.cool > 0) W.cool -= dt; if (W.safe > 0) W.safe -= dt;
   W.foes.forEach(function (f) { var mv = 0; if (f.tx != null) { var dx = f.tx - f.s.x, dy = f.ty - f.s.y, d = Math.hypot(dx, dy), st = 150 * dt; if (d <= st) { f.s.x = f.tx; f.s.y = f.ty; f.tx = null; mv = d; } else { f.s.x += dx / d * st; f.s.y += dy / d * st; mv = st; } if (Math.abs(dx) > 2) f.s.flip = dx < 0; if (mv > 0) f.fa = Math.atan2(dy, dx); } waddle(f.s, mv, f.fa); }); // v4.26: the jumping-in bullies walk with their directional cycle too
-  hideFrame(); if (!W.inside) { entFrame(); roam(dt); if (!W.hid) ambCheck(); miniNear(); if (typeof energyTick === 'function') energyTick(); } /* v4.29: doorways, hiding; v6.5.37 energy */
+  hideFrame(); if (!W.inside) { entFrame(); if (!W.u1WinHold) { roam(dt); if (!W.hid) ambCheck(); miniNear(); } if (typeof energyTick === 'function') energyTick(); } /* v4.29: doorways, hiding; v6.5.37 energy */
   ambFrame(dt); // v4.23 (v4.24: the level markers over enemies are gone; levels are in the Codex)
   camera(false); if (W.inside && W.on) dgFrame(dt); intDoorsFrame(); if (W.inside && W.inside.id === 'hall' && typeof ch1TrainRewardCheck === 'function') ch1TrainRewardCheck(); if (W.inside && W.inside.id === 'mainhall') mhFrame(); tagsFrame(dt); dlgGuard(dt); padUse();
   W.saveT = (W.saveT || 0) + dt; if (W.saveT > 2 && r.moving) { W.saveT = 0; save(); }
@@ -29046,7 +29062,7 @@ function syncPacks() {
 /* shared aggro: pulling one pack member pulls the group into a forced 2+2 / 3+3 fight */
 function packMates(q) { return (q && q.grpO && q.grpO.mem) ? q.grpO.mem.filter(function (m) { return m && m.s && W.roam.indexOf(m) >= 0; }) : (q ? [q] : []); }
 
-function startPackFight(q) {
+function startPackFight(q) { if (W.u1WinHold) return;
   var mates = packMates(q); if (!mates.length) mates = [q];
   var n = mates.length, split = gangSplit(n), wave1 = mates.slice(0, split[0]), wave2 = mates.slice(split[0], split[0] + (split[1] || 0));
   var lv = q.guard ? 5 : (q.lv != null ? q.lv : outdoorLv());
@@ -29525,7 +29541,7 @@ function sprCull(s, m) { /* v6.5.18: hide offscreen sprites so they do not compo
   return on;
 }
 function freePt(x, y) { var c = nearestFree.apply(null, cellOf(x, y)); return c ? [c[0] * CELL + CELL / 2, c[1] * CELL + CELL / 2] : null; }
-function spawnRoamer() {
+function spawnRoamer() { if (W.u1WinHold) return null;
   var r = W.ryo, cands = [];
   PLACES.forEach(function (p) { if (p.spawn && p.door) ENTS.forEach(function (e) { if (e.b !== p.id) return; var d = Math.hypot(e.at[0] - r.x, e.at[1] - r.y); if (d > 330 && d < 1000 && !visSpawn(e.at[0], e.at[1], 40)) cands.push({ door: p, ent: e, x: e.at[0], y: e.at[1], w: (d < 750 ? 3 : 1) * spawnK(e.at[0], e.at[1]) / Math.max(1, ENTS.filter(function (o) { return o.b === p.id; }).length) }); }); }); /* v4.29: out of any of its doorways */
   HOMES.forEach(function (h) { var d = Math.hypot(h[0] - r.x, h[1] - r.y); if (d > 380 && d < 1000 && !visSpawn(h[0], h[1], 40)) cands.push({ x: h[0], y: h[1], w: spawnK(h[0], h[1]) }); });
@@ -29583,7 +29599,7 @@ function seeK(q, tx, ty, ok, noSense) { var s = q.s, dx = tx - s.x, dy = ty - s.
 /* notice build-up: true once q has seen enough to go "!" */
 function gpAmbK() { return 1; } /* v6.5.62: street-ambush rate setting is gone; leftover saves must not change fight or roam rates */
 function gpChance(p) { var k = gpAmbK(); return k === 1 ? Math.min(0.9, p) : Math.min(0.9, p * k); }
-function susStep(q, k, dt) { var N = q.N || ntc(q.id); if (k > 0) { var ambK = gpAmbK(), rate = (AW.far + (3 - AW.far) * k) / (N.t * (q.talk ? 1.4 : 1)); q.sus = (q.sus || 0) + dt * (ambK === 1 ? rate : rate * ambK); if (q.sus >= AW.susQ && !q.qm) { q.qm = 1; bubbleOn(q.s, '?'); ev('world:aware:sus:' + q.id); } }
+function susStep(q, k, dt) { if (W.u1WinHold) return false; var N = q.N || ntc(q.id); if (k > 0) { var ambK = gpAmbK(), rate = (AW.far + (3 - AW.far) * k) / (N.t * (q.talk ? 1.4 : 1)); q.sus = (q.sus || 0) + dt * (ambK === 1 ? rate : rate * ambK); if (q.sus >= AW.susQ && !q.qm) { q.qm = 1; bubbleOn(q.s, '?'); ev('world:aware:sus:' + q.id); } }
   else { q.sus = Math.max(0, (q.sus || 0) - dt * 0.6); if (!q.sus) q.qm = 0; } return q.sus >= 1; }
 /* a beat of one or two straight legs from (x, y); ok(x, y) = may stand there */
 function mkRoute(x, y, ok, toward) { var pts = [[x, y]], D = [[1, 0], [0, 1], [-1, 0], [0, -1]], last = -1;
@@ -29626,13 +29642,13 @@ function beatRoute(q, ok) { var B = WD.patrols || [], best = null, bd = root.FFF
 /* the next corner of the beat (back and forth along it) */
 function routeNext(q) { var R = q.route; if (!R || R.length < 2) return null; if (q.dpLoop) { q.ri = (q.ri + 1) % R.length; return R[q.ri]; } var n = q.ri + q.dirR; if (n < 0 || n >= R.length) { q.dirR = -q.dirR; n = q.ri + q.dirR; } q.ri = n; return R[n]; }
 /* "!": freeze a moment facing them, then chase; nearby bullies with a clear line to this one (or its talking group) join in */
-function alertOn(q, L, why, ok, d) { var r = W.ryo; q.st = 'alert'; q.at = d || AW.alertT; q.path = []; q.fa = Math.atan2(r.y - q.s.y, r.x - q.s.x); if (Math.abs(r.x - q.s.x) > 2) q.s.flip = r.x < q.s.x; q.sus = 1; q.lost = 0; q.lx = r.x; q.ly = r.y;
+function alertOn(q, L, why, ok, d) { if (W.u1WinHold) return; var r = W.ryo; q.st = 'alert'; q.at = d || AW.alertT; q.path = []; q.fa = Math.atan2(r.y - q.s.y, r.x - q.s.x); if (Math.abs(r.x - q.s.x) > 2) q.s.flip = r.x < q.s.x; q.sus = 1; q.lost = 0; q.lx = r.x; q.ly = r.y;
   bubbleOn(q.s, '!'); if (!d) AU.play('select', { gain: 0.7 }); ev('world:aware:alert:' + q.id + ':' + why); if (q.c2 && typeof c2Callout === 'function') c2Callout(q, why); }
 function groupPull(q, L, ok) { var n = 0; L.forEach(function (o) { if (o === q || o.st === 'alert' || o.st === 'chase' || o.st === 'force' || o.st === 'emerge' || o.dazed > 0) return; if (o.c2 && typeof gangPeace === 'function' && gangPeace(o)) return;
     var same = q.grp && o.grp === q.grp, dd = Math.hypot(o.s.x - q.s.x, o.s.y - q.s.y); if (!same && (dd > AW.grpR * (q.grpK || 1) || !losClear(o.s.x, o.s.y, q.s.x, q.s.y, ok))) return;
     n++; alertOn(o, L, 'pull', ok, AW.alertT + 0.15 * n); });
   if (n) ev('world:aware:group:' + q.id + ':' + n); return n; }
-function roam(dt) {
+function roam(dt) { if (W.u1WinHold) return;
   if (root.FFF_ROAM === false) { if (W.roam.length) clearRoam(); return; }
   if (SAVE.gouki && !root.FFF_ROAM_AFTER) { if (W.roam.length) { clearRoam(); ev('world:roam:cleared'); } return; } // v4.13: Gouki beaten: the courtyard empties (NG+ resets it)
   trailRec(dt);
@@ -29678,7 +29694,7 @@ function roam(dt) {
   W.crowdT = (W.crowdT || 0) - dt; if (W.crowdT <= 0 && !W.busy) { W.crowdT = 0.5; crowds(); if (typeof syncPacks === 'function') syncPacks(); }
 }
 /* ---------- v4.7 boss crowds, forced encounters, ambushes ---------- */
-function forceOn(q) { q.st = 'force'; q.ft = 0; q.path = []; W.forced = q; if (!W.ambT) { W.path = []; W.arrive = null; W.ryo.v = 0; } /* v4.24: never stops a run at a tapped bully */ bubbleOn(q.s, '!'); AU.play('select', { gain: 0.8 }); ev('world:roam:force:' + q.id); }
+function forceOn(q) { if (W.u1WinHold) return; q.st = 'force'; q.ft = 0; q.path = []; W.forced = q; if (!W.ambT) { W.path = []; W.arrive = null; W.ryo.v = 0; } /* v4.24: never stops a run at a tapped bully */ bubbleOn(q.s, '!'); AU.play('select', { gain: 0.8 }); ev('world:roam:force:' + q.id); }
 var CROWDS = MINIS.map(function (m) { return { z: m.id, x: m.x, y: m.y }; }).concat([{ z: 'gouki', x: GYM.x, y: GYM.y - 42 }]);
 /* v6.5.36 Gouki's crowd is story-aligned: 20 while 0\u20132 relays are down (still packed after Library & Art),
  * 12 after the third (Cafeteria), 0 after all four (Bando). When one of them is beaten, it is replaced
@@ -29737,7 +29753,7 @@ function talkPair(q) { var s = q.s, x2 = s.x + 34; if (!walkableAt(x2, s.y) || n
   var g = 'pair:' + Math.round(s.x) + ':' + Math.round(s.y), G = { x: s.x + 17, y: s.y, cap: 2, mem: [], id: g };
   [[q, 0, false], [{ id: id, s: s2, hx: x2, hy: s.y, path: [], door: null, t: 0 }, Math.PI, true]].forEach(function (m) { var o = m[0]; o.st = 'talk'; o.talk = 1; o.grp = g; o.grpO = G; o.fa = m[1]; o.fa0 = m[1]; o.flip0 = m[2]; o.hx = o.s.x; o.hy = o.s.y; G.mem.push(o); });
   W.roam.push(G.mem[1]); ev('world:aware:talk:pair'); return G; }
-function ambCheck() { // v4.7 surprise ambushes: walking past cover can make a bully jump out (no chance to react)
+function ambCheck() { if (W.u1WinHold) return; // v4.7 surprise ambushes: walking past cover can make a bully jump out (no chance to react)
   if (W.forced && (W.roam.indexOf(W.forced) < 0 || W.forced.ft > 6)) { if (W.forced.st === 'force') W.forced.st = 'wander'; W.forced = null; } // never leave the input locked
   if (W.busy || W.dlg || W.cut || !SAVE.intro || W.forced || W.cool > 0 || !W.ryo.moving || root.FFF_AMB === false || (root.FFF_NO_SPAWN && !root.FFF_FORCE_AMB) || (W.ambNext || 0) > W.t) return;
   var r = W.ryo; if (nearSafe(r.x, r.y) || Math.hypot(r.x - WD.start[0], r.y - WD.start[1]) < 200) return; W.ambArm = W.ambArm || {};
@@ -29760,7 +29776,7 @@ function ryoBark(force) { var now = performance.now(); if (!SAVE.intro || W.cut 
   b.style.left = s.x + 'px'; b.style.top = (s.y - SPH - 10) + 'px'; layer.parentNode.appendChild(b); if (root.FFF_BUB_TRACK) root.FFF_BUB_TRACK(b, s, SPH + 10); setTimeout(function () { b.remove(); }, 2200); ev('world:ryo:bark:' + t); return t; }
 function bubbleOn(s, t) { if (s && s.el && s.el.dataset && s.el.dataset.hh === 'sota' && typeof sotaPianoPending === 'function' && sotaPianoPending()) return; var b = document.createElement('div'); b.className = 'wbub2' + (t && t.length > 2 ? ' owwide' : ''); /* ch1-script #9: a word never wraps one per line */ b.textContent = t; b.style.left = s.x + 'px'; b.style.top = (s.y - SPH - 4) + 'px'; layer.parentNode.appendChild(b); if (root.FFF_BUB_TRACK) root.FFF_BUB_TRACK(b, s, SPH + 4); setTimeout(function () { b.remove(); }, 1300); }
 function clearRoam() { W.roam.forEach(function (q) { q.s.el.remove(); }); W.roam = []; W.forced = null; W.crowdI = {}; W.crowdD = {}; }
-function engage(q) { // a roaming bully reached Ryo: it (plus any roamers close by) are the group
+function engage(q) { if (W.u1WinHold) return; // a roaming bully reached Ryo: it (plus any roamers close by) are the group
   /* v4.24 (Ernest, phone): a bully you TAPPED is ambushed even if he (or his partner charging in) touches you first: while a tap
    * target is set and still within 2 x SNK.tapReach, the strike lands on him (front if he sees you); the others join that fight. */
   var tq = W.ambT; if (tq && ambList().indexOf(tq) >= 0 && ambOkTap(tq) && ambCtxOk(tq) && Math.hypot(tq.s.x - W.ryo.x, tq.s.y - W.ryo.y) <= SNK.tapReach * 2) { ev('world:amb2:catch:' + q.id + ':' + tq.id); W.ambT = null; W.path = []; ambStrike(tq, 'tap', ambSide(tq)); return; }
@@ -29815,7 +29831,7 @@ function ambFx(side, d) { if (side === 'back') return d <= -SNK.koGap ? { ko: 1 
 function ambList() { return W.inside ? (W.dgF || []) : (typeof ch1DragAmbTargets === 'function' ? W.roam.concat(ch1DragAmbTargets()) : W.roam); }
 function ambNear(R0) { var r = W.ryo, best = null, bd = R0; ambList().forEach(function (q) { if (!ambOkFoe(q) || (!W.inside && bossQuiet(q.s.x, q.s.y))) return; var d = Math.hypot(q.s.x - r.x, q.s.y - r.y); if (d < bd) { bd = d; best = q; } }); return best; }
 /* Use pressed: strike the nearest unaware enemy in reach */
-function ambTry(via) { if (!ambCtxOk()) return false; var q = ambNear(SNK.reach); if (!q) return false; ambStrike(q, via); return true; }
+function ambTry(via) { if (W.u1WinHold) return false; if (!ambCtxOk()) return false; var q = ambNear(SNK.reach); if (!q) return false; ambStrike(q, via); return true; }
 /* a tap on an enemy: walk up and strike when in reach (still unaware), else just walk there */
 /* v4.24 (Ernest, phone): a tap ANYWHERE on a bully (any distance, any angle, even one that has seen you or is chasing you)
  * picks him; Ryo / Aoi run to him and strike as soon as they are within SNK.tapReach. FRONT ambush if he sees you then
@@ -29852,11 +29868,11 @@ function ch1DragVicTap(p, px) {
   [best.ambQ1, best.ambQ2].forEach(function (q) { if (!q || !ambOkTap(q)) return; var d = Math.hypot(q.s.x - r.x, q.s.y - r.y); if (d < pd) { pd = d; pick = q; } });
   return pick;
 }
-function ambFrame(dt) { var r = W.ryo, q = W.ambT; if (W.ambOn) return;
+function ambFrame(dt) { if (W.u1WinHold) return; var r = W.ryo, q = W.ambT; if (W.ambOn) return;
   if (q) { var inL = ambList().indexOf(q) >= 0; if (!inL || !ambOkTap(q) || !ambCtxOk(q)) { ev('world:amb2:drop:' + q.id + ':' + (!inL ? 'list' : !ambOkTap(q) ? 'foe' : 'ctx')); W.ambT = null; } else { var d = Math.hypot(q.s.x - r.x, q.s.y - r.y);
     if (d <= SNK.tapReach) { W.ambT = null; W.path = []; ambStrike(q, 'tap', ambSide(q)); return; } W.ambRp -= dt; if (W.ambRp <= 0) { W.ambRp = 0.3; var run = W.run; walkTo(q.s.x, q.s.y + 2, true, run); W.ambT = q; } } }
   if (!W.ambT && r.moving && ambCtxOk()) { if (W.run) { var q2 = ambNear(SNK.run); if (q2) ambStrike(q2, 'run'); } else { var qRear = ambNear(SNK.run + 8); if (qRear && ambSide(qRear) === 'back') ambStrike(qRear, 'sneak', 'back'); } } }
-function ambStrike(q, via, sd) { if (W.forced) W.forced = null; if (W.inside && c2Room() && (W.hid || W.t - (W.hidT || -9) < 1.6) && q.st !== 'chase' && q.st !== 'alert') { sd = 'back'; ev('world:amb2:cover'); } /* v5.2: struck from cover = from behind */ if (via !== 'sneak' && !W.opnTD && typeof acTapUp === 'function' && (sd || ambSide(q)) === 'back' && ((via === 'tap' || via === 'btn') && acTapUp(q) || (typeof acAlways === 'function' && acAlways(q)))) { ev('world:amb2:alley:' + via + ':' + q.id); opnTD(q); return; } /* GGD-329/325 (Erik): once Alley Cat is learned (Ch2), EVERY back ambush on a regular foe is the Stealth Takedown - run-ins / bumps, alerted / searching men and the next man straight after a takedown too; bosses, sub-bosses and fixed story foes (acAlways false) keep the regular back ambush */ /* v6.5.65: one button \u2014 from behind, unseen, the tap / Ambush key is Alley Cat (run-ins and bumps never are) */ /* v4.24: a tap on the bully charging you (or a strike while another one charges: he joins the fight or loses you) */ var r = W.ryo, s = q.s, side = sd || ambSide(q), pl = playerLv(), lv = foeLv(q), d = lv - pl, fx = ambFx(side, d), who = SAVE.act || 'ryo';
+function ambStrike(q, via, sd) { if (W.u1WinHold) return; if (W.forced) W.forced = null; if (W.inside && c2Room() && (W.hid || W.t - (W.hidT || -9) < 1.6) && q.st !== 'chase' && q.st !== 'alert') { sd = 'back'; ev('world:amb2:cover'); } /* v5.2: struck from cover = from behind */ if (via !== 'sneak' && !W.opnTD && typeof acTapUp === 'function' && (sd || ambSide(q)) === 'back' && ((via === 'tap' || via === 'btn') && acTapUp(q) || (typeof acAlways === 'function' && acAlways(q)))) { ev('world:amb2:alley:' + via + ':' + q.id); opnTD(q); return; } /* GGD-329/325 (Erik): once Alley Cat is learned (Ch2), EVERY back ambush on a regular foe is the Stealth Takedown - run-ins / bumps, alerted / searching men and the next man straight after a takedown too; bosses, sub-bosses and fixed story foes (acAlways false) keep the regular back ambush */ /* v6.5.65: one button \u2014 from behind, unseen, the tap / Ambush key is Alley Cat (run-ins and bumps never are) */ /* v4.24: a tap on the bully charging you (or a strike while another one charges: he joins the fight or loses you) */ var r = W.ryo, s = q.s, side = sd || ambSide(q), pl = playerLv(), lv = foeLv(q), d = lv - pl, fx = ambFx(side, d), who = SAVE.act || 'ryo';
   try { if (root.INPUT && root.INPUT.rumble) root.INPUT.rumble(side === 'back' || fx.ko ? 'ambBack' : 'ambSide'); } catch (e) {} /* v5.3.1 */
   W.ambOn = { q: q, side: side, fx: fx, via: via }; W.ambT = null; q.ambd = 1; W.busy = true; W.path = []; W.arrive = null; r.v = 0; W.run = false; stickEnd();
   ev('world:amb2:strike:' + who + ':' + side + ':' + via + ':' + q.id + ':lv' + lv + ':p' + pl + ':' + (fx.ko ? 'ko' : 'hp' + fx.k));
@@ -30092,7 +30108,7 @@ function pickGroup(n, first) {
   while (out.length < n) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
   return out;
 }
-function encounter(p, n) {
+function encounter(p, n) { if (W.u1WinHold) return;
   W.busy = true; W.path = []; W.arrive = null; W.ryo.v = 0; var r = W.ryo, rm = p.roam || []; if (!n && !root.FFF_FORCE_N && !p.vend && calmAt(r.x, r.y)) n = 1; var grp = p.exact ? rm.map(function (q) { return q.id; }) : pickGroup(n, rm.map(function (q) { return q.id; })); ev('world:encounter:' + p.id + ':' + grp.length);
   // spawn point: the door itself, or for open zones a walkable point of the zone on the far side from Ryo
   var sx = p.x, sy = p.y;
@@ -30476,7 +30492,7 @@ function bossPhase1Act(id, done) {
   return true;
 }
 /* PHASE1_INTRO_WORLD_JS_END */
-function fight(grp, boss, ctx) { if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.gkPhase && (W.gymBossBusy || W.gkCine || W.gkLock)) { /* sun1-int: no roamer fight starts or joins while Gouki's finale runs (finHold) */ (ctx.dgks || [ctx.dgk]).forEach(function (k) { var o = (W.dgF || []).find(function (q) { return q.key === k; }); if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); W.dgFight = null; ev('world:fin:hold:' + ctx.dgk); return; } if (typeof ptWarmFoes === 'function') { try { ptWarmFoes(grp, boss); } catch (ePF) {} } if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
+function fight(grp, boss, ctx) { if (W.u1WinHold) return; if (ctx && ctx.dg && ctx.dgk && !boss && !ctx.gkPhase && (W.gymBossBusy || W.gkCine || W.gkLock)) { /* sun1-int: no roamer fight starts or joins while Gouki's finale runs (finHold) */ (ctx.dgks || [ctx.dgk]).forEach(function (k) { var o = (W.dgF || []).find(function (q) { return q.key === k; }); if (o && o.s && o.s.el) o.s.el.style.visibility = ''; }); W.dgFight = null; ev('world:fin:hold:' + ctx.dgk); return; } if (typeof ptWarmFoes === 'function') { try { ptWarmFoes(grp, boss); } catch (ePF) {} } if (typeof commentHide === 'function') commentHide(); if (typeof lvDefer === 'function') lvDefer();
   if (W.runUp && !(ctx && ctx._ru)) { ev('world:fight:dup:runup'); return; } /* v5.3 #9: a second trigger while the run-up plays is dropped */
   if (W.fightT && performance.now() - W.fightT < 1500 && !ST.inWorld) { ev('world:fight:dup'); return; } /* v5.3 #9: double entry guard */
   var _p1OwId = (ctx && ctx.mini && BOSS_P1_ACT[ctx.mini]) ? ctx.mini : (boss && grp && grp[0] === 'gouki' && ctx && ctx.gkPhase === 1 && !ctx.gkLoop && !ctx.gkFin ? 'gouki' : '');
@@ -36192,7 +36208,7 @@ function easeDoorLanes(D, g, gw, gh) { var cell = D.cell, spots = D.spots || [],
     if (g[y * gw + x - 1] && g[y * gw + x + 1]) { if (furn(x - 1, y)) cut(x - 1, y); else cut(x + 1, y); }
     if (g[(y - 1) * gw + x] && g[(y + 1) * gw + x]) { if (furn(x, y - 1)) cut(x, y - 1); else cut(x, y + 1); } }
   if (n) ev('world:lane:ease:' + (D.id || '') + ':' + n); }
-function intClear() { if (typeof bossPhase1CleanWorld === 'function') bossPhase1CleanWorld(); try { if (root.FFF_U1_WIN && root.FFF_U1_WIN.cleanup) root.FFF_U1_WIN.cleanup(); } catch (eU1C) {} (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
+function intClear() { if (typeof bossPhase1CleanWorld === 'function') bossPhase1CleanWorld(); try { if (root.FFF_U1_WIN && root.FFF_U1_WIN.cleanup) root.FFF_U1_WIN.cleanup(true); } catch (eU1C) {} (W.ints || []).forEach(function (s) { s.gone = 1; }); if (W.frT) { clearInterval(W.frT); W.frT = null; } patOff(); nurseAnimStop(true); (W.ints || []).forEach(function (s) { s.el.remove(); }); W.ints = []; W.intNurse = null; W.intBul = null; W.intStu = []; W.intDown = null; W.intOta = null; W.otaB = null; var b = $('#wiboard'); if (b) b.remove(); /* arai-nurse: drop raid refs */ if (W.raidW && W.raidW.remove) W.raidW.remove(); W.raidVic = null; W.raidLie = null; W.raidGk = null; W.raidW = null; W.rdBedNext = null; }
 /* CH2-PLAYTEST-FIX #10 (Erik's Ch2 playtest: after a street flipped to Nails' aura, street enemies warped and spun around the map; one stood in the middle of the map).
  * Every frame, before a Ch2 street enemy moves: a position that is not a number, or that jumped > 60 px since the last frame without a scripted reason
  * (fight, ambush, takedown, cutscene, stun, join, a fresh spawn), is put back where he stood; an enemy left on a blocked cell is moved to the nearest open
@@ -37110,7 +37126,7 @@ function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) retu
   if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe', { t: 'Safe room', h: '<p>Nobody follows you in here.</p>' }); }
   /* v4.22: the same awareness as outside (vision cones, "?" then "!", straight beats with corner looks, group aggro) */
   var okIn = function (x, y) { return okAt(x, y) && (D.deep || x > DSAFE + 20) && !(D.c2 === 'town' && typeof g38tNoGo === 'function' && g38tNoGo(x, y)); }, can = live && !safe && !finHold() && !(D.c2 === 'town' && typeof g38tSafeAt === 'function' && g38tSafeAt(r.x, r.y)); /* v6.5.38 b4: gangs never enter the neutral zones; nothing sees, chases or fights on the safe lane */
-  trailRec(dt); hearSweep();
+  trailRec(dt); if (W.u1WinHold) return; hearSweep();
   var DTO = dt, pickupGuard = sscGuardNow(); W.dgF.forEach(function (f) {
     if (pickupGuard) { if (f.s && f.s.el) { f.s.runK = 0; if (f.s._sscHeld !== 1) { f.s._sscHeld = 1; waddle(f.s, 0, f.fa); } } if (f.hrE && f.hrE._v !== 0) { f.hrE._v = 0; f.hrE.style.display = 'none'; } return; }
     if (f.s) f.s._sscHeld = 0; if (f && f.s && f.c2 && D.c2 === 'town') c2FoeGuard(f, okIn); /* CH2-PLAYTEST-FIX #10 */ var dt = DTO, s = f.s, d = Math.hypot(r.x - s.x, r.y - s.y), mv = 0, px = s.x, py = s.y; f.t = (f.t || 0) + dt; var on = sprCull(s, 160);
@@ -54423,6 +54439,7 @@ function ch1DragAfterFight(win, st, nextCb) {
 }
 
 function ch1DragTick(dt) {
+  if (W.u1WinHold) return;
   ch1DragTickBody(dt);
   try { ch1DragBubTick(); } catch (eBub) {}
 }
@@ -55643,7 +55660,7 @@ function c1eAdvance(V, sec) { var P = C1E.LOOP, sp = SP.wander || 70, dist = sec
     if (dist < seg) { V.x += (w[0] - V.x) * dist / seg; V.y += (w[1] - V.y) * dist / seg; dist = 0; break; }
     V.x = w[0]; V.y = w[1]; dist -= seg + C1E.PAUSE * sp; V.ri = (V.ri + 1) % P.length; } return V; }
 function c1eFar() { var r = W.ryo, P = C1E.LOOP, bi = 0, bd = -1; P.forEach(function (p, i) { var d = Math.hypot(p[0] - r.x, p[1] - r.y); if (d > bd) { bd = d; bi = i; } }); return { x: P[bi][0], y: P[bi][1], ri: (bi + 1) % P.length, t: performance.now() }; }
-function c1ePatrolTick() { var B = c1eBodies('PT'), now = performance.now();
+function c1ePatrolTick() { if (W.u1WinHold) return; var B = c1eBodies('PT'), now = performance.now();
   if (B.length) { var L = B[0]; W.c1pv = { x: L.s.x, y: L.s.y, ri: (L.ploop && L.ri != null ? L.ri : 0) % C1E.LOOP.length, t: now }; return; }
   if (c1eIsDown('PT')) { W.c1pv = null; return; }
   if (!W.c1pv) W.c1pv = c1eFar();
@@ -55667,7 +55684,7 @@ function c1eSpawnGroup(G) { var lv = c1eGroupLv(G), ids = ['bully1', 'bully2', '
     var fa = Math.atan2(G.at[1] + 18 - y, G.at[0] - x); /* facing in */
     var q = packMember(ids[i % 4], x, y, { pack: G.id, st: 'talk', fa: fa, lv: lv }); q.talk = 1; q.fixed = 1; q.fa0 = fa; q.s.flip = Math.cos(fa) < 0; q.flip0 = q.s.flip; q.grpO = grp; grp.mem.push(q); waddle(q.s, 0, fa); }
   ev('world:c1e:group:spawn:' + G.id + ':' + G.n + ':lv' + lv); }
-function c1eGroupsTick() { var r = W.ryo; if (!nurseDone()) return;
+function c1eGroupsTick() { if (W.u1WinHold) return; var r = W.ryo; if (!nurseDone()) return;
   C1E.GROUPS.forEach(function (G) { var B = c1eBodies(G.id), d = Math.hypot(r.x - G.at[0], r.y - G.at[1]);
     if (B.length) { if (d > C1E.AWAY_R && !visible(G.at[0], G.at[1], 80) && !B.some(function (q) { return q.st === 'force' || W.waveQ && W.waveQ.next && W.waveQ.next.indexOf(q) >= 0; })) B.forEach(dropPack); return; }
     if (c1eIsDown(G.id) || d >= C1E.SPAWN_R || visSpawn(G.at[0], G.at[1], 80)) return;
@@ -55679,7 +55696,7 @@ function c1eHookSee() { if (seeK.c1e) return; var s0 = seeK; seeK = function (q)
 var c1eAlert0 = alertOn;
 alertOn = function (q, L, why) { if (q && q.fixed && why !== 'walkup') return; return c1eAlert0.apply(this, arguments); };
 /* walk-up: Ryo or Aoi within 140 px of a member */
-function c1eWalkUpTick() { if (W.busy || W.dlg || W.cut || W.fading || W.cool > 0 || W.forced || W.runUp || W.ambT || W.ambOn || W.c1eGo || !SAVE.intro || !nurseDone()) return;
+function c1eWalkUpTick() { if (W.u1WinHold) return; if (W.busy || W.dlg || W.cut || W.fading || W.cool > 0 || W.forced || W.runUp || W.ambT || W.ambOn || W.c1eGo || !SAVE.intro || !nurseDone()) return;
   var r = W.ryo, a = W.aoi, hit = null;
   for (var i = 0; i < W.roam.length && !hit; i++) { var q = W.roam[i]; if (!q.fixed || !q.s || q.st !== 'talk') continue;
     if (Math.hypot(q.s.x - r.x, q.s.y - r.y) < C1E.WALKUP || (a && Math.hypot(q.s.x - a.x, q.s.y - a.y) < C1E.WALKUP)) hit = q; }
@@ -105412,7 +105429,135 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
   /* v6.7.13 Update 8a: the NG+ skip helper (end of body) reaches the story-scene player through here */
   root.FFF_NGS_WORLD = { get scene() { return scene; }, set scene(f) { scene = f; }, pathLines: function (L) { return pathLines(L); }, SCENES: function () { return SCENES; }, W: W };
 })();
-root.FFF_U1_WBRIDGE = { floorFree: function (x, y) { return typeof okAt === 'function' ? okAt(x, y) : true; }, get map() { return map; }, tiles: tiles, W: W, get SAVE() { return SAVE; }, get layer() { return layer; }, lieEl: lieEl, ambLieShadow: ambLieShadow, camAtS: camAtS, camera: camera, hud: hud, actorSp: actorSp, rdyOff: rdyOff, place: place, wTrack: wTrack, dlgPtUrl: dlgPtUrl, bumpItems: bumpItems, get SPH() { return SPH; }, get SPW() { return SPW; } };
+
+/* Chapter 1 victory: other map enemies fade away and remain inert until input unlocks. */
+var U1WE = { phase: '', els: [], map: null, raf: 0, start: 0, scan: 0 };
+function u1WinEnemiesCollect(initial) {
+  var W0 = W, E = U1WE, found = [];
+  function excluded(e) {
+    if (!e || !e.style || !e.classList) return true;
+    if ((W0.ryo && W0.ryo.el === e) || (W0.aoi && W0.aoi.el === e)) return true;
+    return e.classList.contains('wlie') || e.classList.contains('wliesh') || e.classList.contains('wdown') || e.classList.contains('lying');
+  }
+  function add(e) {
+    if (excluded(e) || E.map.has(e)) return;
+    var c = getComputedStyle(e), r = e.getBoundingClientRect();
+    var visibleNow = e.isConnected && c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.01 &&
+      r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
+    var it = { el: e, opacity: e.style.getPropertyValue('opacity'), priority: e.style.getPropertyPriority('opacity'),
+      pointer: e.style.getPropertyValue('pointer-events'), pointerPriority: e.style.getPropertyPriority('pointer-events'),
+      base: visibleNow ? +c.opacity : (initial && +c.opacity > 0 ? +c.opacity : (+c.opacity || 0)), fade: initial && visibleNow, from: 0 };
+    /* Return each enemy to the opacity it originally displayed. */
+    it.base = parseFloat(c.opacity);
+    if (!isFinite(it.base)) it.base = 1;
+    E.map.set(e, it); E.els.push(it);
+    e.style.setProperty('pointer-events', 'none', 'important');
+    it.current = it.fade ? it.base : 0;
+    e.style.setProperty('opacity', String(it.current), 'important');
+  }
+  (W0.roam || []).concat(W0.dgF || [], W0.foes || []).forEach(function (q) {
+    if (!q) return;
+    var s = q.s;
+    if (s && s.el) { add(s.el); if (s.ovEl) add(s.ovEl); }
+    ['hrE', 'cone', 'sayEl'].forEach(function (k) { if (q[k] && q[k].nodeType === 1) add(q[k]); });
+    if (s && s.el) found.push(s);
+  });
+  if (typeof _ch1DragLive !== 'undefined' && _ch1DragLive) Object.keys(_ch1DragLive).forEach(function (k) {
+    var d = _ch1DragLive[k]; if (!d) return;
+    [d.b1, d.b2].forEach(function (s) { if (s && s.el) { add(s.el); found.push(s); } });
+  });
+  var rootEl = document.getElementById('world');
+  if (rootEl) rootEl.querySelectorAll('.wsp.foe, .wsp.roam, .wsp.dgfoe').forEach(function (e) {
+    if (!e.closest('#game')) add(e);
+  });
+  if (typeof root.FFF_WIN_BUBBLES === 'function') root.FFF_WIN_BUBBLES().forEach(function (b) {
+    if (b.spr && b.spr.el && E.map.has(b.spr.el)) add(b.el);
+  });
+}
+function u1WinEnemiesRestore() {
+  var E = U1WE;
+  if (E.raf) cancelAnimationFrame(E.raf);
+  E.els.forEach(function (it) {
+    var e = it.el;
+    if (it.opacity) e.style.setProperty('opacity', it.opacity, it.priority); else e.style.removeProperty('opacity');
+    if (it.pointer) e.style.setProperty('pointer-events', it.pointer, it.pointerPriority); else e.style.removeProperty('pointer-events');
+  });
+  E.phase = ''; E.els = []; E.map = null; E.raf = 0;
+}
+function u1WinEnemiesTick(now) {
+  var E = U1WE; E.raf = 0;
+  if (!E.phase) return;
+  var dur = 300, u = E.phase === 'pending' ? 0 : Math.min(1, Math.max(0, (now - E.start) / dur));
+  if (E.phase === 'out' || E.phase === 'pending') {
+    if (now - E.scan >= 100) { E.scan = now; u1WinEnemiesCollect(false); }
+    E.els.forEach(function (it) {
+      var a = it.fade ? it.base * (1 - u) : 0;
+      it.current = a;
+      var v = String(+a.toFixed(3));
+      if (it.el.style.getPropertyValue('opacity') !== v || it.el.style.getPropertyPriority('opacity') !== 'important') it.el.style.setProperty('opacity', v, 'important');
+    });
+  } else if (E.phase === 'in') {
+    E.els.forEach(function (it) {
+      var a = it.from + (it.base - it.from) * u;
+      it.current = a;
+      it.el.style.setProperty('opacity', String(+a.toFixed(3)), 'important');
+    });
+    if (u >= 1) { u1WinEnemiesRestore(); return; }
+  }
+  E.raf = requestAnimationFrame(u1WinEnemiesTick);
+}
+function u1WinEnemiesHide() {
+  if (U1WE.phase) u1WinEnemiesRestore();
+  u1WinInstallGuards();
+  U1WE.map = new Map(); U1WE.els = []; U1WE.phase = 'pending'; U1WE.scan = performance.now();
+  u1WinEnemiesCollect(true);
+  U1WE.raf = requestAnimationFrame(u1WinEnemiesTick);
+}
+function u1WinEnemiesFade() {
+  if (U1WE.phase !== 'pending') return;
+  U1WE.phase = 'out'; U1WE.start = performance.now();
+}
+function u1WinEnemiesShow(immediate) {
+  var E = U1WE;
+  if (!E.phase) return;
+  if (immediate || E.phase === 'in') { if (immediate) u1WinEnemiesRestore(); return; }
+  E.phase = 'in'; E.start = performance.now();
+  E.els.forEach(function (it) {
+    it.from = it.current;
+    if (it.pointer) it.el.style.setProperty('pointer-events', it.pointer, it.pointerPriority); else it.el.style.removeProperty('pointer-events');
+  });
+  if (!E.raf) E.raf = requestAnimationFrame(u1WinEnemiesTick);
+}
+function u1WinInstallGuards() {
+  function guard(f) {
+    if (typeof f !== 'function' || f.u1WinGuard) return f;
+    var w = function () { if (W.u1WinHold) return false; return f.apply(this, arguments); };
+    w.u1WinGuard = true;
+    try { Object.keys(f).forEach(function (k) { w[k] = f[k]; }); } catch (e) {}
+    return w;
+  }
+  roam = guard(roam); spawnRoamer = guard(spawnRoamer);
+  ambCheck = guard(ambCheck); ambFrame = guard(ambFrame); ambStrike = guard(ambStrike);
+  ambTry = guard(ambTry); ambTap = guard(ambTap); engage = guard(engage); encounter = guard(encounter);
+  fight = guard(fight); alertOn = guard(alertOn); groupPull = guard(groupPull); susStep = guard(susStep);
+  forceOn = guard(forceOn); startPackFight = guard(startPackFight); ambFight = guard(ambFight);
+  syncPacks = guard(syncPacks); c1ePatrolTick = guard(c1ePatrolTick); c1eGroupsTick = guard(c1eGroupsTick);
+  c1eWalkUpTick = guard(c1eWalkUpTick);
+}
+
+root.FFF_U1_WBRIDGE = { handheldMusic: function (on) {
+ var AU0 = root.AUDIO; if (!AU0 || !AU0.handheldHold) return;
+ if (on) { AU0.handheldHold(true); return; }
+ var saved = AU0.handheldHold(false); if (!saved) return;
+ if (W.on) {
+   /* Custom location music (for example the arcade) keeps playing its own track. */
+   if (saved.previous && saved.previous !== wTrack() && !/^ch1_act[12]:/.test(saved.previous)) AU0.music(saved.previous);
+   else {
+     wMus();
+     if (!AU0.st.want && saved.previous && !W.opMus) AU0.music(saved.previous);
+   }
+ } else if (saved.previous) AU0.music(saved.previous);
+ }, enemiesHide: u1WinEnemiesHide, enemiesFade: u1WinEnemiesFade, enemiesShow: u1WinEnemiesShow, floorFree: function (x, y) { return typeof okAt === 'function' ? okAt(x, y) : true; }, get map() { return map; }, tiles: tiles, W: W, get SAVE() { return SAVE; }, get layer() { return layer; }, lieEl: lieEl, ambLieShadow: ambLieShadow, camAtS: camAtS, camera: camera, hud: hud, actorSp: actorSp, rdyOff: rdyOff, place: place, wTrack: wTrack, dlgPtUrl: dlgPtUrl, bumpItems: bumpItems, get SPH() { return SPH; }, get SPW() { return SPW; } };
 root.WORLD_API = { ch1Endgame: ch1Endgame, ch1IntroHold: ch1IntroHold, ch1CardLive: function () { return !!W.ch1CardLive; }, triggerCh1Card: function () { afterOpen(); }, playHinaTaken: playHinaTakenCutscene, playStudentTaken: playStudentTakenCutscene, ch1DropPop: ch1DropPop, ch1DropItems: CH1_DROP_TABLE, playGymSmogCombo: playGymSmogCombo, ch1SmogStage: ch1SmogStage, setSmogStage: function (n) { _smogStageOverride = n; smogRender(performance.now()); return ch1SmogStage(); }, spawnDragEvent: function (idx) { var E = CH1_DRAG_EVENTS[idx | 0]; return E ? ch1DragSpawn(E) : null; }, dragEvents: CH1_DRAG_EVENTS, raceTallyBase: raceTallyBase, raceTallyHtml: raceTallyHtml, raceSheetHtml: raceSheetHtml, commentX: function (lines) { if (typeof comment === 'function') comment(lines); return root._commentState && root._commentState(); }, commentStateX: function () { return root._commentState && root._commentState(); }, commentHideX: function () { if (typeof commentHide === 'function') commentHide(); }, cineX: function (kind, d) { cine(kind, d || function () {}); }, waitX: function (ms) { return root.FFF_WAIT(ms); }, animDoneX: function (anim, fin, ms) { root.FFF_ANIMDONE(anim, fin, ms); }, commentTickX: function () { if (typeof commentTick === 'function') commentTick(); }, saveX: function () { return SAVE; }, intGoX: function (id, o) { intGo(id, o || {}); return W.inside && W.inside.id; }, walkToX: function (x, y) { var p = findPath(W.ryo.x, W.ryo.y, x, y); if (!p || !p.length) return 0; W.dlg = false; W.busy = false; W.path = p; W.goal = p[p.length - 1]; W.run = false; return p.length; }, fightX: function (ids, ctx) { fight(ids, false, ctx || { flv: 1 }); return true; }, posX: function () { return { x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), inside: W.inside && W.inside.id, ess: SAVE.ess | 0, seal: SAVE.seal | 0, enh: SAVE.enhIntro | 0 }; }, trainMatX: function () { trainMat(); return true; }, ch1HeavyNm: function (id, ctx) { return heavyLabel(id, ctx); }, dialogX: function (h, b, pt, o) { dialog(h, b, pt, o); } /* v6.0.1 tests: a plain choice box */, ambReach: function () { try { return !!(W.on && !W.dlg && !W.busy && ambCtxOk(W.forced) && ambNear(Math.max(SNK.reach, SNK.tapReach + 16))); } catch (e) { return false; } }, /* v6.0: an enemy in immediate strike reach */ ambushAct: function () { return ambushAct(); }, ambushNear: function () { return ambushNear(); }, c2Reset: function () { c2Reset(); }, pauseX: function (t) { pause(t); }, chTitleX: function (done) { chTitle(done || function () {}); }, c2RoomX: function () { return c2Room(); }, c2Start: function () { return C2W ? C2W.start.slice() : null; }, mapW: function () { return [MW, MH]; }, bindsSave: function (B) { bindsSave(B); }, pcApply: function () { pcApply(); }, slotWriteX: function (i) { slotWrite(i); }, slotLoadX: function (i) { return slotLoad(i); }, artGoX: function (k) { artGo(k); }, libGoX: function (k, at) { W.fading = false; W.dlg = false; libGo(k, at); }, libKeyX: function (k) { libS()[k] = 1; }, libPutX: function (x, y) { W.path = []; W.arrive = null; W.dlg = false; W.ryo.x = x; W.ryo.y = y; intDoorsFrame(); return { id: W.inside && W.inside.id, x: Math.round(W.ryo.x), y: Math.round(W.ryo.y), hold: W.doorHold || '' }; }, libUseX: function () { interact(); return { id: W.inside && W.inside.id }; }, libClickX: function (x, y) { var ok = walkTo(x, y, true); return { ok: !!ok, arrive: W.arrive && W.arrive.id || '', goal: W.goal ? [Math.round(W.goal[0]), Math.round(W.goal[1])] : null }; }, c2GoX: function (k) { c2Go(k); }, placeS: place, hSlots: function () { return hSlots(); }, /* v5.1 */ dropRoll: function (k, r) { return dropRoll(k, r); }, DROPT: DROPT, c2DropT: function () { return C2DROP; }, c2StreetRoll: function (r) { return c2StreetRoll(r); }, dropEitherX: function (rar, only) { return dropEither(rar, { cards: [], cardCh: {} }, null, only); }, c2BossDrop: function (res) { return c2BossDrop(res || { cards: [] }); }, c2MiniDrop: function (res) { return c2MiniDrop(res || { cards: [] }); }, refundChar: function (C) { return refundChar(C); }, /* v6.0 */ enterCh3: function () { c3Title(); }, c3Begin: function (f) { c3Begin(f); }, c3Reset: function () { c3Reset(); }, c3Ask: function () { c3Ask(); }, c3Leave: function (n) { c3Leave(n); }, c3Station: function () { c3Station(); }, chN: function () { return chN(); }, chUse: function (n) { chUse(n); }, c3: function () { return c3Api(); }, /* v5.0 */ enterCh2: function () { c2Title(); }, c2Begin: function (f) { c2Begin(f); }, c2Go: function (k, at) { c2Go(k, at); }, c2CallFire: function () { c2CallFire(); }, c2S: function () { return c2S(); }, c2On: function () { return c2On(); }, c2W: function () { return C2W; }, c2QT: function () { return c2QT(); }, c2Act: function (a) { c2Act(a); }, c2Wake: function () { c2Wake(); }, c2Heal: function (c) { c2Heal(c); }, c2Genji: function () { c2Genji(); }, c2Sumire: function () { c2Sumire(); }, c2Punk: function () { c2Punk(); }, c2Leave: function () { c2Leave(); }, c2Cine: function () { c2Cine(); }, c2D: function () { return { /* v5.3 */ G5BAG: G5BAG, KREC: KREC, HERB: HERB, C2HERBS: C2HERBS, C2_TEA: C2_TEA, bag: c2Bag, reveal: c2GenjiReveal, genjiMenu: c2GenjiMenu, patch: c2Patch, train: c2Train, drill: c2Drill, spar: c2Spar, sparGo: c2SparGo, kettle: c2Kettle, kPlan: kPlan, kBrew: kBrew, kq: function (r, n) { W.kq = W.kq || { bandage: 1, potion: 1 }; W.kq[r] = n; kPaint(); }, kChip: function (k) { kPaint(k); }, kClose: kClose, sumireMenu: c2SumireMenu, mugShop: c2MugShop, mugBuy: c2MugBuy, cyc: c2Cyc, refresh: c2RefreshCycle, herbs: herbS, herbAdd: herbAdd, books: bookS, bookAdd: bookAdd, herbsPop: g5HerbsPop, trans: c2Trans, transOn: c2TransOn, rush: c2Rush, punk: c2Punk, bouncer: c2Bouncer, sqProx: sqProxTick, guard: sqGuardSpr, crew: c2Crew, itemsX: c2ItemsX, gk: function () { return { K: GK_C, floor: gkFloorPose, stage: gkStage }; } }; }, c2C: function () { return { C2LM: C2LM, C2LMK: C2LMK, SHOPS: SHOPS, OF_N: OF_N, OF_KEYS: OF_KEYS, MUS_CRED: MUS_CRED, CXD: CXD, BOND_Q: BOND_Q, seals: c2Seals, open: c2LmOpen, door: c2DoorOf, boss: c2LmBoss, bossUp: c2BossUp, seal: c2LmSeal, roof: c2RoofCine, hideAt: c2HideAt, shop: c2Shop, shopClose: shopClose, buy: shopBuy, shopWhy: shopWhy, shopLeft: shopLeft, ofWear: ofWear, ofEq: ofEq, ofOpen: ofOpen, ofOwned: ofOwned, locksT: c2LocksT, locksStart: c2LocksStart, walk: c2Walk, act: c2ActC, amb: function (v) { return ambTry(v || 'test'); }, gearS: gearS, hidFrom: hidFrom, qDetail: function (id) { return c2QDetail(id, {}); } }; }, /* v5.2 */ c2X: function () { return { C2CREW: C2CREW, C2SQ: C2SQ, C2SQ_IDS: C2SQ_IDS, C2K: C2K, C2TALIS: C2TALIS, C2HP3: C2HP3, C2_INTEL: C2_INTEL, C2Q: C2Q, CXD: CXD, sq: c2Sq, sqTalk: c2SqTalk, sqStart: c2SqStart, sqKill: c2SqKill, sqItemAct: c2SqItemAct, sqTurnIn: c2SqTurnIn, sqDetail: function (id) { return c2SqDetail(id, {}); }, qDetail: function (id) { return c2QDetail(id, {}); }, targets: c2Targets, turfDown: c2TurfDown, turfN: c2TurfN, talis: c2Talis, crews: c2Crews, respawn: c2Respawn, callout: c2Callout, tense: function () { return !!W.c2tense; }, sideRows: c2SqRows }; }, /* v5.1 test hooks */ c2Map: function () { return c2Map(); }, chapterCard: function () { chapterCard(); }, surfaceAt: function (x, y) { return surfaceAt(x, y); }, INT: INT, /* v4.72 */ cafBondT: function () { cafBondScene(); }, artBondT: function () { artBondScene(); }, celLoop: celLoop, celLoops: function () { return CEL_LOOPS; }, PT: PT, NM: NM, /* v4.71 */ gymBossT: function () { gymBoss(); }, gkSpr: function () { return gkSpr(); }, pairKneel: function (on) { pairKneel(on); }, gymWalkIn: function () { return gymWalkIn(); }, GK_FIN: GK_FIN, /* v4.70 */ libPostT: function (cb) { libPost(cb); }, aoiDullOk: function (st) { return aoiDullOk(st); }, AOI_DULL: AOI_DULL, eatFx: eatFx, vendFx: vendFx, fldBondSceneT: function () { fldBondScene(); }, fldBossT: function (o) { fldBoss(o); }, fldSlotProp: function (id) { return fldSlotProp(id); }, FLDG: FLDG, CAFG: CAFG, GYMG: GYMG, LIBG: LIBG, ARTG: ARTG, BOND_TXT: BOND_TXT, BANTER: BANTER, QTALK_MZ: QTALK_MZ, LIB_SC: LIB_SC, ART_SC: ART_SC, FLD_SC: FLD_SC, camAt: camAt, artBackT: function (w, st) { artBack(w, st); }, back: function (w, st) { back(w, st); }, libNpcT: function (k, id) { libNpc(k, id); }, IMG: IMG,  qFix: function () { qFix(); }, intGo: function (id, o) { intGo(id, o); }, intActT: function (a) { intAct(a); }, stuTalkT: function (s) { stuTalk(s); }, artPortAskT: function () { artPortAsk(); }, artActT: function (a) { artAct(a); }, cafGo: function (k, at) { cafGo(k, at); }, cafActT: function (a) { cafAct(a); }, cafS: function () { return cafS(); }, cafPostT: function () { cafPost(); }, fldGo: function (k, at) { fldGo(k, at); }, fldCueOut: function () { fldCueOut(); }, fldActT: function (a) { fldAct(a); }, fldS: function () { return fldS(); }, fldPostT: function (cb) { fldPost(cb); }, fldDone: function () { return fldDone(); }, FLDG: FLDG, gymGo: function (k, at) { gymGo(k, at); }, gymActT: function (a) { gymAct(a); }, gymS: function () { return gymS(); }, gymDone: function () { return gymDone(); }, GYMG: GYMG, qReady: function () { return qReady(); }, artPostT: function (cb) { artPost(cb); }, artNpcT: function (id) { artNpc(artRoom(), id); }, bxpPop: bxpPop, intSaveAt: intSaveAt, intRestore: intRestore, dgRestK: dgRestK, roomIn: roomIn, tagsBuild: tagsBuild, autoOn: autoOn, autoSet: autoSet, autoMs: autoMs, scene: scene, SODA_IND: SODA_IND, CXD: CXD, SODA_BF: SODA_BF, sodaTap: sodaTap, drinkSoda: drinkSoda, ARTG: ARTG, artGo: artGo, artS: artS, artMurN: artMurN, artRoom: artRoom, TEMPO: TEMPO, CHASE: CHASE, chaseSpd: chaseSpd, chaseFar: chaseFar, keyUse: keyUse, scriptedFight: scriptedFight, SCR: SCR, boardLines: boardLines, ORDERS: ORDERS, qBeat: qBeat, qCur: qCur, qStart: qStart, qList: qList, qEnsure: qEnsure, qReady: qReady, QSTU: QSTU, NURSE_TXT: NURSE_TXT, hitSched: hitSched, HITMAN: HITMAN, TITLE: TITLE, titleT: titleT, sLock: sLock, dropFor: dropFor, swapTap: swapTap, curNote: curNote, PTABS: PTABS, SETP: SETP, LEGT: LEGT, refundChar: refundChar, dropEither: dropEither, viewOf: viewOf, ENTS: ENTS, entOf: entOf, entUse: entUse, entIn: entIn, entNear: entNear, hideAt: hideAt, HIDE: HIDE, beatRoute: beatRoute, trainEnter: trainEnter, fight: fight, libEnter: libEnter, gearPaint: gearPaint, runUp: runUp, runUpTarget: runUpTarget, libS: libS, libKeyHud: libKeyHud, keyPick: keyPick, useHeal: useHeal, roomVendAct: roomVendAct, buyBandage: buyBandage, eatFood: eatFood, AID: AID, HITEM: HITEM, intAct: intAct, zoneOf: zoneOf, HOMES: HOMES, AMB: AMB, VMS: VMS, CUT: CUT, OPEN_R: OPEN_R, NURSE_PATH_R: NURSE_PATH_R, openAway: openAway, nurseAt: nurseAt, place: place, cine: cine, cineCharge: cineCharge, kneelCut: kneelCut, CIN: CIN, knStand: knStand, healAnim: healAnim, nurseAnim: nurseAnim, patOn: patOn, patOff: patOff, roomBullies: roomBullies, NANIM: NANIM, celKneel: celKneel, mbSprite: mbSprite, hurtPlay: hurtPlay, lieEl: lieEl, ambDown: ambDown, kneelers: kneelers, LIEC: LIEC, animWalk: animWalk, SHEETCOLS: shCols, frameBg: frameBg, rdyOn: rdyOn, rdyOff: rdyOff, BOND_NURSE: BOND_NURSE, bondPathKey: bondPathKey, pathLines: pathLines, nurseTxt: nurseTxt, cafBossLines: cafBossLines, LIB_BOND: LIB_BOND, BOND_REACT: BOND_REACT, endingLines: endingLines, QTALK_MZ_TAIL: QTALK_MZ_TAIL, V640_LOSS_SAY: V640_LOSS_SAY, c2RoofLines: c2RoofLines, CAF_SC: CAF_SC, cxLvInfo: cxLvInfo, bullyLvRange: bullyLvRange, ambSees: ambSees, ambOkTap: ambOkTap, sprite: sprite, bwSheet: bwSheet, bwDir: bwDir, waddle: waddle, LV: LV, SNK: SNK, AMBA: AMBA, playerLv: playerLv, foeLv: foeLv, tierOf: tierOf, ambTry: ambTry, ambTap: ambTap, ambStrike: ambStrike, ambSide: ambSide, ambFx: ambFx, ambOkFoe: ambOkFoe, ambCtxOk: ambCtxOk, AW: AW, calmAt: calmAt, engage: engage, NOTICE: NOTICE, seeK: seeK, losClear: losClear, mkRoute: mkRoute, talkPair: talkPair, okSee: okSee, okOut: okOut, grpLeave: grpLeave, stickStep: stickStep, okAt: okAt, gridNow: function () { return { CELL: CELL, GW: GW, GH: GH, MW: MW, MH: MH, GRID: GRID }; }, toast: toast, miniScene: miniScene, helpTip: helpTip, tipsOn: tipsOn, HELP: HELP, intro: intro, known: known, CXD: CXD, BOND_TXT: BOND_TXT, KN_ART: KN_ART, DGS: DGS, DGYM: DGYM, dgOn: dgOn, dgEnter: dgEnter, dgAct: dgAct, eatFood: eatFood, FOODS: FOODS, FOOD: FOOD, GEAR: GEAR, gearFind: gearFind, gearSet: gearSet, gearHide: gearHide, gearS: gearS, gearOpen: gearOpen, gearPst: gearPst, gearEq: gearEq, gearFx: gearFx, gearVis: gearVis, gearPt: gearPt, gfindShow: gfindShow, gfindClose: gfindClose, gearTry: gearTry, gearGate: gearGate, gearTempoOk: gearTempoOk, gearLampEarned: gearLampEarned, gearLampHint: gearLampHint, artPhonesHint: artPhonesHint, artPhonesStill: artPhonesStill, artFreeLines: artFreeLines, artTalkLines: artTalkLines, libLampLines: libLampLines, gearCapCheck: gearCapCheck, gearCapOnWin: gearCapOnWin, cafMaybeShiny: cafMaybeShiny, GYMG: typeof GYMG !== 'undefined' ? GYMG : null, CAFG: typeof CAFG !== 'undefined' ? CAFG : null, FLDG: typeof FLDG !== 'undefined' ? FLDG : null, hasNewGear: hasNewGear, gearMarkSeen: gearMarkSeen, gearSeenInit: gearSeenInit, gearViewSlot: gearViewSlot, gearSeenPersist: gearSeenPersist, gearPop: gearPop, savesMenu: savesMenu, slotWrite: slotWrite, slotLoad: slotLoad, slotRead: slotRead, slotSum: slotSum, slotDel: slotDel, inSafe: inSafe, gymSide: gymSide, LIBG: LIBG, LIBP: LIBP, libS: libS, libGo: libGo, libAct: libAct, libLocked: libLocked, libVend: libVend, libBuySoda: libBuySoda, libVmLeft: libVmLeft, libUnp: libUnp, LIB_FOES: LIB_FOES, dgFoes: function () { return (W.dgF || []).map(function (f) { return { key: f.key, x: f.s.x, y: f.s.y }; }); },  pingTarget: pingTarget, questTargets: function (a) { return questTargets(a); }, qIsOff: function (id) { return qIsOff(id); }, qSetOff: function (id, o) { qSetOff(id, o); }, questDetail: function (id) { return questDetail(id); }, nurseMarkKind: function () { return nurseMarkKind(); }, sqSig: function () { return sqSig(); }, sqPropsSync: function () { sqPropsSync(); }, sqTalkT: function (n, s) { return sqTalk(n, s); }, sqTurnIn: function (id, cb) { sqTurnIn(id, cb); }, sqEssence: function (n, r) { return sqEssence(n, r); }, sqTags: function () { return (W.tagL || []).map(function (t) { return { key: t.key, lab: t.lab, qm: t.qm || '', ax: t.ax, ay: t.ay, px: t.px, py: t.py, sqp: t.sqp || '' }; }); }, pingOn: pingOn, setPing: setPing, CHAIN: CHAIN, settle: settle, bondAsk: bondAsk, bondPane: bondPane, HITEM: HITEM, dropSpot: dropSpot, interact: interact, stickFree: stickFree, tagDefs: tagDefs, tagNear: tagNear, tagTap: tagTap, tagUse: tagUse, exitAt: exitAt, intRestore: intRestore, intSaveAt: intSaveAt, ctlMode: ctlMode, setCtl: setCtl, STK: STK, roomEnter: roomEnter, INT: INT, intGo: intGo, intExit: intExit, intAct: intAct, intSpotAt: intSpotAt, free: function (x, y) { var c = cellOf(x, y); return free(c[0], c[1]); }, actPlay: actPlay, actStop: actStop, ACTROW: ACTROW, dialog: dialog, cxNote: cxNote, roomOpen: roomOpen, roomLeave: roomLeave, rmAct: rmAct, nurseDone: nurseDone, told: told, boardLines: boardLines, ROOM: ROOM, NURSE_TXT: NURSE_TXT, chTitle: chTitle,  syncMinis: syncMinis, camera: camera, ngPlus: function (mode) { var o = v640NgBase(); if (mode === 'refund') o.enh = 'fresh'; if (mode === 'fresh') o = v640NgFresh(); return v640NgStart(o); } /* old API name: keep / refund / fresh */, spiritDialog: spiritDialog, syncWardens: syncWardens, gkStage: gkStage, goukiDown: goukiDown, chapterEnd: chapterEnd, chapterCard: chapterCard, pause: pause, typewrite: typewrite, crowdGone: crowdGone, relaysDown: relaysDown, switchChar: switchChar, settle: settle, hall: hall, vend: vend, buySoda: buySoda, buyTrainSoda: buyTrainSoda, trainVendAct: trainVendAct, drinkSoda: drinkSoda, sodaMenu: sodaMenu, sodaTap: sodaTap, vmTap: vmTap, nurseAt: nurseAt, ryoBark: ryoBark, RYO_BARK: RYO_BARK, RYO_MINI: RYO_MINI, RYO_MINI_P: RYO_MINI_P, RYO_GYM: RYO_GYM, RYO_GYM_P: RYO_GYM_P, MINI: MINI, sodaN: sodaN, beaten: beaten, useHeal: useHeal, healDrops: healDrops, VMS: VMS, SODA: SODA, SODAS: SODAS, HITEM: HITEM, syncVend: syncVend, bossQuiet: bossQuiet, GCROWD: GCROWD, GRESP: GRESP, crowdN: crowdN, nobr: nobr, PAN: PAN, SCENES: SCENES, LIB_SC: LIB_SC, ryoPt: ryoPt, crowdZone: crowdZone, crowds: crowds, ringPts: ringPts, CROWDS: CROWDS, AMB: AMB, ambCheck: ambCheck, nearSafe: nearSafe, PLACES: PLACES, crowdOne: crowdOne, CROWD_TALK: CROWD_TALK, okRing: okRing, infirmary: infirmary, rest: rest, nurseHeal: nurseHeal, lvShow: lvShow, lvDefer: lvDefer, lvCalm: lvCalm, lvQueue: lvQueue, hallbEarlyExit: hallbEarlyExit, cafBondEarlyExit: cafBondEarlyExit, fldBondEarlyExit: fldBondEarlyExit, partyCheer: partyCheer, healCost: healCost, freeLeft: freeLeft, save: save, reset: reset, enter: enter, walkTo: walkTo, W: W, SAVE: function () { return SAVE; }, findPath: findPath, walkableAt: walkableAt, encounter: function (id) { var p = PLACES.find(function (q) { return q.id === id; }); encounter(p || PLACES[1]); }, toScreen: function (x, y) { var r = view.getBoundingClientRect(); return { x: r.left + (x - W.cam.x) * W.S, y: r.top + (y - W.cam.y) * W.S }; }, places: PLACES, resume: function () { enter(true); }, SP: SP, MAXHP: MAXHP, spawnRoamer: spawnRoamer, hud: hud, MINIS: MINIS, miniDialog: function (id) { miniDialog(miniOf(id)); }, spawnK: spawnK, zoneOf: zoneOf, goukiK: goukiK, joinWarn: joinWarn, gymDialog: function () { gymDialog(); }, gkFight: function () { gkFight(); }, gkCallOut: function () { gkCallOut(); }, dblUnlocked: function () { return dblUnlocked(); }, gkFinaleMid: function () { gkFinaleMid(); }, gkFinaleBond: function () { gkFinaleBond(); }, gkFinPunch: function (cb) { gkFinPunch(cb); }, dgShouldSpawn: function (d, m) { return typeof dgShouldSpawn === 'function' ? dgShouldSpawn(d, m) : true; }, dgRefilled: function (d) { return typeof dgRefilled === 'function' && dgRefilled(d); }, dgMarkRefill: function (d) { if (typeof dgMarkRefill === 'function') dgMarkRefill(d); }, sqState: function (id) { return typeof sqState === 'function' ? sqState(id) : null; }, sqEnsureAll: function () { if (typeof sqEnsureAll === 'function') sqEnsureAll(); }, sqStart: function (id) { if (typeof sqStart === 'function') sqStart(id); }, sqGiveItem: function (id) { return typeof sqGiveItem === 'function' && sqGiveItem(id); }, SIDEQ: function () { return typeof SQDEF !== 'undefined' ? SQDEF : null; }, gkLoopFight: function () { gkLoopFight(1); }, gkReviveAgain: function (st) { gkReviveAgain(st || {}); }, relaysDown: relaysDown, GYM: GYM, HOMES: HOMES, scene: scene, talkP1: talkP1, talkP2: talkP2, talkP3: talkP3, WD: WD, surfaceAt: surfaceAt, libEnterAV: libEnterAV, doorLip: doorLip, reachSide: reachSide, rectDist: rectDist, doorNear: function () { return doorNear(); } };
 root.WORLD_API.freshEnter = function () { try { localStorage.removeItem('fff_world'); } catch (e) {} titleReset(); enter(false); };
 root.WORLD_API.reloadEnter = function () { if (typeof wvZoomClear === 'function') wvZoomClear(); titleReset(); enter(true); };
@@ -112162,9 +112307,10 @@ function glintHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s
 /* THE reusable call. Providers only (it just writes into preallocated arrays). kind: 'bond' | 'gear' | 'kit' | 'look'. key: stable id (look glints are hidden once glintSeen(key)). */
 function glintAt(x, y, kind, key) {
   if (GL.n >= GLINT_N) return; var kd = GLINT_KIND[kind]; if (kd == null) kd = 0; key = key || (kind + ':' + Math.round(x) + ',' + Math.round(y));
+  if (W.inside && W.inside.id === 'mainhall' && (key === 'mh:mh_door' || key === 'look:mainhall:mh_door')) return;
   if (kd === 3 && glintMap()[key]) return;
   if (kd !== 4 && glintIsQuest(x, y, key)) kd = 4;
-  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 5 ? 1800 + (h % 350) : (kd === 4 ? 2000 + (h % 500) : 3400 + (h % 1600)); GL.ph[i] = (h >>> 8) % 3400;
+  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 5 ? 1800 + (h % 350) : (kd === 4 ? 2000 + (h % 500) : (glintCh1() && !(typeof INT !== 'undefined' && INT[W.inside.id] && INT[W.inside.id].c2) ? 2300 + (h % 700) : 3400 + (h % 1600))); GL.ph[i] = (h >>> 8) % 3400;
 }
 function glintIsQuest(x, y, key) { /* GGD-385: an active quest objective's target? explicit keys (FFF_GLINT.quest), the tracked objective's own spot in THIS room (GL.qt, refreshed each sync from questTargets), or a quest-marked tag right on it */
   if (GL.qk[key]) return true;
@@ -112247,11 +112393,24 @@ function glintStar(g, cx, cy, R, ink, fill, line) {
   var q = R * 0.17; g.beginPath(); g.moveTo(cx, cy - R); g.quadraticCurveTo(cx + q, cy - q, cx + R, cy); g.quadraticCurveTo(cx + q, cy + q, cx, cy + R); g.quadraticCurveTo(cx - q, cy + q, cx - R, cy); g.quadraticCurveTo(cx - q, cy - q, cx, cy - R); g.closePath();
   if (line) { g.lineWidth = line; g.strokeStyle = ink; g.lineJoin = 'round'; g.stroke(); } g.fillStyle = fill; g.fill();
 }
+function glintBright(k, ch1) { return ch1 && k < 4 ? k + GLINT_KN : k; }
+var GLINT_CH1_AL = [0.35, 0.7, 0.94, 0.94, 0.7, 0.35];
 function glintSheet(d) {
-  var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * GLINT_KN; var g = c.getContext('2d');
-  for (var k = 0; k < GLINT_KN; k++) for (var f = 0; f < GLINT_NF; f++) {
-    var cx = f * W0 + W0 / 2, cy = k * W0 + W0 / 2, R = GLINT_RAD[f] * GLINT_KSC[k] * d, col = GLINT_COL[k], q = (k === 4 || k === 5), al = (q ? GLINT_QAL : GLINT_AL)[f];
+  var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * (GLINT_KN + 4); var g = c.getContext('2d');
+  for (var row = 0; row < GLINT_KN + 4; row++) for (var f = 0; f < GLINT_NF; f++) {
+    var bright = row >= GLINT_KN, k = bright ? row - GLINT_KN : row;
+    var cx = f * W0 + W0 / 2, cy = row * W0 + W0 / 2, R = GLINT_RAD[f] * (bright ? (k === 3 ? 0.68 : 0.72) : GLINT_KSC[k]) * d, col = GLINT_COL[k], q = (k === 4 || k === 5), al = (bright ? GLINT_CH1_AL : q ? GLINT_QAL : GLINT_AL)[f];
     g.save(); g.globalAlpha = al;
+    if (bright) {
+      var dark = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.35);
+      dark.addColorStop(0, 'rgba(30,24,44,.42)'); dark.addColorStop(.55, 'rgba(30,24,44,.20)'); dark.addColorStop(1, 'rgba(30,24,44,0)');
+      g.fillStyle = dark; g.beginPath(); g.arc(cx, cy, R * 1.35, 0, 6.2832); g.fill();
+      if (f > 0 && f < GLINT_NF - 1) {
+        glintStar(g, cx, cy, R, 'rgba(38,30,52,.78)', col[0], 1.1 * d);
+        glintStar(g, cx, cy, R * 0.55, null, '#fff', 0);
+        g.restore(); continue;
+      }
+    }
     if (q) { var hg = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); hg.addColorStop(0, 'rgba(255,224,140,.55)'); hg.addColorStop(1, 'rgba(255,224,140,0)'); g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, R * 1.5, 0, 6.2832); g.fill(); }
     if (f === 0 || f === GLINT_NF - 1) { g.beginPath(); g.arc(cx, cy, Math.max(0.8 * d, R * 0.42), 0, 6.2832); g.fillStyle = col[0]; g.fill(); g.restore(); continue; }
     glintStar(g, cx, cy, R, null, col[0], 0); glintStar(g, cx, cy, R * 0.45, null, '#fff', 0);
@@ -112264,7 +112423,7 @@ function glintEnsure() { /* a pool of tiny DOM sparks (24 px each) under #wtags;
   var host = (typeof view !== 'undefined' && view) || document.getElementById('wv') || document.getElementById('world'); if (!host) return false;
   if (!GL.box) { GL.box = document.createElement('div'); GL.box.id = 'wglint'; GL.box.setAttribute('aria-hidden', 'true'); GL.box.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:13;pointer-events:none';
     var d = Math.min(window.devicePixelRatio || 1, 3), css = document.createElement('style');
-    css.textContent = '#wglint i{position:absolute;left:0;top:0;width:' + GLINT_CELL + 'px;height:' + GLINT_CELL + 'px;margin:-' + (GLINT_CELL / 2) + 'px 0 0 -' + (GLINT_CELL / 2) + 'px;pointer-events:none;display:none;background:url(' + glintSheet(d).toDataURL('image/png') + ') 0 0/' + (GLINT_CELL * GLINT_NF) + 'px ' + (GLINT_CELL * GLINT_KN) + 'px no-repeat}#wglint.indep i{filter:drop-shadow(0 0 3px rgba(255,235,165,.95)) brightness(1.45)}';
+    css.textContent = '#wglint i{position:absolute;left:0;top:0;width:' + GLINT_CELL + 'px;height:' + GLINT_CELL + 'px;margin:-' + (GLINT_CELL / 2) + 'px 0 0 -' + (GLINT_CELL / 2) + 'px;pointer-events:none;display:none;background:url(' + glintSheet(d).toDataURL('image/png') + ') 0 0/' + (GLINT_CELL * GLINT_NF) + 'px ' + (GLINT_CELL * (GLINT_KN + 4)) + 'px no-repeat}#wglint.indep i{filter:drop-shadow(0 0 3px rgba(255,235,165,.95)) brightness(1.45)}';
     (document.head || document.documentElement).appendChild(css); GL.pool = []; }
   if (GL.box.parentNode !== host) { var wt = host.querySelector('#wtags'); if (wt && wt.parentNode === host) host.insertBefore(GL.box, wt); else host.appendChild(GL.box); }
   while (GL.pool.length < GL.n) { var e = document.createElement('i'); GL.box.appendChild(e); GL.pool.push(e); GL.vis[GL.pool.length - 1] = -1; GL.px[GL.pool.length - 1] = -9e9; GL.pk[GL.pool.length - 1] = -1; }
@@ -112283,10 +112442,12 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   if (!GL.n || !W.inside || !tagsLive() || W.sit) { glintClear(); return; }
   var S = W.S, cx0 = W.cam.x, cy0 = W.cam.y, vw = W.vw, vh = W.vh, rx = W.ryo.x, ry = W.ryo.y, any = 0, i, sx, sy, dx, dy, st, t, e;
   var inDep = !!(root.FFF_DEP356 && root.FFF_DEP356.inDep && root.FFF_DEP356.inDep());
+  var ch1Bright = glintCh1() && !inDep && !(typeof INT !== 'undefined' && INT[W.inside.id] && INT[W.inside.id].c2);
+  var tablet = Math.min(window.innerWidth, window.innerHeight) >= 600;
   for (i = 0; i < GL.n; i++) {
     sx = (GL.x[i] - cx0) * S; sy = (GL.y[i] - cy0) * S; dx = GL.x[i] - rx; dy = GL.y[i] - ry;
     if (sx < -16 || sx > vw + 16 || sy < -16 || sy > vh + 16 || (!inDep && dx * dx + dy * dy > 490000)) st = -1;
-    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else if (inDep) { t = (now + GL.ph[i]) % 1100; st = 1 + (((t / 275) | 0) % 4); } else { t = (now + GL.ph[i]) % GL.per[i]; st = GL.k[i] === 5 ? (t < 1140 ? ((t / 190) | 0) : -1) : (GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1)); }
+    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else if (inDep) { t = (now + GL.ph[i]) % 1100; st = 1 + (((t / 275) | 0) % 4); } else { t = (now + GL.ph[i]) % GL.per[i]; st = ch1Bright && GL.k[i] < 4 ? (t < 1200 ? ((t / 200) | 0) : -1) : GL.k[i] === 5 ? (t < 1140 ? ((t / 190) | 0) : -1) : (GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1)); }
     GL.st[i] = st; GL.sx[i] = sx; GL.sy[i] = sy; if (st >= 0) any++;
   }
   if (!any && !GL.drawn) return; /* nothing showing, nothing to hide: no DOM work at all (about 80% of the time) */
@@ -112296,9 +112457,10 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
     st = GL.st[i]; e = GL.pool[i];
     if (st < 0) { if (GL.vis[i] >= 0) { e.style.display = 'none'; GL.vis[i] = -1; } continue; }
     if (GL.vis[i] < 0) e.style.display = 'block';
-    if (GL.vis[i] !== st || GL.pk[i] !== GL.k[i]) { e.style.backgroundPosition = (-st * GLINT_CELL) + 'px ' + (-GL.k[i] * GLINT_CELL) + 'px'; GL.nd++; GL.pk[i] = GL.k[i]; }
+    var drawK = glintBright(GL.k[i], ch1Bright), gscale = ch1Bright && GL.k[i] < 4 ? (tablet ? 1.2 : 1) : 1;
+    if (GL.vis[i] !== st || GL.pk[i] !== drawK) { if (GL.pk[i] !== drawK) GL.px[i] = -9e9; e.style.backgroundPosition = (-st * GLINT_CELL) + 'px ' + (-drawK * GLINT_CELL) + 'px'; GL.nd++; GL.pk[i] = drawK; }
     GL.vis[i] = st; sx = Math.round(GL.sx[i]); sy = Math.round(GL.sy[i]);
-    if (GL.px[i] !== sx || GL.py[i] !== sy || inDep) { GL.px[i] = sx; GL.py[i] = sy; e.style.transform = 'translate(' + sx + 'px,' + sy + 'px)' + (inDep ? (GL.k[i] === 4 ? ' scale(1.25)' : ' scale(1.85)') : ''); }
+    if (GL.px[i] !== sx || GL.py[i] !== sy || inDep || e._glintScale !== gscale) { GL.px[i] = sx; GL.py[i] = sy; e._glintScale = gscale; e.style.transform = 'translate(' + sx + 'px,' + sy + 'px)' + (inDep ? (GL.k[i] === 4 ? ' scale(1.25)' : ' scale(1.85)') : (gscale !== 1 ? ' scale(' + gscale + ')' : '')); }
   }
 }
 /* ---------- hooks: ride the existing tag build / frame, keep story-only tags chip-less ---------- */
@@ -112388,7 +112550,7 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
   var MH_IDS = ['mh_cubby', 'mh_lock', 'mh_shoes', 'mh_pack1', 'mh_pack2', 'mh_board', 'mh_ex', 'mh_door'];
   FFF_GLINT.quiet('mainhall', MH_IDS);
   FFF_GLINT.reg('mainhall', function () { if (!(W.inside && W.inside.id === 'mainhall')) return;
-    INT.mainhall.spots.forEach(function (s) { if (MH_IDS.indexOf(s.id) < 0) return; var r = s.r, tall = (r[3] - r[1]) > 120;
+    INT.mainhall.spots.forEach(function (s) { if (MH_IDS.indexOf(s.id) < 0 || s.id === 'mh_door') return; /* the locked door stays usable, but has no sparkle */ var r = s.r, tall = (r[3] - r[1]) > 120;
       FFF_GLINT.at(tall ? (r[0] + r[2]) / 2 : r[2] - 6, tall ? r[1] + 36 : r[1] + 6, 'look', 'mh:' + s.id); }); });
   if (typeof TAG_R !== 'undefined') TAG_R.mainhall = 80;
   var MH_LOOK = {
@@ -136771,6 +136933,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
     if (list.length) raf = requestAnimationFrame(tick);
   }
+  root.FFF_WIN_BUBBLES = function () { return list; };
   root.FFF_BUB_TRACK = function (el, spr, dy) {
     if (!el || !spr) return;
     list.push({ el: el, spr: spr, dy: dy || 72 });
@@ -137173,7 +137336,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     });
   }
 
-  function cleanup() {
+  function cleanup(roomTransition) {
     S.tok++; S.active = false;
     if (S.clearImpactCamera) { S.clearImpactCamera(); S.clearImpactCamera = null; }
     S.timers.forEach(function (t) { clearTimeout(t); }); S.timers = [];
@@ -137187,7 +137350,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     setMapBlur(0);
     var g = document.getElementById('game');
     if (g) { g.style.transform = ''; g.style.transformOrigin = ''; g.style.filter = ''; g.style.opacity = ''; g.style.zIndex = ''; g.style.display = ''; g.style.pointerEvents = ''; }
-    try { if (WB().W) { WB().W.u1WinHold = false; WB().W.u1WinCamHold = false; WB().W.busy = false; if (typeof WB().camera === 'function') WB().camera(true); if (typeof WB().hud === 'function') WB().hud(); } } catch (e) {}
+    try { if (WB().W) { WB().W.u1WinHold = false; WB().W.u1WinCamHold = false; WB().W.busy = false; if (WB().enemiesShow) WB().enemiesShow(true); if (roomTransition !== true && typeof WB().camera === 'function') WB().camera(true); if (typeof WB().hud === 'function') WB().hud(); } } catch (e) {}
   }
 
   var WIN_FOE_MIN_DIST = 360; /* world units, independent of camera zoom */
@@ -137393,6 +137556,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var midY = frameCenterY + (frameVh * 0.5 - frameCenter) / (baseS * closeZ);
     setZoomCam(midX, midY, closeZ, 0.5); setMapBlur(2.6);
     var tCut = performance.now();
+    if (WB().enemiesHide) WB().enemiesHide();
     function cutFrame(now) {
       if (myTok !== S.tok) return;
       var el = now - tCut;
@@ -137407,6 +137571,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       } else {
         if (g) { g.style.display = ''; g.style.zIndex = ''; g.style.opacity = ''; g.style.transform = ''; g.style.transformOrigin = ''; g.style.filter = ''; g.style.pointerEvents = ''; }
         if (le) spawnDust(le);
+        if (WB().enemiesFade) WB().enemiesFade();
         setMapBlur(2.2);
         addTimer(function () { if (myTok === S.tok) setMapBlur(1.1); }, 33);
         addTimer(function () { if (myTok === S.tok) setMapBlur(0.3); }, 66);
@@ -137792,6 +137957,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       if (S.lieEl) { try { (S.lieEl.ambSh || []).forEach(function (sh) { sh.remove(); }); S.lieEl.remove(); } catch (e) {} S.lieEl = null; }
       try { if (root.FFF_HUD362 && root.FFF_HUD362.hold) root.FFF_HUD362.hold(false); } catch (e) {}
       WB().W.u1WinHold = false; WB().W.u1WinCamHold = false; WB().W.busy = false;
+      if (WB().enemiesShow) WB().enemiesShow(false);
       if (typeof WB().camera === 'function') WB().camera(true);
       if (typeof WB().hud === 'function') WB().hud();
       try { root.FFF_UI.ev('u1win:done'); } catch (e) {}
