@@ -118583,7 +118583,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     ev('world:amb2f:start:' + who + ':' + side + ':' + q.id + ':' + vic + ':' + (ko ? 'ko' : 'fight') + ':' + view + ':' + (mir ? 'left' : 'right'));
     var ambPan = null, FLY = 1, camBack = function () { if (!W.ambCamHold) return; var S0 = W.S, t0 = performance.now(), CBD = 750; /* ease the pulled-out world back over 0.75 s (smoothstep), not a 4-frame snap */ (function eb() { if (!W.ambCamHold) return; var Sb = W.Sbase || W.S, u = Math.min(1, (performance.now() - t0) / CBD), e = u * u * (3 - 2 * u); W.S = S0 + (Sb - S0) * e; W.camRest = 0; if (u >= 1) { W.S = Sb; W.ambCamHold = 0; W.camRest = 0; return; } root.requestAnimationFrame(eb); })(); }; if (M.cqc && view === 'side') { try { var need = (ko ? 232 : 192) * K, fr0 = 0; if (typeof okAt === 'function') { for (var dd = 4; dd <= need + 6; dd += 4) { if (!okAt(s.x + sx * dd, s.y)) break; fr0 = dd; } FLY = Math.max(0.3, Math.min(1, fr0 / need)); } } catch (eFy) { FLY = 1; } } /* RYOF CQC: the flight stops short of a wall (okAt along his line) */
     var HD = [], snapOn = false, bu = 9, sl = 9, FXo = null, ghosts = [], gsp = 0, pk = [], ZS = root.FFF_AMB2_ZS != null ? root.FFF_AMB2_ZS : (AMBS.alley && AMBS.alley.Z ? AMBS.alley.Z * 0.92 : 2.3), SNAPEND = M.snapEnd ? (ko && M.snapEndK ? M.snapEndK : (!ko && M.snapEndF ? M.snapEndF : M.snapEnd)) : PUL * 4; /* contact: camera snaps in (about the Alley Cat close-up), time crawls at 0.2x, the enemy leaves afterimages, rings pulse with the grunt echo; the battle fires on the last pulse */ /* the fight-start snap: freeze + burst ring + flash, then a short slow-mo ramp (real time) */
-    function draw() { HSv[ME] = F.heroScale(ME, r.k, K, hOf(F, ME)); F.HSC = HSv; try { return draw0(); } finally { F.HSC = {}; } } function draw0() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); S = M.state(f, vic, { vx: vxC, gy: gyC, view: view, gap: GAP, fly: FLY }, K, stKo); if (root.FFF_SPV) { if (M.pupOn) root.FFF_SPV.tick(f, S, M.mood ? M.mood(f) : null); else root.FFF_SPV.tick(f, S); } /* @@AMBREDO: pupOn = his own frame cut onto the skeleton + his reaction faces */ ghostDraw(); F.AMB2.paint(g, S, K);
+    function draw() { HSv[ME] = F.heroScale(ME, r.k, K, hOf(F, ME)); F.HSC = HSv; try { return draw0(); } finally { F.HSC = {}; } } function draw0() { g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); S = M.state(f, vic, { vx: vxC, gy: gyC, view: view, gap: GAP, fly: FLY }, K, stKo); if (root.FFF_SPV) { if (M.pupOn) root.FFF_SPV.tick(f, S, M.mood ? M.mood(f) : null); else root.FFF_SPV.tick(f, S); } /* @@AMBREDO: pupOn = his own frame cut onto the skeleton + his reaction faces */ ghostDraw(); F.AMB2.paint(g, S, K); if (root.FFF_AMBSTORY) root.FFF_AMBSTORY(g, cv, mk, f, view, q, CW, CH, RS);
       if (snapOn && bu < 0.34) { var pt = S.hitPt || F.AMB2.vicPt(S); F.AMB2.burst(g, { x: pt[0], y: pt[1] - (S.hitPt ? 0 : 6 * K), u: bu / 0.34, big: !S.hitPt }, K); } return S; } /* RYOF CQC: the burst sits on the hammer's contact, a size smaller */
     function ghostSpawn() { /* an afterimage of the enemy: ONE offscreen render, tinted, then only drawImage while it fades; it drifts back along his motion path */ if (!root.FFF_AMB_GHOST) return; /* @@AMBREDO v2 (Ernest: no decorative FX, no fades): no afterimages */
       var v = S.list[1], gc = document.createElement('canvas'); gc.width = cv.width; gc.height = cv.height; var gx = gc.getContext('2d'); gx.setTransform(RS, 0, 0, RS, 0, 0); F.use(v.who); F.figure(gx, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 });
@@ -118756,6 +118756,43 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     src.connect(dry); dry.connect(bus); src.connect(dl); dl.connect(lp); lp.connect(wet); wet.connect(bus); lp.connect(fb); fb.connect(dl); /* the feedback loop: delay -> lowpass -> feedback -> delay */
     var end = t + (o.delay || GR.delay) * 4.4 + (buf.duration || 0.3); wet.gain.setValueAtTime(peak * 0.85, end - 0.12); wet.gain.linearRampToValueAtTime(0, end); src.start(t);
     setTimeout(function () { try { src.disconnect(); dry.disconnect(); dl.disconnect(); lp.disconnect(); wet.disconnect(); fb.disconnect(); } catch (eD) {} }, Math.round((end - c.currentTime) * 1000) + 120); ev('world:amb2f:grunt'); return true; }
+  /* Approved Ch1 Bruiser ambush storyboards (Erik, Jan 1 2027 5:14 PM): Ryo front v3, Ryo back v3, Aoi front v3, Aoi back v4.
+     Side view, Bruiser only. The approved composite (hero + enemy, storyboard shadows / dust / flashes) replaces the painted pair on the ambush canvas. Timing stays the game's own clock. */
+  (function () {
+    var FV = 256 / 86, SC = 1 / FV, COLS = 10;
+    var SPEC = {
+      RYOF: { n: 79, w: 760, dx: -(250 - 150 * FV) / FV, dy: 286 - 264 / FV },
+      RYOB: { n: 27, w: 560, dx: -(280 - 185 * FV) / FV, dy: 286 - 264 / FV },
+      AOIF: { n: 47, w: 560, dx: -(280 - 185 * FV) / FV, dy: 286 - 264 / FV },
+      AOIB: { n: 24, w: 480, dx: 96.5, dy: 196, ms: [55, 55, 55, 65, 60, 60, 85, 45, 95, 55, 65, 70, 65, 90, 90, 90, 80, 70, 65, 70, 65, 65, 70, 150] }
+    };
+    var IMG_ = {};
+    function img(mk) { var im = IMG_[mk]; if (!im) { im = new Image(); im.src = 'assets/ambush_v3/' + mk + '.webp'; IMG_[mk] = im; } return im; }
+    Object.keys(SPEC).forEach(img);
+    function idxFor(mk, f, cv) {
+      var S = SPEC[mk];
+      if (mk === 'AOIB') {
+        var t = Math.max(0, f) / 36 * 1735, acc = 0;
+        for (var i = 0; i < S.ms.length; i++) { acc += S.ms[i]; if (t < acc) return i; }
+        return S.ms.length - 1;
+      }
+      var k = Math.floor(f + 1e-6);
+      return Math.max(0, Math.min(S.n - 1, k));
+    }
+    root.FFF_AMBSTORY = function (g, cv, mk, f, view, q, CW, CH, RS) {
+      try {
+        var S = SPEC[mk]; if (!S || view !== 'side') return;
+        if (!/^bully2/.test(String(q && q.id || ''))) return;
+        var im = img(mk); if (!im.complete || !im.naturalWidth) return;
+        var i = idxFor(mk, f, cv), w = S.w, h = 300;
+        g.save(); g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH);
+        g.imageSmoothingEnabled = true;
+        g.drawImage(im, (i % COLS) * w, Math.floor(i / COLS) * h, w, h, S.dx, S.dy, w * SC, h * SC);
+        g.restore();
+        cv.dataset.ambstory = mk + ':' + i;
+      } catch (e) {}
+    };
+  })();
   root.FFF_AMB2 = { play: play, rig: rig, grunt: ambGrunt, gruntBuf: gruntBuf, gruntKind: gruntKind, gruntBufs: GRUNT_BUF };
   ev('world:amb2f:ready');
 } catch (eT) { try { ev('world:amb2f:err:' + (eT && eT.message)); } catch (e2) {} } })();
