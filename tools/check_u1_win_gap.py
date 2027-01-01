@@ -133,16 +133,17 @@ def capture(page, port, branch, side, extra=False):
                 elif elapsed>8.0 and 'late' not in grabbed and not grabbed:
                     key='late'
             else:
-                if elapsed>.9 and 'silent' not in grabbed:
+                if elapsed>.25 and 'silent' not in grabbed:
                     key='silent'
             if key:
                 d=page.evaluate(info_js)
                 path=os.path.join(OUT_DIR, f'{name}_{key}.png')
                 page.screenshot(path=path)
                 d['path']=path
+                d['branch']=branch
                 grabbed[key]=d
                 print(name,key,'captured',flush=True)
-                if branch=='silent' or key=='enemy':
+                if branch=='silent' or key in ('hero','late'):
                     break
         elif first is not None:
             break
@@ -174,7 +175,7 @@ def check_win(name, d):
         problems.append('enemy shadows are missing')
     for key in ('ryo', 'aoi', 'lie', 'bubble'):
         item = d.get(key)
-        if key == 'bubble' and not item:
+        if key == 'bubble' and not item and d.get('branch') != 'silent':
             problems.append('speech bubble is missing')
         if item:
             x, y, w, h = item['rect']
@@ -187,11 +188,18 @@ def check_win(name, d):
         lx, ly = d['lie']['rect'][:2]
         if abs(x-lx) > 4 or abs(y-ly) > 20:
             problems.append('enemy shadow does not follow the enemy')
+    if d.get('branch') == 'silent' and d.get('bubble'):
+        problems.append('silent win displayed a speech bubble')
     if d.get('bubble'):
         bx, by, bw, bh = d['bubble']['rect']
-        lx, ly, lw, lh = d['lie']['rect']
-        if not (bx <= lx+lw and bx+bw >= lx and 0 <= ly-(by+bh) <= 40):
-            problems.append('speech bubble is not directly above the enemy')
+        speaker = {'RYO': 'ryo', 'AOI': 'aoi'}.get(d['bubble'].get('name'), 'lie')
+        target = d.get(speaker)
+        if not target:
+            problems.append('speech bubble speaker is missing')
+        else:
+            lx, ly, lw, lh = target['rect']
+            if not (bx <= lx+lw and bx+bw >= lx and 0 <= ly-(by+bh) <= 50 and (speaker != 'lie' or ly-(by+bh) <= 40)):
+                problems.append('speech bubble is not directly above its speaker')
     if problems:
         raise AssertionError(name + ': ' + '; '.join(problems))
     return vertical, distance
@@ -255,6 +263,8 @@ def main():
                         grabbed = capture(page, port, *cases[case])
                         if not grabbed:
                             raise AssertionError('no win still captured')
+                        if cases[case][0] == 'voiced' and not ('enemy' in grabbed and 'hero' in grabbed):
+                            raise AssertionError('voiced win did not show both enemy and hero bubbles')
                         for d in grabbed.values():
                             vertical, distance = check_win(case, d)
                             print(f'PASS {case}: {vertical:.1f} world units ahead, distance {distance:.1f}', flush=True)

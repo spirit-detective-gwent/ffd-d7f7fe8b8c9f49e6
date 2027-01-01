@@ -88388,6 +88388,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var SCN = '#wdlg.on,#game.on,#result.on,#wpause.on,#wrest.on,#wban.on,#wspot.on,#wlvc.on,#eatg.on,.eatg.on,#title.on,#cf-tut-modal';
   function owned() { var st = document.getElementById('nqsting');
     if (st) { st.hpT = st.hpT || now(); if (now() - st.hpT < 12000) return 'sting'; }
+    if (W.u1WinHold) return 'win'; /* The win scene owns input until its camera drift has ended. */
     if (document.querySelector(SCN)) return 'dom'; if (W.fading || W.pan || W.paused) return 'w';
     /* soft owners (a scripted walk, an action clip, a cut runner): trusted for 30 s, then the lock goes anyway */
     if (W.cutRun || W.snk || (W.ryo && (W.ryo.actMove || W.ryo.act)) || (W.aoi && W.aoi.actMove) || (W.path && W.path.length && W.cut)) return 'soft'; return ''; }
@@ -136431,7 +136432,8 @@ function finish(){
   if(!run || run.hold) return;
   run.hold=true;
   if(run.raf) cancelAnimationFrame(run.raf);
-  try{ layout(); renderClip(run.spec, 99); }catch(e){}
+  try{ layout(); fitWinGrade(); renderClip(run.spec, 99); }catch(e){}
+  gradeImpact({time:99,hitStopMs:0});
 }
 /* Keep the final stamp on screen until the pose card fades out, then fade it with the card. */
 function watchPose(){
@@ -136462,6 +136464,58 @@ function fadeOut(ms){
   var mine=run; setTimeout(function(){ if(run===mine) stop(); }, d+50);
 }
 function sndReady(name){ try{ var A=root.AUDIO; return !!(A && A.st && A.st.buf && A.st.buf[name]); }catch(e){ return false; } }
+var impactPeaks=new WeakMap();
+function gradeImpactTime(spec){ return spec.g==='S' ? spec.hits[spec.hits.length-1] : spec.hits[0]; }
+function playNormalizedStamp(name){
+  var AU=root.AUDIO, A=AU&&AU.st, c=A&&A.ctx;
+  try{
+    if(!A||!A.sfxOn||(root.ST&&root.ST.set&&root.ST.set.fx===false)) return null;
+    var b=A.buf&&A.buf[name];
+    if(!c||!b){ AU.play(name,{gain:1}); return null; }
+    var peak=impactPeaks.get(b);
+    if(peak==null){
+      peak=0;
+      for(var ch=0;ch<b.numberOfChannels;ch++){
+        var data=b.getChannelData(ch);
+        for(var i=0;i<data.length;i++){var v=Math.abs(data[i]);if(v>peak)peak=v;}
+      }
+      impactPeaks.set(b,peak);
+    }
+    var src=c.createBufferSource(), gain=c.createGain();
+    src.buffer=b;
+    var volume=(A.sfxVol==null?1:A.sfxVol);
+    gain.gain.value=(peak>0 ? Math.pow(10,-1/20)/peak : 1)*volume;
+    src.connect(gain); gain.connect(c.destination);
+    src.onended=function(){try{src.disconnect();gain.disconnect();}catch(e){}};
+    src.start(c.currentTime);
+    return src;
+  }catch(e){ try{AU.play(name,{gain:0.28});}catch(e2){} return null; }
+}
+function fitWinGrade(){
+  if(!run||!run.opt||typeof run.opt.band!=='function'){
+    if(cv) cv.style.clipPath='';
+    return false;
+  }
+  var band=run.opt.band();
+  if(!band) return false;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var top=-143,bottom=105;
+  var avail=Math.max(40,band.bottom-band.top);
+  var base=S/dpr;
+  var k=Math.min(base,avail/(bottom-top));
+  S=k*dpr;
+  PIV={x:window.innerWidth*.5*dpr,y:((band.top+band.bottom)*.5-(top+bottom)*.5*k)*dpr};
+  cv.style.clipPath='inset('+Math.max(0,band.top).toFixed(1)+'px 0 '+Math.max(0,window.innerHeight-band.bottom).toFixed(1)+'px 0)';
+  cv.dataset.bandTop=band.top.toFixed(1); cv.dataset.bandBottom=band.bottom.toFixed(1); cv.dataset.band=band.id;
+  return true;
+}
+function gradeImpact(info){
+  if(!run||run.impacted)return;
+  run.impacted=true;
+  if(run.opt&&typeof run.opt.onImpact==='function'){
+    try{run.opt.onImpact(Object.assign({hero:run.spec.hero,grade:run.spec.g},info||{}));}catch(e){setTimeout(function(){throw e;},0);}
+  }
+}
 function start(opt){
   var g=opt.grade, hero=opt.hero==='aoi'?'aoi':'ryo';
   if(!SPEC[hero][g]) return null;
@@ -136477,22 +136531,47 @@ function start(opt){
     if(!sndReady(snd) && waited<600){ waited+=25; setTimeout(go,25); return; }
     pending=null;
     ensureCanvas();
-    run={spec:spec, piv:opt.piv||null};
+    run={spec:spec, piv:opt.piv||null, opt:opt, impacted:false};
+    var synced=typeof opt.onImpact==='function';
+    var impact=gradeImpactTime(spec);
+    var pre=synced ? Math.max(0,(opt.leadMs||0)/1000-impact) : 0;
+    var hitStop=synced ? Math.max(60,Math.min(90,opt.hitStopMs||75)) : 0;
     layout();
-    if(run.piv){ PIV.x=run.piv.x; PIV.y=run.piv.y; if(PIV.x<120*S) PIV.x=120*S; if(PIV.x>W-120*S) PIV.x=W-120*S; if(PIV.y<135*S) PIV.y=135*S; if(PIV.y>H-120*S) PIV.y=H-120*S; }
+    if(!fitWinGrade() && run.piv){ PIV.x=run.piv.x; PIV.y=run.piv.y; if(PIV.x<120*S) PIV.x=120*S; if(PIV.x>W-120*S) PIV.x=W-120*S; if(PIV.y<135*S) PIV.y=135*S; if(PIV.y>H-120*S) PIV.y=H-120*S; }
     cv.style.transition='none'; cv.style.opacity='1';
     cv.style.display='block';
-    var t0=performance.now();
-    try{ root.AUDIO.play(snd,{gain:0.28}); }catch(e){}
+    var t0=performance.now(), mineRun=run, soundStarted=false;
+    function startSound(){
+      if(soundStarted)return;
+      soundStarted=true;
+      if(synced) playNormalizedStamp(snd);
+      else {try{ root.AUDIO.play(snd,{gain:0.28}); }catch(e){}}
+    }
+    if(pre<=0)startSound();
     try{ root.FFF_UI.ev('u1grade:'+hero+':'+g); }catch(e){}
     function frame(now){
-      if(!run || run.hold) return;
-      var t=(now-t0)/1000;
+      if(!run || run!==mineRun || run.hold) return;
+      var clock=Math.max(now,t0);
+      var frozen=run.hitAt!=null ? Math.min(hitStop,Math.max(0,clock-run.hitAt)) : 0;
+      var t=(clock-t0-frozen)/1000-pre;
       layout();
-      if(run.piv){ PIV.x=run.piv.x; PIV.y=run.piv.y; if(PIV.x<120*S) PIV.x=120*S; if(PIV.x>W-120*S) PIV.x=W-120*S; if(PIV.y<135*S) PIV.y=135*S; if(PIV.y>H-120*S) PIV.y=H-120*S; }
-      renderClip(spec,t);
-      run.raf=requestAnimationFrame(frame);
+      if(!fitWinGrade() && run.piv){ PIV.x=run.piv.x; PIV.y=run.piv.y; if(PIV.x<120*S) PIV.x=120*S; if(PIV.x>W-120*S) PIV.x=W-120*S; if(PIV.y<135*S) PIV.y=135*S; if(PIV.y>H-120*S) PIV.y=H-120*S; }
+      if(t<0){
+        ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+      }else{
+        startSound();
+        renderClip(spec,t);
+      }
+      if(synced){
+        if(typeof opt.onTimeline==='function')opt.onTimeline((t-impact)*1000);
+        if(!run.impacted && t>=impact){
+          run.hitAt=clock;
+          gradeImpact({time:t,hitStopMs:hitStop});
+        }
+      }
+      if(run&&run===mineRun)run.raf=requestAnimationFrame(frame);
     }
+    if(synced){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);}
     run.raf=requestAnimationFrame(frame);
     run.mo=opt.manualFade ? null : watchPose();
     })();
@@ -136805,6 +136884,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     S.bubEl = el;
     function pos() {
       if (!S.bubEl || !S.bubEl.isConnected) return;
+      if (who === 'ryo' || who === 'aoi') {
+        var speaker = typeof WB().actorSp === 'function' ? WB().actorSp(who) : null;
+        if (speaker && speaker.el) targetEl = speaker.el;
+      } else if (S.lieEl) targetEl = S.lieEl;
       var tr = targetEl && targetEl.getBoundingClientRect ? targetEl.getBoundingClientRect() : null;
       var br = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
       var lying = !!(targetEl && targetEl.classList && targetEl.classList.contains('wlie'));
@@ -136827,18 +136910,26 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       }
       var bw = br.width, bh = br.height;
       var left = Math.max(10, Math.min(vw - bw - 10, tx - bw / 2));
-      var bottom = tyTop - 16;
-      var W0 = WB().W || {}, lowest = tyBot;
+      var baseBottom = tyTop - 16, bottom = baseBottom;
+      var W0 = WB().W || {}, maxNudge = 12;
       [W0.ryo && W0.ryo.el, W0.aoi && W0.aoi.el, S.lieEl].forEach(function (e) {
-        if (!e || !e.isConnected) return;
+        if (!e || !e.isConnected || e === targetEl) return;
         var r = e.getBoundingClientRect();
         if (!r.width || !r.height) return;
-        lowest = Math.max(lowest, r.bottom);
-        if (left < r.right + 6 && left + bw > r.left - 6) bottom = Math.min(bottom, r.top - 16);
+        var inset = e === S.lieEl ? 0 : r.width * .22;
+        var overlapX = left < r.right - inset && left + bw > r.left + inset;
+        var overlapY = r.top < baseBottom && r.bottom > baseBottom - bh;
+        if (overlapX && overlapY) {
+          var nudge = Math.max(0, Math.min(maxNudge, baseBottom - (r.top - 8)));
+          bottom = Math.min(bottom, baseBottom - nudge);
+        }
       });
       var top = bottom - bh, below = false, hudB = 108;
       try { var ws = document.getElementById('wstat'); if (ws) hudB = Math.max(hudB, ws.getBoundingClientRect().bottom + 10); } catch (e) {}
-      if (top < hudB && lowest + 16 + bh <= vh - 12) { top = lowest + 16; below = true; }
+      if (top < hudB) {
+        if (tyBot + 16 + bh <= vh - 12 && tyBot > hudB) { top = tyBot + 16; below = true; }
+        else top = hudB;
+      }
       top = Math.max(8, Math.min(vh - bh - 12, top));
       el.classList.toggle('below', below);
       el.style.left = Math.round(left) + 'px';
@@ -136912,6 +137003,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   function cleanup() {
     S.tok++; S.active = false;
+    if (S.clearImpactCamera) { S.clearImpactCamera(); S.clearImpactCamera = null; }
     S.timers.forEach(function (t) { clearTimeout(t); }); S.timers = [];
     S.rafs.forEach(function (r) { cancelAnimationFrame(r); }); S.rafs = [];
     S.audioNodes.forEach(function (n) { try { n.stop(0); } catch (e) {} }); S.audioNodes = [];
@@ -137153,19 +137245,9 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
     function runExchange() {
       if (myTok !== S.tok) return;
-      if (!voiced) {
-        playHeroPose(finHero, 0, 135, true, ex);
-        easePartnerIdle(otherHero);
-      } else {
-        var gRow = { S: 1, A: 2, B: 3, C: 4 }[grade.k] || 3;
-        playHeroPose('ryo', gRow, 85, true, ex);
-        playHeroPose('aoi', gRow, 85, true, ex);
-      }
-      if (!pair) { addTimer(function () { if (myTok === S.tok) startDriftAndResults(); }, 580); return; }
-      function lineTime(text, url) {
-        if (voiced) return playMp3(url, 0.94);
-        return new Promise(function (resolve) { addTimer(resolve, 1600 + 45 * Array.from(String(text)).length); });
-      }
+      /* Silent wins go straight to the win screen, without speech bubbles. */
+      if (!voiced || !pair) { startDriftAndResults(); return; }
+      function lineTime(text, url) { return playMp3(url, 0.94); }
       var foeUrl = 'voice_pack/defeat_vo/' + lastFoe + '/pair_' + pair.n + '.mp3';
       var heroUrl = 'voice_pack/battle_v2/trash/' + pair.who + '/' + pair.clip + '.mp3';
       showBubble(lastFoe, pair.foe, le);
@@ -137185,6 +137267,205 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       });
     }
 
+        /* Zero-based key frames for each approved pose: Settle, S, A, B, C. */
+    var WIN_POSE_KEY = {
+      ryo: [1, 2, 0, 0, 1],
+      aoi: [1, 2, 1, 3, 1]
+    };
+    var syncRow = voiced ? ({ S: 1, A: 2, B: 3, C: 4 }[grade.k] || 3) : 0;
+    var syncMs = voiced ? 85 : 110;
+    var syncActors = (voiced ? ['ryo', 'aoi'] : [finHero]).map(function (who) {
+      return { who: who, row: syncRow, key: WIN_POSE_KEY[who][syncRow], current: -1, el: null };
+    });
+    var syncLead = Math.max.apply(null, syncActors.map(function (a) { return a.key * syncMs; }));
+    var stampImpacted = false, stampHitAt = -1, driftDone = false, releasePending = false;
+    var impactFx = null;
+
+    function syncFreeze(now) {
+      return stampHitAt < 0 ? 0 : Math.min(75, Math.max(0, now - stampHitAt));
+    }
+    function setSyncPose(a, col) {
+      if (a.current === col) return;
+      var sheet = poseSheet(a.who);
+      if (!sheet.ready) return;
+      if (!a.el) {
+        var spr = (typeof WB().actorSp === 'function') ? WB().actorSp(a.who) : (a.who === 'ryo' ? WB().W.ryo : WB().W.aoi);
+        if (!spr || !spr.el) return;
+        a.el = spr.el;
+        spr.flip = false;
+        spr.dir = (a.row === 1 || (a.who === 'ryo' && a.row === 2)) ? 3 : 0;
+        spr.u1WinPose = true;
+        S.poseSaved.push({ spr: spr, el: a.el, bg: a.el.style.backgroundImage, bs: a.el.style.backgroundSize, bp: a.el.style.backgroundPosition, mirrored: false, scale: a.el.style.scale });
+      }
+      var w = a.el.offsetWidth || (WB().SPW || 56), h = a.el.offsetHeight || (WB().SPH || 74);
+      if (a.el.isConnected) spriteBg(a.el, 'url(world/' + a.who + '_u1win.webp?v=frontback7)', (w * 4) + 'px ' + (h * 5) + 'px', (-col * w) + 'px ' + (-a.row * h) + 'px');
+      a.current = col;
+    }
+    function onGradeTimeline(relativeMs) {
+      if (myTok !== S.tok) return;
+      if (relativeMs < 0) {
+        syncActors.forEach(function (a) {
+          if (!a.key) return;
+          var remaining = Math.floor((relativeMs + a.key * syncMs) / syncMs);
+          if (relativeMs >= -a.key * syncMs) setSyncPose(a, Math.max(0, Math.min(a.key - 1, remaining)));
+        });
+      } else if (stampImpacted) {
+        syncActors.forEach(function (a) {
+          setSyncPose(a, Math.min(3, a.key + Math.floor(relativeMs / syncMs)));
+        });
+      }
+      placeResultRewards();
+    }
+    function clearImpactCamera() {
+      if (!impactFx) return;
+      var f = impactFx; impactFx = null;
+      if (f.raf) cancelAnimationFrame(f.raf);
+      f.el.style.scale = f.scale;
+      f.el.style.translate = f.translate;
+      f.el.style.transformOrigin = f.origin;
+    }
+    S.clearImpactCamera = clearImpactCamera;
+
+    /* Single trigger for the synchronized stamp impact. */
+    function onGradeStampImpact(info) {
+      if (myTok !== S.tok || stampImpacted) return;
+      stampImpacted = true;
+      stampHitAt = performance.now();
+      syncActors.forEach(function (a) { setSyncPose(a, a.key); });
+      syncActors.forEach(function (a) {
+        if (!a.el) {
+          poseSheet(a.who).promise.then(function () {
+            if (myTok === S.tok && S.active && !a.el) setSyncPose(a, a.key);
+          });
+        }
+      });
+      var wv = document.getElementById('wv');
+      var reduced = false;
+      try { reduced = !!(root.ST && root.ST.set && (root.ST.set.rm || root.ST.set.shake === false)); } catch (e) {}
+      if (wv) {
+        clearImpactCamera();
+        var pts = ['ryo', 'aoi'].map(function (who) {
+          var sp = WB().actorSp ? WB().actorSp(who) : null;
+          return sp && sp.el ? sp.el.getBoundingClientRect() : null;
+        }).filter(function (r) { return r && r.width; });
+        var vr = wv.getBoundingClientRect();
+        var fx = vr.width / 2, fy = vr.height * .7;
+        if (pts.length) {
+          fx = pts.reduce(function (n, r) { return n + r.left + r.width / 2; }, 0) / pts.length - vr.left;
+          fy = pts.reduce(function (n, r) { return n + r.top + r.height / 2; }, 0) / pts.length - vr.top;
+        }
+        var f = { el: wv, scale: wv.style.scale, translate: wv.style.translate, origin: wv.style.transformOrigin, raf: 0 };
+        impactFx = f;
+        wv.style.transformOrigin = fx.toFixed(1) + 'px ' + fy.toFixed(1) + 'px';
+        var start = stampHitAt;
+        function fxFrame(now) {
+          if (impactFx !== f) return;
+          if (myTok !== S.tok) { clearImpactCamera(); return; }
+          var el = Math.max(0, now - start);
+          if (el >= 620) { clearImpactCamera(); return; }
+          var push;
+          if (el < 75) push = 1;
+          else {
+            var q = Math.min(1, (el - 75) / 545);
+            push = 1 - q * q * (3 - 2 * q);
+          }
+          var shake = el < 240 ? (1 - el / 240) : 0;
+          var dx = reduced ? 0 : Math.cos(el / 240 * Math.PI * 6) * 4 * shake;
+          var dy = reduced ? 0 : Math.sin(el / 240 * Math.PI * 5) * 2.5 * shake;
+          f.el.style.scale = String(1 + (reduced ? .015 : .055) * push);
+          f.el.style.translate = dx.toFixed(2) + 'px ' + dy.toFixed(2) + 'px';
+          f.raf = requestAnimationFrame(fxFrame);
+        }
+        fxFrame(start);
+      }
+      placeResultRewards();
+      S.lastImpact = { grade: grade.k, branch: voiced ? 'voiced' : 'silent', time: stampHitAt,
+        poses: syncActors.map(function (a) { return { who: a.who, row: a.row, frame: a.current + 1 }; }) };
+      try { root.dispatchEvent(new CustomEvent('u1win:stamp-impact', { detail: S.lastImpact })); } catch (e) {}
+    }
+
+    var lastGradeBand = null;
+    function resultBands() {
+      var vw = innerWidth, vh = innerHeight, hud = 104;
+      var obstacles = [], enemy = null, heroTop = vh, heroBottom = 0;
+      ['ryo', 'aoi'].forEach(function (who) {
+        var sp = WB().actorSp ? WB().actorSp(who) : null;
+        if (!sp || !sp.el || !sp.el.isConnected) return;
+        var r = sp.el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var head = /_u1win\.webp/.test(sp.el.style.backgroundImage || '') ? winHead(poseSheet(who), sp.el) : null;
+        heroTop = Math.min(heroTop, r.top + (head ? r.height * head[1] : 0));
+        heroBottom = Math.max(heroBottom, r.bottom);
+      });
+      if (S.lieEl && S.lieEl.isConnected) {
+        var er = S.lieEl.getBoundingClientRect();
+        enemy = { top: er.top, bottom: er.bottom };
+        (S.lieEl.ambSh || []).forEach(function (sh) {
+          if (!sh.isConnected) return;
+          var sr = sh.getBoundingClientRect();
+          enemy.top = Math.min(enemy.top, sr.top);
+          enemy.bottom = Math.max(enemy.bottom, sr.bottom);
+        });
+      }
+      if (heroTop === vh) { heroTop = vh * .72; heroBottom = vh * .84; }
+      var bands = [];
+      if (enemy) {
+        bands.push({ id: 'above', top: hud, bottom: enemy.top - 8 });
+        bands.push({ id: 'middle', top: enemy.bottom + 10, bottom: heroTop - 8 });
+      } else bands.push({ id: 'middle', top: hud, bottom: heroTop - 8 });
+      bands.push({ id: 'below', top: heroBottom + 12, bottom: vh - 12 });
+      var bubble = document.querySelector('#wcomment.u1winbub');
+      if (bubble) {
+        var br = bubble.getBoundingClientRect();
+        if (br.width && br.height) obstacles.push([br.top - 12, br.bottom + 12]);
+      }
+      obstacles.forEach(function (o) {
+        var next = [];
+        bands.forEach(function (b) {
+          if (o[1] <= b.top || o[0] >= b.bottom) { next.push(b); return; }
+          if (o[0] > b.top) next.push({ id: b.id, top: b.top, bottom: o[0] });
+          if (o[1] < b.bottom) next.push({ id: b.id, top: o[1], bottom: b.bottom });
+        });
+        bands = next;
+      });
+      return bands.filter(function (b) { return b.bottom > b.top; });
+    }
+    function gradeStampBand() {
+      var bands = resultBands(), best = null, bestScore = -1;
+      bands.forEach(function (b) {
+        var score = b.bottom - b.top;
+        /* The area above the enemy grows as the camera returns to the heroes. */
+        if (b.id === 'above') score *= 1.3;
+        if (b.id === lastGradeBand) score *= 1.15;
+        if (score > bestScore) { best = b; bestScore = score; }
+      });
+      if (best) lastGradeBand = best.id;
+      return best;
+    }
+    function placeResultRewards() {
+      if (!S.resEl) return;
+      var gb = lastResultGradeBand || gradeStampBand();
+      var bands = resultBands();
+      var choices = bands.filter(function (b) {
+        return !gb || b.bottom <= gb.top || b.top >= gb.bottom;
+      });
+      choices.sort(function (a, b) {
+        function rank(x) {
+          var need = 88, h = x.bottom - x.top;
+          return (h >= need ? 1000 : 0) + (x.id === 'middle' ? 100 : 0) + h;
+        }
+        return rank(b) - rank(a);
+      });
+      var b = choices[0];
+      if (!b) return;
+      var horizontal = b.bottom - b.top < 90;
+      S.resEl.style.flexDirection = horizontal ? 'row' : 'column';
+      var w = S.resEl.offsetWidth || 120, h = S.resEl.offsetHeight || (horizontal ? 40 : 88);
+      S.resEl.style.left = Math.round((innerWidth - w) / 2) + 'px';
+      S.resEl.style.top = Math.round(Math.max(b.top, (b.top + b.bottom - h) / 2)) + 'px';
+    }
+    var lastResultGradeBand = null;
+
     function startDriftAndResults() {
       if (myTok !== S.tok) return;
       try { if (typeof WB().wTrack === 'function' && root.AUDIO && root.AUDIO.music) root.AUDIO.music(WB().wTrack(), { outFade: 1.2, fadeIn: 1.2 }); } catch (e) {}
@@ -137196,7 +137477,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var tD0 = performance.now();
       function driftFrame(now) {
         if (myTok !== S.tok) return;
-        var u = Math.min(1, (now - tD0) / 1000);
+        var u = Math.min(1, Math.max(0, (now - tD0 - syncFreeze(now)) / 1000));
         var z = closeZ + (Math.min(1, closeZ) - closeZ) * (1 - Math.pow(1 - u, 2.6));
         setZoomCam(midX, midY, z, 0.5);
         if (u < 1) addRaf(requestAnimationFrame(driftFrame));
@@ -137209,15 +137490,29 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
             var v = Math.min(1, Math.max(0, (t - tBack) / 800)), e = v * v * (3 - 2 * v);
             setZoomCam(midX + (WB().W.ryo.x - midX) * e, midY + (WB().W.ryo.y - midY) * e, backZ + (1 - backZ) * e, 0.5 + 0.05 * e);
             if (v < 1) addRaf(requestAnimationFrame(backFrame));
-            else { WB().W.u1WinCamHold = false; if (typeof WB().camera === 'function') WB().camera(true); }
+            else { driftDone = true; WB().W.u1WinCamHold = false; if (typeof WB().camera === 'function') WB().camera(true); if (releasePending) finishAndRelease(); }
           }
           addRaf(requestAnimationFrame(backFrame));
         }
       }
       addRaf(requestAnimationFrame(driftFrame));
       var gInfo = null;
-      try { if (root.FFF_U1_GRADE && root.FFF_U1_GRADE.start) gInfo = root.FFF_U1_GRADE.start({ grade: grade.k, hero: finHero, piv: { x: pivX, y: pivY }, manualFade: true }); } catch (e) {}
-      addTimer(function () { if (myTok === S.tok && S.lieEl) S.lieEl.classList.add('out'); }, 480);
+      if (!voiced) easePartnerIdle(otherHero);
+      try {
+        if (root.FFF_U1_GRADE && root.FFF_U1_GRADE.start) gInfo = root.FFF_U1_GRADE.start({
+          grade: grade.k, hero: finHero, piv: { x: pivX, y: pivY }, manualFade: true,
+          leadMs: syncLead, hitStopMs: 75,
+          band: function () { lastResultGradeBand = gradeStampBand(); return lastResultGradeBand; },
+          onTimeline: onGradeTimeline, onImpact: onGradeStampImpact
+        });
+      } catch (e) {}
+      addTimer(function () {
+        if (myTok === S.tok && !stampImpacted) {
+          onGradeStampImpact({ fallback: true });
+          onGradeTimeline(400);
+        }
+      }, gInfo ? 3000 : 0);
+      if (S.lieEl) S.lieEl.classList.add('out');
       var resEl = document.createElement('div'); resEl.id = 'u1WinRes';
       resEl.style.left = Math.max(24, Math.min(innerWidth - 170, Math.round(pivX - 72 * sc))) + 'px';
       resEl.style.top = Math.min(innerHeight - 135, Math.round(pivY + 102 * sc)) + 'px';
@@ -137276,6 +137571,9 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
 
     function finishAndRelease() {
+      if (myTok !== S.tok) return;
+      if (!driftDone) { releasePending = true; return; }
+      clearImpactCamera();
       S.active = false; restoreHeroPoses(); hideBubble();
       if (S.resEl) { S.resEl.remove(); S.resEl = null; }
       if (S.lieEl) { try { (S.lieEl.ambSh || []).forEach(function (sh) { sh.remove(); }); S.lieEl.remove(); } catch (e) {} S.lieEl = null; }
@@ -137289,7 +137587,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
   }
 
-  root.FFF_U1_WIN = { preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST }; } };
+  root.FFF_U1_WIN = { preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST, lastImpact: S.active || S.lastImpact ? S.lastImpact || null : null }; } };
 })(window);
 
 </script>
