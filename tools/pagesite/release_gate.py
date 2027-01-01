@@ -1125,6 +1125,18 @@ def run_build_checks(root, args):
     else:
         rows.append(Row('FAIL', 'sota_hall_presence_check', 'tools/scene_check/sota_hall_presence_check.py missing', 0, 0, 1))
 
+    # Dec 31 2026 (GG-446): one win-voice system, the paired KO exchange.
+    vvs = os.path.join(root, 'tools', 'scene_check', 'victory_voice_single_check.py')
+    if os.path.exists(vvs):
+        rows.append(run_checker('victory_voice_single_check', [py, vvs, '--site', root], root, 1200, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'victory_voice_single_check', 'tools/scene_check/victory_voice_single_check.py missing', 0, 0, 1))
+
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.
     ffx = os.path.join(root, 'tools', 'voice_check', 'ffx_silence_check.py')
