@@ -1,6 +1,6 @@
 # Battle voice pack v2 — wiring notes (Dec 26, 2026)
 
-Complete pack: **354 / 354** clips. Branch `ref/battle-voice-pack-v2`, folder `voice_pack/battle_v2/`.
+Complete pack: **334** clips remain from the original 354 / 354 pack; the 20 random victory-pool clips were removed on Dec 31, 2026. Branch `ref/battle-voice-pack-v2`, folder `voice_pack/battle_v2/`.
 Shipped audio is the 48 kbps mono 48 kHz MP3 of every clip. The 48 kHz mono WAV masters (peak −1 dBFS) stay on the voice workstation and are not in this branch.
 `manifest.json` lists every clip with its group, speaker, text, source key, trigger, duration and transcription check. `LINE_LIST.md` is the same list in readable form.
 
@@ -10,8 +10,8 @@ Shipped audio is the 48 kbps mono 48 kHz MP3 of every clip. The 48 kHz mono WAV 
 |---|---:|---|
 | `signature/ryo/` | 3 | Ryo signature callouts: `ryo_sig_ember_breaker`, `ryo_sig_detention_slip`, `ryo_sig_hundred_fist_barrage` |
 | `signature/aoi/` | 3 | Aoi signature callouts: `aoi_sig_hundred_petal_cut`, `aoi_sig_five_step_cut`, `aoi_sig_wildfire_rush` |
-| `battle/ryo/` | 51 | Ryo pools: 10 each of start, kiai (grunts), taunt, hurt, victory, plus legacy `ryo_ember_breaker` |
-| `battle/aoi/` | 51 | Aoi pools: 10 each of start, kiai (grunts), taunt, hurt, victory, plus legacy `aoi_special_strike` |
+| `battle/ryo/` | 41 | Ryo pools: 10 each of start, kiai (grunts), taunt, hurt, plus legacy `ryo_ember_breaker` |
+| `battle/aoi/` | 41 | Aoi pools: 10 each of start, kiai (grunts), taunt, hurt, plus legacy `aoi_special_strike` |
 | `trash/ryo/` | 12 | Ryo card trash-talk: `ryo_trash_hi_01..06` (VLINE.ryo.hi), `ryo_trash_lo_01..06` (VLINE.ryo.lo) |
 | `trash/aoi/` | 12 | Aoi card trash-talk: `aoi_trash_hi_01..06` (VLINE.aoi.hi), `aoi_trash_lo_01..06` (VLINE.aoi.lo) |
 | `duo/ryo/` | 6 | `duo_trash_01..03_ryo` (VDUO n, Ryo half) and `duo_gouki_fierce/strategic/balanced_ryo` (GK_CAP) |
@@ -19,7 +19,7 @@ Shipped audio is the 48 kbps mono 48 kHz MP3 of every clip. The 48 kHz mono WAV 
 | `enemy/trash_talk/` | 22 | Regular enemy battle trash-talk, 2 each: bully1–4, tut1–3, hollow, drum, paint, hall_mon (Saeki) |
 | `enemy/defeat/` | 44 | Regular enemy defeat lines, 4 each (LW.<enemy>[0..3]) for the same 11 enemies |
 | `enemy/hero_reply/` | 64 | Ryo/Aoi KO replies: `{hero}_reply_{kind}_{rank}`, kind = threat, excuse, plea, insult, callout, daze, pride, surrender; rank = C, B, A, S |
-| `enemy/grunts/` | 28 | Enemy grunts `{enemy}_grunt_attack_NN` / `{enemy}_grunt_hurt_NN`: hall_mon and gouki 3+3 each; mb_cafe, mb_art, mb_field, mb_lib 2+2 each |
+| `enemy/grunts/` | 24 | Enemy grunts `{enemy}_grunt_attack_NN` / `{enemy}_grunt_hurt_NN`: hall_mon and gouki 3+3 each; mb_cafe, mb_art, mb_field 2+2 each; mb_lib old grunts removed Dec 31 |
 | `subboss/defeat/` | 8 | `{mb}_defeat_vs_{lead}` for mb_field (Bandō), mb_cafe (Kurata), mb_art (Mai), mb_lib (Mizuno); lead = ryo or aoi (MKO) |
 | `subboss/hero_reply/` | 32 | `{mb}_reply_{hero}_{rank}` (KOMKO) |
 | `subboss_boss/trash_talk/` | 11 | Sub-boss/boss battle trash-talk: 2 each for mb_field, mb_cafe, mb_art, mb_lib; 3 for gouki |
@@ -28,6 +28,8 @@ Shipped audio is the 48 kbps mono 48 kHz MP3 of every clip. The 48 kHz mono WAV 
 Enemy ids: `mb_field` = Bandō Rikiya, `mb_lib` = Mizuno Sho, `mb_cafe` = Kurata Tetsu, `mb_art` = Kurosawa Mai, `hall_mon` = Hall Monitor Saeki, `gouki` = Gōki Daimon.
 
 Mizuno and Bandō voices: Ernest approved close stock voices because their locked custom voices were rotated out. Mizuno = **Daniel - Steady Broadcaster** (`onwK4e9ZLuTAKqWW03F9`); Bandō = **Roger - Laid-Back, Casual, Resonant** (`CwhRBWXzGAHq8TQ4Fs17`). Any of these files can be swapped later without touching the rest.
+
+Dec 31 2026 update: Mizuno now uses **Mizuno Sho Voice Design** (PSormmknL8D1u39uN8sl) for mb_lib_defeat_vs_ryo, mb_lib_defeat_vs_aoi, mb_lib_trash_01 and mb_lib_trash_02. These spoken lines are unfiltered, like his Chapter 1 dialogue. The two defeat lines were re-recorded with a tired, defeated delivery and use ?v=mizvo2; the two trash-talk lines use ?v=mizvo1. The four unused stock mb_lib_grunt files were deleted. His approved monster-filtered attack grunts and mizuno_hurt_01..06 are unchanged. Bandō is unchanged.
 
 ## 2. Signature timing (Ernest)
 
@@ -41,27 +43,27 @@ Mizuno and Bandō voices: Ernest approved close stock voices because their locke
 
 ## 3. Expanded Ryo and Aoi battle pools
 
-- Each of Ryo and Aoi now has **10 kiai grunts + 10 lines each for Battle Start, Taunt, Hurt and Victory** (`battle/<hero>/`). Approved lines are kept; new lines fill each pool to 10.
-- Keep the v6.7.31 FFVII Remake 6-category rules unchanged, with no-repeat rotating pools:
+- Each of Ryo and Aoi now has **10 kiai grunts + 10 lines each for Battle Start, Taunt and Hurt** (`battle/<hero>/`). Approved lines are kept; new lines fill each pool to 10.
+- Keep the v6.7.31 FFVII Remake 5-category rules unchanged, with no-repeat rotating pools:
   - Battle Start 35%
   - Kiai 35%, 2.5 s cooldown
   - Taunt 30%, 25 s cooldown
   - Hurt 30%, 25 s cooldown
-  - Victory 40%
   - Special 100%, 25 s cooldown, signature cards only (`c.t === 'sig'`)
 - **8 s global gap** between spoken lines still applies.
-- Pool file names: some kept approved clips keep their old ids (for example `ryo_battle_start_1`, `ryo_taunt_eat_this`, `aoi_counter_open`, `aoi_hurt`, `aoi_victory`, `aoi_kiai_1`). Use the `category` field and `id_note` in `manifest.json` to build each pool rather than matching file-name patterns.
+- Pool file names: some kept approved clips keep their old ids (for example `ryo_battle_start_1`, `ryo_taunt_eat_this`, `aoi_counter_open`, `aoi_hurt`, `aoi_kiai_1`). Use the `category` field and `id_note` in `manifest.json` to build each pool rather than matching file-name patterns.
 
 ## 4. Card trash-talk and double moves
 
-- Card trash-talk (`trash/`): play the clip that matches the VLINE entry the game already picks (hi = comfortable win, lo = close win), same moment the text shows.
+- Card trash-talk (`trash/`): not played on story wins. The victory card shows the hero's comeback to the enemy's last words, spoken only as part of the KO exchange.
 - Double moves (`duo/`): `duo_trash_NN_ryo` then `duo_trash_NN_aoi` back to back, matching the VDUO pair shown. `duo_gouki_*_ryo` plays with the matching GK_CAP caption.
 
 ## 5. Regular enemy trash-talk and KO exchanges
 
 Regular enemies: bully1–4, tut1–3, hollow, drum, paint, hall_mon (Saeki).
 
-- **Paired trash-talk / KO exchanges trigger at 20% chance, with a 2-minute (120 s) cooldown shared across battles.**
+- **Paired KO exchanges trigger at 30% chance; mid-battle paired trash-talk triggers at 20%. Both share a 2-minute (120 s) cooldown across battles.**
+- **If a regular enemy's KO exchange misses or is on cooldown, the win is silent: show the victory card and play no victory line. The old 40% random 10-line victory pool and its clips were deleted on Dec 31, 2026, for both story and non-story practice fights.**
 - When an exchange triggers, both sides speak: the enemy line, then the hero's reply. Do not play one half alone.
 - Enemy battle trash-talk: `enemy/trash_talk/{enemy}_trash_01..02`.
 - KO exchange: the enemy defeat line `enemy/defeat/{enemy}_defeat_01..04` (LW.<enemy>[i]), followed by the hero reply `enemy/hero_reply/{hero}_reply_{kind}_{rank}`, where `kind` = LWK.<enemy>[i] (also stored as `kind` / `paired_reply` on each defeat clip in `manifest.json`) and `rank` is the battle rank C/B/A/S the game already uses for KOQ.

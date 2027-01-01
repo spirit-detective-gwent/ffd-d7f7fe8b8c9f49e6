@@ -11,8 +11,8 @@ Future approved voice additions are allowed; the removed clips must stay removed
 import json
 from pathlib import Path
 
-CH1_MP3_AFTER_FFX_CLEANUP = 1130  # 1182 - 52
-CH1_LINES_AFTER_FFX_CLEANUP = 1032  # 1084 - 52
+CH1_MP3_AFTER_FFX_CLEANUP = 1114  # 1182 - 52 - 16 unused Mizuno clips (Dec 31 2026)
+CH1_LINES_AFTER_FFX_CLEANUP = 1016  # 1084 - 52 - 16 unused Mizuno clips (Dec 31 2026)
 
 def check_ch1_voice_counts(root):
     root = Path(root)

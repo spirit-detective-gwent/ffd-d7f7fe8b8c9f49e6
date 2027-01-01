@@ -1441,7 +1441,15 @@ async def run(site, only, aoi=False):
                     oth = [c for c in cs if c['t'] not in ('atk', 'sig')]
                     c = (oth[0] if (step % 3 == 2 and oth) else (atk[0] if atk else cs[0]))
                     if c['t'] in ('atk', 'sig'):
-                        pt = await tap_sel(mech)
+                        target = mech
+                        if stage == 'mizuno':
+                            # Hitting the Spirit Crack breaks it and resets the Silence timer.
+                            # Keep the Crack up until Silence in the Stacks has actually fired,
+                            # then use the Crack as before. Fight rules are unchanged.
+                            lg_now = await evj(pg, LOG) or []
+                            if not any('Silence in the Stacks' in x for x in lg_now):
+                                target = '#mizBossHit'
+                        pt = await tap_sel(target)
                         if pt:
                             await tap(pg, *pt); await pg.wait_for_timeout(180)
                     await tap(pg, c['x'], c['y']); await pg.wait_for_timeout(450)

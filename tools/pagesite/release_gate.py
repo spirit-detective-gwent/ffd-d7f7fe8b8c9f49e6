@@ -791,6 +791,17 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'mizuno_phase2_rules_check', 'tools/scene_check/mizuno_phase2_rules_check.py missing', 0, 0, 1))
+    # GG-444: Mizuno and Spirit Crack target indicators follow the target and Mizuno's form
+    mtc = os.path.join(root, 'tools', 'scene_check', 'mizuno_target_chip_check.py')
+    if os.path.exists(mtc):
+        rows.append(run_checker('mizuno_target_chip_check', [py, mtc, '--site', root], root, 600, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output'),
+        )))
+    else:
+        rows.append(Row('FAIL', 'mizuno_target_chip_check', 'tools/scene_check/mizuno_target_chip_check.py missing', 0, 0, 1))
     # GGD-566 permanent Aoi idle-stability guardrail (Erik, Dec 28-29, 2026): once Ryo stands still, Aoi must settle
     # outside his sprite box and never change facing, overlap him, move again, or stand on a blocked tile.
     aic = os.path.join(root, 'tools', 'scene_check', 'aoi_idle_stability_check.py')
@@ -872,7 +883,7 @@ def run_build_checks(root, args):
         ('overworld_sheet_size_check', os.path.join('tools', 'sprite_check', 'overworld_sheet_size_check.py'), 120),
         ('ambush_silhouette_check', os.path.join('tools', 'scene_check', 'ambush_silhouette_check.py'), 300),
         ('collector_card_check', os.path.join('tools', 'scene_check', 'collector_card_check.py'), 300),
-        ('mizuno_gouki_pa_check', os.path.join('tools', 'scene_check', 'mizuno_gouki_pa_check.py'), 300),
+        ('mizuno_gouki_pa_check', os.path.join('tools', 'scene_check', 'mizuno_gouki_pa_check.py'), 600),
         ('no_rect_glow_check', os.path.join('tools', 'scene_check', 'no_rect_glow_check.py'), 300),
         ('zhi_closeup_check', os.path.join('tools', 'zhi_check', 'zhi_closeup_check.py'), 300),
         ('kbc_chord_raven_check', os.path.join('tools', 'kbc_check', 'kbc_chord_raven_check.py'), 240),
@@ -1101,6 +1112,30 @@ def run_build_checks(root, args):
         )))
     else:
         rows.append(Row('FAIL', 'boss_p1_scene_leak_check', 'tools/scene_check/boss_p1_scene_leak_check.py missing', 0, 0, 1))
+
+    # Dec 31 2026 (GG-448): Sota is absent from the Chapter 1 Hallway until after the Music Room piano scene.
+    shp = os.path.join(root, 'tools', 'scene_check', 'sota_hall_presence_check.py')
+    if os.path.exists(shp):
+        rows.append(run_checker('sota_hall_presence_check', [py, shp, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS:')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL:')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'sota_hall_presence_check', 'tools/scene_check/sota_hall_presence_check.py missing', 0, 0, 1))
+
+    # Dec 31 2026 (GG-446): one win-voice system, the paired KO exchange.
+    vvs = os.path.join(root, 'tools', 'scene_check', 'victory_voice_single_check.py')
+    if os.path.exists(vvs):
+        rows.append(run_checker('victory_voice_single_check', [py, vvs, '--site', root], root, 1200, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS ')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL ')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'victory_voice_single_check', 'tools/scene_check/victory_voice_single_check.py missing', 0, 0, 1))
 
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.

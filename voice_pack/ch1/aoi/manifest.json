@@ -8,10 +8,10 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 432,
+    "lines": 434,
     "mood_barks": 19,
     "wav": 442,
-    "mp3": 444,
+    "mp3": 446,
     "missing": 0
   },
   "credits_spent": 10505.5,
@@ -94,6 +94,20 @@
       "source": "dec28_locked_batch",
       "text": "He's leading us straight into her hall.",
       "mp3": "aoi_lib_pa_hall.mp3"
+    },
+    {
+      "id": "aoi_lib_pa_nurse",
+      "kind": "line",
+      "source": "dec31_post_mizuno",
+      "text": "Not yet. The students we freed have nowhere safe but the Nurse’s Office. We make sure they get there first.",
+      "mp3": "aoi_lib_pa_nurse.mp3"
+    },
+    {
+      "id": "aoi_lib_pa_nurse_sota",
+      "kind": "line",
+      "source": "dec31_post_mizuno",
+      "text": "Not yet. Arai-kun’s the only one who made it out. We get him to the Nurse’s Office first.",
+      "mp3": "aoi_lib_pa_nurse_sota.mp3"
     },
     {
       "id": "ch1_tr_reward_1",
@@ -12229,6 +12243,16 @@
       "id": "aoi_sota_kb2_030",
       "kind": "line",
       "mp3": "aoi_sota_kb2_030.mp3"
+    },
+    "Not yet. The students we freed have nowhere safe but the Nurse’s Office. We make sure they get there first.": {
+      "id": "aoi_lib_pa_nurse",
+      "kind": "line",
+      "mp3": "aoi_lib_pa_nurse.mp3"
+    },
+    "Not yet. Arai-kun’s the only one who made it out. We get him to the Nurse’s Office first.": {
+      "id": "aoi_lib_pa_nurse_sota",
+      "kind": "line",
+      "mp3": "aoi_lib_pa_nurse_sota.mp3"
     }
   }
 }

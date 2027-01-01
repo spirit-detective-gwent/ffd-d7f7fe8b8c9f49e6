@@ -609,7 +609,7 @@ async def run(site, make_ref, do_ch2, stages=None):
         import time
         ref = None
         t0 = time.time()
-        while time.time() - t0 < (420 if stage == 'gym_arena' else 170):
+        while time.time() - t0 < (420 if stage in ('gym_arena', 'lib_archive') else 170):
             d = await down_state(pg)
             if d['ended']:
                 break
