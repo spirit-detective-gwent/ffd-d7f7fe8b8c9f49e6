@@ -112509,7 +112509,70 @@ try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRo
 /* LORE_HINTS_BEGIN */
 /* Shared walk-past lore hints. Keyed by room id, then object id. */
 /* LORE_HINTS_DATA_BEGIN */
-var LORE_HINTS = {};
+var LORE_HINTS = {
+  "dl_foyer": {
+    "notice": {
+      "ryo": "Gōki’s putting up library notices now?",
+      "aoi": "Someone wrote under that notice. Take a look."
+    }
+  },
+  "dl_peri": {
+    "papers": {
+      "ryo": "Somebody really hates today’s headlines.",
+      "aoi": "These newspapers have been altered. Look closer."
+    }
+  },
+  "dl_av": {
+    "screen": {
+      "ryo": "Projector’s still on. Hope it’s worth watching.",
+      "aoi": "The projector is still running. See what it shows."
+    }
+  },
+  "dl_carrels": {
+    "easel": {
+      "ryo": "Somebody left a petition out. Let’s read it.",
+      "aoi": "There’s a petition on that easel."
+    }
+  },
+  "dl_office": {
+    "journal": {
+      "ryo": "Oh, someone’s diary. I’m reading that.",
+      "aoi": "A journal was left here. We should read it."
+    },
+    "armbands": {
+      "ryo": "Council armbands. Not my style.",
+      "aoi": "Student Council armbands. See what else is in the box."
+    },
+    "shelf": {
+      "ryo": "Binders. Great. Let’s make this quick.",
+      "aoi": "Those binders may tell us where the students went."
+    }
+  },
+  "dl_copy": {
+    "copier": {
+      "ryo": "Copier’s been busy. Let’s see what it printed.",
+      "aoi": "There’s a stack of pages by the copier."
+    }
+  },
+  "dl_gallery": {
+    "cases": {
+      "ryo": "Fancy books behind glass. One case is empty.",
+      "aoi": "One of those display cases is empty. Read the label."
+    }
+  },
+  "dl_ante": {
+    "ledger": {
+      "ryo": "Somebody kept records in here.",
+      "aoi": "There’s a ledger here. Read it."
+    }
+  },
+  "dl_safeB": {
+    "roster": {
+      "ryo": "Committee list. Let’s see who’s on it.",
+      "aoi": "The committee roster is here. Check the names."
+    }
+  }
+};
 /* LORE_HINTS_DATA_END */
 var LH = { inside: null, save: null, used: false, bubble: null, timer: 0 };
 function loreHintHasTable() { for (var k in LORE_HINTS) if (Object.prototype.hasOwnProperty.call(LORE_HINTS, k)) return true; return false; }
@@ -112608,7 +112671,7 @@ function loreHintTick(moved) {
   var who = spWho(W.aoi), line = best.entry && best.entry[who];
   if (!line) return false;
   var partner = W.aoi, b = document.createElement('div'), text = document.createElement('span');
-  b.className = 'wsay'; b.dataset.loreHint = room + ':' + best.id; b.dataset.speaker = who;
+  b.className = 'wsay n13say'; b.dataset.loreHint = room + ':' + best.id; b.dataset.speaker = who;
   text.textContent = line;
   b.appendChild(text);
   b.style.animationDuration = '2500ms';
