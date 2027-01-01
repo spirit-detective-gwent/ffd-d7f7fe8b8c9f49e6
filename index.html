@@ -8846,6 +8846,120 @@ function wake() {
 }
 function newCtx() { var C = root.AudioContext || root.webkitAudioContext; if (!C) return null; var c = null; try { c = new C({ latencyHint: 'interactive' }); } catch (e) { try { c = new C(); } catch (e2) { c = null; } } return c; } // v5.3.1: interactive latency (older Safari: no options)
 /* GG-415: the master graph, built once per AudioContext (init, and rebuildContext after iOS tore the audio session down) */
+function initWinStampMix(c) {
+  var out = A.out, graphA = A, node = null, enabled = false, active = 0;
+  function worker() {
+    var L = Math.pow(10, -1 / 20);
+    class FFFWinStampMix extends AudioWorkletProcessor {
+      constructor() {
+        super(); this.on = false; this.duck = 1;
+        this.port.onmessage = (e) => { this.on = !!e.data; };
+      }
+      process(inputs, outputs) {
+        var bg = inputs[0] || [], st = inputs[1] || [], out = outputs[0];
+        if (!out || !out.length) return true;
+        for (var i = 0; i < out[0].length; i++) {
+          var peak = 0;
+          for (var ch = 0; ch < out.length; ch++) {
+            var s0 = st.length ? st[Math.min(ch, st.length - 1)][i] : 0;
+            peak = Math.max(peak, Math.abs(s0));
+          }
+          var target = this.on ? .3 : 1;
+          if (target < this.duck) this.duck += (target - this.duck) * .004;
+          else this.duck += (target - this.duck) * .00012;
+          if (Math.abs(this.duck - target) < .0001) this.duck = target;
+          var g = this.duck;
+          var limiting = this.on || peak > 0;
+          /* Keep the loudest part of the stamp at its normalized level: opposite-phase
+             background audio would otherwise cancel part of the stamp's peak. */
+          this.stampEnv = Math.max(peak, (this.stampEnv || 0) * .9985);
+          if (limiting && this.stampEnv > L * .55) {
+            var u = Math.min(1, (this.stampEnv - L * .55) / (L * .38));
+            g *= 1 - u * u * (3 - 2 * u);
+          }
+          if (limiting) {
+            for (var k = 0; k < out.length; k++) {
+              var b = (bg.length ? bg[Math.min(k, bg.length - 1)][i] : 0) * g;
+              var s = st.length ? st[Math.min(k, st.length - 1)][i] : 0;
+              if (b + s > L && b > 0) g = Math.min(g, Math.max(0, (L - s) / (b / this.duck || 1)));
+              else if (b + s < -L && b < 0) g = Math.min(g, Math.max(0, (-L - s) / (b / this.duck || 1)));
+            }
+          }
+          for (var j = 0; j < out.length; j++) {
+            var v = (bg.length ? bg[Math.min(j, bg.length - 1)][i] : 0) * g + (st.length ? st[Math.min(j, st.length - 1)][i] : 0);
+            out[j][i] = limiting ? Math.max(-L, Math.min(L, v)) : v;
+          }
+        }
+        return true;
+      }
+    }
+    registerProcessor('fff-win-stamp-mix', FFFWinStampMix);
+  }
+  function fallback() {
+    if (node) return node;
+    var duck = c.createGain(), mix = c.createGain(), lim = c.createWaveShaper();
+    mix.channelCount = 2; mix.channelCountMode = 'explicit';
+    var L = Math.pow(10, -1 / 20), curve = new Float32Array(8193);
+    for (var i = 0; i < curve.length; i++) {
+      var x = i / (curve.length - 1) * 2 - 1;
+      curve[i] = Math.max(-L, Math.min(L, x));
+    }
+    out.disconnect(c.destination);
+    out.connect(duck); duck.connect(mix); mix.connect(c.destination);
+    node = {
+      fallback: true,
+      input: mix,
+      set: function (on) {
+        if (on === enabled) return;
+        enabled = on;
+        var t = c.currentTime;
+        duck.gain.cancelScheduledValues(t);
+        duck.gain.setValueAtTime(duck.gain.value, t);
+        duck.gain.linearRampToValueAtTime(on ? .01 : 1, t + (on ? .005 : .25));
+        if (on) {
+          mix.disconnect(c.destination); lim.curve = curve; mix.connect(lim); lim.connect(c.destination);
+        } else {
+          lim.disconnect();
+          clearTimeout(node.timer);
+          node.timer = setTimeout(function () {
+            if (!enabled) {
+              try { mix.disconnect(); } catch (e) {}
+              mix.connect(c.destination);
+            }
+          }, 260);
+          if (!enabled) mix.connect(lim);
+        }
+      }
+    };
+    return node;
+  }
+  if (c.audioWorklet && root.AudioWorkletNode && root.Blob && root.URL && root.URL.createObjectURL) {
+    var url = root.URL.createObjectURL(new root.Blob(['(' + worker.toString() + ')();'], { type: 'application/javascript' }));
+    c.audioWorklet.addModule(url).then(function () {
+      root.URL.revokeObjectURL(url);
+      if (node || A.out !== out) return;
+      var w = new root.AudioWorkletNode(c, 'fff-win-stamp-mix', {
+        numberOfInputs: 2, numberOfOutputs: 1, outputChannelCount: [2],
+        channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'speakers'
+      });
+      out.disconnect(c.destination);
+      out.connect(w, 0, 0); w.connect(c.destination);
+      node = { fallback: false, w: w, set: function (on) { w.port.postMessage(on); } };
+    }).catch(function () { root.URL.revokeObjectURL(url); });
+  }
+  graphA.winStampMix = function (stampOut, duration) {
+    var n = node || fallback();
+    var id = ++active;
+    if (n.fallback) {
+      if (!enabled) n.set(true);
+    } else n.set(true);
+    stampOut.connect(n.fallback ? n.input : n.w, 0, n.fallback ? 0 : 1);
+    return function done() {
+      if (id !== active) return;
+      n.set(false);
+    };
+  };
+}
 function buildGraph(c) {
   /* v5.3.1 (Ernest): device-aware mastering. Phone profile = the old single bus (everything -> master -> -12 dB / 5:1 speaker limiter).
    * Hi-Fi profile (PC / Mac / iPad): music on its own unpumped stereo bus (warm low shelf + air + a transparent safety limiter);
@@ -8860,6 +8974,7 @@ function buildGraph(c) {
   A.mus = c.createGain(); A.mus.gain.value = 0;
   try { buildHiFi(c); } catch (e) { A.hf = null; }
   setProfile(A.mode);
+  A.winStampMix = null; try { initWinStampMix(c); } catch (e) {}
 }
 function init() {
   if (A.ctx) return true;
@@ -27264,6 +27379,13 @@ function sprite(sheet, walker, k) {
   layer.appendChild(d); return { el: d, x: 0, y: 0, dir: 0, fr: 1, ph: 1, v: 0, moving: false, walker: walker, k: k, sheet: walker ? sheet : null, src: sheet };
 }
 function place(s, bob, extra) {
+  if (W.u1WinHold && !s.u1WinPose && (s === W.ryo || s === W.aoi) && s.dir !== 0 && s.dir !== 3) {
+    /* Neutral heroes in the win scene face the camera, never sideways. */
+    s.dir = 0;
+    s.flip = false;
+    s.fr = (s.el.getAttribute('data-who') === 'aoi') ? 5 : 2;
+    if (typeof s.ph === 'number') s.ph = s.fr;
+  }
   if (s.act && s.act.mat) bob = s.act.bob || 0;
   var k = s.k || 1, pw = (s.lieOn && s.lieW) ? s.lieW : SPW * k, ph = (s.lieOn && s.lieH) ? s.lieH : SPH * k, y = s.y - ph + 4 - (bob || 0); if (s.sq) extra = (extra || '') + ' ' + s.sq; /* v6.5.66: a squash stance rides the same transform (the CSS scale/translate properties compose OUTSIDE it and fling the sprite across the map) */ if (s.lean) extra = (extra || '') + ' translateX(' + (-Math.tan(s.lean * Math.PI / 180) * SPH * k / 2).toFixed(1) + 'px) skewX(' + s.lean.toFixed(1) + 'deg)'; /* v4.13: feet stay put, the body leans */ if (s.el.classList.contains('lying')) extra = (extra || '') + ' rotate(-90deg)'; if (s.el.classList.contains('cinL') || s.el.classList.contains('lflip')) extra = (extra || '') + ' scaleX(-1)'; /* v4.30: the side-view fire-out sheet, mirrored when Aoi stands on his left */ /* v4.12: on the cot (the CSS rotate property spun the translate too) */
   var tf = 'translate3d(' + (s.x - pw / 2).toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)' + (extra || ''), zi = s.zTop || (100 + Math.round(s.y)); /* GGD-320: a roster resident under the shotengai's overhead banners draws above them (s.zTop) */
@@ -136047,8 +136169,43 @@ function makeDim(){
 function drawImg(p,x,y){var k=S/PS;ctx.drawImage(p.img,x-p.ax*S,y-p.ay*S,p.img.width*k,p.img.height*k);}
 let PIV={x:422*S,y:168*S};
 const TILT=-9*Math.PI/180;
+var letterPixelBounds=new WeakMap();
+function fitWinLetter(L,opt){
+  if(!run||!run.opt||typeof run.opt.band!=='function'||!cv||cv.dataset.bandTop==null)return opt;
+  var bb=letterPixelBounds.get(L.img);
+  if(!bb){
+    var iw=L.img.width,ih=L.img.height,data=L.img.getContext('2d').getImageData(0,0,iw,ih).data;
+    var x0=iw,y0=ih,x1=0,y1=0;
+    for(var yy=0;yy<ih;yy++)for(var xx=0;xx<iw;xx++){
+      if(data[(yy*iw+xx)*4+3]>24){
+        if(xx<x0)x0=xx;if(xx>=x1)x1=xx+1;
+        if(yy<y0)y0=yy;if(yy>=y1)y1=yy+1;
+      }
+    }
+    bb=x1>x0?[x0,y0,x1,y1]:[0,0,iw,ih];
+    letterPixelBounds.set(L.img,bb);
+  }
+  var angle=TILT+(opt.rot||0),co=Math.cos(angle),si=Math.sin(angle);
+  var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  [[bb[0],bb[1]],[bb[2],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]]].forEach(function(p){
+    var x=(p[0]/PS-L.cx)*S,y=(p[1]/PS-24-(L.top+L.bot)/2)*S;
+    var rx=x*co-y*si,ry=x*si+y*co;
+    minX=Math.min(minX,rx);maxX=Math.max(maxX,rx);minY=Math.min(minY,ry);maxY=Math.max(maxY,ry);
+  });
+  var dpr=cv.width/window.innerWidth,m=ctx.getTransform(),pad=3*dpr;
+  var left=pad,right=cv.width-pad;
+  var top=parseFloat(cv.dataset.bandTop)*dpr+pad,bottom=parseFloat(cv.dataset.bandBottom)*dpr-pad;
+  var scale=opt.scale==null?1:opt.scale;
+  var fit=Math.min(scale,(right-left)/(maxX-minX),(bottom-top)/(maxY-minY));
+  var tx=PIV.x+(opt.dx||0)*S+m.e,ty=PIV.y+(opt.dy||0)*S+m.f;
+  var cx=Math.max(left-minX*fit,Math.min(right-maxX*fit,tx));
+  var cy=Math.max(top-minY*fit,Math.min(bottom-maxY*fit,ty));
+  if(fit===scale&&cx===tx&&cy===ty)return opt;
+  return Object.assign({},opt,{scale:fit,dx:opt.dx?opt.dx+(cx-tx)/S:(cx-tx)/S,dy:opt.dy?opt.dy+(cy-ty)/S:(cy-ty)/S});
+}
 function drawLetter(g,opt={}){
   const L=pieces[g].letter;
+  opt=fitWinLetter(L,opt);
   ctx.save();
   ctx.translate(PIV.x+(opt.dx||0)*S, PIV.y+(opt.dy||0)*S);
   ctx.rotate(TILT+(opt.rot||0));
@@ -136061,6 +136218,7 @@ const whiteCache={};
 function letterWhite(g,amt,opt={}){
   if(amt<=0) return;
   const L=pieces[g].letter;
+  opt=fitWinLetter(L,opt);
   const oc=whiteCache[g]||(whiteCache[g]=(()=>{const o=document.createElement('canvas');o.width=L.img.width;o.height=L.img.height;const c=o.getContext('2d');c.drawImage(L.img,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);return o;})());
   ctx.save();
   ctx.translate(PIV.x+(opt.dx||0)*S, PIV.y+(opt.dy||0)*S);
@@ -136485,8 +136643,10 @@ function playNormalizedStamp(name){
     src.buffer=b;
     var volume=(A.sfxVol==null?1:A.sfxVol);
     gain.gain.value=(peak>0 ? Math.pow(10,-1/20)/peak : 1)*volume;
-    src.connect(gain); gain.connect(c.destination);
-    src.onended=function(){try{src.disconnect();gain.disconnect();}catch(e){}};
+    src.connect(gain);
+    var endMix=A.winStampMix ? A.winStampMix(gain,b.duration) : null;
+    if(!endMix)gain.connect(c.destination);
+    src.onended=function(){try{src.disconnect();gain.disconnect();}catch(e){} if(endMix)endMix();};
     src.start(c.currentTime);
     return src;
   }catch(e){ try{AU.play(name,{gain:0.28});}catch(e2){} return null; }
@@ -136553,6 +136713,17 @@ function start(opt){
       if(!run || run!==mineRun || run.hold) return;
       var clock=Math.max(now,t0);
       var frozen=run.hitAt!=null ? Math.min(hitStop,Math.max(0,clock-run.hitAt)) : 0;
+      if(synced && run.realHit!=null){
+        /* A delayed animation callback must still show the full hit-stop. */
+        if(run.freezeAmount==null){
+          var realElapsed=performance.now()-run.realHit;
+          if(realElapsed<hitStop)frozen=Math.max(0,clock-run.hitAt);
+          else{
+            run.freezeAmount=Math.max(0,(clock-run.hitAt)-(realElapsed-hitStop));
+            frozen=run.freezeAmount;
+          }
+        }else frozen=run.freezeAmount;
+      }
       var t=(clock-t0-frozen)/1000-pre;
       layout();
       if(!fitWinGrade() && run.piv){ PIV.x=run.piv.x; PIV.y=run.piv.y; if(PIV.x<120*S) PIV.x=120*S; if(PIV.x>W-120*S) PIV.x=W-120*S; if(PIV.y<135*S) PIV.y=135*S; if(PIV.y>H-120*S) PIV.y=H-120*S; }
@@ -136566,6 +136737,7 @@ function start(opt){
         if(typeof opt.onTimeline==='function')opt.onTimeline((t-impact)*1000);
         if(!run.impacted && t>=impact){
           run.hitAt=clock;
+          run.realHit=performance.now();
           gradeImpact({time:t,hitStopMs:hitStop});
         }
       }
@@ -137273,7 +137445,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       aoi: [1, 2, 1, 3, 1]
     };
     var syncRow = voiced ? ({ S: 1, A: 2, B: 3, C: 4 }[grade.k] || 3) : 0;
-    var syncMs = voiced ? 85 : 110;
+    var syncMs = 130;
     var syncActors = (voiced ? ['ryo', 'aoi'] : [finHero]).map(function (who) {
       return { who: who, row: syncRow, key: WIN_POSE_KEY[who][syncRow], current: -1, el: null };
     });
@@ -137300,9 +137472,26 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var w = a.el.offsetWidth || (WB().SPW || 56), h = a.el.offsetHeight || (WB().SPH || 74);
       if (a.el.isConnected) spriteBg(a.el, 'url(world/' + a.who + '_u1win.webp?v=frontback7)', (w * 4) + 'px ' + (h * 5) + 'px', (-col * w) + 'px ' + (-a.row * h) + 'px');
       a.current = col;
+      if (finalPoseAt < 0 && syncActors.every(function (x) { return x.current === 3; })) finalPoseAt = performance.now();
     }
+    var finalPoseAt = -1;
+    var FINAL_POSE_HOLD_MS = 1000;
+    var sFadeStart = null, sFadeDone = false;
     function onGradeTimeline(relativeMs) {
       if (myTok !== S.tok) return;
+      if (grade.k === 'S' && S.lieEl && !sFadeDone) {
+        if (sFadeStart === null) sFadeStart = Math.min(-1, relativeMs);
+        var opacity;
+        if (relativeMs < 0) opacity = 1 - .64 * Math.max(0, Math.min(1, (relativeMs - sFadeStart) / -sFadeStart));
+        else opacity = .36 * Math.max(0, 1 - relativeMs / 450);
+        S.lieEl.style.transition = 'none';
+        S.lieEl.style.opacity = opacity.toFixed(3);
+        (S.lieEl.ambSh || []).forEach(function (sh) {
+          sh.style.transition = 'none';
+          sh.style.opacity = (opacity * (sh.classList.contains('kocontact') ? .62 : .22)).toFixed(3);
+        });
+        if (relativeMs >= 450) sFadeDone = true;
+      }
       if (relativeMs < 0) {
         syncActors.forEach(function (a) {
           if (!a.key) return;
@@ -137474,10 +137663,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var sc = innerWidth / 390;
       var pivX = Math.max(125 * sc, Math.min(innerWidth - 125 * sc, ryoScrX));
       var pivY = Math.max(142 * sc, Math.min(innerHeight - 230 * sc, ryoHeadY - 195 * sc));
-      var tD0 = performance.now();
+      var tD0 = performance.now(), driftStarted = false, driftFreeze = 0;
       function driftFrame(now) {
         if (myTok !== S.tok) return;
-        var u = Math.min(1, Math.max(0, (now - tD0 - syncFreeze(now)) / 1000));
+        var u = Math.min(1, Math.max(0, (now - tD0 - Math.max(0, syncFreeze(now) - driftFreeze)) / 1000));
         var z = closeZ + (Math.min(1, closeZ) - closeZ) * (1 - Math.pow(1 - u, 2.6));
         setZoomCam(midX, midY, z, 0.5);
         if (u < 1) addRaf(requestAnimationFrame(driftFrame));
@@ -137495,7 +137684,15 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
           addRaf(requestAnimationFrame(backFrame));
         }
       }
-      addRaf(requestAnimationFrame(driftFrame));
+      /* Keep the winning poses framed through both reward count-ups. */
+      function beginCameraDrift() {
+        if (driftStarted || myTok !== S.tok) return;
+        driftStarted = true;
+        syncActors.forEach(function (a) { if (a.el) setSyncPose(a, 3); });
+        tD0 = performance.now(); driftFreeze = syncFreeze(tD0);
+        try { root.dispatchEvent(new CustomEvent('u1win:drift-start')); } catch (e) {}
+        addRaf(requestAnimationFrame(driftFrame));
+      }
       var gInfo = null;
       if (!voiced) easePartnerIdle(otherHero);
       try {
@@ -137508,11 +137705,12 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       } catch (e) {}
       addTimer(function () {
         if (myTok === S.tok && !stampImpacted) {
+          if (S.lieEl) { S.lieEl.style.transition = ''; S.lieEl.style.opacity = ''; (S.lieEl.ambSh || []).forEach(function (sh) { sh.style.transition = ''; sh.style.opacity = ''; }); S.lieEl.classList.add('out'); sFadeDone = true; }
           onGradeStampImpact({ fallback: true });
           onGradeTimeline(400);
         }
       }, gInfo ? 3000 : 0);
-      if (S.lieEl) S.lieEl.classList.add('out');
+      if (S.lieEl && grade.k !== 'S') S.lieEl.classList.add('out');
       var resEl = document.createElement('div'); resEl.id = 'u1WinRes';
       resEl.style.left = Math.max(24, Math.min(innerWidth - 170, Math.round(pivX - 72 * sc))) + 'px';
       resEl.style.top = Math.min(innerHeight - 135, Math.round(pivY + 102 * sc)) + 'px';
@@ -137528,6 +137726,21 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
           return countUpRow(eRow, eVal, ess, 'count_spirit_tick', 'count_spirit_land');
         }).then(function () {
           if (myTok !== S.tok) return;
+          /* Even when there are no rewards to count, finish every pose and hold the last frame. */
+          return new Promise(function (resolveHold) {
+            var waitingSince = performance.now();
+            function checkHold() {
+              if (myTok !== S.tok) { resolveHold(); return; }
+              var now = performance.now();
+              if (stampImpacted && finalPoseAt >= 0 && now - finalPoseAt >= FINAL_POSE_HOLD_MS) { resolveHold(); return; }
+              if (now - waitingSince >= 4000) { resolveHold(); return; }
+              addTimer(checkHold, 16);
+            }
+            checkHold();
+          });
+        }).then(function () {
+          if (myTok !== S.tok) return;
+          beginCameraDrift();
           var flights = [], H = root.FFF_HUD362;
           var yenDone = new Promise(function (resolveYen) {
             if (!(yen > 0 && H && H.powder)) { resolveYen(); return; }
