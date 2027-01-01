@@ -31627,6 +31627,7 @@ function toast(t) { if (typeof commentHide === 'function') commentHide(); var f 
   }
 
   function commentHide() {
+    if (root.FFF_LORE_HINTS && root.FFF_LORE_HINTS.state.bubble && root.FFF_LORE_HINTS.state.bubble.id === 'wcomment') root.FFF_LORE_HINTS.clear();
     queue = [];
     showing = false;
     lastWho = '';
@@ -31651,6 +31652,7 @@ function toast(t) { if (typeof commentHide === 'function') commentHide(); var f 
   function showLine(line) {
     var box = $('wcomment');
     if (!box || !line) return;
+    if (root.FFF_LORE_HINTS && root.FFF_LORE_HINTS.state.bubble === box) root.FFF_LORE_HINTS.clear();
     var who = line[0] === 'aoi' ? 'aoi' : 'ryo';
     var text = String(line[1] || '');
     if (text.indexOf('<') >= 0) text = text.replace(/<\/?[a-z][^>]*>/gi, ''); /* sun1-faculty: text-only bubble; never show scene markup like <p class="dim"> literally */
@@ -31682,6 +31684,13 @@ function toast(t) { if (typeof commentHide === 'function') commentHide(); var f 
     lastWho = who;
     lastText = text;
   }
+
+  root.FFF_LORE_COMMENT_RENDER = function (who, line) {
+    var old = { showing: showing, who: lastWho, text: lastText };
+    showLine([who, line]);
+    showing = old.showing; lastWho = old.who; lastText = old.text;
+    return $('wcomment');
+  };
 
   function nextLine() {
     timer = 0;
@@ -112586,12 +112595,34 @@ function loreHintState(create) {
   if (!h.seen || typeof h.seen !== 'object' || Array.isArray(h.seen)) h.seen = {};
   return h;
 }
+function loreHintOwns(b) {
+  return !!(b && LH.bubble === b && b.isConnected && LH.content && LH.content.parentNode && LH.content.parentNode.parentNode === b && b.classList.contains('on'));
+}
 function loreHintClear() {
   if (LH.timer) clearTimeout(LH.timer);
   if (LH.watch) clearInterval(LH.watch);
-  LH.watch = 0;
-  if (LH.bubble) LH.bubble.remove();
-  LH.timer = 0; LH.bubble = null;
+  if (LH.raf) cancelAnimationFrame(LH.raf);
+  if (LH.observer) LH.observer.disconnect();
+  LH.watch = 0; LH.raf = 0; LH.observer = null;
+  if (LH.bubble) {
+    var b = LH.bubble, sv = LH.saved;
+    if (sv) {
+      var own = !!(LH.content && LH.content.parentNode && LH.content.parentNode.parentNode === b);
+      var current = b.style.getPropertyValue('--col'), currentCls = b.classList, wasOn = currentCls.contains('on'), wasGo = currentCls.contains('go');
+      if (sv.css == null) b.removeAttribute('style'); else b.setAttribute('style', sv.css);
+      delete b.dataset.loreHint; delete b.dataset.speaker;
+      if (own) {
+        b.className = sv.cls;
+        b.classList.remove('on', 'go');
+        b.innerHTML = '';
+      } else {
+        b.classList.remove('lhcomment', 'below');
+        b.classList.toggle('on', wasOn); b.classList.toggle('go', wasGo);
+        if (wasOn && current) b.style.setProperty('--col', current);
+      }
+    } else b.remove();
+  }
+  LH.timer = 0; LH.bubble = null; LH.saved = null; LH.content = null;
 }
 function loreHintVisit() {
   if (LH.inside !== W.inside || LH.save !== SAVE) {
@@ -112627,14 +112658,24 @@ function loreHintEnemyNear(r) {
   return false;
 }
 function loreHintBlocked() {
-  if (typeof aoiDullTalk === 'function' && aoiDullTalk()) return true;
+  if (typeof aoiDullTalk === 'function') {
+    /* The shared comment element must not cause an active lore hint to block itself. */
+    var own = LH.bubble && loreHintOwns(LH.bubble) ? LH.bubble : null, dull;
+    try {
+      if (own) own.classList.remove('on');
+      dull = aoiDullTalk();
+    } finally {
+      if (own) own.classList.add('on');
+    }
+    if (dull) return true;
+  }
   if (typeof finHold === 'function' && finHold()) return true;
   var game = document.getElementById('game');
   if (!W.on || W.dlg || W.busy || W.cut || W.cutRun || W.scr || W.pan || W.paused || W.fading || W.forced || W.runUp || W.lying || W.sit || W.u1WinHold || W.dgFight || W.ambOn || W.gymGouki || W.gkfx || W.bossBusy || W.gymBossBusy) return true;
   if ((game && game.classList.contains('on')) || (root.FFF_KBC && root.FFF_KBC.isOpen && root.FFF_KBC.isOpen())) return true;
   if (typeof bossHoldStill === 'function' && bossHoldStill()) return true;
   var c = document.getElementById('wcomment');
-  if (c && c.classList.contains('on')) return true;
+  if (c && c.classList.contains('on') && !loreHintOwns(c)) return true;
   if (document.querySelector('.wsay:not([data-lore-hint])')) return true;
   return !!(W.ryo && loreHintEnemyNear(W.ryo));
 }
@@ -112644,7 +112685,7 @@ function loreHintTick(moved) {
   if (!W.inside) return false;
   if (LH.bubble) {
     /* An existing line ends when a scene, battle or enemy interrupts it. */
-    if (loreHintBlocked()) loreHintClear();
+    if (!loreHintOwns(LH.bubble) || loreHintBlocked()) loreHintClear();
     if (LH.bubble && LH.speaker !== (W.aoi && spWho(W.aoi))) loreHintClear();
     return false;
   }
@@ -112670,21 +112711,82 @@ function loreHintTick(moved) {
   if (!best) return false;
   var who = spWho(W.aoi), line = best.entry && best.entry[who];
   if (!line) return false;
-  var partner = W.aoi, b = document.createElement('div'), text = document.createElement('span');
-  b.className = 'wsay n13say'; b.dataset.loreHint = room + ':' + best.id; b.dataset.speaker = who;
-  text.textContent = line;
-  b.appendChild(text);
-  b.style.animationDuration = '2500ms';
-  b.style.left = partner.x + 'px'; b.style.top = (partner.y - SPH - 10) + 'px';
-  layer.parentNode.appendChild(b);
-  if (root.FFF_BUB_TRACK) root.FFF_BUB_TRACK(b, partner, SPH + 10);
+  var partner = W.aoi, b = document.getElementById('wcomment');
+  if (!b || !root.FFF_LORE_COMMENT_RENDER) return false;
+  /* The existing Ryo/Aoi portrait comment bubble, anchored to the speaking partner. */
+  var saved = { css: b.getAttribute('style'), cls: b.className };
+  root.FFF_LORE_COMMENT_RENDER(who, line);
+  b.dataset.loreHint = room + ':' + best.id; b.dataset.speaker = who;
+  b.className = 'on lhcomment';
+  var color = b.style.getPropertyValue('--col');
+  b.style.cssText = 'position:fixed;left:0;top:0;right:auto;transform:none;animation:none;z-index:96;width:max-content;max-width:min(300px,calc(100vw - 20px));box-sizing:border-box;';
+  b.style.setProperty('--col', color);
+  LH.content = b.querySelector('.line');
+  LH.content.style.whiteSpace = 'normal';
+  LH.content.style.overflowWrap = 'anywhere';
+  var tail = document.createElement('i'); tail.className = 'u1tail'; b.appendChild(tail);
+  LH.saved = saved;
+  if (!document.getElementById('loreHintCss')) {
+    var css = document.createElement('style'); css.id = 'loreHintCss';
+    css.textContent = '#wcomment[data-lore-hint] .u1tail{position:absolute;bottom:-6px;left:50%;width:12px;height:12px;background:rgba(10,10,24,.92);transform:translateX(-50%) rotate(45deg);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);pointer-events:none}'
+      + '#wcomment[data-lore-hint].below .u1tail{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}';
+    document.head.appendChild(css);
+  }
+  function pos() {
+    if (!loreHintOwns(b)) {
+      if (LH.bubble === b) loreHintClear();
+      return;
+    }
+    var target = partner.el, tr = target && target.getBoundingClientRect(), br = b.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    var tx = tr && tr.width ? tr.left + tr.width * .5 : vw / 2;
+    var tyTop = tr && tr.height ? tr.top + tr.height * .04 : vh * .5;
+    var tyBot = tr && tr.height ? tr.bottom : vh * .56;
+    var bw = br.width, bh = br.height;
+    var left = Math.max(10, Math.min(vw - bw - 10, tx - bw / 2));
+    var baseBottom = tyTop - 16, bottom = baseBottom;
+    [W.ryo && W.ryo.el, W.aoi && W.aoi.el].forEach(function (e) {
+      if (!e || !e.isConnected || e === target) return;
+      var r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+      var inset = r.width * .22;
+      if (left < r.right - inset && left + bw > r.left + inset && r.top < baseBottom && r.bottom > baseBottom - bh) {
+        bottom = Math.min(bottom, baseBottom - Math.max(0, Math.min(12, baseBottom - (r.top - 8))));
+      }
+    });
+    var top = bottom - bh, below = false, hudB = 108;
+    var ws = document.getElementById('wstat'); if (ws) hudB = Math.max(hudB, ws.getBoundingClientRect().bottom + 10);
+    /* If the other hero stands above the speaker, point up to the speaker from below
+       rather than covering the other hero. */
+    var coversOther = [W.ryo && W.ryo.el, W.aoi && W.aoi.el].some(function (e) {
+      if (!e || !e.isConnected || e === target) return false;
+      var r = e.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      var inset = r.width * .22;
+      return left < r.right - inset && left + bw > r.left + inset && r.top < bottom + 8 && r.bottom > top;
+    });
+    if (coversOther && tyBot + 16 + bh <= vh - 12) {
+      top = tyBot + 16; below = true;
+    } else if (top < hudB) {
+      if (tyBot + 16 + bh <= vh - 12 && tyBot > hudB) { top = tyBot + 16; below = true; }
+      else top = hudB;
+    }
+    top = Math.max(8, Math.min(vh - bh - 12, top));
+    b.classList.toggle('below', below);
+    b.style.left = Math.round(left) + 'px';
+    b.style.setProperty('top', (below ? Math.ceil(top) : Math.floor(top)) + 'px', 'important');
+    tail.style.left = Math.round(Math.max(22, Math.min(bw - 22, tx - left))) + 'px';
+    LH.raf = requestAnimationFrame(pos);
+  }
   LH.bubble = b; LH.speaker = who; LH.used = true;
   loreHintState(true).shown[b.dataset.loreHint] = 1;
   try { save(); } catch (e) {}
-  LH.timer = setTimeout(function () { LH.timer = 0; if (LH.bubble === b) loreHintClear(); else b.remove(); }, 2500);
+  pos();
+  LH.observer = new MutationObserver(function () {
+    if (LH.bubble === b && !loreHintOwns(b)) loreHintClear();
+  });
+  LH.observer.observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  LH.timer = setTimeout(function () { LH.timer = 0; if (LH.bubble === b) loreHintClear(); }, 2500);
   /* Battles stop the world loop, so watch an active bubble separately. */
   LH.watch = setInterval(function () {
-    if (LH.bubble !== b || !b.isConnected || W.inside !== LH.inside || loreHintBlocked() || LH.speaker !== (W.aoi && spWho(W.aoi))) {
+    if (LH.bubble !== b || !loreHintOwns(b) || W.inside !== LH.inside || loreHintBlocked() || LH.speaker !== (W.aoi && spWho(W.aoi))) {
       if (LH.bubble === b) loreHintClear();
     }
   }, 100);
@@ -137418,6 +137520,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
   function speakerCol(who) { return who === 'ryo' ? '#ff6a2a' : who === 'aoi' ? '#5ab2ff' : '#ff5e78'; }
 
   function showBubble(who, text, targetEl) {
+    if (root.FFF_LORE_HINTS && root.FFF_LORE_HINTS.state.bubble && root.FFF_LORE_HINTS.state.bubble.id === 'wcomment') root.FFF_LORE_HINTS.clear();
     ensureCss(); hideBubble();
     var el = document.getElementById('wcomment'); if (!el) return; /* the game's existing portrait speech bubble */
     if (!S.bubSaved) S.bubSaved = { css: el.getAttribute('style'), html: el.innerHTML, cls: el.className };

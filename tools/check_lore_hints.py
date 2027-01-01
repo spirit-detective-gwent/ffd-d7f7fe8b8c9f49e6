@@ -26,6 +26,8 @@ TEST = r"""(function(room,id,entry,leader){
    W.dlg=false;W.busy=false;W.cut=false;W.cutRun=null;W.scr=0;W.pan=null;W.paused=false;W.fading=0;W.forced=null;W.runUp=false;W.lying=false;W.sit=false;W.u1WinHold=false;W.dgFight=false;W.ambOn=false;
    W.libPend=null;
    if(game)game.classList.remove('on');
+   var cs=root._commentState&&root._commentState();
+   if(cs&&(cs.showing||cs.queue)&&typeof root.commentHide==='function')root.commentHide();
    ['#wdlg.on','#wcomment.on','#dlg.on','#wcrawl.on'].forEach(function(q){document.querySelectorAll(q).forEach(function(e){e.classList.remove('on');});});
    document.querySelectorAll('.wsay').forEach(function(e){if(!e.dataset.loreHint)e.remove();});
    W.dgF=[];W.roam=[];W.foes=[];W.intBul=null;W.dgRelay=null;
@@ -51,7 +53,7 @@ TEST = r"""(function(room,id,entry,leader){
    if(room==='mainhall')delete SAVE.glint['mh:'+id];
    if(D.dg&&SAVE.dg&&SAVE.dg[D.dg]&&SAVE.dg[D.dg].e)delete SAVE.dg[D.dg].e[id];
  }
- function bubble(){return document.querySelector('.wsay[data-lore-hint]');}
+ function bubble(){return document.querySelector('#wcomment[data-lore-hint]');}
  function none(msg){var fired=loreHintTick(1);ok(!fired&&!bubble()&&!loreHintState(false).shown[key],msg);}
  try{
    Object.keys(LORE_HINTS).forEach(function(k){delete LORE_HINTS[k];});
@@ -80,9 +82,18 @@ TEST = r"""(function(room,id,entry,leader){
 
    var fired=loreHintTick(1),b=bubble();
    ok(fired&&!!b,'hint fires when walking near item');
-   ok(b.dataset.loreHint===key&&b.dataset.speaker===partner&&b.textContent===entry[partner],'partner speaks the correct line');
-   ok(Math.abs(parseFloat(b.style.left)-W.aoi.x)<0.1&&Math.abs(parseFloat(b.style.top)-(W.aoi.y-SPH-10))<0.1,'bubble is over the partner');
-   ok(root.FFF_WIN_BUBBLES().some(function(x){return x.el===b&&x.spr===W.aoi;}),'shared bubble tracker follows the partner');
+   var lineEl=b.querySelector('.line'),face=b.querySelector('.face');
+   ok(b.dataset.loreHint===key&&b.dataset.speaker===partner&&lineEl&&lineEl.textContent===entry[partner]&&face&&face.dataset.who===partner,'partner speaks the correct line');
+   function aligned(){
+     var br=b.getBoundingClientRect(),pr=W.aoi.el.getBoundingClientRect(),tail=b.querySelector('.u1tail');
+     if(!tail)return false;
+     var tr=tail.getBoundingClientRect();
+     var x=pr.left+pr.width/2;
+     return Math.abs((tr.left+tr.width/2)-Math.max(br.left+22,Math.min(br.right-22,x)))<2&&(b.classList.contains('below')?br.top>=pr.bottom:br.bottom<=pr.top+pr.height*.04+1);
+   }
+   ok(aligned(),'bubble is over the partner');
+   function brInside(){var q=b.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&q.top>=0&&q.bottom<=innerHeight&&lineEl.scrollWidth<=lineEl.clientWidth+1;}
+   ok(brInside(),'bubble stays within the screen');
    loreHintClear();
    ok(!loreHintTick(1)&&!bubble(),'no second hint in the same visit');
 
@@ -213,14 +224,14 @@ def main():
             })(%s,%s)""" % (json.dumps(room),json.dumps(ident)))
             page.keyboard.down(direction)
             try:
-                page.wait_for_function("()=>!!document.querySelector('.wsay[data-lore-hint]')",timeout=5000)
+                page.wait_for_function("()=>!!document.querySelector('#wcomment[data-lore-hint]')",timeout=5000)
             finally:
                 page.keyboard.up(direction)
-            assert J("!!document.querySelector('.wsay[data-lore-hint]')")
+            assert J("!!document.querySelector('#wcomment[data-lore-hint]')")
             page.wait_for_timeout(1800)
-            assert J("!!document.querySelector('.wsay[data-lore-hint]')"),'bubble disappeared too early'
+            assert J("!!document.querySelector('#wcomment[data-lore-hint]')"),'bubble disappeared too early'
             page.wait_for_timeout(1200)
-            assert not J("!!document.querySelector('.wsay[data-lore-hint]')"),'bubble did not disappear after about 2.5 seconds'
+            assert not J("!!document.querySelector('#wcomment[data-lore-hint]')"),'bubble did not disappear after about 2.5 seconds'
             print('PASS world-loop walking trigger and bubble duration')
             # An unlisted room must remain silent.
             assert J("""(function(){SAVE.loreHints=null;intGo('dl_foyer');W.dlg=false;W.busy=false;W.cut=false;W.dgF=[];return !loreHintTick(1);})()""")
