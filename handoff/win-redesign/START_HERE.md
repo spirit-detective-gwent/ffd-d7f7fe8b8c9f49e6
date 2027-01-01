@@ -1,5 +1,7 @@
 # Win transition and victory flow redesign — handoff to Bot 2
 
+> **Before starting:** follow the [PR workflow for Bot 2](https://github.com/spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6/blob/main/docs/BOT_PLAYBOOK.md#pr-workflow), which takes precedence over any conflicting instruction in this handoff.
+
 **Status: LOCAL DRAFT. Not sent.** Ernest approved the v3 transition and the exchange on the map on Dec 31, 2026: "this version is beautiful." He then approved the **maximum-effect results layout** in section D, extending the wallet flight to Yen, and the rule that a double signature final blow always plays the doubles pose and line.
 
 **Read first:** check the dependencies below, then read sections A–D. The **EFFECTS TIMELINE** in section D is the master timing. Only the items in section G remain undecided.
