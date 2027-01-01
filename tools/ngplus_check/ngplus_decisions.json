@@ -2511,6 +2511,11 @@
    "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
    "status": "recorded"
   },
+  "sota.hallOut": {
+   "decision": "always_reset",
+   "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",
+   "status": "recorded"
+  },
   "sota.kbKey": {
    "decision": "always_reset",
    "reason": "Side-story state (SAVE.sota): starts over in every NG+ mode.",

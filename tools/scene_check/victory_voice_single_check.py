@@ -109,6 +109,12 @@ async def fight(pg, hero, foe, mode, voices):
             await pg.evaluate("""()=>{var b=FFF_UI.ST.b;b.s[1].hp=0;if(b.grp)b.grp.forEach(g=>g.hp=0);b.winner=0;b.over=true;window.__vvKo();return 1}""")
         else:
             for attempt in range(4):
+                # Wait until an attack card can actually receive the tap. Do not call dismiss()
+                # here: it clears the forced exchange roll and the recorded voice log.
+                try:
+                    await pg.locator('#hand .card.t-atk').first.wait_for(state='visible', timeout=15000)
+                except Exception as e:
+                    print('  wait card', name, str(e).splitlines()[0], flush=True)
                 card = pg.locator('#hand .card.t-atk').first
                 try:
                     await card.tap(timeout=10000)
@@ -165,13 +171,16 @@ async def extra(pg, voices):
     await pg.evaluate("()=>{SAVE.act='ryo';FFF_UI.startMatch('ryo',{foes:['bully1'],hp:[6],boss:false,drop:0,ctx:{}});return 1}")
     await pg.wait_for_timeout(5000)
     await pg.evaluate(INSTALL)
-    await pg.evaluate("()=>{FFF_BATTLE_VOICE.force(false);FFF_BATTLE_VOICE.resetExchangeCooldown();window.__vvRoll=0.1;FFF_UI.ST.events.push('ko');FFF_UI.ST.events.push('sm:cap:enemy:bully1');return 1}")
+    # Real play calls SM.lastWords() before sm:cap:enemy, which records this KO's enemy.
+    # This injected caption skips that, so drop the previous fight's lastKo (Aoi vs Gouki)
+    # or the caption is voiced as Gouki instead of bully1.
+    await pg.evaluate("()=>{if(window.FFF_SM)FFF_SM.lastKo=null;FFF_BATTLE_VOICE.force(false);FFF_BATTLE_VOICE.resetExchangeCooldown();window.__vvRoll=0.1;FFF_UI.ST.events.push('ko');FFF_UI.ST.events.push('sm:cap:enemy:bully1');return 1}")
     await pg.wait_for_timeout(1500)
     first = await pg.evaluate("()=>FFF_BATTLE_VOICE.state().exLastAt")
     await pg.evaluate("()=>{FFF_BATTLE_VOICE.stop('test');FFF_UI.startMatch('ryo',{foes:['bully1'],hp:[6],boss:false,drop:0,ctx:{}});return 1}")
     await pg.wait_for_timeout(5000)
     await pg.evaluate(INSTALL)
-    await pg.evaluate("()=>{window.__vvRoll=0.1;FFF_UI.ST.events.push('ko');FFF_UI.ST.events.push('sm:cap:enemy:bully1');return 1}")
+    await pg.evaluate("()=>{if(window.FFF_SM)FFF_SM.lastKo=null;window.__vvRoll=0.1;FFF_UI.ST.events.push('ko');FFF_UI.ST.events.push('sm:cap:enemy:bully1');return 1}")
     await pg.wait_for_timeout(3000)
     d = await pg.evaluate("()=>window.__vv")
     check('cooldown_120s_blocks_regular_exchange_silently',
