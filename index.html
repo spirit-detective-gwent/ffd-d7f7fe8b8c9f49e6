@@ -112305,12 +112305,31 @@ try { GL.rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion
 function glintMap() { SAVE.glint = SAVE.glint && typeof SAVE.glint === 'object' ? SAVE.glint : (SAVE.glint = {}); return SAVE.glint; }
 function glintHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
 /* THE reusable call. Providers only (it just writes into preallocated arrays). kind: 'bond' | 'gear' | 'kit' | 'look'. key: stable id (look glints are hidden once glintSeen(key)). */
+/* Chapter 1 puzzle spots are quest objects and use the silver quest glint. */
+var GLINT_CH1_QUEST_PUZZLES = ['dl_archive:crack', 'am_lobby:acrack', 'am_hall:acrack', 'gy_arena:crack', 'sf_booth:lever', 'gy_lockers:seal', 'gy_weight:seal', 'gy_side:seal', 'dl_av:tapes', 'dl_office:keybox', 'dl_copy:crank', 'sr_staff:sr_cbox', 'sr_print:sr_pcab'];
+function glintTiersOn() { return !!(W.inside && SAVE.chapter !== 2 && SAVE.chapter !== 3 && !(typeof INT !== 'undefined' && INT[W.inside.id] && INT[W.inside.id].c2) && !(root.FFF_DEP356 && root.FFF_DEP356.inDep && root.FFF_DEP356.inDep())); }
+function glintCh1Kind(kd, key) {
+  if (kd === 5) return 5;
+  if (W.inside.id === 'mainhall' && (key === 'mh:mh_door' || key === 'look:mainhall:mh_door')) return -1;
+  var spot = String(key).indexOf('look:' + W.inside.id + ':') === 0 ? String(key).slice(5) : '';
+  if (kd === 4 || GL.qk[key] || (spot && GLINT_CH1_QUEST_PUZZLES.indexOf(spot) >= 0)) return 4;
+  if (kd === 1 || kd === 2) return 2;
+  if (kd === 3 && W.tagL) for (var i = 0; i < W.tagL.length; i++) {
+    var t = W.tagL[i]; if (!t || key !== 'look:' + t.key || t.silent) continue;
+    if (t.qm) return 4;
+    if (t.lab === 'Pick up') return 2;
+  }
+  return -1;
+}
 function glintAt(x, y, kind, key) {
   if (GL.n >= GLINT_N) return; var kd = GLINT_KIND[kind]; if (kd == null) kd = 0; key = key || (kind + ':' + Math.round(x) + ',' + Math.round(y));
   if (W.inside && W.inside.id === 'mainhall' && (key === 'mh:mh_door' || key === 'look:mainhall:mh_door')) return;
   if (kd === 3 && glintMap()[key]) return;
-  if (kd !== 4 && glintIsQuest(x, y, key)) kd = 4;
-  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 5 ? 1800 + (h % 350) : (kd === 4 ? 2000 + (h % 500) : (glintCh1() && !(typeof INT !== 'undefined' && INT[W.inside.id] && INT[W.inside.id].c2) ? 2300 + (h % 700) : 3400 + (h % 1600))); GL.ph[i] = (h >>> 8) % 3400;
+  if (glintTiersOn() && kd !== 5) {
+    kd = glintCh1Kind(kd, key);
+    if (kd < 0) return;
+  } else if (kd !== 4 && glintIsQuest(x, y, key)) kd = 4;
+  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 5 ? 1800 + (h % 350) : (glintTiersOn() ? (kd === 4 ? 2200 : 4000) : kd === 4 ? 2000 + (h % 500) : 3400 + (h % 1600)); GL.ph[i] = (h >>> 8) % 3400;
 }
 function glintIsQuest(x, y, key) { /* GGD-385: an active quest objective's target? explicit keys (FFF_GLINT.quest), the tracked objective's own spot in THIS room (GL.qt, refreshed each sync from questTargets), or a quest-marked tag right on it */
   if (GL.qk[key]) return true;
@@ -112393,24 +112412,27 @@ function glintStar(g, cx, cy, R, ink, fill, line) {
   var q = R * 0.17; g.beginPath(); g.moveTo(cx, cy - R); g.quadraticCurveTo(cx + q, cy - q, cx + R, cy); g.quadraticCurveTo(cx + q, cy + q, cx, cy + R); g.quadraticCurveTo(cx - q, cy + q, cx - R, cy); g.quadraticCurveTo(cx - q, cy - q, cx, cy - R); g.closePath();
   if (line) { g.lineWidth = line; g.strokeStyle = ink; g.lineJoin = 'round'; g.stroke(); } g.fillStyle = fill; g.fill();
 }
-function glintBright(k, ch1) { return ch1 && k < 4 ? k + GLINT_KN : k; }
-var GLINT_CH1_AL = [0.35, 0.7, 0.94, 0.94, 0.7, 0.35];
+function glintBright(k, ch1) { return ch1 && k !== 5 ? (k === 4 ? GLINT_KN : GLINT_KN + 1) : k; }
 function glintSheet(d) {
-  var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * (GLINT_KN + 4); var g = c.getContext('2d');
-  for (var row = 0; row < GLINT_KN + 4; row++) for (var f = 0; f < GLINT_NF; f++) {
-    var bright = row >= GLINT_KN, k = bright ? row - GLINT_KN : row;
-    var cx = f * W0 + W0 / 2, cy = row * W0 + W0 / 2, R = GLINT_RAD[f] * (bright ? (k === 3 ? 0.68 : 0.72) : GLINT_KSC[k]) * d, col = GLINT_COL[k], q = (k === 4 || k === 5), al = (bright ? GLINT_CH1_AL : q ? GLINT_QAL : GLINT_AL)[f];
-    g.save(); g.globalAlpha = al;
+  var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * (GLINT_KN + 2); var g = c.getContext('2d');
+  for (var row = 0; row < GLINT_KN + 2; row++) for (var f = 0; f < GLINT_NF; f++) {
+    var bright = row >= GLINT_KN, k = bright ? (row === GLINT_KN ? 4 : 2) : row;
     if (bright) {
-      var dark = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.35);
-      dark.addColorStop(0, 'rgba(30,24,44,.42)'); dark.addColorStop(.55, 'rgba(30,24,44,.20)'); dark.addColorStop(1, 'rgba(30,24,44,0)');
-      g.fillStyle = dark; g.beginPath(); g.arc(cx, cy, R * 1.35, 0, 6.2832); g.fill();
-      if (f > 0 && f < GLINT_NF - 1) {
-        glintStar(g, cx, cy, R, 'rgba(38,30,52,.78)', col[0], 1.1 * d);
-        glintStar(g, cx, cy, R * 0.55, null, '#fff', 0);
-        g.restore(); continue;
+      var bx = f * W0 + W0 / 2, by = row * W0 + W0 / 2, quest = row === GLINT_KN;
+      var br = (quest ? 5.4 * GLINT_RAD[f] / 11 : 4.1) * d;
+      g.save(); g.globalAlpha = quest ? [0.32, 0.64, 0.88, 0.88, 0.64, 0.32][f] : 1;
+      var halo = g.createRadialGradient(bx, by, 0, bx, by, br * (quest ? 1.35 : 1.45));
+      halo.addColorStop(0, quest ? 'rgba(35,28,45,.30)' : 'rgba(40,34,58,.24)'); halo.addColorStop(1, quest ? 'rgba(35,28,45,0)' : 'rgba(40,34,58,0)');
+      g.fillStyle = halo; var hr = br * (quest ? 1.35 : 1.45); g.fillRect(bx - hr, by - hr, hr * 2, hr * 2);
+      glintStar(g, bx, by, br, quest ? 'rgba(50,55,68,.78)' : 'rgba(50,55,68,.65)', quest ? '#eef3fa' : '#e3eaf3', (quest ? .8 : .65) * d);
+      if (quest) {
+        glintStar(g, bx, by, br * .46, null, '#fff', 0);
+        if (f === 2 || f === 3) glintStar(g, bx + br * .85, by - br * .75, 1.7 * d, 'rgba(50,55,68,.65)', '#f7faff', .5 * d);
       }
+      g.restore(); continue;
     }
+    var cx = f * W0 + W0 / 2, cy = row * W0 + W0 / 2, R = GLINT_RAD[f] * GLINT_KSC[k] * d, col = GLINT_COL[k], q = (k === 4 || k === 5), al = (q ? GLINT_QAL : GLINT_AL)[f];
+    g.save(); g.globalAlpha = al;
     if (q) { var hg = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); hg.addColorStop(0, 'rgba(255,224,140,.55)'); hg.addColorStop(1, 'rgba(255,224,140,0)'); g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, R * 1.5, 0, 6.2832); g.fill(); }
     if (f === 0 || f === GLINT_NF - 1) { g.beginPath(); g.arc(cx, cy, Math.max(0.8 * d, R * 0.42), 0, 6.2832); g.fillStyle = col[0]; g.fill(); g.restore(); continue; }
     glintStar(g, cx, cy, R, null, col[0], 0); glintStar(g, cx, cy, R * 0.45, null, '#fff', 0);
@@ -112423,7 +112445,7 @@ function glintEnsure() { /* a pool of tiny DOM sparks (24 px each) under #wtags;
   var host = (typeof view !== 'undefined' && view) || document.getElementById('wv') || document.getElementById('world'); if (!host) return false;
   if (!GL.box) { GL.box = document.createElement('div'); GL.box.id = 'wglint'; GL.box.setAttribute('aria-hidden', 'true'); GL.box.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:13;pointer-events:none';
     var d = Math.min(window.devicePixelRatio || 1, 3), css = document.createElement('style');
-    css.textContent = '#wglint i{position:absolute;left:0;top:0;width:' + GLINT_CELL + 'px;height:' + GLINT_CELL + 'px;margin:-' + (GLINT_CELL / 2) + 'px 0 0 -' + (GLINT_CELL / 2) + 'px;pointer-events:none;display:none;background:url(' + glintSheet(d).toDataURL('image/png') + ') 0 0/' + (GLINT_CELL * GLINT_NF) + 'px ' + (GLINT_CELL * (GLINT_KN + 4)) + 'px no-repeat}#wglint.indep i{filter:drop-shadow(0 0 3px rgba(255,235,165,.95)) brightness(1.45)}';
+    css.textContent = '#wglint i{position:absolute;left:0;top:0;width:' + GLINT_CELL + 'px;height:' + GLINT_CELL + 'px;margin:-' + (GLINT_CELL / 2) + 'px 0 0 -' + (GLINT_CELL / 2) + 'px;pointer-events:none;display:none;background:url(' + glintSheet(d).toDataURL('image/png') + ') 0 0/' + (GLINT_CELL * GLINT_NF) + 'px ' + (GLINT_CELL * (GLINT_KN + 2)) + 'px no-repeat}#wglint.indep i{filter:drop-shadow(0 0 3px rgba(255,235,165,.95)) brightness(1.45)}';
     (document.head || document.documentElement).appendChild(css); GL.pool = []; }
   if (GL.box.parentNode !== host) { var wt = host.querySelector('#wtags'); if (wt && wt.parentNode === host) host.insertBefore(GL.box, wt); else host.appendChild(GL.box); }
   while (GL.pool.length < GL.n) { var e = document.createElement('i'); GL.box.appendChild(e); GL.pool.push(e); GL.vis[GL.pool.length - 1] = -1; GL.px[GL.pool.length - 1] = -9e9; GL.pk[GL.pool.length - 1] = -1; }
@@ -112442,12 +112464,11 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   if (!GL.n || !W.inside || !tagsLive() || W.sit) { glintClear(); return; }
   var S = W.S, cx0 = W.cam.x, cy0 = W.cam.y, vw = W.vw, vh = W.vh, rx = W.ryo.x, ry = W.ryo.y, any = 0, i, sx, sy, dx, dy, st, t, e;
   var inDep = !!(root.FFF_DEP356 && root.FFF_DEP356.inDep && root.FFF_DEP356.inDep());
-  var ch1Bright = glintCh1() && !inDep && !(typeof INT !== 'undefined' && INT[W.inside.id] && INT[W.inside.id].c2);
-  var tablet = Math.min(window.innerWidth, window.innerHeight) >= 600;
+  var ch1Bright = glintTiersOn();
   for (i = 0; i < GL.n; i++) {
     sx = (GL.x[i] - cx0) * S; sy = (GL.y[i] - cy0) * S; dx = GL.x[i] - rx; dy = GL.y[i] - ry;
     if (sx < -16 || sx > vw + 16 || sy < -16 || sy > vh + 16 || (!inDep && dx * dx + dy * dy > 490000)) st = -1;
-    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else if (inDep) { t = (now + GL.ph[i]) % 1100; st = 1 + (((t / 275) | 0) % 4); } else { t = (now + GL.ph[i]) % GL.per[i]; st = ch1Bright && GL.k[i] < 4 ? (t < 1200 ? ((t / 200) | 0) : -1) : GL.k[i] === 5 ? (t < 1140 ? ((t / 190) | 0) : -1) : (GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1)); }
+    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else if (inDep) { t = (now + GL.ph[i]) % 1100; st = 1 + (((t / 275) | 0) % 4); } else { t = (now + GL.ph[i]) % GL.per[i]; st = ch1Bright && GL.k[i] !== 5 ? (GL.k[i] === 4 ? (t < 1200 ? ((t / 200) | 0) : -1) : (t < 2400 ? 3 : -1)) : GL.k[i] === 5 ? (t < 1140 ? ((t / 190) | 0) : -1) : (GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1)); }
     GL.st[i] = st; GL.sx[i] = sx; GL.sy[i] = sy; if (st >= 0) any++;
   }
   if (!any && !GL.drawn) return; /* nothing showing, nothing to hide: no DOM work at all (about 80% of the time) */
@@ -112457,7 +112478,11 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
     st = GL.st[i]; e = GL.pool[i];
     if (st < 0) { if (GL.vis[i] >= 0) { e.style.display = 'none'; GL.vis[i] = -1; } continue; }
     if (GL.vis[i] < 0) e.style.display = 'block';
-    var drawK = glintBright(GL.k[i], ch1Bright), gscale = ch1Bright && GL.k[i] < 4 ? (tablet ? 1.2 : 1) : 1;
+    var drawK = glintBright(GL.k[i], ch1Bright), gscale = 1;
+    if (ch1Bright && GL.k[i] !== 5 && GL.k[i] !== 4) {
+      var pt = (now + GL.ph[i]) % GL.per[i], pa = GL.force >= 0 || GL.rm ? .56 : .56 * Math.pow(Math.sin(Math.PI * pt / 2400), 2);
+      e.style.opacity = pa.toFixed(3); e._glintSmooth = 1;
+    } else if (e._glintSmooth) { e.style.opacity = ''; e._glintSmooth = 0; }
     if (GL.vis[i] !== st || GL.pk[i] !== drawK) { if (GL.pk[i] !== drawK) GL.px[i] = -9e9; e.style.backgroundPosition = (-st * GLINT_CELL) + 'px ' + (-drawK * GLINT_CELL) + 'px'; GL.nd++; GL.pk[i] = drawK; }
     GL.vis[i] = st; sx = Math.round(GL.sx[i]); sy = Math.round(GL.sy[i]);
     if (GL.px[i] !== sx || GL.py[i] !== sy || inDep || e._glintScale !== gscale) { GL.px[i] = sx; GL.py[i] = sy; e._glintScale = gscale; e.style.transform = 'translate(' + sx + 'px,' + sy + 'px)' + (inDep ? (GL.k[i] === 4 ? ' scale(1.25)' : ' scale(1.85)') : (gscale !== 1 ? ' scale(' + gscale + ')' : '')); }
