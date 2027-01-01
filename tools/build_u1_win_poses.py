@@ -538,6 +538,603 @@ def build_aoi_frames():
     return specs
 
 
+
+# ---- Jan 1, 2027 revisions: Ryo S, Ryo A, Aoi B, Aoi C ----
+import numpy as np
+
+_rev_id = 0
+
+def rev_img(im):
+    return f'<image width="192" height="256" href="{to_data_uri(im)}"/>'
+
+def rev_split(im, pts):
+    return ' '.join(f'{x:.2f},{y:.2f}' for x, y in pts)
+
+def rev_path(pts, close=True):
+    return 'M ' + ' L '.join(f'{x:.2f} {y:.2f}' for x, y in pts) + (' Z' if close else '')
+
+def rev_sleeve(s, e, w, hero='ryo'):
+    """Tapered cloth sleeve with a curved elbow, cuff and folded shading."""
+    global _rev_id
+    _rev_id += 1
+    cid = f'rev-sleeve-{_rev_id}'
+    if hero == 'ryo':
+        base, hi, dark, ink = RYO['j_base'], RYO['j_hi'], RYO['j_dark'], RYO['ink']
+        widths = (16.0, 13.4, 9.6)
+    else:
+        base, hi, dark, ink = REV_AOI['base'], REV_AOI['hi'], REV_AOI['dark'], AOI['ink']
+        widths = (13.0, 11.3, 8.2)
+
+    def mix(a, b, t):
+        return (a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t)
+
+    # Rounded elbow: straight-ish upper sleeve and forearm joined by a short curve.
+    p = mix(e, s, .28)
+    q = mix(e, w, .28)
+    center = []
+    for t in np.linspace(0, 1, 8, endpoint=False):
+        center.append(mix(s, p, float(t)))
+    for t in np.linspace(0, 1, 7, endpoint=False):
+        center.append(mix(mix(p, e, float(t)), mix(e, q, float(t)), float(t)))
+    for t in np.linspace(0, 1, 8):
+        center.append(mix(q, w, float(t)))
+
+    left, right, inner_l, inner_r, normals = [], [], [], [], []
+    n = len(center)
+    for i, c in enumerate(center):
+        a, b = center[max(0, i-1)], center[min(n-1, i+1)]
+        dx, dy = b[0]-a[0], b[1]-a[1]
+        l = math.hypot(dx, dy) or 1
+        nx, ny = -dy/l, dx/l
+        t = i/(n-1)
+        ww = widths[0] + (widths[1]-widths[0])*(t/.5) if t <= .5 else widths[1] + (widths[2]-widths[1])*((t-.5)/.5)
+        # Slight fullness above the elbow and a softly gathered cuff.
+        ww += .8*math.sin(math.pi*t)
+        normals.append((nx, ny))
+        left.append((c[0]+nx*ww/2, c[1]+ny*ww/2))
+        right.append((c[0]-nx*ww/2, c[1]-ny*ww/2))
+        inner_l.append((c[0]+nx*ww*.24, c[1]+ny*ww*.24))
+        inner_r.append((c[0]-nx*ww*.20, c[1]-ny*ww*.20))
+
+    # Rounded shoulder cap joining the two sides of the sleeve.
+    dx, dy = center[0][0]-center[1][0], center[0][1]-center[1][1]
+    dl = math.hypot(dx, dy) or 1.0
+    back = (dx/dl, dy/dl)
+    across0 = ((left[0][0]-right[0][0])/2, (left[0][1]-right[0][1])/2)
+    cap = []
+    for k in range(1, 12):
+        ang = math.pi*k/12
+        cap.append((
+            s[0] - across0[0]*math.cos(ang) + back[0]*math.sin(ang)*widths[0]/2,
+            s[1] - across0[1]*math.cos(ang) + back[1]*math.sin(ang)*widths[0]/2))
+    outline = left + list(reversed(right)) + cap
+
+    d = rev_path(outline)
+    shade = rev_path(right + list(reversed(inner_r)))
+    light = rev_path(inner_l[2:9], False)
+    light2 = rev_path(inner_l[15:19], False)
+
+    def across(i, f0, f1, shift=0):
+        c = center[i]; nx, ny = normals[i]
+        tx2, ty2 = ny, -nx
+        return [
+            (c[0]+nx*f0+tx2*shift, c[1]+ny*f0+ty2*shift),
+            (c[0]+nx*(f0+f1)/2+tx2*(shift+1.8), c[1]+ny*(f0+f1)/2+ty2*(shift+1.8)),
+            (c[0]+nx*f1+tx2*shift, c[1]+ny*f1+ty2*shift)]
+
+    cuff = rev_path(across(20, -8, 8), False)
+    folds = ''
+    for i, f0, f1 in [(11, -7, 2), (14, -2, 6), (17, -6, 0)]:
+        folds += f'<path d="{rev_path(across(i,f0,f1),False)}" fill="none" stroke="{dark}" stroke-width="1.5" stroke-linecap="round"/>'
+    return f'''<g>
+      <defs><clipPath id="{cid}"><path d="{d}"/></clipPath></defs>
+      <path d="{d}" fill="{base}"/>
+      <g clip-path="url(#{cid})">
+        <path d="{shade}" fill="{dark}"/>
+        <path d="{light}" fill="none" stroke="{hi}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="{light2}" fill="none" stroke="{hi}" stroke-width="1.8" stroke-linecap="round"/>
+        {folds}
+        <path d="{cuff}" fill="none" stroke="{ink}" stroke-width="1.6"/>
+      </g>
+      <path d="{d}" fill="none" stroke="{ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>'''
+
+# Colors sampled directly from Aoi's front sprite.
+REV_AOI = dict(base='#2e4a3c', hi='#3e5e4e', dark='#223429',
+               gold='#c0a376', blue='#8fc2eb')
+
+def rev_hand(c, toward, hero='aoi', kind='open'):
+    """Shaped palm and fingers; local +y follows the direction from the wrist."""
+    pal = RYO if hero == 'ryo' else AOI
+    skin, shade, ink = pal['skin'], pal['skin_sh'], pal['ink']
+    dx, dy = c[0]-toward[0], c[1]-toward[1]
+    angle = math.degrees(math.atan2(-dx, dy))
+    if kind == 'point':
+        shape = ('M -3.4 -4.2 C -5.2 -2.7 -5.5 1.2 -4.2 3.2 '
+                 'C -3.2 4.7 -1.7 4.6 -1.0 3.5 L -.8 11.7 '
+                 'C -.5 13.5 1.7 13.5 2.0 11.7 L 2.3 3.8 '
+                 'C 5.1 4.0 5.7 1.2 4.8 -1.0 '
+                 'C 4.4 -3.5 3.6 -4.4 2.7 -4.6 Z')
+        detail = 'M -4.1 .3 Q -1.3 1.5 1.8 .1 M -3.5 2.7 Q -1 3.5 1.8 2.2 M 4.1 -2.5 Q 1.8 -3.4 .3 -1.0'
+    elif kind == 'grip':
+        shape = ('M -3.5 -4.5 C -5.3 -3 -5.7 1.7 -4.1 3.8 '
+                 'C -2.6 5.4 2.8 5.2 4.2 3.3 C 5.5 1.4 5.2 -2.8 3.5 -4.4 '
+                 'C 1.4 -5.2 -1.5 -5.2 -3.5 -4.5 Z')
+        detail = 'M -3.8 -1.0 Q -.4 -3.5 3.6 -1.2 M -1.8 1.4 L 3.9 1.2 M -1.5 3.3 L 3.3 3.1'
+    else:
+        shape = ('M -3.3 -4.6 C -5 -3.5 -5.4 -1.1 -5.7 .1 '
+                 'L -7.0 -.4 C -8.1 .3 -6.8 3.0 -5.0 4.0 '
+                 'C -4.7 6.2 -3.0 7.2 -1.8 6.0 '
+                 'C -.8 8.0 .8 7.8 1.2 6.1 '
+                 'C 2.7 7.1 3.8 5.6 3.6 4.3 '
+                 'C 5.3 4.5 5.5 2.5 4.7 1.0 L 3.5 -4.3 '
+                 'C 1.4 -5.2 -1.4 -5.3 -3.3 -4.6 Z')
+        detail = 'M -2.7 2.1 L -2.4 5.3 M .1 2.4 L .2 5.8 M 2.5 1.8 L 3.0 4.0 M -4.5 .0 Q -2.7 1.8 -1.0 .4'
+    return f'''<g transform="translate({c[0]:.2f} {c[1]:.2f}) rotate({angle:.2f})">
+      <path d="{shape}" fill="{skin}" stroke="{ink}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="{detail}" fill="none" stroke="{shade}" stroke-width="1.25" stroke-linecap="round"/>
+    </g>'''
+
+def rev_brow_hand(c, side=1):
+    """Open hand lying across the brow, with separate fingers."""
+    global _rev_id
+    x, y = c
+    return f'''<g transform="translate({x:.2f} {y:.2f}) scale({side} 1)">
+    <path d="M 5 -3.7 C 2 -5.3 -2 -5.0 -5 -4.5 L -10 -4.0
+      C -11.7 -3.6 -11.5 -1.8 -9.8 -1.5 L -12 -.8
+      C -13.3 -.1 -12.5 1.5 -10.8 1.6 L -10.8 2.0
+      C -11.5 3.4 -9.8 4.0 -8.2 3.6
+      C -6.5 5.1 -3.5 4.7 -1.5 4.1 L 3.8 3.8
+      C 6.4 2.7 6.8 -1.8 5 -3.7 Z"
+      fill="{AOI['skin']}" stroke="{AOI['ink']}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M -9.5 -1.5 Q -5 -1.8 -2 -1.3 M -10.2 1.6 Q -5.5 1.4 -2.5 1.2 M -8 3.6 Q -5 3.1 -3 3.0 M 2 3.5 Q -1 1.5 .5 -.2"
+      fill="none" stroke="{AOI['skin_sh']}" stroke-width="1.15" stroke-linecap="round"/>
+    </g>'''
+
+def rev_parts(im, hero, back=False):
+    a = np.array(im)
+    mask_im = Image.new('L', im.size, 0)
+    d = ImageDraw.Draw(mask_im)
+    if hero == 'ryo' and back:
+        # Entire back hair, including its lower edge; shoulders begin below it.
+        d.polygon([(0,0),(191,0),(191,60),(102,60),(101,59),(87,59),(85,61),(0,61)], fill=255)
+    elif hero == 'ryo':
+        d.polygon([(0,0),(191,0),(191,59),(113,59),(108,59),(104,61),(88,61),(82,59),(0,59)], fill=255)
+    else:
+        # Aoi's chin and both side locks extend below the top of her collar.
+        d.polygon([(0,0),(191,0),(191,63),(119,63),(119,73),(108,74),
+                   (107,66),(102,70),(98,72),(91,71),(85,67),(84,74),
+                   (73,74),(73,64),(0,64)], fill=255)
+    mask = np.array(mask_im)>0
+    h=a.copy(); b=a.copy()
+    h[~mask]=0
+    b[mask]=0
+    return Image.fromarray(h), Image.fromarray(b)
+
+def rev_warp(im, kind, amount=0, tilt=0):
+    """Move the real upper-body pixels while keeping the lower body and feet fixed."""
+    a = np.array(im)
+    yy, xx = np.indices(a.shape[:2], dtype=float)
+    if kind == 'breath':
+        top, bottom = 80.0, 127.0
+        moved = top + amount
+        sy = yy.copy()
+        upper = yy <= moved
+        mid = (yy > moved) & (yy < bottom)
+        sy[upper] = yy[upper]-amount
+        sy[mid] = bottom + (yy[mid]-bottom)*(bottom-top)/(bottom-moved)
+        sx = xx.copy()
+        # Upper chest follows the shoulders slightly outward on an inhale.
+    else:
+        w = np.clip((158.0-yy)/(158.0-72.0), 0, 1)
+        w = w*w*(3-2*w)
+        sx = xx-amount*w
+        sy = yy-tilt*(sx-96)*w
+    ix = np.rint(sx).astype(int); iy = np.rint(sy).astype(int)
+    valid = (ix >= 0) & (ix < 192) & (iy >= 0) & (iy < 256)
+    out = np.zeros_like(a)
+    out[valid] = a[iy[valid], ix[valid]]
+    return Image.fromarray(out)
+
+def rev_turn_face(head, amount):
+    """Shift Ryo's existing facial features toward his gaze, retaining his front head."""
+    if not amount:
+        return head
+    a = np.array(head)
+    out = a.copy()
+    for y in range(35, 60):
+        if y < 40:
+            vy = (y-35)/5
+        elif y > 54:
+            vy = (59-y)/5
+        else:
+            vy = 1
+        for x in range(77, 114):
+            u = (x-77)/36
+            hx = math.sin(math.pi*u)**2
+            sx = int(round(x-amount*vy*hx))
+            if 0 <= sx < 192 and a[y, x, 3] > 0:
+                out[y, x] = a[y, sx]
+    return Image.fromarray(out)
+
+def rev_move_head(head, hero, back=False, angle=0, dx=0, dy=0):
+    center = (94 if back else 95, 57) if hero == 'ryo' else (96, 68)
+    # Positive angle tilts the top of the head toward viewer-right.
+    return head.rotate(-angle, resample=Image.Resampling.BICUBIC, center=center,
+                       translate=(dx, dy))
+
+def rev_neck(hero, x, y0, y1, back=False):
+    pal = RYO if hero == 'ryo' else AOI
+    fill = pal['skin_sh']
+    return (f'<path d="M {x-5:.1f} {y0:.1f} Q {x:.1f} {y0-3:.1f} {x+5:.1f} {y0:.1f} '
+            f'L {x+5:.1f} {y1:.1f} Q {x:.1f} {y1+3:.1f} {x-5:.1f} {y1:.1f} Z" '
+            f'fill="{fill}" stroke="{pal["ink"]}" stroke-width="2.2"/>')
+
+def rev_exact_palette():
+    """Use exact opaque colors from the source sprites for newly painted details."""
+    sources = {
+        'ryo': [crop_inner('ryo','walk',0,2), crop_inner('ryo','walk',3,2)],
+        'aoi': [crop_inner('aoi','walk',0,5), crop_inner('aoi','rdy',0,0)],
+    }
+    result = {}
+    for hero, ims in sources.items():
+        a = np.concatenate([np.array(im).reshape(-1,4) for im in ims])
+        result[hero] = np.unique(a[a[:,3] == 255, :3], axis=0).astype(int)
+    return result
+
+def rev_snap_colors(svg, hero, palette):
+    import re
+    colors = palette[hero]
+    memo = {}
+    def sub(m):
+        col = m.group(0)
+        if col not in memo:
+            rgb = np.array([int(col[i:i+2],16) for i in (1,3,5)])
+            c = colors[((colors-rgb)**2).sum(axis=1).argmin()]
+            memo[col] = '#%02x%02x%02x' % tuple(int(v) for v in c)
+        return memo[col]
+    return re.sub(r'#[0-9a-fA-F]{6}\b', sub, svg)
+
+def revise_poses(ryo_specs, aoi_specs):
+    rf = crop_inner('ryo','walk',0,2)
+    rb = crop_inner('ryo','walk',3,2)
+    af = crop_inner('aoi','walk',0,5)
+    ar0 = crop_inner('aoi','rdy',0,0)
+    empty = Image.new('RGBA',(192,256),(0,0,0,0))
+    palette = rev_exact_palette()
+
+    # Prepare bodies with all original moving arms and shoulder caps removed.
+    prepared = render_svgs([
+        (rev_remove_arms(rf,'ryo',False), rev_ryo_shoulder_patch(False)),
+        (rev_remove_arms(rb,'ryo',True), rev_ryo_shoulder_patch(True)),
+        (rev_remove_arms(af,'aoi',False), rev_aoi_patch()),
+    ])
+    prepared = [c.crop((8,8,200,264)) for c in prepared]
+    rfp, rbp, afp = prepared
+
+    # Ryo S: front -> turns back and rolls neck -> rolls other way and reaches pockets -> pockets.
+    s_frames = []
+    s_frames.append((empty, rev_img(rf)))
+
+    bh, bb = rev_parts(rb,'ryo',True)
+    head = rev_move_head(bh,'ryo',True,angle=-28,dx=-5,dy=2)
+    s_frames.append((empty,
+        rev_neck('ryo',92,51,68,True) + rev_img(bb) + rev_img(head)
+        + '<path d="M 57 42 Q 51 28 61 17 M 53 37 L 51 28 L 60 30" fill="#e8eee9" stroke="#e8eee9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'))
+
+    ph, pb = rev_parts(rbp,'ryo',True)
+    head = rev_move_head(ph,'ryo',True,angle=27,dx=5,dy=2)
+    pockets = (
+        f'<path d="M 72 126 Q 77 134 81 143 M 116 126 Q 111 134 107 143" fill="none" stroke="{RYO["ink"]}" stroke-width="4.5" stroke-linecap="round"/>'
+        f'<path d="M 74 124 Q 80 133 84 142 M 114 124 Q 108 133 104 142" fill="none" stroke="{RYO["j_hi"]}" stroke-width="2.1" stroke-linecap="round"/>')
+    frame = (rev_neck('ryo',96,51,68,True)+rev_img(pb)+pockets+rev_img(head)
+        + rev_sleeve((72,72),(49,91),(59,114),'ryo')
+        + rev_sleeve((116,72),(141,91),(130,114),'ryo')
+        + rev_hand((61,119),(59,114),'ryo','grip')
+        + rev_hand((128,119),(130,114),'ryo','grip')
+        + '<path d="M 72 5 Q 101 -1 128 12 M 122 5 L 130 13 L 120 16" fill="none" stroke="#e8eee9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    # Keep motion marks away from the upper edge.
+    frame = frame.replace(
+        '<path d="M 72 5 Q 101 -1 128 12 M 122 5 L 130 13 L 120 16" fill="none" stroke="#e8eee9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+        '<path d="M 137 31 Q 143 43 136 54 M 131 49 L 136 55 L 142 51" fill="none" stroke="#e8eee9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+    s_frames.append((empty,frame))
+
+    head = rev_move_head(ph,'ryo',True,angle=11,dx=2,dy=3)
+    frame = (rev_neck('ryo',95,53,69,True)+rev_img(pb)+rev_img(head)
+        + rev_sleeve((72,72),(51,101),(76,134),'ryo')
+        + rev_sleeve((116,72),(138,101),(112,134),'ryo')
+        # Coat pocket fronts cover the wrists and hands.
+        + f'<path d="M 70 132 Q 78 134 84 143 L 85 152 L 72 149 Z" fill="{RYO["j_base"]}"/>'
+        + f'<path d="M 118 132 Q 110 134 104 143 L 103 152 L 116 149 Z" fill="{RYO["j_base"]}"/>'
+        + f'<path d="M 68 128 Q 76 133 83 144 Q 84 147 82 149" fill="none" stroke="{RYO["ink"]}" stroke-width="3.0" stroke-linecap="round"/>'
+        + f'<path d="M 120 128 Q 112 133 105 144 Q 104 147 106 149" fill="none" stroke="{RYO["ink"]}" stroke-width="3.0" stroke-linecap="round"/>'
+        + f'<path d="M 70 134 Q 75 139 79 145 M 118 134 Q 113 139 109 145" fill="none" stroke="{RYO["j_hi"]}" stroke-width="2.0" stroke-linecap="round"/>')
+    s_frames.append((empty,frame))
+    ryo_specs[1].update(src='Turns back, rolls neck, then slides both hands into pockets', frames=s_frames)
+
+    # Ryo A: front-facing body; head and shoulders turn toward viewer-right, where the
+    # recorded win scene places the enemy. Gaze and pointing hand follow the same side.
+    a_frames=[]
+    fh, fb = rev_parts(rfp,'ryo',False)
+    configs = [
+        # shift, tilt, head angle, head dx/dy, facial shift, elbow, wrist, direction
+        dict(shift=2, tilt=.04, angle=5, dx=2, dy=0, face=2,
+             elbow=(126,96), wrist=(130,119), direction=(.25,.97), kind='open'),
+        dict(shift=5, tilt=.10, angle=11, dx=5, dy=1, face=5,
+             elbow=(135,101), wrist=(148,91), direction=(1.0,0.0), kind='open'),
+        dict(shift=8, tilt=.16, angle=16, dx=8, dy=3, face=7,
+             elbow=(145,87), wrist=(163,101), direction=(.87,.49), kind='point'),
+        dict(shift=9, tilt=.19, angle=19, dx=9, dy=5, face=8,
+             elbow=(145,94), wrist=(159,122), direction=(.55,.835), kind='point'),
+    ]
+    for i,c in enumerate(configs):
+        body=rev_warp(fb,'turn',c['shift'],c['tilt'])
+        head=rev_turn_face(fh,c['face'])
+        head=rev_move_head(head,'ryo',False,angle=c['angle'],dx=c['dx'],dy=c['dy'])
+        sh=(119+c['shift'],72+c['tilt']*23)
+        ls=(75+c['shift'],72-c['tilt']*20)
+        elbow, wrist=c['elbow'],c['wrist']
+        ux,uy=c['direction']
+        hand=(wrist[0]+ux*4,wrist[1]+uy*4)
+        toward=(hand[0]-ux*10,hand[1]-uy*10)
+        if i==1:
+            left_e, left_w=(65,101),(67,124)
+        elif i>=2:
+            left_e,left_w=(66,101),(74+c['shift']*.3,124)
+        else:
+            left_e,left_w=(67,100),(68,124)
+        frame=(rev_neck('ryo',95+c['shift']*.8,54+c['dy'],70)
+               +rev_img(body)
+               +rev_sleeve(ls,left_e,left_w,'ryo')
+               +rev_hand((left_w[0],left_w[1]+5),left_e,'ryo','open')
+               +rev_img(head)
+               +rev_sleeve(sh,elbow,wrist,'ryo')
+               +rev_hand(hand,toward,'ryo',c['kind']))
+        if i==2:
+            frame += '<path d="M 153 119 Q 163 121 170 118 M 174 94 Q 177 101 176 107" fill="none" stroke="#e8eee9" stroke-width="2" stroke-linecap="round"/>'
+        a_frames.append((empty,frame))
+    ryo_specs[2].update(
+        facing='FRONT (toward camera)',
+        src='Head and shoulders turn toward enemy on viewer-right; points down',
+        frames=a_frames)
+
+    # Aoi B: consistent saya at her side; align, insert tip, slide halfway, seat and click.
+    mouth=(124.0,131.0)
+    end=(141.0,179.0)
+    length=math.hypot(end[0]-mouth[0],end[1]-mouth[1])
+    u=((end[0]-mouth[0])/length,(end[1]-mouth[1])/length)
+    p=(-u[1],u[0])
+
+    def pt(origin, axis, dist):
+        return (origin[0]+axis[0]*dist,origin[1]+axis[1]*dist)
+
+    def line(a,b,color,width,cap='round'):
+        return (f'<line x1="{a[0]:.2f}" y1="{a[1]:.2f}" x2="{b[0]:.2f}" y2="{b[1]:.2f}" '
+                f'stroke="{color}" stroke-width="{width}" stroke-linecap="{cap}"/>')
+
+    def saya(m=mouth, en=end):
+        return (
+            f'<path d="M 113 130 Q 123 129 {m[0]+3:.1f} {m[1]+8:.1f}" fill="none" stroke="{AOI["belt"]}" stroke-width="3.5"/>'
+            +line(m,en,AOI['ink'],10.4)
+            +line(m,en,AOI['saya'],6.0)
+            +line(pt(m,p,-1.4),pt(en,p,-1.4),AOI['saya_hi'],1.7)
+            +line(pt(m,p,-3.7),pt(m,p,3.7),AOI['ink'],5.5)
+            +line(pt(m,p,-3.5),pt(m,p,3.5),REV_AOI['gold'],2.7)
+            +line(pt(en,u,-5),pt(en,u,-2),REV_AOI['gold'],5.8))
+
+    def sword(g, direction, visible):
+        q=(-direction[1],direction[0])
+        tip=pt(g,direction,visible)
+        pommel=pt(g,direction,-15)
+        blade=''
+        if visible>0:
+            blade=(line(g,tip,AOI['ink'],7.2,'butt')
+                   +line(g,tip,REV_AOI['blue'],4.2,'butt')
+                   +line(pt(g,q,-.7),pt(tip,q,-.7),AOI['blade'],2.0,'butt'))
+        hilt=(line(pommel,g,AOI['ink'],7.4)
+              +line(pommel,g,AOI['belt'],3.8)
+              +line(pt(g,q,-6),pt(g,q,6),AOI['ink'],5.2)
+              +line(pt(g,q,-5.5),pt(g,q,5.5),REV_AOI['gold'],2.6))
+        return blade,hilt
+
+    b_frames=[]
+    # Frame 1 retains the real forward guard and sword, with the saya added at her side.
+    # Draw the lower saya behind the ready sprite so it is present before insertion.
+    b_frames.append((empty,rev_img(ar0)+saya()))
+
+    for i, exposed in enumerate([38.0,19.0,0.0],start=1):
+        g=pt(mouth,u,-exposed)
+        grip=pt(g,u,-8.0)
+        if exposed:
+            blade,hilt=sword(g,u,exposed+2.0)
+        else:
+            blade,hilt=sword(g,u,0)
+        holder=pt(mouth,u,17)
+        holder=(holder[0]+3,holder[1])
+        if i==1:
+            elbow=(85,108)
+        elif i==2:
+            elbow=(86,114)
+        else:
+            elbow=(89,119)
+        shoulder=(79,82)
+        ah,ab=rev_parts(afp,'aoi')
+        ah=rev_move_head(ah,'aoi',angle=(5 if i<3 else 0),dx=(1 if i<3 else 0),dy=(i if i<3 else 0))
+
+        frame=rev_img(afp)
+        frame += (
+            rev_sleeve((114,81),(143,99),(holder[0]+5,holder[1]-4),'aoi')
+            +saya())
+        frame += rev_hand(holder,(holder[0]+8,holder[1]-6),'aoi','grip')
+        frame += blade
+        if exposed:
+            frame += line(pt(mouth,p,-3.5),pt(mouth,p,3.5),AOI['ink'],4.8)
+            frame += line(pt(mouth,p,-3.3),pt(mouth,p,3.3),REV_AOI['gold'],2.2)
+        frame += (
+            rev_sleeve(shoulder,elbow,(grip[0]-5,grip[1]+1),'aoi')
+            +hilt
+            +rev_hand(grip,elbow,'aoi','grip'))
+        if i==2:
+            d0=pt(g,p,-11)
+            d1=pt(d0,u,10)
+            frame += line(d0,d1,'#e8eee9',1.8)
+            frame += f'<path d="M {d1[0]-4:.1f} {d1[1]-2:.1f} L {d1[0]:.1f} {d1[1]:.1f} L {d1[0]+1:.1f} {d1[1]-5:.1f}" fill="none" stroke="#e8eee9" stroke-width="1.8"/>'
+        if i==3:
+            cx,cy=mouth[0]+10,mouth[1]-13
+            frame += (
+                f'<path d="M {cx:.1f} {cy-6:.1f} Q {cx+1:.1f} {cy-1:.1f} {cx+5:.1f} {cy:.1f} '
+                f'Q {cx+1:.1f} {cy+1:.1f} {cx:.1f} {cy+6:.1f} '
+                f'Q {cx-1:.1f} {cy+1:.1f} {cx-5:.1f} {cy:.1f} '
+                f'Q {cx-1:.1f} {cy-1:.1f} {cx:.1f} {cy-6:.1f} Z" fill="#e8eee9" stroke="{REV_AOI["gold"]}" stroke-width="1"/>'
+                +line((mouth[0]-9,mouth[1]+5),(mouth[0]-14,mouth[1]+8),'#e8eee9',1.6))
+        b_frames.append((empty,frame))
+    aoi_specs[3].update(src='Lowers guard, slides blade into saya at her side; tsuba click',frames=b_frames)
+
+    # Aoi C: one full catch of breath. Viewer-left hand stays on her side.
+    c_frames=[]
+    ah,ab=rev_parts(afp,'aoi')
+    breaths=[
+        dict(body=3, head=1, angle=-3),
+        dict(body=-9, head=-7, angle=-2),
+        dict(body=-1, head=0, angle=4),
+        dict(body=9, head=10, angle=7),
+    ]
+    for i,c in enumerate(breaths):
+        dy=c['body']; hy=c['head']
+        body=rev_warp(afp,'breath',dy)
+        head=empty.copy()
+        hy=dy
+        ls=(79,81+dy)
+        rs=(113,81+dy)
+        # Connect the outer shoulders to the real collar; draw behind the torso center.
+        shoulder_join=(
+            f'<path d="M 74 {81+dy} Q 80 {74+dy} 88 {76+dy*.8} '
+            f'L 105 {76+dy*.8} Q 112 {74+dy} 118 {81+dy} '
+            f'L 116 {96+dy*.5} L 76 {96+dy*.5} Z" '
+            f'fill="{REV_AOI["base"]}" stroke="{AOI["ink"]}" stroke-width="2.5" stroke-linejoin="round"/>')
+        frame=rev_img(body)
+
+        side_elbow=(54,101+dy*.65) if i in (0,1) else ((55,104+dy*.5) if i==2 else (57,111))
+        side_hand=(78,120+dy*.2)
+        frame += (
+            rev_sleeve(ls,side_elbow,(side_hand[0]-4,side_hand[1]+1),'aoi')
+            +rev_hand(side_hand,(side_hand[0]-10,side_hand[1]+2),'aoi','open')
+            +rev_img(head))
+        if i==0:
+            elbow=(135,99+dy*.4); wrist=(132,75+hy)
+            frame += rev_sleeve(rs,elbow,wrist,'aoi')
+            frame += rev_hand((130,70+hy),elbow,'aoi','open')
+        elif i==1:
+            elbow=(139,62+dy*.15); wrist=(99,45+hy)
+            frame += rev_sleeve(rs,elbow,wrist,'aoi')
+            frame += rev_brow_hand((96,46+hy),1)
+        elif i==2:
+            elbow=(139,76+dy*.35); wrist=(113,46+hy)
+            frame += rev_sleeve(rs,elbow,wrist,'aoi')
+            frame += rev_brow_hand((112,46+hy),1)
+        else:
+            elbow=(140,102); wrist=(137,88)
+            frame += rev_sleeve(rs,elbow,wrist,'aoi')
+            frame += rev_hand((135,83),elbow,'aoi','open')
+            frame += (
+                '<path d="M 121 73 Q 128 70 135 70 M 122 78 Q 128 78 132 77" fill="none" stroke="#e8eee9" stroke-width="2.0" stroke-linecap="round"/>'
+                '<path d="M 47 91 L 47 101 M 43 97 L 47 102 L 51 97 M 153 108 L 153 117 M 149 113 L 153 118 L 157 113" fill="none" stroke="#e8eee9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')
+        if i==1:
+            frame += '<path d="M 60 68 L 60 59 M 56 63 L 60 58 L 64 63 M 145 57 L 145 48 M 141 52 L 145 47 L 149 52" fill="none" stroke="#e8eee9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+        c_frames.append((empty,frame))
+    aoi_specs[4].update(src='Catches breath: shoulders rise and fall, hand on side, wipes brow',frames=c_frames)
+
+    for specs,rows,hero in [(ryo_specs,[1,2],'ryo'),(aoi_specs,[3,4],'aoi')]:
+        for r in rows:
+            specs[r]['frames']=[(base,rev_snap_colors(svg,hero,palette)) for base,svg in specs[r]['frames']]
+
+def rev_remove_arms(im, hero, back=False):
+    a=np.array(im).copy()
+    if hero=='ryo':
+        # Start below the head so the chin and hair remain intact.
+        top=62
+        a[top:137,:82]=0
+        a[top:137,110:]=0
+        if not back:
+            a[59:62,:84]=0
+            a[59:62,111:]=0
+        # Clear any remaining fingertips beside the coat.
+        left,right=(68,121) if back else (71,123)
+        a[137:153,:left]=0
+        a[137:153,right:]=0
+    else:
+        out=erase_polys(im,[AOI_F_LARM,AOI_F_RARM])
+        a=np.array(out).copy()
+        # Remove small shoulder remnants without changing the hair or collar.
+        a[74:80,:83]=0
+        a[74:80,113:]=0
+        # Cover remnants of the original hands on the skirt, preserving its outline.
+        for y in range(133,153):
+            for x0,x1 in [(68,90),(105,128)]:
+                for x in range(x0,x1):
+                    r,g,b,al=[int(v) for v in a[y,x]]
+                    if al and r>115 and g>75 and r>g+18 and g>b+5:
+                        a[y,x]=(46,74,60,255)
+    return Image.fromarray(a)
+
+def rev_ryo_shoulder_patch(back=False):
+    if back:
+        l,r=69,119
+    else:
+        l,r=72,122
+    li,ri=84,109
+    # The new sleeves form the outer shoulder silhouette.
+    return f'''<g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M {li} 66 Q {l+3} 66 {l} 73 L {l-1} 138 L {li} 138 Z" fill="{RYO['j_base']}"/>
+      <path d="M {ri} 66 Q {r-3} 66 {r} 73 L {r} 138 L {ri} 138 Z" fill="{RYO['j_base']}"/>
+      <path d="M {li} 66 Q {l+3} 66 {l} 73 L {l-1} 138 M {ri} 66 Q {r-3} 66 {r} 73 L {r} 138" fill="none" stroke="{RYO['ink']}" stroke-width="2.5"/>
+    </g>'''
+
+def rev_aoi_patch():
+    return aoi_left_torso_patch()+aoi_right_torso_patch()+f'''<g stroke-linejoin="round" stroke-linecap="round">
+      <path d="M 85 78 Q 80 79 78 87 L 78 92 L 85 92 Z" fill="{AOI['g_base']}"/>
+      <path d="M 109 79 Q 113 79 115 87 L 115 92 L 109 92 Z" fill="{AOI['g_base']}"/>
+    </g>'''
+
+def rev_write_sheet(ryo_cells,aoi_cells):
+    reg='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+    bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+    font=lambda n,b=False: ImageFont.truetype(bold if b else reg,n)
+    selected=[
+        ('Ryo - S (BACK)',ryo_cells,1,['1  Facing camera','2  Back turned, neck rolls','3  Neck rolls, hands to pockets','4  Hands in pockets (HOLD)']),
+        ('Ryo - A (FRONT)',ryo_cells,2,['1  Turns toward enemy','2  Gathers arm to point','3  Points down','4  Holds point (HOLD)']),
+        ('Aoi - B (FRONT)',aoi_cells,3,['1  Guard','2  Blade tip at saya','3  Blade partly inserted','4  Fully seated (HOLD)']),
+        ('Aoi - C (FRONT)',aoi_cells,4,['1  Raises hand','2  Inhale, wipes brow','3  Sweeps across brow','4  Exhale, shoulders drop (HOLD)']),
+    ]
+    cw,ch=360,430
+    game_h=94
+    canvas=Image.new('RGB',(cw*4,66+len(selected)*(ch+game_h+45)),(239,237,231))
+    d=ImageDraw.Draw(canvas)
+    d.text((18,16),'Revised win poses - zoomed frames and game scale',font=font(29,True),fill=(25,28,34))
+    y=62
+    for title,cells,row,labels in selected:
+        d.text((14,y),title,font=font(22,True),fill=(25,28,34))
+        y+=34
+        for c in range(4):
+            x=c*cw
+            inner=cells[row*4+c].crop((8,8,200,264))
+            crop=inner.crop((30,0,175,256))
+            scale=1.52
+            crop=crop.resize((round(crop.width*scale),round(crop.height*scale)),Image.Resampling.NEAREST)
+            d.rectangle((x+4,y,x+cw-5,y+ch-39),fill=(190,192,196))
+            canvas.paste(crop,(x+(cw-crop.width)//2,y+1),crop)
+            d.text((x+12,y+ch-30),labels[c],font=font(16,True),fill=(25,28,34))
+            d.rectangle((x+4,y+ch,x+cw-5,y+ch+game_h-1),fill=(112,112,124))
+            mobile=inner.resize((49,65),Image.Resampling.LANCZOS)
+            cell=inner.resize((61,81),Image.Resampling.LANCZOS)
+            canvas.paste(mobile,(x+105,y+ch+24),mobile)
+            canvas.paste(cell,(x+205,y+ch+8),cell)
+            d.text((x+12,y+ch+25),'Game',font=font(13,True),fill=(245,245,245))
+            d.text((x+12,y+ch+43),'scale',font=font(13,True),fill=(245,245,245))
+        y+=ch+game_h+10
+    canvas=canvas.crop((0,0,canvas.width,y))
+    canvas.save(ROOT/'proof'/'win'/'early'/'pose_sheet_rev.png')
+
 def render_svgs(jobs):
     html_items = [(idx, to_data_uri(base_im), svg_inner) for idx, (base_im, svg_inner) in enumerate(jobs)]
     close_script = '</' + 'script>'
@@ -584,6 +1181,7 @@ def render_svgs(jobs):
 def main():
     ryo_specs = build_ryo_frames()
     aoi_specs = build_aoi_frames()
+    revise_poses(ryo_specs, aoi_specs)
     all_jobs = []
     for sp in ryo_specs:
         all_jobs.extend(sp['frames'])
@@ -595,6 +1193,15 @@ def main():
     aoi_cells = rendered[20:]
 
     for hero, cells in [('ryo', ryo_cells), ('aoi', aoi_cells)]:
+        # Preserve every pose Erik approved or left pending, pixel for pixel.
+        previous_path = ROOT / 'world' / f'{hero}_u1win.webp'
+        if previous_path.exists():
+            previous = Image.open(previous_path).convert('RGBA')
+            changed = {1, 2} if hero == 'ryo' else {3, 4}
+            for r in range(5):
+                if r not in changed:
+                    for c in range(4):
+                        cells[r*4+c] = previous.crop((c*208, r*272, (c+1)*208, (r+1)*272))
         sheet = Image.new('RGBA', (832, 1360), (0, 0, 0, 0))
         for r in range(5):
             for c in range(4):
@@ -652,6 +1259,7 @@ def main():
                 d.text((x + 6, y0 + 12), tag, font=font(14, True), fill=(25, 28, 34))
 
     canvas.save(ROOT / 'proof' / 'win' / 'early' / 'pose_sheet.png')
+    rev_write_sheet(ryo_cells, aoi_cells)
     print('Wrote polished sheets & pose_sheet.png')
 
 if __name__ == '__main__':
