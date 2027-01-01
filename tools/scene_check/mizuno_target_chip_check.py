@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GG-444: Mizuno / Spirit Crack target chips, form-dependent portraits, glow and layout (real taps)."""
+"""GG-444: Mizuno / Spirit Crack boss-tier target chips, form-dependent portraits, brackets, HP bar, glow and layout (real taps)."""
 import argparse, asyncio, json, os, sys, traceback
 
 _ap = argparse.ArgumentParser()
@@ -26,14 +26,30 @@ function vis(e){if(!e)return false;var r=e.getBoundingClientRect();if(r.width<2|
 function rc(e){var r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height};}
 function hit(a,b){return Math.min(a.r,b.r)-Math.max(a.l,b.l)>1&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>1;}
 var info=window.FFF_MIZUNO&&FFF_MIZUNO(), out={info:info,chips:{},overlaps:[],gold:[]};
+var row=document.getElementById('foeRow');
+out.bossClass=!!(row&&row.classList.contains('boss-chips'));
+out.bossCol=row?getComputedStyle(row).getPropertyValue('--boss-col').trim():'';
 var others=['#mizTell','#mizMarks','#banner','#roundLab','#turnLab','#mizAoiCap','#clogTab','#fE .fhud'];
 document.querySelectorAll('#foeRow .miz-chip').forEach(function(c){
- var k=c.dataset.miz,r=c.getBoundingClientRect(),cs=getComputedStyle(c),tap=getComputedStyle(c,'::before');
+ var k=c.dataset.miz,r=c.getBoundingClientRect(),tap=getComputedStyle(c,'::before');
  var top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
  var v=vis(c);
- out.chips[k]={vis:v,name:(c.querySelector('.mch-name')||{}).textContent,hp:(c.querySelector('.mch-hp b')||{}).textContent,
+ var plate=c.querySelector('.bch-plate');
+ var brk=c.querySelector('.bch-brk');
+ var brkVis=vis(brk);
+ var brkCorners=brk?[...brk.querySelectorAll('s')].map(function(s){var cs=getComputedStyle(s);return cs.borderTopColor||cs.borderBottomColor||cs.borderLeftColor||cs.borderRightColor;}):[];
+ var brkAnim=brk?getComputedStyle(brk).animationName:'';
+ var hpBar=c.querySelector('.mch-hp'), hpFill=c.querySelector('.mch-hp u');
+ var hpStyleW=hpFill?hpFill.style.width:'';
+ var hpText=hpBar?(hpBar.textContent||'').trim():'';
+ out.chips[k]={vis:v,name:(c.querySelector('.mch-name')||{}).textContent,
+  hpData:c.dataset.hp||'',hpTitle:c.title||'',hpAria:c.getAttribute('aria-label')||'',
+  hpNow:hpBar?hpBar.getAttribute('aria-valuenow'):'',hpMax:hpBar?hpBar.getAttribute('aria-valuemax'):'',
+  hpText:hpText,hpStyleW:hpStyleW,hpH:hpBar?hpBar.getBoundingClientRect().height:0,
   on:c.classList.contains('on'),form:c.dataset.form,img:getComputedStyle(c.querySelector('i')).backgroundImage,
-  shadow:cs.boxShadow,tap:tap.content,imm:vis(c.querySelector('.mch-imm-badge')),rect:rc(c),
+  plateClip:plate?getComputedStyle(plate).clipPath:'',
+  tap:tap.content,brkVis:brkVis,brkAnim:brkAnim,brkCorners:brkCorners,
+  imm:vis(c.querySelector('.mch-imm-badge')),rect:rc(c),
   tappable:!!(top&&(top===c||c.contains(top))),top:top?(top.id||top.className):null};
  if(v){
   if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)out.overlaps.push(k+' offscreen');
@@ -56,20 +72,27 @@ async def tap_chip(F, kind):
 
 def gold(f): return '255, 207, 64' in (f or '') or '255, 229, 138' in (f or '')
 
+def hp_bar_matches(chip, hp, mx):
+    want = max(0.0, min(100.0, hp / (mx or 1) * 100.0))
+    got = float((chip['hpStyleW'] or '0').rstrip('%') or 0)
+    return abs(got - want) <= 0.6 and chip['hpData'] == f'{int(hp)}/{int(mx)}' and f'{int(hp)}/{int(mx)}' in chip['hpTitle'] and f'{int(hp)}/{int(mx)}' in chip['hpAria'] and chip['hpText'] == ''
+
 async def verify(F, label, target=None, layouts=True):
     await F.pg.wait_for_timeout(250)
     d = await ui(F); s = await F.state()
     info = d['info']; ch = d['chips']
     if not info or len(ch) != 2:
         check(False, label + ': both chip elements exist ' + json.dumps(d)[:500]); return d
+    check(d['bossClass'] and bool(d['bossCol']), label + f": boss-chips theme active (--boss-col={d['bossCol']})")
     b, c = ch['boss'], ch['crack']
     alive = info['crackHp'] > 0
     want = target or ('crack' if alive and info['target'] == 'crack' else 'boss')
     check(b['vis'] and b['name'] == 'Mizuno', label + ': Mizuno chip visible and named Mizuno')
-    check(b['hp'] == f"{int(info['hp'])}/{int(info['max'])}", label + f": Mizuno HP {b['hp']} matches {info['hp']}/{info['max']}")
+    check(hp_bar_matches(b, info['hp'], info['max']), label + f": Mizuno slim HP bar tracks {info['hp']}/{info['max']} (w={b['hpStyleW']}, text={b['hpText']!r})")
+    check('polygon(' in b['plateClip'] and b['rect']['w'] <= 125 and b['rect']['h'] <= 55, label + f": angled plate same footprint ({b['rect']['w']:.0f}x{b['rect']['h']:.0f})")
     if alive:
         check(c['vis'] and c['name'] == 'Spirit Crack', label + ': Spirit Crack chip visible')
-        check(c['hp'] == f"{int(info['crackHp'])}/{int(info['crackMax'])}", label + f": Crack HP {c['hp']}")
+        check(hp_bar_matches(c, info['crackHp'], info['crackMax']), label + f": Crack slim HP bar tracks {info['crackHp']}/{info['crackMax']} (w={c['hpStyleW']}, text={c['hpText']!r})")
         check(b['form'] == 'monster' and 'mizuno_corrupted_sprite.webp' in b['img'] and 'crack_idle.webp' in c['img'],
               label + ': monster and Spirit Crack portraits')
     else:
@@ -79,12 +102,14 @@ async def verify(F, label, target=None, layouts=True):
     ok = info['target'] == want or (not alive and want == 'boss')
     for k, v in ch.items():
         selected = k == want
-        ok = ok and v['on'] == selected
-        if selected: ok = ok and '255, 207, 64' in v['shadow'] and v['tap'] == '"TAP"'
-        elif v['vis']: ok = ok and v['tap'] not in ('"TAP"',)
+        ok = ok and v['on'] == selected and v['tap'] != '"TAP"'
+        if selected:
+            ok = ok and v['brkVis'] and v['brkAnim'] == 'bossBrkPulse' and len(v['brkCorners']) == 4 and all('255, 207, 64' in col for col in v['brkCorners'])
+        elif v['vis']:
+            ok = ok and not v['brkVis']
         if v['vis']: ok = ok and v['tappable']
-    check(ok, label + f': gold highlight and TAP on {want}; chips tappable ' +
-          ('' if ok else json.dumps({k: {x: v[x] for x in ('vis','on','tap','tappable','top','rect')} for k, v in ch.items()})))
+    check(ok, label + f': gold pulsing corner brackets (no TAP) on {want}; chips tappable ' +
+          ('' if ok else json.dumps({k: {x: v[x] for x in ('vis','on','tap','brkVis','brkAnim','tappable','top','rect')} for k, v in ch.items()})))
     if want == 'boss':
         glow = gold(d['bossFilter']) and not gold(d['crackFilter'])
     else:
@@ -100,7 +125,6 @@ async def shot(F, name):
         await F.pg.screenshot(path=os.path.join(_args.shots, name + '.png'))
 
 async def overlays(F, label):
-    # Show the existing overlay elements temporarily to verify placement against all of them.
     await F.pg.evaluate(r"""()=>{
       var saved=[];window.__chipSaved=saved;
       var defs=[['mizTell','SILENCE IN THE STACKS — NEXT TURN!'],['mizAoiCap','<b>Aoi</b>Kazan, it’s about to go off. Break it, now!'],['banner','<em>CORRUPTED SPIRIT</em>']];
@@ -111,7 +135,7 @@ async def overlays(F, label):
       var t=document.getElementById('turnLab');saved.push([t,t.className,t.innerHTML,t.getAttribute('style')]);
     }""")
     for which in ['mizTell', 'mizAoiCap', 'banner', 'turnLab']:
-        d = await F.pg.evaluate("""(which)=>{
+        await F.pg.evaluate("""(which)=>{
           ['mizTell','mizAoiCap','banner'].forEach(function(id){var e=document.getElementById(id);e.classList.toggle('on',id===which);});
           var t=document.getElementById('turnLab');if(which==='turnLab')t.textContent='Mizuno’s turn';
           for(var a of document.getAnimations()){try{if(a.effect&&a.effect.target&&['mizTell','mizAoiCap','banner'].includes(a.effect.target.id))a.finish();}catch(e){}}
@@ -124,8 +148,7 @@ async def overlays(F, label):
 
 async def layout(F, name, w, h):
     await F.pg.set_viewport_size({'width': w, 'height': h})
-    await F.pg.wait_for_timeout(700)
-    await F.pg.wait_for_timeout(200)
+    await F.pg.wait_for_timeout(900)
 
 async def shatter(F, want_chip=False):
     for _ in range(5):
