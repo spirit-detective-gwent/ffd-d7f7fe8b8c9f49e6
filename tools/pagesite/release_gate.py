@@ -69,10 +69,12 @@ BALANCE_TIMEOUT = 900
 MUSIC_TIMEOUT = 900
 MUSIC_RUNTIME_TIMEOUT = 1200
 
-# Chapter 2 report-only scope (Ernest, Jan 1 2027, 2:13 AM): while the focus is
-# Chapter 1, the Chapter 2 town building checks still run and are listed in the
-# summary, but their FAILs do not fail the gate. TEMPORARY until Chapter 2 work
-# resumes: then empty this set (and set CHAPTER2_PEOPLE_REPORT_ONLY = False).
+# Chapter 2 scope (Ernest, Jan 1 2027, 10:51 AM): these checks run and block
+# when the change touches shared room/world code. Otherwise Chapter 1-only
+# changes skip them, and Chapter 2-only changes keep them report-only.
+# See tools/pagesite/chapter2_policy.py; the scope guard replaces it after the
+# chapter split. Empty this set and set CHAPTER2_PEOPLE_REPORT_ONLY = False
+# to make all Chapter 2 checks always block.
 CHAPTER2_REPORT_ONLY_BUILDINGS = frozenset([
     'goda_bathhouse', 'masa_depot', 'casino_back', 'gc_back', 'kissa_gekko',
     'nails_arcade', 'izakaya_tanuki', 'coin_laundry', 'minato_hase', 'kitsune_udon',
@@ -92,7 +94,123 @@ CHAPTER1_PEOPLE_ROOMS = frozenset([
     'hall', 'room', 'train', 'mainhall', 'c1a', 'c1b', 'cmus', 'ota',
 ])
 CHAPTER1_ROOM_PREFIXES = ('dl_', 'am_', 'gy_', 'cf_', 'sf_', 'lib_', 'art_')
-CHAPTER2_REPORT_ONLY_NOTE = 'Chapter 2 report-only (temporary until Chapter 2 work resumes)'
+CHAPTER2_REPORT_ONLY_NOTE = 'Chapter 2 conditional policy'
+
+
+CURRENT_CHAPTER2_POLICY = None
+
+
+def load_chapter2_policy():
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'chapter2_policy.py')
+    spec = importlib.util.spec_from_file_location('fff_chapter2_policy', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def decide_chapter2(root, args):
+    global CURRENT_CHAPTER2_POLICY
+    if getattr(args, '_chapter2_policy', None) is None:
+        try:
+            decision = load_chapter2_policy().classify(root, base=getattr(args, 'base', None))
+        except Exception as exc:
+            decision = {'mode': 'BLOCK', 'blocking': True, 'skip': False,
+                        'summary': 'classifier unavailable (%s); treating as shared' % exc,
+                        'reasons': [], 'comparisons': []}
+        if not CHAPTER2_REPORT_ONLY_BUILDINGS and not CHAPTER2_PEOPLE_REPORT_ONLY:
+            decision = dict(decision, mode='BLOCK', blocking=True, skip=False,
+                            summary='conditional Chapter 2 policy is disabled; all Chapter 2 checks block')
+        args._chapter2_policy = decision
+    CURRENT_CHAPTER2_POLICY = args._chapter2_policy
+    return CURRENT_CHAPTER2_POLICY
+
+
+def safety_revert_rows(root, args, decision):
+    script = os.path.join(root, 'tools', 'pagesite', 'revert_check.py')
+    if not os.path.isfile(script):
+        return [Row('FAIL', 'revert_check', 'tools/pagesite/revert_check.py missing', 0, 0, 1)]
+
+    def parser(out, rc):
+        found = [ln for ln in out.splitlines() if ln.startswith('RESULT revert_check ')]
+        if not found:
+            return None
+        status = 'PASS' if rc == 0 else 'FAIL'
+        return status, int(rc == 0), 0, int(rc != 0), found[-1]
+
+    cmd = [checker_python(), script, '--root', str(root)]
+    if getattr(args, 'pr', None):
+        cmd += ['--pr', str(args.pr)]
+    if getattr(args, 'pr_description', None):
+        cmd += ['--pr-description', os.path.abspath(args.pr_description)]
+    rows = [run_checker('revert_check', cmd, root, 180, parser)]
+
+    # Publishing runs after merge. Compare with the last live release too.
+    try:
+        policy = load_chapter2_policy()
+        main_ref = None
+        for ref in ('origin/main', 'main'):
+            main_ref = policy.resolve(root, ref)
+            if main_ref:
+                break
+        head = head_sha(root)
+        if main_ref and head and policy.git(root, 'merge-base', main_ref, head).strip() == head:
+            for sha, label in policy.bases(root):
+                if label == 'last live release' and sha != head:
+                    rows.append(run_checker('revert_check since live', list(cmd) + ['--base', sha],
+                                            root, 180, parser))
+    except Exception as exc:
+        rows.append(Row('FAIL', 'revert_check since live', str(exc), 0, 0, 1))
+    return rows
+
+
+def safety_snapshot_rows(root, args, decision):
+    script = os.path.join(root, 'tools', 'scene_check', 'room_snapshot_check.py')
+    if not os.path.isfile(script):
+        return [Row('FAIL', 'room_snapshot_check', 'tools/scene_check/room_snapshot_check.py missing', 0, 0, 1)]
+    tmp = tempfile.mkdtemp(prefix='ffd-room-snapshot-')
+    report = os.path.join(tmp, 'report.json')
+    skip2 = bool(decision['skip'] and CHAPTER2_REPORT_ONLY_BUILDINGS)
+    try:
+        cmd = [checker_python(), script, '--site', str(root), '--json', report,
+               '--chapter2-mode', 'block' if decision['blocking'] else 'report']
+        if skip2:
+            cmd.append('--skip-chapter2')
+
+        def parser(out, rc):
+            try:
+                with open(report, encoding='utf-8') as f:
+                    data = json.load(f)
+                groups = data['groups']
+                total_fail = sum(g['fail'] for g in groups.values())
+            except (OSError, ValueError, KeyError, TypeError):
+                return None
+            if not data.get('complete') or (rc != 0 and not total_fail):
+                return None
+            return ('FAIL' if total_fail else 'PASS', 0, 0, total_fail, 'completed')
+
+        row = run_checker('room_snapshot_check', cmd, root, 900, parser)
+        if row.detail != 'completed' and not row.detail.startswith('completed '):
+            return [row]
+        with open(report, encoding='utf-8') as f:
+            data = json.load(f)
+        out = []
+        for key, name in (('chapter1', 'room_snapshot_check'), ('chapter2', 'room_snapshot_check chapter2')):
+            g = data['groups'][key]
+            if key == 'chapter2' and skip2:
+                out.append(Row('SKIP', name, 'skipped by Chapter 2 policy: ' + decision['summary']))
+                continue
+            passed = data.get('group_passes', {}).get(key, 0)
+            failed = g['fail'] + g['warn']
+            detail = 'includes Chapter 2 building door traversal' if key == 'chapter2' else (
+                'Chapter 1 and shared rooms; %.1fs total' % data.get('seconds', 0))
+            item = Row('FAIL' if failed else 'PASS', name, detail, passed, 0, failed, lines=g['lines'])
+            if key == 'chapter2' and failed and not decision['blocking'] and CHAPTER2_REPORT_ONLY_BUILDINGS:
+                item.report_only = True
+            out.append(item)
+        return out
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 class Row(object):
@@ -780,6 +898,13 @@ def optional_plan(args):
 def run_build_checks(root, args):
     rows = []
     py = checker_python()
+    decision = decide_chapter2(root, args)
+    try:
+        load_chapter2_policy().emit(decision)
+    except Exception:
+        print('CHAPTER 2 POLICY: ' + decision['summary'], flush=True)
+    rows.extend(safety_revert_rows(root, args, decision))
+    rows.extend(safety_snapshot_rows(root, args, decision))
     print('RUN js-syntax', flush=True)
     html, err = head_index_html(root)
     if err:
@@ -1229,6 +1354,15 @@ def run_build_checks(root, args):
         buildings = building_ids(root, args.buildings, args.full)
     except SystemExit:
         raise
+    # Shared changes must run the Chapter 2 building checks even on a default gate run.
+    if (decision['blocking'] and not isinstance(buildings, Exception)
+            and args.buildings is None and CHAPTER2_REPORT_ONLY_BUILDINGS):
+        registered = building_ids(root, None, True)
+        if isinstance(registered, Exception):
+            buildings = registered
+        else:
+            buildings.extend(bid for bid in registered
+                             if bid in CHAPTER2_REPORT_ONLY_BUILDINGS and bid not in buildings)
     people, balance, music = optional_plan(args)
     if isinstance(buildings, Exception):
         rows.append(Row('FAIL', 'buildings', str(buildings), 0, 0, 1))
@@ -1236,6 +1370,10 @@ def run_build_checks(root, args):
     if buildings:
         script = os.path.join(root, 'tools', 'building_check', 'building_check.py')
         for bid in buildings:
+            if bid in CHAPTER2_REPORT_ONLY_BUILDINGS and decision['skip'] and args.buildings is None:
+                rows.append(Row('SKIP', 'building_check %s' % bid,
+                                'skipped by Chapter 2 policy: ' + decision['summary']))
+                continue
             bout = tempfile.mkdtemp(prefix='ffd-bldg-')
             row = run_checker(
                 'building_check %s' % bid,
@@ -1248,7 +1386,7 @@ def run_build_checks(root, args):
                 shutil.rmtree(bout, ignore_errors=True)
             else:
                 row.detail = (row.detail + '\nout ' + bout).strip()
-            if bid in CHAPTER2_REPORT_ONLY_BUILDINGS and row.status == 'FAIL':
+            if bid in CHAPTER2_REPORT_ONLY_BUILDINGS and row.status == 'FAIL' and not decision['blocking']:
                 row.report_only = True
             rows.append(row)
     elif not args.full and args.buildings is None:
@@ -1278,7 +1416,7 @@ def run_build_checks(root, args):
                 row.lines.append('people_check findings could not be split by chapter; failure still blocks')
             else:
                 row.people_split = (ch1, ch2)
-                if not ch1:
+                if not ch1 and not decision['blocking']:
                     row.report_only = True
         rows.append(row)
     else:
@@ -1624,6 +1762,8 @@ def check_aoi_facing(root):
 def skipped_build_rows():
     reason = 'not run (manifest or worktree failed)'
     return [
+        Row('SKIP', 'revert_check', reason),
+        Row('SKIP', 'room_snapshot_check', reason),
         Row('SKIP', 'js-syntax', reason),
         Row('SKIP', 'codex_check --static', reason),
         Row('SKIP', 'ngplus_coverage', reason),
@@ -1673,9 +1813,20 @@ def emit_chapter2_report_only(checks):
             listed.append(row)
         elif row.name == 'people_check' and CHAPTER2_PEOPLE_REPORT_ONLY and row.status != 'SKIP':
             listed.append(row)
-    if not listed:
+        elif row.name == 'room_snapshot_check chapter2':
+            listed.append(row)
+    decision = CURRENT_CHAPTER2_POLICY
+    if decision is not None:
+        print('CHAPTER 2 CHECKS (%s)' % decision['mode'])
+        print('  Decision: %s — %s' % (decision['mode'], decision['summary']))
+        for reason in decision.get('reasons', []):
+            print('    - %s' % reason[:350])
+        if not listed:
+            return
+    elif not listed:
         return
-    print('CHAPTER 2 CHECKS (%s)' % CHAPTER2_REPORT_ONLY_NOTE)
+    else:
+        print('CHAPTER 2 CHECKS (%s)' % CHAPTER2_REPORT_ONLY_NOTE)
     for row in listed:
         if row.status != 'FAIL':
             tag = row.status
@@ -1685,13 +1836,17 @@ def emit_chapter2_report_only(checks):
             tag = 'FAIL (blocks)'
         counts = count_text(row)
         print('  %s  %s%s' % (tag, row.name, ('  ' + counts) if counts else ''))
+        if row.name == 'room_snapshot_check chapter2' and row.status == 'FAIL':
+            for line in row.lines:
+                print('      ' + line)
         split = getattr(row, 'people_split', None)
         if split is not None:
             ch1, ch2 = split
             for f in ch1:
                 print('      Chapter 1 (blocks): %s' % _finding_text(f))
             for f in ch2:
-                print('      Chapter 2 (report-only): %s' % _finding_text(f))
+                label = 'blocks' if decision is not None and decision['blocking'] else 'report-only'
+                print('      Chapter 2 (%s): %s' % (label, _finding_text(f)))
 
 
 def emit_report(head, manifest_path, manifest_rows, work_row, checks, pr_row=None):
@@ -1740,6 +1895,8 @@ def emit_report(head, manifest_path, manifest_rows, work_row, checks, pr_row=Non
     }
     if pr_row is not None:
         payload['open_prs'] = pr_row.as_dict()
+    if CURRENT_CHAPTER2_POLICY is not None:
+        payload['chapter2_policy'] = CURRENT_CHAPTER2_POLICY
 
     print('GATE_JSON ' + json.dumps(payload, ensure_ascii=False, sort_keys=True))
     return 1 if failed else 0
@@ -1774,6 +1931,9 @@ def build_parser():
         '--buildings',
         help='Comma-separated building ids for tools/building_check/building_check.py',
     )
+    parser.add_argument('--base', help='Comparison base for the conditional Chapter 2 policy')
+    parser.add_argument('--pr', type=int, help='PR number whose description may approve intended removals')
+    parser.add_argument('--pr-description', help='File containing the PR description for the revert check')
     parser.add_argument('--people', action='store_true', help='Run tools/people_check/people_check.py')
     parser.add_argument('--balance', action='store_true', help='Run tools/balance_check/balance_check.py')
     parser.add_argument('--music', action='store_true', help='Run tools/music_check (file levels and runtime)')
@@ -1791,8 +1951,12 @@ def build_parser():
 
 
 def main(argv=None):
+    global CURRENT_CHAPTER2_POLICY
+    CURRENT_CHAPTER2_POLICY = None
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.pr_description:
+        args.pr_description = os.path.abspath(args.pr_description)
     if args.buildings is not None and not [part for part in args.buildings.split(',') if part.strip()]:
         parser.error('--buildings needs at least one building id')
     root = find_root()

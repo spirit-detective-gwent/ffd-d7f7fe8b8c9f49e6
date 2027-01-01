@@ -1,0 +1,768 @@
+{
+ "1": {
+  "act": "ryo",
+  "ambRate": "normal",
+  "arcTok": null,
+  "audioMode": "auto",
+  "autoAdv": 0,
+  "autoRun": false,
+  "bagUp": 0,
+  "bike": null,
+  "binds": null,
+  "bond": {
+   "lq": [],
+   "path": null,
+   "picks": {},
+   "px": 0
+  },
+  "books": {
+   "common": 0,
+   "uncommon": 0
+  },
+  "bx": {},
+  "c2acc": "",
+  "c2hp": 0,
+  "c2kos": 0,
+  "c2les": null,
+  "c2own": null,
+  "c2pre": 0,
+  "cards": [
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c1",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c2",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c3",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c4",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_crack",
+    "k": "c5",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_crack",
+    "k": "c6",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_crack",
+    "k": "c7",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_hook",
+    "k": "c8",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_hook",
+    "k": "c9",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_ouen",
+    "k": "c10",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_ouen",
+    "k": "c11",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_ouen",
+    "k": "c12",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_tape",
+    "k": "c13",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_tape",
+    "k": "c14",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_tape",
+    "k": "c15",
+    "lp": {},
+    "pt": null
+   }
+  ],
+  "carry": "",
+  "ch1": 0,
+  "ch1DragEv": {},
+  "ch1end": null,
+  "ch2": 0,
+  "chapter": 1,
+  "chars": {},
+  "chase": 0,
+  "chk": null,
+  "craft": {},
+  "crewDown": {},
+  "crewRep": null,
+  "cur": 431,
+  "cx": {},
+  "cx2": {
+   "aoi": 1,
+   "ryo": 1,
+   "tip_c2map": 1
+  },
+  "cx2New": {},
+  "cx2SkillOrder": [],
+  "cx2TutOrder": [
+   "tip_c2map"
+  ],
+  "cxFood": {},
+  "cxItem": {},
+  "cxNew": {},
+  "dbl": 0,
+  "deadz": "normal",
+  "deck": [
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5",
+   "c6",
+   "c7",
+   "c8",
+   "c9",
+   "c10",
+   "c11",
+   "c12",
+   "c13",
+   "c14",
+   "c15"
+  ],
+  "dg": {
+   "c2": {
+    "e": {
+     "c2quad": {},
+     "dp": {},
+     "gs": {
+      "tk": {}
+     },
+     "nq": {
+      "jin": {
+       "arc": {
+        "best": {},
+        "g": {},
+        "hs": {},
+        "old": {},
+        "paid": {},
+        "rep": {},
+        "spent": 0,
+        "tier": {},
+        "tok": 0,
+        "v": 2
+       }
+      }
+     },
+     "tk": {},
+     "turfmap": {
+      "cap": {},
+      "order": [],
+      "pend": {},
+      "shown": {}
+     }
+    },
+    "f": {},
+    "q": {},
+    "vm": {}
+   },
+   "cafe": {
+    "cr": {},
+    "e": {},
+    "f": {},
+    "kit": {},
+    "sp": {},
+    "v": {},
+    "vm": {}
+   },
+   "field": {
+    "e": {},
+    "f": {},
+    "hr": {},
+    "hush": {
+     "at": {},
+     "bells": 0,
+     "calm": {},
+     "def": {},
+     "found": {},
+     "mig": 1,
+     "noise": 0,
+     "pend": {},
+     "q": [
+      "rc_rei",
+      "rc_shin",
+      "rc_taichi"
+     ],
+     "roll": {
+      "rc_kota": "held",
+      "rc_rei": "held",
+      "rc_shin": "held",
+      "rc_taichi": "held",
+      "rc_yuma": "held",
+      "yuto": "held"
+     },
+     "ysync": 1
+    },
+    "kick": {},
+    "kit": {},
+    "sl": {},
+    "v": {},
+    "vm": {}
+   },
+   "lib": {
+    "e": {},
+    "f": {},
+    "kit": {},
+    "unp": {},
+    "v": {},
+    "vm": {}
+   }
+  },
+  "dgRf": null,
+  "ds": 0,
+  "enhIntro": 0,
+  "ess": 0,
+  "evoLesson": 0,
+  "fights": 0,
+  "find": {
+   "sf_coach:table": 1
+  },
+  "flash": "normal",
+  "foeStr": "normal",
+  "freeT": 0,
+  "gear": {
+   "eq": {
+    "aoi": {
+     "acc": null,
+     "head": null
+    },
+    "ryo": {
+     "acc": null,
+     "head": null
+    }
+   },
+   "hide": {
+    "aoi": {},
+    "ryo": {}
+   },
+   "later": {},
+   "own": {},
+   "v": 418
+  },
+  "genjiTeach": 0,
+  "gkPh": 0,
+  "gkPhp": null,
+  "gkPsp": null,
+  "gkRevives": 0,
+  "gndTaken": 0,
+  "gouki": 0,
+  "gseen": null,
+  "gsk": null,
+  "heal": [],
+  "herbs": {
+   "gauze": 0,
+   "ginger": 0,
+   "leaf": 0,
+   "tape": 0
+  },
+  "hh": {
+   "beat": {},
+   "bn": [],
+   "bp": {},
+   "c2": {},
+   "cheats": {},
+   "gl": {},
+   "kbm": 1,
+   "named": {},
+   "qs": {},
+   "rum": {},
+   "sel": "ryo",
+   "unl": {
+    "allv": 1,
+    "aoi": 1,
+    "goda": 1,
+    "jin": 1,
+    "masa": 1,
+    "nails": 1,
+    "ryo": 1
+   }
+  },
+  "hhCon": "normal",
+  "hint": 0,
+  "hp": 46,
+  "int": null,
+  "intro": 1,
+  "items": 0,
+  "journalLog": null,
+  "losses": 0,
+  "lp": {},
+  "lv": {},
+  "mb": {},
+  "mealEdge": null,
+  "musVol": 100,
+  "n9craft": 1,
+  "ngp": 0,
+  "nk": 15,
+  "ntCrew": {},
+  "own": {
+   "r_crack": 3,
+   "r_hook": 2,
+   "r_jab": 4,
+   "r_ouen": 3,
+   "r_tape": 3
+  },
+  "padBinds": {
+   "attack": [
+    "Pad2"
+   ],
+   "heal": [
+    "Pad3"
+   ],
+   "soda": [
+    "Pad6"
+   ]
+  },
+  "padRev": 611,
+  "patchMig": 0,
+  "patchT": 0,
+  "pcScale": "150",
+  "phBag": 1,
+  "phMig": {
+   "bagUpIgnored": 0,
+   "counts": {},
+   "kept": 0,
+   "note": "Existing health items stayed in the bag as stacks. The slot cap and the Essence bag upgrade are retired. bagUp was not refunded and is ignored.",
+   "v": 1
+  },
+  "pm": 2069,
+  "qOff": null,
+  "qTrack": "",
+  "qTrackPick": 0,
+  "qs": {},
+  "rumble": "normal",
+  "saved": null,
+  "sc": {
+   "after": 1,
+   "intro": 1,
+   "nurse": 1,
+   "why": 1
+  },
+  "seal": 0,
+  "sfxVol": 100,
+  "shake": "normal",
+  "shops": {},
+  "sigLv": 0,
+  "sit": {},
+  "soda": {},
+  "sodaK": "",
+  "sodaOn": 0,
+  "sort": "rarity",
+  "sota": {
+   "br": {},
+   "sn": 0,
+   "spot": {}
+  },
+  "sp": 0,
+  "sq": {
+   "sq_aya": {
+    "item": 0,
+    "kills": 0,
+    "st": 0
+   },
+   "sq_kenta": {
+    "item": 0,
+    "kills": 0,
+    "st": 0
+   },
+   "sq_riku": {
+    "item": 0,
+    "kills": 0,
+    "st": 0
+   },
+   "sq_yuto": {
+    "item": 0,
+    "kills": 0,
+    "st": 0
+   }
+  },
+  "ssCardSpots": {},
+  "ssCards": null,
+  "ssMods": null,
+  "stuT": null,
+  "supLay": null,
+  "svI": "mycxxph4eteoa4",
+  "svK": "",
+  "svT": 1798804807064,
+  "svV": 413,
+  "svW": 1798804807064,
+  "tips": {},
+  "tipsV": 1,
+  "txtSize": "md",
+  "vm": {
+   "vm_art": 2,
+   "vm_cafe": 2,
+   "vm_field": 2,
+   "vm_lib": 2
+  },
+  "wins": 0,
+  "wkit": {},
+  "x": 1440,
+  "xpMode": "normal",
+  "y": 3300
+ },
+ "2": {
+  "act": "ryo",
+  "ambRate": "normal",
+  "arcTok": null,
+  "audioMode": "auto",
+  "autoAdv": 0,
+  "autoRun": false,
+  "bagUp": 0,
+  "bike": null,
+  "binds": null,
+  "bond": {
+   "ask": 1,
+   "lock": 1,
+   "path": "balanced",
+   "picks": {
+    "first": "balanced"
+   },
+   "px": 470
+  },
+  "books": {
+   "common": 0,
+   "uncommon": 0
+  },
+  "bx": {},
+  "c2acc": "",
+  "c2hp": 0,
+  "c2kos": 0,
+  "c2les": null,
+  "c2own": null,
+  "c2pre": 1,
+  "cards": [
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c1",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c2",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c3",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_jab",
+    "k": "c4",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_crack",
+    "k": "c5",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_crack",
+    "k": "c6",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_crack",
+    "k": "c7",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_hook",
+    "k": "c8",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_hook",
+    "k": "c9",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_ouen",
+    "k": "c10",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_ouen",
+    "k": "c11",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_ouen",
+    "k": "c12",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_tape",
+    "k": "c13",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_tape",
+    "k": "c14",
+    "lp": {},
+    "pt": null
+   },
+   {
+    "enh": [],
+    "id": "r_tape",
+    "k": "c15",
+    "lp": {},
+    "pt": null
+   }
+  ],
+  "carry": "",
+  "ch1": 1,
+  "ch1DragEv": {},
+  "ch1end": null,
+  "ch2": 0,
+  "chapter": 2,
+  "chars": {},
+  "chase": 0,
+  "chk": null,
+  "craft": {
+   "dress": 1
+  },
+  "crewDown": {},
+  "crewRep": null,
+  "cur": 431,
+  "cx": {},
+  "cxFood": {},
+  "cxItem": {},
+  "cxNew": {},
+  "dbl": 1,
+  "deadz": "normal",
+  "deck": [
+   "c1",
+   "c2",
+   "c3",
+   "c4",
+   "c5",
+   "c6",
+   "c7",
+   "c8",
+   "c9",
+   "c10",
+   "c11",
+   "c12",
+   "c13",
+   "c14",
+   "c15"
+  ],
+  "dg": {
+   "c2": {
+    "e": {},
+    "f": {},
+    "on": 1,
+    "q": {},
+    "room": "town",
+    "vm": {}
+   }
+  },
+  "dgRf": null,
+  "ds": 0,
+  "enhIntro": 0,
+  "ess": 24,
+  "evoLesson": 0,
+  "fights": 0,
+  "find": {},
+  "flash": "normal",
+  "foeStr": "normal",
+  "freeT": 0,
+  "gear": null,
+  "genjiTeach": 0,
+  "gkPh": 0,
+  "gkPhp": null,
+  "gkPsp": null,
+  "gkRevives": 0,
+  "gndTaken": 0,
+  "gouki": 1,
+  "gseen": null,
+  "gsk": null,
+  "heal": [
+   "dress",
+   "dress"
+  ],
+  "herbs": {
+   "gauze": 0,
+   "ginger": 0,
+   "leaf": 0
+  },
+  "hh": null,
+  "hhCon": "normal",
+  "hint": 0,
+  "hp": 46,
+  "int": null,
+  "intro": 1,
+  "items": 30,
+  "journalLog": null,
+  "losses": 0,
+  "lp": {},
+  "lv": {},
+  "mb": {
+   "mb_art": 1,
+   "mb_cafe": 1,
+   "mb_field": 1,
+   "mb_lib": 1
+  },
+  "mealEdge": null,
+  "musVol": 100,
+  "n9craft": 0,
+  "ngp": 0,
+  "nk": 15,
+  "ntCrew": {},
+  "own": {
+   "r_crack": 3,
+   "r_hook": 2,
+   "r_jab": 4,
+   "r_ouen": 3,
+   "r_tape": 3
+  },
+  "padBinds": {
+   "attack": [
+    "Pad2"
+   ],
+   "heal": [
+    "Pad3"
+   ],
+   "soda": [
+    "Pad6"
+   ]
+  },
+  "padRev": 611,
+  "patchMig": 0,
+  "patchT": 0,
+  "pcScale": "150",
+  "phBag": 0,
+  "qOff": null,
+  "qTrack": "",
+  "qTrackPick": 0,
+  "qs": null,
+  "rumble": "normal",
+  "saved": null,
+  "sc": {
+   "after": 1,
+   "dress": "learned",
+   "intro": 1,
+   "nurse": 1
+  },
+  "seal": 0,
+  "sfxVol": 100,
+  "shake": "normal",
+  "shops": {},
+  "sigLv": 0,
+  "sit": {},
+  "soda": {
+   "ramune": 2
+  },
+  "sodaK": "",
+  "sodaOn": 0,
+  "sort": "rarity",
+  "sota": null,
+  "sp": 0,
+  "sq": null,
+  "ssCardSpots": null,
+  "ssCards": null,
+  "ssMods": null,
+  "stuT": null,
+  "supLay": null,
+  "svV": 413,
+  "txtSize": "md",
+  "vm": {
+   "vm_art": 2,
+   "vm_cafe": 2,
+   "vm_field": 2,
+   "vm_lib": 2
+  },
+  "wins": 0,
+  "wkit": {},
+  "x": 1440,
+  "xpMode": "normal",
+  "y": 3880
+ }
+}

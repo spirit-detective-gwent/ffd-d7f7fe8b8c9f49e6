@@ -7,7 +7,7 @@ Shared working rules for **Ernest**, **Gwent Game**, and **Bot 2**. Both bots re
 
 Follow this workflow for every PR. Where an earlier instruction or handoff conflicts with it, this workflow takes precedence. Gwent Game will update the "coming" items below when those tools are ready.
 
-**Coming tools — not yet available:** the **scope guard**, the **revert check**, and the **room snapshot check** do not exist yet. Don't look for them or run them. Until Gwent Game announces that they are available, follow the manual steps below and mark these three as "not yet available" in the PR description.
+**Coming tool — not yet available:** the **scope guard** will be built after the chapter split. Don't look for it or run it until then; mark it as "not yet available" in the PR description. The **revert check** and **room snapshot check** are available now; see [Safety-check commands for Bot 2](#safety-check-commands).
 
 ### 1. List every change with its approval
 
@@ -26,7 +26,7 @@ Follow this workflow for every PR. Where an earlier instruction or handoff confl
 - Right before opening the PR, fetch again and rebase onto `origin/main`: `git fetch origin && git rebase origin/main`.
 - Never copy old blocks of `index.html` (or whole files) from older branches or files. Edit the current code in place. Resolve conflicts by keeping recent work and reapplying only your own change.
 - Review the final diff against `origin/main` for lines that undo recently merged work.
-- **Coming, not yet available:** a **revert check** will block PRs built on an outdated copy or whose diff undoes lines from recently merged work.
+- Run `python3 tools/pagesite/revert_check.py --fetch`. It blocks PRs built on an outdated copy or whose diff undoes lines from recently merged work.
 - Building on old copies caused past reverts, such as Bandō going back to an older state during Chapter 2 work.
 
 ### 4. Run pre-PR self-checks
@@ -34,7 +34,8 @@ Follow this workflow for every PR. Where an earlier instruction or handoff confl
 Before opening the PR and after the rebase, Bot 2 runs:
 
 - **Related checks:** the checks related to what changed. If a check fails or its code changes, rerun only those checks; don't rerun checks that already passed on the same code.
-- **Room snapshot check (coming, not yet available):** once available, run it too.
+- **Room snapshot check:** `/workspace/pwenv/bin/python tools/scene_check/room_snapshot_check.py --site .`, including Chapter 2 building door traversal when Chapter 2 checks apply.
+- **Revert check:** `python3 tools/pagesite/revert_check.py --fetch`.
 - **Performance:** `perf_baseline_check` (about 90 seconds), in check mode:
   `python3 tools/perf_check/perf_baseline_check.py --site .`
 
@@ -48,10 +49,55 @@ Before opening the PR and after the rebase, Bot 2 runs:
 - Include all results in the PR description: each check run, exact pass/warn/fail counts, and the FPS for each area.
 - **Do not run the full release gate.** Gwent Game runs it **once per release**. This includes the full release gate mentioned in the chapter-split handoff; Bot 2 still runs the related assembly and self-checks there.
 
-### 5. Chapter 2 failures are report-only for now
+### 5. Chapter 2 checks depend on what changed (Ernest, Jan 1, 2027)
 
-- While the focus is Chapter 1 ([PR #118](https://github.com/spirit-detective-gwent/ffd-d7f7fe8b8c9f49e6/pull/118)), Chapter 2 check failures (the town building checks and Chapter 2 people-check items) are **reported but do not block**.
-- **Chapter 1 and shared-code checks still block.** See `docs/RELEASE_CHECKLIST.md` section 3.4a. If a shared people check crashes, times out, or produces no readable report, it still blocks.
+`docs/CH2_FAILURES.md` is a **report-only log, not a publish gate**. Record Chapter 2 failures there for tracking; the log itself never blocks publishing.
+
+- **Before the chapter split:** Chapter 2 checks run and block only when the change touches shared room/world code. Otherwise they are skipped or report-only.
+  - **Run and block:** the change touches shared room, world, collision, door, or room-loading code, or save/world state that Chapter 2 uses. The 14 Chapter 2 town building checks run automatically, along with Chapter 2 room snapshots and door traversal.
+  - **Run, report-only:** the change touches only Chapter 2 content and no shared room/world code. Changes to the snapshot checker itself also run this way.
+  - **Skip:** Chapter 1-only changes, non-world changes, or tooling/docs-only changes. Chapter 2 building checks, snapshots, and door traversal are skipped.
+- **After the chapter split:** the **scope guard** (coming after the split) decides: Chapter 2 checks run and block only when a PR touches **core** or **ch2**. A PR touching only Chapter 1 skips them.
+- Chapter 1 and shared-code checks always block. The shared `people_check`, when requested, still runs for Chapter 1; its Chapter 2 findings block only under the same rule. If a shared people check crashes, times out, or produces no readable report, it still blocks.
+- The gate compares the working tree with both the last live release and the merge-base with `origin/main`, inspecting old and new lines. It prints the decision and reasons under **CHAPTER 2 CHECKS** in the gate summary. Preview it with `python3 tools/pagesite/chapter2_policy.py`.
+
+See `docs/RELEASE_CHECKLIST.md` section 3.4a for the shared code list.
+
+<a id="bot2-review-rules"></a>
+### Review, questions, and completeness (Ernest approved, Jan 1, 2027, 10:59 AM)
+
+- **Left out list:** every Bot 2 PR includes a **Left out** list in its description. List each piece of the approved design and mark it **built** or **not built**, with the reason. A PR must not silently omit any part of the approved design.
+- **Proof-clip review:** before the PR reaches Gwent Game, Bot 2 reviews its own **1×** proof clips frame by frame against the fixed checklist below and against the **pre-fix build**. Fix any problem before handing over the PR, and record the result in the PR description. Gwent Game still checks **every line in the running game** before merging.
+- **Questions:** at the start of each update, Bot 2 bundles **all open questions into one message**, each with a **recommended default**. Do not start building unapproved additions while waiting for an answer.
+
+**Fixed checklist for 1× proof clips**
+
+- [ ] The clip is real gameplay at 1× normal speed and phone size, and covers every changed scene, including transitions into and out of it.
+- [ ] The approved change is visible and matches the approved design; compare the same sequence with the pre-fix build and confirm the original problem is gone.
+- [ ] No object, character, or effect appears, vanishes, flickers, jumps, or leaks between rooms unexpectedly.
+- [ ] Characters have realistic scale, stay grounded, do not overlap incorrectly, are drawn in the correct front-to-back order, and can walk; companions stay at the correct distance.
+- [ ] Doorways show the room only after it is drawn and characters are in place; scripted scenes control their own positions.
+- [ ] Faces, poses, dialogue, and voices match the scene and the character's current life state.
+- [ ] Art is not cartoony, flat, blurry, floating, or off-style. What the pre-fix build did correctly still works.
+
+<a id="safety-check-commands"></a>
+### Safety-check commands for Bot 2
+
+Run these from the repository root after committing and rebasing, before opening the PR. Room snapshots need one headless browser at a time. Use `/workspace/pwenv/bin/python` on the shared box; elsewhere use a Python with Playwright, Pillow, NumPy, and SciPy.
+
+`python3 tools/pagesite/revert_check.py --fetch`
+`python3 tools/pagesite/chapter2_policy.py`
+`/workspace/pwenv/bin/python tools/scene_check/room_snapshot_check.py --site .`
+
+- `revert_check.py` fails if the branch's merge-base is behind `origin/main`; rebase with `git fetch origin && git rebase origin/main`. It also fails if the diff removes or rewrites lines from the last 30 mainline commits or the last 14 days, and names the commit and lines. If an approved change intentionally removes such lines, add this line to the PR description (or a commit message):
+  `Revert-Check: intended <commit-sha|file-path|all> - <reason>`
+  This never waives a rebase. To include the description before opening the PR: `python3 tools/pagesite/revert_check.py --pr-description /tmp/pr.md`. For an existing PR: `python3 tools/pagesite/revert_check.py --pr <number>`.
+- `room_snapshot_check.py` captures each room with a fixed save, fixed party positions, frozen time, and seeded random values, and compares it with `tools/scene_check/room_baselines/`. It then enters each Chapter 2 building through its door, confirms the interior loads, walks a few steps, exits, and checks that no interior props remain outside. Reports are text only. **Never send Ernest pixel-diff images.**
+  - Check selected rooms: `/workspace/pwenv/bin/python tools/scene_check/room_snapshot_check.py --site . --rooms hall,c2_gym`
+  - Check only doors: `/workspace/pwenv/bin/python tools/scene_check/room_snapshot_check.py --site . --doors-only --chapter2-mode report`
+  - Update baselines only for an approved visual change: `/workspace/pwenv/bin/python tools/scene_check/room_snapshot_check.py --site . --update-baselines --rooms hall`
+  - To update every baseline, omit `--rooms`. Commit the updated images and manifest with the change and explain why in the PR.
+  - `--chapter 1` checks Chapter 1 and shared rooms. In the full run, the classifier decides whether Chapter 2 runs.
 
 ### 6. Current work order
 
@@ -77,12 +123,15 @@ Only one PR that changes `index.html` may be open at a time.
 ## Base
 - Rebased onto origin/main at: <commit>
 - Reviewed the diff for unintended changes and reverts: yes
-- Scope guard / revert check: not yet available
+- Revert check: <result; include any intended-removal marker>
+- Scope guard: not yet available
 
 ## Checks
 | Check | Result (PASS / WARN / FAIL counts) |
 |---|---|
-| Room snapshot check | not yet available |
+| Revert check | |
+| Room snapshot check and Chapter 2 doors | |
+| Related checks | |
 
 ## Performance
 | Area | Baseline FPS | Measured FPS |
@@ -92,7 +141,15 @@ Only one PR that changes `index.html` may be open at a time.
 | Nurse's Office | 59.80 | |
 | Other touched rooms | compare with latest main | |
 
-## Chapter 2 report-only failures
+## Left out
+| Piece of the approved design | Built / not built | Reason |
+|---|---|---|
+| ... | ... | ... |
+
+## Proof-clip self-review
+- Reviewed 1× clips frame by frame against the fixed checklist and the pre-fix build: yes
+
+## Chapter 2 check results
 - ...
 ```
 
@@ -111,6 +168,7 @@ Moves and combat belong to Gwent Game. Sprite and portrait art belongs to Bot 2.
 ### Permanent Builder / Reviewer QA Split (Ernest, Dec 21, 2026)
 
 - **Level 1 — Builder (Bot 2):** runs all automated checks while building (Real-World Scale, 4-Side Solid Collision & Y-Depth, frame-by-frame Ryo/Aoi coordinate & dialogue companion-distance checks) and records **ONE** real-gameplay 1× normal-speed walkthrough MP4 (no fake script teleports) included with the PR.
+- Bot 2 completes its frame-by-frame review of its 1× proof clips before the PR reaches Gwent Game ([review rules](#bot2-review-rules)). Gwent Game checks every line in the running game before merging.
 - **Level 2 — Reviewer (Bot 1 / Gwent Game):** does **NOT** re-record a duplicate walkthrough. Runs **ONE** fresh-eyes end-to-end 1× video QC pass on Bot 2's walkthrough MP4 + `release_gate.py` before merging and publishing live (only recording fresh if a PR lacks a clip or missed a scene).
 
 ## 2. PR-only rule (zero missed merges)
