@@ -1113,6 +1113,18 @@ def run_build_checks(root, args):
     else:
         rows.append(Row('FAIL', 'boss_p1_scene_leak_check', 'tools/scene_check/boss_p1_scene_leak_check.py missing', 0, 0, 1))
 
+    # Dec 31 2026 (GG-448): Sota is absent from the Chapter 1 Hallway until after the Music Room piano scene.
+    shp = os.path.join(root, 'tools', 'scene_check', 'sota_hall_presence_check.py')
+    if os.path.exists(shp):
+        rows.append(run_checker('sota_hall_presence_check', [py, shp, '--site', root], root, 300, lambda out, rc: (
+            'PASS' if rc == 0 else 'FAIL',
+            sum(1 for ln in out.splitlines() if ln.startswith('PASS:')), 0,
+            max(sum(1 for ln in out.splitlines() if ln.startswith('FAIL:')), 0 if rc == 0 else 1),
+            (out.strip().splitlines()[-1] if out.strip() else 'no output')
+        )))
+    else:
+        rows.append(Row('FAIL', 'sota_hall_presence_check', 'tools/scene_check/sota_hall_presence_check.py missing', 0, 0, 1))
+
     # Ernest, Dec 29 2026: FFX-style voicing. Removed optional-interaction clips stay deleted;
     # shared story uses, Fight B coaching and retained story lines remain voiced.
     ffx = os.path.join(root, 'tools', 'voice_check', 'ffx_silence_check.py')
