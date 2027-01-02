@@ -30898,27 +30898,49 @@ function entryV3(done) {
     hudLayer.style.transform = z === 1 ? '' : 'translate(' + (-hp[0] * z).toFixed(2) + 'px,' + (-hp[1] * z).toFixed(2) + 'px) scale(' + z.toFixed(4) + ')';
   }
 
-  /* build_v2 chroma: roll R by +px, B by -px, weighted clip(1 - dist/280, 0.25, 1) near the hit. */
-  var chromaCache = {};
-  function chromaOf(px) {
-    px = Math.round(px);
-    if (chromaCache[px]) return chromaCache[px];
-    var c = document.createElement('canvas'); c.width = snap.width; c.height = snap.height;
-    var g = c.getContext('2d'); g.drawImage(snap, 0, 0);
-    var im = g.getImageData(0, 0, c.width, c.height), d = im.data, src = new Uint8ClampedArray(d);
-    var Wd = c.width, Hd = c.height, sh = Math.round(px * dpr);
-    for (var y = 0; y < Hd; y++) for (var x = 0; x < Wd; x++) {
-      var i = (y * Wd + x) * 4;
-      var xr = ((x - sh) % Wd + Wd) % Wd, xb = ((x + sh) % Wd + Wd) % Wd;
-      var dx = x / dpr - ox, dy = y / dpr - oy;
-      var wt = Math.max(0.25, Math.min(1, 1 - Math.sqrt(dx * dx + dy * dy) / 280));
-      var r = src[(y * Wd + xr) * 4], b = src[(y * Wd + xb) * 4 + 2];
-      d[i] = src[i] * (1 - wt) + r * wt;
-      d[i + 2] = src[i + 2] * (1 - wt) + b * wt;
+  /* Mockup chroma (build_v2, copied by build_v3): split the already-zoomed screen by
+     +3/+3/+2 px for red and the opposite for blue during the first three 30 fps frames.
+     Use canvas compositing so the split is present on the first painted frame without pixel readback. */
+  var chromaWork = null;
+  function renderChroma(px) {
+    render(1, 0);
+    if (!px) return;
+    if (!chromaWork) {
+      chromaWork = [];
+      for (var q = 0; q < 5; q++) {
+        var c = document.createElement('canvas'); c.width = out.width; c.height = out.height;
+        chromaWork.push(c); canvases.push(c);
+      }
+      var colors = ['rgb(255,0,0)', 'rgb(0,255,0)', 'rgb(0,0,255)'];
+      var base = chromaWork[0], bg = base.getContext('2d');
+      bg.drawImage(out, 0, 0);
+      for (var k = 0; k < 3; k++) {
+        var cg = chromaWork[k + 1].getContext('2d');
+        cg.drawImage(base, 0, 0);
+        cg.globalCompositeOperation = 'multiply';
+        cg.fillStyle = colors[k]; cg.fillRect(0, 0, out.width, out.height);
+        cg.globalCompositeOperation = 'source-over';
+      }
     }
-    g.putImageData(im, 0, 0);
-    chromaCache[px] = c; canvases.push(c);
-    return c;
+    var mix = chromaWork[4], mg = mix.getContext('2d'), sh = Math.round(px) * dpr;
+    mg.setTransform(1, 0, 0, 1, 0, 0); mg.globalAlpha = 1;
+    mg.globalCompositeOperation = 'source-over';
+    mg.fillStyle = '#000'; mg.fillRect(0, 0, mix.width, mix.height);
+    mg.globalCompositeOperation = 'lighter';
+    mg.drawImage(chromaWork[1], sh, 0);
+    mg.drawImage(chromaWork[2], 0, 0);
+    mg.drawImage(chromaWork[3], -sh, 0);
+    mg.globalCompositeOperation = 'destination-in';
+    var radius = 280 / 0.75;
+    var grad = mg.createRadialGradient(ox * dpr, oy * dpr, 0, ox * dpr, oy * dpr, radius * dpr);
+    grad.addColorStop(0, 'rgba(0,0,0,1)');
+    grad.addColorStop(0.75, 'rgba(0,0,0,0.25)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.25)');
+    mg.fillStyle = grad; mg.fillRect(0, 0, mix.width, mix.height);
+    mg.globalCompositeOperation = 'source-over';
+    og.setTransform(1, 0, 0, 1, 0, 0);
+    og.globalAlpha = 1;
+    og.drawImage(mix, 0, 0);
   }
 
   var flashEl = null;
@@ -31009,16 +31031,14 @@ function entryV3(done) {
       var SHK = [[5, -3], [-4, 3], [3, 2]];
       var sfi = Math.floor(el / (1000 / 60));
       stage.style.translate = sfi < 3 ? (SHK[sfi][0] + 'px ' + SHK[sfi][1] + 'px') : '';
-      /* 6 frames over ~200 ms: flash 0.38, 0.28, 0.18 on the first 3; chroma 3, 2.6, 2.2 then 1.2 */
+      /* 6 frames over ~200 ms: flash 0.38, 0.28, 0.18 and RGB split on the first 3. */
       var fi = Math.min(5, Math.floor(el / (FREEZE_MS / 6)));
       if (flashEl) flashEl.style.opacity = fi < 3 ? String(0.38 - 0.10 * fi) : '0';
-      var px = fi < 3 ? 3 - fi * 0.4 : 1.2;
+      var px = fi < 3 ? Math.round(3 - fi * 0.4) : 0;
       if (px !== lastChroma) {
         lastChroma = px;
-        var saved = snap;
-        snap = chromaOf(px);
-        render(1, 0);
-        snap = saved;
+        renderChroma(px);
+        ev('world:entry:v3:chroma:' + px);
       }
     } else if (!reduced && el < SWAP_MS) {
       if (stage.style.translate) stage.style.translate = '';
@@ -31050,8 +31070,13 @@ function entryV3(done) {
     }
     raf = root.requestAnimationFrame(fr);
   }
-  render(1, 0);
+  if (!reduced) {
+    renderChroma(3);
+    lastChroma = 3;
+    ev('world:entry:v3:chroma:3');
+  } else render(1, 0);
   if (!reduced && flashEl) flashEl.style.opacity = '0.38';
+  t0 = performance.now(); /* the 200 ms freeze begins when its first frame is ready */
   raf = root.requestAnimationFrame(fr);
 }
 function swirl(done) { if (W._bossCamUntilSwirl) { W._bossCamUntilSwirl = 0; try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (eS) {} if (typeof libBossCamOff === 'function') libBossCamOff(true); }
