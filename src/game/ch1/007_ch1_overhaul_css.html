@@ -1,0 +1,51 @@
+<style id="ch1-overhaul-css">
+#takenCut,#smogCombo{position:fixed;inset:0;z-index:9800;background:#05030a;display:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#takenCut.on,#smogCombo.on{display:block}
+#takenCut .tc-img,#smogCombo .sc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;opacity:0;transition:opacity .45s ease;transform:scale(1.03);will-change:transform,opacity}
+#takenCut .tc-img.on,#smogCombo .sc-img.on{opacity:1;animation:ch1KenBurns 4.8s ease-out forwards}
+@keyframes ch1KenBurns{0%{transform:scale(1.04) translateY(0)}100%{transform:scale(1.11) translateY(-1.5%)}}
+#takenCut .tc-vig,#smogCombo .sc-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(16,6,28,0) 40%,rgba(6,2,14,.84) 100%)}
+#takenCut .tc-cap,#smogCombo .sc-cap{position:absolute;left:16px;right:16px;bottom:28px;padding:14px 16px;border-radius:12px;background:rgba(10,6,20,.88);border:1.5px solid rgba(176,102,255,.45);color:#f4eeff;font:600 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.72);opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+#takenCut .tc-cap.on,#smogCombo .sc-cap.on{opacity:1;transform:translateY(0)}
+#takenCut .tc-cap b,#smogCombo .sc-cap b{display:block;font:900 11px/1.2 system-ui;letter-spacing:.14em;text-transform:uppercase;color:#d696ff;margin-bottom:5px}
+#takenCut .tc-pa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;background:#040208;text-align:center}
+#takenCut .tc-pa.on{display:flex}
+#takenCut .tc-pa .pa-tag{font:900 12px/1 system-ui;letter-spacing:.2em;color:#ff5b9a;padding:6px 12px;border:1.5px solid rgba(255,91,154,.65);border-radius:999px;margin-bottom:16px;background:rgba(60,12,38,.5)}
+#takenCut .tc-pa .pa-line{font:800 italic 24px/1.35 Georgia,serif;color:#fff4fa;text-shadow:0 0 22px rgba(190,80,255,.65);max-width:320px}
+#takenCut .tc-cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .28s ease}
+#takenCut .tc-cv.on{opacity:1}
+#takenCut .tc-cv.hard{transition:none;opacity:1}
+#smogCombo .sc-wipe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;opacity:0}
+#smogCombo .sc-vig{transition:opacity .45s ease}
+#smogCombo.part2 .sc-vig{opacity:0}
+#smogCombo .sc-cap{z-index:4}
+#smogCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#world.inside #smogCv{display:none!important}
+.ch1-drag-ev{position:absolute;left:0;top:0;pointer-events:none;z-index:260}
+.wsp.ch1-drag-sp{filter:none!important}
+.wsp[data-noimg="1"]>.wshadow{display:none!important}
+</style>
+<style id="gouki-pa-css">/* gouki-pa: Gouki over the school PA (jagged shout bubble + wall horn) */
+#wdlg.scene.pa{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;padding:20px 22px 16px!important;isolation:isolate}
+#wdlg.scene.pa>*{position:relative;z-index:1}
+#wdlg.scene.pa>svg.pa-burst{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;filter:drop-shadow(0 0 7px rgba(170,95,255,.55)) drop-shadow(0 8px 18px rgba(0,0,0,.65))}
+#wdlg.scene.pa>i.pa-horn{position:absolute;right:6px;bottom:calc(100% + 4px);width:78px;height:66px;z-index:2;pointer-events:none;background:no-repeat center/contain;transform-origin:80% 20%}
+#wdlg.scene.pa .tw{min-height:4.2em}
+#wdlg.scene.pa .tx p.q,#wdlg.scene.pa .tw p.q{font-style:normal!important;font-weight:800!important;color:#f7f0ff!important;letter-spacing:.012em;text-shadow:0 0 9px rgba(176,104,255,.6),0 1px 0 rgba(0,0,0,.9)!important;-webkit-text-stroke:0!important}
+#wdlg.scene.pa .snm{color:#f3e9ff!important;letter-spacing:.06em}
+#wdlg.scene.pa .snm::after{content:"\00a0\00a0\25C9 SCHOOL PA";font-size:10.5px;font-style:normal;font-weight:800;letter-spacing:.16em;color:#c6a0ff;vertical-align:2px}
+#wdlg.scene.pa .sh.pt-hang .pt2{clip-path:polygon(0 3%,9% 0,22% 2.5%,38% 0,55% 2%,72% 0,88% 2.5%,100% 0,98% 18%,100% 36%,97.5% 54%,100% 72%,98% 88%,100% 100%,82% 97.5%,64% 100%,46% 98%,28% 100%,12% 97.5%,0 100%,2.5% 82%,0 64%,2% 46%,0 28%,2.5% 12%);filter:none!important}
+#wdlg.scene.pa .sh.pt-hang .pt2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(10,0,24,.22) 0 1px,transparent 1px 3px),linear-gradient(180deg,rgba(255,255,255,.03),rgba(0,0,0,.24));pointer-events:none}
+#wdlg.scene.pa.pa-in>svg.pa-burst,#wdlg.scene.pa.pa-in .sh.pt-hang .pt2{animation:paCrk .46s steps(1,end) 1}
+#wdlg.scene.pa.pa-in>i.pa-horn{animation:paHorn .34s ease-out 1}
+@keyframes paCrk{0%{opacity:.35}12%{opacity:1}22%{opacity:.55}34%{opacity:1}52%{opacity:.8}64%{opacity:1}}
+@keyframes paHorn{0%{transform:rotate(0)}25%{transform:rotate(-5deg) translateY(1px)}50%{transform:rotate(4deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#wdlg.scene.pa.pa-in>svg.pa-burst,#wdlg.scene.pa.pa-in .sh.pt-hang .pt2,#wdlg.scene.pa.pa-in>i.pa-horn{animation:none}}
+</style>
+<style id="gouki-ending-css">/*GKEND_CSS_BEGIN*/
+#gkMedal{position:absolute;left:50%;top:10.2%;box-sizing:border-box;width:min(42vw,164px);padding:10px 10px 7px;z-index:38;pointer-events:none;opacity:0;transform:translateX(-50%) scale(.86);transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.3,1);text-align:center;border-radius:18px;background:radial-gradient(ellipse at 50% 38%,rgba(52,30,34,.92),rgba(12,9,20,.94) 78%);box-shadow:0 0 0 2px rgba(255,170,90,.65),0 0 26px rgba(255,120,40,.35),0 14px 34px rgba(0,0,0,.75)}
+#gkMedal.on{opacity:1;transform:translateX(-50%) scale(1)}
+#gkMedal i{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(255,130,50,.4))}
+#gkMedal b{display:inline-block;margin-top:6px;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.14em;color:#ffe9cf;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){#gkMedal,#gkMedal.on{transition:none}}
+/*GKEND_CSS_END*/</style>

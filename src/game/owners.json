@@ -1,0 +1,383 @@
+{
+  "$schema_version": 1,
+  "valid_owners": [
+    "core",
+    "ch1",
+    "ch2",
+    "ch3",
+    "ch4"
+  ],
+  "note": "Anchors are unique substrings matched against full lines of index.html (never line numbers). line_offset shifts the cut line relative to the matched anchor line.",
+  "blocks": [
+    {
+      "name": "head_and_shared_css",
+      "owner": "core",
+      "ext": "html",
+      "anchor": "<!DOCTYPE html>",
+      "reason": "Document head, load screen, and shared CSS (fonts, story mode, menus)"
+    },
+    {
+      "name": "ch1_boss_base_css",
+      "owner": "ch1",
+      "ext": "css",
+      "anchor": "/*GKR2SHOW_CSS_BEGIN*/",
+      "reason": "Chapter 1 boss/base CSS (GKR2SHOW through GOUKI_OVERHAUL_CSS)"
+    },
+    {
+      "name": "shared_css_mid1",
+      "owner": "core",
+      "ext": "css",
+      "anchor": ".wprop.sqprop .sqglow{position:absolute;",
+      "reason": "Shared world prop glow CSS"
+    },
+    {
+      "name": "ch2_css",
+      "owner": "ch2",
+      "ext": "css",
+      "anchor": "/* ===== v5.0 Chapter Two: Kitsune-Chuo ===== */",
+      "reason": "Chapter 2 Kitsune-Chuo CSS parts A-D"
+    },
+    {
+      "name": "ch3_harbor_css",
+      "owner": "ch3",
+      "ext": "css",
+      "anchor": "/* v6.0 Chapter Three: procedural harbor cover (steam vents, tarp stacks, breakwater fog) */",
+      "reason": "Chapter 3 Kitsune Bay procedural harbor cover CSS"
+    },
+    {
+      "name": "shared_css_aura_ui",
+      "owner": "core",
+      "ext": "css",
+      "anchor": "/* ---------- v6.0 the Super-Saiyan card aura (t1245u / t1246u):",
+      "reason": "Shared CSS: card aura, PC arena, menu fixes, sigfx CSS"
+    },
+    {
+      "name": "ch1_overhaul_css",
+      "owner": "ch1",
+      "ext": "html",
+      "anchor": "<style id=\"ch1-overhaul-css\">",
+      "reason": "Chapter 1 overhaul, Gouki PA, and Gouki ending CSS"
+    },
+    {
+      "name": "shared_prefetch_body_data_battle",
+      "owner": "core",
+      "ext": "html",
+      "anchor": "<!--FFF_AX--><script>window.FFF_AX=",
+      "reason": "Asset prefetch, NG+/folio CSS, body markup, CARD_DATA/ASSETS/WORLD/POSES/FFF_BUILD, rules/audio/cards/title/battle engine"
+    },
+    {
+      "name": "ch1_boss_overhauls_js",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* MIZUNO_OVERHAUL_JS_BEGIN */",
+      "reason": "Chapter 1 boss overhauls: Mizuno, Mai, Kurata, Bando, Gouki (inside battle closure)"
+    },
+    {
+      "name": "shared_battle_ui_and_overworld_engine",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "function buildBoard() {",
+      "reason": "Shared battle UI, specials, tuning table, and world closure overworld engine (grid, DOM, places, walkTo, loop, stick, encounters, HUD, Training Hall, pause menu, Codex, enter)"
+    },
+    {
+      "name": "ch1_nurse_dialogue_bond",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* ================= v4.11 THE NURSE'S OFFICE =================",
+      "reason": "Chapter 1 Nurse's Office dialogue and bond decisions"
+    },
+    {
+      "name": "shared_interior_engine_tags_gear_saves",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* ================= v4.12 THE WALKABLE NURSE'S OFFICE =================",
+      "reason": "Shared interior engine (INT, intGo, intExit, intAct), glowing tags, mini-dungeon/gear/vending/save helpers"
+    },
+    {
+      "name": "ch1_bases_library_to_gym",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* ================= v4.17 THE LIBRARY DUNGEON (Mizuno's building) =================",
+      "reason": "Chapter 1 sub-boss & boss bases: Library, Art & Music Wing, Cafeteria, Sports Storehouse, Gym"
+    },
+    {
+      "name": "shared_pause_menu_journal",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* ================= v4.67 PAUSE MENU REDESIGN (Journal · Player · Codex · Equipment) ================= */",
+      "reason": "Shared pause menu redesign, Codex categories, and Journal rows"
+    },
+    {
+      "name": "ch1_side_quests_refill",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* ================= v4.66 SIDE QUESTS + BASE REFILL (4 sub-boss bases ONLY) =================",
+      "reason": "Chapter 1 side quests, base refill, and four rescue routes"
+    },
+    {
+      "name": "ch2_parts_a_to_d",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* ================= v5.0 CHAPTER TWO, PART A: KITSUNE-CHUO (the Central District) =================",
+      "reason": "Chapter 2 parts A-D and Kitsune-Chuo Central District"
+    },
+    {
+      "name": "ch3_kitsune_bay_shell",
+      "owner": "ch3",
+      "ext": "js",
+      "anchor": "/* ================= v6.0 CHAPTER THREE: KITSUNE BAY (the harbor map shell) =================",
+      "reason": "Chapter 3 Kitsune Bay harbor map shell (C3W, c3Ask, c3Begin, c3Station, etc.)"
+    },
+    {
+      "name": "shared_phone_ui_and_level_card",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "function partyCheer(lv) {",
+      "reason": "Shared partyCheer, Phone UI batch (menu, journal, bag, crafting, quick bar), and FFF_LVC level-up card"
+    },
+    {
+      "name": "ch1_sota",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/*SOTA_BEGIN*/",
+      "reason": "Chapter 1 Sota connection scenes and shrine ending"
+    },
+    {
+      "name": "ch2_district_bundle",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/*DISTRICT_BUNDLE_BEGIN*/",
+      "reason": "Chapter 2 district bundle and station"
+    },
+    {
+      "name": "ch1_bike_lessons_searches",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/*BIKE_BEGIN*/",
+      "reason": "Chapter 1 bike chase, chase handoff, lessons, recipe gates, and hidden searches"
+    },
+    {
+      "name": "shared_ngplus",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* ===== New Game Plus = the normal new-game start (fresh()) plus a whitelist of carried-over keys =====",
+      "reason": "Shared New Game Plus and NG+ folio"
+    },
+    {
+      "name": "ch2_crews_slots_club",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* Boss sheets stay on the bosses. Civilians keep the names and art they already had. */",
+      "reason": "Chapter 2 crews, Kitsune Slots, and club"
+    },
+    {
+      "name": "ch1_overhaul_fog_taken_drops",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/*OWFOG_BEGIN*/",
+      "reason": "Chapter 1 overhaul: fog, taken cutscene, drops, rescues, drag-group bubbles"
+    },
+    {
+      "name": "ch2_genji_gym",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* ===================== v6.5.38 batch 1: Genji's gym (Chapter 2) =====================",
+      "reason": "Chapter 2 Genji's gym staging and lessons"
+    },
+    {
+      "name": "ch1_grounds_batch",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* ===================== v6.5.38 batch 2: Chapter 1 grounds (energy + gangs from the intro",
+      "reason": "Chapter 1 grounds batch"
+    },
+    {
+      "name": "ch2_waterfront_territory",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* ===================== v6.5.38 batch 3: Chapter 2 waterfront ginger",
+      "reason": "Chapter 2 waterfront ginger and gang territory"
+    },
+    {
+      "name": "ch1_beaten_crews_encounters",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* ===================== fix (Ernest 9:32 PM EST, live v6.5.38): beaten Chapter 1 crews stay down",
+      "reason": "Chapter 1 beaten crews stay down and street encounters"
+    },
+    {
+      "name": "ch2_street_crews",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* ===================== v6.5.40 batch 5 (v2): Chapter 2 street crews per CREWS_v2",
+      "reason": "Chapter 2 street crews"
+    },
+    {
+      "name": "ch1_crowds",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* ===================== v6.5.40 batch 8: Chapter 1 crowds, plan C =====================",
+      "reason": "Chapter 1 crowds"
+    },
+    {
+      "name": "ch2_story_town_nails_seal2",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* ===================== v6.5.40 batch 9: gang OPENER moves (SKILLS.md, Hustlers + Riders)",
+      "reason": "Chapter 2 gang openers, Club Kitsune, Ch2 story, c2x town, Nails, Ginko, seal2 buildings, arcade"
+    },
+    {
+      "name": "shared_shonen_showdown_data",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* SS_DATA_BEGIN gg259-shonen-showdown */",
+      "reason": "Shared Shonen Showdown data and 12 Ch1 + 4 Ch2 Collector Card glints"
+    },
+    {
+      "name": "ch2_arcade_cabinets",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* S2ARCFIGHT_BEGIN v6564-arcade */",
+      "reason": "Chapter 2 Game Center arcade cabinets (fight, race, blast, ember) and Ch2 routes"
+    },
+    {
+      "name": "shared_c2bg_and_facstage",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* C2BG_BEGIN",
+      "reason": "C2BG_BEGIN..END block containing FFF_C2BT battle backdrops (shared: includes Ch1 FACSTAGE and Ch2 room stages)"
+    },
+    {
+      "name": "ch2_routes_bond_ban_arc",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* C2BG_END",
+      "line_offset": 1,
+      "reason": "Chapter 2 routes, bond moments, and Ban arc (after C2BG_END)"
+    },
+    {
+      "name": "shared_world_api_savesolid_healstyle_kboy",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "root.WORLD_API = { ch1Endgame: ch1Endgame,",
+      "reason": "Shared WORLD_API, sight/noise/chain hooks, SAVESOLID, HEALSTYLE, and Kitsune BOY handheld"
+    },
+    {
+      "name": "ch1_staffroom_mainhall",
+      "owner": "ch1",
+      "ext": "js",
+      "anchor": "/* SR_BEGIN v6568-staffroom */",
+      "reason": "Chapter 1 Staff Room, glints, look taps, and Main Hall"
+    },
+    {
+      "name": "shared_challengers_takedown_ambush",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* CHAL_BEGIN v6568-challengers */",
+      "reason": "Shared handheld challengers, Sota/Ryo/Aoi art, takedown, ambush, CQC, Cheap Shot"
+    },
+    {
+      "name": "ch2_nightshift_gw_depot_doors",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* DSP_BEGIN dark-spirit pass (tools/masadepot) */",
+      "reason": "Chapter 2 dark-spirit pass, night shift, GW, territory, roster, depot, held bases, stakes, doors"
+    },
+    {
+      "name": "shared_codex_folio",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "/* ===== GGD-414: revamped Codex (CODEX2_DATA.js + CODEX2_UI.js) ===== */",
+      "reason": "Shared Codex (Ch1 + Ch2 sections) and Collector's Folio"
+    },
+    {
+      "name": "ch2_crew_choice_and_bath_cat",
+      "owner": "ch2",
+      "ext": "js",
+      "anchor": "/* ===== v6.7.21 (Update 14): Chapter 2 crew-choice card,",
+      "reason": "Chapter 2 crew-choice card and Kitsune-no-Yu BATH_CAT"
+    },
+    {
+      "name": "shared_world_tail_and_gamepad",
+      "owner": "core",
+      "ext": "js",
+      "anchor": "})(this);",
+      "match_last": true,
+      "reason": "World closure closing line and shared gamepad/input tail"
+    },
+    {
+      "name": "ch1_indoor_battle_backdrops",
+      "owner": "ch1",
+      "ext": "html",
+      "anchor": "/* v6.5.20 (Ernest): Ch1 outdoor courtyard is unchanged. Ch1 indoor fights now use a painted",
+      "line_offset": -1,
+      "reason": "Chapter 1 indoor battle backdrops script"
+    },
+    {
+      "name": "shared_v6529_css_and_sigfx",
+      "owner": "core",
+      "ext": "html",
+      "anchor": "<style id=\"fff-v6529\">",
+      "reason": "Shared v6.5.29 toast/ofuda CSS and sigfxJs"
+    },
+    {
+      "name": "ch1_act_data_block",
+      "owner": "ch1",
+      "ext": "html",
+      "anchor": "<script type=\"text/plain\" id=\"c1x-act-src\">",
+      "reason": "Chapter 1 c1x-act-src data block"
+    },
+    {
+      "name": "ch2_cow_data_blocks",
+      "owner": "ch2",
+      "ext": "html",
+      "anchor": "<script type=\"text/plain\" id=\"c2x_cow_clerk-src\">",
+      "reason": "Chapter 2 c2x_cow_clerk/attendant/courier/ramen-src data blocks"
+    },
+    {
+      "name": "shared_eat_minigame",
+      "owner": "core",
+      "ext": "html",
+      "anchor": "<script id=\"eatg-src\">",
+      "reason": "Shared eating/drinking minigame and escint"
+    },
+    {
+      "name": "ch2_masa_balance",
+      "owner": "ch2",
+      "ext": "html",
+      "anchor": "/* @@MBAL_BEGIN (GG-241): Masa fight balance",
+      "line_offset": -1,
+      "reason": "Chapter 2 Masa fight balance (@@MBAL)"
+    },
+    {
+      "name": "shared_ss_binder",
+      "owner": "core",
+      "ext": "html",
+      "anchor": "/* SS_BINDER_BEGIN gg259-phone-binder */",
+      "line_offset": -1,
+      "reason": "Shared Shonen Showdown phone binder viewer"
+    },
+    {
+      "name": "ch2_intro_css",
+      "owner": "ch2",
+      "ext": "html",
+      "anchor": "<!-- GG290_CH2_INTRO_BEGIN -->",
+      "reason": "Chapter 2 GG-290 intro CSS"
+    },
+    {
+      "name": "shared_tail_fade_ngp_external",
+      "owner": "core",
+      "ext": "html",
+      "anchor": "<!-- GGD-492 shared scene-change fade:",
+      "reason": "Shared scene fade, NG+ skip, punch slices, and external script tags"
+    }
+  ],
+  "empty_slots": [
+    {
+      "name": "ch4_slot",
+      "owner": "ch4",
+      "ext": "js",
+      "reason": "Reserved empty slot for Chapter 4 (zero bytes in assembled index.html; no Ch4 code exists in index.html yet)"
+    }
+  ]
+}

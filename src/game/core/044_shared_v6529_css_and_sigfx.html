@@ -1,0 +1,324 @@
+<style id="fff-v6529">
+/* v6.5.29 — toast fx + fading material pairs + ofuda waist. transform/opacity only. */
+
+#wstat.spflash .wsp2{animation:wspflash .8s ease-out;}
+@keyframes wspflash{0%,100%{filter:none}40%{filter:drop-shadow(0 0 6px #ffb020)}}
+
+.wvitflo{position:absolute;z-index:14;pointer-events:none;font:900 16px/1 system-ui,sans-serif;color:#9dff5a;text-shadow:0 1px 2px #000;animation:wvitflo .85s ease-out;white-space:nowrap;}
+.wvitflo.sp{color:#ffd040;}
+@keyframes wvitflo{0%{opacity:0;transform:translateY(6px)}18%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-18px)}}
+
+#wmats{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 96px);z-index:11;display:flex;flex-direction:column;gap:6px;pointer-events:none;opacity:0;transform:translateY(-6px);transition:opacity .3s ease,transform .3s ease;}
+#wmats:empty{display:none;}
+#wmats.on{opacity:1;transform:none;transition:opacity .3s ease,transform .3s ease;}
+#wmats.out{opacity:0;transform:translateY(-4px);transition:opacity .4s ease,transform .4s ease;}
+#wmats .mchip{position:relative;display:flex;align-items:center;gap:4px;min-width:52px;padding:3px 7px 3px 3px;border-radius:10px;background:rgba(16,14,12,.78);color:#f4efe4;font:700 12px/1 system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.4);}
+#wmats .mchip .hbsvg,#wmats .mchip svg{width:22px;height:22px;display:block;flex:none;}
+/* v6564-craft: '+1 Gauze' / '+1 Tape' drop pill. Top-centre under the status bar, never takes a tap, one fade (no loop). */
+#wmatpop{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 172px);transform:translateX(-50%);z-index:12;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;}
+#wmatpop .mp{display:block;padding:5px 12px;border-radius:999px;background:rgba(16,14,12,.82);color:#f4efe4;font:800 13px/1 system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 1px 4px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14);animation:matpop 2.2s ease-out both;}
+#wmatpop .mp.gauze,#wmatpop .mp.tape{display:none !important;} /* tapefx: gauze/tape are badge-only (top-right #wmats) */
+@keyframes matpop{0%{opacity:0;transform:translateY(-6px) scale(.92)}12%{opacity:1;transform:none}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+#wmats .mchip b{font:800 12px/1 system-ui,sans-serif;}
+#wmats .mchip.tick{animation:mchipTick .45s ease-out;}
+@keyframes mchipTick{0%{opacity:.7;transform:scale(.86)}40%{opacity:1;transform:scale(1.12)}100%{opacity:1;transform:none}}
+#wmats .mflo{position:absolute;right:4px;top:-10px;color:#c8ff7a;font:900 13px/1 system-ui,sans-serif;text-shadow:0 1px 2px #000;animation:wvitflo .8s ease-out;pointer-events:none;}
+
+#wnursebub{position:absolute;z-index:16;display:flex;align-items:flex-end;gap:6px;max-width:220px;pointer-events:none;animation:nbIn 3.2s ease-out;}
+#wnursebub .nb-face{flex:none;width:36px;height:36px;border-radius:50%;background:#3a2a22 center 20%/140% no-repeat;border:2px solid #f0e6d0;box-shadow:0 1px 3px rgba(0,0,0,.45);}
+#wnursebub .nb-body{position:relative;padding:6px 10px 8px;border-radius:12px;background:rgba(250,246,236,.94);color:#1c1610;box-shadow:0 2px 8px rgba(0,0,0,.28);}
+#wnursebub .nb-name{display:block;font:800 10px/1.2 system-ui,sans-serif;color:#7a3a22;letter-spacing:.02em;}
+#wnursebub .nb-body p{margin:2px 0 0;font:600 12px/1.3 system-ui,sans-serif;}
+#wnursebub .nb-tail{position:absolute;left:44px;bottom:-6px;width:12px;height:12px;background:rgba(250,246,236,.94);transform:rotate(45deg);box-shadow:2px 2px 3px rgba(0,0,0,.15);}
+@keyframes nbIn{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+
+.phq.full,.phq.lock,.phq.off,.phq.blank{opacity:.42;filter:grayscale(.65);pointer-events:none;}
+.phq.lock{cursor:default;}
+.rec.lock,.rec.short{opacity:.48;filter:grayscale(.4);pointer-events:none;}
+.rec.lock .ph-use,.rec.short .ph-use,.rec.lock .qty button,.rec.short .qty button{pointer-events:none;}
+.gslbox.lock,.gslbox[disabled]{opacity:.5;filter:grayscale(.4);pointer-events:none;cursor:default;}
+button.jngp.lock,button.jngp[disabled]{opacity:.5;pointer-events:none;}
+
+/* v6.5.29 v3: Spirit Ofuda hangs from the belt at the hip (waist to upper/mid thigh).
+   Top edge is pinned to the belt per walk/run frame; only the hanging end sways / flaps. transform/opacity only. */
+.wsp > .wgov.g-ofuda{display:none !important;}
+.wsp > .wofuda{position:absolute;left:var(--ofuda-x,50%);top:var(--ofuda-y,54%);width:9px;height:12%;margin:0;transform:translate(-50%,0);transform-origin:50% 0%;pointer-events:none;z-index:3;filter:drop-shadow(0 1px 0.6px rgba(0,0,0,.45));}
+.wsp[data-who="aoi"] > .wofuda{width:8px;height:15%;}
+.wsp[data-dir="0"] > .wofuda{z-index:2;}
+.wsp[data-dir="3"] > .wofuda{z-index:3;}
+.wsp > .wofuda.ofuda-off{visibility:hidden;}
+.wofuda .wof-fold{position:absolute;left:8%;top:0;width:84%;height:22%;box-sizing:border-box;background:linear-gradient(#f7eed8,#e4d2a4);border:1px solid #2a1c10;border-radius:1px 1px 0 0;z-index:1;}
+.wofuda .wof-fold::after{content:"";position:absolute;left:28%;top:18%;width:38%;height:52%;border-radius:50%;background:#c4271a;box-shadow:0 0 0 0.5px #7a140e;}
+.wofuda .wof-s{position:absolute;left:0;top:0;width:100%;height:100%;box-sizing:border-box;background:#f3e6c4;border-left:1px solid #2a1c10;border-right:1px solid #2a1c10;transform-origin:50% 0%;}
+.wofuda > .wof-s.s1{left:16%;top:20%;width:68%;height:28%;}
+.wofuda .wof-s.s2{left:0;top:100%;width:100%;height:100%;}
+.wofuda .wof-s.s3{left:0;top:100%;width:100%;height:110%;border-bottom:1px solid #2a1c10;border-radius:0 0 1px 1px;}
+.wofuda .wof-s.s2::before{content:"";position:absolute;left:18%;right:18%;top:35%;height:1px;background:#3a2a18;opacity:.6;}
+.wofuda .wof-s.s3::before{content:"";position:absolute;left:18%;right:18%;top:30%;height:1px;background:#3a2a18;opacity:.45;}
+/* idle: gentle sway on the hanging segments only — the fold / top edge stays pinned */
+.wofuda > .wof-s.s1{animation:ofudaSway1 1.5s ease-in-out infinite alternate;}
+.wofuda .wof-s.s2{animation:ofudaSway2 1.5s ease-in-out infinite alternate;}
+.wofuda .wof-s.s3{animation:ofudaSway3 1.5s ease-in-out infinite alternate;}
+@keyframes ofudaSway1{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes ofudaSway2{from{transform:rotate(4deg)}to{transform:rotate(-4deg)}}
+@keyframes ofudaSway3{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+/* running: pivot at the top, wave increasing toward the loose end, trailing with the gait */
+.wsp[data-gait="jog"] > .wofuda > .wof-s.s1{animation:ofudaWave1 .28s ease-in-out infinite alternate;}
+.wsp[data-gait="jog"] > .wofuda .wof-s.s2{animation:ofudaWave2 .28s ease-in-out infinite alternate;}
+.wsp[data-gait="jog"] > .wofuda .wof-s.s3{animation:ofudaWave3 .28s ease-in-out infinite alternate;}
+.wsp[data-dir="2"][data-gait="jog"] > .wofuda > .wof-s.s1{animation-name:ofudaTrailL1;}
+.wsp[data-dir="2"][data-gait="jog"] > .wofuda .wof-s.s2{animation-name:ofudaTrailL2;}
+.wsp[data-dir="2"][data-gait="jog"] > .wofuda .wof-s.s3{animation-name:ofudaTrailL3;}
+.wsp[data-dir="1"][data-gait="jog"] > .wofuda > .wof-s.s1{animation-name:ofudaTrailR1;}
+.wsp[data-dir="1"][data-gait="jog"] > .wofuda .wof-s.s2{animation-name:ofudaTrailR2;}
+.wsp[data-dir="1"][data-gait="jog"] > .wofuda .wof-s.s3{animation-name:ofudaTrailR3;}
+@keyframes ofudaWave1{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes ofudaWave2{from{transform:rotate(8deg)}to{transform:rotate(-9deg)}}
+@keyframes ofudaWave3{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes ofudaTrailL1{from{transform:rotate(-8deg)}to{transform:rotate(-16deg)}}
+@keyframes ofudaTrailL2{from{transform:rotate(6deg)}to{transform:rotate(-10deg)}}
+@keyframes ofudaTrailL3{from{transform:rotate(-8deg)}to{transform:rotate(14deg)}}
+@keyframes ofudaTrailR1{from{transform:rotate(8deg)}to{transform:rotate(16deg)}}
+@keyframes ofudaTrailR2{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
+@keyframes ofudaTrailR3{from{transform:rotate(8deg)}to{transform:rotate(-14deg)}}
+@media (prefers-reduced-motion:reduce){
+  .wsp > .wofuda > .wof-s.s1,.wsp > .wofuda .wof-s,.wsp[data-gait="jog"] > .wofuda > .wof-s.s1,.wsp[data-gait="jog"] > .wofuda .wof-s{animation:none;}
+}
+.wsp.lying > .wofuda,.wsp.acting > .wofuda,.wsp.posed > .wofuda,.wsp.ambing > .wofuda,.wsp.spirit > .wofuda{display:none !important;}
+
+/* v6.5.29: enemy mark is a shared debuff on the foe (transform/opacity only) */
+.markb{display:none;vertical-align:middle;margin-left:5px;padding:1px 5px 1px 4px;border-radius:8px;background:rgba(80,40,10,.72);color:#ffe08a;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.3px;opacity:0;transform:scale(.85);transition:opacity .22s ease,transform .22s ease;pointer-events:none}
+.markb.on{display:inline-flex;align-items:center;gap:3px;opacity:1;transform:none}
+.markb svg{width:11px;height:11px;display:block;flex:none}
+@media (prefers-reduced-motion:reduce){.markb{transition:none}}
+/* v6.5.63 Compassionate Bulwark / Rebound: gold chip + shield ring. CSS only, no new JS loops. */
+.bulwb{display:none;vertical-align:middle;margin-left:5px;padding:2px 6px 2px 5px;border-radius:8px;background:rgba(50,40,8,.78);color:#ffd84a;font:800 9px/1.2 system-ui,sans-serif;letter-spacing:.3px;pointer-events:none;box-shadow:0 0 0 1px rgba(255,216,74,.35)}
+.bulwb.on{display:inline-flex;align-items:center;gap:4px}
+.bulwb .pips{display:inline-flex;gap:2px}
+.bulwb .pips i{width:5px;height:5px;border-radius:50%;background:#5a4a18;box-shadow:inset 0 0 0 1px rgba(255,216,74,.35)}
+.bulwb .pips i.on{background:#ffd84a;box-shadow:0 0 4px #ffd84a}
+.bulwb b{font:900 9px system-ui;color:#ffe9a0}
+.fighter.me.bulwOn .fbody::after{content:"";position:absolute;left:50%;top:46%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;border:2px solid rgba(255,216,74,.85);box-shadow:0 0 14px rgba(255,216,74,.55),inset 0 0 12px rgba(255,216,74,.2);pointer-events:none;z-index:3;animation:bulwPulse 1.6s ease-in-out infinite;opacity:.9}
+.fighter.me.bulwOn .fbody.rebRel::after{animation:bulwRel .45s ease-out 1;border-color:#fff6c8;box-shadow:0 0 22px rgba(255,216,74,.95),inset 0 0 16px rgba(255,255,220,.35)}
+.gchip.bulwPulse{animation:bulwG .45s ease-out 1}
+@keyframes bulwPulse{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.04);opacity:1}}
+@keyframes bulwRel{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes bulwG{0%{filter:drop-shadow(0 0 2px #ffd84a)}40%{filter:drop-shadow(0 0 10px #ffd84a)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){.fighter.me.bulwOn .fbody::after,.gchip.bulwPulse{animation:none}}
+.float.reb{color:#ffd84a;font-weight:900;letter-spacing:.4px;text-shadow:0 0 8px rgba(255,216,74,.8),0 1px 2px #000}
+.float.bulw{color:#ffe9a0;font-weight:900;letter-spacing:.5px;text-shadow:0 0 8px rgba(255,216,74,.7),0 1px 2px #000}
+
+</style>
+<style id="fff-v6530">
+/* v6.5.30 chain battles: ROUND 1 / ROUND 2 slams, WAVE chips, BACK AMBUSH tag, S heal strip (teal #1F7A72 / navy #0c1424 / gold #FFCF40) */
+.fwv-chip{position:absolute;right:12px;top:6px;z-index:6;pointer-events:none;font:400 15px/1 "Bangers","Arial Black",Impact,system-ui;letter-spacing:.09em;color:#FFCF40;background:#0c1424;border:2px solid #1F7A72;border-radius:8px;padding:5px 9px 4px;box-shadow:0 2px 0 #000,0 0 10px rgba(31,122,114,.6)}
+.fwv-chip i,.fwv-pchip i{font-style:normal;color:#fff}
+.fwv-pchip{position:absolute;z-index:5;left:12px;top:max(14px,env(safe-area-inset-top));pointer-events:none;font:400 15px/1 "Bangers","Arial Black",Impact,system-ui;letter-spacing:.09em;color:#FFCF40;background:#0c1424;border:2px solid #1F7A72;border-radius:8px;padding:5px 9px 4px;box-shadow:0 2px 0 #000,0 0 10px rgba(31,122,114,.6);opacity:0;transition:opacity .3s}
+#vPose.show .fwv-pchip{opacity:1}
+#vPose .vgr em.fwv-amb{display:block;margin-top:6px;font:400 15px/1 "Bangers","Arial Black",Impact,system-ui;font-style:normal;letter-spacing:.08em;color:#0c1424;background:#FFCF40;border-radius:5px;padding:4px 7px 3px;box-shadow:0 2px 0 #000;white-space:nowrap}
+#vPose .fwv-heal{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(22px,env(safe-area-inset-bottom) + 16px) + 128px);width:min(300px,86vw);background:rgba(12,20,36,.92);border:2px solid #1F7A72;border-radius:12px;padding:9px 12px 10px;box-shadow:0 4px 0 #000;font:700 13px/1.2 system-ui,-apple-system,sans-serif;color:#dfe8ee;opacity:0;transition:opacity .35s;pointer-events:none}
+#vPose.typed .fwv-heal{opacity:1}
+#vPose .fwv-heal .r{display:flex;justify-content:space-between;align-items:baseline}
+#vPose .fwv-heal .r b{font:400 17px/1 "Bangers",Impact,system-ui;letter-spacing:.06em;color:#FFCF40}
+#vPose .fwv-heal .r em{font:400 20px/1 "Bangers",Impact,system-ui;font-style:normal;color:#fff;letter-spacing:.04em}
+#vPose .fwv-heal .r em u{text-decoration:none;color:#6dff9a}
+#vPose .fwv-heal .bar{position:relative;height:12px;margin-top:7px;border-radius:6px;background:#1b2433;overflow:hidden;box-shadow:inset 0 0 0 1px #000}
+#vPose .fwv-heal .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+#vPose .fwv-heal .bar .a{background:linear-gradient(#5be38a,#1fa45a)}
+#vPose .fwv-heal .bar .h{background:linear-gradient(#d8ffe4,#6dff9a);box-shadow:0 0 10px #6dff9a;animation:fwvHeal 1s ease-in-out infinite alternate}
+@keyframes fwvHeal{from{opacity:.55}to{opacity:1}}
+#vPose .fwv-heal .nx{margin-top:9px;text-align:center;font:400 16px/1 "Bangers",Impact,system-ui;letter-spacing:.1em;color:#FFCF40}
+#vPose .fwv-heal .nx small{display:block;margin-top:4px;font:600 11px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:0;color:#9fb4c4}
+#result.story #rMap.fwv-next{background:linear-gradient(180deg,#1F7A72,#0c1424);color:#FFCF40;border:2px solid #FFCF40;font-family:"Bangers","Arial Black",Impact,system-ui;letter-spacing:.1em}
+/* the slams */
+#fwvB{position:fixed;inset:0;z-index:9400;overflow:hidden;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#fwvB .fwv-scr{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(12,20,36,.35),rgba(12,20,36,.82));animation:fwvScr calc(var(--k,1)*2.05s) linear both}
+#fwvB.fwv-r1 .fwv-scr{animation-name:fwvScr1;animation-duration:calc(var(--k,1)*1s)}
+#fwvB .fwv-band{position:absolute;left:-10%;right:-10%;top:37%;height:150px;transform-origin:0 50%;rotate:-6deg;background:linear-gradient(180deg,#0c1424 0%,#12324a 45%,#1F7A72 100%);border-top:4px solid #FFCF40;border-bottom:4px solid #FFCF40;box-shadow:0 0 0 3px #0c1424,0 10px 30px rgba(0,0,0,.7);animation:fwvBand calc(var(--k,1)*2.05s) cubic-bezier(.2,.9,.3,1) both}
+#fwvB.fwv-r1 .fwv-band{animation-name:fwvBand1;animation-duration:calc(var(--k,1)*1s)}
+#fwvB .fwv-band::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.05) 0 2px,transparent 2px 22px)}
+#fwvB .fwv-t{position:absolute;left:0;right:0;top:calc(37% + 10px);text-align:center;rotate:-6deg;font:400 112px/1 "Bangers","Arial Black",Impact,system-ui;letter-spacing:.04em;color:#FFCF40;-webkit-text-stroke:4px #0c1424;paint-order:stroke fill;text-shadow:0 0 18px rgba(255,207,64,.55),5px 7px 0 #000;animation:fwvT calc(var(--k,1)*2.05s) linear both}
+#fwvB.fwv-r1 .fwv-t{animation-name:fwvT1;animation-duration:calc(var(--k,1)*1s)}
+#fwvB .fwv-sub{position:absolute;left:0;right:0;top:calc(37% + 122px);text-align:center;rotate:-6deg;font:400 19px/1 "Bangers","Arial Black",Impact,system-ui;letter-spacing:.14em;color:#fff;text-shadow:2px 2px 0 #000;animation:fwvSub calc(var(--k,1)*2.05s) linear both}
+#fwvB.fwv-r1 .fwv-sub{animation-name:fwvSub1;animation-duration:calc(var(--k,1)*1s)}
+#fwvB .fwv-fl{position:absolute;inset:0;background:#fff8dc;opacity:0;animation:fwvFl calc(var(--k,1)*2.05s) linear both}
+#fwvB.fwv-r1 .fwv-fl{animation-name:fwvFl1;animation-duration:calc(var(--k,1)*1s)}
+#fwvB .fwv-f{position:absolute;width:156px;height:126px;object-fit:contain;filter:drop-shadow(0 6px 4px rgba(0,0,0,.6));top:132px;opacity:0;animation:fwvIn calc(var(--k,1)*.5s) cubic-bezier(.2,.8,.3,1) both}
+#fwvB .fwv-f0{left:calc(24% - 78px);top:150px;animation-delay:calc(var(--k,1)*.55s)}
+#fwvB .fwv-f1{left:calc(51% - 78px);top:132px;animation-delay:calc(var(--k,1)*.72s)}
+#fwvB .fwv-f2{left:calc(77% - 78px);top:156px;animation-delay:calc(var(--k,1)*.89s)}
+#fwvB .fwv-f0.solo{left:calc(50% - 78px)}
+#fwvB .fwv-f0.duo{left:calc(34% - 78px)}#fwvB .fwv-f1.duo{left:calc(66% - 78px)}
+#fwvB .fwv-sl{position:absolute;height:3px;width:80px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85));opacity:0;animation:fwvSl calc(var(--k,1)*.5s) linear both}
+#fwvB .fwv-sl0{left:30%;top:205px;animation-delay:calc(var(--k,1)*.55s)}
+#fwvB .fwv-sl1{left:58%;top:180px;animation-delay:calc(var(--k,1)*.72s)}
+#fwvB .fwv-sl2{left:84%;top:212px;animation-delay:calc(var(--k,1)*.89s)}
+#fwvB .fwv-ring{position:absolute;border:3px solid #FFCF40;border-radius:10px;box-shadow:0 0 14px #FFCF40;opacity:0;animation:fwvHp calc(var(--k,1)*2.05s) linear both}
+#fwvB .fwv-hpt{position:absolute;font:400 15px/1 "Bangers","Arial Black",Impact,system-ui;letter-spacing:.08em;color:#0c1424;background:#FFCF40;border-radius:5px;padding:4px 7px 3px;box-shadow:0 2px 0 #000;opacity:0;animation:fwvHp calc(var(--k,1)*2.05s) linear both}
+body.fwv-on2 #game #eFig,body.fwv-on2 #game #fE .fhud,body.fwv-on2 #game #foeRow,body.fwv-on2 #game #fwvChip{opacity:0}
+body.fwv-on #game #handRow,body.fwv-on #game .ctrl{opacity:.2;transition:opacity .2s}
+@keyframes fwvScr{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes fwvScr1{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes fwvBand{0%,5%{transform:scaleX(0);opacity:1}17%{transform:scaleX(1);opacity:1}78%{transform:scaleX(1) scaleY(1);opacity:1}90%,100%{transform:scaleX(1) scaleY(.2);opacity:0}}
+@keyframes fwvBand1{0%,5%{transform:scaleX(0);opacity:1}25%{transform:scaleX(1);opacity:1}80%{transform:scaleX(1) scaleY(1);opacity:1}100%{transform:scaleX(1) scaleY(.2);opacity:0}}
+@keyframes fwvT{0%,14.6%{opacity:0;transform:scale(2.6)}19%{opacity:1;transform:scale(1.4)}23.4%{opacity:1;transform:scale(1)}25%{transform:translate(6px,-3px)}26.5%{transform:translate(-5px,2px)}28%{transform:translate(4px,-2px)}29.5%{transform:translate(-3px,1px)}31%{transform:translate(1px,0)}32%,78%{opacity:1;transform:none}90%,100%{opacity:0;transform:none}}
+@keyframes fwvT1{0%,15%{opacity:0;transform:scale(2.6)}24%{opacity:1;transform:scale(1.4)}30%{opacity:1;transform:scale(1)}33%{transform:translate(6px,-3px)}36%{transform:translate(-5px,2px)}39%{transform:translate(3px,-1px)}42%,80%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes fwvSub{0%,36%{opacity:0}46%,78%{opacity:1}90%,100%{opacity:0}}
+@keyframes fwvSub1{0%,40%{opacity:0}52%,80%{opacity:1}100%{opacity:0}}
+@keyframes fwvFl{0%,22%{opacity:0}23%{opacity:.55}32%,100%{opacity:0}}
+@keyframes fwvFl1{0%,28%{opacity:0}30%{opacity:.5}45%,100%{opacity:0}}
+@keyframes fwvIn{0%{opacity:1;transform:translateX(440px) translateY(0)}25%{transform:translateX(300px) translateY(-7px)}50%{transform:translateX(140px) translateY(0)}75%{transform:translateX(35px) translateY(-5px)}100%{opacity:1;transform:none}}
+@keyframes fwvSl{0%{opacity:.8;transform:translateX(440px)}90%{opacity:.1;transform:translateX(20px)}100%{opacity:0;transform:none}}
+@keyframes fwvHp{0%,46%{opacity:0}56%,95%{opacity:1}100%{opacity:0}}
+#svStale{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(12,20,36,.88)}
+#svStale .svs{max-width:300px;padding:16px 18px;border-radius:14px;background:linear-gradient(180deg,#1F7A72,#0c1424);border:2px solid #FFCF40;color:#fff;text-align:center;font:600 15px/1.35 system-ui}
+#svStale .svs b{display:block;font:900 18px system-ui;color:#FFCF40;margin-bottom:6px}
+
+</style>
+<style id="fff-v6531">
+/* v6.5.31: sitting poses; Bond +N reuses .wvitflo (same component as +HP). */
+
+.wsp.walker.sitting{
+  background-repeat:no-repeat;
+  background-position:0 0;
+  background-size:100% 100%;
+}
+.wsp.walker.sitting .wshadow{opacity:0;}
+.wsp.walker.sitting > .wgov{
+  background-size:100% 100%;
+  background-position:0 0;
+}
+.wsp.walker.sitting > .wgov.g-lampglass::after{width:14%;height:11%;}
+
+.wvitflo.bond{color:#FFCF40;}
+
+#wnursebub .nb-face{background-size:150%;background-position:50% 4%;}
+
+</style>
+<style id="fff-v6531-bond-pill">
+/* v6.5.31 reversible patch: give 'Bond +N' the same dark pill that '+N HP' has.
+   +N HP is class "wvitflo hp"; the fight-HUD rule `.hp` supplies this chrome.
+   Bond is class "wvitflo bond", so it missed that rule. Height 22px is the
+   base `.hp` rule (computed height on +N HP is 22px).
+   To revert: delete <style id="fff-v6531-bond-pill"> from the build (this file). */
+.wvitflo.bond{
+  color:#FFCF40;
+  height:22px;
+  border-radius:9px;
+  background:#1a1222;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25),0 2px 4px rgba(0,0,0,.6);
+  overflow:hidden;
+}
+
+</style>
+<style id="fff-v6533">
+/* v6.5.32 — wall kits, cabinet doors, craft chip. No hidden-item highlight. */
+#wimap .wkit, #wimap .wkit-door {
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+#wcraftchip {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 10px;
+  background: rgba(16,14,12,.78);
+  border: 1px solid rgba(31,122,114,.85);
+  color: #f4efe4;
+  font: 700 12px/1 DejaVu Sans, system-ui, sans-serif;
+  letter-spacing: .02em;
+  transform: translate(-50%, -100%);
+  opacity: 0;
+}
+#wcraftchip.on { opacity: 1; }
+#wcraftchip.out { opacity: 0; transition: opacity .4s linear; }
+#wcraftchip.gold { border-color: #FFCF40; color: #FFCF40; }
+#wcraftchip .ic {
+  width: 12px; height: 10px; border-radius: 2px;
+  background: #e4ded2; border: 1px solid #1c1816; position: relative;
+}
+#wcraftchip .ic:after {
+  content: ''; position: absolute; left: 0; right: 0; top: 4px; height: 3px;
+  background: #1F7A72;
+}
+/* Kill leftover hidden-item highlight even if an old save still has the class. */
+html.hi-find #wtags .wtag.obj.loot.near {
+  opacity: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: none !important;
+  animation: none !important;
+}
+
+</style>
+<script id="sigfxJs">
+/* v6.5.41 t2833u: flashy signature move names (FFF_SIGFX). Called only by sigNameShow / sigNameHide, which only signature
+ * cut-ins and double moves call, so normal cards and gang skills never get a name. One overlay, built on show, cleared on end. */
+(function (root) {
+  'use strict';
+  var VAR = { r_fff: 'slam', r_hfb: 'cascade', r_ds: 'slash', a_hpc: 'chroma', a_fsc: 'band', a_rfg: 'impact' }; /* v6.5.59: a signature with 2+ words comes in word by word ('words', see pick) */
+  var BY_NAME = { 'Ember Breaker': 'slam', 'Hundred Fist Barrage': 'cascade', 'Detention Slip': 'slash', 'Hundred Petal Cut': 'chroma', 'Five-Step Cut': 'band', 'Wildfire Rush': 'impact', 'Spring Tide': 'duo', 'Final Bell': 'duo', 'Burn the Line': 'duo' };
+  var ROT = ['slam', 'slash', 'impact', 'band', 'chroma', 'cascade'], VN = { slam: 1, cascade: 2, slash: 3, chroma: 4, band: 5, impact: 6, duo: 7, words: 8 };
+  var el = null, tEnd = 0, cur = null, seq = 0, shown = 0, lastN = '';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function P(t, cls) { var x = esc(t).replace(/ /g, '\u00a0'); return '<span class="P' + (cls ? ' ' + cls : '') + '"><b>' + x + '</b><i>' + x + '</i></span>'; }
+  var DORD = { 'Spring Tide': 'ra', 'Final Bell': 'ar', 'Burn the Line': 'rra' }; /* v6.5.59: a partner double's words are split between the two (r = Ryo's fire orange, a = Aoi's cyan) */
+  function pick(name, o) { if (o.dbl && DORD[name] && /\s/.test(name) && root.FFF_SIGWORDS !== false) return 'words'; if (o.dbl) return 'duo'; if (o.id && VAR[o.id] && /\s/.test(name) && root.FFF_SIGWORDS !== false) return 'words'; if (o.id && VAR[o.id]) return VAR[o.id]; if (BY_NAME[name]) return BY_NAME[name];
+    var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0; return ROT[Math.abs(h) % ROT.length]; }
+  function rectOf(id) { var n = document.getElementById(id); return n ? n.getBoundingClientRect() : null; }
+  /* the band sits in the open strip between the two fighters (where the old small callout lived), never over the hand */
+  function bandY(fs) { var H = innerHeight, a = rectOf('eFig'), b = rectOf('pFig'), y;
+    if (a && b && a.height && b.height) { var top = Math.min(a.bottom, b.bottom), bot = Math.max(a.top, b.top); y = bot > top ? (top + bot) / 2 : (a.top + a.bottom + b.top + b.bottom) / 4; }
+    else y = H * 0.42;
+    return Math.round(Math.max(70 + fs, Math.min(H - 170 - fs, y)) - fs / 2); }
+  function ensure() { if (el && el.isConnected) return el; el = document.createElement('div'); el.id = 'sfx'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); return el; }
+  function fit(name) { var W = innerWidth, n = name.length, fs = Math.floor((W - 34) / (n * 0.5 + 0.6)); return Math.max(30, Math.min(W >= 700 ? 84 : 64, fs)); }
+  function build(v, name) { var m;
+    if (v === 'words') { var ws = name.split(/\s+/), od = DORD[name] || ''; return '<div class="st sm">' + ws.map(function (w, i) { return '<span class="P wd' + (od ? ' c' + od.charAt(i % od.length) : '') + '" style="--i:' + i + '"><u></u><b>' + esc(w) + '</b><i>' + esc(w) + '</i></span>' + (i < ws.length - 1 ? '<span class="sgsp">\u00a0</span>' : ''); }).join('') + '</div>'; } /* v6.5.59: each word slams in on its own beat (130 ms apart), under 0.5 s in all */
+    if (v === 'cascade') m = '<div class="st sm" style="--sg:' + Math.max(1, Math.round(50 / Math.max(1, name.length - 1))) + 'ms">' + name.split('').map(function (c, i) { return P(c).replace('class="P"', 'class="P" style="--i:' + i + '"'); }).join('') + '</div>';
+    else if (v === 'duo') { var k = name.lastIndexOf(' '); m = '<div class="st sm">' + P(name.slice(0, k) + ' ', 'd1') + P(name.slice(k + 1), 'd2') + '</div>'; }
+    else m = '<div class="st sm">' + P(name) + '</div>';
+    var E3 = '<div class="st se e1">' + esc(name) + '</div><div class="st se e2">' + esc(name) + '</div><div class="st se e3">' + esc(name) + '</div>';
+    if (v === 'slam') return '<div class="sx sfl"></div>' + E3 + m;
+    if (v === 'cascade') return m + '<div class="sx ssw"></div>';
+    if (v === 'slash') return '<div class="sx ssl"></div><div class="smk">' + m + '</div>';
+    if (v === 'chroma') return '<div class="st sc c1">' + esc(name) + '</div><div class="st sc c2">' + esc(name) + '</div>' + m;
+    if (v === 'band') return '<div class="sx sbd"></div>' + E3 + m;
+    if (v === 'impact') return '<div class="sx srg"></div><div class="sx srg r2"></div>' + E3 + m;
+    return '<div class="sx sfl"></div>' + m; }
+  function clear(id) { if (id !== seq || !el) return; el.className = ''; el.innerHTML = ''; cur = null; }
+  /* o: { si, id, dbl, speed, ch } -> variant name. Never throws. */
+  var pend = null; /* v6.5.41 t2854u: Burn the Line (the double with Ember Breaker) enters when Ryo starts his charge (0.30 s in), like the single */
+  var DBL_AT = { 'Burn the Line': 300 };
+  function show(name, o) { try { o = o || {}; if (!name) return null; if (pend && pend.n === name) return { v: pend.v, again: 1 }; if (cur && name === lastN && Date.now() < tEnd) return { v: cur, again: 1 };
+      if (o.dbl && DBL_AT[name] && !o.now) { var sp0 = Math.max(0.25, +o.speed || 1), v0 = pick(name, o), q = { n: name, v: v0 }; pend = q; shown = 1;
+        q.t = setTimeout(function () { if (pend !== q) return; pend = null; show(name, Object.assign({}, o, { now: 1 })); }, DBL_AT[name] / sp0); return { v: v0 }; } /* a double move re-sends its name at 0.35 s: keep the running entrance */ var n = ensure(), v = pick(name, o), fs = fit(name), sp = Math.max(1, Math.min(2.2, +o.speed || 1)), k = 1 / sp;
+      var aoi = o.ch === 'aoi' || /^a_/.test(o.id || '');
+      n.className = ''; n.innerHTML = '<div class="sw" style="top:' + bandY(fs) + 'px">' + build(v, name) + '</div>';
+      n.style.setProperty('--fs', fs + 'px'); n.style.setProperty('--k', k.toFixed(3));
+      if (o.si === 1) n.classList.add('foe'); else if (aoi && v !== 'duo') n.classList.add('aoi');
+      n.style.visibility = 'hidden'; n.classList.add('on'); var sm = n.querySelector('.sm'), tw = 0; /* fit the real width once (one layout), then go */
+      if (sm) { var pw = 0; Array.prototype.forEach.call(sm.children, function (c) { pw += c.getBoundingClientRect().width; }); tw = pw; }
+      if (!fontOk && document.fonts && document.fonts.check) fontOk = document.fonts.check('400 64px Bangers');
+      if (!fontOk) tw = name.length * fs * 0.42; /* fallback metrics would be too wide: use Bangers' average width */
+      if (tw > 0) { var mx = innerWidth >= 700 ? 92 : 72, f2 = Math.max(28, Math.min(mx, Math.floor(fs * (innerWidth - 40) / tw))); if (f2 !== fs) { fs = f2; n.style.setProperty('--fs', fs + 'px'); n.firstChild.style.top = bandY(fs) + 'px'; } }
+      n.style.visibility = ''; void n.offsetWidth; n.classList.add('v-' + v); cur = v; lastN = name; shown = 1; var id = ++seq, hold = Math.max(0, Math.round((+o.until || 0) - 800 * k)); tEnd = Date.now() + 800 * k + hold;
+      if (v === 'words') name.split(/\s+/).forEach(function (w, wi, wa) { setTimeout(function () { if (id === seq && root.FFF_SIGWORD) root.FFF_SIGWORD(wi, wa.length); }, wi * 130 * k + 20); }); /* v6.5.59 */
+      if (hold) setTimeout(function () { if (id === seq) { n.classList.add('hold'); setTimeout(function () { if (id === seq) n.classList.remove('hold'); }, hold); } }, (v === 'words' ? 520 : 400) * k); /* o.until: hold the settled name so it leaves right before the blow */
+      setTimeout(function () { clear(id); }, 800 * k + hold + 60); return { v: v }; } catch (e) { return null; } }
+  /* early end (the move was skipped): a quick fade, then gone */
+  function hide() { if (pend) { clearTimeout(pend.t); pend = null; } if (!shown) return false; shown = 0; if (!el || !cur) return true; if (Date.now() >= tEnd) { clear(seq); return true; } var id = seq, w = el.querySelector('.sw'); if (w) w.classList.add('sout'); setTimeout(function () { clear(id); }, 130); return true; }
+  var fontOk = false; /* the name font is embedded; load it up front so the first fit measures the real glyphs */
+  try { if (document.fonts && document.fonts.load) document.fonts.load('400 64px Bangers', 'FOX').then(function () { fontOk = true; }, function () {}); } catch (e) {}
+  try { if (document.body) ensure(); } catch (e) {} /* empty, display:none until a name shows */
+  root.FFF_SIGFX = { show: show, hide: hide, pick: pick, VN: VN, cur: function () { return cur; } };
+})(window);
+</script>

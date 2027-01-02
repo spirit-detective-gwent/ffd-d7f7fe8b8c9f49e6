@@ -88,7 +88,7 @@ else
 fi
 
 SRC=$(git rev-parse HEAD)
-EXCL='^(\.github/|tools/|preview/|review/|shots/|docs/|fire-fist/|audition[0-9]*/|[a-z_]+_preview/|v1/|v2/)|^[^/]+\.md$|^(club-kitsune-test|fire-fist-tuner|v640-review)\.html$'
+EXCL='^(\.github/|tools/|src/|preview/|review/|shots/|docs/|fire-fist/|audition[0-9]*/|[a-z_]+_preview/|v1/|v2/)|^[^/]+\.md$|^(club-kitsune-test|fire-fist-tuner|v640-review)\.html'
 TMPIDX=$(mktemp); trap 'rm -f "$TMPIDX"' EXIT
 export GIT_INDEX_FILE="$TMPIDX"
 git read-tree "$SRC"
@@ -107,3 +107,4 @@ NEW=$(git commit-tree "$TREE" ${PARENT:+-p "$PARENT"} -m "$MSG")
 git update-ref refs/heads/gh-pages "$NEW"
 git push origin gh-pages
 echo "gh-pages -> $NEW"
+

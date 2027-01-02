@@ -491,7 +491,7 @@ def post_split(root, base=None):
     decision = module.classify(root, base=base)
     scopes = set(decision['scopes'])
     why = decision.get('summary') or 'scope guard: ' + ', '.join(sorted(scopes))
-    if scopes - {'core', 'ch1', 'ch2'}:
+    if scopes - {'core', 'ch1', 'ch2', 'ch3', 'ch4'}:
         return result('BLOCK', 'scope guard returned an unknown scope; ' + why)
     if scopes & {'core', 'ch2'}:
         return result('BLOCK', 'scope guard: ' + why, decision.get('reasons', []))

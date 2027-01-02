@@ -2111,6 +2111,18 @@ Ch2 XP now mirrors Ch1 (tools/ch2xp/CH2_BALANCE_DRAFT.md v2): xpWin2 + XP3 (arc 
 - **Publish:** Published `main` `4f01e765` → `gh-pages` `2340f939` (6580 files, 721.1 MB), skipping the redundant gate repeat per the recheck rule. `verify_live.sh`: "LIVE: published files match main, the site serves main's game file, and it opens cleanly; title version v6.7.54".
 - **Follow-ups:** Bot 2 rebases onto the new `main` and uses `v6.7.55` next.
 
+### v6.7.57 (Jan 2, 2027, Update 2 — Chapter Split)
+- **Contents (branch `bot2/update2-chapter-split`):**
+  - **Chapter split (`src/game/` + `tools/chapter_split/`):** Split `index.html` into 52 ordered parts across `core`, `ch1`, `ch2`, plus empty `ch3` and `ch4` slots, with byte-identical assembly (`assemble.py`, `check_assembled.py`, `rewrap_list.py`).
+  - **Scope guard (`tools/chapter_split/scope_guard.py` + `test_scope_guard.py`):** Enforces `Declared-Scope:` boundaries across `src/game/` chapters.
+  - **Walk-in check (`tools/scene_check/room_walkin_check.py`):** Added real-tap door walk-in verification across Ch1 and Ch2 rooms, taught additional Ch2 story routes (`c2_roof`, `c2_j6_hhall`, `c2_gw_elev`, etc.), and marked `c2_nq_boat` and `c2_nq_gar` as RETIRED.
+  - **Three Ernest-approved Ch2 wall-spot fixes (the only Ch2 gameplay/content changes):**
+    - `sento` (`c2_sento`): `nq_lore_fuji` moved `(1970, 640)` → `(1970, 670)`.
+    - `sento` (`c2_sento`): `c2_hustler` post moved `(1980, 650)` → `(1980, 670)`.
+    - `dclock` (`c2_nq_dclock`): `dp_rest` couch rest spot moved `(760, 730)` → `(760, 710)`.
+  - **Docs:** Step 8 rewording in `docs/NEW_AGENT_BRIEF.md` and chapter-split PR notes.
+- **Version:** Title screen and Settings `v6.7.57` / `v6757` (`kitsune_boy_color.js?v=v6757`, `ch1_voice.js?v=v6757`).
+
 ### v6.7.56 (Jan 2, 2027, PR #121)
 - **Contents (PR #121, branch `bot2/update1-v6756` + Gwent Game layered commits):**
   - **Update 1 win redesign (regular Ch1 bully fights + Mizuno):** on-map post-battle win scene with beaten-face lying sprites for regular Ch1 bullies, contact/ambient ground shadows, hidden overworld enemies during the win scene, ~130 ms pose slowdown synced to the S/A/B/C grade stamp, per-hero picked grade sounds (Ryo set A, Aoi set B at ~0.28), voiced (30%) and silent (70%) exchanges routed through `window.AUDIO`, results showing fixed earned amounts that fly into the HUD, then simultaneous HUD Yen & Spirit Essence count-up with approved tick/land sounds (0.104) while movement stays locked until the count finishes. No victory sting; separate battle-entry `swirl` sound removed for all fights (visual ripple kept). Other bosses, spars, and Chapter 2 keep the original victory card.

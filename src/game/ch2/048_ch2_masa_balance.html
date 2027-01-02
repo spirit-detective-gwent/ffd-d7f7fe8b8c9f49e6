@@ -1,0 +1,130 @@
+<script>
+/* @@MBAL_BEGIN (GG-241): Masa fight balance + Raid Clock / Overtime (Ernest t4769u; Issue #9 #7854347437).
+ * Level 6 baseline: Masa 47 HP, Guard cap 5, Pallet Ram 6 pierce; his two Bosozoku Raiders 13 HP, Guard cap 2.
+ * Heat 0-1: Masa + 2 Raiders. Heat 2-3: +1 reinforcement Raider only when a Raider slot opens (never more than 3 standing).
+ * Bike Bay Alarm Breaker: Heat -2 and Heat reinforcements cancelled, callout "ALARM CUT - NO REINFORCEMENTS".
+ * Raid Clock / Overtime (separate from Heat): schedule 10:00 of raid time. On schedule: Masa caught off-guard (0 Guard, no pre-rev),
+ * On-Schedule Bonus +25 yen and +5 Spirit on the victory card. Overtime: HUD "OVERTIME · BONUS LOST", Masa opens prepped
+ * (Forklift Rev active + 2 Guard), announced at battle start. No hidden HP sponge. */
+(function (root) {
+  var LIMIT = 600, MASA_HP = 47, RAIDER_HP = 13, RAIDER_GCAP = 2, BONUS_YEN = 25, BONUS_SP = 5;
+  var B = root.FFF_MBAL = { v: 1, LIMIT: LIMIT, MASA_HP: MASA_HP, RAIDER_HP: RAIDER_HP, BONUS_YEN: BONUS_YEN, BONUS_SP: BONUS_SP, log: [] };
+  function lg(s) { B.log.push(s); if (B.log.length > 40) B.log.shift(); try { ev('mbal:' + s); } catch (e) {} }
+  function SV() { try { return root.WORLD_API && WORLD_API.SAVE ? WORLD_API.SAVE() : root.SAVE; } catch (e) { return {}; } }
+  function E() { try { var S = SV(); S.dg = S.dg || {}; var o = S.dg.c2 = S.dg.c2 || {}; o.e = o.e || {}; return o.e; } catch (e) { return {}; } }
+  function dp() { var e = E(); if (!e.dp || typeof e.dp !== 'object') e.dp = {}; return e.dp; }
+  function raidSec() { return +dp().raidSec || 0; }
+  function overtime() { return raidSec() >= LIMIT; }
+  B.clockText = function (sec) { sec = +sec || 0; return sec >= LIMIT ? 'OVERTIME \u00b7 BONUS LOST' : fmt(LIMIT - sec); };
+  B.raidSec = raidSec; B.overtime = overtime; B.limit = function () { return LIMIT; };
+  B.breakerCut = function () { return !!dp().brkCut; };
+  function isMasa(c) { return !!(c && c.s2k === 's2_sh'); }
+  function base(id) { id = String(id || ''); return /^c2_boso/.test(id) ? id : id; }
+  function isRaider(s) { return !!(s && /^c2_boso/.test(String(s.ch || ''))); }
+  function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); var m = (sec / 60) | 0, r = sec % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+
+  /* ---- battle start: Level 6 stats, opening stance, start callouts; victory card bonus flag ---- */
+  var U = root.FFF_UI;
+  function banner(txt, cls, ms) { try { var hb = document.getElementById('banner'); if (!hb) return; hb.innerHTML = '<em>' + txt + '</em>'; hb.className = 'on' + (cls ? ' ' + cls : ''); setTimeout(function () { if (hb && hb.textContent.indexOf(txt.slice(0, 8)) >= 0) hb.className = ''; }, ms || 2600); } catch (e) {} }
+  if (U && typeof U.startMatch === 'function') { var sm0 = U.startMatch; U.startMatch = function (me, story) { var r = sm0.apply(this, arguments);
+      try { var c = story && story.ctx, b = U.ST && U.ST.b;
+        if (isMasa(c) && b && b.grp && !b.mbBal) { b.mbBal = 1; c.mbOver = overtime() ? 1 : 0; c.mbRaidSec = Math.round(raidSec()); lg('fight:' + (c.mbOver ? 'overtime' : 'onschedule') + ':' + c.mbRaidSec);
+          b.grp.forEach(function (s) { if (!s) return;
+            if (s.ch === 'mb2_depot') { s.max = MASA_HP; s.hp = MASA_HP; s.gcap = 5;
+              if (c.mbOver) { s.guard = Math.min(5, 2); s.buff = (s.buff | 0) + 2; s.mbRev = 1; } else { s.guard = 0; s.buff = 0; } }
+            else if (isRaider(s)) { s.max = RAIDER_HP; s.hp = RAIDER_HP; s.gcap = RAIDER_GCAP; if ((s.guard | 0) > RAIDER_GCAP) s.guard = RAIDER_GCAP; } });
+          var hNow = 0; try { hNow = root.FFF_NS && FFF_NS.heat ? (FFF_NS.heat() | 0) : 0; } catch (eH) {}
+          var cutB = B.breakerCut(); c.mbHeat = hNow; c.mbCut = cutB ? 1 : 0; c.mbReinf = (hNow >= 2 && !cutB) ? 1 : 0;
+          if (b.joinIn && /^c2_boso/.test(String(b.joinIn.id || ''))) { b.joinIn.done = 1; } /* GG-241: no round-based join in Masa's fight */
+          b.mbReinf = c.mbReinf ? 1 : 0; b.mbOver = c.mbOver ? 1 : 0;
+          lg('start:' + b.grp.map(function (s) { return s.ch + '/' + s.max + '/g' + (s.guard | 0) + '/cap' + s.gcap; }).join(',') + ':reinf' + b.mbReinf);
+          var msg = c.mbOver ? 'OVERTIME \u2014 MASA IS PREPPED \u00b7 Forklift Rev + 2 Guard' : 'ON SCHEDULE \u00b7 Masa caught off-guard';
+          if (c.mbCut && (c.mbHeat | 0) >= 0) msg += c.mbReinf ? '' : ' \u00b7 ALARM CUT \u2014 NO REINFORCEMENTS';
+          setTimeout(function () { try { if (U.ST && U.ST.b === b && !b.over) { callout(c.mbOver ? 'OVERTIME \u2014 MASA IS PREPPED' : 'ON SCHEDULE \u00b7 MASA CAUGHT OFF-GUARD', (c.mbOver ? 'Forklift Rev active + 2 Guard' : 'No starting Guard, no pre-rev \u00b7 bonus on the line') + ((c.mbCut && !c.mbReinf) ? ' \u00b7 ALARM CUT \u2014 NO REINFORCEMENTS' : '')); } else lg('callout:skip'); } catch (e2) { lg('err:callout:' + (e2 && e2.message)); } }, 900);
+          try { if (typeof U.render === 'function') U.render(false); } catch (eR) {}
+        } } catch (e) { lg('err:start:' + (e && e.message)); }
+      return r; }; }
+
+  /* ---- Heat 2-3 reinforcement: one Raider steps into a slot a downed Raider left, at the start of the player's turn ---- */
+  function standing(b) { return (b.grp || []).filter(function (s) { return s && s.hp > 0; }).length; }
+  B.standing = standing;
+  B.dueReinf = function (b) {
+    try { if (!b || !b.mbBal || !b.mbReinf || b.mbReinfDone || b.over || b.turn !== 0) return null;
+      var masaUp = b.grp.some(function (s) { return s && s.ch === 'mb2_depot' && s.hp > 0; }); if (!masaUp) return null;
+      var slot = -1; for (var i = 0; i < b.grp.length; i++) { var s = b.grp[i]; if (isRaider(s) && s.hp <= 0) { slot = i; break; } }
+      if (slot < 0 || standing(b) >= 3) return null;
+      var src = b.grp.filter(function (q) { return isRaider(q) && q.hp > 0; })[0] || b.grp[slot];
+      var n = JSON.parse(JSON.stringify(src)); n.turns = 0; n.buff = 0; n.ctr = 0; n.mark = 0; delete n.ko; n.hp = n.max = RAIDER_HP; n.gcap = RAIDER_GCAP; n.guard = 0; n.spirit = 0; n.nm = b.grp[slot].nm || '';
+      n.mbReinforcement = 1; b.grp[slot] = n; b.mbReinfDone = 1;
+      if (b.s && b.s[1] && b.s[1].hp <= 0) { try { E_setFoe(b, slot); } catch (eF) {} }
+      lg('reinf:slot' + slot + ':standing' + standing(b));
+      return slot; } catch (e) { lg('err:reinf:' + (e && e.message)); return null; } };
+  function E_setFoe(b, i) { try { if (root.ENGINE && ENGINE.setFoe) ENGINE.setFoe(b, i); } catch (e) {} }
+
+  /* ---- victory card: On-Schedule Bonus (extra yen + extra Spirit), once. settle() is closure-scoped, so this rides FFF_UI.endMatch,
+   * which builds the result screen and calls story.settle. Spirit also rides st.endSpirit because backToMap restores SV().sp from it. ---- */
+  function bonusRow(c) { if (!c || !c.mbBonus) return; var sub = document.getElementById('rSub'); if (!sub || sub.querySelector('.mbBonus')) return;
+    var d = document.createElement('span'); d.className = 'vl mbBonus' + (c.mbBonus.lost ? ' lost' : '');
+    d.innerHTML = c.mbBonus.lost ? '<b class="drop" style="color:#ffb0a0">OVERTIME \u00b7 ON-SCHEDULE BONUS LOST</b>'
+      : '<b class="drop">ON-SCHEDULE BONUS \u00b7 +\u00a5<u class="vn">' + c.mbBonus.yen + '</u> yen \u00b7 +' + c.mbBonus.spWant + ' Spirit</b>';
+    sub.appendChild(d); lg('card:' + (c.mbBonus.lost ? 'lost' : 'bonus')); }
+  function awardBonus(win) { var st = U && U.ST && U.ST.story, c = st && st.ctx; if (!win || !isMasa(c) || c.mbBonusDone) return;
+    c.mbBonusDone = 1;
+    if (!c.mbOver) { st.drop = (st.drop | 0) + BONUS_YEN;
+      var spMax = typeof SPMAX === 'number' ? SPMAX : 40, e0 = st.endSpirit != null ? (st.endSpirit | 0) : (SV().sp | 0);
+      st.endSpirit = Math.min(spMax, e0 + BONUS_SP); c.mbBonus = { yen: BONUS_YEN, spWant: BONUS_SP }; lg('bonus:' + BONUS_YEN + ':' + BONUS_SP); }
+    else { c.mbBonus = { lost: 1 }; lg('bonus:lost'); } }
+  if (U && typeof U.endMatch === 'function') { var em0 = U.endMatch; U.endMatch = function () { var b = U.ST && U.ST.b, win = !!(b && b.winner === 0);
+      try { awardBonus(win); } catch (e) { lg('err:award:' + (e && e.message)); }
+      var r = em0.apply(this, arguments);
+      try { var st = U.ST && U.ST.story; if (win && st) bonusRow(st.ctx); } catch (e2) { lg('err:card:' + (e2 && e2.message)); }
+      return r; }; }
+
+  /* ---- Bike Bay Alarm Breaker: Heat -2 and reinforcements cancelled (c2Act is closure-scoped, so the cut is detected from the save flag) ---- */
+  var BRK_SEEN = null;
+  function breakerTick() { try { var s = dp(), cut = !!s.brkCut, done = !!s.mbCut;
+      if (done) { BRK_SEEN = true; return; }
+      var dep = root.FFF_DEP356, inDep = !!(dep && dep.inDep && dep.inDep());
+      var sealed = !!(typeof c2S === 'function' && c2S().e && c2S().e.seal_depot);
+      if (!inDep || sealed) { BRK_SEEN = cut; return; }
+      if (BRK_SEEN === null) { BRK_SEEN = cut; return; }
+      if (cut && !BRK_SEEN && !s.mbCut) { BRK_SEEN = true; var h0 = root.FFF_NS && FFF_NS.heat ? FFF_NS.heat() | 0 : 0;
+        /* the relay already drops Heat by 1; bring it down by 2 in total (1-2 pips per spec) */
+        var want = Math.max(0, h0 - 1); if (h0 > 0 && root.FFF_NS && FFF_NS.setHeat) FFF_NS.setHeat(want, 'breaker');
+        s.mbCut = 1; try { if (root.WORLD_API && WORLD_API.save) WORLD_API.save(); } catch (eS) {}
+        var h1 = root.FFF_NS && FFF_NS.heat ? FFF_NS.heat() | 0 : 0;
+        lg('breaker:cut:' + h0 + '>' + h1);
+        callout('ALARM CUT \u2014 NO REINFORCEMENTS', 'Heat ' + Math.min(3, h0 + 1) + ' \u2192 ' + h1 + ' \u00b7 Masa\u2019s reinforcements cancelled'); }
+      else if (!cut) BRK_SEEN = false;
+    } catch (e) { lg('err:breaker:' + (e && e.message)); } }
+  function callout(t, sub) { try { var old = document.getElementById('mbCall'); if (old) old.remove(); var d = document.createElement('div'); d.id = 'mbCall';
+      d.innerHTML = '<b>' + t + '</b>' + (sub ? '<span>' + sub + '</span>' : ''); document.body.appendChild(d); /* body: #world is visibility:hidden during battles */
+      setTimeout(function () { if (d.parentNode) d.remove(); }, 4200); } catch (e) {} }
+  B.callout = callout;
+
+  /* ---- Raid Clock HUD: countdown to the schedule; OVERTIME · BONUS LOST after it ---- */
+  var CSS = '#dpHud .tm.mbLeft{font-size:22px}#dpHud .tm.mbOver{background:#e60012;color:#fff;font-size:17px;letter-spacing:.5px;box-shadow:inset 0 -4px 0 #5a0008;padding-top:3px}' +
+    '#mbCall{position:fixed;left:50%;top:40%;transform:translateX(-50%) rotate(-2deg);z-index:90;padding:9px 18px 8px;background:#0a0a0a;color:#fff;border-left:7px solid #ffd23a;box-shadow:4px 4px 0 rgba(255,210,58,.85);font:400 22px/1.05 "Bangers","Racing Sans One",Impact,sans-serif;letter-spacing:1px;text-align:center;pointer-events:none;white-space:nowrap}' +
+    '#mbCall span{display:block;font:700 11px/1.3 system-ui;letter-spacing:.3px;color:#ffd23a;margin-top:3px}' +
+    '#rSub .mbBonus{display:block;margin-top:6px}';
+  function css() { if (document.getElementById('mbBalCss')) return; var s = document.createElement('style'); s.id = 'mbBalCss'; s.textContent = CSS; document.head.appendChild(s); }
+  function hudTick() { try { css(); breakerTick();
+      var hud = document.getElementById('dpHud'); if (!hud) return; var tm = hud.querySelector('.tm'); if (!tm) return;
+      var rs = raidSec(), over = rs >= LIMIT, txt = over ? 'OVERTIME \u00b7 BONUS LOST' : fmt(LIMIT - rs);
+      if (tm.textContent !== txt) tm.textContent = txt;
+      tm.classList.toggle('mbOver', over); tm.classList.toggle('mbLeft', !over); tm.setAttribute('aria-label', over ? 'Overtime, on-schedule bonus lost' : 'Raid clock, time left on schedule ' + txt);
+    } catch (e) {} }
+  setInterval(hudTick, 250);
+  B.afterBack = function (win, st0) { try { var c = st0 && st0.ctx; if (!win || !isMasa(c) || !c.mbBonus || c.mbBonus.lost || c.mbSpGiven) return;
+      c.mbSpGiven = 1;
+      /* The post-fight freight-lift scene restores the carried Spirit a while after the map returns, so the Spirit bonus is paid once that
+       * scene is over (liftThenBond clears the lift flag), plus a short settle, with a 60 s safety fallback. */
+      var t0 = Date.now();
+      (function wait() { var lift = false; try { lift = document.body.classList.contains('bmon') || !!document.querySelector('.bmL, #bmx'); } catch (eL) {}
+        var el = Date.now() - t0;
+        if ((el < 2500 || lift) && el < 60000) { setTimeout(wait, 250); return; }
+        var S = SV(), sp0 = S.sp | 0; S.sp = Math.min(40, sp0 + BONUS_SP); c.mbBonus.sp = S.sp - sp0; lg('bonus:spirit:' + sp0 + '>' + S.sp + ':' + el + 'ms');
+        try { if (root.WORLD_API && WORLD_API.save) WORLD_API.save(); } catch (eS) {} })(); } catch (e) { lg('err:afterBack:' + (e && e.message)); } };
+  B.hudTick = hudTick;
+})(window);
+/* @@MBAL_END */</script>
