@@ -138669,7 +138669,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var sFadeStart = null, sFadeDone = false;
     function onGradeTimeline(relativeMs) {
       if (myTok !== S.tok) return;
-      if (grade.k === 'S' && S.lieEl && !sFadeDone) {
+      if (false && grade.k === 'S' && S.lieEl && !sFadeDone) { /* Jan 1 2027 (Ernest): the last enemy stays lying through the results */
         if (sFadeStart === null) sFadeStart = Math.min(-1, relativeMs);
         var opacity;
         if (relativeMs < 0) opacity = 1 - .64 * Math.max(0, Math.min(1, (relativeMs - sFadeStart) / -sFadeStart));
@@ -138895,12 +138895,12 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       } catch (e) {}
       addTimer(function () {
         if (myTok === S.tok && !stampImpacted) {
-          if (S.lieEl) { S.lieEl.style.transition = ''; S.lieEl.style.opacity = ''; (S.lieEl.ambSh || []).forEach(function (sh) { sh.style.transition = ''; sh.style.opacity = ''; }); S.lieEl.classList.add('out'); sFadeDone = true; }
+          if (S.lieEl) { S.lieEl.style.transition = ''; S.lieEl.style.opacity = ''; sFadeDone = true; } /* Jan 1 2027 (Ernest): lying enemy stays through the results */
           onGradeStampImpact({ fallback: true });
           onGradeTimeline(400);
         }
       }, gInfo ? 3000 : 0);
-      if (S.lieEl && grade.k !== 'S') S.lieEl.classList.add('out');
+      /* Jan 1 2027 (Ernest): the bruised lying enemy stays on the map through the results on every grade. */
       var resEl = document.createElement('div'); resEl.id = 'u1WinRes';
       resEl.style.left = Math.max(24, Math.min(innerWidth - 170, Math.round(pivX - 72 * sc))) + 'px';
       resEl.style.top = Math.min(innerHeight - 135, Math.round(pivY + 102 * sc)) + 'px';
