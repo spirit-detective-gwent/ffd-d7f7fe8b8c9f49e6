@@ -28,10 +28,10 @@
       "voice_id": "BYzTEILvCsISDSYNoDAk",
       "manifest": "mizuno/manifest.json",
       "counts": {
-        "lines": 31,
+        "lines": 16,
         "mood_barks": 0,
         "wav": 14,
-        "mp3": 31
+        "mp3": 16
       },
       "credits_spent": 549,
       "library_saved": false,
@@ -58,7 +58,7 @@
       "voice_id": "06HRvguJM3LoPkwdzLcH",
       "manifest": "narrator/manifest.json",
       "counts": {
-        "lines": 59,
+        "lines": 58,
         "mood_barks": 0,
         "wav": 59,
         "mp3": 59,
@@ -72,10 +72,10 @@
       "voice_id": "VDtsmNwLR7j0Xm8Wlk1b",
       "manifest": "ryo/manifest.json",
       "counts": {
-        "lines": 374,
+        "lines": 370,
         "mood_barks": 19,
         "wav": 393,
-        "mp3": 393,
+        "mp3": 389,
         "missing": 0
       },
       "credits_spent": 7307,
@@ -86,10 +86,10 @@
       "voice_id": "FpLdNPPIrUFNXILOTksG",
       "manifest": "aoi/manifest.json",
       "counts": {
-        "lines": 423,
+        "lines": 424,
         "mood_barks": 19,
         "wav": 442,
-        "mp3": 442,
+        "mp3": 443,
         "missing": 0
       },
       "credits_spent": 10505.5,

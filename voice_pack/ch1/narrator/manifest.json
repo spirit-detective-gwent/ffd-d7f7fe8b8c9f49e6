@@ -8,7 +8,7 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 59,
+    "lines": 58,
     "mood_barks": 0,
     "wav": 59,
     "mp3": 59,
@@ -243,25 +243,11 @@
       "mp3": "nar_peri_win.mp3"
     },
     {
-      "id": "nar_post_cold",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Mizuno slumps flat onto the floor, out cold.",
-      "mp3": "nar_post_cold.mp3"
-    },
-    {
       "id": "nar_post_gate",
       "kind": "line",
       "source": "dec28_locked_batch",
       "text": "Out in the gallery, a chain clatters. The gate is open. Overhead, the ceiling speaker clicks on.",
       "mp3": "nar_post_gate.mp3"
-    },
-    {
-      "id": "nar_post_knees",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "The purple haze drains out of the crack. Mizuno drops to his knees, breathing hard, still staring at his list.",
-      "mp3": "nar_post_knees.mp3"
     },
     {
       "id": "nar_sota_pocket",
@@ -2122,13 +2108,6 @@
       "mp3": "nar_collect2.mp3"
     },
     {
-      "id": "nar_post_knees",
-      "kind": "line",
-      "source": "gg401_lookup_alias",
-      "text": "<p class=\"dim\">The purple haze drains out of the crack. Mizuno drops to his knees, breathing hard—still staring at his list.</p>",
-      "mp3": "nar_post_knees.mp3"
-    },
-    {
       "id": "nar_post_gate",
       "kind": "line",
       "source": "gg401_lookup_alias",
@@ -2144,6 +2123,20 @@
       "tts_text": "Out by the old wing, cold air seeps from the stone someone broke open, like something on the other side just exhaled.",
       "mp3": "nar_why_old_wing.mp3",
       "category": "story"
+    },
+    {
+      "id": "mz_post_01_narrator",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "The purple haze drains out of the crack. For the first time all night, the library is truly silent.",
+      "mp3": "mz_post_01_narrator.mp3"
+    },
+    {
+      "id": "mz_post_06_narrator",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "The list slips from his fingers. Mizuno slumps to the floor, out cold.",
+      "mp3": "mz_post_06_narrator.mp3"
     }
   ],
   "by_text": {
