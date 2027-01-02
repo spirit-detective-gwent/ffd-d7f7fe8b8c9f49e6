@@ -14299,13 +14299,14 @@ function entryV3(done) {
     try { var _st = root.FFF_UI && root.FFF_UI.ST; if (_st) { if (typeof root.FFF_UI.armLeaveGuard === 'function') root.FFF_UI.armLeaveGuard(600); else _st._leaveGuard = performance.now() + 600; } } catch (eG) {}
     ev('world:entry:v3:match');
     try { done(); } catch (e3) { ev('world:entry:v3:donefail'); }
-    /* The battle only becomes fully visible after the short swap; start the stagger when it is visible. */
-    if (reduced) staggerStart();
+    if (flashEl && flashEl.parentNode) flashEl.remove();
+    if (!reduced && !wrapRemoved) removeWrap();
+    staggerStart();
     if (!reduced && gameEl) {
       gameEl.style.transformOrigin = '50% 42%';
       gameEl.style.transform = 'scale(1.07)';
-      gameEl.style.filter = 'blur(6px)';
-      gameEl.style.willChange = 'transform,filter';
+      gameEl.style.filter = '';
+      gameEl.style.willChange = 'transform';
     }
   }
   function kill(forceStart) {
@@ -14361,8 +14362,14 @@ function entryV3(done) {
       var z = 1 + (ZPUSH - 1) * Math.pow(u, 2.4);
       var b = 0.55 * easeOut(u / 0.72, 1.4);
       render(z, b);
-    } else if (el < XFADE_END) {
+    } else if (el < XFADE_END && (reduced || !fired)) {
       if (!fired) fireMatch();
+      if (!reduced) {
+        gameEl = document.getElementById('game');
+        if (gameEl) { gameEl.style.filter = ''; gameEl.style.transform = 'scale(1.07)'; }
+        raf = root.requestAnimationFrame(fr);
+        return;
+      }
       var uX = Math.max(0, Math.min(1, (el - SWAP_MS) / XFADE_MS));
       var sm = uX * uX * (3 - 2 * uX);
       if (!reduced) render(ZPUSH + 0.03 * uX, 0.55);
@@ -14372,12 +14379,10 @@ function entryV3(done) {
       if (!wrapRemoved) removeWrap();
       if (W._entryStagger && staggerStart) staggerStart();
       if (!reduced && gameEl) {
-        var uS = Math.max(0, Math.min(1, (el - XFADE_END) / SETTLE_MS));
-        var smS = uS * uS * (3 - 2 * uS);
+        var uS = Math.max(0, Math.min(1, (el - SWAP_MS) / (TOTAL_MS - SWAP_MS)));
         var zG = 1.07 - 0.07 * (1 - Math.pow(1 - uS, 2.4));
-        var bG = 6 * (1 - smS);
         gameEl.style.transform = 'scale(' + zG.toFixed(4) + ')';
-        gameEl.style.filter = bG > 0.05 ? 'blur(' + bG.toFixed(2) + 'px)' : '';
+        gameEl.style.filter = '';
       }
     } else {
       if (!fired) fireMatch();
