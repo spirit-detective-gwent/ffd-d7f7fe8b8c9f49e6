@@ -138355,6 +138355,9 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     try { if (WB().W) { WB().W.u1WinHold = false; WB().W.u1WinCamHold = false; WB().W.busy = false; if (WB().enemiesShow) WB().enemiesShow(true); if (roomTransition !== true && typeof WB().camera === 'function') WB().camera(true); if (typeof WB().hud === 'function') WB().hud(); } } catch (e) {}
   }
 
+  /* Jan 1 2027 (Ernest): the last enemy lying on the map after a regular Ch1 win uses the beaten-face lying art shipped Dec 30 for map-knocked-down bullies (v8, the last beaten version before the Dec 31 plain restore). Same lieEl sheet layout, size and mirroring; only the image changes. The ambush/overworld lie sheets stay plain (GG-439). Enemies without beaten lying art keep the plain pose. */
+  var WIN_BEATEN_LIE = { bully1: 'world/bully1_lie_beat.webp?v=liebeat8', bully2: 'world/bully2_lie_beat.webp?v=liebeat8', bully3: 'world/bully3_lie_beat.webp?v=liebeat8', bully4: 'world/bully4_lie_beat.webp?v=liebeat8' };
+  function winBeatenLie(le, id) { try { var u = WIN_BEATEN_LIE[id]; if (le && u) { le.style.backgroundImage = 'url(' + u + ')'; le.dataset.winBeat = id; } } catch (e) {} }
   var WIN_FOE_MIN_DIST = 360; /* world units, independent of camera zoom */
 
   function begin(cfg) {
@@ -138503,7 +138506,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     ey = Math.min(ey, WB().W.ryo.y - WIN_FOE_MIN_DIST, heroTopY - WIN_FOE_MIN_DIST);
     var le = null;
     heroes.forEach(function (h) { standWinHero(h, 0); });
-    try { le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); le.dataset.winFloorX = String(ex); le.dataset.winFloorY = String(ey); le.dataset.winMinDist = String(WIN_FOE_MIN_DIST); le.dataset.winOpen = foeFound ? '1' : '0'; S.lieEl = le; } } catch (e) {}
+    try { le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le) winBeatenLie(le, lastFoe); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); le.dataset.winFloorX = String(ex); le.dataset.winFloorY = String(ey); le.dataset.winMinDist = String(WIN_FOE_MIN_DIST); le.dataset.winOpen = foeFound ? '1' : '0'; S.lieEl = le; } } catch (e) {}
     easePartnerIdle('ryo'); easePartnerIdle('aoi');
     var gx = [ex - lw * 0.5, ex + lw * 0.5];
     var groupTop = ey - lh - 4, groupBottom = ey + 5;
