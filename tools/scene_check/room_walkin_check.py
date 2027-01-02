@@ -260,6 +260,14 @@ PREP_OUTSIDE = r"""(function(arg){
     });
     try{ var AS = artS(); AS.mur = AS.mur || {}; AS.mur.m_clay = 1; AS.mur.m_print = 1; AS.mur.m_band = 1; }catch(e){}
     try{ var GS = gymS(); GS.e.press = 1; GS.sl = GS.sl || {}; ['lockers','weight','side'].forEach(function(k){ GS.sl[k] = 1; }); }catch(e){}
+    // The concourse arrival scene frames Gouki at the east doors and holds the camera there.
+    // A player who has already seen it (def.e4 = 2) walks the concourse with the camera on Ryo.
+    try{ var GH = gkH(); GH.def = GH.def || {}; GH.def.e4 = 2; }catch(e){}
+    // After Mizuno, the first walk out of the Archive asks to go to the nurse. tele = 1 is the answer already given.
+    try{ var LS = libS(); LS.e = LS.e || {}; LS.e.tele = 1; }catch(e){}
+    // The Main Court starts Gouki's entry cinematic, which locks the doors until the fight.
+    // After Gouki is beaten the court can be walked and left. gymOpen() stays true because SAVE.gouki opens the arena gate.
+    if(arg.to === 'gy_arena') SAVE.gouki = 1;
     ['libH','artH','cafH','raceH','gkH'].forEach(function(fn){
       try{ var h = eval(fn + '()'); if(h){ h.seen = 1; } }catch(e){}
     });
@@ -419,8 +427,30 @@ PREP_OUTSIDE = r"""(function(arg){
   };
 })"""
 
+
+def _inject_world_screen(js):
+    fn = """
+  function worldScreen(wx, wy){
+    var im = document.getElementById('wimap');
+    if(W.inside && im && im.offsetWidth > 0 && getComputedStyle(im).display !== 'none'){
+      var mr = im.getBoundingClientRect();
+      return [mr.left + wx * (mr.width / im.offsetWidth), mr.top + wy * (mr.height / im.offsetHeight)];
+    }
+    var om = document.getElementById('wmap');
+    if(om && om.offsetWidth > 0 && getComputedStyle(om).display !== 'none'){
+      var orc = om.getBoundingClientRect();
+      return [orc.left + wx * (orc.width / om.offsetWidth), orc.top + wy * (orc.height / om.offsetHeight)];
+    }
+    var wv = document.getElementById('wv');
+    var vr = wv.getBoundingClientRect();
+    var sc = W.S || 1;
+    return [vr.left + (wx - W.cam.x) * sc, vr.top + (wy - W.cam.y) * sc];
+  }
+"""
+    return js.replace("(function(arg){", "(function(arg){" + fn, 1)
+
 # Find screen coordinates of the door tag (.wtag) or threshold to tap with real touchscreen input
-FIND_DOOR_TAP = r"""(function(arg){
+FIND_DOOR_TAP = _inject_world_screen(r"""(function(arg){
   // arg: {spotId, doorAt, thr, exitMode}
   try{ tagsBuild(); if(typeof tagsLive==='function') tagsLive(); }catch(e){}
   try{ camera(true); }catch(e){}
@@ -476,20 +506,16 @@ FIND_DOOR_TAP = r"""(function(arg){
     wx = match.ax; wy = match.ay;
   }
   if(wx != null && wy != null){
-    var wv = document.getElementById('wv');
-    var vr = wv.getBoundingClientRect();
-    var sc = W.S || 1;
-    var sx = vr.left + (wx - W.cam.x) * sc;
-    var sy = vr.top + (wy - W.cam.y) * sc;
-    sx = Math.max(10, Math.min(window.innerWidth - 10, sx));
-    sy = Math.max(10, Math.min(window.innerHeight - 10, sy));
+    var pt = worldScreen(wx, wy);
+    var sx = Math.max(10, Math.min(window.innerWidth - 10, pt[0]));
+    var sy = Math.max(10, Math.min(window.innerHeight - 10, pt[1]));
     return {kind: 'world_tap', x: sx, y: sy, wx: wx, wy: wy};
   }
   return null;
-})"""
+})""")
 
 # Find a walkable world point 45-65px from Ryo and return its viewport screen coords (READ-ONLY, no W.path write!)
-FIND_WALK_TAP = r"""(function(arg){
+FIND_WALK_TAP = _inject_world_screen(r"""(function(arg){
   arg = arg || {};
   var skip = arg.skip || 0;
   var seen = 0;
@@ -502,11 +528,8 @@ FIND_WALK_TAP = r"""(function(arg){
       if(!okAt(x + ds[i][0]*j/6, y + ds[i][1]*j/6)){ ok = false; break; }
     }
     if(!ok) continue;
-    var wv = document.getElementById('wv');
-    var vr = wv.getBoundingClientRect();
-    var sc = W.S || 1;
-    var sx = vr.left + (ax - W.cam.x) * sc;
-    var sy = vr.top + (ay - W.cam.y) * sc;
+    var pt = worldScreen(ax, ay);
+    var sx = pt[0], sy = pt[1];
     if(sx >= 12 && sx <= window.innerWidth - 12 && sy >= 12 && sy <= window.innerHeight - 12){
       var el = document.elementFromPoint(sx, sy);
       var onTag = el && el.closest && el.closest('.wtag');
@@ -516,7 +539,7 @@ FIND_WALK_TAP = r"""(function(arg){
     }
   }
   return {error: 'no walkable tap target inside viewport from ' + Math.round(x) + ',' + Math.round(y)};
-})"""
+})""")
 
 # Position near exit spot inside room (setup before tapping exit tag)
 PREP_EXIT = r"""(function(arg){
@@ -753,6 +776,14 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
             if not errors:
                 await settle_dialogs(pg, g)
                 await g.call('(' + room_doors_check.PROPS + ')("inside")')
+                # Outdoor grounds students can spawn while a room is open. They live on #wmap,
+                # so they are not interior props, even if they appear between the before and inside snapshots.
+                await g.call("""(function(){
+                  var R=window.__roomCheck; if(!R) return 0;
+                  R.outdoorBorn = [];
+                  (R.doorInside||[]).forEach(function(e){ if(e && e.closest && e.closest('#wmap')) R.outdoorBorn.push(e); });
+                  return R.outdoorBorn.length;
+                })()""")
                 st = await g.call(room_doors_check.STATE)
                 if not st.get('interiorVisible'):
                     errors.append('interior DOM (#wimap) not visible')
@@ -814,8 +845,16 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
                                 break
                             await g.advance(4)
                         await g.advance(6)
+                        await g.call("""(function(){
+                          var R=window.__roomCheck||{};
+                          (R.outdoorBorn||[]).forEach(function(e){ if(e && e.closest && e.closest('#wmap')){ e.dataset.walkinHide='1'; e.style.visibility='hidden'; } });
+                        })()""")
                         after_res = await g.call('(' + room_doors_check.PROPS + ')("after")')
+                        await g.call("""(function(){
+                          document.querySelectorAll('[data-walkin-hide="1"]').forEach(function(e){ e.style.visibility=''; delete e.dataset.walkinHide; });
+                        })()""")
                         leaks = after_res.get('leaks', []) + after_res.get('errors', []) if isinstance(after_res, dict) else (after_res or [])
+
                         if leaks:
                             errors.extend(['leak: ' + str(x) for x in leaks[:4]])
                 else:
