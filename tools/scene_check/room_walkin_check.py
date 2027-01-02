@@ -808,6 +808,12 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
                     if not exited:
                         errors.append(f"exit tap did not leave {rid}")
                     else:
+                        # Props are removed when the exit fade finishes; check after that, not mid-fade
+                        for _ in range(20):
+                            if await g.call('!W.fading && !(typeof fadeCover==="function" && fadeCover())'):
+                                break
+                            await g.advance(4)
+                        await g.advance(6)
                         after_res = await g.call('(' + room_doors_check.PROPS + ')("after")')
                         leaks = after_res.get('leaks', []) + after_res.get('errors', []) if isinstance(after_res, dict) else (after_res or [])
                         if leaks:
