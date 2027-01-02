@@ -138636,7 +138636,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     };
     var syncRow = voiced ? ({ S: 1, A: 2, B: 3, C: 4 }[grade.k] || 3) : 0;
     var syncMs = 130;
-    var syncActors = (voiced ? ['ryo', 'aoi'] : [finHero]).map(function (who) {
+    /* Jan 1 2027 (Ernest): the finishing hero poses after a win; both heroes pose only when the winning blow was a double signature move. */
+    var dblFinish = false;
+    try { var dlg = (b && b.log && b.log.length) ? String(b.log[b.log.length - 1]) : ''; dblFinish = !!(b && b.usedDbl && /\(double move\)/.test(dlg)); } catch (eDbl) {}
+    var syncActors = (dblFinish ? ['ryo', 'aoi'] : [finHero]).map(function (who) {
       return { who: who, row: syncRow, key: WIN_POSE_KEY[who][syncRow], current: -1, el: null };
     });
     var syncLead = Math.max.apply(null, syncActors.map(function (a) { return a.key * syncMs; }));
