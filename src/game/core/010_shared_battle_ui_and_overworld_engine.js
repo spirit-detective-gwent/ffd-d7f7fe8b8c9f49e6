@@ -14021,7 +14021,7 @@ function entryV3(done) {
   else if (W._amb2Cut) { W._entryStagger = 'foe'; W._amb2Cut = 0; }
   else W._entryStagger = (W.ambOn ? 'foe' : null);
   try { snapMap(snap, dpr); } catch (x) { ev('world:entry:v3:snapfail'); }
-  Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) delete SWC[k]; });
+  Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && ((im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) || im._ambEntryCanvas)) delete SWC[k]; });
 
   /* Impact = midpoint between Ryo and the nearest foe, in viewport CSS px, BEFORE clearing #wv zoom.
      Mockup build_v2 contact = (172, 498), the collision point of the sting-zoomed freeze. */
@@ -14406,7 +14406,7 @@ function swirl(done) { if (W._bossCamUntilSwirl) { W._bossCamUntilSwirl = 0; try
   if (!D || !view) { ev('world:swirl:match'); done(); ev('world:swirl:end'); return; }
   var dpr = Math.min(2, root.devicePixelRatio || 1), w = innerWidth, h = innerHeight, snap = document.createElement('canvas'), cv = document.createElement('canvas');
   snap.width = cv.width = Math.round(w * dpr); snap.height = cv.height = Math.round(h * dpr);
-  try { snapMap(snap, dpr); } catch (x) { ev('world:swirl:snapfail'); } Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) delete SWC[k]; }); /* CRASHFIX v1.1: drop the sheet <img> copies once the picture is taken (room canvases/stubs other modules put here stay; failed loads stay so they are not re-requested) */
+  try { snapMap(snap, dpr); } catch (x) { ev('world:swirl:snapfail'); } Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && ((im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) || im._ambEntryCanvas)) delete SWC[k]; }); /* CRASHFIX v1.1: drop the sheet <img> copies once the picture is taken (room canvases/stubs other modules put here stay; failed loads stay so they are not re-requested) */
   cv.id = 'wswirl'; document.body.appendChild(cv); var g = cv.getContext('2d'), t0 = performance.now(), fired = false, dead = false, raf = 0, band = Math.max(2, Math.round(3 * dpr)), W2 = cv.width, H2 = cv.height;
   if (root.FFF_UI && root.FFF_UI.battleStartCue) root.FFF_UI.battleStartCue(); /* Jan 1 2027: no swirl sound on battle entry */
   function dropSnap() { try { snap.width = 0; snap.height = 0; } catch (e) {} }
