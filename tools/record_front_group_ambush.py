@@ -33,7 +33,7 @@ STATE = r"""() => {
      cx,cy,onscreen:cx>25&&cx<innerWidth-25&&cy>115&&cy<innerHeight-85,
      shown:!!(q.s.el.isConnected&&q.s.el.style.display!=='none')};
  }).sort((a,b)=>a.d-b.d);
- return {ryo:[Math.round(W.ryo.x),Math.round(W.ryo.y)],inside:!!W.inside,
+ return {ryo:[Math.round(W.ryo.x),Math.round(W.ryo.y)],moving:!!W.ryo.moving,inside:!!W.inside,
    inGame:document.getElementById('game').classList.contains('on'),
    sw:!!document.getElementById('wswirl'),ambOn:!!W.ambOn,pending:!!W.ambT,
    dlg:!!W.dlg,cut:!!W.cut,busy:!!W.busy,runUp:!!W.runUp,
@@ -121,6 +121,49 @@ def locate_entry(video, approx):
     if best and best[2]>12: return best[1]
     return approx
 
+NAV = {"key":None,"pos":None,"since":0.0,"detour":0,"goal":None,"tap":0.0}
+
+def steer(page, st, x, y, duration=.45, sprint=False, watch=False):
+    """Move with real arrow-key input and release as soon as an enemy is close."""
+    dx,dy=x-st["ryo"][0],y-st["ryo"][1]
+    dist=math.hypot(dx,dy)
+    if dist<8:
+        time.sleep(.1); return
+    now=time.time()
+    if NAV["pos"] is None or math.hypot(st["ryo"][0]-NAV["pos"][0],st["ryo"][1]-NAV["pos"][1])>12:
+        NAV["pos"]=list(st["ryo"]); NAV["since"]=now
+    elif now-NAV["since"]>1.6:
+        # Use the game's tap pathfinding to get around an obstacle.
+        page.keyboard.press("ArrowDown",delay=15)
+        if now-NAV["tap"]>.5:
+            R.tap_world_point(page,x,y)
+            NAV["tap"]=now
+        time.sleep(.5)
+        page.keyboard.press("ArrowDown",delay=15)
+        NAV["pos"]=list(st["ryo"]);NAV["since"]=time.time()
+        return
+
+    keys=[]
+    if abs(dx)>max(12,abs(dy)*.42): keys.append("ArrowRight" if dx>0 else "ArrowLeft")
+    if abs(dy)>max(12,abs(dx)*.42): keys.append("ArrowDown" if dy>0 else "ArrowUp")
+    if sprint: keys.append("Shift")
+    duration=min(duration,max(.08,dist/350))
+    try:
+        for k in keys: page.keyboard.down(k)
+        until=time.time()+duration
+        while time.time()<until:
+            time.sleep(.06)
+            stop=page.evaluate("""([x,y,watch]) => {
+              const W=window.FFF_U1_WBRIDGE.W;
+              if(W.ambOn||W.ambT||W.runUp||W.dlg||W.cut||document.getElementById('game').classList.contains('on'))return true;
+              if(Math.hypot(W.ryo.x-x,W.ryo.y-y)<20)return true;
+              return watch&&(W.roam||[]).some(q=>q&&q.s&&!q.off&&Math.hypot(q.s.x-W.ryo.x,q.s.y-W.ryo.y)<520);
+            }""",[x,y,watch])
+            if stop: break
+    finally:
+        for k in reversed(keys): page.keyboard.up(k)
+    time.sleep(.04)
+
 MODE=sys.argv[1] if len(sys.argv)>1 else "front"
 assert MODE in ("front","back","enemyhit"), "usage: record_front_group_ambush.py [front|back|enemyhit]"
 if MODE!="front":
@@ -149,10 +192,10 @@ def main():
         page.evaluate(DIAG_JS)
         page.on("pageerror",lambda err:log("PAGE ERROR:",err))
 
-        # P2 and P1 appear south/central after the nurse. P9 is east.
-        # Try nearby groups before the longer westward route used previously.
-        wps=[(2040,3600),(1440,3500),(2040,2700),(1440,2560),(1440,3000),
-             (870,2700),(870,2130),(2040,2400),(1440,1750),(3130,3000)]
+        # Follow the central grounds and the patrol loop.
+        wps=[(2400,3600),(2040,3400),(2040,3000),(2040,2700),(1700,2700),
+             (1400,2700),(1100,2700),(1100,3000),(1440,3200),(2040,2700),
+             (2400,2700),(2860,2700),(2860,2200),(2040,2200),(1440,2400)]
         fast=True
         R.set_speed(cdp,page,True)
         ok=page.evaluate("() => window.__startRecAudio()")
@@ -256,7 +299,7 @@ def main():
                 if outcome=="TIMEOUT": raise RuntimeError("battle timeout")
                 if outcome=="NEW_U1_WIN":
                     page.wait_for_function("() => !(window.FFF_U1_WIN && FFF_U1_WIN.state && FFF_U1_WIN.state().active)",timeout=25000)
-                time.sleep(1)
+                time.sleep(1.5)
                 wp=(wp+1)%len(wps); wp_time=time.time()
                 continue
             if st["sw"] or st["runUp"] or st["ambOn"]:
@@ -264,115 +307,81 @@ def main():
             if st["dlg"] or st["cut"]:
                 R.advance_dialogue_fast(page); time.sleep(.2); continue
 
-            groups=[f for f in st["foes"] if f["gang"] and f["n"]>=2 and f["shown"] and f["st"]!="emerge"]
-            nearby=[f for f in st["foes"] if f["shown"] and (f["onscreen"] or f["d"]<750)]
-            if nearby and fast:
+            foes=[f for f in st["foes"] if f["d"]<900]
+            groups=[f for f in foes if f["n"]>=2 and (f["gang"] or f["pack"]) and f["st"]!="emerge"]
+            if not groups:
+                # Count nearby members of the same pack if the recorded group link is incomplete.
+                for f in foes:
+                    samepack=[o for o in foes if f["pack"] and o["pack"]==f["pack"] and math.hypot(o["x"]-f["x"],o["y"]-f["y"])<220]
+                    if len(samepack)>=2 and f["st"]!="emerge": groups.append(f)
+
+            close=[f for f in foes if f["d"]<520]
+            if fast and close:
                 go_normal()
-                # Interrupt the previous travel input with a short arrow-key press.
-                page.keyboard.press("ArrowDown",delay=15)
+                log("Enemy nearby; waiting at 1x")
                 time.sleep(2.3)
                 continue
-            if groups:
+
+            if groups and min(f["d"] for f in groups)<700:
+                if fast:
+                    go_normal()
+                    time.sleep(2.3)
+                    continue
                 target=groups[0]
-                if MODE=="back":
-                    calm=[f for f in groups if f["st"] not in ("alert","chase","force")]
-                    if calm: target=calm[0]
-                # Prefer a group member whose front faces us, if comparable distance.
                 same=[f for f in groups if f["g"]==target["g"]]
                 desired="back" if MODE=="back" else "front"
-                fronts=[f for f in same if f["side"]==desired and f["onscreen"]]
-                if fronts: target=fronts[0]
-
-                if True:
-                    if fast:
-                        go_normal()
-                        time.sleep(2.3)  # guarantee at least 2 seconds of 1x before striking
-                        continue
-
-                # Once tapped, let the game run Ryo toward the enemy.
+                preferred=[f for f in same if f["side"]==desired and f["onscreen"]]
                 if st["pending"]:
                     time.sleep(.1); continue
 
-                visible=[f for f in same if f["onscreen"]]
+                gx=sum(f["x"] for f in same)/len(same)
+                gy=sum(f["y"] for f in same)/len(same)
+                rx,ry=st["ryo"]
+
                 if MODE=="enemyhit":
-                    if target["d"]<180 or target["st"] in ("alert","chase","force"):
-                        time.sleep(.3); continue
-                    R.tap_world_point(page,target["x"]+math.cos(target["fa"])*100,target["y"]+math.sin(target["fa"])*100)
-                    time.sleep(.3); continue
-                if MODE=="back":
-                    if target["side"]=="back" and target["onscreen"] and target["d"]<650:
-                        if time.time()-last_tap>.7:
-                            log("TAPPING GROUP BACK",target)
-                            page.touchscreen.tap(target["cx"],target["cy"])
-                            last_tap=time.time()
-                        time.sleep(.15); continue
-                    dest=target["fa"]+math.pi
-                    cur=math.atan2(st["ryo"][1]-target["y"],st["ryo"][0]-target["x"])
-                    delta=math.atan2(math.sin(dest-cur),math.cos(dest-cur))
-                    ang=dest if target["d"]>220 else cur+max(-1.2,min(1.2,delta))
-                    R.tap_world_point(page,target["x"]+math.cos(ang)*110,target["y"]+math.sin(ang)*110)
-                    time.sleep(.28); continue
-                if target["side"]=="front" and target["onscreen"] and target["d"]<650:
-                    if time.time()-last_tap>.7:
-                        log("TAPPING GROUP FRONT",target)
-                        page.touchscreen.tap(target["cx"],target["cy"])
-                        last_tap=time.time()
-                        time.sleep(.15)
-                    else: time.sleep(.1)
+                    chasing=any(f["st"] in ("alert","chase","force") for f in same)
+                    if chasing:
+                        time.sleep(.2);continue
+                    if target["d"]>125:
+                        steer(page,st,target["x"],target["y"],duration=.22,sprint=False)
+                    else:
+                        time.sleep(.2)
                     continue
 
-                # Move toward the front side of the selected enemy.
-                fx=target["x"]+math.cos(target["fa"])*110
-                fy=target["y"]+math.sin(target["fa"])*110
-                if target["d"]>360:
-                    fx,fy=target["x"],target["y"]
-                    # Stop short so we don't sprint through the enemy into a fight.
-                    dx,dy=st["ryo"][0]-fx,st["ryo"][1]-fy
-                    dd=math.hypot(dx,dy) or 1
-                    fx+=dx/dd*180; fy+=dy/dd*180
+                if preferred and preferred[0]["d"]<560:
+                    target=preferred[0]
+                    if time.time()-last_tap>1.2:
+                        log("TAPPING GROUP "+desired.upper(),target)
+                        # Tap the enemy sprite itself; stop Ryo by tapping only this enemy.
+                        page.touchscreen.tap(target["cx"],target["cy"])
+                        last_tap=time.time()
+                    time.sleep(.25)
+                    continue
 
-                # If visible enemies are all from behind, circle to their front.
-                if target["d"]<=150 and target["side"]!="front":
-                    r=st["ryo"]
-                    cur=math.atan2(r[1]-target["y"],r[0]-target["x"])
-                    delta=math.atan2(math.sin(target["fa"]-cur),math.cos(target["fa"]-cur))
-                    ang=cur+max(-1.2,min(1.2,delta))
-                    fx=target["x"]+math.cos(ang)*120
-                    fy=target["y"]+math.sin(ang)*120
-
-                # Visible chasing enemies are valid; tap one that sees us.
-                if target["d"]<330 and visible and time.time()-last_tap>1.0:
-                    cand=[f for f in visible if f["side"]=="front"]
-                    if cand:
-                        f=cand[0]
-                        log("TAPPING VISIBLE GROUP FRONT",f)
-                        page.touchscreen.tap(f["cx"],f["cy"])
-                        last_tap=time.time(); time.sleep(.15); continue
-
-                R.tap_world_point(page,fx,fy)
-                time.sleep(.32)
+                desired_angle=target["fa"]+(math.pi if MODE=="back" else 0)
+                cur=math.atan2(ry-gy,rx-gx)
+                gd=math.hypot(rx-gx,ry-gy)
+                delta=math.atan2(math.sin(desired_angle-cur),math.cos(desired_angle-cur))
+                if gd>330:
+                    # Approach the group, rotating slightly toward the desired side.
+                    angle=cur+max(-.35,min(.35,delta))
+                    dx,dy=gx+math.cos(angle)*230,gy+math.sin(angle)*230
+                else:
+                    angle=cur+max(-.65,min(.65,delta))
+                    dx,dy=gx+math.cos(angle)*210,gy+math.sin(angle)*210
+                    if abs(delta)<.3:
+                        dx,dy=gx+math.cos(desired_angle)*175,gy+math.sin(desired_angle)*175
+                steer(page,st,dx,dy,duration=.28,sprint=False)
                 continue
 
-            if nearby:
-                # Skirt lone enemies while looking for a group.
-                f=nearby[0]
-                ang=math.atan2(st["ryo"][1]-f["y"],st["ryo"][0]-f["x"])+1.25
-                kx,ky=math.cos(ang),math.sin(ang)
-                key=("ArrowRight" if kx>0 else "ArrowLeft") if abs(kx)>abs(ky) else ("ArrowDown" if ky>0 else "ArrowUp")
-                page.keyboard.press(key,delay=180)
-                continue
-            if not st["foes"] and not fast:
+            if not foes and not fast:
                 go_fast()
 
             wx,wy=wps[wp%len(wps)]
-            if math.hypot(st["ryo"][0]-wx,st["ryo"][1]-wy)<110 or time.time()-wp_time>22:
-                wp+=1; wp_time=time.time()
-                wx,wy=wps[wp%len(wps)]
-            dx,dy=wx-st["ryo"][0],wy-st["ryo"][1]
-            dd=math.hypot(dx,dy) or 1
-            step=min(dd,220)
-            R.tap_world_point(page,st["ryo"][0]+dx/dd*step,st["ryo"][1]+dy/dd*step)
-            time.sleep(.18)
+            if math.hypot(st["ryo"][0]-wx,st["ryo"][1]-wy)<110 or time.time()-wp_time>25:
+                wp=(wp+1)%len(wps); wp_time=time.time()
+                wx,wy=wps[wp]
+            steer(page,st,wx,wy,duration=.6,sprint=fast,watch=fast)
 
         data=page.evaluate("""() => ({
           events:window.__evlog||[], sounds:window.__diagAudio||[], frames:window.__diagFrames||[], battleDom:window.__battleDom||[],
