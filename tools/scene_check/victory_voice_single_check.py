@@ -101,7 +101,7 @@ def served():
           (function (R, url, h) {
             var m = url.match(/voice_pack\\/defeat_vo\\/([^/]+)\\/pair_(\\d+)\\.mp3/);
             var m2 = url.match(/voice_pack\\/battle_v2\\/trash\\/(ryo|aoi)\\/([^/]+)\\.mp3/);
-            var who = m ? m[1] : m2[1], k = m ? 'defeat:' + m[1] + ':' + m[2] : m2[3];
+            var who = m ? m[1] : m2[1], k = m ? 'defeat:' + m[1] + ':' + m[2] : m2[2];
             PAIRS.forEach(function (q) { if (q && q.clip === k) R.u1.captions[k] = q.hero; });
             R.log.push({ev:'play', kind:'exchange', who:who, k:k, part:m?1:2, afterKo:R.ko});
             var started = performance.now();
