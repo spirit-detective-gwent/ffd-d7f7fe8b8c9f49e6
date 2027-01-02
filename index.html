@@ -30764,7 +30764,7 @@ function entryV3(done) {
 
   var wrap = document.createElement('div');
   wrap.id = 'wswirl';
-  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0c0e14;pointer-events:auto;touch-action:none;';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0c0e14;opacity:1;filter:none;pointer-events:auto;touch-action:none;';
   var stage = document.createElement('div');
   stage.style.cssText = 'position:absolute;inset:0;';
   var out = document.createElement('canvas');
@@ -30787,6 +30787,37 @@ function entryV3(done) {
       stage.appendChild(hudClone);
     }
   } catch (eHud) {}
+  /* The phone HUD's portrait badge and menu buttons live outside #whud. Keep them in the frozen entry too. */
+  var hudLayer = document.createElement('div');
+  hudLayer.style.cssText = 'position:absolute;inset:0;pointer-events:none;transform-origin:0 0;';
+  hudLayer.setAttribute('aria-hidden', 'true');
+  hudLayer.inert = true;
+  if (hudClone) { hudClone.style.transform = ''; hudLayer.appendChild(hudClone); }
+  ['uiBadge', 'uiRow'].forEach(function (id) {
+    try {
+      var src = document.getElementById(id);
+      if (!src || (hudSrc && hudSrc.contains(src))) return;
+      var cs = getComputedStyle(src);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return;
+      for (var an = src.parentElement; an; an = an.parentElement) {
+        if (getComputedStyle(an).display === 'none') return;
+      }
+      var copy = src.cloneNode(true), rect = src.getBoundingClientRect();
+      copy.style.setProperty('position', 'absolute', 'important');
+      copy.style.setProperty('left', rect.left + 'px', 'important');
+      copy.style.setProperty('top', rect.top + 'px', 'important');
+      copy.style.setProperty('right', 'auto', 'important');
+      copy.style.setProperty('bottom', 'auto', 'important');
+      copy.style.setProperty('pointer-events', 'none', 'important');
+      var from = src.querySelectorAll('canvas'), to = copy.querySelectorAll('canvas');
+      for (var j = 0; j < from.length; j++) {
+        to[j].width = from[j].width; to[j].height = from[j].height;
+        to[j].getContext('2d').drawImage(from[j], 0, 0);
+      }
+      hudLayer.appendChild(copy);
+    } catch (eExtraHud) {}
+  });
+  stage.appendChild(hudLayer);
   wrap.appendChild(stage);
   document.body.appendChild(wrap);
 
@@ -30842,12 +30873,9 @@ function entryV3(done) {
       og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, out.width, out.height);
       drawZoom(og, src, zz);
     }
-    if (hudClone) {
-      var hz = (radial > 0.004 ? 1 : zz);
-      var hp = zoomParams(z * preZ);
-      /* HUD follows the camera zoom; radial samples are not applied to the DOM clone. */
-      hudClone.style.transform = 'translate(' + (-hp[0] * z * preZ).toFixed(2) + 'px,' + (-hp[1] * z * preZ).toFixed(2) + 'px) scale(' + (z * preZ).toFixed(4) + ')';
-    }
+    /* The overworld HUD starts unzoomed at the freeze; only the entry push moves it. */
+    var hp = zoomParams(z);
+    hudLayer.style.transform = z === 1 ? '' : 'translate(' + (-hp[0] * z).toFixed(2) + 'px,' + (-hp[1] * z).toFixed(2) + 'px) scale(' + z.toFixed(4) + ')';
   }
 
   /* build_v2 chroma: roll R by +px, B by -px, weighted clip(1 - dist/280, 0.25, 1) near the hit. */
@@ -30881,6 +30909,7 @@ function entryV3(done) {
   }
 
   var t0 = performance.now(), fired = false, dead = false, raf = 0, wrapRemoved = false, lastChroma = -1;
+  var peakShown = false, peakTime = 0;
   var gameEl = document.getElementById('game');
   function clearGameStyle() {
     if (!gameEl) return;
@@ -30925,6 +30954,21 @@ function entryV3(done) {
   function fr() {
     if (dead) return;
     var el = performance.now() - t0;
+    /* Present the opaque peak map frame before starting the battle, even if a late frame crossed the swap time. */
+    if (!reduced && !fired && !peakShown && el >= SWAP_MS) {
+      if (flashEl && flashEl.parentNode) flashEl.remove();
+      wrap.style.opacity = '1';
+      render(ZPUSH, 0.55);
+      peakShown = true;
+      peakTime = performance.now();
+      raf = root.requestAnimationFrame(fr);
+      return;
+    }
+    if (peakTime && !fired) {
+      /* Begin the crossfade now; the previous frame was the opaque peak. */
+      t0 = performance.now() - SWAP_MS;
+      el = SWAP_MS;
+    }
     if (!reduced && el < FREEZE_MS) {
       /* 6 frames over ~200 ms: flash 0.38, 0.28, 0.18 on the first 3; chroma 3, 2.6, 2.2 then 1.2 */
       var fi = Math.min(5, Math.floor(el / (FREEZE_MS / 6)));
