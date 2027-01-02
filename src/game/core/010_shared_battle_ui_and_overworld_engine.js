@@ -14219,20 +14219,64 @@ function entryV3(done) {
     wrap.appendChild(flashEl);
   }
 
-  function entryStagger() { /* fight opens on the stagger: the struck one is still reeling from the punch for the first moment, then idle. Visual only. */
+  var staggerStart = null;
+  function entryStagger() { /* fight opens on the stagger: existing battle hurt pose and red hit flash, visual only */
     var who = W._entryStagger; W._entryStagger = null; if (!who) return;
-    var el = who === 'hero' ? document.getElementById('fP') : (document.querySelector('#fE .fighter') || document.getElementById('fE'));
-    if (!el || !el.animate) return;
+    var sideEl = document.getElementById(who === 'hero' ? 'fP' : 'fE');
+    var cv = document.getElementById(who === 'hero' ? 'pFig' : 'eFig');
+    if (!sideEl) return;
     var dir = who === 'hero' ? -1 : 1;
-    el.style.transformOrigin = '50% 100%';
-    el.animate([
-      { transform: 'translateX(' + (10 * dir) + '%) rotate(' + (9 * dir) + 'deg) scale(1.04,.94)', offset: 0 },
-      { transform: 'translateX(' + (7 * dir) + '%) rotate(' + (6 * dir) + 'deg)', offset: 0.35 },
-      { transform: 'translateX(' + (-2 * dir) + '%) rotate(' + (-2 * dir) + 'deg)', offset: 0.7 },
-      { transform: 'none', offset: 1 }
-    ], { duration: 520, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    W._entryStaggerActive = who;
+    var st0 = typeof ST !== 'undefined' ? ST : (root.FFF_UI && root.FFF_UI.ST);
+    var fig = st0 && (who === 'hero' ? st0.figP : st0.figE);
+    var began = performance.now(), dur = reduced ? 0 : 480;
+    var targets = [];
+    var body = sideEl.querySelector('.fbody');
+    function addTarget(el) {
+      if (!el || !el.animate || targets.some(function (t) { return t.el === el; })) return;
+      var origin = el.style.transformOrigin;
+      el.style.transformOrigin = '50% 100%';
+      var an = el.animate([
+        { translate: (24 * dir) + 'px -3px', rotate: (24 * dir) + 'deg', filter: 'brightness(1.35) drop-shadow(0 0 3px rgba(255,40,40,.95))', offset: 0 },
+        { translate: (22 * dir) + 'px -2px', rotate: (22 * dir) + 'deg', filter: 'brightness(1.2) drop-shadow(0 0 3px rgba(255,40,40,.85))', offset: .28 },
+        { translate: (15 * dir) + 'px 0px', rotate: (15 * dir) + 'deg', filter: 'none', offset: .62 },
+        { translate: (-3 * dir) + 'px 0px', rotate: (-3 * dir) + 'deg', filter: 'none', offset: .86 },
+        { translate: '0px 0px', rotate: '0deg', filter: 'none', offset: 1 }
+      ], { duration: 480, easing: 'linear' });
+      targets.push({ el: el, an: an, origin: origin });
+    }
+    if (!reduced) addTarget(cv || body || sideEl);
+    if (fig) {
+      fig.hit = 1; fig.hurtLock = fig.koHold ? 1 : 0;
+      fig.hurtLock = 1; fig.poseT = .85;
+    }
+    if (body && !reduced) {
+      var flashAn = body.animate([
+        { background: 'radial-gradient(closest-side,rgba(255,40,40,.7),transparent)' },
+        { background: 'radial-gradient(closest-side,rgba(255,40,40,0),transparent)' }
+      ], { duration: 450 });
+    }
+    (function hold() {
+      var age = performance.now() - began;
+      if (fig && st0 && (who === 'hero' ? st0.figP : st0.figE) === fig && age < dur) {
+        fig.hurtLock = 1; fig.poseT = Math.max(fig.poseT || 0, .4);
+        if (age < 180) fig.hit = 1;
+        [fig.standCv, fig.spread].forEach(function (extra) {
+          if (extra && extra.isConnected) addTarget(extra);
+        });
+        root.requestAnimationFrame(hold);
+        return;
+      }
+      if (fig && st0 && (who === 'hero' ? st0.figP : st0.figE) === fig && !fig.koHold) {
+        fig.hurtLock = 0; fig.hit = 0; fig.poseT = 0;
+      }
+      targets.forEach(function (t) { try { t.an.cancel(); } catch (e) {} t.el.style.transformOrigin = t.origin; });
+      W._entryStaggerActive = null;
+    })();
     ev('world:entry:v3:stagger:' + who);
   }
+  staggerStart = function () { try { entryStagger(); } catch (eSt) { ev('world:entry:v3:stagger:err'); } };
+
   var t0 = performance.now(), fired = false, dead = false, raf = 0, wrapRemoved = false, lastChroma = -1;
   var peakShown = false, peakTime = 0;
   var gameEl = document.getElementById('game');
@@ -14255,7 +14299,8 @@ function entryV3(done) {
     try { var _st = root.FFF_UI && root.FFF_UI.ST; if (_st) { if (typeof root.FFF_UI.armLeaveGuard === 'function') root.FFF_UI.armLeaveGuard(600); else _st._leaveGuard = performance.now() + 600; } } catch (eG) {}
     ev('world:entry:v3:match');
     try { done(); } catch (e3) { ev('world:entry:v3:donefail'); }
-    try { entryStagger(); } catch (eSt) {}
+    /* The battle only becomes fully visible after the short swap; start the stagger when it is visible. */
+    if (reduced) staggerStart();
     if (!reduced && gameEl) {
       gameEl.style.transformOrigin = '50% 42%';
       gameEl.style.transform = 'scale(1.07)';
@@ -14325,6 +14370,7 @@ function entryV3(done) {
     } else if (el < TOTAL_MS) {
       if (!fired) fireMatch();
       if (!wrapRemoved) removeWrap();
+      if (W._entryStagger && staggerStart) staggerStart();
       if (!reduced && gameEl) {
         var uS = Math.max(0, Math.min(1, (el - XFADE_END) / SETTLE_MS));
         var smS = uS * uS * (3 - 2 * uS);
@@ -14334,6 +14380,8 @@ function entryV3(done) {
         gameEl.style.filter = bG > 0.05 ? 'blur(' + bG.toFixed(2) + 'px)' : '';
       }
     } else {
+      if (!fired) fireMatch();
+      if (W._entryStagger && staggerStart) staggerStart();
       kill(true);
       return;
     }

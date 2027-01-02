@@ -5368,7 +5368,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
     }
     function drawVic() { if (ko && ambLieSprite()) return; g.setTransform(RS, 0, 0, RS, 0, 0); g.clearRect(0, 0, CW, CH); var v = S.list[1]; F.use(v.who); /* GG-451: ground shadow under the final KO frame drawn on this canvas (drag groups, indoor ambushes): same silhouette contact shadow as the Ch1 battle KO */ if (!(typeof SAVE !== 'undefined' && SAVE && (SAVE.chapter | 0) >= 2)) { try { [[5, 0.22, 0], [2, 0.78, 1.5]].forEach(function (q) { g.save(); g.filter = 'brightness(0) blur(' + (q[0] * RS).toFixed(1) + 'px)'; g.globalAlpha = q[1]; g.translate(0, q[2]); F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); g.restore(); }); } catch (eSh) { g.restore(); } } F.figure(g, JSON.parse(JSON.stringify(v.P)), { A: v.o.A, cx: v.o.cx, gy: v.o.gy, k: K, pitch: v.o.pitch || 0 }); }
     function restore() { F.VARS[ME] = keepV; qms.forEach(function (e) { e.style.visibility = ''; }); }
-    function finish() { if (ended) return; ended = true; if (ambPan && W.pan === ambPan) W.pan = null; camBack(); /* camera back to Ryo (eased by the game's own follow), world scale eased back */ var a = S.list[0], v = S.list[1];
+    function finish() { if (ended) return; ended = true; var wasEntryCut = !!W._amb2Cut; if (ambPan && W.pan === ambPan) W.pan = null; camBack(); /* camera back to Ryo (eased by the game's own follow), world scale eased back */ var a = S.list[0], v = S.list[1];
       var wx = s.x + sx * (a.o.cx - vxC), ex = s.x + sx * (v.o.cx - vxC), wy = s.y + (a.o.gy - gyC), ey = s.y + (v.o.gy - gyC);
       if (typeof okAt !== 'function' || okAt(ex, view === 'side' ? s.y : ey)) { s.x = ex; if (view !== 'side') s.y = ey; place(s, 0); }
       var _ty = view === 'side' ? s.y : wy, _minSep = 48;
@@ -5403,7 +5403,7 @@ RA.ROTO=RA.ROTO||{};RA.ROTO.cw={"period_frames_30fps": 14.0, "N": 28, "leg_t": [
         done(); return; }
       F.VARS[ME] = keepV; restore(); /* fight: no vanishing frames (Erik, Dec 7): the painted pair stays on screen (the real sprites stay hidden under it) until the battle screen is up, so the swirl sees exactly the last pose and nothing pops */
       var snapD = null, goFight = function () { done(); var wn = 0, rise = side === 'back'; (function wait() { var gm = document.getElementById('game'), on = gm && gm.classList.contains('on'), sw = document.getElementById('wswirl'); if ((!on || sw) && ++wn < 140) { setTimeout(wait, 50); return; }
-        if (rise && on) { try { getUp(0); } catch (eG) {} }
+        if (rise && on && !wasEntryCut) { try { getUp(0); } catch (eG) {} }
         cv.remove(); if (snapD) snapD.remove(); r.el.style.visibility = vis0[0]; if (s.el) s.el.style.visibility = vis0[1]; place(r, 0); place(s, 0); })(); };
       try { /* the battle swirl re-paints the world from its own sprite list (snapMap draws .wsp images, not canvases): hand it the painted pair as one picture so the swirl sees this exact pose */
         var tc = document.createElement('canvas'); tc.width = cv.width; tc.height = cv.height; var tg = tc.getContext('2d'); if (mir) { tg.translate(tc.width, 0); tg.scale(-1, 1); } tg.drawImage(cv, 0, 0);
