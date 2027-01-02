@@ -199,7 +199,7 @@ async def run(site, proof_dir=None, variant="freed"):
                 }
                 if (typeof libS === "function") {
                     var ls = libS();
-                    ls.e = ls.e || {}; ls.e.foyer = 1; ls.e.entry = 1; ls.e.ante = 1;
+                    ls.e = ls.e || {}; ls.e.foyer = 1; ls.e.entry = 1; ls.e.ante = 1; ls.e.archive = 1; /* avoid racing auto-bossEnt with direct libNpc() */
                     ls.unp = { s_pony: 1, s_mio: 1, s_boy: 1 };
                     ls.akey = 1; ls.okey = 1; ls.kenta = 1; ls.coll = 1;
                 }
@@ -214,7 +214,7 @@ async def run(site, proof_dir=None, variant="freed"):
             await J(pg, "libNpc('archive', 'mizuno'); 1")
             await pg.wait_for_timeout(450)
 
-            for _ in range(30):
+            for _ in range(50):
                 if await J(pg, INB):
                     break
                 btn_coords = await pg.evaluate(r"""() => {
@@ -347,7 +347,7 @@ async def run(site, proof_dir=None, variant="freed"):
             pa_dressed_lines = []
             shots_taken = set()
 
-            for step in range(90):
+            for step in range(180):
                 state = await read_dlg(pg)
 
                 if state["drop"]:

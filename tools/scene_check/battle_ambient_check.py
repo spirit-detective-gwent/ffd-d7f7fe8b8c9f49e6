@@ -170,7 +170,14 @@ async def run_live(site):
                 return passes, fails
             passes.append(f"live: window.BFX.AMBIENT lists {len(amb_all)} redrawn stage(s): {', '.join(amb_all.keys())}")
 
-            for stage, spec in amb_all.items():
+            # Preserve the original Library entry first, then start each later stage from a fresh page.
+            ordered = sorted(amb_all.items(), key=lambda item: 1 if item[0] == 'fac_staff' else 0)
+            for stage_index, (stage, spec) in enumerate(ordered):
+                if stage_index:
+                    await pg.reload(timeout=180000)
+                    await pg.wait_for_function("()=>!!window.WORLD_API", timeout=120000)
+                    await pg.wait_for_timeout(500)
+                    await h.boot(pg, cont=True)
                 ok, why = await enter_stage_battle(pg, h, stage)
                 if not ok:
                     fails.append(f"{stage}: failed to enter battle ({why})")
