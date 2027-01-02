@@ -1922,7 +1922,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Bells (Library)',
         pages: [{ diag: diagramRestMeter('BELLS (LIBRARY)', 'CARD', 'BELL', 'Collection comes early', false), h3: 'Resting rings a Bell',
-          p: 'Resting in the Library removes a Card, but rings a <b>Bell</b>. At <b>3 Bells</b>, the Collection comes early and patrols move in to take students.' }]
+          p: 'Resting in the Library rings a <b>Bell</b>, and removes a Card if you have one. At <b>3 Bells</b>, the Collection comes early and patrols move in to take students.' }]
       };
     }
     if (id === 'tip_artdg') {
@@ -1936,7 +1936,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Bells (Art & Music)',
         pages: [{ diag: diagramRestMeter('BELLS (ART &amp; MUSIC)', 'MARK', 'BELL', 'Count-off comes early', false), h3: 'Resting rings a Bell',
-          p: 'Resting in the Art & Music Wing removes a Mark, but rings a <b>Bell</b>. At <b>3 Bells</b>, the Count-off comes early and a name is called.' }]
+          p: 'Resting in the Art & Music Wing rings a <b>Bell</b>, and removes a Mark if you have one. At <b>3 Bells</b>, the Count-off comes early and a name is called.' }]
       };
     }
     if (id === 'tip_cafedg') {
@@ -1957,7 +1957,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Whistles',
         pages: [{ diag: diagramRestMeter('WHISTLES', 'FOUL', 'WHISTLE', 'Final heat comes early', true), h3: 'Resting blows a Whistle',
-          p: 'Resting in the Sports Storehouse removes a Foul, but blows a <b>Whistle</b>. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.' }]
+          p: 'Resting in the Sports Storehouse blows a <b>Whistle</b>, and removes a Foul if you have one. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.' }]
       };
     }
     if (id === 'tip_gymdg') {
@@ -2056,7 +2056,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Safe Room',
         pages: [{ diag: diagramSafeRoom(), h3: 'Safe inside',
-          p: 'Nobody follows you in here.<br><br>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.<br><br>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.' }]
+          p: 'Nobody follows you in here.<br><br>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.<br><br>While the base’s boss is still around, resting also sets off an alarm, and removes one of their alert marks if you have any.' }]
       };
     }
     if (id === 'tip_c2counter') {

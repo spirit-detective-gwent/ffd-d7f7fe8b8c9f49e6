@@ -37289,7 +37289,7 @@ function sscAoiStep(a, r, g, dt) {
 
 function dgFrame(dt) { var I = W.inside; if (!I || !INT[I.id].dg || !W.dgF) return; if (INT[I.id].c2) { c2Frame(dt); if (!(INT[I.id].c2 === 'town' || INT[I.id].c2lm) || !W.dgF.length || !W.inside) { trailRec(dt); return; } } /* v5.2: the landmark crews too */ /* v5.1: the town's street crews run the same awareness loop below */ if (INT[I.id].lib) libFrame(); if (INT[I.id].art) artFrame(dt); if (INT[I.id].cafe) cafFrame(dt); if (INT[I.id].field) fldFrame(dt); if (INT[I.id].gym) gymFrame(dt); var live = tagsLive() && W.cool <= 0, r = W.ryo, safe = inSafe(), D = INT[I.id];
   var _aiN = performance.now(), tickAI = !dgFrame._aiT || (_aiN - dgFrame._aiT >= 80); if (tickAI) dgFrame._aiT = _aiN; /* v6.5.18: town / interior NPC AI at ~12 Hz */
-  if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !D.c2 && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe_rest', { t: 'Safe room', h: '<p>Nobody follows you in here.</p><p>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.</p><p>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.</p>' }); }
+  if (safe !== W.wasSafe) { W.wasSafe = safe; ev('world:safe:' + (safe ? 'in' : 'out')); if (!D.c2) { try { wMus(); } catch (eM) {} } /* v6.5.64: Ch1 safe room music follows the x-based flip */ if (safe && !D.c2 && !HQ.some(function (q) { return q[0] === 'dgsafe'; })) helpTip('safe_rest', { t: 'Safe room', h: '<p>Nobody follows you in here.</p><p>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.</p><p>While the base’s boss is still around, resting also sets off an alarm, and removes one of their alert marks if you have any.</p>' }); }
   /* v4.22: the same awareness as outside (vision cones, "?" then "!", straight beats with corner looks, group aggro) */
   var okIn = function (x, y) { return okAt(x, y) && (D.deep || x > DSAFE + 20) && !(D.c2 === 'town' && typeof g38tNoGo === 'function' && g38tNoGo(x, y)); }, can = live && !safe && !finHold() && !(D.c2 === 'town' && typeof g38tSafeAt === 'function' && g38tSafeAt(r.x, r.y)); /* v6.5.38 b4: gangs never enter the neutral zones; nothing sees, chases or fights on the safe lane */
   trailRec(dt); if (W.u1WinHold) return; hearSweep();
@@ -38576,11 +38576,11 @@ function libHushArrive(k) { if (!libHushLive()) return; var h = libH();
 function libEmptyLines(id) { var seat = /^s_/.test(id); return [['', '<p class="dim">' + (seat ? 'One chair is pushed back. The headphones are still swinging on their cable.' : libFirst(id) + '\u2019s place is empty. A purple card lies where ' + (id === 'yuto' ? 'he' : 'she') + ' was.') + '</p>'],
   ['aoi', 'We were too slow for ' + libFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* a rest = sitting on the couch (sitFinishAnim) or a vending buy (libBuySoda / eatFood) in a safe room, once per visit, only with a Card to wipe */
-function libRestUse(kind) { var k = libRoom(); if (!libHushLive() || !k || W.libRestArm !== k || libCards() <= 0) { ev('world:lib:rest:skip:' + kind); return false; }
+function libRestUse(kind) { var k = libRoom(); if (!libHushLive() || !k || W.libRestArm !== k || (kind !== 'sit' && libCards() <= 0)) { ev('world:lib:rest:skip:' + kind); return false; }
   W.libRestArm = null; var h = libH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:lib:rest:' + kind + ':' + h.bells); libHushHud(); libHushFoes();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third bell. That\u2019s their signal.' : 'A bell, far off. They\u2019re counting how long we rest.';
   if (typeof comment === 'function') comment([['', '<span class="dim">One Card off. Far off, a bell rings once.</span>'], ['aoi', t]]); else toast('One Card off. A bell rings (' + h.bells + '/3).');
-  if (h.bells === 1 && typeof helpTip === 'function') helpTip('librest', { t: 'Bells', h: '<p>Resting removes a Card but rings a <b>Bell</b>. At <b>3 Bells</b>, the Collection comes early: the patrol comes to take students.</p>' }); /* ch1-script #10 tip 2 */
+  if (h.bells === 1 && typeof helpTip === 'function') helpTip('librest', { t: 'Bells', h: '<p>Resting rings a <b>Bell</b>, and removes a Card if you have one. At <b>3 Bells</b>, the Collection comes early: the patrol comes to take students.</p>' }); /* ch1-script #10 tip 2 */
   if (h.bells >= LIB_HUSH.bellsMax) libPend(libBellsColl); return true; }
 function libFreeOne(id, line, o) { var S = libS(); if (S.unp[id] || !libHushLive()) return []; S.unp[id] = 1; if (libH().roll[id] !== 'lost') libSave(id, 'freed'); save(); ev('world:lib:keep:freed:' + id); var s = W.libN && W.libN[id]; if (s && libRoom() === 'ante') { libStandUp(id, s, o); delete W.libN[id]; libRegrid('ante'); }
   return line ? [line] : []; }
@@ -39388,11 +39388,11 @@ function artHushFrame(dt) { var k = artRoom(); if (!k) return false; if (W.artHa
 function artEmptyLines(id) { var t = { iori: 'The front doors are still swinging. A purple card lies on the mat.', daichi: 'A purple glaze brush lies by the table. Nobody is there now.', art_stu: 'A stack of torn zines by the flat files. Kaito\u2019s ink is still wet.', riku: 'The press stands still, half down. Riku\u2019s apron hangs on the handle.', kaede: 'The wheel is still spinning. Nobody is throwing the bowl.', aya: 'The drum throne is empty. Her sticks are snapped on the floor.' }[id];
   return [['', '<p class="dim">' + t + '</p>'], ['aoi', 'We were too slow for ' + artFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* ---- REST in the Kiln Lounge (couch or a machine, once per visit) ---- */
-function artRestUse(kind) { var k = artRoom(); if (!artHushLive() || k !== 'kiln' || W.artRestArm !== 'kiln' || artCards() <= 0) { ev('world:art:rest:skip:' + kind); return false; }
+function artRestUse(kind) { var k = artRoom(); if (!artHushLive() || k !== 'kiln' || W.artRestArm !== 'kiln' || (kind !== 'sit' && artCards() <= 0)) { ev('world:art:rest:skip:' + kind); return false; }
   W.artRestArm = null; var h = artH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:art:rest:' + kind + ':' + h.bells); artHushHud();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third bell. That\u2019s her count-off.' : 'A bell, out in the hall. She\u2019s counting how long we rest.';
   if (typeof comment === 'function') comment([['', '<span class="dim">One Mark off. Out in the hall, a bell rings once.</span>'], ['aoi', t]]); else toast('One Mark off. A bell rings (' + h.bells + '/3).');
-  if (h.bells === 1 && typeof helpTip === 'function') helpTip('artrest', { t: 'Bells', h: '<p>Resting removes a Mark but rings a <b>Bell</b>. At <b>3 Bells</b>, the Count-off comes early and a name is called.</p>' }); /* ch1-script E-1 tip 2 */
+  if (h.bells === 1 && typeof helpTip === 'function') helpTip('artrest', { t: 'Bells', h: '<p>Resting rings a <b>Bell</b>, and removes a Mark if you have one. At <b>3 Bells</b>, the Count-off comes early and a name is called.</p>' }); /* ch1-script E-1 tip 2 */
   if (h.bells >= LIB_HUSH.bellsMax) libPend(artBellsColl); return true; }
 /* the Count-off on the third Bell: off screen, so it only takes the generic students still held (never Kaito, Riku, Kaede or Aya) */
 function artBellsColl() { var h = artH(); if (h.def.coll) return; h.def.coll = 'bells'; var Wd = artAwayHeld(); save(); ev('world:art:bells:coll:' + Wd.length);
@@ -40175,7 +40175,7 @@ function cafHushFrame(dt) { var k = cafRoom(); if (!k) return false; if (W.dlg |
 function cafEmptyLines(id) { var t = { haru: 'A tray sits on the counter, one bite gone.', itsuki: 'The baker\u2019s cap lies by the rack. The dough is still rising.', dock: 'Three pairs of indoor shoes by the van\u2019s back step. Nobody came back for them.' }[id];
   return [['', '<p class="dim">' + t + '</p>'], ['aoi', id === 'dock' ? 'They\u2019re on their way to the gym. We were too slow.' : 'We were too slow for ' + cafFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* ---- REST in the Break Room (sofa or a machine, once per visit) ---- */
-function cafRestUse(kind) { var k = cafRoom(); if (!cafHushLive() || k !== 'staff' || W.cafRestArm !== 'staff' || cafCards() <= 0) { ev('world:cafe:rest:skip:' + kind); return false; }
+function cafRestUse(kind) { var k = cafRoom(); if (!cafHushLive() || k !== 'staff' || W.cafRestArm !== 'staff' || (kind !== 'sit' && cafCards() <= 0)) { ev('world:cafe:rest:skip:' + kind); return false; }
   W.cafRestArm = null; var h = cafH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:cafe:rest:' + kind + ':' + h.bells); cafHushHud();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third bell. That\u2019s the van leaving.' : 'A bell, out in the kitchen. Someone is timing our break.';
   if (typeof comment === 'function') comment([['', '<span class="dim">One ticket off. Out in the kitchen, a bell rings once.</span>'], ['aoi', t]]); else toast('One ticket off. A bell rings (' + h.bells + '/3).');
@@ -40942,11 +40942,11 @@ function raceBuzz(k) { var h = raceH(); AU.play('gong', { gain: 0.4, rate: 0.5 }
 function raceEmptyLines(id) { var t = { rc_kota: 'One locker hangs open. A track shoe inside, laces still tied.', rc_yuma: 'The taps still run. Wet footprints go round the drain. Nobody is walking them.', rc_rei: 'A gap on the rail. A stopwatch in the grass, still running.', rc_shin: 'A gap on the rail. A bib in the grass, number down.', rc_taichi: 'A gap on the rail. One sock in the grass. Nothing else.', yuto: 'The Coach\u2019s chair is pushed back. A stopwatch hangs off the desk by its lanyard, still ticking.' }[id];
   return [['', '<p class="dim">' + t + '</p>'], ['aoi', 'We were too slow for ' + raceFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* ---- REST in the Coach's Office (couch or a machine, once per visit) ---- */
-function raceRestUse(kind) { var k = fldRoom(); if (!raceLive() || k !== 'coach' || W.raceRestArm !== 'coach' || raceCards() <= 0) { ev('world:race:rest:skip:' + kind); return false; }
+function raceRestUse(kind) { var k = fldRoom(); if (!raceLive() || k !== 'coach' || W.raceRestArm !== 'coach' || (kind !== 'sit' && raceCards() <= 0)) { ev('world:race:rest:skip:' + kind); return false; }
   W.raceRestArm = null; var h = raceH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:race:rest:' + kind + ':' + h.bells); raceHud();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third whistle. He\u2019s calling the final heat.' : 'A whistle, out on the track. He\u2019s timing our rest.';
   if (typeof comment === 'function') comment([['', '<span class="dim">One Foul off. Out on the track, a whistle blows once.</span>'], ['aoi', t]]); else toast('One Foul off. A whistle (' + h.bells + '/3).');
-  if (h.bells === 1 && typeof helpTip === 'function') helpTip('racerest', { t: 'Whistles', h: '<p>Resting removes a Foul but blows a <b>Whistle</b>. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.</p>' }); /* ch1-script G-3 tip 2 */
+  if (h.bells === 1 && typeof helpTip === 'function') helpTip('racerest', { t: 'Whistles', h: '<p>Resting blows a <b>Whistle</b>, and removes a Foul if you have one. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.</p>' }); /* ch1-script G-3 tip 2 */
   if (h.bells >= LIB_HUSH.bellsMax) libPend(raceFinalHeat); return true; }
 /* the Final Heat on the third Whistle: off screen, so it takes the held first-years Ryo is not standing with */
 function raceFinalHeat() { var h = raceH(); if (h.def.coll) return; h.def.coll = 'bells'; var k = fldRoom(), Wd = raceHeld().filter(function (q) { return raceAt(q) !== k && !RACE_MOMENT[q]; }); save(); ev('world:race:bells:coll:' + Wd.length);
@@ -41907,7 +41907,7 @@ function gkRollHtml() { var h = gkH(), st = function (q) { return h.roll[q]; }, 
     '<p>Strikes ' + gkCards() + '/3 \u00b7 Buzzers ' + h.bells + '/3. At three strikes, the PA reads a name. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function gkRollCard() { if (!gkLive()) return; var h = gkH(); h.seen = 1; save(); gkHud(); W.dlg = true; scene(null, [['', lnote('THE LIST \u00b7 tonight', gkRollHtml())]], function () { W.dlg = false; }); }
 /* ---- BUZZERS: the Annex machines, once per visit ---- */
-function gymRestUse(kind) { if (!gkLive() || gymRoom() !== 'annex' || W.gkRestArm !== 'annex' || gkCards() <= 0) return false; W.gkRestArm = null; var h = gkH(); h.noise = Math.max(0, h.noise - 1); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); gkHud(); gkFoes(); ev('world:gym:rest:' + kind + ':' + h.bells);
+function gymRestUse(kind) { if (!gkLive() || gymRoom() !== 'annex' || W.gkRestArm !== 'annex' || (kind !== 'sit' && gkCards() <= 0)) return false; W.gkRestArm = null; var h = gkH(); h.noise = Math.max(0, h.noise - 1); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); gkHud(); gkFoes(); ev('world:gym:rest:' + kind + ':' + h.bells);
   if (h.bells >= LIB_HUSH.bellsMax && !h.bellsColl) { h.bellsColl = 1; save(); var id = gkPick(); libPend(function () { W.dlg = true; scene(null, GKH.buzz3(id), function () { W.dlg = false; if (id) gkLose(id, 'buzzer'); }); }); }
   else gkSay('aoi', 'A breather. One strike off. The buzzer counts it.'); return true; }
 /* ---- Gouki down: the tally on the court ---- */
@@ -108038,7 +108038,8 @@ function couchBaseInfo(rid) {
 function couchCanRest(info) {
   if (!info) return { ok: false, mode: 'none' };
   if (info.cleared()) return { ok: true, mode: 'free' };
-  if (info.live() && info.armed() && info.cards() > 0) return { ok: true, mode: 'active' };
+  /* Erik (Jan 2, 2027): a couch rest doesn't need a Card. It still rings the Bell and resets regular guards. */
+  if (info.live() && info.armed()) return { ok: true, mode: 'active' };
   return { ok: false, mode: 'blocked' };
 }
 function couchRestPrompt(run) {
@@ -127489,7 +127490,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Bells (Library)',
         pages: [{ diag: diagramRestMeter('BELLS (LIBRARY)', 'CARD', 'BELL', 'Collection comes early', false), h3: 'Resting rings a Bell',
-          p: 'Resting in the Library removes a Card, but rings a <b>Bell</b>. At <b>3 Bells</b>, the Collection comes early and patrols move in to take students.' }]
+          p: 'Resting in the Library rings a <b>Bell</b>, and removes a Card if you have one. At <b>3 Bells</b>, the Collection comes early and patrols move in to take students.' }]
       };
     }
     if (id === 'tip_artdg') {
@@ -127503,7 +127504,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Bells (Art & Music)',
         pages: [{ diag: diagramRestMeter('BELLS (ART &amp; MUSIC)', 'MARK', 'BELL', 'Count-off comes early', false), h3: 'Resting rings a Bell',
-          p: 'Resting in the Art & Music Wing removes a Mark, but rings a <b>Bell</b>. At <b>3 Bells</b>, the Count-off comes early and a name is called.' }]
+          p: 'Resting in the Art & Music Wing rings a <b>Bell</b>, and removes a Mark if you have one. At <b>3 Bells</b>, the Count-off comes early and a name is called.' }]
       };
     }
     if (id === 'tip_cafedg') {
@@ -127524,7 +127525,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Whistles',
         pages: [{ diag: diagramRestMeter('WHISTLES', 'FOUL', 'WHISTLE', 'Final heat comes early', true), h3: 'Resting blows a Whistle',
-          p: 'Resting in the Sports Storehouse removes a Foul, but blows a <b>Whistle</b>. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.' }]
+          p: 'Resting in the Sports Storehouse blows a <b>Whistle</b>, and removes a Foul if you have one. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.' }]
       };
     }
     if (id === 'tip_gymdg') {
@@ -127623,7 +127624,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Safe Room',
         pages: [{ diag: diagramSafeRoom(), h3: 'Safe inside',
-          p: 'Nobody follows you in here.<br><br>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.<br><br>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.' }]
+          p: 'Nobody follows you in here.<br><br>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.<br><br>While the base’s boss is still around, resting also sets off an alarm, and removes one of their alert marks if you have any.' }]
       };
     }
     if (id === 'tip_c2counter') {

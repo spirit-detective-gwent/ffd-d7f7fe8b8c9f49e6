@@ -72,15 +72,144 @@ OBSERVE = r"""() => {
   window.__bellObserver=mo;
 }"""
 
+GUARDS = {
+    'lib': (['hall0', 'hall1'], ['peri_ev', 'mini_mb_lib', 'mb_lib']),
+    'art': (['alobby0', 'aclay0'], ['band_ev', 'ref', 'mini_mb_art', 'mb_art']),
+    'cafe': (['cline0', 'ckitchen0', 'gcooler'], ['ref', 'mini_mb_cafe', 'mb_cafe']),
+    'field': (['fbay0', 'flockers0'], ['ref', 'mini_mb_field', 'mb_field']),
+    'gym': (['gfoyer0', 'gconcourse0'], ['ref', 'mini_gym', 'gouki']),
+}
+
+def extra_cases(browser, report, failures):
+    """Active-base rests at 0 and 1 token, plus the third alarm from 0 tokens."""
+    special = {
+        'lib': r'Far off, a bell rings once|Third bell',
+        'art': r'Out in the hall, a bell rings once|Third bell',
+        'cafe': r'Out in the kitchen, a bell rings once|Third bell',
+        'field': r'Out on the track, a whistle blows once|Third whistle',
+        'gym': r'The buzzer counts it',
+    }
+    for room,(base,getter,arm,armv,boss,word) in ROOMS.items():
+        ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1)
+        page=ctx.new_page()
+        errors=[]
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        page.clock.install()
+        try:
+            V.setup(page,room)
+            page.clock.pause_at(page.evaluate("Date.now()")/1000+1)
+            page.evaluate("() => {window.FFF_NATIVE_TO=(fn,ms)=>window.setTimeout(fn,ms);window.FFF_COMMENT_MS=250;}")
+            cases=[('zero cards',0,0),('one card',1,0)]
+            if room!='dl_safeB':cases.append(('zero cards third alarm',0,2))
+            for mode,cards,bells in cases:
+                regular,keep=GUARDS[base]
+                page.evaluate("""c => {
+                  const A=WORLD_API,T=A.couchTestX,W=T.W(),S=T.SAVE();
+                  A.sitClearX();
+                  S.chapter=1;S.ch1=0;S.mb=S.mb||{};S.gouki=0;
+                  delete S.mb.mb_lib;delete S.mb.mb_art;delete S.mb.mb_cafe;delete S.mb.mb_field;
+                  for(const b of ['mb_lib','mb_art','mb_cafe','mb_field']) if(b!==c.boss) S.mb[b]=1;
+                  if(c.base!=='gym') S.gouki=1;
+                  S.mb['mini_mb_'+c.base]=1;
+                  const o=T[c.getter]();
+                  o.hush={on:1,seen:1,noise:c.cards,bells:c.bells,roll:{},def:{},calm:{},found:{}};
+                  S.sit={};W.sitMem={};window.STORY.bond(S).path='fierce';
+                  S.tips=Object.assign(S.tips||{},{howto:1,libdg:1,safe:1,safe_rest:1,librest:1,artrest:1,racerest:1});
+                  A.sitGoX(c.room);
+                }""",dict(room=room,base=base,boss=boss,getter=getter,cards=cards,bells=bells))
+                page.clock.run_for(1200)
+                before=page.evaluate("""c => {
+                  const A=WORLD_API,T=A.couchTestX,W=T.W(),S=T.SAVE(),o=T[c.getter]();
+                  A.sitClearX();
+                  W.dlg=false;W.scr=0;W.cut=false;W.busy=false;W.fading=false;W._couchPromptOpen=0;W.libP=[];W.pend=[];
+                  const d=document.getElementById('wdlg');if(d)d.className='';
+                  if(window.commentHide)window.commentHide();
+                  S.hp=10;W[c.arm]=c.armv;
+                  o.hush.noise=c.cards;o.hush.bells=c.bells;
+                  o.f={};o.rf={};
+                  c.regular.concat(c.keep).forEach(k=>{o.f[k]=1;o.rf[k]=1;});
+                  window.__extraAudio=[];
+                  const audio=window.AUDIO;
+                  if(audio && typeof audio.play==='function' && !audio.__extraWrapped){
+                    const orig=audio.play;
+                    audio.play=function(){window.__extraAudio.push(String(arguments[0]));return orig.apply(this,arguments);};
+                    audio.__extraWrapped=true;
+                  }
+                  window.__extraFade=false;
+                  window.__extraFadeObs && window.__extraFadeObs.disconnect();
+                  window.__extraFadeObs=new MutationObserver(()=>{if(document.getElementById('hrfade'))window.__extraFade=true;});
+                  window.__extraFadeObs.observe(document.documentElement,{childList:true,subtree:true});
+                  return {noise:o.hush.noise,bells:o.hush.bells,can:T.couchCanRest(T.couchBaseInfo(c.room))};
+                }""",dict(room=room,getter=getter,arm=arm,armv=armv,cards=cards,bells=bells,regular=regular,keep=keep))
+                page.evaluate(OBSERVE)
+                page.evaluate("() => WORLD_API.sitTapX()")
+                page.clock.run_for(350)
+                prompt=page.locator('#wdlg').inner_text()
+                page.locator('#wdlg button',has_text='Rest').dispatch_event('click')
+                finished=False
+                for _ in range(160):
+                    page.clock.run_for(100)
+                    st=page.evaluate("""() => {window.__bellScan();if(document.getElementById('hrfade'))window.__extraFade=true;
+                      const s=WORLD_API.couchTestX.W().sit;return s?{done:!!s.restDone,resting:!!s.resting}:null;}""")
+                    if st and st['done'] and not st['resting']:
+                        finished=True;break
+                for _ in range(15):
+                    page.clock.run_for(100)
+                    page.evaluate("() => window.__bellScan()")
+                after=page.evaluate("""getter => {
+                  const T=WORLD_API.couchTestX,W=T.W(),S=T.SAVE(),o=T[getter](),h=o.hush;
+                  return {noise:h.noise,bells:h.bells,hp:S.hp,max:T.MAXHP(),f:Object.keys(o.f||{}),rf:Object.keys(o.rf||{}),
+                    mb:S.mb||{},gouki:!!S.gouki,fade:!!window.__extraFade,armed:T.couchBaseInfo(W.inside&&W.inside.id)?T.couchBaseInfo(W.inside.id).armed():null,
+                    collection:!!(h.def&&h.def.coll)||!!h.bellsColl||!!W.libPend,
+                    audio:window.__extraAudio,texts:window.__bellScan()};
+                }""",getter)
+                problems=[]
+                if 'Not now' not in prompt:problems.append('unexpected prompt: '+prompt)
+                if not finished or after['hp']!=after['max']:problems.append(f"rest incomplete: finished={finished}, hp={[after['hp'],after['max']]}")
+                if not after['fade']:problems.append('no fade')
+                expected_cards=0 if cards==0 else cards-1
+                if after['noise']!=expected_cards:problems.append(f"cards {cards} -> {after['noise']}, expected {expected_cards}")
+                if after['bells']!=min(3,bells+1):problems.append(f"bells {bells} -> {after['bells']}, expected {min(3,bells+1)}")
+                for k in regular:
+                    if k in after['f']:problems.append('regular guard not reset: '+k)
+                    if base!='gym' and k in after['rf']:problems.append('regular refill guard not reset: '+k)
+                for k in keep:
+                    if k not in after['f']:problems.append('non-regular guard reset: '+k)
+                    if k not in after['rf']:problems.append('non-regular refill guard reset: '+k)
+                if not after['mb'].get('mini_mb_'+base):problems.append('sub-boss defeat flag reset')
+                if (boss and after['mb'].get(boss)) or (base=='gym' and after['gouki']):problems.append('boss state changed')
+                for other in ['mb_lib','mb_art','mb_cafe','mb_field']:
+                    if other!=boss and not after['mb'].get(other):problems.append('other boss defeat flag reset: '+other)
+                if base!='gym' and not after['gouki']:problems.append('other boss defeat flag reset: gouki')
+                shown=' | '.join(t['text'] for t in after['texts'])
+                if not re.search(special[base],shown,re.I):
+                    # Gym's third buzzer opens its own scene.
+                    if not (base=='gym' and bells==2 and after['collection']):
+                        problems.append('alarm text missing')
+                if bells==2 and not after['collection']:problems.append('third alarm consequence missing')
+                if bells<2 and after['collection']:problems.append('alarm consequence triggered early')
+                report.append(dict(room=room,mode=mode,before=before,after=after,problems=problems))
+                print(('FAIL ' if problems else 'PASS ')+f"{room} {mode}: {base} cards {cards} -> {after['noise']}, bells {bells} -> {after['bells']}, hp 10 -> {after['hp']}, audio {sorted(set(after['audio']))}",flush=True)
+                for pr in problems:print('  '+pr,flush=True)
+                failures.extend(f'{room} {mode}: {pr}' for pr in problems)
+        except Exception as e:
+            failures.append(f'{room} extra: {e}')
+            print('FAIL',room,'extra',str(e)[:1200],flush=True)
+        for e in errors:
+            failures.append(f'{room} extra: page error: {e}')
+            print('FAIL page error',room,e,flush=True)
+        ctx.close()
+
 def run():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--json',help='Write observed rest-flow text to this file')
+    ap.add_argument('--extra-only',action='store_true',help='Run only the 0-token, 1-token and third-alarm cases')
     args=ap.parse_args()
     failures=[]
     report=[]
     with sync_playwright() as p:
         browser=p.chromium.launch()
-        for room,(base,getter,arm,armv,boss,word) in ROOMS.items():
+        for room,(base,getter,arm,armv,boss,word) in ([] if args.extra_only else ROOMS.items()):
             ctx=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=1)
             page=ctx.new_page()
             errors=[]
@@ -204,6 +333,7 @@ def run():
                 failures.append(f'{room}: page error: {e}')
                 print('FAIL page error',room,e,flush=True)
             ctx.close()
+        extra_cases(browser,report,failures)
         browser.close()
     if args.json:
         with open(args.json,'w') as f:json.dump(report,f,ensure_ascii=False,indent=2)

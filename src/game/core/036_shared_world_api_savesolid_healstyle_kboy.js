@@ -2162,7 +2162,8 @@ function couchBaseInfo(rid) {
 function couchCanRest(info) {
   if (!info) return { ok: false, mode: 'none' };
   if (info.cleared()) return { ok: true, mode: 'free' };
-  if (info.live() && info.armed() && info.cards() > 0) return { ok: true, mode: 'active' };
+  /* Erik (Jan 2, 2027): a couch rest doesn't need a Card. It still rings the Bell and resets regular guards. */
+  if (info.live() && info.armed()) return { ok: true, mode: 'active' };
   return { ok: false, mode: 'blocked' };
 }
 function couchRestPrompt(run) {
