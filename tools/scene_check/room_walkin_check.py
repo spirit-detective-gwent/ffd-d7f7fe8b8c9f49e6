@@ -28,6 +28,8 @@ RETIRED = {
     'dh_field': 'old Storehouse corridor: dgEnter sends the Storehouse doors to sf_bay',
     'dr_field': 'old Storehouse deep room: only reached from dh_field via dgDeep',
     'dr_gym': 'old Gym room: dgEnter sends the gym doors to gy_foyer / gy_side',
+    'c2_nq_boat': 'retired Ch2 filler door: goneSync removes s2_e_boat whenever QM.on() (nailsRun || jinRun), the same state roomOpen() requires',
+    'c2_nq_gar': 'retired Ch2 filler door: goneSync removes s2_e_gar whenever QM.on() (nailsRun || jinRun), the same state roomOpen() requires',
 }
 
 CH2_STREETS = {
@@ -289,7 +291,7 @@ PREP_OUTSIDE = r"""(function(arg){
     "arrive gymIn cliIn genji sumire reveal punkGone talis turf_neon turf_bridge turf_alley seal_arcade seal_game seal_sento seal_depot roofMet".split(' ').forEach(function(k){ s.e[k] = 1; });
     s.e.eveBmFin = 1;
     if(arg.spotId === 'lk_tower' || arg.parent.indexOf('c2_gw_') === 0){
-      "c2sRep roam called c2lMap hbDone huntOn banL2 banL3 solo ckSlip roofTold".split(' ').forEach(function(k){ s.e[k] = 1; });
+      "c2sRep roam called c2lMap hbDone huntOn banL2 banL3 banRe solo ckSlip roofTold".split(' ').forEach(function(k){ s.e[k] = 1; });
       ['arcade','game','sento','depot'].forEach(function(k){ s.e['seal_'+k] = 1; s.e['sealIn_'+k] = 1; });
       s.e.gw = {seen:{}, keys:{cardA:1, cardB:1, freight:1, gauge:1, express:1}, look:{}, 'in':1};
       s.e.bossWon = 0; s.e.ch2done = 0;
@@ -306,6 +308,11 @@ PREP_OUTSIDE = r"""(function(arg){
       delete s.e.run_fac;
       (arg.quests || []).forEach(function(q){ s.q[q] = 9; });
       s.q.cq2_s2_waga = 9;
+    } else if(arg.to === 'c2_j6_ckoff'){
+      // Town staff door j6_e_ckoff opens on Jin's route (on Nails' route it is bolted from inside)
+      s.e.bossWon = 0; s.e.ch2done = 0;
+      s.e.run_fac = 'neo';
+      (arg.quests || []).forEach(function(q){ s.q[q] = 9; });
     } else {
       // Nails' run, after the rebuilt depot and the Neon strip are open, before Kagero.
       // Crews hold some inner doors until Kagero falls; those rooms use the post-Kagero flag below.
@@ -324,6 +331,18 @@ PREP_OUTSIDE = r"""(function(arg){
         s.q.cq2_s2_jin = 3;
         s.e.jb = s.e.jb || {heat:0, sirens:0, took:0, bq:0, lore:{}}; s.e.jb.bq = 4;
       }
+      if(arg.to === 'c2_j6_karaV'){
+        // Karaoke VIP Booth 4 opens while Jin's quest is at stage 'ramen' (vipLive())
+        delete s.e.seal_game;
+        s.e.nq = s.e.nq || {}; s.e.nq.jin = s.e.nq.jin || {}; s.e.nq.jin.st = 'ramen';
+        s.q.cq2_s2_jin = 1;
+      }
+      if(arg.to === 'c2_j6_hhall'){
+        // Hotel Chuo 7F lift opens while Jin's quest is at stage 'kara' (at('kara'))
+        delete s.e.seal_game;
+        s.e.nq = s.e.nq || {}; s.e.nq.jin = s.e.nq.jin || {}; s.e.nq.jin.st = 'kara';
+        s.q.cq2_s2_jin = 2;
+      }
       // Keys a player has picked up by the time these doors open
       s.e.nqW = s.e.nqW || {}; s.e.nqW.uKey = 1;
       s.e.nsShrine = s.e.nsShrine || {}; s.e.nsShrine.depot = 1;
@@ -333,6 +352,7 @@ PREP_OUTSIDE = r"""(function(arg){
       s.e.gw.keys = Object.assign({}, s.e.gw.keys || {}, {cardA:1, cardB:1, freight:1, gauge:1, express:1});
     }
     s.f.punk1 = 1; s.f.bouncer1 = 1;
+    if(arg.to === 'c2_j6_ckoff'){ SAVE.mb = Object.assign(SAVE.mb || {}, { c2_boss: 1 }); }
     s.e.ns = Object.assign({}, s.e.ns || {}, {cl:{key_cold:1, key_loft:1, key_lift:1, endo:1, kenta:'out', six:1, rag:1}});
     s.e.nq = Object.assign({}, s.e.nq || {}, {udon:1, fin:1, won:{x3:1}});
     s.e.n13corner = 1;
@@ -468,7 +488,13 @@ FIND_DOOR_TAP = _inject_world_screen(r"""(function(arg){
   var tags = W.tagL || [];
   var match = null;
   if(arg.exitMode){
-    match = tags.find(function(t){
+    if(arg.spotId){
+      match = tags.find(function(t){
+        var k = String(t.key || '');
+        return k === arg.spotId || k.split(':').pop() === arg.spotId;
+      });
+    }
+    if(!match) match = tags.find(function(t){
       var k = String(t.key || '').split(':').pop();
       return /^(exit|out|leave)$|_(exit|out)$/.test(k) || t.key === 'club:exit';
     });
@@ -671,6 +697,10 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
     edges.append({'from': 'c2_town', 'to': 'c2_depot', 'spotId': 'lk_depot', 'at': None, 'thr': None, 'kind': 'doors_table', 'ch': 2})
     # Club staff door is the tag club:staff at the north wall of c2_club
     edges.append({'from': 'c2_club', 'to': 'c2_ckback', 'spotId': 'staff', 'at': [300, 180], 'thr': [250, 46, 350, 98], 'kind': 'tag', 'ch': 2})
+    # Arcade back door is added dynamically on Ch2 entry
+    edges.append({'from': 'c2_arcade', 'to': 'c2_ns_nback', 'spotId': 'ns_back_door', 'at': [3396, 224], 'thr': [3342, 66, 3450, 255], 'kind': 'spot', 'ch': 2})
+    # Club Kitsune town staff door (open on Jin's route)
+    edges.append({'from': 'c2_town', 'to': 'c2_j6_ckoff', 'spotId': 'j6_e_ckoff', 'at': [3226, 1626], 'thr': [3196, 1500, 3256, 1584], 'kind': 'spot', 'ch': 2})
 
     # BFS from outdoor/street roots to find shortest entry edge (parent, spotId, ...) for every interior
     adj = {}
@@ -751,23 +781,14 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
             else:
                 await pg.touchscreen.tap(tap['x'], tap['y'])
                 entered_id = None
-                for _ in range(8):
+                for _ in range(20):
                     await g.advance(6)
                     st = await g.call(room_doors_check.STATE)
                     if st.get('room') == rid:
                         entered_id = rid
                         break
-                    if st.get('line'):
-                        btn = await pg.evaluate("""()=>{
-                          var d = document.querySelector('#wdlg.on');
-                          if(!d) return null;
-                          var b = d.querySelector('button');
-                          if(!b) return null;
-                          var r = b.getBoundingClientRect();
-                          return r.width > 0 ? {x: r.left + r.width/2, y: r.top + r.height/2} : null;
-                        }""")
-                        if btn:
-                            await pg.touchscreen.tap(btn['x'], btn['y'])
+                    if st.get('line') or await g.call('!!document.querySelector("#wdlg.on")'):
+                        await dismiss_modals(pg, g)
                 if entered_id != rid:
                     st = await g.call(room_doors_check.STATE)
                     errors.append(f"tap ({tap['kind']} {edge['spotId']} @{int(tap['x'])},{int(tap['y'])}) landed in {st.get('room') or 'outdoor'} instead of {rid} (parent={prep.get('parentActual')})")
@@ -830,7 +851,7 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
                 if extap:
                     await pg.touchscreen.tap(extap['x'], extap['y'])
                     exited = False
-                    for _ in range(8):
+                    for _ in range(16):
                         await g.advance(6)
                         st2 = await g.call(room_doors_check.STATE)
                         if st2.get('room') != rid:
