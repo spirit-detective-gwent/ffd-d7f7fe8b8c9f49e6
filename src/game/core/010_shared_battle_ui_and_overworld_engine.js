@@ -13544,6 +13544,8 @@ function encounter(p, n) { if (W.u1WinHold) return;
   if (p.amb) { sx = p.x; sy = p.y + 10; }
   if (!p.amb && Math.hypot(sx - r.x, sy - r.y) < 60) { sx = r.x; sy = r.y - 120; if (!walkableAt(sx, sy)) sy = r.y + 120; }
   bubble('!'); AU.play('select');
+  /* Enemy reaches Ryo: the approved player-hurt hit (hurtOf(0) + hit) leads into the battle. */
+  try { var _eh = typeof hurtOf === 'function' ? hurtOf(0) : null; if (_eh) AU.play(_eh, { gain: 0.85 }); AU.play('hit', { gain: 0.95, rate: 0.66 }); } catch (eEH) {}
   r.dir = Math.abs(sx - r.x) > Math.abs(sy - r.y) ? (sx < r.x ? 1 : 2) : (sy < r.y ? 3 : 0);
   rdyOn(r, r.dir); if (W.aoi && W.aoi.el.style.visibility !== 'hidden') rdyOn(W.aoi, dirTo(W.aoi, sx, sy)); // v4.26: both drop into their attack-ready stance while the bullies come in
   grp.forEach(function (id, i) {
@@ -14001,34 +14003,62 @@ function entryV3(done) {
   try { snapMap(snap, dpr); } catch (x) { ev('world:entry:v3:snapfail'); }
   Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) delete SWC[k]; });
 
-  /* Impact focus point (CSS px), computed BEFORE clearing #wv zoom */
+  /* Impact = midpoint between Ryo and the nearest foe, in viewport CSS px, BEFORE clearing #wv zoom.
+     Mockup build_v2 contact = (172, 498), the collision point of the sting-zoomed freeze. */
   var ox = w * 0.5, oy = h * 0.55, curZ = 1;
   try {
     var wvEl = document.getElementById('wv');
-    if (wvEl) curZ = parseFloat(getComputedStyle(wvEl).scale) || 1;
-    if (W.ambSg && W.ambSg.ox != null && W.ambSg.oy != null) {
-      ox = W.ambSg.ox; oy = W.ambSg.oy;
-    } else if (W.ryo && W.ryo.el) {
-      var rr = W.ryo.el.getBoundingClientRect();
-      var fe = W.foes && W.foes[0] && W.foes[0].s && W.foes[0].s.el ? W.foes[0].s.el.getBoundingClientRect() : null;
-      ox = fe ? (rr.left + rr.width * 0.5 + fe.left + fe.width * 0.5) * 0.5 : (rr.left + rr.width * 0.5);
-      oy = fe ? (rr.top + rr.height * 0.45 + fe.top + fe.height * 0.45) * 0.5 : (rr.top + rr.height * 0.45);
+    if (wvEl) { var zs = parseFloat(getComputedStyle(wvEl).scale); if (zs > 0) curZ = zs; }
+    var rr = W.ryo && W.ryo.el ? W.ryo.el.getBoundingClientRect() : null;
+    var best = null, bestD = 1e9;
+    if (rr && W.foes) W.foes.forEach(function (f) {
+      if (!f || !f.s || !f.s.el || !f.s.el.offsetWidth) return;
+      var fr0 = f.s.el.getBoundingClientRect();
+      var dd = Math.hypot(fr0.left - rr.left, fr0.top - rr.top);
+      if (dd < bestD) { bestD = dd; best = fr0; }
+    });
+    if (rr) {
+      var rcx = rr.left + rr.width * 0.5, rcy = rr.top + rr.height * 0.45;
+      if (best) { ox = (rcx + best.left + best.width * 0.5) * 0.5; oy = (rcy + best.top + best.height * 0.45) * 0.5; }
+      else { ox = rcx; oy = rcy; }
     }
   } catch (eOx) {}
-  ox = Math.max(w * 0.22, Math.min(w * 0.78, ox));
-  oy = Math.max(h * 0.22, Math.min(h * 0.78, oy));
+  ox = Math.max(0, Math.min(w, ox));
+  oy = Math.max(0, Math.min(h, oy));
+
+  /* Mockup freeze is the captured frame at the tightest sting zoom, #wv = 1.95 (run2/capture.json at freeze_t 1.69).
+     Bring the frozen frame up to that same source zoom, about the impact point. */
+  var SRC_Z = 1.95;
+  var preZ = curZ < SRC_Z ? SRC_Z / curZ : 1;
 
   var wrap = document.createElement('div');
   wrap.id = 'wswirl';
   wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0c0e14;pointer-events:auto;touch-action:none;';
   var stage = document.createElement('div');
-  stage.style.cssText = 'position:absolute;inset:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,filter;';
-  snap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
-  stage.appendChild(snap);
+  stage.style.cssText = 'position:absolute;inset:0;';
+  var out = document.createElement('canvas');
+  out.width = snap.width; out.height = snap.height;
+  out.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+  stage.appendChild(out);
+  /* HUD stays through the freeze and push, as in the mockup capture, and follows the same zoom. */
+  var hudClone = null;
+  try {
+    var hudSrc = document.getElementById('whud');
+    if (hudSrc && getComputedStyle(hudSrc).visibility !== 'hidden' && getComputedStyle(hudSrc).display !== 'none') {
+      hudClone = hudSrc.cloneNode(true);
+      hudClone.removeAttribute('id'); hudClone.classList.add('wswirlHud');
+      hudClone.style.position = 'absolute'; hudClone.setAttribute('id', 'whud');
+      hudClone.style.left = '0px'; hudClone.style.right = '0px'; hudClone.style.top = '0px';
+      hudClone.style.pointerEvents = 'none';
+      hudClone.style.transformOrigin = '0 0';
+      var srcCv = hudSrc.querySelectorAll('canvas'), dstCv = hudClone.querySelectorAll('canvas');
+      for (var ci = 0; ci < srcCv.length; ci++) { try { dstCv[ci].width = srcCv[ci].width; dstCv[ci].height = srcCv[ci].height; dstCv[ci].getContext('2d').drawImage(srcCv[ci], 0, 0); } catch (eC) {} }
+      stage.appendChild(hudClone);
+    }
+  } catch (eHud) {}
   wrap.appendChild(stage);
   document.body.appendChild(wrap);
 
-  /* Now that the frozen snapshot covers the viewport, silently clear #wv zoom underneath (no pull-back). */
   if (typeof ambStingEnd === 'function') ambStingEnd(false);
   if (typeof encCamUnlock === 'function') encCamUnlock();
   try { var _wv = document.getElementById('wv'); if (_wv) { _wv.style.transformOrigin = ''; _wv.style.scale = ''; _wv.style.translate = ''; } } catch (eWv) {}
@@ -14041,60 +14071,89 @@ function entryV3(done) {
   var SWAP_MS = FREEZE_MS + PUSH_MS;
   var XFADE_END = SWAP_MS + XFADE_MS;
   var TOTAL_MS = XFADE_END + SETTLE_MS;
-  /* Cap extra push zoom if #wv was already zoomed very tight so sprites stay clean */
-  var maxAdd = curZ > 1.7 ? Math.max(0.22, 0.42 * (1.7 / curZ)) : 0.42;
+  var ZPUSH = 1.42;
 
-  /* Lightweight GPU-composited layers for RGB split (freeze only) and radial zoom blur (push only) */
-  var rgbR = null, rgbB = null, blur1 = null, blur2 = null, blur3 = null, flashEl = null;
-  var canvases = [snap];
-  function mkCopy(tint) {
-    var c = document.createElement('canvas');
-    c.width = snap.width; c.height = snap.height;
-    var g = c.getContext('2d');
-    g.drawImage(snap, 0, 0);
-    if (tint) {
-      g.globalCompositeOperation = 'multiply';
-      g.fillStyle = tint;
-      g.fillRect(0, 0, c.width, c.height);
+  var og = out.getContext('2d');
+  var tmp = document.createElement('canvas');
+  tmp.width = snap.width; tmp.height = snap.height;
+  var tg = tmp.getContext('2d');
+  var canvases = [snap, out, tmp];
+
+  /* build_v2 zoom_about: keep the focus fixed, clamp the crop inside the image. Coordinates in CSS px. */
+  function zoomParams(z) {
+    var x0 = ox - ox / z, y0 = oy - oy / z;
+    x0 = Math.max(0, Math.min(w - w / z, x0));
+    y0 = Math.max(0, Math.min(h - h / z, y0));
+    return [x0, y0];
+  }
+  function drawZoom(g, img, z) {
+    var p = zoomParams(z);
+    g.setTransform(dpr * z, 0, 0, dpr * z, -p[0] * dpr * z, -p[1] * dpr * z);
+    g.drawImage(img, 0, 0, w, h);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  /* build_v2 radial_blur: 11 samples of zoom_about(im, 1 + amount*i/10, focus), averaged. */
+  function render(z, radial) {
+    var src = snap, zz = z * preZ;
+    if (radial > 0.004) {
+      tg.setTransform(1, 0, 0, 1, 0, 0); tg.clearRect(0, 0, tmp.width, tmp.height);
+      drawZoom(tg, snap, zz);
+      src = tmp; zz = 1;
+      var base = src;
+      og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, out.width, out.height);
+      for (var i = 0; i < 11; i++) {
+        var s = 1 + radial * (i / 10);
+        og.globalAlpha = 1 / (i + 1);
+        drawZoom(og, base, s);
+      }
+      og.globalAlpha = 1;
+    } else {
+      og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, out.width, out.height);
+      drawZoom(og, src, zz);
     }
-    canvases.push(c);
+    if (hudClone) {
+      var hz = (radial > 0.004 ? 1 : zz);
+      var hp = zoomParams(z * preZ);
+      /* HUD follows the camera zoom; radial samples are not applied to the DOM clone. */
+      hudClone.style.transform = 'translate(' + (-hp[0] * z * preZ).toFixed(2) + 'px,' + (-hp[1] * z * preZ).toFixed(2) + 'px) scale(' + (z * preZ).toFixed(4) + ')';
+    }
+  }
+
+  /* build_v2 chroma: roll R by +px, B by -px, weighted clip(1 - dist/280, 0.25, 1) near the hit. */
+  var chromaCache = {};
+  function chromaOf(px) {
+    px = Math.round(px);
+    if (chromaCache[px]) return chromaCache[px];
+    var c = document.createElement('canvas'); c.width = snap.width; c.height = snap.height;
+    var g = c.getContext('2d'); g.drawImage(snap, 0, 0);
+    var im = g.getImageData(0, 0, c.width, c.height), d = im.data, src = new Uint8ClampedArray(d);
+    var Wd = c.width, Hd = c.height, sh = Math.round(px * dpr);
+    for (var y = 0; y < Hd; y++) for (var x = 0; x < Wd; x++) {
+      var i = (y * Wd + x) * 4;
+      var xr = ((x - sh) % Wd + Wd) % Wd, xb = ((x + sh) % Wd + Wd) % Wd;
+      var dx = x / dpr - ox, dy = y / dpr - oy;
+      var wt = Math.max(0.25, Math.min(1, 1 - Math.sqrt(dx * dx + dy * dy) / 280));
+      var r = src[(y * Wd + xr) * 4], b = src[(y * Wd + xb) * 4 + 2];
+      d[i] = src[i] * (1 - wt) + r * wt;
+      d[i + 2] = src[i + 2] * (1 - wt) + b * wt;
+    }
+    g.putImageData(im, 0, 0);
+    chromaCache[px] = c; canvases.push(c);
     return c;
   }
+
+  var flashEl = null;
   if (!reduced) {
-    var maskCss = 'radial-gradient(circle at ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px,rgba(0,0,0,1) 0%,rgba(0,0,0,0.25) 280px)';
-    rgbR = mkCopy('#ff7878');
-    rgbR.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0.24;-webkit-mask-image:' + maskCss + ';mask-image:' + maskCss + ';will-change:transform;';
-    rgbB = mkCopy('#78b8ff');
-    rgbB.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0.24;-webkit-mask-image:' + maskCss + ';mask-image:' + maskCss + ';will-change:transform;';
-    stage.appendChild(rgbR);
-    stage.appendChild(rgbB);
-
-    blur1 = mkCopy(null);
-    blur1.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,opacity;';
-    blur2 = mkCopy(null);
-    blur2.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,opacity;';
-    blur3 = mkCopy(null);
-    blur3.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,opacity;';
-    stage.appendChild(blur1);
-    stage.appendChild(blur2);
-    stage.appendChild(blur3);
-
     flashEl = document.createElement('div');
     flashEl.style.cssText = 'position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0;';
     wrap.appendChild(flashEl);
   }
 
-  var t0 = performance.now(), fired = false, dead = false, raf = 0, freezeFrame = 0, rgbCleared = false, wrapRemoved = false;
-  var FLASH_OP = [0.38, 0.28, 0.18];
-  var RGB_PX = [3, 3, 2, 1, 1, 1];
+  var t0 = performance.now(), fired = false, dead = false, raf = 0, wrapRemoved = false, lastChroma = -1;
   var gameEl = document.getElementById('game');
-
   function clearGameStyle() {
     if (!gameEl) return;
-    gameEl.style.transform = '';
-    gameEl.style.transformOrigin = '';
-    gameEl.style.filter = '';
-    gameEl.style.willChange = '';
+    gameEl.style.transform = ''; gameEl.style.transformOrigin = ''; gameEl.style.filter = ''; gameEl.style.willChange = '';
   }
   function dropCanvases() {
     for (var i = 0; i < canvases.length; i++) { try { canvases[i].width = 0; canvases[i].height = 0; } catch (e) {} }
@@ -14130,38 +14189,34 @@ function entryV3(done) {
   }
   var guard = setTimeout(function () { if (!dead) { ev('world:entry:v3:stuck'); kill(true); } }, TOTAL_MS + 900);
 
+  function easeOut(u, p) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, p); }
+
   function fr() {
     if (dead) return;
     var el = performance.now() - t0;
     if (!reduced && el < FREEZE_MS) {
-      if (flashEl) flashEl.style.opacity = freezeFrame < 3 ? String(FLASH_OP[freezeFrame]) : '0';
-      var dx = RGB_PX[Math.min(RGB_PX.length - 1, freezeFrame)];
-      if (rgbR) rgbR.style.transform = 'translate3d(' + dx + 'px,0,0)';
-      if (rgbB) rgbB.style.transform = 'translate3d(' + (-dx) + 'px,0,0)';
-      freezeFrame++;
-    } else if (!reduced && el < SWAP_MS) {
-      if (!rgbCleared) {
-        rgbCleared = true;
-        if (flashEl && flashEl.parentNode) flashEl.remove();
-        if (rgbR && rgbR.parentNode) { try { rgbR.width = 0; rgbR.height = 0; } catch (e) {} rgbR.remove(); }
-        if (rgbB && rgbB.parentNode) { try { rgbB.width = 0; rgbB.height = 0; } catch (e) {} rgbB.remove(); }
+      /* 6 frames over ~200 ms: flash 0.38, 0.28, 0.18 on the first 3; chroma 3, 2.6, 2.2 then 1.2 */
+      var fi = Math.min(5, Math.floor(el / (FREEZE_MS / 6)));
+      if (flashEl) flashEl.style.opacity = fi < 3 ? String(0.38 - 0.10 * fi) : '0';
+      var px = fi < 3 ? 3 - fi * 0.4 : 1.2;
+      if (px !== lastChroma) {
+        lastChroma = px;
+        var saved = snap;
+        snap = chromaOf(px);
+        render(1, 0);
+        snap = saved;
       }
+    } else if (!reduced && el < SWAP_MS) {
+      if (flashEl && flashEl.parentNode) flashEl.remove();
       var u = Math.max(0, Math.min(1, (el - FREEZE_MS) / PUSH_MS));
-      var z = 1 + maxAdd * Math.pow(u, 2.4);
-      var blurK = Math.min(1, u * 1.15);
-      stage.style.transform = 'scale(' + z.toFixed(4) + ')';
-      stage.style.filter = 'blur(' + (4.5 * blurK).toFixed(2) + 'px)';
-      if (blur1) { blur1.style.opacity = (0.26 * blurK).toFixed(3); blur1.style.transform = 'scale(' + (1 + (z - 1) * 0.05).toFixed(4) + ')'; }
-      if (blur2) { blur2.style.opacity = (0.20 * blurK).toFixed(3); blur2.style.transform = 'scale(' + (1 + (z - 1) * 0.11).toFixed(4) + ')'; }
-      if (blur3) { blur3.style.opacity = (0.14 * blurK).toFixed(3); blur3.style.transform = 'scale(' + (1 + (z - 1) * 0.18).toFixed(4) + ')'; }
+      var z = 1 + (ZPUSH - 1) * Math.pow(u, 2.4);
+      var b = 0.55 * easeOut(u / 0.72, 1.4);
+      render(z, b);
     } else if (el < XFADE_END) {
       if (!fired) fireMatch();
       var uX = Math.max(0, Math.min(1, (el - SWAP_MS) / XFADE_MS));
       var sm = uX * uX * (3 - 2 * uX);
-      if (!reduced) {
-        var zX = (1 + maxAdd) + 0.024 * uX;
-        stage.style.transform = 'scale(' + zX.toFixed(4) + ')';
-      }
+      if (!reduced) render(ZPUSH + 0.03 * uX, 0.55);
       wrap.style.opacity = String(Math.max(0, 1 - sm).toFixed(3));
     } else if (el < TOTAL_MS) {
       if (!fired) fireMatch();
@@ -14180,6 +14235,8 @@ function entryV3(done) {
     }
     raf = root.requestAnimationFrame(fr);
   }
+  render(1, 0);
+  if (!reduced && flashEl) flashEl.style.opacity = '0.38';
   raf = root.requestAnimationFrame(fr);
 }
 function swirl(done) { if (W._bossCamUntilSwirl) { W._bossCamUntilSwirl = 0; try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (eS) {} if (typeof libBossCamOff === 'function') libBossCamOff(true); }
