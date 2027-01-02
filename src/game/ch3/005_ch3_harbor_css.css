@@ -1,0 +1,12 @@
+/* v6.0 Chapter Three: procedural harbor cover (steam vents, tarp stacks, breakwater fog) */
+#world .c3cov{position:absolute;display:block;pointer-events:none;font-style:normal}
+#world .c3cov.steam u{position:absolute;left:18%;right:18%;bottom:0;height:22%;background:linear-gradient(#5d6870,#2c3338);border:2px solid #14110d;border-radius:4px;background-image:repeating-linear-gradient(90deg,#2c3338 0 6px,#5d6870 6px 9px)}
+#world .c3cov.steam b{position:absolute;left:30%;bottom:16%;width:40%;height:40%;border-radius:50%;background:radial-gradient(circle,rgba(240,244,248,.85),rgba(240,244,248,0) 70%);animation:c3steam 2.6s ease-out infinite}
+#world .c3cov.steam b:nth-child(3){animation-delay:.85s;left:22%}#world .c3cov.steam b:nth-child(4){animation-delay:1.7s;left:40%}
+@keyframes c3steam{0%{transform:translateY(0) scale(.5);opacity:.9}100%{transform:translateY(-150%) scale(1.7);opacity:0}}
+#world .c3cov.tarp svg{position:absolute;inset:0;width:100%;height:100%}
+#world .c3cov.fog b{position:absolute;inset:-10% -15%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(214,226,236,.55),rgba(214,226,236,0) 68%);animation:c3fog 9s ease-in-out infinite alternate}
+#world .c3cov.fog b:nth-child(2){animation-duration:12s;inset:5% -25% -5% 0}#world .c3cov.fog b:nth-child(3){animation-duration:7s;inset:-5% 0 5% -25%}
+@keyframes c3fog{0%{transform:translateX(-8%)}100%{transform:translateX(8%)}}
+#world.c3 .c3cov.steam b{will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){#world .c3cov b{animation:none}}

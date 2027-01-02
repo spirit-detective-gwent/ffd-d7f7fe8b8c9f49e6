@@ -588,6 +588,20 @@ async def capture_all(args, manifest, callback):
             await pg.set_viewport_size({'width': 800, 'height': 844})
             await g.call('layout();1')
             discovered = await g.call(DISCOVER)
+            if getattr(args, 'walk_in', False):
+                import room_walkin_check
+                if '2' not in fixtures and args.chapter != '1':
+                    await g.call("""(function(){
+                      try{c2Preset();}catch(e){}
+                      SAVE.chapter=2;SAVE.c2pre=1;
+                      var s=c2S();s.on=1;s.room='town';
+                      return 1;
+                    })()""")
+                    fixtures['2'] = await g.save()
+                wres, wcounts = await room_walkin_check.run_walkin(args, manifest, fixtures, g, pg, discovered)
+                args.walkin_results = wres
+                args.walkin_counts = wcounts
+                return fixtures
             by_id = {r['id']: r for r in discovered}
             import room_doors_check
             door_ids = dict(room_doors_check.DOORS)
@@ -796,6 +810,15 @@ async def run(args):
                 print('PASS %s' % rid, flush=True)
 
     fixtures = await capture_all(args, manifest, callback)
+    if getattr(args, 'walk_in', False):
+        wres = getattr(args, 'walkin_results', [])
+        wc = getattr(args, 'walkin_counts', {'PASS': 0, 'FAIL': 0, 'UNREACHABLE': 0})
+        status = 'FAIL' if wc.get('FAIL', 0) else 'PASS'
+        print('RESULT walk_in_check %s: %d rooms, %d PASS, %d FAIL, %d UNREACHABLE; %.1fs' %
+              (status, len(wres), wc.get('PASS', 0), wc.get('FAIL', 0), wc.get('UNREACHABLE', 0), time.time() - started), flush=True)
+        if args.json:
+            write_json(args.json, {'complete': True, 'mode': 'walk-in', 'counts': wc, 'results': wres, 'seconds': round(time.time() - started, 2)})
+        return 1 if wc.get('FAIL', 0) else 0
 
     for label, errors in args.door_results:
         if errors:
@@ -887,6 +910,7 @@ def main(argv=None):
     parser.add_argument('--base', help='Compare this checkout against a specific base commit for Chapter 2 policy')
     parser.add_argument('--no-doors', action='store_true', help='Skip Chapter 2 building door traversal')
     parser.add_argument('--doors-only', action='store_true', help='Run only Chapter 2 building door traversal')
+    parser.add_argument('--walk-in', action='store_true', help='Real-tap walk-in check across Ch1 and Ch2 interiors')
     parser.add_argument('--json', help='Write a machine-readable text report')
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args(argv)
