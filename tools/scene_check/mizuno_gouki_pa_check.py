@@ -364,6 +364,18 @@ async def run(site, proof_dir=None, variant="freed"):
                 if not state["on"]:
                     await pg.wait_for_timeout(850)
                     state = await read_dlg(pg)
+                    # Jan 1 2027: Mizuno's approved results play between his six-line scene and the bond choice.
+                    # Wait through the locked results, then continue with the same bond and PA checks.
+                    waited = 0
+                    while not state["on"] and waited < 80:
+                        active = await pg.evaluate("() => !!(window.FFF_U1_WIN && window.FFF_U1_WIN.state && window.FFF_U1_WIN.state().active)")
+                        if not active:
+                            await pg.wait_for_timeout(500)
+                            state = await read_dlg(pg)
+                            break
+                        await pg.wait_for_timeout(500)
+                        waited += 1
+                        state = await read_dlg(pg)
                     if not state["on"]:
                         break
 
