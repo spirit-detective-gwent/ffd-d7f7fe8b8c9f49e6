@@ -20,7 +20,15 @@ WORK = Path("/workspace/winfix/front_group/three")
 WORK.mkdir(parents=True, exist_ok=True)
 GROUPS = {1: (2140, 2480), 2: (1520, 2490), 3: (910, 2240)}
 # Back first while Ryo is healthy; all three groups face north.
-PLAN = [("back", 1), ("enemyhit", 3)]  # front group 2 sits on the main-hall door; front clip comes from the saved group-3 capture
+def _parse_plan():
+    if len(sys.argv) > 1 and sys.argv[1].strip():
+        out = []
+        for tok in sys.argv[1].split(","):
+            m, g = tok.strip().split(":")
+            out.append((m.strip(), int(g.strip())))
+        return out
+    return [("back", 1), ("front", 3)]
+PLAN = _parse_plan()
 LABEL = {"back": "back_ambush", "front": "front_ambush", "enemyhit": "enemyhit"}
 
 def log(*a):
