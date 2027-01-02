@@ -138282,23 +138282,31 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
   function hideBubble() { if (S.bubTrackRaf) { cancelAnimationFrame(S.bubTrackRaf); S.bubTrackRaf = 0; } if (S.bubEl) { var el = S.bubEl; S.bubEl = null; var sv = S.bubSaved; S.bubSaved = null; if (sv) { if (sv.css == null) el.removeAttribute('style'); else el.setAttribute('style', sv.css); el.innerHTML = sv.html; el.className = sv.cls; } else { el.classList.remove('on', 'u1winbub'); } } }
 
   function playMp3(url, gainVal) {
+    /* Jan 1 2027: exchange voices play only through window.AUDIO.playFile (no direct AudioContext nodes, no new Audio fallback). */
     return new Promise(function (resolve) {
       var done = false; function fin() { if (done) return; done = true; resolve(); }
-      var ctx = null; try { ctx = root.AUDIO && root.AUDIO.st && root.AUDIO.st.ctx; } catch (e) {}
-      if (ctx) {
-        fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); })
-          .then(function (ab) { return ctx.decodeAudioData(ab); })
-          .then(function (buf) {
-            if (done) return;
-            var src = ctx.createBufferSource(), g = ctx.createGain();
-            src.buffer = buf; g.gain.value = gainVal != null ? gainVal : 0.92;
-            src.connect(g); g.connect(root.AUDIO.st.master || ctx.destination);
-            src.onended = fin; S.audioNodes.push(src); src.start(0);
-            addTimer(fin, Math.round(buf.duration * 1000) + 250);
-          }).catch(function () { addTimer(fin, 1600); });
-      } else {
-        try { var a = new Audio(url); a.volume = Math.min(1, gainVal != null ? gainVal : 0.92); a.onended = fin; a.onerror = function () { addTimer(fin, 1500); }; a.play().catch(function () { addTimer(fin, 1500); }); addTimer(fin, 6500); } catch (e) { addTimer(fin, 1500); }
-      }
+      try {
+        var A = root.AUDIO;
+        if (!A || !A.playFile) { addTimer(fin, 400); return; }
+        var h = A.playFile(url, { gain: gainVal != null ? gainVal : 0.92 });
+        if (!h) { addTimer(fin, 400); return; } /* muted or unavailable: fall through */
+        S.audioNodes.push({ stop: function () { try { h.stop(); } catch (e) {} } });
+        var t0 = performance.now(), seen = false;
+        (function watch() {
+          if (done) return;
+          var n = h.n && h.n.s;
+          if (n && !seen) {
+            seen = true;
+            var dur = (n.buffer && n.buffer.duration) || 0;
+            n.addEventListener ? n.addEventListener('ended', fin) : (n.onended = fin);
+            addTimer(fin, Math.round(dur * 1000) + 250);
+            return;
+          }
+          if (!seen && performance.now() - t0 > 4000) { fin(); return; }
+          if (!seen) addTimer(watch, 40);
+        })();
+        addTimer(fin, 9000);
+      } catch (e) { addTimer(fin, 400); }
     });
   }
 
