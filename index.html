@@ -138330,6 +138330,36 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     S.lastVoiceAt = t; return true;
   }
 
+  /* Jan 1 2027 9:25 PM (Ernest): after the fly-in, the HUD Yen and Spirit Essence counters tick from the old value to the new one, together, with the approved count tick/land sounds (0.104). Movement stays locked until this finishes. */
+  function hudCountUp(H) {
+    var SV = WB().SAVE;
+    var jobs = [];
+    function run(from, to, set, tickSfx, landSfx) {
+      return new Promise(function (resolve) {
+        from = from | 0; to = to | 0;
+        var delta = Math.abs(to - from);
+        if (!H || delta <= 0) { try { set(to); } catch (e) {} resolve(); return; }
+        var totalDur = Math.min(950, Math.max(420, delta * 28)), t0 = performance.now(), lastTick = -999, cur = from;
+        function step(now) {
+          var u = Math.min(1, (now - t0) / totalDur);
+          var next = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 1.8)));
+          if (next !== cur) {
+            cur = next; try { set(cur); } catch (e) {}
+            var interval = 150 - 65 * u;
+            if (now - lastTick >= interval && cur !== to) { lastTick = now; try { root.AUDIO.play(tickSfx, { gain: 0.104, mono: tickSfx }); } catch (e) {} }
+          }
+          if (u < 1) addRaf(requestAnimationFrame(step));
+          else { try { set(to); } catch (e) {} try { root.AUDIO.play(landSfx, { gain: 0.104 }); } catch (e) {} addTimer(resolve, 260); }
+        }
+        addRaf(requestAnimationFrame(step));
+      });
+    }
+    var yenTo = SV ? (SV.items | 0) : 0, essTo = SV ? (SV.ess | 0) : 0;
+    jobs.push(run(S.preYen, yenTo, function (v) { if (H && H.setHeldYen) H.setHeldYen(v); }, 'count_yen_tick', 'count_yen_land'));
+    jobs.push(run(S.preEss, essTo, function (v) { if (H && H.setShown) H.setShown(null, v); }, 'count_spirit_tick', 'count_spirit_land'));
+    return Promise.all(jobs);
+  }
+
   function countUpRow(rowEl, valEl, target, tickSfx, landSfx) {
     return new Promise(function (resolve) {
       rowEl.classList.add('show');
@@ -138920,10 +138950,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var countDelay = Math.min(1150, Math.max(650, Math.round(((gInfo && gInfo.dur) || 0.9) * 650)));
       addTimer(function () {
         if (myTok !== S.tok) return;
-        Promise.all([
-          countUpRow(yRow, yVal, yen, 'count_yen_tick', 'count_yen_land'),
-          countUpRow(eRow, eVal, ess, 'count_spirit_tick', 'count_spirit_land')
-        ]).then(function () { /* Jan 1 2027 (Ernest): Yen and Spirit Essence count up together */
+        /* Jan 1 2027 9:25 PM (Ernest): the results show the earned amounts without counting; the count-up moves to the HUD counters after the fly-in. */
+        [yRow, eRow].forEach(function (rw) { rw.classList.add('show'); });
+        yVal.textContent = '+' + Math.max(0, yen | 0); eVal.textContent = '+' + Math.max(0, ess | 0);
+        Promise.resolve().then(function () {
           if (myTok !== S.tok) return;
           /* Even when there are no rewards to count, finish every pose and hold the last frame. */
           return new Promise(function (resolveHold) {
@@ -138949,30 +138979,23 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
               H.powder(yen, function () {
                 if (landing || myTok !== S.tok || !S.active) return;
                 landing = true;
-                var from = S.preYen | 0, to = (WB().SAVE ? WB().SAVE.items : 0) | 0;
-                var dur = Math.min(650, Math.max(400, Math.abs(to - from) * 160)), t0 = performance.now();
-                H.setHeldYen(from);
                 try { root.FFF_UI.ev('u1win:yen:land'); } catch (e) {}
-                function tickYen(t) {
-                  if (myTok !== S.tok || !S.active) { resolveYen(); return; }
-                  var v = Math.min(1, Math.max(0, (t - t0) / dur));
-                  H.setHeldYen(Math.round(from + (to - from) * v));
-                  if (v < 1) addRaf(requestAnimationFrame(tickYen));
-                  else resolveYen();
-                }
-                addRaf(requestAnimationFrame(tickYen));
+                resolveYen(); /* HUD Yen stays at the old value until the HUD count-up after both fly-ins */
               }, { src: { x: yr.left + 18, y: yr.top + 17 }, target: 'yen', gold: true, onDone: resF });
             }));
           });
           flights.push(yenDone);
-          if (!(yen > 0 && H && H.powder) && H && H.setShown) H.setShown((WB().SAVE ? WB().SAVE.items : 0) | 0, null);
+          if (!(yen > 0 && H && H.powder) && H && H.setShown) H.setShown(S.preYen | 0, null);
           if (ess > 0 && H && H.powder) {
             flights.push(new Promise(function (resF) {
               var er = eRow.getBoundingClientRect();
-              H.powder(ess, function () { if (H.setShown) H.setShown(null, (WB().SAVE ? WB().SAVE.ess : 0) | 0); if (H.light) H.light(ess); }, { src: { x: er.left + 18, y: er.top + 20 }, target: 'spirit', onDone: resF });
+              H.powder(ess, function () { if (H.light) H.light(ess); }, { src: { x: er.left + 18, y: er.top + 20 }, target: 'spirit', onDone: resF });
             }));
-          } else if (H && H.setShown) H.setShown(null, (WB().SAVE ? WB().SAVE.ess : 0) | 0);
+          }
           Promise.all(flights).then(function () {
+            if (myTok !== S.tok) return;
+            return hudCountUp(H);
+          }).then(function () {
             if (myTok !== S.tok) return;
             try { if (root.FFF_U1_GRADE && root.FFF_U1_GRADE.fadeOut) root.FFF_U1_GRADE.fadeOut(360); } catch (e) {}
             if (S.resEl) S.resEl.classList.add('out');
