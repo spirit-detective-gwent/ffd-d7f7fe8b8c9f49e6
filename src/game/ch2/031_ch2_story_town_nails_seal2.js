@@ -22598,7 +22598,7 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     if (d[1] === 'S') { var sy = southY(k); return { r: [p - half, sy - 8, p + half, h], at: [p, sy - 24] }; }
     if (d[1] === 'E') return { r: [w - side - 26, p - 62, w, p + 14], at: [w - side - 44, p] };
     return { r: [0, p - 62, side + 26, p + 14], at: [side + 44, p] }; }
-  function doorSpot(k, d) { var g = doorRect(k, d); return { id: d[0], r: g.r, at: g.at, face: FACE[d[1]], door: 1, kind: d[5], side: d[1], pos: d[2] }; }
+  function doorSpot(k, d) { var g = doorRect(k, d); var at = g.at; if (k === 'dshut' && d[0] === 's2_d_shside') at = [1478, 623]; /* nearest open floor cell to the fire-door stand point (1444,620), which sat on a solid cell */ return { id: d[0], r: g.r, at: at, face: FACE[d[1]], door: 1, kind: d[5], side: d[1], pos: d[2] }; }
   function openOf(k) { var w = rw(k), h = rh(k), wall = SZ[k][2], side = SZ[k][3], sy = southY(k), o = [[side, wall + 5, w - side, sy]];
     (DOORS[k] || []).forEach(function (d) { var half = (DW[d[5]] || 100) / 2 - 8, p = d[2];
       if (d[1] === 'S') o.push([p - half, sy, p + half, h]); /* the walk-through gap in the south wall */
