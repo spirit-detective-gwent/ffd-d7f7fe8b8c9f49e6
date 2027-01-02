@@ -82,6 +82,10 @@ DIAG_JS = r"""() => {
       };
       sample();
     }
+    if(name==='world:entry:v3:end'){
+      const b=window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b;
+      if(b&&b.grp)window.__diagBattle={grp:b.grp.map(g=>({ch:g.ch,hp:g.hp}))};
+    }
     if(name==='world:entry:v3:stagger:foe'||name==='world:entry:v3:stagger:hero'){
       setTimeout(()=>{
         const els=Array.from(document.querySelectorAll('body *')).filter(el=>{
@@ -100,8 +104,8 @@ DIAG_JS = r"""() => {
 def locate_entry(video, approx):
     """Find the abrupt change from the overworld to the zoomed freeze in the captured video."""
     import numpy as np
-    lo=max(0.0,approx-1.2)
-    cmd=["ffmpeg","-v","error","-ss",f"{lo:.3f}","-i",str(video),"-t","2.4","-vf","fps=60,scale=78:168",
+    lo=max(0.0,approx-0.45)
+    cmd=["ffmpeg","-v","error","-ss",f"{lo:.3f}","-i",str(video),"-t","0.95","-vf","fps=60,scale=78:168",
          "-pix_fmt","gray","-f","rawvideo","-"]
     raw=subprocess.check_output(cmd)
     frames=np.frombuffer(raw,np.uint8)
@@ -163,6 +167,7 @@ def main():
         last_tap=0
         success=None
         recorded_start_at_1x=None
+        speed_log=[]
 
         def go_normal():
             nonlocal fast,t_aud0,perf_aud0,recorded_start_at_1x
@@ -176,12 +181,23 @@ def main():
                     perf_aud0=page.evaluate("() => window.__rec.t0")
                     log("Dropped to 1x; audio started",ok.get("ok"),ok.get("state"))
                 recorded_start_at_1x=page.evaluate("() => performance.now()")
+                speed_log.append({"t":recorded_start_at_1x,"speed":1})
+                log("Speed: 1x",round(recorded_start_at_1x,1))
 
         def go_fast():
             nonlocal fast
             if not fast:
                 R.set_speed(cdp,page,True)
                 fast=True
+                speed_log.append({"t":page.evaluate("() => performance.now()"),"speed":4})
+                log("Speed: 4x")
+
+        def valid_1x(t):
+            prev=None
+            for change in speed_log:
+                if change["t"]<=t: prev=change
+                else: break
+            return bool(prev and prev["speed"]==1 and t-prev["t"]>=2000)
 
         while time.time()-start<660:
             st=page.evaluate(STATE)
@@ -194,6 +210,8 @@ def main():
                 if MODE=="front" and n.startswith("world:amb2:strike:ryo:front:tap"): candidates_ev.append((i,e))
                 elif MODE=="back" and n.startswith("world:amb2:strike:ryo:back:"): candidates_ev.append((i,e))
                 elif MODE=="enemyhit" and n=="world:entry:enemyhit": candidates_ev.append((i,e))
+            candidates_ev=[(i,e) for i,e in candidates_ev if valid_1x(e["t"])]
+            waiting_for_target=False
             if candidates_ev:
                 for i,e in candidates_ev:
                     seg=[]
@@ -204,6 +222,10 @@ def main():
                     names=[f["e"] for f in seg]
                     if any(n.startswith("world:amb2:ko:") for n in names): continue
                     fought=MODE=="enemyhit" or any(n.startswith("world:amb2:fight:") for n in names)
+                    if any(n.startswith("world:amb2:ko") for n in names): continue
+                    if "world:entry:v3:end" not in names and st["now"]-e["t"]<8000:
+                        if "world:entry:v3:start" in names or st["ambOn"] or st["sw"] or st["inGame"]:
+                            waiting_for_target=True
                     if fought and "world:entry:v3:end" in names:
                         success=(e,seg); break
                 if success:
@@ -217,6 +239,10 @@ def main():
                     + "foes="+str([{k:(round(v,2) if isinstance(v,float) else v) for k,v in f.items()
                                    if k in ('g','id','pack','n','x','y','fa','st','side','d','onscreen')} for f in st['foes'][:8]])
                     + " last="+str(ev[-2:]))
+
+            # The map overlay disappears at the swap, before the battle finishes settling.
+            if waiting_for_target:
+                time.sleep(.08); continue
 
             # Unwanted fights: finish with real card inputs and keep looking.
             if st["win"]:
@@ -239,8 +265,18 @@ def main():
                 R.advance_dialogue_fast(page); time.sleep(.2); continue
 
             groups=[f for f in st["foes"] if f["gang"] and f["n"]>=2 and f["shown"] and f["st"]!="emerge"]
+            nearby=[f for f in st["foes"] if f["shown"] and (f["onscreen"] or f["d"]<750)]
+            if nearby and fast:
+                go_normal()
+                # Interrupt the previous travel input with a short arrow-key press.
+                page.keyboard.press("ArrowDown",delay=15)
+                time.sleep(2.3)
+                continue
             if groups:
                 target=groups[0]
+                if MODE=="back":
+                    calm=[f for f in groups if f["st"] not in ("alert","chase","force")]
+                    if calm: target=calm[0]
                 # Prefer a group member whose front faces us, if comparable distance.
                 same=[f for f in groups if f["g"]==target["g"]]
                 desired="back" if MODE=="back" else "front"
@@ -264,7 +300,7 @@ def main():
                     R.tap_world_point(page,target["x"]+math.cos(target["fa"])*100,target["y"]+math.sin(target["fa"])*100)
                     time.sleep(.3); continue
                 if MODE=="back":
-                    if target["side"]=="back" and target["onscreen"] and target["d"]<430:
+                    if target["side"]=="back" and target["onscreen"] and target["d"]<650:
                         if time.time()-last_tap>.7:
                             log("TAPPING GROUP BACK",target)
                             page.touchscreen.tap(target["cx"],target["cy"])
@@ -317,19 +353,33 @@ def main():
                 time.sleep(.32)
                 continue
 
+            if nearby:
+                # Skirt lone enemies while looking for a group.
+                f=nearby[0]
+                ang=math.atan2(st["ryo"][1]-f["y"],st["ryo"][0]-f["x"])+1.25
+                kx,ky=math.cos(ang),math.sin(ang)
+                key=("ArrowRight" if kx>0 else "ArrowLeft") if abs(kx)>abs(ky) else ("ArrowDown" if ky>0 else "ArrowUp")
+                page.keyboard.press(key,delay=180)
+                continue
+            if not st["foes"] and not fast:
+                go_fast()
+
             wx,wy=wps[wp%len(wps)]
             if math.hypot(st["ryo"][0]-wx,st["ryo"][1]-wy)<110 or time.time()-wp_time>22:
                 wp+=1; wp_time=time.time()
                 wx,wy=wps[wp%len(wps)]
-            R.tap_world_point(page,wx,wy)
-            time.sleep(.4)
+            dx,dy=wx-st["ryo"][0],wy-st["ryo"][1]
+            dd=math.hypot(dx,dy) or 1
+            step=min(dd,220)
+            R.tap_world_point(page,st["ryo"][0]+dx/dd*step,st["ryo"][1]+dy/dd*step)
+            time.sleep(.18)
 
         data=page.evaluate("""() => ({
           events:window.__evlog||[], sounds:window.__diagAudio||[], frames:window.__diagFrames||[], battleDom:window.__battleDom||[],
           trace:window.__entryTrace||[],
-          battle:(window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b)?{grp:FFF_UI.ST.b.grp.map(g=>({ch:g.ch,hp:g.hp}))}:null
+          battle:(window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b)?{grp:FFF_UI.ST.b.grp.map(g=>({ch:g.ch,hp:g.hp}))}:(window.__diagBattle||null)
         })""")
-        data["timing"]={"t_vid0":t_vid0,"t_aud0":t_aud0,"perf_aud0":perf_aud0,"success":bool(success)}
+        data["timing"]={"speed_log":speed_log,"t_vid0":t_vid0,"t_aud0":t_aud0,"perf_aud0":perf_aud0,"success":bool(success)}
         (WORK/"recording.json").write_text(json.dumps(data,indent=1))
         aud=R.stop_audio_b64(page)
         if aud.get("b64"):
