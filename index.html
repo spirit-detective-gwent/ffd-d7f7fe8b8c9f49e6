@@ -11817,6 +11817,7 @@ function clearCombatOverlays() {
 }
 var battleCueTok = 0, battleCueHeard = 0, battleCueHeld = 0;
 function battleStartCue() {
+  ev('battlecue:off'); return; /* Jan 1 2027 (Ernest): no separate battle-entry whoosh; the ambush sound or the enemy-hits-us sound leads into battle. The visual ripple is unchanged. */
   if (battleCueHeld) return;
   if (!ST.set.sfx || !AU.st.sfxOn) { ev('battlecue:mute'); return; }
   battleCueHeld = 1; var tok = ++battleCueTok, waited = false;
@@ -30717,7 +30718,7 @@ function swirl(done) { if (W._bossCamUntilSwirl) { W._bossCamUntilSwirl = 0; try
   snap.width = cv.width = Math.round(w * dpr); snap.height = cv.height = Math.round(h * dpr);
   try { snapMap(snap, dpr); } catch (x) { ev('world:swirl:snapfail'); } Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) delete SWC[k]; }); /* CRASHFIX v1.1: drop the sheet <img> copies once the picture is taken (room canvases/stubs other modules put here stay; failed loads stay so they are not re-requested) */
   cv.id = 'wswirl'; document.body.appendChild(cv); var g = cv.getContext('2d'), t0 = performance.now(), fired = false, dead = false, raf = 0, band = Math.max(2, Math.round(3 * dpr)), W2 = cv.width, H2 = cv.height;
-  if (root.FFF_UI && root.FFF_UI.battleStartCue) root.FFF_UI.battleStartCue(); else AU.play('swirl', { gain: 0.9 });
+  if (root.FFF_UI && root.FFF_UI.battleStartCue) root.FFF_UI.battleStartCue(); /* Jan 1 2027: no swirl sound on battle entry */
   function dropSnap() { try { snap.width = 0; snap.height = 0; } catch (e) {} }
   function kill(forceStart) {
     if (dead) return; dead = true; if (raf) cancelAnimationFrame(raf); clearTimeout(guard);
