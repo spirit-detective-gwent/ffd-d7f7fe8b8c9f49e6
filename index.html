@@ -137867,8 +137867,8 @@ function start(opt){
     function startSound(){
       if(soundStarted)return;
       soundStarted=true;
-      if(synced) playNormalizedStamp(snd);
-      else {try{ root.AUDIO.play(snd,{gain:0.28}); }catch(e){}}
+      /* Jan 1 2027: Ernest-picked grade sounds play through window.AUDIO at the approved gain 0.28 (no peak normalisation, no stamp mix). */
+      try{ root.AUDIO.play(snd,{gain:0.28}); }catch(e){}
     }
     if(pre<=0)startSound();
     try{ root.FFF_UI.ev('u1grade:'+hero+':'+g); }catch(e){}
@@ -138329,7 +138329,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
         if (next !== cur) {
           cur = next; valEl.textContent = '+' + cur;
           var interval = 150 - 65 * u;
-          if (now - lastTick >= interval && cur < target) { lastTick = now; try { root.AUDIO.play(tickSfx, { gain: 0.104 }); } catch (e) {} }
+          if (now - lastTick >= interval && cur < target) { lastTick = now; try { root.AUDIO.play(tickSfx, { gain: 0.104, mono: tickSfx }); } catch (e) {} }
         }
         if (u < 1) addRaf(requestAnimationFrame(step));
         else { valEl.textContent = '+' + target; rowEl.classList.add('pop'); try { root.AUDIO.play(landSfx, { gain: 0.104 }); } catch (e) {} addTimer(resolve, 260); }
