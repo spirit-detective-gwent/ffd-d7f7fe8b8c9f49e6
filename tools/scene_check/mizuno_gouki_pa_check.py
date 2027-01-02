@@ -199,7 +199,7 @@ async def run(site, proof_dir=None, variant="freed"):
                 }
                 if (typeof libS === "function") {
                     var ls = libS();
-                    ls.e = ls.e || {}; ls.e.foyer = 1; ls.e.entry = 1; ls.e.ante = 1;
+                    ls.e = ls.e || {}; ls.e.foyer = 1; ls.e.entry = 1; ls.e.ante = 1; ls.e.archive = 1; /* avoid racing auto-bossEnt with direct libNpc() */
                     ls.unp = { s_pony: 1, s_mio: 1, s_boy: 1 };
                     ls.akey = 1; ls.okey = 1; ls.kenta = 1; ls.coll = 1;
                 }
@@ -214,7 +214,7 @@ async def run(site, proof_dir=None, variant="freed"):
             await J(pg, "libNpc('archive', 'mizuno'); 1")
             await pg.wait_for_timeout(450)
 
-            for _ in range(30):
+            for _ in range(50):
                 if await J(pg, INB):
                     break
                 btn_coords = await pg.evaluate(r"""() => {
@@ -347,7 +347,7 @@ async def run(site, proof_dir=None, variant="freed"):
             pa_dressed_lines = []
             shots_taken = set()
 
-            for step in range(90):
+            for step in range(180):
                 state = await read_dlg(pg)
 
                 if state["drop"]:
@@ -364,6 +364,18 @@ async def run(site, proof_dir=None, variant="freed"):
                 if not state["on"]:
                     await pg.wait_for_timeout(850)
                     state = await read_dlg(pg)
+                    # Jan 1 2027: Mizuno's approved results play between his six-line scene and the bond choice.
+                    # Wait through the locked results, then continue with the same bond and PA checks.
+                    waited = 0
+                    while not state["on"] and waited < 80:
+                        active = await pg.evaluate("() => !!(window.FFF_U1_WIN && window.FFF_U1_WIN.state && window.FFF_U1_WIN.state().active)")
+                        if not active:
+                            await pg.wait_for_timeout(500)
+                            state = await read_dlg(pg)
+                            break
+                        await pg.wait_for_timeout(500)
+                        waited += 1
+                        state = await read_dlg(pg)
                     if not state["on"]:
                         break
 

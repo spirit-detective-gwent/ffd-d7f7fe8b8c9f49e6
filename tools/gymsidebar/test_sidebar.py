@@ -1,6 +1,6 @@
 #!/workspace/pwenv/bin/python3
 """gym-sidebar play-through. usage: [PT_SPEED=4] test_sidebar.py <tree> <port> <shotdir> [shots]
-A: barred door art + 2 glints, no notice from afar; B: Ryo notices once when near; C: tap 'Slide the bar' -> slide/clank/open events in order,
+A: barred door art + no glints, no notice from afar; B: Ryo notices once when near; C: tap 'Slide the bar' -> slide/clank/open events in order,
 door open + bar on floor; D: room re-entry and reload keep it open (no tag, no glint); E: walk out the door to the yard and back in;
 F: fresh save, walk straight into the door -> slide then exit. 0 page errors, 0 console errors."""
 import sys, os, asyncio, json
@@ -35,7 +35,7 @@ async def run(p):
     await H.ev(pg, "SAVE.gouki=0;SAVE.ch1=0;var S=gymS();delete S.e.sidebolt;delete S.e.sidesaw;gkH().def.e3='obey';save();FFF_UI.ST.events.length=0;1")
     await enter_side(pg, 640, 450)
     s = await H.ev(pg, ST); ok('A1 in the Side Court, bar across the door, tag up', s['room'] == 'side' and not s['bolt'] and s['tag'] and 'open' not in s['cls'], s)
-    ok('A2 two bar glints registered', s['gl'] == 2, s)
+    ok('A2 barred door remains interactive without glints', s['gl'] == 0 and s['tag'], s)
     ok('A3 no notice from across the room', not s['saw'], s)
     art = await pg.evaluate("()=>{var e=document.querySelector('.wprop.gkside');return e?{n:e.querySelectorAll('s,u,em,b').length,bar:e.querySelector('b').getBoundingClientRect().width,door:e.getBoundingClientRect().width}:null}")
     ok('A4 painted door: frame, leaf, 2 brackets, bar wider than the door', art and art['n'] >= 5 and art['bar'] > art['door'], art)

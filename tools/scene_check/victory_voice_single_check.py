@@ -71,6 +71,50 @@ def served():
     bv = bv.replace('Math.random() >= EXCHANGE_CHANCE',
                     "(window.__vvRoll != null ? (window.__vv && window.__vv.rolls.push(window.__vvRoll), window.__vvRoll) : Math.random()) >= EXCHANGE_CHANCE")
     out = html[:a] + bv + html[b:]
+    # Approved new regular Chapter 1 win scene: observe its map poses, bubbles and audio.
+    # Only the served test copy is changed.
+    if 'root.FFF_U1_WIN = {' in out and 'function decideVoiced() {' in out:
+        def add(old, new):
+            nonlocal out
+            assert out.count(old) == 1, old
+            out = out.replace(old, new)
+        add('  function decideVoiced() {', """  function decideVoiced() {
+    if (window.__vv && window.__vv.resetNew) { S.lastVoiceAt = -1e9; window.__vv.resetNew = false; }""")
+        roll = '''    var t = performance.now();
+    if (t - S.lastVoiceAt < EXCHANGE_CD) return false;
+    if (Math.random() >= EXCHANGE_CHANCE) return false;'''
+        add(roll, roll.replace('Math.random()', "(window.__vv && window.__vvRoll != null ? (window.__vv.rolls.push(window.__vvRoll), window.__vvRoll) : Math.random())"))
+        add('    ensureCss(); preloadPoses(); var myTok = ++S.tok; S.active = true;',
+            """    ensureCss(); preloadPoses(); var myTok = ++S.tok; S.active = true;
+    if (window.__vv) window.__vv.u1 = {winner: cfg.b ? cfg.b.winner : null, poses: [], bubbles: [], files: [], captions: {}};""")
+        add('  function showBubble(who, text, targetEl) {', """  function showBubble(who, text, targetEl) {
+    if (window.__vv && window.__vv.u1) window.__vv.u1.bubbles.push({who: who, text: text});""")
+        add('    function setSyncPose(a, col) {', """    function setSyncPose(a, col) {
+    if (window.__vv && window.__vv.u1) window.__vv.u1.requestedPose = true;""")
+        add('    function syncFreeze(now) {', """    function syncFreeze(now) {""") if False else None
+        add("      var w = a.el.offsetWidth || (WB().SPW || 56), h = a.el.offsetHeight || (WB().SPH || 74);",
+            """      if (window.__vv && window.__vv.u1 && a.el.isConnected && window.__vv.u1.poses.indexOf(a.who) < 0) window.__vv.u1.poses.push(a.who);
+      var w = a.el.offsetWidth || (WB().SPW || 56), h = a.el.offsetHeight || (WB().SPH || 74);""")
+        add('        var h = A.playFile(url, { gain: gainVal != null ? gainVal : 0.92 });',
+            """        var h = A.playFile(url, { gain: gainVal != null ? gainVal : 0.92 });
+        if (window.__vv && window.__vv.u1 && /voice_pack\\/(defeat_vo\\/|battle_v2\\/trash\\/)/.test(url)) {
+          (function (R, url, h) {
+            var m = url.match(/voice_pack\\/defeat_vo\\/([^/]+)\\/pair_(\\d+)\\.mp3/);
+            var m2 = url.match(/voice_pack\\/battle_v2\\/trash\\/(ryo|aoi)\\/([^/]+)\\.mp3/);
+            var who = m ? m[1] : m2[1], k = m ? 'defeat:' + m[1] + ':' + m[2] : m2[2];
+            PAIRS.forEach(function (q) { if (q && q.clip === k) R.u1.captions[k] = q.hero; });
+            R.log.push({ev:'play', kind:'exchange', who:who, k:k, part:m?1:2, afterKo:R.ko});
+            var started = performance.now();
+            (function poll() {
+              var n = h && h.n && h.n.s;
+              if (n) { n.addEventListener('ended', function () { R.log.push({ev:'ended', who:who, k:k, afterKo:R.ko}); }); }
+              else if (performance.now() - started < 5000) setTimeout(poll, 20);
+            })();
+          })(window.__vv, url, h);
+        }""")
+        add('  root.FFF_U1_WIN = {', """  window.__vvNewRules = {chance: EXCHANGE_CHANCE, cooldown: EXCHANGE_CD};
+  root.FFF_U1_WIN = {""")
+
     anchor = 'async function koPhase() {'
     assert out.count(anchor) == 1
     return out.replace(anchor, chr(10).join(["window.__vvKo = function () { return koPhase(); };", anchor]))
@@ -85,11 +129,14 @@ async def dismiss(pg):
 async def fight(pg, hero, foe, mode, voices):
     name = '%s_%s_%s' % (hero, foe or 'duel', mode)
     await dismiss(pg)
+    await pg.evaluate("()=>{if(window.FFF_U1_WIN&&FFF_U1_WIN.state().active)FFF_U1_WIN.cleanup();return 1}")
     await pg.evaluate("([h,f,m])=>{SAVE.act=h;FFF_BATTLE_VOICE.force(false);if(m!=='boss')FFF_BATTLE_VOICE.resetExchangeCooldown();FFF_UI.startMatch(h,f?{foes:[f],hp:[6],boss:f==='gouki',mini:f&&f.indexOf('mb_')===0?f:undefined,drop:0,ctx:{}}:undefined);return 1}", [hero, foe, mode])
     await pg.wait_for_timeout(7000)
     if not foe:
         check(name + ':starts_nonstory', await pg.evaluate("()=>!!FFF_UI.ST.b && !FFF_UI.ST.story"))
     await pg.evaluate(INSTALL)
+    if mode in ('miss', 'hit'):
+        await pg.evaluate("()=>{window.__vv.resetNew=true;return 1}")
     await pg.evaluate("""(m)=>{
       window.__vvRoll = m==='hit' ? 0.299 : 0.30;
       var b=FFF_UI.ST.b; b.s[1].hp=1; b.s[1].guard=0; if(b.grp)b.grp.forEach(g=>{g.hp=1;g.guard=0;});
@@ -129,7 +176,15 @@ async def fight(pg, hero, foe, mode, voices):
                 if await pg.evaluate("()=>!!(FFF_UI.ST.b&&FFF_UI.ST.b.over)"): break
                 await pg.evaluate("()=>{var b=FFF_UI.ST.b;b.s[1].hp=1;if(b.grp)b.grp.forEach(g=>g.hp=1);FFF_UI.render(false);return 1}")
     t0 = time.time(); pose_at = None
-    while foe and time.time() - t0 < 45:
+    new_candidate = bool(foe and mode in ('miss', 'hit') and await pg.evaluate("()=>!!window.__vvNewRules"))
+    while new_candidate and time.time() - t0 < 75:
+        st = await pg.evaluate("()=>({seen:!!window.__vv.u1,active:!!(window.FFF_U1_WIN&&FFF_U1_WIN.state().active)})")
+        if st['seen'] and not st['active']: break
+        if not st['seen'] and time.time() - t0 > 12: break
+        await pg.wait_for_timeout(400)
+    is_new = await pg.evaluate("()=>!!window.__vv.u1")
+    t0 = time.time()
+    while foe and not is_new and time.time() - t0 < 45:
         st = await pg.evaluate("""()=>{var R=window.__vv,q=document.querySelector('#vPose .q');if(q&&q.textContent&&R.ko&&R.poses.indexOf(q.textContent)<0)R.poses.push(q.textContent);
           return {ko:R.ko,pose:R.poses.length>0,reply:R.log.some(e=>e.afterKo&&e.ev==='play'&&e.part===2),res:!!(document.querySelector('#result.on')||document.querySelector('#smRes.on'))};}""")
         if st['pose']:
@@ -138,8 +193,23 @@ async def fight(pg, hero, foe, mode, voices):
             if mode == 'miss' and waited > 6: break
             if mode != 'miss' and st['reply'] and waited > 1.5: break
         await pg.wait_for_timeout(500)
-    R = await pg.evaluate("()=>({R:window.__vv,winner:FFF_UI.ST.b&&FFF_UI.ST.b.winner,pose:(document.querySelector('#vPose .q')||{}).textContent||''})")
+    R = await pg.evaluate("()=>({R:window.__vv,winner:window.__vv.u1?window.__vv.u1.winner:(FFF_UI.ST.b&&FFF_UI.ST.b.winner),pose:(document.querySelector('#vPose .q')||{}).textContent||''})")
     d = R['R']
+    if d.get('u1'):
+        u = d['u1']
+        voices = dict(voices)
+        voices.update(u['captions'])
+        heroes = ['ryo', 'aoi'] if mode == 'hit' else [hero]
+        hero_bubbles = [b['text'] for b in u['bubbles'] if b['who'] == hero]
+        d['poses'] = []
+        if all(w in u['poses'] for w in heroes):
+            d['poses'] = hero_bubbles or ['new win pose: ' + ', '.join(u['poses'])]
+        if mode == 'hit':
+            check(name + ':new_scene_enemy_then_hero_bubbles', [b['who'] for b in u['bubbles']] == [foe, hero], u['bubbles'])
+        else:
+            check(name + ':new_scene_silent', not u['bubbles'], u['bubbles'])
+        released = await pg.evaluate("()=>!FFF_U1_WIN.state().active&&!FFF_U1_WBRIDGE.W.u1WinHold&&!FFF_U1_WBRIDGE.W.busy")
+        check(name + ':new_scene_released', released)
     plays = [e for e in d['log'] if e.get('ev') == 'play' and e.get('afterKo')]
     print('  ', name, json.dumps({'plays': [[e.get('k'), e.get('kind'), e.get('who')] for e in plays], 'pose': d['poses'][-1:] , 'rolls': d['rolls'], 'story': d['story']}, ensure_ascii=False), flush=True)
     check(name + ':fight_won', d['ko'] and R['winner'] == 0, {'winner': R['winner'], 'events': [e for e in d['events'] if re.match(r'^(ko|vc:|sm:cap)', e)]})
@@ -242,6 +312,9 @@ async def main():
             await h.ev(pg, "root.FFF_SKIP_INTRO=1;SAVE.intro=1;W.tut=false;1")
             removed = await pg.evaluate("""()=>{var V=FFF_BATTLE_VOICE;return !( 'victory' in V.chances) && !('victory' in V.pools.ryo) && !('victory' in V.pools.aoi) && !Object.keys(V.clips).some(k=>/^(ryo|aoi)_victory/.test(k)) && !V.say('ryo','victory',null,{force:true});}""")
             check('random_victory_pool_removed', removed)
+            rules = await pg.evaluate("()=>window.__vvNewRules||null")
+            if rules:
+                check('new_scene_exchange_chance_30pct_cooldown_120s', rules.get('chance') == 0.30 and rules.get('cooldown') == 120000, rules)
             for hero, foe, mode in CASES:
                 name = '%s_%s_%s' % (hero, foe or 'duel', mode)
                 if selected and not any(s in name for s in selected): continue

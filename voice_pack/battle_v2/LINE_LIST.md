@@ -300,8 +300,6 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `mb_cafe_defeat_vs_aoi` | kurata | …Hayase. He used to sit across from me. Tell me he didn’t forget. | existing game text | generated |
 | `mb_art_defeat_vs_ryo` | mai | The beat won’t stop. He promised the school would hear me. It hears me now. | existing game text | generated |
 | `mb_art_defeat_vs_aoi` | mai | …Hayase. Gouki gave me a reason. Take it from me and I have nothing. | existing game text | generated |
-| `mb_lib_defeat_vs_ryo` | mizuno | Quiet is all I wanted. Gouki gave it to me. Now you’ve broken it. | existing game text | generated — Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl, Dec 31 2026) |
-| `mb_lib_defeat_vs_aoi` | mizuno | Hayase… the library was shut on Gouki’s word. Not mine. | existing game text | generated — Mizuno Sho Voice Design (PSormmknL8D1u39uN8sl, Dec 31 2026) |
 
 ## Ryo/Aoi replies to sub-bosses (existing KOMKO wording)
 
@@ -331,14 +329,6 @@ Drafted = new wording written for this pack and not yet reviewed by Ernest. Exis
 | `mb_art_reply_aoi_B` | aoi | It was never his to give. | existing game text | generated |
 | `mb_art_reply_aoi_A` | aoi | You’ll find a better one. Stay down. | existing game text | generated |
 | `mb_art_reply_aoi_S` | aoi | Stay down, Mai. The wing is open. | existing game text | generated |
-| `mb_lib_reply_ryo_C` | ryo | Sorry. It’ll be quiet again soon. | existing game text | generated |
-| `mb_lib_reply_ryo_B` | ryo | The quiet he gave you was a cage. | existing game text | generated |
-| `mb_lib_reply_ryo_A` | ryo | Archive’s open. Stay down. | existing game text | generated |
-| `mb_lib_reply_ryo_S` | ryo | Shh. I’m going to Gouki. | existing game text | generated |
-| `mb_lib_reply_aoi_C` | aoi | Then open it on yours. | existing game text | generated |
-| `mb_lib_reply_aoi_B` | aoi | I know whose word it was. I’ll answer him. | existing game text | generated |
-| `mb_lib_reply_aoi_A` | aoi | The archive opens on mine. Rest. | existing game text | generated |
-| `mb_lib_reply_aoi_S` | aoi | Stay down, Mizuno. Gouki’s word ends tonight. | existing game text | generated |
 
 ## Boss defeat lines (existing LW.gouki wording)
 

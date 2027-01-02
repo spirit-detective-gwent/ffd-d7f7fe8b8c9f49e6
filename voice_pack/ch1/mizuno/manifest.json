@@ -8,10 +8,10 @@
   },
   "markup": "Game tags ({p}, {slow}, {/slow}, {quiet}, {/quiet}, {fast}, {/fast}, {shout}, {/shout}) were stripped before TTS. {p} became a spoken pause (...). Manifest keys keep the exact index.html text, tags included.",
   "counts": {
-    "lines": 31,
+    "lines": 16,
     "mood_barks": 0,
     "wav": 14,
-    "mp3": 31
+    "mp3": 16
   },
   "credits_spent": 549,
   "lines": [
@@ -72,62 +72,6 @@
       "mp3": "mizuno_motive_cried.mp3"
     },
     {
-      "id": "mizuno_post_gouki",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Gouki said I could have all the quiet I wanted. I only had to send them to his gym.",
-      "mp3": "mizuno_post_gouki.mp3"
-    },
-    {
-      "id": "mizuno_post_twelve",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve. I kept count. Every one was quiet. It was worth it.",
-      "mp3": "mizuno_post_twelve.mp3"
-    },
-    {
-      "id": "mizuno_post_none",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve. None tonight. I kept count. …You ruined it.",
-      "mp3": "mizuno_post_none.mp3"
-    },
-    {
-      "id": "mizuno_post_one",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve. And one more tonight. I kept count. It was worth it.",
-      "mp3": "mizuno_post_one.mp3"
-    },
-    {
-      "id": "mizuno_post_two",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve. And two more tonight. I kept count. It was worth it.",
-      "mp3": "mizuno_post_two.mp3"
-    },
-    {
-      "id": "mizuno_post_three",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve. And three more tonight. I kept count. It was worth it.",
-      "mp3": "mizuno_post_three.mp3"
-    },
-    {
-      "id": "mizuno_post_four",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve. And four more tonight. I kept count. It was worth it.",
-      "mp3": "mizuno_post_four.mp3"
-    },
-    {
-      "id": "mizuno_post_every",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "…Every one.",
-      "mp3": "mizuno_post_every.mp3"
-    },
-    {
       "id": "mizuno_line_11",
       "kind": "line",
       "source": "LIB_SC.mizuno3",
@@ -147,216 +91,6 @@
         "bytes": 621034
       },
       "mp3_bytes": 39260
-    },
-    {
-      "id": "mizuno_line_12",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "Shh… you win…",
-      "tts_text": "Shh… you win…",
-      "wav": "mizuno_line_12.wav",
-      "mp3": "mizuno_line_12.mp3",
-      "credits": 6,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 1.6,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.21,
-        "clipped_samples": 0,
-        "bytes": 153644
-      },
-      "mp3_bytes": 10028
-    },
-    {
-      "id": "mizuno_line_13",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "Quiet… is a rule… not a request…",
-      "tts_text": "Quiet… is a rule… not a request…",
-      "wav": "mizuno_line_13.wav",
-      "mp3": "mizuno_line_13.mp3",
-      "credits": 16,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.6,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.31,
-        "clipped_samples": 0,
-        "bytes": 345644
-      },
-      "mp3_bytes": 21980
-    },
-    {
-      "id": "mizuno_line_14",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "Don’t… stamp the books…",
-      "tts_text": "Don’t… stamp the books…",
-      "wav": "mizuno_line_14.wav",
-      "mp3": "mizuno_line_14.mp3",
-      "credits": 12,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.117,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -17.52,
-        "clipped_samples": 0,
-        "bytes": 299264
-      },
-      "mp3_bytes": 19100
-    },
-    {
-      "id": "mizuno_line_15",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "I only… raised my voice…",
-      "tts_text": "I only… raised my voice…",
-      "wav": "mizuno_line_15.wav",
-      "mp3": "mizuno_line_15.mp3",
-      "credits": 12,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 2.32,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -14.87,
-        "clipped_samples": 0,
-        "bytes": 222764
-      },
-      "mp3_bytes": 14348
-    },
-    {
-      "id": "mizuno_line_16",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "Archive… closed…",
-      "tts_text": "Archive… closed…",
-      "wav": "mizuno_line_16.wav",
-      "mp3": "mizuno_line_16.mp3",
-      "credits": 8,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 1.84,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -18.86,
-        "clipped_samples": 0,
-        "bytes": 176684
-      },
-      "mp3_bytes": 11468
-    },
-    {
-      "id": "mizuno_line_17",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "Late fee… waived… this once…",
-      "tts_text": "Late fee… waived… this once…",
-      "wav": "mizuno_line_17.wav",
-      "mp3": "mizuno_line_17.mp3",
-      "credits": 14,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.204,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -17.71,
-        "clipped_samples": 0,
-        "bytes": 307584
-      },
-      "mp3_bytes": 19676
-    },
-    {
-      "id": "mizuno_line_18",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "Keep it… down in here…",
-      "tts_text": "Keep it… down in here…",
-      "wav": "mizuno_line_18.wav",
-      "mp3": "mizuno_line_18.mp3",
-      "credits": 11,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 1.974,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.28,
-        "clipped_samples": 0,
-        "bytes": 189526
-      },
-      "mp3_bytes": 12332
-    },
-    {
-      "id": "mizuno_line_19",
-      "kind": "line",
-      "source": "LW battle last words",
-      "source_kind": "battle",
-      "text": "I was… shelving… not fighting…",
-      "tts_text": "I was… shelving… not fighting…",
-      "wav": "mizuno_line_19.wav",
-      "mp3": "mizuno_line_19.mp3",
-      "credits": 15,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 3.177,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -15.67,
-        "clipped_samples": 0,
-        "bytes": 305042
-      },
-      "mp3_bytes": 19532
-    },
-    {
-      "id": "mizuno_line_20",
-      "kind": "line",
-      "source": "MKO boss defeat",
-      "source_kind": "battle",
-      "text": "Quiet is all I wanted. Gouki gave it to me. Now you’ve broken it.",
-      "tts_text": "Quiet is all I wanted. Gouki gave it to me. Now you’ve broken it.",
-      "wav": "mizuno_line_20.wav",
-      "mp3": "mizuno_line_20.mp3",
-      "credits": 32,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 4.932,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.05,
-        "clipped_samples": 0,
-        "bytes": 473538
-      },
-      "mp3_bytes": 30044
-    },
-    {
-      "id": "mizuno_line_21",
-      "kind": "line",
-      "source": "MKO boss defeat",
-      "source_kind": "battle",
-      "text": "Hayase… the library was shut on Gouki’s word. Not mine.",
-      "tts_text": "Hayase… the library was shut on Gouki’s word. Not mine.",
-      "wav": "mizuno_line_21.wav",
-      "mp3": "mizuno_line_21.mp3",
-      "credits": 28,
-      "audio": {
-        "sample_rate": 48000,
-        "channels": 1,
-        "duration_sec": 5.237,
-        "peak_dbfs": -1.0,
-        "rms_dbfs": -16.6,
-        "clipped_samples": 0,
-        "bytes": 502822
-      },
-      "mp3_bytes": 31916
     },
     {
       "id": "mizuno_line_22",
@@ -431,7 +165,28 @@
       "mp3": "mizuno_chal_closed.mp3",
       "voice_id": "PSormmknL8D1u39uN8sl",
       "model_id": "eleven_v3"
+    },
+    {
+      "id": "mz_post_02_mizuno",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "…Listen. This is what he promised me.",
+      "mp3": "mz_post_02_mizuno.mp3"
+    },
+    {
+      "id": "mz_post_03_mizuno",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "Twelve names. Every time one left for his gym, it got a little quieter.",
+      "mp3": "mz_post_03_mizuno.mp3"
+    },
+    {
+      "id": "mz_post_05_mizuno",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "…I can't remember a single one of them speaking.",
+      "mp3": "mz_post_05_mizuno.mp3"
     }
   ],
-  "cleanup_note": "Dec 31 2026: deleted unused original Mizuno lines 01-10 and disabled mood barks 01-06. Current Dec 28 Mizuno story recordings and retained fallback battle captions remain."
+  "cleanup_note": "Dec 31 2026: deleted unused original Mizuno lines 01-10 and disabled mood barks 01-06. Current Dec 28 Mizuno story recordings and retained fallback battle captions remain. Jan 1 2027: deleted unused legacy Mizuno defeat lines 12-21; the new post-fight scene replaces them."
 }

@@ -4,7 +4,7 @@
   "model_id": "eleven_v3",
   "note": "v6.7.41: ONLY locked Ryo Kazan v2 (R3) story clips, including 59 Library lines; all legacy Ryo v1 story lines past Nurse Office remain removed.",
   "counts": {
-    "lines": 108,
+    "lines": 104,
     "mood_barks": 0
   },
   "lines": [
@@ -84,41 +84,6 @@
       "source": "dec28_locked_batch",
       "text": "Good. Then we shut her drum off next.",
       "mp3": "ryo_lib_pa_drum.mp3"
-    },
-    {
-      "id": "ryo_lib_post_twelve",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve classmates. You handed them over like nothing.",
-      "mp3": "ryo_lib_post_twelve.mp3"
-    },
-    {
-      "id": "ryo_lib_post_twelve_four",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve classmates. And four tonight. You handed them over like nothing.",
-      "mp3": "ryo_lib_post_twelve_four.mp3"
-    },
-    {
-      "id": "ryo_lib_post_twelve_one",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve classmates. And one tonight. You handed them over like nothing.",
-      "mp3": "ryo_lib_post_twelve_one.mp3"
-    },
-    {
-      "id": "ryo_lib_post_twelve_three",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve classmates. And three tonight. You handed them over like nothing.",
-      "mp3": "ryo_lib_post_twelve_three.mp3"
-    },
-    {
-      "id": "ryo_lib_post_twelve_two",
-      "kind": "line",
-      "source": "dec28_locked_batch",
-      "text": "Twelve classmates. And two tonight. You handed them over like nothing.",
-      "mp3": "ryo_lib_post_twelve_two.mp3"
     },
     {
       "id": "ryo_line_118",
@@ -1615,6 +1580,13 @@
       "category": "story",
       "voice_id": "nNvFLPXa8pmj1z2Di3nq",
       "model_id": "eleven_v3"
+    },
+    {
+      "id": "mz_post_04a_ryo",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "Those names had voices. You traded them for this.",
+      "mp3": "mz_post_04a_ryo.mp3"
     }
   ],
   "by_text": {

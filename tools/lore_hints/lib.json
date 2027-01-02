@@ -1,0 +1,183 @@
+{
+  "base": "lib",
+  "name": "Library",
+  "rooms": [
+    "dl_foyer",
+    "dl_hall",
+    "dl_peri",
+    "dl_av",
+    "dl_stacks",
+    "dl_carrels",
+    "dl_office",
+    "dl_copy",
+    "dl_gallery",
+    "dl_ante",
+    "dl_archive",
+    "dl_safeA",
+    "dl_safeB"
+  ],
+  "items": [
+    {
+      "room": "dl_foyer",
+      "room_name": "Library · Foyer",
+      "id": "notice",
+      "name": "Closure notice",
+      "examine": "NOTICE · LIBRARY CLOSED By order of the Student Council, the library is closed for quiet hours until further notice. G. Daimon, Enforcement Underneath, in small, neat pencil: We asked. Nobody listened. Under it, in the same hand, newer, pressed hard enough to dent the card: Now they will. / Ryo: Daimon. Gouki signs library notices now? / Aoi: And that pencil is the same hand as every return slip in this building. Mizuno’s. The last line is pressed harder.",
+      "ryo": "Someone scribbled all over that notice.",
+      "aoi": "Someone wrote under that notice. Take a look."
+    },
+    {
+      "room": "dl_hall",
+      "room_name": "Library · Reading Hall",
+      "id": "sign",
+      "name": "Open books",
+      "examine": "Ryo: Every book's open. / Aoi: To the same blank page.",
+      "ryo": "Every book’s wide open. Weird even for a library.",
+      "aoi": "Those books were left open. Check the tables."
+    },
+    {
+      "room": "dl_peri",
+      "room_name": "Library · Periodicals",
+      "id": "papers",
+      "name": "Newspapers",
+      "examine": "Aoi: Headlines scratched out, QUIET in pencil. The club photos are cut into strips. / Ryo: A tick for each one he's sent.",
+      "ryo": "Somebody really hates today’s headlines.",
+      "aoi": "These newspapers have been altered. Look closer."
+    },
+    {
+      "room": "dl_av",
+      "room_name": "Library · AV Room",
+      "id": "tapes",
+      "name": "Tape shelf",
+      "examine": "Taped inside the tape 7 case: a key on an ARCHIVE tag. Got the back-room key 🔑 / Aoi: So your Big Daigo hid it with the tapes. / Aoi: The Silent Study is in front of the Archive, east of the gallery.",
+      "ryo": "Hope they’ve got something better than study tapes.",
+      "aoi": "Check that tape shelf. Something could be hidden there."
+    },
+    {
+      "room": "dl_av",
+      "room_name": "Library · AV Room",
+      "id": "screen",
+      "name": "Projector screen",
+      "examine": "Aoi: LISTEN. And a counter underneath. / Ryo: Twelve.",
+      "ryo": "Projector’s still on. Hope it’s worth watching.",
+      "aoi": "The projector is still running. See what it shows."
+    },
+    {
+      "room": "dl_stacks",
+      "room_name": "Library · West Stacks",
+      "id": "books",
+      "name": "Fallen bookshelf",
+      "examine": "Ryo: Shelf came down. Cart's crushed under it. / Aoi: Hundreds of spines. All cracked.",
+      "ryo": "Remind me not to lean on any bookshelves.",
+      "aoi": "That whole shelf came down. Take a look."
+    },
+    {
+      "room": "dl_carrels",
+      "room_name": "Library · Study Carrels",
+      "id": "staff",
+      "name": "Staff door",
+      "examine": "Aoi: STAFF. Painted shut years ago. / Ryo: Not getting in there.",
+      "ryo": "There’s a staff door over there.",
+      "aoi": "Staff door. See if it leads anywhere."
+    },
+    {
+      "room": "dl_carrels",
+      "room_name": "Library · Study Carrels",
+      "id": "easel",
+      "name": "Petition",
+      "examine": "PETITION: SAFE HALLWAYS We, the undersigned, ask the Student Council to stop the shoving, the locker stuffing and the “fines” in the east corridor. 214 signatures. Clipped to the front, in red ink: copies to D. / Aoi: Copies to D. Daimon. Every name on this went straight to the council. / Ryo: And now the kids who signed it are the ones getting “fined.” Gouki made them pay for asking.",
+      "ryo": "Somebody left a petition out. Let’s read it.",
+      "aoi": "There’s a petition on that easel."
+    },
+    {
+      "room": "dl_office",
+      "room_name": "Library · Librarian’s Office",
+      "id": "journal",
+      "name": "Mizuno’s journal",
+      "examine": "S. Mizuno · committee journal Sept 3. Petition done: 214 signatures. Even third-years signed. Taking it to the council tomorrow. Sept 20. Returned. Unopened. Nobody listened. / S. Mizuno · committee journal Oct 2. A crack opened in the archive floor overnight. Daimon’s people say it’s old wiring and the room stays closed. Oct 9. The crack talks now. It says: make them listen. Daimon’s people brought a lamp. A gift from G. The Quiet Lamp. When it’s lit nobody shouts and nobody shoves. It is so quiet. / S. Mizuno · committee journal Oct 10–12. I tried it on the loud boys from the east corridor. They sat down. They stayed sat down. Daimon’s men collect at the gallery door each evening now. Nine so far. Oct 14. Sent Daimon the petition signers, a page a day. Today the sign-up sheets, at lunch, 12:40, in the infirmary corridor. The nurse saw me. I didn’t look at her. I didn’t need to. The last pages are one word, over and over: quiet, quiet, quiet. / Aoi: Oct 14 is today. That’s when the nurse ran into him. / Ryo: He gave Gouki the names. Then he gave him students. / Aoi: Gouki cut that crack. It runs from here to his gym. / Aoi: The crack whispered to him. Gouki’s crack. He’d keep the back-room key in the key cabinet.",
+      "ryo": "Oh, someone’s diary. I’m reading that.",
+      "aoi": "A journal was left here. We should read it."
+    },
+    {
+      "room": "dl_office",
+      "room_name": "Library · Librarian’s Office",
+      "id": "keybox",
+      "name": "Key cabinet",
+      "examine": "A key cabinet. The ARCHIVE hook is empty. A card: Back-room key → Big Daigo. Hide it with the AV tapes. —M / Aoi: Someone called Big Daigo has the back-room key. Who’s that? / Ryo: I remember him. Big guy, bigger mouth. He hangs around the Periodicals. / Ryo: The AV Room’s right next door. Let’s go find him, and those tapes.",
+      "ryo": "Key cabinet. Let’s see what they’ve got.",
+      "aoi": "Check the key cabinet on the wall."
+    },
+    {
+      "room": "dl_office",
+      "room_name": "Library · Librarian’s Office",
+      "id": "armbands",
+      "name": "Council armbands",
+      "examine": "Aoi: Armbands from G. Daimon. Inside the lid, every prefect has a card to hand out. / Ryo: A rule and a stamp.",
+      "ryo": "Council armbands. Not my style.",
+      "aoi": "Student Council armbands. See what else is in the box."
+    },
+    {
+      "room": "dl_office",
+      "room_name": "Library · Librarian’s Office",
+      "id": "shelf",
+      "name": "Committee binders",
+      "examine": "Aoi: Overdue lists. Every first-year struck through in purple, and the same word beside each: GYM. / Ryo: He sent them.",
+      "ryo": "Binders. Great. Let’s make this quick.",
+      "aoi": "Those binders may tell us where the students went."
+    },
+    {
+      "room": "dl_copy",
+      "room_name": "Library · Copy Room",
+      "id": "crank",
+      "name": "Gallery crank",
+      "examine": "Ryo leans on the big wheel. Somewhere south, steel groans and a whole run of shelving rumbles back along its rails. / Aoi: That was the gallery. Its east door should be clear now.",
+      "ryo": "Big wheel. Bet that moves something heavy.",
+      "aoi": "That crank must control something nearby."
+    },
+    {
+      "room": "dl_copy",
+      "room_name": "Library · Copy Room",
+      "id": "copier",
+      "name": "Copier",
+      "examine": "The copier is still warm. A stack of printouts of the committee’s old poster, NOT WHILE I’M HERE: a hand held out between a bully and a first-year. On every copy the hand has been redrawn over the first-year’s mouth, and the caption now reads WHILE I’M HERE. / Ryo: “Not while I’m here.” He put that up to protect them. It used to hang by the shoe lockers.",
+      "ryo": "Copier’s been busy. Let’s see what it printed.",
+      "aoi": "There’s a stack of pages by the copier."
+    },
+    {
+      "room": "dl_gallery",
+      "room_name": "Library · Compact Stacks Gallery",
+      "id": "cases",
+      "name": "Rare book cases",
+      "examine": "Aoi: One case is empty. Book with No Words, on loan to S. Mizuno. / Ryo: He's keeping it.",
+      "ryo": "Fancy books behind glass. One case is empty.",
+      "aoi": "One of those display cases is empty. Read the label."
+    },
+    {
+      "room": "dl_ante",
+      "room_name": "Library · Silent Study Room",
+      "id": "ledger",
+      "name": "Silent Study ledger",
+      "examine": "SILENT STUDY · intake sheet Seat, name, time in. Three columns: QUIET · SENT · RETURNED. Every row is ticked QUIET and SENT. The RETURNED column is empty all the way up the page. Twelve rows. Bottom line, in tidy pencil: Tonight: 3. Collection at the gallery door. / Ryo: Tonight. / Aoi: Then we’re not too late. Not yet.",
+      "ryo": "Somebody kept records in here.",
+      "aoi": "There’s a ledger here. Read it."
+    },
+    {
+      "room": "dl_archive",
+      "room_name": "Library · Archive",
+      "id": "crack",
+      "name": "Archive crack",
+      "examine": "Aoi: Gouki's crack. It's leaking purple, and it whispered in your voice. / Ryo: Let it whisper. I'm still coming.",
+      "ryo": "Okay, the floor glowing purple is new.",
+      "aoi": "There’s purple light coming from that crack."
+    },
+    {
+      "room": "dl_safeB",
+      "room_name": "Library · Committee Room (safe room)",
+      "id": "roster",
+      "name": "Committee roster",
+      "examine": "LIBRARY COMMITTEE · roster Fourteen members. Eleven names are struck through in purple. Beside each: GYM. Pinned under the list, in a first-year’s hand: Please don’t read this one aloud. / Aoi: The only room he can’t hear. / Ryo: Not for long.",
+      "ryo": "Committee list. Let’s see who’s on it.",
+      "aoi": "The committee roster is here. Check the names."
+    }
+  ]
+}

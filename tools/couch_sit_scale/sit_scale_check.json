@@ -1,0 +1,367 @@
+{
+  "tolerance": 0.05,
+  "baseline": "sit_scale_v4_approved.json",
+  "rows": [
+    {
+      "who": "ryo",
+      "frame": "S1",
+      "face": "front",
+      "ref": "front",
+      "head": 18.812,
+      "head_ref": 18.812,
+      "head_ratio": 1.0,
+      "shoulder": 23.515,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 1.0,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.812,
+      "shoulder_v4": 23.515
+    },
+    {
+      "who": "ryo",
+      "frame": "S2",
+      "face": "front",
+      "ref": "front",
+      "head": 18.477,
+      "head_ref": 18.812,
+      "head_ratio": 0.982,
+      "shoulder": 22.172,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 0.943,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.477,
+      "shoulder_v4": 22.172
+    },
+    {
+      "who": "ryo",
+      "frame": "S3",
+      "face": "back",
+      "ref": "back",
+      "head": 18.141,
+      "head_ref": 18.141,
+      "head_ratio": 1.0,
+      "shoulder": 23.516,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 1.0,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.141,
+      "shoulder_v4": 23.516
+    },
+    {
+      "who": "ryo",
+      "frame": "S4",
+      "face": "front",
+      "ref": "front",
+      "head": 18.813,
+      "head_ref": 18.812,
+      "head_ratio": 1.0,
+      "shoulder": 21.544,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 0.916,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.813,
+      "shoulder_v4": 21.544
+    },
+    {
+      "who": "ryo",
+      "frame": "SEAT",
+      "face": "front",
+      "ref": "front",
+      "head": 18.813,
+      "head_ref": 18.812,
+      "head_ratio": 1.0,
+      "shoulder": 20.027,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 0.852,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.813,
+      "shoulder_v4": 20.027
+    },
+    {
+      "who": "ryo",
+      "frame": "U1",
+      "face": "front",
+      "ref": "front",
+      "head": 18.813,
+      "head_ref": 18.812,
+      "head_ratio": 1.0,
+      "shoulder": 21.544,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 0.916,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.813,
+      "shoulder_v4": 21.544
+    },
+    {
+      "who": "ryo",
+      "frame": "U2",
+      "face": "front",
+      "ref": "front",
+      "head": 18.813,
+      "head_ref": 18.812,
+      "head_ratio": 1.0,
+      "shoulder": 21.544,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 0.916,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.813,
+      "shoulder_v4": 21.544
+    },
+    {
+      "who": "ryo",
+      "frame": "U3",
+      "face": "back",
+      "ref": "back",
+      "head": 18.141,
+      "head_ref": 18.141,
+      "head_ratio": 1.0,
+      "shoulder": 23.516,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 1.0,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.141,
+      "shoulder_v4": 23.516
+    },
+    {
+      "who": "ryo",
+      "frame": "U4",
+      "face": "front",
+      "ref": "front",
+      "head": 18.812,
+      "head_ref": 18.812,
+      "head_ratio": 1.0,
+      "shoulder": 23.515,
+      "shoulder_ref": 23.516,
+      "shoulder_ratio": 1.0,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 18.812,
+      "shoulder_v4": 23.515
+    },
+    {
+      "who": "aoi",
+      "frame": "S1",
+      "face": "front",
+      "ref": "front",
+      "head": 14.781,
+      "head_ref": 15.117,
+      "head_ratio": 0.978,
+      "shoulder": 19.82,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.983,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.781,
+      "shoulder_v4": 19.82
+    },
+    {
+      "who": "aoi",
+      "frame": "S2",
+      "face": "front",
+      "ref": "front",
+      "head": 14.445,
+      "head_ref": 15.117,
+      "head_ratio": 0.956,
+      "shoulder": 18.141,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.9,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.445,
+      "shoulder_v4": 18.141
+    },
+    {
+      "who": "aoi",
+      "frame": "S3",
+      "face": "back",
+      "ref": "back",
+      "head": 16.461,
+      "head_ref": 16.461,
+      "head_ratio": 1.0,
+      "shoulder": 20.156,
+      "shoulder_ref": 19.484,
+      "shoulder_ratio": 1.034,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 16.461,
+      "shoulder_v4": 20.156
+    },
+    {
+      "who": "aoi",
+      "frame": "S4",
+      "face": "front",
+      "ref": "front",
+      "head": 14.132,
+      "head_ref": 15.117,
+      "head_ratio": 0.935,
+      "shoulder": 17.607,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.874,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.132,
+      "shoulder_v4": 17.607
+    },
+    {
+      "who": "aoi",
+      "frame": "SEAT",
+      "face": "front",
+      "ref": "front",
+      "head": 14.132,
+      "head_ref": 15.117,
+      "head_ratio": 0.935,
+      "shoulder": 17.607,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.874,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.132,
+      "shoulder_v4": 17.607
+    },
+    {
+      "who": "aoi",
+      "frame": "U1",
+      "face": "front",
+      "ref": "front",
+      "head": 14.132,
+      "head_ref": 15.117,
+      "head_ratio": 0.935,
+      "shoulder": 17.607,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.874,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.132,
+      "shoulder_v4": 17.607
+    },
+    {
+      "who": "aoi",
+      "frame": "U2",
+      "face": "front",
+      "ref": "front",
+      "head": 14.132,
+      "head_ref": 15.117,
+      "head_ratio": 0.935,
+      "shoulder": 17.607,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.874,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.132,
+      "shoulder_v4": 17.607
+    },
+    {
+      "who": "aoi",
+      "frame": "U3",
+      "face": "back",
+      "ref": "back",
+      "head": 16.461,
+      "head_ref": 16.461,
+      "head_ratio": 1.0,
+      "shoulder": 20.156,
+      "shoulder_ref": 19.484,
+      "shoulder_ratio": 1.034,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 16.461,
+      "shoulder_v4": 20.156
+    },
+    {
+      "who": "aoi",
+      "frame": "U4",
+      "face": "front",
+      "ref": "front",
+      "head": 14.781,
+      "head_ref": 15.117,
+      "head_ratio": 0.978,
+      "shoulder": 19.82,
+      "shoulder_ref": 20.156,
+      "shoulder_ratio": 0.983,
+      "head_ok": true,
+      "shoulder_ok": true,
+      "seats": [
+        "dl_safeA",
+        "dl_safeB"
+      ],
+      "head_v4": 14.781,
+      "shoulder_v4": 19.82
+    }
+  ],
+  "fail": 0
+}

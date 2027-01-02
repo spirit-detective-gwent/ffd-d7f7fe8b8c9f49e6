@@ -68,6 +68,20 @@ def run_static(site):
 
 
 async def enter_stage_battle(pg, h, stage):
+    if stage == 'fac_staff':
+        # Faculty Office: Staff Room annex, the same entry used to verify the Faculty Office floor.
+        await h.ev(pg, "SAVE.intro=1;SAVE.ngp=1;W.tut=false;clearRoam();W.spawnT=1e12;if(W.inside)intExit(true);FFF_SR.go('staff');1")
+        await pg.wait_for_timeout(1800)
+        await h.skipall(pg)
+        await h.ev(pg, h.HUSH)
+        await h.ev(pg, "fight(['bully4'],false,{dg:'staff',dgk:'sr_t1',dgks:['sr_t1'],dgm:W.inside.id});1")
+        for _ in range(40):
+            await pg.wait_for_timeout(250)
+            await h.skipall(pg)
+            st = json.loads(await h.ev(pg, "(function(){var g=document.getElementById('game');return {on:!!(g&&g.classList.contains('on')),bfx:g?g.getAttribute('data-bfx'):''}})()"))
+            if st["on"] and st["bfx"] == stage:
+                return True, "entered from the Staff Room annex"
+        return False, "timed out entering battle for fac_staff"
     entry = STAGE_ENTRY.get(stage)
     if not entry:
         return False, f"no STAGE_ENTRY defined for {stage}"
@@ -156,7 +170,14 @@ async def run_live(site):
                 return passes, fails
             passes.append(f"live: window.BFX.AMBIENT lists {len(amb_all)} redrawn stage(s): {', '.join(amb_all.keys())}")
 
-            for stage, spec in amb_all.items():
+            # Preserve the original Library entry first, then start each later stage from a fresh page.
+            ordered = sorted(amb_all.items(), key=lambda item: 1 if item[0] == 'fac_staff' else 0)
+            for stage_index, (stage, spec) in enumerate(ordered):
+                if stage_index:
+                    await pg.reload(timeout=180000)
+                    await pg.wait_for_function("()=>!!window.WORLD_API", timeout=120000)
+                    await pg.wait_for_timeout(500)
+                    await h.boot(pg, cont=True)
                 ok, why = await enter_stage_battle(pg, h, stage)
                 if not ok:
                     fails.append(f"{stage}: failed to enter battle ({why})")
