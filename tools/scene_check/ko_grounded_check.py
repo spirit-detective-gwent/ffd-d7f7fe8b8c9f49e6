@@ -180,7 +180,7 @@ def analyse(ref, frames, stage):
     bb = to_screen(ko[0]['body'], z, m0['game'])
     x0, yt, x1, yb = bb
     L = lum(img0)
-    expected_down = {'lib_archive': 'bf_mizuno_fig_down.webp', 'art_stage': 'bf_mai_fig_down.webp'}
+    expected_down = {'art_stage': 'bf_mai_fig_down.webp'}
     if stage in expected_down:
         for _, fm in frames:
             ks = [q for q in fm['kos'] if q.get('body')]
@@ -190,6 +190,16 @@ def analyse(ref, frames, stage):
             if (src != expected_down[stage] or 'down' not in classes or 'paintedko' not in classes
                     or (fb[2] - fb[0]) <= 1.5 * (fb[3] - fb[1])):
                 fails.append('final sub-boss defeat is not the expected lying-flat pose: %s %s' % (src, ' '.join(classes)))
+                break
+    if stage == 'lib_archive':
+        # Ernest approved Mizuno kneeling at the end of his battle; he slumps later, on the map, on line 6.
+        for _, fm in frames:
+            ks = [q for q in fm['kos'] if q.get('body')]
+            classes = (ks[0].get('cls') or '').split() if ks else []
+            kind = ks[0].get('kind') if ks else ''
+            src = (ks[0].get('src') or '') if ks else ''
+            if kind != 'mizuno-kneel' or 'kneel' not in classes or 'kneel' not in src:
+                fails.append('final Mizuno defeat is not the approved kneeling pose: %s %s %s' % (kind, src, ' '.join(classes)))
                 break
     # sanity: the mapped body box must hold dark body pixels on the screenshot
     inb = L[int(yt):int(yb) + 1, int(x0):int(x1) + 1]
@@ -270,7 +280,7 @@ MEAS = r"""() => {
    const cs=getComputedStyle(miz), mr=miz.getBoundingClientRect();
    if(mr.width>0 && mr.height>0 && cs.display!=='none' && cs.visibility!=='hidden' && +cs.opacity>0)cv=miz;
  }
- const kos=[...document.querySelectorAll('.kopose.down')].filter(e=>!e.classList.contains('hlko')).map(e=>{const o=bodyOf(e); o.cls=String(e.className); o.src=(e.currentSrc||'').split('/').pop(); o.anims=e.getAnimations().filter(a=>a.playState==='running').length; return o;});
+ const kos=[...document.querySelectorAll('.kopose.down, .kopose.kneel[data-kind="mizuno-kneel"]')].filter(e=>!e.classList.contains('hlko')).map(e=>{const o=bodyOf(e); o.cls=String(e.className); o.kind=e.dataset.kind||''; o.src=(e.currentSrc||'').split('/').pop(); o.anims=e.getAnimations().filter(a=>a.playState==='running').length; return o;});
  const b=window.FFF_UI&&FFF_UI.ST&&FFF_UI.ST.b;
  return {room:g.getAttribute('data-bfx'), z:z, game:R(gr), stand:bodyOf(cv), standVis: cv?getComputedStyle(cv).visibility:null,
    kos:kos, over:!!(b&&b.over), results:[...document.querySelectorAll('.smr-go')].filter(e=>e.offsetParent).length, vfinal:g.classList.contains('vfinal'), smdim:g.classList.contains('smdim')};
@@ -289,6 +299,11 @@ async def run(site, make_ref, do_ch2, stages=None):
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
         pg = await ctx.new_page()
         html = h.body(os.path.join(site, 'index.html'))
+        # The approved new win flow cuts to the map at floor impact. Hold only this served test
+        # copy on the battle screen after the fall so the actual KO pose and shadow can be measured.
+        hook = "ev('fin:down'); SM.fz = null;"
+        if html.count(hook) == 1:
+            html = html.replace(hook, hook + " if (_u1w) { bwStop(); await new Promise(function (done) { window.__koGroundRelease = done; setTimeout(done, 25000); }); window.__koGroundRelease = null; }")
         async def rt(route):
             await route.fulfill(body=html, content_type='text/html')
         await pg.route('**/index.html', rt)
@@ -618,6 +633,10 @@ async def run(site, make_ref, do_ch2, stages=None):
                 m = await pg.evaluate(MEAS)
                 if m.get('stand') and m['stand'].get('body') and not m['kos']:
                     ref = (Image.open(io.BytesIO(await pg.screenshot())).convert('RGB'), m)  # live fight, foe standing
+                if ref is not None and stage not in ('lib_archive', 'art_stage', 'gym_arena'):
+                    # The standing reference is saved. Bring a regular foe to one hit so the check
+                    # measures the real final blow without spending minutes on the earlier turns.
+                    await evj(pg, "(function(){var b=FFF_UI.ST.b;if(b&&!b.over){var live=(b.grp||[]).filter(function(f){return f&&f.hp>0;});live.forEach(function(f){if(!f.idle){f.hp=Math.min(f.hp,1);f.guard=0;}});if(b.s&&b.s[1]&&b.s[1].hp>0){b.s[1].hp=Math.min(b.s[1].hp,1);b.s[1].guard=0;}}return 1})()")
                 if await play_one(pg):
                     break
             else:
@@ -783,6 +802,8 @@ async def run(site, make_ref, do_ch2, stages=None):
             try:
                 _before = len(results)
                 await asyncio.wait_for(run_ch1_stage(stage, rid, kind), _limit)
+                for _r in results[_before:]:
+                    print('MEASURED ' + json.dumps(_r), file=sys.stderr, flush=True)
                 # The victory camera sometimes passes the settled lying pose before four frames are captured.
                 # Retry that stage once from a fresh fixture; measurement failures are never retried.
                 if (len(results) == _before + 1 and results[-1].get('stage') == stage
