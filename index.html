@@ -138920,10 +138920,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var countDelay = Math.min(1150, Math.max(650, Math.round(((gInfo && gInfo.dur) || 0.9) * 650)));
       addTimer(function () {
         if (myTok !== S.tok) return;
-        countUpRow(yRow, yVal, yen, 'count_yen_tick', 'count_yen_land').then(function () {
-          if (myTok !== S.tok) return;
-          return countUpRow(eRow, eVal, ess, 'count_spirit_tick', 'count_spirit_land');
-        }).then(function () {
+        Promise.all([
+          countUpRow(yRow, yVal, yen, 'count_yen_tick', 'count_yen_land'),
+          countUpRow(eRow, eVal, ess, 'count_spirit_tick', 'count_spirit_land')
+        ]).then(function () { /* Jan 1 2027 (Ernest): Yen and Spirit Essence count up together */
           if (myTok !== S.tok) return;
           /* Even when there are no rewards to count, finish every pose and hold the last frame. */
           return new Promise(function (resolveHold) {
