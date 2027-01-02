@@ -1008,6 +1008,13 @@
   }
   window.BFX.evict = evict;
   window.BFX.release = releaseFightGfx;
+  window.BFX.preload = function (k) { if (k && k !== '0') want(k); };
+  window.BFX.paintNow = function () {
+    if (!on()) return false;
+    if (bfxRaf) { cancelAnimationFrame(bfxRaf); bfxRaf = 0; }
+    frame(performance.now());
+    return !!(cur && cur === kind() && base.width > 0 && base.style.display !== 'none');
+  };
   window.BFX.mem = function () {
     var k, n = 0, keys = [];
     for (k in imgs) if (imgs.hasOwnProperty(k)) { n++; keys.push(k); }

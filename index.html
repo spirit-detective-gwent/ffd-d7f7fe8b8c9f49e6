@@ -30688,6 +30688,7 @@ ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
   var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); if (ctx.naBoss && typeof naPst === 'function') pst0 = naPst(pst0); if (ctx.jbBoss && typeof jbPst === 'function') pst0 = jbPst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
   var _u1Entry = !!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandleEntry && root.FFF_U1_WIN.shouldHandleEntry({ foes: foes, boss: boss, mini: ctx.mini || null, ctx: ctx }));
+  if (_u1Entry && root.BFX && root.BFX.preload && root.FFF_BTROOM) { try { root.BFX.preload(root.FFF_BTROOM({ ctx: ctx })); } catch (eBp) {} }
   fightVsOpen(fightVsId(boss, ctx, grp), function () {
     if (ctx._owEnemyHit === 1) {
       ctx._owEnemyHit = 2;
@@ -31030,6 +31031,7 @@ function entryV3(done) {
     try { var _st = root.FFF_UI && root.FFF_UI.ST; if (_st) { if (typeof root.FFF_UI.armLeaveGuard === 'function') root.FFF_UI.armLeaveGuard(600); else _st._leaveGuard = performance.now() + 600; } } catch (eG) {}
     ev('world:entry:v3:match');
     try { done(); } catch (e3) { ev('world:entry:v3:donefail'); }
+    if (root.BFX && root.BFX.paintNow) { try { var _bp = root.BFX.paintNow(); ev('world:entry:v3:bfx:' + (_bp ? 'ok' : 'wait')); } catch (eBp2) {} }
     if (flashEl && flashEl.parentNode) flashEl.remove();
     if (!reduced && !wrapRemoved) removeWrap();
     staggerStart();
@@ -132353,6 +132355,13 @@ var DBL = root.DBL = { play: play, stop: stop, release: release, moves: MOVES, G
   }
   window.BFX.evict = evict;
   window.BFX.release = releaseFightGfx;
+  window.BFX.preload = function (k) { if (k && k !== '0') want(k); };
+  window.BFX.paintNow = function () {
+    if (!on()) return false;
+    if (bfxRaf) { cancelAnimationFrame(bfxRaf); bfxRaf = 0; }
+    frame(performance.now());
+    return !!(cur && cur === kind() && base.width > 0 && base.style.display !== 'none');
+  };
   window.BFX.mem = function () {
     var k, n = 0, keys = [];
     for (k in imgs) if (imgs.hasOwnProperty(k)) { n++; keys.push(k); }
