@@ -19254,7 +19254,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     var _u1w = !!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandle && root.FFF_U1_WIN.shouldHandle(ST.story, ST.b));
     if (!_u1w && !(ST.story && ST.story.tut) && !(AU.holdLayeredForKo && AU.holdLayeredForKo())) AU.music(null);
     if (!_u1w) setTimeout(function () { try { cuMusic(false); } catch (e) {} }, 500); /* Erik t1029u: matches the 500 ms ease back */
-    AU.play('roundwin', { gain: 1 }); ev('fin:ko'); ev('sm:fin:hit'); timeTo(0.35, 160); /* ch1-script #4: still slow through the punch; full speed comes back at the landing (land below) */
+    if (!_u1w) AU.play('roundwin', { gain: 1 }); /* Jan 1 2027 (Ernest): the new win path uses the floor-impact thud and the defeat voice, not the old K.O. jingle */ else ev('fin:ko:noroundwin'); ev('fin:ko'); ev('sm:fin:hit'); timeTo(0.35, 160); /* ch1-script #4: still slow through the punch; full speed comes back at the landing (land below) */
     var cx = rs.left + rs.width / 2, cy = rs.top + rs.height * 0.42; _sp(cx, cy, '255,200,90', 22); ev('fin:sparks');
     AU.play(hurtOf(lose), { gain: 1, rate: 0.62 }); ev('fin:slow');
     var up = big ? 22 : 14, kb = Math.round(dur * (big ? 0.28 : 0.5));
