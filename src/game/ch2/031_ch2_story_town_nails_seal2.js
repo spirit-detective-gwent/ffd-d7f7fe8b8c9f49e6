@@ -13223,7 +13223,7 @@ function camPan(to, o, done) {
       { id: 'nq_lore_price', r: [300, 830, 440, 900], at: [370, 940], face: 0, lab: 'Look' },
       { id: 'nq_lore_photo', r: [1340, 830, 1460, 900], at: [1400, 940], face: 0, lab: 'Look' },
       { id: 'nq_lore_ledger', r: [1000, 1110, 1120, 1150], at: [1060, 1210], face: 0, lab: 'Look' },
-      { id: 'nq_lore_fuji', r: [1900, 200, 2040, 300], at: [1970, 640], face: 0, lab: 'Look' },
+      { id: 'nq_lore_fuji', r: [1900, 200, 2040, 300], at: [1970, 670], face: 0, lab: 'Look' },
       { id: 'nq_lore_crate', r: [1640, 1140, 1740, 1180], at: [1690, 1290], face: 0, lab: 'Look' },
       { id: 'nq_lore_valve', r: [1140, 230, 1260, 300], at: [1200, 380], face: 0, lab: 'Look' },
       { id: 'nq_lore_coat', r: [620, 260, 700, 300], at: [660, 420], face: 0, lab: 'Look' }];

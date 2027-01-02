@@ -69909,7 +69909,7 @@ function camPan(to, o, done) {
       { id: 'nq_lore_price', r: [300, 830, 440, 900], at: [370, 940], face: 0, lab: 'Look' },
       { id: 'nq_lore_photo', r: [1340, 830, 1460, 900], at: [1400, 940], face: 0, lab: 'Look' },
       { id: 'nq_lore_ledger', r: [1000, 1110, 1120, 1150], at: [1060, 1210], face: 0, lab: 'Look' },
-      { id: 'nq_lore_fuji', r: [1900, 200, 2040, 300], at: [1970, 640], face: 0, lab: 'Look' },
+      { id: 'nq_lore_fuji', r: [1900, 200, 2040, 300], at: [1970, 670], face: 0, lab: 'Look' },
       { id: 'nq_lore_crate', r: [1640, 1140, 1740, 1180], at: [1690, 1290], face: 0, lab: 'Look' },
       { id: 'nq_lore_valve', r: [1140, 230, 1260, 300], at: [1200, 380], face: 0, lab: 'Look' },
       { id: 'nq_lore_coat', r: [620, 260, 700, 300], at: [660, 420], face: 0, lab: 'Look' }];
@@ -100534,7 +100534,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       { id: 'c2_hustler', x: 1440, y: 1110, fa: L_, pose: 'phone' },           /* changing room: the walker's stop */
       { id: 'c2_hustler', x: 1880, y: 1250, fa: U_, pose: 'smoke' },           /* bath hall: the pair */
       { id: 'c2_hustler', x: 2100, y: 760, fa: L_, pose: 'snack' },
-      { id: 'c2_hustler', x: 1980, y: 650, fa: D_, pose: 'music' },            /* bath hall: on the tub edge */
+      { id: 'c2_hustler', x: 1980, y: 670, fa: D_, pose: 'music' },            /* bath hall: on the tub edge */
       { id: 'c2_hustler', x: 1000, y: 720, fa: R_, pose: 'smoke' },            /* steam corridor: pacing stop */
       { id: 'c2_hustler', x: 1380, y: 450, fa: R_, pose: 'phone' } ],          /* steam corridor: at the staff door */
     sentoU: [
@@ -123288,7 +123288,7 @@ root.c2TerrOwner = c2TerrOwner;
   var DPVM = window.FFF_DPVM = { soda: 392, food: 470, base: 336 }; /* masa-depot-fixes BF-006: machines stand on open floor under the wall, right of the punch-card rack (x 150..320) */
   function spotsFor(k) { var s = ST(), o = [];
     if (k === 'dclock') {
-      o.push({ id: 'dp_rest', r: [700, 572, 910, 686], at: [760, 730], face: 3, lab: 'Sit' });
+      o.push({ id: 'dp_rest', r: [700, 572, 910, 686], at: [760, 710], face: 3, lab: 'Sit' });
       o.push({ id: 'dp_vsoda', r: [FFF_DPVM.soda - 35, FFF_DPVM.base - 110, FFF_DPVM.soda + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.soda, FFF_DPVM.base + 66], face: 3, lab: 'Soda machine', vm: 'soda' });
       o.push({ id: 'dp_vfood', r: [FFF_DPVM.food - 35, FFF_DPVM.base - 110, FFF_DPVM.food + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.food, FFF_DPVM.base + 66], face: 3, lab: 'Snack machine', vm: 'food' });
       if (!s.dclockBond) o.push({ id: 'dp_bond', r: [190, 520, 340, 650], at: [265, 680], face: 3, lab: 'Barley tea' });

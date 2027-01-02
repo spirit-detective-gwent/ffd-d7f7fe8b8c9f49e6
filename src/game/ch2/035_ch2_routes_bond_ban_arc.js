@@ -10721,7 +10721,7 @@ root.JR_ART = {"j6_kanzaki_fig":"assets/img/13358aadbfd151b0.webp","j6_kanzaki_h
       { id: 'c2_hustler', x: 1440, y: 1110, fa: L_, pose: 'phone' },           /* changing room: the walker's stop */
       { id: 'c2_hustler', x: 1880, y: 1250, fa: U_, pose: 'smoke' },           /* bath hall: the pair */
       { id: 'c2_hustler', x: 2100, y: 760, fa: L_, pose: 'snack' },
-      { id: 'c2_hustler', x: 1980, y: 650, fa: D_, pose: 'music' },            /* bath hall: on the tub edge */
+      { id: 'c2_hustler', x: 1980, y: 670, fa: D_, pose: 'music' },            /* bath hall: on the tub edge */
       { id: 'c2_hustler', x: 1000, y: 720, fa: R_, pose: 'smoke' },            /* steam corridor: pacing stop */
       { id: 'c2_hustler', x: 1380, y: 450, fa: R_, pose: 'phone' } ],          /* steam corridor: at the staff door */
     sentoU: [

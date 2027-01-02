@@ -3579,7 +3579,7 @@ root.c2TerrOwner = c2TerrOwner;
   var DPVM = window.FFF_DPVM = { soda: 392, food: 470, base: 336 }; /* masa-depot-fixes BF-006: machines stand on open floor under the wall, right of the punch-card rack (x 150..320) */
   function spotsFor(k) { var s = ST(), o = [];
     if (k === 'dclock') {
-      o.push({ id: 'dp_rest', r: [700, 572, 910, 686], at: [760, 730], face: 3, lab: 'Sit' });
+      o.push({ id: 'dp_rest', r: [700, 572, 910, 686], at: [760, 710], face: 3, lab: 'Sit' });
       o.push({ id: 'dp_vsoda', r: [FFF_DPVM.soda - 35, FFF_DPVM.base - 110, FFF_DPVM.soda + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.soda, FFF_DPVM.base + 66], face: 3, lab: 'Soda machine', vm: 'soda' });
       o.push({ id: 'dp_vfood', r: [FFF_DPVM.food - 35, FFF_DPVM.base - 110, FFF_DPVM.food + 35, FFF_DPVM.base + 10], at: [FFF_DPVM.food, FFF_DPVM.base + 66], face: 3, lab: 'Snack machine', vm: 'food' });
       if (!s.dclockBond) o.push({ id: 'dp_bond', r: [190, 520, 340, 650], at: [265, 680], face: 3, lab: 'Barley tea' });
