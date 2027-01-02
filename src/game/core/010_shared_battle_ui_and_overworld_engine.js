@@ -13957,6 +13957,7 @@ ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
       if (!boss && !ctx.amb && !W.inside && !(ctx.wave && ctx.wave.n > 1)) {
         /* Existing overworld enemy-contact sound, at its normal map volume (dgFrame / fldEntryScene). */
         try { window.AUDIO.play('hit', { gain: 0.5 }); ev('world:entry:enemyhit'); } catch (eEH) {}
+        W._entryEnemyHit = 1;
       }
     }
     (_u1Entry ? entryV3 : swirl)(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
@@ -14009,6 +14010,10 @@ function entryV3(done) {
   var w = innerWidth, h = innerHeight, dpr = Math.min(2, root.devicePixelRatio || 1);
   var snap = document.createElement('canvas');
   snap.width = Math.round(w * dpr); snap.height = Math.round(h * dpr);
+  if (W._entryEnemyHit) { /* enemy hits first: Ryo is caught in his existing hurt pose on the contact frame, held through the freeze */ W._entryEnemyHit = 0; W._entryStagger = 'hero';
+    try { var _rs = W.ryo; if (_rs && _rs.el) { var _hid = (SAVE.act || 'ryo'), _sh = _hid + '_hurt'; if (IMG[_sh]) { var _k = _rs.k || 1; _rs.hurtA = { fr: 1 }; _rs.el.style.backgroundImage = 'url(' + IMG[_sh] + ')'; _rs.el.dataset.hurt = '1'; frameBg(_rs.el, _sh, 1, +(_rs.el.dataset.dir || 0), SPW * _k, SPH * _k); var _dx = (_rs.dir === 1 ? 6 : -6); _rs.el.style.translate = _dx + 'px 0px'; setTimeout(function () { try { _rs.el.style.translate = ''; } catch (eT) {} }, 900); ev('world:entry:v3:recoil:hero'); } } } catch (eRH) {} }
+  else if (W._amb2Cut) { W._entryStagger = 'foe'; W._amb2Cut = 0; }
+  else W._entryStagger = (W.ambOn ? 'foe' : null);
   try { snapMap(snap, dpr); } catch (x) { ev('world:entry:v3:snapfail'); }
   Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) delete SWC[k]; });
 
@@ -14186,6 +14191,20 @@ function entryV3(done) {
     wrap.appendChild(flashEl);
   }
 
+  function entryStagger() { /* fight opens on the stagger: the struck one is still reeling from the punch for the first moment, then idle. Visual only. */
+    var who = W._entryStagger; W._entryStagger = null; if (!who) return;
+    var el = who === 'hero' ? document.getElementById('fP') : (document.querySelector('#fE .fighter') || document.getElementById('fE'));
+    if (!el || !el.animate) return;
+    var dir = who === 'hero' ? -1 : 1;
+    el.style.transformOrigin = '50% 100%';
+    el.animate([
+      { transform: 'translateX(' + (10 * dir) + '%) rotate(' + (9 * dir) + 'deg) scale(1.04,.94)', offset: 0 },
+      { transform: 'translateX(' + (7 * dir) + '%) rotate(' + (6 * dir) + 'deg)', offset: 0.35 },
+      { transform: 'translateX(' + (-2 * dir) + '%) rotate(' + (-2 * dir) + 'deg)', offset: 0.7 },
+      { transform: 'none', offset: 1 }
+    ], { duration: 520, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    ev('world:entry:v3:stagger:' + who);
+  }
   var t0 = performance.now(), fired = false, dead = false, raf = 0, wrapRemoved = false, lastChroma = -1;
   var peakShown = false, peakTime = 0;
   var gameEl = document.getElementById('game');
@@ -14208,6 +14227,7 @@ function entryV3(done) {
     try { var _st = root.FFF_UI && root.FFF_UI.ST; if (_st) { if (typeof root.FFF_UI.armLeaveGuard === 'function') root.FFF_UI.armLeaveGuard(600); else _st._leaveGuard = performance.now() + 600; } } catch (eG) {}
     ev('world:entry:v3:match');
     try { done(); } catch (e3) { ev('world:entry:v3:donefail'); }
+    try { entryStagger(); } catch (eSt) {}
     if (!reduced && gameEl) {
       gameEl.style.transformOrigin = '50% 42%';
       gameEl.style.transform = 'scale(1.07)';
@@ -14248,6 +14268,10 @@ function entryV3(done) {
       el = SWAP_MS;
     }
     if (!reduced && el < FREEZE_MS) {
+      /* camera shake: 3 sharp frames (~100 ms) on impact, before the push */
+      var SHK = [[5, -3], [-4, 3], [3, 2]];
+      var sfi = Math.floor(el / (1000 / 60));
+      stage.style.translate = sfi < 3 ? (SHK[sfi][0] + 'px ' + SHK[sfi][1] + 'px') : '';
       /* 6 frames over ~200 ms: flash 0.38, 0.28, 0.18 on the first 3; chroma 3, 2.6, 2.2 then 1.2 */
       var fi = Math.min(5, Math.floor(el / (FREEZE_MS / 6)));
       if (flashEl) flashEl.style.opacity = fi < 3 ? String(0.38 - 0.10 * fi) : '0';
@@ -14260,6 +14284,7 @@ function entryV3(done) {
         snap = saved;
       }
     } else if (!reduced && el < SWAP_MS) {
+      if (stage.style.translate) stage.style.translate = '';
       if (flashEl && flashEl.parentNode) flashEl.remove();
       var u = Math.max(0, Math.min(1, (el - FREEZE_MS) / PUSH_MS));
       var z = 1 + (ZPUSH - 1) * Math.pow(u, 2.4);
