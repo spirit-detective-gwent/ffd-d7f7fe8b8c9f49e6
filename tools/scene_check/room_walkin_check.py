@@ -20,6 +20,16 @@ from pathlib import Path
 
 import room_doors_check
 
+RETIRED = {
+    'dh_art': 'old Art corridor: dgEnter sends the Art doors to am_lobby; nothing enters dh_art',
+    'dr_art': 'old Art deep room: only reached from dh_art via dgDeep',
+    'dh_cafe': 'old Cafeteria corridor: dgEnter sends the Cafeteria doors to cf_line',
+    'dr_cafe': 'old Cafeteria deep room: only reached from dh_cafe via dgDeep',
+    'dh_field': 'old Storehouse corridor: dgEnter sends the Storehouse doors to sf_bay',
+    'dr_field': 'old Storehouse deep room: only reached from dh_field via dgDeep',
+    'dr_gym': 'old Gym room: dgEnter sends the gym doors to gy_foyer / gy_side',
+}
+
 CH2_STREETS = {
     'c2_town', 'c2_waga_st',
     'c2_gs_hotel', 'c2_gs_udon', 'c2_gs_wall', 'c2_gs_west',
@@ -30,6 +40,7 @@ CH2_STREETS = {
 
 # Build door graph by inspecting INT, TRANS, WORLD.ents, and room spots (read-only)
 BUILD_GRAPH = r"""(function(){
+  var root0 = window;
   var edges = [];
   var seenEdge = {};
   function add(e){
@@ -87,7 +98,7 @@ BUILD_GRAPH = r"""(function(){
   // 3. Ch1 hall & Staff Room indoor doors
   var ch1Inner = [
     ['hall', 'ndoor', 'room'], ['hall', 'tdoor', 'train'],
-    ['hall', 'd1', 'c1a'], ['hall', 'd2', 'c1b'], ['hall', 'd3', 'cmus'], ['hall', 'd4', 'hstaff'],
+    ['hall', 'd1', 'c1a'], ['hall', 'd2', 'c1b'], ['hall', 'd3', 'cmus'], ['hall', 'sdoor', 'hstaff'],
     ['sr_ent', 'gN', 'sr_staff'], ['sr_ent', 'gE', 'sr_print'], ['sr_staff', 'gW', 'sr_prin'],
     ['dh_art', 'deep', 'dr_art'], ['dh_cafe', 'deep', 'dr_cafe'], ['dh_field', 'deep', 'dr_field']
   ];
@@ -120,9 +131,37 @@ BUILD_GRAPH = r"""(function(){
     }
   }catch(e){}
 
+  // 3c. Goldwatch Tower doors: spots gw_d_<room>_<door>; destination from GW.ROOMS
+  try{
+    var GR = (root0.FFF_GW && root0.FFF_GW.ROOMS) || null;
+    Object.keys(INT || {}).forEach(function(rid){
+      var m = /^c2_gw_([a-z]+)$/.exec(rid);
+      if(!m) return;
+      (INT[rid].spots || []).forEach(function(sp){
+        var mm = sp && /^gw_d_([a-z]+)_([a-z0-9]+)$/.exec(sp.id || '');
+        if(!mm || mm[1] !== m[1]) return;
+        var to = null;
+        if(GR && GR[mm[1]] && GR[mm[1]].doors){
+          var d = GR[mm[1]].doors.filter(function(q){ return q.id === mm[2]; })[0];
+          if(d && d.to && d.to !== 'town') to = 'c2_gw_' + d.to;
+        }
+        if(!to && INT['c2_gw_' + mm[2]]) to = 'c2_gw_' + mm[2];
+        if(to && INT[to]) add({from: rid, to: to, spotId: sp.id, at: sp.at || null, thr: sp.r || null, kind: 'gw_door', ch: 2});
+      });
+    });
+  }catch(e){}
+
   // 4. Ch2 known inner-room doors (sento, hotel, club, depot, j6, gw)
   var ch2Inner = [
-    ['c2_sento', 'nq_w_bath', 'c2_nq_sentoU'], ['c2_sento', 'nq_w_kit', 'c2_nq_sentoK'],
+    ['c2_sento', 'nq_w_staff', 'c2_nq_sentoU'],
+    ['c2_j6_kara', 'j6_kara_b2', 'c2_j6_karaB'], ['c2_j6_kara', 'j6_kara_b4', 'c2_j6_karaV'],
+    ['c2_j6_hchuo', 'j6_h_lift', 'c2_j6_hhall'],
+    ['c2_arcade', 'ns_back_door', 'c2_ns_nback'],
+    ['c2_club', 'staff', 'c2_ckback'],
+    ['c2_ckback', 'cacage_door', 'c2_j6_cacage'], ['c2_ckback', 'cacam_door', 'c2_j6_cacam'],
+    ['c2_gw_elev', 'gw_d_elev_lift', 'c2_roof'],
+    ['c2_town', 's2_e_waga', 'c2_nq_waga'], ['c2_town', 's2_e_boat', 'c2_nq_boat'], ['c2_town', 's2_e_gar', 'c2_nq_gar'],
+    ['c2_town', 'bouncer', 'c2_club'],
     ['c2_nq_sentoU', 'nq_w_up', 'c2_nq_sentoK'],
     ['c2_nq_hotel', 'nq_h_up', 'c2_nq_hup'], ['c2_nq_hotel', 's2_h_up', 'c2_nq_hup'],
     ['c2_club', 'ckback', 'c2_ckback'], ['c2_club', 's2_ck_back', 'c2_ckback'],
@@ -131,8 +170,8 @@ BUILD_GRAPH = r"""(function(){
     ['c2_nq_dbay', 's2_d_cold', 'c2_nq_dcold'], ['c2_nq_dbay', 's2_d_bike', 'c2_nq_dbike'],
     ['c2_nq_dbike', 's2_d_loft', 'c2_nq_dloft'], ['c2_nq_dloft', 's2_d_ant', 'c2_nq_dant'],
     ['c2_nq_dant', 's2_d_shut', 'c2_nq_dshut'],
-    ['c2_j6_gc', 'j6_gc_staff', 'c2_j6_gcback'],
-    ['c2_j6_gcback', 'j6_gcb_cam', 'c2_j6_gccam'], ['c2_j6_gcback', 'j6_gcb_card', 'c2_j6_gccard'],
+    ['c2_j6_gc', 'j6_gc_staff', 'c2_j6_gccard'],
+    ['c2_j6_gccard', 'jb_door_cam', 'c2_j6_gccam'], ['c2_j6_gccard', 'jb_door_prize', 'c2_j6_gcback'],
     ['c2_j6_kara', 'j6_kara_back', 'c2_j6_karaB'], ['c2_j6_kara', 'j6_kara_vip', 'c2_j6_karaV'],
     ['c2_j6_cadoor', 'j6_ca_cage', 'c2_j6_cacage'], ['c2_j6_cadoor', 'j6_ca_cam', 'c2_j6_cacam'],
     ['c2_j6_cadoor', 'j6_ca_hold', 'c2_j6_cahold'], ['c2_j6_cadoor', 'j6_ca_stock', 'c2_j6_castock']
@@ -175,6 +214,7 @@ BUILD_GRAPH = r"""(function(){
 
 # Position party outside a door in parent room (setup only — entry itself is a real tap)
 PREP_OUTSIDE = r"""(function(arg){
+  var EARLY_C2 = {c2_game: 1, c2_depot: 1};
   // arg: {parent, ch, save, spotId, at, thr, quests}
   var R = window.__roomCheck;
   R.clear();
@@ -202,6 +242,11 @@ PREP_OUTSIDE = r"""(function(arg){
     SAVE.beat = SAVE.beat || {};
     ['mb_lib','mb_art','mb_cafe','mb_field'].forEach(function(k){ SAVE.known[k] = 1; SAVE.beat[k] = 1; });
     SAVE.gouki = 0; SAVE.ch1 = 0;
+    // Story state a player has when every Ch1 base and the gym are open: all four sub-bosses beaten,
+    // Gouki not yet beaten. Locked bases radiate energy that knocks Ryo out to the nurse's office.
+    SAVE.mb = SAVE.mb || {};
+    ['mb_lib', 'mb_art', 'mb_cafe', 'mb_field'].forEach(function(k){ SAVE.mb[k] = 1; });
+    SAVE.hh = SAVE.hh || {}; SAVE.hh.key = 1; SAVE.sc.gkDoor = 1; /* Sota's key opens the Staff Room */
     // Mark Ch1 base first-visit scenes seen & internal doors unlocked (analogous to Ch2 UNLOCK)
     [['libS','LIBG'],['artS','ARTG'],['cafS','CAFG'],['fldS','FLDG'],['gymS','GYMG']].forEach(function(pair){
       try{
@@ -209,10 +254,12 @@ PREP_OUTSIDE = r"""(function(arg){
         if(S && G){
           S.e = S.e || {}; S.v = S.v || {};
           Object.keys(G).forEach(function(k){ S.e[k] = 1; S.v[k] = 1; });
-          S.jam = 1; S.key = 1; S.key2 = 1; S.roll = 1; S.open = 1; S.west = 1; S.side = 1; S.av = 1; S.gate = 1; S.e.sidebolt = 1;
+          S.jam = 1; S.okey = 1; S.akey = 1; S.key = 1; S.key2 = 1; S.roll = 1; S.open = 1; S.west = 1; S.side = 1; S.av = 1; S.gate = 1; S.e.sidebolt = 1;
         }
       }catch(e){}
     });
+    try{ var AS = artS(); AS.mur = AS.mur || {}; AS.mur.m_clay = 1; AS.mur.m_print = 1; AS.mur.m_band = 1; }catch(e){}
+    try{ var GS = gymS(); GS.e.press = 1; GS.sl = GS.sl || {}; ['lockers','weight','side'].forEach(function(k){ GS.sl[k] = 1; }); }catch(e){}
     ['libH','artH','cafH','raceH','gkH'].forEach(function(fn){
       try{ var h = eval(fn + '()'); if(h){ h.seen = 1; } }catch(e){}
     });
@@ -236,14 +283,46 @@ PREP_OUTSIDE = r"""(function(arg){
     if(arg.spotId === 'lk_tower' || arg.parent.indexOf('c2_gw_') === 0){
       "c2sRep roam called c2lMap hbDone huntOn banL2 banL3 solo ckSlip roofTold".split(' ').forEach(function(k){ s.e[k] = 1; });
       ['arcade','game','sento','depot'].forEach(function(k){ s.e['seal_'+k] = 1; s.e['sealIn_'+k] = 1; });
-      s.e.gw = {seen:{}, keys:{}, look:{}, 'in':1};
+      s.e.gw = {seen:{}, keys:{cardA:1, cardB:1, freight:1, gauge:1, express:1}, look:{}, 'in':1};
       s.e.bossWon = 0; s.e.ch2done = 0;
       delete s.e.run_fac; s.q.cq2_fifth = 0; s.qa = 'cq2_fifth';
       ['cq2_arrive','cq2_hunt','cq2_scout','cq2_word','cq2_locks'].forEach(function(q){ s.q[q] = 9; });
-    } else {
+    } else if(EARLY_C2[arg.to]){
+      // Landmark-boss era: lm_game / lk_depot still open the old c2_game / c2_depot rooms
+      s.e.bossWon = 0; s.e.ch2done = 0;
+      delete s.e.run_fac;
+      (arg.quests || []).forEach(function(q){ s.q[q] = 9; });
+    } else if(arg.to === 'c2_nq_waga'){
+      // Wagashi Row opens once its quest is done, and only while no crew run is hiding the scrapped front
       s.e.bossWon = 1; s.e.ch2done = 1;
+      delete s.e.run_fac;
+      (arg.quests || []).forEach(function(q){ s.q[q] = 9; });
+      s.q.cq2_s2_waga = 9;
+    } else {
+      // Nails' run, after the rebuilt depot and the Neon strip are open, before Kagero.
+      // Crews hold some inner doors until Kagero falls; those rooms use the post-Kagero flag below.
+      s.e.bossWon = 0; s.e.ch2done = 0;
       s.e.run_fac = 'arc';
       (arg.quests || []).forEach(function(q){ s.q[q] = 9; });
+      var CREW_INNER = {c2_nq_dbay:1, c2_nq_dbike:1, c2_nq_dcold:1, c2_nq_dloft:1, c2_nq_dant:1, c2_nq_dshut:1, c2_nq_sentoU:1, c2_nq_sentoK:1, c2_ckback:1};
+      if(CREW_INNER[arg.to] || CREW_INNER[arg.parent]){
+        SAVE.mb = SAVE.mb || {}; SAVE.mb.c2_boss = 1; /* crews no longer hold the inner doors */
+      }
+      var GC_INNER = {c2_j6_gccard:1, c2_j6_gcback:1, c2_j6_gccam:1};
+      if(GC_INNER[arg.to]){
+        // Jin's staff door and the card-room doors: Jin met, medallion not yet taken, prize-room code found
+        delete s.e.seal_game;
+        s.e.nq = s.e.nq || {}; s.e.nq.jin = s.e.nq.jin || {}; s.e.nq.jin.st = 'met';
+        s.q.cq2_s2_jin = 3;
+        s.e.jb = s.e.jb || {heat:0, sirens:0, took:0, bq:0, lore:{}}; s.e.jb.bq = 4;
+      }
+      // Keys a player has picked up by the time these doors open
+      s.e.nqW = s.e.nqW || {}; s.e.nqW.uKey = 1;
+      s.e.nsShrine = s.e.nsShrine || {}; s.e.nsShrine.depot = 1;
+      try{ var CK = ckSt(); CK.step = Math.max(CK.step | 0, 1); CK.f.ck1 = 1; }catch(e){}
+      s.e.tetsuHeard = 1; /* Genji has named Tetsu, so the club staff door opens */
+      s.e.gw = s.e.gw || {seen:{}, keys:{}, look:{}};
+      s.e.gw.keys = Object.assign({}, s.e.gw.keys || {}, {cardA:1, cardB:1, freight:1, gauge:1, express:1});
     }
     s.f.punk1 = 1; s.f.bouncer1 = 1;
     s.e.ns = Object.assign({}, s.e.ns || {}, {cl:{key_cold:1, key_loft:1, key_lift:1, endo:1, kenta:'out', six:1, rag:1}});
@@ -269,6 +348,20 @@ PREP_OUTSIDE = r"""(function(arg){
     }
   }
 
+  // goneSync splices the scrapped filler doors out of INT.c2_town while a crew run is on, and never puts them back.
+  // A fresh load of a save with no crew run still has them, so restore them for that state.
+  try{
+    if(INT.c2_town && INT.c2_town.spots){
+      if(!window.__walkinTownSpots) window.__walkinTownSpots = INT.c2_town.spots.slice();
+      var facNow = (typeof c2S === 'function' && c2S().e && c2S().e.run_fac) || null;
+      if(arg.ch === 2 && facNow !== 'arc' && facNow !== 'neo'){
+        window.__walkinTownSpots.forEach(function(sp){
+          if(sp && /^(s2_e_boat|s2_e_gar|s2_e_waga)$/.test(sp.id) && !INT.c2_town.spots.some(function(q){ return q && q.id === sp.id; })) INT.c2_town.spots.push(sp);
+        });
+      }
+    }
+  }catch(e){}
+
   // Find door coordinates in parent room
   var at = arg.at;
   var D = (W.inside && INT[W.inside.id]) || null;
@@ -279,6 +372,7 @@ PREP_OUTSIDE = r"""(function(arg){
   if(!at && arg.ch === 1 && !W.inside && typeof WORLD !== 'undefined' && WORLD.ents){
     var ent = WORLD.ents.find(function(q){ return q && (q.id === arg.spotId || q.int === arg.spotId); });
     if(ent) at = ent.at || (ent.thr ? [ent.thr[0] + ent.thr[2]/2, ent.thr[1] + ent.thr[3] + 24] : null);
+    if(ent && ent.thr && !arg.thr) arg.thr = ent.thr;
   }
   var spObj = (D && D.spots) ? D.spots.find(function(q){ return q && q.id === arg.spotId; }) : null;
   var doorRect = (spObj && spObj.r) ? spObj.r : (arg.thr || null);
@@ -395,10 +489,13 @@ FIND_DOOR_TAP = r"""(function(arg){
 })"""
 
 # Find a walkable world point 45-65px from Ryo and return its viewport screen coords (READ-ONLY, no W.path write!)
-FIND_WALK_TAP = r"""(function(){
+FIND_WALK_TAP = r"""(function(arg){
+  arg = arg || {};
+  var skip = arg.skip || 0;
+  var seen = 0;
   var x = W.ryo.x, y = W.ryo.y;
   if(!okAt(x, y)) return {error: 'entry position blocked at ' + Math.round(x) + ',' + Math.round(y)};
-  var ds = [[0,-55],[55,0],[-55,0],[0,55],[0,-38],[38,0],[-38,0],[0,38],[35,-35],[-35,-35],[35,35],[-35,35]];
+  var ds = [[0,-55],[55,0],[-55,0],[0,55],[0,-38],[38,0],[-38,0],[0,38],[35,-35],[-35,-35],[35,35],[-35,35],[0,-80],[80,0],[-80,0],[0,80]];
   for(var i = 0; i < ds.length; i++){
     var ax = x + ds[i][0], ay = y + ds[i][1], ok = true;
     for(var j = 1; j <= 6; j++){
@@ -411,19 +508,39 @@ FIND_WALK_TAP = r"""(function(){
     var sx = vr.left + (ax - W.cam.x) * sc;
     var sy = vr.top + (ay - W.cam.y) * sc;
     if(sx >= 12 && sx <= window.innerWidth - 12 && sy >= 12 && sy <= window.innerHeight - 12){
+      var el = document.elementFromPoint(sx, sy);
+      var onTag = el && el.closest && el.closest('.wtag');
+      if(onTag) continue;
+      if(seen++ < skip) continue;
       return {from: [x, y], to: [ax, ay], sx: sx, sy: sy};
     }
   }
   return {error: 'no walkable tap target inside viewport from ' + Math.round(x) + ',' + Math.round(y)};
-})()"""
+})"""
 
 # Position near exit spot inside room (setup before tapping exit tag)
-PREP_EXIT = r"""(function(){
+PREP_EXIT = r"""(function(arg){
+  arg = arg || {};
   var id = W.inside && W.inside.id;
   var D = (id && INT[id]) || {};
-  var sp = (D.spots || []).find(function(s){
+  var sp = null;
+  if(arg.back){
+    // Leave through the door back to the room we came from, when that door is known
+    sp = (D.spots || []).find(function(s){ return s && s.id === arg.back && s.r; });
+  }
+  if(!sp) sp = (D.spots || []).find(function(s){
     return s && /^(exit|exit2|exit3|out|leave|door)$|_(exit|out|back)$/.test(String(s.id));
   });
+  if(!sp && id === 'c2_ckback'){
+    sp = {id: 'exit', r: [400, 1440, 520, 1504], at: [500, 1400]};
+  }
+  if(!sp && (id === 'c2_nq_sentoU' || id === 'c2_nq_sentoK')){
+    sp = (D.spots || []).find(function(s){ return s && /^nq_w_back_/.test(s.id) && s.r; });
+  }
+  if(!sp && id === 'c2_club'){
+    // Club exit is the tag club:exit at the south doors
+    sp = {id: 'exit', r: [240, 2048, 360, 2160], at: [300, 2088]};
+  }
   if(!sp && typeof TRANS !== 'undefined'){
     sp = (D.spots || []).find(function(s){ return s && TRANS[s.id] && s.r; });
   }
@@ -450,7 +567,22 @@ PREP_EXIT = r"""(function(){
   }
   try{ tagsBuild(); if(typeof tagsLive==='function') tagsLive(); }catch(e){}
   return {inside: id, exitSpot: sp ? sp.id : null, exitAt: exTap, exitRect: exRect};
-})()"""
+})"""
+
+
+async def settle_dialogs(pg, g, quiet_needed=6, limit=48):
+    """Wait out fades and late entry dialogs, dismissing each with a real tap, until the room stays quiet."""
+    quiet = 0
+    for _ in range(limit):
+        await g.advance(6)
+        await dismiss_modals(pg, g)
+        clear = await g.call('!W.fading && !(typeof fadeCover==="function" && fadeCover()) && !W.busy && !W.cut && !W.dlg && !document.querySelector("#wdlg.on") && !document.querySelector("#wspot.on")')
+        if clear:
+            quiet += 1
+            if quiet >= quiet_needed:
+                return
+        else:
+            quiet = 0
 
 
 async def dismiss_modals(pg, g):
@@ -505,9 +637,17 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
     # Augment with room_doors_check.DOORS (authoritative Ch2 town door -> target rooms)
     for door_id, room_list in room_doors_check.DOORS:
         for rname in room_list:
+            if door_id == 'ckdoor':
+                door_id = 'bouncer'  # the club door spot on the town map is 'bouncer'
+            if door_id == 'lk_tower' and rname in ('c2_roof', 'roof'):
+                continue  # lk_tower opens the Goldwatch lobby; the roof is the express lift from c2_gw_elev
             # Map c2 room key to full INT id if needed
             full_id = rname if rname.startswith('c2_') else ('c2_' + rname)
             edges.append({'from': 'c2_town', 'to': full_id, 'spotId': door_id, 'at': None, 'thr': None, 'kind': 'doors_table', 'ch': 2})
+    # Old depot interior: lk_depot opens c2_depot before the yard rebuild (landmark-boss era)
+    edges.append({'from': 'c2_town', 'to': 'c2_depot', 'spotId': 'lk_depot', 'at': None, 'thr': None, 'kind': 'doors_table', 'ch': 2})
+    # Club staff door is the tag club:staff at the north wall of c2_club
+    edges.append({'from': 'c2_club', 'to': 'c2_ckback', 'spotId': 'staff', 'at': [300, 180], 'thr': [250, 46, 350, 98], 'kind': 'tag', 'ch': 2})
 
     # BFS from outdoor/street roots to find shortest entry edge (parent, spotId, ...) for every interior
     adj = {}
@@ -534,7 +674,7 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
     await g.call('layout();1')
 
     results = []
-    counts = {'PASS': 0, 'FAIL': 0, 'UNREACHABLE': 0}
+    counts = {'PASS': 0, 'FAIL': 0, 'UNREACHABLE': 0, 'RETIRED': 0}
 
     for r in targets:
         rid = r['id']
@@ -543,6 +683,12 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
         if not save:
             results.append({'id': rid, 'chapter': ch, 'status': 'FAIL', 'errors': ['missing fixed save']})
             counts['FAIL'] += 1
+            continue
+
+        if rid in RETIRED:
+            results.append({'id': rid, 'chapter': ch, 'status': 'RETIRED', 'errors': [RETIRED[rid]]})
+            counts['RETIRED'] = counts.get('RETIRED', 0) + 1
+            print(f"RETIRED {rid} (ch{ch}): {RETIRED[rid]}", flush=True)
             continue
 
         if rid not in entry_edge:
@@ -559,7 +705,7 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
         try:
             # 1. Setup outside the entrance
             prep = await g.call('(' + PREP_OUTSIDE + ')(' + json.dumps({
-                'parent': edge['from'], 'ch': ch, 'save': save,
+                'parent': edge['from'], 'to': rid, 'ch': ch, 'save': save,
                 'spotId': edge['spotId'], 'at': edge.get('at'), 'thr': edge.get('thr'), 'quests': manifest.get('chapter2_door_quests', [])
             }) + ')')
             for _ in range(15):
@@ -605,12 +751,7 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
 
             # 4. Inside checks: wait for door fade-in & dismiss any entry dialog with a real tap, then DOM visibility, PROPS('inside'), and walk test
             if not errors:
-                for _ in range(28):
-                    await dismiss_modals(pg, g)
-                    if await g.call('!W.fading && !(typeof fadeCover==="function" && fadeCover()) && !W.busy && !W.cut && !W.dlg'):
-                        break
-                    await g.advance(6)
-                    await asyncio.sleep(0.06)
+                await settle_dialogs(pg, g)
                 await g.call('(' + room_doors_check.PROPS + ')("inside")')
                 st = await g.call(room_doors_check.STATE)
                 if not st.get('interiorVisible'):
@@ -619,20 +760,35 @@ async def run_walkin(args, manifest, fixtures, g, pg, discovered):
                     errors.append('outdoor DOM (#wmap) still visible inside')
 
                 # Real-tap walk inside
-                wtap = await g.call(FIND_WALK_TAP)
+                wtap = await g.call('(' + FIND_WALK_TAP + ')({})')
                 if wtap.get('error'):
                     errors.append('walk: ' + wtap['error'])
                 else:
-                    await pg.touchscreen.tap(wtap['sx'], wtap['sy'])
-                    await g.advance(18)
-                    pos = await g.call('[W.ryo.x, W.ryo.y]')
-                    dist = ((pos[0] - wtap['from'][0])**2 + (pos[1] - wtap['from'][1])**2) ** 0.5
+                    dist = 0
+                    for skip in range(6):
+                        if skip:
+                            await settle_dialogs(pg, g, quiet_needed=3, limit=16)
+                            wtap = await g.call('(' + FIND_WALK_TAP + ')(' + json.dumps({'skip': skip}) + ')')
+                            if wtap.get('error'):
+                                break
+                        await pg.touchscreen.tap(wtap['sx'], wtap['sy'])
+                        await g.advance(18)
+                        pos = await g.call('[W.ryo.x, W.ryo.y]')
+                        dist = ((pos[0] - wtap['from'][0])**2 + (pos[1] - wtap['from'][1])**2) ** 0.5
+                        if dist >= 5:
+                            break
                     if dist < 5:
                         wst = await g.call('({fading:W.fading,busy:W.busy,dlg:W.dlg,cut:W.cut,forced:!!W.forced,on:W.on,path:W.path.length})')
                         errors.append(f"walk tap did not move player (moved {dist:.1f}px, state={wst})")
 
                 # 5. Exit back outside via real touchscreen tap & check for DOM leaks
-                ex_prep = await g.call(PREP_EXIT)
+                back = None
+                for e2 in edges:
+                    if e2['from'] == rid and e2['to'] == edge['from']:
+                        back = e2['spotId']
+                        break
+                await settle_dialogs(pg, g, quiet_needed=4, limit=30)
+                ex_prep = await g.call('(' + PREP_EXIT + ')(' + json.dumps({'back': back}) + ')')
                 await g.advance(4)
                 extap = await g.call('(' + FIND_DOOR_TAP + ')(' + json.dumps({
                     'spotId': ex_prep.get('exitSpot') or 'exit',
