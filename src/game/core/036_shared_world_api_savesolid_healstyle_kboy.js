@@ -2171,6 +2171,8 @@ function couchRestPrompt(run) {
   var rid = W.inside && W.inside.id;
   var info = couchBaseInfo(rid);
   if (W.dlg || W._couchPromptOpen || (W.sit && W.sit.phase)) return true;
+  /* Already rested this visit: sit without offering another rest. */
+  if (info && !couchCanRest(info).ok) return sitBeginWalk(run, { plainSit: 1 });
   var lead = W.ryo ? sitWho(W.ryo) : 'ryo';
   var partner = lead === 'aoi' ? 'ryo' : 'aoi';
   var pName = partner === 'aoi' ? 'Aoi' : 'Ryo';
@@ -2182,7 +2184,12 @@ function couchRestPrompt(run) {
   W._couchPromptOpen = 1;
   ev('world:couch:prompt:' + rid + ':' + partner + ':' + (cleared ? 'cleared' : 'active'));
   dialog('<b>' + pName + '</b><p>' + line + '</p>', [
-    ['Rest', function () { W._couchPromptOpen = 0; sitBeginWalk(run, { confirmedRest: 1 }); }, 'hot'],
+    ['Rest', function () {
+      W._couchPromptOpen = 0;
+      var nowInfo = couchBaseInfo(W.inside && W.inside.id);
+      if (nowInfo && !couchCanRest(nowInfo).ok) sitBeginWalk(run, { plainSit: 1 });
+      else sitBeginWalk(run, { confirmedRest: 1 });
+    }, 'hot'],
     ['Not now', function () { W._couchPromptOpen = 0; ev('world:couch:prompt:cancel:' + rid); }]
   ], partner, { choice: 1, who: partner, mood: 'neutral' });
   return true;
@@ -2220,7 +2227,7 @@ function couchRunConfirmedRest(st) {
 
 function sitBeginWalk(run, opt) {
   var R = sitRoom(); if (!R) return false;
-  if (!(opt && opt.confirmedRest)) return couchRestPrompt(run);
+  if (!(opt && (opt.confirmedRest || opt.plainSit))) return couchRestPrompt(run);
   preloadCouchSitFrames();
   if (W.sit && (W.sit.chatting || W.sit.restPending || W.sit.resting)) return true;
   if (W.sit && W.sit.phase && W.sit.phase !== 'seated') return true;
@@ -2572,7 +2579,17 @@ if (root.WORLD_API) {
   };
   root.WORLD_API.restRespawnHeal = restRespawnHeal;
   root.WORLD_API.gymPostRespawn = gymPostRespawn;
-  root.WORLD_API.couchTestX = { W: function () { return W; }, SAVE: function () { return SAVE; }, MAXHP: function () { return MAXHP; }, SITR: SITR, HELP: HELP, CXD: CXD, libS: libS, artS: artS, cafS: cafS, fldS: fldS, gymS: gymS, cafGo: cafGo, gymGo: gymGo, dgAfter: dgAfter, okAt: okAt, leaderSprites: leaderSprites, dgFrame: dgFrame, c2Begin: c2Begin, c2Leave: c2Leave, c2Restore: c2Restore, save: save, hud: hud, couchBaseInfo: couchBaseInfo, couchCanRest: couchCanRest };
+  root.WORLD_API.couchTestX = { W: function () { return W; }, SAVE: function () { return SAVE; }, MAXHP: function () { return MAXHP; }, SITR: SITR, HELP: HELP, CXD: CXD, libS: libS, artS: artS, cafS: cafS, fldS: fldS, gymS: gymS, cafGo: cafGo, gymGo: gymGo, dgAfter: dgAfter, okAt: okAt, leaderSprites: leaderSprites, dgFrame: dgFrame, c2Begin: c2Begin, c2Leave: c2Leave, c2Restore: c2Restore, save: save, hud: hud, couchBaseInfo: couchBaseInfo, couchCanRest: couchCanRest,
+    restFallback: function (base) {
+      var uses = { lib: libRestUse, art: artRestUse, cafe: cafRestUse, field: raceRestUse, gym: gymRestUse };
+      var oldComment = comment, oldToast = toast, out = [];
+      try {
+        comment = undefined;
+        toast = function (t) { out.push(String(t)); };
+        var ok = uses[base]('sit');
+        return { ok: !!ok, out: out };
+      } finally { comment = oldComment; toast = oldToast; }
+    } };
   root.WORLD_API.sitStateX = function () {
     var st = W.sit || null, B = STORY && STORY.bond ? STORY.bond(SAVE) : {};
     return {

@@ -691,9 +691,9 @@ function libEmptyLines(id) { var seat = /^s_/.test(id); return [['', '<p class="
   ['aoi', 'We were too slow for ' + libFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* a rest = sitting on the couch (sitFinishAnim) or a vending buy (libBuySoda / eatFood) in a safe room, once per visit, only with a Card to wipe */
 function libRestUse(kind) { var k = libRoom(); if (!libHushLive() || !k || W.libRestArm !== k || (kind !== 'sit' && libCards() <= 0)) { ev('world:lib:rest:skip:' + kind); return false; }
-  W.libRestArm = null; var h = libH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:lib:rest:' + kind + ':' + h.bells); libHushHud(); libHushFoes();
+  W.libRestArm = null; var h = libH(); var noise0 = h.noise; var took = 1; h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); took = h.noise < noise0; h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:lib:rest:' + kind + ':' + h.bells); libHushHud(); libHushFoes();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third bell. That\u2019s their signal.' : 'A bell, far off. They\u2019re counting how long we rest.';
-  if (typeof comment === 'function') comment([['', '<span class="dim">One Card off. Far off, a bell rings once.</span>'], ['aoi', t]]); else toast('One Card off. A bell rings (' + h.bells + '/3).');
+  if (typeof comment === 'function') comment([['', '<span class="dim">' + (took ? 'One Card off. ' : '') + 'Far off, a bell rings once.</span>'], ['aoi', t]]); else toast((took ? 'One Card off. ' : '') + 'A bell rings (' + h.bells + '/3).');
   if (h.bells === 1 && typeof helpTip === 'function') helpTip('librest', { t: 'Bells', h: '<p>Resting rings a <b>Bell</b>, and removes a Card if you have one. At <b>3 Bells</b>, the Collection comes early: the patrol comes to take students.</p>' }); /* ch1-script #10 tip 2 */
   if (h.bells >= LIB_HUSH.bellsMax) libPend(libBellsColl); return true; }
 function libFreeOne(id, line, o) { var S = libS(); if (S.unp[id] || !libHushLive()) return []; S.unp[id] = 1; if (libH().roll[id] !== 'lost') libSave(id, 'freed'); save(); ev('world:lib:keep:freed:' + id); var s = W.libN && W.libN[id]; if (s && libRoom() === 'ante') { libStandUp(id, s, o); delete W.libN[id]; libRegrid('ante'); }
@@ -1503,9 +1503,9 @@ function artEmptyLines(id) { var t = { iori: 'The front doors are still swinging
   return [['', '<p class="dim">' + t + '</p>'], ['aoi', 'We were too slow for ' + artFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* ---- REST in the Kiln Lounge (couch or a machine, once per visit) ---- */
 function artRestUse(kind) { var k = artRoom(); if (!artHushLive() || k !== 'kiln' || W.artRestArm !== 'kiln' || (kind !== 'sit' && artCards() <= 0)) { ev('world:art:rest:skip:' + kind); return false; }
-  W.artRestArm = null; var h = artH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:art:rest:' + kind + ':' + h.bells); artHushHud();
+  W.artRestArm = null; var h = artH(); var noise0 = h.noise; var took = 1; h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); took = h.noise < noise0; h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:art:rest:' + kind + ':' + h.bells); artHushHud();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third bell. That\u2019s her count-off.' : 'A bell, out in the hall. She\u2019s counting how long we rest.';
-  if (typeof comment === 'function') comment([['', '<span class="dim">One Mark off. Out in the hall, a bell rings once.</span>'], ['aoi', t]]); else toast('One Mark off. A bell rings (' + h.bells + '/3).');
+  if (typeof comment === 'function') comment([['', '<span class="dim">' + (took ? 'One Mark off. ' : '') + 'Out in the hall, a bell rings once.</span>'], ['aoi', t]]); else toast((took ? 'One Mark off. ' : '') + 'A bell rings (' + h.bells + '/3).');
   if (h.bells === 1 && typeof helpTip === 'function') helpTip('artrest', { t: 'Bells', h: '<p>Resting rings a <b>Bell</b>, and removes a Mark if you have one. At <b>3 Bells</b>, the Count-off comes early and a name is called.</p>' }); /* ch1-script E-1 tip 2 */
   if (h.bells >= LIB_HUSH.bellsMax) libPend(artBellsColl); return true; }
 /* the Count-off on the third Bell: off screen, so it only takes the generic students still held (never Kaito, Riku, Kaede or Aya) */
@@ -2290,9 +2290,9 @@ function cafEmptyLines(id) { var t = { haru: 'A tray sits on the counter, one bi
   return [['', '<p class="dim">' + t + '</p>'], ['aoi', id === 'dock' ? 'They\u2019re on their way to the gym. We were too slow.' : 'We were too slow for ' + cafFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* ---- REST in the Break Room (sofa or a machine, once per visit) ---- */
 function cafRestUse(kind) { var k = cafRoom(); if (!cafHushLive() || k !== 'staff' || W.cafRestArm !== 'staff' || (kind !== 'sit' && cafCards() <= 0)) { ev('world:cafe:rest:skip:' + kind); return false; }
-  W.cafRestArm = null; var h = cafH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:cafe:rest:' + kind + ':' + h.bells); cafHushHud();
+  W.cafRestArm = null; var h = cafH(); var noise0 = h.noise; var took = 1; h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); took = h.noise < noise0; h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:cafe:rest:' + kind + ':' + h.bells); cafHushHud();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third bell. That\u2019s the van leaving.' : 'A bell, out in the kitchen. Someone is timing our break.';
-  if (typeof comment === 'function') comment([['', '<span class="dim">One ticket off. Out in the kitchen, a bell rings once.</span>'], ['aoi', t]]); else toast('One ticket off. A bell rings (' + h.bells + '/3).');
+  if (typeof comment === 'function') comment([['', '<span class="dim">' + (took ? 'One ticket off. ' : '') + 'Out in the kitchen, a bell rings once.</span>'], ['aoi', t]]); else toast((took ? 'One ticket off. ' : '') + 'A bell rings (' + h.bells + '/3).');
   if (h.bells >= LIB_HUSH.bellsMax) libPend(cafBellsColl); return true; }
 function cafBellsColl() { var h = cafH(); if (h.def.coll) return; h.def.coll = 'bells'; var Wd = cafAwayHeld().filter(function (q) { return !(cafRoom() === CAF_ROLL_AT[q] && W.cafN && W.cafN[q]); }); save(); ev('world:cafe:bells:coll:' + Wd.length);
   W.dlg = true; scene(null, Wd.length ? [['', '<p class="dim">The bell rings a third time. Out back, an engine turns over. The tannoy reads: <b>\u201c' + Wd.map(function (id) { return CAF_HNM[id]; }).join('. ') + '. The van.\u201d</b></p>'], ['aoi', 'He didn\u2019t wait for us. We rested too long.', { mood: 'sad' }], ['ryo', '{slow}No more breaks.{/slow}', { mood: 'neutral' }]]
@@ -3057,9 +3057,9 @@ function raceEmptyLines(id) { var t = { rc_kota: 'One locker hangs open. A track
   return [['', '<p class="dim">' + t + '</p>'], ['aoi', 'We were too slow for ' + raceFirst(id) + '.', { mood: 'sad' }], ['ryo', '{slow}Then we stop being slow.{/slow}', { mood: 'neutral' }]]; }
 /* ---- REST in the Coach's Office (couch or a machine, once per visit) ---- */
 function raceRestUse(kind) { var k = fldRoom(); if (!raceLive() || k !== 'coach' || W.raceRestArm !== 'coach' || (kind !== 'sit' && raceCards() <= 0)) { ev('world:race:rest:skip:' + kind); return false; }
-  W.raceRestArm = null; var h = raceH(); h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:race:rest:' + kind + ':' + h.bells); raceHud();
+  W.raceRestArm = null; var h = raceH(); var noise0 = h.noise; var took = 1; h.noise = Math.max(0, h.noise - LIB_HUSH.bellWipe); took = h.noise < noise0; h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); ev('world:race:rest:' + kind + ':' + h.bells); raceHud();
   var t = h.bells >= LIB_HUSH.bellsMax ? 'Third whistle. He\u2019s calling the final heat.' : 'A whistle, out on the track. He\u2019s timing our rest.';
-  if (typeof comment === 'function') comment([['', '<span class="dim">One Foul off. Out on the track, a whistle blows once.</span>'], ['aoi', t]]); else toast('One Foul off. A whistle (' + h.bells + '/3).');
+  if (typeof comment === 'function') comment([['', '<span class="dim">' + (took ? 'One Foul off. ' : '') + 'Out on the track, a whistle blows once.</span>'], ['aoi', t]]); else toast((took ? 'One Foul off. ' : '') + 'A whistle (' + h.bells + '/3).');
   if (h.bells === 1 && typeof helpTip === 'function') helpTip('racerest', { t: 'Whistles', h: '<p>Resting blows a <b>Whistle</b>, and removes a Foul if you have one. At <b>3 Whistles</b>, the final heat comes early and a name is scratched.</p>' }); /* ch1-script G-3 tip 2 */
   if (h.bells >= LIB_HUSH.bellsMax) libPend(raceFinalHeat); return true; }
 /* the Final Heat on the third Whistle: off screen, so it takes the held first-years Ryo is not standing with */
@@ -4021,9 +4021,9 @@ function gkRollHtml() { var h = gkH(), st = function (q) { return h.roll[q]; }, 
     '<p>Strikes ' + gkCards() + '/3 \u00b7 Buzzers ' + h.bells + '/3. At three strikes, the PA reads a name. Seen and not winning round one, or seen and running out: +1. Clean hit from behind: -1 (never below 0). Leaving resets nothing.</p>'; }
 function gkRollCard() { if (!gkLive()) return; var h = gkH(); h.seen = 1; save(); gkHud(); W.dlg = true; scene(null, [['', lnote('THE LIST \u00b7 tonight', gkRollHtml())]], function () { W.dlg = false; }); }
 /* ---- BUZZERS: the Annex machines, once per visit ---- */
-function gymRestUse(kind) { if (!gkLive() || gymRoom() !== 'annex' || W.gkRestArm !== 'annex' || (kind !== 'sit' && gkCards() <= 0)) return false; W.gkRestArm = null; var h = gkH(); h.noise = Math.max(0, h.noise - 1); h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); gkHud(); gkFoes(); ev('world:gym:rest:' + kind + ':' + h.bells);
+function gymRestUse(kind) { if (!gkLive() || gymRoom() !== 'annex' || W.gkRestArm !== 'annex' || (kind !== 'sit' && gkCards() <= 0)) return false; W.gkRestArm = null; var h = gkH(); var noise0 = h.noise; h.noise = Math.max(0, h.noise - 1); var took = h.noise < noise0; h.bells = Math.min(LIB_HUSH.bellsMax, h.bells + 1); save(); gkHud(); gkFoes(); ev('world:gym:rest:' + kind + ':' + h.bells);
   if (h.bells >= LIB_HUSH.bellsMax && !h.bellsColl) { h.bellsColl = 1; save(); var id = gkPick(); libPend(function () { W.dlg = true; scene(null, GKH.buzz3(id), function () { W.dlg = false; if (id) gkLose(id, 'buzzer'); }); }); }
-  else gkSay('aoi', 'A breather. One strike off. The buzzer counts it.'); return true; }
+  else gkSay('aoi', 'A breather. ' + (took ? 'One strike off. ' : '') + 'The buzzer counts it.'); return true; }
 /* ---- Gouki down: the tally on the court ---- */
 function gkPostTally() { var T = SAVE.gymTally || { lost: [], saved: [] }, n = (T.lost || []).length; return n ? ['', '<p class="dim">The bleachers empty slowly. ' + n + (n === 1 ? ' name' : ' names') + ' from tonight\u2019s roll never leave their seats. Gray. Still. Nobody wakes them.</p>'] : ['', '<p class="dim">The bleachers empty slowly. Nobody from tonight\u2019s roll is up there.</p>']; }
 /* all event text (spoken lines <= 16 words; Ryo serious; Bando named the way the plan names Gouki's lieutenants) */

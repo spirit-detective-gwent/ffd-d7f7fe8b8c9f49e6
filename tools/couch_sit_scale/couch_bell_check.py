@@ -80,6 +80,136 @@ GUARDS = {
     'gym': (['gfoyer0', 'gconcourse0'], ['ref', 'mini_gym', 'gouki']),
 }
 
+NARRATION = {
+    'lib': ('One Card off. ', 'Far off, a bell rings once.', 'A bell rings ('),
+    'art': ('One Mark off. ', 'Out in the hall, a bell rings once.', 'A bell rings ('),
+    'cafe': ('One ticket off. ', 'Out in the kitchen, a bell rings once.', 'A bell rings ('),
+    'field': ('One Foul off. ', 'Out on the track, a whistle blows once.', 'A whistle ('),
+    'gym': ('One strike off. ', 'The buzzer counts it.', None),
+}
+
+def followup_cases(page,c,after,report,failures):
+    room,base,getter=c['room'],c['base'],c['getter']
+    problems=[]
+    clear="""() => {
+      const A=WORLD_API,T=A.couchTestX,W=T.W();
+      A.sitClearX();
+      W.dlg=false;W.scr=0;W.cut=false;W.busy=false;W.fading=false;W._couchPromptOpen=0;
+      const d=document.getElementById('wdlg');if(d){d.className='';d.innerHTML='';}
+      if(window.commentHide)window.commentHide();
+    }"""
+    state="""c => {
+      const T=WORLD_API.couchTestX,W=T.W(),S=T.SAVE(),o=T[c.getter](),h=o.hush;
+      const d=document.getElementById('wdlg');
+      return {room:W.inside&&W.inside.id,hp:S.hp,max:T.MAXHP(),cards:Number(h.noise)||0,bells:Number(h.bells)||0,
+        armed:T.couchBaseInfo(c.room).armed(),f:JSON.stringify(o.f||{}),
+        prompt:!!(W._couchPromptOpen || (d&&d.classList.contains('on')&&[...d.querySelectorAll('button')].some(b=>/Not now/.test(b.textContent)))),
+        dialog:d&&d.classList.contains('on')?d.textContent:'',
+        sit:W.sit?{phase:W.sit.phase,confirmed:!!W.sit.confirmedRest,done:!!W.sit.restDone,resting:!!W.sit.resting}:null,
+        fade:!!window.__followFade};
+    }"""
+
+    page.evaluate(clear)
+    page.evaluate("""c => {
+      const T=WORLD_API.couchTestX,S=T.SAVE(),o=T[c.getter]();
+      S.hp=20;o.f[c.guard]=1;
+      window.__followFade=false;
+      if(window.__followObs)window.__followObs.disconnect();
+      window.__followObs=new MutationObserver(()=>{if(document.getElementById('hrfade'))window.__followFade=true;});
+      window.__followObs.observe(document.documentElement,{childList:true,subtree:true});
+    }""",c)
+    before=page.evaluate(state,c)
+    if before['armed']:problems.append('rest visit was not consumed')
+    page.evaluate("() => WORLD_API.sitTapX()")
+    page.clock.run_for(350)
+    tapped=page.evaluate(state,c)
+    if tapped['prompt']:problems.append('second tap offered Rest: '+tapped['dialog'])
+    seated=False
+    for _ in range(50):
+        page.clock.run_for(100)
+        now=page.evaluate(state,c)
+        if now['prompt']:problems.append('second tap later offered Rest');break
+        if now['sit'] and now['sit']['phase']=='seated':
+            seated=True;break
+    page.clock.run_for(1500)
+    end=page.evaluate(state,c)
+    if not seated:problems.append('second tap did not perform a plain sit: '+json.dumps(end))
+    if end['fade'] or (end['sit'] and (end['sit']['confirmed'] or end['sit']['done'] or end['sit']['resting'])):
+        problems.append('second tap started a rest: '+json.dumps(end))
+    for k in ['hp','cards','bells','armed','f']:
+        if end[k]!=before[k]:problems.append(f"second tap changed {k}: {before[k]} -> {end[k]}")
+
+    # A zero-token or token rest on a new visit must offer Rest again.
+    page.evaluate(clear)
+    page.evaluate("room => WORLD_API.sitGoX(room)",room)
+    page.clock.run_for(1000)
+    page.evaluate(clear)
+    page.evaluate("() => WORLD_API.sitTapX()")
+    page.clock.run_for(350)
+    again=page.evaluate(state,c)
+    if not again['prompt'] or not again['armed']:
+        problems.append('new visit did not offer Rest: '+json.dumps(again))
+    if again['prompt']:
+        page.locator('#wdlg button',has_text='Not now').dispatch_event('click')
+
+    fallback=[]
+    opener,rest,toast=NARRATION[base]
+    for cards in ([] if base=='gym' else [0,1]):
+        page.evaluate(clear)
+        r=page.evaluate("""c => {
+          const T=WORLD_API.couchTestX,W=T.W(),o=T[c.getter]();
+          const saved=JSON.stringify(o.hush),arm=W[c.arm],pend=W.libPend;
+          o.hush.noise=c.cards;o.hush.bells=0;W[c.arm]=c.armv;
+          try{
+            const r=T.restFallback(c.base);
+            return Object.assign(r,{cards:o.hush.noise,bells:o.hush.bells});
+          }finally{o.hush=JSON.parse(saved);W[c.arm]=arm;W.libPend=pend;}
+        }""",dict(c,cards=cards))
+        if base=='gym':
+            expected='A breather. '+(opener if cards else '')+rest
+        else:
+            expected=(opener if cards else '')+toast+'1/3).'
+        fallback.append(r)
+        if base=='gym':
+            # Gym uses gkSay, which may queue the line as a pending message.
+            continue
+        if not r['ok'] or r['out']!=[expected]:
+            problems.append(f'fallback toast with {cards} cards: {r}, expected {expected!r}')
+        if r['cards']!=0 or r['bells']!=1:
+            problems.append(f'fallback rest counters: {r}')
+
+    # After the boss, a previously consumed visit must still offer a free rest.
+    page.evaluate(clear)
+    page.evaluate("""c => {
+      const T=WORLD_API.couchTestX,W=T.W(),S=T.SAVE();
+      if(c.boss)S.mb[c.boss]=1;else S.gouki=1;
+      W[c.arm]=null;S.hp=10;
+    }""",c)
+    page.evaluate("() => WORLD_API.sitTapX()")
+    page.clock.run_for(350)
+    post=page.evaluate(state,c)
+    if not post['prompt']:
+        problems.append('post-boss free rest prompt missing: '+json.dumps(post))
+    else:
+        before_post=page.evaluate(state,c)
+        page.locator('#wdlg button',has_text='Rest').dispatch_event('click')
+        done=False
+        for _ in range(160):
+            page.clock.run_for(100)
+            z=page.evaluate(state,c)
+            if z['sit'] and z['sit']['done'] and not z['sit']['resting']:
+                done=True;break
+        z=page.evaluate(state,c)
+        if not done or z['hp']!=z['max'] or z['cards']!=before_post['cards'] or z['bells']!=before_post['bells']:
+            problems.append('post-boss free rest failed: '+json.dumps(z))
+
+    mode='same visit after '+c['mode']
+    report.append(dict(room=room,mode=mode,before=before,after=end,fallback=fallback,problems=problems))
+    print(('FAIL ' if problems else 'PASS ')+f'{room} {mode}: second tap plain sit, new visit and post-boss prompt',flush=True)
+    for pr in problems:
+        print('  '+pr,flush=True)
+    failures.extend(f'{room} {mode}: {pr}' for pr in problems)
+
 def extra_cases(browser, report, failures):
     """Active-base rests at 0 and 1 token, plus the third alarm from 0 tokens."""
     special = {
@@ -182,12 +312,25 @@ def extra_cases(browser, report, failures):
                     if other!=boss and not after['mb'].get(other):problems.append('other boss defeat flag reset: '+other)
                 if base!='gym' and not after['gouki']:problems.append('other boss defeat flag reset: gouki')
                 shown=' | '.join(t['text'] for t in after['texts'])
+                opener,rest_line,_=NARRATION[base]
+                if not (base=='gym' and bells==2):
+                    if base=='gym':
+                        expected_line='A breather. '+(opener if cards else '')+rest_line
+                    else:
+                        expected_line=(opener if cards else '')+rest_line
+                    comments=[t['text'] for t in after['texts'] if t['source'] in ['wcomment','wtoast']]
+                    if not any(expected_line in t for t in comments):
+                        problems.append('narration missing: '+expected_line+' | observed: '+json.dumps(comments,ensure_ascii=False))
+                no_cost=any(re.search(r'One (Card|Mark|ticket|Foul|strike) off\.',t['text']) for t in after['texts'])
+                if cards==0 and no_cost:problems.append('zero-token rest claimed a token was removed')
                 if not re.search(special[base],shown,re.I):
                     # Gym's third buzzer opens its own scene.
                     if not (base=='gym' and bells==2 and after['collection']):
                         problems.append('alarm text missing')
                 if bells==2 and not after['collection']:problems.append('third alarm consequence missing')
                 if bells<2 and after['collection']:problems.append('alarm consequence triggered early')
+                if bells==0 and (cards==0 or room=='dl_safeA'):
+                    followup_cases(page,dict(room=room,base=base,getter=getter,arm=arm,armv=armv,boss=boss,guard=regular[0],mode=mode),after,report,failures)
                 report.append(dict(room=room,mode=mode,before=before,after=after,problems=problems))
                 print(('FAIL ' if problems else 'PASS ')+f"{room} {mode}: {base} cards {cards} -> {after['noise']}, bells {bells} -> {after['bells']}, hp 10 -> {after['hp']}, audio {sorted(set(after['audio']))}",flush=True)
                 for pr in problems:print('  '+pr,flush=True)
