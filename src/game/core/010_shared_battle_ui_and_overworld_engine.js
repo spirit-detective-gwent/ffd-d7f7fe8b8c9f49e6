@@ -2189,7 +2189,7 @@ root.FFF_U1_BBRIDGE = { backToMap: backToMap, foeName: foeName, get ST() { retur
 /* ---------- boot ---------- */
 function boot() {
   buildTitle(); bindMenus(); show('title'); try { document.documentElement.classList.remove('hi-find'); } catch (e) {} /* v6.5.32: findHi removed */
-  $('#ver').textContent = 'v6.7.56'; var vtag = document.querySelector('#title .vtag'); if (vtag) vtag.textContent = 'v6.7.56';
+  $('#ver').textContent = 'v6.7.57'; var vtag = document.querySelector('#title .vtag'); if (vtag) vtag.textContent = 'v6.7.57';
   ST.ready = true;
 }
 
