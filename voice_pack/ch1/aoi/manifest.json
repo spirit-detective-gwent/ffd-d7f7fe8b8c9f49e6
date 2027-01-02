@@ -8,10 +8,10 @@
   },
   "markup": "Game tags ({p}, {slow}, {quiet}, {fast}, {shout}, {brisk}, HTML) were stripped before TTS. {p} became a spoken pause (...). Manifest text keeps the exact index.html wording, tags included.",
   "counts": {
-    "lines": 434,
+    "lines": 435,
     "mood_barks": 19,
     "wav": 442,
-    "mp3": 446,
+    "mp3": 447,
     "missing": 0
   },
   "credits_spent": 10505.5,
@@ -9673,6 +9673,13 @@
       "category": "story",
       "voice_id": "FpLdNPPIrUFNXILOTksG",
       "model_id": "eleven_v3"
+    },
+    {
+      "id": "mz_post_04b_aoi",
+      "kind": "line",
+      "source": "jan01_mizuno_post",
+      "text": "Twelve students, Mizuno. You kept the count. You own it.",
+      "mp3": "mz_post_04b_aoi.mp3"
     }
   ],
   "by_text": {

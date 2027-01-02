@@ -11292,10 +11292,31 @@ simStep = function (dt) {
   window.__SANDBOX.v31 = { KB_TRAIT_COST, KB_FULL_B_COST, FAR_DIST, dropPortAfterimages };
 })();
 
+function kbcMapMusic(on) {
+  try {
+    var bridge = root.FFF_U1_WBRIDGE;
+    if (bridge && typeof bridge.handheldMusic === 'function') bridge.handheldMusic(on);
+    else if (root.AUDIO && root.AUDIO.handheldHold) {
+      var saved = root.AUDIO.handheldHold(on);
+      if (!on && saved && saved.previous) root.AUDIO.music(saved.previous);
+    }
+  } catch (e) { try { console.warn('Kitsune BOY map music', e); } catch (e2) {} }
+}
+let kbcPowerValue = STATE.power;
+Object.defineProperty(STATE, 'power', {
+  configurable: true, enumerable: true,
+  get: function () { return kbcPowerValue; },
+  set: function (v) {
+    kbcPowerValue = v;
+    if (KBC_OPEN) kbcMapMusic(v === 'on');
+  }
+});
+
 /* Public API: window.FFF_KBC */
 root.FFF_KBC = {
   open: function (opts) {
     opts = opts || {};
+    kbcMapMusic(true);
     KBC_OPTS = opts;
     KBC_MATCH_OPTS = opts;
     kbcSyncFromLive();
@@ -11352,6 +11373,7 @@ root.FFF_KBC = {
     try { if (V8.view !== 'arcade' && V8.mode !== 'arcade') { const hs = kbcSaveHH(); const lid = KBC_TO_LIVE[STATE.p1Idx]; if (lid && hs.sel !== lid) { hs.sel = lid; kbcPersist(); } } } catch (eSel) {}
     KBC_OPEN = false;
     KBC_RIVAL = 0;
+    kbcMapMusic(false);
     try { document.documentElement.classList.remove('kbc-open'); } catch (e) {}
     if (KBC_RAF) { cancelAnimationFrame(KBC_RAF); KBC_RAF = 0; }
     kbcOverlay.style.display = 'none';
@@ -11591,7 +11613,7 @@ root.FFF_KBC = {
    Replaces the synthesized combat SFX and the legacy 8-bit combat hits while loaded; fighter voices and the
    announcer from the v6.7.29 pack keep playing. Falls back to the old sounds if a new file is missing. */
 (function () {
-  const VER = 'v6755';
+  const VER = 'v6756';
   const KEYS = ['punch1','punch2','punch3','punch4','kick1','kick2','kick3','strong4','strong4_kick','launch_g','meteor','air_hit',
     'parry','counter','counter_hit','block','block2','guardbreak','dizzy','knockdown','bounce','techroll','dash','backdash','jump','land',
     'swing','chase','slash','spear','gun','steam','ko','round_jingle','fight_jingle','win_jingle','menu_blip','menu_confirm','boot',
