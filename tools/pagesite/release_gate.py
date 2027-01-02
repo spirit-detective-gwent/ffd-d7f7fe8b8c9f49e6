@@ -912,6 +912,17 @@ def run_build_checks(root, args):
     else:
         rows.append(check_javascript_html(html))
 
+    assembled = os.path.join(root, 'tools', 'chapter_split', 'check_assembled.py')
+    if os.path.isfile(assembled):
+        print('RUN check_assembled', flush=True)
+        proc = subprocess.run([py, assembled, '--root', root], cwd=root, capture_output=True, text=True)
+        detail = (proc.stdout or proc.stderr or '').strip().splitlines()
+        detail = detail[-1] if detail else ('exit %s' % proc.returncode)
+        if proc.returncode == 0:
+            rows.append(Row('PASS', 'check_assembled', detail, 1, 0, 0))
+        else:
+            rows.append(Row('FAIL', 'check_assembled', detail, 0, 0, 1))
+
     out = tempfile.mkdtemp(prefix='ffd-codex-')
     codex = run_checker(
         'codex_check --static',
