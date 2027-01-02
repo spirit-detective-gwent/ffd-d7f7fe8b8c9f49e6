@@ -1884,7 +1884,7 @@ function ch1DragTickBody(dt) {
         ev('world:ch1drag:engage:' + o.def.id);
         W.path = [];
         W.fLv = o.def.lv || o.def.stage || 1;
-        fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y) });
+        fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y), _owEnemyHit: 1 });
         return;
       }
       return;
@@ -1957,7 +1957,7 @@ function ch1DragTickBody(dt) {
           [o.b1, o.b2, o.vic].forEach(function (s) { if (s && s.el) s.el.style.visibility = 'hidden'; });
           ev('world:ch1drag:engage:' + o.def.id);
           W.path = []; W.fLv = o.def.lv || o.def.stage || 1;
-          fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y) });
+          fight(o.def.foes.slice(), false, { dragEv: o.def.id, arch: o.def.arch, place: areaName(o.x, o.y), _owEnemyHit: 1 });
         }
       } else {
         o.active = false;

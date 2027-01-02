@@ -12506,6 +12506,7 @@ function startPackFight(q) { if (W.u1WinHold) return;
   }
   W.fLv = lv; W.fLvA = ids1.map(function () { return lv; });
   ev('world:pack:fight:' + n + ':' + split.join('+') + ':lv' + lv);
+  if (!W.inside && !ctx.amb && !ctx.dg && !ctx.dgm && (typeof chN !== 'function' || chN() === 1)) ctx._owEnemyHit = 1;
   fight(ids1, false, ctx);
 }
 
@@ -13544,8 +13545,8 @@ function encounter(p, n) { if (W.u1WinHold) return;
   if (p.amb) { sx = p.x; sy = p.y + 10; }
   if (!p.amb && Math.hypot(sx - r.x, sy - r.y) < 60) { sx = r.x; sy = r.y - 120; if (!walkableAt(sx, sy)) sy = r.y + 120; }
   bubble('!'); AU.play('select');
-  /* Enemy reaches Ryo: the approved player-hurt hit (hurtOf(0) + hit) leads into the battle. */
-  try { var _eh = typeof hurtOf === 'function' ? hurtOf(0) : null; if (_eh) AU.play(_eh, { gain: 0.85 }); AU.play('hit', { gain: 0.95, rate: 0.66 }); } catch (eEH) {}
+  /* Enemy-first Chapter 1 outdoor contact plays its hit once, immediately before the battle entry freeze. */
+  var _enemyOut = !W.inside && !p.dg && !p.dgm && (typeof chN !== 'function' || chN() === 1);
   r.dir = Math.abs(sx - r.x) > Math.abs(sy - r.y) ? (sx < r.x ? 1 : 2) : (sy < r.y ? 3 : 0);
   rdyOn(r, r.dir); if (W.aoi && W.aoi.el.style.visibility !== 'hidden') rdyOn(W.aoi, dirTo(W.aoi, sx, sy)); // v4.26: both drop into their attack-ready stance while the bullies come in
   grp.forEach(function (id, i) {
@@ -13557,7 +13558,7 @@ function encounter(p, n) { if (W.u1WinHold) return;
     var bn = $('#wban'); bn.innerHTML = '<em>' + (p.amb ? (grp.length > 1 ? 'AMBUSH! A GANG JUMPS OUT!' : 'AMBUSH! A BULLY JUMPS OUT!') : p.vend ? grp.length + ' BULLIES GUARD THE VENDING MACHINE!' : p.roam ? (grp.length > 1 ? grp.length + ' POSSESSED BULLIES JUMP YOU!' : 'A POSSESSED BULLY JUMPS YOU!') : grp.length > 1 ? (p.door ? 'A GANG STEPS OUT!' : grp.length + ' POSSESSED BULLIES STEP OUT!') : 'A POSSESSED BULLY STEPS OUT!') + '</em><small>' + (p.amb ? (grp.length > 1 ? grp.length + ' of them, from the ' : 'from the ') + p.n : p.vend ? 'you have to clear them out first' : p.door ? (grp.length > 1 ? grp.length + ' of them, from the ' : 'from the ') + p.n : (p.roam ? 'on the ' : 'at the ') + p.n) + (SAVE.hp < MAXHP ? ' \u00b7 HP ' + SAVE.hp + '/' + MAXHP : '') + '</small>'; bn.className = 'on';
     ev('world:beat'); AU.play('cutin', { gain: 0.6 });
   }, 650);
-  var rlv = grpLv(rm), rlvA = W.fLvA; setTimeout(function () { $('#wban').className = ''; W.fLv = p.g38 ? p.g38.flv : rlv; W.fLvA = p.g38 ? grp.map(function () { return p.g38.flv; }) : rlvA; var c0 = { vend: p.vend ? 1 : 0, place: p.n || areaName(p.x, p.y) }; if (p.g38) for (var k38 in p.g38) c0[k38] = p.g38[k38]; fight(grp, false, c0); }, 2100); /* v6.5.38: Chapter 1 ambush / door groups use the gang kit */
+  var rlv = grpLv(rm), rlvA = W.fLvA; setTimeout(function () { $('#wban').className = ''; W.fLv = p.g38 ? p.g38.flv : rlv; W.fLvA = p.g38 ? grp.map(function () { return p.g38.flv; }) : rlvA; var c0 = { vend: p.vend ? 1 : 0, place: p.n || areaName(p.x, p.y) }; if (p.g38) for (var k38 in p.g38) c0[k38] = p.g38[k38]; if (_enemyOut) c0._owEnemyHit = 1; fight(grp, false, c0); }, 2100); /* v6.5.38: Chapter 1 ambush / door groups use the gang kit */
 }
 function bubble(t) { var b = $('#wbub'); b.textContent = t; b.style.left = W.ryo.x + 'px'; b.style.top = (W.ryo.y - SPH - 6) + 'px'; b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); }
 function clearFoes() { W.foes.forEach(function (f) { f.s.el.remove(); }); W.foes = []; }
@@ -13950,7 +13951,15 @@ ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
   var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); if (ctx.naBoss && typeof naPst === 'function') pst0 = naPst(pst0); if (ctx.jbBoss && typeof jbPst === 'function') pst0 = jbPst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
   var _u1Entry = !!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandleEntry && root.FFF_U1_WIN.shouldHandleEntry({ foes: foes, boss: boss, mini: ctx.mini || null, ctx: ctx }));
-  fightVsOpen(fightVsId(boss, ctx, grp), function () { (_u1Entry ? entryV3 : swirl)(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
+  fightVsOpen(fightVsId(boss, ctx, grp), function () {
+    if (ctx._owEnemyHit === 1) {
+      ctx._owEnemyHit = 2;
+      if (!boss && !ctx.amb && !W.inside && !(ctx.wave && ctx.wave.n > 1)) {
+        /* Existing overworld enemy-contact sound, at its normal map volume (dgFrame / fldEntryScene). */
+        try { window.AUDIO.play('hit', { gain: 0.5 }); ev('world:entry:enemyhit'); } catch (eEH) {}
+      }
+    }
+    (_u1Entry ? entryV3 : swirl)(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
     esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini, foes, ctx)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
 }

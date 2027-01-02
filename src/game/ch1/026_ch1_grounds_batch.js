@@ -89,6 +89,7 @@ function g38PackFight(q, extra) {
   }
   W.fLv = lv; W.fLvA = ids1.map(function () { return lv; });
   ev('world:pack:fight:' + n + ':' + split.join('+') + ':lv' + lv + (extra && extra.amb ? ':amb' : ''));
+  if (!W.inside && !ctx.amb && !ctx.dg && !ctx.dgm && (typeof chN !== 'function' || chN() === 1)) ctx._owEnemyHit = 1;
   fight(ids1, false, ctx);
   return true;
 }
