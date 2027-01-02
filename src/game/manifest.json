@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "source": "index.html",
-  "source_sha256": "9eb90337ec56d69d69dd3bfd594ad86801d96da5c8ff3b2c4cfef32d8740f6c5",
-  "source_bytes": 21155916,
+  "source_sha256": "9b702d39b3808f3b1d38aa6be433107bb764dce8710a140fefbaf0df144904bd",
+  "source_bytes": 21155984,
   "source_lines": 139239,
   "owners_file": "src/game/owners.json",
   "valid_owners": [
@@ -722,9 +722,9 @@
       "end_line": 139239,
       "lines": 3214,
       "byte_start": 20606587,
-      "byte_end": 21155916,
-      "bytes": 549329,
-      "sha256": "4845aab8f9b8b680910965b0a5185890cced6ed9b77a455d7e7db6d45ed978a1",
+      "byte_end": 21155984,
+      "bytes": 549397,
+      "sha256": "c4e3675732e7f064d30d6dc4ee9adf387c5cc215f9da6d74abefc1511e7362dd",
       "empty_slot": false
     },
     {
@@ -735,8 +735,8 @@
       "start_line": 139240,
       "end_line": 139239,
       "lines": 0,
-      "byte_start": 21155916,
-      "byte_end": 21155916,
+      "byte_start": 21155984,
+      "byte_end": 21155984,
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "empty_slot": true

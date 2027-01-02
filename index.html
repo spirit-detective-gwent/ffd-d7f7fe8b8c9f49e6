@@ -138247,7 +138247,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     } catch (e) { return false; }
   }
   function shouldHandle(st, b) { return shouldHandleCore(st, b, false); }
-  function shouldHandleEntry(st) { return shouldHandleCore(st, null, true); }
+  function shouldHandleEntry(st) { if (st && st.ctx && st.ctx.wave && st.ctx.wave.n > 1) return false; return shouldHandleCore(st, null, true); }
 
   function snapBeforeBack(W, win, st) {
     if (!win || !W) return;
