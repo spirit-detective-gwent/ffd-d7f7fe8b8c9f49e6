@@ -81,7 +81,7 @@ function g38PackFight(q, extra) {
   W.roam = W.roam.filter(function (o) { return wave1.indexOf(o) < 0; });
   wave1.forEach(function (o) { o.s.el.classList.remove('roam', 'emerge'); W.foes.push({ s: o.s, tx: null, ty: null }); });
   var tok = ++WAVE_TOK;
-  var ctx = { outGang: 1, fastWalk: 1, flv: lv, charge: charge, place: areaName(W.ryo.x, W.ryo.y), toughHp: outPairHp(wave1.length, lv), gangEss: 1 };
+  var ctx = { outGang: 1, fastWalk: 1, flv: lv, charge: (extra && extra.amb) ? null : charge, place: areaName(W.ryo.x, W.ryo.y), toughHp: outPairHp(wave1.length, lv), gangEss: 1 };
   if (extra) Object.keys(extra).forEach(function (k) { ctx[k] = extra[k]; });
   if (wave2.length) {
     ctx.wave = { n: 1, of: 2, tok: tok, cnt: wave2.length };
@@ -103,7 +103,7 @@ ambFight = function (q) {
   if (mates.length < 2) { ev('world:g38:amb:lone:ko:' + q.id); ambKO(q); return; }
   var n1 = gangSplit(mates.length)[0];
   ev('world:amb2:fight:' + n1 + ':' + amb.side + ':' + amb.k);
-  var bn = $('#wban'); bn.innerHTML = '<em>' + (A.side === 'back' ? 'AMBUSH FROM BEHIND!' : 'AMBUSH!') + '</em><small>' + (heavyLabel(q.id, { place: areaName(s.x, s.y) }) || dropFrom({ foes: [q.id] }) || 'The bully') + (n1 > 1 ? ' and ' + (n1 - 1) + ' more' : '') + ' start at ' + Math.round(amb.k * 100) + '% HP</small>'; bn.className = 'on'; AU.play('cutin', { gain: 0.6 });
+  var bn = $('#wban'); bn.innerHTML = '<em>' + (A.side === 'back' ? 'AMBUSH FROM BEHIND!' : 'AMBUSH!') + '</em><small>' + (heavyLabel(q.id, { place: areaName(s.x, s.y) }) || dropFrom({ foes: [q.id] }) || 'The bully') + (n1 > 1 ? ' and ' + (n1 - 1) + ' more' : '') + ' start at ' + Math.round(amb.k * 100) + '% HP</small>'; bn.className = 'on'; if (!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandleEntry && root.FFF_U1_WIN.shouldHandleEntry({ foes: [q.id], boss: false, mini: null, ctx: {} }))) AU.play('cutin', { gain: 0.6 });
   var go = function () { $('#wban').className = ''; W.ambOn = null; W.forced = null; g38PackFight(q, { amb: amb }); };
   var bms = root.FFF_AMB_BAN_MS != null ? root.FFF_AMB_BAN_MS : 0; if (bms > 0) setTimeout(go, bms); else go();
 };

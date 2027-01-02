@@ -2203,9 +2203,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
   var EXCHANGE_CHANCE = 0.30, EXCHANGE_CD = 120000;
   function addTimer(fn, ms) { var t = setTimeout(fn, ms); S.timers.push(t); return t; }
   function addRaf(id) { S.rafs.push(id); return id; }
-  function isBullyId(id) { return /^bully[1-4]$/.test(String(id || '')); }
+  function baseBullyId(id) { var m = /^(bully[1-4])g?$/.exec(String(id || '')); return m ? m[1] : ''; }
+  function isBullyId(id) { return !!baseBullyId(id); }
 
-  function shouldHandle(st, b) {
+  function shouldHandleCore(st, b, isEntry) {
     try {
       if (!st || st.tut) return false;
       /* Jan 1 2027 (Ernest): Mizuno is a boss, but his approved ending uses the new win flow: kneel in battle, cut to the map with him kneeling, six-line scene, then the new results screen. Never the old victory card. */
@@ -2214,12 +2215,14 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       var c = st.ctx || {};
       if (c.c2boss || c.c2spar || c.matspar || c.gkLoop || c.gkPhase || c.gkBond || c.gkAwaitBond || c.ota) return false;
       if (WB().SAVE && ((WB().SAVE ? WB().SAVE.chapter : 1) | 0) >= 2) return false;
-      if (root.FFF_WAVE && root.FFF_WAVE.hasMore && root.FFF_WAVE.hasMore()) return false;
+      if (!isEntry && root.FFF_WAVE && root.FFF_WAVE.hasMore && root.FFF_WAVE.hasMore()) return false;
       var foes = (b && b.grp && b.grp.length) ? b.grp.map(function (g) { return g && g.ch; }) : (st.foes || []);
       if (!foes.length || !foes.some(isBullyId)) return false;
       return true;
     } catch (e) { return false; }
   }
+  function shouldHandle(st, b) { return shouldHandleCore(st, b, false); }
+  function shouldHandleEntry(st) { if (st && st.ctx && st.ctx.wave && st.ctx.wave.n > 1) return false; return shouldHandleCore(st, null, true); }
 
   function snapBeforeBack(W, win, st) {
     if (!win || !W) return;
@@ -2228,7 +2231,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var out = [];
     try {
       (W.foes || []).forEach(function (f) {
-        if (f && f.s) out.push({ id: f.id || (f.s.el && f.s.el.dataset && f.s.el.dataset.foe) || '', x: f.s.x, y: f.s.y, flip: !!f.s.flip });
+        if (f && f.s) {
+          var rawId = f.id || (f.s.el && f.s.el.dataset && f.s.el.dataset.foe) || '';
+          out.push({ id: baseBullyId(rawId) || rawId, x: f.s.x, y: f.s.y, flip: !!f.s.flip });
+        }
       });
     } catch (e) {}
     if (out.length) S.foeSnap = out;
@@ -2593,8 +2599,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var grade = st.grade || { k: 'B', w: 'BRAWLER' };
     var mizWin = !!(root.FFF_U1_GRADE && root.FFF_U1_GRADE.isMizuno && root.FFF_U1_GRADE.isMizuno(st));
     var mizScene = mizWin && !(st.ctx && st.ctx.rematch);
-    var lastFoe = S.impactKid || cfg.foe || (b && b.grp && b.grp[b.grp.length - 1] && b.grp[b.grp.length - 1].ch) || 'bully1';
-    if (!isBullyId(lastFoe)) lastFoe = 'bully1';
+    var lastFoe = baseBullyId(S.impactKid) || baseBullyId(cfg.foe) || baseBullyId(b && b.grp && b.grp[b.grp.length - 1] && b.grp[b.grp.length - 1].ch) || 'bully1';
     var yen = (st.drop | 0), ess = (res && res.ess) ? (res.ess | 0) : 0;
     var voiced = decideVoiced(), pair = pickPair(finHero, grade.k);
     try { root.FFF_UI.ev('u1win:start:' + (voiced ? 'voiced' : 'silent') + ':' + finHero + ':' + grade.k + ':' + lastFoe); } catch (e) {}
@@ -3202,7 +3207,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     }
   }
 
-  root.FFF_U1_WIN = { mizResults: mizResults, preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST, lastImpact: S.active || S.lastImpact ? S.lastImpact || null : null }; } };
+  root.FFF_U1_WIN = { mizResults: mizResults, preload: preloadPoses, shouldHandle: shouldHandle, shouldHandleEntry: shouldHandleEntry, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST, lastImpact: S.active || S.lastImpact ? S.lastImpact || null : null }; } };
 })(window);
 
 </script>

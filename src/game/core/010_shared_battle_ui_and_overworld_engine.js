@@ -13496,7 +13496,7 @@ function ambStingHandoff() { var g = W.ambSg, wv = g && g.wv, z; if (!g || !wv) 
 function ambFight(q) { var r = W.ryo, A = W.ambOn, amb = { k: A.fx.k, side: A.side, cs: A.fx.cs ? 1 : 0 }, I = W.inside, D = I ? INT[I.id] : null, s = q.s; s.el.classList.remove('ambhit'); q.ambd = 0;
   var grp = noticedPack(q, ambList());
   ev('world:amb2:fight:' + grp.length + ':' + amb.side + ':' + amb.k);
-  var bn = $('#wban'); bn.innerHTML = '<em>' + (A.side === 'back' ? 'AMBUSH FROM BEHIND!' : 'AMBUSH!') + '</em><small>' + (heavyLabel(q.id, D && D.dg ? { dg: D.dg, dgk: q.key, libev: q.key } : { place: areaName(s.x, s.y) }) || dropFrom({ foes: [q.id] }) || 'The bully') + (grp.length > 1 ? ' and ' + (grp.length - 1) + ' more' : '') + ' start at ' + Math.round(amb.k * 100) + '% HP</small>'; bn.className = 'on'; AU.play('cutin', { gain: 0.6 });
+  var bn = $('#wban'); bn.innerHTML = '<em>' + (A.side === 'back' ? 'AMBUSH FROM BEHIND!' : 'AMBUSH!') + '</em><small>' + (heavyLabel(q.id, D && D.dg ? { dg: D.dg, dgk: q.key, libev: q.key } : { place: areaName(s.x, s.y) }) || dropFrom({ foes: [q.id] }) || 'The bully') + (grp.length > 1 ? ' and ' + (grp.length - 1) + ' more' : '') + ' start at ' + Math.round(amb.k * 100) + '% HP</small>'; bn.className = 'on'; if (!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandleEntry && root.FFF_U1_WIN.shouldHandleEntry({ foes: grp.map(function (o) { return o.id; }), boss: false, mini: null, ctx: {} }))) AU.play('cutin', { gain: 0.6 });
   var go = function () { $('#wban').className = ''; W.ambOn = null;
     W.fLv = grpLv(grp); if (D && D.dg) { W.dgFight = q; fight(grp.map(function (o) { return o.id; }), false, { dg: D.dg, dgk: q.key, dgks: grp.map(function (o) { return o.key; }), dgm: I.id, amb: amb }); if (typeof ambStingHandoff === 'function') ambStingHandoff(); return; }
     if (q && q.dragEv && typeof ch1DragLaunchAmbush === 'function') { ch1DragLaunchAmbush(q.dragEv, amb); if (typeof ambStingHandoff === 'function') ambStingHandoff(); return; }
@@ -13929,7 +13929,8 @@ function fight(grp, boss, ctx) { if (W.u1WinHold) return; if (ctx && ctx.dg && c
   if (STORY && STORY.isOpen && STORY.isOpen()) STORY.close(); // never leave the cards screen over a fight
   if ($('#wpause').classList.contains('on')) { $('#wpause').className = ''; W.paused = false; }
   if (W.libCamHold || W.bossCamHold) { W._bossCamUntilSwirl = 1; } /* v6.5.64: hold the framing through the run-up; release under the swirl */
-  if (typeof encCamHandoffIntoFight === 'function') encCamHandoffIntoFight(); /* v6564-gangcam: settle sting / story zoom behind the board */
+  var _u1EntryPre = !!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandleEntry && root.FFF_U1_WIN.shouldHandleEntry({ foes: grp, boss: boss, mini: (ctx && ctx.mini) || null, ctx: ctx || {} }));
+  if (!_u1EntryPre && typeof encCamHandoffIntoFight === 'function') encCamHandoffIntoFight(); /* v6564-gangcam: settle sting / story zoom behind the board (skipped for v3 entry to prevent pull-back) */
   W.fightT = performance.now(); W.on = false; save(); var n = grp.length; ctx = ctx || {}; if (typeof c2On === 'function' && c2On() && !(ctx.c2spar || ctx.matspar)) W.v640LossKind = ctx.enfDoom ? 'enforcer' : (n > 1 || boss || ctx.mini ? 'many' : 'one'); if (ctx.flv == null && !boss) ctx.flv = fightLv(ctx); if (ctx.flvs && ctx.flvs.length !== n) ctx.flvs = null; // v4.24: the enemies' level (Bond XP falls off below the party)
   var join = boss ? MINIS.filter(function (m) { return !beaten(m.id); }).map(function (m) { return m.id + '_j'; }) : [], foes = boss ? ['gouki'].concat(join) : (ctx.mini && n === 1) ? [ctx.mini] : n === 1 ? grp : grp.map(function (id, i) { if (i === 0 && (ctx.keepLead || ctx.mini || ctx.artev === 'hallb')) return id; var CHg = root.ENGINE && root.ENGINE.chars ? root.ENGINE.chars() : null; return (!CHg || CHg[id + 'g']) ? id + 'g' : id; }); /* v6.5.64: a foe with no group twin (Masa at the depot shutter, mb2_depot) fights as himself instead of crashing newGroup on CH.mb2_depotg. v6568-saeki: the hallb mini-boss (and any keepLead / ctx.mini lead in a pack) stays the named fighter, not the g-twin. */
   if (typeof gymHushFight === 'function') gymHushFight(ctx, foes, n, boss); /* sun3-dread-gouki: strikes; Gouki HP / opening from every building tonight */
@@ -13946,7 +13947,8 @@ function fight(grp, boss, ctx) { if (W.u1WinHold) return; if (ctx && ctx.dg && c
 ST.inWorld = false; ev('world:fight:' + SAVE.act + ':' + foes.join(','));
   var foeNm = {}; foes.forEach(function (id) { var lab = heavyLabel(id, ctx); if (lab) foeNm[id] = lab; });
   var pst0 = gearPst({ combo: true, hp: SAVE.hp, max: MAXHP > ((CD.rules && CD.rules.hp) || 46) ? MAXHP : 0 /* v6.5.16 Conditioning */, spirit: SAVE.sp, deck: lo.deck, sig: lo.sig, sig2: lo.sig2, disc: boss || ctx.mini ? 2 : 1 /* v4.4 discards this fight */, cmax: lo.cmax, ctrPlus: lo.ctrPlus | 0, dgPlus: lo.dgPlus | 0, rebCap: lo.rebCap | 0, spPlus: lo.spPlus | 0 /* GGD-362 bond Lv 2 / Lv 4 */, soda: sodaFx }); if (ctx.mini === 'mb_lib' && typeof libMzPst === 'function') pst0 = libMzPst(pst0); /* stakes: Spirit / redraw from the Saved */ if (ctx.mini === 'mb_art' && typeof artMaiPst === 'function') pst0 = artMaiPst(pst0); /* sun3-dread-art */ if (ctx.mini === 'mb_cafe' && typeof cafKurPst === 'function') pst0 = cafKurPst(pst0); /* sun3-dread-cafe: Saved -> Spirit / redraw; the Staff Room pick */ if (ctx.mini === 'mb_field' && typeof raceBandoPst === 'function') pst0 = raceBandoPst(pst0); /* sun3-dread-race */ if (ctx.s2k === 's2_sh' && typeof liftPst === 'function') pst0 = liftPst(pst0); if (ctx.gbBoss && typeof gbPst === 'function') pst0 = gbPst(pst0); if (ctx.houseBoss && typeof housePst === 'function') pst0 = housePst(pst0); if (ctx.naBoss && typeof naPst === 'function') pst0 = naPst(pst0); if (ctx.jbBoss && typeof jbPst === 'function') pst0 = jbPst(pst0); /* GGD-384 The Tab: Spirit / redraw from the regulars kept */ /* GGD-384 The Lift: Spirit / redraw from the shipments stopped */
-  fightVsOpen(fightVsId(boss, ctx, grp), function () { swirl(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
+  var _u1Entry = !!(root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandleEntry && root.FFF_U1_WIN.shouldHandleEntry({ foes: foes, boss: boss, mini: ctx.mini || null, ctx: ctx }));
+  fightVsOpen(fightVsId(boss, ctx, grp), function () { (_u1Entry ? entryV3 : swirl)(function () { UI.startMatch(SAVE.act, { foes: foes, foeNm: foeNm, hp: ctx.toughHp || (n === 3 && !ctx.mini && !ctx.keepLead && ctx.artev !== 'hallb' ? GROUP3_HP : 0), boss: boss, drop: yb + ye, soda: ye, sodaLeft: SAVE.sodaOn, mini: ctx.mini || null, koLine: ctx.mini ? koLine(ctx.mini) : '', partner: CNAME[other(SAVE.act)], pst: pst0 /* v4.18 gear */,
     esc: (ctx.ckDoom || ctx.enfDoom || ctx.banF || ctx.hbF) ? 0 : ((ctx.c2spar || ctx.matspar) ? 1 : escChance(boss, ctx.mini, foes, ctx)), grp: grp, ctx: ctx, bench: benchOf(boss, ctx), assist: typeof c2AssistOn === 'function' && c2AssistOn(ctx) ? 1 : 0, sbC1: typeof c2AssistOn === 'function' && c2AssistOn(ctx) && SAVE.ngp && (SAVE.chapter | 0) <= 1 && !c2On() ? 1 : 0 /* v6.5.65 Ch1 Sync Break types, NG+ only */, /* v4.24 tag-in; v4.56 dbl gated; v6.5.16: 'assist' = Sync Break learned (the save key stays c2les.assist). Every Ryo vs Aoi fight is a spar: Stop Sparring always ends it. */
     settle: function (win, st) { return settle(win, st); }, onEnd: function (win, st) { back(win, st); } }); }); });
 }
@@ -13979,6 +13981,206 @@ function snapMap(cv, dpr) {
     try { if (mir) { g.save(); g.translate(r.left + r.width, r.top); g.scale(-1, 1); g.drawImage(im, sx, sy, sw, sh, 0, 0, r.width, r.height); g.restore(); } else g.drawImage(im, sx, sy, sw, sh, r.left, r.top, r.width, r.height); } catch (x) {} });
   g.fillStyle = 'rgba(150,160,175,.16)'; g.fillRect(vr.left, vr.top, vr.width, vr.height); // the overcast haze
   g.restore(); g.setTransform(1, 0, 0, 1, 0, 0);
+}
+/* Jan 2 2027 (Ernest): Approved Update 1 battle entry "transition v3" for regular Ch1 fights and Mizuno.
+ * Captures ONE frozen snapshot at the tightest contact zoom (no ease-back pull-out), holds a ~200 ms impact freeze
+ * with a 3-frame white flash (0.38, 0.28, 0.18) and slight RGB split at the impact point, pushes continuously over
+ * 600 ms ease-in to 1.42x with GPU radial blur, crossfades 133 ms into the card battle at peak blur, and settles
+ * #game from 1.07x -> 1.00x over 367 ms. Zero per-pixel main-thread loops; no separate battle-entry whoosh. */
+function entryV3(done) {
+  if (W._bossCamUntilSwirl) { W._bossCamUntilSwirl = 0; try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (eS) {} if (typeof libBossCamOff === 'function') libBossCamOff(true); }
+  var D0 = root.FFF_SWIRL_MS; W.swirlN = (W.swirlN | 0) + 1; ev('world:entry:v3:start');
+  if (D0 === 0 || !view) {
+    if (typeof ambStingEnd === 'function') ambStingEnd(false);
+    if (typeof encCamUnlock === 'function') encCamUnlock();
+    ev('world:entry:v3:match'); done(); ev('world:entry:v3:end'); ev('world:swirl:end'); return;
+  }
+  var w = innerWidth, h = innerHeight, dpr = Math.min(2, root.devicePixelRatio || 1);
+  var snap = document.createElement('canvas');
+  snap.width = Math.round(w * dpr); snap.height = Math.round(h * dpr);
+  try { snapMap(snap, dpr); } catch (x) { ev('world:entry:v3:snapfail'); }
+  Object.keys(SWC).forEach(function (k) { var im = SWC[k]; if (im && im.tagName === 'IMG' && !(im.complete && !im.naturalWidth)) delete SWC[k]; });
+
+  /* Impact focus point (CSS px), computed BEFORE clearing #wv zoom */
+  var ox = w * 0.5, oy = h * 0.55, curZ = 1;
+  try {
+    var wvEl = document.getElementById('wv');
+    if (wvEl) curZ = parseFloat(getComputedStyle(wvEl).scale) || 1;
+    if (W.ambSg && W.ambSg.ox != null && W.ambSg.oy != null) {
+      ox = W.ambSg.ox; oy = W.ambSg.oy;
+    } else if (W.ryo && W.ryo.el) {
+      var rr = W.ryo.el.getBoundingClientRect();
+      var fe = W.foes && W.foes[0] && W.foes[0].s && W.foes[0].s.el ? W.foes[0].s.el.getBoundingClientRect() : null;
+      ox = fe ? (rr.left + rr.width * 0.5 + fe.left + fe.width * 0.5) * 0.5 : (rr.left + rr.width * 0.5);
+      oy = fe ? (rr.top + rr.height * 0.45 + fe.top + fe.height * 0.45) * 0.5 : (rr.top + rr.height * 0.45);
+    }
+  } catch (eOx) {}
+  ox = Math.max(w * 0.22, Math.min(w * 0.78, ox));
+  oy = Math.max(h * 0.22, Math.min(h * 0.78, oy));
+
+  var wrap = document.createElement('div');
+  wrap.id = 'wswirl';
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:hidden;background:#0c0e14;pointer-events:auto;touch-action:none;';
+  var stage = document.createElement('div');
+  stage.style.cssText = 'position:absolute;inset:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,filter;';
+  snap.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+  stage.appendChild(snap);
+  wrap.appendChild(stage);
+  document.body.appendChild(wrap);
+
+  /* Now that the frozen snapshot covers the viewport, silently clear #wv zoom underneath (no pull-back). */
+  if (typeof ambStingEnd === 'function') ambStingEnd(false);
+  if (typeof encCamUnlock === 'function') encCamUnlock();
+  try { var _wv = document.getElementById('wv'); if (_wv) { _wv.style.transformOrigin = ''; _wv.style.scale = ''; _wv.style.translate = ''; } } catch (eWv) {}
+
+  var reduced = typeof ambStingOK === 'function' ? !ambStingOK() : false;
+  var FREEZE_MS = reduced ? 0 : 200;
+  var PUSH_MS = reduced ? 0 : 600;
+  var XFADE_MS = reduced ? 220 : 133;
+  var SETTLE_MS = reduced ? 0 : 367;
+  var SWAP_MS = FREEZE_MS + PUSH_MS;
+  var XFADE_END = SWAP_MS + XFADE_MS;
+  var TOTAL_MS = XFADE_END + SETTLE_MS;
+  /* Cap extra push zoom if #wv was already zoomed very tight so sprites stay clean */
+  var maxAdd = curZ > 1.7 ? Math.max(0.22, 0.42 * (1.7 / curZ)) : 0.42;
+
+  /* Lightweight GPU-composited layers for RGB split (freeze only) and radial zoom blur (push only) */
+  var rgbR = null, rgbB = null, blur1 = null, blur2 = null, blur3 = null, flashEl = null;
+  var canvases = [snap];
+  function mkCopy(tint) {
+    var c = document.createElement('canvas');
+    c.width = snap.width; c.height = snap.height;
+    var g = c.getContext('2d');
+    g.drawImage(snap, 0, 0);
+    if (tint) {
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = tint;
+      g.fillRect(0, 0, c.width, c.height);
+    }
+    canvases.push(c);
+    return c;
+  }
+  if (!reduced) {
+    var maskCss = 'radial-gradient(circle at ' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px,rgba(0,0,0,1) 0%,rgba(0,0,0,0.25) 280px)';
+    rgbR = mkCopy('#ff7878');
+    rgbR.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0.24;-webkit-mask-image:' + maskCss + ';mask-image:' + maskCss + ';will-change:transform;';
+    rgbB = mkCopy('#78b8ff');
+    rgbB.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0.24;-webkit-mask-image:' + maskCss + ';mask-image:' + maskCss + ';will-change:transform;';
+    stage.appendChild(rgbR);
+    stage.appendChild(rgbB);
+
+    blur1 = mkCopy(null);
+    blur1.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,opacity;';
+    blur2 = mkCopy(null);
+    blur2.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,opacity;';
+    blur3 = mkCopy(null);
+    blur3.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transform-origin:' + ox.toFixed(1) + 'px ' + oy.toFixed(1) + 'px;will-change:transform,opacity;';
+    stage.appendChild(blur1);
+    stage.appendChild(blur2);
+    stage.appendChild(blur3);
+
+    flashEl = document.createElement('div');
+    flashEl.style.cssText = 'position:absolute;inset:0;background:#fff;pointer-events:none;opacity:0;';
+    wrap.appendChild(flashEl);
+  }
+
+  var t0 = performance.now(), fired = false, dead = false, raf = 0, freezeFrame = 0, rgbCleared = false, wrapRemoved = false;
+  var FLASH_OP = [0.38, 0.28, 0.18];
+  var RGB_PX = [3, 3, 2, 1, 1, 1];
+  var gameEl = document.getElementById('game');
+
+  function clearGameStyle() {
+    if (!gameEl) return;
+    gameEl.style.transform = '';
+    gameEl.style.transformOrigin = '';
+    gameEl.style.filter = '';
+    gameEl.style.willChange = '';
+  }
+  function dropCanvases() {
+    for (var i = 0; i < canvases.length; i++) { try { canvases[i].width = 0; canvases[i].height = 0; } catch (e) {} }
+    canvases = [];
+  }
+  function removeWrap() {
+    if (wrapRemoved) return; wrapRemoved = true;
+    dropCanvases();
+    if (wrap.parentNode) wrap.remove();
+  }
+  function fireMatch() {
+    if (fired) return; fired = true;
+    wrap.style.pointerEvents = 'none';
+    try { var _st = root.FFF_UI && root.FFF_UI.ST; if (_st) { if (typeof root.FFF_UI.armLeaveGuard === 'function') root.FFF_UI.armLeaveGuard(600); else _st._leaveGuard = performance.now() + 600; } } catch (eG) {}
+    ev('world:entry:v3:match');
+    try { done(); } catch (e3) { ev('world:entry:v3:donefail'); }
+    if (!reduced && gameEl) {
+      gameEl.style.transformOrigin = '50% 42%';
+      gameEl.style.transform = 'scale(1.07)';
+      gameEl.style.filter = 'blur(6px)';
+      gameEl.style.willChange = 'transform,filter';
+    }
+  }
+  function kill(forceStart) {
+    if (dead) return; dead = true;
+    if (raf) cancelAnimationFrame(raf);
+    clearTimeout(guard);
+    if (!fired && forceStart) { ev('world:entry:v3:watch'); fireMatch(); }
+    removeWrap();
+    clearGameStyle();
+    if (typeof bossPhase1CleanWorld === 'function') bossPhase1CleanWorld();
+    ev('world:entry:v3:end'); ev('world:swirl:end');
+  }
+  var guard = setTimeout(function () { if (!dead) { ev('world:entry:v3:stuck'); kill(true); } }, TOTAL_MS + 900);
+
+  function fr() {
+    if (dead) return;
+    var el = performance.now() - t0;
+    if (!reduced && el < FREEZE_MS) {
+      if (flashEl) flashEl.style.opacity = freezeFrame < 3 ? String(FLASH_OP[freezeFrame]) : '0';
+      var dx = RGB_PX[Math.min(RGB_PX.length - 1, freezeFrame)];
+      if (rgbR) rgbR.style.transform = 'translate3d(' + dx + 'px,0,0)';
+      if (rgbB) rgbB.style.transform = 'translate3d(' + (-dx) + 'px,0,0)';
+      freezeFrame++;
+    } else if (!reduced && el < SWAP_MS) {
+      if (!rgbCleared) {
+        rgbCleared = true;
+        if (flashEl && flashEl.parentNode) flashEl.remove();
+        if (rgbR && rgbR.parentNode) { try { rgbR.width = 0; rgbR.height = 0; } catch (e) {} rgbR.remove(); }
+        if (rgbB && rgbB.parentNode) { try { rgbB.width = 0; rgbB.height = 0; } catch (e) {} rgbB.remove(); }
+      }
+      var u = Math.max(0, Math.min(1, (el - FREEZE_MS) / PUSH_MS));
+      var z = 1 + maxAdd * Math.pow(u, 2.4);
+      var blurK = Math.min(1, u * 1.15);
+      stage.style.transform = 'scale(' + z.toFixed(4) + ')';
+      stage.style.filter = 'blur(' + (4.5 * blurK).toFixed(2) + 'px)';
+      if (blur1) { blur1.style.opacity = (0.26 * blurK).toFixed(3); blur1.style.transform = 'scale(' + (1 + (z - 1) * 0.05).toFixed(4) + ')'; }
+      if (blur2) { blur2.style.opacity = (0.20 * blurK).toFixed(3); blur2.style.transform = 'scale(' + (1 + (z - 1) * 0.11).toFixed(4) + ')'; }
+      if (blur3) { blur3.style.opacity = (0.14 * blurK).toFixed(3); blur3.style.transform = 'scale(' + (1 + (z - 1) * 0.18).toFixed(4) + ')'; }
+    } else if (el < XFADE_END) {
+      if (!fired) fireMatch();
+      var uX = Math.max(0, Math.min(1, (el - SWAP_MS) / XFADE_MS));
+      var sm = uX * uX * (3 - 2 * uX);
+      if (!reduced) {
+        var zX = (1 + maxAdd) + 0.024 * uX;
+        stage.style.transform = 'scale(' + zX.toFixed(4) + ')';
+      }
+      wrap.style.opacity = String(Math.max(0, 1 - sm).toFixed(3));
+    } else if (el < TOTAL_MS) {
+      if (!fired) fireMatch();
+      if (!wrapRemoved) removeWrap();
+      if (!reduced && gameEl) {
+        var uS = Math.max(0, Math.min(1, (el - XFADE_END) / SETTLE_MS));
+        var smS = uS * uS * (3 - 2 * uS);
+        var zG = 1.07 - 0.07 * (1 - Math.pow(1 - uS, 2.4));
+        var bG = 6 * (1 - smS);
+        gameEl.style.transform = 'scale(' + zG.toFixed(4) + ')';
+        gameEl.style.filter = bG > 0.05 ? 'blur(' + bG.toFixed(2) + 'px)' : '';
+      }
+    } else {
+      kill(true);
+      return;
+    }
+    raf = root.requestAnimationFrame(fr);
+  }
+  raf = root.requestAnimationFrame(fr);
 }
 function swirl(done) { if (W._bossCamUntilSwirl) { W._bossCamUntilSwirl = 0; try { if (root.FFF_SCAM && FFF_SCAM.clear) FFF_SCAM.clear(); } catch (eS) {} if (typeof libBossCamOff === 'function') libBossCamOff(true); }
   var D = root.FFF_SWIRL_MS != null ? root.FFF_SWIRL_MS : 1050, T1 = 0.72; W.swirlN = (W.swirlN | 0) + 1; ev('world:swirl:start');
