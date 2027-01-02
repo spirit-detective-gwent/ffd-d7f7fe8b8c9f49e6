@@ -14278,7 +14278,7 @@ function entryV3(done) {
   }
   staggerStart = function () { try { entryStagger(); } catch (eSt) { ev('world:entry:v3:stagger:err'); } };
 
-  var t0 = performance.now(), fired = false, dead = false, raf = 0, wrapRemoved = false, lastChroma = -1;
+  var t0 = performance.now(), freezeStarted = false, fired = false, dead = false, raf = 0, wrapRemoved = false, lastChroma = -1;
   var peakShown = false, peakTime = 0;
   var gameEl = document.getElementById('game');
   function clearGameStyle() {
@@ -14327,6 +14327,10 @@ function entryV3(done) {
 
   function fr() {
     if (dead) return;
+    if (!freezeStarted) {
+      freezeStarted = true;
+      t0 = performance.now();
+    }
     var el = performance.now() - t0;
     /* Present the opaque peak map frame before starting the battle, even if a late frame crossed the swap time. */
     if (!reduced && !fired && !peakShown && el >= SWAP_MS) {
