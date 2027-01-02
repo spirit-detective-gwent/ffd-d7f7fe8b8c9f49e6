@@ -19195,7 +19195,7 @@ if (root.FFF_OPN_HR) { root.FFF_OPN_HR.start = hrfStart; root.FFF_OPN_HR.need = 
     ev('sm:fin:in:' + (t || 'plain') + ':' + (k ? k.ok : 0)); document.body.classList.add('smon');
     timeTo(0.08, 50); flash(t === 'huge' ? 0.9 : 0.65, t === 'huge' ? 140 : 90); camTo(F, t === 'huge' ? 1.5 : 1.38, 700);
     var g = $('#game'); shade(); g.classList.add('smdesat'); lb(true); bwOn('fin'); /* the catch-all: any fight-ending path without its own contact beat */
-    try { if (!(ST.story && ST.story.tut)) cuMusic(true, 0.0, 400); } catch (e) {}
+    try { var _u1Fin = !!(ST.b && ST.b.winner === 0 && ST.story && root.FFF_U1_WIN && root.FFF_U1_WIN.shouldHandle && root.FFF_U1_WIN.shouldHandle(ST.story, ST.b)); if (!(ST.story && ST.story.tut) && !_u1Fin) cuMusic(true, 0.0, 400); } catch (e) {} /* Jan 1 2027 (Ernest): on the new win path the battle music keeps ringing into the map music; the freeze itself is unchanged */
     AU.play('fist', { gain: 1, rate: 0.5 }); if (t === 'huge') AU.play('kick', { gain: 0.9, rate: 0.45, delay: 0.04 });
     sparks(F.x, F.y, '255,220,140', t === 'huge' ? 26 : 16); }
   /* ---------- true black & white on the blow that ENDS THE FIGHT (Ernest t3335u / t3338u / t3344u) ----------
