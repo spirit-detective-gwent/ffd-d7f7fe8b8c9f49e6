@@ -38976,6 +38976,7 @@ var LIB_SC = {
     ['mb_lib', '\u2026I can\'t remember a single one of them speaking.', { mood: 'calm' }],
     ['@fn', libMzSlump],
     ['', 'The list slips from his fingers. Mizuno slumps to the floor, out cold.'],
+    ['@fn', function (next) { if (root.FFF_U1_WIN && root.FFF_U1_WIN.mizResults) root.FFF_U1_WIN.mizResults(next); else next(); }], /* Jan 1 2027: new results screen after Mizuno's six-line scene, before the bond moment */
     ['@bond', 'mini_mb_lib'],
     ['', '<p class="dim">Something glints by the east wall. An earring, old glass.</p>'],
     ['', '<p class="dim">Out in the gallery, a chain clatters\u2014the gate is open. Overhead, the ceiling speaker clicks on.</p>', { pa: 'on' }],
@@ -138028,8 +138029,10 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
 
   function shouldHandle(st, b) {
     try {
-      if (!st || st.tut || st.boss || st.mini) return false;
-      if (root.FFF_U1_GRADE && root.FFF_U1_GRADE.isMizuno && root.FFF_U1_GRADE.isMizuno(st)) return false;
+      if (!st || st.tut) return false;
+      /* Jan 1 2027 (Ernest): Mizuno is a boss, but his approved ending uses the new win flow: kneel in battle, cut to the map with him kneeling, six-line scene, then the new results screen. Never the old victory card. */
+      if (root.FFF_U1_GRADE && root.FFF_U1_GRADE.isMizuno && root.FFF_U1_GRADE.isMizuno(st)) return !(((WB().SAVE ? WB().SAVE.chapter : 1) | 0) >= 2);
+      if (st.boss || st.mini) return false;
       var c = st.ctx || {};
       if (c.c2boss || c.c2spar || c.matspar || c.gkLoop || c.gkPhase || c.gkBond || c.gkAwaitBond || c.ota) return false;
       if (WB().SAVE && ((WB().SAVE ? WB().SAVE.chapter : 1) | 0) >= 2) return false;
@@ -138338,6 +138341,12 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     });
   }
 
+  var mizWaitResults = null, mizSceneNext = null;
+  function mizResults(next) {
+    if (mizWaitResults) { mizSceneNext = typeof next === 'function' ? next : null; var f = mizWaitResults; f(); }
+    else if (typeof next === 'function') next();
+  }
+
   function cleanup(roomTransition) {
     S.tok++; S.active = false;
     if (S.clearImpactCamera) { S.clearImpactCamera(); S.clearImpactCamera = null; }
@@ -138366,6 +138375,8 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     var finHero = (root.FFF_U1_GRADE && root.FFF_U1_GRADE.gradeHero) ? root.FFF_U1_GRADE.gradeHero(b, cfg.me) : (cfg.me === 'aoi' ? 'aoi' : 'ryo');
     var otherHero = finHero === 'aoi' ? 'ryo' : 'aoi';
     var grade = st.grade || { k: 'B', w: 'BRAWLER' };
+    var mizWin = !!(root.FFF_U1_GRADE && root.FFF_U1_GRADE.isMizuno && root.FFF_U1_GRADE.isMizuno(st));
+    var mizScene = mizWin && !(st.ctx && st.ctx.rematch);
     var lastFoe = S.impactKid || cfg.foe || (b && b.grp && b.grp[b.grp.length - 1] && b.grp[b.grp.length - 1].ch) || 'bully1';
     if (!isBullyId(lastFoe)) lastFoe = 'bully1';
     var yen = (st.drop | 0), ess = (res && res.ess) ? (res.ess | 0) : 0;
@@ -138505,8 +138516,8 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
     /* Final guard: the rendered enemy always remains at least the minimum distance ahead. */
     ey = Math.min(ey, WB().W.ryo.y - WIN_FOE_MIN_DIST, heroTopY - WIN_FOE_MIN_DIST);
     var le = null;
-    heroes.forEach(function (h) { standWinHero(h, 0); });
-    try { le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le) winBeatenLie(le, lastFoe); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); le.dataset.winFloorX = String(ex); le.dataset.winFloorY = String(ey); le.dataset.winMinDist = String(WIN_FOE_MIN_DIST); le.dataset.winOpen = foeFound ? '1' : '0'; S.lieEl = le; } } catch (e) {}
+    if (!mizWin) heroes.forEach(function (h) { standWinHero(h, 0); });
+    try { if (mizWin) throw 0; le = WB().lieEl(lastFoe, ex, ey, 1, eflip, 1); if (le) winBeatenLie(le, lastFoe); if (le && WB().layer) { WB().layer.appendChild(le); if (typeof WB().ambLieShadow === 'function') WB().ambLieShadow(le); le.dataset.winFloorX = String(ex); le.dataset.winFloorY = String(ey); le.dataset.winMinDist = String(WIN_FOE_MIN_DIST); le.dataset.winOpen = foeFound ? '1' : '0'; S.lieEl = le; } } catch (e) {}
     easePartnerIdle('ryo'); easePartnerIdle('aoi');
     var gx = [ex - lw * 0.5, ex + lw * 0.5];
     var groupTop = ey - lh - 4, groupBottom = ey + 5;
@@ -138559,6 +138570,7 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       }
     } catch (eFrame) {}
     var midY = frameCenterY + (frameVh * 0.5 - frameCenter) / (baseS * closeZ);
+    if (mizWin) { closeZ = 1; midX = WB().W.ryo.x; midY = WB().W.ryo.y; } /* Mizuno: keep the normal Archive camera so his kneeling sprite and the scene read as approved */
     setZoomCam(midX, midY, closeZ, 0.5); setMapBlur(2.6);
     var tCut = performance.now();
     if (WB().enemiesHide) WB().enemiesHide();
@@ -138580,7 +138592,15 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
         setMapBlur(2.2);
         addTimer(function () { if (myTok === S.tok) setMapBlur(1.1); }, 33);
         addTimer(function () { if (myTok === S.tok) setMapBlur(0.3); }, 66);
-        addTimer(function () { if (myTok !== S.tok) return; setMapBlur(0); runExchange(); }, 133);
+        addTimer(function () {
+          if (myTok !== S.tok) return;
+          setMapBlur(0);
+          if (!mizScene) { runExchange(); return; }
+          /* Mizuno: the six-line map scene plays first; its hook before the bond moment starts the results. */
+          mizWaitResults = function () { mizWaitResults = null; if (myTok === S.tok) startDriftAndResults(); };
+          mizSceneNext = null;
+          addTimer(function () { if (myTok === S.tok && mizWaitResults && !document.querySelector('#wdlg.on')) { var f = mizWaitResults; f(); } }, 20000);
+        }, 133);
       }
     }
     addRaf(requestAnimationFrame(cutFrame));
@@ -138966,12 +138986,14 @@ root.FFF_U1_GRADE={start:start, stop:stop, finish:finish, fadeOut:fadeOut, prep:
       if (typeof WB().camera === 'function') WB().camera(true);
       if (typeof WB().hud === 'function') WB().hud();
       try { root.FFF_UI.ev('u1win:done'); } catch (e) {}
+      var mzNext = mizSceneNext; mizSceneNext = null; mizWaitResults = null;
+      if (typeof mzNext === 'function') { try { mzNext(); } catch (eMzN) {} }
       var def = WB().W._u1DeferredAfter; WB().W._u1DeferredAfter = null;
       if (typeof def === 'function') { try { def(); } catch (e) {} }
     }
   }
 
-  root.FFF_U1_WIN = { preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST, lastImpact: S.active || S.lastImpact ? S.lastImpact || null : null }; } };
+  root.FFF_U1_WIN = { mizResults: mizResults, preload: preloadPoses, shouldHandle: shouldHandle, snapBeforeBack: snapBeforeBack, onFloorImpact: onFloorImpact, begin: begin, cleanup: cleanup, state: function () { return { active: S.active, tok: S.tok, lastPair: S.lastPair, foeMinDist: WIN_FOE_MIN_DIST, lastImpact: S.active || S.lastImpact ? S.lastImpact || null : null }; } };
 })(window);
 
 </script>
