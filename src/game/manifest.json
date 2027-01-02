@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "source": "index.html",
-  "source_sha256": "3aacc4c1d2b90f3385d7dbd8d4c6a789da3dba2355baa139f88d62724eb6342b",
-  "source_bytes": 21169267,
+  "source_sha256": "130576d6f0b0ba06f51888e35dd718f2433b81cca2773c2963a84391843056eb",
+  "source_bytes": 21169322,
   "source_lines": 139475,
   "owners_file": "src/game/owners.json",
   "valid_owners": [
@@ -610,9 +610,9 @@
       "end_line": 132406,
       "lines": 1055,
       "byte_start": 19686905,
-      "byte_end": 19749619,
-      "bytes": 62714,
-      "sha256": "89596ce07cbba488ba7fad1eed2559c2426ae45b7f44c841f7fb85bb326b3132",
+      "byte_end": 19749674,
+      "bytes": 62769,
+      "sha256": "72b0b8f82a7bc209828cbec3e02a2c7ed23f77cb5d70a6493888a045eefd6879",
       "empty_slot": false
     },
     {
@@ -623,8 +623,8 @@
       "start_line": 132407,
       "end_line": 132730,
       "lines": 324,
-      "byte_start": 19749619,
-      "byte_end": 19780658,
+      "byte_start": 19749674,
+      "byte_end": 19780713,
       "bytes": 31039,
       "sha256": "134dc2e5e0bd1d0c19910e84090638dea3ccb60693b9c06cdc9d528679cff19e",
       "empty_slot": false
@@ -637,8 +637,8 @@
       "start_line": 132731,
       "end_line": 132731,
       "lines": 1,
-      "byte_start": 19780658,
-      "byte_end": 19905011,
+      "byte_start": 19780713,
+      "byte_end": 19905066,
       "bytes": 124353,
       "sha256": "4207184ecaa3c51e99fa9c5e05122fbc003c7a252d8b6fcab48cc99b709fc86f",
       "empty_slot": false
@@ -651,8 +651,8 @@
       "start_line": 132732,
       "end_line": 132735,
       "lines": 4,
-      "byte_start": 19905011,
-      "byte_end": 20265521,
+      "byte_start": 19905066,
+      "byte_end": 20265576,
       "bytes": 360510,
       "sha256": "994a8982e1e53861cba15bb57a7782883971147e6666dc8b96756bfe99d01a1b",
       "empty_slot": false
@@ -665,8 +665,8 @@
       "start_line": 132736,
       "end_line": 135462,
       "lines": 2727,
-      "byte_start": 20265521,
-      "byte_end": 20541394,
+      "byte_start": 20265576,
+      "byte_end": 20541449,
       "bytes": 275873,
       "sha256": "2dd41bd1a5961fc446eee8548154c840e79e93e092d92fa8f10865a16b33e1b7",
       "empty_slot": false
@@ -679,8 +679,8 @@
       "start_line": 135463,
       "end_line": 135592,
       "lines": 130,
-      "byte_start": 20541394,
-      "byte_end": 20554197,
+      "byte_start": 20541449,
+      "byte_end": 20554252,
       "bytes": 12803,
       "sha256": "511e86416133dfb41d08531e6e1863ea647cb0e600e5abbb15713dd4ddee5722",
       "empty_slot": false
@@ -693,8 +693,8 @@
       "start_line": 135593,
       "end_line": 136192,
       "lines": 600,
-      "byte_start": 20554197,
-      "byte_end": 20611837,
+      "byte_start": 20554252,
+      "byte_end": 20611892,
       "bytes": 57640,
       "sha256": "3b38de0db2bac4410a1d04d4fc3266ec1ab352f3ce5db69a135961b94efa4dc0",
       "empty_slot": false
@@ -707,8 +707,8 @@
       "start_line": 136193,
       "end_line": 136261,
       "lines": 69,
-      "byte_start": 20611837,
-      "byte_end": 20619870,
+      "byte_start": 20611892,
+      "byte_end": 20619925,
       "bytes": 8033,
       "sha256": "f40e96fb727b7443119eaca2f11628355b1493ee06e097c3f1147a9bd673fad2",
       "empty_slot": false
@@ -721,8 +721,8 @@
       "start_line": 136262,
       "end_line": 139475,
       "lines": 3214,
-      "byte_start": 20619870,
-      "byte_end": 21169267,
+      "byte_start": 20619925,
+      "byte_end": 21169322,
       "bytes": 549397,
       "sha256": "c4e3675732e7f064d30d6dc4ee9adf387c5cc215f9da6d74abefc1511e7362dd",
       "empty_slot": false
@@ -735,8 +735,8 @@
       "start_line": 139476,
       "end_line": 139475,
       "lines": 0,
-      "byte_start": 21169267,
-      "byte_end": 21169267,
+      "byte_start": 21169322,
+      "byte_end": 21169322,
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "empty_slot": true

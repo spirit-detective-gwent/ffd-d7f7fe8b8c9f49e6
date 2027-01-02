@@ -999,7 +999,7 @@
   }
   function releaseFightGfx(keepKey) {
     try { fx.width = fx.height = base.width = base.height = 0; } catch (e) {}
-    W = 0; H = 0; /* force size() to realloc on the next fight */
+    W = 0; H = 0; last = 0; flare = 0; /* force size() to realloc on the next fight; reset clock & flare */
     resetIndoor();
     rain.length = 0; pets.length = 0; rips.length = 0; drops.length = 0; fogs.length = 0; embers.length = 0;
     var keep = { '1': true };
@@ -1025,7 +1025,7 @@
   function frame(now) {
 
     if (root.FFF_HRCLK) now = root.FFF_HRCLK('bfx', now); /* v6.5.41 b12b: House Rules focus slow-motion */
-    var dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    var dt = Math.max(0, Math.min(0.05, (now - (last || now)) / 1000)); last = now;
     var k = kind();
     var act = on() && !document.hidden && !document.documentElement.classList.contains('pc-arena') && innerHeight > innerWidth;
     act = act && !document.hidden; /* v6.5.19: keep battle weather moving during the fight intro / cinecover; still stop when hidden */
