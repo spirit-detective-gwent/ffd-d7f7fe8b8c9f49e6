@@ -1627,6 +1627,11 @@
    "reason": "Side-story checkpoint (SAVE.chk): starts over in every NG+ mode.",
    "status": "recorded"
   },
+  "dg.*.crGrd": {
+   "decision": "always_reset",
+   "reason": "Cafeteria crate-room guards brought back by a couch rest (SAVE.dg progress): starts over in every NG+ mode with the rest of SAVE.dg.",
+   "status": "recorded"
+  },
   "dg.*.f": {
    "decision": "always_reset",
    "reason": "Story / chapter progress (SAVE.dg): starts over in every NG+ mode.",

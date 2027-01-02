@@ -170,7 +170,9 @@ def static_checks(site):
         and "if (c2e.called) mark('tip_c2call');" in src
         and "mark('tip_dpsafe');" in src
         and "mark('tip_c2counter');" in src
-        and "if (typeof cxSeen === 'function') cxSeen('tip_' + k, true);" in src,
+        and ("if (typeof cxSeen === 'function') cxSeen('tip_' + k, true);" in src
+             or ("var ck = k === 'safe_rest' ? 'safe' : k;" in src
+                 and "if (typeof cxSeen === 'function') cxSeen('tip_' + ck, true);" in src)),
         "static_codex_gsk_and_ch2_tips_unlocks",
         "SAVE.gsk backfill, opnGrant cxSeen, and all Ch 2 Tips/Tutorials backfills wired"
     )
