@@ -66,7 +66,7 @@ var LIBG = {
     doors: { gE: { r: [1020, 302, 1111, 485], at: [985, 425], to: 'ante:gW' }, gS: { r: [457, 696, 687, 795], at: [572, 718], to: 'gallery:gN', lock: 'gate' } },
     spots: [{ id: 'search', r: [950, 570, 1015, 705], at: [925, 640], face: 2 }, { id: 'crack', r: [500, 400, 640, 510], at: [570, 540], face: 3 }], foes: [] },
   safeA: { n: 'Library \u00b7 Staff Lounge (safe room)', pic: [1024, 1024], s: 0.85, plan: [2.6, 3.4, 3.4, 4.2], safe: 1,
-    open: [[130, 235, 905, 960], [80, 520, 960, 960]], block: [[137, 162, 298, 315], [746, 131, 852, 303], [106, 537, 162, 637], [447, 631, 556, 785], [587, 650, 747, 785], [559, 806, 800, 931], [835, 487, 927, 600], [875, 612, 1000, 893]],
+    open: [[130, 235, 905, 960], [80, 520, 960, 960]], block: [[137, 162, 298, 315], [746, 131, 852, 303], [106, 537, 162, 637], [446, 630, 557, 786], [582, 612, 825, 740], [598, 793, 760, 935], [835, 487, 927, 600], [875, 612, 1000, 893]],
     doors: { gW: { r: [44, 293, 112, 600], at: [140, 455], to: 'foyer:gE' } },
     vend: [['a1', 'soda', 400, 300], ['a2', 'food', 485, 300]], kit: { id: 'kitA', r: [746, 131, 852, 303], at: [800, 335], give: ['gauze'] }, foes: [] },
   safeB: { n: 'Library \u00b7 Committee Room (safe room)', pic: [1024, 1024], s: 0.85, plan: [4.0, 0.7, 4.8, 1.5], safe: 1,
@@ -258,7 +258,8 @@ function libPop() { var I = W.inside, D = INT[I.id], k = D.lib, R = LIBG[k], S =
     var a = lw(R, p); s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, Math.PI / 2); /* v4.28: on the cel stand frame from the first paint */ var fo = { key: key, id: id, s: s, hx: a[0], hy: a[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0 }; libEntryPost(k, fo); W.dgF.push(fo); });
   (LIBP[k] || []).forEach(function (n) { if (!libShow(k, n.id)) return; var a = lw(R, n.at), s;
     if (n.id === 'lamp') { s = libProp(beaten('mb_lib') ? 'dl_lamp_broken' : 'dl_lamp', a[0], a[1], 40 * R.s, 72 * R.s, 'llamp' + (beaten('mb_lib') ? '' : ' on')); }
-    else if (n.id === 'mizuno') { if (beaten('mb_lib')) { s = libMzLie(R, n, 1); if (!s) { s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); } }
+    else if (n.id === 'mizuno') { if (W.mizPreKneel) { s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); }
+      else if (beaten('mb_lib')) { s = libMzLie(R, n, 1); if (!s) { s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); } }
       else { s = mbSprite('mb_lib', SPH); s.el.classList.add('dgrelay'); s.el.dataset.mb = 'mb_lib'; W.dgRelay = s; s.x = a[0]; s.y = a[1]; place(s, 0); } }
     else { var img = n.id === 'kenta' && !S.kenta ? (k === 'stacks' ? 'dl_kenta_kn' : 'dl_kenta_sit') : LIB_ART[n.id]; s = intSprite(img, SPH, /^p[bf]/.test(n.id) ? 'dgfoe' : /^s_/.test(n.id) ? 'ldaze' : 'lnpc'); if (img === 'dl_kenta_kn') { s.el.style.backgroundSize = '100% 100%'; s.el.style.backgroundPosition = '50% 100%'; s.el.style.backgroundRepeat = 'no-repeat'; }
       s.x = a[0]; s.y = a[1]; place(s, 0); if (!/^p[bf]/.test(n.id) && img !== 'dl_kenta_kn') libLoop(n.id, s);
@@ -731,11 +732,7 @@ function libMotive() { var L = LIB_SC.motive.slice(); if (!libS().hush || !libS(
     : [['mb_lib', LIB_NUMW[n] + ' more tonight. {slow}I heard every name.{/slow}', { mood: 'calm' }], ['ryo', 'Then you\u2019re answering for every single one of them right now.', { mood: 'angry' }]];
   if (sv >= LIB_HUSH.redrawAt) T.push(['aoi', 'The ones we kept are with us, Kazan.', { mood: 'neutral' }]);
   ev('world:lib:motive:' + n + ':' + sv); return L.slice(0, 2).concat(T, L.slice(2)); }
-function libPostTally(L) { var h = libS().hush; if (!h || !h.seen) return L; var n = libRollN('lost'), w = LIB_NUMW[n].toLowerCase();
-  L = L.map(function (l) { var t = l[1] || '';
-    if (l[0] === 'mb_lib' && /^\{slow\}Twelve\.\{\/slow\} I kept count/.test(t)) return ['mb_lib', n ? '{slow}Twelve.{/slow} And ' + w + ' more tonight. I kept count. {slow}It was worth it.{/slow}' : '{slow}Twelve.{/slow} None tonight. I kept count. {slow}\u2026You ruined it.{/slow}', l[2]];
-    if (l[0] === 'ryo' && /^Twelve classmates\./.test(t) && n) return ['ryo', 'Twelve classmates. And ' + w + ' tonight. You handed them over like nothing.', l[2]];
-    return l; });
+function libPostTally(L) { var h = libS().hush; if (!h || !h.seen) return L;
   return L.concat([['', lnote('THE LIST \u00b7 the library', libTallyHtml())]]); }
 function libTallyHtml() { var h = libH(), by = function (st) { return LIB_ROLL.filter(function (id) { return h.roll[id] === st; }).map(function (id) { return LIB_NM[id]; }); }, sv = by('saved'), fr = by('held'), lo = by('lost');
   return (sv.length ? '<p><b>Safe:</b> ' + sv.join(', ') + '</p>' : '') + (fr.length ? '<p><b>Freed when the lamp broke:</b> ' + fr.join(', ') + '</p>' : '') + (lo.length ? '<p class="lost"><b>Taken to Gouki:</b> ' + lo.join(', ') + '</p>' : '<p><b>Taken to Gouki:</b> nobody</p>') +
@@ -823,7 +820,7 @@ function libAct(a) { var k = libRoom(); if (!k) return; if (LIBG[k].doors[a]) { 
   if (a === 'search') { if (!gearOpen('lampglass') || gearGate('lampglass')) { if (typeof comment === 'function') comment([['ryo', 'It\u2019s empty.', { mood: 'neutral' }]]); else toast('It\u2019s empty.'); return; } gearTry('lampglass', DGS.lib.spot); return; }
   if (/^v_/.test(a)) { libVend(a.slice(2)); return; } if (/^kit/.test(a)) { libKit(a); return; }
   libLook(k, a); }
-function libLook(k, a) { var S = libS(), b = beaten('mb_lib'); ev('world:lib:look:' + k + ':' + a);
+function libLook(k, a) { if (typeof loreHintExamine === 'function' && W.inside) loreHintExamine(W.inside.id, a); var S = libS(), b = beaten('mb_lib'); ev('world:lib:look:' + k + ':' + a);
   if (a === 'notice') { scene(null, LIB_SC.notice); return; }
   if (a === 'ledger') { S.e.ledger = 1; save(); scene(null, b ? LIB_SC.ledger2 : LIB_SC.ledger); return; } if (a === 'roster') { scene(null, LIB_SC.roster); return; } /* sun3-dread-lib */
   if (a === 'journal') { S.e.journal = 1; save(); cxAdd('quietlamp', 1); scene(null, LIB_SC.journal); return; }
@@ -940,15 +937,59 @@ function libLampLines(kind) {
         return q;
       });
     }
+    if (SAVE.act === 'aoi' || (!SAVE.act && typeof ST !== 'undefined' && ST && ST.me === 'aoi')) L = L.map(function (q) { return q[0] === 'ryo' && q[1] === 'Those names had voices. You traded them for this.' ? ['aoi', 'Twelve students, Mizuno. You kept the count. You own it.', q[2]] : q; });
     return libPostTally(L);
   }
   return [['', '<p class="dim">' + (gearLampHint() ? 'Mizuno is out cold on the Archive floor. Something glints by the east wall.' : 'Mizuno is out cold on the Archive floor.') + '</p>']];
 }
 function libMzLie(R, n, fr) { if (!IMG.mizuno_lie || typeof lieEl !== 'function' || !layer) return null; var a = lw(R, n.at), lx = a[0] + 18, ly = a[1], el = lieEl('mizuno', lx, ly, 1, 0, fr != null ? fr : 1); if (!el) return null; el.classList.add('lko'); layer.appendChild(el); var o = { el: el, x: lx, y: ly, lie: 1 }; W.ints.push(o); return o; }
 function libMzSlump(cb) { if (libRoom() === 'archive') { var o = W.libN && W.libN.mizuno; if (o && o.el && o.el.parentNode) o.el.remove(); var s = libMzLie(LIBG.archive, LIBP.archive[0], 0); if (s) { W.libN.mizuno = s; setTimeout(function () { if (s.el && s.el.lieFr) s.el.lieFr(1); }, 280); ev('world:lib:mz:ko'); } } if (cb) cb(); }
+/* The six new Mizuno lines must finish on a new game. NG+ keeps the existing tap-to-skip. */
+(function () {
+  var swallowUntil = 0;
+  function locked() {
+    if (typeof SAVE === 'undefined' || !SAVE || SAVE.ngp) return false;
+    var st = root.CH1_VOICE && root.CH1_VOICE.storyVoiceStatus && root.CH1_VOICE.storyVoiceStatus();
+    return !!(st && (st.playing || st.pending) && /^mz_post_/.test(String(st.clip || '')));
+  }
+  function block(e) {
+    if (!e.isTrusted) return;
+    var t = e.target, inDlg = t && t.closest && t.closest('#wdlg') && !t.closest('#wdlg .wauto');
+    var key = e.type === 'keydown' || e.type === 'keyup' || e.type === 'keypress';
+    if (key && !/^(Enter| |Spacebar|Escape)$/.test(e.key || '')) return;
+    var now = performance.now();
+    if ((inDlg || (key && document.querySelector('#wdlg.on'))) && locked()) {
+      swallowUntil = now + 700;
+    } else if (!(now < swallowUntil && inDlg && (e.type === 'click' || e.type === 'touchend' || e.type === 'pointerup' || e.type === 'mousedown' || e.type === 'mouseup'))) {
+      return;
+    }
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (e.type === 'click') swallowUntil = 0;
+  }
+  ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown','keyup','keypress'].forEach(function (n) {
+    root.addEventListener(n, block, { capture: true, passive: false });
+  });
+})();
+/* The map must already show Mizuno kneeling when the battle cuts back to it. */
+function libMzKneel() {
+  if (libRoom() !== 'archive' || !W.libN) return;
+  var o = W.libN.mizuno;
+  if (o && o.el && o.el.parentNode && o.el.classList.contains('lkneel')) return;
+  if (o && o.lie) return;
+  if (o && o.el && o.el.parentNode) o.el.remove();
+  var R = LIBG.archive, n = LIBP.archive[0], a = lw(R, n.at), s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel');
+  s.x = a[0]; s.y = a[1]; place(s, 0); W.libN.mizuno = s;
+}
+root.FFF_MIZ_WORLD_KNEEL = function () {
+  if (libRoom() !== 'archive' || !W.libN || !W.libN.mizuno) return;
+  W.mizPreKneel = true;
+  libMzKneel();
+  document.querySelectorAll('#wisp .lchain').forEach(function (e) { e.classList.add('out'); });
+};
+root.FFF_MIZ_WORLD_KNEEL_END = function () { W.mizPreKneel = false; };
 function libPost(done) { W.dlg = true; var k = libRoom(); AU.play('shatter', { gain: 0.9 }); wSparks(); ev('world:lib:post');
   var lamp = W.libN && W.libN.lamp; if (lamp) { lamp.el.style.backgroundImage = 'url(' + IMG.dl_lamp_broken + ')'; lamp.el.classList.remove('on'); }
-  if (k === 'archive') { var o = W.libN && W.libN.mizuno; if (o && o.el && o.el.parentNode) o.el.remove(); var R = LIBG.archive, n = LIBP.archive[0], a = lw(R, n.at), s = celKneel('mizuno', 0, 'lkneel') || intSprite('mizuno_kneel', 64, 'lkneel'); s.x = a[0]; s.y = a[1]; place(s, 0); W.libN.mizuno = s; document.querySelectorAll('#wisp .lchain').forEach(function (e) { e.classList.add('out'); }); }
+  if (k === 'archive') { W.mizPreKneel = false; if (W.libN) libMzKneel(); document.querySelectorAll('#wisp .lchain').forEach(function (e) { e.classList.add('out'); }); }
   scene(null, libLampLines('post'), function () { var S = libS(); S.stood = 1; save(); if (libRoom() === 'archive' && !(W.libN && W.libN.mizuno && W.libN.mizuno.lie)) libMzSlump(); W.dlg = false; cxAdd('quietlamp', 2); libTallyFreeze(); if (done) done(); }); }
 /* v4.70 Hold #3: after the one ending conversation Mizuno walks out to the Nurse's Office (no lingering Talk loop) */
 function libMzLeave() { var s = W.libN && W.libN.mizuno; ev('world:lib:mz:leave'); if (!s || !s.el) return; s.el.classList.add('out'); setTimeout(function () { if (s.el && s.el.parentNode) s.el.remove(); }, 650); delete W.libN.mizuno; if (typeof tagsBuild === 'function') tagsBuild(); }
@@ -1043,13 +1084,14 @@ var LIB_SC = {
     ['ryo', 'They\u2019re our classmates, Mizuno. You fed them to Gouki for a quiet room.', { mood: 'angry' }],
     ['mb_lib', 'You have no idea how loud this school is, Kazan. Gouki turned the noise off.', { mood: 'calm' }],
     ['mb_lib', 'They cried when I checked their names off. Not a sound once they crossed the gym doors. You should hear how peaceful it is.', { mood: 'smirk' }]],
-  post: [['', '<p class="dim">The purple haze drains out of the crack. Mizuno drops to his knees, breathing hard\u2014still staring at his list.</p>'], /* v6.7.42 locked Mizuno post-fight rewrite */
-    ['mb_lib', 'Gouki said I could have all the quiet I wanted. I only had to send them to his gym.', { mood: 'calm' }],
-    ['mb_lib', '{slow}Twelve.{/slow} I kept count. Every one was quiet. {slow}It was worth it.{/slow}', { mood: 'calm' }],
-    ['ryo', 'Twelve classmates. You handed them over like nothing.', { mood: 'angry' }],
-    ['mb_lib', '{quiet}\u2026Every one.{/quiet}', { mood: 'calm' }],
+  post: [['', 'The purple haze drains out of the crack. For the first time all night, the library is truly silent.'], /* Jan 1 2027 approved Mizuno post-fight scene */
+    ['mb_lib', '\u2026Listen. This is what he promised me.', { mood: 'calm' }],
+    ['mb_lib', 'Twelve names. Every time one left for his gym, it got a little quieter.', { mood: 'calm' }],
+    ['ryo', 'Those names had voices. You traded them for this.', { mood: 'angry' }],
+    ['mb_lib', '\u2026I can\'t remember a single one of them speaking.', { mood: 'calm' }],
     ['@fn', libMzSlump],
-    ['', '<p class="dim">Mizuno slumps flat onto the floor, out cold.</p>'],
+    ['', 'The list slips from his fingers. Mizuno slumps to the floor, out cold.'],
+    ['@fn', function (next) { if (root.FFF_U1_WIN && root.FFF_U1_WIN.mizResults) root.FFF_U1_WIN.mizResults(next); else next(); }], /* Jan 1 2027: new results screen after Mizuno's six-line scene, before the bond moment */
     ['@bond', 'mini_mb_lib'],
     ['', '<p class="dim">Something glints by the east wall. An earring, old glass.</p>'],
     ['', '<p class="dim">Out in the gallery, a chain clatters\u2014the gate is open. Overhead, the ceiling speaker clicks on.</p>', { pa: 'on' }],
@@ -1961,7 +2003,7 @@ function grdStep(f, dt) { if (f.hold) return 0; var P = f.pts, s = f.s;
 function grdRetTo(f) { var s = f.s; if (!f.rp) { var bi = 0, bd = 1e9; f.pts.forEach(function (q, i) { var d = Math.hypot(q[0] - s.x, q[1] - s.y); if (d < bd) { bd = d; bi = i; } }); f.pi = bi;
     f.rp = (typeof findPath === 'function' && findPath(s.x, s.y, f.pts[bi][0], f.pts[bi][1])) || [f.pts[bi]]; }
   while (f.rp.length && Math.hypot(f.rp[0][0] - s.x, f.rp[0][1] - s.y) < 4) f.rp.shift(); if (!f.rp.length) { grdHome(f); return null; } return f.rp[0]; }
-function cafGuard(k, R, S, b) { var G = CAF_GRD[k]; if (!G || b || S.cr[k] === 2 || S.f['g' + k]) return null;
+function cafGuard(k, R, S, b) { var G = CAF_GRD[k]; if (!G) return null; var _resp = !!(S.crGrd && S.crGrd[k]); var _down = (typeof dgRefilled === 'function' && dgRefilled('cafe')) ? !!(S.rf && S.rf['g' + k]) : !!S.f['g' + k]; if (_resp) { if (_down) return null; } else if (b || S.cr[k] === 2 || S.f['g' + k]) return null;
   var gs = intSprite(G.id + '_map', SPH, 'dgfoe'); gs.el.classList.add('foe', 'wguard'); var pts = G.pts.map(function (q) { return lw(R, q); }); gs.x = pts[0][0]; gs.y = pts[0][1]; place(gs, 0);
   var peek = Object.keys(R.doors || {}).map(function (d) { var D = R.doors[d]; return lw(R, D.land || D.at); });
   var f = { key: 'g' + k, id: G.id, s: gs, hx: pts[0][0], hy: pts[0][1], tx: null, ty: null, st: 'grd', route: 1, stun: 0, wait: 0, grd: G, pts: pts, pi: 1, ph: 'walk', gT: 0, peek: peek,
@@ -3322,7 +3364,7 @@ function gymEnter() { if (typeof gymEnergyOpen === 'function' && !gymEnergyOpen(
   var er = W.entRet; intFade(function () { W.dlg = false; gymGo('foyer'); if (er) W.inRet = er; AU.play('door', { gain: 0.6 });
     if (first) setTimeout(function () { scene(null, GYM_SC.arrive, function () { ev('world:gym:arrive:end'); helpTip('gymdg', { t: 'Gouki\u2019s Gym', h: '<p>Eight rooms. Find Gouki\u2019s three <b>trophies</b> and place them on the Annex board.</p><p>The Annex is a <b>safe room</b>. Gouki waits on the <b>Main Court</b> \u2014 not outside.</p>' }); }); ev('world:gym:arrive'); }, 500); }); }
 function gymPop() { var I = W.inside, D = INT[I.id], k = D.gym, R = GYMG[k], S = gymS(), b = !!SAVE.gouki; W.dgF = []; W.dgRelay = null; W.libN = {}; W.artW = []; W.gymSeal = null;
-  (R.foes || []).forEach(function (p, i) { var key = 'g' + k + i; if (S.f[key] || b) return; /* after Gouki outdoor win, gym empties */ if (k === 'arena' && !gymOpen()) return;
+  var _postOn = b && !!S.postRf; (R.foes || []).forEach(function (p, i) { var key = 'g' + k + i; if (b && !_postOn) return; var _gdown = _postOn ? !!(S.rf && S.rf[key]) : !!S.f[key]; if (_gdown) return; /* after Gouki outdoor win, gym empties unless post-boss respawn enabled */ if (k === 'arena' && !b && !gymOpen()) return;
     var id = GYM_FOES[(i + k.length + i * 2) % GYM_FOES.length], s = intSprite(id + '_map', SPH, 'dgfoe'); s.el.classList.add('foe'); s.el.dataset.cel = 1; /* v4.61: full cel bully sheets */
     var a = lw(R, p); s.x = a[0]; s.y = a[1]; place(s, 0); waddle(s, 0, Math.PI / 2); W.dgF.push({ key: key, id: id, s: s, hx: a[0], hy: a[1], tx: null, ty: null, wait: 0.6 + Math.random() * 1.5, st: 'walk', stun: 0 }); });
   if (R.spots && R.spots.some(function (q) { return q.id === 'seal'; }) && !S.sl[k] && !b) { var sp = R.spots.find(function (q) { return q.id === 'seal'; }), c = lw(R, [(sp.r[0] + sp.r[2]) / 2, (sp.r[1] + sp.r[3]) / 2]);

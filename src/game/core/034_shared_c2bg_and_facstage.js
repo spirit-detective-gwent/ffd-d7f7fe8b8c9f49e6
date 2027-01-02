@@ -501,13 +501,8 @@ ROOMS.faculty = { name: 'Staff room · faculty', feet: 60, boxes: FAC_BOX, paint
     for (i = 0; i < F.m.length; i++) { p = F.m[i]; p.a += (0.012 + p.sp * 0.02) * dt; p.b += Math.sin(t * 0.8 + p.ph) * 0.05 * dt; if (p.a > 1) { p.a = 0; p.b = Math.random(); } p.b = Math.min(1, Math.max(0, p.b));
       var yy = 240 + p.a * 350, xl = 416 - p.a * 100, xr = 524 - p.a * 24, xx = xl + (xr - xl) * p.b; x.globalAlpha = Math.min(1, (0.8 * Math.sin(p.a * 3.14) + 0.2) * (0.55 + 0.45 * Math.sin(t * 1.7 + p.ph)) * (1 - dip * 0.8)); x.drawImage(spr('255,244,214', 16), xx - p.r, yy - p.r, p.r * 2, p.r * 2); }
     x.globalCompositeOperation = 'source-over';
-    /* kettle steam: a thin, slow plume from the spout, drifting right with the air */
-    for (i = 0; i < F.s.length; i++) { p = F.s[i]; p.l += dt; if (p.l > p.mx) { p.l = 0; p.mx = 1.8 + Math.random() * 1.2; p.x = 574 + Math.random() * 4; p.y = 176; } var q = p.l / p.mx;
-      x.globalAlpha = Math.min(1, q * 5) * (1 - q) * 0.62; var rad = 8 + q * 24; x.drawImage(spr('196,212,226', 32), p.x + q * 26 + Math.sin(t * 1.6 + i) * 5 * q - rad, p.y - q * 74 - rad, rad * 2, rad * 2); }
-    /* wall clock: a ticking second hand, a slow minute hand, the hour hand barely moves */
-    x.globalAlpha = 1; var sec = Math.floor(t), fr = Math.min(1, (t - sec) / 0.18), sA = (sec - 1 + (1 - Math.pow(1 - fr, 3))) * Math.PI / 30, mA = (22 + t / 60) * Math.PI / 30, hA = (3 * 5 + 22 / 12 + t / 720) * Math.PI / 30;
-    x.lineCap = 'round'; function hand(a, L, w, c) { x.beginPath(); x.moveTo(360 - Math.sin(a) * L * 0.14, 88 + Math.cos(a) * L * 0.14); x.lineTo(360 + Math.sin(a) * L, 88 - Math.cos(a) * L); x.strokeStyle = c; x.lineWidth = w; x.stroke(); }
-    hand(hA, 15, 3.4, '#1f2126'); hand(mA, 22, 2.6, '#1f2126'); hand(sA, 24, 1.3, '#c4332a'); x.beginPath(); x.arc(360, 88, 2.4, 0, 6.28); x.fillStyle = '#1f2126'; x.fill();
+    /* kettle steam and clock hands: drawn by the shared Ch1 Ambient Life layer (BFX.AMBIENT.fac_staff) */
+    x.globalAlpha = 1;
     x.restore(); } };
 function facInit() { var F = { m: [], s: [] }, i, c = document.createElement('canvas'), g; c.width = 210; c.height = 370; g = c.getContext('2d');
   var lgf = g.createLinearGradient(0, 0, 0, 368); lgf.addColorStop(0, 'rgba(255,246,220,.2)'); lgf.addColorStop(1, 'rgba(255,246,220,0)'); g.fillStyle = lgf; g.beginPath(); g.moveTo(100, 0); g.lineTo(208, 0); g.lineTo(184, 368); g.lineTo(0, 368); g.closePath(); g.fill(); F.sh = c; /* the shaft, painted once */ for (i = 0; i < 12; i++) F.m.push({ a: Math.random(), b: Math.random(), sp: Math.random(), ph: Math.random() * 6.28, r: 4 + Math.random() * 5 });
@@ -1850,6 +1845,7 @@ root.BT_PREVIEW = root.FFF_C2BT; /* the preview page can still call this name */
   var SCN = '#wdlg.on,#game.on,#result.on,#wpause.on,#wrest.on,#wban.on,#wspot.on,#wlvc.on,#eatg.on,.eatg.on,#title.on,#cf-tut-modal';
   function owned() { var st = document.getElementById('nqsting');
     if (st) { st.hpT = st.hpT || now(); if (now() - st.hpT < 12000) return 'sting'; }
+    if (W.u1WinHold) return 'win'; /* The win scene owns input until its camera drift has ended. */
     if (document.querySelector(SCN)) return 'dom'; if (W.fading || W.pan || W.paused) return 'w';
     /* soft owners (a scripted walk, an action clip, a cut runner): trusted for 30 s, then the lock goes anyway */
     if (W.cutRun || W.snk || (W.ryo && (W.ryo.actMove || W.ryo.act)) || (W.aoi && W.aoi.actMove) || (W.path && W.path.length && W.cut)) return 'soft'; return ''; }

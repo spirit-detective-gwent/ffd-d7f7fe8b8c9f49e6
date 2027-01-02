@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "source": "index.html",
-  "source_sha256": "995486c79e40ec6d6bb46a0a092c3b6ace5301d51fcb32f0bc979c80dd678305",
-  "source_bytes": 20623764,
-  "source_lines": 135678,
+  "source_sha256": "01c0fdcdc920208bb1ea7b01001774ba4355f6c560c785915c0882962423c783",
+  "source_bytes": 21143984,
+  "source_lines": 139032,
   "owners_file": "src/game/owners.json",
   "valid_owners": [
     "core",
@@ -19,12 +19,12 @@
       "name": "head_and_shared_css",
       "anchor": "<!DOCTYPE html>",
       "start_line": 1,
-      "end_line": 2181,
-      "lines": 2181,
+      "end_line": 2184,
+      "lines": 2184,
       "byte_start": 0,
-      "byte_end": 632395,
-      "bytes": 632395,
-      "sha256": "7ddf272ea903255ea2b95124ad1d498af66e4501ae3faaeba87e1d80f9f572ad",
+      "byte_end": 633092,
+      "bytes": 633092,
+      "sha256": "796fec47cf3884d723b2aeb7c8e59f85f9c8cc314b821039c4526359d7421768",
       "empty_slot": false
     },
     {
@@ -32,13 +32,13 @@
       "owner": "ch1",
       "name": "ch1_boss_base_css",
       "anchor": "/*GKR2SHOW_CSS_BEGIN*/",
-      "start_line": 2182,
-      "end_line": 2803,
-      "lines": 622,
-      "byte_start": 632395,
-      "byte_end": 717905,
-      "bytes": 85510,
-      "sha256": "d69d4f3aca29a482f866ffd61e599df8b661659d419267c34040c505f6852f3e",
+      "start_line": 2185,
+      "end_line": 2807,
+      "lines": 623,
+      "byte_start": 633092,
+      "byte_end": 718620,
+      "bytes": 85528,
+      "sha256": "185204d046ae84b42aea7e867099578dc2e1d8b4c9d1c50686f1e62ba59b3234",
       "empty_slot": false
     },
     {
@@ -46,11 +46,11 @@
       "owner": "core",
       "name": "shared_css_mid1",
       "anchor": ".wprop.sqprop .sqglow{position:absolute;",
-      "start_line": 2804,
-      "end_line": 2855,
+      "start_line": 2808,
+      "end_line": 2859,
       "lines": 52,
-      "byte_start": 717905,
-      "byte_end": 723864,
+      "byte_start": 718620,
+      "byte_end": 724579,
       "bytes": 5959,
       "sha256": "dc975cff6398b02082489ae0c0556c975b3543555765c5d9b585f9de55deb358",
       "empty_slot": false
@@ -60,11 +60,11 @@
       "owner": "ch2",
       "name": "ch2_css",
       "anchor": "/* ===== v5.0 Chapter Two: Kitsune-Chuo ===== */",
-      "start_line": 2856,
-      "end_line": 3225,
+      "start_line": 2860,
+      "end_line": 3229,
       "lines": 370,
-      "byte_start": 723864,
-      "byte_end": 762900,
+      "byte_start": 724579,
+      "byte_end": 763615,
       "bytes": 39036,
       "sha256": "1dd63f1a68bf5c6e10c0f9b09c704ea221159df1d97d5d8d415cc82f7d49360f",
       "empty_slot": false
@@ -74,11 +74,11 @@
       "owner": "ch3",
       "name": "ch3_harbor_css",
       "anchor": "/* v6.0 Chapter Three: procedural harbor cover (steam vents, tarp stacks, breakwater fog) */",
-      "start_line": 3226,
-      "end_line": 3237,
+      "start_line": 3230,
+      "end_line": 3241,
       "lines": 12,
-      "byte_start": 762900,
-      "byte_end": 764447,
+      "byte_start": 763615,
+      "byte_end": 765162,
       "bytes": 1547,
       "sha256": "09eadf03002b80a10073d46f5debd07028dc82295954d20f45a828b42b366195",
       "empty_slot": false
@@ -88,11 +88,11 @@
       "owner": "core",
       "name": "shared_css_aura_ui",
       "anchor": "/* ---------- v6.0 the Super-Saiyan card aura (t1245u / t1246u):",
-      "start_line": 3238,
-      "end_line": 4962,
+      "start_line": 3242,
+      "end_line": 4966,
       "lines": 1725,
-      "byte_start": 764447,
-      "byte_end": 936538,
+      "byte_start": 765162,
+      "byte_end": 937253,
       "bytes": 172091,
       "sha256": "9479b307e6fc5f2f1f685e82b28ac2fc0d6a2d08b901e5faf3b707928c9a019a",
       "empty_slot": false
@@ -102,11 +102,11 @@
       "owner": "ch1",
       "name": "ch1_overhaul_css",
       "anchor": "<style id=\"ch1-overhaul-css\">",
-      "start_line": 4963,
-      "end_line": 5013,
+      "start_line": 4967,
+      "end_line": 5017,
       "lines": 51,
-      "byte_start": 936538,
-      "byte_end": 942650,
+      "byte_start": 937253,
+      "byte_end": 943365,
       "bytes": 6112,
       "sha256": "048320612cd8f1227c0d920d020fcae8e489615ff8dfdc8c325c312b21f423be",
       "empty_slot": false
@@ -116,13 +116,13 @@
       "owner": "core",
       "name": "shared_prefetch_body_data_battle",
       "anchor": "<!--FFF_AX--><script>window.FFF_AX=",
-      "start_line": 5014,
-      "end_line": 12858,
-      "lines": 7845,
-      "byte_start": 942650,
-      "byte_end": 5585051,
-      "bytes": 4642401,
-      "sha256": "4face3e2ed19b938c10fe523e6c3d72209d24d3c9fad1626e4afa25f08f08b59",
+      "start_line": 5018,
+      "end_line": 12994,
+      "lines": 7977,
+      "byte_start": 943365,
+      "byte_end": 5591839,
+      "bytes": 4648474,
+      "sha256": "dcd1f3ef35c03c0cb356f7b5be09700ff8cca15562d1680968c11b5523d2604d",
       "empty_slot": false
     },
     {
@@ -130,13 +130,13 @@
       "owner": "ch1",
       "name": "ch1_boss_overhauls_js",
       "anchor": "/* MIZUNO_OVERHAUL_JS_BEGIN */",
-      "start_line": 12859,
-      "end_line": 16437,
-      "lines": 3579,
-      "byte_start": 5585051,
-      "byte_end": 5758065,
-      "bytes": 173014,
-      "sha256": "50d9cd36b2ea0e7b030bfd439aaf94b1aafd425dbad5f048c1a8372590934632",
+      "start_line": 12995,
+      "end_line": 16731,
+      "lines": 3737,
+      "byte_start": 5591839,
+      "byte_end": 5771742,
+      "bytes": 179903,
+      "sha256": "4640a26afa9df252e03b69a8bfd77c4b1352664eebd4759553839630e705863f",
       "empty_slot": false
     },
     {
@@ -144,13 +144,13 @@
       "owner": "core",
       "name": "shared_battle_ui_and_overworld_engine",
       "anchor": "function buildBoard() {",
-      "start_line": 16438,
-      "end_line": 35423,
-      "lines": 18986,
-      "byte_start": 5758065,
-      "byte_end": 8455352,
-      "bytes": 2697287,
-      "sha256": "b67264027791a590f6b0bba58236309ce47a5f8dacf5f5f71138eccae954f2ce",
+      "start_line": 16732,
+      "end_line": 35761,
+      "lines": 19030,
+      "byte_start": 5771742,
+      "byte_end": 8476425,
+      "bytes": 2704683,
+      "sha256": "2729f13c4889cb27189b5dd6a94483ed636ff1804b52482ad1985e4dfa4458c2",
       "empty_slot": false
     },
     {
@@ -158,11 +158,11 @@
       "owner": "ch1",
       "name": "ch1_nurse_dialogue_bond",
       "anchor": "/* ================= v4.11 THE NURSE'S OFFICE =================",
-      "start_line": 35424,
-      "end_line": 35967,
+      "start_line": 35762,
+      "end_line": 36305,
       "lines": 544,
-      "byte_start": 8455352,
-      "byte_end": 8510641,
+      "byte_start": 8476425,
+      "byte_end": 8531714,
       "bytes": 55289,
       "sha256": "169f2346625bc7b8a3c0ac173292f3978673ad11bc90515a6d7c8b2124ddb845",
       "empty_slot": false
@@ -172,13 +172,13 @@
       "owner": "core",
       "name": "shared_interior_engine_tags_gear_saves",
       "anchor": "/* ================= v4.12 THE WALKABLE NURSE'S OFFICE =================",
-      "start_line": 35968,
-      "end_line": 37548,
+      "start_line": 36306,
+      "end_line": 37886,
       "lines": 1581,
-      "byte_start": 8510641,
-      "byte_end": 8721409,
-      "bytes": 210768,
-      "sha256": "9d35ce87dc7dca0f4f7085c5ca163cb7c4b824631dae3ff4c305145c4b932c03",
+      "byte_start": 8531714,
+      "byte_end": 8743585,
+      "bytes": 211871,
+      "sha256": "56ce1fe8ec0672d7d8ebf83102f93142a52fd06bb2e4e29827f52736bedaad5f",
       "empty_slot": false
     },
     {
@@ -186,13 +186,13 @@
       "owner": "ch1",
       "name": "ch1_bases_library_to_gym",
       "anchor": "/* ================= v4.17 THE LIBRARY DUNGEON (Mizuno's building) =================",
-      "start_line": 37549,
-      "end_line": 41717,
-      "lines": 4169,
-      "byte_start": 8721409,
-      "byte_end": 9376342,
-      "bytes": 654933,
-      "sha256": "defd0a0544a54dcebf0973ec5380e3037d8dac48005745840bb4c19333da4b73",
+      "start_line": 37887,
+      "end_line": 42097,
+      "lines": 4211,
+      "byte_start": 8743585,
+      "byte_end": 9401037,
+      "bytes": 657452,
+      "sha256": "d15c95f210f1085c0de35d15aeabc067e8d632394537a801bb7b65f260179481",
       "empty_slot": false
     },
     {
@@ -200,11 +200,11 @@
       "owner": "core",
       "name": "shared_pause_menu_journal",
       "anchor": "/* ================= v4.67 PAUSE MENU REDESIGN (Journal · Player · Codex · Equipment) ================= */",
-      "start_line": 41718,
-      "end_line": 42266,
+      "start_line": 42098,
+      "end_line": 42646,
       "lines": 549,
-      "byte_start": 9376342,
-      "byte_end": 9428372,
+      "byte_start": 9401037,
+      "byte_end": 9453067,
       "bytes": 52030,
       "sha256": "0f061202e6ed2ef6d7e9039c4ba4ee3347734cdf5e4bd1a93bcdbfd8cb8ae4b6",
       "empty_slot": false
@@ -214,11 +214,11 @@
       "owner": "ch1",
       "name": "ch1_side_quests_refill",
       "anchor": "/* ================= v4.66 SIDE QUESTS + BASE REFILL (4 sub-boss bases ONLY) =================",
-      "start_line": 42267,
-      "end_line": 42627,
+      "start_line": 42647,
+      "end_line": 43007,
       "lines": 361,
-      "byte_start": 9428372,
-      "byte_end": 9485045,
+      "byte_start": 9453067,
+      "byte_end": 9509740,
       "bytes": 56673,
       "sha256": "24619ef11d01fe7d23a1a48d648663eb82bcfc9069456eba547da27b81e44490",
       "empty_slot": false
@@ -228,13 +228,13 @@
       "owner": "ch2",
       "name": "ch2_parts_a_to_d",
       "anchor": "/* ================= v5.0 CHAPTER TWO, PART A: KITSUNE-CHUO (the Central District) =================",
-      "start_line": 42628,
-      "end_line": 44699,
+      "start_line": 43008,
+      "end_line": 45079,
       "lines": 2072,
-      "byte_start": 9485045,
-      "byte_end": 9792016,
-      "bytes": 306971,
-      "sha256": "1b2eb3eaef8a9695a73ead40ec064339647ab8902b4c9f0d844c9b266b4d5b69",
+      "byte_start": 9509740,
+      "byte_end": 9816886,
+      "bytes": 307146,
+      "sha256": "2e7eec35b885ce4ce24d3e85eb79916d2ec134c8b615976d9df5ba8582650763",
       "empty_slot": false
     },
     {
@@ -242,11 +242,11 @@
       "owner": "ch3",
       "name": "ch3_kitsune_bay_shell",
       "anchor": "/* ================= v6.0 CHAPTER THREE: KITSUNE BAY (the harbor map shell) =================",
-      "start_line": 44700,
-      "end_line": 44808,
+      "start_line": 45080,
+      "end_line": 45188,
       "lines": 109,
-      "byte_start": 9792016,
-      "byte_end": 9808495,
+      "byte_start": 9816886,
+      "byte_end": 9833365,
       "bytes": 16479,
       "sha256": "093c3936ed16af9a08ab9f44932944571962c77f34bd92170326c11189b0ab89",
       "empty_slot": false
@@ -256,11 +256,11 @@
       "owner": "core",
       "name": "shared_phone_ui_and_level_card",
       "anchor": "function partyCheer(lv) {",
-      "start_line": 44809,
-      "end_line": 45952,
+      "start_line": 45189,
+      "end_line": 46332,
       "lines": 1144,
-      "byte_start": 9808495,
-      "byte_end": 9911141,
+      "byte_start": 9833365,
+      "byte_end": 9936011,
       "bytes": 102646,
       "sha256": "f10e961c829618b8d03bb11e23d5e6846b153e15d16851a77770f189c04712da",
       "empty_slot": false
@@ -270,13 +270,13 @@
       "owner": "ch1",
       "name": "ch1_sota",
       "anchor": "/*SOTA_BEGIN*/",
-      "start_line": 45953,
-      "end_line": 46700,
-      "lines": 748,
-      "byte_start": 9911141,
-      "byte_end": 10029973,
-      "bytes": 118832,
-      "sha256": "2367e2fbf09317ee725b98b2b4539fbc1b9c52c21115043cee3ff849b348d07e",
+      "start_line": 46333,
+      "end_line": 47151,
+      "lines": 819,
+      "byte_start": 9936011,
+      "byte_end": 10061285,
+      "bytes": 125274,
+      "sha256": "589d011e6a4d411b5bcd84ac0693b9d0ca2c8cdf1174079e29d9b9dd534d2b4d",
       "empty_slot": false
     },
     {
@@ -284,11 +284,11 @@
       "owner": "ch2",
       "name": "ch2_district_bundle",
       "anchor": "/*DISTRICT_BUNDLE_BEGIN*/",
-      "start_line": 46701,
-      "end_line": 47334,
+      "start_line": 47152,
+      "end_line": 47785,
       "lines": 634,
-      "byte_start": 10029973,
-      "byte_end": 10143220,
+      "byte_start": 10061285,
+      "byte_end": 10174532,
       "bytes": 113247,
       "sha256": "14550ef0002e475a44d07929df2789c9d2892bb17cc1bf5150f50b22c9153743",
       "empty_slot": false
@@ -298,13 +298,13 @@
       "owner": "ch1",
       "name": "ch1_bike_lessons_searches",
       "anchor": "/*BIKE_BEGIN*/",
-      "start_line": 47335,
-      "end_line": 49853,
+      "start_line": 47786,
+      "end_line": 50304,
       "lines": 2519,
-      "byte_start": 10143220,
-      "byte_end": 10379802,
-      "bytes": 236582,
-      "sha256": "2f3ecf9719a1deb86faf5de904cab88112aa500e47011595483022c582cbf862",
+      "byte_start": 10174532,
+      "byte_end": 10411139,
+      "bytes": 236607,
+      "sha256": "a92e9b4b200d8c19d1cf318b37f997a87a1c4eb486fd41cb3796d26d00de88b7",
       "empty_slot": false
     },
     {
@@ -312,11 +312,11 @@
       "owner": "core",
       "name": "shared_ngplus",
       "anchor": "/* ===== New Game Plus = the normal new-game start (fresh()) plus a whitelist of carried-over keys =====",
-      "start_line": 49854,
-      "end_line": 50278,
+      "start_line": 50305,
+      "end_line": 50729,
       "lines": 425,
-      "byte_start": 10379802,
-      "byte_end": 10408181,
+      "byte_start": 10411139,
+      "byte_end": 10439518,
       "bytes": 28379,
       "sha256": "b5af1fb30d93daa4de47a3b9ff40bace2d7bf1825a0a4fbb3e482b8aeb402bc5",
       "empty_slot": false
@@ -326,11 +326,11 @@
       "owner": "ch2",
       "name": "ch2_crews_slots_club",
       "anchor": "/* Boss sheets stay on the bosses. Civilians keep the names and art they already had. */",
-      "start_line": 50279,
-      "end_line": 52454,
+      "start_line": 50730,
+      "end_line": 52905,
       "lines": 2176,
-      "byte_start": 10408181,
-      "byte_end": 10555317,
+      "byte_start": 10439518,
+      "byte_end": 10586654,
       "bytes": 147136,
       "sha256": "6cb0b93ea1f677f26a57b586ea7e60c321ddfa1ac34a7df2bba4324257081dd4",
       "empty_slot": false
@@ -340,13 +340,13 @@
       "owner": "ch1",
       "name": "ch1_overhaul_fog_taken_drops",
       "anchor": "/*OWFOG_BEGIN*/",
-      "start_line": 52455,
-      "end_line": 54582,
-      "lines": 2128,
-      "byte_start": 10555317,
-      "byte_end": 10662354,
-      "bytes": 107037,
-      "sha256": "a49ebb49dae247da32a856fb4ff4ac05e9669a6a721f1d501d20f29d523a1604",
+      "start_line": 52906,
+      "end_line": 55034,
+      "lines": 2129,
+      "byte_start": 10586654,
+      "byte_end": 10693718,
+      "bytes": 107064,
+      "sha256": "67f63d21c912dad8c65894b2f30f9475e8c8b486ac5e365f94ed17ee9fd054e6",
       "empty_slot": false
     },
     {
@@ -354,11 +354,11 @@
       "owner": "ch2",
       "name": "ch2_genji_gym",
       "anchor": "/* ===================== v6.5.38 batch 1: Genji's gym (Chapter 2) =====================",
-      "start_line": 54583,
-      "end_line": 54811,
+      "start_line": 55035,
+      "end_line": 55263,
       "lines": 229,
-      "byte_start": 10662354,
-      "byte_end": 10686231,
+      "byte_start": 10693718,
+      "byte_end": 10717595,
       "bytes": 23877,
       "sha256": "fb17df3c3af87b64101d8fb44007a3a3fa00bad8253dba97458e35b069fcebb8",
       "empty_slot": false
@@ -368,11 +368,11 @@
       "owner": "ch1",
       "name": "ch1_grounds_batch",
       "anchor": "/* ===================== v6.5.38 batch 2: Chapter 1 grounds (energy + gangs from the intro",
-      "start_line": 54812,
-      "end_line": 55040,
+      "start_line": 55264,
+      "end_line": 55492,
       "lines": 229,
-      "byte_start": 10686231,
-      "byte_end": 10740147,
+      "byte_start": 10717595,
+      "byte_end": 10771511,
       "bytes": 53916,
       "sha256": "93ce5d1da40b7254f272c2fe0e312ecab140693aca21ba4e10cb450a9ca00e59",
       "empty_slot": false
@@ -382,13 +382,13 @@
       "owner": "ch2",
       "name": "ch2_waterfront_territory",
       "anchor": "/* ===================== v6.5.38 batch 3: Chapter 2 waterfront ginger",
-      "start_line": 55041,
-      "end_line": 55387,
+      "start_line": 55493,
+      "end_line": 55839,
       "lines": 347,
-      "byte_start": 10740147,
-      "byte_end": 10775749,
-      "bytes": 35602,
-      "sha256": "27e4b67bd0d7af57129566bdbc3222baf1ba964784aa78670f9e5c53b5f4e609",
+      "byte_start": 10771511,
+      "byte_end": 10807195,
+      "bytes": 35684,
+      "sha256": "3867c033ba3b618ba4e91257fd9d5dda5ef72de21615090899bc4d83348825c2",
       "empty_slot": false
     },
     {
@@ -396,13 +396,13 @@
       "owner": "ch1",
       "name": "ch1_beaten_crews_encounters",
       "anchor": "/* ===================== fix (Ernest 9:32 PM EST, live v6.5.38): beaten Chapter 1 crews stay down",
-      "start_line": 55388,
-      "end_line": 55580,
+      "start_line": 55840,
+      "end_line": 56032,
       "lines": 193,
-      "byte_start": 10775749,
-      "byte_end": 10793589,
-      "bytes": 17840,
-      "sha256": "9aec92c9a6033eac6c4d9bea4a95bf530688009ccbf90403a4b04efd36fae700",
+      "byte_start": 10807195,
+      "byte_end": 10825110,
+      "bytes": 17915,
+      "sha256": "a9ee02dcafee0a83b0f61e6425bff94f8ce7e3fded8567eb94baafc4672eccf0",
       "empty_slot": false
     },
     {
@@ -410,11 +410,11 @@
       "owner": "ch2",
       "name": "ch2_street_crews",
       "anchor": "/* ===================== v6.5.40 batch 5 (v2): Chapter 2 street crews per CREWS_v2",
-      "start_line": 55581,
-      "end_line": 55992,
+      "start_line": 56033,
+      "end_line": 56444,
       "lines": 412,
-      "byte_start": 10793589,
-      "byte_end": 10864282,
+      "byte_start": 10825110,
+      "byte_end": 10895803,
       "bytes": 70693,
       "sha256": "619eb04a82e7d84e32cf3d0bf11f8963ebd1d3a4a705eee9e5f82e0cea28ea12",
       "empty_slot": false
@@ -424,11 +424,11 @@
       "owner": "ch1",
       "name": "ch1_crowds",
       "anchor": "/* ===================== v6.5.40 batch 8: Chapter 1 crowds, plan C =====================",
-      "start_line": 55993,
-      "end_line": 56234,
+      "start_line": 56445,
+      "end_line": 56686,
       "lines": 242,
-      "byte_start": 10864282,
-      "byte_end": 10902898,
+      "byte_start": 10895803,
+      "byte_end": 10934419,
       "bytes": 38616,
       "sha256": "6d49dd7516e6ccabf21b5f83c9a43b1882d46fc564306cafcd78724df4cec469",
       "empty_slot": false
@@ -438,13 +438,13 @@
       "owner": "ch2",
       "name": "ch2_story_town_nails_seal2",
       "anchor": "/* ===================== v6.5.40 batch 9: gang OPENER moves (SKILLS.md, Hustlers + Riders)",
-      "start_line": 56235,
-      "end_line": 84028,
-      "lines": 27794,
-      "byte_start": 10902898,
-      "byte_end": 13028834,
-      "bytes": 2125936,
-      "sha256": "b28235d64afefd22fa8306ca200b157f4bd23af2ccc8e94c8aecae87a1ece67f",
+      "start_line": 56687,
+      "end_line": 84517,
+      "lines": 27831,
+      "byte_start": 10934419,
+      "byte_end": 13062019,
+      "bytes": 2127600,
+      "sha256": "90e7914e53e569511c0ce32933ffdf491685687953de8fe356e71d58847e4548",
       "empty_slot": false
     },
     {
@@ -452,11 +452,11 @@
       "owner": "core",
       "name": "shared_shonen_showdown_data",
       "anchor": "/* SS_DATA_BEGIN gg259-shonen-showdown */",
-      "start_line": 84029,
-      "end_line": 84492,
+      "start_line": 84518,
+      "end_line": 84981,
       "lines": 464,
-      "byte_start": 13028834,
-      "byte_end": 13096095,
+      "byte_start": 13062019,
+      "byte_end": 13129280,
       "bytes": 67261,
       "sha256": "70537854bd3b5b2e0b7cb0aa6a687d8146bc0f31131043b75a309ff66999ded1",
       "empty_slot": false
@@ -466,11 +466,11 @@
       "owner": "ch2",
       "name": "ch2_arcade_cabinets",
       "anchor": "/* S2ARCFIGHT_BEGIN v6564-arcade */",
-      "start_line": 84493,
-      "end_line": 86509,
+      "start_line": 84982,
+      "end_line": 86998,
       "lines": 2017,
-      "byte_start": 13096095,
-      "byte_end": 13343447,
+      "byte_start": 13129280,
+      "byte_end": 13376632,
       "bytes": 247352,
       "sha256": "1c78862489c377b5c59b8612f64924508b638c586d5d8b41ffcbb45c84d4b147",
       "empty_slot": false
@@ -480,13 +480,13 @@
       "owner": "core",
       "name": "shared_c2bg_and_facstage",
       "anchor": "/* C2BG_BEGIN",
-      "start_line": 86510,
-      "end_line": 89328,
-      "lines": 2819,
-      "byte_start": 13343447,
-      "byte_end": 13595383,
-      "bytes": 251936,
-      "sha256": "b8a7b53a30eef5654657066335c24c04e6be3e47f73a0afa0beb8aa1e61af3c4",
+      "start_line": 86999,
+      "end_line": 89813,
+      "lines": 2815,
+      "byte_start": 13376632,
+      "byte_end": 13627579,
+      "bytes": 250947,
+      "sha256": "d8591e05bcda160d082f93f90c53e9f00323fe539cea2929808bc37166f7cb86",
       "empty_slot": false
     },
     {
@@ -494,13 +494,13 @@
       "owner": "ch2",
       "name": "ch2_routes_bond_ban_arc",
       "anchor": "/* C2BG_END",
-      "start_line": 89329,
-      "end_line": 105262,
-      "lines": 15934,
-      "byte_start": 13595383,
-      "byte_end": 16332365,
-      "bytes": 2736982,
-      "sha256": "e4138ea97847c6013cb33e20f0750ed5d89fe403b3d7e703499e40a3a03a9323",
+      "start_line": 89814,
+      "end_line": 105876,
+      "lines": 16063,
+      "byte_start": 13627579,
+      "byte_end": 16371460,
+      "bytes": 2743881,
+      "sha256": "f4f2c65e9d13b89e8b9f916656b44a665c74297c0a75d0ec5f094f2038618605",
       "empty_slot": false
     },
     {
@@ -508,13 +508,13 @@
       "owner": "core",
       "name": "shared_world_api_savesolid_healstyle_kboy",
       "anchor": "root.WORLD_API = { ch1Endgame: ch1Endgame,",
-      "start_line": 105263,
-      "end_line": 111798,
-      "lines": 6536,
-      "byte_start": 16332365,
-      "byte_end": 17108850,
-      "bytes": 776485,
-      "sha256": "85f99b691e75ca6788c93b39e5e5651f09325be104b9eee7632cda040210487d",
+      "start_line": 105877,
+      "end_line": 112734,
+      "lines": 6858,
+      "byte_start": 16371460,
+      "byte_end": 17168107,
+      "bytes": 796647,
+      "sha256": "2547124fed04b510fd43a2c6708a58d7e9ec8532160f1a6fb44b5a8d397310ba",
       "empty_slot": false
     },
     {
@@ -522,13 +522,13 @@
       "owner": "ch1",
       "name": "ch1_staffroom_mainhall",
       "anchor": "/* SR_BEGIN v6568-staffroom */",
-      "start_line": 111799,
-      "end_line": 112312,
-      "lines": 514,
-      "byte_start": 17108850,
-      "byte_end": 17174217,
-      "bytes": 65367,
-      "sha256": "0edd36e6f99512c5bcc6cbc3ed0eafec9c8d5da7a135fb55356f9c75698989ad",
+      "start_line": 112735,
+      "end_line": 113569,
+      "lines": 835,
+      "byte_start": 17168107,
+      "byte_end": 17250418,
+      "bytes": 82311,
+      "sha256": "4c07a14dbe34fd9aaa1e72eba637a9b08b81b6df4988c27184198ca3f52cef2c",
       "empty_slot": false
     },
     {
@@ -536,13 +536,13 @@
       "owner": "core",
       "name": "shared_challengers_takedown_ambush",
       "anchor": "/* CHAL_BEGIN v6568-challengers */",
-      "start_line": 112313,
-      "end_line": 118329,
-      "lines": 6017,
-      "byte_start": 17174217,
-      "byte_end": 18216664,
-      "bytes": 1042447,
-      "sha256": "13b3ba6c1e455d7ac872237b10eaa38abb839374a8a34100ae809b18f593e3af",
+      "start_line": 113570,
+      "end_line": 119709,
+      "lines": 6140,
+      "byte_start": 17250418,
+      "byte_end": 18302398,
+      "bytes": 1051980,
+      "sha256": "e10fbe4e4f7f3107289cf387dbd83e979f99499cac2154eff986032a856d6af1",
       "empty_slot": false
     },
     {
@@ -550,13 +550,13 @@
       "owner": "ch2",
       "name": "ch2_nightshift_gw_depot_doors",
       "anchor": "/* DSP_BEGIN dark-spirit pass (tools/masadepot) */",
-      "start_line": 118330,
-      "end_line": 124187,
+      "start_line": 119710,
+      "end_line": 125567,
       "lines": 5858,
-      "byte_start": 18216664,
-      "byte_end": 19062164,
-      "bytes": 845500,
-      "sha256": "86399cf4ee5e731956c20aaf4b7271a0c52ef8e67d5f643f1ad5a153e432031d",
+      "byte_start": 18302398,
+      "byte_end": 19147904,
+      "bytes": 845506,
+      "sha256": "a914a361d644ef655af9b01d627881cd2eccaa3c0e2f84b0be213b238561f454",
       "empty_slot": false
     },
     {
@@ -564,13 +564,13 @@
       "owner": "core",
       "name": "shared_codex_folio",
       "anchor": "/* ===== GGD-414: revamped Codex (CODEX2_DATA.js + CODEX2_UI.js) ===== */",
-      "start_line": 124188,
-      "end_line": 128051,
-      "lines": 3864,
-      "byte_start": 19062164,
-      "byte_end": 19409758,
-      "bytes": 347594,
-      "sha256": "e500bfb71f56f4debc6ba5f61c4dd5ac2e7ffcc203d24ea153278cfe8f4747fb",
+      "start_line": 125568,
+      "end_line": 129432,
+      "lines": 3865,
+      "byte_start": 19147904,
+      "byte_end": 19495754,
+      "bytes": 347850,
+      "sha256": "ec64066e730e6bedf2a71e493be5c37baa830b603d1b91762711c977cecdcf02",
       "empty_slot": false
     },
     {
@@ -578,11 +578,11 @@
       "owner": "ch2",
       "name": "ch2_crew_choice_and_bath_cat",
       "anchor": "/* ===== v6.7.21 (Update 14): Chapter 2 crew-choice card,",
-      "start_line": 128052,
-      "end_line": 129536,
+      "start_line": 129433,
+      "end_line": 130917,
       "lines": 1485,
-      "byte_start": 19409758,
-      "byte_end": 19576356,
+      "byte_start": 19495754,
+      "byte_end": 19662352,
       "bytes": 166598,
       "sha256": "04323715f2b27b31db9e5d012fe94be1dccb41b382ce0b35224b2c48788e6db6",
       "empty_slot": false
@@ -592,11 +592,11 @@
       "owner": "core",
       "name": "shared_world_tail_and_gamepad",
       "anchor": "})(this);",
-      "start_line": 129537,
-      "end_line": 129539,
+      "start_line": 130918,
+      "end_line": 130920,
       "lines": 3,
-      "byte_start": 19576356,
-      "byte_end": 19576377,
+      "byte_start": 19662352,
+      "byte_end": 19662373,
       "bytes": 21,
       "sha256": "e81c6b715ea534a572816220d988428c7532ba506ed39cf8225a51dab05b5f50",
       "empty_slot": false
@@ -606,13 +606,13 @@
       "owner": "ch1",
       "name": "ch1_indoor_battle_backdrops",
       "anchor": "/* v6.5.20 (Ernest): Ch1 outdoor courtyard is unchanged. Ch1 indoor fights now use a painted",
-      "start_line": 129540,
-      "end_line": 130427,
-      "lines": 888,
-      "byte_start": 19576377,
-      "byte_end": 19630932,
-      "bytes": 54555,
-      "sha256": "8dd9a4100870d089d354a519e329f0cceea926ce83b336c596e098a3db85a46d",
+      "start_line": 130921,
+      "end_line": 131968,
+      "lines": 1048,
+      "byte_start": 19662373,
+      "byte_end": 19724764,
+      "bytes": 62391,
+      "sha256": "7e751f8f3f22914eeee13daba1969306f7550ce6aa9041e2e652e7ac4f407df3",
       "empty_slot": false
     },
     {
@@ -620,11 +620,11 @@
       "owner": "core",
       "name": "shared_v6529_css_and_sigfx",
       "anchor": "<style id=\"fff-v6529\">",
-      "start_line": 130428,
-      "end_line": 130751,
+      "start_line": 131969,
+      "end_line": 132292,
       "lines": 324,
-      "byte_start": 19630932,
-      "byte_end": 19661971,
+      "byte_start": 19724764,
+      "byte_end": 19755803,
       "bytes": 31039,
       "sha256": "134dc2e5e0bd1d0c19910e84090638dea3ccb60693b9c06cdc9d528679cff19e",
       "empty_slot": false
@@ -634,11 +634,11 @@
       "owner": "ch1",
       "name": "ch1_act_data_block",
       "anchor": "<script type=\"text/plain\" id=\"c1x-act-src\">",
-      "start_line": 130752,
-      "end_line": 130752,
+      "start_line": 132293,
+      "end_line": 132293,
       "lines": 1,
-      "byte_start": 19661971,
-      "byte_end": 19786324,
+      "byte_start": 19755803,
+      "byte_end": 19880156,
       "bytes": 124353,
       "sha256": "4207184ecaa3c51e99fa9c5e05122fbc003c7a252d8b6fcab48cc99b709fc86f",
       "empty_slot": false
@@ -648,11 +648,11 @@
       "owner": "ch2",
       "name": "ch2_cow_data_blocks",
       "anchor": "<script type=\"text/plain\" id=\"c2x_cow_clerk-src\">",
-      "start_line": 130753,
-      "end_line": 130756,
+      "start_line": 132294,
+      "end_line": 132297,
       "lines": 4,
-      "byte_start": 19786324,
-      "byte_end": 20146834,
+      "byte_start": 19880156,
+      "byte_end": 20240666,
       "bytes": 360510,
       "sha256": "994a8982e1e53861cba15bb57a7782883971147e6666dc8b96756bfe99d01a1b",
       "empty_slot": false
@@ -662,11 +662,11 @@
       "owner": "core",
       "name": "shared_eat_minigame",
       "anchor": "<script id=\"eatg-src\">",
-      "start_line": 130757,
-      "end_line": 133483,
+      "start_line": 132298,
+      "end_line": 135024,
       "lines": 2727,
-      "byte_start": 20146834,
-      "byte_end": 20422707,
+      "byte_start": 20240666,
+      "byte_end": 20516539,
       "bytes": 275873,
       "sha256": "2dd41bd1a5961fc446eee8548154c840e79e93e092d92fa8f10865a16b33e1b7",
       "empty_slot": false
@@ -676,11 +676,11 @@
       "owner": "ch2",
       "name": "ch2_masa_balance",
       "anchor": "/* @@MBAL_BEGIN (GG-241): Masa fight balance",
-      "start_line": 133484,
-      "end_line": 133613,
+      "start_line": 135025,
+      "end_line": 135154,
       "lines": 130,
-      "byte_start": 20422707,
-      "byte_end": 20435510,
+      "byte_start": 20516539,
+      "byte_end": 20529342,
       "bytes": 12803,
       "sha256": "511e86416133dfb41d08531e6e1863ea647cb0e600e5abbb15713dd4ddee5722",
       "empty_slot": false
@@ -690,11 +690,11 @@
       "owner": "core",
       "name": "shared_ss_binder",
       "anchor": "/* SS_BINDER_BEGIN gg259-phone-binder */",
-      "start_line": 133614,
-      "end_line": 134213,
+      "start_line": 135155,
+      "end_line": 135754,
       "lines": 600,
-      "byte_start": 20435510,
-      "byte_end": 20493150,
+      "byte_start": 20529342,
+      "byte_end": 20586982,
       "bytes": 57640,
       "sha256": "3b38de0db2bac4410a1d04d4fc3266ec1ab352f3ce5db69a135961b94efa4dc0",
       "empty_slot": false
@@ -704,11 +704,11 @@
       "owner": "ch2",
       "name": "ch2_intro_css",
       "anchor": "<!-- GG290_CH2_INTRO_BEGIN -->",
-      "start_line": 134214,
-      "end_line": 134282,
+      "start_line": 135755,
+      "end_line": 135823,
       "lines": 69,
-      "byte_start": 20493150,
-      "byte_end": 20501183,
+      "byte_start": 20586982,
+      "byte_end": 20595015,
       "bytes": 8033,
       "sha256": "f40e96fb727b7443119eaca2f11628355b1493ee06e097c3f1147a9bd673fad2",
       "empty_slot": false
@@ -718,13 +718,13 @@
       "owner": "core",
       "name": "shared_tail_fade_ngp_external",
       "anchor": "<!-- GGD-492 shared scene-change fade:",
-      "start_line": 134283,
-      "end_line": 135678,
-      "lines": 1396,
-      "byte_start": 20501183,
-      "byte_end": 20623764,
-      "bytes": 122581,
-      "sha256": "bb68bf66e711d919666996416863b647169145b3fe463605bea80f667358bd45",
+      "start_line": 135824,
+      "end_line": 139032,
+      "lines": 3209,
+      "byte_start": 20595015,
+      "byte_end": 21143984,
+      "bytes": 548969,
+      "sha256": "f04e3dbedaf9055232382263945040e21c9c570c5c3ebd15a50571e4b1ad5261",
       "empty_slot": false
     },
     {
@@ -732,11 +732,11 @@
       "owner": "ch4",
       "name": "ch4_slot",
       "anchor": null,
-      "start_line": 135679,
-      "end_line": 135678,
+      "start_line": 139033,
+      "end_line": 139032,
       "lines": 0,
-      "byte_start": 20623764,
-      "byte_end": 20623764,
+      "byte_start": 21143984,
+      "byte_end": 21143984,
       "bytes": 0,
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "empty_slot": true
@@ -747,136 +747,145 @@
       "name": "@@BODYJ",
       "begins": [],
       "ends": [
-        115477
+        116734
       ]
     },
     {
       "name": "@@CSC3",
       "begins": [],
       "ends": [
-        115226
+        116483
       ]
     },
     {
       "name": "@@HBR_META",
       "begins": [],
       "ends": [
-        112486
+        113743
       ]
     },
     {
       "name": "@@UI_DMC_P2_JS",
       "begins": [
-        16490
+        16784
       ],
       "ends": []
     },
     {
       "name": "BANDO_OVERHAUL_JS",
       "begins": [
-        14695
+        14989
       ],
       "ends": []
     },
     {
       "name": "C2CW",
       "begins": [
-        38075,
-        122634,
-        122791
+        38414,
+        124014,
+        124171
       ],
       "ends": [
-        38084
+        38423
       ]
     },
     {
       "name": "C2QUAD",
       "begins": [
-        121485
+        122865
       ],
       "ends": [
-        121615,
-        121616,
-        121617,
-        121618,
-        121619,
-        121620,
-        121621,
-        121622,
-        121623
+        122995,
+        122996,
+        122997,
+        122998,
+        122999,
+        123000,
+        123001,
+        123002,
+        123003
       ]
     },
     {
       "name": "CBCLIPS",
       "begins": [],
       "ends": [
-        43723
+        44103
       ]
     },
     {
       "name": "CH2BAN",
       "begins": [
-        102433,
-        102434
+        102918,
+        102919
       ],
       "ends": [
-        104054
+        104539
       ]
     },
     {
       "name": "FFF",
       "begins": [],
       "ends": [
-        11193
+        11328
       ]
     },
     {
       "name": "FFF_CBSETS_BATTLE",
       "begins": [
-        11540
+        11675
       ],
       "ends": [
-        11606,
-        64165
+        11741,
+        64617
+      ]
+    },
+    {
+      "name": "FFF_MIZ_WORLD_KNEEL",
+      "begins": [],
+      "ends": [
+        13284,
+        13284,
+        38875
       ]
     },
     {
       "name": "FIERCE",
       "begins": [],
       "ends": [
-        35728,
-        35808
+        36066,
+        36146
       ]
     },
     {
       "name": "LIBG",
       "begins": [],
       "ends": [
-        37625
+        37963
       ]
     },
     {
       "name": "LIBP",
       "begins": [],
       "ends": [
-        37636
+        37974
       ]
     },
     {
       "name": "MB",
       "begins": [
-        46562,
-        47337,
-        47789
+        47013,
+        47788,
+        48240
       ],
       "ends": [
-        47945
+        48396
       ]
     },
     {
       "name": "NGSKIP_8A",
       "begins": [
-        134388
+        135929
       ],
       "ends": []
     },
@@ -884,23 +893,23 @@
       "name": "PHONECSS",
       "begins": [],
       "ends": [
-        4358
+        4362
       ]
     },
     {
       "name": "WIDE",
       "begins": [],
       "ends": [
-        21819,
-        21897,
-        21897,
-        21898,
-        22299,
-        22333,
-        22333,
-        22336,
-        22337,
-        22368
+        22122,
+        22200,
+        22200,
+        22201,
+        22602,
+        22636,
+        22636,
+        22639,
+        22640,
+        22671
       ]
     }
   ]

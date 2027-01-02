@@ -246,7 +246,7 @@ function g38tDrop(f) { var i = W.dgF.indexOf(f); if (i >= 0) W.dgF.splice(i, 1);
 /* ---- clash events ---- */
 function g38tFoe(k) { return (W.dgF || []).find(function (f) { return f.crew === k && f.s && f.s.el; }) || null; }
 function g38tCalm(f) { return f && (f.st === 'g38') && !(f.stun > 0); }
-function g38tSay(f, t) { var s = f.s, b = document.createElement('div'); b.className = 'wsay c2say'; b.innerHTML = '<span>' + t + '</span>'; b.style.left = s.x + 'px'; b.style.top = (s.y - SPH * (C2K[f.id] || 1.15) - 22) + 'px'; layer.parentNode.appendChild(b);
+function g38tSay(f, t) { var s = f.s, b = document.createElement('div'); b.className = 'wsay c2say'; b.innerHTML = '<span>' + t + '</span>'; b.style.left = s.x + 'px'; b.style.top = (s.y - SPH * (C2K[f.id] || 1.15) - 22) + 'px'; layer.parentNode.appendChild(b); if (root.FFF_BUB_TRACK) root.FFF_BUB_TRACK(b, s, SPH * (C2K[f.id] || 1.15) + 22);
   setTimeout(function () { b.remove(); }, 2400); ev('world:g38t:say:' + f.id); }
 function g38tAoi(t) { if (typeof comment === 'function') comment([['aoi', t]]); else if (W.aoi) bubbleOn(W.aoi, '\u2026'); }
 function g38tStart(b, why) { var B = G38T.BORDER[b], A = g38tFoe(B.a), Z = g38tFoe(B.b); if (!A || !Z) return false;

@@ -197,11 +197,31 @@ try { GL.rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion
 function glintMap() { SAVE.glint = SAVE.glint && typeof SAVE.glint === 'object' ? SAVE.glint : (SAVE.glint = {}); return SAVE.glint; }
 function glintHash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0); }
 /* THE reusable call. Providers only (it just writes into preallocated arrays). kind: 'bond' | 'gear' | 'kit' | 'look'. key: stable id (look glints are hidden once glintSeen(key)). */
+/* Chapter 1 puzzle spots are quest objects and use the silver quest glint. */
+var GLINT_CH1_QUEST_PUZZLES = ['dl_archive:crack', 'am_lobby:acrack', 'am_hall:acrack', 'gy_arena:crack', 'sf_booth:lever', 'gy_lockers:seal', 'gy_weight:seal', 'gy_side:seal', 'dl_av:tapes', 'dl_office:keybox', 'dl_copy:crank', 'sr_staff:sr_cbox', 'sr_print:sr_pcab'];
+function glintTiersOn() { return !!(W.inside && SAVE.chapter !== 2 && SAVE.chapter !== 3 && !(typeof INT !== 'undefined' && INT[W.inside.id] && INT[W.inside.id].c2) && !(root.FFF_DEP356 && root.FFF_DEP356.inDep && root.FFF_DEP356.inDep())); }
+function glintCh1Kind(kd, key) {
+  if (kd === 5) return 5;
+  if (W.inside.id === 'mainhall' && (key === 'mh:mh_door' || key === 'look:mainhall:mh_door')) return -1;
+  var spot = String(key).indexOf('look:' + W.inside.id + ':') === 0 ? String(key).slice(5) : '';
+  if (kd === 4 || GL.qk[key] || (spot && GLINT_CH1_QUEST_PUZZLES.indexOf(spot) >= 0)) return 4;
+  if (kd === 1 || kd === 2) return 2;
+  if (kd === 3 && W.tagL) for (var i = 0; i < W.tagL.length; i++) {
+    var t = W.tagL[i]; if (!t || key !== 'look:' + t.key || t.silent) continue;
+    if (t.qm) return 4;
+    if (t.lab === 'Pick up') return 2;
+  }
+  return -1;
+}
 function glintAt(x, y, kind, key) {
   if (GL.n >= GLINT_N) return; var kd = GLINT_KIND[kind]; if (kd == null) kd = 0; key = key || (kind + ':' + Math.round(x) + ',' + Math.round(y));
+  if (W.inside && W.inside.id === 'mainhall' && (key === 'mh:mh_door' || key === 'look:mainhall:mh_door')) return;
   if (kd === 3 && glintMap()[key]) return;
-  if (kd !== 4 && glintIsQuest(x, y, key)) kd = 4;
-  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 5 ? 1800 + (h % 350) : (kd === 4 ? 2000 + (h % 500) : 3400 + (h % 1600)); GL.ph[i] = (h >>> 8) % 3400;
+  if (glintTiersOn() && kd !== 5) {
+    kd = glintCh1Kind(kd, key);
+    if (kd < 0) return;
+  } else if (kd !== 4 && glintIsQuest(x, y, key)) kd = 4;
+  var i = GL.n++, h = glintHash(key); GL.x[i] = x; GL.y[i] = y; GL.k[i] = kd; GL.key[i] = key; GL.per[i] = kd === 5 ? 1800 + (h % 350) : (glintTiersOn() ? (kd === 4 ? 2200 : 4000) : kd === 4 ? 2000 + (h % 500) : 3400 + (h % 1600)); GL.ph[i] = (h >>> 8) % 3400;
 }
 function glintIsQuest(x, y, key) { /* GGD-385: an active quest objective's target? explicit keys (FFF_GLINT.quest), the tracked objective's own spot in THIS room (GL.qt, refreshed each sync from questTargets), or a quest-marked tag right on it */
   if (GL.qk[key]) return true;
@@ -210,7 +230,7 @@ function glintIsQuest(x, y, key) { /* GGD-385: an active quest objective's targe
   return false;
 }
 function glintReg(name, fn) { for (var i = 0; i < GL.prov.length; i++) if (GL.prov[i][0] === name) { GL.prov[i][1] = fn; return; } GL.prov.push([name, fn]); GL.syncT = -9999; }
-function glintSeen(key) { if (!key) return; var m = glintMap(); if (!m[key]) { m[key] = 1; try { save(); } catch (e) {} } GL.syncT = -9999; }
+function glintSeen(key) { if (!key) return; if (typeof LORE_HINTS !== 'undefined' && loreHintHasTable()) { if (String(key).indexOf('look:') === 0) { var ls = String(key).slice(5), li = ls.indexOf(':'); if (li > 0) loreHintExamine(ls.slice(0, li), ls.slice(li + 1)); } else if (String(key).indexOf('mh:') === 0) loreHintExamine('mainhall', String(key).slice(3)); } var m = glintMap(); if (!m[key]) { m[key] = 1; try { save(); } catch (e) {} } GL.syncT = -9999; }
 /* story-only spots of a room: tags with no chip and no box, glint only (the old Look / Search / Read pill is gone) */
 function glintQuiet(room, ids) { GL.quiet[room] = GL.quiet[room] || {}; var L = (TAGS_IN[room] = TAGS_IN[room] || {}); ids.forEach(function (id) { GL.quiet[room][id] = 1; OBJ[id] = 1; if (!L[id]) L[id] = 1; }); }
 function glintPathOn() { try { return !!(STORY && STORY.bond && STORY.bond(SAVE).path); } catch (e) { return false; } }
@@ -284,10 +304,26 @@ function glintStar(g, cx, cy, R, ink, fill, line) {
   var q = R * 0.17; g.beginPath(); g.moveTo(cx, cy - R); g.quadraticCurveTo(cx + q, cy - q, cx + R, cy); g.quadraticCurveTo(cx + q, cy + q, cx, cy + R); g.quadraticCurveTo(cx - q, cy + q, cx - R, cy); g.quadraticCurveTo(cx - q, cy - q, cx, cy - R); g.closePath();
   if (line) { g.lineWidth = line; g.strokeStyle = ink; g.lineJoin = 'round'; g.stroke(); } g.fillStyle = fill; g.fill();
 }
+function glintBright(k, ch1) { return ch1 && k !== 5 ? (k === 4 ? GLINT_KN : GLINT_KN + 1) : k; }
 function glintSheet(d) {
-  var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * GLINT_KN; var g = c.getContext('2d');
-  for (var k = 0; k < GLINT_KN; k++) for (var f = 0; f < GLINT_NF; f++) {
-    var cx = f * W0 + W0 / 2, cy = k * W0 + W0 / 2, R = GLINT_RAD[f] * GLINT_KSC[k] * d, col = GLINT_COL[k], q = (k === 4 || k === 5), al = (q ? GLINT_QAL : GLINT_AL)[f];
+  var c = document.createElement('canvas'), W0 = GLINT_CELL * d; c.width = W0 * GLINT_NF; c.height = W0 * (GLINT_KN + 2); var g = c.getContext('2d');
+  for (var row = 0; row < GLINT_KN + 2; row++) for (var f = 0; f < GLINT_NF; f++) {
+    var bright = row >= GLINT_KN, k = bright ? (row === GLINT_KN ? 4 : 2) : row;
+    if (bright) {
+      var bx = f * W0 + W0 / 2, by = row * W0 + W0 / 2, quest = row === GLINT_KN;
+      var br = (quest ? 5.4 * GLINT_RAD[f] / 11 : 4.1) * d;
+      g.save(); g.globalAlpha = quest ? [0.32, 0.64, 0.88, 0.88, 0.64, 0.32][f] : 1;
+      var halo = g.createRadialGradient(bx, by, 0, bx, by, br * (quest ? 1.35 : 1.45));
+      halo.addColorStop(0, quest ? 'rgba(35,28,45,.30)' : 'rgba(40,34,58,.24)'); halo.addColorStop(1, quest ? 'rgba(35,28,45,0)' : 'rgba(40,34,58,0)');
+      g.fillStyle = halo; var hr = br * (quest ? 1.35 : 1.45); g.fillRect(bx - hr, by - hr, hr * 2, hr * 2);
+      glintStar(g, bx, by, br, quest ? 'rgba(50,55,68,.78)' : 'rgba(50,55,68,.65)', quest ? '#eef3fa' : '#e3eaf3', (quest ? .8 : .65) * d);
+      if (quest) {
+        glintStar(g, bx, by, br * .46, null, '#fff', 0);
+        if (f === 2 || f === 3) glintStar(g, bx + br * .85, by - br * .75, 1.7 * d, 'rgba(50,55,68,.65)', '#f7faff', .5 * d);
+      }
+      g.restore(); continue;
+    }
+    var cx = f * W0 + W0 / 2, cy = row * W0 + W0 / 2, R = GLINT_RAD[f] * GLINT_KSC[k] * d, col = GLINT_COL[k], q = (k === 4 || k === 5), al = (q ? GLINT_QAL : GLINT_AL)[f];
     g.save(); g.globalAlpha = al;
     if (q) { var hg = g.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5); hg.addColorStop(0, 'rgba(255,224,140,.55)'); hg.addColorStop(1, 'rgba(255,224,140,0)'); g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, R * 1.5, 0, 6.2832); g.fill(); }
     if (f === 0 || f === GLINT_NF - 1) { g.beginPath(); g.arc(cx, cy, Math.max(0.8 * d, R * 0.42), 0, 6.2832); g.fillStyle = col[0]; g.fill(); g.restore(); continue; }
@@ -301,7 +337,7 @@ function glintEnsure() { /* a pool of tiny DOM sparks (24 px each) under #wtags;
   var host = (typeof view !== 'undefined' && view) || document.getElementById('wv') || document.getElementById('world'); if (!host) return false;
   if (!GL.box) { GL.box = document.createElement('div'); GL.box.id = 'wglint'; GL.box.setAttribute('aria-hidden', 'true'); GL.box.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;z-index:13;pointer-events:none';
     var d = Math.min(window.devicePixelRatio || 1, 3), css = document.createElement('style');
-    css.textContent = '#wglint i{position:absolute;left:0;top:0;width:' + GLINT_CELL + 'px;height:' + GLINT_CELL + 'px;margin:-' + (GLINT_CELL / 2) + 'px 0 0 -' + (GLINT_CELL / 2) + 'px;pointer-events:none;display:none;background:url(' + glintSheet(d).toDataURL('image/png') + ') 0 0/' + (GLINT_CELL * GLINT_NF) + 'px ' + (GLINT_CELL * GLINT_KN) + 'px no-repeat}#wglint.indep i{filter:drop-shadow(0 0 3px rgba(255,235,165,.95)) brightness(1.45)}';
+    css.textContent = '#wglint i{position:absolute;left:0;top:0;width:' + GLINT_CELL + 'px;height:' + GLINT_CELL + 'px;margin:-' + (GLINT_CELL / 2) + 'px 0 0 -' + (GLINT_CELL / 2) + 'px;pointer-events:none;display:none;background:url(' + glintSheet(d).toDataURL('image/png') + ') 0 0/' + (GLINT_CELL * GLINT_NF) + 'px ' + (GLINT_CELL * (GLINT_KN + 2)) + 'px no-repeat}#wglint.indep i{filter:drop-shadow(0 0 3px rgba(255,235,165,.95)) brightness(1.45)}';
     (document.head || document.documentElement).appendChild(css); GL.pool = []; }
   if (GL.box.parentNode !== host) { var wt = host.querySelector('#wtags'); if (wt && wt.parentNode === host) host.insertBefore(GL.box, wt); else host.appendChild(GL.box); }
   while (GL.pool.length < GL.n) { var e = document.createElement('i'); GL.box.appendChild(e); GL.pool.push(e); GL.vis[GL.pool.length - 1] = -1; GL.px[GL.pool.length - 1] = -9e9; GL.pk[GL.pool.length - 1] = -1; }
@@ -320,10 +356,11 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
   if (!GL.n || !W.inside || !tagsLive() || W.sit) { glintClear(); return; }
   var S = W.S, cx0 = W.cam.x, cy0 = W.cam.y, vw = W.vw, vh = W.vh, rx = W.ryo.x, ry = W.ryo.y, any = 0, i, sx, sy, dx, dy, st, t, e;
   var inDep = !!(root.FFF_DEP356 && root.FFF_DEP356.inDep && root.FFF_DEP356.inDep());
+  var ch1Bright = glintTiersOn();
   for (i = 0; i < GL.n; i++) {
     sx = (GL.x[i] - cx0) * S; sy = (GL.y[i] - cy0) * S; dx = GL.x[i] - rx; dy = GL.y[i] - ry;
     if (sx < -16 || sx > vw + 16 || sy < -16 || sy > vh + 16 || (!inDep && dx * dx + dy * dy > 490000)) st = -1;
-    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else if (inDep) { t = (now + GL.ph[i]) % 1100; st = 1 + (((t / 275) | 0) % 4); } else { t = (now + GL.ph[i]) % GL.per[i]; st = GL.k[i] === 5 ? (t < 1140 ? ((t / 190) | 0) : -1) : (GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1)); }
+    else if (GL.force >= 0) st = GL.force; else if (GL.rm) st = 2; else if (inDep) { t = (now + GL.ph[i]) % 1100; st = 1 + (((t / 275) | 0) % 4); } else { t = (now + GL.ph[i]) % GL.per[i]; st = ch1Bright && GL.k[i] !== 5 ? (GL.k[i] === 4 ? (t < 1200 ? ((t / 200) | 0) : -1) : (t < 2400 ? 3 : -1)) : GL.k[i] === 5 ? (t < 1140 ? ((t / 190) | 0) : -1) : (GL.k[i] === 4 ? (t < 720 ? ((t / 120) | 0) : -1) : (t < 900 ? ((t / 150) | 0) : -1)); }
     GL.st[i] = st; GL.sx[i] = sx; GL.sy[i] = sy; if (st >= 0) any++;
   }
   if (!any && !GL.drawn) return; /* nothing showing, nothing to hide: no DOM work at all (about 80% of the time) */
@@ -333,9 +370,14 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
     st = GL.st[i]; e = GL.pool[i];
     if (st < 0) { if (GL.vis[i] >= 0) { e.style.display = 'none'; GL.vis[i] = -1; } continue; }
     if (GL.vis[i] < 0) e.style.display = 'block';
-    if (GL.vis[i] !== st || GL.pk[i] !== GL.k[i]) { e.style.backgroundPosition = (-st * GLINT_CELL) + 'px ' + (-GL.k[i] * GLINT_CELL) + 'px'; GL.nd++; GL.pk[i] = GL.k[i]; }
+    var drawK = glintBright(GL.k[i], ch1Bright), gscale = 1;
+    if (ch1Bright && GL.k[i] !== 5 && GL.k[i] !== 4) {
+      var pt = (now + GL.ph[i]) % GL.per[i], pa = GL.force >= 0 || GL.rm ? .56 : .56 * Math.pow(Math.sin(Math.PI * pt / 2400), 2);
+      e.style.opacity = pa.toFixed(3); e._glintSmooth = 1;
+    } else if (e._glintSmooth) { e.style.opacity = ''; e._glintSmooth = 0; }
+    if (GL.vis[i] !== st || GL.pk[i] !== drawK) { if (GL.pk[i] !== drawK) GL.px[i] = -9e9; e.style.backgroundPosition = (-st * GLINT_CELL) + 'px ' + (-drawK * GLINT_CELL) + 'px'; GL.nd++; GL.pk[i] = drawK; }
     GL.vis[i] = st; sx = Math.round(GL.sx[i]); sy = Math.round(GL.sy[i]);
-    if (GL.px[i] !== sx || GL.py[i] !== sy || inDep) { GL.px[i] = sx; GL.py[i] = sy; e.style.transform = 'translate(' + sx + 'px,' + sy + 'px)' + (inDep ? (GL.k[i] === 4 ? ' scale(1.25)' : ' scale(1.85)') : ''); }
+    if (GL.px[i] !== sx || GL.py[i] !== sy || inDep || e._glintScale !== gscale) { GL.px[i] = sx; GL.py[i] = sy; e._glintScale = gscale; e.style.transform = 'translate(' + sx + 'px,' + sy + 'px)' + (inDep ? (GL.k[i] === 4 ? ' scale(1.25)' : ' scale(1.85)') : (gscale !== 1 ? ' scale(' + gscale + ')' : '')); }
   }
 }
 /* ---------- hooks: ride the existing tag build / frame, keep story-only tags chip-less ---------- */
@@ -356,6 +398,285 @@ function glintFrame() { /* per frame, from tagsFrame: array reads and a few mult
 try { glintReg('gkbar', function () { if (typeof gymRoom !== 'function' || gymRoom() !== 'side' || !gkLive() || gymS().e.sidebolt) return; var e = W.gkSideEl; if (!e || !e.parentNode) return;
   var x = parseFloat(e.style.left), y = parseFloat(e.style.top); glintAt(x + 31, y + 92, 'look', 'gkbar:grip'); glintAt(x - 6, y + 104, 'look', 'gkbar:end'); }); } catch (eGB) {} /* gym-sidebar (Erik t1284u) */
 /* GLINT_END */
+/* LORE_HINTS_BEGIN */
+/* Shared walk-past lore hints. Keyed by room id, then object id. */
+/* LORE_HINTS_DATA_BEGIN */
+var LORE_HINTS = {
+  "dl_foyer": {
+    "notice": {
+      "ryo": "Someone scribbled all over that notice.",
+      "aoi": "Someone wrote under that notice. Take a look."
+    }
+  },
+  "dl_peri": {
+    "papers": {
+      "ryo": "Somebody really hates today’s headlines.",
+      "aoi": "These newspapers have been altered. Look closer."
+    }
+  },
+  "dl_av": {
+    "screen": {
+      "ryo": "Projector’s still on. Hope it’s worth watching.",
+      "aoi": "The projector is still running. See what it shows."
+    }
+  },
+  "dl_carrels": {
+    "easel": {
+      "ryo": "Somebody left a petition out. Let’s read it.",
+      "aoi": "There’s a petition on that easel."
+    }
+  },
+  "dl_office": {
+    "journal": {
+      "ryo": "Oh, someone’s diary. I’m reading that.",
+      "aoi": "A journal was left here. We should read it."
+    },
+    "armbands": {
+      "ryo": "Council armbands. Not my style.",
+      "aoi": "Student Council armbands. See what else is in the box."
+    },
+    "shelf": {
+      "ryo": "Binders. Great. Let’s make this quick.",
+      "aoi": "Those binders may tell us where the students went."
+    }
+  },
+  "dl_copy": {
+    "copier": {
+      "ryo": "Copier’s been busy. Let’s see what it printed.",
+      "aoi": "There’s a stack of pages by the copier."
+    }
+  },
+  "dl_gallery": {
+    "cases": {
+      "ryo": "Fancy books behind glass. One case is empty.",
+      "aoi": "One of those display cases is empty. Read the label."
+    }
+  },
+  "dl_ante": {
+    "ledger": {
+      "ryo": "Somebody kept records in here.",
+      "aoi": "There’s a ledger here. Read it."
+    }
+  },
+  "dl_safeB": {
+    "roster": {
+      "ryo": "Committee list. Let’s see who’s on it.",
+      "aoi": "The committee roster is here. Check the names."
+    }
+  }
+};
+/* LORE_HINTS_DATA_END */
+var LH = { inside: null, save: null, used: false, bubble: null, timer: 0 };
+function loreHintHasTable() { for (var k in LORE_HINTS) if (Object.prototype.hasOwnProperty.call(LORE_HINTS, k)) return true; return false; }
+function loreHintState(create) {
+  var h = SAVE.loreHints;
+  if (!h || typeof h !== 'object' || Array.isArray(h)) {
+    if (!create) return { shown: {}, seen: {} };
+    h = SAVE.loreHints = {};
+  }
+  if (!h.shown || typeof h.shown !== 'object' || Array.isArray(h.shown)) h.shown = {};
+  if (!h.seen || typeof h.seen !== 'object' || Array.isArray(h.seen)) h.seen = {};
+  return h;
+}
+function loreHintOwns(b) {
+  return !!(b && LH.bubble === b && b.isConnected && LH.content && LH.content.parentNode && LH.content.parentNode.parentNode === b && b.classList.contains('on'));
+}
+function loreHintClear() {
+  if (LH.timer) clearTimeout(LH.timer);
+  if (LH.watch) clearInterval(LH.watch);
+  if (LH.raf) cancelAnimationFrame(LH.raf);
+  if (LH.observer) LH.observer.disconnect();
+  LH.watch = 0; LH.raf = 0; LH.observer = null;
+  if (LH.bubble) {
+    var b = LH.bubble, sv = LH.saved;
+    if (sv) {
+      var own = !!(LH.content && LH.content.parentNode && LH.content.parentNode.parentNode === b);
+      var current = b.style.getPropertyValue('--col'), currentCls = b.classList, wasOn = currentCls.contains('on'), wasGo = currentCls.contains('go');
+      if (sv.css == null) b.removeAttribute('style'); else b.setAttribute('style', sv.css);
+      delete b.dataset.loreHint; delete b.dataset.speaker;
+      if (own) {
+        b.className = sv.cls;
+        b.classList.remove('on', 'go');
+        b.innerHTML = '';
+      } else {
+        b.classList.remove('lhcomment', 'below');
+        b.classList.toggle('on', wasOn); b.classList.toggle('go', wasGo);
+        if (wasOn && current) b.style.setProperty('--col', current);
+      }
+    } else b.remove();
+  }
+  LH.timer = 0; LH.bubble = null; LH.saved = null; LH.content = null;
+}
+function loreHintVisit() {
+  if (LH.inside !== W.inside || LH.save !== SAVE) {
+    loreHintClear(); LH.inside = W.inside; LH.save = SAVE; LH.used = false;
+  }
+}
+function loreHintExamine(room, id) {
+  if (!LORE_HINTS[room] || !Object.prototype.hasOwnProperty.call(LORE_HINTS[room], id)) return;
+  var h = loreHintState(true), key = room + ':' + id;
+  if (!h.seen[key]) { h.seen[key] = 1; try { save(); } catch (e) {} }
+  if (LH.bubble && LH.bubble.dataset.loreHint === key) loreHintClear();
+}
+function loreHintExamined(room, id) {
+  var h = loreHintState(false), key = room + ':' + id, g = SAVE.glint || {};
+  if (h.seen[key] || g['look:' + key] || (room === 'mainhall' && g['mh:' + id])) return true;
+  var D = INT[room], dg = D && D.dg, old = dg && SAVE.dg && SAVE.dg[dg];
+  return !!(old && old.e && typeof old.e === 'object' && old.e[id]);
+}
+function loreHintEnemyNear(r) {
+  var L = (W.dgF || []).concat(W.roam || [], W.foes || []);
+  if (W.intBul) L.push(W.intBul);
+  if (W.dgRelay) L.push(W.dgRelay);
+  if (typeof _ch1DragLive !== 'undefined' && _ch1DragLive) Object.keys(_ch1DragLive).forEach(function (k) {
+    var d = _ch1DragLive[k]; if (d) { if (d.b1) L.push(d.b1); if (d.b2) L.push(d.b2); }
+  });
+  for (var i = 0; i < L.length; i++) {
+    var q = L[i]; if (!q || q.dead || q.gone || q.lie || q.down || q.st === 'dead' || q.st === 'down' || q.st === 'ko') continue;
+    var p = q.s || q;
+    if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
+    if (p.el && (!p.el.isConnected || (p.el.classList && (p.el.classList.contains('out') || p.el.classList.contains('wlie') || p.el.classList.contains('wdown'))))) continue;
+    if (Math.hypot(p.x - r.x, p.y - r.y) <= 180) return true;
+  }
+  return false;
+}
+function loreHintBlocked() {
+  if (typeof aoiDullTalk === 'function') {
+    /* The shared comment element must not cause an active lore hint to block itself. */
+    var own = LH.bubble && loreHintOwns(LH.bubble) ? LH.bubble : null, dull;
+    try {
+      if (own) own.classList.remove('on');
+      dull = aoiDullTalk();
+    } finally {
+      if (own) own.classList.add('on');
+    }
+    if (dull) return true;
+  }
+  if (typeof finHold === 'function' && finHold()) return true;
+  var game = document.getElementById('game');
+  if (!W.on || W.dlg || W.busy || W.cut || W.cutRun || W.scr || W.pan || W.paused || W.fading || W.forced || W.runUp || W.lying || W.sit || W.u1WinHold || W.dgFight || W.ambOn || W.gymGouki || W.gkfx || W.bossBusy || W.gymBossBusy) return true;
+  if ((game && game.classList.contains('on')) || (root.FFF_KBC && root.FFF_KBC.isOpen && root.FFF_KBC.isOpen())) return true;
+  if (typeof bossHoldStill === 'function' && bossHoldStill()) return true;
+  var c = document.getElementById('wcomment');
+  if (c && c.classList.contains('on') && !loreHintOwns(c)) return true;
+  if (document.querySelector('.wsay:not([data-lore-hint])')) return true;
+  return !!(W.ryo && loreHintEnemyNear(W.ryo));
+}
+function loreHintTick(moved) {
+  if (!loreHintHasTable()) { if (LH.bubble) loreHintClear(); return false; }
+  loreHintVisit();
+  if (!W.inside) return false;
+  if (LH.bubble) {
+    /* An existing line ends when a scene, battle or enemy interrupts it. */
+    if (!loreHintOwns(LH.bubble) || loreHintBlocked()) loreHintClear();
+    if (LH.bubble && LH.speaker !== (W.aoi && spWho(W.aoi))) loreHintClear();
+    return false;
+  }
+  if (LH.used || !moved || !W.ryo || !W.aoi || !W.aoi.el || !W.aoi.el.isConnected) return false;
+  var room = W.inside.id, entries = LORE_HINTS[room], D = INT[room];
+  if (!entries || !D) return false;
+  var pc = getComputedStyle(W.aoi.el);
+  if (pc.display === 'none' || pc.visibility === 'hidden' || +pc.opacity === 0) return false;
+  if (loreHintBlocked()) return false;
+  var r = W.ryo, h = loreHintState(false), best = null, bestD = 121;
+  Object.keys(entries).forEach(function (id) {
+    var key = room + ':' + id, sp = (D.spots || []).find(function (q) { return q.id === id; });
+    if (!sp || h.shown[key] || loreHintExamined(room, id)) return;
+    var dist;
+    if (sp.r) {
+      var dx = Math.max(sp.r[0] - r.x, 0, r.x - sp.r[2]), dy = Math.max(sp.r[1] - r.y, 0, r.y - sp.r[3]);
+      dist = Math.hypot(dx, dy);
+    } else if (sp.at) dist = Math.hypot(sp.at[0] - r.x, sp.at[1] - r.y);
+    else return;
+    if (sp.at) dist = Math.min(dist, Math.hypot(sp.at[0] - r.x, sp.at[1] - r.y));
+    if (dist <= 120 && dist < bestD) { best = { id: id, entry: entries[id] }; bestD = dist; }
+  });
+  if (!best) return false;
+  var who = spWho(W.aoi), line = best.entry && best.entry[who];
+  if (!line) return false;
+  var partner = W.aoi, b = document.getElementById('wcomment');
+  if (!b || !root.FFF_LORE_COMMENT_RENDER) return false;
+  /* The existing Ryo/Aoi portrait comment bubble, anchored to the speaking partner. */
+  var saved = { css: b.getAttribute('style'), cls: b.className };
+  root.FFF_LORE_COMMENT_RENDER(who, line);
+  b.dataset.loreHint = room + ':' + best.id; b.dataset.speaker = who;
+  b.className = 'on lhcomment';
+  var color = b.style.getPropertyValue('--col');
+  b.style.cssText = 'position:fixed;left:0;top:0;right:auto;transform:none;animation:none;z-index:96;width:max-content;max-width:min(300px,calc(100vw - 20px));box-sizing:border-box;';
+  b.style.setProperty('--col', color);
+  LH.content = b.querySelector('.line');
+  LH.content.style.whiteSpace = 'normal';
+  LH.content.style.overflowWrap = 'anywhere';
+  var tail = document.createElement('i'); tail.className = 'u1tail'; b.appendChild(tail);
+  LH.saved = saved;
+  if (!document.getElementById('loreHintCss')) {
+    var css = document.createElement('style'); css.id = 'loreHintCss';
+    css.textContent = '#wcomment[data-lore-hint] .u1tail{position:absolute;bottom:-6px;left:50%;width:12px;height:12px;background:rgba(10,10,24,.92);transform:translateX(-50%) rotate(45deg);border-right:1px solid rgba(255,255,255,.16);border-bottom:1px solid rgba(255,255,255,.16);pointer-events:none}'
+      + '#wcomment[data-lore-hint].below .u1tail{bottom:auto;top:-6px;transform:translateX(-50%) rotate(225deg)}';
+    document.head.appendChild(css);
+  }
+  function pos() {
+    if (!loreHintOwns(b)) {
+      if (LH.bubble === b) loreHintClear();
+      return;
+    }
+    var target = partner.el, tr = target && target.getBoundingClientRect(), br = b.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    var tx = tr && tr.width ? tr.left + tr.width * .5 : vw / 2;
+    var tyTop = tr && tr.height ? tr.top + tr.height * .04 : vh * .5;
+    var tyBot = tr && tr.height ? tr.bottom : vh * .56;
+    var bw = br.width, bh = br.height;
+    var left = Math.max(10, Math.min(vw - bw - 10, tx - bw / 2));
+    var baseBottom = tyTop - 16, bottom = baseBottom;
+    [W.ryo && W.ryo.el, W.aoi && W.aoi.el].forEach(function (e) {
+      if (!e || !e.isConnected || e === target) return;
+      var r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+      var inset = r.width * .22;
+      if (left < r.right - inset && left + bw > r.left + inset && r.top < baseBottom && r.bottom > baseBottom - bh) {
+        bottom = Math.min(bottom, baseBottom - Math.max(0, Math.min(12, baseBottom - (r.top - 8))));
+      }
+    });
+    var top = bottom - bh, below = false, hudB = 108;
+    var ws = document.getElementById('wstat'); if (ws) hudB = Math.max(hudB, ws.getBoundingClientRect().bottom + 10);
+    /* If the other hero stands above the speaker, point up to the speaker from below
+       rather than covering the other hero. */
+    var coversOther = [W.ryo && W.ryo.el, W.aoi && W.aoi.el].some(function (e) {
+      if (!e || !e.isConnected || e === target) return false;
+      var r = e.getBoundingClientRect(); if (!r.width || !r.height) return false;
+      var inset = r.width * .22;
+      return left < r.right - inset && left + bw > r.left + inset && r.top < bottom + 8 && r.bottom > top;
+    });
+    if (coversOther && tyBot + 16 + bh <= vh - 12) {
+      top = tyBot + 16; below = true;
+    } else if (top < hudB) {
+      if (tyBot + 16 + bh <= vh - 12 && tyBot > hudB) { top = tyBot + 16; below = true; }
+      else top = hudB;
+    }
+    top = Math.max(8, Math.min(vh - bh - 12, top));
+    b.classList.toggle('below', below);
+    b.style.left = Math.round(left) + 'px';
+    b.style.setProperty('top', (below ? Math.ceil(top) : Math.floor(top)) + 'px', 'important');
+    tail.style.left = Math.round(Math.max(22, Math.min(bw - 22, tx - left))) + 'px';
+    LH.raf = requestAnimationFrame(pos);
+  }
+  LH.bubble = b; LH.speaker = who; LH.used = true;
+  loreHintState(true).shown[b.dataset.loreHint] = 1;
+  try { save(); } catch (e) {}
+  pos();
+  LH.observer = new MutationObserver(function () {
+    if (LH.bubble === b && !loreHintOwns(b)) loreHintClear();
+  });
+  LH.observer.observe(b, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  LH.timer = setTimeout(function () { LH.timer = 0; if (LH.bubble === b) loreHintClear(); }, 2500);
+  /* Battles stop the world loop, so watch an active bubble separately. */
+  LH.watch = setInterval(function () {
+    if (LH.bubble !== b || !loreHintOwns(b) || W.inside !== LH.inside || loreHintBlocked() || LH.speaker !== (W.aoi && spWho(W.aoi))) {
+      if (LH.bubble === b) loreHintClear();
+    }
+  }, 100);
+  return true;
+}
+root.FFF_LORE_HINTS = { table: LORE_HINTS, tick: loreHintTick, examine: loreHintExamine, clear: loreHintClear, state: LH };
+/* LORE_HINTS_END */
 /* LOOKGL_BEGIN */
 /* LOOKGL sun3-ch1-candidate (Ernest t3592u): NO generic 'Look' word tags anywhere in Chapter One. The glint pass (GLINT block above) only cued tags tied to a
  * room spot (t.act.int); scripted tags with their own fn kept the text pill ('Look' on the Rail runners, Gouki's honors sheet, the Side Court circle, Saki,
@@ -425,7 +746,7 @@ function lkTapAt(x, y) { if (!W.inside || typeof glintCh1 !== 'function' || !gli
   var MH_IDS = ['mh_cubby', 'mh_lock', 'mh_shoes', 'mh_pack1', 'mh_pack2', 'mh_board', 'mh_ex', 'mh_door'];
   FFF_GLINT.quiet('mainhall', MH_IDS);
   FFF_GLINT.reg('mainhall', function () { if (!(W.inside && W.inside.id === 'mainhall')) return;
-    INT.mainhall.spots.forEach(function (s) { if (MH_IDS.indexOf(s.id) < 0) return; var r = s.r, tall = (r[3] - r[1]) > 120;
+    INT.mainhall.spots.forEach(function (s) { if (MH_IDS.indexOf(s.id) < 0 || s.id === 'mh_door') return; /* the locked door stays usable, but has no sparkle */ var r = s.r, tall = (r[3] - r[1]) > 120;
       FFF_GLINT.at(tall ? (r[0] + r[2]) / 2 : r[2] - 6, tall ? r[1] + 36 : r[1] + 6, 'look', 'mh:' + s.id); }); });
   if (typeof TAG_R !== 'undefined') TAG_R.mainhall = 80;
   var MH_LOOK = {

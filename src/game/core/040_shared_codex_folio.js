@@ -327,7 +327,7 @@ var CODEX2 = {
   tip_gear: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Gear', role: 'Tip', blurb: 'Every piece of gear you find is listed in Codex → Items → Gear. Wear and swap Headwear and Accessories in Menu → Player → Equipment.', hint: 'Find your first piece of gear.' },
   tip_vend: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Vending machines', role: 'Tip', blurb: 'Campus machines sell soda and snacks. Most stock a few of each; the training room machine never runs out.', hint: 'Use a vending machine.' },
   tip_howto: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Tap to walk, double-tap to run. Everything else is in the menu: Codex → Tutorials.', hint: 'Start the game.' },
-  tip_safe: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A safe room has a green plaque or a quiet first bay. Nobody follows you in, so rest, heal and plan.', hint: 'Find a safe room.' },
+  tip_safe: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'Nobody follows you in here. Sit on the couch to rest: time passes, you recover to full health, and the regular guards return to their posts.', hint: 'Find a safe room.' },
   tip_libdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'The Library is a maze of rooms. Walk into a doorway to go through; some doors need keys or switches.', hint: 'Enter the Library.' },
   tip_librest: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', name: 'Bells (Library)', role: 'Tip', blurb: 'Resting in the Library rings a Bell. Too many Bells and the patrol comes early to take students.', hint: 'Rest in the Library.' },
   tip_artdg: { tab: 'tutorials', ch: 1, group: 'Tips', unlock: 'tip', role: 'Tip', blurb: 'A Wall of Sound seals the Music Hall. Free the three studio students by tapping their mural and playing the beat back.', hint: 'Enter the Art & Music Wing.' },
@@ -373,7 +373,7 @@ var CODEX2_ALIAS = {
   /* street ids that the old Four Corners table and the roster spell differently */
   soda_can: 'soda',
   /* guide duplicates: the HELP card and the technique / article are one row */
-  tip_bond: 'bond', tip_c2sneak: 'tech_sneak', tip_c2assist: 'tech_assist', tip_c2cover: 'tech_cover', tip_dgsafe: 'tip_safe', how_portrait_menu: 'how_switch_menu', tip_soda: 'how_sodas', tip_sodabtn: 'how_sodas'
+  tip_bond: 'bond', tip_c2sneak: 'tech_sneak', tip_c2assist: 'tech_assist', tip_c2cover: 'tech_cover', tip_dgsafe: 'tip_safe', tip_safe_rest: 'tip_safe', how_portrait_menu: 'how_switch_menu', tip_soda: 'how_sodas', tip_sodabtn: 'how_sodas'
 };
 
 /* Registry ids that never get a row, each with the reason (generic crowd labels, unnamed staff, art-less crowd students). */
@@ -2056,7 +2056,7 @@ var CODEX2_ICONS = {
       return {
         id: id, cat: 'explore', catLabel: 'EXPLORE', title: 'Safe Room',
         pages: [{ diag: diagramSafeRoom(), h3: 'Safe inside',
-          p: 'Enemies stop at the door. The couch is a Bond moment. Vending machines sell food and drinks, 3 buys each, and the first-aid kit refills once.' }]
+          p: 'Nobody follows you in here.<br><br>Sit on the couch to <b>rest</b>. Time passes, you recover to <b>full health</b>, and the regular <b>guards return</b> to their posts.<br><br>While the base’s boss is still around, resting also costs one of their alert marks and sets off an alarm.' }]
       };
     }
     if (id === 'tip_c2counter') {
@@ -3003,6 +3003,7 @@ var CODEX2_ICONS = {
 
     /* Non-modal #whelp banner reskinned to Collector's Folio charcoal-slate + bronze + Warm Parchment */
     '#whelp{background:linear-gradient(180deg,#1d1a16,#13110f)!important;border:1px solid #8C7350!important;border-radius:0!important;color:#f0e8da!important;box-shadow:0 8px 24px rgba(0,0,0,.75)!important}',
+    '#whelp .hxb p{color:#f0e8da!important}',
     '#whelp b,#whelp strong{color:#E6D3AD!important}',
 
     /* Paginated Tutorial Card Modal (#cf-tut-modal, Mockups 11 & 12) */

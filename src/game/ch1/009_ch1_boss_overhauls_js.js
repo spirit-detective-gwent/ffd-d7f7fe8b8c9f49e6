@@ -10,6 +10,7 @@ var MIZ_ART = {
 };
 function mizIsOn() { return !!(MZB && ST.b && ST.foe === 'mb_lib' && !ST.b._ended); }
 function mizCleanup() {
+  mizCancelAoi();
   mizChipsClear();
   var old = $('#mizStage'); if (old) old.remove();
   var g = $('#game'); if (g) { g.classList.remove('miz-on'); g.classList.remove('miz-p2'); }
@@ -18,11 +19,12 @@ function mizCleanup() {
 }
 function mizSetPose(pose) {
   if (!MZB) return;
+  if (MZB.ko) pose = 'kneel';
   if (pose !== 'kneel' && pose !== 'blast') pose = 'corrupt';
   MZB.pose = pose;
   var sp = $('#mizSprite'), au = $('#mizAura');
   if (sp) {
-    sp.className = 'pose-' + pose + (MZB.ko ? ' ko' : '');
+    sp.className = 'pose-' + pose + (MZB.ko ? ' ko' : '') + (sp.classList.contains('ko-overlay') ? ' ko-overlay' : '');
     var src = pose === 'kneel' ? (root.FFF_BRUISE ? root.FFF_BRUISE.subbossUrl(MIZ_ART.kneel, 'mizuno_kneeling_vulnerable.webp') : MIZ_ART.kneel) : pose === 'blast' ? MIZ_ART.blast : MIZ_ART.corrupt;
     if (sp.getAttribute('src') !== src) sp.setAttribute('src', src);
   }
@@ -211,7 +213,81 @@ function mizSync() {
   mizNotchSync();
   mizChipsSync();
 }
+function mizKoIs(lose) { return lose === 1 && !!ST && ST.foe === 'mb_lib' && !!MZB; }
+function mizKoKneel() {
+  if (!MZB || ST.foe !== 'mb_lib') return;
+  MZB.ko = true;
+  mizCancelAoi();
+  mizSetPose('kneel');
+  var story = ST.story, ctx = story && story.ctx;
+  if (story && !(ctx && ctx.rematch) && !(ctx && (ctx.c2spar || ctx.matspar)) && !MZB.worldKneel) {
+    if (root.FFF_MIZ_WORLD_KNEEL) { MZB.worldKneel = true; try { root.FFF_MIZ_WORLD_KNEEL(); } catch (eWk) { ev('mizuno:worldkneel:err'); } }
+  }
+}
+/* One kneeling Mizuno: the KO overlay takes the exact place of his battle sprite, which is hidden at once. */
+function mizKoPose(r) {
+  mizKoKneel();
+  var sp = $('#mizSprite'), prev = $('#game .kopose[data-kind="mizuno-kneel"]');
+  if (prev) return prev;
+  var box = sp && sp.getBoundingClientRect();
+  if (!box || !box.width) box = { left: r.left, top: r.top, width: r.width, height: r.height };
+  var src = root.FFF_BRUISE ? root.FFF_BRUISE.subbossUrl(MIZ_ART.kneel, 'mizuno_kneeling_vulnerable.webp') : MIZ_ART.kneel;
+  var el = document.createElement('img'); el.className = 'kopose kneel on'; el.alt = ''; el.src = src;
+  el.dataset.fig = 'mizuno_fig'; el.dataset.kind = 'mizuno-kneel';
+  el.style.cssText = 'left:' + box.left + 'px;top:' + box.top + 'px;width:' + box.width + 'px;height:' + box.height + 'px;object-fit:fill;filter:none;transition:none';
+  ($('#game') || document.body).appendChild(el);
+  if (sp) sp.classList.add('ko-overlay');
+  var stand = $('#fE .fbody'); if (stand) hideFallenBody(stand);
+  ev('fin:pose:kneel:mizuno'); return el;
+}
+var MIZ_SFX_GAIN = { mz_atk_light: 0.55, mz_atk_heavy: 0.85, mz_prep: 0.85, mz_big_impact: 0.85 };
+function mizSfxRegister() {
+  root.ASSETS = root.ASSETS || {}; root.ASSETS.snd = root.ASSETS.snd || {};
+  Object.keys(MIZ_SFX_GAIN).forEach(function (n) { if (!root.ASSETS.snd[n]) root.ASSETS.snd[n] = 'assets/ch1-bosses/mizuno/' + n + '.mp3'; });
+}
+mizSfxRegister();
+function mizSfx(n, off) {
+  try {
+    mizSfxRegister();
+    var o = { gain: MIZ_SFX_GAIN[n] };
+    if (off > 0) o.off = off;
+    var ok = root.AUDIO.play(n, o);
+    ev('mizuno:sfx:' + n);
+    return ok;
+  } catch (e) { return false; }
+}
+/* The big clip's burst begins 1.10 s in (peak near 1.30 s). Start before contact; never change fight timing. */
+function mizBigStart(b, leadMs, want) {
+  var me = b && b.s[0];
+  var st = { b: b, started: false };
+  if (!me || (me.guard | 0) >= want) return st;
+  if (leadMs >= 1100) { st.started = true; mizSfx('mz_big_impact'); }
+  else { st.started = true; mizSfx('mz_big_impact', Math.max(0, (1100 - leadMs) / 1000)); }
+  return st;
+}
+/* Detention Slam itself is only 320 ms long. Use the existing gap between turns to lead into it. */
+function mizSlamEarly(b, turnMs) {
+  if (!b || !MZB || ST.b !== b || ST.foe !== 'mb_lib' || b.over || b.turn !== 1 || MZB.ko) return;
+  if (!(MZB.crackHp > 0 && b.s[1] && b.s[1].hp > 0) || b.s[1].stun) return;
+  if (MZB.slamSfx && MZB.slamSfx.b === b) return;
+  if ((MZB.guardBroken | 0) > 0 || (MZB.recover | 0) > 0 || mizSilenceDue() || !mizSlamDue() || MZB.freshGuard) return;
+  MZB.slamSfx = mizBigStart(b, (turnMs + 320) / (ST.speed || 1), MIZ_CFG.slam[mizPhaseKey()]);
+}
+function mizCardActive() { return !!(MZB && ST.foe === 'mb_lib' && MZB.cardSfx && MZB.cardSfx.b === ST.b); }
+function mizCardHeavy() {
+  if (!mizCardActive()) return false;
+  if (!MZB.cardSfx.played) { MZB.cardSfx.played = true; mizSfx('mz_atk_heavy'); }
+  return true;
+}
+function mizGenericCue(snd) {
+  return /^(whoosh|cutin|hit|hit_.+|fist|kick|slash|combo\d.*|tap|punch.*)$/.test(String(snd || ''));
+}
+root.FFF_MIZ_CUE = function (snd) {
+  if (!mizCardActive() || !mizGenericCue(snd)) return false;
+  mizCardHeavy(); return true;
+};
 function mizInit() {
+  if (root.FFF_MIZ_WORLD_KNEEL_END) root.FFF_MIZ_WORLD_KNEEL_END();
   mizCleanup();
   if (!ST.b || ST.foe !== 'mb_lib') return;
   var stg = $('#stage'); if (!stg) return;
@@ -249,7 +325,7 @@ function mizInit() {
   };
   mizSetPose('corrupt');
   mizSync();
-  try { if (AU && AU.ensure) ['mizuno_monster_light', 'mizuno_monster_strong', 'miz_crack_hit1', 'miz_crack_hit2', 'miz_crack_shatter', 'mizuno_monster_hurt_01', 'mizuno_monster_hurt_02', 'mizuno_monster_hurt_03', 'mizuno_monster_hurt_heavy_01', 'mizuno_monster_hurt_heavy_02', 'mizuno_monster_hurt_heavy_03'].forEach(function (n) { AU.ensure(n); }); } catch (ePre) {}
+  try { if (AU && AU.ensure) ['mizuno_monster_light', 'mizuno_monster_strong', 'mz_atk_light', 'mz_atk_heavy', 'mz_prep', 'mz_big_impact', 'miz_crack_hit1', 'miz_crack_hit2', 'miz_crack_shatter', 'mizuno_monster_hurt_01', 'mizuno_monster_hurt_02', 'mizuno_monster_hurt_03', 'mizuno_monster_hurt_heavy_01', 'mizuno_monster_hurt_heavy_02', 'mizuno_monster_hurt_heavy_03'].forEach(function (n) { AU.ensure(n); }); } catch (ePre) {}
   ev('mizuno:init:68:12:corrupt');
 }
 function mizWaveAt(x, y) {
@@ -491,7 +567,6 @@ async function mizCorruptedBlast(step) {
   mizWaveAt(195, 148);
   mizSetPose('corrupt');
   mizVig(false);
-  try { AU.play('cutin', { gain: 0.65 }); } catch (eC) {}
   try { sparks(195, 142, '#c67dff', 18); } catch (eS1) {}
   await sleep(520);
   if (ST.b !== b) return;
@@ -501,7 +576,7 @@ async function mizCorruptedBlast(step) {
     var chg = document.createElement('div'); chg.className = 'miz-charge'; wrap.appendChild(chg);
     setTimeout(function () { if (chg.parentNode) chg.remove(); }, 340);
   }
-  try { AU.play('whoosh', { gain: 0.78, rate: 0.72 }); } catch (eW) {}
+  mizSfx('mz_atk_light');
   await sleep(300);
   if (ST.b !== b) return;
   ev('mizuno:blast:fire');
@@ -521,7 +596,7 @@ async function mizCorruptedBlast(step) {
   ev('hit:0:' + dmg);
   if (dmg > 0) {
     try { ch1SubbossHeroHurt(); } catch (eP2) {}
-    try { AU.play(hurtOf(0), { gain: 0.72 }); AU.play('hit', { gain: 0.85, rate: 0.76 }); } catch (eH) {}
+    try { AU.play(hurtOf(0), { gain: 0.72 }); } catch (eH) {}
     bigShake();
     mizVig(true);
     try { sparks(195, 520, '#d088ff', 18); sparks(195, 520, '#ff6b7a', 10); } catch (eS2) {}
@@ -675,6 +750,7 @@ function mizMarksEl() { var e = document.getElementById('mizMarks'); if (!e) { e
 
 /* ===== GG-443: Mizuno fight polish + Aoi battle callouts (Ernest picked take 2 for all three) ===== */
 function mizFinalBlowFx() {
+  try { mizKoKneel(); } catch (eMzK) {}
   var g = $('#game'); if (!g) return;
   var fl = document.createElement('div'); fl.className = 'miz-ko-flash'; g.appendChild(fl);
   setTimeout(function () { if (fl.parentNode) fl.remove(); }, 760);
@@ -705,16 +781,95 @@ function mizAoiCallout(n) {
   } catch (eC) {}
   return true;
 }
+/* Jan 1 2027: one prep sound before every big attack; Aoi follows it when her existing callout is due. */
+function mizWarnActive(n) {
+  if (!MZB) return false;
+  if (n === 1) return MZB.acting !== 'silence' && mizSilenceBannerState().dueNext;
+  if (n === 2) return !MZB.acting && (MZB.marks | 0) >= MIZ_CFG.ledger.slamWarnAt && !((MZB.guardBroken | 0) > 0) && !((MZB.recover | 0) > 0) && MZB.crackHp > 0 && !mizSilenceDue();
+  return false;
+}
+function mizCancelAoi() {
+  if (!MZB || !MZB.aoiPending) return;
+  clearTimeout(MZB.aoiPending.timer);
+  MZB.aoiPending = null;
+}
+function mizPrepReset() {
+  if (!MZB) return;
+  MZB.prep = null;
+  mizCancelAoi();
+}
+function mizPrepReconcile() {
+  if (!MZB || !MZB.prep) return;
+  var left = MZB.prep.kinds.filter(mizWarnActive);
+  if (!left.length) { mizPrepReset(); return; }
+  if (MZB.aoiPending) {
+    var q = MZB.aoiPending;
+    if (!mizWarnActive(q.n)) {
+      mizCancelAoi();
+      /* Let another still-active warning type request its own callout. */
+      q = null;
+    } else {
+      q.more = (q.more || []).filter(mizWarnActive);
+    }
+  }
+  if (MZB.prep) MZB.prep.kinds = left;
+}
+function mizAoiQueue(n) {
+  if (!mizIsOn() || !MZB || MZB.ko || (ST.b && ST.b.over)) return;
+  if (MZB.aoiCalled && MZB.aoiCalled[n]) return;
+  var q = MZB.aoiPending;
+  if (q) {
+    if (q.n !== n && (q.more || []).indexOf(n) < 0) (q.more = q.more || []).push(n);
+    return;
+  }
+  var m = MZB, b = ST.b;
+  q = MZB.aoiPending = { n: n, more: [], timer: 0 };
+  function fire() {
+    if (MZB !== m || m.aoiPending !== q) return;
+    m.aoiPending = null;
+    if (!mizIsOn() || ST.b !== b || m.ko || b.over) return;
+    var list = [q.n].concat(q.more).filter(mizWarnActive);
+    if (!list.length) return;
+    mizAoiCallout(list[0]);
+    if (list.length > 1) {
+      /* Both warnings were visible: keep the two spoken warnings from overlapping. */
+      var rest = list.slice(1);
+      var q2 = m.aoiPending = { n: rest[0], more: [], timer: 0 };
+      q2.timer = setTimeout(function () {
+        if (MZB !== m || m.aoiPending !== q2) return;
+        m.aoiPending = null;
+        if (mizIsOn() && ST.b === b && !m.ko && !b.over && mizWarnActive(q2.n)) mizAoiCallout(q2.n);
+      }, list[0] === 1 ? 3600 : 3000);
+    }
+  }
+  q.timer = setTimeout(fire, Math.max(0, (m.prepEnd || 0) - performance.now()));
+}
 function mizAoiCalloutCheck() {
   if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) return;
   var e = document.getElementById('mizTell');
   if (!e || !e.classList.contains('on')) return;
   var txt = e.textContent || '';
-  if (txt.indexOf('SILENCE IN THE STACKS \u2014 NEXT TURN!') >= 0) mizAoiCallout(1);
-  if (txt.indexOf('SLAM NEXT TURN!') >= 0) mizAoiCallout(2);
+  var kinds = [];
+  if (txt.indexOf('SILENCE IN THE STACKS \u2014 NEXT TURN!') >= 0) kinds.push(1);
+  if (txt.indexOf('SLAM NEXT TURN!') >= 0) kinds.push(2);
+  if (!kinds.length) return;
+  mizPrepReconcile();
+  var fresh = kinds.filter(function (n) { return !MZB.prep || MZB.prep.kinds.indexOf(n) < 0; });
+  if (fresh.length) {
+    if (!MZB.prep) {
+      MZB.prep = { kinds: kinds.slice() };
+      MZB.prepEnd = performance.now() + 2544;
+      mizSfx('mz_prep');
+    } else {
+      /* A second warning added to an already prepared attack uses the same prep sound. */
+      MZB.prep.kinds = MZB.prep.kinds.concat(fresh);
+    }
+  }
+  kinds.forEach(function (n) { mizAoiQueue(n); });
 }
 function mizTellSync() {
-  if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) { mizTellHide(); return; }
+  if (!mizIsOn() || MZB.ko || (ST.b && ST.b.over)) { mizCancelAoi(); mizTellHide(); return; }
+  mizPrepReconcile();
   var bnOn = document.getElementById('banner');
   if (bnOn && bnOn.classList.contains('on')) { var e0 = document.getElementById('mizTell'); if (e0) e0.classList.remove('on'); return; }
   var e = mizTellEl(), lines = [];
@@ -1073,6 +1228,7 @@ async function mizEnemyTurn() {
   await mizCorruptedBlast({ act: 'chip' });
 }
 async function mizGuardBreak(step) {
+  mizPrepReset();
   var b = ST.b, me = b.s[0];
   ST.busy = true; ST.anim = true;
   ev('mizuno:guardbreak:start');
@@ -1125,6 +1281,7 @@ function mizAfterAction(step) { /* kept for callers: refresh banners */
   mizTellSync();
 }
 async function mizEndEnemyTurn(b, me) {
+  if (MZB) MZB.slamSfx = null;
   var foe = b.s[1];
   foe.turns = (foe.turns | 0) + 1;
   b.n = (b.n | 0) + 1;
@@ -1146,7 +1303,7 @@ async function mizEndEnemyTurn(b, me) {
 async function mizSilence(step) {
   var b = ST.b, me = b.s[0];
   var red = !!step.red, dmgWant = step.dmg || 8;
-  ST.busy = true; ST.anim = true; MZB.acting = 'silence'; mizTellSync();
+  ST.busy = true; ST.anim = true; MZB.acting = 'silence'; mizPrepReset(); mizTellSync();
   var cancelled = false; /* GG-431 final: combos on Mizuno no longer cancel or halve Silence */
   ev('mizuno:silence:start' + (red ? ':p2' : ''));
   if (cancelled) {
@@ -1162,7 +1319,7 @@ async function mizSilence(step) {
   }
   addLog('<b class="e">Mizuno:</b> <b>Silence in the Stacks!</b>' + (red ? ' (Empowered)' : ''));
   mizSetPose('corrupt');
-  try { AU.play('cutin', { gain: 0.7 }); } catch (eC) {}
+  var mzBig = mizBigStart(b, 900 + 280 / (ST.speed || 1), dmgWant);
   var pages = await mizFxOrbit(red, 900);
   if (ST.b !== b) return;
   mizSetPose('blast');
@@ -1179,7 +1336,7 @@ async function mizSilence(step) {
   ev('mizuno:silence:hit:' + dmg);
   if (dmg > 0) {
     try { ch1SubbossHeroHurt(); } catch (eP2) {}
-    try { AU.play(hurtOf(0), { gain: 0.85 }); AU.play('hit', { gain: 0.95, rate: 0.66 }); } catch (eH) {}
+    try { AU.play(hurtOf(0), { gain: 0.85 }); } catch (eH) {}
     mizVig(true);
     try { floatAt(sideEl(0).querySelector('.fbody'), '-' + dmg, 'dmg', -24); } catch (eFl) {}
     ST.view = null; render(false);
@@ -1199,11 +1356,12 @@ async function mizSilence(step) {
 }
 async function mizDetentionSlam(step) {
   var b = ST.b, me = b.s[0];
-  ST.busy = true; ST.anim = true; MZB.acting = 'slam'; mizTellSync();
+  ST.busy = true; ST.anim = true; MZB.acting = 'slam'; mizPrepReset(); mizTellSync();
   ev('mizuno:slam:start');
   addLog('<b class="e">Mizuno:</b> <b>Detention Slam!</b>' + (step.red ? ' (Empowered)' : ''));
   mizSetPose('blast');
   try { AU.play(step.red ? 'mizuno_monster_strong' : 'mizuno_monster_light', { gain: 0.45 }); } catch (eMG) {} /* GG-431: big attacks use Mizuno's monster-filtered grunt; the deeper one for the Phase 2 red versions */
+  if (MZB.slamSfx && MZB.slamSfx.b === b) MZB.slamSfx = null; else mizBigStart(b, 320 / (ST.speed || 1), step.dmg || 8);
   await mizFxStamp(!!step.red); /* P2: crimson stamp */
   if (ST.b !== b) return;
   var raw = step.dmg || 8;
@@ -1215,7 +1373,7 @@ async function mizDetentionSlam(step) {
   ev('mizuno:slam:hit:' + dmg + (guarded ? ':guarded:' + blk : ''));
   if (dmg > 0) {
     try { ch1SubbossHeroHurt(); } catch (eP2) {}
-    try { AU.play(hurtOf(0), { gain: 0.85 }); AU.play('hit', { gain: 0.95, rate: 0.6 }); } catch (eH) {}
+    try { AU.play(hurtOf(0), { gain: 0.85 }); } catch (eH) {}
     mizVig(true);
     try { floatAt(sideEl(0).querySelector('.fbody'), '-' + dmg, 'dmg', -24); } catch (eFl) {}
     ST.view = null; render(false);

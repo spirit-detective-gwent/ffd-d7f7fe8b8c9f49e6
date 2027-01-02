@@ -1770,7 +1770,7 @@ function v630HowList() {
     gear: function () { return typeof gearS === 'function' && Object.keys(gearS().own || {}).length > 0; },
     tip_heal: function () { return cxLv('tip_heal') > 0 || (SAVE.tips && SAVE.tips.heal); },
     tip_money: function () { return cxLv('tip_money') > 0 || (SAVE.tips && SAVE.tips.money); },
-    tip_safe: function () { return cxLv('tip_safe') > 0 || (SAVE.tips && SAVE.tips.safe); },
+    tip_safe: function () { return cxLv('tip_safe') > 0 || (SAVE.tips && (SAVE.tips.safe || SAVE.tips.safe_rest)); },
     tip_libdg: function () { return cxLv('tip_libdg') > 0 || (SAVE.tips && SAVE.tips.libdg); },
     tip_artdg: function () { return cxLv('tip_artdg') > 0 || (SAVE.tips && SAVE.tips.artdg); },
     tip_fielddg: function () { return cxLv('tip_fielddg') > 0 || (SAVE.tips && SAVE.tips.fielddg); },

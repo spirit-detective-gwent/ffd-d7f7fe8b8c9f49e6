@@ -206,7 +206,7 @@ function c2Act(a) { var k = c2Room(); if (!k) return; ev('world:c2:act:' + k + '
   if (a === 'board') { c2Intel(true); return; }
   if (a === 'ring') { scene(null, C2SC.ring); return; } if (a === 'cooler') { scene(null, C2SC.cooler); return; }
   if (a === 'cot') { scene(null, C2SC.cot); return; } if (a === 'kettle') { return; } if (a === 'drawers') { scene(null, C2SC.drawers); return; }
-  if (a === 'couch') { if (W.sit && W.sit.phase) return; if (typeof sitBeginWalk === 'function') sitBeginWalk(false); return; }
+  if (a === 'couch') { if (W.sit && W.sit.phase) return; if (typeof couchRestPrompt === 'function') couchRestPrompt(false); return; }
   if (typeof comment === 'function') comment(SAY.hint.nothing); else toast('Nothing useful.'); }
 /* ---------- the two hubs ---------- */
 var C2_SEAL_TALK = [
@@ -435,7 +435,7 @@ function c2Preset() { /* a fresh, balanced Chapter Two start (Title > Chapter Tw
 function c2AbortTalk() { W.scGen = (W.scGen | 0) + 1; try { if (typeof scKill === 'function') scKill(); } catch (eK) {} var d = document.getElementById('wdlg'); if (d) d.className = ''; try { document.body.classList.remove('fff-dlg-on'); } catch (eB) {} W.dlg = false; W.cut = false; W.scr = 0; }
 function c2Begin(freshStart) { if (!C2W) return; if (typeof aoiDullExpire === 'function') { aoiDullExpire(); save(); } ev('world:c2:begin:' + (freshStart ? 'fresh' : 'carry'));
   c2AbortTalk();
-  var go = function (noMus) { if (freshStart) { var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode; c2Preset(); SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.c2pre = 1; } SAVE.chapter = 2; if (typeof aoiDullExpire === 'function') aoiDullExpire(); var S = c2S(); S.on = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); save();
+  var go = function (noMus) { var _prevCh = SAVE.chapter | 0; if (freshStart) { var kt = SAVE.txtSize, kb = SAVE.binds, kp = SAVE.pcScale, kq = SAVE.padBinds, kqr = SAVE.padRev, kr = SAVE.rumble, ka = SAVE.autoRun, km = SAVE.audioMode; c2Preset(); SAVE.autoRun = ka; SAVE.audioMode = km || 'auto'; SAVE.txtSize = kt || 'md'; SAVE.binds = kb; SAVE.pcScale = kp; SAVE.padBinds = kq; SAVE.padRev = kqr || 611; SAVE.rumble = kr; SAVE.c2pre = 1; } SAVE.chapter = 2; if (!freshStart && _prevCh <= 1 && SAVE.gouki && typeof gymPostRespawn === 'function') { gymPostRespawn(); ev('world:gym:ch2refresh'); } if (typeof aoiDullExpire === 'function') aoiDullExpire(); var S = c2S(); S.on = 1; SAVE.hp = MAXHP; SAVE.ch1 = 1; if (typeof c2RecoverScout === 'function') c2RecoverScout(); c2QSync(); save();
     if (W.inside && !INT[W.inside.id].c2) intExit(true); clearRoam(); W.crowdL = {}; leaderSprites(); hud(); W.ckQuietGo = 1; c2HibCh1(true); c2Go('town', [C2W.start[0], C2W.start[1], 3]); if (noMus) W.cut = true; else AU.music(wTrack()); };
   /* relc (Ch2 memory, Ernest t4090u): the town is built right after the crane pan's first frames, behind its opaque cover (#c2trans, z 9000,
    * solid background), instead of at 80 % of the shot; its first paint/decode then no longer lands on top of the shot's own build-up, which

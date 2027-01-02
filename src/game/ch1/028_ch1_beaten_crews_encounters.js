@@ -100,7 +100,7 @@ function c1eAdvance(V, sec) { var P = C1E.LOOP, sp = SP.wander || 70, dist = sec
     if (dist < seg) { V.x += (w[0] - V.x) * dist / seg; V.y += (w[1] - V.y) * dist / seg; dist = 0; break; }
     V.x = w[0]; V.y = w[1]; dist -= seg + C1E.PAUSE * sp; V.ri = (V.ri + 1) % P.length; } return V; }
 function c1eFar() { var r = W.ryo, P = C1E.LOOP, bi = 0, bd = -1; P.forEach(function (p, i) { var d = Math.hypot(p[0] - r.x, p[1] - r.y); if (d > bd) { bd = d; bi = i; } }); return { x: P[bi][0], y: P[bi][1], ri: (bi + 1) % P.length, t: performance.now() }; }
-function c1ePatrolTick() { var B = c1eBodies('PT'), now = performance.now();
+function c1ePatrolTick() { if (W.u1WinHold) return; var B = c1eBodies('PT'), now = performance.now();
   if (B.length) { var L = B[0]; W.c1pv = { x: L.s.x, y: L.s.y, ri: (L.ploop && L.ri != null ? L.ri : 0) % C1E.LOOP.length, t: now }; return; }
   if (c1eIsDown('PT')) { W.c1pv = null; return; }
   if (!W.c1pv) W.c1pv = c1eFar();
@@ -124,7 +124,7 @@ function c1eSpawnGroup(G) { var lv = c1eGroupLv(G), ids = ['bully1', 'bully2', '
     var fa = Math.atan2(G.at[1] + 18 - y, G.at[0] - x); /* facing in */
     var q = packMember(ids[i % 4], x, y, { pack: G.id, st: 'talk', fa: fa, lv: lv }); q.talk = 1; q.fixed = 1; q.fa0 = fa; q.s.flip = Math.cos(fa) < 0; q.flip0 = q.s.flip; q.grpO = grp; grp.mem.push(q); waddle(q.s, 0, fa); }
   ev('world:c1e:group:spawn:' + G.id + ':' + G.n + ':lv' + lv); }
-function c1eGroupsTick() { var r = W.ryo; if (!nurseDone()) return;
+function c1eGroupsTick() { if (W.u1WinHold) return; var r = W.ryo; if (!nurseDone()) return;
   C1E.GROUPS.forEach(function (G) { var B = c1eBodies(G.id), d = Math.hypot(r.x - G.at[0], r.y - G.at[1]);
     if (B.length) { if (d > C1E.AWAY_R && !visible(G.at[0], G.at[1], 80) && !B.some(function (q) { return q.st === 'force' || W.waveQ && W.waveQ.next && W.waveQ.next.indexOf(q) >= 0; })) B.forEach(dropPack); return; }
     if (c1eIsDown(G.id) || d >= C1E.SPAWN_R || visSpawn(G.at[0], G.at[1], 80)) return;
@@ -136,7 +136,7 @@ function c1eHookSee() { if (seeK.c1e) return; var s0 = seeK; seeK = function (q)
 var c1eAlert0 = alertOn;
 alertOn = function (q, L, why) { if (q && q.fixed && why !== 'walkup') return; return c1eAlert0.apply(this, arguments); };
 /* walk-up: Ryo or Aoi within 140 px of a member */
-function c1eWalkUpTick() { if (W.busy || W.dlg || W.cut || W.fading || W.cool > 0 || W.forced || W.runUp || W.ambT || W.ambOn || W.c1eGo || !SAVE.intro || !nurseDone()) return;
+function c1eWalkUpTick() { if (W.u1WinHold) return; if (W.busy || W.dlg || W.cut || W.fading || W.cool > 0 || W.forced || W.runUp || W.ambT || W.ambOn || W.c1eGo || !SAVE.intro || !nurseDone()) return;
   var r = W.ryo, a = W.aoi, hit = null;
   for (var i = 0; i < W.roam.length && !hit; i++) { var q = W.roam[i]; if (!q.fixed || !q.s || q.st !== 'talk') continue;
     if (Math.hypot(q.s.x - r.x, q.s.y - r.y) < C1E.WALKUP || (a && Math.hypot(q.s.x - a.x, q.s.y - a.y) < C1E.WALKUP)) hit = q; }

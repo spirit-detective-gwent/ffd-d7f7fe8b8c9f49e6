@@ -9886,7 +9886,7 @@ var GINKO = (function () {
   }
 
   function popHelpLoc(id) {
-    if (id === 'safe' || id === 'dgsafe') return { safe: 1 };
+    if (id === 'safe' || id === 'dgsafe' || id === 'safe_rest') return { safe: 1 };
     if (id === 'libdg') return { insideId: 'lib' };
     if (id === 'artdg') return { insideId: 'art' };
     if (id === 'cafedg') return { insideId: 'caf' };
@@ -26169,6 +26169,17 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
       [['Rest \u00b7 \u00a5' + REST_PRICE + why, function () { doRest(where); }, 'hot', !left || full || poor], ['Later', null]]);
     return true;
   }
+  function hotelRestVisual(where, finished, couch) {
+    var o = $('#wrest'), rs = 2.8;
+    if (!o) { finished(); return; }
+    o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
+    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
+    if (b && couch) { b.textContent = ''; b.dataset.couchLabel = '1'; b.style.display = 'none'; }
+    if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
+    try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
+    var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) { b.innerHTML = b0; if (b.dataset.couchLabel) { b.style.display = ''; delete b.dataset.couchLabel; } } finished(); };
+    if (typeof restFinishArm === 'function') restFinishArm(o, (root.FFF_REST_MS || rs * 1000), done); else later(root.FFF_REST_MS || rs * 1000, done);
+  }
   function doRest(where) {
     if (!restLeft() || (SAVE.items | 0) < REST_PRICE) return;
     var S0 = restS(); S0.rest6 = S0.cyc | 0; SAVE.items = Math.max(0, (SAVE.items | 0) - REST_PRICE); try { save(); hud(); bumpItems(); } catch (e) {}
@@ -26176,19 +26187,45 @@ function s2LtFoe(id, name, title) { try { var CH = root.ENGINE && root.ENGINE.ch
     var h0 = SAVE.hp | 0;
     W.busy = true; W.path = []; var o = $('#wrest'), rs = 2.8;
     function fin() {
-      SAVE.hp = MAXHP; SAVE.sp = SPMAX; try { var oc = other(SAVE.act); SAVE.chars = SAVE.chars || {}; var pc = SAVE.chars[oc] || (SAVE.chars[oc] = {}); pc.sp = SPMAX; if (pc.hp != null) pc.hp = MAXHP; } catch (eO) {}
+      SAVE.sp = SPMAX; try { var oc = other(SAVE.act); SAVE.chars = SAVE.chars || {}; var pc = SAVE.chars[oc] || (SAVE.chars[oc] = {}); pc.sp = SPMAX; } catch (eO) {}
+      P6.hotelFullHeal();
       save(); try { hud(); } catch (e) {} W.busy = false; W.cool = Math.max(W.cool || 0, 2);
       try { AU.play('pl_heal'); } catch (e1) {} try { if (typeof vitFlo === 'function') vitFlo('hp', MAXHP - h0); } catch (e2) {}
       ev('world:s2p6:rest:done'); later(500, function () { toastS('Rested. HP and SP full for both.'); });
     }
-    if (!o) { fin(); return; }
-    o.style.setProperty('--rt', rs + 's'); o.className = 'on act'; var b = o.querySelector('b'); var b0 = b ? b.innerHTML : '';
-    if (b) b.textContent = where === 'kh' ? 'Resting at the Kitsune Hotel\u2026' : 'Resting at Hotel Chūō\u2026';
-    if (!o.querySelector('.j6moon')) o.insertAdjacentHTML('afterbegin', '<div class="j6moon c2cup" aria-hidden="true"><svg viewBox="0 0 120 90"><path d="M70 10a34 34 0 1 0 30 50a28 28 0 1 1-30-50z" fill="#ffe9a0" stroke="#14110d" stroke-width="4"/><text x="18" y="30" font-size="18" font-weight="900" fill="#c8a0f0">z</text><text x="30" y="16" font-size="13" font-weight="900" fill="#c8a0f0">z</text></svg></div>');
-    try { AU.play('heal', { gain: 0.4 }); } catch (eA) {}
-    var done = function () { o.className = ''; var m = o.querySelector('.j6moon'); if (m) m.remove(); if (b) b.innerHTML = b0; fin(); };
-    if (typeof restFinishArm === 'function') restFinishArm(o, (root.FFF_REST_MS || rs * 1000), done); else later(root.FFF_REST_MS || rs * 1000, done);
+    hotelRestVisual(where, fin, false);
   }
+  /* Couch and beanbag rests use the hotel's black fade, moon and filling meter, without the hotel charge. */
+  P6.couchRest = function (apply, done) {
+    var f = document.createElement('div'); f.id = 'hrfade';
+    f.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;opacity:0;pointer-events:all;transition:opacity .6s';
+    (document.getElementById('world') || document.body).appendChild(f);
+    ev('world:fade');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = '1'; }); });
+    setTimeout(function () {
+      var o = document.getElementById('wrest');
+      var oldZ = o ? o.style.zIndex : '';
+      if (o) { o.style.zIndex = '91'; }
+      hotelRestVisual('couch', function () {
+        if (o) { o.style.zIndex = oldZ; o.classList.remove('hrdark'); }
+        try { apply(); }
+        finally {
+          f.style.transitionDuration = '900ms';
+          f.style.opacity = '0';
+          setTimeout(function () { f.remove(); if (done) done(); }, 960);
+        }
+      }, true);
+      if (o && o.classList.contains('on')) o.classList.add('hrdark');
+    }, 750);
+  };
+  P6.hotelFullHeal = function () {
+    SAVE.hp = MAXHP;
+    try {
+      var oc = other(SAVE.act);
+      var pc = SAVE.chars && SAVE.chars[oc];
+      if (pc && pc.hp != null) pc.hp = MAXHP;
+    } catch (eO) {}
+  };
   P6.hotelRest = hotelRest; P6.doRest = doRest;
   /* GGD-51: Full Heal Tea is gone on every Chapter 2 route (restaurants already give full heals). Seeds/herbs and free story heals stay. restReach still means a ¥40 hotel rest is available. */
   function restReach() { try { if (!on()) return false; var NQ = root.FFF_NQ; if (NQ && typeof NQ.roomOpen === 'function' && NQ.roomOpen('hotel')) return true; return stripOpen(); } catch (e) { return false; } }

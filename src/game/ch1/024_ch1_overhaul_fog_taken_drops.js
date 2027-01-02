@@ -1813,6 +1813,7 @@ function ch1DragAfterFight(win, st, nextCb) {
 }
 
 function ch1DragTick(dt) {
+  if (W.u1WinHold) return;
   ch1DragTickBody(dt);
   try { ch1DragBubTick(); } catch (eBub) {}
 }

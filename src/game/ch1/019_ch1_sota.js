@@ -78,7 +78,7 @@ var SOTA_GIFT = {
 function sotaGiftS() { var o = sotaS(); if (!o.gift || typeof o.gift !== 'object') o.gift = {}; return o.gift; }
 function sotaBroke() { try { return !!(root.FFF_HH && FFF_HH.purse && FFF_HH.purse.money('sota') < 1); } catch (e) { return false; } }
 function sotaGiftOk(k) { return !sotaGone() && !sotaGiftS()[k] && !sotaBroke(); }
-function sotaGiftTake(k) { var g = sotaGiftS(); g[k] = 1; SAVE.soda = SAVE.soda || {}; SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; save(); ev('world:sota:gift:' + k + ':' + SAVE.soda.ramune); }
+function sotaGiftTake(k) { var g = sotaGiftS(); g[k] = 1; SAVE.soda = SAVE.soda || {}; SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; sotaSodaReserve(k); save(); ev('world:sota:gift:' + k + ':' + SAVE.soda.ramune); }
 function sotaGiftSpr() { var q = (W.hhS || []).filter(function (r) { return r && r.id === 'sota' && r.s; })[0]; return q ? q.s : null; }
 function sotaGiftTurn(nx) { var s = sotaGiftSpr(), r = W.ryo; /* Sota turns to Ryo, Ryo to Sota */
   try { if (s && r) { waddle(s, 0, Math.atan2(r.y - s.y, r.x - s.x)); r.dir = dirTo(r, s.x, s.y); place(r, 0); } } catch (e) {} setTimeout(nx, 180); }
@@ -91,14 +91,85 @@ function sotaGiftFx(k, nx) { var r = W.ryo, s = sotaGiftSpr(), went = false, fin
  *  body.fff-dlg-on hides #wtoast, so its 3.2 s ran out unseen under the next line. Now: hud() + a scale bump and a solid "+1" on the soda badge
  *  (top right, never under the dialogue box) + the pickup sound at the handoff; the usual "Got: Soda (Ramune)" toast waits until no dialogue,
  *  scene or transition is up (Help Index rule: FFF_HELPQ), then shows. No fades or flashes: the +1 just sits for 1.6 s and is removed. */
-/* sotarw (Ernest, Dec 10): no "+1" pop and no badge bump at the handoff; Sota just hands it over. Kept: the count lands in the bag and on the HUD
- *  right away (hud()), the pickup sound, and the "Got: Soda (Ramune)" toast once the dialogue is closed. */
-function sotaSodaShow(k) { try { hud(); } catch (e) {} try { AU.play('pickup', { gain: 0.8 }); } catch (e2) {}
-  var n = sodaN(); W.sotaSodaLast = { k: k, n: n, at: performance.now() }; ev('world:sota:soda:show:' + k + ':' + n); sotaSodaToast('Got: Soda (Ramune) \u00b7 restores Spirit (' + n + ' in your bag)'); }
-function sotaSodaToast(t) { var t0 = performance.now(), free = 0; clearTimeout(sotaSodaToast._t);
-  (function wait() { var busy = true; try { busy = (W.scr | 0) > 0 || (root.FFF_HELPQ ? !!root.FFF_HELPQ.busy() : !!(W.dlg || W.cut)); } /* W.scr: a scene is still running (its @fn beats close the box for a moment) */ catch (e) { busy = false; }
-    if (!busy && !document.body.classList.contains('fff-dlg-on')) { if (!free) free = performance.now(); if (performance.now() - free >= 450) { toast(t); ev('world:sota:soda:toast'); return; } } else free = 0;
-    if (performance.now() - t0 < 300000) sotaSodaToast._t = setTimeout(wait, 150); })(); }
+/* sotarw (Ernest, Dec 10): no "+1" pop and no badge bump at the handoff; Sota just hands it over. Kept: the pickup sound at the handoff. */
+/* Ernest, Jan 1 2027: no toast. After the dialogue closes, a small glowing soda outline pops beside the HUD soda counter and goes into its icon; only the display waits for it. */
+var sotaFx = { n: 0, pre: {}, sv: null, el: null, raf: 0, tm: 0, safe: 0 };
+function sotaFxClear() { var F = sotaFx; cancelAnimationFrame(F.raf); clearTimeout(F.tm); clearTimeout(F.safe);
+  if (F.el && F.el.parentNode) F.el.parentNode.removeChild(F.el); F.el = null; F.raf = 0; F.tm = 0; F.safe = 0; F.n = 0; F.pre = {}; }
+function sotaFxHold() { var F = sotaFx;
+  if (F.sv !== SAVE) { sotaFxClear(); clearTimeout(sotaSodaToast._t); F.sv = SAVE; }
+  if (F.el) sotaFxLand(); }
+function sotaSodaReserve(k) { sotaFxHold(); var F = sotaFx; if (F.pre[k]) return; F.pre[k] = 1; F.n++;
+  clearTimeout(F.safe); F.safe = setTimeout(function () { if (Object.keys(F.pre).length) { sotaFxClear(); clearTimeout(sotaSodaToast._t); try { hud(); } catch (e) {} } }, 300000); }
+function sotaSodaShown(ns) { var F = sotaFx; return F && F.n && F.sv === SAVE ? Math.max(0, ns - F.n) : ns; }
+function sotaFxPlus(d, n) { try {
+  if (!d) return; var r = d.getBoundingClientRect(); if (!r.width || !r.height || getComputedStyle(d).visibility === 'hidden') return;
+  var old = document.getElementById('sotaSodaPlus'); if (old) old.remove();
+  var e = document.createElement('div'); e.id = 'sotaSodaPlus'; e.setAttribute('aria-hidden', 'true'); e.textContent = '+' + Math.max(1, n);
+  var right = innerWidth;
+  if (d.parentElement) [].forEach.call(d.parentElement.children, function (n) { if (n === d) return; var q = n.getBoundingClientRect();
+    if (q.width && q.height && q.bottom > r.top && q.top < r.bottom && q.left >= r.right - 1) right = Math.min(right, q.left); });
+  var side = right - r.right >= 18, x = side ? (r.right + Math.min(right, r.right + 30)) / 2 : r.left + r.width / 2;
+  var y = side ? r.top + r.height / 2 + 5 : r.bottom + 19;
+  e.style.cssText = 'position:fixed;left:' + x.toFixed(1) + 'px;top:' + y.toFixed(1) + 'px;transform:translate(-50%,-50%);font:900 13px/14px system-ui,sans-serif;color:#62c8ff;text-shadow:0 0 3px #168cff,0 0 6px rgba(70,140,255,.9),0 1px 2px #071020;pointer-events:none;z-index:10000;white-space:nowrap';
+  document.body.appendChild(e);
+  var gone = function () { if (e.parentNode) e.parentNode.removeChild(e); };
+  try { var an = e.animate([
+    { transform: 'translate(-50%,-50%)', opacity: 1 },
+    { transform: 'translate(-50%,calc(-50% - 5px))', opacity: 1, offset: 0.45 },
+    { transform: 'translate(-50%,calc(-50% - 11px))', opacity: 0 }
+  ], { duration: 320, easing: 'ease-out', fill: 'forwards' }); an.onfinish = gone; } catch (eA) {}
+  setTimeout(gone, 340);
+} catch (eP) {} }
+function sotaFxLand() { var F = sotaFx, gained = F.n; sotaFxClear(); clearTimeout(sotaSodaToast._t);
+  try { hud(); } catch (e) {}
+  var d = document.getElementById('wdrink');
+  try { if (d && d.animate) {
+    var old = d.style.scale, base = old && old !== 'none' ? old : '1';
+    d.animate([{ scale: base }, { scale: '1.10', offset: 0.35 }, { scale: '0.98', offset: 0.7 }, { scale: base }], { duration: 280, easing: 'ease-out' });
+  } } catch (eA) {}
+  if (F.sv === SAVE) sotaFxPlus(d, gained);
+  try { window.AUDIO.play('tick', { gain: 0.10 }); } catch (eS) {}
+  ev('world:sota:soda:land'); }
+function sotaSodaFly() { var F = sotaFx; if (!F.n) return;
+  if (F.sv !== SAVE) { sotaFxClear(); try { hud(); } catch (e) {} return; }
+  var d = document.getElementById('wdrink'), to = d && d.getBoundingClientRect();
+  if (!d || !to.width || !to.height || getComputedStyle(d).visibility === 'hidden') { sotaFxLand(); return; }
+  var target = function () { var ic = d.querySelector('i'), r = ic && ic.getBoundingClientRect(); return r && r.width && r.height ? r : d.getBoundingClientRect(); };
+  var ir = target(), ih = Math.min(22, ir.height || 22), h = Math.min(15, ih * 0.70), w = Math.min(11, h * 0.70, (ir.width || 16) * 0.70);
+  var el = document.createElement('div');
+  el.id = 'sotaSodaFly'; el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:fixed;left:0;top:0;width:' + w.toFixed(2) + 'px;height:' + h.toFixed(2) + 'px;margin:' + (-h / 2).toFixed(2) + 'px 0 0 ' + (-w / 2).toFixed(2) + 'px;background:none;pointer-events:none;z-index:10000;filter:drop-shadow(0 0 1px #58c8ff) drop-shadow(0 0 2.5px rgba(80,150,255,.9)) drop-shadow(1px 0 2px rgba(255,110,210,.55))';
+  el.innerHTML = '<svg viewBox="0 0 14 20" width="100%" height="100%" style="display:block;overflow:visible" aria-hidden="true"><defs><linearGradient id="sotaSodaOutline" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b0f7ff"/><stop offset=".28" stop-color="#43b5ff"/><stop offset=".58" stop-color="#8d8cff"/><stop offset=".8" stop-color="#ff91dc"/><stop offset="1" stop-color="#64dcff"/></linearGradient></defs><g fill="none" stroke="url(#sotaSodaOutline)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="4" width="10" height="14.5" rx="1.8"/><path d="M1.5 4h11M6 4l1.5-3h3"/></g></svg>';
+  document.body.appendChild(el); F.el = el;
+  /* Directly beneath the soda counter's icon, still within the HUD area. */
+  var start = { x: ir.left + ir.width / 2, y: to.bottom + h / 2 + 3 };
+  var t0 = performance.now(), dur = 430;
+  function sotaFlyDraw(now) { if (F.el !== el) return;
+    if (F.sv !== SAVE) { sotaFxClear(); try { hud(); } catch (e) {} return; }
+    var t = Math.max(0, now - t0), x = start.x, y = start.y, sc, op = 1;
+    if (t >= dur) { sotaFxLand(); return; }
+    if (t < 110) { var q = t / 110; sc = 0.25 + 0.90 * (1 - Math.pow(1 - q, 3)); op = Math.min(1, q * 3); }
+    else if (t < 220) { var z = (t - 110) / 110; sc = 1.15 - 0.15 * Math.min(1, z * 1.8); }
+    else { var u = (t - 220) / (dur - 220), k = u * u, r = target();
+      x = start.x + (r.left + r.width / 2 - start.x) * k; y = start.y + (r.top + r.height / 2 - start.y) * k;
+      sc = 1 - 0.8 * k; op = u > 0.8 ? (1 - u) / 0.2 : 1; }
+    el.style.opacity = op.toFixed(3);
+    el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+    F.raf = requestAnimationFrame(sotaFlyDraw); }
+  sotaFlyDraw(t0);
+  F.tm = setTimeout(function () { if (F.el === el) sotaFxLand(); }, dur + 500);
+  ev('world:sota:soda:fly'); }
+function sotaSodaShow(k) { sotaFxHold(); if (sotaFx.pre[k]) delete sotaFx.pre[k]; else sotaFx.n++;
+  try { hud(); } catch (e) {} try { AU.play('pickup', { gain: 0.8 }); } catch (e2) {}
+  var n = sodaN(); W.sotaSodaLast = { k: k, n: n, at: performance.now() }; ev('world:sota:soda:show:' + k + ':' + n); sotaSodaToast(); }
+function sotaSodaToast() { var t0 = performance.now(), free = 0; clearTimeout(sotaSodaToast._t);
+  (function wait() { if (!sotaFx.n) return;
+    if (sotaFx.sv !== SAVE) { sotaFxClear(); try { hud(); } catch (e) {} return; }
+    var busy = true; try { busy = (W.scr | 0) > 0 || (root.FFF_HELPQ ? !!root.FFF_HELPQ.busy() : !!(W.dlg || W.cut)) || !!W.dlg || !!W.fading; } /* W.scr: a scene is still running (its @fn beats close the box for a moment) */ catch (e) { busy = false; }
+    if (!busy && !document.body.classList.contains('fff-dlg-on')) { if (!free) free = performance.now(); if (performance.now() - free >= 450) { try { sotaSodaFly(); } catch (eF) { sotaFxLand(); } ev('world:sota:soda:toast'); return; } } else free = 0;
+    if (performance.now() - t0 < 300000) sotaSodaToast._t = setTimeout(wait, 150);
+    else { sotaFxClear(); try { hud(); } catch (e) {} } })(); }
 /* Moment A: returns true when it took the talk; next() runs the normal talk afterwards */
 function sotaGiftPre(next) { var h = sotaHH(), o = sotaS(); if (!beaten('mb_lib') || !(o.s2 || h.tip) || !sotaGiftOk('a0')) return false;
   if (!h.taught && h.own && h.clr) return false; /* the turn-in scene owns that talk; a0 waits for his first hallway talk after it */
@@ -169,7 +240,7 @@ function sotaVisit(k, P, first, next) { var o = sotaS(), h = sotaHH(), bk = SOTA
     if (k === 'b' && beaten('mb_art') && sotaGiftOk('b')) { sotaGiftTake('b'); L = L.concat(SOTA_GIFT.b); } /* the Cafeteria soda, as before (briefed or not) */
     if (k === 'c') { if (first && beaten('mb_art') && sotaGiftOk('b')) { sotaGiftTake('b'); L = L.concat(SOTA_GIFT.b); } /* a missed one carries to his first spot-c talk, never later */
       if (okB && sotaGiftOk('c')) { sotaGiftTake('c'); L = L.concat(SOTA_GIFT.c); } }
-    if (k === 'd' && !o.s3 && o.br.gym !== 'x') { o.s3 = 1; SAVE.soda = SAVE.soda || {}; SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; ev('world:sota:help'); L = L.concat(SOTA_X.help); } }
+    if (k === 'd' && !o.s3 && o.br.gym !== 'x') { o.s3 = 1; SAVE.soda = SAVE.soda || {}; SAVE.soda.ramune = (SAVE.soda.ramune | 0) + 1; sotaSodaReserve('d'); ev('world:sota:help'); L = L.concat(SOTA_X.help); } }
   save(); if (!L.length) return false;
   W.dlg = true; scene(null, sotaN(L), function () { W.dlg = false; try { hud(); } catch (e) {} try { W.tagSig = ''; tagsBuild(); } catch (e2) {} next(); }); return true; }
 /* a base entered before Sota's briefing: the briefing is missed for good */

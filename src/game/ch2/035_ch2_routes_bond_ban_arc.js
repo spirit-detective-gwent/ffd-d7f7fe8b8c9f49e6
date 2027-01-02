@@ -15932,3 +15932,132 @@ G.gb = 'data:image/webp;base64,UklGRvYEAQBXRUJQVlA4WAoAAAAQAAAA3wQAHwIAQUxQSOZgA
   /* v6.7.13 Update 8a: the NG+ skip helper (end of body) reaches the story-scene player through here */
   root.FFF_NGS_WORLD = { get scene() { return scene; }, set scene(f) { scene = f; }, pathLines: function (L) { return pathLines(L); }, SCENES: function () { return SCENES; }, W: W };
 })();
+
+/* Chapter 1 victory: other map enemies fade away and remain inert until input unlocks. */
+var U1WE = { phase: '', els: [], map: null, raf: 0, start: 0, scan: 0 };
+function u1WinEnemiesCollect(initial) {
+  var W0 = W, E = U1WE, found = [];
+  function excluded(e) {
+    if (!e || !e.style || !e.classList) return true;
+    if ((W0.ryo && W0.ryo.el === e) || (W0.aoi && W0.aoi.el === e)) return true;
+    return e.classList.contains('wlie') || e.classList.contains('wliesh') || e.classList.contains('wdown') || e.classList.contains('lying');
+  }
+  function add(e) {
+    if (excluded(e) || E.map.has(e)) return;
+    var c = getComputedStyle(e), r = e.getBoundingClientRect();
+    var visibleNow = e.isConnected && c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.01 &&
+      r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight;
+    var it = { el: e, opacity: e.style.getPropertyValue('opacity'), priority: e.style.getPropertyPriority('opacity'),
+      pointer: e.style.getPropertyValue('pointer-events'), pointerPriority: e.style.getPropertyPriority('pointer-events'),
+      base: visibleNow ? +c.opacity : (initial && +c.opacity > 0 ? +c.opacity : (+c.opacity || 0)), fade: initial && visibleNow, from: 0 };
+    /* Return each enemy to the opacity it originally displayed. */
+    it.base = parseFloat(c.opacity);
+    if (!isFinite(it.base)) it.base = 1;
+    E.map.set(e, it); E.els.push(it);
+    e.style.setProperty('pointer-events', 'none', 'important');
+    it.current = it.fade ? it.base : 0;
+    e.style.setProperty('opacity', String(it.current), 'important');
+  }
+  (W0.roam || []).concat(W0.dgF || [], W0.foes || []).forEach(function (q) {
+    if (!q) return;
+    var s = q.s;
+    if (s && s.el) { add(s.el); if (s.ovEl) add(s.ovEl); }
+    ['hrE', 'cone', 'sayEl'].forEach(function (k) { if (q[k] && q[k].nodeType === 1) add(q[k]); });
+    if (s && s.el) found.push(s);
+  });
+  if (typeof _ch1DragLive !== 'undefined' && _ch1DragLive) Object.keys(_ch1DragLive).forEach(function (k) {
+    var d = _ch1DragLive[k]; if (!d) return;
+    [d.b1, d.b2].forEach(function (s) { if (s && s.el) { add(s.el); found.push(s); } });
+  });
+  var rootEl = document.getElementById('world');
+  if (rootEl) rootEl.querySelectorAll('.wsp.foe, .wsp.roam, .wsp.dgfoe').forEach(function (e) {
+    if (!e.closest('#game')) add(e);
+  });
+  if (typeof root.FFF_WIN_BUBBLES === 'function') root.FFF_WIN_BUBBLES().forEach(function (b) {
+    if (b.spr && b.spr.el && E.map.has(b.spr.el)) add(b.el);
+  });
+}
+function u1WinEnemiesRestore() {
+  var E = U1WE;
+  if (E.raf) cancelAnimationFrame(E.raf);
+  E.els.forEach(function (it) {
+    var e = it.el;
+    if (it.opacity) e.style.setProperty('opacity', it.opacity, it.priority); else e.style.removeProperty('opacity');
+    if (it.pointer) e.style.setProperty('pointer-events', it.pointer, it.pointerPriority); else e.style.removeProperty('pointer-events');
+  });
+  E.phase = ''; E.els = []; E.map = null; E.raf = 0;
+}
+function u1WinEnemiesTick(now) {
+  var E = U1WE; E.raf = 0;
+  if (!E.phase) return;
+  var dur = 300, u = E.phase === 'pending' ? 0 : Math.min(1, Math.max(0, (now - E.start) / dur));
+  if (E.phase === 'out' || E.phase === 'pending') {
+    if (now - E.scan >= 100) { E.scan = now; u1WinEnemiesCollect(false); }
+    E.els.forEach(function (it) {
+      var a = it.fade ? it.base * (1 - u) : 0;
+      it.current = a;
+      var v = String(+a.toFixed(3));
+      if (it.el.style.getPropertyValue('opacity') !== v || it.el.style.getPropertyPriority('opacity') !== 'important') it.el.style.setProperty('opacity', v, 'important');
+    });
+  } else if (E.phase === 'in') {
+    E.els.forEach(function (it) {
+      var a = it.from + (it.base - it.from) * u;
+      it.current = a;
+      it.el.style.setProperty('opacity', String(+a.toFixed(3)), 'important');
+    });
+    if (u >= 1) { u1WinEnemiesRestore(); return; }
+  }
+  E.raf = requestAnimationFrame(u1WinEnemiesTick);
+}
+function u1WinEnemiesHide() {
+  if (U1WE.phase) u1WinEnemiesRestore();
+  u1WinInstallGuards();
+  U1WE.map = new Map(); U1WE.els = []; U1WE.phase = 'pending'; U1WE.scan = performance.now();
+  u1WinEnemiesCollect(true);
+  U1WE.raf = requestAnimationFrame(u1WinEnemiesTick);
+}
+function u1WinEnemiesFade() {
+  if (U1WE.phase !== 'pending') return;
+  U1WE.phase = 'out'; U1WE.start = performance.now();
+}
+function u1WinEnemiesShow(immediate) {
+  var E = U1WE;
+  if (!E.phase) return;
+  if (immediate || E.phase === 'in') { if (immediate) u1WinEnemiesRestore(); return; }
+  E.phase = 'in'; E.start = performance.now();
+  E.els.forEach(function (it) {
+    it.from = it.current;
+    if (it.pointer) it.el.style.setProperty('pointer-events', it.pointer, it.pointerPriority); else it.el.style.removeProperty('pointer-events');
+  });
+  if (!E.raf) E.raf = requestAnimationFrame(u1WinEnemiesTick);
+}
+function u1WinInstallGuards() {
+  function guard(f) {
+    if (typeof f !== 'function' || f.u1WinGuard) return f;
+    var w = function () { if (W.u1WinHold) return false; return f.apply(this, arguments); };
+    w.u1WinGuard = true;
+    try { Object.keys(f).forEach(function (k) { w[k] = f[k]; }); } catch (e) {}
+    return w;
+  }
+  roam = guard(roam); spawnRoamer = guard(spawnRoamer);
+  ambCheck = guard(ambCheck); ambFrame = guard(ambFrame); ambStrike = guard(ambStrike);
+  ambTry = guard(ambTry); ambTap = guard(ambTap); engage = guard(engage); encounter = guard(encounter);
+  fight = guard(fight); alertOn = guard(alertOn); groupPull = guard(groupPull); susStep = guard(susStep);
+  forceOn = guard(forceOn); startPackFight = guard(startPackFight); ambFight = guard(ambFight);
+  syncPacks = guard(syncPacks); c1ePatrolTick = guard(c1ePatrolTick); c1eGroupsTick = guard(c1eGroupsTick);
+  c1eWalkUpTick = guard(c1eWalkUpTick);
+}
+
+root.FFF_U1_WBRIDGE = { handheldMusic: function (on) {
+ var AU0 = root.AUDIO; if (!AU0 || !AU0.handheldHold) return;
+ if (on) { AU0.handheldHold(true); return; }
+ var saved = AU0.handheldHold(false); if (!saved) return;
+ if (W.on) {
+   /* Custom location music (for example the arcade) keeps playing its own track. */
+   if (saved.previous && saved.previous !== wTrack() && !/^ch1_act[12]:/.test(saved.previous)) AU0.music(saved.previous);
+   else {
+     wMus();
+     if (!AU0.st.want && saved.previous && !W.opMus) AU0.music(saved.previous);
+   }
+ } else if (saved.previous) AU0.music(saved.previous);
+ }, enemiesHide: u1WinEnemiesHide, enemiesFade: u1WinEnemiesFade, enemiesShow: u1WinEnemiesShow, floorFree: function (x, y) { return typeof okAt === 'function' ? okAt(x, y) : true; }, get map() { return map; }, tiles: tiles, W: W, get SAVE() { return SAVE; }, get layer() { return layer; }, lieEl: lieEl, ambLieShadow: ambLieShadow, camAtS: camAtS, camera: camera, hud: hud, actorSp: actorSp, rdyOff: rdyOff, place: place, wTrack: wTrack, dlgPtUrl: dlgPtUrl, bumpItems: bumpItems, get SPH() { return SPH; }, get SPW() { return SPW; } };
